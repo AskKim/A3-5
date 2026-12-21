@@ -41,6 +41,8 @@ vi.mock('tesseract.js', () => ({
 }));
 
 import { captureFeedTagWithPreCompressionOcr } from '../feedTagOcr';
+import { resetConnectivityStateForTests, setManualOfflineMode } from '../storageProtection';
+import { MANUAL_OFFLINE_OCR_MESSAGE } from '../storageProtection';
 
 const OPTIMIZED = {
   originalFileName: 'tag.jpg',
@@ -109,6 +111,7 @@ beforeEach(() => {
 
 afterEach(() => {
   removeNativeDetector();
+  resetConnectivityStateForTests();
   vi.useRealTimers();
 });
 
@@ -184,8 +187,8 @@ describe('feed tag capture before compression', () => {
     expect(result.rawText).toContain('Meadowbrook');
   });
 
-  it('reports offline_manual when the engine cannot load and the device is offline', async () => {
-    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+  it('reports offline_manual when the engine cannot load online', async () => {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
     stubTesseract(new Error('Failed to fetch traineddata'));
 
     const result = await captureFeedTagWithPreCompressionOcr(tagFile());
@@ -195,6 +198,21 @@ describe('feed tag capture before compression', () => {
     expect(result.warningMessage).toBe(
       'Offline or OCR language pack uncached — tag photo was saved cleanly. Enter the lot number manually.'
     );
+    expect(result.optimizedImage).toEqual(OPTIMIZED);
+  });
+
+  it('does not reach for the scan engine while Manual Offline Mode is on', async () => {
+    resetConnectivityStateForTests();
+    setManualOfflineMode(true);
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+    stubTesseract({ text: 'LOT 123', confidence: 90 });
+
+    const result = await captureFeedTagWithPreCompressionOcr(tagFile());
+
+    expect(createWorker).not.toHaveBeenCalled();
+    expect(result.status).toBe('offline_manual');
+    expect(result.engine).toBe('none');
+    expect(result.warningMessage).toBe(MANUAL_OFFLINE_OCR_MESSAGE);
     expect(result.optimizedImage).toEqual(OPTIMIZED);
   });
 

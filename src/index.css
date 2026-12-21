@@ -158,6 +158,9 @@ body {
 .header-icon-button {
   width: 2.75rem;
   height: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--workspace-border);
   border-radius: 0.75rem;
   transition-property: color, background-color, border-color, outline-color, text-decoration-color,
@@ -179,10 +182,6 @@ body {
   place-items: center;
 }
 
-.header-icon-button {
-  align-items: center;
-  justify-content: center;
-}
 
 .header-admin-button:not(:hover),
 .header-icon-button:not(:hover) {
@@ -592,7 +591,6 @@ body:has([data-g]) [aria-label='Settings'] {
     max-height: 100%;
   }
 
-  html[data-kb-open='true'] .kb-overlay .kb-h-88vh,
   html[data-kb-open='true'] .kb-overlay .kb-h-92 {
     height: 100%;
     max-height: 100%;
@@ -704,8 +702,9 @@ body:has([data-g]) [aria-label='Settings'] {
 
 /* Pedigree stacked tree at high zoom (browser zoom shrinks a 390 px phone to 195 px and 98 px).
    One readable column per generation; ancestor names and IDs wrap instead of being clipped, and
-   every card button keeps a 44 x 44 px target. The 390 px 100% tree keeps its two-column grid. */
-@media (max-width: 24rem) {
+   every card button keeps a 44 x 44 px target. The 390 px 100% tree keeps its two-column grid.
+   The same rules cover the 200% and 400% zoom geometry (640x512 and 320x512 CSS). */
+@media (max-width: 40rem) and (max-height: 33rem), (max-width: 24rem) {
   .aad-p .aad-h,
   .aad-p .aad-b,
   .aad-p .aad-foot {
@@ -816,16 +815,10 @@ body:has([data-g]) [aria-label='Settings'] {
     padding: 0.5rem;
   }
 
-  .rpt-p h2,
-  .rpt-p p {
-    overflow-wrap: anywhere;
-  }
-
   .rpt-x > button {
     flex: 1 1 100%;
     justify-content: center;
     flex-wrap: wrap;
-    overflow-wrap: anywhere;
     padding-inline: 0.35rem;
   }
 
@@ -847,19 +840,6 @@ body:has([data-g]) [aria-label='Settings'] {
     flex-wrap: wrap;
   }
 
-  .aad-p input,
-  .aad-p select,
-  .aad-p textarea {
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  .ap button,
-  .ap input,
-  .ap select {
-    min-width: 44px;
-    min-height: 44px;
-  }
 
   .shw-rc {
     padding: 0.5rem;
@@ -869,46 +849,86 @@ body:has([data-g]) [aria-label='Settings'] {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Print preview and certificate lightbox: keep tap targets at 44 px and let the toolbar wrap at high zoom. */
+  /* Print preview and certificate lightbox: keep tap targets at 44 px and let the panels scroll at high zoom. */
   .print-preview-panel button,
   .print-preview-panel label,
   .print-preview-panel a {
     min-height: 44px;
   }
 
-  .print-preview-panel button {
+  .print-preview-panel > * {
+    flex: none;
+  }
+
+  .pp-tb h2 {
+    flex: 1 1 100%;
+    font-size: 10px;
+  }
+
+  .pp-tb label > span {
+    flex: 1 1 100%;
+  }
+
+  .cert-lb .text-sm {
+    font-size: 10px;
+  }
+
+  .print-preview-panel label {
+    max-width: 100%;
     white-space: normal;
   }
 
-    .cert-lb button {
-    min-height: 44px;
-    min-width: 44px;
+  .cert-lb > div {
+    margin: auto 0;
   }
 
   /* High-zoom global reflow: keep every control inside the viewport and let its text wrap. */
   input,
   select,
   textarea,
-  button {
+  button,
+  .aad-p input,
+  .aad-p select,
+  .aad-p textarea {
     max-width: 100%;
     min-width: 0;
     overflow-wrap: anywhere;
+    font-size: 11px;
   }
 
   button,
-  a {
+  a,
+  .truncate {
     white-space: normal;
+    overflow: visible;
+  }
+
+  .ap button,
+  .ap input,
+  .ap select {
+    min-width: 44px;
+    min-height: 44px;
   }
 
   h1,
   h2,
   h3,
-  h4 {
+  h4,
+  .rpt-p p {
     white-space: normal;
     overflow-wrap: anywhere;
   }
-}
 
+  /* 200% and 400% zoom: one-column form grids keep each value readable. */
+  [class*='col'] {
+    grid-template-columns: 1fr;
+    grid-column: 1;
+  }
+
+  .sm\:w-56 {
+    flex: 100%;
+  }
+}
 
 @media (max-width: 12rem) {
   /* High-zoom tap targets: keep every interactive control at least 44 px tall. */

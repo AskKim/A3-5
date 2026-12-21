@@ -377,8 +377,18 @@ describe('HerdScreen — E-Leg certificate viewer', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Willow — Spring Classic' });
     expect(dialog.textContent).toContain('Leg 2 of 3');
     expect(dialog.textContent).toContain('Cert #LC-0912');
+    expect(dialog.className).toContain('cert-lb');
+    const title = dialog.querySelector('div.text-sm.font-semibold');
+    expect(title?.className).not.toContain('truncate');
+    expect(title?.className).toContain('break-words');
+    const header = dialog.querySelector('.flex.items-center.justify-between');
+    expect(header?.className).toContain('flex-wrap');
+    const close = screen.getByLabelText('Close certificate preview');
+    expect(close.className).toContain('min-h-[44px]');
+    expect(close.className).toContain('min-w-[44px]');
+    expect(dialog.querySelector('img')?.className).toContain('max-w-full');
 
-    fireEvent.click(screen.getByLabelText('Close certificate preview'));
+    fireEvent.click(close);
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Willow — Spring Classic' })).toBeNull()
     );

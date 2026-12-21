@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The one custom link that brings Google sign-in back into the Android app.
+ * PART 1 — FOR HUMANS: The custom link scheme and result shape that bring Google sign-in back into the Android app.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Shared redirect constant and result shape for the Android wrapper's OAuth return.
@@ -27,7 +27,9 @@ export interface NativeOAuthRedirectResult {
 
 /**
  * The redirect URI the provider should return to: the wrapper's custom scheme inside the
- * Android app, or the page URL in a browser. One provider per file calls this; PKCE is unchanged.
+ * Android app, or the page URL in a browser. The calendar client reaches this through the app
+ * wiring; PKCE is unchanged. `src/storage/cloudAppFolderSync.ts` keeps its own copy for cloud
+ * sign-in, and `npm run verify:android` checks that all copies agree.
  */
 export function resolveOAuthRedirectUri(webRedirectUri: string, isNativeHost: boolean): string {
   return isNativeHost ? NATIVE_OAUTH_REDIRECT_URI : webRedirectUri;

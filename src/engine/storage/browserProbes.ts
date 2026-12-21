@@ -185,7 +185,7 @@ export function probeBroadcastChannelSupport(probeChannelName = '__core_bc_probe
     }
     return true;
   } catch {
-    // Capability probe: OPFS directory/file creation unsupported or blocked.
+    // Capability probe: BroadcastChannel construction unsupported or blocked.
     return false;
   }
 }

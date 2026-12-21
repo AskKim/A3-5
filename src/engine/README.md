@@ -15,7 +15,7 @@ Called "engine" on purpose; "core" is not used as a layer name anywhere.
 | `primitives/` | `crypto` (FNV-1a, SHA-256 one-shot and streamed, PBKDF2/AES-GCM), `jsonStream` (chunked JSON text for streamed writes and hashing), `sanitization` (payload limits, prototype-safe keys, zip-slip/zip-bomb guards, CSV/HTML escaping), `randomToken` (CSPRNG hex tokens with a clock-and-sequence fallback, shared by tab, session and outbox ids), `qrCodec` (ISO 18004 matrix + SVG), `genericSync` (operation log, LWW comparator, field diffing, P2P wire codec), `genericRegistries` (exporter/importer catalogs), `deviceCapabilityProfile` (barrel re-exporting the two split modules), `deviceCapabilityTiers` (hardware tiers and storage policy), `browserRuntimeSurfaces` (browser identity and per-platform install guidance), `themeColor`, `pdfDocumentExtractor`, `boundedCache`, `weightUnits` (the one pound/ounce-to-gram constant and rounding rule the whole tree shares), `appConfig` (module categories/status, app metadata and the enabled-module lookup), `diagnosticSink.ts` (`IDiagnosticSink` structured telemetry/warning surface with no-op and bounded ring-buffer sinks), `engineEventBus.ts` (`IEngineEventBus` typed pub/sub bus with snapshot-safe emission and listener exception isolation). |
 | `codecs/` | `archiveAndCsvUtils` (ZIP/CSV primitives), `csvCells` (dependency-free RFC 4180 cell escaping, kept out of the boot closure), `textFormats` (RFC 4180 cells, RFC 5545 ICS lines), and `contentCodec.interface.ts` (`IContentImporter`, `IContentExporter`, `createContentCodecRegistry` pluggable format registry). |
 | `render/` | `htmlDocument` (one doctype/head/body wrapper for every printable or exported document, emitting the exact bytes the builders used to inline, with styles and body inserted verbatim). |
-| `storage/` | The storage contract and its adapters: `storageAdapter.interface`, `browserStorageAdapters` (memory/IndexedDB), `sqliteWasmStorageAdapter`, `nativeBridgeStorageAdapter`, `resilientStorageAdapter`, `storageWatch`, `opfsStream`, `storageNamespace`, `browserProbes`, `crossTabSync`, `lifecycleCoordinator`, `lanWebRtcTransport`, `trackedTransaction`, `schemaMigrator.interface.ts` (`ISchemaMigrator` contract and `runSafeSchemaMigration` safety-snapshot/rollback runner). |
+| `storage/` | The storage contract and its adapters: `storageAdapter.interface`, `browserStorageAdapters` (memory/IndexedDB/OPFS), `sqliteWasmStorageAdapter`, `nativeBridgeStorageAdapter`, `resilientStorageAdapter`, `storageWatch`, `opfsStream`, `storageNamespace`, `browserProbes`, `crossTabSync`, `lifecycleCoordinator`, `lanWebRtcTransport`, `trackedTransaction`, `schemaMigrator.interface.ts` (`ISchemaMigrator` contract and `runSafeSchemaMigration` safety-snapshot/rollback runner). |
 | `bridge/` | `platformBridge.interface` (`IPlatformBridge`), `platformBridge` (capability detection, back-handler stack, correlated native storage replies), `desktopBridgeAdapter` (Electron/Tauri), `desktopSandboxClient` (Tauri sandbox commands, kept out of boot closure) and `nativeOAuth` (the custom-scheme Android OAuth return constant and result shape). |
 | `sync/` | Sync/integrity barrel re-exporting `genericSync` and `crypto`. |
 | `index.ts` | The `@engine` entry surface. |
@@ -25,8 +25,10 @@ Called "engine" on purpose; "core" is not used as a layer name anywhere.
 - **No domain terms.** `npm run verify:layers` and `src/domain/__tests__/modularLayerArchitecture.test.ts`
   scan for them. If a helper needs to know what a "litter" is, it belongs in `@domain/*` instead.
 - **No upward imports.** `@engine/*` may import `@engine/*`. Nothing else.
-- **DOM access only where the contract requires it.** Only `bridge/` and `storage/` touch `window`,
-  `navigator`, `document` or Web APIs; everything else is pure and worker-safe.
+- **DOM access only where the contract requires it.** `bridge/` and `storage/` own the DOM and
+  platform surfaces; a few primitives use guarded Web APIs (`TextEncoder`/`TextDecoder`,
+  `globalThis.crypto`, `crypto.randomUUID`, `URL.revokeObjectURL`) behind feature checks, so every
+  module stays worker-safe.
 - **Types over instances.** Anything swappable (storage, bridges, codecs) is defined as an interface
   here and implemented by the caller.
 

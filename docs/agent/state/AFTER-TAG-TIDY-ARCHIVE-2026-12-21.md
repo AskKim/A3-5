@@ -25,11 +25,11 @@ Counts before and after (`git ls-files`):
 
 | Folder | Tracked files before | Tracked files after | Markdown pages before | Markdown pages after |
 | --- | ---: | ---: | ---: | ---: |
-| `docs/agent/state/` | 244 | 242 | 17 | 15 |
+| `docs/agent/state/` | 244 | 243 | 17 | 16 |
 | `docs/agent/findings/` | 68 | 66 | 29 | 27 |
 
-The counts above include this new state page. `docs/agent/state/` holds 242 tracked files after the
-move (221 images and 15 Markdown pages plus this page counted among the 15); `docs/agent/findings/`
+The counts above include this new state page. `docs/agent/state/` holds 243 tracked files after the
+move (227 images and 16 Markdown pages including this page, counted at 489a336f2); `docs/agent/findings/`
 holds 66 (39 images and 27 Markdown pages).
 
 What stayed in A3-5 and why:

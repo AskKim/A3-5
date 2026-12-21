@@ -51,7 +51,7 @@ that the normal build would hide.
 | `codecs/archiveAndCsvUtils.ts`, `codecs/csvCells.ts`, `codecs/textFormats.ts` | ZIP/CSV primitives, RFC 4180 cell escaping kept out of the boot closure, RFC 5545 ICS lines. |
 | `render/htmlDocument.ts` | The one doctype/head/body wrapper every printable/exported document uses. |
 | `storage/storageAdapter.interface.ts` | `IStorageAdapter`: get/set/delete/keys/clear with optional streaming and metadata. |
-| `storage/browserStorageAdapters.ts` | `MemoryStorageAdapter`, `IndexedDbStorageAdapter`. |
+| `storage/browserStorageAdapters.ts` | `MemoryStorageAdapter`, `IndexedDbStorageAdapter`, `OpfsStorageAdapter`. |
 | `storage/sqliteWasmStorageAdapter.ts` | Adapter over a sql.js database image. |
 | `storage/nativeBridgeStorageAdapter.ts` | Delegates reads/writes to a native shell so WebKit cannot evict them. |
 | `storage/resilientStorageAdapter.ts` | Wraps an adapter with retry, quota recovery and fallback. |
@@ -76,7 +76,7 @@ Each folder is an engine with one public entry. No sibling imports, no React, no
 | `csv-importer` | `csvImporter.ts`, `csvParser.ts` | Schema-driven import: header normalisation, column mapping, type inference, preview rows. |
 | `csv-exporter` | `csvExporter.ts` | RFC 4180 output with formula-injection escaping. |
 | `backup-vault` | `portableVault.ts` | Portable vault framing with SHA-256 payload verification before restore. |
-| `document-export` | `htmlPrintPackage.ts`, `printStagePresenters.ts` | Self-contained HTML print package handed to a platform print bridge; CSS scoping and failure wording. |
+| `document-export` | `htmlPrintPackage.ts`, `printStagePresenters.ts` | Self-contained HTML print package handed to a platform print bridge; CSS scoping, `@page` detection and the abort check. Export-failure wording lives in `src/components/PrintPreviewModal.tsx` (`formatPrintPreviewFileError`). |
 | `ics-calendar` | `icsBuilder.ts`, `icsReader.ts` | RFC 5545 event writing (including all-day entries) and VEVENT reading with line unfolding and text unescaping. |
 | `ocr-parser` | `ocrTextPipeline.ts` | 2D line grouping and rule-based field extraction over OCR text. |
 | `reminders` | `reminderSchedule.ts` | Which reminders are due within a horizon, minus delivered ones, with snoozes pushed to their wake time. Delivery belongs to `@app/ports/reminders`. |
@@ -130,12 +130,13 @@ Permitted import direction: `utils: ['engine']`. Files: `canvasUtils` (offscreen
 safe-area clamping), `comboboxNav` (WAI-ARIA index maths), `es2018Shims` (zero-dependency runtime
 patches), `googleCalendarClient` (optional API helpers with an offline fallback and no SDK),
 `lazyRoute.tsx` (route splitting, retry, chunk reload recovery, route error boundary), `perfTiming`
-(dev-only duration ring), `useAccessibleDialog`, `useAsyncSubmitLock`, `useSpeciesReset`,
+(duration ring that runs in every build), `useAccessibleDialog`, `useAsyncSubmitLock`, `useSpeciesReset`,
 `useVirtualWindow`, `webFileActions` and `webPdfActions`.
 
-`src/utils/` is the layer a native port replaces wholesale: files and PDF output are deliberately
+`src/utils/` is the layer a native port reviews first: files and PDF output are deliberately
 concentrated in `webFileActions.ts` and `webPdfActions.ts`, so a shell swaps those two for native
-sharing/printing and keeps everything else a browser or native build unchanged.
+sharing/printing. Other files here also touch browser APIs (`lazyRoute`, `staleShell`, `canvasUtils`,
+the browser hooks, `googleCalendarClient`, `es2018Shims`) and need a native check.
 
 #### Layer verification
 

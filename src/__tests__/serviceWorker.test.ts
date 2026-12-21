@@ -1036,6 +1036,22 @@ describe('Manual Offline Mode navigation (OFFLINE-NET-1)', () => {
     await expect(response.text()).resolves.toBe('cached settings shell');
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it('does not fetch the OCR engine while Manual Offline Mode is on', async () => {
+    const { match } = stubCaches({ match: async () => undefined });
+    const fetchMock = vi.fn(async () => new Response('fresh engine', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const worker = await bootWorker();
+    worker.listenerFor('message')({ data: { type: 'OFFLINE', on: true } } as unknown as Event);
+
+    const request = new Request(`${APP_ORIGIN}/ocr/worker.min.js`);
+    const [, cacheFirst] = worker.routes[3];
+    const response = await cacheFirst({ request, url: new URL(request.url) });
+
+    expect(response.status).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(match).toHaveBeenCalledWith(request, { cacheName: 'ocr-engine' });
+  });
 });
 
 describe('runtime caches — the files kept out of the precache stay usable offline', () => {

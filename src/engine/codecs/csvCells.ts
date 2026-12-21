@@ -8,11 +8,10 @@
  * Dependency-Free Cell Text Codec (`@engine/codecs/csvCells`).
  *
  * The RFC-4180 CSV cell escaper and the two sanitizers it composes live here with no `fflate`,
- * DOM or Node imports. `primitives/sanitization.ts` statically imports `fflate` for ZIP work, and
- * `codecs/textFormats.ts` imports that module, so any boot-reachable module that escaped a cell
- * through `textFormats` pulled the zip vendor chunk into the boot closure (+1 chunk / +1 KiB,
- * measured). `textFormats` and `sanitization` re-export these symbols, so there is still exactly
- * one implementation of each.
+ * DOM or Node imports. `codecs/textFormats.ts` re-exports these symbols from here without
+ * importing `sanitization.ts`, and `primitives/sanitization.ts` also re-exports them, so there is
+ * still exactly one implementation of each and a boot-reachable cell escaper stays out of the
+ * `fflate` zip vendor chunk.
  */
 
 /** UTF-8 Byte Order Mark so spreadsheet apps decode UTF-8 characters properly. */

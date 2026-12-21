@@ -270,6 +270,11 @@ export function HubImportsPanel({
     setShowAllMatchedPhotos(false);
   }, [pendingRestoreInspection]);
 
+  // One local name per preview object: the same values, read through fewer bytes in the bundle.
+  const restoreInspection = pendingRestoreInspection?.inspection;
+  const replaceImpact = restoreInspection?.replaceImpact;
+  const mergeImpact = restoreInspection?.mergeImpact;
+
   return (
     <>
 {/* SECTION 02 — IMPORTS (NATIVE SYSTEM FIRST, THEN EXTERNAL PLATFORMS) */}
@@ -616,7 +621,7 @@ export function HubImportsPanel({
         )}
 
         {/* Pre-Restore Archive Inspector Dry-Run Preview */}
-        {pendingRestoreInspection && (
+        {pendingRestoreInspection && restoreInspection && (
           <div
             role="region"
             aria-label="Pre-Restore Archive Inspector"
@@ -630,32 +635,32 @@ export function HubImportsPanel({
                     aria-hidden="true"
                   />
                   <span>
-                    Pre-Restore Inspector: {pendingRestoreInspection.inspection.fileName}
+                    Pre-Restore Inspector: {restoreInspection.fileName}
                   </span>
                   <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[10px] uppercase">
-                    {pendingRestoreInspection.inspection.sourceFormat}
+                    {restoreInspection.sourceFormat}
                   </span>
-                  {pendingRestoreInspection.inspection.encrypted && (
+                  {restoreInspection.encrypted && (
                     <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] font-mono text-[10px]">
                       Encrypted
                     </span>
                   )}
                 </div>
                 <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                  {pendingRestoreInspection.inspection.workspaceName} · Mode:{' '}
+                  {restoreInspection.workspaceName} · Mode:{' '}
                   <strong className={HUB_CLASS_8}>
                     {pendingRestoreInspection.mode === 'replace'
                       ? 'Replace Current App Data'
                       : 'Merge Into Current App Data'}
                   </strong>
-                  {pendingRestoreInspection.inspection.isPhotosOnly
+                  {restoreInspection.isPhotosOnly
                     ? ' · Photos-Only Archive'
                     : ''}
                 </p>
               </div>
             </div>
 
-            {pendingRestoreInspection.inspection.preBirthDateWarnings.length > 0 && (
+            {restoreInspection.preBirthDateWarnings.length > 0 && (
               <div className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] space-y-1">
                 <div className={HUB_CLASS_6}>
                   Dates before birth in this backup
@@ -665,7 +670,7 @@ export function HubImportsPanel({
                   Check the dates; the rows stay as written.
                 </p>
                 <ul className="list-disc pl-4 space-y-0.5 text-[var(--workspace-ink)]">
-                  {pendingRestoreInspection.inspection.preBirthDateWarnings.map((warning, idx) => (
+                  {restoreInspection.preBirthDateWarnings.map((warning, idx) => (
                     <li key={`${idx}-${warning}`}>{warning}</li>
                   ))}
                 </ul>
@@ -707,64 +712,64 @@ export function HubImportsPanel({
               <div className={STAT_CARD_CLASS}>
                 <div className={HUB_CLASS_3}>Animals</div>
                 <div className={HUB_CLASS_2}>
-                  {pendingRestoreInspection.inspection.animalCount} (
-                  {pendingRestoreInspection.inspection.activeAnimalCount} active /{' '}
-                  {pendingRestoreInspection.inspection.archivedAnimalCount} archived)
+                  {restoreInspection.animalCount} (
+                  {restoreInspection.activeAnimalCount} active /{' '}
+                  {restoreInspection.archivedAnimalCount} archived)
                 </div>
               </div>
               <div className={STAT_CARD_CLASS}>
                 <div className={HUB_CLASS_3}>Photos</div>
                 <div className={HUB_CLASS_2}>
-                  {pendingRestoreInspection.inspection.photoCount} ·{' '}
-                  {formatByteSizePure(pendingRestoreInspection.inspection.photoBytes)}
+                  {restoreInspection.photoCount} ·{' '}
+                  {formatByteSizePure(restoreInspection.photoBytes)}
                 </div>
               </div>
               <div className={STAT_CARD_CLASS}>
                 <div className={HUB_CLASS_3}>Breedings / Tasks</div>
                 <div className={HUB_CLASS_2}>
-                  {pendingRestoreInspection.inspection.breedingCount} /{' '}
-                  {pendingRestoreInspection.inspection.taskCount}
+                  {restoreInspection.breedingCount} /{' '}
+                  {restoreInspection.taskCount}
                 </div>
               </div>
               <div className={STAT_CARD_CLASS}>
                 <div className={HUB_CLASS_3}>Shows</div>
                 <div className={HUB_CLASS_2}>
-                  {pendingRestoreInspection.inspection.showCount > 0
-                    ? pendingRestoreInspection.inspection.showCount
+                  {restoreInspection.showCount > 0
+                    ? restoreInspection.showCount
                     : 'No shows'}
                 </div>
               </div>
               <div className={STAT_CARD_CLASS}>
                 <div className={HUB_CLASS_3}>Integrity Checks</div>
                 <div className={`${HUB_CLASS_6} tabular-nums`} style={{ letterSpacing: '-0.05em' }}>
-                  <div>{`Duplicate tattoos: ${pendingRestoreInspection.inspection.duplicateTattooCount}`}</div>
-                  <div>{`Parent sex mismatch: ${pendingRestoreInspection.inspection.parentSexMismatchCount}`}</div>
-                  <div>{`Health issues: ${pendingRestoreInspection.inspection.healthIssueCount}`}</div>
+                  <div>{`Duplicate tattoos: ${restoreInspection.duplicateTattooCount}`}</div>
+                  <div>{`Parent sex mismatch: ${restoreInspection.parentSexMismatchCount}`}</div>
+                  <div>{`Health issues: ${restoreInspection.healthIssueCount}`}</div>
                 </div>
               </div>
             </div>
 
-            {(pendingRestoreInspection.inspection.feedBatchCount > 0 ||
-              pendingRestoreInspection.inspection.feedAllocationCount > 0 ||
-              pendingRestoreInspection.inspection.ledgerEntryCount > 0 ||
-              pendingRestoreInspection.inspection.processingLogCount > 0 ||
-              pendingRestoreInspection.inspection.youthProjectBookCount > 0) && (
+            {(restoreInspection.feedBatchCount > 0 ||
+              restoreInspection.feedAllocationCount > 0 ||
+              restoreInspection.ledgerEntryCount > 0 ||
+              restoreInspection.processingLogCount > 0 ||
+              restoreInspection.youthProjectBookCount > 0) && (
               <div className={`${STAT_CARD_CLASS} text-[11px] font-mono tabular-nums text-[var(--workspace-muted)] flex flex-wrap gap-x-4 gap-y-1`}>
-                <span>Feed Lots: {pendingRestoreInspection.inspection.feedBatchCount}</span>
-                <span>Feed Logs: {pendingRestoreInspection.inspection.feedAllocationCount}</span>
-                <span>Ledger: {pendingRestoreInspection.inspection.ledgerEntryCount}</span>
-                <span>Processing: {pendingRestoreInspection.inspection.processingLogCount}</span>
-                <span>4-H / FFA: {pendingRestoreInspection.inspection.youthProjectBookCount}</span>
+                <span>Feed Lots: {restoreInspection.feedBatchCount}</span>
+                <span>Feed Logs: {restoreInspection.feedAllocationCount}</span>
+                <span>Ledger: {restoreInspection.ledgerEntryCount}</span>
+                <span>Processing: {restoreInspection.processingLogCount}</span>
+                <span>4-H / FFA: {restoreInspection.youthProjectBookCount}</span>
               </div>
             )}
 
-            {pendingRestoreInspection.inspection.speciesBreakdown.length > 0 && (
+            {restoreInspection.speciesBreakdown.length > 0 && (
               <div className={`${STAT_CARD_CLASS} space-y-1 text-[11px]`}>
                 <div className="font-semibold text-[var(--workspace-muted)]">
                   Species Breakdown in Archive
                 </div>
                 <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono tabular-nums">
-                  {pendingRestoreInspection.inspection.speciesBreakdown.map((sp) => (
+                  {restoreInspection.speciesBreakdown.map((sp) => (
                     <span key={sp.species}>
                       {sp.species}: {countLabel(sp.animalCount, 'animal')},{' '}
                       {countLabel(sp.photoCount, 'photo')} (
@@ -775,42 +780,29 @@ export function HubImportsPanel({
               </div>
             )}
 
-            {pendingRestoreInspection.mode === 'replace' &&
-              pendingRestoreInspection.inspection.replaceImpact && (
+            {pendingRestoreInspection.mode === 'replace' && restoreInspection && replaceImpact && (
                 <div className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] space-y-0.5">
                   <div className={HUB_CLASS_6}>
                     Replace Impact Summary
                   </div>
                   <p className={HUB_CLASS_3}>
                     Current workspace (
-                    {countLabel(
-                      pendingRestoreInspection.inspection.replaceImpact.currentAnimalCount,
-                      'animal'
-                    )}: {pendingRestoreInspection.inspection.replaceImpact.currentActiveAnimalCount} active,{' '}
-                    {pendingRestoreInspection.inspection.replaceImpact.currentArchivedAnimalCount} archived)
+                    {countLabel(replaceImpact.currentAnimalCount, 'animal')}:{' '}
+                    {replaceImpact.currentActiveAnimalCount} active,{' '}
+                    {replaceImpact.currentArchivedAnimalCount} archived)
                     &rarr; Incoming (
-                    {countLabel(pendingRestoreInspection.inspection.animalCount, 'animal')}:{' '}
-                    {pendingRestoreInspection.inspection.activeAnimalCount} active,{' '}
-                    {pendingRestoreInspection.inspection.archivedAnimalCount} archived,{' '}
-                    {pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta === 0
+                    {countLabel(restoreInspection.animalCount, 'animal')}:{' '}
+                    {restoreInspection.activeAnimalCount} active,{' '}
+                    {restoreInspection.archivedAnimalCount} archived,{' '}
+                    {replaceImpact.netAnimalDelta === 0
                       ? 'same number of animals'
-                      : pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta > 0
-                        ? countLabel(
-                            pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta,
-                            'more animal'
-                          )
-                        : countLabel(
-                            -pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta,
-                            'fewer animal'
-                          )}
+                      : replaceImpact.netAnimalDelta > 0
+                        ? countLabel(replaceImpact.netAnimalDelta, 'more animal')
+                        : countLabel(-replaceImpact.netAnimalDelta, 'fewer animal')}
                     ).{' '}
-                    {pendingRestoreInspection.inspection.replaceImpact
-                      .currentAnimalsNotInIncoming > 0 && (
+                    {replaceImpact.currentAnimalsNotInIncoming > 0 && (
                       <strong className={HUB_CLASS_8}>
-                        {
-                          pendingRestoreInspection.inspection.replaceImpact
-                            .currentAnimalsNotInIncoming
-                        }{' '}
+                        {replaceImpact.currentAnimalsNotInIncoming}{' '}
                         existing local animals are not in this backup
                         {droppedPreview.length > 0 && !showAllDroppedAnimals
                           ? `: ${droppedPreview.join(', ')}${
@@ -842,8 +834,7 @@ export function HubImportsPanel({
                 </div>
               )}
 
-            {pendingRestoreInspection.mode === 'merge' &&
-              pendingRestoreInspection.inspection.mergeImpact && (
+            {pendingRestoreInspection.mode === 'merge' && mergeImpact && (
                 <div className="p-2.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[11px] space-y-0.5">
                   <div className={HUB_CLASS_6}>
                     Merge Impact Summary
@@ -851,28 +842,16 @@ export function HubImportsPanel({
                   <p className={HUB_CLASS_3}>
                     Will add{' '}
                     <strong className={HUB_CLASS_8}>
-                      {countLabel(
-                        pendingRestoreInspection.inspection.mergeImpact.newAnimalsToAdd,
-                        'new animal'
-                      )}
+                      {countLabel(mergeImpact.newAnimalsToAdd, 'new animal')}
                     </strong>{' '}
                     &amp;{' '}
                     <strong className={HUB_CLASS_8}>
-                      {countLabel(
-                        pendingRestoreInspection.inspection.mergeImpact.newPhotosToAdd,
-                        'new photo'
-                      )}
+                      {countLabel(mergeImpact.newPhotosToAdd, 'new photo')}
                     </strong>
                     , while matching{' '}
-                    {countLabel(
-                      pendingRestoreInspection.inspection.mergeImpact.existingAnimalsMatched,
-                      'existing animal'
-                    )}{' '}
+                    {countLabel(mergeImpact.existingAnimalsMatched, 'existing animal')}{' '}
                     and{' '}
-                    {countLabel(
-                      pendingRestoreInspection.inspection.mergeImpact.existingPhotosMatched,
-                      'photo'
-                    )}
+                    {countLabel(mergeImpact.existingPhotosMatched, 'photo')}
                     {matchedPhotoNames.length > 0 && !showAllMatchedPhotos
                       ? `: ${matchedPhotoPreview.join(', ')}${matchedPhotoRestCount > 0 ? `, and ${matchedPhotoRestCount} more` : ''}`
                       : ''}. A matched record is replaced only when the file copy is newer;

@@ -18,6 +18,23 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:21 CST — dana
+
+- Did: TAP-TARGETS-FOLLOWUP-1: raised the Include primary photo checkbox label in PreviewToolbar.tsx to 44 px with important min-height (30 -> 44 px) and the blank-template 3G/4G/5G/6G buttons in BlankTemplatePrintPreview.tsx from min-h-[28px] to min-h-[44px] (28 -> 44 px); measured in headless Chromium at 390 x 844 on production build assets/index-u5PFpGP7.js; dialog scrollWidth stayed 390; tsc, verify:a11y-targets, verify:gates and 6 suites (143 tests) PASS.
+- Ref: src/components/print-preview/PreviewToolbar.tsx, src/components/pedigree/BlankTemplatePrintPreview.tsx
+- Do not repeat: Nothing.
+### 2026-12-21 01:28 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-3: checked every remaining AskKim/staging plans/*.yaml file (the 12 left after rounds 1-2, plus the new plans/workorder-post-tag-structural-deferred.yaml) for count words against the steps listed under them; one wrong count fixed in plans/handoff-v4-post-extraction-launch-readiness.yaml X7 L18: 'every card has the four fields' to 'every card has the five fields' (the row lists app name, one-line purpose, live PWA link, source repo link and modules-used tags), staging commit 0b9cedf. No PLAN-COUNTS-TO-JOBS-1 row exists in plans/workorder-after-tag-tidy.yaml, so nothing was added there. npm run verify:plans does not exist in A3-5 package.json, skipped.
+- Ref: PLAN-COUNTS-TO-JOBS-3
+- Do not repeat: Nothing yet; this wire commit lands through the Merge Train.
+
+### 2026-12-21 01:06 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1: checked every count word in AskKim/staging plans/workorder-after-tag-tidy.yaml against the steps listed under it; every count matches the listed steps (for example four clipped Development tab subtitles, two Home Week Ahead summary lines, one state page at both widths, both WebKit rulings with Option 1, one commit button, one plain sentence for Merge and Restore, 14+7=21 lines and 5+15=20 lines on Pedigree cards, the three HubImportsPanel strings, four-month task, REMAINING items 1 and 2). No edit and no staging commit; items that list steps with no count got no count (for example START GATE, DB-TIDY-1 work steps, WEBKIT real-device recheck, CSV-IMPORT-CLICKS-1, ICS-IMPORT-FIXES-1 slices and PEDIGREE-CARD-TEXT-1 measurements).
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Nothing; no wrong count found and AskKim/staging workorder-after-tag-tidy.yaml unchanged.
+
 ### 2026-12-21 00:35 CST — dana
 
 - Did: PRINT-TOOLBAR-44-1: measured every visible PreviewToolbar button in the 4-Generation Pedigree certificate dialog and the Blank 3-Generation Pedigree Template dialog in headless Chromium at 390 x 844 on production build assets/index-DH5BirBx.js (commit 0fa94093): Close preview, Zoom out preview, 36%, Zoom in preview, Share HTML File, Save HTML File, Save PDF and Print are all 44 px; desktop Close preview is hidden at 390; no code change; closed the open item on TAP-TARGETS-44-2026-12-20.md with one dated line; verify:gates PASS.

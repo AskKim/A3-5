@@ -292,4 +292,29 @@ describe('single-animal transfer file round trip', () => {
     expect(arrived.careLogs.map((l) => l.id)).toEqual(['care-subject']);
     expect(arrived.breedings).toHaveLength(0);
   });
+
+  it('carries the real export stamps and the Rabbit species memo, not 1970 sentinels', () => {
+    const source = sourceSnapshot();
+    const subject = source.animals[0];
+    const artifact = runExternalExporter('single-animal-transfer-file', {
+      snapshot: source,
+      speciesName: 'Rabbit',
+      animalId: subject.id,
+    });
+    const raw = JSON.parse(artifact.content) as {
+      exportedAtIsoUtc: string;
+      settings: { updatedAt: string };
+      speciesProfiles: Array<{ name: string; memoText: string; memoUpdatedAt: string; updatedAt: string }>;
+    };
+    const sourceRabbit = source.speciesProfiles.find((sp) => sp.name === 'Rabbit')!;
+
+    expect(artifact.content).not.toContain('1970-01-01T00:00:00.000Z');
+    expect(raw.exportedAtIsoUtc).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(raw.settings.updatedAt).toBe(source.settings.updatedAt);
+
+    const rabbit = raw.speciesProfiles.find((sp) => sp.name === 'Rabbit');
+    expect(rabbit?.memoText).toBe('Source species memo');
+    expect(rabbit?.memoUpdatedAt).toBe(sourceRabbit.memoUpdatedAt);
+    expect(rabbit?.updatedAt).toBe(sourceRabbit.updatedAt);
+  });
 });
