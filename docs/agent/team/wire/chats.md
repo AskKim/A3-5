@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:30 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: Idle work shape 5 every error message a keeper can reach: built app walked at 390x844 (sample-data warning on Add Rabbit, empty-name alert, no-breed confirm) and current source read; landed docs/agent/state/ERROR-WORDS-2026-12-21.md with 102 keeper message families (66 plain sentence with a way out, 36 dead ends, 36 unchanged) each with screen, trigger and file; worst three named on the page; no app code or copy changed.
+- Ref: Landing docs/agent/state/ERROR-WORDS-2026-12-21.md plus index rows, live-docs line and wire entry through the Merge Train; no code change.
+- Do not repeat: Merge Train landing; nothing else.
+- Chat: freebuff/34633767ad918e1ce28feee4
+
 ### 2026-12-21 01:17 CST — chats (chat: idle-shape-24-foreign-backup)
 
 - Did: Idle-work shape 24 (old backup or file from another product): probe showed a foreign JSON/ZIP backup carrying animals or settings was accepted because the backup header never checked its format tag; added a canonical-tag check in parseWorkspaceBackupHeader and a plain keeper sentence in backupSentences; tests in schemaStampGuard.test.ts and importRestorePlainSentences.test.tsx (114 focused tests pass, tsc pass, verify:naming pass).
