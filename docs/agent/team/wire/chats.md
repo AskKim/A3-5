@@ -29,6 +29,19 @@ marker, newest first.
 - Do not repeat: sections 3 and 4 untouched; rows 11-18 not touched
 - Chat: freebuff/8810271dbeaffb28f55537c0
 
+### 2026-12-21 00:45 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: Landed HERD-BANNER-WORDS-1 on A3-5 main as merge 6f840fbb5 of queue branch 8c2912af9 (code commit 257e7065a): boot-locked src/App.tsx Herd banner labels now say 'Save a backup' and 'Remind me in 24 hours'; same behavior, same boot lock, App hash re-pinned in bootEntryLocks.ts and EXTRACTION_INVENTORY.md §0.2; verify:gates, lint and relock:boot pass; verify:android skipped because no version, manifest, bridge or gradle file changed. Stopped at 2026-12-21T06:45:46Z.
+- Ref: No ceiling, prompt or live deploy change. State page docs/agent/state/HERD-BANNER-WORDS-2026-12-21.md landed.
+- Do not repeat: Nothing.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+
+### 2026-12-21 00:36 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: Landed NEW-KEEPER-WALK-12-17-1 on A3-5 main as merge 14e512731 of queue branch b31edc354: plain Keeper words across import, Add, record, weigh, print, breeding, kindling, Home and Hub, plus Sync in ZIP README and restore hints; copy only, focused tests, tsc, knowledge:write and verify:gates pass. Claim line added on AskKim/staging at 2026-12-21T06:07:12Z; stopped at 2026-12-21T06:36:47Z.
+- Ref: No ceiling, budget, prompt or live deploy change. State page and docs rows landed.
+- Do not repeat: Nothing.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
 ### 2026-12-21 00:37 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R6 docs round: section 1 row 19 marked fixed (all eight feed-ledger files carry own PART 1 lines, feedLedgerTypes.ts and useFeedLedgerBindings.tsx now written from their contents); row 4 confirmed fixed in 601832ce9 across all ten files; section 1 count 8 groups; docs/README matched
