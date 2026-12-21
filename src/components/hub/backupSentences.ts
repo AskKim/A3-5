@@ -128,7 +128,8 @@ function describeVaultEnvelopeRefusal(fileName: string, cause: unknown): string 
  * starts with `{`. A whole backup refused for another reason — a schema this build cannot read, a
  * checksum that did not match — is not half a file, and telling a keeper that sent them to download
  * it again. When the caller passes the error, only a `SyntaxError` earns the half-a-backup sentence.
- * An older-schema refusal keeps its own reason instead of the generic unreadable sentence.
+ * An older-schema refusal keeps its own reason instead of the fallback sentence. The fallback still
+ * names what the reader could not find: no backup header or workspace records.
  */
 export function describeUnreadableBackup(
   fileName: string,
@@ -169,7 +170,7 @@ export function describeUnreadableBackup(
     startsLikeBackup && (cause === undefined || cause instanceof SyntaxError);
   return stoppedPartway
     ? `"${fileName}" is only half a backup: it starts like one and stops partway. ${NOTHING_CHANGED}`
-    : `"${fileName}" could not be read as a backup. ${NOTHING_CHANGED}`;
+    : `"${fileName}" could not be read as a backup: no backup header or workspace records were found. ${NOTHING_CHANGED}`;
 }
 
 /**
