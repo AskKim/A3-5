@@ -229,16 +229,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'soft',
         evidence: [{ path: 'android-wrapper/app/src/main/AndroidManifest.xml', contains: 'android:exported' }],
       },
-      {
-        id: 'decision-licence',
-        title: 'Settle the framework licence before extraction',
-        summary:
-          'The shared engine is AGPL-3.0-or-later today, and every adopter inherits that. Change it before strangers build on it, not after.',
-        action: 'Decide the licence the extracted engine will ship under, and record the decision with the extraction work.',
-        doneWhen: 'The extraction milestone starts with the licence already chosen.',
-        tier: 'soft',
-        evidence: [{ path: 'docs/agent/rules/ENGINE_REPO_SETUP.md', contains: 'licence' }],
-      },
+      
       {
         id: 'decision-v4-start',
         title: 'Say whether V4 work starts',
@@ -293,17 +284,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'src/components/PwaInstallBanner.tsx', contains: 'Add to Home Screen' },
         ],
       },
-      {
-        id: 'decision-browser-middle-band',
-        title: 'Confirm the out-of-date warning stays below the CSS baseline',
-        summary:
-          'On 2026-12-03 you decided to keep the warning floor where it is: Safari 15, Chrome 95, Firefox 102. A browser in the band between that floor and the CSS baseline is told it is current while some generated styles may not apply. The gate records that gap rather than closing it.',
-        action:
-          'Read the acknowledged gap in `scripts/verify-browser-floor.ts` and confirm the 2026-12-03 decision, or say the warning floors should rise to Safari 16.4, Chrome 111 and Firefox 128 — which drops the older browsers you still support into "outdated".',
-        doneWhen: 'The decision is confirmed as recorded, or replaced, and `npm run verify:browser-floor` is green.',
-        tier: 'soft',
-        evidence: [{ path: 'scripts/verify-browser-floor.ts', contains: 'keep the degraded band' }],
-      },
+      
       {
         id: 'decision-legacy-browser-session',
         title: 'Run one real old-browser session per release',
@@ -346,38 +327,8 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
         ],
       },
-      {
-        id: 'decision-lean-build-trial-gate',
-        title: 'Say what the lean build’s trial gate is',
-        summary:
-          'The pull request that adds AGENTS.md §5.5 defers the lean-build split "until Kim says the trial gate is met", and nothing in the tree says what that gate is. The deferral cannot end while the gate has no definition.',
-        action:
-          'Say what the trial gate is, or give the deferral a test the repo states in §5.5. Until then the rule names a gate no reader can find.',
-        doneWhen: 'The trial gate is defined in one place, or §5.5 no longer names one.',
-        tier: 'soft',
-        evidence: [
-          { path: 'docs/archive/agent/PR_REVIEW_27_AND_31.md', contains: 'trial gate is met' },
-          { path: 'docs/archive/agent/PR_REVIEW_27_AND_31.md', contains: 'The lean build is not in scope' },
-        ],
-      },
-      {
-        id: 'decision-w7-helper-bodies',
-        title: 'Pick the winning body for the 34 doubled helper names',
-        summary:
-          'Thirty-four helper names are defined in two files with different bodies, and the pass measured the worst of them: parseDollarsToCents is 6 lines in one file and 5 in the other, safeNonNegNumber 6 and 10, getTouchMetrics 9 and 11. Merging two different bodies changes behaviour by definition, so only you can rule.',
-        action:
-          'For each of the 34 names, say which body wins, or say the two stay apart. A ruling per budget area is enough if that is easier than per name.',
-        doneWhen: 'Every doubled name has a ruling recorded, and row W7 of the plan says what it was.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-13 spaghetti-audit shape pass.',
-        evidence: [
-          {
-            path: 'docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md',
-            contains: "W7: wait on the owner's choice",
-          },
-          { path: 'src/components/JudgeNotebookScreen.tsx', contains: 'parseDollarsToCents' },
-        ],
-      },
+      
+      
       {
         id: 'decision-first-run-device-card',
         title: 'Say what a brand-new keeper reads first',
@@ -410,36 +361,8 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'src/components/pedigree/BlankTemplatePrintPreview.tsx', contains: 'generations' },
         ],
       },
-      {
-        id: 'decision-shows-delete-confirm',
-        title: 'Decide how deleting a show asks first and says what goes',
-        summary:
-          'On Shows & Events the trash icon has no visible label and no confirmation. One click deletes the show, its awards, judge notes and show-earned legs, and the only notice is “Show removed.” The 2026-12-15 keeper walk lost a BOB award, a judge and a show leg this way and was never told what the delete would take.',
-        action:
-          'Say whether deleting a show must ask for confirmation, name everything it will remove (awards, judge notes, show legs, certificates), or be undoable.',
-        doneWhen: 'The Shows list either asks and names what goes with the show, or the finding page records that one-click delete is accepted.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
-        evidence: [
-          { path: 'src/components/speciesDashboard/SpeciesShowsList.tsx', contains: 'onDeleteShow(s.id)' },
-          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-delete-confirm' },
-        ],
-      },
-      {
-        id: 'decision-shows-legs-count-rule',
-        title: 'Settle the leg count rule and the double count between Show Results and E-Legs',
-        summary:
-          'E-Legs says legs are “the highest of the imported count, show legs and logged legs”, but the store increments Animal.legsCount for a care-log leg and applies another delta for a show result leg, so the max sees an additive field. One leg dated Dec 20 with the same judge and cert, entered on a show result and logged in E-Legs, showed 2/3 legs to GC. Care-log legs also never count as judges or certificate numbers.',
-        action:
-          'Decide whether a leg logged in Show Results and via Log a leg is one leg or two, whether care-log legs count for judges, and which field/rule computes the displayed leg count; then make the store and the E-Legs sentence agree.',
-        doneWhen: 'One documented rule decides the count and both screens show the same number for one leg recorded both ways.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
-        evidence: [
-          { path: 'src/domain/showResults.ts', contains: 'const effectiveLegs = Math.max(' },
-          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-legs-count-rule' },
-        ],
-      },
+      
+      
       {
         id: 'decision-shows-gc-eligibility-and-copy',
         title: 'Settle what earns Grand Champion status and what the award words mean',
@@ -455,37 +378,8 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-gc-eligibility-and-copy' },
         ],
       },
-      {
-        id: 'decision-shows-elegs-door-and-certificate-entry',
-        title: 'Decide who owns the herd E-Legs door and whether a certificate may enter an animal in a show',
-        summary:
-          'Turning on e-legs alone left the Herd with no E-Legs button; the button used to live behind the separate hidden leg-entry stub, which was retired in 56b6e153e so e-legs owns both the screen and the button (MODULE_FIELD_HOMES.md). Separately, E-Legs Add certificate defaulted to sortedShows[0] when the animal was not entered in any show, said “slots left for this animal at this show”, and saving the photo silently added the animal to the show string (fixed in 56b6e153e).',
-        action:
-          'Confirm the Herd E-Legs button stays owned by e-legs (leg-entry is retired) and that Add certificate may pick only entered shows; both changes landed in 56b6e153e.',
-        doneWhen: 'A keeper who turns on the E-Legs module can reach it from the Herd, and the certificate form either refuses unentered shows or states the entry change.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
-        evidence: [
-          { path: 'src/components/HerdScreen.tsx', contains: 'LegEntryButton' },
-          { path: 'src/components/ELegsScreen.tsx', contains: 'Enter this animal in a show before adding a certificate.' },
-          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-elegs-door-and-certificate-entry' },
-        ],
-      },
-      {
-        id: 'decision-shows-module-routes-address',
-        title: 'Decide whether Shows and E-Legs screens should change the address bar',
-        summary:
-          'The Shows & Events screen keeps the URL /dashboard/ and E-Legs keeps /herd/, so reloading E-Legs opened the Herd and a keeper cannot bookmark either screen.',
-        action:
-          'Say whether shows and e-legs should be deep-linkable routes with their own address (or accepted as in-place screens that return to the parent on reload).',
-        doneWhen: 'The route behaviour is recorded, and if addressable, both screens survive a reload at their own address.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
-        evidence: [
-          { path: 'src/components/routes/shows.tsx', contains: "id: 'shows'" },
-          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-module-routes-address' },
-        ],
-      },
+      
+      
       {
         id: 'decision-shows-identity-field-placement',
         title: 'Decide where the ARBA registration and Grand Champion numbers belong in the animal editor',
@@ -517,54 +411,9 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'src/domain/workspaceBackupParsing.ts', contains: 'importShowName' },
         ],
       },
-      {
-        id: 'decision-herd-bulk-delete-honesty',
-        title: 'Say what bulk delete removes and that a named stub stays in Archived',
-        summary:
-          'On the Herd screen, ticking animals and pressing Delete Selected then Confirm Delete asks no question and names nothing that goes with them. After confirming, the toast says “Zed is gone for good. … Kits keep a marker.” while the same Zed with name, tattoo, breed and status still appears in Archived as a stub (DEF-DEL-INUSE). A keeper is told the animal is gone and then sees it in the Archived list.',
-        action:
-          'Decide what bulk delete does with the record stub (keep it, mark it as deleted, or remove it) and make the confirm step and the toast say what is removed and what stays in plain words.',
-        doneWhen:
-          'The confirm step, the post-delete toast and the Archived list tell the keeper the same story about a deleted animal.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
-        evidence: [
-          { path: 'src/hooks/workspaceStore/useAnimalsCrud.ts', contains: 'Kits keep a marker.' },
-          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-bulk-delete-honesty' },
-        ],
-      },
-      {
-        id: 'decision-herd-archive-restore-controls',
-        title: 'Decide when Move to Archived and Restore to Active apply to a selection',
-        summary:
-          'The Herd bulk bar shows both Move to Archived and Restore to Active in every scope. Pressing Restore to Active on an active animal says “Restored 1 animal back to Active herd.” and changes nothing. The store also skips a finished hard cull on restore without saying so, while the toast still counts it.',
-        action:
-          'Decide whether each button appears only when it can act on the ticked animals, or stays and refuses in words when it cannot; and make the store report a skipped hard cull.',
-        doneWhen:
-          'A button is either absent or honest for every ticked selection, and the toast matches what changed.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
-        evidence: [
-          { path: 'src/components/herd/HerdBulkActionBar.tsx', contains: 'Restore to Active' },
-          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-archive-restore-controls' },
-        ],
-      },
-      {
-        id: 'decision-herd-for-sale-control-owner',
-        title: 'Say where a keeper marks an animal for sale while pedigree-cards is hidden',
-        summary:
-          'Mark Available For Sale is rendered only inside the hidden pedigree-cards module, so a keeper build has no control to set forSale. The Herd toolbar and row still read forSale and render the For Sale chip, badge and catalog for imported or restored data, but a keeper cannot create that state.',
-        action:
-          'Decide whether the sale marking belongs to a staying module or screen, and what the Herd should show while the only control lives in a hidden module.',
-        doneWhen:
-          'A keeper can either mark an animal for sale on a shipping screen, or the Herd no longer offers a state a keeper cannot set.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
-        evidence: [
-          { path: 'src/components/AnimalEditorModal.tsx', contains: "isAppRouteEnabled('pedigree-cards')" },
-          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-for-sale-control-owner' },
-        ],
-      },
+      
+      
+      
       {
         id: 'decision-herd-search-copy',
         title: 'Settle the Herd search hint, field list and no-match sentence',
@@ -581,22 +430,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-search-copy' },
         ],
       },
-      {
-        id: 'decision-herd-backup-alert-above-list',
-        title: 'Decide whether the backup alert sits above the Herd list on a phone',
-        summary:
-          'On the Herd screen at 390 the “No external backup exported yet” alert with Save to Vault, Open Backups and Snooze 24h fills about 170 px above the toolbar, and the saved toast sits under it, so the first list row starts below the fold and a no-match Clear Search button starts behind the fixed bottom bar until the page is scrolled. At 1280 the first row is visible on open.',
-        action:
-          'Decide whether the backup alert stays above every screen, becomes a compact strip on phones, or moves below the Herd toolbar/list.',
-        doneWhen:
-          'A fresh keeper at 390 sees the first Herd row and the no-match Clear Search button without scrolling past the alert.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Herd screen keeper walk; the alert component belongs to the shell, not the Herd screen.',
-        evidence: [
-          { path: 'src/domain/backupStatus.ts', contains: 'No copy saved off this device yet' },
-          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-backup-alert-above-list' },
-        ],
-      },
+      
       {
         id: 'decision-reports-catalogue-hidden-modules',
         title: 'Decide whether Reports filters the catalogue by hidden modules',

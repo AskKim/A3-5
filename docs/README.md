@@ -245,6 +245,7 @@ one deletes a rule's explanation.
 - [`MODULE_KEEP_OFF.md`](./agent/state/MODULE_KEEP_OFF.md) — The keep-off list: the modules that may not quietly come back, the ruling or unproven claim behind each, and defect KOFF-1 with the check that proves it (`npm run verify:keep-off`, in the normal gates).
 - [`REMAINING_WORK.md`](./agent/state/REMAINING_WORK.md) — signpost: plans, work orders and handoffs live in `AskKim/staging` `plans/`; an open plan is claimed on the wire.
 - [`V3_TAG.md`](./agent/V3_TAG.md) — what the V3 tag means now: Kim's 2026-12-14 gate (a friend imports their own herd through CSV, uses the app a day without a dead end, gets data out and in whole; CSV in and out fully at V3), the Evans and Everbreed importers after V3 and before V4, Admin/Developer durability and Back Up Now, the device bar and the 2026-12-19 firm offline-fix tag block with Kim's one phone check not yet done, the testing to the end, and what is already proved and what is not. The tag is cut and published 2026-12-21 on `AskKim/Pedigree` `release` at `baadeb2`; rows that waited for it can start.
+- [`HUMAN-QUEUE-TIDY-1-2026-12-21.md`](./agent/state/HUMAN-QUEUE-TIDY-1-2026-12-21.md) — `HUMAN-QUEUE-TIDY-1`: owner queue tidy on fresh `origin/main`; H1 drops 12 done or no-longer-needed rows with reasons, 75 rows become 63; H2, H3 and H4 pending landing.
 
 
 
