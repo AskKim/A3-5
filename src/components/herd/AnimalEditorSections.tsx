@@ -36,7 +36,7 @@ import {
 } from '../../domain/models';
 import type { calculatePairingCoi } from '../../domain/pedigreeCalculator';
 import { getPedigreeCompletenessSummary } from '../../domain/pedigreeCalculator';
-import { SearchableParentPicker } from '../SearchableParentPicker';
+import { ParentPicker } from '../SearchableParentPicker';
 import { ModuleOwned } from '../ModuleOwned';
 
 type IdLabels = ReturnType<typeof getSpeciesIdentifierLabels>;
@@ -965,39 +965,19 @@ export function AnimalEditorLineageParents({
                 >
                   {parentLabels.sire}
                 </label>
-                {includeArchivedParents ? (
-                  <SearchableParentPicker
-                    id={`${baseId}-sire`}
-                    label={parentLabels.sire}
-                    value={sireId}
-                    candidates={sireCandidates}
-                    unknownLabel={`Unknown or outside herd ${speciesProfile.maleLabel}`}
-                    placeholder={`Search ${speciesProfile.maleLabel}s (incl. archived)...`}
-                    onChange={(id) => setSireId(id)}
-                  />
-                ) : (
-                  <select
-                    id={`${baseId}-sire`}
-                    value={sireId}
-                    onChange={(e) => setSireId(e.target.value)}
-                    className={FIELD_INPUT_CLASS}
-                  >
-                    <option value="">Unknown or outside herd {speciesProfile.maleLabel}</option>
-                    {sireId && !sireCandidates.some((c) => c.id === sireId) && (
-                      <option value={sireId}>
-                        {currentSireObj
-                          ? `[Sex Mismatch: ${currentSireObj.name} (${currentSireObj.sex}) — unlink or change parent sex]`
-                          : `[Unlisted / Missing Sire ID: ${sireId.slice(0, 8)} — select Unknown to unlink]`}
-                      </option>
-                    )}
-                    {sireCandidates.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} {c.tattoo ? `(${c.tattoo})` : ''}
-                        {isAnimalArchived(c) ? ' [Archived]' : ''}
-                      </option>
-                    ))}
-                  </select>
-                )}
+                <ParentPicker
+                  id={`${baseId}-sire`}
+                  label={parentLabels.sire}
+                  value={sireId}
+                  candidates={sireCandidates}
+                  includeArchivedParents={includeArchivedParents}
+                  unknownLabel={`Unknown or outside herd ${speciesProfile.maleLabel}`}
+                  placeholder={`Search ${speciesProfile.maleLabel}s (incl. archived)...`}
+                  emptyOptionLabel={`Unknown or outside herd ${speciesProfile.maleLabel}`}
+                  currentParent={currentSireObj}
+                  missingIdLabel="Sire"
+                  onChange={(id) => setSireId(id)}
+                />
                 {hasMismatchedCurrentSire && currentSireObj && (
                   <p className={EDITOR_ERROR_TEXT_CLASS}>
                     Warning: Linked sire &ldquo;{currentSireObj.name}&rdquo; is recorded as{' '}
@@ -1013,39 +993,19 @@ export function AnimalEditorLineageParents({
                 >
                   {parentLabels.dam}
                 </label>
-                {includeArchivedParents ? (
-                  <SearchableParentPicker
-                    id={`${baseId}-dam`}
-                    label={parentLabels.dam}
-                    value={damId}
-                    candidates={damCandidates}
-                    unknownLabel={`Unknown or outside herd ${speciesProfile.femaleLabel}`}
-                    placeholder={`Search ${speciesProfile.femaleLabel}s (incl. archived)...`}
-                    onChange={(id) => setDamId(id)}
-                  />
-                ) : (
-                  <select
-                    id={`${baseId}-dam`}
-                    value={damId}
-                    onChange={(e) => setDamId(e.target.value)}
-                    className={FIELD_INPUT_CLASS}
-                  >
-                    <option value="">Unknown or outside herd {speciesProfile.femaleLabel}</option>
-                    {damId && !damCandidates.some((c) => c.id === damId) && (
-                      <option value={damId}>
-                        {currentDamObj
-                          ? `[Sex Mismatch: ${currentDamObj.name} (${currentDamObj.sex}) — unlink or change parent sex]`
-                          : `[Unlisted / Missing Dam ID: ${damId.slice(0, 8)} — select Unknown to unlink]`}
-                      </option>
-                    )}
-                    {damCandidates.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} {c.tattoo ? `(${c.tattoo})` : ''}
-                        {isAnimalArchived(c) ? ' [Archived]' : ''}
-                      </option>
-                    ))}
-                  </select>
-                )}
+                <ParentPicker
+                  id={`${baseId}-dam`}
+                  label={parentLabels.dam}
+                  value={damId}
+                  candidates={damCandidates}
+                  includeArchivedParents={includeArchivedParents}
+                  unknownLabel={`Unknown or outside herd ${speciesProfile.femaleLabel}`}
+                  placeholder={`Search ${speciesProfile.femaleLabel}s (incl. archived)...`}
+                  emptyOptionLabel={`Unknown or outside herd ${speciesProfile.femaleLabel}`}
+                  currentParent={currentDamObj}
+                  missingIdLabel="Dam"
+                  onChange={(id) => setDamId(id)}
+                />
                 {hasMismatchedCurrentDam && currentDamObj && (
                   <p className={EDITOR_ERROR_TEXT_CLASS}>
                     Warning: Linked dam &ldquo;{currentDamObj.name}&rdquo; is recorded as{' '}
