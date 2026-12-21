@@ -181,6 +181,7 @@ body {
   place-items: center;
 }
 
+
 .header-admin-button:not(:hover),
 .header-icon-button:not(:hover) {
   border-color: var(--workspace-control-border);
@@ -837,6 +838,7 @@ body:has([data-g]) [aria-label='Settings'] {
     flex-wrap: wrap;
   }
 
+
   .shw-rc {
     padding: 0.5rem;
   }
@@ -966,8 +968,10 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .ped-t,
-  .ped-t .ped-card {
-    padding: 0.25rem;
+  .ped-t .ped-card,
+  .ap section,
+  .ap details > div {
+    padding: 4px;
   }
 
   .ped-t .ped-top {
@@ -998,7 +1002,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .ass select {
     font-size: 10px;
-    min-height: 44px;
   }
 
   .pbtn,
