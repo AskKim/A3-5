@@ -12,13 +12,13 @@
  * 100% pure TypeScript with zero browser DOM (`window`, `document`, `fetch`) or Node dependencies.
  */
 
-import { CURRENT_BACKUP_SCHEMA_VERSION, nowEpochMs } from './models';
+import {
+  CURRENT_BACKUP_SCHEMA_VERSION,
+  NEWER_DATABASE_RELOAD_SENTENCE,
+  nowEpochMs,
+} from './models';
 
 export const CURRENT_APP_VERSION = '0.1.0-alpha.3';
-
-/** Keeper sentence for a database newer than this copy; no codes and no schema numbers. */
-export const NEWER_DATABASE_RELOAD_SENTENCE =
-  'This app is behind the database on this device, so saving is stopped until you reload.';
 
 export interface VersionManifest {
   appVersion: string;

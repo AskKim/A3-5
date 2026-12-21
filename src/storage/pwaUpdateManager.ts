@@ -15,7 +15,6 @@
 import { useEffect, useState } from 'react';
 import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 import { CURRENT_BACKUP_SCHEMA_VERSION } from '../domain/models';
-import { getObservedDatabaseSchema } from './databaseSchemaStatus';
 import {
   CURRENT_APP_VERSION,
   evaluateUpgradeGate,
@@ -28,8 +27,11 @@ import {
 import { FRESH_PRECACHE_REQUEST, freshReloadNowMs, withFreshReloadMarker } from '../utils/freshShellReload';
 import { markCleanSessionExit } from './crashLogger';
 import {
+  getObservedDatabaseSchema,
+  isDatabaseReloadRequired,
   isDatabaseWritePending,
   resetDatabaseWriteStateForTests,
+  subscribeDatabaseReloadRequired,
   subscribeDatabaseWriteState,
 } from './databaseChange';
 import { getSafeLocalStorage } from './storageProbes';
@@ -178,7 +180,7 @@ function observedDatabaseSchemaParams(): {
 
 export function markPreUpgradeBackupVerified(verified: boolean): void {
   const nextDecision =
-    currentState.remoteVersion || currentState.remoteStatus
+    currentState.remoteVersion || currentState.remoteStatus || isDatabaseReloadRequired()
       ? evaluateUpgradeGate({
           currentAppVersion: CURRENT_APP_VERSION,
           currentSchemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
@@ -649,6 +651,15 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
     deferredRegisterSW = registerSWImpl;
   }
   ensureIdleWatchers();
+  const stopSchemaWatcher = subscribeDatabaseReloadRequired(() => {
+    if (isDatabaseReloadRequired()) markPreUpgradeBackupVerified(currentState.preUpgradeBackupVerified);
+  });
+  const stopLifecycle = teardownLifecycleListeners;
+  teardownLifecycleListeners = () => {
+    stopLifecycle?.();
+    stopSchemaWatcher();
+  };
+  if (isDatabaseReloadRequired()) markPreUpgradeBackupVerified(currentState.preUpgradeBackupVerified);
 }
 
 function startServiceWorker(registerSWImpl: RegisterSwFn): void {

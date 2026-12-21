@@ -155,11 +155,10 @@ import {
 } from './webSqliteSchema';
 
 import {
-  clearNewerDatabaseNotice,
   NEWER_DATABASE_RELOAD_SENTENCE,
   reportNewerDatabaseInOpenTab,
   reportObservedDatabaseUserVersion,
-} from './databaseSchemaStatus';
+} from './databaseChange';
 
 export {
   SQLITE_SCHEMA_ALTER_COLUMNS,
@@ -299,7 +298,6 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
           const reloadedVersion = readSqliteUserVersion(reloadedDb);
           reportObservedDatabaseUserVersion(reloadedVersion, SQLITE_SCHEMA_VERSION);
           if (reloadedVersion > SQLITE_SCHEMA_VERSION) {
-            this.newerSchemaNotice = NEWER_DATABASE_RELOAD_SENTENCE;
             reportNewerDatabaseInOpenTab(reloadedVersion, SQLITE_SCHEMA_VERSION);
           } else if (reloadedVersion < SQLITE_SCHEMA_VERSION) {
             applySchemaMigrations(reloadedDb);
@@ -468,7 +466,6 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     this.wipedRecoveryContext = null;
             this.corruptionRecoveryNotice = null;
         this.newerSchemaNotice = null;
-    clearNewerDatabaseNotice();
     this.ephemeralMode = false;
     let hadPrimarySqliteBytes = false;
     let primarySqliteCorruptedError: string | null = null;
@@ -592,7 +589,6 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
 
         try {
           applySchemaMigrations(this.db);
-          reportObservedDatabaseUserVersion(readSqliteUserVersion(this.db), SQLITE_SCHEMA_VERSION);
         } catch (migErr) {
           let salvagedSnapshot: WorkspaceSnapshot | null = null;
           try {
