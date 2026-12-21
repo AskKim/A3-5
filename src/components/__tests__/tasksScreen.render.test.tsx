@@ -89,6 +89,18 @@ describe('Tasks screen', () => {
     expect(screen.queryByText('Fill water bottles')).toBeNull();
   });
 
+  it('says why the Done list is empty and how to fill it', () => {
+    renderScreen({ tasks: [task({ id: 'open-1', title: 'Fill water bottles' })] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+    expect(
+      screen.getByText(
+        'No tasks are ticked off yet. Add a task above, tick it off when it is done, and it will show here.'
+      )
+    ).toBeTruthy();
+  });
+
   it('puts the shared Back to Rabbit Hub control at the top-left above the heading', () => {
     const { onBackToHub } = renderScreen();
     const back = screen.getByRole('button', { name: 'Back to Rabbit Hub' });

@@ -862,8 +862,9 @@ export function BreedingCalendarPanel({
                 </div>
                 {selectedCell.events.length === 0 ? (
                   <p className="text-xs text-[var(--workspace-muted)] italic">
-                    No {speciesProfile.name.toLowerCase()} breeding events, tasks
-                    {showsVisible ? ', or shows' : ''} scheduled on this date.
+                    No {speciesProfile.name.toLowerCase()} breeding events
+                    {showsVisible ? ', tasks, or shows' : ' or tasks'} are scheduled on this date.
+                    Pick another date, or log a pairing or add a task with a date to fill the day.
                   </p>
                 ) : (
                   <div
