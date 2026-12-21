@@ -1,0 +1,8 @@
+ID,Species,Name,Tag,Sex,Status,Archived,Active,Sold_Date,Death_Date,Birth_Date,Weight,Sire,Dam
+101,Rabbit,Bramble,BR-1,Doe,Active,false,true,,,2023-03-04,8.5,,
+101,Rabbit,Bramble,BR-1,Doe,Active,false,true,,,2023-03-04,8.5,,
+102,Rabbit,,BLANK-1,Buck,Active,,,,,2023-05-06,9.1,,
+103,Rabbit,Clover,CL-2,Doe,Active,,,,,07/08/2023,7.2,,
+104,Rabbit,Daisy,D-3,Doe,Active,,,,,2023-04-05,2000-01-01,,
+105,Rabbit,Fern,F-4,Doe,Active,,,,,2023-07-08,not a weight,,
+106,Rabbit,Hazel,H-5,Doe,Active,,,,,13/25/2023,6.8,,

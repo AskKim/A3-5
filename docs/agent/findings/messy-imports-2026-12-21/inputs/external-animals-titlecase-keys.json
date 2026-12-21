@@ -1,0 +1,60 @@
+{
+  "animals": [
+    {
+      "Name": "Bramble",
+      "Ear Tag": "BR-1",
+      "Sex": "Doe",
+      "Birth Date": "03/04/2023",
+      "Weight": 8.5
+    },
+    {
+      "Name": "Bramble",
+      "Ear Tag": "BR-1",
+      "Sex": "Doe",
+      "Birth Date": "03/04/2023",
+      "Weight": 8.5
+    },
+    {
+      "Name": "",
+      "Ear Tag": "BLANK-1",
+      "Sex": "Buck",
+      "Birth Date": "2023-05-06",
+      "Weight": 9.1
+    },
+    {
+      "Name": "Clover",
+      "Ear Tag": "CL-2",
+      "Sex": "Doe",
+      "Birth Date": "",
+      "Weight": 7.2
+    },
+    {
+      "Name": "Daisy",
+      "Ear Tag": "D-3",
+      "Sex": "Doe",
+      "Birth Date": "13/25/2023",
+      "Weight": 6.8
+    },
+    {
+      "Name": "Fern",
+      "Ear Tag": "F-4",
+      "Sex": "Doe",
+      "Birth Date": "2023-07-08",
+      "Weight": "not a weight"
+    },
+    {
+      "Name": "Hazel",
+      "Ear Tag": "H-5",
+      "Sex": "Doe",
+      "Birth Date": "08/09/2023",
+      "Weight": "2000-01-01"
+    },
+    {
+      "Name": "Ivy",
+      "Ear Tag": "I-6",
+      "Sex": "Doe",
+      "Birth Date": "2023-10-11",
+      "Weight": 5.4
+    }
+  ]
+}
