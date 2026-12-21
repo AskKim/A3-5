@@ -673,7 +673,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   /* Give flexible text columns inside wrapping rows a minimum threshold before buttons crowd/overflow */
   .flex-wrap > div.flex-1.min-w-0 {
-    flex-basis: 15rem;
     flex-basis: min(100%, 15rem);
   }
 
@@ -841,7 +840,7 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .ass {
-    padding-inline: 0.25rem;
+    padding: 0.25rem;
   }
 
   .ass > div {
@@ -850,7 +849,7 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .ass select {
     flex: 1 1 100%;
-    padding-inline: 0.25rem;
+    padding: 0;
   }
 
   .rpt-f > * {
@@ -928,21 +927,18 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .pbtn,
-  .ped-k {
-    white-space: normal;
+  .ped-k,
+  .shw-e {
     overflow-wrap: anywhere;
-    padding-inline: 0;
+    padding: 0;
   }
 
   .pbtn {
     flex-wrap: wrap;
-    justify-content: center;
   }
 
   .shw-e {
     display: block;
-    max-width: 100%;
-    overflow-wrap: anywhere;
   }
 }
 

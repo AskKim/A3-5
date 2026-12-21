@@ -89,10 +89,9 @@ describe('ActiveSpeciesSwitcher', () => {
         expect(card.className).toContain('ass');
 
         const css = fs.readFileSync('src/index.css', 'utf8');
-        expect(css).toMatch(/\.ass\s*\{[^}]*padding-inline:\s*0\.25rem/);
+        expect(css).toMatch(/\.ass\s*\{[^}]*padding:\s*0\.25rem/);
         expect(css).toMatch(/\.ass > div\s*\{[^}]*flex-wrap:\s*wrap/);
         expect(css).toMatch(/\.ass select\s*\{[^}]*flex:\s*1 1 100%/);
-        expect(css).toMatch(/\.ass select\s*\{[^}]*padding-inline:\s*0\.25rem/);
         if (width === 98) {
           expect(css).toMatch(/\.ass select\s*\{[^}]*font-size:\s*10px/);
         }

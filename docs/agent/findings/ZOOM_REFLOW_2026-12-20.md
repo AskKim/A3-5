@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-20
 **Job:** seventh job on form controls at 390 wide and 200% / 400% browser zoom: `Species` and filter selects, date inputs, search boxes and page-card controls on the finding page's four screens. Earlier jobs in the same finding fixed the app header and bottom nav, ancestor cards, report list rows, the Add animal dialog container and show card actions.
-**Base:** fresh `origin/main` `a7053e2db` (fetched from `AskKim/A3-5`; branch `freebuff/bef8eb512895b3440fb924a3`). The seventh job's tree is measured after its CSS trim at dev-preview precache `5,075,926 B` of `5,075,968 B` (base `/A3-5/`), leaving `42 B` headroom; the keeper direction (base `/`) is also under its ceiling. No ceiling, budget file, prompt, scorecard or deploy file changed.
+**Base:** fresh `origin/main` `a7053e2db` (fetched from `AskKim/A3-5`; branch `freebuff/bef8eb512895b3440fb924a3`). After merging newer `origin/main` `fa43472a9` (which grew the precache), the seventh job's tree is measured after its CSS trim at dev-preview precache `5,075,956 B` of `5,075,968 B` (base `/A3-5/`), leaving `12 B` headroom; the keeper direction (base `/`) is also under its ceiling. No ceiling, budget file, prompt, scorecard or deploy file changed.
 **Build walked:** `npm run build:audit` from this tree (`dist/` base `/`), with Shows and Reports enabled through the browser-local override `pedigree.dev.moduleStatusOverrides.v1` because the keeper build hides those two modules (`src/app/moduleHiderIds.ts`).
 
 ## PART 1 — FOR HUMANS
@@ -30,13 +30,13 @@ The job walked Pedigree, Reports and Shows at 100%, 200% and 400% in the browser
 
 ### Shared `Species` select (`ActiveSpeciesSwitcher`)
 
-Fixed at 200% and 400% with `.ass` rules in `src/index.css` (inside the existing `max-width: 24rem` and `max-width: 12rem` blocks); the 390 px width is outside those queries, so 100% is unchanged. The outer card reduces inline padding to 0.25rem, the inner row wraps (`flex-wrap: wrap`), and the select takes `flex: 1 1 100%` with 0.25rem inline padding; at 400% the select uses 10px CSS text (40px physical) so `Rabbit` fits beside the arrow.
+Fixed at 200% and 400% with `.ass` rules in `src/index.css` (inside the existing `max-width: 24rem` and `max-width: 12rem` blocks); the 390 px width is outside those queries, so 100% is unchanged. The outer card uses 0.25rem padding, the inner row wraps (`flex-wrap: wrap`), and the select takes `flex: 1 1 100%` with zero padding; at 400% the select uses 10px CSS text (40px physical) so `Rabbit` fits beside the arrow.
 
 | Zoom | Control | Box and fit |
 | --- | --- | --- |
 | 100% | `Species` select (`Rabbit`) | Unchanged: card keeps its original padding and inline row. |
-| 200% | `Species` select (`Rabbit`) | 161 × 44 px at x=17–178 inside the 195 px viewport; `Rabbit` is 51 px in 151 px content; fully readable and clickable. |
-| 400% | `Species` select (`Rabbit`) | 64 × 44 px at x=17–81 inside the 98 px viewport; `Rabbit` is 33 px in 54 px content at 10px CSS; arrow visible, readable and clickable. |
+| 200% | `Species` select (`Rabbit`) | 161 × 44 px at x=17–178 inside the 195 px viewport; `Rabbit` is 51 px in 159 px content; fully readable and clickable. |
+| 400% | `Species` select (`Rabbit`) | 64 × 44 px at x=17–81 inside the 98 px viewport; `Rabbit` is 33 px in 62 px content at 10px CSS; arrow visible, readable and clickable. |
 
 ### Pedigree screen
 
@@ -55,15 +55,15 @@ Route `/pedigree/`, default subject `Cinnamon Hollow Ember (NZR-104) — Doe`, 4
 | 200% | `♀ Copper Creek Crimson Clover (NZR-202)` offspring chip | 137 × 56 | fits and reads; unchanged at 200%. |
 | 400% | `Species` select | 64 × 44 | fixed via `.ass`; `Rabbit` fully visible at 10px CSS. |
 | 400% | `Choose a rabbit` select | 44 × 44, content 14 | native selected text still cut (only arrow/text sliver); left per rule 3 (cannot fit without shortening the name). |
-| 400% | `Export .HTM / Print PDF` | 44 × 96 | fixed: button wraps icon and text inside 44 × 96 px; no clipping. |
-| 400% | `Blank Template` | 44 × 82 | fixed: text wraps to 44 × 82 px; no clipping. |
-| 400% | `Expand Known Gen 4+ (8)` | 48 × 76 | fixed: wraps inside 48 × 76 px; no clipping. |
-| 400% | `Expand All Gen 4+` | 48 × 59.5 | fixed: wraps inside 48 × 59.5 px; no clipping. |
+| 400% | `Export .HTM / Print PDF` | 44 × 84 | fixed: button wraps icon and text inside 44 × 84 px; no clipping. |
+| 400% | `Blank Template` | 44 × 70 | fixed: text wraps to 44 × 70 px; no clipping. |
+| 400% | `Expand Known Gen 4+ (8)` | 48 × 68 | fixed: wraps inside 48 × 68 px; no clipping. |
+| 400% | `Expand All Gen 4+` | 48 × 51.5 | fixed: wraps inside 48 × 51.5 px; no clipping. |
 | 400% | `Dim Unique` | 48 × 44 | fixed: fits at 48 × 44 px; no clipping. |
-| 400% | `♀ Copper Creek Crimson Clover (NZR-202)` offspring chip | 44 × 136 | fixed: wraps inside 44 × 136 px; no clipping. |
+| 400% | `♀ Copper Creek Crimson Clover (NZR-202)` offspring chip | 44 × 128 | fixed: wraps inside 44 × 128 px; no clipping. |
 | 400% | Ancestor cards, branch buttons, subject card, header, bottom nav | earlier fixes | unchanged from the sixth-job rows; all readable and ≥44 × 44 px. |
 
-At 200% and 400% the page scroll widths are 195 and 98 (`documentElement.scrollWidth` equals viewport); page heights are 4227 and 7095 px.
+At 200% and 400% the page scroll widths are 195 and 98 (`documentElement.scrollWidth` equals viewport); page heights are 4235 and 7055 px.
 
 **Pedigree reflows cleanly?** For control boxes, yes: every control box stays inside the viewport at 200% and 400% and keeps a 44 × 44 px minimum; all page-card buttons and the offspring chip wrap and read. The subject native select still cuts its long selected name at both zooms; that copy cannot fit at 400% without shortening the label, so it is recorded and left as required.
 
@@ -92,10 +92,10 @@ Route `/?route=shows`, `Shows & Events` for Rabbit, sample herd with two shows. 
 | 400% | `Species` select (`Rabbit`) | 64 × 44 | fixed via `.ass`; readable at 10px CSS. |
 | 400% | `Add Show` | 60 × 64 | fits and reads; wrapped label. |
 | 400% | Show action buttons | 60 × 44 or 60 × 60 | fit and read; earlier fix unchanged. |
-| 400% | 5 entered-animal buttons | 44 × 100 or 44 × 132 | fixed: `display: block`, wraps inside the card with `overflow-wrap: anywhere`; no clipping. |
+| 400% | 5 entered-animal buttons | 44 × 96 or 44 × 128 | fixed: `display: block`, wraps inside the card with `overflow-wrap: anywhere`; no clipping. |
 | 400% | Header, Settings, bottom nav | earlier fixes | unchanged; each target ≥44 × 44 px, no clipping or sideways scroll. |
 
-At 200% and 400% the page scroll widths are 195 and 98; page heights are 1824 and 3563 px.
+At 200% and 400% the page scroll widths are 195 and 98; page heights are 1832 and 3551 px.
 
 **Shows reflows cleanly?** Yes for the list screen controls: 0 clipped boxes and 0 cut control labels at 200% and 400%; every control box is inside the viewport with a 44 × 44 px minimum. (The Show editor modal is not part of this finding page's list rows; see out of scope below.)
 
@@ -131,7 +131,7 @@ Route `/?route=reports`, `Reports` for Rabbit, sample herd (`Rabbit Only · 28 r
 | 400% | Catalog search box | 48 × 44 at x=25–73, content 2 | box fits; only the search icon/2 px content can show; placeholder 165 px cannot fit at 400% without shorter copy; left unchanged. |
 | 400% | 28 report list rows, header, bottom nav | earlier fixes | unchanged; rows wrap, nav in flow, no control covered at scroll top. |
 
-At 200% and 400% the page scroll widths are 195 and 98; page heights are 6188 and 10467 px.
+At 200% and 400% the page scroll widths are 195 and 98; page heights are 6196 and 10475 px.
 
 **Reports reflows cleanly?** For control boxes, yes: every filter select, date input and search box fits inside the 195 px and 98 px viewport and keeps a 44 × 44 px minimum; the header, report rows and bottom nav also fit. Native text is still constrained by copy length on the `Sex & Age Filter` select, the 400% category/date controls and the search placeholder; those are recorded limitations left without shortening labels or copy, per rule 3.
 
@@ -155,7 +155,7 @@ Route `/herd/` → `Add Rabbit` → `Keep both` in the sample-data dialog. The d
 ### Bytes and tests
 
 - **CSS additions:** `.ass` (shared Species switcher), `.rpt-f` (Reports filter strip), `.pbtn`/`.ped-k` (Pedigree page-card controls), `.shw-e` (Shows entry buttons).
-- **Bytes paid inside the job:** the merged dev-preview tree (base `/A3-5/`) is `5,075,926 B` of `5,075,968 B`, leaving `42 B`; the tree previously had `254 B` headroom, so the job's CSS/JS growth is offset by trimming its own declarations and merging duplicate media wrappers. No existing selector was removed; the freed bytes come from merging the duplicate `@media (max-width: 24rem)` and `@media (max-width: 12rem)` blocks, dropping the redundant `gap: 0.25rem` from `.ass > div`, dropping the redundant `width: 100%` from `.ass select` and `.rpt-f > *`, and sharing `.pbtn`/`.ped-k` declarations and `padding-inline: 0`. No ceiling or budget file changed.
+- **Bytes paid inside the job:** after merging newer `origin/main` `fa43472a9`, the merged dev-preview tree (base `/A3-5/`) is `5,075,956 B` of `5,075,968 B`, leaving `12 B`; the keeper tree (base `/`) is `4,714,967 B` of `4,750,336 B`, leaving `35,369 B`. The job's CSS/JS growth is paid inside this job, and the merge overage was cleared without moving the ceiling. No existing selector was removed; the freed bytes come from merging the duplicate `@media (max-width: 24rem)` and `@media (max-width: 12rem)` blocks, removing the duplicate `flex-basis: 15rem` declaration from `.flex-wrap > div.flex-1.min-w-0`, and trimming the new rules: `.ass` uniform 0.25rem padding, `.ass select` zero padding, shared `.pbtn`/`.ped-k`/`.shw-e` `overflow-wrap`/zero padding, and dropped redundant `gap`, `width`, `justify-content`, `white-space` and `max-width` declarations. No ceiling or budget file changed.
 - **Red-first tests:** added at 195 px and 98 px in `src/components/__tests__/activeSpeciesSwitcher.render.test.tsx`, `reportsJournalBench.render.test.tsx`, `pedigreeExplorer.render.test.tsx` and `showsScreen.render.test.tsx`; all four files failed before the CSS/JSX fix (8 failing assertions across 4 files) and passed after (74 tests passed). `npx tsc --noEmit` passed; focused tests, `verify:gates`, `verify:bundle-budget` both directions, `verify:wire` and `verify:landing-tree` are run before landing.
 
 ### What this look could not check / out of scope

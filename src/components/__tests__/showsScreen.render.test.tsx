@@ -209,8 +209,7 @@ describe('ShowsScreen high zoom entry buttons', () => {
 
         const css = fs.readFileSync('src/index.css', 'utf8');
         expect(css).toMatch(/\.shw-e\s*\{[^}]*display:\s*block/);
-        expect(css).toMatch(/\.shw-e\s*\{[^}]*max-width:\s*100%/);
-        expect(css).toMatch(/\.shw-e\s*\{[^}]*overflow-wrap:\s*anywhere/);
+        expect(css).toMatch(/\.pbtn,\s*\.ped-k,\s*\.shw-e\s*\{[^}]*overflow-wrap:\s*anywhere/);
       } finally {
         Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
       }

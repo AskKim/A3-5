@@ -509,8 +509,8 @@ describe('PedigreeScreen high zoom page-card controls', () => {
         expect(chip.className).toContain('ped-k');
 
         const css = fs.readFileSync('src/index.css', 'utf8');
-        expect(css).toMatch(/\.pbtn,\s*\.ped-k\s*\{[^}]*white-space:\s*normal/);
-        expect(css).toMatch(/\.pbtn,\s*\.ped-k\s*\{[^}]*overflow-wrap:\s*anywhere/);
+        expect(css).toMatch(/\.pbtn,\s*\.ped-k,\s*\.shw-e\s*\{[^}]*overflow-wrap:\s*anywhere/);
+        expect(css).toMatch(/\.pbtn,\s*\.ped-k,\s*\.shw-e\s*\{[^}]*padding:\s*0/);
         expect(css).toMatch(/\.pbtn\s*\{[^}]*flex-wrap:\s*wrap/);
       } finally {
         Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
