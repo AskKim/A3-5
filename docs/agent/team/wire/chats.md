@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:28 CST — chats (chat: shape 23 one thing two names)
+
+- Did: Shape 23 look-and-record on fresh origin/main f9faa9329, keeper build assets/index-CdSIVfuw.js at 390 x 844 plus print sheets: wrote docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-21.md with 10 keeper wording pairs, screens, which reads better, source lines and 31 screenshots; fix-first Archived (282) vs Active hides 282 retired.; no code or copy changed.
+- Ref: Findings page docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-21.md on base f9faa9329; docs only.
+- Do not repeat: No repeat needed; wording calls are the owner's.
+- Chat: shape 23 one thing two names
+
 ### 2026-12-20 22:36 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
 - Did: W1 P5 (workorder-w1-store-split): split buildSampleDataForSpecies 1,051 -> 965 lines by moving attachAncestors to module-level attachSampleAncestors with SampleAnimalParams/SampleAncestorParams/SampleAncestorDeps and shared note and id/registration suffix strings; no behaviour change. tsc 0; sampleData* + storeReplayGate 6 files / 27 tests pass; verify:bundle-budget PASS both directions (dev preview build, base `/A3-5/`: 134 entries / 4958 KiB of 4961; keeper build, base `/`: 127 entries / 4607 KiB of 4639); verify:gates PASS after npm run knowledge:write; no ceiling, budget, gate or boot lock moved. State page docs/agent/state/w1-store-split-replay-gate-2026-12-21.md updated; AskKim/staging plan updated (P5 DONE, P6 next).
