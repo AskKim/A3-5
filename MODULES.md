@@ -5,17 +5,17 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 765
+- **Total Non-Test Source Modules:** 767
 - **Reusable Framework (non-content-specific):** 89 (11.6%)
   - Engine Foundation (`src/engine/`): 49
   - Non-Content Features (`src/features/`): 23
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 676 (88.4%)
-  - Domain Engines (`src/domain/`): 176
+- **Content-Specific Modules:** 678 (88.4%)
+  - Domain Engines (`src/domain/`): 177
   - App Composition & Configs (`src/app/`): 60
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 71
+  - State Store Hook (`src/hooks/`): 72
   - UI Screens & Modals (`src/components/`): 315
   - Root Entry & Styles (`src/`): 5
 
@@ -140,9 +140,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (676)
+## 2. Content-Specific Modules (678)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (176)
+### Domain Engines & Compatibility Facades (`src/domain/`) (177)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -226,6 +226,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/importers/registry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/universalPedigreeImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/inputSanitization.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/interruptedActionNotice.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/journal.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/judgeNotebook.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/litterKitCount.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -447,7 +448,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (71)
+### Content-Specific State Controller Hook (`src/hooks/`) (72)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -470,6 +471,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/entityCrudController.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/logBreedingActionLazy.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/paintBeforeWrite.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/pendingKeeperAction.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/photoCacheBudget.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/restoreOrchestrator.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/slicePorts.ts` | Content-specific application state hook. |

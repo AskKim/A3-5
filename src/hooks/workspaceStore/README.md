@@ -36,6 +36,7 @@ store may gain a wiring call and a key, never a body.
 | --- | --- |
 | `photoCacheBudget.ts` | Per-device-tier photo cache budgets. |
 | `backupReminder.ts` | Last-export and snooze state, read from local storage. |
+| `pendingKeeperAction.ts` | The localStorage mark a save, import or ZIP backup writes before it starts, read once on boot to show the interrupted-action line. |
 | `workspaceRoutes.ts` | The `WorkspaceRoute` union and which routes sit outside a species; a leaf module so slices never import the store back. |
 
 ### Orchestration
