@@ -24,7 +24,7 @@
  * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
  * 4. Calendar Integration & Task Alarms (Destination modes, Google calendar, Automated dispatch, Alarms)
  * 5. Device Storage, Photos & Memory (Storage meter, Compression presets, OPFS auto-offload, Device tier)
- * 6. Backup, Sync, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
+ * 6. Backup, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
  */
 
 import {
