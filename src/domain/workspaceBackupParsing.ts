@@ -631,19 +631,19 @@ export function parseWorkspaceBackupAnimals(
   const duplicateIds = animals.length - byId.size;
   if (duplicateIds > 0) {
     warnings.push(
-      `${duplicateIds} record id(s) appeared more than once inside the file; the last copy of each was kept.`
+      `${duplicateIds} record id(s) appeared more than once in the file; the last copy of each was kept. Check them after restore.`
     );
   }
   if (invalidDates > 0) {
     warnings.push(
-      `${invalidDates} birth date(s) could not be read (for example 0000-00-00) and were left blank.`
+      `${invalidDates} birth date(s) could not be read and were left blank. Fill them in later.`
     );
   }
   if (shortenedNames > 0) {
-    warnings.push(`${shortenedNames} animal name(s) were too long and were shortened.`);
+    warnings.push(`${shortenedNames} long animal name(s) were shortened. Check them after restore.`);
   }
   if (unreadableWeights > 0) {
-    warnings.push(`${unreadableWeights} weight value(s) were not numbers and were set to 0.`);
+    warnings.push(`${unreadableWeights} weight(s) were not numbers and were set to 0. Type them again later.`);
   }
 
   return Array.from(byId.values());

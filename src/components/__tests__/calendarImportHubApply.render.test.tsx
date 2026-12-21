@@ -218,7 +218,7 @@ describe('calendar import through the hub', () => {
     expect(document.body.textContent).toContain('1 skipped');
     // The unknown code is reported before anything is written, so it is never dropped in silence.
     expect(document.body.textContent).toContain('ZZZ - bred Maple x Clover');
-    expect(document.body.textContent).toContain('not assigned to a species');
+    expect(document.body.textContent).toContain('has no species');
 
     fireEvent.click(screen.getByRole('button', { name: 'Create 2 pairings' }));
 

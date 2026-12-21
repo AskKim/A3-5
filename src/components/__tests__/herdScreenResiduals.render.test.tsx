@@ -333,7 +333,7 @@ describe('HerdScreen — cage-side care log', () => {
 
     expect(await screen.findByRole('alert')).toHaveProperty(
       'textContent',
-      'That date is after today.'
+      'That date is after today. Pick today or earlier.'
     );
     expect(harness.addCareLog).not.toHaveBeenCalled();
     expect((screen.getByLabelText('Entry date') as HTMLInputElement).value).toBe('2099-01-01');

@@ -199,7 +199,7 @@ describe('every refused backup file names its own reason', () => {
 
     expect(text).toContain('foreign-widgets.sqlite');
     expect(text).toMatch(/SQLite database from another program/i);
-    expect(text).toMatch(/nothing in your records were changed/i);
+    expect(text).toMatch(/nothing was changed/i);
     expect(text).not.toContain('Try that file again');
   });
 
@@ -273,8 +273,7 @@ describe('every refused backup file names its own reason', () => {
       new SyntaxError('Unexpected token')
     );
     expect(xpedx).toContain('Evans .XPEDX pedigree file, not an app backup');
-    expect(xpedx).toContain('.XPEDX reader is not built yet');
-    expect(xpedx).toContain('Nothing in your records were changed.');
+    expect(xpedx).toContain('Pick an app backup instead; nothing was changed.');
     expect(xpedx).not.toContain('Try that file again');
   });
 

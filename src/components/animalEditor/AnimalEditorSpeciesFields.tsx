@@ -137,9 +137,8 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
         >
           <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
           <span>
-            Both parents are recorded as non-Broken. A Broken animal can still come from a
-            solid-looking carrier — check the genetics before you register it. This is a warning,
-            not a block.
+            Both parents are recorded as non-Broken. Check their varieties, or change this
+            one's variety before you save.
           </span>
         </p>
       )}

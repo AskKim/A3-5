@@ -760,7 +760,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                     if (res === false) {
                                       setTaskNoticeTaskId(t.id);
                                       taskNotice.showError(
-                                        `Could not ${wasDone ? 'reopen' : 'mark'} "${displayTitle}"${wasDone ? '' : ' done'}. It was not saved.`
+                                        `Could not ${wasDone ? 'reopen' : 'mark'} "${displayTitle}"${wasDone ? '' : ' done'}; it was not saved, so try again.`
                                       );
                                       return;
                                     }
@@ -972,7 +972,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                   } else {
                                     setTaskNoticeTaskId(t.id);
                                     taskNotice.showError(
-                                      `Could not save the ${speciesProfile.birthEventLabel.toLowerCase()} for ${linkedBreeding?.damName ?? 'the dam'}. The tray is still open.`
+                                      `Could not save the ${speciesProfile.birthEventLabel.toLowerCase()} for ${linkedBreeding?.damName ?? 'the dam'}. Try again in the tray.`
                                     );
                                   }
                                 });}}
@@ -1022,7 +1022,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                     } else {
                                       setTaskNoticeTaskId(t.id);
                                       taskNotice.showError(
-                                        `Could not save the weaning for ${linkedBreeding?.damName ?? 'the dam'}. The tray is still open.`
+                                        `Could not save the weaning for ${linkedBreeding?.damName ?? 'the dam'}. Try again in the tray.`
                                       );
                                     }
                                   });

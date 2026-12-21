@@ -128,7 +128,7 @@ export function calendarImportDayIso(dateIso: string): string {
 
 /** The plain reason an entry with an unreadable date stays skipped. */
 export const CALENDAR_IMPORT_UNREADABLE_DATE_REASON =
-  'This calendar entry has a date that could not be read, so there is nothing to save.';
+  'Date could not be read, so nothing can be saved. Fix it or skip it.';
 
 /**
  * True when an entry carries a date value that is not a real calendar day (for example
@@ -636,7 +636,7 @@ export function matchCalendarEvents(params: {
           damQuery: parts.damQuery,
           status: 'species-unknown',
           skipKind: 'code-unassigned',
-          note: `Code ${parts.code} is not assigned to a species yet.`,
+          note: `Code ${parts.code} has no species. Assign one or skip it.`,
         });
         return;
       }

@@ -84,7 +84,7 @@ export function validateUploadFileSize(
   if (byteSize === 0) {
     return {
       ok: false,
-      error: `File "${safeName}" is empty (0 bytes) and cannot be imported.`,
+      error: `File "${safeName}" is empty (0 bytes). Pick another file.`,
     };
   }
   if (byteSize > maxBytes) {
@@ -112,7 +112,7 @@ export function validateSqliteFileHeader(
   if (bytes.byteLength < 100) {
     return {
       ok: false,
-      error: `File "${safeName}" is too small (${bytes.byteLength} bytes) to be a valid SQLite database.`,
+      error: `File "${safeName}" is too small (${bytes.byteLength} bytes) for a SQLite backup. Pick a full .SQLITE backup.`,
     };
   }
 

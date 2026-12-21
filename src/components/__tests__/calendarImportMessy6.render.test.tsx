@@ -31,7 +31,7 @@ const messyAnimals = [
   createEmptyAnimal({ id: 'm-tansy', name: 'Copper Creek Rabbitry Tansy', species: 'Rabbit', sex: 'Female' }),
 ];
 const UNREADABLE_DATE_REASON =
-  'This calendar entry has a date that could not be read, so there is nothing to save.';
+  'Date could not be read, so nothing can be saved. Fix it or skip it.';
 
 afterEach(cleanup);
 

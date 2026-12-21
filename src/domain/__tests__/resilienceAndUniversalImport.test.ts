@@ -339,7 +339,7 @@ describe('UniversalPedigreeImporter — heterogeneous system imports & graceful 
     expect(preview.warnings).toHaveLength(1);
     expect(preview.warnings[0]).toContain('evans-shaped-invented.XPEDX');
     expect(preview.warnings[0]).toContain('Evans .XPEDX pedigree file');
-    expect(preview.warnings[0]).toContain('.XPEDX reader is not built yet');
+    expect(preview.warnings[0]).toContain('pick a CSV or JSON file instead');
     expect(preview.warnings[0]).not.toContain('Save Excel sheets as CSV');
   });
 

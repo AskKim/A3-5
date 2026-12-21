@@ -207,11 +207,11 @@ function importJsonPedigreeEntry(
         );
       }
       if (badWeights > 0) {
-        warnings.push(`${badWeights} weight value(s) were not numbers and were set to 0.`);
+        warnings.push(`${badWeights} weight(s) were not numbers and were set to 0. Type them again later.`);
       }
       if (badDates > 0) {
         warnings.push(
-          `${badDates} birth date(s) could not be read (for example 0000-00-00) and were left blank.`
+          `${badDates} birth date(s) could not be read and were left blank. Fill them in later.`
         );
       }
       void sp;
@@ -309,7 +309,7 @@ function importCsvPedigreeEntryPass1(
       warnings.push(`In "${entry.baseName}", ${tableWarning}.`);
     }
     if (headers.length === 0 || rows.length === 0) {
-      warnings.push(`Spreadsheet "${entry.baseName}" contained no data rows.`);
+      warnings.push(`Spreadsheet "${entry.baseName}" has no rows. Pick a file with animals.`);
       return;
     }
 
@@ -514,7 +514,7 @@ function importCsvPedigreeEntryPass1(
     if (unreadableSexValues > 0) {
       const was = unreadableSexValues === 1 ? 'was' : 'were';
       warnings.push(
-        `In "${entry.baseName}", ${unreadableSexValues} sex value${unreadableSexValues === 1 ? '' : 's'} could not be read and ${was} saved as Unknown.`
+        `In "${entry.baseName}", ${unreadableSexValues} sex value${unreadableSexValues === 1 ? '' : 's'} could not be read and ${was} saved as Unknown. Set sex in Edit.`
       );
     }
   } catch {
@@ -757,8 +757,8 @@ function parseTablePedigreeFiles(
   for (const emptyFileName of emptyFileNames) {
     state.warnings.push(
       entries.length === 0
-        ? `Skipped the empty file "${emptyFileName}", and no other file was in the drop.`
-        : `Skipped the empty file "${emptyFileName}", and ${entries.length} other file${entries.length === 1 ? '' : 's'} did import.`
+        ? `Skipped the empty file "${emptyFileName}", and no other file was in the drop. Pick a file with animals.`
+        : `Skipped the empty file "${emptyFileName}", and ${entries.length} other file${entries.length === 1 ? '' : 's'} did import. Check the other files.`
     );
   }
 
@@ -777,7 +777,7 @@ function parseTablePedigreeFiles(
     const text = entry.textContent || '';
     const trimmed = text.trim();
     if (!trimmed) {
-      state.warnings.push(`Skipped empty file "${entry.baseName}".`);
+      state.warnings.push(`Skipped empty file "${entry.baseName}". Pick another file.`);
       continue;
     }
 
@@ -787,7 +787,7 @@ function parseTablePedigreeFiles(
       /<(?:html|table|tr|td)\b/i.test(trimmed.slice(0, 1200))
     ) {
       state.warnings.push(
-        `Skipped "${entry.baseName}": this importer reads spreadsheets and JSON, not .HTM/.HTML pedigree charts.`
+        `Skipped "${entry.baseName}": this importer reads spreadsheets and JSON, not .HTM/.HTML pedigree charts. Pick a CSV file.`
       );
       continue;
     }
