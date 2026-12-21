@@ -36,6 +36,7 @@ import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { cleanWorkspacePersonName } from '../../domain/models';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { PedigreePrintOptions } from '../../domain/syncAndExports';
+import { buildEffectivePedigreePrintOptions } from '../../domain/syncAndExports';
 import type { ShareablePedigreeCardOptions } from '../../domain/shareablePedigreeCard';
 import type { SpeciesMigrationOptions } from '../../domain/speciesMigration';
 import type { ThermalCageCardOptions } from '../../domain/syncAndExports/thermalCageCard';
@@ -427,17 +428,14 @@ export function HerdOverlays({
   const isShareableCard =
     Boolean(resolvedPedigreeSubject) && pedigreeDocMode === 'shareable_card';
   const woolModuleVisible = isModulePanelOn('wool');
-  const effectivePedigreeOptions: PedigreePrintOptions = {
-    ...pedigreePrintOptions,
+  const effectivePedigreeOptions: PedigreePrintOptions = buildEffectivePedigreePrintOptions(
+    pedigreePrintOptions,
     shows,
     careLogs,
-    woolHarvests: woolModuleVisible ? woolHarvests : [],
+    woolHarvests,
     woolModuleVisible,
-    ancestorPhotosByAnimalId:
-      pedigreePrintOptions.layoutPreset === 'family_portrait'
-        ? familyPortraitPhotosByAnimalId
-        : undefined,
-  };
+    familyPortraitPhotosByAnimalId
+  );
   const showcaseSnapshot: WorkspaceSnapshot | null = previewDoc.isShowcase
     ? {
         ...snapshot,

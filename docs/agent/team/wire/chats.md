@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Docs-only R6 page update; no code changed this round.
 - Do not repeat: Nothing.
 - Chat: freebuff/8810271dbeaffb28f55537c0
+### 2026-12-20 21:38 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Effective pedigree print options helper in syncExportBuilders; HerdOverlays and PedigreeLinkParentDialog call it
+- Ref: syncExportBuilders, HerdOverlays, PedigreeLinkParentDialog
+- Do not repeat: Nothing waits
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
 
 ### 2026-12-20 21:32 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
