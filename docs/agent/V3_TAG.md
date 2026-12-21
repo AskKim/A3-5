@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Dev — What the V3 Tag Means Now
 
-**Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-19
+**Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-21
 
 ## PART 1 — FOR HUMANS
 
@@ -61,7 +61,7 @@ Settings after a failed refresh. It adds no new backup format. Import/restore wa
 The boot ceilings stay unchanged: 1,213 KiB keeper, and 1,217 KiB dev preview (the same 1,213 KiB
 plus the recorded 4 KiB allowance in `scripts/lib/chunk-budget-dev-preview.ts`). Back Up Now raised
 only the dev-preview precache ceiling, by the measured +4 KiB from 4,935 to 4,939 KiB, with the ruling
-recorded in both build blocks; later landings have taken that ceiling to 4,955 KiB in
+recorded in both build blocks; later landings have taken that ceiling to 4,957 KiB in
 `scripts/chunk-budget.json`. The keeper precache ceiling stays 4,639 KiB. The plan row D1 of
 `AskKim/staging/plans/workorder-durable-backup-now-1.yaml` is DONE; D2 waits after the tag. Kim's note
 that the future Admin installer-builds page may link the rescue entry and the backup is recorded, not
@@ -117,13 +117,17 @@ plus the destructive tests and the database tests. *Kim's word.*
   [`ONE_OWNER_STORE.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/ONE_OWNER_STORE.md); no `npm run` command prints the figures yet, and
   that row is still owed.
 
-- **Closed in the animal editor, open for a one-click save.** Two tabs editing the same animal in the
+- **Closed in the animal editor and for one-click saves.** Two tabs editing the same animal in the
   editor no longer keep the later save in silence: the second save stops on a field typed in both,
   the keeper is told in one sentence, and a **Reload This Animal** button brings in the newer record
   with the typed entries still on screen. *Code, checks and [`TWO_TABS.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/TWO_TABS.md).*
-  A one-click animal save from a stale tab is still unguarded; the page gives the measured bundle
-  ceiling that blocks it and the next step. The proof is two tabs in a Node test, not two real
-  browser windows.
+  A one-click animal save from a stale tab is also guarded: the copy this tab had on screen is the
+  merge base, a field only the other tab changed is kept, and a field changed in both writes nothing
+  and shows `Not saved: another tab changed this record. Reload the page to retry.` *Fix commit
+  `ccf92ccb7`; tests `keeps the first tab’s edit when the second tab saves a whole record in one
+  click` and `refuses a one-click save that would overwrite the same field, and says so` in
+  `src/hooks/__tests__/twoTabsSameAnimal.test.ts`.* The proof is two tabs in a Node test, not two
+  real browser windows.
 
 - **Landed.** The full-storage message now says "This app's storage in this browser is full." and then
   gives the way out: free some space, or export a backup first. *Team history; the sentence is in
@@ -132,7 +136,10 @@ plus the destructive tests and the database tests. *Kim's word.*
 - **Landed on 2026-12-19.** The three full-storage fixes from the offline and near-full-storage walk:
   the animal editor's save-failure alert has its own **Open Recovery & Backups** button, the editor
   alert and the backup error alert scroll into view, and the ZIP fallback names **Timestamped Full
-  Backup (.JSON)**. The minor console-only `FULL-STORAGE-CRASHLOG-1` stays open. *`AskKim/buffy`
+  Backup (.JSON)**. The minor `FULL-STORAGE-CRASHLOG-1` is fixed by `203202da8`: when a full browser
+  store blocks the IndexedDB diagnostic write, one plain line names the lost entry in the crash log
+  the keeper can read. *Test `names a full-store history loss in the crash log the keeper can read` in
+  `src/storage/__tests__/crashLoggerSelfReporting.test.ts`; `AskKim/buffy`
   `agent/archive/findings/OFFLINE_AND_FULL_STORAGE_WALK_2026-12-19.md`; fix commit `d7c68fc85`.*
 
 - **Proved, wording settled.** The save-failure warning now shows wherever the keeper is scrolled.
