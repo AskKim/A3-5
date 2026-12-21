@@ -730,14 +730,7 @@ export function normalizeFlexibleDateIso(raw: string | undefined): string {
       // Bea's rule, 2026-12-21: a dot date with both parts 12 or under is left blank and reported, never guessed.
       // Dot-notation (DD.MM.YYYY) defaults European day-first unless middle > 12; slash defaults US unless first > 12
       const isDotStyle = s.includes('.');
-      if (
-        isDotStyle &&
-        /^\d{4}$/.test(p3) &&
-        Number(p1) >= 1 &&
-        Number(p1) <= 12 &&
-        Number(p2) >= 1 &&
-        Number(p2) <= 12
-      ) {
+      if (isUnsettledDotDate(s)) {
         return '';
       }
       if (isDotStyle && day <= 12 && month <= 31 && Number(p2) <= 12 && Number(p1) > 12) {
@@ -768,6 +761,18 @@ export function normalizeFlexibleDateIso(raw: string | undefined): string {
   }
 
   return '';
+}
+
+/**
+ * True when a dot date has both first and second parts 12 or under and a four-digit year. Such a
+ * date is left blank and reported as a date the file does not settle, never guessed.
+ */
+export function isUnsettledDotDate(raw: string | undefined): boolean {
+  const match = (raw || '').trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s.*)?$/);
+  if (!match) return false;
+  const first = Number(match[1]);
+  const second = Number(match[2]);
+  return first >= 1 && first <= 12 && second >= 1 && second <= 12;
 }
 
 /**
