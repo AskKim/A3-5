@@ -96,6 +96,12 @@ marker, newest first.
 - Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md
 - Do not repeat: nothing
 - Chat: freebuff/8810271dbeaffb28f55537c0
+### 2026-12-21 03:39 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Fixed R8 section 1 row 26: pedigreeBridge.ts now imports toUint8Array from engine/binaryEncoding.ts and the local copy is deleted; row 12 stopped with a note because importing NATIVE_OAUTH_REDIRECT_URI into cloudAppFolderSync.ts rebuilds the pedigreeAppWiring <-> storage-sqlite <-> storage-sync chunk cycle and grouping nativeOAuth into a shared chunk adds a static edge or grows the dev entry chunk past its ceiling; section 1 count now 27 groups (2 gone, 27 stand)
+- Ref: Rows 12 and 26 checked as asked; row 26 duplicate removed with no behavior change and public exports unchanged; row 12 copies are equal but left alone on the bundle/chunk constraint; findings page and docs/README count updated; gates and focused tests pass
+- Do not repeat: Row 12 needs a safe engine-shared home outside the chunk cycle; full npm test result follows
+- Chat: freebuff/4bad12444441a81329a86e9e
 
 ### 2026-12-21 02:59 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
