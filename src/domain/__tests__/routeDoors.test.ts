@@ -27,10 +27,11 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { createElement, Suspense } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HIDDEN_MODULE_IDS, SHELL_ROUTE_IDS, isRouteVisibleWithHidden } from '../../app/moduleHiderIds';
 import { herdRoute } from '../../components/routes/herd';
+import { PrimaryNav } from '../../components/PrimaryNav';
 import type { RouteRenderContext } from '../../components/routes/types';
 import { buildHerdStoreStub } from '../../components/__tests__/support/herdStoreStub';
 import { activeDataFrom } from '../../components/__tests__/activeSpeciesDataFixture';
@@ -77,7 +78,8 @@ const ROUTE_DOORS: Readonly<Record<string, Door>> = {
     file: 'src/components/PrimaryNav.tsx',
     needle: 'ROUTES.dashboard',
   },
-  herd: { control: 'Herd nav item', file: 'src/components/PrimaryNav.tsx', needle: 'ROUTES.herd' },
+  // Rendered check below: `ROUTES.herd` stays in the item list even if the Herd link is hidden.
+  herd: { control: 'Herd nav item', file: 'src/components/PrimaryNav.tsx' },
   breeding: {
     control: 'Breeding nav item',
     file: 'src/components/PrimaryNav.tsx',
@@ -265,5 +267,13 @@ describe('route doors', () => {
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Bench' }, { timeout: 10_000 }));
     expect(navigate).toHaveBeenCalledWith('bench');
+  });
+
+  it('opens Herd from the rendered Herd link in the primary navigation', () => {
+    const onNavigate = vi.fn();
+    render(createElement(PrimaryNav, { route: 'home', onNavigate }));
+    const nav = screen.getByRole('navigation', { name: 'Primary Navigation' });
+    fireEvent.click(within(nav).getByRole('link', { name: 'Herd' }));
+    expect(onNavigate).toHaveBeenCalledWith('herd');
   });
 });
