@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 16:17 CST — dana
+
+- Did: IMPORTER-PANEL-FLUSH-1: the externalImporterPanel 'reads in keeper order' test failed because it read the receipt right after onCommitImport resolved, before React flushed setImportReceipt in handleCommit. Fix: await waitFor(() => screen.getByRole('status', { name: /Import receipt/i })) before reading the receipt, in that test and the adjacent refused-row test which had the identical race. Test-side only; no assertion or app code changed. tsc 0, single file 12/12, full run 9847 pass / 0 fail / 1 skip (was 9846/1/1).
+- Ref: landed
+- Do not repeat: none
+
 ### 2026-12-21 15:52 CST — dana
 
 - Did: T3-POINTER-SENTENCE-1: the measured-limits pointer on the Tier 2 device text. Option 3 landed, "Measured limits: see the device ladder.", because the ladder table (CapabilityMatrix) renders only on DevelopmentScreen and not below the Tier 2 text on Home, Settings or Getting Started. One sentence added to Tier 2 workloadProfile in src/domain/deviceCapability.ts; red-first test, 13 to 14. Code d773a3f80, merge 08aa1913.
