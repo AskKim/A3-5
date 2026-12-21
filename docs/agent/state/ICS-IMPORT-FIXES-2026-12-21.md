@@ -36,8 +36,8 @@ Four things a keeper can see changed, and two parts of the row did not land.
 
 - **ICS-RT-10 (speed the clear loop):** both `TasksScreen.tsx` and `CalendarImportModal.tsx` clear by calling `onDeleteTask` per task; each call runs `deleteEntityRecord` with its own outbox op and reload. Next step: expose a bulk `deleteTasks(ids)` (one `enqueueStoreMutation`, one `adapter.deleteTasksBatch(ids)`, one reload) and pass it to both confirm blocks. **Landed in part 2.**
 - **ICS-RT-11 (skip already-imported ICS breedings):** `resolveCalendarImportPlan` only dedupes inside one import (`seenPairings`, `CALENDAR_IMPORT_DUPLICATE_REASON`). A cross-import skip needs a matching key against existing `breedings` (same species + sire/dam ids or names + bred date?). The findings page asks Kim how repeated events should be recognised.
-- **ICS-RT-12 (skip duplicate own-CSV rows):** the own-CSV importer matches only 15 of 106 exported rows because blank tattoo and birth date are part of the match; names repeat (35 unique names over 106 rows; `B478` ×24). Matching rule is Kim's choice (`ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17.md` → Needs from Kim item 5).
-- Other `Keep tasks` buttons in `CalendarImportModal.tsx:724` and `SpeciesHubBlocks.tsx:623` were not renamed because the row names `TasksScreen.tsx:449-464` only.
+- **ICS-RT-12 (skip duplicate own-CSV rows):** the own-CSV importer matches only 15 of 106 exported rows because blank tattoo and birth date are part of the match; names repeat (35 unique names over 106 rows; `B478` ×24). Matching rule is Kim's choice (`AskKim/buffy` `agent/archive/findings/ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17.md` → Needs from Kim item 5).
+- Other `Keep tasks` buttons in `CalendarImportModal.tsx:791` and `SpeciesHubBlocks.tsx:623` were not renamed because the row names `TasksScreen.tsx:449-472` only.
 
 ### Dev preview precache re-record
 
