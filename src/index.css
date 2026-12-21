@@ -795,6 +795,7 @@ body:has([data-g]) [aria-label='Settings'] {
   .ass select {
     flex: 1 1 100%;
     padding: 0;
+    min-height: 44px;
   }
 
   .rpt-f > * {
@@ -862,6 +863,22 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .shw-r3 {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Print preview and certificate lightbox: keep tap targets at 44 px and let the toolbar wrap at high zoom. */
+  .print-preview-panel button,
+  .print-preview-panel label,
+  .print-preview-panel a {
+    min-height: 44px;
+  }
+
+  .print-preview-panel button {
+    white-space: normal;
+  }
+
+  .cert-lb button {
+    min-height: 44px;
+    min-width: 44px;
   }
 }
 
@@ -936,6 +953,7 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .ass select {
     font-size: 10px;
+    min-height: 44px;
   }
 
   .pbtn,
