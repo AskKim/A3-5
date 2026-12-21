@@ -387,6 +387,24 @@ function snapshotWithAnimals(...ids: string[]): WorkspaceSnapshot {
 }
 
 describe('WebSqliteAdapter internals under a failing edge', () => {
+  it('skips the save and shows one quiet follower line while the backing store is read-only', async () => {
+    installInMemoryIdb();
+    const notice = 'Another tab is saving. This tab is read-only for now.';
+    const noteFollowerSave = vi.fn();
+    const vault = Object.assign(new FakeVault(), {
+      isFollower: () => true,
+      getFollowerNotice: () => notice,
+      noteFollowerSave,
+    });
+    const adapter = new WebSqliteAdapter('s2-follower-backing', vault);
+
+    const snapshot = await adapter.initialize({ allowSeedFresh: true });
+    expect(noteFollowerSave).not.toHaveBeenCalled();
+
+    await expect(adapter.replaceSnapshot(snapshotWithAnimals('follower-1'))).resolves.toBeUndefined();
+    expect(vault.map.size).toBe(0);
+  });
+
   it('saves the database even when the temp-cache purge fails during a quota retry', async () => {
     const kv = installInMemoryIdb();
     const adapter = new WebSqliteAdapter('s1b-purge');

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 13:29 CST — chats (chat: freebuff/fe8d9cbecb3b299bb8af82e1)
+
+- Did: S2 writer lease and read-only follower: acquireWriterLease uses navigator.locks.request(lockName,{ifAvailable:true}) with the winner holding until unload and opening the OPFS SAH pool through the loader, loser returning null at once as a read-only follower and promoted on leader close, absent/rejecting Web Locks keeping today's single-tab writer path; ladder order unchanged; follower shows one quiet role=status 'Another tab is saving. This tab is read-only.' line; WebSqliteAdapter skips follower saves; CSS banner rules and a Vite proxy-asset cleanup keep keeper boot 1,242,079 B (33 B headroom), precache 127/4624 KiB and chunks 107/627/0 cycles/369 KiB unchanged, both bundle-budget directions pass.
+- Ref: State page docs/agent/state/S2-WRITER-LEASE-AND-FOLLOWER-2026-12-21.md; focused tests 54/54 and new writerLeaseFollower 5/5 pass; tsc, verify:gates, build, verify:chunks, verify:bundle-budget, preflight:lint, gen-preflight, verify:landing-tree and git diff --check pass; landing through Merge Train, merge sha to follow.
+- Do not repeat: verify:coverage has one pre-existing red test on fresh origin/main (src/native/releaseSweepFreshness.test.ts stdout JSON truncation), untouched and outside S2; no gate, ceiling, budget, prompt, release/deploy file, App.tsx, AskKim/Pedigree or storage-sync chunk group touched.
+- Chat: freebuff/fe8d9cbecb3b299bb8af82e1
+
 ### 2026-12-21 12:28 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
 
 - Did: R8 section 1 row 10 landed: removed both ForTests resource-count getters. Kept getActiveOpfsHandleCount and getTrackedActiveResourceCounts, removed their facade re-exports, repointed browserProbesArms and restrictedBrowserAndBfcache tests to the kept getters, and updated row 10 in AskKim/staging plans/workorder-r8-duplicate-rows.yaml.
