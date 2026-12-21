@@ -50,6 +50,28 @@ export interface TasksScreenProps {
   onDeleteTasks?: (taskIds: string[]) => Promise<void> | void;
 }
 
+const TIDY_REMINDER_TITLE = 'Tidy app data';
+
+function isTidyReminderTask(task: WorkspaceTask): boolean {
+  return task.title.trim().toLowerCase() === TIDY_REMINDER_TITLE.toLowerCase();
+}
+
+/** Pure `YYYY-MM-DD` month add, clamped to the last day of the target month. */
+function addFourCalendarMonths(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);
+  if (!match) return isoDate;
+  const year = Number(match[1]);
+  const monthIndex = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const total = year * 12 + monthIndex + 4;
+  const nextYear = Math.floor(total / 12);
+  const nextMonth = ((total % 12) + 12) % 12;
+  const lastDay = new Date(Date.UTC(nextYear, nextMonth + 1, 0)).getUTCDate();
+  return `${String(nextYear).padStart(4, '0')}-${String(nextMonth + 1).padStart(2, '0')}-${String(
+    Math.min(day, lastDay)
+  ).padStart(2, '0')}`;
+}
+
 const FILTERS: ReadonlyArray<{ id: TaskFilter; label: string }> = [
   { id: 'open', label: 'Open' },
   { id: 'done', label: 'Done' },
@@ -264,6 +286,34 @@ export function TasksScreen({
       }));
       setNoticeTaskId(task.id);
       actionNotice.showSuccess(`Done: ${task.title}.`);
+      // The tidy reminder is a repeating chore: finishing it schedules the next one four months
+      // out. It never runs the tidy itself, so nothing is deleted without the keeper's agreement.
+      // The rule lives in `src/domain/workspaceTidy.ts`; this tiny repeat is kept inline so the
+      // Tasks chunk does not share a new chunk with the hub's Tidy panel (chunk budget).
+      if (isTidyReminderTask(task)) {
+        const species = speciesProfile.name;
+        const hasOpen = tasks.some(
+          (row) =>
+            row.id !== task.id &&
+            !row.completed &&
+            isTidyReminderTask(row) &&
+            row.species.trim().toLowerCase() === species.trim().toLowerCase()
+        );
+        if (!hasOpen) {
+          void onSaveTask({
+            species,
+            title: TIDY_REMINDER_TITLE,
+            category: 'Care',
+            priority: 'Normal',
+            startDateIso: '',
+            dueDateIso: addFourCalendarMonths(todayIso),
+            linkedAnimalId: '',
+            linkedAnimalName: '',
+            linkedBreedingId: '',
+            completed: false,
+          });
+        }
+      }
     } catch {
       // The store action reports its own persistence failure; this local notice names the row.
       setNoticeTaskId(task.id);

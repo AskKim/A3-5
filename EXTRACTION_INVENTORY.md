@@ -14,7 +14,7 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `bdf06e5582dfe1ebd647538e9ae2600ad911953dbd5565e529c2fdc427445fe2`
+- `src/App.tsx` — SHA-256: `f40ff549dfb26660c3b61c38715364fddc6903ddaed99793258be7d9a1117eb9`
 - `index.html` — SHA-256: `a05edcb972da94c16bd7fcf19fb46777ed28b37df269d22486e252f771dc351c`
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (224 Non-Test Files: 49 in `src/engine/`, 175 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (227 Non-Test Files: 49 in `src/engine/`, 178 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -110,7 +110,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 154 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 157 files)
 - `src/domain/adminQuickAdd.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -170,6 +170,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/importers/csvDateWindow.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/csvPedigreeImporter.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/csvStarterTemplate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/importers/evans/evansReader.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/importers/evans/evansXml.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/herdBossImporter.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/herdBossNormalization.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/herdBossRunState.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -265,6 +267,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/upgradeGate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/workspaceTidy.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 ### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 1103 files)
 - `src/domain/adminQuickAdd.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -325,6 +328,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/importers/csvDateWindow.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/csvPedigreeImporter.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/csvStarterTemplate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/importers/evans/evansReader.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/importers/evans/evansXml.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/herdBossImporter.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/herdBossNormalization.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/herdBossRunState.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -420,6 +425,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/upgradeGate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/workspaceTidy.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 ### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 1069 files)
 - `src/domain/adminQuickAdd.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -480,6 +486,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/importers/csvDateWindow.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/csvPedigreeImporter.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/csvStarterTemplate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/importers/evans/evansReader.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/importers/evans/evansXml.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/herdBossImporter.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/herdBossNormalization.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/herdBossRunState.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -575,6 +583,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/upgradeGate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/workspaceTidy.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 ### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 1053 files)
 - `src/domain/adminQuickAdd.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -635,6 +644,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/importers/csvDateWindow.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/csvPedigreeImporter.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/csvStarterTemplate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/importers/evans/evansReader.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/importers/evans/evansXml.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/herdBossImporter.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/herdBossNormalization.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/herdBossRunState.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -730,6 +741,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/upgradeGate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/workspaceTidy.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 ## 2. `src/features/` File-by-File Inventory (23 Non-Test Files — All `extractable-feature`)
 
 - `src/features/index.ts` — `extractable-feature` — Features layer barrel export.

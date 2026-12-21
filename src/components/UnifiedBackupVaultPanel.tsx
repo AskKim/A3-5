@@ -38,6 +38,8 @@ import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import { ModuleBadge } from './ModuleBadgeInspector';
 
 const ROLLING_BACKUP_KIND_LABEL = 'Rolling IndexedDB Snapshot (Fallback)';
+const RESTORE_REPLACES_NOTICE =
+  'Restoring replaces all records on this device with the backup. It does not merge. A safety copy of your current workspace is saved first in Local Backups.';
 
 function restoreBackupButtonName(kindLabel: string, timestampIso: string, byteSize: number): string {
   return `Restore ${kindLabel} from ${new Date(timestampIso).toLocaleString('en-US')}, ${formatByteSizePure(byteSize)}`;
@@ -407,6 +409,9 @@ export function UnifiedBackupVaultPanel({
                 <div className="flex flex-wrap items-center gap-1.5 max-w-full">
                   {isConfirmRestore ? (
                     <>
+                      <p className="basis-full min-w-0 max-w-full break-words text-[11px] text-[var(--workspace-ink)]">
+                        {RESTORE_REPLACES_NOTICE}
+                      </p>
                       <button
                         type="button"
                         disabled={isBusy}
@@ -507,6 +512,9 @@ export function UnifiedBackupVaultPanel({
                 <div className="flex flex-wrap items-center gap-1.5 max-w-full">
                   {isConfirmRestore ? (
                     <>
+                      <p className="basis-full min-w-0 max-w-full break-words text-[11px] text-[var(--workspace-ink)]">
+                        {RESTORE_REPLACES_NOTICE}
+                      </p>
                       <button
                         type="button"
                         disabled={isBusy}

@@ -18,6 +18,36 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 09:04 CST — bea
+
+- Did: Landed EVANS-READER-1 part 1 of 2 on A3-5 main as merge 629dd75af (queue queue-1797865312881-33af9c0ba, commit 33af9c0ba): pure Evans XML reader under src/domain/importers/evans/ (evansXml.ts strict XML tree reader, evansReader.ts typed parseEvansXml and mapEvansAnimalsToImportRows into the CSV import field names with absent fields left undefined), invented-fixture tests src/domain/__tests__/evansReader.test.ts (red first: module missing; then 8/8 pass), state page docs/agent/state/EVANS-READER-1-2026-12-21.md, README and index rows, refreshed KNOWLEDGE_BASE.md, MODULES.md, EXTRACTION_INVENTORY.md and AGENT_READING_MAP.md. Parser returns header values, animals with CID key, ear number, name, registration, DOB, sex, breed, variety, weight, storage area, archived state, sire/dam keys and resolved names, plus counts for all nine sections. Refuses malformed XML, unknown sections, missing CID, unresolved SireKey and DamKey, and records with no ear number and no name; each problem names the record and what is missing. No screen, registry entry or Evans writer; no real-export claim; no AskKim/Pedigree, release.yml, deploy, gate, ceiling, budget or master prompt change. tsc, lint, focused 8 tests and verify:gates (52 gates) PASS. First queue push at 2026-12-21T14:49:26Z was quarantined on a docs/README.md edit conflict; resubmitted on fresh main 68327774f. Commit 33af9c0ba pushed at 2026-12-21T15:01:52Z; merge landed at 2026-12-21T15:02:57Z; wait 1 minute (65 seconds) after resubmission. The Evans demo file was read as format reference only and is not committed. Part 2 still needs Import/Export entry, preview, keeper confirm, Evans writer and a real-file test.
+- Ref: Commit 33af9c0ba, main tip 629dd75af; state page docs/agent/state/EVANS-READER-1-2026-12-21.md; EVANS-READER-1 part 1 only.
+- Do not repeat: Part 2 waits on a later job; nothing waits on another chat now. Quarantined failed-1797864566186-e100e27cf was this row's first attempt and can be deleted; do not claim a real Evans export imports until part 2 lands and a real file is tested.
+
+### 2026-12-21 08:30 CST — bea
+
+- Did: Removed the owner row decision-v3-tag-start-gate from src/domain/humanAttentionRegister.ts and recorded Bea's ruling in docs/agent/state/V3-TAG-START-GATE-RULED-2026-12-21.md: Pedigree release v0.1.0-alpha.3 at baadeb22 on AskKim/Pedigree, published 2026-12-21 01:27 CST, satisfies the after-tag start gate so after-tag tidy rows may start; DB-TIDY-1 still waits on Bo's read; the V3 tag call remains Kim's. Added the page to docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; regenerated KNOWLEDGE_BASE.md. Commit b8b9f9bd2 ready 2026-12-21T14:28:32Z, pushed 2026-12-21T14:28:45Z, merged 2026-12-21T14:29:54Z as e4930882f, wait 1 minute.
+- Ref: verify:human-register PASS (75 open rows, 11 hard, 64 soft); verify:live-docs PASS; audit:docs PASS; verify:gates PASS; tsc PASS; focused humanAttentionRegisterPage test 6/6 PASS; no app code, tests or other rows changed; landed on main e4930882f.
+- Do not repeat: Nothing; Bea's ruling is recorded and DB-TIDY-1 stays with Bo.
+
+### 2026-12-21 08:21 CST — bea
+
+- Did: Removed the two decided owner-queue rows (decision-bench-date-label, decision-zoom-leftovers) and applied both decisions in one landing: Bench header label Task Date is now Entry date (Add Task Task due date unchanged); Add Rabbit Weight placeholder is e.g. 10.5 or 10#5 with a wrapping helper line Enter weight like 10.5 or 10#5 (10 lb 5 oz). Updated TERMS-TWO-NAMES findings and fix state, ZOOM-CLIP-320 decision note and What still clips; regenerated KNOWLEDGE_BASE.md. Commit bc6a7458f ready 2026-12-21T14:19:46Z, pushed 2026-12-21T14:20:01Z, merged 2026-12-21T14:21:09Z as 90ecff9ec, wait 1 minute.
+- Ref: verify:human-register PASS (75 open rows, 11 hard, 64 soft, 126 evidence anchors); verify:gates PASS; tsc PASS; focused tests benchScreenFlows, animalEditor, humanAttentionRegisterPage, modelsHelpers 4 files 87 tests PASS; build PASS; targeted Add Rabbit high-zoom browser check 8/8 PASS at 1280 px 400% and 200% and Bench Entry date at 390 and 1280; landed on main 90ecff9ec.
+- Do not repeat: Nothing; Bea's two decisions are applied.
+
+### 2026-12-21 07:54 CST — bea
+
+- Did: Added two soft decision rows to the owner queue in src/domain/humanAttentionRegister.ts: decision-bench-date-label (Name the Bench date field, TERMS-BENCH-1) and decision-zoom-leftovers (Decide the two zoom leftovers at 390 px, ZOOM-CLIP-320-1), beside the other decision-* rows in the soft section; regenerated KNOWLEDGE_BASE.md; no decision made for Kim and no code, gate, ceiling, prompt or workflow changed. Commit db8c29ed9 ready and pushed 2026-12-21T13:52:59Z, merged 2026-12-21T13:54:19Z as bd12916c2, wait 1 minute.
+- Ref: verify:human-register PASS (77 open rows, 11 hard, 66 soft); verify:gates PASS; tsc PASS; focused humanAttentionRegisterPage test 6/6 PASS; landed on main bd12916c2.
+- Do not repeat: Nothing; both rows wait on Kim.
+
+### 2026-12-21 07:36 CST — bea
+
+- Did: Fixed HANDOFF-9 and HANDOFF-10 on fresh main e33a4e62c: an open animal form now refuses a stale save when another tab changes status, offloads the animal, or restores the workspace; the editor shows one reload sentence with Reload This Animal and keeps ordinary field merge. Offloaded copy stays Maple Kit · Sold and All Records stays 3; restored Willow Doe stays. State page docs/agent/state/HANDOFF-9-10-STALE-SAVE-2026-12-21.md.
+- Ref: verify:versions unaffected; focused suites 6 files 96 tests pass; npx tsc --noEmit, verify:gates, verify:landing-tree and docs checks pass; red-first tests failed before fix.
+- Do not repeat: none
+
 ### 2026-12-21 07:08 CST — bea
 
 - Did: Bumped version to 0.1.0-alpha.4 (verify:versions PASS), updated CHANGELOG/ROADMAP/live version docs, and recorded v0.1.0-alpha.3 as cut and published 2026-12-21 on AskKim/Pedigree release at baadeb2; waiting rows can start.

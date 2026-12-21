@@ -18,6 +18,73 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 09:16 CST — dana
+
+- Did: Landed LISTBOX-ONE-TAB-1 on origin/main 1b8c9d95c (commit 3de1c1bba): SearchableParentPicker option buttons now tabIndex -1; ArrowDown/ArrowUp move, Enter/Space picks. Focused test + build green; Edit animal tab count 38 (was 328).
+- Ref: Same look/text; no modal, button, route or component added; no gate/budget/ceiling touched.
+- Do not repeat: Work order moved to plans/completed/ on staging (local commit 7216bf6; push to staging failed for auth).
+### 2026-12-21 09:17 CST — dana
+
+- Did: plans: PLAN-COUNTS-TO-JOBS-1 round 2 done on AskKim/staging main (commit 724996bd4). Added proof commands and 'was' wording to screenshot and image file counts in plans/workorder-unreachable-screens.yaml (U4 row 14 screenshots and U5 row 6 screenshots, both at 028d87e66, deleted 2026-12-20 by 06946595f; also verified row and next_action row) and plans/job-13-qr-handoff-2026-12-16.md (20 image files at 66ab73187, 7 deleted by cba13e83d, 13 remain on 93d6defa8). No gate, ceiling, budget or gate-read number changed.
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Round 3 takes the remaining plan files with tree figures: handoff-v4-engine-extraction.yaml (module counts in verified), workorder-unlanded-branches-2026-12-20.yaml (screenshot and deleted-file counts), windows-installer-phase-1-checklist-2026-12-21.md (zip and MSI file counts), workorder-durable-backup-now-1.yaml (focused test file counts).
+### 2026-12-21 09:35 CST — dana
+
+- Did: LISTBOX-ONE-TAB-1: Sire and Dam lists on the Edit animal form are each one Tab stop; ArrowDown/ArrowUp move through options, Enter or Space picks. 292 option buttons left the Tab order (328 to 38). Red-first test in parentPickerCases.render.test.tsx (options tabIndex -1, input tabIndex 0, ArrowDown/ArrowUp/Enter/Space) passes; focused tests 7/7, tsc, verify:gates, build and git diff --check pass. Browser walk at 390x844 and 1280x900: 38 forward stops, Sire stop 23 then Dam stop 26, no invisible/out-of-order/lost stops, no page or console errors, scrollWidth equals innerWidth; a real Sire (Redwood Sterling N3-7) and Dam (Timberline Velvet N4-14) were picked by keyboard and stayed saved after reopen and reload. State page docs/agent/state/LISTBOX-ONE-TAB-1-2026-12-21.md. Code commit 3de1c1bba already on main; this commit adds the red-first test, state page and doc rows.
+- Ref: LISTBOX-ONE-TAB-1 landed: one Tab stop per Sire/Dam list, Arrow keys move, Enter/Space pick, 328 to 38 stops, no keeper-visible look or text change.
+- Do not repeat: Nothing waits on another chat; small-stops and listbox target-size questions from TAB-ORDER-LONGEST-FORM-1 stay with the owner.
+
+### 2026-12-21 08:50 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1 round 1: checked the tree figures and file counts in AskKim/staging plans/workorder-after-tag-tidy.yaml on a fresh AskKim/A3-5 origin/main clone 99926ce6a. Corrected one wrong row: PHASE A state tracked files 244 to 243 and Markdown pages 17 to 16 (was 242 and 15). Kept past dates with was wording and named the commit and command for every count: 1683 files on 2026-12-09 at 69f3c1b8d, 4133 on 2026-12-15 at adbbad160, 5017 tracked files and docs/agent 1925 (state 1647, findings 177) and docs/screenshots 726 on 2026-12-19 at 2a31e6e58; screenshots 0 on 2026-12-20 at 9ee721d12 and 3 now at 99926ce6a; findings 68 to 66 and Markdown pages 29 to 27 at 489a336f2. Staging commit 881308d pushed to AskKim/staging main. No gate, ceiling, budget or gate-read number changed.
+- Ref: PLAN-COUNTS-TO-JOBS-1 round 1; AskKim/staging 881308d plans/workorder-after-tag-tidy.yaml; fresh A3-5 origin/main 99926ce6a
+- Do not repeat: Do not re-walk workorder-after-tag-tidy.yaml tree counts; round 2 takes the other staging plan files and the remaining commit-stat counts in this file.
+### 2026-12-21 09:01 CST — dana
+
+- Did: Measured UNIT-SUITE-TWO-SHARD-1 on origin/main 9c7d15eb4: npm test 184.953s; npm run test:shards 281.432s (2 shards, 2 workers each). Not landed: slower.
+- Ref: Same 2 known-red failures in both shapes (9747 tests, 2 failed, 1 skipped); no check loosened.
+- Do not repeat: Row ticked in AskKim/staging with both numbers; no code landing.
+
+### 2026-12-21 08:30 CST — dana
+
+- Did: Idle shape 35 (RESTORE-OVER-WORKSPACE-1) on fresh origin/main c6f7eb05e, keeper build assets/index-DqhWli6q.js: walked three JSON backup imports onto a workspace with records at 390 x 844 (different animals, same animals changed, app file made two minutes earlier); hub Restore/Replace and Merge doors say replace-all or merge with counts and dropped-animal names before acting, left as is. Defect: Local Backups Restore confirm row showed only Confirm Restore / Cancel while replacing the whole workspace; added one plain sentence (replaces all records on this device with the backup, does not merge, safety copy saved first in Local Backups) above both OPFS and rolling confirm rows in src/components/UnifiedBackupVaultPanel.tsx; red-first test in componentsModalBacklogResiduals; 390 and 320 checks no sideways scroll, 44 px buttons, fixed build assets/index-D5yQFaCB.js. tsc, 4 test files / 145 tests, verify:a11y-targets, verify:gates, build, git diff --check all exit 0. State page docs/agent/state/RESTORE-OVER-WORKSPACE-2026-12-21.md; commit 3aaa32eb1 (quarantined merge conflict), merged origin/main, 8f42dd90b, merge 99f41a6c2, wait 78 s.
+- Ref: Three JSON backup cases say replace or merge before acting; local backup restore row now says it replaces all records, does not merge and saves a safety copy first.
+- Do not repeat: Nothing.
+### 2026-12-21 08:33 CST — dana
+
+- Did: Idle shape 12 (COUNTS-AFTER-STRESS-1): built a 390x844 stress workspace with real controls on keeper build assets/index-BUiUdIez.js (commit 47f0c30d) - 12 added rabbits (2 archived), 8 breedings, 9 care entries, 2 photos, a 20-row 15-column import in 2B (replaced 327 sample Rabbit records as previewed), 50 tasks (49 open, 1 done, 18 overdue); every count reader agreed with the backup JSON truth; 4 wording differences named (animals incl. archived, Bench active-only, Kindlings = Bred pairings, open vs all tasks, snapshot rows); Clear removed only its own 18 overdue open tasks; no code change.
+- Ref: COUNTS-AFTER-STRESS-1; docs/agent/state/COUNTS-AFTER-STRESS-2026-12-21.md
+- Do not repeat: Do not re-run this stress workspace on 47f0c30d; wording calls W1-W6 wait on the owner.
+
+### 2026-12-21 08:02 CST — dana
+
+- Did: Idle shape 6 (TAB-ORDER-LONGEST-FORM-1): walked the Edit animal / Add Rabbit dialog with Tab and Shift+Tab at 390x844 and 1280x900 on keeper build assets/index-Cns7XKCz.js (commit 3ac61009); 36 base stops, 328 total with both optional folds open (292 Sire/Dam listbox option buttons); no invisible, out-of-order, skipped, lost or off-screen stops; dialog traps focus, header and sample banner do not trap; no code changed; order notes left for the owner.
+- Ref: TAB-ORDER-LONGEST-FORM-1; docs/agent/state/TAB-ORDER-LONGEST-FORM-2026-12-21.md
+- Do not repeat: Do not re-walk this dialog on 3ac61009; Sire/Dam listbox Tab stops and small stops (Clear 29x15, birth fields 20x23) wait on the owner.
+
+### 2026-12-21 07:30 CST — dana
+
+- Did: Idle shape 11 (ONE-RECORD-END-TO-END-1): followed sample rabbit Copper Creek Crimson Clover (NZR-202) across 15 keeper screens at 390x844 on keeper build assets/index-BQc-gW9b.js (commit 59cd15ce); named 11 seams; fixed formal pedigree .HTM breed line to New Zealand — Red via formatBreedVariety (red-first test, 44/44 pass) and wrote docs/agent/state/ONE-RECORD-END-TO-END-2026-12-21.md.
+- Ref: ONE-RECORD-END-TO-END-1; docs/agent/state/ONE-RECORD-END-TO-END-2026-12-21.md
+- Do not repeat: Do not re-walk this sample record on 59cd15ce or re-fix syncExportBuilders.ts line 445; open seams in the state page need a wording call.
+### 2026-12-21 07:43 CST — dana
+
+- Did: STOOD-BACK-CHECKS-1: standing checks sweep on fresh origin/main c6f7eb05e. 52 gates + 7 CI checks + 5 slowest test files measured. 13 earn their time, 1 overlaps (verify:import-copy, 3.6 s), 45 protect nothing found. Proposed removal: verify:import-copy saves 3.6 s (same 3 tests run in the unit suite). State page docs/agent/state/STOOD-BACK-CHECKS-2026-12-21.md. Commit e425249d3, merge 6666ddf60, wait 66 s.
+- Ref: Nothing.
+- Do not repeat: none
+
+### 2026-12-21 07:24 CST — dana
+
+- Did: DEFECT-DONE-NO-CHECK-1: swept defect list (AskKim/buffy agent/FRIEND_READY_FLOOR.md) on fresh origin/main 13162b966. 44 proved, 5 done without a check (S1, S2, S4, B1, B2), 68 not marked done. State page docs/agent/state/DEFECT-DONE-NO-CHECK-2026-12-21.md. Commit f59dd0882, merge e33a4e62c, wait 65s.
+- Ref: Nothing.
+- Do not repeat: none
+
+### 2026-12-21 07:02 CST — dana
+
+- Did: EVERY-SCREEN-CLIPS-CHECK-1: checked each clip finding in docs/agent/state/EVERY-SCREEN-CLIPS-2026-12-21.md on the built keeper app at 390 x 844 (assets/index-C68nQd_P.js). Fixed already: Home All Species alert summary lines and Week Ahead title, Dashboard heading and pulse strip labels, Development tab descriptions, Animal record GC label and photo dropzone helper, Edit animal selected sire and dam chips, Settings alarm lead-time chip, Pedigree subject helper line (332 px wide, full label shown; native select still 16 px as documented). Still cut: Pedigree card names and detail lines on the phone stacked tree (4 Gen default 14 names and 14 detail lines, widest detail 224 px in 140 px, 84 px over; 5 and 8 Gen compact 7 names). Fixed in src/index.css with a max-width 40rem rule that wraps .ped-t .ped-name and .ped-t .ped-id (white-space normal, overflow visible, overflow-wrap anywhere); type sizes stay 12 px names and 11 px detail (10.5 px compact), touch targets stay 44 px, cards grow 166 x 82 to 166 x 118 at 390. At 390 no clips and scrollWidth 390; at 320 no clips, scrollWidth 320, one column cards 270 wide. Desktop 1280 canvas left unchanged (20 clipped lines). KNOWLEDGE_BASE.md regenerated. tsc 0; pedigreeExplorer.render.test.tsx 27 pass; verify:a11y-targets 0; verify:gates 0; build 0; git diff --check 0.
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
 ### 2026-12-21 06:43 CST — dana
 
 - Did: PLAN-COUNTS-REFRESH-1: counted fresh AskKim/staging main 459688e plans/ by hand. plans/ has 31 top-level files (30 plans plus README), plans/completed/ has 21 files (20 records plus README). Top-level YAML plan rows: 42 [TODO], 0 [WIP], 107 [DONE], 0 [CUT], 0 [OWNER] (open 42); completed YAML rows: 90 [DONE], 1 [CUT]. No written counts exist to drift: staging plans/README.md prints no counts, staging has no plans/REMAINING_WORK.md, A3-5 docs/agent/state/REMAINING_WORK.md is hand-written with no numbers, src/app/adminPlanRunSummary.ts is deleted, and package.json has no plans:index, plans:summary, plan-run-summary, plans:claim, plans:sync, verify:plans, verify:plan-freshness or verify:remaining-work script. No generator survives, so nothing was regenerated and no file changed.

@@ -177,6 +177,10 @@ interface ImportExportHubScreenProps {
   deleteCalendarTask?: WorkspaceStore['deleteTask'] | undefined;
   /** The store's batch task delete, so a long clear runs in one write. */
   deleteCalendarTasks?: WorkspaceStore['deleteTasks'] | undefined;
+  /** The store's task save, for the Tidy step's four-month reminder chore. */
+  saveTask?: WorkspaceStore['saveTask'] | undefined;
+  /** The store's batch task delete, for the Tidy step's old finished chores. */
+  deleteTasks?: WorkspaceStore['deleteTasks'] | undefined;
 }
 
 export function ImportExportHubScreen({
@@ -210,6 +214,8 @@ export function ImportExportHubScreen({
   writeCalendarBreeding,
   deleteCalendarTask,
   deleteCalendarTasks,
+  saveTask,
+  deleteTasks,
 }: ImportExportHubScreenProps) {
   const {
     syncConflicts: syncConflictsProp,
@@ -775,6 +781,11 @@ export function ImportExportHubScreen({
           zipExportBusy,
           onDeleteRollingBackup,
           onDownloadOpfsVaultBackup,
+          snapshot,
+          activeSpeciesName,
+          onDeleteTidyTasks: deleteTasks ?? deleteCalendarTasks,
+          onSaveTidyTask: saveTask,
+          onUpdateTidySettings: onUpdateSettings,
         }}
       />
       {/* =================================================================== */}

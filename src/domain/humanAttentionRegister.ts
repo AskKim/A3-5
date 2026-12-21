@@ -852,6 +852,45 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
+        id: 'decision-master-prompt-plan-lifecycle-line',
+        title: 'Sign or drop the held Plan Lifecycle line for the master prompt',
+        summary:
+          'A rewritten Plan Lifecycle line for prompts/master_system_prompt.md was proposed on 2026-12-20 as MASTER-PROMPT-LINE-32-1. It edits the master system prompt, so it is held off main until you sign it. Three old failed-* branches still carry the same edit; the cleanup job cannot delete them because their patch is not on main. Nothing in the master prompt changes until you answer.',
+        action:
+          'Read the proposed line in prompts/master_system_prompt.md on the branch failed-!0-fc94ce18e (same edit as on failed-!0-0458d0f22 and failed-!0-4fb8be2a1; quote the branch names in the shell) and say yes to land it or no to drop it.',
+        doneWhen:
+          'You said yes or no; the line is landed with your sign-off, or the old failed branches may be cleaned up.',
+        tier: 'soft',
+        note: 'Moved from Bo\'s task list 2026-12-21, found while triaging the failed-branch pile.',
+        evidence: [
+          {
+            path: 'prompts/master_system_prompt.md',
+            contains: '**Plan Lifecycle (Delete on Wrap-Up):**',
+          },
+          {
+            path: 'docs/agent/team/wire/bo.md',
+            contains: 'Moved two owner calls from Bo\'s task list into the human queue',
+          },
+        ],
+      },
+      {
+        id: 'decision-pedigree-branch-listing-workflow',
+        title: 'Say yes or no to a read-only Pedigree branch listing workflow',
+        summary:
+          'Of the workflow offload candidates of 2026-12-17, seven report-only jobs landed. Candidate 8, a branch listing for AskKim/Pedigree, was left for you because the home repo is live and any deletion there is your call. A listing would be read-only and would delete nothing.',
+        action:
+          'Say yes to a report-only workflow that only lists AskKim/Pedigree branches, or no to keep every workflow off the home repo.',
+        doneWhen: 'You said yes or no, and if yes the listing workflow is on main.',
+        tier: 'soft',
+        note: 'Moved from Bo\'s task list 2026-12-21; candidate 8 of the 2026-12-17 workflow offload.',
+        evidence: [
+          {
+            path: 'docs/agent/team/wire/bo.md',
+            contains: 'Moved two owner calls from Bo\'s task list into the human queue',
+          },
+        ],
+      },
+      {
         id: 'decision-offline-switch-stops-updates',
         title: 'Decide whether Manual App Offline Mode stops app updates or amends its promise',
         summary:
@@ -921,6 +960,29 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           {
             path: 'docs/agent/state/PEDIGREE-CARD-TEXT-2026-12-21.md',
             contains: "A taller card or a longer phone list is Kim's call.",
+          },
+        ],
+      },
+      {
+        id: 'decision-engine-package-name',
+        title: 'Say whether the engine package name stays `@askkim/pedigree-engine` before an npm release',
+        summary:
+          'The draft engine manifest carries `@askkim/pedigree-engine`, and `scripts/verify-framework-manifest.ts` fails on any other name. The repository names are part of creating the engine and starter repositories; the package name inside the engine repository is separate, and an npm `@askkim/...` release stays deferred and is the owner’s choice. Repo creation is covered by `settings-owner-created-repos`.',
+        action:
+          'Say whether the engine package keeps the name `@askkim/pedigree-engine`, or name the package you want. The draft manifest and the manifest gate follow your answer before any npm release.',
+        doneWhen:
+          'The engine package name is confirmed or changed in the draft manifest, and any npm release can use it.',
+        tier: 'soft',
+        note:
+          'Raised by Casey’s task list in `AskKim/buffy` `agent/per-assistant/casey/tasks.md` via Kim. `docs/agent/rules/ENGINE_REPO_SETUP.md` names the repo names as the owner’s choice and an npm release as deferred.',
+        evidence: [
+          {
+            path: 'docs/agent/rules/ENGINE_REPO_SETUP.md',
+            contains: "an npm `@askkim/...` release stays deferred and is the owner's choice.",
+          },
+          {
+            path: 'src/engine/package.framework.json',
+            contains: '"name": "@askkim/pedigree-engine"',
           },
         ],
       },
@@ -1163,6 +1225,33 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
+        id: 'device-galaxy-site-data-clear',
+        title: 'Clear site data on the Galaxy A16 and check what survives',
+        summary:
+          'A real Chrome-on-Android site-data clear has not been reproduced on the Galaxy A16. The release walk did not prove it, and the app promises recovery after the browser clears its storage: the prior-use marker outlives cleared site data and an exported backup should restore the herd.',
+        action:
+          'On the Galaxy A16 in Chrome, make a small test workspace and export a backup. In Chrome settings, clear site data for the app, reopen it, and record what the app shows. Check whether it names the cleared storage, whether any records or the marker remain, and whether importing the exported ZIP or JSON restores the records.',
+        doneWhen:
+          'The Galaxy A16 result is recorded: what the cleared app showed, what survived, and whether the exported backup restored the workspace.',
+        tier: 'soft',
+        note:
+          'Raised by Casey’s task list in `AskKim/buffy` `agent/per-assistant/casey/tasks.md` via Kim. The 2026-12-15 and 2026-12-16 release walks say a real Chrome-on-Android Clear site data was not proved. Not in the files: no Galaxy A16 site-data result page is in this tree.',
+        evidence: [
+          {
+            path: 'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
+            contains: 'Samsung Galaxy A16 with Chrome and Firefox for Android',
+          },
+          {
+            path: 'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
+            contains: 'wipe site storage, reload offline and re-import the backup',
+          },
+          {
+            path: 'src/components/WipedStorageRecoveryModal.tsx',
+            contains: 'The prior-use marker outlives cleared site data',
+          },
+        ],
+      },
+      {
         id: 'device-windows-exe-run',
         title: 'Finish the real Windows checks on the Windows shell',
         summary:
@@ -1233,6 +1322,33 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           {
             path: 'docs/agent/rules/IOS_STORAGE_ROUTING.md',
             contains: 'added to the Home Screen is exempt from the seven-day rule',
+          },
+        ],
+      },
+      {
+        id: 'device-webkit-select-keyboard-recheck',
+        title: 'Recheck WebKit selects and the on-screen keyboard on real devices',
+        summary:
+          'A desktop WebKit walk showed pale native selects with faint text, and `interactive-widget=resizes-content` gave a console warning and is ignored by Safari. The 2026-12-16 ruling left a real-device recheck for both, and Playwright WebKit is not a real Safari or iPhone result.',
+        action:
+          'On real Safari on macOS or the iPhone 15, check whether the native selects and their values in dark mode are readable. On the iPhone 15 and on Android Chrome, focus a field near the bottom of a long form and check that it stays visible when the on-screen keyboard opens. Record what you see; if something is wrong, bring the wording or fix to Bea.',
+        doneWhen:
+          'Both checks are recorded on real Safari or the iPhone 15 and on Android Chrome and iPhone Safari, with any new wording or fix handed to Bea.',
+        tier: 'soft',
+        note:
+          'Raised by Casey’s task list in `AskKim/buffy` `agent/per-assistant/casey/tasks.md` via Kim. The 2026-12-16 finding is archived in `AskKim/buffy` `agent/archive/findings/WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md`; a 2026-12-18 state page placed it in a plan row. Not in the files: the finding page itself is outside this repo.',
+        evidence: [
+          {
+            path: 'src/App.tsx',
+            contains: 'Safari ignores `interactive-widget=resizes-content`',
+          },
+          {
+            path: 'src/utils/useKeyboardInset.ts',
+            contains: 'Safari ignores that meta: the layout viewport keeps its full height',
+          },
+          {
+            path: 'docs/agent/findings/CODE_REVIEW_IMAGES_2026-12-20.md',
+            contains: 'WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md',
           },
         ],
       },

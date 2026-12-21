@@ -551,7 +551,7 @@ export function BenchScreen({
               htmlFor={`${baseId}-entry-date`}
               className="text-[11px] text-[var(--workspace-muted)] font-medium"
             >
-              Task Date
+              Entry date
             </label>
             <input
               id={`${baseId}-entry-date`}

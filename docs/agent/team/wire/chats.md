@@ -22,6 +22,40 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 08:39 CST — chats (chat: freebuff/67eca5a4f1f771531e4f304b)
+
+- Did: Landed DB-TIDY-1 on main as merge bd00d3d455b0fca9378bbad29221c8c21ea90ba6 via queue queue-1797863513256-477914e after merging fresh main. Review round added the keeper sentence Tidied chores cannot be brought back. in Confirm tidy, seen in the browser at 390x844 and 1280x900, and a drift test importing workspaceTidy for the Tasks inline title check and month-end 4-month clamp; red proof broke the inline clamp (expected 2027-02-28, got 2027-02-31) then restored it. Final focused run 31/31 tests pass, tsc 0, gates, preflight:lint, gen-preflight and verify:landing-tree pass. Keeper boot (base /) on the merged tree measured 1,242,003 B under the 1,242,112 B (1213 KiB) cap, 109 B margin; no ceiling or gate moved. State page docs/agent/state/DB-TIDY-1-2026-12-21.md updated with landed commit, final test count and new sentence; screenshots refreshed.
+- Ref: A3-5 merge bd00d3d455b0fca9378bbad29221c8c21ea90ba6; docs/wire follow-up branch freebuff/67eca5a4f1f771531e4f304b; state page docs/agent/state/DB-TIDY-1-2026-12-21.md.
+- Do not repeat: Nothing. A second read on keeper wording in the Dev Chat Box may bring one small follow-up and does not hold this landing.
+- Chat: freebuff/67eca5a4f1f771531e4f304b
+
+### 2026-12-21 08:03 CST — chats (chat: freebuff/67eca5a4f1f771531e4f304b)
+
+- Did: Built DB-TIDY-1 keeper Tidy step on a branch from fresh main b350b0ec7: Tidy card in System Backup beside backup buttons explains in plain words that it removes only finished chores older than 12 months and task reminder entries pointing to no task, keeps every animal, breeding, care log, photo, open chore, recent chore and backup, requires Confirm tidy -> Tidy now, and adds an ordinary four-month Tidy app data chore (rescheduled when completed in Tasks). Red-first tests 30/30 pass, tsc 0, verify:bundle-budget PASS both directions, keeper boot (base `/`), keeper build 1,241,418 B under 1,242,112 B cap (694 B margin), browser proof at 390x844 and 1280x900 on keeper build index-DCCP-N2K.js; tag facts recorded: v0.1.0-alpha.3 released at baadeb2 and A3-5 bump a81f5e2246, so tidy came after the release and did not ride in it.
+- Ref: Branch freebuff/67eca5a4f1f771531e4f304b; commit sha in branch; state page docs/agent/state/DB-TIDY-1-2026-12-21.md with screenshots db-tidy-1-390.png and db-tidy-1-1280.png; docs/README row added.
+- Do not repeat: Not landed or pushed. Waits for Bo's read on stored-data delete rule and Bea's read on keeper-visible Tidy words before Merge Train. TasksScreen keeps a tiny inline duplicate of the tidy title check and 4-month helper to avoid a new shared chunk; keep in sync with workspaceTidy.ts.
+- Chat: freebuff/67eca5a4f1f771531e4f304b
+### 2026-12-21 08:10 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: R6 section 1 row 14: exported one shared ParentPicker from src/components/SearchableParentPicker.tsx (the module both screens already import) and pointed PairingLoggerSection and AnimalEditorLineageParents at it; the editor keeps its unknown-id, sex-mismatch and archived options and warnings, and the breeding logger keeps its blank option, archived option and option text and gains the unknown-id and sex-mismatch options; added one test in src/components/__tests__/parentPickerCases.render.test.tsx; row 14 marked fixed in this commit, section 1 count 0 groups, docs/README matched.
+- Ref: CODE_REVIEW_R6_FEATURES_2026-12-20.md row 14; no static edge added (dev 673, keeper 627 unchanged); branch queue to land through Merge Train.
+- Do not repeat: Nothing; stay off R8 rows 23 and 25 and the alpha.4 test fix.
+- Chat: freebuff/4bad12444441a81329a86e9e
+
+### 2026-12-21 07:45 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
+
+- Did: Updated docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md so it tells the truth for this tree and both live AskKim/Pedigree copies: AskKim/Pedigree's release copy starts the live deploy on a push to main or release, while this tree and the live main copy still need Run workflow. Kept the three-copy explanation and every existing step number. Did not add the CSV blank-fields line: the preview still has no pre-commit blank-field tracking to say which matched animals have a blank field the file will fill.
+- Ref: A3-5 branch fix/after-tag-docs-csv; commit and merge shas to follow; check:doc-claims, audit:docs -- --check and git diff --check pass.
+- Do not repeat: Nothing; the CSV blank-fields line still waits on pre-commit blank-field tracking.
+- Chat: freebuff/9d193ec95c1d2791d231d2e9
+
+### 2026-12-21 07:21 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
+
+- Did: Moved Casey's human items into the owner queue: added soft rows decision-engine-package-name, device-galaxy-site-data-clear and device-webkit-select-keyboard-recheck. Cleanup-time comments already match the 17 */6 cleanup cron; repo creation is covered by settings-owner-created-repos; CSV blank-fields line, new-keeper starter-CSV defect, after-tag tidy order and HOW_TO_UPDATE live press are agent or doc work; Kim's second guidance page has no repo anchor.
+- Ref: A3-5 branch fix/human-queue-casey; commit and merge shas to follow; verify:human-register, check:doc-claims, audit:docs -- --check and git diff --check pass.
+- Do not repeat: Nothing; three new rows wait on Kim or a real device at her pace.
+- Chat: freebuff/9d193ec95c1d2791d231d2e9
+
 ### 2026-12-21 07:07 CST — chats (chat: freebuff/b39dbe5ca55d7fd22998d41f)
 
 - Did: Landed ERROR-WORDS round 2 both owner-decision sentences on main via merge 692557a31 (commit fa3e28f02), emptied the guard test ALLOWED allowlist, and added follow-up 390x844 keeper-build screenshots ew2-390-08-offload-nothing-selected.png and ew2-390-09-restore-verification-failure.png to the round 2 page with README rows updated. Offload screen shows the exact new sentence via browser map fault injection (normal UI passes one saved animal and the builder throws on zero targets); restore-verification failure shows the generic banner and vault error because the changed Restore verification failed sentence is cleared in the same tick by reportPersistenceFailure, and the screenshot used an injected post-write mismatch.
@@ -34,6 +68,12 @@ marker, newest first.
 - Ref: R8 section 1 row 25; same file only, no new module or import, static edges stay 627 keeper (base /) and 673 dev preview (base /A3-5/); no OPFS, share API, main.tsx, App.tsx, bootEntryLocks.ts, release or deploy change
 - Do not repeat: Row 25 fixed in this commit; section 1 count 19 groups (10 gone, 2 kept by decision, 17 open).
 - Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-21 07:17 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Closed R6 row 11 by decision (identical resolve copies stay; a shared home adds a static edge), folded row 13 SHA 56295eb87 and fixed R6 row 17 hub class strings: HUB_MUTED_TEXT_CLASS, HUB_SAGE_ICON_CLASS and HUB_SHRINK_ICON_CLASS exported from HubHeader.tsx and used by HubHeader, HubImportsPanel and HubBackupPanel; FIELD_LABEL_CLASS kept because BenchQuickAddModal, AnimalEditorSections and AnimalEditorModal share no UI neighbour module; edges unchanged (dev 673, keeper 627).
+- Ref: R6 row 17 commit and merge shas to follow.
+- Do not repeat: nothing.
+- Chat: freebuff/8810271dbeaffb28f55537c0
 
 ### 2026-12-21 05:39 CST — chats (chat: freebuff/6de48d30591e86f78f17a54b)
 

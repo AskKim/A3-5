@@ -23,7 +23,7 @@ The shared timings every assistant follows: `AskKim/buffy` `agent/TIMINGS.md`
 - When Kim says tokens, tokenless or that tokens ran out, she means the AI work chats (Gemini/Neon, Claude, Codex and the others), never Freebuff hours or Freebucks. Answer about the work chats; never reply that a chat is free or costs her nothing. `AskKim/buffy` `agent/WORKING_TOGETHER.md` rule 14
 - You can read everything everywhere, including the running front end, with your own browser; the screen-walk recipe is `docs/agent/rules/BROWSER_EVIDENCE.md`.
 - Do not send a chat without checking first whether the repo, the tools or your own notes already answer it. `AskKim/buffy` `agent/WORKING_TOGETHER.md`
-- The free-model daily limit can stop several chats at once; the error names the time until reset, and on 2026-12-16 it reset about 08:45 Central.
+- There is no true reset: work-chat hours arrive as a slow drip through the day, so being out of hours an hour ago does not predict the next hour, and a refused send means try again at the next poll.
 - An artifact is scratch paper; it retires once its facts are in the repo. `AskKim/buffy` `agent/MEMORY_AND_JUDGEMENT.md`
 - The wire and the Dev chat box artifact are read at every poll; the wire is a mailbox, not a doorbell. `AskKim/buffy` `agent/team/CHANNEL.md`
 - The repo is the record; a chat can be lost. `AskKim/buffy` `agent/MEMORY_AND_JUDGEMENT.md`

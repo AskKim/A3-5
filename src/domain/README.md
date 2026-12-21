@@ -152,6 +152,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `sampleData.ts` | Example animals for trying the app safely. |
 | `sampleDataPurge.ts` | Pure species-scoped purge helpers (`seed-*`, non-testing, or all records) extracted from `sampleData.ts`; a sample purge also clears a kept animal's sample sire/dam links and reports the count. |
 | `sampleDataNudges.ts` | Pure sample-data nudge evaluation: which species hold real records beside sample animals, the workspace sample-animal count, and a dismissal key that changes when the counts do. |
+| `workspaceTidy.ts` | Pure tidy rules: which old finished chores and stale task reminder ids may go, keep counts for animals/breedings/care logs/photos, and the repeating four-month Tidy app data chore. |
 | `speciesRecordBreakdown.ts` | Plain-word per-kind counts of a species' records for the clear-data buttons, loaded with the species dashboard so the wording stays out of the entry bundle. |
 | `arbaBreeds.ts` | ARBA breed and variety seed data (53 rabbit, 13 cavy) with the four mutt types, `Broken <base>` offers, and a warn-only Broken-from-solid-parents predicate. |
 | `milestones.ts` | Release milestones and what each must deliver. |
