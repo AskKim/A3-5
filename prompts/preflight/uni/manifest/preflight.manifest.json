@@ -358,7 +358,8 @@
       "verify:audit-budget": "Build-only, and it needs two builds: the all-modules bundle and the release bundle whose own total sets the ceiling. `verify:hidden-builds` runs it in `--build` form, so no preflight step pays for a second pair.",
       "verify:dev-preview-admin": "Runs as part of verify:gates on every landing, which the merge train always runs. The preflight launcher does not run it a second time because it would rebuild the dev-preview bundle for the same answer.",
       "verify:hidden-boot": "Build-only: it needs the keeper build, and it runs where landings happen — the CI build job after verify:chunks — so no preflight step pays for a second build.",
-      "verify:done-plan-paths": "Not wired into scripts/gates.json yet: it fails on today's AskKim/staging plans until the [DONE] rows naming missing paths are corrected, so it runs only by hand with --plans."
+      "verify:done-plan-paths": "Not wired into scripts/gates.json yet: it fails on today's AskKim/staging plans until the [DONE] rows naming missing paths are corrected, so it runs only by hand with --plans.",
+      "verify:claims": "Reads AskKim/staging claims/, another repository, so it is not in scripts/gates.json and no preflight step runs it; run it by hand with --dir <staging checkout>/claims."
     }
   }
 }

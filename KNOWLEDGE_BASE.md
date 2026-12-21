@@ -1203,7 +1203,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 
 
-**Verification gates (69)**
+**Verification gates (70)**
 
 | Script | Command |
 | --- | --- |
@@ -1259,6 +1259,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:live-docs` | `tsx scripts/verify-live-docs.ts` |
 | `npm run verify:poll-list` | `tsx scripts/verify-poll-list.ts` |
 | `npm run verify:done-plan-paths` | `tsx scripts/verify-done-plan-paths.ts` |
+| `npm run verify:claims` | `tsx scripts/verify-claims.ts` |
 | `npm run verify:wire` | `tsx scripts/verify-wire.ts` |
 | `npm run verify:wire-index` | `tsx scripts/verify-wire-index.ts` |
 | `npm run verify:ask` | `tsx scripts/verify-ask.ts` |
