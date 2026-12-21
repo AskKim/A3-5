@@ -14,6 +14,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DiagnosticLogEntry, DiagnosticSummary } from '../../app/ports/diagnostics';
+import { CURRENT_APP_VERSION } from '../../domain/upgradeGate';
 
 const diagnostics = vi.hoisted(() => ({
   listDiagnosticLogs: vi.fn(),
@@ -32,7 +33,6 @@ vi.mock('../../utils/webFileActions', () => files);
 
 import { RouteChunkError, RouteErrorBoundary } from '../../utils/lazyRoute';
 import '../CrashErrorBoundary';
-
 const ENTRY: DiagnosticLogEntry = {
   id: 'entry-1',
   timestampIso: '2026-12-19T06:00:00.000Z',
@@ -121,7 +121,7 @@ describe('RouteErrorBoundary report actions', () => {
     ];
     expect(txtName).toMatch(/^pedigree-route-error-.*\.txt$/);
     expect(txtMime).toBe('text/plain');
-    expect(txtContent).toContain('App Version:        0.1.0-alpha.3');
+    expect(txtContent).toContain(`App Version:        ${CURRENT_APP_VERSION}`);
     expect(txtContent).toContain('Build Stamp:        commit=abc123def · entry=index-RouteTest.js');
     assertNoWorkspaceData(txtContent);
   });
@@ -140,7 +140,7 @@ describe('RouteErrorBoundary report actions', () => {
     fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.TXT\)/ }));
     await waitFor(() => expect(files.downloadTextFile).toHaveBeenCalledTimes(1));
     const [, content] = files.downloadTextFile.mock.calls[0] as unknown as [string, string, string];
-    expect(content).toContain('App Version:        0.1.0-alpha.3');
+    expect(content).toContain(`App Version:        ${CURRENT_APP_VERSION}`);
     expect(content).toContain('Build Stamp:        commit=abc123def · entry=index-RouteTest.js');
     assertNoWorkspaceData(content);
   });
