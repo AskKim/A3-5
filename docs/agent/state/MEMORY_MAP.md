@@ -242,8 +242,8 @@ and writes it with the app's own exporter (`exportWorkspaceBackupJson`). It prin
 `[memory-map] seed backup written to /tmp/mm-seed/seed-backup.json (Active (300), 427 animals)` —
 534,143 B — and it refuses to write any other count. Run with no argument,
 `npx tsx docs/agent/memory-map/seed-backup.ts` writes `docs/agent/memory-map/seed-backup.json`
-inside the repo; pass a target path such as `/tmp/mm-seed/seed-backup.json` (as `seed.mjs` does) to
-keep it out of the tree.
+inside the repo, and that file is not tracked and does not exist in the tree: pass a target path such
+as `/tmp/mm-seed/seed-backup.json` (as `seed.mjs` does) to keep it out of the tree.
 
 **Where a real restore puts it.** Proved by one `Restore / Replace (.JSON / .ZIP)` of this same file
 through the hub on the keeper build, then reading the browser's storage through the page. Before the
