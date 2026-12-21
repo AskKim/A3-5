@@ -26,11 +26,21 @@ Deleted too. An archived animal that was not deleted still says Archived.
   Looked at the running app after delete and reload at 390×844 and 1280×900: the row reads
   `· Deleted` and `Doe · Californian — Standard · Deleted`, no horizontal overflow, no console
   errors.
-- **Row 2 — delete toast wording:** open; `describeDeletedAnimals` in
-  `src/hooks/workspaceStore/useAnimalsCrud.ts` still says `moved to Archived`.
+- **Row 2 — delete toast wording:** `describeDeletedAnimals` in
+  `src/hooks/workspaceStore/useAnimalsCrud.ts` and the delete notice in
+  `src/components/AnimalEditorModal.tsx` now say `moved to Deleted` instead of
+  `moved to Archived`. Tests: `animalsCrud.test.ts`, `animalsCrudResiduals.test.ts`,
+  `animalEditorModal.render.test.tsx`, `animalEditorModalRefusals.render.test.tsx` and
+  `animalEditor.deep.render.test.tsx` (132 passed). In the running app after a delete, the Hermes
+  toast and the modal notice both read `moved to Deleted`; after reload, the Herd row reads
+  `· Deleted` and `Deleted` with no console errors.
 
 ### Checks
 
 - Row 1 focused Vitest (`herdPanels.render.test.tsx` 7, `sqliteRowWritersCoverage.test.ts` 31,
-  `sqliteRowMappersCoverage.test.ts` 30, `webSqliteSchema.test.ts` 4) and `tsc --noEmit` passed.
-- Row 1 gates, build, landing-tree and preflight results are recorded in the run report.
+  `sqliteRowMappersCoverage.test.ts` 30, `webSqliteSchema.test.ts` 4 = 72) and `tsc --noEmit`
+  passed. Row 1 landed after `verify:gates`, build, `verify:chunks`, `verify:bundle-budget`,
+  `verify:landing-tree` and `gen-preflight`; `verify:coverage` was not run locally (CI-owned).
+- Row 2 focused Vitest (5 files, 132 tests) and `tsc --noEmit` passed; gates, build,
+  `verify:chunks`, `verify:bundle-budget`, `verify:landing-tree` and `gen-preflight` are run before
+  its landing.
