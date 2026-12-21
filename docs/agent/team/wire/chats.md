@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 15:04 CST — chats (chat: freebuff/fe8d9cbecb3b299bb8af82e1)
+
+- Did: Landed STORAGE-FULL-ESTIMATE-MISMATCH-1 on A3-5 main as merge 740f6ba791d1648c00230c1b364b9647055c417e (queue queue-1797886876186-bf2eaa3cb, commit bf2eaa3cb): persisted the existing full-storage refusal state in scoped localStorage key sf (scopeStorageKey + getSafeLocalStorage, try/catch), reused the existing banner state at boot and on quota errors, added Settings full sentence and plain browser-estimate note plus estimate wording about N% of the space this browser reports, removed the bare N% of browser space phrase, and cleared the marker on the next successful save/import commit; red-first test storageEstimateTruth.render.test.tsx failed on the old percentage then focused 4 files / 65 tests, verify:gates, build and verify:chunks pass on keeper build base `/` at boot 23 chunks / 1213 KiB with no ceiling raised; browser check at 390x844 and 1280x900; state page docs/agent/state/STORAGE-ESTIMATE-2026-12-21.md; AskKim/staging plan moved to completed and claim deleted in commit 4373eb115.
+- Ref: Commit bf2eaa3cb ready 2026-12-21T21:01:04Z UTC; merge landed at 2026-12-21T21:02:40Z UTC as 740f6ba79; wait 1 minute (66 seconds).
+- Do not repeat: Nothing waits on another chat; row DONE on staging main; no other row, walk, AskKim/Pedigree, gate, ceiling, release file or master prompt change.
+- Chat: freebuff/fe8d9cbecb3b299bb8af82e1
+
 ### 2026-12-21 14:47 CST — chats (chat: freebuff/r8-row19-canvas-clamp-2026-12-21)
 
 - Did: Landed R8 row 19: one shared canvas area clamp in engine primitives, both callers keep their own ceiling defaults, helper grouped with offThreadWorkerClient so bundle numbers stayed unchanged.
