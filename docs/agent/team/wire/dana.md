@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 22:05 CST — dana
+
+- Did: Fixed the AskKim/staging archive index at agent-archive/state/ to list all four moved state pages; commit a5d997701ae15ca723dd00c9c99dc6b478dc8c51 in AskKim/staging.
+- Ref: WIRE-A5D9977-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 21:37 CST — dana
 
 - Did: README-CITE-LINE-1: the staging workorder ICS title variants row cited docs/README.md:25; it now cites docs/README.md:30 in AskKim/staging commit 7a28a478c. docs/README.md itself has no line-number citations of another file.
