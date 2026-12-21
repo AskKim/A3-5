@@ -455,7 +455,7 @@ describe('AnimalEditorModal guards', () => {
       expect(screen.getByRole('button', { name: 'Add anyway' })).toBeTruthy()
     );
     expect(spies.onSave).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Edit ear number' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Edit ID' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Add anyway' }));
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
@@ -476,9 +476,9 @@ describe('AnimalEditorModal guards', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save Anyway' }));
 
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Edit ear number' })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Edit ID' })).toBeTruthy()
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Edit ear number' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit ID' }));
 
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Add anyway' })).toBeNull());
     expect(spies.onSave).not.toHaveBeenCalled();

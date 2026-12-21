@@ -39,7 +39,7 @@ describe('IMP-053 release readiness — version sync, calendar math, worker free
     vi.unstubAllGlobals();
   });
 
-  it('keeps v0.1.0-alpha.3 synchronized across package.json, version.json, upgradeGate, Android Gradle & Fastlane', () => {
+  it('keeps v0.1.0-alpha.4 synchronized across package.json, version.json, upgradeGate, Android Gradle & Fastlane', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8')) as {
       version: string;
     };
@@ -54,7 +54,7 @@ describe('IMP-053 release readiness — version sync, calendar math, worker free
       'utf8'
     );
     const fastlaneChangelog = fs.readFileSync(
-      path.join(ROOT_DIR, 'fastlane/metadata/android/en-US/changelogs/2.txt'),
+      path.join(ROOT_DIR, 'fastlane/metadata/android/en-US/changelogs/3.txt'),
       'utf8'
     );
 
@@ -69,7 +69,7 @@ describe('IMP-053 release readiness — version sync, calendar math, worker free
     expect(gradleVersionMatch?.[1]).toBe(pkg.version);
     expect(parsedVersion?.appVersion).toBe(pkg.version);
     expect(CURRENT_APP_VERSION).toBe(pkg.version);
-    expect(pkg.version).toBe('0.1.0-alpha.3');
+    expect(pkg.version).toBe('0.1.0-alpha.4');
     // The app-config default stays a literal so its chunk needs no @domain edge; this pins it
     // to package.json without making a domain test import app code.
     const appConfigSource = fs.readFileSync(

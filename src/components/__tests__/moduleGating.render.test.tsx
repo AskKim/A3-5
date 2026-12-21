@@ -473,7 +473,9 @@ describe('module gating in the species hub', () => {
     // Hub block: its reorder handle and its own entry point are gone with the module.
     expect(screen.queryByRole('group', { name: /reorder .*active pairings/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /open breeding lab/i })).toBeNull();
-    expect(screen.getByRole('group', { name: /reorder .*master task list/i })).toBeTruthy();
+    expect(
+      screen.getByRole('group', { name: new RegExp(`reorder tasks — ${speciesProfile.name} block`, 'i') })
+    ).toBeTruthy();
   });
 });
 

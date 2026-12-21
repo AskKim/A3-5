@@ -4,7 +4,7 @@
   "license": "AGPL-3.0-or-later",
   "author": "AskKim <AskKim@users.noreply.github.com>",
   "homepage": "https://askkim.github.io/Pedigree/",
-  "version": "0.1.0-alpha.3",
+  "version": "0.1.0-alpha.4",
   "type": "module",
   "scripts": {
     "dev": "vite",
