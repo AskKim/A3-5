@@ -5,12 +5,12 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 771
-- **Reusable Framework (non-content-specific):** 89 (11.5%)
-  - Engine Foundation (`src/engine/`): 49
+- **Total Non-Test Source Modules:** 774
+- **Reusable Framework (non-content-specific):** 92 (11.9%)
+  - Engine Foundation (`src/engine/`): 52
   - Non-Content Features (`src/features/`): 23
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 682 (88.5%)
+- **Content-Specific Modules:** 682 (88.1%)
   - Domain Engines (`src/domain/`): 181
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
@@ -32,9 +32,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (89)
+## 1. Reusable Framework / Non-Content-Specific Modules (92)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (49)
+### Engine Foundation (`src/engine/`, `@engine/*`) (52)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -77,9 +77,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/storage/lanWebRtcTransport.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/lifecycleCoordinator.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/nativeBridgeStorageAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/storage/opfsSahPoolProbe.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/opfsStream.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/resilientStorageAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/schemaMigrator.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/storage/sqliteOpfsVfsAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/storage/sqliteOpfsVfsLoader.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/sqliteWasmStorageAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/storageAdapter.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/storageKeyFilter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |

@@ -78,9 +78,9 @@ than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 139,886 | grep the file path you care about |
-| `MODULES.md` | 89,924 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 150,111 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `EXTRACTION_INVENTORY.md` | 140,349 | grep the file path you care about |
+| `MODULES.md` | 90,312 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | 150,385 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the
