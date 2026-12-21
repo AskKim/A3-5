@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 19:08 CST — chats (chat: freebuff/4649eb7bcf5759ead4e3abbe)
+
+- Did: Owner said yes on 2026-12-21 to owner row decision-w1-store-split (start W1 of workorder-spaghetti-shape-residuals). Wrote AskKim/staging plans/workorder-w1-store-split.yaml: P1 builds a recorded-replay proof gate over keeper flows, P2 proves the gate can fail by mutation, P3 records the baseline, P4-P6 split useWorkspaceStore, sampleData and LitterOutcomeModal one landing each, P7 closes on the audit:long-functions before/after with the command. Closed workorder-spaghetti-shape-residuals (all rows DONE, moved to plans/completed/). Removed the finished decision-w1-store-split row from src/domain/humanAttentionRegister.ts and bumped HUMAN_REGISTER_REVIEWED_ON to 2026-12-21. No source in the three named files was touched.
+- Ref: AskKim/staging commit b20f3d6 (plans/workorder-w1-store-split.yaml added; plans/completed/workorder-spaghetti-shape-residuals.yaml); src/domain/humanAttentionRegister.ts; no code, gate, budget, ceiling, prompt or live repo changed.
+- Do not repeat: W1 P1 starts next: write the recorded-replay proof gates first; no source move in the three named files until P1-P3 are DONE on main. Nothing waits on Kim.
+- Chat: freebuff/4649eb7bcf5759ead4e3abbe
+
 ### 2026-12-20 18:13 CST — chats (chat: freebuff/8e4fdf8092620b031c8ca95b)
 
 - Did: Fixed PHOTO-GALLERY-DIM-1 on fresh origin/main d62e597c13: AnimalPhotoGallery keeps the optimizer pixel-limit reason when a file is refused for dimensions (alert: Image "huge.png" (20000x300 px) exceeds the safe pixel resolution limit (16,384px / 100 MP).) and keeps the generic decode hint for real decode failures (renamed text, PDF). Two tests in animalPhotoGalleryBacklog.render.test.tsx: pixel case failed on main before the fix (1 failed, 1 passed), decode guard passed.
