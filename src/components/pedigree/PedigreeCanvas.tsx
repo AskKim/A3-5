@@ -22,7 +22,6 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { ComponentProps } from 'react';
 
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
@@ -37,13 +36,9 @@ import {
   resolveSpeciesWeightUnit,
 } from '../../domain/models';
 
-import { lazyNamedRoute } from '../../utils/lazyRoute';
 
 import { ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
 
-const FounderAndHeritabilityPanel = lazyNamedRoute<
-  ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
->(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
 import { MAX_TREE_ZOOM, MIN_TREE_ZOOM, pedigreeGenerationLabel } from './pedigreeTypes';
 import type { PedigreeScreenModel } from './pedigreeTypes';
 

@@ -14,7 +14,6 @@
  * - Optional primary animal photo embedding in exported formal `.HTM` / PDF pedigrees
  */
 
-import { ComponentProps } from 'react';
 
 import {
   buildBlankPedigreeTemplateFileName,
@@ -22,13 +21,9 @@ import {
   generateBlankPedigreeHtml,
 } from '../../domain/syncAndExports';
 
-import { lazyNamedRoute } from '../../utils/lazyRoute';
 
 import { PrintPreviewModal } from './../PrintPreviewModal';
 
-const FounderAndHeritabilityPanel = lazyNamedRoute<
-  ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
->(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
 import type { PedigreeScreenModel } from './pedigreeTypes';
 
 /**

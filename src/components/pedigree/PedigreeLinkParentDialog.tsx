@@ -17,7 +17,6 @@
 import {
   Search,
 } from 'lucide-react';
-import { ComponentProps } from 'react';
 
 import {
   cleanWorkspacePersonName,
@@ -39,7 +38,6 @@ import {
   PedigreePrintOptions,
 } from '../../domain/syncAndExports';
 
-import { lazyNamedRoute } from '../../utils/lazyRoute';
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 
 import { AnimalEditorModal } from './../AnimalEditorModal';
@@ -47,9 +45,6 @@ import { AnimalEditorModal } from './../AnimalEditorModal';
 import { PrintPreviewModal } from './../PrintPreviewModal';
 import { DialogShell } from './../DialogShell';
 
-const FounderAndHeritabilityPanel = lazyNamedRoute<
-  ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
->(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
 import type { PedigreeScreenModel } from './pedigreeTypes';
 
 /**

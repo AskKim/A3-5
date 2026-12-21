@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 20:23 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: deleted seven unused lazy FounderAndHeritabilityPanel wrappers in pedigree files
+- Ref: src/components/pedigree: BlankTemplatePrintPreview, PedigreeCanvas, PedigreeControlsPanel, PedigreeEmptyState, PedigreeLinkParentDialog, PedigreeOffspringStrip, usePedigreeScreenBindings
+- Do not repeat: none
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+
 ### 2026-12-20 20:18 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
 
 - Did: Swept docs/agent/team/: checked npm run names and paths; fixed stale docs/plans/ path in ask/bo.md and ask/bea.md
