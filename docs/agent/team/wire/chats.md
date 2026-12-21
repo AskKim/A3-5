@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 18:53 CST — chats (chat: freebuff/site-field-guide-fix-2026-12-20)
+
+- Did: Fixed all 19 breaks B1-B19 in docs/agent/state/SITE_FIELD_GUIDE.md on fresh origin/main c9b337d03: completed the five-path Manual Offline Mode list, corrected the shell dialog count, Settings/header actions, Home labels, route screen labels, sample-mode label, herd sort count, task-cascade label, print-preview button and option names, SQLite id/_rev/updated_at facts, deleted planClaims.ts row, Alpaca sample size 324/357, IAGARB print-style gating, and the two AnimalProfileView wool line refs. Wire author used: chats.
+- Ref: Ref: docs/agent/state/SITE_FIELD_GUIDE.md; fixes follow docs/agent/findings/SITE_FIELD_GUIDE_READ_2026-12-20.md B1-B19; no source, test, workflow, rule, gate or budget file changed.
+- Do not repeat: Do not repeat: the six not-checkable or browser-observation claims stay as they are; MEMORY_MAP.md:244 pre-existing check:doc-claims failure is not part of this round.
+- Chat: freebuff/site-field-guide-fix-2026-12-20
+
 ### 2026-12-20 18:13 CST — chats (chat: freebuff/8e4fdf8092620b031c8ca95b)
 
 - Did: Fixed PHOTO-GALLERY-DIM-1 on fresh origin/main d62e597c13: AnimalPhotoGallery keeps the optimizer pixel-limit reason when a file is refused for dimensions (alert: Image "huge.png" (20000x300 px) exceeds the safe pixel resolution limit (16,384px / 100 MP).) and keeps the generic decode hint for real decode failures (renamed text, PDF). Two tests in animalPhotoGalleryBacklog.render.test.tsx: pixel case failed on main before the fix (1 failed, 1 passed), decode guard passed.
