@@ -690,6 +690,29 @@ export function normalizeCageLabelKey(label?: string | null): string {
   return typeof label === 'string' ? label.trim().toLowerCase() : '';
 }
 
+export interface CageAssignmentCandidates {
+  candidateAnimals: Animal[];
+  unassignedCandidates: Animal[];
+  otherCageCandidates: Animal[];
+}
+
+/**
+ * Partitions assignable animals for a cage/pen assignment menu: removes animals already in the
+ * target cage, then splits the rest into unassigned and other-cage lists.
+ */
+export function partitionCageAssignmentCandidates(
+  assignableAnimals: readonly Animal[],
+  targetCageLabel?: string | null
+): CageAssignmentCandidates {
+  const cageKey = normalizeCageLabelKey(targetCageLabel);
+  const candidateAnimals = assignableAnimals.filter(
+    (a) => normalizeCageLabelKey(a.cageLocation) !== cageKey
+  );
+  const unassignedCandidates = candidateAnimals.filter((a) => !a.cageLocation.trim());
+  const otherCageCandidates = candidateAnimals.filter((a) => Boolean(a.cageLocation.trim()));
+  return { candidateAnimals, unassignedCandidates, otherCageCandidates };
+}
+
 /**
  * Returns true when an animal currently occupies physical housing space
  * (Active, Junior, or unarchived/non-offloaded Retired stock; excludes Sold, Deceased, Archived, and cold-store stubs).
