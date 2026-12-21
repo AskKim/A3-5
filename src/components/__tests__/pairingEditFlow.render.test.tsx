@@ -174,7 +174,9 @@ describe('PAIRING-EDIT-1 — edit a pairing from the hub', () => {
     expect((screen.getByLabelText('Sire (Buck)') as HTMLSelectElement).value).toBe(sire.id);
     expect((screen.getByLabelText('Dam (Doe)') as HTMLSelectElement).value).toBe(dam.id);
     expect((screen.getByLabelText('Breeding Date') as HTMLInputElement).value).toBe('2026-12-01');
-    expect((screen.getByLabelText('Initial Status') as HTMLSelectElement).value).toBe('Bred');
+    const initialStatus = screen.getByLabelText('Initial Status') as HTMLSelectElement;
+    expect(initialStatus.value).toBe('Bred');
+    expect(initialStatus.selectedOptions[0]?.textContent).toBe('Bred');
     expect((screen.getByLabelText('Stud or service fee direction') as HTMLSelectElement).value).toBe(
       'paid'
     );

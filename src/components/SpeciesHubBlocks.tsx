@@ -396,7 +396,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
               draggedBlockId !== blockId;
 
             const blockLabelMap: Record<SpeciesHubBlockId, string> = {
-              tasks: `${speciesProfile.name} Master Task List`,
+              tasks: `Tasks — ${speciesProfile.name}`,
               breedings: `Upcoming ${speciesProfile.birthEventLabel}s & Active Pairings`,
               cages: `${speciesProfile.name} Cages & Pens`,
               feed: `${speciesProfile.name} Feed & Lot Ledger`,
@@ -491,7 +491,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <h2 className="font-display text-lg font-semibold truncate">
-                            {speciesProfile.name} Master Task List
+                            Tasks — {speciesProfile.name}
                           </h2>
                           <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
                             #{index + 1}

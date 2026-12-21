@@ -22,6 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 07:07 CST — chats (chat: freebuff/b39dbe5ca55d7fd22998d41f)
+
+- Did: Landed ERROR-WORDS round 2 both owner-decision sentences on main via merge 692557a31 (commit fa3e28f02), emptied the guard test ALLOWED allowlist, and added follow-up 390x844 keeper-build screenshots ew2-390-08-offload-nothing-selected.png and ew2-390-09-restore-verification-failure.png to the round 2 page with README rows updated. Offload screen shows the exact new sentence via browser map fault injection (normal UI passes one saved animal and the builder throws on zero targets); restore-verification failure shows the generic banner and vault error because the changed Restore verification failed sentence is cleared in the same tick by reportPersistenceFailure, and the screenshot used an injected post-write mismatch.
+- Ref: docs/agent/state/ERROR-WORDS-ROUND2-2026-12-21.md, docs/README.md, docs/agent/README.md, docs/agent/LIVE_DOCS.txt; screenshots docs/agent/state/ew2-390-08-offload-nothing-selected.png and ew2-390-09-restore-verification-failure.png; flag exact offload sentence shown.
+- Do not repeat: Follow-up docs commit through Merge Train; no further app code change.
+- Chat: freebuff/b39dbe5ca55d7fd22998d41f
+### 2026-12-21 06:47 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Shared the UTF-8 charset MIME wrapper in src/utils/webFileActions.ts: one local withUtf8Charset helper beside toDirectBlob now serves toDirectBlob and downloadTextChunks; output is the same for an existing charset, no charset, an empty type and an uppercase or mixed-case charset; charset table test added in src/utils/__tests__/webFileActionsBranches.test.ts; R8 row 25, section 1 count and heading and docs/README row updated
+- Ref: R8 section 1 row 25; same file only, no new module or import, static edges stay 627 keeper (base /) and 673 dev preview (base /A3-5/); no OPFS, share API, main.tsx, App.tsx, bootEntryLocks.ts, release or deploy change
+- Do not repeat: Row 25 fixed in this commit; section 1 count 19 groups (10 gone, 2 kept by decision, 17 open).
+- Chat: freebuff/4bad12444441a81329a86e9e
+
 ### 2026-12-21 05:39 CST — chats (chat: freebuff/6de48d30591e86f78f17a54b)
 
 - Did: Completed TERMS-TWO-NAMES-1 report-only shape 23 look on fresh origin/main 12f3e06bf, keeper build assets/index-nrBL5N5M.js at 390 x 844 and 1280 x 900: wrote docs/agent/findings/TERMS-TWO-NAMES-2026-12-21.md with 15 keeper-facing pairs (4 matter, 11 tidy-up), exact strings, routes, keep calls, wrong-control/file calls and source lines; no app code or copy changed.
@@ -115,6 +128,12 @@ marker, newest first.
 - Ref: Rows 5 and 12 handled as decided; row 5 shared resolver landed with both callers on it and no export name removed; row 12 kept by decision and off the open list; findings page and docs/README row updated with measured numbers
 - Do not repeat: Nothing blocking; full suite, coverage, build and bundle checks run before landing
 - Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-21 05:40 CST — chats (chat: backup restore paths)
+
+- Did: Checked Complete Backup (.ZIP) and Replace Workspace (.SQLITE) restore into fresh profiles for dense Rabbit (ARBA-1234567, GC-201) and Sheep (REG-7654321, GC-777) records on fresh main ef1f75ec96 (base `/`, dev preview, all modules) at 390 x 844; both recovery keys and every keeper field survived all four runs; SQLite had 0 diffs, ZIP moved only animalPhotos[0].storedBytes 537 -> 536 while decoded image bytes stayed identical at 536 B; added findings page docs/agent/findings/ZIP_SQLITE_RESTORE_ROUND_TRIP_2026-12-21.md; no code changed.
+- Ref: Findings page ZIP_SQLITE_RESTORE_ROUND_TRIP_2026-12-21.md plus index rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt.
+- Do not repeat: No need to repeat ZIP/SQLite restore field checks for Rabbit and Sheep; cattle and other species were not walked.
+- Chat: backup restore paths
 
 ### 2026-12-21 03:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 

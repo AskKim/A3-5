@@ -127,13 +127,13 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
 
       {breedings.length === 0 ? (
         <p className="text-sm text-[var(--workspace-muted)]">
-          No {speciesProfile.name.toLowerCase()} pairings recorded yet. Use the pairing logger above
-          to log the first pairing.
+          No {speciesProfile.name.toLowerCase()} breeding records yet. Use the pairing logger above
+          to log the first one.
         </p>
       ) : filteredBreedings.length === 0 ? (
         <div className="py-6 text-center space-y-2">
           <p className="text-sm text-[var(--workspace-muted)]">
-            No {speciesProfile.name.toLowerCase()} pairings matched your filter.
+            No {speciesProfile.name.toLowerCase()} breeding records matched your filter.
           </p>
           <button
             type="button"
@@ -382,7 +382,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
             <div className="pt-2 border-t border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--workspace-muted)]">
               <span className="font-mono tabular-nums">
                 Showing {breedingVirtual.windowRange.startIndex + 1}–
-                {breedingVirtual.windowRange.endIndex + 1} of {filteredBreedings.length} pairings
+                {breedingVirtual.windowRange.endIndex + 1} of {filteredBreedings.length} breeding records
               </span>
               {breedingVirtual.windowRange.startIndex > 0 && (
                 <button

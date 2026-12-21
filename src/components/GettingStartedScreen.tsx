@@ -549,12 +549,12 @@ export function GettingStartedScreen({
                     </span>
                   </span>
                   <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                    {`Explore the app with demo records. You can remove them any time.${snapshot.animals.length > 0 ? ' Your own herd is untouched.' : ''}`}
+                    {`Explore the app with sample animals. You can remove them any time.${snapshot.animals.length > 0 ? ' Your own herd is untouched.' : ''}`}
                   </span>
                   <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
                     {estimatesPending
                       ? 'Calculating sample herd size…'
-                      : `${sampleAnimals.toLocaleString()} demo animals · ${sampleRecords.toLocaleString()} demo records across ${selected.length} species.`}
+                      : `${sampleAnimals.toLocaleString()} sample animals · ${sampleRecords.toLocaleString()} sample records across ${selected.length} species.`}
                   </span>
                   {sampleOverBudget && (
                     <span className="block text-[11px] text-[var(--workspace-danger)] mt-1">

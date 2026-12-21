@@ -34,19 +34,20 @@ const NEXT_STEP =
   /\b(try again|Try again|Try |try |pick |Pick |Choose |choose |Check |check |reload|Reload|update|Update|fix|Fix|add |Add |fill|Fill|set |Set |type |Type|widen|Widen|open |Open |go back|Go back|delete|Delete|remove|Remove|restore|Restore|connect|Connect|sign in|Sign in|retry|Retry|export|Export|download|Download|contact|Contact|change|Change|lower|Lower|raise|Raise|select|Select|enter|Enter|keep|Keep|use |Use |wait|Wait|close|Close|turn on|Turn on|enable|Enable|first|First|instead|Instead|then |Then |reconnect|Reconnect|refresh|Refresh|paste|Paste|upload|Upload|drag|Drag|assign|Assign|skip|Skip|resolve|Resolve|unlink|Unlink|edit|Edit|install|Install|clear|Clear|free |Free |record |Record |save |Save |start |Start |read |Read |apply|Apply|allow|Allow|share|Share|print|Print|activate|Activate|verify|Verify|create|Create|dismiss|Dismiss|cancel|Cancel|continue|Continue|log |Log |finish|Finish|answer|Answer|confirm|Confirm)\b/;
 
 /**
- * Failure-looking words that never reach a keeper as a dead-end failure, or that are left for an
- * owner decision. Keys are the exact sentence shape after `${...}` becomes `{N}` and whitespace is
+ * Owner exemptions for keeper-facing failure sentences. Empty: no failure sentence a keeper can
+ * read is excused from naming a next step.
+ */
+const ALLOWED: Record<string, string> = {};
+
+/**
+ * Failure-looking words that never reach a keeper as a failure (internal errors, diagnostics and
+ * status notes). Keys are the exact sentence shape after `${...}` becomes `{N}` and whitespace is
  * collapsed.
  */
-const ALLOWED: Record<string, string> = {
-  // The slow-boot notice has no keeper action (left as written by the 2026-12-21 fix round).
+const NOT_KEEPER_COPY: Record<string, string> = {
+  // Status note, not a failure; no keeper action (left as written by the 2026-12-21 fix round).
   'This workspace holds {N} rows. Opening it took {N} seconds on this device.':
     'slow-boot notice; no keeper action',
-  // Left for an owner decision: a keeper has no switch to turn a hidden module on.
-  'A link asked for {N}, which is switched off on this device, so the app opened its usual first screen.':
-    'decision: no keeper switch for a switched-off module',
-  'No predefined testing dataset found for {N}.': 'decision: depends on which species have sample data',
-  'No predefined sample dataset found for {N}.': 'decision: depends on which species have sample data',
   // Internal errors and diagnostics that are mapped to plain sentences before display.
   'Unexpected token \'<\', "<!DOCTYPE "... is not valid JSON':
     'parser text quoted in a comment, never shown',
@@ -117,6 +118,7 @@ function scan(file: string): Finding[] {
     if (!FAILURE.test(normalized)) continue;
     if (NEXT_STEP.test(normalized)) continue;
     if (ALLOWED[normalized]) continue;
+    if (NOT_KEEPER_COPY[normalized]) continue;
     const before = source.slice(Math.max(0, match.index - 80), match.index);
     if (/console\.|logger\.|logDiagnostic|logEvent|emitDiagnostic|recordDiag|data-testid/.test(before)) {
       continue;
@@ -133,6 +135,10 @@ function scan(file: string): Finding[] {
 }
 
 describe('keeper failure sentences name a next step', () => {
+  it('has no exempted keeper failure sentences in the allowlist', () => {
+    expect(ALLOWED).toEqual({});
+  });
+
   it('finds no failure sentence without a way out', () => {
     const files: string[] = [];
     for (const root of ROOTS) {
@@ -144,7 +150,7 @@ describe('keeper failure sentences name a next step', () => {
     expect(
       report,
       'Give each failure sentence a plain next step (see ERROR-WORDS-2026-12-21.md). ' +
-        'Only add an ALLOWED row if the words never reach a keeper as a failure.\n' +
+        'Add a next step; NOT_KEEPER_COPY is only for words that never reach a keeper as a failure.\n' +
         report
     ).toBe('');
   });

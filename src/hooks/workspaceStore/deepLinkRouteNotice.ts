@@ -37,7 +37,7 @@ export function explainUnavailableRouteHint(
   if (!name || !KNOWN_ROUTES.has(name)) return null;
   const title = ROUTE_TITLES[name as WorkspaceRoute];
   if (!isEnabled(name)) {
-    return `A link asked for ${title}, which is switched off on this device, so the app opened its usual first screen.`;
+    return 'That link needs a screen this app does not include. It opens on the home screen instead.';
   }
   return `A link asked for ${title}, which cannot be opened from a link alone, so the app opened its usual first screen. Open it from the menu.`;
 }

@@ -1,0 +1,6 @@
+The Free Pedigree Project v0.1.0-alpha.4 (Android):
+- Offline handling is tighter in Manual Offline Mode: update checks, outside links, sign-in token exchange and Google read calls stay off the network
+- Two tabs editing one animal: the second save stops and offers Reload This Animal
+- Full-storage recovery fixes and a clearer ZIP backup name
+- Back Up Now on the Admin rescue screen works offline
+- Device-to-device QR exchange is not included

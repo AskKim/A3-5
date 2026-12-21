@@ -1741,6 +1741,15 @@
       "level": "soft",
       "status": "active",
       "where": "desktop-wrapper/src-tauri/windows/hooks.nsh"
+    },
+    {
+      "id": "2026-12-21-growth-chart-decision",
+      "decidedOn": "2026-12-21",
+      "decision": "The weight trend chart on an animal record belongs to the growth module (`GROWTH-CHART-DECISION`). While `growth` is hidden, the animal record draws no weight trend chart; the weight and care entries stay readable in the journal and `Log weight or care` stays for every keeper.",
+      "why": "Kim gave the call to Bea and Bea ruled: the weight trend chart belongs to the growth module. The 2026-12-15 HIDE-GROWTH-1 removal of the Growth Chart button still holds, the weight log is not a growth feature, and no stored weights, growth curves or litter milestones move.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/state/GROWTH-CHART-DECISION-2026-12-21.md"
     }
   ]
 }

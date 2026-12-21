@@ -217,7 +217,7 @@ describe('species task list print — the keeper header and footer', () => {
   it('prints the workspace, the species, the print date and the app footer', () => {
     const bodyText = printed.body.textContent ?? '';
     expect(bodyText).toContain('Meadowbrook Rabbitry');
-    expect(bodyText).toContain('Rabbit — Master Task List');
+    expect(bodyText).toContain('Tasks — Rabbit');
     expect(bodyText).toContain('Printed Dec 14, 2026');
     expect(bodyText).toContain('5 open tasks');
     expect(printed.querySelector('.list-footer')?.textContent).toBe(

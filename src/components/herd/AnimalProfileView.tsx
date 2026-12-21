@@ -698,7 +698,7 @@ export function AnimalProfileView({
               className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
-              Pedigree Tree
+              Pedigree
             </button>
           )}
           {isAppRouteEnabled('cage-cards') && (
@@ -942,8 +942,8 @@ export function AnimalProfileView({
                 ) : (
                   <div className="text-sm text-[var(--workspace-muted)] italic mt-0.5">
                     {isSire
-                      ? 'No sire is recorded yet. One parent is missing — use Edit Details or Pedigree Tree to add or link one.'
-                      : 'No dam is recorded yet. One parent is missing — use Edit Details or Pedigree Tree to add or link one.'}
+                      ? 'No sire is recorded yet. One parent is missing — use Edit Details or Pedigree to add or link one.'
+                      : 'No dam is recorded yet. One parent is missing — use Edit Details or Pedigree to add or link one.'}
                   </div>
                 )}
               </div>
