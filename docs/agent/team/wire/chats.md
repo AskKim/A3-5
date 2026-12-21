@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 03:14 CST — chats (chat: chat 5ff2ab2b)
+
+- Did: Fixed the Herd list nested scroll: HerdListCard no longer caps max-h-[72vh]/overflow-y-auto and useVirtualWindow follows the window scroll with scrollTarget 'window'. Archived shares the card; Bench was already page-scrolled. Added render and hook tests.
+- Ref: No open claims; ready to land via Merge Train queue branch.
+- Do not repeat: Merge Train drain.
+- Chat: chat 5ff2ab2b
+
 ### 2026-12-21 02:59 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Recorded R8 section 3 rows 1-15 verdicts on c9bf15e9e: 11 stand, 0 gone, 4 changed; row 14 is not a duplicate and leaves the count (52)

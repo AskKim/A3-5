@@ -987,6 +987,9 @@ export function HerdScreen({
     estimateSize: 80,
     overscan: isConstrainedDevice ? 3 : 8,
     initialFallbackCount: isConstrainedDevice ? 20 : HERD_PAGE_SIZE,
+    // The whole page is the single scroll: the list grows to its full height and windows rows
+    // against the viewport, so a phone drag never scrolls a nested box under the bottom bar.
+    scrollTarget: 'window',
     resetKey: `${speciesProfile.name}::${statusFilter}::${filterKey}::${sortBy}::${query}::${carrierFilterMode}::${carrierTraitQuery}::${breedFilter}`,
   });
 
