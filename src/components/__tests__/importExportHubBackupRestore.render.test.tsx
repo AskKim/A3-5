@@ -765,7 +765,7 @@ describe('restore preview and commit', () => {
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
     expect(region.textContent).toMatch(/Pre-Restore Inspector: empty-herd\.json/);
-    expect(region.textContent).toMatch(/Animals\s*0\s+\(0 active \/ 0 arch\)/);
+    expect(region.textContent).toMatch(/Animals\s*0\s+\(0 active \/ 0 archived\)/);
     const confirm = within(region).getByRole('button', { name: /Confirm & Replace App Data/i });
     expect((confirm as HTMLButtonElement).disabled).toBe(false);
     expect(onImportJson).not.toHaveBeenCalled();
