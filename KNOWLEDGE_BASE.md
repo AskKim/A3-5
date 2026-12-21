@@ -122,10 +122,10 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 770 TypeScript/TSX/CSS files, 265,386 lines.
-- **Tests:** 875 test files, 264,281 lines, run by Vitest.
+- **Source files:** 770 TypeScript/TSX/CSS files, 265,358 lines.
+- **Tests:** 876 test files, 264,334 lines, run by Vitest.
 - **Module split:** 770 non-test modules — 89 reusable framework modules (engine, features, reusable utils) and 681 content-specific modules.
-- **npm scripts:** 123 declared in `package.json`.
+- **npm scripts:** 124 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -133,7 +133,7 @@ claim to be current.
 | `src/domain/` | 181 | 77,491 |
 | `src/storage/` | 48 | 22,899 |
 | `src/hooks/` | 71 | 19,021 |
-| `src/engine/` | 49 | 13,583 |
+| `src/engine/` | 49 | 13,555 |
 | `src/app/` | 60 | 8,318 |
 | `src/utils/` | 17 | 4,883 |
 | `src/features/` | 23 | 2,660 |
@@ -1140,7 +1140,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 52 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 53 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1170,6 +1170,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:a11y-keyboard`
 - `npm run verify:a11y-targets`
 - `npm run verify:browser-floor`
+- `npm run verify:syntax-floor`
 - `npm run verify:reflow`
 - `npm run verify:human-register`
 - `npm run verify:agent-config`
@@ -1199,11 +1200,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-123 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+124 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (70)**
+**Verification gates (71)**
 
 | Script | Command |
 | --- | --- |
@@ -1247,6 +1248,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:a11y-targets` | `tsx scripts/verify-a11y-targets.ts` |
 | `npm run verify:static` | `tsx scripts/verify-contrast.ts && tsx scripts/verify-facades.ts` |
 | `npm run verify:browser-floor` | `tsx scripts/verify-browser-floor.ts` |
+| `npm run verify:syntax-floor` | `tsx scripts/verify-syntax-floor.ts` |
 | `npm run verify:reflow` | `tsx scripts/verify-reflow.ts` |
 | `npm run verify:reflow-browser` | `tsx scripts/verify-reflow-browser.ts` |
 | `npm run verify:print-pages` | `tsx scripts/verify-blank-print-pages.ts && tsx scripts/verify-task-list-print-pages.ts` |
@@ -1373,7 +1375,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `workbox-precaching` | `^7.4.1` | 2 | Precache of the built shell from `self.__WB_MANIFEST`, plus outdated-cache cleanup. |
 | `workbox-routing` | `^7.4.1` | 2 | Runtime route registration for the navigation fallback and the two cache-first routes. |
 
-### Development dependencies (19)
+### Development dependencies (20)
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
@@ -1386,6 +1388,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@types/sql.js` | `^1.16.1` | 1 | Type definitions for the `sql.js` WASM API. |
 | `@vitejs/plugin-react` | `^6.3.0` | 2 | JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform. |
 | `@vitest/coverage-v8` | `^5.1.2` | 1 | V8 coverage provider behind `verify:coverage` and the coverage floors. |
+| `es-check` | `^9.9.2` | 2 | Checks built eager chunks against the ES2018 syntax floor (`npm run verify:syntax-floor`), so a dependency cannot slip modern syntax past the build target. |
 | `fake-indexeddb` | `^6.2.8` | 1 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
 | `jsdom` | `^31.0.1` | 1 | The DOM environment the component and hook suites run in. |
 | `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |

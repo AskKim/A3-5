@@ -83,6 +83,7 @@ const DEPENDENCY_PURPOSE: Readonly<Record<string, string>> = {
   '@types/react-dom': 'React DOM type definitions.',
   '@types/sql.js': 'Type definitions for the `sql.js` WASM API.',
   '@vitest/coverage-v8': 'V8 coverage provider behind `verify:coverage` and the coverage floors.',
+  'es-check': 'Checks built eager chunks against the ES2018 syntax floor (`npm run verify:syntax-floor`), so a dependency cannot slip modern syntax past the build target.',
   'fake-indexeddb': 'An in-memory IndexedDB implementation so adapter and restore tests run in Node.',
   jsdom: 'The DOM environment the component and hook suites run in.',
   playwright: 'Headless Chromium for `verify:reflow-browser`, the build-only layout sweep.',

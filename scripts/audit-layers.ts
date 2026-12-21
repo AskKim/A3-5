@@ -118,6 +118,30 @@ function extractSpecifiers(text: string): string[] {
 }
 
 /**
+ * Static `import`/`export ... from` specifiers only: dynamic `import()` is deliberately not matched.
+ * S5 uses this to read every static edge while leaving `await import()` alone.
+ */
+function extractStaticSpecifiers(text: string): string[] {
+  const specs: string[] = [];
+  const withoutComments = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const staticRe =
+    /(?:^|\n)\s*(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\bfrom\s+)?['"]([^'"]+)['"]/g;
+  let match: RegExpExecArray | null;
+  while ((match = staticRe.exec(withoutComments)) !== null) {
+    specs.push(match[1]);
+  }
+  return specs;
+}
+
+/**
+ * S5 lazy-only storage driver: `sqliteOpfsVfsAdapter` and the `@sqlite.org/sqlite-wasm` package it
+ * wraps carry syntax above the ES2018 floor, so they may load only through `await import()` inside
+ * the capability probe branch. A static import anywhere in `src/` fails the layer gate.
+ */
+const LAZY_ONLY_DRIVER_SPECIFIER =
+  /(?:^|\/)sqliteOpfsVfsAdapter(?:\.ts)?$|^@sqlite\.org\/sqlite-wasm(?:\/|$)/;
+
+/**
  * Import/export statements that load a module at runtime. Bare `import type` statements are erased at
  * compile time, so a component may name a storage type without acquiring a runtime dependency on it.
  */
@@ -161,6 +185,14 @@ for (const file of walk(SRC)) {
   const rel = path.relative(ROOT, file).split(path.sep).join('/');
   const layer = layerOf(rel);
   const text = fs.readFileSync(file, 'utf8');
+
+  for (const spec of extractStaticSpecifiers(text)) {
+    if (LAZY_ONLY_DRIVER_SPECIFIER.test(spec)) {
+      violations.add(
+        `${rel} -> ${spec} [static import of a lazy-only storage driver; load it with await import() inside the probe branch]`
+      );
+    }
+  }
 
   const specs = extractSpecifiers(text);
   for (const spec of specs) {

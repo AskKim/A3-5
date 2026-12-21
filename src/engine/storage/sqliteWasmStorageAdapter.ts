@@ -12,7 +12,7 @@
 
 import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
 import { bytesToUtf8String, utf8StringToBytes } from '../binaryEncoding';
-import { hasStorageOperation } from './storageAdapter.interface';
+import { createStagedStorageTransaction, hasStorageOperation } from './storageAdapter.interface';
 import {
   STORAGE_WARNING_TEXT,
   isStorageFullError,
@@ -343,27 +343,7 @@ export class SqliteWasmStorageAdapter implements IStorageAdapter {
   }
 
   public async beginTransaction(): Promise<StorageTransaction> {
-    const staged: StorageBatchOperation[] = [];
-    let settled = false;
-    return {
-      put: async (key, value) => {
-        if (settled) throw new Error('Transaction already settled');
-        staged.push({ type: 'put', key, value });
-      },
-      delete: async (key) => {
-        if (settled) throw new Error('Transaction already settled');
-        staged.push({ type: 'delete', key });
-      },
-      commit: async () => {
-        if (settled) throw new Error('Transaction already settled');
-        settled = true;
-        await this.batch(staged);
-      },
-      rollback: async () => {
-        settled = true;
-        staged.length = 0;
-      },
-    };
+    return createStagedStorageTransaction((staged) => this.batch(staged));
   }
 
   public async flush(): Promise<void> {
