@@ -457,8 +457,8 @@ describe('restore preview and commit', () => {
     });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
-    expect(region.textContent).toMatch(/Merge Into Current App Data/);
+    const region = await screen.findByRole('region', { name: /Backup check/i });
+    expect(region.textContent).toMatch(/Add to this app/);
     expect(region.textContent).toContain(
       'Will add 2 new animals & 1 new photo, while matching 10 existing animals and 4 photos.'
     );
@@ -498,7 +498,7 @@ describe('restore preview and commit', () => {
     const inputs = document.querySelectorAll('input[type="file"]');
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     expect(region.textContent).toContain('Rabbit: 1 animal, 1 photo');
     expect(region.textContent).toMatch(
       /Current workspace \(0 animals: 0 active, 0 archived\) → Incoming \(1 animal: 1 active, 0 archived, 1 more animal\)/
@@ -529,8 +529,8 @@ describe('restore preview and commit', () => {
     const inputs = document.querySelectorAll('input[type="file"]');
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
-    expect(region.textContent).toMatch(/Replace Current App Data/);
+    const region = await screen.findByRole('region', { name: /Backup check/i });
+    expect(region.textContent).toMatch(/Replace all data in this app/);
     expect(region.textContent).toMatch(/6 fewer animals/);
     expect(region.textContent).not.toContain('net -');
     expect(region.textContent).toMatch(/6\s+existing local animals are not in this backup/);
@@ -573,7 +573,7 @@ describe('restore preview and commit', () => {
     const inputs = document.querySelectorAll('input[type="file"]');
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     expect(region.textContent).toMatch(/2\s+existing local animals are not in this backup/);
     expect(region.textContent).toMatch(/Willow \(NZR-504\)/);
     expect(region.textContent).toMatch(/Clover/);
@@ -612,7 +612,7 @@ describe('restore preview and commit', () => {
     const inputs = document.querySelectorAll('input[type="file"]');
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     expect(region.textContent).toMatch(/3440\s+existing local animals are not in this backup/);
     expect(region.textContent).toContain('Dropped Animal 1 (REG-1)');
     expect(region.textContent).toContain('Dropped Animal 2');
@@ -625,7 +625,7 @@ describe('restore preview and commit', () => {
     const confirm = within(region).getByRole('button', { name: /Confirm & Replace App Data/i });
     expect(confirm).toBeTruthy();
     expect(within(region).getByRole('button', { name: 'Cancel' })).toBeTruthy();
-    const summaryHeading = within(region).getByText('Replace Impact Summary');
+    const summaryHeading = within(region).getByText('What replacing will change');
     expect(confirm.compareDocumentPosition(summaryHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     );
@@ -664,8 +664,8 @@ describe('restore preview and commit', () => {
     const inputs = document.querySelectorAll('input[type="file"]');
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
-    expect(region.textContent).toMatch(/Replace Current App Data/);
+    const region = await screen.findByRole('region', { name: /Backup check/i });
+    expect(region.textContent).toMatch(/Replace all data in this app/);
     expect(region.textContent).not.toMatch(/A safety backup of your current workspace is saved first/);
     expect(onImportJson).not.toHaveBeenCalled();
   });
@@ -692,7 +692,7 @@ describe('restore preview and commit', () => {
     expect(alert.textContent).not.toMatch(/could not be read as a backup/);
     // No preview stands, so there is nothing to confirm, and no write was attempted.
     expect(
-      screen.queryByRole('region', { name: /Pre-Restore Archive Inspector/i })
+      screen.queryByRole('region', { name: /Backup check/i })
     ).toBeNull();
     expect(onImportJson).not.toHaveBeenCalled();
   });
@@ -758,7 +758,7 @@ describe('restore preview and commit', () => {
           /"backup-missing-herd\.json" contains no animals, settings or other workspace records, so it is not a usable backup\. Nothing in your records were changed\. Pick another backup\./
         );
       });
-      expect(screen.queryByRole('region', { name: /Pre-Restore Archive Inspector/i })).toBeNull();
+      expect(screen.queryByRole('region', { name: /Backup check/i })).toBeNull();
       expect(onImportJson).not.toHaveBeenCalled();
     }
   );
@@ -774,8 +774,8 @@ describe('restore preview and commit', () => {
     const inputs = document.querySelectorAll('input[type="file"]');
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
-    expect(region.textContent).toMatch(/Pre-Restore Inspector: empty-herd\.json/);
+    const region = await screen.findByRole('region', { name: /Backup check/i });
+    expect(region.textContent).toMatch(/Backup check: empty-herd\.json/);
     expect(region.textContent).toMatch(/Animals\s*0\s+\(0 active \/ 0 archived\)/);
     const confirm = within(region).getByRole('button', { name: /Confirm & Replace App Data/i });
     expect((confirm as HTMLButtonElement).disabled).toBe(false);
@@ -824,7 +824,7 @@ describe('restore preview and commit', () => {
       });
 
       const region = await screen.findByRole('region', {
-        name: /Pre-Restore Archive Inspector/i,
+        name: /Backup check/i,
       });
       const confirm = within(region).getByRole('button', {
         name: /Confirm & Replace App Data/i,
@@ -838,7 +838,7 @@ describe('restore preview and commit', () => {
       ).toBe(true);
 
       fireEvent.click(within(region).getByRole('button', { name: 'Cancel' }));
-      expect(screen.queryByRole('region', { name: /Pre-Restore Archive Inspector/i })).toBeNull();
+      expect(screen.queryByRole('region', { name: /Backup check/i })).toBeNull();
       expect(document.activeElement).toBe(
         screen.getByRole('button', { name: /Restore \/ Replace \(\.JSON \/ \.ZIP\)/ })
       );
@@ -880,7 +880,7 @@ describe('restore preview and commit', () => {
     });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
 
     // The note must be committed while the write is still pending: this assertion runs before the
@@ -905,7 +905,7 @@ describe('restore preview and commit', () => {
     const inputs = document.querySelectorAll('input[type="file"]');
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     const replaceButton = within(region).queryByRole('button', {
       name: /Confirm & Replace App Data/i,
     });
@@ -941,7 +941,7 @@ describe('restore preview and commit', () => {
     fireEvent.change(passphrase, { target: { value: 'correct horse' } });
     fireEvent.click(screen.getByRole('button', { name: /Decrypt & Inspect/i }));
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
 
     await waitFor(() => expect(onImportJson).toHaveBeenCalledWith(plaintext, 'merge'));
@@ -974,7 +974,7 @@ describe('restore preview and commit', () => {
     });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     expect(region.textContent).toMatch(/Photos-Only Archive/i);
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
 
@@ -1004,7 +1004,7 @@ describe('restore preview and commit', () => {
     expect(sqliteInput).not.toBeNull();
     fireEvent.change(sqliteInput as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     expect(region.textContent).toMatch(/herd\.sqlite/);
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Replace App Data/i }));
 
@@ -1032,7 +1032,7 @@ describe('restore preview and commit', () => {
     fireEvent.change(archiveInputs[1] as HTMLInputElement, { target: { files: [file] } });
 
     await waitFor(() => expect(onInspectSqliteRestoreBytes).toHaveBeenCalledTimes(1));
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     expect(region.textContent).toMatch(/renamed-backup\.json/);
     expect(region.textContent).toMatch(/sqlite/i);
   });
@@ -1055,7 +1055,7 @@ describe('restore preview and commit', () => {
     fireEvent.change(archiveInputs[1] as HTMLInputElement, { target: { files: [file] } });
 
     await waitFor(() => expect(onInspectSqliteRestoreBytes).toHaveBeenCalledTimes(1));
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     expect(region.textContent).toMatch(/renamed-backup\.zip/);
     expect(region.textContent).toMatch(/sqlite/i);
   });
@@ -1089,7 +1089,7 @@ describe('restore preview and commit', () => {
 
     await waitFor(() => expect(inspectBackupArchiveOffThread).toHaveBeenCalled());
     expect(onInspectSqliteRestoreBytes).not.toHaveBeenCalled();
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     expect(region.textContent).toMatch(/renamed-backup\.sqlite/);
   });
 
@@ -1100,12 +1100,12 @@ describe('restore preview and commit', () => {
     const file = new File(['{"animals":[]}'], 'cancel.json', { type: 'application/json' });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     fireEvent.click(within(region).getByRole('button', { name: /^Cancel$/i }));
 
     await waitFor(() =>
       expect(
-        screen.queryByRole('region', { name: /Pre-Restore Archive Inspector/i })
+        screen.queryByRole('region', { name: /Backup check/i })
       ).toBeNull()
     );
     expect(onImportJson).not.toHaveBeenCalled();
