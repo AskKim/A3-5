@@ -168,11 +168,11 @@ describe('SchedulerGantt', () => {
     expect(screen.getByRole('button', { name: /LAN P2P Outbox/i })).toBeTruthy();
   });
 
-  it('shows the empty-state copy when no chore matches the filter', () => {
+  it('shows the empty-state copy with the Add Task next step when there are no tasks', () => {
     renderGantt({ tasks: [] });
     expect(
       screen.getByText(
-        `No scheduled ${speciesProfile.name.toLowerCase()} tasks match the active filter.`
+        `No ${speciesProfile.name.toLowerCase()} tasks to show on the timeline yet. Press Add Task above to add one.`
       )
     ).toBeTruthy();
   });

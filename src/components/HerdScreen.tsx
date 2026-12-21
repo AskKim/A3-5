@@ -300,6 +300,13 @@ export function HerdScreen({
     setBreedMenuOpen(false);
   });
 
+  const resetHerdFilters = () => {
+    setStatusFilter('Active');
+    setBreedFilter('');
+    setSexFilter('all');
+    setAgeFilter('all');
+  };
+
   useEffect(() => {
     if (speciesSampleRecordCount === 0 && filterKey === 'Sample') setFilterKey('all');
   }, [speciesSampleRecordCount, filterKey, setFilterKey]);
@@ -1790,6 +1797,7 @@ export function HerdScreen({
             settings,
             speciesProfile,
             statusFilter,
+            onResetHerdFilters: resetHerdFilters,
             store,
             toggleChecked,
             toggleSelectAllShown,
