@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:34 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Fixed the four red tests on main: schemaMigrations expected version 19 with fixture 18; componentsBinding label selector now uses Kindling date; keeper-facing Settings instruction strings now say Backup, Install & Shortcuts to match the keeper heading; themeContrastPins now expects the renamed badge text Not needed for most keepers. sampleDataNudges scrollIntoView failure was shared-state/ordering and passes alone and in the full run.
+- Ref: Commit pending; npm test full pass (859 files), verify:gates, verify:bundle-budget, check:doc-claims, git diff --check passed.
+- Do not repeat: Merge train landing of this commit; report merge sha.
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+
 ### 2026-12-21 01:30 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
 - Did: Idle work shape 5 every error message a keeper can reach: built app walked at 390x844 (sample-data warning on Add Rabbit, empty-name alert, no-breed confirm) and current source read; landed docs/agent/state/ERROR-WORDS-2026-12-21.md with 102 keeper message families (66 plain sentence with a way out, 36 dead ends, 36 unchanged) each with screen, trigger and file; worst three named on the page; no app code or copy changed.
