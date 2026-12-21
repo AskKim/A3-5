@@ -236,7 +236,8 @@ describe('BenchQuickAddModal', () => {
   it('opens the breed picker from its arrow without focusing the input and saves the chosen breed', async () => {
     const { onSaveAnimal, onCreated } = renderModal();
     const input = screen.getByRole('combobox', { name: 'Breed' });
-    const arrow = screen.getByRole('button', { name: 'Open Breed options' });
+    const arrow = input.parentElement?.querySelector<HTMLElement>('[data-testid$="-toggle"]');
+    if (!arrow) throw new Error('Breed arrow visual missing');
     fireEvent.pointerDown(arrow);
     fireEvent.click(arrow);
     expect(screen.getByRole('listbox', { name: 'Breed options' })).toBeTruthy();
@@ -252,7 +253,10 @@ describe('BenchQuickAddModal', () => {
 
   it('MUTT-BREEDS-TOP-1 pins the four Mutt breeds above the named breeds in Bench Quick Add', () => {
     renderModal();
-    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    const input = screen.getByRole('combobox', { name: 'Breed' });
+    const arrow = input.parentElement?.querySelector<HTMLElement>('[data-testid$="-toggle"]');
+    if (!arrow) throw new Error('Breed arrow visual missing');
+    fireEvent.click(arrow);
     const values = screen.getAllByRole('option').map((option) => option.textContent?.trim());
 
     expect(values.slice(0, 4)).toEqual([

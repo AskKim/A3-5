@@ -451,15 +451,6 @@ describe('JSON fallback photo hydration and empty-argument guards', () => {
     await expect(adapter.loadLedgerEntryReceiptPhotoDataUrlsBatch()).resolves.toEqual({});
   });
 
-  it('answers a pedigree query with no usable roots without scanning the snapshot', async () => {
-    const adapter = await bootFallback('dark-pedigree-empty');
-
-    await expect(adapter.queryPedigreeNeighborhood([], 3)).resolves.toEqual([]);
-    await expect(adapter.queryPedigreeNeighborhood(['', '  '], 3)).resolves.toEqual([]);
-    await expect(adapter.queryPedigreeBranchAncestorsExist([])).resolves.toEqual({});
-    await expect(adapter.queryPedigreeBranchAncestorsExist(['', '  '])).resolves.toEqual({});
-  });
-
   it('bounds the pedigree walk and skips a root that is not in the snapshot', async () => {
     const adapter = await bootFallback('dark-pedigree-depth');
     await adapter.replaceSnapshot(

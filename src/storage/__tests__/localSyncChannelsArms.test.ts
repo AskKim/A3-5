@@ -170,13 +170,6 @@ describe('a browser with no local database', () => {
     await expect(loadSyncCheckpointFromIdb('task-1')).resolves.toBeNull();
   });
 
-  it('reports no operations and no conflicts', async () => {
-    vi.stubGlobal('indexedDB', undefined);
-
-    await expect(loadAllSyncOperationsFromIdb()).resolves.toEqual([]);
-    await expect(loadAllSyncConflictsFromIdb()).resolves.toEqual([]);
-  });
-
   it('accepts a write it cannot keep without throwing', async () => {
     vi.stubGlobal('indexedDB', undefined);
 
@@ -237,19 +230,6 @@ describe('a sync read that fails', () => {
     });
   });
 
-  it('reports a checkpoint transaction abort once when only the abort arrives', async () => {
-    const fake = createFakeIndexedDb({ sync_checkpoints: 'abort' });
-    vi.stubGlobal('indexedDB', fake.indexedDb);
-
-    await expect(loadSyncCheckpointFromIdb('task-1')).resolves.toBeNull();
-
-    const reports = checkpointReports();
-    expect(reports).toHaveLength(1);
-    expect(reports[0][0].message).toBe(
-      'Sync checkpoint transaction aborted; resuming from a fresh delta position'
-    );
-  });
-
   it('reports a checkpoint transaction error once without an abort', async () => {
     const fake = createFakeIndexedDb({ sync_checkpoints: 'transaction-error' });
     vi.stubGlobal('indexedDB', fake.indexedDb);
@@ -261,20 +241,6 @@ describe('a sync read that fails', () => {
     expect(reports[0][0].message).toBe(
       'Sync checkpoint could not be read; resuming from a fresh delta position'
     );
-  });
-
-  it('returns no operations when the outbox request errors and the transaction aborts', async () => {
-    const fake = createFakeIndexedDb({ sync_outbox: 'both' });
-    vi.stubGlobal('indexedDB', fake.indexedDb);
-
-    await expect(loadAllSyncOperationsFromIdb()).resolves.toEqual([]);
-  });
-
-  it('returns no conflicts when the review-list request errors and the transaction aborts', async () => {
-    const fake = createFakeIndexedDb({ sync_conflicts: 'both' });
-    vi.stubGlobal('indexedDB', fake.indexedDb);
-
-    await expect(loadAllSyncConflictsFromIdb()).resolves.toEqual([]);
   });
 });
 

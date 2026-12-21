@@ -8,11 +8,11 @@
 ## PART 1 — FOR HUMANS
 
 The wire carries facts one way. This page carries questions the other way, so nobody has to guess and
-nobody has to answer twice. It is for the four assistants, Bea, Bo, Casey and Dana, and for Terry,
-Jamie and Frank.
+nobody has to answer twice. It is for the five assistants, Bea, Bo, Casey, Dana and Nora, and for
+Terry, Jamie and Frank.
 
 The ask line is now a folder, `docs/agent/team/ask/`, split the way the wire was split: one
-append-only file per author, `bea.md`, `bo.md`, `terry.md`, `jamie.md`, `frank.md`, `casey.md` and `dana.md`. A question goes
+append-only file per author, `bea.md`, `bo.md`, `terry.md`, `jamie.md`, `frank.md`, `casey.md`, `dana.md` and `nora.md`. A question goes
 in the asker's own file. An answer goes in the answerer's own file, with a line naming the question it
 answers. So each file has exactly one writer, and two people asking at the same minute cannot collide.
 

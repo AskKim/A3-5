@@ -49,7 +49,7 @@ http://127.0.0.1:45871/oauth/callback
 
 If the console refuses `org.askkim.wrapper.oauth:/oauth2redirect`, stop and tell Kim; do not create
 a second Google Cloud client. Existing Android notes record the same caution in
-`android-wrapper/README.md` and `docs/agent/state/android-sign-in-return-2026-12-15.md`.
+`android-wrapper/README.md` and `AskKim/buffy` `agent/archive/state/android-sign-in-return-2026-12-15.md` (moved out of A3-5 in `e8d682415`).
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -63,13 +63,13 @@ pending `redirect_uri`.
 | --- | --- | --- | --- | --- |
 | Google Calendar + Tasks | `src/utils/googleCalendarClient.ts:393` `resolveGoogleCalendarRedirectUri` | `${window.location.origin}${webOAuthRedirectPath()}` at `:411`; helper at `:380` reads `import.meta.env.BASE_URL` | `https://askkim.github.io/A3-5/` | `https://askkim.github.io/Pedigree/` |
 | Cloud app-folder sync (Google Drive) | `src/storage/cloudAppFolderSync.ts:665` `resolveCloudOAuthRedirectUri` | `${window.location.origin}${webOAuthRedirectPath()}` at `:682`; helper at `:650` reads `import.meta.env.BASE_URL` | `https://askkim.github.io/A3-5/` | `https://askkim.github.io/Pedigree/` |
-| Start calls | `googleCalendarClient.ts:442` `startGoogleCalendarOAuthRedirect`; `cloudAppFolderSync.ts:689` `startCloudOAuthPkceRedirect` | Sends the resolved URI in the authorize URL and stores it in the pending PKCE record | same | same |
-| Callback/token exchange | `googleCalendarClient.ts:644`; `cloudAppFolderSync.ts:878` | Reuses `pending.redirectUri` (falls back to the same resolver) | same | same |
+| Start calls | `src/utils/googleCalendarClient.ts:442` `startGoogleCalendarOAuthRedirect`; `src/storage/cloudAppFolderSync.ts:689` `startCloudOAuthPkceRedirect` | Sends the resolved URI in the authorize URL and stores it in the pending PKCE record | same | same |
+| Callback/token exchange | `src/utils/googleCalendarClient.ts:644`; `src/storage/cloudAppFolderSync.ts:878` | Reuses `pending.redirectUri` (falls back to the same resolver) | same | same |
 | Desktop Tauri | Both resolvers check the injected `__PEDIGREE_DESKTOP_CONFIG__.oauthLoopbackRedirectUri` when valid loopback | `desktop-wrapper/src-tauri/src/lib.rs:1070` injects `OAUTH_LOOPBACK_REDIRECT_URI`; defined at `desktop-wrapper/src-tauri/src/oauth_loopback.rs:9` | `http://127.0.0.1:45871/oauth/callback` | same |
 | Android wrapper | `src/app/pedigreeAppWiring.ts:181-182` passes `android-webview` to `resolveOAuthRedirectUri`; cloud builder detects `window.pedigreeNative` first | `src/engine/bridge/nativeOAuth.ts:14-16,32-33`; cloud constant at `src/storage/cloudAppFolderSync.ts:47` | `org.askkim.wrapper.oauth:/oauth2redirect` | same |
 
 Why the old value broke: Settings and Import/Export are deep-linkable routes
-(`src/domain/deepLinkRoutes.ts:29-30`), and the address bar uses `routeHrefFor(route, BASE_URL)`
+(`src/domain/deepLinkRoutes.ts:30-31`, with `settings` at line 31), and the address bar uses `routeHrefFor(route, BASE_URL)`
 (`src/hooks/useWorkspaceStore.ts:499-501`, `src/domain/routePaths.ts:69`). Sign-in can start from
 Settings, and cloud sync can start from Import/Export (`src/components/routes/importExport.tsx:67`).
 The old calendar builder stripped `index.html` but kept `/settings/`; the old cloud builder kept any
@@ -87,19 +87,19 @@ bundle uses the path it is built for.
 - **Read in app:** `getShippedGoogleCalendarClientId()` at
   `src/utils/googleCalendarClient.ts:322-325` reads
   `import.meta.env?.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` and trims it;
-  `resolveGoogleCalendarClientId()` at `:333-336` prefers a Client ID typed in Settings, otherwise
+  `resolveGoogleCalendarClientId()` at `src/utils/googleCalendarClient.ts:332-335` prefers a Client ID typed in Settings, otherwise
   the shipped value. The value is public by design (it travels in every consent URL); no secret is
   involved.
 - **Baked at build:** Vite replaces `import.meta.env.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` during
-  `build`. Local proof on this branch: `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID=oauth-proof.apps.googleusercontent.com
+  `build`. Local proof on commit `fecb0f3e3`: `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID=oauth-proof.apps.googleusercontent.com
   npm run build -- --base=/Pedigree/` exited 0; `dist/index.html` referenced
   `/Pedigree/assets/index-hp4XeMOV.js` and `/Pedigree/manifest.webmanifest`; the dummy value was
   present 2 times in `dist/assets` (no server or real ID used).
 - **Workflows that pass the variable:** `.github/workflows/deploy-pages.yml:223-224` from
-  `${{ vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID }}` for Pages; `release.yml:138,204`;
-  `reusable-release.yml:85,126`; `build-android-apk.yml:41` → `reusable-platform-setup.yml:99`;
-  `reusable-android-apk.yml:87`.
-- **Windows gap (existing, not changed):** `reusable-windows-installer.yml:51-59` calls
+  `${{ vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID }}` for Pages; `.github/workflows/release.yml:138,204`;
+  `.github/workflows/reusable-release.yml:85,126`; `.github/workflows/build-android-apk.yml:41` → `.github/workflows/reusable-platform-setup.yml:99`;
+  `.github/workflows/reusable-android-apk.yml:87`.
+- **Windows gap (existing, not changed):** `.github/workflows/reusable-windows-installer.yml:51-59` calls
   `reusable-platform-setup.yml` without `oauth-client-id`, so the Windows installer ships an empty
   value and expects the Settings field or a pasted token. Do not treat that as a live-Pages failure.
 - **Does live get the right value?** The live workflow paths are ready to bake it when the
@@ -120,7 +120,7 @@ that would break under `/Pedigree/`.**
 - Redirect origins come from `window.location.origin`; paths come from build `BASE_URL`.
 - `vite.config.ts` uses a root default base; build commands override it with `--base=/A3-5/`,
   `--base=/Pedigree/` or `--base=/` for the native wrappers.
-- Test fixtures and the Settings placeholder (`src/components/settings-sync/CalendarSection.tsx:409`)
+- Test fixtures and the Settings placeholder (`src/components/settings-sync/CalendarSection.tsx:406`)
   are placeholders, not shipped credentials.
 - `android-wrapper/gradle.properties:11-12` has debug host `askkim.github.io` and debug path prefix
   `/Pedigree`; it matches live and is for debug page loading, not the OAuth return.
@@ -135,10 +135,10 @@ org.askkim.wrapper.oauth:/oauth2redirect
 ```
 
 Proof: `android-wrapper/app/src/main/AndroidManifest.xml:52-60` registers that scheme and
-`/oauth2redirect`; `ExternalNavigationBridge.kt:312-314` declares the same constants and
-`:211-217` accepts only that scheme, empty host and path; `MainActivity.kt:161-170` handles cold
-launch and new intents. `nativeOAuth.ts:14-16` and `pedigreeAppWiring.ts:181-182` supply it for
-Google Calendar when the shell is `android-webview`; `cloudAppFolderSync.ts:47,665-682` supplies the
+`/oauth2redirect`; `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt:312-314` declares the same constants and
+`android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt:211-217` accepts only that scheme, empty host and path; `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt:161-170` handles cold
+launch and new intents. `src/engine/bridge/nativeOAuth.ts:14-16` and `src/app/pedigreeAppWiring.ts:181-182` supply it for
+Google Calendar when the shell is `android-webview`; `src/storage/cloudAppFolderSync.ts:47,665-682` supplies the
 same constant for cloud sync before any web-path branch. Android builds the web assets at base `/`
 (`.github/workflows/reusable-platform-setup.yml:96-100`), served inside the wrapper from
 `appassets.androidplatform.net`, so the Android flow never asks Google for `/A3-5/` or `/Pedigree/`.

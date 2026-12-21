@@ -5,6 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
+Alpha 3, the V3 tag and `v0.1.0-alpha.3` are one release and one gate.
+
 The code is green. The V3 gate is Kim's gate in the live row
 `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`: CSV import works fully, a friend imports their own
 herd through the CSV path, uses the app for a day without a dead end, and gets their data out and in
@@ -94,7 +96,7 @@ landed on `main` is live until you promote that branch and press Deploy Pages in
 
 None of them can break the release if left alone: she ships a data registry, and a long store body is
 ugly, not lethal. Details are in
-[`REFACTOR_PLAN_WORKSPACE_STORE.md`](REFACTOR_PLAN_WORKSPACE_STORE.md), which records **Cut 1 done**
+`AskKim/buffy` `agent/archive/state/REFACTOR_PLAN_WORKSPACE_STORE.md`, which records **Cut 1 done**
 (backup, restore and wipe wiring) and the `pdfExporter.ts` split done (now a 56-line entry). The store
 file is 1,630 lines and its hook spans lines 174–1627 (**1,454 lines**); **no block in it is over 80
 lines**, because `storeSliceBoundary` passes (max 68). The "13 files over 2,000 lines" list is stale —

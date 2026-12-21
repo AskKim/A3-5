@@ -10,7 +10,7 @@
  */
 
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BreedPicker } from '../BreedPicker';
 
@@ -35,7 +35,21 @@ function Harness({ initial = '' }: { initial?: string }) {
 afterEach(cleanup);
 
 describe('BreedPicker', () => {
-  it('opens and closes from the input and the arrow button, and marks the current breed selected', () => {
+  it('shows a screen reader one combobox field, not a separate options toggle', () => {
+    const { container } = render(<Harness />);
+    const input = screen.getByRole('combobox', { name: 'Breed' });
+
+    expect(within(container).getAllByRole('combobox')).toHaveLength(1);
+    expect(within(container).queryByRole('button', { name: /Breed options/ })).toBeNull();
+    expect(within(container).queryAllByRole('button')).toHaveLength(0);
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.focus(input);
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+    expect(within(container).queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('opens and closes from the input and the pointer arrow, and marks the current breed selected', () => {
     render(<Harness initial="Mini Rex" />);
     const input = screen.getByRole('combobox', { name: 'Breed' });
 
@@ -52,10 +66,10 @@ describe('BreedPicker', () => {
     fireEvent.click(input);
     expect(screen.getByRole('listbox')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Close Breed options' }));
+    fireEvent.click(screen.getByTestId('breed-breed-toggle'));
     expect(screen.queryByRole('listbox')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    fireEvent.click(screen.getByTestId('breed-breed-toggle'));
     expect(screen.getByRole('listbox')).toBeTruthy();
   });
 
@@ -101,10 +115,9 @@ describe('BreedPicker', () => {
     fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Escape' });
     expect(screen.queryByRole('listbox')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Close Breed options' }), {
-      key: 'Escape',
-    });
+    fireEvent.click(screen.getByTestId('breed-breed-toggle'));
+    expect(screen.getByRole('listbox')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('breed-breed-toggle'));
     expect(screen.queryByRole('listbox')).toBeNull();
 
     fireEvent.focus(input);

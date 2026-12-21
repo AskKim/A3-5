@@ -33,7 +33,7 @@ changes nothing.
 
 **Rule detail:** [`scripts/owner-register-digest.ts`](../../../scripts/owner-register-digest.ts) and
 [`.github/workflows/owner-register-digest.yml`](../../../.github/workflows/owner-register-digest.yml).
-State page: [`docs/agent/state/owner-register-digest-2026-12-17.md`](../state/owner-register-digest-2026-12-17.md).
+State page: `AskKim/buffy` `agent/archive/state/owner-register-digest-2026-12-17.md`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

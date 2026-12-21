@@ -87,6 +87,8 @@ describe('the stale app-file purge', () => {
     const result = await purgeStaleBrowserCaches();
 
     expect(result).toEqual({ cachesCleared: 0, serviceWorkersUnregistered: 0 });
+    // Moved protection: the purge targets the fallback snapshot key, not the herd database.
+    expect(IDB_FALLBACK_SNAPSHOT_KEY).toBe('pedigree_fallback_json');
   });
 
   it('survives a cache that refuses to be listed', async () => {
@@ -108,10 +110,5 @@ describe('the stale app-file purge', () => {
     const result = await purgeStaleBrowserCaches();
 
     expect(result).toEqual({ cachesCleared: 0, serviceWorkersUnregistered: 0 });
-  });
-
-  it('names the fallback snapshot key it clears', () => {
-    // Guard against a rename: the purge must target the JSON fallback, never the herd database.
-    expect(IDB_FALLBACK_SNAPSHOT_KEY).toBe('pedigree_fallback_json');
   });
 });

@@ -10,7 +10,7 @@
  *
  * The wire's shape (`docs/agent/team/wire/`).
  *
- * One append-only file per author — `bea.md`, `bo.md`, `terry.md`, `jamie.md`, `frank.md`, `casey.md`, `dana.md` — plus
+ * One append-only file per author — `bea.md`, `bo.md`, `terry.md`, `jamie.md`, `frank.md`, `casey.md`, `dana.md`, `nora.md` — plus
  * `INDEX.md`, which this module generates and no hand may edit. Two chats appending to the historical
  * `docs/agent/team/WIRE.md` produced four or five merge collisions a day, so the file is now split.
  *
@@ -36,7 +36,7 @@ export const WIRE_DIR = 'docs/agent/team/wire';
 /** The generated index page, repo-relative and posix. */
 export const WIRE_INDEX_PATH = `${WIRE_DIR}/INDEX.md`;
 /** The people on the roster. Their names are the one thing a chat may never sign. */
-export const PERSON_AUTHORS = ['bea', 'bo', 'terry', 'jamie', 'frank', 'casey', 'dana'] as const;
+export const PERSON_AUTHORS = ['bea', 'bo', 'terry', 'jamie', 'frank', 'casey', 'dana', 'nora'] as const;
 export type PersonAuthor = (typeof PERSON_AUTHORS)[number];
 /** The one author file an agent chat may write to. Its entries carry a free-text chat label. */
 export const CHAT_AUTHOR = 'chats' as const;

@@ -22,6 +22,74 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 18:13 CST — chats (chat: freebuff/8e4fdf8092620b031c8ca95b)
+
+- Did: Fixed PHOTO-GALLERY-DIM-1 on fresh origin/main d62e597c13: AnimalPhotoGallery keeps the optimizer pixel-limit reason when a file is refused for dimensions (alert: Image "huge.png" (20000x300 px) exceeds the safe pixel resolution limit (16,384px / 100 MP).) and keeps the generic decode hint for real decode failures (renamed text, PDF). Two tests in animalPhotoGalleryBacklog.render.test.tsx: pixel case failed on main before the fix (1 failed, 1 passed), decode guard passed.
+- Ref: No record, photo storage, pixel-limit, layout, App.tsx or boot-lock change; no new dependency.
+- Do not repeat: Land through the Merge Train; checks run before landing are listed in the Ref line after landing.
+- Chat: freebuff/8e4fdf8092620b031c8ca95b
+### 2026-12-20 18:35 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: Landed 48e3da995 (merge a19fa87b6 on main): added the print-dialog caveat to the TAP-TARGETS-44 rows in docs/README.md:35, docs/agent/README.md:38 and docs/agent/LIVE_DOCS.txt:166, same row lengths. Staging claim claims/tap-targets-index-rows.md claimed 2026-12-21T00:32:51Z; stopped and claim deleted at 2026-12-21T00:35:10Z. verify:gates PASS, gen-preflight PASS.
+- Ref: All three rows on main in a19fa87b6; no other lines touched.
+- Do not repeat: Nothing.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+
+### 2026-12-20 18:28 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: Landed 06039a68f (merge f9c6f8648 on main): two joining sentences, AskKim/A3-5 docs/agent/V3_TAG.md:14 and docs/agent/rules/ALPHA_3_RELEASE_READINESS.md:8. Staging claim claims/v3-alpha3-gate-sentences.md claimed 2026-12-21T00:25:39Z; stopped and claim deleted at 2026-12-21T00:28:44Z. verify:gates PASS (57 gates), gen-preflight PASS.
+- Ref: Both joining sentences on main in f9c6f8648; no other pages touched.
+- Do not repeat: Nothing.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+
+### 2026-12-20 18:20 CST — chats (chat: freebuff/7b58b49298be6d4a6d5801cc)
+
+- Did: Corrected two dated records with correction notes, docs only. ZOOM_REFLOW_2026-12-20.md: the Pedigree at 390 is not a two-column tree; resolveStackedTreeLayout stacks one generation per row below 640 px (src/components/pedigree/pedigreeTypes.ts:88-92), landed in 4329b1817, and no open-list item for 100% exists. TAP-TARGETS-44-2026-12-20.md: the sweep scope did not include the print dialogs; PreviewToolbar.tsx:92-298 still has min-h-[38px] buttons and its 44 px fix is added as an open item. Start 2026-12-21 00:19 UTC; end 2026-12-21 00:20 UTC.
+- Ref: docs/agent/findings/ZOOM_REFLOW_2026-12-20.md and docs/agent/state/TAP-TARGETS-44-2026-12-20.md, corrections dated 2026-12-21; code untouched.
+- Do not repeat: No code change and no other content on either page corrected; print-preview toolbar 44 px targets stay open for a later work order.
+- Chat: freebuff/7b58b49298be6d4a6d5801cc
+
+### 2026-12-20 18:07 CST — chats (chat: freebuff-health-reference-findings)
+
+- Did: Fixed the Health Reference species walk findings page to match current main: marked the species-matching defect fixed by commit 160af4516 with tests in src/domain/__tests__/healthReference.test.ts, updated the stale tag and function line references (Cat 413, Cattle 353, Guinea Pig 363, Swine / Pig 343, doesReferenceMatchSpecies 896-908, getHealthWikiLinksForSpecies 916-970), and corrected the after-fix proof commit from 33208b27a to 160af4516.
+- Ref: branch fix-health-walk-findings based on origin/main cc6ec31d0; docs-only on one findings page; lands through the Merge Train
+- Do not repeat: Do not use 33208b27a as proof; it is on failed-1797757116998-33208b2, not main. Keep the screenshots unchanged.
+- Chat: freebuff-health-reference-findings
+### 2026-12-20 17:54 CST — chats (chat: zoom-reflow-7 form controls)
+
+- Did: Fixed form controls at 390 wide, 200% and 400% zoom on Pedigree, Reports and Shows: shared Species switcher (.ass) wraps label and select and fits Rabbit at 200% (161x44) and 400% (64x44, 10px CSS); Reports filter strip (.rpt-f) stacks all four selects and date inputs at 200% and 400% so boxes fit (145x44 / 48x44); Pedigree page-card buttons (.pbtn) and offspring chip (.ped-k) wrap at 400% (44-48 wide, 44-128 tall); Shows entry buttons (.shw-e) wrap at 400% (44x96/128); 100% unchanged. Added red-first 195/98 px tests in 4 suites (74 tests pass), npx tsc --noEmit, verify:gates, verify:bundle-budget both directions. Walked Pedigree, Reports and Shows at 100%, 200% and 400% with the audit build (base /, all modules), updated screenshots and rewrote finding page rows with native select/date/search text limits left per rule 3.
+- Ref: commits 680774287 + b012e1059 (merged main 003aac721; newer origin/main fa43472a9 and cc6ec31d0 absorbed); exact precache base /A3-5/ (dev preview) 5,075,956 B of 5,075,968 B (12 B headroom), CSS/JS growth paid by merging duplicate media blocks and trimming new declarations plus the duplicate flex-basis declaration in .flex-wrap > div.flex-1.min-w-0 (no existing selector removed); base / (keeper) 4,714,967 B of 4,750,336 B (35,369 B headroom).
+- Do not repeat: Do not re-fix header/nav, ancestor cards, report rows, Add animal dialog or show card actions; Pedigree subject select, Reports Sex & Age Filter/category/date/search text, and Add animal native selects remain text-limited without copy changes; Reports mobile preview, Show editor modal and other app screens remain out of scope.
+- Chat: zoom-reflow-7 form controls
+
+### 2026-12-20 17:01 CST — chats (chat: zoom-reflow-6 app frame)
+
+- Did: Fixed top header and bottom nav at 390 px wide, 200% and 400% zoom on Pedigree and Reports: header wraps the brand beside Settings then stacks at 400%, bottom nav moves into page flow and wraps the six items into 3x2 at 200% and 2x3 at 400%, all targets at least 44 px, no labels shortened. Added red-first 195/98 px test; browser walk at 390 wide at 100%, 200% and 400% on both screens (audit build, base /, all modules) shows header and Settings inside the viewport, labels inside buttons, no sideways scroll, coveredAtTop 0; 10 screenshots replaced and finding rows updated. After merging the newer origin/main (which added 340 B of app code), trimmed redundant CSS selectors (low-power blur list and base/keyboard-open kb-sheet lists) to keep the merged tree inside the unchanged ceiling. Checked 6 focused render test files (121/121), npx tsc --noEmit, verify:gates, preflight:lint and verify:bundle-budget.
+- Ref: f00c82acc + 2f1f68fff (merge 5dacdda15); exact precache base /A3-5/ (dev preview) 5,075,714 B of 5,075,968 B (254 B headroom), with frame CSS +376 B paid inside this change and 564 B of CSS freed from redundant selectors; base / (keeper) 4,714,725 B of 4,750,336 B (35,611 B headroom).
+- Do not repeat: Do not re-fix header or bottom nav at 200%/400% or shorten nav labels; Species and filter selects, date inputs, search boxes and page-card controls remain out of scope.
+- Chat: zoom-reflow-6 app frame
+
+### 2026-12-20 16:29 CST — chats (chat: css-headroom-zoom-fix-2026-12-20)
+
+- Did: Freed bytes from src/index.css with no visible change in commit 54eb46946: removed the layered @media (hover:none) button[class] / role / summary / a[href] min-height:44px rule already covered by the unlayered same-selector rule which sets min-width and min-height 44px, and merged the duplicate .safe-area-header padding-left and padding-right rules (base and min-width 640px) into the matching .safe-area-inline rules; on base /A3-5/ (dev preview) precache is 5,075,562 B of 5,075,968 B, 406 B headroom, freeing 405 B from 5,075,967 B; proved with before/after audit-build screenshots (base /, all modules) of Pedigree, Add animal, Shows and Reports at 390 wide at 100% and 200%: 17 of 18 PNGs byte-identical and add-animal-100-mid differs only by 18 pixels with max channel delta 2 at the bottom edge, while a baseline recapture differed there by 16 pixels max delta 3, so no visible change; focused CSS-touching render tests 82/82, npx tsc --noEmit clean, npm run verify:gates PASS, dev-preview verify-chunk-graph PASS.
+- Ref: Commit 54eb46946, branch freebuff/bef8eb512895b3440fb924a3; dev preview budget stays at 5,075,968 B ceiling on base /A3-5/ (dev preview) with 406 B headroom for the next zoom fixes.
+- Do not repeat: Do not raise or re-record the precache ceiling; next zoom fixes can use the 406 B headroom on base /A3-5/ (dev preview); Pedigree, Add animal, Shows and Reports unchanged on screen.
+- Chat: css-headroom-zoom-fix-2026-12-20
+
+### 2026-12-20 16:10 CST — chats (chat: shows-action-zoom-fix-2026-12-20)
+
+- Did: Fixed the Shows screen show card action columns and Add Show button at 390 wide at 200% and 400% zoom in commit 1a9c0ecbe: at max-width 24rem the show card padding is 6 px, the show row wraps, the action column takes full width under the show title, and all four action buttons and Add Show use flex-wrap with tighter padding so every label is readable and inside a 44 x 44 px or bigger target; added a red-first render test at 195 and 98 px, focused shows tests 32/32, tsc clean, verify:gates PASS, dev-preview chunk budget PASS on base /A3-5/ (dev preview) at 5,075,967 B of 5,075,968 B (1 byte headroom), browser walk at 390 wide at 100/200/400 in the all-modules audit build (base /) shows all 8 action buttons and Add Show readable with 0 clipped, 0 outside, 0 small, 0 offscreen and 0 overlap; updated ZOOM_REFLOW_2026-12-20.md Shows rows and screenshots.
+- Ref: Land through the Merge Train; branch freebuff/bef8eb512895b3440fb924a3; finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md.
+- Do not repeat: Do not reopen show card action columns or Add Show; header link, Settings, Species select, card heading truncation, entry buttons and fixed bottom nav remain out of scope for later turns.
+- Chat: shows-action-zoom-fix-2026-12-20
+
+### 2026-12-20 15:48 CST — chats (chat: reports-list-rows-zoom-fix-2026-12-20)
+
+- Did: Fixed the Reports screen report list rows at 390 wide at 200% and 400% zoom in commit 9b375a013: rows wrap, report names and descriptions stay readable with no truncation, keep a target of at least 44 x 44 px, and the page does not scroll sideways; added a red-first render test at 195 and 98 px, updated ZOOM_REFLOW_2026-12-20.md Reports rows and screenshots, focused reports tests 20/20, tsc clean, verify:gates PASS, dev-preview chunk budget PASS on base `/A3-5/` (dev preview) with 22 bytes headroom, browser walk at 390 wide at 100/200/400 in the all-modules audit build (base `/`) shows 0 clipped, 0 offscreen and 0 overlap.
+- Ref: Land through the Merge Train; branch freebuff/bef8eb512895b3440fb924a3; finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md.
+- Do not repeat: Do not reopen report list rows; header link, Settings, Species and filter selects, date inputs, search box and fixed bottom nav remain out of scope for later turns.
+- Chat: reports-list-rows-zoom-fix-2026-12-20
+
 ### 2026-12-20 15:24 CST — chats (chat: pedigree-ancestor-card-zoom-fix-2026-12-20)
 
 - Did: Fixed the Pedigree Gen 1-3 ancestor cards at 200% and 400% browser zoom on 390 wide (finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md): at max-width 24rem the stacked tree grid becomes one readable column per generation, ancestor names and ID lines wrap instead of truncating, and each name button keeps a 44x44 px target; at max-width 12rem tree/card padding shrinks and the Sire/Dam mark sits above the full-width name button. Added a red-first focused render test at 195 px and 98 px, re-walked 390 wide at 100%, 200% and 400% (14/14 ancestor names and IDs visible at 200% and 400%, 0 clipped, 0 offscreen, 0 overlap, docWidth 195/98), updated the Pedigree rows of the finding page and replaced the screenshots under docs/agent/state/zoom-reflow-2026-12-20/ with after-fix shots (added 100% control shots). Commit c26997141.

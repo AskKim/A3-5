@@ -24,6 +24,113 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: REPEAT-QUESTIONS-FIX-1
 - Do not repeat: Nothing.
 
+### 2026-12-20 18:14 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / MEMORY-MAP-FIXES: re-applied commit 7a608b978's MEMORY_MAP.md change from failed-1797755136191-98f0d71a3 on current main e00fddb8d. The patch applied cleanly and the resulting blob acf5af3bd matches the branch; the findings page was already on main as ff48108dd and referenced scripts and paths exist. Commit 8ee3c193e ready and pushed 2026-12-21 00:12:17 UTC, landed on main as 63b8db919 at 00:12:54 UTC (wait 37 s). Checks: npm run verify:gates PASS; npm run verify:landing-tree PASS; docs only, no build needed.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row; the next open row is DUP-HELPERS-1-5.
+
+### 2026-12-20 18:14 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / MERGE-INTEGRITY-LANDING-MERGE: no re-land needed; already on main. dc05bba6e (Verify the landing merge itself instead of scanning all history: scripts/verify-landing-merge.ts, scripts/lib/merge-integrity-landing.ts, landingMerge.test.ts, ci.yml, land-queue.yml, package.json verify:landing-merge, gates.json) merged 25bf26823 at 2026-12-20 16:31:57 UTC; main's copies of the landing-merge scripts match branch failed-1797761333890-55d303560. Commit ready and pushed: none (no code push needed); merge landed: 16:31:57 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 18:14 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / OWNER-REGISTER-ROWS: no re-land needed; already on main. f90eef771 (docs(register): add Windows EXE, No breed phone check and Dependabot branch rows; blob 7e1025a0d identical to branch commit e9ed7426f of failed-1797749211894-e9ed7426f) merged b188582f3 at 2026-12-20 16:38:31 UTC; the digest page was refreshed later on main in 84811585b, and the stale branch diff only carries old herd rows that main has since moved. Commit ready and pushed: none (no code push needed); merge landed: 16:38:31 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 18:06 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / R2-TEST-CLEANUP: re-applied the branch's move and delete commits on current main 72405b0f2 with no conflicts: 30 missing assertions moved into staying tests, 53 named storage tests deleted, 3 files deleted whole, R2 page done table and index rows updated, KNOWLEDGE_BASE.md regenerated. Commit 701f0f576 ready and pushed 2026-12-21 00:03:35 UTC, landed on main as cc6ec31d0 at 00:04:10 UTC (wait 35 s). Checks on the branch: npx vitest run src/storage src/app/__tests__/storageStressPort.test.ts PASS 123 files / 1288 tests; npx tsc --noEmit PASS; npm run verify:gates PASS; npm run verify:landing-tree PASS.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row; the next open row is OWNER-REGISTER-ROWS.
+
+### 2026-12-20 18:06 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / R2-REVIEW-PAGE: no re-land needed; the page is already on main. docs/agent/findings/CODE_REVIEW_R2_STORAGE_2026-12-20.md landed through rescue 10dc95913, merged 9c6748b19 at 2026-12-20 18:16:01 UTC and byte-identical to branch failed-1797759261701-3c30c97. Commit ready and pushed: none (no code push needed); merge landed: 18:16:01 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 18:06 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / R3-REVIEW-PAGE: no re-land needed; the page is already on main. docs/agent/findings/CODE_REVIEW_R3_HOOKS_2026-12-20.md landed through rescue 10dc95913, merged 9c6748b19 at 2026-12-20 18:16:01 UTC and identical to branch failed-1797760514332-d67bd56 apart from the done note naming deletion 3e8084da3 (merged a1184fa41 at 18:08:41 UTC). Commit ready and pushed: none (no code push needed); merge landed: 18:16:01 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 18:06 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / R4-TEST-CLEANUP: no re-land needed; the cleanup is already on main. The 23 dead screen test files were deleted in 524e1a19f and the five one-line assertions moved into staying tests in b1556818f; both are in merge 1e3cd175d at 2026-12-20 18:45:35 UTC, and main's R4 findings page records the done table. Re-proved on main tip 72405b0f2 at 23:53 UTC: focus healthReference.test.ts + animalEditorModal.render.test.tsx + herdRegistry.render.test.tsx 103 passed, 1 skipped; npm run verify:gates PASS. Commit ready and pushed: none (no code push needed); merge landed: 18:45:35 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 18:06 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / R4-REVIEW-PAGE: no re-land needed; the page is already on main. docs/agent/findings/CODE_REVIEW_R4_SCREEN_TESTS_2026-12-20.md landed as da07e92d4, merged 602ab1018 at 2026-12-20 18:11:54 UTC; rescue 10dc95913 (merged 9c6748b19 at 18:16:01 UTC) and the R4 done-table commits 4f39e9359 (merged 1e3cd175d at 18:45:35 UTC) and c168737c6 (merged 1e86565aa at 18:49:44 UTC) made main's page newer than branch failed-1797756519502-53f94caad. Commit ready and pushed: none (no code push needed); merge landed: 18:11:54 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 17:54 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / HEALTH-WIKI-TAG-FIX: no re-land needed; main is ahead of branch failed-1797757116998-33208b2. 160af4516 (src/domain/healthReference.ts whole-name-or-alias species tag matcher, alias table beside the matcher to keep keeper boot at 1213 KiB on base /, tests in src/domain/__tests__/healthReference.test.ts) merged 434f6b725 at 2026-12-20 16:10:02 UTC; the branch's 33208b27a imported speciesSpecs into boot and was quarantined, so main's version supersedes it. Re-proved on main tip fa43472a9 at 23:53 UTC: healthReference.test.ts passed in the 103-test focused run; npm run verify:gates PASS. Commit ready and pushed: none (no code push needed); merge landed: 16:10:02 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 17:54 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / HEALTH-WALK-FINDINGS: no re-land needed; the findings page and its 25 screenshots are already on main and identical to branch failed-1797757116998-33208b2. docs/agent/findings/HEALTH_REFERENCE_SPECIES_WALK_2026-12-20.md landed as bd716bcd2, merged deadd0544 at 2026-12-20 16:35:32 UTC; its after-fix screenshots landed as de3198746, merged 25d07ca12 at 16:41:47 UTC; docs/README.md and docs/agent/README.md index rows are on main. Commit ready and pushed: none (no code push needed); merge landed: 16:41:47 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 17:54 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / VISIBLE-LABELS: no re-land needed; the visible labels on task, care and birth-date fields are already on main. 8078c5876 (src/components/herd/HerdCareJournal.tsx, src/components/speciesDashboard/NewTaskForm.tsx, src/components/AnimalEditorModal.tsx, screenshots, dev preview (base /A3-5/) precache ceiling 4957 KiB) merged as cc2f74157 at 2026-12-20 17:36:08 UTC; the two care and task files match branch failed-1797749863135-5a330f759 and main's AnimalEditorModal carries later zoom fixes on top. Re-proved on main tip fa43472a9 at 23:53 UTC: focus healthReference.test.ts + animalEditorModal.render.test.tsx + herdRegistry.render.test.tsx 103 passed, 1 skipped; npm run verify:gates PASS. Commit ready and pushed: none (no code push needed); merge landed: 17:36:08 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 17:43 CST — dana
+
+- Did: SHOWS-FIX-1: rewrote finding 8 Task title precedent sentence in docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md to match src/components/TasksScreen.tsx:294-297 and src/components/speciesDashboard/NewTaskForm.tsx:69-75, and added full path src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx; docs only, one commit.
+- Ref: SHOWS-FIX-1
+- Do not repeat: Nothing.
+### 2026-12-20 17:48 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / KINDLE-CHORE: no re-land was needed; the kindling-chore closer and dev preview precache raise are already on main. Main carries 697ca0bba + b09321cb7 (closeKindlingCheckChoresLazy.ts, useBreeding.ts closer calls, breeding.test.ts tests), merged as f110a7ab3 at 2026-12-20 18:22:07 UTC, and e0cd1ca3e (dev preview precache 4956 KiB) merged as c0c3660c0 at 16:22:39 UTC; a later main raise carries the dev preview (base /A3-5/) precache at 4957 KiB and boot stays 1213 KiB. Re-proved on main tip 5e565c65b at 23:49 UTC: focus breeding.test.ts 50/50 pass, npm run verify:gates PASS, npm run verify:bundle-budget PASS with dev preview (base /A3-5/) precache 134 entries / 4957 KiB against its 4957 KiB ceiling and boot 1216 KiB dev; keeper (base /) under every ceiling. Commit ready and pushed: none (no code push needed); merge landed: 18:22:07 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for KINDLE-CHORE; note main also carries 8078c5876 (visible labels on task and care-entry fields), merged 17:36:08 UTC, before VISIBLE-LABELS starts.
+
+### 2026-12-20 17:25 CST — dana
+
+- Did: OAUTH-PATHS-1: expanded 15 shorthand paths to repo-root paths in docs/agent/state/google-oauth-redirect-setup-2026-12-19.md (Android Kotlin, cloudAppFolderSync, googleCalendarClient, nativeOAuth, pedigreeAppWiring, workflow files); line numbers unchanged, docs only, one commit.
+- Ref: OAUTH-PATHS-1
+- Do not repeat: Nothing.
+
+### 2026-12-20 17:19 CST — dana
+
+- Did: OWNER-REGISTER-FIX-1: fixed stale open-row counts in docs/agent/state/owner-register-digest-2026-12-17.md by quoting verify:human-register and owner:queue on commit a7053e2db on 2026-12-20: 67 open rows (12 hard, 55 soft), 105 evidence anchors, 0 tracked plans, 9 workflow-read names; labels Hard (12) and Soft (55); docs only, one commit.
+- Ref: OWNER-REGISTER-FIX-1
+- Do not repeat: Nothing.
+
+### 2026-12-20 16:50 CST — dana
+
+- Did: OAUTH-SETUP-FIX-1: fixed repo-checkable breaks in docs/agent/state/google-oauth-redirect-setup-2026-12-19.md: Android state page now points at AskKim/buffy agent/archive/state (moved e8d682415), deepLinkRoutes 30-31 with settings at line 31, resolveGoogleCalendarClientId full path line 332-335, CalendarSection placeholder line 406, local proof names commit fecb0f3e3; docs only, one commit.
+- Ref: OAUTH-SETUP-FIX-1
+- Do not repeat: Nothing.
+
+### 2026-12-20 16:25 CST — dana
+
+- Did: DOC-CLAIMS-COUNT-1: fixed docs/agent/state/DOC-CLAIMS-STALE-PATHS-2026-12-20.md: replaced the bare 1080 source count with the command and read commit 4a1348227, result 0 claims PASS; marked the job line as the page own work because no wire entry backs Bea approval; one commit, docs only.
+- Ref: DOC-CLAIMS-COUNT-1
+- Do not repeat: Nothing.
+
+### 2026-12-20 16:08 CST — dana
+
+- Did: PLAN-ORDER-FIX-1: cut retired plans:claim/plans:sync clauses where still present (all 8 next_action lines were already clean after earlier rounds), set M1 re-count in handoff-v4-engine-extraction.yaml to 754 non-test modules (83 framework: 44 engine, 22 features, 17 utils; 671 content), re-counted 2026-12-20; one staging commit 13944e6.
+- Ref: PLAN-ORDER-FIX-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 15:51 CST — dana
 
 - Did: PLAN-COUNTS-TO-JOBS-1 final correction: restored 'two-line JSDoc' and 'the two-line comment' in AskKim/staging plans/handoff-v4-post-extraction-launch-readiness.yaml X6 row L17, keeping the rest of the row as it was, commit 6e86df1. This closes the job: 20 Dana staging commits from 2decedb to 6e86df1, 18 distinct plan rows or steps changed (21 row edits including restorations and this correction), plus one empty commit cb7eba0. A3-5 carries only this wire record.

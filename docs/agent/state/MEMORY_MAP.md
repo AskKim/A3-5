@@ -1,6 +1,9 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
 # Memory map — what the app holds while it is used
 
-**Last-Edited Timestamp:** 2026-12-19
+**Last-Edited Timestamp:** 2026-12-20
 
 ## PART 1 — FOR HUMANS
 
@@ -54,9 +57,9 @@ in a desktop browser is not the same animal as a phone holding a herd for an hou
 
 ### What was measured, and how
 
-- **Commit:** `1a93771e8` (docs only over `main` `e3d204ed6`), keeper build via `npm run build`,
-  base `/`, served as static files on port 3001. The dev preview build (base `/A3-5/`) was not used.
-  Re-read on 2026-12-14.
+- **Commit:** `95592fcea` (the seed rework that re-read the map on 2026-12-14; both
+  `measure-*.json` files were rewritten in that commit), keeper build via `npm run build`, base `/`,
+  served as static files on port 3001. The dev preview build (base `/A3-5/`) was not used.
 - **Widths:** 390 × 844 and 1280 × 900, device scale 1, one tab, headless Chromium 159.
 - **Reading:** `performance.memory.usedJSHeapSize` after `HeapProfiler.collectGarbage` plus an 800 ms
   settle, cross-checked against CDP `Performance.getMetrics` `JSHeapUsedSize` and
@@ -67,13 +70,19 @@ in a desktop browser is not the same animal as a phone holding a herd for an hou
   `rm -rf /tmp/mm-seed /tmp/mm-run-390 && npm run build && node docs/agent/memory-map/measure.mjs 390` (and `... 1280`).
   It serves the keeper build on port 3001, builds the seed with no click (see "The seed, and where a
   restore puts it" below), then copies that profile per width, so both widths start from the same
-  workspace; after `npm run build`, a clean checkout needs nothing else prepared by hand. Re-reading the numbers on a later
-  tree means updating this page on purpose, not overwriting `measure-*.json` quietly. Every step
+  workspace. On a clean host, install the browser once: `npx playwright install chromium`, then
+  `sh scripts/setup-browser-libs.sh` (see `docs/agent/rules/BROWSER_EVIDENCE.md`). After `npm run
+  build` and those two setup commands, a clean checkout needs nothing else prepared by hand.
+  Re-reading the numbers on a later tree means updating this page on purpose, not overwriting
+  `measure-*.json` quietly. Every step
   carries a text marker that the script checks (the herd counts, the `Registration / GC` row, the
   photo count, the pedigree subject), and every step printed `seen`. Each step is its own page load,
   so the script marks each boot stable the way the app's own guard does; without that mark the app's
   crash-loop card hides the page after three quick loads.
 - **Raw output:** `docs/agent/memory-map/measure-390.json` and `measure-1280.json`.
+- **Rule and row:** `docs/agent/rules/MEASURING.md` owns the measuring rule, and its heap row's note
+  names this page; `scripts/measure.ts` holds the same heap row and says to update
+  `MEMORY_MAP.md` in the same change.
 - **Navigation between steps is a reload.** Each step loads its own address, so the numbers are
   "what this screen holds once it is open", not "what accumulates in one long session". That is the
   honest reading of a set of screens; an hour in one tab is a different measurement and is not made
@@ -110,7 +119,10 @@ The folder sits outside `src/`, `public/` and `dist/`: nothing imports it, nothi
 adds no boot weight and no stray file to the shipped build. Delete the CSVs to shelve the data;
 `node docs/agent/memory-map/generate.mjs` writes them back byte for byte. The photo the
 photo step uploads is `docs/agent/memory-map/photo.jpg` (1.77 MB, so the app's own compression path
-runs); any photo of that size gives the same reading.
+runs); any photo of that size gives the same reading. The folder also holds
+`docs/agent/memory-map/backup-write-cost.ts`, which times the app's own backup writer on the same
+427-animal herd (`npx tsx docs/agent/memory-map/backup-write-cost.ts`); no figure on this page comes
+from it.
 
 ### Top three consumers
 
@@ -178,6 +190,19 @@ back to draw the target eight. The subject card and the ARBA flags read as befor
 PDF export and the blank template keep their own depth. A keeper who asks below three gets three
 drawn, and a keeper who asks above eight gets eight drawn with a sentence that says so.
 
+**How to re-run the pedigree table.** The script is
+`docs/agent/memory-map/measure-pedigree-cap.mjs`. It reads the seed profile
+`/tmp/mm-ped-390-before` — the 427-animal herd from `seed.mjs` with `herd-deep8-511.csv` merged once
+through the Import / Export Hub. No script builds that profile; make it by hand, so the table is not
+a clean-checkout run. With `npm run build` and the keeper build on `127.0.0.1:3001` (`npx vite
+preview --port 3001 --strictPort --host 127.0.0.1`), run `node
+docs/agent/memory-map/measure-pedigree-cap.mjs 390 before` (or `... 1280 before`). It prints the 8 Gen
+and 7 Gen rows and writes `/tmp/ped2-before-390.json` (or `/tmp/ped2-before-1280.json`). Those `/tmp`
+files are the only raw output; none is committed, and a re-run does not update this page. The script
+sets Chromium's `LD_LIBRARY_PATH` to `/tmp/root/usr/lib/x86_64-linux-gnu`; change that line if your
+host keeps the libraries elsewhere. The row during the seven-generation experiment is a reading from
+the earlier capped tree, not from today's build.
+
 **Restore payload (not shipped).** The reading said the restore holds what it parsed. It does not:
 `setPendingRestoreInspection(null)` already runs after the write and the reload, and the parsed file
 is unreachable after it. A change there would have been a no-op, so none was made. The 2.3 MB that
@@ -189,7 +214,9 @@ build (base `/`) with `rm -rf /tmp/mm-seed /tmp/mm-run-390 && npm run build && n
 docs/agent/memory-map/measure.mjs 390`: step 4, photo added and shown, read **11.7 MB before and 11.7 MB after** — one photo is inside a
 cap of three, so nothing there can move. A second run of the same reading method with ten photos on
 one profile at 390 read **13.5 MB before and 13.6 MB after** stepping through all ten, and 10.6 MB
-before / 10.8 MB after back on the herd list: run-to-run noise, not a saving. The reason is that a
+before / 10.8 MB after back on the herd list: run-to-run noise, not a saving. No script exists for
+the ten-photo run: it was a one-off manual variant of the same method, and no seed profile or raw
+output was saved, so those ten-photo numbers are not re-runnable. The reason is that a
 decoded image is not JavaScript payload — the base64 string is one reference shared with the app's
 bounded photo cache, and the decoded pixels live outside the JavaScript heap, which is all this page
 reads. What the cap changes is the count of full-size payloads a gallery holds: the regression test
@@ -213,7 +240,10 @@ Both halves live outside the app. Nothing in `src/`, `public/` or `dist/` change
 browser: it reads `herd-large-427.csv` through the app's own importer (`UniversalPedigreeImporter.parse`)
 and writes it with the app's own exporter (`exportWorkspaceBackupJson`). It printed
 `[memory-map] seed backup written to /tmp/mm-seed/seed-backup.json (Active (300), 427 animals)` —
-534,143 B — and it refuses to write any other count.
+534,143 B — and it refuses to write any other count. Run with no argument,
+`npx tsx docs/agent/memory-map/seed-backup.ts` writes `docs/agent/memory-map/seed-backup.json`
+inside the repo; pass a target path such as `/tmp/mm-seed/seed-backup.json` (as `seed.mjs` does) to
+keep it out of the tree.
 
 **Where a real restore puts it.** Proved by one `Restore / Replace (.JSON / .ZIP)` of this same file
 through the hub on the keeper build, then reading the browser's storage through the page. Before the
@@ -233,7 +263,8 @@ build's own boot recovery (`findRecoveredBackupSnapshot`) reads the record and w
 `db/pedigree_master.sqlite` itself — 561,152 B, `Active (300)`. No click, no app seam, no code change:
 the harness writes the app's own record, and the keeper boot does the rest.
 
-**The command, from a clean state:**
+**The command, from a clean state:** on a clean host, run the one-time browser setup first:
+`npx playwright install chromium`, then `sh scripts/setup-browser-libs.sh`.
 
 ```
 rm -rf /tmp/mm-seed /tmp/mm-run-390 && npm run build && node docs/agent/memory-map/measure.mjs 390

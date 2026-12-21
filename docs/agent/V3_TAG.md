@@ -11,6 +11,7 @@ The V3 tag is a much narrower MVP than V3 was planned to be. Several things will
 including the Evans and Everbreed importers, which move to after V3 and before V4. CSV import and CSV
 export are in it and must work fully. That is Kim's decision of 2026-12-14, and this page is the one the
 team works from.
+This tag is `v0.1.0-alpha.3`, and the plan rows that wait for `0.1.0-alpha.3` are this same gate.
 
 Each fact below says where it came from: **Kim's word**, a **measurement**, or **team history**. Team
 history means the team's own record — the chat box and the reports of the run. The tree may not hold a

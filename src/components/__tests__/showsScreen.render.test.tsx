@@ -15,6 +15,7 @@
  * behaviour that regresses here regresses exactly as it did before the move.
  */
 
+import fs from 'node:fs';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
@@ -144,6 +145,78 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+describe('ShowsScreen high zoom rows', () => {
+  it.each([195, 98])(
+    'wraps show card actions and Add Show without clipping at %i px',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        renderShows({ shows: baseData.shows });
+
+        const card = document.querySelector('section.shw');
+        expect(card).not.toBeNull();
+        const rows = document.querySelectorAll('.shw-r');
+        expect(rows.length).toBe(baseData.shows.length);
+        const columns = document.querySelectorAll('.shw-a');
+        expect(columns.length).toBe(baseData.shows.length);
+        for (const column of columns) {
+          const buttons = within(column as HTMLElement).getAllByRole('button');
+          expect(buttons.length).toBe(4);
+          for (const button of buttons) {
+            expect(button.className).toContain('flex-wrap');
+            expect(button.className).not.toContain('whitespace-nowrap');
+            expect(button.className).not.toContain('truncate');
+            expect(button.querySelector('span')?.textContent?.trim().length).toBeGreaterThan(0);
+          }
+        }
+
+        const addShow = screen.getByRole('button', { name: 'Add Show' });
+        expect(addShow.className).toContain('flex-wrap');
+        expect(addShow.className).not.toContain('whitespace-nowrap');
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toContain('.shw {');
+        expect(css).toContain('.shw-r {');
+        expect(css).toContain('.shw-a {');
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+});
+
+describe('ShowsScreen high zoom entry buttons', () => {
+  it.each([195, 98])(
+    'wraps every entered-animal button inside its card at %i px',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        const entered = baseData.animals[0];
+        const show = showFixture({
+          id: 'show-entry-buttons',
+          name: 'Spring Classic',
+          enteredAnimalIds: [entered.id],
+        });
+        renderShows({ shows: [show], animals: baseData.animals });
+        const card = document.querySelector('section.shw');
+        expect(card).not.toBeNull();
+        const entry = within(card as HTMLElement).getByRole('button', {
+          name: new RegExp(entered.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+        });
+        expect(entry.className).toContain('shw-e');
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.shw-e\s*\{[^}]*display:\s*block/);
+        expect(css).toMatch(/\.pbtn,\s*\.ped-k,\s*\.shw-e\s*\{[^}]*overflow-wrap:\s*anywhere/);
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+});
+
 describe('ShowsScreen show editor', () => {
   it('saves a new show with one entered animal and no empty result rows', async () => {
     const animal = animalFixture('animal-show-one', 'Rosie');
@@ -260,6 +333,26 @@ describe('ShowsScreen show editor', () => {
     expect(within(dialog).getByText('Show String * (0 entered)')).toBeTruthy();
     expect(within(dialog).getByText('Entry Deadline')).toBeTruthy();
     expect(within(dialog).getByText('General Show Notes')).toBeTruthy();
+  });
+
+  it('keeps archived animals out of the active show string until archived stock is included', () => {
+    const active = animalFixture('animal-active-show', 'Rosie');
+    const archived: HerdAnimal = {
+      ...animalFixture('animal-archived-show', 'Hazel'),
+      status: 'Archived',
+      archived: true,
+    };
+    renderShows({ animals: [active, archived] });
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+
+    expect(within(dialog).getByText('Rosie')).toBeTruthy();
+    expect(within(dialog).queryByText(/Hazel/)).toBeNull();
+    const includeArchived = within(dialog).getByRole('checkbox', {
+      name: /Include Sold \/ Deceased \/ Archived stock/,
+    });
+    fireEvent.click(includeArchived);
+    expect(within(dialog).getByText(/Hazel/)).toBeTruthy();
   });
 
   it('warns when a withdrawal hold overlaps the show date and saves anyway on confirmation', async () => {

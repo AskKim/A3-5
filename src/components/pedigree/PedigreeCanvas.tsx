@@ -503,7 +503,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                   <button
                     type="button"
                     onClick={() => handleExpandBranchesBatch(branchesWithKnownGen4)}
-                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)]/55 bg-[var(--workspace-sage-tint)] text-[11px] font-semibold text-[var(--workspace-ink)] hover:opacity-90 whitespace-nowrap"
+                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)]/55 bg-[var(--workspace-sage-tint)] text-[11px] font-semibold text-[var(--workspace-ink)] hover:opacity-90 whitespace-nowrap pbtn"
                   >
                     Expand Known Gen 4+ ({branchesWithKnownGen4.length})
                   </button>
@@ -517,7 +517,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                       handleExpandBranchesBatch([0, 1, 2, 3, 4, 5, 6, 7]);
                     }
                   }}
-                  className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
+                  className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap pbtn"
                 >
                   {expandedGen3Branches.size === 8 ? 'Collapse Gen 4+' : 'Expand All Gen 4+'}
                 </button>
@@ -535,7 +535,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                   ? 'Gray out unique (non-convergent) ancestors to spotlight repeated linebred ancestors'
                   : 'No repeated linebred ancestors in this chart (will automatically dim unique ancestors when convergence exists)'
               }
-              className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors pbtn ${
                 isConvergenceDimmingActive
                   ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold'
                   : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]'

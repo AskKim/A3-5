@@ -877,24 +877,30 @@ describe('usePWAInstall', () => {
     });
     expect(result.current.canPromptInstall).toBe(false);
     expect(result.current.isInstalled).toBe(true);
-  });
 
-  it('uses the legacy addListener media-query fallback and cleans it up', () => {
-    const addListener = vi.fn();
-    const removeListener = vi.fn();
+    // Moved protection: legacy addListener fallback registers and cleans up on unmount.
+    const originalMatchMedia = window.matchMedia;
+    const legacyAdd = vi.fn();
+    const legacyRemove = vi.fn();
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
       value: () => ({
         matches: false,
         media: '(display-mode: standalone)',
-        addListener,
-        removeListener,
+        addListener: legacyAdd,
+        removeListener: legacyRemove,
       }),
     });
-
-    const { unmount } = renderHook(() => usePWAInstall());
-    expect(addListener).toHaveBeenCalledTimes(1);
-    unmount();
-    expect(removeListener).toHaveBeenCalledTimes(1);
+    try {
+      const legacy = renderHook(() => usePWAInstall());
+      expect(legacyAdd).toHaveBeenCalledTimes(1);
+      legacy.unmount();
+      expect(legacyRemove).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: originalMatchMedia,
+      });
+    }
   });
 });

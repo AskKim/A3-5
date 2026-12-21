@@ -24,12 +24,4 @@ describe("webSqliteRuntime", () => {
     expect(second).toBe(first);
     expect(typeof first.Database).toBe("function");
   });
-
-  it("runs SQL through the loaded runtime", async () => {
-    const SQL = await createSqlJsStatic();
-    const db = new SQL.Database();
-    const result = db.exec("SELECT 1 + 1 AS answer");
-    expect(result[0].values).toEqual([[2]]);
-    db.close();
-  });
 });

@@ -45,6 +45,7 @@ import {
   ShowEvent,
   SpeciesProfile,
   WorkspaceSettings,
+  isAnimalArchived,
 } from '../domain/models';
 import {
   computeAnimalShowSummary,
@@ -97,6 +98,10 @@ export function ShowsScreen({
 }: ShowsScreenProps) {
   const baseId = useId();
   const woolModuleVisible = isModulePanelOn('wool');
+  const activeAnimals = useMemo(
+    () => animals.filter((animal) => !isAnimalArchived(animal)),
+    [animals]
+  );
   const legCountByAnimalId = useMemo(
     () =>
       new Map(
@@ -512,7 +517,7 @@ export function ShowsScreen({
         </button>
       </div>
 
-      <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-4">
+      <section className="shw bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-4">
         <SpeciesShowsHeader
           speciesName={speciesProfile.name}
           index={0}
@@ -732,7 +737,7 @@ export function ShowsScreen({
                 showDateWithdrawalByAnimalId={showDateWithdrawalByAnimalId}
                 setPendingShowWithdrawalWarning={setPendingShowWithdrawalWarning}
                 animals={animals}
-                activeAnimals={animals}
+                activeAnimals={activeAnimals}
                 speciesProfile={speciesProfile}
               />
 

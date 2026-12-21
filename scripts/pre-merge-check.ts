@@ -34,7 +34,7 @@
  *     symlink is untracked (a `.gitignore` `node_modules/` entry does not match a symlink), which
  *     `verify:agent-config` reads as uncommitted work, so the gates run with a per-process
  *     `core.excludesFile` naming it — no shared git config and no repo file is touched;
- *   - the first failing line of each red gate is quoted, because "verify:plans failed" alone does not
+ *   - the first failing line of each red gate is quoted, because "verify:knowledge-base failed" alone does not
  *     tell a reader whether the merge would fix it;
  *   - `--merged` also refuses **your own** commits when their renders are stale: the render pass below
  *     rebuilds them for the gates, so a render it had to change is a render the commit does not

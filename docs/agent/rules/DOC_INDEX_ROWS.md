@@ -35,7 +35,7 @@ fails a landing.
 
 **Rule detail:** [`scripts/check-doc-index.ts`](../../../scripts/check-doc-index.ts) and
 [`.github/workflows/doc-index-check.yml`](../../../.github/workflows/doc-index-check.yml). State
-page: [`docs/agent/state/doc-index-check-2026-12-17.md`](../state/doc-index-check-2026-12-17.md).
+page: `AskKim/buffy` `agent/archive/state/doc-index-check-2026-12-17.md`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

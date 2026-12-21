@@ -15,7 +15,7 @@
  * Lesson 11 of `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md` is a list of pages to read at the
  * start of every poll or wake. The list lives at `docs/agent/rules/POLL_LIST.md`, so the enforceable
  * shape is:
- *   1. the rule page still names each of the 11 poll reads;
+ *   1. the rule page still names each poll read in REQUIRED_READS;
  *   2. every backticked A3-5 path in the rule page exists on disk (`AskKim/buffy` paths are
  *      external and skipped);
  *   3. `docs/agent/MEMORY_JOGGER.md` carries a pointer line to the rule page.
@@ -64,6 +64,10 @@ const REQUIRED_READS: readonly RequiredRead[] = [
     tokens: ['per-assistant', 'memory.md', 'tasks.md', 'scratch.md', 'self.md'],
   },
   { name: 'your own wake card under docs/agent/team/wake/', tokens: ['docs/agent/team/wake/'] },
+  {
+    name: 'the working-together pointer sheet (WT_POINTERS.md)',
+    tokens: ['WT_POINTERS.md'],
+  },
   { name: 'the wire index (docs/agent/team/wire/INDEX.md)', tokens: ['docs/agent/team/wire/INDEX.md'] },
   {
     name: 'your own wire file (docs/agent/team/wire/<author>.md)',
@@ -72,6 +76,10 @@ const REQUIRED_READS: readonly RequiredRead[] = [
   { name: 'the ask index (docs/agent/team/ask/INDEX.md)', tokens: ['docs/agent/team/ask/INDEX.md'] },
   { name: 'the state-of-play page (STATE_OF_PLAY.md)', tokens: ['STATE_OF_PLAY.md'] },
   { name: 'the newest rulings page (RULINGS_*.md)', tokens: ['RULINGS_'] },
+  {
+    name: 'the Dev chat box artifact for lines newer than the watermark',
+    tokens: ['Dev chat box artifact', 'watermark'],
+  },
   {
     name: 'the remaining-work page (docs/agent/state/REMAINING_WORK.md)',
     tokens: ['docs/agent/state/REMAINING_WORK.md'],
@@ -133,7 +141,7 @@ export function checkPollList(options: PollListOptions): PollListResult {
   }
 
   const summary =
-    `[verify:poll-list] PASS — ${ruleLabel} names all 11 poll reads, ${pathsChecked} A3-5 path(s) exist, ` +
+    `[verify:poll-list] PASS — ${ruleLabel} names all ${REQUIRED_READS.length} poll reads, ${pathsChecked} A3-5 path(s) exist, ` +
     `and ${joggerLabel} points to ${RULE_PATH}.`;
   return { problems, pathsChecked, summary };
 }

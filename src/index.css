@@ -478,13 +478,15 @@ body:has([data-g]) [aria-label='Settings'] {
    * bottom bar and the content wrapper take the bare inset. Both resolve to 0 in portrait and on
    * every platform without a notch, so nothing shifts where there is nothing to clear.
    */
-  .safe-area-inline {
+  .safe-area-inline,
+  .safe-area-header {
     padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
     padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
   }
 
   @media (min-width: 640px) {
-    .safe-area-inline {
+    .safe-area-inline,
+    .safe-area-header {
       padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
       padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
     }
@@ -494,18 +496,6 @@ body:has([data-g]) [aria-label='Settings'] {
   .safe-area-edges {
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
-  }
-
-  .safe-area-header {
-    padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
-    padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
-  }
-
-  @media (min-width: 640px) {
-    .safe-area-header {
-      padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
-      padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
-    }
   }
 
   /*
@@ -535,24 +525,6 @@ body:has([data-g]) [aria-label='Settings'] {
       touch-action: none;
     }
 
-    /*
-     * 44px touch floor. WCAG 2.5.8 asks for 24px, Apple and Android's guidance for 44px, and the
-     * two controls a 320px sweep measured short were ordinary chips and a wordmark link that state
-     * a 34–40px minimum. Restating 44px in ~550 tags would be the same fix 550 times and would
-     * drift again; `[class]` out-specifies the `min-h-[34px]` utility those tags carry, exactly as
-     * the 16px field floor above does for `text-xs`. Anchors that are inline (prose links) ignore
-     * `min-height`, so only block and flex links grow, which is the intent: the wordmark, not a
-     * sentence's inline link.
-     */
-    button[class],
-    [role='button'][class],
-    [role='tab'][class],
-    [role='option'][class],
-    [role='menuitem'][class],
-    summary[class],
-    a[href][class] {
-      min-height: 44px;
-    }
   }
 
   /*
@@ -567,14 +539,7 @@ body:has([data-g]) [aria-label='Settings'] {
    * usable (≈195px on the same screen) and `.kb-overlay` keeps its full-height bottom padding and
    * scrolls, so the sheet, and the field inside it, can still be scrolled clear of the keyboard.
    */
-  .kb-sheet-70,
-  .kb-sheet-76,
-  .kb-sheet-85vh,
-  .kb-sheet-88,
-  .kb-sheet-88vh,
-  .kb-sheet-90vh,
-  .kb-sheet-92,
-  .kb-sheet-92vh {
+  [class*='kb-sheet-'] {
     max-height: calc(var(--kb-sheet-cap) - min(var(--kb-inset, 0px), 45dvh));
   }
 
@@ -663,14 +628,7 @@ body:has([data-g]) [aria-label='Settings'] {
    * fixed 90vh cap left the footer floating well above the keyboard on iOS Safari, because vh does
    * not shrink when the keyboard opens. The overlay already reserves the inset at the bottom.
    */
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-70,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-76,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-85vh,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-88,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-88vh,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-90vh,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-92,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-92vh {
+  html[data-kb-open='true'] .kb-overlay [class*='kb-sheet-'] {
     max-height: 100%;
   }
 
@@ -715,7 +673,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   /* Give flexible text columns inside wrapping rows a minimum threshold before buttons crowd/overflow */
   .flex-wrap > div.flex-1.min-w-0 {
-    flex-basis: 15rem;
     flex-basis: min(100%, 15rem);
   }
 
@@ -799,6 +756,14 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Reports list rows at high zoom: long words wrap only when they do not fit. */
+.rpt-w {
+  overflow-wrap: anywhere;
+}
+
+/* Pedigree stacked tree at high zoom (browser zoom shrinks a 390 px phone to 195 px and 98 px).
+   One readable column per generation; ancestor names and IDs wrap instead of being clipped, and
+   every card button keeps a 44 x 44 px target. The 390 px 100% tree keeps its two-column grid. */
 @media (max-width: 24rem) {
   .aad-p .aad-h,
   .aad-p .aad-b,
@@ -820,11 +785,83 @@ body:has([data-g]) [aria-label='Settings'] {
     flex-wrap: wrap;
     gap: 0.5rem;
   }
+
+  .shw {
+    padding: 6px;
+  }
+
+  .shw-r {
+    flex-wrap: wrap;
+  }
+
+  .shw-a {
+    width: 100%;
+  }
+
+  .ped-t .ped-anc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ped-t .ped-name,
+  .ped-t .ped-id {
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+
+  .ped-t .ped-name {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .safe-area-header {
+    flex-wrap: wrap;
+  }
+
+  .safe-area-header > a {
+    white-space: normal;
+    flex: 1 1 0;
+  }
+
+  nav.safe-area-nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  nav.safe-area-nav > button {
+    flex: 33.333%;
+    height: auto;
+  }
+
+  .safe-area-content {
+    padding-bottom: 0;
+  }
+
+  .ass {
+    padding: 0.25rem;
+  }
+
+  .ass > div {
+    flex-wrap: wrap;
+  }
+
+  .ass select {
+    flex: 1 1 100%;
+    padding: 0;
+  }
+
+  .rpt-f > * {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
 }
 
 @media (max-width: 12rem) {
-  .aad-p .aad-title {
-    flex: 0 0 100%;
+  /* The title keeps inline flex: 1 so the 390 px header stays on one row; at 400% zoom it stacks. */
+  .aad-t {
+    flex: 0 0 100% !important;
   }
 
   .aad-p label {
@@ -843,44 +880,17 @@ body:has([data-g]) [aria-label='Settings'] {
     white-space: normal;
     overflow-wrap: anywhere;
     flex-wrap: wrap;
-    overflow: visible;
-    text-overflow: clip;
-    padding-left: 0.35rem;
-    padding-right: 0.35rem;
+    padding-inline: 0.35rem;
   }
 
-  .aad-p .aad-act {
+  .aad-act {
     width: 100%;
   }
 
-  .aad-p .aad-act > button {
+  .aad-act > button {
     flex: 1 1 100%;
   }
-}
 
-/* Pedigree stacked tree at high zoom (browser zoom shrinks a 390 px phone to 195 px and 98 px).
-   One readable column per generation; ancestor names and IDs wrap instead of being clipped, and
-   every card button keeps a 44 x 44 px target. The 390 px 100% tree keeps its two-column grid. */
-@media (max-width: 24rem) {
-  .ped-t .ped-anc {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ped-t .ped-name,
-  .ped-t .ped-id {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-    overflow-wrap: anywhere;
-  }
-
-  .ped-t .ped-name {
-    min-width: 44px;
-    min-height: 44px;
-  }
-}
-
-@media (max-width: 12rem) {
   .ped-t,
   .ped-t .ped-card {
     padding: 0.25rem;
@@ -898,13 +908,42 @@ body:has([data-g]) [aria-label='Settings'] {
   .ped-t .ped-name {
     flex: 1 1 100%;
   }
+
+  .safe-area-header {
+    padding-inline: 0;
+  }
+
+  .safe-area-header > a {
+    flex: 100%;
+  }
+
+  nav.safe-area-nav > button {
+    flex-basis: 50%;
+    font-size: 8px;
+  }
+
+  .ass select {
+    font-size: 10px;
+  }
+
+  .pbtn,
+  .ped-k,
+  .shw-e {
+    overflow-wrap: anywhere;
+    padding: 0;
+  }
+
+  .pbtn {
+    flex-wrap: wrap;
+  }
+
+  .shw-e {
+    display: block;
+  }
 }
 
 /* Reduce GPU compositing & VRAM pressure on older/low-RAM devices and reduced-transparency preferences */
-html.pedigree-low-power [class*='backdrop-blur'],
-html.pedigree-low-power .backdrop-blur-xs,
-html.pedigree-low-power .backdrop-blur-sm,
-html.pedigree-low-power .backdrop-blur-md {
+html.pedigree-low-power [class*='backdrop-blur'] {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }

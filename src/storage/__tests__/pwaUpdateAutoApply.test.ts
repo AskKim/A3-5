@@ -167,23 +167,20 @@ describe('automatic update waits for database writes and dialogs (UPDATE-RELOAD-
     await vi.waitFor(() => {
       expect(waitForUpdate).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
     });
-  });
 
-  it('waits while a dialog is open, then applies the waiting update after it closes', async () => {
-    const { waitForUpdate, triggerWaiting } = setupAutoUpdater();
+    // Moved protection: an open modal dialog also holds the automatic swap until it closes.
+    resetPwaUpdateManagerForTests();
+    const dialogCase = setupAutoUpdater();
     const dialog = document.createElement('div');
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
     document.body.appendChild(dialog);
-
-    triggerWaiting();
+    dialogCase.triggerWaiting();
     await new Promise((resolve) => setTimeout(resolve, 30));
-    expect(waitForUpdate).not.toHaveBeenCalled();
-
+    expect(dialogCase.waitForUpdate).not.toHaveBeenCalled();
     dialog.remove();
-
     await vi.waitFor(() => {
-      expect(waitForUpdate).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
+      expect(dialogCase.waitForUpdate).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
     });
   });
 
