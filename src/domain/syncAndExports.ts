@@ -972,6 +972,7 @@ export {
   buildDefaultBreederContactLine,
   buildBlankPedigreeTemplateFileName,
   generateBlankPedigreeHtml,
+  buildEffectivePedigreePrintOptions,
 } from './syncExportBuilders';
 export type {
   PedigreePrintOrientation,

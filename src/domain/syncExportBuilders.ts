@@ -106,6 +106,32 @@ export interface PedigreePrintOptions {
 }
 
 /**
+ * Builds the effective print options for a pedigree preview, merging the base options with the
+ * resolved shows, care logs, wool harvests and portrait photos. Shared by the herd overlays and
+ * the link-parent dialog so both previews use one shape.
+ */
+export function buildEffectivePedigreePrintOptions(
+  pedigreePrintOptions: PedigreePrintOptions,
+  shows: ShowEvent[],
+  careLogs: CareLog[],
+  woolHarvests: WoolHarvest[],
+  woolModuleVisible: boolean,
+  familyPortraitPhotosByAnimalId: Record<string, string>
+): PedigreePrintOptions {
+  return {
+    ...pedigreePrintOptions,
+    shows,
+    careLogs,
+    woolHarvests: woolModuleVisible ? woolHarvests : [],
+    woolModuleVisible,
+    ancestorPhotosByAnimalId:
+      pedigreePrintOptions.layoutPreset === 'family_portrait'
+        ? familyPortraitPhotosByAnimalId
+        : undefined,
+  };
+}
+
+/**
  * Builds the download file name for a formal pedigree, the same way the other document
  * generators expose their own `build…FileName` helper. Uses the subject tattoo, then name, then
  * id, so an unnamed animal still gets a stable file name.
