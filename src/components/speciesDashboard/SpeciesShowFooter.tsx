@@ -45,7 +45,8 @@ export function SpeciesShowFooter({
   showResultsByAnimalId,
 }: SpeciesShowFooterProps) {
   return (
-            <div className="px-5 py-3.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/60 flex flex-wrap items-center justify-between gap-2">
+            <div data-dialog-footer=""
+            className="aad-foot px-5 py-3.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/60 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 {showAnimalIds.length > 0 && (
                   <>
@@ -104,7 +105,7 @@ export function SpeciesShowFooter({
                   </>
                 )}
               </div>
-              <div className="flex items-center gap-2 ml-auto">
+              <div className="flex flex-wrap items-center gap-2 ml-auto">
                 <button
                   type="button"
                   disabled={showSubmitLock.isSubmitting}

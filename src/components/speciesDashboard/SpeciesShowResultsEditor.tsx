@@ -75,7 +75,7 @@ export function SpeciesShowResultsEditor({
                     return (
                       <div
                         key={animalId}
-                        className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5"
+                        className="shw-rc p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="min-w-0">
@@ -156,7 +156,7 @@ export function SpeciesShowResultsEditor({
                           })}
                         </div>
 
-                        <div className="grid grid-cols-3 gap-2">
+                        <div className="shw-r3 grid grid-cols-3 gap-2">
                           <div>
                             <label
                               htmlFor={`${baseId}-legs-${animalId}`}

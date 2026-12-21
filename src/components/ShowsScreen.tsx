@@ -692,11 +692,11 @@ export function ShowsScreen({
           onBackdropDismiss={() => {
             if (!showSubmitLock.isSubmitting) closeShowEditor();
           }}
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center kb-overlay overflow-y-auto scrollbar-themed"
+          className="aad-ov fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center kb-overlay overflow-y-auto scrollbar-themed"
         >
           <form
             onSubmit={submitShow}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-92 flex flex-col overflow-hidden shadow-xl"
+            className="aad-p aad-f bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-92 flex flex-col overflow-hidden shadow-xl"
           >
             <SpeciesShowEditorHeader
               editingShowId={editingShowId}
@@ -705,7 +705,7 @@ export function ShowsScreen({
               onClose={closeShowEditor}
             />
 
-            <DialogScrollBody className="p-5 text-xs" contentClassName="space-y-4">
+            <DialogScrollBody className="aad-b p-5 text-xs" contentClassName="space-y-4">
               {showFormError && (
                 <p role="alert" className="text-[11px] font-semibold text-[var(--workspace-danger)]">
                   {showFormError}

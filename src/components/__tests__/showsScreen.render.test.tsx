@@ -217,6 +217,65 @@ describe('ShowsScreen high zoom entry buttons', () => {
   );
 });
 
+describe('ShowsScreen high zoom show editor modal', () => {
+  it.each([195, 98])(
+    'lets the whole editor sheet scroll as one body at %i px',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        renderShows({ shows: baseData.shows });
+        fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+
+        const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+        const panel = dialog.querySelector('form');
+        expect(dialog.className).toContain('aad-ov');
+        expect(panel?.className).toContain('aad-p');
+        expect(panel?.className).toContain('aad-f');
+        expect(panel?.querySelector('.aad-h')).not.toBeNull();
+        expect(panel?.querySelector('.aad-t')).not.toBeNull();
+        expect(panel?.querySelector('.aad-b')).not.toBeNull();
+        const footer = panel?.querySelector('[data-dialog-footer]');
+        expect(footer?.className).toContain('aad-foot');
+        expect(footer?.querySelector('.ml-auto')?.className).toContain('flex-wrap');
+        expect(panel?.contains(screen.getByRole('button', { name: 'Cancel' }))).toBe(true);
+        expect(panel?.contains(screen.getByRole('button', { name: 'Save Show' }))).toBe(true);
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.aad-p \.aad-h\s*\{[^}]*flex-wrap:\s*wrap/);
+        expect(css).toMatch(/\.aad-p \.aad-h h3,[\s\S]*?\.aad-p \.aad-h p\s*\{[^}]*overflow-wrap:\s*anywhere/);
+        expect(css).toMatch(/\.aad-p input,[\s\S]*?\.aad-p select,[\s\S]*?\.aad-p textarea\s*\{[^}]*min-width:\s*0/);
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+
+  it.each([195, 98])(
+    'stacks edited show result fields and footer actions at %i px',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        renderShows({ shows: baseData.shows });
+        fireEvent.click(screen.getAllByRole('button', { name: 'Results' })[0]);
+
+        const dialog = screen.getByRole('dialog', { name: 'Edit Show & Results' });
+        const cards = dialog.querySelectorAll('.shw-rc');
+        expect(cards.length).toBeGreaterThan(0);
+        expect(cards[0].querySelector('.shw-r3')).not.toBeNull();
+        expect(dialog.querySelector('[data-dialog-footer] .ml-auto')?.className).toContain('flex-wrap');
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.shw-rc\s*\{[^}]*padding:/);
+        expect(css).toMatch(/\.shw-r3\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+});
+
 describe('ShowsScreen show editor', () => {
   it('saves a new show with one entered animal and no empty result rows', async () => {
     const animal = animalFixture('animal-show-one', 'Rosie');

@@ -24,8 +24,8 @@ export function SpeciesShowEditorHeader({
   onClose,
 }: SpeciesShowEditorHeaderProps) {
   return (
-    <div className="px-5 py-4 border-b border-[var(--workspace-border)] flex items-center justify-between gap-3">
-      <div>
+    <div className="aad-h px-5 py-4 border-b border-[var(--workspace-border)] flex items-center justify-between gap-3">
+      <div className="aad-t">
         <h3 className="font-display text-lg font-semibold flex items-center gap-2">
           <Award className="w-5 h-5 text-[var(--workspace-sage)]" aria-hidden="true" />
           <span>
