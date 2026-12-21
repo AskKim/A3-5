@@ -3,7 +3,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Code review: domain chunk (R1), 2026-12-20
 
-**Last-Edited Timestamp:** 2026-12-20
+**Last-Edited Timestamp:** 2026-12-21
+
+**State today (2026-12-21):** Five of the 18 duplicate groups are fixed by `e9fde26ad` (merge on `main`): species record count helpers, `createMissingSpeciesProfile`, `isValidYmdIso`, signed calendar-day difference adapters and ISO date parts/month shift. The test `src/domain/__tests__/duplicateCodeSingletons.test.ts` pins the five groups (describe `R1 duplicate code singletons`, test `keeps one implementation for each of the five fixed groups`). Groups 6–18, Section 2's two removable files, Section 3's low-value tests, Section 4's broken links and Section 5 remain as dated findings on the base `ac46a1d01`.
 
 ## PART 1 — FOR HUMANS
 
@@ -26,6 +28,8 @@ No file in the chunk has zero inbound references. Three files are imported only 
 **Method.** Read-only scan of all 442 files under `src/domain` on `ac46a1d01`: import/reference graph across the tracked repo for Section 2; normalized function-body and repeated-block matching plus manual line reads for Sections 1, 3 and 5; path extraction with existence checks for Section 4; all 262 test files searched for tautological, duplicate and implementation-echo assertions. Paths are as found; line numbers are the baseline tips. No fix is proposed in this round.
 
 ### 1. Duplicate code — 18 groups
+
+Rows 1–5 are fixed by `e9fde26ad` and pinned by `src/domain/__tests__/duplicateCodeSingletons.test.ts`; their file:line copies below are on the base `ac46a1d01`. Rows 6–18 are still open on that base.
 
 | # | Duplicate group | Copies (file:line) | Copy a fix should keep |
 | ---: | --- | --- | --- |
@@ -116,4 +120,4 @@ All 4 README files under `src/domain` resolve every Markdown and relative link; 
 | 16 | Copied slot-map block | 4-line `slotMap` construction in `syncExportBuilders.ts:175`, `binderSections.ts:172`, `batchPrint.ts:330`, `breederShowcase.ts:357`, `shareablePedigreeCard.ts:108`, `pdf/pedigreePdf.ts:155` | Same 129-character block in 6 production files; use one `buildPedigreeSlotMap(slots)` helper. |
 | 17 | Copied workspace slug default | 4-line block in `binder.ts:177`, `csvExport.ts:82`, `batchPrint.ts:267`, `syncAndExports.ts:488` | Same 147-character block (`workspaceName` trim plus `my workspace` default); extract one shared helper. |
 
-No fixes in this round. Follow-up work should start with Section 1's species totals and Section 2's two removable files, then remove the low-value tests in Section 3.
+No fixes were made in this round. Later, `e9fde26ad` fixed the Section 1 rows 1–5 (pinned by `src/domain/__tests__/duplicateCodeSingletons.test.ts`). Follow-up work should start with the remaining duplicate groups and Section 2's two removable files, then remove the low-value tests in Section 3.

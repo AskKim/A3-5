@@ -40,6 +40,12 @@ marker, newest first.
 - Ref: Branch freebuff/bef8eb512895b3440fb924a3 based on fresh origin/main cfb47a2ec (merged newer origin/main da26afe1b); exact precache base /A3-5/ (dev preview) 5,075,951 B of 5,075,968 B (17 B headroom), base / (keeper) 4,714,973 B of 4,750,336 B (35,363 B headroom); growth paid by removing duplicate/unused CSS selectors (.font-display, .tabular-nums, .scrollbar-hidden, .kb-sheet-70/76/88vh, .kb-h-88vh, @supports fallbacks for h/max-h 92/88dvh, duplicate .header-admin-button); no ceiling or budget file changed.
 - Do not repeat: Do not re-fix header/nav, ancestor cards, report rows, Add animal dialog or show card actions; Reports search placeholder, Breed With option copy, summary labels and table scroll, Show editor native select/date/placeholder copy and checkbox-name ellipsis remain copy limits without copy changes; other screens remain out of scope.
 - Chat: zoom-reflow-8 reports preview show editor
+### 2026-12-20 19:12 CST — chats (chat: freebuff-findings-sweep)
+
+- Did: did: findings sweep round: corrected 10 findings pages where fixes landed (V3_TAG_PAGE_CHECK_2026-12-19, BOOT_NAMES_SWEEP_2026-12-20, CODE_REVIEW_D4_AGENT_TEXT_2026-12-20, CODE_REVIEW_R1_DOMAIN_2026-12-20, CODE_REVIEW_R5_SCREENS_2026-12-20, CODE_REVIEW_T2_SCRIPTS_LIB_2026-12-20, DEFECT_DONE_WITHOUT_CHECK_SWEEP_FRESH_EYES_2026-12-20, MEMORY_MAP_PAGE_CHECK_2026-12-20, SITE_FIELD_GUIDE_READ_2026-12-20, STANDING_CHECKS_2026-12-20)
+- Ref: claim: those findings pages now name the landed commits and tests where present; OFFLINE-SWITCH-NETWORK-WALK, KEEPER-ERROR-MESSAGES, docs-no-reader-2026-12-19 and R6/R7/R8/T1 reviews stay open because no fix landed or the repo cannot settle them
+- Do not repeat: waits: Merge Train landing of this branch
+- Chat: freebuff-findings-sweep
 
 ### 2026-12-20 18:53 CST — chats (chat: freebuff/site-field-guide-fix-2026-12-20)
 
