@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 22:58 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: W1 P6 (workorder-w1-store-split): split LitterOutcomeModal 951 -> 761 lines by moving the Growth-owned milestones block into module-level LitterMilestonesPanel (199 lines) in the same file and moving selectAllOnFocus to module level; rendered output and callbacks unchanged. tsc 0; breedingScreen deep + remnants + componentsBindingBacklogResiduals + storeReplayGate 4 files / 148 tests pass; verify:bundle-budget PASS both directions (dev preview build, base /A3-5/: 134 entries / 4959 KiB of 4961; keeper build, base /: 127 entries / 4607 KiB of 4639). 390x844 headless Chromium look over built dist/: onboarding with sample herd, Breeding Record -> Log Kindling opens the Update Kindling dialog with 18 controls and Save Outcome, no horizontal overflow, 0 console errors. P5 landed on main as merge 3c65f0b5a; state page and AskKim/staging plan updated.
+- Ref: P6 queued for the Merge Train; next row is P7 close.
+- Do not repeat: Nothing.
+- Chat: freebuff/34633767ad918e1ce28feee4
+
 ### 2026-12-20 22:36 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
 - Did: W1 P5 (workorder-w1-store-split): split buildSampleDataForSpecies 1,051 -> 965 lines by moving attachAncestors to module-level attachSampleAncestors with SampleAnimalParams/SampleAncestorParams/SampleAncestorDeps and shared note and id/registration suffix strings; no behaviour change. tsc 0; sampleData* + storeReplayGate 6 files / 27 tests pass; verify:bundle-budget PASS both directions (dev preview build, base `/A3-5/`: 134 entries / 4958 KiB of 4961; keeper build, base `/`: 127 entries / 4607 KiB of 4639); verify:gates PASS after npm run knowledge:write; no ceiling, budget, gate or boot lock moved. State page docs/agent/state/w1-store-split-replay-gate-2026-12-21.md updated; AskKim/staging plan updated (P5 DONE, P6 next).
