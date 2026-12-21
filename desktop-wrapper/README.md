@@ -55,6 +55,13 @@ Just like the Android and Apple wrappers, the desktop wrapper does not replace o
 
 The shell keeps one full app window (`main`, single-instance). A print preview opens in the existing separate print window (`bridge_print_document` loads `desktop-print.html` and never starts the app or opens the database). That gives the keeper the herd list in one window and a preview in another while the store keeps one owner. A second full app window is **not offered** until two real app windows are proven against one database on Windows, because the store assumes one owner (SQLite WASM on OPFS and the Web Lock `pedigree_db_write_v1`). Decision: `2026-12-21-multi-window-print-preview-single-owner`.
 
+### Windows extras (Phase 3 measurement rows)
+
+- **LAN discovery:** the shell answers UDP discovery on port 45872 and `bridge_lan_discover_peers` broadcasts one request and returns the peers that reply. Not routed into the React local-sync screen yet; decision `2026-12-21-windows-lan-discovery-measurement` waits for a two-PC Windows measurement.
+- **USB backup drive detection:** `bridge_usb_drives_list` returns removable Windows drives (root, label, free/total bytes). Not wired into a backup picker yet; decision `2026-12-21-windows-usb-backup-drive-measurement` waits for a real Windows insertion/removal run.
+- **NSIS local-sync firewall rule:** `windows/hooks.nsh` adds the inbound rule for `pedigree-desktop.exe` on private and domain networks only, and removes it on uninstall; the Public profile is never allowed. Decision `2026-12-21-windows-nsis-local-sync-firewall-rule`.
+- **Limit:** no Windows run measured the LAN reply timing, USB drive states or the installer firewall rule yet.
+
 ### Uninstalling on Windows
 
 Uninstalling the Windows app removes the app, but it leaves the app's data folder in place. Your

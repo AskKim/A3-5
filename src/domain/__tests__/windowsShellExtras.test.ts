@@ -144,4 +144,41 @@ describe('WIN-EXTRAS-1 start minimized, Jump List, file associations and drop im
       )
     ).toBe(true);
   });
+
+  it('WIN-PHASE3-1 exposes LAN discovery and USB drive commands with decision rows', () => {
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    const helpers = readRepoFile('desktop-wrapper/src-tauri/src/shell_phase3.rs');
+    expect(lib).toContain('bridge_lan_discover_peers');
+    expect(lib).toContain('spawn_lan_responder');
+    expect(lib).toContain('bridge_usb_drives_list');
+    expect(helpers).toContain('LAN_DISCOVERY_PORT');
+    expect(helpers).toContain('PEDIGREE_DISCOVER_V1');
+    expect(helpers).toContain('list_removable_drives');
+    const decisions = JSON.parse(readRepoFile('docs/decisions/decisions.json')) as {
+      decisions: Array<{ id: string; status: string }>;
+    };
+    for (const id of [
+      '2026-12-21-windows-lan-discovery-measurement',
+      '2026-12-21-windows-usb-backup-drive-measurement',
+      '2026-12-21-windows-nsis-local-sync-firewall-rule',
+    ]) {
+      expect(decisions.decisions.some((row) => row.id === id && row.status === 'active')).toBe(true);
+    }
+  });
+
+  it('WIN-PHASE3-1 NSIS hook adds a private/domain local-sync firewall rule and removes it', () => {
+    const config = JSON.parse(readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')) as {
+      bundle?: { windows?: { nsis?: { installerHooks?: string } } };
+    };
+    expect(config.bundle?.windows?.nsis?.installerHooks).toBe('./windows/hooks.nsh');
+    const hooks = readRepoFile('desktop-wrapper/src-tauri/windows/hooks.nsh');
+    expect(hooks).toContain('NSIS_HOOK_POSTINSTALL');
+    expect(hooks).toContain('NSIS_HOOK_POSTUNINSTALL');
+    expect(hooks).toContain('netsh advfirewall firewall add rule');
+    expect(hooks).toContain('profile=private,domain');
+    expect(hooks).not.toContain('profile=any');
+    expect(hooks).not.toContain('public');
+    expect(hooks).toContain('netsh advfirewall firewall delete rule');
+    expect(hooks).toContain('Free Pedigree Project Local Sync');
+  });
 });
