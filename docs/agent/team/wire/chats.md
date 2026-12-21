@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 20:12 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Swept src/app/adminDocs/: fixed retired plan commands in PROJECT_RULES.md and docs/plans/ reference in AGENT_EXPECTATIONS.md; checked npm run names and paths in all pages
+- Ref: Text-only admin docs sweep; doc-claims, audit:docs, agent-doc-links, verify:gates and bundle-budget pass
+- Do not repeat: nothing
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+
 ### 2026-12-20 20:01 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
 
 - Did: Fixed extractFailedGate in scripts/report-failed-branches.ts to return verify:bundle-budget for real budget refusal lines: new format dev precache:/keeper boot:/dev chunks: and the older dev preview (base /A3-5/): / keeper (base /): text still on the 22 failed branches. Added two red-first tests in scripts/report-failed-branches.test.ts (red lines expected undefined to be verify:bundle-budget at lines 35 and 48); tests 16/16 green across reportFailedBranches and bundleBudgetGate suites, tsc exit 0, verify:gates 57/57 PASS. Report check on real failed-1797805764759-06e2e6392 shows failed gate verify:bundle-budget instead of dash. summariseBudgetFailure unchanged.
