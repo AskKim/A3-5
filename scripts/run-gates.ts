@@ -48,7 +48,7 @@ const LIST_PATH = path.join(ROOT, 'scripts', 'gates.json');
 /** Gates the rest are read against: types, the engine-in-isolation types, and the merge history. */
 const WAVE_ONE = new Set(['lint', 'verify:engine', 'verify:landing-merge']);
 /** Gates that run full Vite production builds; skipped only when `--skip-build` defers them to the caller. */
-const BUILD_GATES = new Set(['verify:audit-budget']);
+const BUILD_GATES = new Set(['verify:audit-budget', 'verify:syntax-floor']);
 /** Code/type/extraction gates skipped only when `--docs-only` is passed for strictly non-bundled doc diffs. */
 const CODE_ONLY_GATES = new Set(['lint', 'verify:engine', 'verify:extraction']);
 const WORKERS = Math.min(8, Math.max(4, Number(process.env.GATES_WORKERS) || availableParallelism()));

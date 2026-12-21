@@ -379,6 +379,9 @@ jobs:
           NODE_ENV: production
         run: npm run build
 
+      - name: Verify eager chunks stay within the ES2018 syntax floor
+        run: npm run verify:syntax-floor
+
       - name: Verify no circular chunk imports in the keeper build
         run: npm run verify:chunks
 
