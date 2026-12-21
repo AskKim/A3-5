@@ -41,6 +41,12 @@ marker, newest first.
 - Ref: R8 section 1 row 25; same file only, no new module or import, static edges stay 627 keeper (base /) and 673 dev preview (base /A3-5/); no OPFS, share API, main.tsx, App.tsx, bootEntryLocks.ts, release or deploy change
 - Do not repeat: Row 25 fixed in this commit; section 1 count 19 groups (10 gone, 2 kept by decision, 17 open).
 - Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-21 07:17 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Closed R6 row 11 by decision (identical resolve copies stay; a shared home adds a static edge), folded row 13 SHA 56295eb87 and fixed R6 row 17 hub class strings: HUB_MUTED_TEXT_CLASS, HUB_SAGE_ICON_CLASS and HUB_SHRINK_ICON_CLASS exported from HubHeader.tsx and used by HubHeader, HubImportsPanel and HubBackupPanel; FIELD_LABEL_CLASS kept because BenchQuickAddModal, AnimalEditorSections and AnimalEditorModal share no UI neighbour module; edges unchanged (dev 673, keeper 627).
+- Ref: R6 row 17 commit and merge shas to follow.
+- Do not repeat: nothing.
+- Chat: freebuff/8810271dbeaffb28f55537c0
 
 ### 2026-12-21 05:39 CST — chats (chat: freebuff/6de48d30591e86f78f17a54b)
 
