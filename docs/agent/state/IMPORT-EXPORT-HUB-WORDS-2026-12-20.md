@@ -5,9 +5,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-21
 **Job:** IMPORT-EXPORT-HUB-WORDS-1, all parts, in `AskKim/A3-5`. Part 1 from Bea on 2026-12-20 19:20 CST: the raw `.SQLITE` door must say that it replaces the workspace on this device and cannot merge two herds, in the panel and the help page. Part 2 from Bea on 2026-12-20 19:33 CST: the restore inspection card must use plain keeper words for the abbreviated numbers. Final part on 2026-12-21: finish the remaining row copy on the restore card (`net +N/-N` and where the safety copy lives) and the merge card (`photo(s)`); copy only, no new maths and no new screen.
-**Base:** part 1 on fresh `origin/main` `161336db5`; part 2 on fresh `origin/main` `8d944d4bf` (part 1 merge); final part on fresh `origin/main` `ad7e40a1f`.
+**Base:** part 1 on fresh `origin/main` `161336db5`; part 2 on fresh `origin/main` `8d944d4bf` (part 1 merge); final part on fresh `origin/main` `ad7e40a1f` (merged with `924f22bd6` before queue).
 
-**Row status.** `IMPORT-EXPORT-HUB-WORDS-1` is complete in this landing; the row moves from `[TODO]` to `[DONE]` in `AskKim/staging` `plans/workorder-after-tag-tidy.yaml` after the Merge Train lands it. All parts are covered: part 1 (SQLite replace words), part 2 (restore inspection card plain words), animal(s) keeper words (merge `5a99a83e4`), Handover Pack spreadsheets-only wording (merge `58ba69640`), backup-button line and Complete Archive (.ZIP) Exporters sentence (merge `39068a50d`), schema registry footer and merge matched photo names (merge `d52044c44f`), and the final copy part (restore delta plain words, safety-copy location, merge photo words). No open item remains.
+**Row status.** `IMPORT-EXPORT-HUB-WORDS-1` landed on `AskKim/A3-5` main as merge `9a9ec2ed9c6fd0a02916a76e3e397e9865c5bb63` of queue `queue-1797835947326-b8a68ed` (commit `777215c721973c426278e646d5789c7006f09fd2`). The row is `[DONE]` in `AskKim/staging` `plans/workorder-after-tag-tidy.yaml` and moved to Done in `plans/pretag-waiver-2026-12-21.md`. All parts are covered: part 1 (SQLite replace words), part 2 (restore inspection card plain words), animal(s) keeper words (merge `5a99a83e4`), Handover Pack spreadsheets-only wording (merge `58ba69640`), backup-button line and Complete Archive (.ZIP) Exporters sentence (merge `39068a50d`), schema registry footer and merge matched photo names (merge `d52044c44f`), and the final copy part (restore delta plain words, safety-copy location, merge photo words). No open item remains.
 
 ## PART 1 — FOR HUMANS
 
@@ -64,6 +64,8 @@ Now:
 - The restore card reads the delta in keeper words from the same `netAnimalDelta` value: `1 more animal` for +1, `6 fewer animals` for -6, and `same number of animals` for 0. No new number or calculation was added.
 - The safety sentence now reads `A safety backup of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.` This says where the copy is kept and where to restore it. The same sentence is in the help page.
 - The merge card uses singular and plural words from the existing `countLabel` helper: `2 new animals & 1 new photo`, `1 new animal`, `1 existing animal`, `1 photo` and `2 photos`. The matched photo names and the rest of the card are unchanged.
+
+**Landing.** Merge Train landed the final copy part as merge `9a9ec2ed9c6fd0a02916a76e3e397e9865c5bb63` (queue `queue-1797835947326-b8a68ed`, commit `777215c721973c426278e646d5789c7006f09fd2`). The staging row moved to `[DONE]` after that landing. Merge Train ran the build checks; no ceiling was raised.
 
 **Scope.** Copy only. No route, data path, stored value, handler, gate, ceiling, prompt or live deploy changed. No new screen or new calculation. The empty-workspace case still omits the safety sentence.
 
