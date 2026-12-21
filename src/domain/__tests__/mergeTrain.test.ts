@@ -33,42 +33,23 @@ import {
 
 const ROOT = process.cwd();
 
-function git(cwd: string, args: string[]): string {
-  const res = spawnSync('git', args, { cwd, encoding: 'utf8' });
-  if (res.status !== 0) {
-    throw new Error(`git ${args.join(' ')} in ${cwd} failed: ${res.stderr || res.stdout}`);
-  }
-  return (res.stdout ?? '').trim();
-}
-
-function writeFile(root: string, rel: string, content: string): void {
-  const full = join(root, rel);
-  mkdirSync(dirname(full), { recursive: true });
-  writeFileSync(full, content, 'utf8');
-}
-
-interface RepoFixture {
-  bare: string;
-  train: string;
-  dev: string;
-  statuses: CommitStatusUpdate[];
-}
-
-function setupBareFixture(): RepoFixture {
-  const base = mkdtempSync(join(tmpdir(), 'merge-train-'));
+// Built once per test process: a bare repository carrying the seed commit. Each test clones from
+// this template instead of re-writing the seed files, re-committing and re-pushing, so the repeated
+// fixture setup is paid once. Kept local to this file (not a shared helper) until another test file
+// needs the same seed.
+let templateBare: string | null = null;
+function getTemplateBare(): string {
+  if (templateBare && existsSync(templateBare)) return templateBare;
+  const base = mkdtempSync(join(tmpdir(), 'merge-train-template-'));
   const bare = join(base, 'origin.git');
   const dev = join(base, 'dev');
-  const train = join(base, 'train');
-
   git(base, ['init', '--bare', '-q', '-b', 'main', bare]);
   git(base, ['clone', '-q', bare, dev]);
   git(dev, ['config', 'user.name', 'Test User']);
   git(dev, ['config', 'user.email', 'test@example.com']);
   git(dev, ['checkout', '-q', '-B', 'main']);
-
   writeFile(dev, 'MODULES.md', '# Modules\n');
   writeFile(dev, 'src/base.ts', 'export const base = 1;\n');
-  // The train reads this list to tell a regenerated render apart from a real conflict.
   writeFile(
     dev,
     'scripts/merge-integrity.json',
@@ -98,10 +79,46 @@ function setupBareFixture(): RepoFixture {
       '',
     ].join('\n')
   );
-
   git(dev, ['add', '-A']);
   git(dev, ['commit', '-q', '-m', 'init']);
   git(dev, ['push', '-q', '-u', 'origin', 'main']);
+  templateBare = bare;
+  return bare;
+}
+
+function git(cwd: string, args: string[]): string {
+  const res = spawnSync('git', args, { cwd, encoding: 'utf8' });
+  if (res.status !== 0) {
+    throw new Error(`git ${args.join(' ')} in ${cwd} failed: ${res.stderr || res.stdout}`);
+  }
+  return (res.stdout ?? '').trim();
+}
+
+function writeFile(root: string, rel: string, content: string): void {
+  const full = join(root, rel);
+  mkdirSync(dirname(full), { recursive: true });
+  writeFileSync(full, content, 'utf8');
+}
+
+interface RepoFixture {
+  bare: string;
+  train: string;
+  dev: string;
+  statuses: CommitStatusUpdate[];
+}
+
+function setupBareFixture(): RepoFixture {
+  const base = mkdtempSync(join(tmpdir(), 'merge-train-'));
+  const bare = join(base, 'origin.git');
+  const dev = join(base, 'dev');
+  const train = join(base, 'train');
+
+  // Clone the cached template bare repo instead of rebuilding the seed commit each time.
+  git(base, ['clone', '--bare', '-q', getTemplateBare(), bare]);
+  git(base, ['clone', '-q', bare, dev]);
+  git(dev, ['config', 'user.name', 'Test User']);
+  git(dev, ['config', 'user.email', 'test@example.com']);
+  git(dev, ['checkout', '-q', '-B', 'main']);
 
   git(base, ['clone', '-q', bare, train]);
   git(train, ['config', 'user.name', 'Merge Train']);
