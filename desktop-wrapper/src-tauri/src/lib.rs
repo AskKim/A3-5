@@ -8,7 +8,7 @@ use base64::Engine as _;
 use serde_json::json;
 use std::fs;
 use std::io::{Read, Write};
-use std::net::{Shutdown, TcpListener};
+use std::net::{Shutdown, TcpListener, UdpSocket};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -28,6 +28,7 @@ mod sandboxes;
 mod shell_backups;
 mod shell_files;
 mod shell_naming;
+mod shell_phase3;
 mod update_gate;
 
 use oauth_loopback::{
@@ -958,6 +959,110 @@ async fn bridge_shell_open_folder(app: AppHandle, kind: String) -> Result<serde_
     }
 }
 
+fn spawn_lan_responder(app_id: String, product_name: String) {
+    thread::spawn(move || {
+        let Ok(socket) = UdpSocket::bind(("0.0.0.0", shell_phase3::LAN_DISCOVERY_PORT)) else {
+            return;
+        };
+        let _ = socket.set_read_timeout(Some(Duration::from_millis(500)));
+        let mut buf = [0u8; 512];
+        loop {
+            match socket.recv_from(&mut buf) {
+                Ok((n, addr)) => {
+                    let text = String::from_utf8_lossy(&buf[..n]);
+                    if shell_phase3::is_discovery_request(&text) {
+                        let reply = shell_phase3::discovery_reply(
+                            &app_id,
+                            &product_name,
+                            shell_phase3::LAN_DISCOVERY_PORT,
+                        );
+                        let _ = socket.send_to(reply.as_bytes(), addr);
+                    }
+                }
+                Err(err)
+                    if err.kind() == std::io::ErrorKind::WouldBlock
+                        || err.kind() == std::io::ErrorKind::TimedOut =>
+                {
+                    continue;
+                }
+                Err(_) => break,
+            }
+        }
+    });
+}
+
+/// Broadcasts one LAN discovery request and returns the shell peers that reply.
+#[tauri::command]
+async fn bridge_lan_discover_peers(
+    timeout_ms: Option<u64>,
+) -> Result<serde_json::Value, String> {
+    let timeout = timeout_ms.unwrap_or(800).clamp(100, 3000);
+    let socket = UdpSocket::bind("0.0.0.0:0").map_err(|err| err.to_string())?;
+    socket.set_broadcast(true).map_err(|err| err.to_string())?;
+    socket
+        .set_read_timeout(Some(Duration::from_millis(150)))
+        .map_err(|err| err.to_string())?;
+    socket
+        .send_to(
+            shell_phase3::LAN_DISCOVERY_REQUEST.as_bytes(),
+            ("255.255.255.255", shell_phase3::LAN_DISCOVERY_PORT),
+        )
+        .map_err(|err| err.to_string())?;
+    let deadline = Instant::now() + Duration::from_millis(timeout);
+    let mut peers: Vec<serde_json::Value> = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    let mut buf = [0u8; 512];
+    while Instant::now() < deadline {
+        match socket.recv_from(&mut buf) {
+            Ok((n, addr)) => {
+                if n == 0 {
+                    continue;
+                }
+                let text = String::from_utf8_lossy(&buf[..n]);
+                if let Some(peer) = shell_phase3::parse_discovery_reply(&text) {
+                    let key = format!("{}:{}", addr.ip(), peer.port);
+                    if seen.insert(key) {
+                        peers.push(json!({
+                            "address": addr.ip().to_string(),
+                            "port": peer.port,
+                            "name": peer.name,
+                            "app": peer.app,
+                        }));
+                    }
+                }
+            }
+            Err(err)
+                if err.kind() == std::io::ErrorKind::WouldBlock
+                    || err.kind() == std::io::ErrorKind::TimedOut =>
+            {
+                continue;
+            }
+            Err(_) => break,
+        }
+    }
+    Ok(json!({ "ok": true, "peers": peers }))
+}
+
+/// Lists removable drives (USB backup candidates) on Windows.
+#[tauri::command]
+async fn bridge_usb_drives_list() -> Result<serde_json::Value, String> {
+    match shell_phase3::list_removable_drives() {
+        Ok(drives) => Ok(json!({
+            "ok": true,
+            "drives": drives
+                .iter()
+                .map(|drive| json!({
+                    "path": drive.path,
+                    "label": drive.label,
+                    "freeBytes": drive.free_bytes,
+                    "totalBytes": drive.total_bytes,
+                }))
+                .collect::<Vec<_>>(),
+        })),
+        Err(error) => Ok(json!({ "ok": false, "status": "failed", "error": error })),
+    }
+}
+
 /// Returns and clears shell notices saved for the next launch (currently a failed local backup).
 #[tauri::command]
 async fn bridge_take_shell_notices(app: AppHandle) -> Result<serde_json::Value, String> {
@@ -1516,6 +1621,7 @@ if (window.__TAURI__ && window.__TAURI__.event && typeof window.__TAURI__.event.
                 let _ = jumplist::register(&app.config().identifier);
             }
             spawn_backup_scheduler(app.handle().clone());
+            spawn_lan_responder(app.config().identifier.clone(), product_name.clone());
 
             let show_item = MenuItem::with_id(app, "show", "Show App", true, None::<&str>)?;
             let back_item = MenuItem::with_id(app, "back", "Back", true, None::<&str>)?;
@@ -1615,7 +1721,9 @@ if (window.__TAURI__ && window.__TAURI__.event && typeof window.__TAURI__.event.
             bridge_sandbox_launch_main,
             bridge_drain_open_files,
             bridge_shell_open_folder,
-            bridge_take_shell_notices
+            bridge_take_shell_notices,
+            bridge_lan_discover_peers,
+            bridge_usb_drives_list
         ])
         .run(context)
         .expect("error while running the Pedigree desktop shell");

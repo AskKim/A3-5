@@ -57,4 +57,15 @@ the build as decided.
   assumes one owner (SQLite WASM on OPFS and Web Lock `pedigree_db_write_v1`); proving two full
   app windows against one database needs a Windows run. Decision row:
   `2026-12-21-multi-window-print-preview-single-owner`.
-- Phase 3 rows remain open in the workorder.
+- **Phase 3 — network and hardware capabilities behind measurement rows:**
+  - `shell_phase3.rs` (pure std) supplies the LAN discovery request/reply lines and removable-drive
+    helpers. `lib.rs` adds `bridge_lan_discover_peers` (UDP broadcast on port 45872 with a responder
+    thread) and `bridge_usb_drives_list` (Windows `GetLogicalDrives` + `GetDriveTypeW` removable
+    drives). Neither is routed into the React local-sync or backup UI yet; each has its own active
+    decision row waiting for a real Windows measurement (`2026-12-21-windows-lan-discovery-measurement`,
+    `2026-12-21-windows-usb-backup-drive-measurement`).
+  - `tauri.conf.json` points `bundle.windows.nsis.installerHooks` at `windows/hooks.nsh`, which
+    adds the private/domain-only `Free Pedigree Project Local Sync` firewall rule for
+    `pedigree-desktop.exe` on install and deletes it on uninstall. Decision:
+    `2026-12-21-windows-nsis-local-sync-firewall-rule`.
+  - No Windows run measured LAN peers, USB drive states or the installer firewall rule.

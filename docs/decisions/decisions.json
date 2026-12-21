@@ -1714,6 +1714,33 @@
       "level": "soft",
       "status": "active",
       "where": "docs/agent/state/windows-shell-phase2-2026-12-21.md"
+    },
+    {
+      "id": "2026-12-21-windows-lan-discovery-measurement",
+      "decidedOn": "2026-12-21",
+      "decision": "The Windows shell exposes LAN discovery as an allowlisted UDP broadcast request/reply on port 45872 (`bridge_lan_discover_peers`) and answers discovery requests from other Pedigree shells. The result is not wired into the React local-sync screen yet.",
+      "why": "LAN discovery is a new network capability, so the shell keeps it behind one bridge command and one protocol line until a real Windows run measures two PCs on the same private LAN, firewall prompts and reply timing. The local-sync WebRTC signaling path is unchanged.",
+      "level": "soft",
+      "status": "active",
+      "where": "docs/agent/state/windows-shell-phase2-2026-12-21.md"
+    },
+    {
+      "id": "2026-12-21-windows-usb-backup-drive-measurement",
+      "decidedOn": "2026-12-21",
+      "decision": "The Windows shell exposes removable-drive discovery through `bridge_usb_drives_list` (GetLogicalDrives + GetDriveTypeW DRIVE_REMOVABLE, with label and free/total bytes). The result is not wired into a backup picker yet.",
+      "why": "USB detection is a new hardware capability. The command returns only removable drive roots and sizes; before it reaches the backup UI, a real Windows run must measure USB insertion, removal, an empty card reader and a drive that is present but not ready.",
+      "level": "soft",
+      "status": "active",
+      "where": "docs/agent/state/windows-shell-phase2-2026-12-21.md"
+    },
+    {
+      "id": "2026-12-21-windows-nsis-local-sync-firewall-rule",
+      "decidedOn": "2026-12-21",
+      "decision": "The NSIS installer adds one inbound firewall rule named `Free Pedigree Project Local Sync` for `pedigree-desktop.exe` on private and domain networks only, and removes it on uninstall. The Public profile is never allowed.",
+      "why": "Local sync needs inbound LAN traffic, while the installer must not open Public networks. The Tauri NSIS `installerHooks` file owns the add/delete commands so the rule follows the app install and uninstall.",
+      "level": "soft",
+      "status": "active",
+      "where": "desktop-wrapper/src-tauri/windows/hooks.nsh"
     }
   ]
 }

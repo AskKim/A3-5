@@ -35,6 +35,8 @@ Allowlisted Rust commands invoked via `invoke(cmd, args)`:
 - `bridge_drain_open_files`
 - `bridge_shell_open_folder`
 - `bridge_take_shell_notices`
+- `bridge_lan_discover_peers`
+- `bridge_usb_drives_list`
 
 The shell also emits four events to the `main` window: `app://back-press` (tray **Back** item),
 `app://oauth-callback` (loopback sign-in result), `app://open-file-ready` (a file arrived from a
@@ -114,6 +116,26 @@ contract, so `true` means the print window opened, and a failed result is `false
 `recordsFolderLabel` is a friendly label (`"Beside the app (portable)"` or
 `"App data folder (installed)"`), never a raw filesystem path. `bridge_sandbox_create` also returns
 `createdId`, and `bridge_sandbox_backup` returns `{ ok, status: "saved" | "canceled" | "failed", error? }`.
+
+### Phase 3 capabilities (measurement rows)
+
+`bridge_lan_discover_peers({ timeoutMs? })` broadcasts `PEDIGREE_DISCOVER_V1` on UDP port 45872
+and waits (100–3000 ms, default 800 ms) for tab-separated `PEDIGREE_PEER_V1` replies. The shell
+answers the same request with its app identifier, product name and port. Result:
+`{ "ok": true, "peers": [{ "address", "port", "name", "app" }] }`. The command is not routed into
+the React local-sync screen yet; the local-sync WebRTC signaling path is unchanged.
+
+`bridge_usb_drives_list()` returns Windows removable drives (`GetDriveTypeW == 2`):
+`{ "ok": true, "drives": [{ "path": "E:\\", "label", "freeBytes", "totalBytes" }] }`, or
+`{ "ok": false, "status": "failed", "error" }` on a non-Windows host. It is not wired into a
+backup picker yet. Measurements and decisions: `2026-12-21-windows-lan-discovery-measurement` and
+`2026-12-21-windows-usb-backup-drive-measurement`.
+
+The NSIS installer hook `desktop-wrapper/src-tauri/windows/hooks.nsh` adds one inbound firewall rule
+named `Free Pedigree Project Local Sync` for `$INSTDIR\pedigree-desktop.exe` on `private,domain`
+networks only, and deletes it on uninstall. Decision:
+`2026-12-21-windows-nsis-local-sync-firewall-rule`. Not proved on Linux: two real PCs discovering
+each other, USB drive insertion/removal and the NSIS rule creation need a Windows run.
 
 ### Local backups and folders (PHASE 2 second group)
 
