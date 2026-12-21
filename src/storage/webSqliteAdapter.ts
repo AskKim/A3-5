@@ -154,6 +154,12 @@ import {
   readSqliteUserVersion,
 } from './webSqliteSchema';
 
+import {
+  NEWER_DATABASE_RELOAD_SENTENCE,
+  reportNewerDatabaseInOpenTab,
+  reportObservedDatabaseUserVersion,
+} from './databaseChange';
+
 export {
   SQLITE_SCHEMA_ALTER_COLUMNS,
   SQLITE_SCHEMA_VERSION,
@@ -289,7 +295,11 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         const headerCheck = validateSqliteFileHeader(savedBytes, IDB_PRIMARY_KEY);
         if (headerCheck.ok) {
           const reloadedDb = new this.SQL.Database(savedBytes);
-          if (readSqliteUserVersion(reloadedDb) < SQLITE_SCHEMA_VERSION) {
+          const reloadedVersion = readSqliteUserVersion(reloadedDb);
+          reportObservedDatabaseUserVersion(reloadedVersion, SQLITE_SCHEMA_VERSION);
+          if (reloadedVersion > SQLITE_SCHEMA_VERSION) {
+            reportNewerDatabaseInOpenTab(reloadedVersion, SQLITE_SCHEMA_VERSION);
+          } else if (reloadedVersion < SQLITE_SCHEMA_VERSION) {
             applySchemaMigrations(reloadedDb);
           }
           if (this.db) {
@@ -554,7 +564,9 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
 
         // Automated pre-upgrade OPFS snapshot before migrating older schema versions
         const prevSchemaVer = readSqliteUserVersion(this.db);
+        reportObservedDatabaseUserVersion(prevSchemaVer, SQLITE_SCHEMA_VERSION);
         if (prevSchemaVer > SQLITE_SCHEMA_VERSION) {
+          reportNewerDatabaseInOpenTab(prevSchemaVer, SQLITE_SCHEMA_VERSION);
           this.newerSchemaNotice = `This device's database was written by a newer version of the app (SQLite schema v${prevSchemaVer}; this build reads up to v${SQLITE_SCHEMA_VERSION}). Update the app before editing records — saving from this older build can discard fields the newer one added.`;
           logDiagnosticEvent({
             level: 'warn',
@@ -1165,9 +1177,10 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
   }
 
   async replaceSnapshot(snapshot: WorkspaceSnapshot): Promise<void> {
-    return withCrossTabLock(DB_WRITE_LOCK_NAME, () =>
-      this.replaceSnapshotLocked(snapshot, 'replaceSnapshot')
-    );
+    return withCrossTabLock(DB_WRITE_LOCK_NAME, async () => {
+      this.assertDatabaseNotNewerForWrite();
+      await this.replaceSnapshotLocked(snapshot, 'replaceSnapshot');
+    });
   }
 
   private async replaceSnapshotLocked(
@@ -1264,6 +1277,18 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     };
   }
 
+  /**
+   * Refuses a write when the open database was stamped by a build newer than this one. The tab was
+   * already open when the other copy migrated, so this is also where the reload notice is raised.
+   */
+  private assertDatabaseNotNewerForWrite(): void {
+    if (!this.db) return;
+    const version = readSqliteUserVersion(this.db);
+    if (version <= SQLITE_SCHEMA_VERSION) return;
+    reportNewerDatabaseInOpenTab(version, SQLITE_SCHEMA_VERSION);
+    throw new Error(NEWER_DATABASE_RELOAD_SENTENCE);
+  }
+
   protected async withLockedWrite(
     reason: string,
     mutate: () => void,
@@ -1271,6 +1296,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
   ): Promise<void> {
     return withCrossTabLock(DB_WRITE_LOCK_NAME, async () => {
       const synced = await this.syncFromPersistedStorageIfStaleLocked();
+      this.assertDatabaseNotNewerForWrite();
       mutate();
       // A caller that already holds the post-write snapshot saves the rolling mirror from it
       // instead of re-reading every table. If another tab had just written, the passed copy may

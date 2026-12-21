@@ -20,8 +20,8 @@ import { runningShellBuildInfo } from '../utils/staleShell';
 import { downloadTextFile } from '../utils/webFileActions';
 import { KeeperActionField, readKeeperAction } from '../utils/keeperActionField';
 
-const CB1 = 'min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] ';
-const CB0 = `${CB1}bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5`;
+const CB1 = 'min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl border border-(--workspace-border) ';
+const CB0 = `${CB1}bg-(--workspace-canvas) hover:bg-(--workspace-subtle) text-xs font-semibold inline-flex items-center gap-1.5`;
 
 interface DevelopmentErrorBoundaryProps {
   children: React.ReactNode;
@@ -130,15 +130,15 @@ export class DevelopmentErrorBoundary extends React.Component<
       <section
         role="alert"
         aria-live="assertive"
-        className="bg-[var(--workspace-surface)] border border-[var(--workspace-danger)] rounded-2xl p-6 space-y-4 max-w-3xl mx-auto"
+        className="bg-(--workspace-surface) border border-(--workspace-danger) rounded-2xl p-6 space-y-4 max-w-3xl mx-auto"
       >
         <div className="flex items-start gap-3">
-          <ShieldAlert className="w-6 h-6 text-[var(--workspace-danger)] shrink-0 mt-0.5" aria-hidden="true" />
+          <ShieldAlert className="w-6 h-6 text-(--workspace-danger) shrink-0 mt-0.5" aria-hidden="true" />
           <div className="space-y-1 min-w-0">
-            <h1 className="font-display text-xl font-semibold text-[var(--workspace-ink)]">
+            <h1 className="font-display text-xl font-semibold text-(--workspace-ink)">
               &ldquo;Development&rdquo; Diagnostic Panel Hit an Isolated Error
             </h1>
-            <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
+            <p className="text-xs text-(--workspace-muted) leading-relaxed">
               This fault was trapped inside the Developer &amp; Troubleshooting boundary so your
               active herd records, breeding lab, and pedigrees remain completely safe and
               unaffected.
@@ -146,7 +146,7 @@ export class DevelopmentErrorBoundary extends React.Component<
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-mono text-[var(--workspace-ink)] break-words">
+        <div className="p-3 rounded-xl bg-(--workspace-terracotta-tint) border border-(--workspace-terracotta) text-xs font-mono text-(--workspace-ink) break-words">
           {message}
         </div>
 
@@ -156,7 +156,7 @@ export class DevelopmentErrorBoundary extends React.Component<
           <button
             type="button"
             onClick={this.handleResetBoundary}
-            className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+            className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl bg-(--workspace-sage) text-(--workspace-on-sage) text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
             Retry Developer Panel
@@ -184,7 +184,7 @@ export class DevelopmentErrorBoundary extends React.Component<
             type="button"
             disabled={this.state.exportBusy}
             onClick={() => void this.handleDownloadCrashLogTxt()}
-            className={`${CB1}bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50`}
+            className={`${CB1}bg-(--workspace-surface) hover:bg-(--workspace-subtle) text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50`}
           >
             <Download className="w-4 h-4" aria-hidden="true" />
             {this.state.exportBusy ? 'Exporting Logs...' : 'Download Crash Logs (.TXT)'}
@@ -195,7 +195,7 @@ export class DevelopmentErrorBoundary extends React.Component<
           <div
             role="status"
             aria-live="polite"
-            className="p-2.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
+            className="p-2.5 rounded-xl bg-(--workspace-sage-tint) border border-(--workspace-sage) text-xs"
           >
             {this.state.exportFeedback}
           </div>
@@ -206,7 +206,7 @@ export class DevelopmentErrorBoundary extends React.Component<
             type="button"
             onClick={() => this.setState((prev) => ({ showDetails: !prev.showDetails }))}
             aria-expanded={this.state.showDetails}
-            className="text-xs underline text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center gap-1"
+            className="text-xs underline text-(--workspace-muted) hover:text-(--workspace-ink) inline-flex items-center gap-1"
           >
             <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
             {this.state.showDetails ? 'Hide Technical Stack Trace' : 'Show Technical Stack Trace'}
@@ -217,7 +217,7 @@ export class DevelopmentErrorBoundary extends React.Component<
               role="region"
               tabIndex={0}
               aria-label="Technical stack trace"
-              className="mt-2 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px] overflow-x-auto max-h-60 whitespace-pre-wrap break-words text-[var(--workspace-muted)]"
+              className="mt-2 p-3 rounded-xl bg-(--workspace-canvas) border border-(--workspace-border) font-mono text-[11px] overflow-x-auto max-h-60 whitespace-pre-wrap break-words text-(--workspace-muted)"
             >
               {this.state.error?.stack || message}
               {this.state.componentStack ? `\n\nComponent Stack:\n${this.state.componentStack}` : ''}

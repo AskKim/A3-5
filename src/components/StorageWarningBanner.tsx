@@ -34,10 +34,10 @@ export function StorageWarningBanner() {
   return (
     <div
       role="alert"
-      className="fixed inset-x-2 top-[calc(3.5rem_+_env(safe-area-inset-top,0px))] z-[60] mx-auto flex max-w-3xl items-start gap-2 rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs shadow-lg"
+      className="fixed inset-x-2 top-[calc(3.5rem_+_env(safe-area-inset-top,0px))] z-[60] mx-auto flex max-w-3xl items-start gap-2 rounded-xl border border-(--workspace-terracotta) bg-(--workspace-terracotta-tint) px-3 py-2 text-xs shadow-lg"
     >
       <AlertTriangle
-        className="mt-0.5 h-4 w-4 shrink-0 text-[var(--workspace-terracotta)]"
+        className="mt-0.5 h-4 w-4 shrink-0 text-(--workspace-terracotta)"
         aria-hidden="true"
       />
       <p className="min-w-0 flex-1 leading-relaxed">{warning.message}</p>

@@ -12,7 +12,11 @@
  * 100% pure TypeScript with zero browser DOM (`window`, `document`, `fetch`) or Node dependencies.
  */
 
-import { CURRENT_BACKUP_SCHEMA_VERSION, nowEpochMs } from './models';
+import {
+  CURRENT_BACKUP_SCHEMA_VERSION,
+  NEWER_DATABASE_RELOAD_SENTENCE,
+  nowEpochMs,
+} from './models';
 
 export const CURRENT_APP_VERSION = '0.1.0-alpha.3';
 
@@ -33,6 +37,7 @@ type UpgradeGateStatus =
   | 'allowed'
   | 'blocked_revoked'
   | 'blocked_paused'
+  | 'blocked_newer_database'
   | 'requires_verified_backup'
   | 'requires_safe_harbor_reset';
 
@@ -107,6 +112,10 @@ export function parseStatusManifestJson(raw: unknown): StatusManifest | null {
 export function evaluateUpgradeGate(params: {
   currentAppVersion?: string;
   currentSchemaVersion?: number;
+  /** SQLite `user_version` read from the open database, beside the backup schema above. */
+  databaseUserVersion?: number;
+  /** The SQLite `user_version` this running copy understands. */
+  supportedDatabaseSchemaVersion?: number;
   remoteVersion: VersionManifest | null;
   remoteStatus: StatusManifest | null;
   backupVerifiedForTarget?: boolean;
@@ -123,6 +132,12 @@ export function evaluateUpgradeGate(params: {
   const targetAppVersion = remoteVersion?.appVersion || currentAppVersion;
   const targetSchemaVersion = remoteVersion?.schemaVersion ?? currentSchemaVersion;
   const schemaDelta = Math.max(0, targetSchemaVersion - currentSchemaVersion);
+  const databaseIsNewer =
+    typeof params.databaseUserVersion === 'number' &&
+    typeof params.supportedDatabaseSchemaVersion === 'number' &&
+    Number.isFinite(params.databaseUserVersion) &&
+    Number.isFinite(params.supportedDatabaseSchemaVersion) &&
+    params.databaseUserVersion > params.supportedDatabaseSchemaVersion;
 
   if (remoteStatus && !remoteStatus.allowUpdates) {
     return {
@@ -161,6 +176,20 @@ export function evaluateUpgradeGate(params: {
           "This release was withdrawn and cannot update itself. Export a verified JSON backup before installing a clean build.",
       };
     }
+  }
+
+  if (databaseIsNewer) {
+    return {
+      status: 'blocked_newer_database',
+      canProceedWithDirectSwSwap: false,
+      requiresVerifiedBackup: false,
+      requiresSafeHarborReset: false,
+      schemaDelta,
+      targetAppVersion,
+      targetSchemaVersion,
+      headline: 'App Update Needed',
+      detail: NEWER_DATABASE_RELOAD_SENTENCE,
+    };
   }
 
   if (

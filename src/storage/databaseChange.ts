@@ -26,6 +26,55 @@ export interface DatabaseChangeEvent {
   readonly atIso: string;
 }
 
+import { NEWER_DATABASE_RELOAD_SENTENCE } from '../domain/models';
+
+export { NEWER_DATABASE_RELOAD_SENTENCE };
+
+/** The live SQLite `user_version` the update gate compares with the schema this copy understands. */
+let observedSchema: { readonly userVersion: number; readonly supportedVersion: number } | null = null;
+let reloadRequired = false;
+let reloadListener: ((required: boolean) => void) | null = null;
+
+/** Records the SQLite version just read; the update gate compares it with what code supports. */
+export function reportObservedDatabaseUserVersion(
+  userVersion: number,
+  supportedVersion: number
+): void {
+  observedSchema = { userVersion, supportedVersion };
+  if (userVersion <= supportedVersion) reloadRequired = false;
+}
+
+/** Raises the reload notice when an already-open tab meets a database a newer build wrote. */
+export function reportNewerDatabaseInOpenTab(
+  userVersion: number,
+  supportedVersion: number
+): void {
+  observedSchema = { userVersion, supportedVersion };
+  if (userVersion <= supportedVersion || reloadRequired) return;
+  reloadRequired = true;
+  reloadListener?.(true);
+}
+
+export function getObservedDatabaseSchema(): {
+  readonly userVersion: number;
+  readonly supportedVersion: number;
+} | null {
+  return observedSchema;
+}
+
+export function isDatabaseReloadRequired(): boolean {
+  return reloadRequired;
+}
+
+export function subscribeDatabaseReloadRequired(
+  listener: (required: boolean) => void
+): () => void {
+  reloadListener = listener;
+  return () => {
+    if (reloadListener === listener) reloadListener = null;
+  };
+}
+
 const listeners = new Set<(event: DatabaseChangeEvent) => void>();
 const writeStateListeners = new Set<(pending: boolean) => void>();
 let pendingWrites = 0;
@@ -102,6 +151,9 @@ export function publishDatabaseChange(event: DatabaseChangeEvent): void {
 /** Drops every listener. Test seam, so one test cannot leak into the next. */
 export function resetDatabaseChangeForTests(): void {
   listeners.clear();
+  observedSchema = null;
+  reloadRequired = false;
+  reloadListener = null;
 }
 
 /** Clears pending-write state and its listeners. Test seam, so one test cannot leak into the next. */

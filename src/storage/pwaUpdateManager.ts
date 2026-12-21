@@ -27,8 +27,11 @@ import {
 import { FRESH_PRECACHE_REQUEST, freshReloadNowMs, withFreshReloadMarker } from '../utils/freshShellReload';
 import { markCleanSessionExit } from './crashLogger';
 import {
+  getObservedDatabaseSchema,
+  isDatabaseReloadRequired,
   isDatabaseWritePending,
   resetDatabaseWriteStateForTests,
+  subscribeDatabaseReloadRequired,
   subscribeDatabaseWriteState,
 } from './databaseChange';
 import { getSafeLocalStorage } from './storageProbes';
@@ -163,12 +166,25 @@ export function setPwaUpdatePolicy(policy: PwaUpdatePolicy): void {
   }
 }
 
+function observedDatabaseSchemaParams(): {
+  databaseUserVersion?: number;
+  supportedDatabaseSchemaVersion?: number;
+} {
+  const observed = getObservedDatabaseSchema();
+  if (!observed) return {};
+  return {
+    databaseUserVersion: observed.userVersion,
+    supportedDatabaseSchemaVersion: observed.supportedVersion,
+  };
+}
+
 export function markPreUpgradeBackupVerified(verified: boolean): void {
   const nextDecision =
-    currentState.remoteVersion || currentState.remoteStatus
+    currentState.remoteVersion || currentState.remoteStatus || isDatabaseReloadRequired()
       ? evaluateUpgradeGate({
           currentAppVersion: CURRENT_APP_VERSION,
           currentSchemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
+          ...observedDatabaseSchemaParams(),
           remoteVersion: currentState.remoteVersion,
           remoteStatus: currentState.remoteStatus,
           backupVerifiedForTarget: verified,
@@ -489,6 +505,7 @@ export async function fetchUpgradeGateDecision(options?: {
   const decision = evaluateUpgradeGate({
     currentAppVersion: options?.currentAppVersion ?? CURRENT_APP_VERSION,
     currentSchemaVersion: options?.currentSchemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
+    ...observedDatabaseSchemaParams(),
     remoteVersion,
     remoteStatus,
     backupVerifiedForTarget: currentState.preUpgradeBackupVerified,
@@ -536,7 +553,12 @@ export async function checkForPwaUpdateNow(options?: {
   setState({ checking: true });
   try {
     const decision = await fetchUpgradeGateDecision({ fetchImpl: options?.fetchImpl });
-    if (decision && (decision.status === 'blocked_revoked' || decision.status === 'blocked_paused')) {
+    if (
+      decision &&
+      (decision.status === 'blocked_revoked' ||
+        decision.status === 'blocked_paused' ||
+        decision.status === 'blocked_newer_database')
+    ) {
       return 'blocked';
     }
     if (waitingRegistration && typeof waitingRegistration.update === 'function') {
@@ -629,6 +651,15 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
     deferredRegisterSW = registerSWImpl;
   }
   ensureIdleWatchers();
+  const stopSchemaWatcher = subscribeDatabaseReloadRequired(() => {
+    if (isDatabaseReloadRequired()) markPreUpgradeBackupVerified(currentState.preUpgradeBackupVerified);
+  });
+  const stopLifecycle = teardownLifecycleListeners;
+  teardownLifecycleListeners = () => {
+    stopLifecycle?.();
+    stopSchemaWatcher();
+  };
+  if (isDatabaseReloadRequired()) markPreUpgradeBackupVerified(currentState.preUpgradeBackupVerified);
 }
 
 function startServiceWorker(registerSWImpl: RegisterSwFn): void {
