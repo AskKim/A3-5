@@ -5,10 +5,9 @@
  * PART 1 — FOR HUMANS: The permanent five-tier capability and memory hierarchy reference, with its high-density comparison table.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * One render region of `DevelopmentScreen.tsx`, moved here verbatim by IMP-577: markup, class
- * strings, copy, ordering and formatting are byte-identical to the console they came from. The
- * screen owns every hook, state value and handler; this module renders the bindings it is given and
- * nothing else, so the panel keeps its own guard only where it had one.
+ * The permanent capability and memory reference panel, moved out of `DevelopmentScreen.tsx` by
+ * IMP-577: the five-tier table and the per-tier collapse controls, rendered from the props it is
+ * given.
  */
 
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';

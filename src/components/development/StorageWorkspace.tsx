@@ -5,10 +5,9 @@
  * PART 1 — FOR HUMANS: Workspace 1: quota pre-flight, persistence lock, OPFS namespace inspector and canary, prior-use sentinel, and the collection footprint.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * One render region of `DevelopmentScreen.tsx`, moved here verbatim by IMP-577: markup, class
- * strings, copy, ordering and formatting are byte-identical to the console they came from. The
- * screen owns every hook, state value and handler; this module renders the bindings it is given and
- * nothing else, so the panel keeps its own guard only where it had one.
+ * Workspace 1, moved out of `DevelopmentScreen.tsx` by IMP-577: quota pre-flight, persistence lock,
+ * OPFS inspector and canary, prior-use sentinel and the collection footprint, rendered from the
+ * props it is given.
  */
 
 import type { Dispatch, SetStateAction } from 'react';
