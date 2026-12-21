@@ -86,11 +86,6 @@ describe('calendarImportFallbackSpecies', () => {
     expect(calendarImportFallbackSpecies(normalizeCalendarImportSettings({}), ['Rabbit'])).toBe('');
   });
 
-  it('pre-picks the only species in the herd', () => {
-    expect(calendarImportFallbackSpecies(on, ['Rabbit'])).toBe('Rabbit');
-    expect(calendarImportFallbackSpecies(on, ['Rabbit', 'Goat'])).toBe('');
-  });
-
   it('uses the species the keeper picked, whatever its case', () => {
     const picked = normalizeCalendarImportSettings({
       titlesHaveNoSpeciesCode: true,

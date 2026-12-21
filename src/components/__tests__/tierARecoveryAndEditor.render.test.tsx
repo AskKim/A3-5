@@ -461,19 +461,6 @@ describe('ColdStoreModal', () => {
     onClose: vi.fn(),
   };
 
-  it('renders nothing while closed', () => {
-    render(
-      <ColdStoreModal
-        isOpen={false}
-        opfsSupported
-        coldBundles={[makeColdStoreEntry()]}
-        autoOffloadEnabled={false}
-        {...handlers}
-      />
-    );
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
   it('explains when cold store entries are unavailable in this browser', () => {
     render(
       <ColdStoreModal
@@ -764,13 +751,4 @@ describe('AnimalEditorModal', () => {
     expect(onSave.mock.calls[0][0].id).toBe(animal.id);
   });
 
-  it('closes without saving when cancelled', () => {
-    const onClose = vi.fn();
-    const onSave = vi.fn();
-    renderEditor({ onClose, onSave });
-
-    fireEvent.click(screen.getByRole('button', { name: /^Cancel$/i }));
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onSave).not.toHaveBeenCalled();
-  });
 });

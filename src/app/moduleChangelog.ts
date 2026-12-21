@@ -53,6 +53,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'HerdBoss import and transfer bundle',
     terms: ['HerdBoss'],
   },
+  evans: {
+    label: 'Evans XML import and export',
+    terms: ['Evans XML', 'Evans import', 'Evans export'],
+  },
   'p2p-sync': {
     label: 'Local network (P2P) sync',
     terms: ['LAN sync', 'peer-to-peer'],

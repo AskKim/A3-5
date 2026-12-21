@@ -1,13 +1,14 @@
 # `src/domain/importers/evans/` — Evans XML reader
 
-Part 1 of `EVANS-READER-1`: a pure, DOM-free reader for Evans's XML export. No screen entry, preview,
-confirm or writer lives here yet; those are part 2. The `.XPEDX` format and the retired `.HTM` chart
-reader are not read by this folder.
+`EVANS-READER-1`: a pure, DOM-free reader for Evans's XML export and its registered Import/Export
+entry. The `.XPEDX` format and the retired `.HTM` chart reader are not read by this folder.
 
 | File | Owns |
 | --- | --- |
 | `evansXml.ts` | The small strict XML tree reader: elements, text, CDATA, comments, entities and line-numbered malformed-file errors. |
 | `evansReader.ts` | The Evans schema: header values, Animals fields, parent-key resolution against `CID`, section counts, plain problems, sparse parsed animals and the mapping into the app's CSV import fields. |
+| `evansImporter.ts` | The Import/Export platform entry (`evans-xml`): file types, plain summary and instructions, behind the hidden `evans` module. |
+| `evansPreview.ts` | Builds the shared import preview from the parsed animals: mapped records, reader problems as plain warnings, the diagnostic row, the species, and the `SireKey`/`DamKey` links to herd ids. |
 
 `src/domain/__tests__/evansReader.test.ts` drives both modules with invented fixtures. The Evans demo
 export sent by support is a format reference only and is never committed.

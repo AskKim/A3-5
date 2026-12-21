@@ -87,6 +87,38 @@ still holds the Google Calendar transport, and no `src/features/google-calendar/
 The two halves of each row (`M0` prep sets 1–5, `M2` `B6`) are therefore both still waiting, not
 half-done.
 
+**2.5 Fixed lists one new screen must edit (E7).** Counted on 2026-12-21 against the tree on
+`origin/main` tip `1377d7f7d`; 14 named lists, plus one new file in `src/components/routes/`.
+
+| # | List | File:line | When it applies |
+| --- | --- | --- | --- |
+| 1 | `WorkspaceRoute` union | `src/hooks/workspaceStore/workspaceRoutes.ts:16` | always |
+| 2 | `ROUTE_TITLES` | `src/hooks/workspaceStore/workspaceRoutes.ts:62` | always |
+| 3 | `ROUTES` | `src/components/routes/index.tsx:74` | always |
+| 4 | `ROUTE_VIEWS` | `src/components/routes/index.tsx:105` | always |
+| 5 | `ROUTE_LABELS` | `src/components/routes/index.tsx:136` | always |
+| 6 | new route module | `src/components/routes/<id>.tsx` (new file) | always |
+| 7 | `CONTENT_MODULE_IDS` | `src/app/moduleHiderIds.ts:82` | content screen |
+| 8 | `MODULE_STATUS` | `src/app/moduleHiderIds.ts:143` | always |
+| 9 | `MODULE_OWNERS` | `src/app/moduleHiderIds.ts:519` | when owned by another module |
+| 10 | `DEEP_LINKABLE_ROUTE_NAMES` | `src/domain/deepLinkRoutes.ts:16` | when a `?route=` link may open it |
+| 11 | `APP_ROUTE_PLANS` | `scripts/reflow-app-routes.ts:110` | when no link may open it |
+| 12 | `ROUTE_DESCRIPTIONS` | `src/app/routeHeadMetadata.ts:44` | always |
+| 13 | `MODULE_TALKS_TO` | `src/app/moduleCrosstalk.ts:45` | always |
+| 14 | `MODULE_SHARED_CODE` | `src/app/moduleSharedCode.ts:49` | always (gate-enforced) |
+| 15 | `MODULE_CHANGELOG_COPY` | `src/app/moduleChangelog.ts:45` | always |
+
+**Master:** the `WorkspaceRoute` union in `src/hooks/workspaceStore/workspaceRoutes.ts:16`. Every
+other list above is a `Record<WorkspaceRoute, ...>` (or a list derived from it), so a missed entry
+is a type error, not a quiet bug. Start every new screen there.
+
+**Reach from outside the app:** none of the 15 is reachable from a package outside the app. All of
+them live in `src/hooks`, `src/components`, `src/app`, `src/domain` or `scripts`; none is in
+`src/engine` or `src/features`. A package outside the app could not reach any of them today. The four
+a plugin could never reach at all are the route table (`workspaceRoutes.ts` + `routes/index.tsx`),
+`MODULE_STATUS` (`moduleHiderIds.ts`), the deep-link allowlist (`deepLinkRoutes.ts`) and the crosstalk
+map (`moduleCrosstalk.ts`).
+
 ### 3. Numbers these docs quote that the tree contradicts
 
 | Doc | What it says | What the tree measured 2026-12-12 |

@@ -23,6 +23,7 @@ It lives on this page, not inside the module, so it stays readable while the mod
 
 | Module | Why it stays off |
 | --- | --- |
+| `evans` | Bea, 2026-12-21 10:28 CST (`EVANS-READER-1` part 2 ruling, in `docs/agent/state/EVANS-READER-1-2026-12-21.md`): the Evans XML import and export ship hidden until a real Evans XML export has been imported and proves the reader, under Kim's 2026-12-14 rule that no Evans import is claimed on invented files. The keeper build stubs the reader, preview and writer out, so the keeper precache carries none of its bytes. Unhiding is a separate landing after the real-file proof; delete this row in that change and cite the proof. |
 | `feed` | Decision `2026-12-14-five-hidden-modules-are-not-a-bundle`: Feed stays off for now, by Kim's decision. The five are not a bundle and nothing requires them to return together; they are intertwined, so Feed returning alone will be messy and needs its own proof. |
 | `crm` | Same decision `2026-12-14-five-hidden-modules-are-not-a-bundle`: Client CRM stays off for now, by Kim's decision. It is not bundled with the other four, and it may return on its own with its own proof. |
 | `judge` | Same decision `2026-12-14-five-hidden-modules-are-not-a-bundle`: Judge's Notebook stays off for now, by Kim's decision. It is not bundled with the other four, and it may return on its own with its own proof. |
@@ -37,7 +38,10 @@ It lives on this page, not inside the module, so it stays readable while the mod
 
 `evans-importer` was on this list from 2026-12-14 until 2026-12-15, when Bea ordered the hidden Evans
 `.HTM` reader removed rather than renamed. It is no longer a registered module, so its row is gone; a
-`.XPEDX` reader and exporter remain post-V3 work.
+`.XPEDX` reader and exporter remain post-V3 work. The Evans XML reader and writer are a new module,
+`evans`, added to the list above on 2026-12-21: it reads the `ExportedData` `.XML` export only, ships
+hidden and stubbed out of the keeper build, and unhides in a separate landing after a real Evans XML
+export proves the import.
 
 ### Controls held off without a module id
 

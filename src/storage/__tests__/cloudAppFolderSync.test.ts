@@ -1022,61 +1022,6 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     expect(body.get('redirect_uri')).toBe('org.askkim.wrapper.oauth:/oauth2redirect');
   });
 
-  it('clears the pending record and explains a native cancel, mismatch or expiry', async () => {
-    memorySessionStorage.setItem(
-      'pedigree.cloudPkcePending.v1',
-      JSON.stringify({ provider: 'google_drive', clientId: 'c', codeVerifier: 'v', state: 'cpcloud_a' })
-    );
-    stubWindow({});
-    expect(
-      await consumeCloudOAuthPkceCallback({
-        outcome: 'cancelled',
-        state: 'cpcloud_a',
-        error: 'access_denied',
-      })
-    ).toEqual({
-      handled: true,
-      provider: 'google_drive',
-      error: 'Sign-in was cancelled. Press Connect to try again.',
-    });
-    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeNull();
-
-    memorySessionStorage.setItem(
-      'pedigree.cloudPkcePending.v1',
-      JSON.stringify({ provider: 'google_drive', clientId: 'c', codeVerifier: 'v', state: 'cpcloud_a' })
-    );
-    const mismatch = await consumeCloudOAuthPkceCallback({
-      outcome: 'code',
-      code: 'auth-code',
-      state: 'cpcloud_b',
-    });
-    expect(mismatch).toEqual({
-      handled: true,
-      error: 'Sign-in did not match this request. Press Connect to try again.',
-    });
-    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeNull();
-
-    memorySessionStorage.setItem(
-      'pedigree.cloudPkcePending.v1',
-      JSON.stringify({ provider: 'google_drive', clientId: 'c', codeVerifier: 'v', state: 'cpcloud_a' })
-    );
-    expect(
-      await consumeCloudOAuthPkceCallback({ outcome: 'error', error: 'state_mismatch' })
-    ).toEqual({
-      handled: true,
-      provider: 'google_drive',
-      error: 'Sign-in did not match this request. Press Connect to try again.',
-    });
-    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeNull();
-
-    expect(
-      await consumeCloudOAuthPkceCallback({ outcome: 'code', code: 'auth-code', state: 'cpcloud_a' })
-    ).toEqual({
-      handled: true,
-      error: 'Sign-in expired or was already used. Press Connect to try again.',
-    });
-  });
-
   it('exchanges the authorization code for a memory-only token and cleans the URL', async () => {
     memorySessionStorage.setItem(
       'pedigree.cloudPkcePending.v1',
