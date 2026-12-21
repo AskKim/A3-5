@@ -565,7 +565,7 @@ export function HomeSpeciesScreen({
             <button
               type="button"
               onClick={onOpenAllSpeciesMemo}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
+              className="hs-allmemo min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
             >
               <StickyNote className="w-4 h-4" aria-hidden="true" />
               Open All species Memo Pad
@@ -866,7 +866,7 @@ export function HomeSpeciesScreen({
                   setDraggedSpeciesId(null);
                   setDragOverSpeciesId(null);
                 }}
-                className={`bg-[var(--workspace-surface)] border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors ${
+                className={`hs-card bg-[var(--workspace-surface)] border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors ${
                   isDragTarget
                     ? 'border-[var(--workspace-sage)] ring-2 ring-[var(--workspace-sage)]/40'
                     : 'border-[var(--workspace-border)]'
@@ -874,7 +874,7 @@ export function HomeSpeciesScreen({
               >
                 <div className="space-y-3">
                   {/* Card Header: Drag Grip + Invisibly Linked Name + Open Hub + Reorder Arrows */}
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="hs-head flex items-center justify-between gap-2">
                     <div className="flex items-start gap-1.5 min-w-0 flex-1">
                       <span
                         title="Drag card to reorder"
@@ -911,7 +911,7 @@ export function HomeSpeciesScreen({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="hs-actions flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => onOpenSpecies(sp.name, 'dashboard')}
@@ -924,7 +924,7 @@ export function HomeSpeciesScreen({
                       <div
                         role="group"
                         aria-label={`Reorder ${sp.name} card`}
-                        className="inline-flex items-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5 shrink-0"
+                        className="hs-reorder inline-flex items-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5 shrink-0"
                       >
                         {index > 1 && (
                           <button
@@ -1021,8 +1021,8 @@ export function HomeSpeciesScreen({
 
                   {/* Babies About to Arrive Alert (gestation nearly complete) */}
                   {breedingEnabled && arrivingAlert.shouldShow && (
-                    <div className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] space-y-2 text-xs">
-                      <div className="flex items-start justify-between gap-2">
+                    <div className="hs-box p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] space-y-2 text-xs">
+                      <div className="hs-alert flex items-start justify-between gap-2">
                         <div className="flex items-start gap-2 min-w-0">
                           <Baby
                             className="w-4 h-4 text-[var(--workspace-sage)] mt-0.5 shrink-0"
@@ -1202,8 +1202,8 @@ export function HomeSpeciesScreen({
 
                   {/* Subtle Memo Pad Notes Reminder (closable; returns automatically when memo text is edited) */}
                   {memoAlert.shouldShow && (
-                    <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)]/70 border border-[var(--workspace-border)] text-xs">
-                      <div className="flex items-start justify-between gap-2">
+                    <div className="hs-box p-2.5 rounded-xl bg-[var(--workspace-canvas)]/70 border border-[var(--workspace-border)] text-xs">
+                      <div className="hs-memo flex items-start justify-between gap-2">
                         <div className="flex items-start gap-2 min-w-0">
                           <StickyNote
                             className="w-3.5 h-3.5 text-[var(--workspace-muted)] mt-0.5 shrink-0"
@@ -1218,7 +1218,7 @@ export function HomeSpeciesScreen({
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-1 shrink-0">
+                        <div className="hs-memo-actions flex items-center gap-1 shrink-0">
                           <button
                             type="button"
                             onClick={() => onOpenSpecies(sp.name, 'memo')}
