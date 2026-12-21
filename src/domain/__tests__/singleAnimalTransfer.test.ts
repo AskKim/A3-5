@@ -285,7 +285,7 @@ describe('single-animal transfer file round trip', () => {
       );
     }
     expect(restored.notes).toBe(
-      'Animal notes:\nClover notes with a full record.\nSpecies memo from the transfer file:\nSource species memo'
+      'This animal\'s notes:\nClover notes with a full record.\nSpecies memo from the transfer file:\nSource species memo'
     );
 
     // Its photos, tasks and care rows arrived; the other animal's stayed behind.
@@ -407,7 +407,7 @@ describe('single-animal transfer file round trip', () => {
     // beside the animal's own note, which is labelled too.
     const restored = arrived.animals.find((a) => a.id === 'subject-1')!;
     expect(restored.notes).toBe(
-      'Animal notes:\nClover notes with a full record.\nSpecies memo from the transfer file:\nSource species memo'
+      'This animal\'s notes:\nClover notes with a full record.\nSpecies memo from the transfer file:\nSource species memo'
     );
     expect(restored.notes).not.toContain('Memo Pad:');
   });
