@@ -11,6 +11,7 @@
  */
 
 import { base64ToBytesPure, bytesToBase64Pure, utf8StringToBytes } from '../binaryEncoding';
+import { filterAndSliceKeys } from './storageKeyFilter';
 import type { IPlatformBridge } from '../bridge/platformBridge.interface';
 import type {
   IStorageAdapter,
@@ -161,14 +162,8 @@ export class NativeBridgeStorageAdapter implements IStorageAdapter {
     if (!res.ok || !Array.isArray(res.data)) {
       return [];
     }
-    let out = res.data.map((item) => this.fromKey(String(item)));
-    const prefix = filter?.prefix;
-    if (prefix) out = out.filter((k) => k.startsWith(prefix));
-    out.sort();
-    if (filter?.reverse) out.reverse();
-    const offset = Math.max(0, filter?.offset || 0);
-    const limit = filter?.limit || 0;
-    return limit > 0 ? out.slice(offset, offset + limit) : out.slice(offset);
+    const out = res.data.map((item) => this.fromKey(String(item)));
+    return filterAndSliceKeys(out, filter);
   }
 
   public async hasItem(key: string): Promise<boolean> {

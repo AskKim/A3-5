@@ -12,6 +12,8 @@
  * driver failing to load, where the app falls back to a store that holds none of the keeper's rows.
  */
 
+import { isQuotaExceededError } from './browserProbes';
+
 export type StorageWarningKind = 'write-refused' | 'store-unreadable' | 'driver-unavailable';
 
 export interface StorageWarning {
@@ -53,10 +55,10 @@ export function subscribeStorageWarning(
 
 /** True when the device refused a write because it has no room left. */
 export function isStorageFullError(err: unknown): boolean {
+  if (isQuotaExceededError(err)) return true;
   if (!err || typeof err !== 'object') return false;
-  const named = err as { name?: string; code?: number; message?: string };
-  if (named.name === 'QuotaExceededError' || named.code === 22) return true;
-  return /quota|storage is full|no space/i.test(named.message ?? '');
+  const named = err as { message?: string };
+  return /storage is full|no space/i.test(named.message ?? '');
 }
 
 /** The words the banner shows for each kind; kept here so every caller says the same thing. */
