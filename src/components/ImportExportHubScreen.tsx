@@ -393,18 +393,10 @@ export function ImportExportHubScreen({
   const activeBrowserCompat =
     deviceCapability?.browserCompatibility ??
     detectCurrentBrowserCompatibility(deviceCapability?.assessment);
-  const heavyZipGate = deviceCapability
-    ? getHeavyZipExportGate(deviceCapability.assessment, activeBrowserCompat)
-    : {
-        requiresConfirmation:
-          activeDeviceTier === 1 || activeBrowserCompat.shouldConfirmHeavyZipExport,
-        title: 'Memory Caution for Older or Lower-Memory Device',
-        body:
-          activeBrowserCompat.heavyZipCautionReason ||
-          'Your device or browser may have limited memory for compressed .ZIP archives.',
-        advice:
-          'You can still try creating the .ZIP archive below. If it fails or reloads the page, please use Timestamped Backup (.JSON) instead — it safely backs up your herd using much less memory because of your older device or browser.',
-      };
+  const heavyZipGate = getHeavyZipExportGate(
+    deviceCapability?.assessment ?? { tier: activeDeviceTier },
+    activeBrowserCompat
+  );
 
   const cryptoSupported = supportsPassphraseCrypto();
   const isSqliteUnavailable =
