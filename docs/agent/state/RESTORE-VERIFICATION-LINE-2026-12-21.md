@@ -63,6 +63,11 @@ both banners are in the picture). The page had no sideways scroll (`scrollWidth`
   `reportPersistenceFailure`, so no separate trim was needed and no ceiling, budget, chunk list or
   gate moved. The brief quoted 1,241,278 B / 834 B headroom; this tree carried newer commits and
   measured 1,241,909 B before the fix.
+- After merging `origin/main` `bf95750d8` into the branch: **1,242,008 B** (104 B headroom), entry
+  `index-J2pd-mWz.js`, 23 boot chunks, cap 1,242,112 B unchanged. The merge brought other people's
+  boot-resident bytes; this change still contributes 11 B less than the same tree without it.
+- After rebasing on current `origin/main` `da7eb6ae8`: **1,242,089 B** (23 B headroom), entry
+  `index-B94o3vEE.js`, 23 boot chunks, cap 1,242,112 B unchanged.
 
 **Not touched:** `prompts/master_system_prompt.md`, the scorecard, deploy files, budget ceilings,
 the keep-off list, and `AskKim/Pedigree`.
@@ -88,7 +93,7 @@ chat's `bo` wire entry.
 - **Tests.** New `src/hooks/__tests__/restoreVerificationNotice.render.test.tsx`. Focused run:
   `npx vitest run src/hooks/__tests__/restoreVerificationNotice.render.test.tsx
   src/hooks/__tests__/restoreOrchestrator.test.ts src/hooks/__tests__/rollingBackupActions.test.ts`
-  — 3 files / 23 tests pass.
+  — 3 files / 22 tests pass.
 - **Build and checks.** `npx tsc --noEmit` PASS; `npm run build` PASS (keeper); `npm run
   verify:chunks` PASS; `npm run verify:gates` PASS after regeneration; `npm run
   verify:bundle-budget` PASS in both directions.
