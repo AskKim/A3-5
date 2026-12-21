@@ -28,6 +28,7 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | `pedigreeOcrParser.ts` | Turns the text read from a paper pedigree into records, and places them in a queue for you to check. |
 | `pedigreeOcrLayoutAndPreview.ts` | Where each name sits on the scan: the 2D word-box columns, the line heuristics, and the review-queue preview built from the edited slots. |
 | `registry.ts` | The list of import formats, so a new source can be added without touching the screens. |
+| `sharedImportReaders.ts` | The shared weight and name reader for the CSV, own CSV, JSON and HerdBoss doors: a non-number weight becomes 0 and is counted, and a missing name uses the ear tag and is counted. |
 | `universalPedigreeImporter.ts` | The old front door for the spreadsheet/JSON importer; re-exports it for existing imports, so nothing in the app graph reaches the reader through it. |
 
 The Evans XML export is `evans/evansReader.ts` with its XML tree reader `evans/evansXml.ts`, its
