@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 00:07 CST — dana
+
+- Did: PHONE-WIDTH-PEDIGREE-1: raised the certificate and blank-template print-preview toolbar controls in PreviewToolbar.tsx (12 min-h-[38px] to min-h-[44px], lines 92-298); the Pedigree subject picker full label already wraps in the existing sm:hidden helper in PedigreeControlsPanel.tsx:153-155 on main, so no edit there; tsc, verify:gates, focused 7 suites 144 tests and verify:landing-tree PASS.
+- Ref: PHONE-WIDTH-PEDIGREE-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 22:05 CST — dana
 
 - Did: Fixed the AskKim/staging archive index at agent-archive/state/ to list all four moved state pages; commit a5d997701ae15ca723dd00c9c99dc6b478dc8c51 in AskKim/staging.

@@ -89,7 +89,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
             {onToggleIncludePrimaryPhoto && (
               <label
                 title="Override whether the primary animal photo appears in this print/export without changing global Settings"
-                className="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium inline-flex items-center gap-2 cursor-pointer select-none whitespace-nowrap"
+                className="min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium inline-flex items-center gap-2 cursor-pointer select-none whitespace-nowrap"
               >
                 <input
                   type="checkbox"
@@ -102,7 +102,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
             )}
 
             {onToggleIncludeCageCardQr && (
-              <label className="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium inline-flex items-center gap-2 cursor-pointer select-none whitespace-nowrap">
+              <label className="min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium inline-flex items-center gap-2 cursor-pointer select-none whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={Boolean(includeCageCardQr)}
@@ -118,7 +118,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                 type="button"
                 onClick={() => applyZoomCentered(zoom - 0.15)}
                 aria-label="Zoom out preview"
-                className="min-h-[38px] min-w-[38px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                className="min-h-[44px] min-w-[38px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <ZoomOut className="w-4 h-4" />
               </button>
@@ -130,7 +130,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                   applyZoomCentered(target);
                 }}
                 title={fitZoom < 0.99 ? 'Toggle fit width / 100%' : 'Reset preview zoom to 100%'}
-                className="min-h-[38px] px-2.5 rounded-lg border border-[var(--workspace-border)] text-xs font-mono tabular-nums hover:bg-[var(--workspace-subtle)]"
+                className="min-h-[44px] px-2.5 rounded-lg border border-[var(--workspace-border)] text-xs font-mono tabular-nums hover:bg-[var(--workspace-subtle)]"
               >
                 {Math.round(zoom * 100)}%
               </button>
@@ -138,7 +138,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                 type="button"
                 onClick={() => applyZoomCentered(zoom + 0.15)}
                 aria-label="Zoom in preview"
-                className="min-h-[38px] min-w-[38px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                className="min-h-[44px] min-w-[38px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <ZoomIn className="w-4 h-4" />
               </button>
@@ -155,7 +155,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                   ? 'Share the .HTM file using your device share sheet'
                   : 'Native file sharing is unavailable in this browser — Share HTML File saves the file instead.'
               }
-              className={`min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
+              className={`min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
                 fileActionBusy === null
                   ? 'hover:bg-[var(--workspace-subtle)]'
                   : 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
@@ -179,7 +179,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               disabled={fileActionBusy !== null}
               aria-busy={fileActionBusy === 'download'}
               title="Save the .HTM file to this device"
-              className={`min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
+              className={`min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
                 fileActionBusy === null
                   ? 'hover:bg-[var(--workspace-subtle)]'
                   : 'opacity-60 cursor-not-allowed'
@@ -199,7 +199,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                 disabled={fileActionBusy !== null}
                 aria-busy={fileActionBusy === 'pdf'}
                 title="Build and save the .PDF file on this device, offline"
-                className={`min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
                   fileActionBusy === null
                     ? 'hover:bg-[var(--workspace-subtle)]'
                     : 'opacity-60 cursor-not-allowed'
@@ -262,7 +262,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                   }
                 }}
                 title="Copy plain-text summary for email or messaging"
-                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 {copiedSummary ? (
                   <Check className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
@@ -276,7 +276,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               <a
                 href={mailtoUrl}
                 title="Compose email with pre-filled show entry summary"
-                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Mail className="w-4 h-4" aria-hidden="true" />
                 Email Entry
@@ -286,7 +286,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               type="button"
               onClick={handlePrint}
               title="Open the system print dialog to print on paper or save as PDF"
-              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Printer className="w-4 h-4" aria-hidden="true" />
               Print
@@ -295,7 +295,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               type="button"
               onClick={onClose}
               aria-label="Close preview"
-              className="hidden sm:flex shrink-0 min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors"
+              className="hidden sm:flex shrink-0 min-h-[44px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
