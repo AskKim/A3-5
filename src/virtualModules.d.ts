@@ -23,5 +23,15 @@ declare module 'virtual:prompts-prose' {
   export default base64GzipCorpus;
 }
 
+/**
+ * The Admin rescue payload: the owner register rows and the operator markdown pages as one base64
+ * gzip payload. Produced by `scripts/vite-plugin-prompts-prose.ts`; the Admin screen inflates it
+ * once when its chunk loads.
+ */
+declare module 'virtual:admin-data' {
+  const base64GzipAdminData: string;
+  export default base64GzipAdminData;
+}
+
 /** The compile-time Admin module status written by `vite.config.ts` from `isDevPreviewRepo()`. */
 declare const __PEDIGREE_ADMIN_STATUS__: 'active' | 'hidden';
