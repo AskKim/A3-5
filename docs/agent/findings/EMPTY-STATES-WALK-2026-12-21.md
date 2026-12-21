@@ -6,11 +6,26 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-21
 **Job:** Idle work shape 4 of `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: every empty state in the keeper build. Report only: no app code, no gate, ceiling, budget, master prompt, `release.yml`, `AskKim/Pedigree` or live deploy change.
 **Base:** fresh `origin/main` from `AskKim/A3-5`, `a139e2a96b8a6c4fcfe05f3005eb21ae3a1fa5f3` (`a139e2a96b`), read 2026-12-21.
+**Fix job:** `EMPTY-STATES-WORDS-1` on fresh `origin/main` `d8aba8c91`; rewalked on keeper build `assets/index-CSrpgMat.js` (`commit: fe3a966d`, `builtAt: 2026-12-21T11:51:22.170Z`) at 390×844 and 1280×900.
 **Build stamp:** keeper build served from `dist/` at base `/`: `assets/index-DS92UbZD.js`, `commit: a139e2a9`, `builtAt: 2026-12-21T11:03:38.896Z`, `appVersion: 0.1.0-alpha.3`, `dev: false`. Walked in headless Chromium at 390×844 and 1280×900. Admin, Developer and hidden modules are out of scope.
 
 ## PART 1 — FOR HUMANS
 
 **Short answer: on keeper build `assets/index-DS92UbZD.js` (`a139e2a9`, built 2026-12-21T11:03:38.896Z), 37 empty states were checked across the 10 keeper screens at 390×844 and 1280×900 (plus the Animal Record page and the Offloaded animals dialog opened inside them). 32 pass and 5 fail. All 18 states from the earlier shape 4 walk on `695973fda` still pass; the 5 new failures are filtered or non-empty-workspace empty states whose words give no next step, and the worst one blames a filter that is not there.**
+
+### After the fix — `EMPTY-STATES-WORDS-1`
+
+**Build stamp:** keeper build served from `dist/` at base `/`: `assets/index-CSrpgMat.js`, `commit: fe3a966d`, `builtAt: 2026-12-21T11:51:22.170Z`, `appVersion: 0.1.0-alpha.3`, `dev: false`. Walked at 390×844 and 1280×900. All five states were re-read on fresh `origin/main` `d8aba8c91` and still showed the old words recorded above before the fix.
+
+| ID | Screen | Words now | Visible control and result |
+| --- | --- | --- | --- |
+| `EMPTY-DASHBOARD-1` | Dashboard (Rabbit Hub) → Rabbit Master Task List → Gantt | `No rabbit tasks to show on the timeline yet. Press Add Task above to add one.` | `Add Task` in the block header; no reset button added. PASS |
+| `EMPTY-DASHBOARD-2` | Dashboard (Rabbit Hub) → Rabbit Master Task List → Done (0) | `No completed tasks yet. Add a task above and tick it off when it is done, and it will show here.` | `Add Task` in the block header; no reset button added. PASS |
+| `EMPTY-DASHBOARD-3` | Dashboard (Rabbit Hub) → Rabbit Master Task List → Open (0) | `All rabbit tasks are caught up. Press Add Task above to add one.` | `Add Task` in the block header; no reset button added. PASS |
+| `EMPTY-HERD-1` | Herd → Sex `Bucks (0)` | `No rabbit records match this filter. Change the Herd status, sex, age or breed filter above, or press Reset Herd Filters to see all rabbits.` | `Reset Herd Filters`: pressed, Test Doe returned, and Herd status, sex and age read `Active`, `all`, `all`; breed reset proved by the render test. PASS |
+| `EMPTY-IMPORTEXPORT-1` | Import/Export → Offloaded animals dialog → search `zzz` | `No offloaded animals match your current filter. Clear the search or set the species filter to All Species to see them again.` | `Reset Offloaded Filter`: pressed, search read empty, species read `all`, and Test Doe appeared in the list; species reset proved by the render test. PASS |
+
+Words and visible buttons were identical at 390×844 and 1280×900, with 0 page errors at both widths. Red first: five new checks failed on the old code across four existing test files; after the fix those four files pass 111 of 111 tests, and `npx tsc --noEmit` passes. The Herd search-no-match state still shows `No rabbit records match this filter.` with `Clear Search “…”`; its query branch was not changed. No other empty state changed.
 
 ### The single worst empty state
 
