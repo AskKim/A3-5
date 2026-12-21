@@ -63,6 +63,9 @@ both banners are in the picture). The page had no sideways scroll (`scrollWidth`
   `reportPersistenceFailure`, so no separate trim was needed and no ceiling, budget, chunk list or
   gate moved. The brief quoted 1,241,278 B / 834 B headroom; this tree carried newer commits and
   measured 1,241,909 B before the fix.
+- After merging `origin/main` `bf95750d8` into the branch: **1,242,008 B** (104 B headroom), entry
+  `index-J2pd-mWz.js`, 23 boot chunks, cap 1,242,112 B unchanged. The merge brought other people's
+  boot-resident bytes; this change still contributes 11 B less than the same tree without it.
 
 **Not touched:** `prompts/master_system_prompt.md`, the scorecard, deploy files, budget ceilings,
 the keep-off list, and `AskKim/Pedigree`.
