@@ -82,7 +82,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
     stagedArchives.length === 0
       ? importer.id === 'herdboss'
         ? 'Select HerdBoss .ZIP File(s) (1 or Both)'
-        : 'Select CSV / JSON / .ZIP File(s)'
+        : 'Choose files to import'
       : importer.id === 'herdboss'
       ? `Add Companion .ZIP (#${stagedArchives.length + 1})`
       : `Add Another File (#${stagedArchives.length + 1})`;

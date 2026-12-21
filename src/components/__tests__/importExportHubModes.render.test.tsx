@@ -758,7 +758,7 @@ describe('encrypted export guards', () => {
   it('refuses every encrypted export until the passphrase is long enough', async () => {
     renderHub({ snapshot: snapshotWithPhoto() });
     fireEvent.click(
-      screen.getByRole('checkbox', { name: /Passphrase-encrypt exported/i })
+      screen.getByRole('checkbox', { name: /Protect exported backups with a passphrase/i })
     );
 
     for (const name of [
@@ -785,7 +785,7 @@ describe('encrypted export guards', () => {
 
   it('wraps the photos-only archive when encryption is on', async () => {
     renderHub({ snapshot: snapshotWithPhoto() });
-    fireEvent.click(screen.getByRole('checkbox', { name: /Passphrase-encrypt exported/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Protect exported backups with a passphrase/i }));
     fireEvent.change(screen.getByLabelText(/Backup Encryption Passphrase/i), {
       target: { value: 'correct horse' },
     });
@@ -928,7 +928,7 @@ describe('sync passphrase field', () => {
 describe('backup passphrase visibility', () => {
   it('reveals and hides the export passphrase', async () => {
     renderHub();
-    fireEvent.click(screen.getByRole('checkbox', { name: /Passphrase-encrypt exported/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Protect exported backups with a passphrase/i }));
 
     const input = screen.getByLabelText(/Backup Encryption Passphrase/i) as HTMLInputElement;
     expect(input.type).toBe('password');
@@ -1085,7 +1085,7 @@ describe('files handed over by the shell', () => {
 describe('encrypted archive exports', () => {
   it('wraps the complete archive when encryption is on', async () => {
     renderHub();
-    fireEvent.click(screen.getByRole('checkbox', { name: /Passphrase-encrypt exported/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Protect exported backups with a passphrase/i }));
     fireEvent.change(screen.getByLabelText(/Backup Encryption Passphrase/i), {
       target: { value: 'correct horse' },
     });

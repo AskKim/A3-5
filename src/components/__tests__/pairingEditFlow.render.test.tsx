@@ -218,8 +218,8 @@ describe('PAIRING-EDIT-1 — edit a pairing from the hub', () => {
       expect(shifted.dueDateIso).toBe(addDaysIso(original.dueDateIso, 4));
     }
     // The original row's ledger actions stay in place.
-    expect(screen.getByRole('button', { name: /Log Kindling \/ Counts/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Breeding Cert/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Record births \/ counts/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Breeding certificate/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Delete breeding record' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Log Rabbit Breeding' })).toBeNull();
 
