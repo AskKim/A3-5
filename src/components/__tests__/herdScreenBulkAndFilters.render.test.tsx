@@ -810,16 +810,19 @@ describe('HerdScreen first screen at phone width (C1)', () => {
       .previousElementSibling as HTMLElement;
 
     // jsdom has no layout: this is the class contract that puts a two-line first row above the
-    // phone's bottom bar at 390 x 844. The measured browser proof is in
-    // `docs/agent/state/first-screen-crowding-2026-12-15.md`.
+    // phone's bottom bar at 390 x 844. The measured 390-wide Herd list walk is in
+    // `docs/agent/state/TAP-AND-CONTRAST-2026-12-21.md`.
     expect(root.className).toContain('space-y-0.5');
     expect(root.className).toContain('sm:space-y-5');
-    expect(toolbar.className).toContain('gap-0.5');
+    expect(root.className).toContain('max-sm:-mt-[15px]');
+    expect(root.className).toContain('max-sm:gap-2');
+    expect(toolbar.className).toContain('gap-2');
     expect(toolbar.className).toContain('lg:gap-3');
     expect(facetBar.className).toContain('p-0.5');
     expect(facetBar.className).toContain('sm:p-1');
-    expect(sortRow.className).toContain('gap-1');
-    expect(sortRow.className).toContain('sm:gap-2');
+    expect(facetBar.className).toContain('max-sm:gap-2');
+    expect(sortRow.className).toContain('gap-2');
+    expect(sortRow.className).not.toContain('sm:gap-2');
     expect(listHeader.className).toContain('py-1');
     expect(listHeader.className).toContain('sm:py-2.5');
     expect(listHeader.className).toContain('gap-y-0.5');

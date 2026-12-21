@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Fresh Chromium AX read at 390 x 844 on the fixed dev build confirms 5 named Restore buttons and 2 named Subject Animal pickers with values Clover Edited - Rabbit, 5 snapshots, 0 duplicate DOM ids; focused 4 files / 117 tests, lint, verify:bundle-budget both directions and verify:gates pass; new count 0 bad names.
 - Do not repeat: Real screen-reader speech, native date picker, Restore/Delete actions and coverage floor not run.
 - Chat: chat 2ebbed1c6a88
+### 2026-12-21 03:43 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fixed the stale herd screen class contract in herdScreenBulkAndFilters.render.test.tsx: gap-2 gaps, max-sm:gap-2, max-sm:-mt-[15px], dropped sm:gap-2; comment now names TAP-AND-CONTRAST-2026-12-21.md
+- Ref: src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx
+- Do not repeat: Herd screen test fixed; no source change
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-21 03:28 CST — chats (chat: chat 2ebbed1c6a88)
 
