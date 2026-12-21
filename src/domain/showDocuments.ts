@@ -26,7 +26,7 @@ import {
   SpeciesProfile,
 } from './models';
 import { calendarMonthsBetweenIso } from './woolFiber';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
+import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export type ShowEntryDivision = 'Open' | 'Youth';
 export type RemarkCardLayoutMode = '4up' | '1up';
@@ -268,11 +268,7 @@ export function generateShowEntryFormHtml(
     <div class="sig-line">Date Signed</div>
   </div>
 `,
-    metaTags: [
-      `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`,
-      `<meta name="color-scheme" content="light only" />`,
-      `<meta name="workspace-page-orientation" content="portrait" />`,
-    ],
+    metaTags: defaultHtmlMetaTags({ viewport: '1.0', orientation: 'portrait' }),
   });
 }
 
@@ -475,10 +471,6 @@ export function generateShowRemarkCardsHtml(
     body: `
   ${pagesHtml || '<p>No entered animals attached to this show event yet.</p>'}
 `,
-    metaTags: [
-      `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`,
-      `<meta name="color-scheme" content="light only" />`,
-      `<meta name="workspace-page-orientation" content="landscape" />`,
-    ],
+    metaTags: defaultHtmlMetaTags({ viewport: '1.0', orientation: 'landscape' }),
   });
 }

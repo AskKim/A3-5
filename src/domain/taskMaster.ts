@@ -28,6 +28,7 @@ import {
   nowIsoUtc,
   SpeciesMilestoneTemplate,
   SpeciesProfile,
+  YMD_DATE,
 } from './models';
 
 interface ResolvedBreedSchedule {
@@ -279,11 +280,11 @@ export function selectOutdatedTasks(
   tasks: readonly WorkspaceTask[],
   todayIso: string
 ): WorkspaceTask[] {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(todayIso)) return [];
+  if (!YMD_DATE.test(todayIso)) return [];
   return tasks.filter(
     (task) =>
       isTaskOpen(task) &&
-      /^\d{4}-\d{2}-\d{2}$/.test(task.dueDateIso || '') &&
+      YMD_DATE.test(task.dueDateIso || '') &&
       task.dueDateIso < todayIso
   );
 }

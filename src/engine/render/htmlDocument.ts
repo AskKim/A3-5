@@ -44,3 +44,42 @@ export function renderHtmlDocument(options: HtmlDocumentOptions): string {
     '</html>',
   ].join('\n');
 }
+
+export interface DefaultHtmlMetaTagOptions {
+  /** Viewport initial-scale, or omit the viewport tag. */
+  viewport?: '1.0' | '1';
+  /** Page orientation meta tag. */
+  orientation?: 'portrait' | 'landscape';
+  /** Emit the accent-ink preservation meta tag when true. */
+  preserveAccentInk?: boolean;
+  /** Emit the light-only color-scheme meta tag. Defaults to true. */
+  colorScheme?: boolean;
+  /** Extra meta lines appended in order; entries are kept verbatim, including empty strings. */
+  extra?: readonly string[];
+}
+
+/** Builds the default printable-document meta tags in the shared head order. */
+export function defaultHtmlMetaTags(options: DefaultHtmlMetaTagOptions = {}): string[] {
+  const {
+    viewport,
+    orientation,
+    preserveAccentInk = false,
+    colorScheme = true,
+    extra = [],
+  } = options;
+  const tags: string[] = [];
+  if (viewport) {
+    tags.push(`<meta name="viewport" content="width=device-width, initial-scale=${viewport}" />`);
+  }
+  if (colorScheme) {
+    tags.push('<meta name="color-scheme" content="light only" />');
+  }
+  if (orientation) {
+    tags.push(`<meta name="workspace-page-orientation" content="${orientation}" />`);
+  }
+  if (preserveAccentInk) {
+    tags.push('<meta name="workspace-preserve-accent-ink" content="true" />');
+  }
+  tags.push(...extra);
+  return tags;
+}

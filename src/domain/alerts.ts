@@ -29,6 +29,7 @@ import {
   pluralizeSpeciesLabel,
   SpeciesProfile,
   todayDateIso,
+  YMD_DATE,
   selectOpenTasks,
 } from './models';
 
@@ -288,8 +289,6 @@ export function evaluateSpeciesMemoReminderAlert(
 // Active Medication Withdrawal Countdowns & Livestock Safety Alerts
 // ============================================================================
 
-const ISO_CALENDAR_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
 /** One care log with an active medication withdrawal. */
 interface ActiveWithdrawalLogItem {
   log: CareLog;
@@ -355,12 +354,12 @@ export function resolveCareLogWithdrawalClearDateIso(
 ): string {
   const explicit =
     typeof log.withdrawalClearDateIso === 'string' ? log.withdrawalClearDateIso.trim() : '';
-  if (ISO_CALENDAR_DATE_RE.test(explicit)) {
+  if (YMD_DATE.test(explicit)) {
     return explicit;
   }
   const wDays = Number(log.withdrawalDays) || 0;
   const dateIso = typeof log.dateIso === 'string' ? log.dateIso.trim() : '';
-  if (wDays > 0 && ISO_CALENDAR_DATE_RE.test(dateIso)) {
+  if (wDays > 0 && YMD_DATE.test(dateIso)) {
     return addDaysIso(dateIso, Math.round(wDays));
   }
   return '';
@@ -606,7 +605,7 @@ export function evaluateShowWithdrawalConflicts(
   }
 ): ShowWithdrawalConflictEvaluation {
   const cleanDate = typeof showDateIso === 'string' ? showDateIso.trim() : '';
-  if (!ISO_CALENDAR_DATE_RE.test(cleanDate) || selectedAnimalIds.length === 0) {
+  if (!YMD_DATE.test(cleanDate) || selectedAnimalIds.length === 0) {
     return { showDateIso: cleanDate, conflicts: [], hasConflict: false };
   }
 

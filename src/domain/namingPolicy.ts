@@ -22,12 +22,13 @@
  * its own source. History is described by what the names were, never by retyping them.
  */
 
+import { findLineHits } from './coldStoreGlossary';
+
 export const RETIRED_BRAND_PATTERN = /community[\s._-]*pedigree/gi;
 export const ARCHIVE_DIR = 'docs/archive/';
 export const ALLOW_MARKER = 'naming-gate: allow';
 const REGISTRY_DIR = 'src/domain/improvements/';
 const FORBIDDEN_DECLARATION = /forbiddenSubstrings\s*:/;
-const MAX_LINE_TEXT = 160;
 
 interface RetiredBrandHit {
   line: number;
@@ -47,16 +48,11 @@ export const findRetiredBrandHits = (
   contents: string
 ): RetiredBrandHit[] => {
   if (relativePath.startsWith(ARCHIVE_DIR)) return [];
-
-  const hits: RetiredBrandHit[] = [];
-  const lines = contents.split(/\r?\n/);
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index] ?? '';
+  const hits: RetiredBrandHit[] = findLineHits(contents, (line) => {
     RETIRED_BRAND_PATTERN.lastIndex = 0;
-    if (!RETIRED_BRAND_PATTERN.test(line)) continue;
-    if (isNamingExempt(relativePath, line)) continue;
-    hits.push({ line: index + 1, text: line.trim().slice(0, MAX_LINE_TEXT) });
-  }
+    if (!RETIRED_BRAND_PATTERN.test(line)) return false;
+    return !isNamingExempt(relativePath, line);
+  });
   RETIRED_BRAND_PATTERN.lastIndex = 0;
   return hits;
 };

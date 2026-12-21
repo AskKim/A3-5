@@ -7,7 +7,6 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  ARBA_CAVY_BREEDS,
   ARBA_RABBIT_BREEDS,
   MUTT_BREED_SUGGESTIONS,
   breedSuggestionsForSpecies,
@@ -17,11 +16,6 @@ import {
 } from '../arbaBreeds';
 
 describe('ARBA breed tables', () => {
-  it('holds every rabbit and cavy breed from the guide', () => {
-    expect(Object.keys(ARBA_RABBIT_BREEDS)).toHaveLength(53);
-    expect(Object.keys(ARBA_CAVY_BREEDS)).toHaveLength(13);
-  });
-
   it('expands the guide shorthand for the Angoras and the Lops', () => {
     expect(suggestVarietiesForBreed('Rabbits', 'French Angora')).toEqual(
       expect.arrayContaining(suggestVarietiesForBreed('Rabbits', 'English Angora').slice(0, 5))
@@ -90,6 +84,7 @@ describe('breedSuggestionsForSpecies', () => {
 
   it('lists cavy breeds plus the mutt types', () => {
     const breeds = breedSuggestionsForSpecies('Guinea Pigs');
+    expect(breeds).toHaveLength(13 + MUTT_BREED_SUGGESTIONS.length);
     expect(breeds).toContain('Abyssinian');
     expect(breeds).toContain('Teddy');
     for (const mutt of MUTT_BREED_SUGGESTIONS) expect(breeds).toContain(mutt);

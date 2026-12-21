@@ -37,7 +37,7 @@ import {
   SpeciesProfile,
 } from './models';
 import { PedigreeColorPresetId, resolvePedigreePrintTheme } from './pedigreePrintStyles';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
+import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 
 /** One rule for the placeholder, shared with every screen that prefills a name. */
 export const cleanCertificateName = cleanWorkspacePersonName;
@@ -242,11 +242,7 @@ export function generatePetBirthCertificateHtml(
     </div>
   </div>
 `,
-    metaTags: [
-      `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`,
-      `<meta name="color-scheme" content="light only" />`,
-      `<meta name="workspace-page-orientation" content="landscape" />`,
-    ],
+    metaTags: defaultHtmlMetaTags({ viewport: '1.0', orientation: 'landscape' }),
   });
 }
 
@@ -516,10 +512,6 @@ export function generateBreedingCertificateHtml(
     </div>
   </div>
 `,
-    metaTags: [
-      `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`,
-      `<meta name="color-scheme" content="light only" />`,
-      `<meta name="workspace-page-orientation" content="portrait" />`,
-    ],
+    metaTags: defaultHtmlMetaTags({ viewport: '1.0', orientation: 'portrait' }),
   });
 }

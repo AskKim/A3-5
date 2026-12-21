@@ -49,6 +49,26 @@ const COLD_STORE_EXEMPT_PREFIXES = [
 
 const MAX_LINE_TEXT = 160;
 
+export interface LineHit {
+  line: number;
+  text: string;
+}
+
+/** Every matching line in a file, trimmed to the shared hit-preview limit. */
+export const findLineHits = (
+  contents: string,
+  matches: (line: string) => boolean
+): LineHit[] => {
+  const hits: LineHit[] = [];
+  const lines = contents.split(/\r?\n/);
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index] ?? '';
+    if (!matches(line)) continue;
+    hits.push({ line: index + 1, text: line.trim().slice(0, MAX_LINE_TEXT) });
+  }
+  return hits;
+};
+
 interface ColdStoreWordHit {
   line: number;
   text: string;
@@ -98,15 +118,9 @@ export const findColdStoreWordHits = (
   contents: string
 ): ColdStoreWordHit[] => {
   if (!isColdStoreScanned(relativePath)) return [];
-
-  const hits: ColdStoreWordHit[] = [];
-  const lines = contents.split(/\r?\n/);
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index] ?? '';
-    if (!STORAGE_ARCHIVE_PATTERNS.some((pattern) => pattern.test(line))) continue;
-    hits.push({ line: index + 1, text: line.trim().slice(0, MAX_LINE_TEXT) });
-  }
-  return hits;
+  return findLineHits(contents, (line) =>
+    STORAGE_ARCHIVE_PATTERNS.some((pattern) => pattern.test(line))
+  );
 };
 
 /** The glossary line this rule enforces, quoted by the gate's failure message. */

@@ -16,8 +16,7 @@
  * 100% pure TypeScript with zero browser DOM (`window`, `document`) calls.
  */
 
-import { formatCompactCarrierDisclosure } from './carrierGenetics';
-import { formatGenotypeArray } from './geneticsEngine';
+import { buildPedigreeSubjectGenetics } from './carrierGenetics';
 import { escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
 import {
   Animal,
@@ -49,7 +48,7 @@ import {
   formatWoolWeightSummary,
   summarizeAnimalWoolHarvests,
 } from './woolFiber';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
+import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export interface ShareablePedigreeCardOptions extends PedigreePrintOptions {
   /** Optional PWA base URL used to embed a QR link into the app on this device when desired. */
@@ -110,14 +109,11 @@ export function generateShareablePedigreeCardHtml(
     slotMap.set(`${sl.generation}:${sl.slotIndex}`, sl);
   }
 
-  const subjectGeno = showGenotypes
-    ? subject.genotypeRaw || formatGenotypeArray(subject.genotype)
-    : '';
-  const subjectCarriers = formatCompactCarrierDisclosure(subject, {
+  const { genotype: subjectGeno, carriers: subjectCarriers } = buildPedigreeSubjectGenetics(
+    subject,
     herdById,
-    includeLineage: true,
-    includeCleared: true,
-  });
+    showGenotypes
+  );
 
   const qrUrl =
     options?.includeQrCode && options?.appBaseUrl
@@ -411,10 +407,6 @@ export function generateShareablePedigreeCardHtml(
     }
   </article>
 `,
-    metaTags: [
-      `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`,
-      `<meta name="color-scheme" content="light only" />`,
-      `<meta name="workspace-preserve-accent-ink" content="true" />`,
-    ],
+    metaTags: defaultHtmlMetaTags({ viewport: '1.0', preserveAccentInk: true }),
   });
 }

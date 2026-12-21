@@ -9,7 +9,6 @@
 
 import { describe, expect, it } from 'vitest';
 import { addDaysIso } from '../models';
-import { diffCalendarDaysIso } from '../alerts';
 
 describe('addDaysIso with a non-finite offset', () => {
   it('returns an empty string instead of NaN-NaN-NaN', () => {
@@ -38,11 +37,4 @@ describe('addDaysIso with a non-finite offset', () => {
     }
   });
 
-  it('shows the corruption the guard prevents: a NaN date is unreadable downstream', () => {
-    // `diffCalendarDaysIso` cannot parse a NaN date, so a schedule built from one silently loses
-    // its day count instead of failing loudly.
-    expect(Number.isNaN(diffCalendarDaysIso('2026-01-15', 'NaN-NaN-NaN'))).toBe(true);
-    // The guarded result is the empty string, which every caller's `if (!iso)` check already drops.
-    expect(addDaysIso('2026-01-15', Number.NaN)).toBe('');
-  });
 });

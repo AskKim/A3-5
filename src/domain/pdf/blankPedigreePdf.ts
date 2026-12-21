@@ -13,6 +13,7 @@ import {
   GEN_COLUMN_TITLES,
   PT_LETTER_LONG,
   PT_LETTER_SHORT,
+  buildPdfBaseObjects,
   concatUint8Arrays,
   encodeAsciiBytes,
   escapePdfLiteral,
@@ -29,7 +30,7 @@ import {
   SpeciesProfile,
 } from '../models';
 import {
-  hexToPdfRgb,
+  pdfThemeColors,
   resolvePedigreePrintTheme,
 } from '../pedigreePrintStyles';
 import type {
@@ -69,13 +70,8 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
     },
     settings.customColors
   );
-  const primaryRgb = hexToPdfRgb(theme.primaryHex);
-  const sireRgb = hexToPdfRgb(theme.sireHex);
-  const damRgb = hexToPdfRgb(theme.damHex);
-  const borderRgb = hexToPdfRgb(theme.borderHex);
-  const cellBorderRgb = hexToPdfRgb(theme.cellBorderHex);
-  const inkRgb = hexToPdfRgb(theme.inkHex);
-  const mutedInkRgb = hexToPdfRgb(theme.mutedInkHex);
+  const { primaryRgb, sireRgb, damRgb, borderRgb, cellBorderRgb, inkRgb, mutedInkRgb } =
+    pdfThemeColors(theme);
 
   const pageWidth = isPortrait ? PT_LETTER_SHORT : PT_LETTER_LONG;
   const pageHeight = isPortrait ? PT_LETTER_LONG : PT_LETTER_SHORT;
@@ -288,28 +284,17 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
   }
   const xObjDict = xObjEntries.length > 0 ? ` /XObject << ${xObjEntries.join(' ')} >>` : '';
 
-  const objects: Array<{ id: number; bytes: Uint8Array }> = [
-    { id: 1, bytes: encodeAsciiBytes('<< /Type /Catalog /Pages 2 0 R >>') },
-    { id: 2, bytes: encodeAsciiBytes('<< /Type /Pages /Kids [3 0 R] /Count 1 >>') },
-    {
-      id: 3,
-      bytes: encodeAsciiBytes(
-        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >>${xObjDict} >> /Contents 7 0 R >>`
-      ),
-    },
-    { id: 4, bytes: encodeAsciiBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>') },
-    { id: 5, bytes: encodeAsciiBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>') },
-    { id: 6, bytes: encodeAsciiBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>') },
-    {
-      id: 7,
-      bytes: concatUint8Arrays([
-        encodeAsciiBytes(`<< /Length ${streamBytes.byteLength} >>\nstream\n`),
-        streamBytes,
-        encodeAsciiBytes('\nendstream'),
-      ]),
-    },
-    ...extraObjs,
-  ];
+  const objects = buildPdfBaseObjects({
+    pageWidth,
+    pageHeight,
+    pageIds: [3],
+    contentIds: [7],
+    pageStreams: [streamBytes],
+    fonts: { regular: 4, bold: 5, courier: 6 },
+    xObjDict,
+    extraObjects: extraObjs,
+    streamAfterFonts: true,
+  });
 
   return assemblePdfDocument(objects);
 }

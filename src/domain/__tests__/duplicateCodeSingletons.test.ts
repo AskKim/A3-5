@@ -2,17 +2,16 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Keeps each of the ten R1 duplicate-code groups in one place, so a second copy
- * cannot quietly return in another module.
+ * PART 1 — FOR HUMANS: Keeps each of the eighteen R1 duplicate-code groups in one place, so a
+ * second copy cannot quietly return in another module.
  *
- * PART 2 — FOR AI / DEVELOPERS: Source scan of production `src/domain` files for the ten groups
- * fixed in review R1: species record totals, missing species profiles, YMD validation, signed day
- * difference, ISO date parts/month shift, loose sex normalization, ZIP magic bytes, file/showcase
- * slugs, print ink clamp, and lower-cased preset species names. It asserts one declaration (or one
- * shared imported helper), no local slug copies or preset rebuilds, and no date math in date
- * difference adapters. The count core and the ISO date-part helpers live once in the startup-safe
- * `models/helpers.ts`, so the boot count helpers do not pull species-breakdown wording into the
- * startup bundle and the shared date parts add no extra chunk.
+ * PART 2 — FOR AI / DEVELOPERS: Source scan of production `src/domain` files for the eighteen
+ * groups fixed in review R1: species record totals, missing species profiles, YMD validation, signed
+ * day difference, ISO date parts/month shift, loose sex normalization, ZIP magic bytes, file/showcase
+ * slugs, print ink clamp, lower-cased preset species names, HTML escaping, pedigree ancestor cells,
+ * PDF base objects, PDF theme RGB, pedigree subject genetics, HTML meta tags, the YMD date regex and
+ * the line-hit scanner. It asserts one declaration (or one shared imported helper), no local copies
+ * or preset rebuilds, and no date math in date difference adapters.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -55,7 +54,7 @@ function functionBody(source: string, name: string): string | null {
 }
 
 describe('R1 duplicate code singletons', () => {
-  it('keeps one implementation for each of the ten fixed groups', () => {
+  it('keeps one implementation for each of the eighteen fixed groups', () => {
     const sources = productionSources();
     const declaring = (name: string): string[] =>
       sources
@@ -171,5 +170,140 @@ describe('R1 duplicate code singletons', () => {
       expect(source!.text, file).toContain('PREDEFINED_SPECIES_LOWER');
       expect(source!.text, file).not.toContain('PREDEFINED_SPECIES_PRESETS');
     }
+
+    // Group 11: one shared HTML escaper, no local escapeHtml wrappers.
+    expect(declaring('escapeHtml')).toEqual([]);
+    for (const file of [
+      'src/domain/syncExportBuilders.ts',
+      'src/domain/binderSections.ts',
+      'src/domain/batchPrint.ts',
+      'src/domain/syncAndExports/thermalCageCard.ts',
+    ]) {
+      const source = sources.find((candidate) => candidate.path === file);
+      expect(source, file).toBeDefined();
+      expect(source!.text, file).toContain('escapeSafeHtml as escapeHtml');
+    }
+    expect(
+      sources.find((candidate) => candidate.path === 'src/domain/binderSections.ts')?.text
+    ).toContain('export { escapeHtml }');
+
+    // Group 12: one shared pedigree ancestor-cell renderer.
+    expect(declaring('renderPedigreeAncestorCell')).toEqual(['src/domain/pedigreeAncestorCell.ts']);
+    for (const file of [
+      'src/domain/syncExportBuilders.ts',
+      'src/domain/binderSections.ts',
+      'src/domain/batchPrint.ts',
+    ]) {
+      const source = sources.find((candidate) => candidate.path === file);
+      expect(source, file).toBeDefined();
+      expect(source!.text, file).not.toContain('const renderAncestorCell =');
+      expect(source!.text, file).toContain('renderPedigreeAncestorCell(');
+    }
+
+    // Group 13: one shared PDF base-object table.
+    expect(declaring('buildPdfBaseObjects')).toEqual(['src/domain/pdf/pdfPrimitives.ts']);
+    for (const file of [
+      'src/domain/pdf/htmlDocumentPdf.ts',
+      'src/domain/pdf/blankPedigreePdf.ts',
+      'src/domain/pdf/petBirthCertificatePdf.ts',
+      'src/domain/pdf/breedingCertificatePdf.ts',
+      'src/domain/pdf/pedigreePdf.ts',
+    ]) {
+      const source = sources.find((candidate) => candidate.path === file);
+      expect(source, file).toBeDefined();
+      expect(source!.text, file).toContain('buildPdfBaseObjects(');
+      expect(source!.text, file).not.toContain('<< /Type /Catalog /Pages 2 0 R >>');
+    }
+
+    // Group 14: one PDF theme RGB conversion helper.
+    expect(declaring('pdfThemeColors')).toEqual(['src/domain/pedigreePrintStyles.ts']);
+    expect(declaring('hexToPdfRgb')).toEqual(['src/domain/pedigreePrintStyles.ts']);
+    for (const file of [
+      'src/domain/pdf/blankPedigreePdf.ts',
+      'src/domain/pdf/petBirthCertificatePdf.ts',
+      'src/domain/pdf/breedingCertificatePdf.ts',
+      'src/domain/pdf/pedigreePdf.ts',
+    ]) {
+      const source = sources.find((candidate) => candidate.path === file);
+      expect(source, file).toBeDefined();
+      expect(source!.text, file).toContain('pdfThemeColors(theme)');
+      expect(source!.text, file).not.toContain('hexToPdfRgb(');
+    }
+
+    // Group 15: one shared pedigree subject-genetics block.
+    expect(declaring('buildPedigreeSubjectGenetics')).toEqual(['src/domain/carrierGenetics.ts']);
+    for (const file of [
+      'src/domain/syncExportBuilders.ts',
+      'src/domain/binderSections.ts',
+      'src/domain/batchPrint.ts',
+      'src/domain/shareablePedigreeCard.ts',
+      'src/domain/pdf/pedigreePdf.ts',
+    ]) {
+      const source = sources.find((candidate) => candidate.path === file);
+      expect(source, file).toBeDefined();
+      expect(source!.text, file).toContain('buildPedigreeSubjectGenetics(');
+      expect(source!.text, file).not.toContain('const subjectCarriers = formatCompactCarrierDisclosure(');
+    }
+
+    // Group 16: one default HTML meta-tag helper beside renderHtmlDocument.
+    const htmlDocumentPath = 'src/engine/render/htmlDocument.ts';
+    const htmlDocumentSource = {
+      path: htmlDocumentPath,
+      text: readFileSync(path.join(process.cwd(), htmlDocumentPath), 'utf8'),
+    };
+    expect(htmlDocumentSource.text).toContain('export function defaultHtmlMetaTags(');
+    expect(declaring('defaultHtmlMetaTags')).toEqual([]);
+    for (const source of sources) {
+      expect(source.text, source.path).not.toMatch(/metaTags\s*:\s*\[/);
+    }
+    for (const file of [
+      'src/domain/syncAndExports/thermalCageCard.ts',
+      'src/domain/reportGenerators/exportFormats.ts',
+      'src/domain/alternativeCertificates.ts',
+      'src/domain/breedingTickSheetPrint.ts',
+      'src/domain/shareablePedigreeCard.ts',
+      'src/domain/stockSheetPrint.ts',
+      'src/domain/showDocuments.ts',
+      'src/domain/breederShowcase.ts',
+      'src/domain/batchPrint.ts',
+      'src/domain/tasksScreenPrint.ts',
+      'src/domain/economicsLedger.ts',
+      'src/domain/taskListPrint.ts',
+      'src/domain/binder.ts',
+      'src/domain/syncExportBuilders.ts',
+    ]) {
+      const source = sources.find((candidate) => candidate.path === file);
+      expect(source, file).toBeDefined();
+      expect(source!.text, file).toContain('defaultHtmlMetaTags(');
+    }
+
+    // Group 17: one YMD_DATE regex constant; the group's copies all use it.
+    expect(declaringConst('YMD_DATE')).toEqual(['src/domain/models/helpers.ts']);
+    expect(
+      sources.find((candidate) => candidate.path === 'src/domain/models/helpers.ts')?.text
+    ).toContain('export const YMD_DATE = /^\\d{4}-\\d{2}-\\d{2}$/;');
+    for (const file of [
+      'src/domain/alerts.ts',
+      'src/domain/showResults.ts',
+      'src/domain/facilityBoard.ts',
+      'src/domain/models/animalEditorGuards.ts',
+      'src/domain/judgeNotebook.ts',
+      'src/domain/taskMaster.ts',
+      'src/domain/workspaceBackupParsing.ts',
+    ]) {
+      const source = sources.find((candidate) => candidate.path === file);
+      expect(source, file).toBeDefined();
+      expect(source!.text, file).toContain('YMD_DATE');
+      expect(source!.text, file).not.toContain('/^\\d{4}-\\d{2}-\\d{2}$/');
+    }
+
+    // Group 18: one shared line-hit scanner and preview limit.
+    expect(declaringConst('findLineHits')).toEqual(['src/domain/coldStoreGlossary.ts']);
+    expect(declaringConst('MAX_LINE_TEXT')).toEqual(['src/domain/coldStoreGlossary.ts']);
+    const namingSource = sources.find(
+      (candidate) => candidate.path === 'src/domain/namingPolicy.ts'
+    );
+    expect(namingSource?.text).toContain('findLineHits(');
+    expect(namingSource?.text).not.toContain('MAX_LINE_TEXT');
   });
 });
