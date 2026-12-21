@@ -431,6 +431,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
 
     const crossHtml = generateFormalPedigreeHtml(kid, herd, [baseProfile], settings, 3);
     expect(crossHtml).toContain('Breed &amp; Variety:</strong> New Zealand');
+    expect(crossHtml).toContain('Breed &amp; Variety:</strong> New Zealand — Red');
     expect(crossHtml).not.toContain('New Zealand x Rex');
   });
 
