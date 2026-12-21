@@ -129,6 +129,35 @@ function promptsDirectoryPlugin(): Plugin {
   };
 }
 
+/**
+ * Minifies the built index.html before the CSP hashes are added: comments and layout whitespace
+ * cost about 4 KiB of the precached install bundle. Script, style, pre and textarea blocks stay
+ * byte-for-byte, so the inline boot guard and its CSP hash do not change.
+ */
+function minifyBuiltHtmlPlugin(): Plugin {
+  return {
+    name: 'pedigree:minify-built-html',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        return html
+          .split(/(<(?:script|style|pre|textarea)\b[^>]*>[\s\S]*?<\/(?:script|style|pre|textarea)>)/i)
+          .map((part, index) =>
+            index % 2 === 1
+              ? part
+              : part
+                  // Keep the prerender markers: `prerenderPlugin` reads them from the emitted shell.
+                  .replace(/<!--(?!\s*PRERENDER_)[\s\S]*?-->/g, '')
+                  .replace(/\s+/g, ' ')
+          )
+          .join('')
+          .trim();
+      },
+    },
+  };
+}
+
 export function stripDevSourceMapTrailer(text: string): string {
   let out = text;
   const inlineJsIdx = out.lastIndexOf('//# sourceMappingURL=data:');
@@ -673,6 +702,7 @@ export default defineConfig(() => {
       siteIdentityPlugin(),
       llmsAlternateLinkPlugin(),
       prerenderPlugin(),
+      minifyBuiltHtmlPlugin(),
       cspMetaPlugin(),
       minifyBootAssetsPlugin(),
       // The prompt corpus ships as one gzip payload instead of 712 KiB of inlined markdown: the
