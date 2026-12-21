@@ -630,7 +630,7 @@ describe('PrintPreviewModal phone toolbar', () => {
         onClose={vi.fn()}
       />
     );
-    const label = screen.getByLabelText('Include Primary Photo (This Export)').closest('label');
+    const label = screen.getByLabelText('Include primary photo').closest('label');
     expect(label?.className).not.toContain('whitespace-nowrap');
     expect(label?.closest('.pp-tb')).not.toBeNull();
     const toolbar = document.querySelector('.pp-tb');
