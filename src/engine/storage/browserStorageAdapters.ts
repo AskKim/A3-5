@@ -10,7 +10,9 @@
  */
 
 import { bytesToUtf8String, utf8StringToBytes } from '../binaryEncoding';
-import { isQuotaExceededError } from './browserProbes';
+import { isQuotaExceededError, getSafeIndexedDb as getSafeIdbFactory } from './browserProbes';
+import { filterAndSliceKeys } from './storageKeyFilter';
+export { filterAndSliceKeys } from './storageKeyFilter';
 import type {
   IStorageAdapter,
   StorageBatchOperation,
@@ -21,20 +23,6 @@ import type {
 } from './storageAdapter.interface';
 import { runTrackedTx } from './trackedTransaction';
 
-function filterAndSliceKeys(allKeys: string[], filter?: StorageFilterOptions): string[] {
-  let result = allKeys.slice();
-  if (filter?.prefix) {
-    const prefix = filter.prefix;
-    result = result.filter((k) => k.indexOf(prefix) === 0);
-  }
-  result.sort();
-  if (filter?.reverse) {
-    result.reverse();
-  }
-  const offset = filter?.offset && filter.offset > 0 ? filter.offset : 0;
-  const limit = filter?.limit && filter.limit > 0 ? filter.limit : undefined;
-  return limit !== undefined ? result.slice(offset, offset + limit) : result.slice(offset);
-}
 
 function estimateValueBytes(value: Uint8Array | string): number {
   return typeof value === 'string' ? utf8StringToBytes(value).byteLength : value.byteLength;
@@ -165,16 +153,6 @@ export interface IndexedDbStorageOptions {
   resetOnVersionError?: boolean;
   /** Optional cleanup hook invoked before retrying a batch write on QuotaExceededError. */
   onQuotaExceeded?: () => Promise<void> | void;
-}
-
-function getSafeIdbFactory(): IDBFactory | null {
-  try {
-    const g = globalThis as unknown as { indexedDB?: IDBFactory };
-    return g.indexedDB && typeof g.indexedDB.open === 'function' ? g.indexedDB : null;
-  } catch {
-    // Capability probe: restricted indexedDB access returns null.
-    return null;
-  }
 }
 
 async function queryBrowserQuotaEstimate(): Promise<StorageQuotaInfo> {

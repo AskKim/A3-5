@@ -46,6 +46,12 @@ marker, newest first.
 - Ref: Land docs/agent/findings/EMPTY-STATES-WALK-2026-12-21.md plus index rows, live-docs line and wire entry through the Merge Train; no code change.
 - Do not repeat: Nothing blocking; report-only. Next job revealed: one copy-and-action row for the five failing states then rewalk at 390x844 and 1280x900.
 - Chat: empty-states-walk-2026-12-21
+### 2026-12-21 05:13 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Merged R8 duplicate rows 7, 8 and 9 on current main: storageWatch.isStorageFullError now delegates to browserProbes.isQuotaExceededError; browserStorageAdapters imports getSafeIndexedDb as getSafeIdbFactory; filterAndSliceKeys is exported (via storageKeyFilter) and used by nativeBridgeStorageAdapter. Updated findings rows and counts (26 to 23 groups).
+- Ref: A3-5 branch on origin/main e97be9b93428357e8428f6d00ba898bdb7e04f4c; commit and merge shas to follow.
+- Do not repeat: nothing.
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
 
 ### 2026-12-21 04:45 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
