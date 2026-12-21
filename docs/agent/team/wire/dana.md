@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 11:28 CST — dana
+
+- Did: A11Y-P3-BATCH-1 landed: Pedigree stacked-tree generation headings changed from h3 to h2 (finding 5, PedigreeCanvas.tsx:678), and the Edit animal Sire/Dam results list got tabIndex -1 so it is no longer an extra Tab stop (finding 6, SearchableParentPicker.tsx:376); red tests first in pedigreeExplorer and parentPickerCases, 4 focused files / 68 tests pass, 1280 and 390 keyboard walks clean; audit report section 11 added (staging 6643cf35f).
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
 ### 2026-12-21 11:04 CST — dana
 
 - Did: A11Y-P3-ARROW-KEYS-1 landed: the sample-data removal menu now follows the BreedPicker arrow pattern; ArrowDown and ArrowUp move focus through the items with wrap, Home and End go to first and last, Enter picks, Escape closes and returns focus to the button; new keyboard test in sampleDataNudges.render.test.tsx (code a6a2760b7, merge bfb0c255f); audit report section 8 updated (staging b541a5bb5).
