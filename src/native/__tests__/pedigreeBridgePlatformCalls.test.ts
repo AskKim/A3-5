@@ -10,34 +10,18 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { IPlatformBridge, PlatformCapabilities } from '../../engine/bridge';
-import {
-  createPedigreeBridge,
-  createPedigreeBridgePlatformAdapter,
-  type PedigreeBridge,
-} from '../pedigreeBridge';
+import { createPedigreeBridge } from '../pedigreeBridge';
 import {
   androidWindow,
   installDom,
   iosWindow,
   webWindow,
 } from './pedigreeBridgeDomFixture';
-
-/**
- * The concrete adapter implements every optional member of `IPlatformBridge`; the interface keeps
- * them optional only because other shells may not. Narrowing here lets a test call the member it is
- * asserting instead of optional-chaining every call site.
- */
-type AdapterFullSurface = IPlatformBridge & {
-  openExternalUrl: NonNullable<IPlatformBridge['openExternalUrl']>;
-  invokeStorageBridge: NonNullable<IPlatformBridge['invokeStorageBridge']>;
-  getDiagnosticEvents: NonNullable<IPlatformBridge['getDiagnosticEvents']>;
-  openDevPanel: NonNullable<IPlatformBridge['openDevPanel']>;
-  onDiagnostic: NonNullable<IPlatformBridge['onDiagnostic']>;
-};
-
-const createAdapter = (
-  ...args: Parameters<typeof createPedigreeBridgePlatformAdapter>
-): AdapterFullSurface => createPedigreeBridgePlatformAdapter(...args) as AdapterFullSurface;
+import {
+  createAdapter,
+  diagnosticCodes as diagnostics,
+  sentEnvelopes,
+} from './pedigreeBridgeTestHelpers';
 
 function capabilities(overrides: Partial<PlatformCapabilities> = {}): PlatformCapabilities {
   return {
@@ -77,15 +61,6 @@ function fakeBase(overrides: Partial<IPlatformBridge> = {}): IPlatformBridge {
     ...overrides,
   };
 }
-
-const sentEnvelopes = (post: ReturnType<typeof vi.fn>): Array<Record<string, unknown>> =>
-  post.mock.calls
-    .map((call) => call[0])
-    .filter((arg): arg is string => typeof arg === 'string')
-    .map((raw) => JSON.parse(raw) as Record<string, unknown>);
-
-const diagnostics = (bridge: PedigreeBridge): string[] =>
-  bridge.getDiagnosticEvents().map((event) => event.code);
 
 describe('PedigreeBridge platform adapter', () => {
   afterEach(() => {

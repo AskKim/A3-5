@@ -15,7 +15,6 @@ import {
   MAX_INCOMING_BASE64_CHARS,
   pedigreeBridge,
   subscribeOAuthRedirect,
-  type PedigreeBridge,
 } from '../pedigreeBridge';
 import {
   androidWindow,
@@ -26,23 +25,12 @@ import {
   type FakeAnchor,
   type FakeWindow,
 } from './pedigreeBridgeDomFixture';
-
-type AdapterFullSurface = IPlatformBridge & {
-  openExternalUrl: NonNullable<IPlatformBridge['openExternalUrl']>;
-  invokeStorageBridge: NonNullable<IPlatformBridge['invokeStorageBridge']>;
-  getDiagnosticEvents: NonNullable<IPlatformBridge['getDiagnosticEvents']>;
-  openDevPanel: NonNullable<IPlatformBridge['openDevPanel']>;
-  onDiagnostic: NonNullable<IPlatformBridge['onDiagnostic']>;
-};
-
-const asAdapter = (adapter: IPlatformBridge): AdapterFullSurface => adapter as AdapterFullSurface;
-
-function envelopes(post: ReturnType<typeof vi.fn>): Array<Record<string, unknown>> {
-  return post.mock.calls
-    .map((call) => call[0])
-    .filter((arg): arg is string => typeof arg === 'string')
-    .map((raw) => JSON.parse(raw) as Record<string, unknown>);
-}
+import {
+  asAdapter,
+  diagnosticCodes,
+  diagnosticEvents as diagnostics,
+  sentEnvelopes as envelopes,
+} from './pedigreeBridgeTestHelpers';
 
 function caps(overrides: Partial<PlatformCapabilities> = {}): PlatformCapabilities {
   return {
@@ -82,9 +70,6 @@ function baseBridge(overrides: Partial<IPlatformBridge> = {}): IPlatformBridge {
     ...overrides,
   };
 }
-
-const diagnostics = (bridge: PedigreeBridge): Array<{ level: string; code: string; message: string }> =>
-  bridge.getDiagnosticEvents();
 
 async function flushMicrotasks(): Promise<void> {
   for (let i = 0; i < 6; i += 1) await Promise.resolve();
@@ -464,7 +449,7 @@ describe('PedigreeBridge reachable dark arms', () => {
     win.__pedigreeBridgeReceive?.({ type: 'NATIVE_BACK', requestId: 'back-web' });
     await flushMicrotasks();
     expect(bridge.isNativeWrapper()).toBe(false);
-    expect(diagnostics(bridge).map((event) => event.code)).toEqual([
+    expect(diagnosticCodes(bridge)).toEqual([
       'UNKNOWN_NATIVE_ENVELOPE',
       'MALFORMED_NATIVE_ENVELOPE',
     ]);
@@ -643,7 +628,7 @@ describe('PedigreeBridge reachable dark arms', () => {
     stopSecond();
 
     bridge.handleIncomingNativeMessage({ type: 'OPEN_EXTERNAL_FILE' });
-    expect(diagnostics(bridge).map((event) => event.code)).toEqual(['INCOMING_FILE_REJECTED']);
+    expect(diagnosticCodes(bridge)).toEqual(['INCOMING_FILE_REJECTED']);
 
     bridge.handleIncomingNativeMessage({
       type: 'OPEN_EXTERNAL_FILE',
@@ -770,7 +755,7 @@ describe('PedigreeBridge reachable dark arms', () => {
     const unsubscribe = noBase.onDiagnostic((event) => seen.push(event.code));
     native.openExternalUrl('not a url');
     expect(seen).toEqual(['BLOCKED_MALFORMED_URL']);
-    expect(noBase.getDiagnosticEvents().map((event) => event.code)).toEqual([
+    expect(diagnosticCodes(noBase)).toEqual([
       'BLOCKED_MALFORMED_URL',
     ]);
     unsubscribe();

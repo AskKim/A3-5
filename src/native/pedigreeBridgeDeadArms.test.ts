@@ -15,12 +15,7 @@ import {
   iosWindow,
   webWindow,
 } from './__tests__/pedigreeBridgeDomFixture';
-
-type DiagnosticEvent = { level: string; code: string; message: string };
-
-function codes(bridge: PedigreeBridge): string[] {
-  return (bridge.getDiagnosticEvents() as DiagnosticEvent[]).map((event) => event.code);
-}
+import { diagnosticCodes, diagnosticEvents } from './__tests__/pedigreeBridgeTestHelpers';
 
 const snapshot = {
   snapshotId: 'snap-1',
@@ -51,7 +46,7 @@ describe('PedigreeBridge reporting arms', () => {
     await expect(bridge.dispatchBackPress()).resolves.toBe(true);
 
     expect(laterHandler).toHaveBeenCalledTimes(1);
-    const events = bridge.getDiagnosticEvents() as DiagnosticEvent[];
+    const events = diagnosticEvents(bridge);
     const recorded = events.find((event) => event.code === 'BACK_HANDLER_ERROR');
     expect(recorded?.message).toBe('handler exploded');
     expect(recorded?.level).toBe('error');
@@ -75,7 +70,7 @@ describe('PedigreeBridge reporting arms', () => {
       handledBy: 'error',
       error: 'WebMessageListener detached',
     });
-    expect(codes(bridge)).toContain('ANDROID_BINARY_EXPORT_FAILED');
+    expect(diagnosticCodes(bridge)).toContain('ANDROID_BINARY_EXPORT_FAILED');
   });
 
   it('reports IOS_BINARY_EXPORT_FAILED and returns the error when the iOS handler throws', async () => {
@@ -92,7 +87,7 @@ describe('PedigreeBridge reporting arms', () => {
     });
 
     expect(result).toEqual({ ok: false, handledBy: 'error', error: 'message handler gone' });
-    expect(codes(bridge)).toContain('IOS_BINARY_EXPORT_FAILED');
+    expect(diagnosticCodes(bridge)).toContain('IOS_BINARY_EXPORT_FAILED');
   });
 
   it('records WEB_SHARE_FALLBACK and still downloads when navigator.share rejects', async () => {
@@ -113,7 +108,7 @@ describe('PedigreeBridge reporting arms', () => {
     });
 
     expect(result).toEqual({ ok: true, handledBy: 'web-download' });
-    expect(codes(bridge)).toContain('WEB_SHARE_FALLBACK');
+    expect(diagnosticCodes(bridge)).toContain('WEB_SHARE_FALLBACK');
   });
 
   it('reports SYNC_SNAPSHOT_FAILED when the Android vault channel throws', async () => {
@@ -123,7 +118,7 @@ describe('PedigreeBridge reporting arms', () => {
     bridge = createPedigreeBridge();
 
     await expect(bridge.syncBackupSnapshotToNative(snapshot)).resolves.toBe(false);
-    expect(codes(bridge)).toContain('SYNC_SNAPSHOT_FAILED');
+    expect(diagnosticCodes(bridge)).toContain('SYNC_SNAPSHOT_FAILED');
   });
 
   it('reports IOS_SYNC_SNAPSHOT_FAILED when the iOS handler throws', async () => {
@@ -133,7 +128,7 @@ describe('PedigreeBridge reporting arms', () => {
     bridge = createPedigreeBridge();
 
     await expect(bridge.syncBackupSnapshotToNative(snapshot)).resolves.toBe(false);
-    expect(codes(bridge)).toContain('IOS_SYNC_SNAPSHOT_FAILED');
+    expect(diagnosticCodes(bridge)).toContain('IOS_SYNC_SNAPSHOT_FAILED');
   });
 
   it('reports ANDROID_POST_MESSAGE_FAILED when a control envelope cannot be posted', () => {
@@ -143,7 +138,7 @@ describe('PedigreeBridge reporting arms', () => {
     bridge = createPedigreeBridge();
 
     expect(bridge.requestPrint({ title: 'Records' })).toBe(false);
-    expect(codes(bridge)).toContain('ANDROID_POST_MESSAGE_FAILED');
+    expect(diagnosticCodes(bridge)).toContain('ANDROID_POST_MESSAGE_FAILED');
   });
 
   it('reports IOS_POST_MESSAGE_FAILED when a control envelope cannot be posted', () => {
@@ -153,6 +148,6 @@ describe('PedigreeBridge reporting arms', () => {
     bridge = createPedigreeBridge();
 
     expect(bridge.requestPrint({ title: 'Records' })).toBe(false);
-    expect(codes(bridge)).toContain('IOS_POST_MESSAGE_FAILED');
+    expect(diagnosticCodes(bridge)).toContain('IOS_POST_MESSAGE_FAILED');
   });
 });

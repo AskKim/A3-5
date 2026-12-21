@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 13:37 CST — chats (chat: freebuff/r8-row29-bridge-helpers-2026-12-21)
+
+- Did: R8 row 29: extracted src/native/__tests__/pedigreeBridgeTestHelpers.ts with AdapterFullSurface, createAdapter, asAdapter, sentEnvelopes, diagnosticEvents and diagnosticCodes; PlatformCalls, Arms and DeadArms use it; KNOWLEDGE_BASE regenerated; every test case and assertion unchanged.
+- Ref: Native bridge tests 4 files / 84 pass; full npm test 888 files / 9803 pass / 1 skipped; verify:gates PASS; verify:bundle-budget PASS with unchanged production graph.
+- Do not repeat: Nothing waits on another chat; row 29 lands through the Merge Train.
+- Chat: freebuff/r8-row29-bridge-helpers-2026-12-21
+
 ### 2026-12-21 13:10 CST — chats (chat: freebuff/r8-row28-native-stubs-2026-12-21)
 
 - Did: R8 row 28: extracted src/native/__tests__/pedigreeBridgeDomFixture.ts with webWindow, androidWindow, iosWindow and installDom (returns win, doc, anchors, revoke); all four native bridge test files use the shared fixture; KNOWLEDGE_BASE regenerated; every test case and assertion unchanged.
