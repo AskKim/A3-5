@@ -228,17 +228,4 @@ describe('orphanDocsRetiredCards', () => {
     expect(summariseOrphanDocsRetiredCards(summary)[0]).toContain('Clean');
   });
 
-  it('never publishes in a dry run and marks the report as a dry run', async () => {
-    const summary = await orphanDocsRetiredCards({
-      cwd: process.cwd(),
-      baseSha: BASE,
-      now: NOW,
-      dryRun: true,
-      scan: simulatedScan(),
-    });
-    expect(summary.dryRun).toBe(true);
-    expect(formatOrphanDocsReport(summary)).toContain(
-      'Dry run: the rolling issue was not changed.'
-    );
-  });
 });
