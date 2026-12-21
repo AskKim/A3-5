@@ -172,6 +172,37 @@ export function DesktopSandboxSection() {
     }
   };
 
+  const handleBackupSetting = async (setting: 'onExit' | 'schedule', checked: boolean) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      applyResponse(
+        setting === 'onExit'
+          ? await client.setBackupOnExit(checked)
+          : await client.setBackupSchedule(checked ? 'daily' : 'off')
+      );
+    } catch (err: unknown) {
+      // Surfaced in the sandbox notice banner for the user.
+      showError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleOpenFolder = async (kind: 'backups' | 'logs') => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await client.openFolder(kind);
+      if (!res.ok) setNotice({ text: res.error ?? 'Could not open folder.', isError: true });
+    } catch (err: unknown) {
+      // Surfaced in the sandbox notice banner for the user.
+      showError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const sandboxes = state?.sandboxes ?? [];
 
   return (
@@ -393,6 +424,45 @@ export function DesktopSandboxSection() {
         />
         <span>Start minimized (tray icon stays; opening a file still shows the window)</span>
       </label>
+
+      <label className="flex items-center gap-2 text-[11px] text-[var(--workspace-ink)] cursor-pointer">
+        <input
+          type="checkbox"
+          checked={Boolean(state?.backupOnExit)}
+          disabled={busy || !state}
+          onChange={(e) => void handleBackupSetting('onExit', e.target.checked)}
+        />
+        <span>Back up on exit (never blocks close; a failure shows next launch)</span>
+      </label>
+
+      <label className="flex items-center gap-2 text-[11px] text-[var(--workspace-ink)] cursor-pointer">
+        <input
+          type="checkbox"
+          checked={state?.backupSchedule === 'daily'}
+          disabled={busy || !state}
+          onChange={(e) => void handleBackupSetting('schedule', e.target.checked)}
+        />
+        <span>Daily local backup</span>
+      </label>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          disabled={busy || !state}
+          onClick={() => void handleOpenFolder('backups')}
+          className="min-h-[34px] px-2 py-1 rounded-lg border text-[11px] disabled:opacity-50"
+        >
+          Open Backups Folder
+        </button>
+        <button
+          type="button"
+          disabled={busy || !state}
+          onClick={() => void handleOpenFolder('logs')}
+          className="min-h-[34px] px-2 py-1 rounded-lg border text-[11px] disabled:opacity-50"
+        >
+          Open Logs Folder
+        </button>
+      </div>
     </div>
   );
 }

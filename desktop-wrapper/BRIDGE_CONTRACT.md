@@ -29,8 +29,12 @@ Allowlisted Rust commands invoked via `invoke(cmd, args)`:
 - `bridge_sandbox_backup`
 - `bridge_sandbox_set_ask_on_launch`
 - `bridge_sandbox_set_start_minimized`
+- `bridge_sandbox_set_backup_on_exit`
+- `bridge_sandbox_set_backup_schedule`
 - `bridge_sandbox_launch_main`
 - `bridge_drain_open_files`
+- `bridge_shell_open_folder`
+- `bridge_take_shell_notices`
 
 The shell also emits four events to the `main` window: `app://back-press` (tray **Back** item),
 `app://oauth-callback` (loopback sign-in result), `app://open-file-ready` (a file arrived from a
@@ -110,6 +114,28 @@ contract, so `true` means the print window opened, and a failed result is `false
 `recordsFolderLabel` is a friendly label (`"Beside the app (portable)"` or
 `"App data folder (installed)"`), never a raw filesystem path. `bridge_sandbox_create` also returns
 `createdId`, and `bridge_sandbox_backup` returns `{ ok, status: "saved" | "canceled" | "failed", error? }`.
+
+### Local backups and folders (PHASE 2 second group)
+
+`backupOnExit` (default `false`) and `backupSchedule` (`off` default or `daily`) are stored in
+`sandboxes.json` and returned by the sandbox state commands. `bridge_sandbox_set_backup_on_exit({ backupOnExit })`
+and `bridge_sandbox_set_backup_schedule({ backupSchedule })` save them.
+
+A local backup is a zip of the active sandbox folder written to `<sandbox>/backups/` as
+`pedigree-local-backup-<YYYYMMDD-HHMMSSZ>.zip`; the backups folder itself is skipped so a backup
+never contains older backups. The scheduled worker runs at most once per UTC day while the app
+is open and writes `backups/_last_scheduled_backup_day.txt` after a success. The on-exit backup
+hides the window at once, runs in a worker, and exits the process when it finishes, so the close
+is never held. A failed exit or scheduled backup writes a message to
+`<sandboxes_root>/_last_backup_failure.txt`; the next launch's embedded
+`desktop_shell_notices.js` calls `bridge_take_shell_notices` and shows a dismissible banner with
+`{ "ok": true, "backupError": "<label> failed: <reason>" }` (then clears the file).
+
+`bridge_shell_open_folder({ kind })` accepts only `"backups"` or `"logs"`, creates the folder
+under the active sandbox, opens it in the system file manager, and returns
+`{ ok: true, status: "opened", folder: kind }` or `{ ok: false, status: "failed", error }`.
+Not proved on Linux: WebView2 file locks during a live scheduled backup, a real exit zip and the
+Windows Explorer folder open need a Windows run.
 
 ### Windows file associations, Jump List and window drop (PHASE 2 extras)
 

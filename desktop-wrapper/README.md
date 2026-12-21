@@ -44,6 +44,13 @@ Just like the Android and Apple wrappers, the desktop wrapper does not replace o
 - **Drag-and-drop import:** a supported file dropped on the main window enters the same queue and opens the Import / Export hub. The browser build keeps its own launch-queue and share-target paths; the shell bridge only runs when a Tauri host exists.
 - **Not proved on Linux:** the Jump List COM calls, the real Windows file-association handoff and a live drag-and-drop need a Windows run. Linux static checks and the pure-std Rust tests cover the argument and extension rules.
 
+### Windows extras (Phase 2 second group)
+
+- **Scheduled local backup:** off by default; a Settings checkbox (`bridge_sandbox_set_backup_schedule`, saved as `backupSchedule: "off" | "daily"`). The shell worker writes one zip of the active sandbox folder to `backups/` per UTC day.
+- **On-exit local backup:** off by default (`bridge_sandbox_set_backup_on_exit`). When on, the window hides at once and the zip runs in a worker; the process exits when it finishes, so the close is never held. A failed backup writes a marker file, and the next launch shows a dismissible shell banner.
+- **Open folders:** Settings has **Open Backups Folder** and **Open Logs Folder** (`bridge_shell_open_folder`), which create and open `<sandbox>/backups` or `<sandbox>/logs`.
+- **Limit:** local backups are sandbox folder zips, not the JSON full-backup format; restore by unpacking while the app is closed. Live WebView2 file locks, a real exit zip and Windows Explorer opening the folder need a Windows run.
+
 ### Uninstalling on Windows
 
 Uninstalling the Windows app removes the app, but it leaves the app's data folder in place. Your
