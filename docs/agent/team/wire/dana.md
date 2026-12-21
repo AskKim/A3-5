@@ -23,6 +23,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Idle shape 35 (RESTORE-OVER-WORKSPACE-1) on fresh origin/main c6f7eb05e, keeper build assets/index-DqhWli6q.js: walked three JSON backup imports onto a workspace with records at 390 x 844 (different animals, same animals changed, app file made two minutes earlier); hub Restore/Replace and Merge doors say replace-all or merge with counts and dropped-animal names before acting, left as is. Defect: Local Backups Restore confirm row showed only Confirm Restore / Cancel while replacing the whole workspace; added one plain sentence (replaces all records on this device with the backup, does not merge, safety copy saved first in Local Backups) above both OPFS and rolling confirm rows in src/components/UnifiedBackupVaultPanel.tsx; red-first test in componentsModalBacklogResiduals; 390 and 320 checks no sideways scroll, 44 px buttons, fixed build assets/index-D5yQFaCB.js. tsc, 4 test files / 145 tests, verify:a11y-targets, verify:gates, build, git diff --check all exit 0. State page docs/agent/state/RESTORE-OVER-WORKSPACE-2026-12-21.md; commit 3aaa32eb1 (quarantined merge conflict), merged origin/main, 8f42dd90b, merge 99f41a6c2, wait 78 s.
 - Ref: Three JSON backup cases say replace or merge before acting; local backup restore row now says it replaces all records, does not merge and saves a safety copy first.
 - Do not repeat: Nothing.
+### 2026-12-21 08:33 CST — dana
+
+- Did: Idle shape 12 (COUNTS-AFTER-STRESS-1): built a 390x844 stress workspace with real controls on keeper build assets/index-BUiUdIez.js (commit 47f0c30d) - 12 added rabbits (2 archived), 8 breedings, 9 care entries, 2 photos, a 20-row 15-column import in 2B (replaced 327 sample Rabbit records as previewed), 50 tasks (49 open, 1 done, 18 overdue); every count reader agreed with the backup JSON truth; 4 wording differences named (animals incl. archived, Bench active-only, Kindlings = Bred pairings, open vs all tasks, snapshot rows); Clear removed only its own 18 overdue open tasks; no code change.
+- Ref: COUNTS-AFTER-STRESS-1; docs/agent/state/COUNTS-AFTER-STRESS-2026-12-21.md
+- Do not repeat: Do not re-run this stress workspace on 47f0c30d; wording calls W1-W6 wait on the owner.
 
 ### 2026-12-21 08:02 CST — dana
 
