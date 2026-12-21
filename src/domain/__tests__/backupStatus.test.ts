@@ -161,6 +161,8 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     expect(pending.level).toBe('changes_pending');
     expect(pending.hasChangesSinceBackup).toBe(true);
     expect(pending.showDismissibleBanner).toBe(true);
+    expect(pending.detail).toContain('Your last backup was saved');
+    expect(pending.detail).not.toContain('(.JSON)');
 
     // 5. Export >= 7 days old -> overdue
     const oldBackup: LastBackupMeta = {
@@ -336,7 +338,7 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     expect(status.detail).toContain(
       'Import/Export → Complete Backup (.ZIP)'
     );
-    expect(status.detailOnHub).toContain('No external backup has been saved yet.');
+    expect(status.detailOnHub).toContain('No backup file has been saved yet.');
     expect(status.detailOnHub).toContain('Complete Backup (.ZIP)');
     expect(status.detailOnHub).not.toContain('Import/Export');
     expect(status.detailOnHub).not.toContain('Settings');
@@ -409,7 +411,7 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     const status = evaluateBackupStatus(snap, null, nowMs, 0);
     expect(status.level).toBe('never_backed_up');
     expect(status.headline).toBe('Restored from a local snapshot');
-    expect(status.detail).toContain('No external backup has been saved yet');
+    expect(status.detail).toContain('No backup file has been saved yet');
     expect(status.lastExportLabel).toContain('Restored from local snapshot');
     expect(status.lastExportLabel).not.toContain('Never backed up');
   });
@@ -420,7 +422,7 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     const status = evaluateBackupStatus(snap, null, nowMs, 0);
     expect(status.level).toBe('never_backed_up');
     expect(status.lastExportLabel).toBe('Never backed up');
-    expect(status.headline).toBe('No external backup saved yet');
+    expect(status.headline).toBe('No backup file saved yet');
   });
 
   it('formats readable relative and local timestamps safely', () => {

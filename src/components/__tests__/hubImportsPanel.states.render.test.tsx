@@ -320,7 +320,7 @@ describe('HubImportsPanel states', () => {
         })}
       />
     );
-    const region = screen.getByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = screen.getByRole('region', { name: /Backup check/i });
     expect(region.textContent).toMatch(/Encrypted/);
     expect(region.textContent).toMatch(/Feed Lots: 4/);
     expect(region.textContent).toMatch(/Feed Logs: 7/);

@@ -455,12 +455,12 @@ describe('ImportExportHubScreen framework-module gating', () => {
     HIDDEN_MODULES.add('herdboss');
     renderHub({ initialSection: 'imports' });
     expect(
-      within(screen.getByRole('combobox', { name: /Source Platform/i })).queryByRole('option', {
+      within(screen.getByRole('combobox', { name: /File type/i })).queryByRole('option', {
         name: /HerdBoss/i,
       })
     ).toBeNull();
     expect(
-      within(screen.getByRole('combobox', { name: /Source Platform/i })).getAllByRole('option', {
+      within(screen.getByRole('combobox', { name: /File type/i })).getAllByRole('option', {
         name: /Spreadsheet or backup file/i,
       }).length
     ).toBe(1);
@@ -470,13 +470,13 @@ describe('ImportExportHubScreen framework-module gating', () => {
     HIDDEN_MODULES.add('csv-importer');
     renderHub({ initialSection: 'imports' });
     expect(
-      within(screen.getByRole('combobox', { name: /Source Platform/i })).queryByRole('option', {
+      within(screen.getByRole('combobox', { name: /File type/i })).queryByRole('option', {
         name: /Spreadsheet or backup file/i,
       })
     ).toBeNull();
     // HerdBoss import keeps working without the spreadsheet importer module.
     expect(
-      within(screen.getByRole('combobox', { name: /Source Platform/i })).getAllByRole('option', {
+      within(screen.getByRole('combobox', { name: /File type/i })).getAllByRole('option', {
         name: /HerdBoss/i,
       }).length
     ).toBe(1);

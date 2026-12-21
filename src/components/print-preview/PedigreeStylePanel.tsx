@@ -170,7 +170,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                   type="button"
                   aria-pressed={pedigreeDocMode === 'formal_certificate'}
                   onClick={() => onChangePedigreeDocMode('formal_certificate')}
-                  className={`min-h-[28px] px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
+                  className={`min-h-[44px] px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
                     pedigreeDocMode === 'formal_certificate'
                       ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
                       : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -182,7 +182,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                   type="button"
                   aria-pressed={pedigreeDocMode === 'shareable_card'}
                   onClick={() => onChangePedigreeDocMode('shareable_card')}
-                  className={`min-h-[28px] px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
+                  className={`min-h-[44px] px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
                     pedigreeDocMode === 'shareable_card'
                       ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
                       : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -208,7 +208,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                       orientation: 'landscape',
                     })
                   }
-                  className={`min-h-[28px] px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
+                  className={`min-h-[44px] px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
                     (pedigreePrintOptions.orientation ?? 'landscape') === 'landscape'
                       ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
                       : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -225,7 +225,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                       orientation: 'portrait',
                     })
                   }
-                  className={`min-h-[28px] px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
+                  className={`min-h-[44px] px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
                     pedigreePrintOptions.orientation === 'portrait'
                       ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
                       : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -247,7 +247,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                     colorPreset: e.target.value as PedigreeColorPresetId,
                   })
                 }
-                className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
+                className="min-h-[44px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
               >
                 {PEDIGREE_COLOR_PRESETS.map((preset) => (
                   <option key={preset.id} value={preset.id}>
@@ -268,7 +268,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                     borderStyle: e.target.value as PedigreeBorderStyleId,
                   })
                 }
-                className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
+                className="min-h-[44px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
               >
                 {PEDIGREE_BORDER_STYLES.map((styleSpec) => (
                   <option key={styleSpec.id} value={styleSpec.id}>
@@ -290,7 +290,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                       layoutPreset: e.target.value as PedigreeLayoutPresetId,
                     })
                   }
-                  className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
+                  className="min-h-[44px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
                 >
                   {layoutPresets.map((layoutSpec) => (
                     <option key={layoutSpec.id} value={layoutSpec.id}>
@@ -320,7 +320,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                         layoutPreset: qp.layoutPreset,
                       })
                     }
-                    className={`min-h-[26px] px-2 py-0.5 rounded-md border text-[10.5px] font-medium whitespace-nowrap transition-colors ${
+                    className={`min-h-[44px] px-2 py-0.5 rounded-md border text-[10.5px] font-medium whitespace-nowrap transition-colors ${
                       isActive
                         ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold'
                         : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -332,7 +332,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
               })}
             </div>
 
-            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+            <label className="min-h-[44px]! inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
               <input
                 type="checkbox"
                 checked={pedigreePrintOptions.showWeights ?? true}
@@ -350,7 +350,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
             {(pedigreePrintOptions.showWeights ?? true) && (
               <label
                 title="Show weights as pounds and ounces (for example 10.04)"
-                className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap"
+                className="min-h-[44px]! inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap"
               >
                 <input
                   type="checkbox"
@@ -442,7 +442,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                   type="button"
                   disabled={logoUploading}
                   onClick={() => logoInputRef.current?.click()}
-                  className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                   {logoUploading ? 'Loading Logo...' : 'Upload Farm Logo'}
@@ -450,7 +450,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
               )
             )}
 
-            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+            <label className="min-h-[44px]! inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
               <input
                 type="checkbox"
                 checked={pedigreePrintOptions.showBreederFooter ?? true}
@@ -477,7 +477,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                 }
                 placeholder="Optional breeder website or contact footer line..."
                 aria-label="Optional breeder website or contact footer line"
-                className="flex-1 min-w-[200px] min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)] placeholder:text-[var(--workspace-muted)]"
+                className="flex-1 min-w-[200px] min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)] placeholder:text-[var(--workspace-muted)]"
               />
             )}
           </div>
