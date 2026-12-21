@@ -9,7 +9,7 @@
  * Wiring: docs/WIRING_GUIDE.md § 3 — wrapped by the app layer, published through PlatformBridgeContext.
  */
 
-import { toUint8Array } from '../engine/binaryEncoding';
+import { toUint8Array, bytesToBase64Pure } from '../engine/binaryEncoding';
 import { randomHexToken } from '../engine/primitives/randomToken';
 import { MAX_JSON_BACKUP_BYTES } from '../engine/primitives/sanitization';
 import type {
@@ -190,19 +190,6 @@ function toSlicedArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
   return copy.buffer;
-}
-
-function uint8ArrayToBase64(bytes: Uint8Array): string {
-  if (typeof btoa !== 'function') {
-    return '';
-  }
-  const chunkSize = 0x1000;
-  const parts: string[] = [];
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    const slice = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
-    parts.push(String.fromCharCode.apply(null, slice as unknown as number[]));
-  }
-  return btoa(parts.join(''));
 }
 
 function createRequestId(prefix: string): string {
@@ -446,7 +433,7 @@ export class PedigreeBridge {
               mimeType: options.mimeType,
               mode: options.mode,
               byteLength: bytes.byteLength,
-              base64Data: uint8ArrayToBase64(bytes),
+              base64Data: bytesToBase64Pure(bytes),
             },
           };
           androidObj.postMessage(JSON.stringify(fallbackEnvelope));
@@ -473,7 +460,7 @@ export class PedigreeBridge {
             mimeType: options.mimeType,
             mode: options.mode,
             byteLength: bytes.byteLength,
-            base64Data: uint8ArrayToBase64(bytes),
+            base64Data: bytesToBase64Pure(bytes),
           },
         };
         iosHandler.postMessage(envelope);
@@ -692,7 +679,7 @@ export class PedigreeBridge {
               createdAt: snapshot.createdAt,
               format: snapshot.format,
               byteLength: bytes.byteLength,
-              base64Data: uint8ArrayToBase64(bytes),
+              base64Data: bytesToBase64Pure(bytes),
               metadata: snapshot.metadata || {},
             },
           };
@@ -722,7 +709,7 @@ export class PedigreeBridge {
           createdAt: snapshot.createdAt,
           format: snapshot.format,
           byteLength: bytes.byteLength,
-          base64Data: uint8ArrayToBase64(bytes),
+          base64Data: bytesToBase64Pure(bytes),
           metadata: snapshot.metadata || {},
         },
       });
