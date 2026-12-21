@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 02:43 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Recorded R8 section 1 rows 21-29 verdicts on 20ed4bdc9: 0 gone, 9 stand; rows 1-29 now 1 gone and 28 stand; section 1 done
+- Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md; docs/README.md
+- Do not repeat: section 1 code queue has 28 rows; sections 3 and 4 wait; duplicate fixes need a code round in the other chat
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-21 02:35 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Recorded R8 section 1 rows 11-20 verdicts on 215954b3c: row 13 gone (a0f4e137c), rows 1-20 now 1 gone and 19 stand
