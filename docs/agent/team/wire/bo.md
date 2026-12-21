@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 13:32 CST — bo
+
+- Did: Added two MEMORY_JOGGER lines for Kim's 2026-12-21 12:56 notes: slot rules, the three-prompt cap on a project and the personal-task turnaround rule in AskKim/buffy work-chat-guidance.md and task-list-guidance.md, and the confidence rule with CHECK_BEFORE_YOU_SPEAK.md; added the Project Prompt Cap and Durable Work bullet to AGENTS.md §1 and regenerated AGENT_READING_MAP.md and PLATFORM_RULES_FINDINGS.md byte figures
+- Ref: AGENTS.md now carries the three-prompt project cap and durable-work turn rule; MEMORY_JOGGER.md points at both AskKim/buffy pages; docs only, no prompt, scorecard, deploy file, ceiling or keep-off change
+- Do not repeat: Nothing from the owner; lands through the Merge Train if main is green
+
 ### 2026-12-21 13:26 CST — bo
 
 - Did: Updated the Help save examples in src/components/HelpDocumentationModal.tsx to use the shared save-notice helper: the weights example now says Weight Check logged. when online and Weight Check saved on this device only. Not sent. when offline, and the care log example says <type> logged. online and <type> saved on this device only. Not sent. offline, with Health / Vet as the example; src/app/localSaveNotice.ts now exports localSaveNoticeStates so both forms come from one rule and cannot drift. Added one red-first test in HelpDocumentationModal.test.tsx that failed on today's main 7e7362ba5 then passed; focused file 11/11 tests, tsc, build, verify:gates and preflight:lint pass. Looked at the Help screen on the dev build (base /, repository 7e7362ba5, page 7e7362ba, entry dev) at 390x844 at 100% and 200%: the screen shows the honest notice and not the doc text because the documentation module ships hidden, and the example changes live in module data.
