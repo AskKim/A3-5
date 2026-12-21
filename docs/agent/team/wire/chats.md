@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 18:07 CST — chats (chat: freebuff-health-reference-findings)
+
+- Did: Fixed the Health Reference species walk findings page to match current main: marked the species-matching defect fixed by commit 160af4516 with tests in src/domain/__tests__/healthReference.test.ts, updated the stale tag and function line references (Cat 413, Cattle 353, Guinea Pig 363, Swine / Pig 343, doesReferenceMatchSpecies 896-908, getHealthWikiLinksForSpecies 916-970), and corrected the after-fix proof commit from 33208b27a to 160af4516.
+- Ref: branch fix-health-walk-findings based on origin/main cc6ec31d0; docs-only on one findings page; lands through the Merge Train
+- Do not repeat: Do not use 33208b27a as proof; it is on failed-1797757116998-33208b2, not main. Keep the screenshots unchanged.
+- Chat: freebuff-health-reference-findings
+
 ### 2026-12-20 17:01 CST — chats (chat: zoom-reflow-6 app frame)
 
 - Did: Fixed top header and bottom nav at 390 px wide, 200% and 400% zoom on Pedigree and Reports: header wraps the brand beside Settings then stacks at 400%, bottom nav moves into page flow and wraps the six items into 3x2 at 200% and 2x3 at 400%, all targets at least 44 px, no labels shortened. Added red-first 195/98 px test; browser walk at 390 wide at 100%, 200% and 400% on both screens (audit build, base /, all modules) shows header and Settings inside the viewport, labels inside buttons, no sideways scroll, coveredAtTop 0; 10 screenshots replaced and finding rows updated. After merging the newer origin/main (which added 340 B of app code), trimmed redundant CSS selectors (low-power blur list and base/keyboard-open kb-sheet lists) to keep the merged tree inside the unchanged ceiling. Checked 6 focused render test files (121/121), npx tsc --noEmit, verify:gates, preflight:lint and verify:bundle-budget.
