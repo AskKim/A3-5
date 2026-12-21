@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 06:43 CST — dana
+
+- Did: PLAN-COUNTS-REFRESH-1: counted fresh AskKim/staging main 459688e plans/ by hand. plans/ has 31 top-level files (30 plans plus README), plans/completed/ has 21 files (20 records plus README). Top-level YAML plan rows: 42 [TODO], 0 [WIP], 107 [DONE], 0 [CUT], 0 [OWNER] (open 42); completed YAML rows: 90 [DONE], 1 [CUT]. No written counts exist to drift: staging plans/README.md prints no counts, staging has no plans/REMAINING_WORK.md, A3-5 docs/agent/state/REMAINING_WORK.md is hand-written with no numbers, src/app/adminPlanRunSummary.ts is deleted, and package.json has no plans:index, plans:summary, plan-run-summary, plans:claim, plans:sync, verify:plans, verify:plan-freshness or verify:remaining-work script. No generator survives, so nothing was regenerated and no file changed.
+- Ref: Staging main 459688e and A3-5 main 65ebc3b4c; counts read from plans/ files before any command.
+- Do not repeat: Nothing.
+
 ### 2026-12-21 05:50 CST — dana
 
 - Did: the 05:10 entry holds two jobs under one heading and the W1-P7-CLOSE-1 line belongs with the PREFLIGHT-PLAN-LINES-2 line; both carry the same sentence
