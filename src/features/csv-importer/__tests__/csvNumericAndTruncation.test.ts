@@ -76,6 +76,64 @@ describe('parseDelimitedTable: the non-CSV import entry point has the same rule'
   });
 });
 
+describe('R8 row 14: one shared delimited-table parser with both callers\' limits', () => {
+  it('reads byte input in the engine copy with the feature limits and messages', () => {
+    const bytes = new TextEncoder().encode('name;tag\nMaple;1\nBirch;2');
+    const engine = parseDelimitedTable(bytes, {
+      maxBytes: 200,
+      maxRows: 2,
+      payloadByteLimitMessage: (limit) => `CSV payload exceeds maximum byte limit (${limit})`,
+      textByteLimitMessage: (limit) => `CSV text exceeds maximum byte limit (${limit})`,
+      rowLimitMessage: (limit) => `CSV table exceeds maximum row limit (${limit})`,
+    });
+    expect(engine.headers).toEqual(['name', 'tag']);
+    expect(engine.rows).toEqual([
+      { name: 'Maple', tag: '1' },
+      { name: 'Birch', tag: '2' },
+    ]);
+    expect(() =>
+      parseDelimitedTable(bytes, {
+        maxBytes: 4,
+        payloadByteLimitMessage: (limit) => `CSV payload exceeds maximum byte limit (${limit})`,
+      })
+    ).toThrow('CSV payload exceeds maximum byte limit (4)');
+    expect(() =>
+      parseDelimitedTable(bytes, {
+        maxRows: 1,
+        rowLimitMessage: (limit) => `CSV table exceeds maximum row limit (${limit})`,
+      })
+    ).toThrow('CSV table exceeds maximum row limit (1)');
+  });
+
+  it('keeps the feature readings, limits and error text unchanged', () => {
+    expect(parseCsvTable('name;tag\nMaple;1')).toEqual({
+      headers: ['name', 'tag'],
+      rows: [{ name: 'Maple', tag: '1' }],
+    });
+    expect(() => parseCsvTable(new Uint8Array(20), { maxBytes: 4 })).toThrow(
+      'CSV payload exceeds maximum byte limit (4)'
+    );
+    expect(() => parseCsvTable('abcdefgh', { maxBytes: 4 })).toThrow(
+      'CSV text exceeds maximum byte limit (4)'
+    );
+    expect(() => parseCsvTable('a\n1\n2', { maxRows: 1 })).toThrow(
+      'CSV table exceeds maximum row limit (1)'
+    );
+    expect(() => parseCsvTable('a,b\n"open,2')).toThrow(
+      'CSV ends inside a quoted field opened on row 2: add the closing quote or remove it.'
+    );
+    expect(parseCsvTable('Quarterly Export - 2025\nName,Tags\nAda,founder').headers).toEqual([
+      'Quarterly Export - 2025',
+    ]);
+    expect(parseDelimitedTable('Quarterly Export - 2025\nName,Tags\nAda,founder').headers).toEqual([
+      'Name',
+      'Tags',
+    ]);
+    expect(parseCsvTable('name,tag\nMaple,1,extra').rows).toEqual([{ name: 'Maple', tag: '1' }]);
+    expect(parseDelimitedTable('name,tag\nMaple,1,extra').warnings).toHaveLength(1);
+  });
+});
+
 describe('parseFlexibleWeightToGrams: a grouping comma is part of the number', () => {
   it('keeps the unambiguous forms unchanged', () => {
     expect(parseFlexibleWeightToGrams('1.234', 'lbs')).toBe(560);

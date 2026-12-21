@@ -26,6 +26,7 @@ import {
   sanitizeSingleLineText,
   validateUploadFileSize,
 } from '@engine/primitives/sanitization';
+import { bytesToUtf8String } from '../binaryEncoding';
 import { gramsFromKilograms, gramsFromOunces, gramsFromPounds, gramsFromPoundsOunces } from '../primitives/weightUnits';
 import type { RawArchiveInput, VirtualArchiveEntry } from '@engine/primitives/genericRegistries';
 
@@ -405,17 +406,94 @@ export function detectDelimiter(sampleText: string): string {
 }
 
 /**
+ * Caller-specific limits and wording for `parseDelimitedTable`. The defaults keep the engine
+ * reader's own limits, messages and keeper-visible behaviour; the schema-agnostic feature wrapper
+ * passes its exact limits, messages and pre-shared-parser reading rules here.
+ */
+export interface ParseDelimitedTableOptions {
+  /** Maximum bytes of text, or of a byte input before decoding. Defaults to MAX_CSV_TEXT_BYTES. */
+  maxBytes?: number;
+  /** Maximum body rows. Defaults to MAX_CSV_ROWS. */
+  maxRows?: number;
+  /** Error text when a byte input is over `maxBytes`. */
+  payloadByteLimitMessage?: (maxBytes: number) => string;
+  /** Error text when the table text is over `maxBytes`. */
+  textByteLimitMessage?: (maxBytes: number) => string;
+  /** Error text when the body rows pass `maxRows`. */
+  rowLimitMessage?: (maxRows: number) => string;
+  /** Error text when the file ends inside a quoted field. */
+  eofQuoteMessage?: (rowNumber: number) => string;
+  /** Hold a single-cell title and look for the header below it. Defaults to true. */
+  skipPreamble?: boolean;
+  /** Refuse a row with extra cells, or keep the row and drop the extra cells. Defaults to refuse. */
+  overflowRowPolicy?: 'refuse' | 'truncate';
+  /** Header-cell cleanup before the key guard and duplicate naming. */
+  headerCleaner?: (cell: string) => string;
+  /** Body-cell cleanup before trimming. */
+  cellCleaner?: (value: string) => string;
+  /** Check the text length before normalization, or after decode and trim. Defaults to raw. */
+  textLimitCheck?: 'raw' | 'normalized';
+}
+
+/** Decodes a string or UTF-8 byte table input and strips one leading byte-order mark. */
+function decodeDelimitedTableInput(input: string | Uint8Array): string {
+  if (typeof input === 'string') return stripBom(input);
+  if (input.byteLength >= 3 && input[0] === 0xef && input[1] === 0xbb && input[2] === 0xbf) {
+    return bytesToUtf8String(input.subarray(3));
+  }
+  return stripBom(bytesToUtf8String(input));
+}
+
+/**
  * Single-pass RFC-4180 compliant CSV / TSV / pipe parser supporting quoted multi-line notes,
  * escaped `""`, optional Excel `sep=,` first line, title preamble skipping, prototype-key defense,
  * and EOF row-limit enforcement.
  */
-export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
-  if (rawText.length > MAX_CSV_TEXT_BYTES) {
-    throw new Error(
-      `Text table is over the ${Math.round(MAX_CSV_TEXT_BYTES / (1024 * 1024))} MB limit and cannot be imported.`
-    );
+export function parseDelimitedTable(
+  rawInput: string | Uint8Array,
+  options: ParseDelimitedTableOptions = {}
+): ParsedDelimitedTable {
+  const maxBytes = options.maxBytes ?? MAX_CSV_TEXT_BYTES;
+  const maxRows = options.maxRows ?? MAX_CSV_ROWS;
+  const payloadByteLimitMessage =
+    options.payloadByteLimitMessage ??
+    ((limit: number) => `CSV payload exceeds maximum byte limit (${limit})`);
+  const textByteLimitMessage =
+    options.textByteLimitMessage ??
+    ((limit: number) =>
+      `Text table is over the ${Math.round(limit / (1024 * 1024))} MB limit and cannot be imported.`);
+  const rowLimitMessage =
+    options.rowLimitMessage ??
+    ((limit: number) =>
+      `Spreadsheet table exceeds the ${limit.toLocaleString('en-US')}-row safety limit.`);
+  const eofQuoteMessage =
+    options.eofQuoteMessage ??
+    ((rowNumber: number) =>
+      `Spreadsheet table ends inside a quoted field opened on row ${rowNumber}: add the closing quote or remove it.`);
+  const skipPreamble = options.skipPreamble ?? true;
+  const overflowRowPolicy = options.overflowRowPolicy ?? 'refuse';
+  const headerCleaner = options.headerCleaner ?? ((cell: string) => sanitizeSingleLineText(cell, 200));
+  const cellCleaner =
+    options.cellCleaner ?? ((value: string) => sanitizePlainText(value, 20_000).trim());
+  const textLimitCheck = options.textLimitCheck ?? 'raw';
+
+  let rawText: string;
+  if (rawInput instanceof Uint8Array) {
+    if (rawInput.byteLength > maxBytes) throw new Error(payloadByteLimitMessage(maxBytes));
+    rawText = decodeDelimitedTableInput(rawInput);
+  } else {
+    rawText = rawInput;
   }
-  let text = stripBom(rawText).replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+  if (typeof rawInput === 'string' && textLimitCheck === 'raw' && rawText.length > maxBytes) {
+    throw new Error(textByteLimitMessage(maxBytes));
+  }
+  let text = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+  if (
+    (textLimitCheck === 'normalized' || rawInput instanceof Uint8Array) &&
+    text.length > maxBytes
+  ) {
+    throw new Error(textByteLimitMessage(maxBytes));
+  }
   const warnings: string[] = [];
   let blankRowCount = 0;
   if (!text) return { headers: [], rows: [], warnings, blankRowCount };
@@ -436,7 +514,7 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
   const finalizeHeaders = (cells: string[]): string[] => {
     const seenCounts = new Map<string, number>();
     return cells.map((h, idx) => {
-      const clean = sanitizeSingleLineText(h, 200) || `column_${idx + 1}`;
+      const clean = headerCleaner(h) || `column_${idx + 1}`;
       const base = isSafeRecordKey(clean) ? clean : `column_${idx + 1}`;
       const count = seenCounts.get(base) || 0;
       seenCounts.set(base, count + 1);
@@ -445,15 +523,13 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
   };
 
   const pushRowObject = (hdrs: string[], values: string[], lineNumber: number) => {
-    if (rows.length >= MAX_CSV_ROWS) {
-      throw new Error(
-        `Spreadsheet table exceeds the ${MAX_CSV_ROWS.toLocaleString('en-US')}-row safety limit.`
-      );
+    if (rows.length >= maxRows) {
+      throw new Error(rowLimitMessage(maxRows));
     }
     // Filling by position used to drop the overflow, so an unquoted comma moved every later value
     // one column left and invented a parent from the shifted cells (IMP-624). A row with more
     // cells than the header is refused by its line number, and the rows beside it still import.
-    if (values.length > hdrs.length) {
+    if (overflowRowPolicy === 'refuse' && values.length > hdrs.length) {
       warnings.push(
         `row ${lineNumber} has ${values.length} cells but the header has ${hdrs.length}, so the row was not imported — check for a comma that is not inside quotes`
       );
@@ -464,7 +540,7 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
     for (let c = 0; c < hdrs.length; c++) {
       const key = hdrs[c];
       if (!isSafeRecordKey(key)) continue;
-      const val = sanitizePlainText(values[c] ?? '', 20_000).trim();
+      const val = cellCleaner(values[c] ?? '');
       if (val !== '') hasValue = true;
       obj[key] = val;
     }
@@ -482,6 +558,10 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
     }
 
     if (!headers) {
+      if (!skipPreamble) {
+        headers = finalizeHeaders(rowCells);
+        return;
+      }
       const nonEmptyCount = rowCells.filter((c) => c.length > 0).length;
       // If line 1 looks like a single-cell report title ("Quarterly Export - 2025"), hold it briefly
       // to see if one of the next 3 rows is the actual multi-column header line.
@@ -563,9 +643,7 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
   if (inQuotes) {
     // A truncated file used to be imported as a plausible row with its delimiter swallowed into the
     // last cell; the CSV importer now refuses the same input (IMP-589).
-    throw new Error(
-      `Spreadsheet table ends inside a quoted field opened on row ${quoteOpenedAtRow}: add the closing quote or remove it.`
-    );
+    throw new Error(eofQuoteMessage(quoteOpenedAtRow));
   }
   currentRow.push(currentCell.trim());
   commitParsedRow(currentRow, currentRowStartLine);

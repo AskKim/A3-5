@@ -10,9 +10,9 @@
 
 import { bytesToUtf8String } from '@engine/binaryEncoding';
 import {
-  detectDelimiter,
   normalizeColumnKey,
   normalizeFlexibleDateIso,
+  parseDelimitedTable,
 } from '@engine/codecs/archiveAndCsvUtils';
 
 export { normalizeColumnKey as normalizeHeaderKey };
@@ -47,114 +47,21 @@ export function parseCsvTable(
 ): ParsedCsvTable {
   const maxBytes = limits.maxBytes ?? DEFAULT_MAX_CSV_BYTES;
   const maxRows = limits.maxRows ?? DEFAULT_MAX_CSV_ROWS;
-
-  if (input instanceof Uint8Array && input.byteLength > maxBytes) {
-    throw new Error(`CSV payload exceeds maximum byte limit (${maxBytes})`);
-  }
-
-  let text = decodeCsvInput(input).replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
-  if (text.length > maxBytes) {
-    throw new Error(`CSV text exceeds maximum byte limit (${maxBytes})`);
-  }
-  if (!text) return { headers: [], rows: [] };
-
-  let forcedDelimiter: string | null = null;
-  if (/^sep=.\n/i.test(text)) {
-    forcedDelimiter = text[4];
-    text = text.slice(6);
-  }
-
-  const delimiter = forcedDelimiter || detectDelimiter(text.slice(0, 4096));
-  let headers: string[] | null = null;
-  const rows: Array<Record<string, string>> = [];
-
-  const finalizeHeaders = (cells: string[]): string[] => {
-    const counts = new Map<string, number>();
-    return cells.map((cell, idx) => {
-      const clean = cell.replace(/[\r\n\t\u0000-\u001f]+/g, ' ').trim().slice(0, 200);
-      const base = clean && isSafeHeaderKey(clean) ? clean : `column_${idx + 1}`;
-      const seen = counts.get(base) ?? 0;
-      counts.set(base, seen + 1);
-      return seen === 0 ? base : `${base} (${seen + 1})`;
-    });
-  };
-
-  const commitRow = (cells: string[]) => {
-    if (!cells.some((c) => c.length > 0)) return;
-    if (!headers) {
-      headers = finalizeHeaders(cells);
-      return;
-    }
-    if (rows.length >= maxRows) {
-      throw new Error(`CSV table exceeds maximum row limit (${maxRows})`);
-    }
-    const rowObj: Record<string, string> = Object.create(null);
-    let hasNonEmpty = false;
-    for (let i = 0; i < headers.length; i += 1) {
-      const key = headers[i];
-      if (!isSafeHeaderKey(key)) continue;
-      const val = (cells[i] ?? '').replace(/\u0000/g, '').trim();
-      if (val !== '') hasNonEmpty = true;
-      rowObj[key] = val;
-    }
-    if (hasNonEmpty) {
-      rows.push(rowObj);
-    }
-  };
-
-  let currentRow: string[] = [];
-  let currentCell = '';
-  let inQuotes = false;
-  let quoteOpenedAtRow = 0;
-  let newlinesSeen = 0;
-
-  for (let i = 0; i < text.length; i += 1) {
-    const ch = text[i];
-    if (inQuotes) {
-      if (ch === '"') {
-        if (text[i + 1] === '"') {
-          currentCell += '"';
-          i += 1;
-        } else {
-          inQuotes = false;
-        }
-      } else {
-        if (ch === '\n') newlinesSeen += 1;
-        currentCell += ch;
-      }
-    } else if (ch === '"' && currentCell === '') {
-      // Only a quote at the very start of a field opens a quoted region. An inch mark inside an
-      // unquoted value (`5" pipe`) used to open one that never closed, swallowing the rest of the
-      // file into that one cell.
-      inQuotes = true;
-      quoteOpenedAtRow = newlinesSeen + 1;
-    } else if (ch === delimiter) {
-      currentRow.push(currentCell.trim());
-      currentCell = '';
-    } else if (ch === '\n') {
-      currentRow.push(currentCell.trim());
-      currentCell = '';
-      commitRow(currentRow);
-      currentRow = [];
-      newlinesSeen += 1;
-    } else {
-      currentCell += ch;
-    }
-  }
-  if (inQuotes) {
-    // The file ended inside a quoted field: a truncated export used to import as a plausible row
-    // with the delimiter swallowed into the cell (IMP-589).
-    throw new Error(
-      `CSV ends inside a quoted field opened on row ${quoteOpenedAtRow}: add the closing quote or remove it.`
-    );
-  }
-  currentRow.push(currentCell.trim());
-  commitRow(currentRow);
-
-  return {
-    headers: headers ?? [],
-    rows,
-  };
+  const { headers, rows } = parseDelimitedTable(input, {
+    maxBytes,
+    maxRows,
+    payloadByteLimitMessage: (limit) => `CSV payload exceeds maximum byte limit (${limit})`,
+    textByteLimitMessage: (limit) => `CSV text exceeds maximum byte limit (${limit})`,
+    rowLimitMessage: (limit) => `CSV table exceeds maximum row limit (${limit})`,
+    eofQuoteMessage: (rowNumber) =>
+      `CSV ends inside a quoted field opened on row ${rowNumber}: add the closing quote or remove it.`,
+    skipPreamble: false,
+    overflowRowPolicy: 'truncate',
+    headerCleaner: (cell) => cell.replace(/[\r\n\t\u0000-\u001f]+/g, ' ').trim().slice(0, 200),
+    cellCleaner: (value) => value.replace(/\u0000/g, '').trim(),
+    textLimitCheck: 'normalized',
+  });
+  return { headers, rows };
 }
 
 /**
