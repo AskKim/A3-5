@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 17:49 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Landed row M1 only of workorder-messy-import-1: one shared weight and name reader in src/domain/importers/sharedImportReaders.ts now serves the CSV, own CSV, JSON and HerdBoss doors. A date or text in Weight is set to 0 and counted with the plain sentence 'N weight value(s) were not numbers and were set to 0.'; a blank name still uses the ear tag and the preview warns 'The file had no name for N animal(s), so the ear tag was used.' Red-first fixture test messyImportWeightAndName.test.ts failed 5/5 on fresh origin/main 1c996e69e before the source change and passed 5/5 after. Native backup readers untouched; rows M2-M6 not touched.
+- Ref: Row M1 only of AskKim/staging plans/workorder-messy-import-1.yaml; base origin/main 1c996e69e; queue branch and merge to follow.
+- Do not repeat: No blockers. Rows M2-M6 remain open; native backup wording in the repo is 'weight(s) were not numbers and was set to 0. Type them again later.' and was not changed.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-21 17:08 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
 
 - Did: CSV dot-date rule durable homes: added decision row 2026-12-21-csv-dot-date-reading to docs/decisions/decisions.json, pointed the human half of docs/agent/state/CSV-DATE-READING-2026-12-21.md at that row, and changed only the blank dot-date import summary sentence to A date the file does not settle is not read. while every other unreadable date keeps Unrecognized birth date format; shared engine check isUnsettledDotDate keeps one rule.

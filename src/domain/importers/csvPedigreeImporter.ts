@@ -36,8 +36,13 @@ import {
   parseBooleanCell,
   parseCurrencyToCents,
   parseDelimitedTable,
-  parseFlexibleWeightToGrams,
 } from '@engine/codecs/archiveAndCsvUtils';
+import {
+  appendImportReadWarnings,
+  createImportReadCounts,
+  readImportAnimalName,
+  readImportWeight,
+} from './sharedImportReaders';
 import { resolveCsvColumnAssignments } from './csvColumnMapper';
 import { isCsvBirthDateInWindow } from './csvDateWindow';
 import type {
@@ -99,19 +104,15 @@ function importJsonPedigreeEntry(
     const parsed = JSON.parse(trimmed);
     const sp = ensureSpecies(undefined, trimmed, entry.baseName);
 
-      // The two sentences the native restore printed for a value it could not read. This reader
-      // used to reset the same value in silence, so one door explained the loss and this one did not.
-      let badWeights = 0;
+      // One shared reader keeps the weight and blank-name rules the same on every import door.
+      const readCounts = createImportReadCounts();
       let badDates = 0;
-      const readWeightGrams = (obj: Record<string, unknown>): number => {
-        const raw = obj.weightGrams ?? obj.weight;
-        const text = raw === undefined || raw === null ? '' : String(raw).trim();
-        if (text && !/\d/.test(text)) badWeights++;
-        return parseFlexibleWeightToGrams(
-          text || undefined,
-          typeof obj.weightUnit === 'string' ? obj.weightUnit : undefined
+      const readWeightGrams = (obj: Record<string, unknown>): number =>
+        readImportWeight(
+          obj.weightGrams ?? obj.weight,
+          typeof obj.weightUnit === 'string' ? obj.weightUnit : undefined,
+          readCounts
         );
-      };
       const readBirthDate = (obj: Record<string, unknown>): string => {
         const text = String(obj.birthDateIso ?? obj.birthDate ?? obj.dob ?? '').trim();
         const iso = normalizeFlexibleDateIso(text);
@@ -144,7 +145,7 @@ function importJsonPedigreeEntry(
         const animal = resolveOrInsertAnimal(
           nodeSpecies,
           {
-            name: rawName || rawTag,
+            name: readImportAnimalName(rawName, rawTag, readCounts),
             tattoo: rawTag,
             variety: sanitizeSingleLineText(obj.variety ?? obj.color ?? '', 100),
             breed: sanitizeSingleLineText(obj.breed ?? '', 100),
@@ -206,9 +207,7 @@ function importJsonPedigreeEntry(
           `JSON file "${entry.baseName}" contained no recognizable animal or pedigree objects.`
         );
       }
-      if (badWeights > 0) {
-        warnings.push(`${badWeights} weight(s) were not numbers and were set to 0. Type them again later.`);
-      }
+      appendImportReadWarnings(warnings, readCounts);
       if (badDates > 0) {
         warnings.push(
           `${badDates} birth date(s) could not be read and were left blank. Fill them in later.`
@@ -345,6 +344,8 @@ function importCsvPedigreeEntryPass1(
     // readable birth date, before they can become animals or parent links. The count is reported
     // in the review and the receipt.
     const dateWindow = options.csvDateWindow ?? null;
+    // One shared reader keeps the weight and blank-name rules the same on every import door.
+    const readCounts = createImportReadCounts();
     // A non-empty Sex cell the reader cannot match is kept as Unknown (like a bad weight or date),
     // but the keeper is told in one sentence per file so it is never a silent guess.
     let unreadableSexValues = 0;
@@ -372,6 +373,12 @@ function importCsvPedigreeEntryPass1(
         return;
       }
       animalsRead++;
+      const animalName = readImportAnimalName(
+        name,
+        tattoo,
+        readCounts,
+        resolution.headersByField.has('name')
+      );
 
       const breed = pickField(row, 'breed');
       const variety = pickField(row, 'variety');
@@ -389,9 +396,11 @@ function importCsvPedigreeEntryPass1(
       // `Weight_Grams` the record stores; reading the rounded display text back would move the
       // weight by a gram or two on every round trip, so the exact column wins when it is there.
       const gramsCell = pickField(row, 'weightGrams');
-      const weightGrams = gramsCell
-        ? parseFlexibleWeightToGrams(gramsCell, 'g')
-        : parseFlexibleWeightToGrams(pickField(row, 'weight'), wtUnit);
+      const weightGrams = readImportWeight(
+        gramsCell || pickField(row, 'weight'),
+        gramsCell ? 'g' : wtUnit,
+        readCounts
+      );
       const regNum = pickField(row, 'registrationNumber');
       const gcNum = pickField(row, 'grandChampionNumber');
       const legs = Math.max(0, Number(pickField(row, 'legsCount')) || 0);
@@ -426,7 +435,7 @@ function importCsvPedigreeEntryPass1(
       const subject = resolveOrInsertAnimal(
         sp.name,
         {
-          name: name || tattoo,
+          name: animalName,
           tattoo,
           variety,
           breed,
@@ -517,6 +526,8 @@ function importCsvPedigreeEntryPass1(
         `In "${entry.baseName}", ${unreadableSexValues} sex value${unreadableSexValues === 1 ? '' : 's'} could not be read and ${was} saved as Unknown. Set sex in Edit.`
       );
     }
+
+    appendImportReadWarnings(warnings, readCounts);
   } catch {
     // Reported via warnings array for malformed table import entry. The sentence is ours, so no
     // parser message, stack or code reaches a keeper.
