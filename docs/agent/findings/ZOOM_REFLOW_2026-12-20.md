@@ -221,13 +221,13 @@ Screenshots for this modal:
 
 Route `/herd/` → `Add Rabbit` → `Keep both` in the sample-data dialog. The earlier container fix stays: `.aad-ov`/`.aad-p` remove the 90vh sheet cap and inner 48 px slot at narrow or short viewports, so the overlay scrolls the whole dialog as a page body. This run adds the `ap` class on the Add animal panel only (so the Show editor that shares `.aad-p` is unchanged) and two scoped rules: at `max-width: 24rem`, `.ap button`, `.ap input` and `.ap select` keep `min-width: 44px; min-height: 44px`; at `max-width: 12rem`, `.ap section` and `.ap details > div` use `padding: 4px`, and the `.aad-date` row uses `padding: 4px`, so nested cards keep 44 px-wide controls inside the 98 px viewport. The 100% layout is unchanged.
 
-Re-walked on fresh `origin/main` `63f8bbbb64` (keeper build base `/`, Cloud Chromium, CDP `Emulation.setDeviceMetricsOverride` with touch on):
+Re-walked on merged `origin/main` `d472e5ab3` (keeper build base `/`, Cloud Chromium, CDP `Emulation.setDeviceMetricsOverride` with touch on):
 
 | Zoom | Panel / body / footer | Controls | `Cancel` / `Save Rabbit` |
 | --- | --- | --- | --- |
 | 100% | panel 374 × 759.6; inner scroll body 581.6 `overflow-y: auto`; footer 372 × 77 | unchanged 100% layout | 74.5 × 44 / 109 × 44, both visible |
-| 200% (195 CSS wide) | panel 179 × 1825.5 at x=8; body visible 177 × 1593.5 `overflow: visible`, footer 177 × 133 below the form | 24 visible controls, 0 clipped, 0 under 44 × 44; with both optional details open 34 controls, 0 clipped, 0 under 44; `scrollWidth` 195 | 74.5 × 44 / 109 × 44, both reachable at the bottom |
-| 400% (98 CSS wide) | panel 82 × 2614.5 at x=8; body visible 80 × 2256.5 `overflow: visible`, footer 80 × 137 below the form | 24 visible controls, 0 clipped, 0 under 44 × 44; with both optional details open 34 controls, 0 clipped, 0 under 44 (notes textarea 54 wide); `scrollWidth` 98 | 64 × 44 / 64 × 48, both reachable at the bottom |
+| 200% (195 CSS wide) | panel 179 × 1773.5 at x=8; body visible 177 × 1541.5 `overflow: visible`, footer 177 × 133 below the form | 24 visible controls, 0 clipped, 0 under 44 × 44; with both optional details open 34 controls, 0 clipped, 0 under 44; `scrollWidth` 195 | 71.2 × 44 / 103.3 × 44, both reachable at the bottom |
+| 400% (98 CSS wide) | panel 82 × 2593.1 at x=8; body visible 80 × 2237.8 `overflow: visible`, footer 80 × 134.3 below the form | 24 visible controls, 0 clipped, 0 under 44 × 44; with both optional details open 34 controls, 0 clipped, 0 under 44 (notes textarea 54 wide); `scrollWidth` 98 | 64 × 44 / 64 × 45.3, both reachable at the bottom |
 
 Native select text limits stay: `Sire (Buck)` and `Dam (Doe)` selected text is cut at 200% and 400%, and `Herd Status` can cut at 400%; text was not shrunk, as agreed. The 14 screenshots in `docs/agent/state/add-animal-zoom-fix-2026-12-20/` were refreshed: `add-animal-390-{100,200,400}.png`, `-{details,parents,bottom}` at each zoom, plus `add-animal-390-400-fields.png` and `add-animal-390-400-notes.png`.
 
