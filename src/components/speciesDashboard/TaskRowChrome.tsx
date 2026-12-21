@@ -170,7 +170,7 @@ export function TaskRowActions({
   onDelete,
 }: TaskRowActionsProps) {
   return (
-                                    <div className="flex items-center gap-2 shrink-0">
+                                    <div className="hub-task-actions flex items-center gap-2 shrink-0">
                                       {onExport && (
                                         <button
                                           type="button"

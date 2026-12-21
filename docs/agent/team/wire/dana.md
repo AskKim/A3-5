@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 13:12 CST — dana
+
+- Did: RELEASE-SWEEP-FRESHNESS-FLAKE-1: flushed stdout before exit in preflight-state.mjs so --require-sweep JSON is not truncated when piped
+- Ref: landed ac0026fad
+- Do not repeat: none
+
 ### 2026-12-21 12:38 CST — dana
 
 - Did: TEST-WEIGHT-DATED-ARMS-CUT-1: re-checked the five free arms against rules, gates, staging plans and state pages. All five are cited, so 0 cut and no code landing: pathScopedTable (rule READING_CYCLE.md:99, state page repeat-questions-2026-12-16.md, gate verify:agent-config), knowledgeBaseLinks (KNOWLEDGE_BASE.md: verify:knowledge-base, rules AGENT_READING_MAP/MEASURING/LANDING, open v4 plans), agentDocLinks (verify:agent-doc-links gate in gates.json/package.json, docs/knowledge in rules and open plan handoff-v4-package-shell-and-gate-split), teamWirePerAuthor (AGENTS.md wire INDEX.md rule, verify:wire and verify:wire-index gates), engineNamePolicy (verify:naming gate imports engineNamePolicy.ts; state pages VERIFY-SCRIPTS-GROUP and spaghetti-w2; also a fixture-only arm). Full suite on c45885756: 885 files, 9785 passed, 1 skipped (9786), 205.40 s. Staging REPORT section 10 and a section 6 line: 66d84ce.
