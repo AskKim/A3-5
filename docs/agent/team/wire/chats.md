@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 02:25 CST — chats (chat: a11y-name-repeat-fixes)
+
+- Did: Cleared repeated accessible names on Home and care log: Week Ahead toggle aria-label drops the Clear status tag, Move species buttons drop title duplicates of aria-label, added focused tests and 390px screenshots; Chromium native date input sub-controls Month Month/Day Day/Year Year/Show date picker Show date picker are browser-owned and left unchanged
+- Ref: Accessible names on Home Week Ahead toggle and species reorder buttons; native date sub-controls are Chromium-owned
+- Do not repeat: Merge Train landing when main is green; native date duplicates wait on Chromium
+- Chat: a11y-name-repeat-fixes
 ### 2026-12-21 02:06 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
 - Did: ERROR-WORDS fix: gave 35 of 36 dead-end keeper messages a plain way out (copy only, no new screen, behaviour or check). Slow-boot notice left as written because a keeper has no action; new error-page count 101 sentences with a way out, 1 dead end. Updated 36 pinned test files, error page and index rows. 390x844 walk reached six changed messages (sample parent, empty file, no-rows sheet, XPEDX importer, XPEDX backup refusal, calendar no-title) with no horizontal scroll and 0 page errors. lint, verify:bundle-budget PASS in both directions (dev preview base /A3-5/ and keeper base / pass; no ceiling change), verify:gates, landing-tree, preflight PASS; App.tsx untouched.
