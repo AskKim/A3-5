@@ -404,6 +404,24 @@ describe('DEF-DEL-INUSE check: delete-counts', () => {
     );
   });
 
+  it('pins what Delete keeps and clears in the confirmation sentence', () => {
+    const usage = countAnimalUsage(usedSireSnapshot(), 's1');
+    render(
+      <DeleteAnimalDialog
+        animalName="Bramble"
+        usage={usage}
+        onKeep={() => undefined}
+        onArchive={() => undefined}
+        onDeleteAnyway={() => undefined}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+    expect(screen.getByRole('alert').textContent).toContain(
+      "Delete clears Bramble's details: its photos, care logs and wool harvests are removed; its weights, notes, cage, breeder, owner, genotype and legs are cleared. A deleted marker stays in Archived with the name, ID, tattoo, birth date, registration number, GC number, breed, colour, sex and parent links, so offspring and breeding rows still link to it. Restore to Active Herd brings the marker back without the cleared details. Open tasks stay in Tasks, marked Archived."
+    );
+  });
+
   it('asks for the keeper’s own backup on the delete step and never mentions an internal one', () => {
     const usage = countAnimalUsage(usedSireSnapshot(), 's1');
     render(
@@ -558,7 +576,7 @@ describe('DEF-DEL-STUB check: delete-stub-not-incomplete', () => {
 });
 
 describe('DEF-DEL-INUSE check: delete-confirm-copy', () => {
-  it('tells the truth: the record moves to Archived and its details are cleared, never permanent', () => {
+  it('tells the truth: details are cleared and a deleted marker stays in Archived, never permanent', () => {
     render(
       <DeleteAnimalDialog
         animalName="Bramble"
@@ -575,9 +593,9 @@ describe('DEF-DEL-INUSE check: delete-confirm-copy', () => {
     const confirm = screen.getByRole('alert').textContent ?? '';
     expect(confirm).not.toMatch(/for good/i);
     expect(confirm).not.toMatch(/permanent/i);
-    expect(confirm).toContain('moves Bramble to Archived');
-    expect(confirm).toContain('clears its details');
-    expect(confirm).toContain('Restore to Active Herd');
+    expect(confirm).toContain("clears Bramble's details");
+    expect(confirm).toContain('A deleted marker stays in Archived');
+    expect(confirm).toContain('Restore to Active Herd brings the marker back without the cleared details');
   });
 
   it('names what the marker keeps and what the delete loses', () => {
@@ -597,8 +615,8 @@ describe('DEF-DEL-INUSE check: delete-confirm-copy', () => {
     const confirm = screen.getByRole('alert').textContent ?? '';
     expect(confirm).toContain('photos');
     expect(confirm).toContain('weights');
-    expect(confirm).toContain('breeding history');
-    expect(confirm).toContain('name, the id and the registration number');
+    expect(confirm).toContain('breeding rows');
+    expect(confirm).toContain('name, ID, tattoo, birth date, registration number, GC number, breed, colour, sex and parent links');
     expect(confirm).toContain('offspring');
     expect(confirm).not.toContain('keep only the name');
   });

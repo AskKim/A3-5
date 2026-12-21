@@ -35,6 +35,12 @@ marker, newest first.
 - Ref: Docs only; no code, tests, gate or budget file changed.
 - Do not repeat: Nothing.
 - Chat: freebuff/8810271dbeaffb28f55537c0
+### 2026-12-20 20:56 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Generic feature-module lifecycle factory in featureModule.interface.ts; six feature modules now call it
+- Ref: portableVault, csvExporter, csvImporter, htmlPrintPackage, icsBuilder, ocrTextPipeline; behavior identical
+- Do not repeat: Nothing waits
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
 
 ### 2026-12-20 20:49 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 

@@ -8,6 +8,7 @@
  * Schema-Agnostic CSV Importer Engine (`@features/csv-importer/csvImporter.ts`).
  */
 
+import { createFeatureModule } from '../featureModule.interface';
 import type { IFeatureModule } from '../featureModule.interface';
 import {
   isSafeHeaderKey,
@@ -364,25 +365,19 @@ export function createCsvImporterFeatureModule<
   TRecord,
   TFieldKey extends string = string
 >(): IFeatureModule<{ schemaId?: string }, { ready: boolean; lastSchemaId?: string }> {
-  let ready = false;
-  let lastSchemaId: string | undefined;
-
-  return {
+  return createFeatureModule<
+    { schemaId?: string },
+    { ready: boolean; lastSchemaId?: string }
+  >({
     metadata: {
       id: 'csv-importer',
       name: 'Schema-Agnostic CSV Importer',
       version: '1.0.0',
       description: 'Reusable delimited table parser, column mapper, and validated batch importer.',
     },
-    async initialize(context) {
-      lastSchemaId = context.config?.schemaId;
-      ready = true;
+    initialState: { lastSchemaId: undefined },
+    applyConfig: (state, config) => {
+      state.lastSchemaId = config?.schemaId;
     },
-    async dispose() {
-      ready = false;
-    },
-    getStateSnapshot() {
-      return { ready, lastSchemaId };
-    },
-  };
+  });
 }
