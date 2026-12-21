@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:29 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 round 3: section 4 rows 12, 13, 16-19 — row 12 pointed at formatPrintPreviewFileError in PrintPreviewModal (features README, printStagePresenters header, knowledge chapter); row 13 added @license header to icsLineFolding.test.ts per src/features/README.md:47 rule; rows 16-19 corrected in utils README and file headers (perfTiming always-on, keeperActionField users, webFileActions export-only, browser swap boundary) and knowledge chapter; R8 section 4 count 4 open; docs/README matched
+- Ref: CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md section 4 rows 12, 13, 16-19
+- Do not repeat: rows 20-23 open
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-21 01:16 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R8 round 2: section 4 rows 9-15 — rows 9, 10, 11 already true on the tip (files left alone); rows 12 and 13 stopped (need a src/features edit); rows 14 and 15 corrected in src/utils/README.md, es2018Shims.ts, googleCalendarClient.ts; docs/knowledge/05-engine-features-app.md:54 updated (hand-written chapter source, not generated; KNOWLEDGE_BASE.md regenerated); R8 section 4 count 10 open; docs/README matched

@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Locks RFC 5545 line folding so long event text is split at 75 octets without
+ * cutting a UTF-8 sequence.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Guards the folded-line shape and UTF-8-safe splitting of `buildGenericIcsCalendar`.
+ */
 import { describe, expect, it } from 'vitest';
 import { utf8StringToBytes } from '@engine/binaryEncoding';
 import { buildGenericIcsCalendar } from '@features/ics-calendar';
