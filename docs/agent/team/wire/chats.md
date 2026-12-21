@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 18:20 CST — chats (chat: freebuff/7b58b49298be6d4a6d5801cc)
+
+- Did: Corrected two dated records with correction notes, docs only. ZOOM_REFLOW_2026-12-20.md: the Pedigree at 390 is not a two-column tree; resolveStackedTreeLayout stacks one generation per row below 640 px (src/components/pedigree/pedigreeTypes.ts:88-92), landed in 4329b1817, and no open-list item for 100% exists. TAP-TARGETS-44-2026-12-20.md: the sweep scope did not include the print dialogs; PreviewToolbar.tsx:92-298 still has min-h-[38px] buttons and its 44 px fix is added as an open item. Start 2026-12-21 00:19 UTC; end 2026-12-21 00:20 UTC.
+- Ref: docs/agent/findings/ZOOM_REFLOW_2026-12-20.md and docs/agent/state/TAP-TARGETS-44-2026-12-20.md, corrections dated 2026-12-21; code untouched.
+- Do not repeat: No code change and no other content on either page corrected; print-preview toolbar 44 px targets stay open for a later work order.
+- Chat: freebuff/7b58b49298be6d4a6d5801cc
+
 ### 2026-12-20 18:07 CST — chats (chat: freebuff-health-reference-findings)
 
 - Did: Fixed the Health Reference species walk findings page to match current main: marked the species-matching defect fixed by commit 160af4516 with tests in src/domain/__tests__/healthReference.test.ts, updated the stale tag and function line references (Cat 413, Cattle 353, Guinea Pig 363, Swine / Pig 343, doesReferenceMatchSpecies 896-908, getHealthWikiLinksForSpecies 916-970), and corrected the after-fix proof commit from 33208b27a to 160af4516.

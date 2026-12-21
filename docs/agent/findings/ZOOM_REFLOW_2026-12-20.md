@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Zoom reflow look, 2026-12-20: Pedigree, Add animal, Shows and Reports at 200% and 400%
 
-**Last-Edited Timestamp:** 2026-12-20
+**Last-Edited Timestamp:** 2026-12-21
 **Job:** seventh job on form controls at 390 wide and 200% / 400% browser zoom: `Species` and filter selects, date inputs, search boxes and page-card controls on the finding page's four screens. Earlier jobs in the same finding fixed the app header and bottom nav, ancestor cards, report list rows, the Add animal dialog container and show card actions.
 **Base:** fresh `origin/main` `a7053e2db` (fetched from `AskKim/A3-5`; branch `freebuff/bef8eb512895b3440fb924a3`). After merging newer `origin/main` `fa43472a9` and `cc6ec31d0` (which grew the precache and removed tests), the seventh job's tree is measured after its CSS trim at dev-preview precache `5,075,956 B` of `5,075,968 B` (base `/A3-5/`), leaving `12 B` headroom; the keeper direction (base `/`) is also under its ceiling. No ceiling, budget file, prompt, scorecard or deploy file changed.
 **Build walked:** `npm run build:audit` from this tree (`dist/` base `/`), with Shows and Reports enabled through the browser-local override `pedigree.dev.moduleStatusOverrides.v1` because the keeper build hides those two modules (`src/app/moduleHiderIds.ts`).
@@ -62,6 +62,8 @@ Route `/pedigree/`, default subject `Cinnamon Hollow Ember (NZR-104) — Doe`, 4
 | 400% | `Dim Unique` | 48 × 44 | fixed: fits at 48 × 44 px; no clipping. |
 | 400% | `♀ Copper Creek Crimson Clover (NZR-202)` offspring chip | 44 × 128 | fixed: wraps inside 44 × 128 px; no clipping. |
 | 400% | Ancestor cards, branch buttons, subject card, header, bottom nav | earlier fixes | unchanged from the sixth-job rows; all readable and ≥44 × 44 px. |
+
+**Correction (2026-12-21).** The 100% row above and the `pedigree-390-100.png` caption say the Pedigree layout at 100% is unchanged. That holds only for the seventh job's `.pbtn`/`.ped-k`/`.ass` rules, which stop at 384 px. The tree at 390 is not a two-column tree: `resolveStackedTreeLayout` stacks one generation per row below 640 px (`src/components/pedigree/pedigreeTypes.ts:88-92`), landed in commit `4329b1817`, and 390 px runs that stacked layout. This page has no open-list item for the 100% tree, so nothing is dropped from an open list.
 
 At 200% and 400% the page scroll widths are 195 and 98 (`documentElement.scrollWidth` equals viewport); page heights are 4235 and 7055 px.
 
