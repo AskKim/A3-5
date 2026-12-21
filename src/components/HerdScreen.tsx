@@ -987,6 +987,9 @@ export function HerdScreen({
     estimateSize: 80,
     overscan: isConstrainedDevice ? 3 : 8,
     initialFallbackCount: isConstrainedDevice ? 20 : HERD_PAGE_SIZE,
+    // The whole page is the single scroll: the list grows to its full height and windows rows
+    // against the viewport, so a phone drag never scrolls a nested box under the bottom bar.
+    scrollTarget: 'window',
     resetKey: `${speciesProfile.name}::${statusFilter}::${filterKey}::${sortBy}::${query}::${carrierFilterMode}::${carrierTraitQuery}::${breedFilter}`,
   });
 
@@ -1308,7 +1311,7 @@ export function HerdScreen({
     typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
 
   return (
-    <div className="space-y-0.5 sm:space-y-5 max-sm:-mt-[18px] max-sm:flex max-sm:flex-col max-sm:gap-0.5 max-sm:space-y-0">
+    <div className="space-y-0.5 sm:space-y-5 max-sm:-mt-[15px] max-sm:flex max-sm:flex-col max-sm:gap-2 max-sm:space-y-0">
       {/* Dedicated Single Animal Profile View */}
       {activeAnimal ? (
         <AnimalProfileView
@@ -1404,7 +1407,7 @@ export function HerdScreen({
       ) : (
         /* Species-Isolated Herd List View with Multi-Select */
         <>
-          <div className="max-sm:contents flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-0.5 lg:gap-3">
+          <div className="max-sm:contents flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-2 lg:gap-3">
             <div className="max-sm:order-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-[220px]">
               {/* The desktop row has free space beside this field, so it grows there; the
                   placeholder itself stays short enough for the 356 px phone field. */}
@@ -1438,7 +1441,7 @@ export function HerdScreen({
               </div>
             </div>
 
-            <div className="max-sm:order-2 max-sm:gap-y-0.5 max-sm:p-0 w-full lg:order-3 flex flex-wrap items-center gap-1 p-0.5 sm:p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+            <div className="max-sm:order-2 max-sm:gap-2 max-sm:p-0 w-full lg:order-3 flex flex-wrap items-center gap-2 p-0.5 sm:p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
                 <label htmlFor="herd-status-select" className="sr-only">
                   Herd status
                 </label>
@@ -1528,8 +1531,8 @@ export function HerdScreen({
 
             {/* Phone: sort/view controls sit above the list (order 3) alongside Add so keepers
                 do not scroll past the whole herd to sort or group by breed. */}
-            <div className="max-sm:contents lg:order-2 flex flex-wrap items-center gap-1 sm:gap-2 max-w-full">
-              <div className="max-sm:order-3 flex flex-wrap items-center gap-1 sm:contents sm:gap-2 max-w-full">
+            <div className="max-sm:contents lg:order-2 flex flex-wrap items-center gap-2 max-w-full">
+              <div className="max-sm:order-3 flex flex-wrap items-center gap-2 sm:contents max-w-full">
               <label htmlFor="herd-sort-select" className="sr-only">
                 Sort Herd Records
               </label>

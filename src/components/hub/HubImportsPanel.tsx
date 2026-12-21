@@ -335,9 +335,9 @@ export function HubImportsPanel({
           <p className="text-xs text-[var(--workspace-muted)]">
             Inspect and restore native <span className="font-mono">.JSON</span>,{' '}
             <span className="font-mono">.ZIP</span> (Complete Backup or Photos Folder Backup), or raw{' '}
-            <span className="font-mono">.SQLITE</span> backups. Import the app’s own Herd
-            (<span className="font-mono">.CSV</span>) here; other programs’ spreadsheets
-            go in 2B below.
+            <span className="font-mono">.SQLITE</span> backups. Import the 41-column Herd
+            (<span className="font-mono">.CSV</span>) this app writes in 01 · System Backup
+            here. The 15-column starter template and other programs’ spreadsheets go in 2B below.
           </p>
         </div>
 
@@ -529,10 +529,12 @@ export function HubImportsPanel({
 
         {csvImportEnabled && (
           <p className={HUB_CLASS_5}>
-            <strong>Import Herd (.CSV)</strong> reads the Herd (.CSV) this app
+            <strong>Import Herd (.CSV)</strong> reads only the 41-column Herd (.CSV) this app
             writes in <strong>01 · System Backup</strong>. It opens in the review panel below before
             anything is written. Kintracs, ZooEasy, Hutch, Everbreed, CattleMax and other
-            programs’ spreadsheets stay in <strong>2B</strong> below.
+            programs’ spreadsheets stay in <strong>2B</strong> below. The 15-column{' '}
+            <strong>Download Starter CSV Template</strong> file goes in <strong>2B</strong> below,
+            not here.
           </p>
         )}
 
