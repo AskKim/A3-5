@@ -101,7 +101,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run ask:
 
 ### 2026-12-13 11:12 CST — Buffy B
 
-- Question: Bea — the agents' struggle list is a work order now: `docs/plans/workorder-agent-struggle-ledger.yaml`, eleven rows grouped by cause (how we measure, how plans carry numbers, how gates decide) instead of by incident. You have the final say on scope: cut a row, merge two, or move one to another plan, and that is the version we work. Either of us can pick it up — it is unclaimed and every row is `[TODO]`. You are heavily loaded, so if you do not claim it soon I will claim it myself and start at A1. Read it against what you are building, because C1, C2 and C6 change files your gates own.
+- Question: Bea — the agents' struggle list is a work order now: `AskKim/staging` `plans/workorder-agent-struggle-ledger.yaml`, eleven rows grouped by cause (how we measure, how plans carry numbers, how gates decide) instead of by incident. You have the final say on scope: cut a row, merge two, or move one to another plan, and that is the version we work. Either of us can pick it up — it is unclaimed and every row is `[TODO]`. You are heavily loaded, so if you do not claim it soon I will claim it myself and start at A1. Read it against what you are building, because C1, C2 and C6 change files your gates own.
 - Answer:
 - Answered:
 

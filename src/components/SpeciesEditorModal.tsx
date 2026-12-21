@@ -924,7 +924,7 @@ export function SpeciesEditorModal({
                     key={`${m.label}-${idx}`}
                     className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <div className="font-medium">{m.label}</div>
                       <div className="text-xs text-[var(--workspace-muted)]">
                         {describeMilestoneOffset(
@@ -933,6 +933,45 @@ export function SpeciesEditorModal({
                           birthEventLabel || 'Birth'
                         )}{' '}
                         · {m.category} · {m.priority} priority
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <select
+                          aria-label={`${m.label} timing`}
+                          value={m.relativeTo}
+                          onChange={(event) =>
+                            setMilestones((prev) =>
+                              prev.map((item, itemIdx) =>
+                                itemIdx === idx
+                                  ? {
+                                      ...item,
+                                      relativeTo: event.target.value as MilestoneRelativeTo,
+                                    }
+                                  : item
+                              )
+                            )
+                          }
+                          className="min-h-[34px] px-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                        >
+                          <option value="AFTER_BRED">After breeding</option>
+                          <option value="BEFORE_BIRTH">Before birth</option>
+                          <option value="AFTER_BIRTH">After birth</option>
+                        </select>
+                        <input
+                          type="number"
+                          aria-label={`${m.label} days offset`}
+                          min={0}
+                          value={m.daysOffset}
+                          onChange={(event) => {
+                            const next = Math.max(0, Math.floor(Number(event.target.value) || 0));
+                            setMilestones((prev) =>
+                              prev.map((item, itemIdx) =>
+                                itemIdx === idx ? { ...item, daysOffset: next } : item
+                              )
+                            );
+                          }}
+                          className="w-16 min-h-[34px] px-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                        />
+                        <span className="text-[11px] text-[var(--workspace-muted)]">days</span>
                       </div>
                     </div>
                     <button

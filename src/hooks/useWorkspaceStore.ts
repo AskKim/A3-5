@@ -1051,6 +1051,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     rescheduleTask,
     applySmartTaskEscalations,
     deleteTask,
+    deleteTasks,
   } = useTaskCalendarActions({
     ...sliceCorePorts,
     entityCrudPorts,
@@ -1554,6 +1555,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     rescheduleTask,
     applySmartTaskEscalations,
     deleteTask,
+    deleteTasks,
     addCareLog,
     updateCareLog,
     commitBenchEntry,

@@ -30,6 +30,7 @@ function renderScreen(
     tasks?: WorkspaceTask[];
     snapshot?: WorkspaceSnapshot;
     onDeleteTask?: (taskId: string) => Promise<void> | void;
+    onDeleteTasks?: (taskIds: string[]) => Promise<void> | void;
     onSaveTask?: (draft: unknown) => Promise<boolean>;
     onToggleTaskCompleted?: (task: WorkspaceTask) => Promise<boolean> | boolean;
   } = {}
@@ -39,12 +40,14 @@ function renderScreen(
     ? activeDataFrom(snapshot, undefined, { tasks: overrides.tasks })
     : activeDataFrom(snapshot);
   const onDeleteTask = vi.fn(overrides.onDeleteTask ?? (() => undefined));
+  const onDeleteTasks = vi.fn(overrides.onDeleteTasks ?? (() => undefined));
   const handlers = {
     onBackToHub: vi.fn(),
     onOpenAnimal: vi.fn(),
     onSaveTask: vi.fn(overrides.onSaveTask ?? (async () => true)),
     onToggleTaskCompleted: vi.fn(overrides.onToggleTaskCompleted ?? (() => true)),
     onDeleteTask,
+    onDeleteTasks,
   };
   render(<TasksScreen activeData={activeData} settings={makeSettings()} {...handlers} />);
   return { activeData, ...handlers };
@@ -258,7 +261,7 @@ describe('Tasks screen', () => {
     const dueToday = task({ id: 'due-today', title: 'Feed today', dueDateIso: today });
     const future = task({ id: 'future', title: 'Future chore', dueDateIso: '2099-01-01' });
     const noDate = task({ id: 'nodate', title: 'No date chore', dueDateIso: '' });
-    const { onDeleteTask } = renderScreen({
+    const { onDeleteTask, onDeleteTasks } = renderScreen({
       tasks: [overdueA, overdueB, doneOld, dueToday, future, noDate],
     });
 
@@ -274,41 +277,50 @@ describe('Tasks screen', () => {
       within(confirm).queryByText(/Old done chore|Feed today|Future chore|No date chore/)
     ).toBeNull();
 
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Keep tasks' }));
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Cancel' }));
     expect(onDeleteTask).not.toHaveBeenCalled();
+    expect(onDeleteTasks).not.toHaveBeenCalled();
     expect(screen.queryByRole('group', { name: 'Confirm clear outdated and overdue tasks' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear outdated and overdue tasks' }));
     fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
     await screen.findByText('Cleared 2 overdue tasks.');
-    expect(onDeleteTask.mock.calls.map((call) => call[0]).sort()).toEqual([
+    expect(onDeleteTasks).toHaveBeenCalledTimes(1);
+    expect((onDeleteTasks.mock.calls[0]?.[0] as string[]).slice().sort()).toEqual([
       'overdue-a',
       'overdue-b',
     ]);
+    expect(onDeleteTask).not.toHaveBeenCalled();
   });
 
-  it('waits for each overdue delete before it reports the clear, and reports a failed delete', async () => {
+  it('waits for the one bulk clear before it reports, and reports a failed clear', async () => {
     const overdueA = task({ id: 'overdue-a', title: 'Order feed', dueDateIso: '2020-01-01' });
     const overdueB = task({ id: 'overdue-b', title: 'Fix hutch', dueDateIso: '2020-01-02' });
-    let releaseFirst: () => void = () => {};
-    const onDeleteTask = vi
-      .fn()
-      .mockImplementationOnce(
-        () =>
-          new Promise<void>((resolve) => {
-            releaseFirst = resolve;
-          })
-      )
-      .mockRejectedValueOnce(new Error('delete failed'));
-    renderScreen({ tasks: [overdueA, overdueB], onDeleteTask });
+    let release: () => void = () => {};
+    const onDeleteTasks = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        })
+    );
+    renderScreen({ tasks: [overdueA, overdueB], onDeleteTasks });
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear outdated and overdue tasks' }));
     fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
-    expect(onDeleteTask).toHaveBeenCalledTimes(1);
+    expect(onDeleteTasks).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/Cleared/)).toBeNull();
-    releaseFirst();
+    release();
+    await screen.findByText('Cleared 2 overdue tasks.');
+    cleanup();
+
+    const failed = vi.fn(async () => {
+      throw new Error('delete failed');
+    });
+    renderScreen({ tasks: [overdueA, overdueB], onDeleteTasks: failed });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear outdated and overdue tasks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
     await screen.findByText('Could not clear all overdue tasks. Try again.');
-    expect(onDeleteTask).toHaveBeenCalledTimes(2);
+    expect(failed).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/Cleared/)).toBeNull();
   });
 

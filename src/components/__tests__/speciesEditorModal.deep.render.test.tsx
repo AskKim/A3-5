@@ -200,6 +200,15 @@ describe('SpeciesEditorModal creation', () => {
     expect(screen.getAllByText('Candling Eggs').length).toBeGreaterThan(0);
     expect(screen.getByText(/Palpation · Low priority/)).toBeTruthy();
 
+    fireEvent.change(screen.getByLabelText('Candling Eggs days offset'), { target: { value: '9' } });
+    fireEvent.change(screen.getByLabelText('Candling Eggs timing'), {
+      target: { value: 'BEFORE_BIRTH' },
+    });
+    expect((screen.getByLabelText('Candling Eggs days offset') as HTMLInputElement).value).toBe('9');
+    expect((screen.getByLabelText('Candling Eggs timing') as HTMLSelectElement).value).toBe(
+      'BEFORE_BIRTH'
+    );
+
     fireEvent.click(screen.getByRole('button', { name: 'Remove Candling Eggs' }));
     expect(screen.getByText(/Custom Master Task List Milestone Dates \(3\)/)).toBeTruthy();
     expect(screen.queryByText('Candling Eggs')).toBeNull();

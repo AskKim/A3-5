@@ -47,7 +47,7 @@ import { validateUploadFileSize } from '../domain/inputSanitization';
 import { formatIsoDateForDisplay } from '../domain/models';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { SyncFileHandleLike } from '../app/ports/localSyncChannels';
-import { useConnectivityStatus } from '../app/ports/storageProtection';
+import { MANUAL_OFFLINE_LINK_MESSAGE, useConnectivityStatus } from '../app/ports/storageProtection';
 import {
   addCustomPreferredWikiSource,
   addCustomRestrictedWikiSource,
@@ -263,6 +263,10 @@ export function HealthReferencePanel({
 
   const handleOpenWiki = (ref: HealthWikiReference) => {
     setPanelError(null);
+    if (!isOnline) {
+      setPanelError(MANUAL_OFFLINE_LINK_MESSAGE);
+      return;
+    }
     const matchedRestriction = findMatchingRestrictedWikiSource(ref, restrictedSources);
     if (matchedRestriction) {
       setPanelError(
