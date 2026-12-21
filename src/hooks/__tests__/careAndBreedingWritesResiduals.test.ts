@@ -925,7 +925,7 @@ describe('reservation sale residuals', () => {
 });
 
 function alertDeps(snapshot: WorkspaceSnapshot | null) {
-  const updateSettingsInternal = vi.fn(async () => {});
+  const updateSettingsInternal = vi.fn(async () => true);
   const notify = vi.fn();
   const deps: AlertDismissalDeps = {
     enqueueStoreMutation: async (task) => task(),

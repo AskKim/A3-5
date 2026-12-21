@@ -60,7 +60,7 @@ export interface SpeciesProfileWriteDeps {
   updateSettingsInternal: (
     patch: Partial<WorkspaceSettings>,
     options?: { silent?: boolean }
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   activeSpeciesName: string;
   setActiveSpeciesName: (name: string) => void;
   /** Narrow on purpose: the route union lives on the store, and importing it here would be a cycle. */

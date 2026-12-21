@@ -39,7 +39,7 @@ function createDeps(profiles: SpeciesProfile[]) {
   const savedBatches: SpeciesProfile[][] = [];
   const reloadFromAdapter = vi.fn(async () => {});
   const reportPersistenceFailure = vi.fn();
-  const updateSettingsInternal = vi.fn(async () => {});
+  const updateSettingsInternal = vi.fn(async () => true);
   const deps: SpeciesOrderingDeps = {
     enqueueStoreMutation: async (task) => task(),
     snapshotRef: { current: snapshot },

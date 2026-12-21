@@ -314,7 +314,7 @@ describe('hook wrappers the earlier suites never called', () => {
   it('records an export and snoozes through useBackupReminderActions', async () => {
     const setLocalLastBackupMeta = vi.fn();
     const setLocalSnoozedUntilMs = vi.fn();
-    const updateSettingsInternal = vi.fn(async () => {});
+    const updateSettingsInternal = vi.fn(async () => true);
     const snapshot = snapshotWith([]);
     const deps: BackupReminderActionDeps = {
       enqueueStoreMutation: async (task) => task(),

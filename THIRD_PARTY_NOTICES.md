@@ -54,6 +54,7 @@ Each component remains under its own licence; nothing here relicenses it.
 | @tailwindcss/oxide-wasm32-wasi | 4.3.5 | MIT |
 | @tailwindcss/oxide-win32-arm64-msvc | 4.3.5 | MIT |
 | @tailwindcss/oxide-win32-x64-msvc | 4.3.5 | MIT |
+| @sqlite.org/sqlite-wasm | >=3.54 | Apache-2.0 |
 | @tailwindcss/vite | 4.3.5 | MIT |
 | @tybys/wasm-util | 0.10.3 | MIT |
 | @vitejs/plugin-react | 6.3.0 | MIT |
@@ -117,6 +118,7 @@ Each component remains under its own licence; nothing here relicenses it.
 ## Non-NPM Runtime Assets
 
 - **sql.js** (MIT) ships the SQLite WebAssembly build the app uses for its local database.
+- **@sqlite.org/sqlite-wasm** (Apache-2.0) ships the SQLite WebAssembly build used by the OPFS SAH-pool driver.
 - **tesseract.js-core** (Apache-2.0) ships the OCR worker and WebAssembly assets, loaded only when
   the user runs text recognition on an image.
 - **lucide-react** (ISC) provides the bundled SVG icon set.

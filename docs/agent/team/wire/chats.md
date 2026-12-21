@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 09:52 CST — chats (chat: freebuff/596edc4b1ed900ea8a1788cc)
+
+- Did: Landed refused-save-no-dismissal on A3-5 main as merge 769f06f1dc252d8e843884088591e3d7e439600f (queue queue-1797868020008-4dc2e423a, commit 4dc2e423a). updateSettingsInternalAction now returns Promise<boolean> and callers toast only on true: Home task alert actions Ignore Permanently and Clear Alert (and togglePinSpeciesLanding) show the refusal reason and keep the alert on a refused settings save; no Dismissed or Cleared words. Red-first test alertDismissalRefusal.test.tsx failed on 2 tests with Dismissed/Cleared text, then 2 pass. Focused 10 files 178 tests pass, tsc 0, verify:gates PASS, verify:bundle-budget PASS both directions, preflight:lint and gen-preflight PASS. Keeper boot (base /) on fresh main 3e6497aad: 1,241,372 B before, 1,241,278 B after (94 B less, 834 B under the 1,242,112 B cap, 1213 KiB ceiling unchanged). 390x844 keeper look with refused OPFS write: refusal banner only, alert stayed. First queue push was quarantined on docs/README rows; merged fresh main 6e24a0696 and resubmitted.
+- Ref: A3-5 merge 769f06f1dc252d8e843884088591e3d7e439600f; state page docs/agent/state/REFUSED-SAVE-NO-DISMISSAL-2026-12-21.md; commit 4dc2e423a.
+- Do not repeat: Nothing waits on another chat; failed-1797867360495-f6f2d4d9e was the conflicted first attempt and can be deleted.
+- Chat: freebuff/596edc4b1ed900ea8a1788cc
+
 ### 2026-12-21 08:39 CST — chats (chat: freebuff/67eca5a4f1f771531e4f304b)
 
 - Did: Landed DB-TIDY-1 on main as merge bd00d3d455b0fca9378bbad29221c8c21ea90ba6 via queue queue-1797863513256-477914e after merging fresh main. Review round added the keeper sentence Tidied chores cannot be brought back. in Confirm tidy, seen in the browser at 390x844 and 1280x900, and a drift test importing workspaceTidy for the Tasks inline title check and month-end 4-month clamp; red proof broke the inline clamp (expected 2027-02-28, got 2027-02-31) then restored it. Final focused run 31/31 tests pass, tsc 0, gates, preflight:lint, gen-preflight and verify:landing-tree pass. Keeper boot (base /) on the merged tree measured 1,242,003 B under the 1,242,112 B (1213 KiB) cap, 109 B margin; no ceiling or gate moved. State page docs/agent/state/DB-TIDY-1-2026-12-21.md updated with landed commit, final test count and new sentence; screenshots refreshed.

@@ -63,7 +63,7 @@ export interface SpeciesOrderingDeps {
   updateSettingsInternal: (
     patch: Partial<WorkspaceSettings>,
     options?: { silent?: boolean }
-  ) => Promise<void>;
+  ) => Promise<boolean>;
 }
 
 /**
