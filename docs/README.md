@@ -229,7 +229,7 @@ one deletes a rule's explanation.
 - [`calendar-import-bred-due-2026-12-17.md`](./app/admin/calendar-import-bred-due-2026-12-17.md) — Defect CAL-BRED-DUE-1: Kim’s real calendar title shapes (dam-first `Bred`/`Due`, old-style `Dam - Bred (Sire)`, `Dam bred (Sire)`, inside-bracket sire, date- and note-prefixed titles), Bred + Due dedupe, one-per-batch animal creation, `?` parent skip, Tasks screen Clear overdue tasks with counted named confirmation, Task List Spreadsheet CSV export, browser walk numbers and CSV checks.
 - [`MODULE_KEEP_OFF.md`](./agent/state/MODULE_KEEP_OFF.md) — The keep-off list: the modules that may not quietly come back, the ruling or unproven claim behind each, and defect KOFF-1 with the check that proves it (`npm run verify:keep-off`, in the normal gates).
 - [`REMAINING_WORK.md`](./agent/state/REMAINING_WORK.md) — signpost: plans, work orders and handoffs live in `AskKim/staging` `plans/`; an open plan is claimed on the wire.
-- [`V3_TAG.md`](./agent/V3_TAG.md) — what the V3 tag means now: Kim's 2026-12-14 gate (a friend imports their own herd through CSV, uses the app a day without a dead end, gets data out and in whole; CSV in and out fully at V3), the Evans and Everbreed importers after V3 and before V4, Admin/Developer durability and Back Up Now, the device bar and the 2026-12-19 firm offline-fix tag block with Kim's one phone check not yet done, the testing to the end, and what is already proved and what is not.
+- [`V3_TAG.md`](./agent/V3_TAG.md) — what the V3 tag means now: Kim's 2026-12-14 gate (a friend imports their own herd through CSV, uses the app a day without a dead end, gets data out and in whole; CSV in and out fully at V3), the Evans and Everbreed importers after V3 and before V4, Admin/Developer durability and Back Up Now, the device bar and the 2026-12-19 firm offline-fix tag block with Kim's one phone check not yet done, the testing to the end, and what is already proved and what is not. The tag is cut and published 2026-12-21 on `AskKim/Pedigree` `release` at `baadeb2`; rows that waited for it can start.
 
 
 
@@ -237,7 +237,7 @@ one deletes a rule's explanation.
 
 - [`AGENT_READING_MAP.md`](./agent/rules/AGENT_READING_MAP.md) — What an assistant should read on a coding task, in what order, what to skip, and where each rule lives.
 - [`AI_STUDIO_FAST_BOOT.md`](./agent/rules/AI_STUDIO_FAST_BOOT.md) — the AI Studio import fast-boot facts and the three-line boot reply, moved out of `AGENTS.md` §0.
-- [`ALPHA_3_RELEASE_READINESS.md`](./agent/rules/ALPHA_3_RELEASE_READINESS.md) — what `main` says about alpha.3, what the release gate still refuses, the dispatch commands and the after-checks.
+- [`ALPHA_3_RELEASE_READINESS.md`](./agent/rules/ALPHA_3_RELEASE_READINESS.md) — what `main` said about alpha.3, the dated release-gate record, the dispatch commands and the after-checks; `v0.1.0-alpha.3` was tagged and published 2026-12-21.
 - [`ARCHITECTURE_PASS.md`](./agent/rules/ARCHITECTURE_PASS.md) — the merged architecture-pass page: the routine (layer order, finding bar, record and proof shape) and pass 1 as its first dated record.
 - [`BROWSER_EVIDENCE.md`](./agent/rules/BROWSER_EVIDENCE.md) — the merged browser page: the rootless browser-library recipe, how to drive a real screen in the chat browser, and the observed click-through run.
 - [`COVERAGE.md`](./agent/rules/COVERAGE.md) — the merged coverage page: the dark lines closed by tests and the ones unreachable by design, plus the measured 2026-12-10 post-split baseline on both sides of the engine split.
@@ -397,7 +397,7 @@ permissions the page talks about, and where each list lives). They point at
 
 [`AGENT_EXPECTATIONS.md`](../src/app/adminDocs/AGENT_EXPECTATIONS.md) is the one-page how-to for picking up work —
 where the queue is, how to claim an order and read its heartbeat, the four commands in order, landing on
-`main` and looking at the changed screen, which repo is live, and what needs the owner (the V3 pin and the
+`main` and looking at the changed screen, which repo is live, and what needs the owner (the release pin and the
 `[OWNER]` rows) — plus the two rules every agent here is held to: verification is reported as one line, and
 pushback is expected rather than tolerated. The binding text is in `../prompts/master_system_prompt.md` §1 and `../AGENTS.md` §1, pinned
 by `PRM-015` and `PRM-016`; the Admin screen shows this page in a modal, so it ships with the Admin

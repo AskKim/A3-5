@@ -2,7 +2,7 @@
 
 <!-- GENERATED FILE: do not edit by hand. The prose lives in docs/knowledge/*.md and the facts are read from the tree. Regenerate with `npm run knowledge:write`; `npm run verify:knowledge-base` fails when this file is stale. -->
 
-This is the single map of the repository at version `0.1.0-alpha.3`: what the product is, how every layer works, which dependencies it carries, how the offline build and the native shells are produced, which invariants the gates defend, and which bugs taught those lessons. It is written for two readers at once — a person new to the project and an assistant about to change it — and every chapter therefore opens with a plain-English half before the technical half.
+This is the single map of the repository at version `0.1.0-alpha.4`: what the product is, how every layer works, which dependencies it carries, how the offline build and the native shells are produced, which invariants the gates defend, and which bugs taught those lessons. It is written for two readers at once — a person new to the project and an assistant about to change it — and every chapter therefore opens with a plain-English half before the technical half.
 
 Read it top to bottom once; afterwards use the table of contents and the generated tables as the index. Nothing here replaces the binding rule files (`AGENTS.md`, `prompts/master_system_prompt.md`, `GEMINI.md`), the folder READMEs, `MODULES.md` (every source file, classified) or `docs/decisions/decisions.json` (every settled decision). It is the explanation those documents assume you already have.
 
@@ -113,15 +113,15 @@ memo, journal, judge, importExport, settings, development, prompts, suggestions,
 Each species owns its data; animals, breedings, tasks, cages, care logs and shows all carry a
 `species` field and the store narrows to the active one.
 
-**Version and release identity.** `package.json` `version` is `0.1.0-alpha.3`; `public/version.json`
-carries `appVersion` 0.1.0-alpha.3, `schemaVersion` 6 and `minDirectUpgradeSchema` 4; `upgradeGate.ts`
+**Version and release identity.** `package.json` `version` is `0.1.0-alpha.4`; `public/version.json`
+carries `appVersion` 0.1.0-alpha.4, `schemaVersion` 6 and `minDirectUpgradeSchema` 4; `upgradeGate.ts`
 holds `CURRENT_APP_VERSION`, and the Android `versionName` must match. `verify:versions` fails on any
 drift, and `public/status.json` / `version.json` are fetched uncached so a stale cached shell cannot
 claim to be current.
 
 **Repository footprint (generated).**
 
-- **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
+- **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 763 TypeScript/TSX/CSS files, 263,425 lines.
 - **Tests:** 860 test files, 261,904 lines, run by Vitest.
 - **Module split:** 763 non-test modules — 89 reusable framework modules (engine, features, reusable utils) and 674 content-specific modules.

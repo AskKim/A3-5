@@ -488,7 +488,7 @@ describe('Alpha 3 Modular Boundary & Integration Verification', () => {
   });
 
   it('wires @app schemas, CSV export/import, ZIP vault backup/restore, document print, calendar ICS, and pedigree OCR end-to-end', async () => {
-    expect(PEDIGREE_APP_CONFIG.metadata.appVersion).toBe('0.1.0-alpha.3');
+    expect(PEDIGREE_APP_CONFIG.metadata.appVersion).toBe('0.1.0-alpha.4');
     expect(LIGHT_APP_CONFIG).toEqual(PEDIGREE_APP_CONFIG);
     expect(PEDIGREE_APP_CONFIG.features.map((f) => f.featureId)).toEqual(
       expect.arrayContaining([

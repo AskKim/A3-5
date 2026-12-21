@@ -12,8 +12,8 @@ because there is no server.
 
 | Version | Supported |
 | --- | --- |
-| `0.1.0-alpha.3` (current development line) | ✅ fixes land on `main` |
-| `0.1.0-alpha.2` and older | ❌ superseded; upgrade before reporting |
+| `0.1.0-alpha.4` (current development line) | ✅ fixes land on `main` |
+| `0.1.0-alpha.3` and older | ❌ superseded; upgrade before reporting |
 
 The web app (`src/`), the Android wrapper (`android-wrapper/`) and the GitHub workflows are in scope.
 The live site is served from a protected branch; a fix reaches it only when the owner republishes.

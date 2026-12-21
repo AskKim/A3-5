@@ -91,7 +91,7 @@ rewritten; a newer report is a new page.
 | [`MODULE_KEEP_OFF.md`](./state/MODULE_KEEP_OFF.md) | The keep-off module list with the ruling behind each and the `verify:keep-off` check. |
 | [`REMAINING_WORK.md`](./state/REMAINING_WORK.md) | Signpost: plans live in `AskKim/staging` `plans/`; an open plan is claimed on the wire. |
 | [`repeat-questions-2026-12-16.md`](./state/repeat-questions-2026-12-16.md) | Ten repeat questions with answer links; nine needed only a pointer, one added a measuring note. |
-| [`V3_TAG.md`](./V3_TAG.md) | What the V3 tag means: gate, importers, durability, offline-fix block and the open phone check. |
+| [`V3_TAG.md`](./V3_TAG.md) | What the V3 tag meant: gate, importers, durability, offline-fix block and the dated phone-check record. The tag is cut and published 2026-12-21 at `baadeb2`. |
 | [`AskKim/staging/plans/job-13-qr-handoff-2026-12-16.md`](https://github.com/AskKim/staging/blob/main/plans/job-13-qr-handoff-2026-12-16.md) | Moved to the staging plans home; QR images stay in A3-5. |
 | [`READING_CYCLE.md`](./rules/READING_CYCLE.md) | Reading cycle: pointer passes over eight groups in four days, the warm pointer sheet and the slot rule. |
 

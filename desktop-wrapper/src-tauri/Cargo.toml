@@ -1,6 +1,6 @@
 [package]
 name = "pedigree-desktop"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 description = "Thin Tauri v2 Windows shell for The Free Pedigree Project"
 edition = "2021"
 license = "AGPL-3.0-or-later"

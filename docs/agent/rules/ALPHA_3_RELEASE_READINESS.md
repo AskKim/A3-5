@@ -5,15 +5,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Alpha 3, the V3 tag and `v0.1.0-alpha.3` are one release and one gate.
+Alpha 3, the V3 tag and `v0.1.0-alpha.3` were one release and one gate. The tag `v0.1.0-alpha.3` is
+cut and published on 2026-12-21, on `AskKim/Pedigree` `release` at `baadeb2` (pre-release published
+01:27 CST with the PWA zip, APKs and Windows installers), and the rows that waited for it can start.
 
-The code is green. The V3 gate is Kim's gate in the live row
+The code was green. The V3 gate was Kim's gate in the live row
 `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`: CSV import works fully, a friend imports their own
 herd through the CSV path, uses the app for a day without a dead end, and gets their data out and in
 whole. CSV in and CSV out work fully at V3; Evans and Everbreed are after V3 and before V4. Offline
-handling fixes are a firm tag block, and Kim's one phone check over them and the OAuth callback row has
-not happened yet. The phone bar is not met on this record: the 2026-12-13 data-loss and database
-failures are not proved gone on both phones, and the tag call stays Kim's. See [`V3_TAG.md`](../V3_TAG.md).
+handling fixes were a firm tag block; the dated record in [`V3_TAG.md`](../V3_TAG.md) says Kim's one
+phone check over them and the OAuth callback row had not happened at 2026-12-19, and the 2026-12-13
+data-loss and database failures were not proved gone on both phones. The tag call stayed Kim's until
+the tag was cut and published on 2026-12-21.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -61,8 +64,9 @@ the write in `upsertSpeciesRow` (`src/storage/sqliteRowWriters.ts`), the read in
 
 ### Red, and yours
 
-1. **Tag and release** — the tag `v0.1.0-alpha.3` and the dispatch are yours (`release-dispatch`,
-   `release-final-go-no-go`).
+1. **Tag and release — done 2026-12-21.** The tag `v0.1.0-alpha.3` is cut and published on
+   `AskKim/Pedigree` `release` at `baadeb2`; rows that waited for it can start. Publishing remains
+   the owner's call (`release-dispatch`, `release-final-go-no-go`).
 2. **First-run landing** — choose whether fresh setup lands on All Species or the Dashboard
    (`click-through`): the product and the journey disagree, so no code edit closes it.
 3. **Search Console plus sitemap** — verify the property and submit the sitemap (`account-search-console`,
@@ -105,9 +109,10 @@ the named files are now 25–897 lines, leaving one file over the line
 
 ### Her order
 
-1. Decide the first-run landing (All Species or Dashboard), accept or reject `lightningcss`, then run
-   the release dispatch on `main`. Promote the release branch and press Deploy Pages in
-   `AskKim/Pedigree` to make the site live: the dispatch alone does not publish it. The dispatch also
-   unblocks the APK and the installed-upgrade proof.
+1. Decide the first-run landing (All Species or Dashboard) and accept or reject `lightningcss`. The
+   release dispatch is done for `v0.1.0-alpha.3`: the tag is cut and published on 2026-12-21, on
+   `AskKim/Pedigree` `release` at `baadeb2`. Promote the release branch and press Deploy Pages in
+   `AskKim/Pedigree` if the live site should move. Rows that waited for the tag can start, including
+   the APK and the installed-upgrade proof.
 2. Verify Search Console and submit the sitemap, and do the two OAuth device proofs on the same devices.
    Without these the release ships, but the crawl evidence and the sync proof stay missing.
