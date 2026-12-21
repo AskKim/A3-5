@@ -95,7 +95,7 @@ export const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = Object.free
   'kindling-records-csv': 'csv-exporter',
   'tasks-csv': 'csv-exporter',
   'handover-pack': 'csv-exporter',
-  'single-animal-transfer-file': 'importExport',
+  'single-animal-transfer-file': 'csv-exporter',
   'herdboss-transfer-bundle': 'herdboss',
   'formal-pedigree-htm': 'pedigree-print',
   'shareable-pedigree-card': 'pedigree-cards',

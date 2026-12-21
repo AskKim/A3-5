@@ -207,12 +207,12 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   'csv-exporter': {
     id: 'csv-exporter',
     title: 'CSV exporter',
-    summary: 'Writes animals, ledger and care records out as spreadsheet-safe CSV.',
+    summary: 'Writes animals, ledger and care records out as spreadsheet-safe CSV, plus one animal as a transfer file.',
     suite: 'src/domain/__tests__/csvExport.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Two exporter cards leave the hub: Herd and Breed Registry & Show Worksheets. The exporter section is stubbed only once every export format is hidden.',
+      'Three exporter cards leave the hub: Herd, Breed Registry & Show Worksheets and Animal Transfer File. The exporter section is stubbed only once every export format is hidden.',
   },
   'backup-vault': {
     id: 'backup-vault',
