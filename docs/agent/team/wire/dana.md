@@ -18,6 +18,24 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 18:14 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / MEMORY-MAP-FIXES: re-applied commit 7a608b978's MEMORY_MAP.md change from failed-1797755136191-98f0d71a3 on current main e00fddb8d. The patch applied cleanly and the resulting blob acf5af3bd matches the branch; the findings page was already on main as ff48108dd and referenced scripts and paths exist. Commit 8ee3c193e ready and pushed 2026-12-21 00:12:17 UTC, landed on main as 63b8db919 at 00:12:54 UTC (wait 37 s). Checks: npm run verify:gates PASS; npm run verify:landing-tree PASS; docs only, no build needed.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row; the next open row is DUP-HELPERS-1-5.
+
+### 2026-12-20 18:14 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / MERGE-INTEGRITY-LANDING-MERGE: no re-land needed; already on main. dc05bba6e (Verify the landing merge itself instead of scanning all history: scripts/verify-landing-merge.ts, scripts/lib/merge-integrity-landing.ts, landingMerge.test.ts, ci.yml, land-queue.yml, package.json verify:landing-merge, gates.json) merged 25bf26823 at 2026-12-20 16:31:57 UTC; main's copies of the landing-merge scripts match branch failed-1797761333890-55d303560. Commit ready and pushed: none (no code push needed); merge landed: 16:31:57 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 18:14 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / OWNER-REGISTER-ROWS: no re-land needed; already on main. f90eef771 (docs(register): add Windows EXE, No breed phone check and Dependabot branch rows; blob 7e1025a0d identical to branch commit e9ed7426f of failed-1797749211894-e9ed7426f) merged b188582f3 at 2026-12-20 16:38:31 UTC; the digest page was refreshed later on main in 84811585b, and the stale branch diff only carries old herd rows that main has since moved. Commit ready and pushed: none (no code push needed); merge landed: 16:38:31 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
 ### 2026-12-20 18:06 CST — dana
 
 - Did: UNLANDED-RE-LAND-1 / R2-TEST-CLEANUP: re-applied the branch's move and delete commits on current main 72405b0f2 with no conflicts: 30 missing assertions moved into staying tests, 53 named storage tests deleted, 3 files deleted whole, R2 page done table and index rows updated, KNOWLEDGE_BASE.md regenerated. Commit 701f0f576 ready and pushed 2026-12-21 00:03:35 UTC, landed on main as cc6ec31d0 at 00:04:10 UTC (wait 35 s). Checks on the branch: npx vitest run src/storage src/app/__tests__/storageStressPort.test.ts PASS 123 files / 1288 tests; npx tsc --noEmit PASS; npm run verify:gates PASS; npm run verify:landing-tree PASS.
