@@ -366,7 +366,7 @@ describe('hook wrappers the earlier suites never called', () => {
     await result.current.restoreRollingBackupByKey('missing-key');
     await result.current.deleteRollingIdbBackupByKey('key-1');
 
-    expect(notify).toHaveBeenCalledWith('Could not load that rolling backup snapshot.');
+    expect(notify).toHaveBeenCalledWith('Could not load that rolling backup snapshot. Try again.');
     expect(storage.deleteRollingSnapshotBackup).toHaveBeenCalledWith('key-1');
     expect(refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
     expect(notify).toHaveBeenCalledWith('Removed local IndexedDB rolling snapshot.');

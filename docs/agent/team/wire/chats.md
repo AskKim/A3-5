@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 04:18 CST — chats (chat: freebuff-ew2)
+
+- Did: ERROR-WORDS round 2: 15 more keeper-facing dead-end failure sentences now name a next step (weather, rolling backup, offload selection, parent search, restore verification, deep links, kindling import); added keeperFailureSentences guard test; 2 messages left for owner decision; 7 screenshots at 390.
+- Ref: claims: branch freebuff/b39dbe5ca55d7fd22998d41f, landing via Merge Train
+- Do not repeat: waits: owner decision on switched-off-module link notice and no-predefined-sample-data notices
+- Chat: freebuff-ew2
+
 ### 2026-12-21 03:06 CST — chats (chat: offline-signal-loss-walk-2026-12-21)
 
 - Did: Look-only signal-loss walk at 390 wide on local production build of 294cea41c (v0.1.0-alpha.3, builtAt 2026-12-21T08:48:52.202Z, entry assets/index-BH1AnU1s.js): added Bramble online, cut the network and saved weight 4#8 and Journal Note (both kept), reloaded offline from the service-worker cache (both entries present), restored and saved weight 5#2 and Journal Note (4 entries total). Offline toasts said Weight Check logged. / Journal Note logged.; banner No connection. Everything you save stays on this device. showed at 390 when navigator.onLine was false, but no banner appeared when requests failed while the cloud browser kept navigator.onLine true, before or after reload; no work dropped; no sent/pending view in the keeper build. Wrote docs/agent/findings/OFFLINE_SIGNAL_LOSS_KEEPER_WALK_2026-12-21.md with README rows and LIVE_DOCS line; no code, copy or test changed.

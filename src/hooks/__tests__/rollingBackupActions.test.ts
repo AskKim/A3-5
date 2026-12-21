@@ -103,7 +103,7 @@ describe('restoreRollingBackupAction', () => {
 
     await restoreRollingBackupAction(deps, 'k');
 
-    expect(deps.notify).toHaveBeenCalledWith('Could not load that rolling backup snapshot.');
+    expect(deps.notify).toHaveBeenCalledWith('Could not load that rolling backup snapshot. Try again.');
     expect(deps.replaceSnapshot).not.toHaveBeenCalled();
   });
 

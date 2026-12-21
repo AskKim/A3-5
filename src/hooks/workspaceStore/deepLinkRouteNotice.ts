@@ -39,7 +39,7 @@ export function explainUnavailableRouteHint(
   if (!isEnabled(name)) {
     return `A link asked for ${title}, which is switched off on this device, so the app opened its usual first screen.`;
   }
-  return `A link asked for ${title}, which cannot be opened from a link alone, so the app opened its usual first screen.`;
+  return `A link asked for ${title}, which cannot be opened from a link alone, so the app opened its usual first screen. Open it from the menu.`;
 }
 
 /**

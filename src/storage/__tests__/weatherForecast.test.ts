@@ -173,14 +173,14 @@ describe('searchWeatherLocations', () => {
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({}, { ok: false, status: 503 })));
     await expect(searchWeatherLocations('Willow')).resolves.toMatchObject({
       offline: false,
-      error: 'Location lookup failed (HTTP 503).',
+      error: 'Could not look up that place. Check your connection, then try again.',
     });
 
     const abort = new Error('aborted');
     abort.name = 'AbortError';
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(abort)));
     await expect(searchWeatherLocations('Willow')).resolves.toMatchObject({
-      error: 'Location lookup timed out after 6 seconds.',
+      error: 'Location lookup timed out. Try again.',
     });
 
     // A transport failure must read as a connection problem, never as `Failed to fetch`.
@@ -370,7 +370,7 @@ describe('fetchWeeklyWeatherForecast', () => {
       locationLabel: 'Copper Creek',
     });
     expect(result.source).toBe('error');
-    expect(result.message).toMatch(/did not contain daily forecast values/);
+    expect(result.message).toBe('The forecast reply was incomplete. Try again.');
   });
 
   it('turns a captive-portal HTML page into the plain connection sentence (NETWORK-GAIN-LOSS-1-F)', async () => {
@@ -411,7 +411,7 @@ describe('fetchWeeklyWeatherForecast', () => {
       forceRefresh: true,
     });
     expect(http.source).toBe('error');
-    expect(http.message).toBe('Weather service returned HTTP 502.');
+    expect(http.message).toBe('Could not get the forecast. Check your connection, then try again.');
     expect(http.bundle?.locationLabel).toBe('Copper Creek');
 
     const abort = new Error('aborted');
@@ -423,7 +423,7 @@ describe('fetchWeeklyWeatherForecast', () => {
       locationLabel: 'Copper Creek',
       forceRefresh: true,
     });
-    expect(timedOut.message).toBe('Weather forecast request timed out after 6 seconds.');
+    expect(timedOut.message).toBe('Weather forecast request timed out. Try again.');
 
     // An unreachable network keeps the cached forecast and explains the connection problem plainly.
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))));

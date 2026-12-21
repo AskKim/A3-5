@@ -135,7 +135,9 @@ describe('offloadAnimalsToColdStoreUnqueued', () => {
 
     expect(result).toBeNull();
     expect(port.saveOpfsColdBundle).not.toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenCalledWith('No eligible active/archived animals selected to offload.');
+    expect(deps.notify).toHaveBeenCalledWith(
+      'No Active or Archived animals are selected to offload. Select at least one.'
+    );
   });
 
   it('stops when the authoritative snapshot cannot be read', async () => {
