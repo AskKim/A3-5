@@ -128,6 +128,12 @@ marker, newest first.
 - Ref: Rows 5 and 12 handled as decided; row 5 shared resolver landed with both callers on it and no export name removed; row 12 kept by decision and off the open list; findings page and docs/README row updated with measured numbers
 - Do not repeat: Nothing blocking; full suite, coverage, build and bundle checks run before landing
 - Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-21 05:40 CST — chats (chat: backup restore paths)
+
+- Did: Checked Complete Backup (.ZIP) and Replace Workspace (.SQLITE) restore into fresh profiles for dense Rabbit (ARBA-1234567, GC-201) and Sheep (REG-7654321, GC-777) records on fresh main ef1f75ec96 (base `/`, dev preview, all modules) at 390 x 844; both recovery keys and every keeper field survived all four runs; SQLite had 0 diffs, ZIP moved only animalPhotos[0].storedBytes 537 -> 536 while decoded image bytes stayed identical at 536 B; added findings page docs/agent/findings/ZIP_SQLITE_RESTORE_ROUND_TRIP_2026-12-21.md; no code changed.
+- Ref: Findings page ZIP_SQLITE_RESTORE_ROUND_TRIP_2026-12-21.md plus index rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt.
+- Do not repeat: No need to repeat ZIP/SQLite restore field checks for Rabbit and Sheep; cattle and other species were not walked.
+- Chat: backup restore paths
 
 ### 2026-12-21 03:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
