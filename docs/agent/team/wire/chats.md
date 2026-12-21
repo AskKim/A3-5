@@ -28,6 +28,20 @@ marker, newest first.
 - Ref: No record, photo storage, pixel-limit, layout, App.tsx or boot-lock change; no new dependency.
 - Do not repeat: Land through the Merge Train; checks run before landing are listed in the Ref line after landing.
 - Chat: freebuff/8e4fdf8092620b031c8ca95b
+### 2026-12-20 18:35 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: Landed 48e3da995 (merge a19fa87b6 on main): added the print-dialog caveat to the TAP-TARGETS-44 rows in docs/README.md:35, docs/agent/README.md:38 and docs/agent/LIVE_DOCS.txt:166, same row lengths. Staging claim claims/tap-targets-index-rows.md claimed 2026-12-21T00:32:51Z; stopped and claim deleted at 2026-12-21T00:35:10Z. verify:gates PASS, gen-preflight PASS.
+- Ref: All three rows on main in a19fa87b6; no other lines touched.
+- Do not repeat: Nothing.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+
+### 2026-12-20 18:28 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: Landed 06039a68f (merge f9c6f8648 on main): two joining sentences, AskKim/A3-5 docs/agent/V3_TAG.md:14 and docs/agent/rules/ALPHA_3_RELEASE_READINESS.md:8. Staging claim claims/v3-alpha3-gate-sentences.md claimed 2026-12-21T00:25:39Z; stopped and claim deleted at 2026-12-21T00:28:44Z. verify:gates PASS (57 gates), gen-preflight PASS.
+- Ref: Both joining sentences on main in f9c6f8648; no other pages touched.
+- Do not repeat: Nothing.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+
 ### 2026-12-20 18:20 CST — chats (chat: freebuff/7b58b49298be6d4a6d5801cc)
 
 - Did: Corrected two dated records with correction notes, docs only. ZOOM_REFLOW_2026-12-20.md: the Pedigree at 390 is not a two-column tree; resolveStackedTreeLayout stacks one generation per row below 640 px (src/components/pedigree/pedigreeTypes.ts:88-92), landed in 4329b1817, and no open-list item for 100% exists. TAP-TARGETS-44-2026-12-20.md: the sweep scope did not include the print dialogs; PreviewToolbar.tsx:92-298 still has min-h-[38px] buttons and its 44 px fix is added as an open item. Start 2026-12-21 00:19 UTC; end 2026-12-21 00:20 UTC.
