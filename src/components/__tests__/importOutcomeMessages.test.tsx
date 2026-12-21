@@ -113,12 +113,12 @@ describe('the sentence a keeper reads after an external import', () => {
   it('names the weights a spreadsheet brought instead of a zero', () => {
     expect(
       describeImportApplied({
-        platformName: 'Spreadsheet & JSON Pedigree Importer',
+        platformName: 'Spreadsheet or backup file',
         animalCount: 5,
         weightCount: 5,
         recordCount: 0,
       })
-    ).toBe('Import worked: 5 animals and 5 weights added from Spreadsheet & JSON Pedigree Importer.');
+    ).toBe('Import worked: 5 animals and 5 weights added from Spreadsheet or backup file.');
     expect(
       describeImportApplied({ platformName: 'Spreadsheet', animalCount: 0, weightCount: 2, recordCount: 0 })
     ).toBe('Import worked: 2 weights added from Spreadsheet.');

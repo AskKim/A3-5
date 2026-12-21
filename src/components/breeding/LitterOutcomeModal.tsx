@@ -44,6 +44,15 @@ import { ModuleOwned } from '../ModuleOwned';
 import type { BreedingBindings } from './useBreedingBindings';
 import { juniorAgeMonthsForSpecies } from '../../domain/models/helpers';
 
+function keeperKindlingStatus(
+  status: BreedingStatus,
+  speciesProfile: Parameters<typeof formatBreedingStatusForSpecies>[1]
+): string {
+  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
+  if (status === 'Missed') return 'Missed or slipped';
+  return formatBreedingStatusForSpecies(status, speciesProfile);
+}
+
 const mutedLabel = 'block text-[var(--workspace-muted)] mb-1';
 const numInputCanvas =
   'w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums';
@@ -349,6 +358,9 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
   // The counts are animals, not grams: each label names the species' own word for its young
   // (Kit for a rabbit), so no field can be read as a weight.
   const young = pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase();
+  const editingRecordId = editingRecord?.id ?? '';
+  const [outcomeTriedToSave, setOutcomeTriedToSave] = useState(false);
+  const [birthDateTouched, setBirthDateTouched] = useState(false);
   // A birth far from the projected due date is usually a typo in one of the two dates. It is a
   // warning, never a block: a keeper with a genuinely early or late litter keeps their date.
   const dueDateIso = editingRecord?.expectedDueDateIso ?? '';
@@ -370,7 +382,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
   const kindlingDateMessage = kindlingBeforeBreedingError(bredDateIso, outBirthIso);
   const kindlingFutureMessage = kindlingAfterTodayError(outBirthIso, todayDateIso());
   const emptyBirthDateMessage =
-    needsBirthDate && !outBirthIso
+    needsBirthDate && !outBirthIso && (outcomeTriedToSave || birthDateTouched)
       ? `Pick the actual ${speciesProfile.birthEventLabel.toLowerCase()} date before saving.`
       : null;
   const birthDateFieldMessage =
@@ -396,7 +408,6 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
   // record already carries a scan so a saved ultrasound is never hidden. Keyed on the record id so
   // opening a second record never inherits the first one's fold state.
   const [ultrasoundOpen, setUltrasoundOpen] = useState(false);
-  const editingRecordId = editingRecord?.id ?? '';
   // Zero live and zero stillborn is a real outcome for some litters and a slipped key for others.
   // The save waits for the keeper's word, and a count that changes asks again.
   const zeroKits =
@@ -406,6 +417,10 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
   const [zeroKitsAsk, setZeroKitsAsk] = useState(false);
   const zeroKitsConfirmedRef = useRef(false);
   const outcomeFormRef = useRef<HTMLFormElement | null>(null);
+  useEffect(() => {
+    setOutcomeTriedToSave(false);
+    setBirthDateTouched(false);
+  }, [editingRecordId]);
   useEffect(() => {
     zeroKitsConfirmedRef.current = false;
     setZeroKitsAsk(false);
@@ -436,6 +451,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
         <form
           ref={outcomeFormRef}
           onSubmit={(event) => {
+            setOutcomeTriedToSave(true);
             if (zeroKits && !zeroKitsConfirmedRef.current) {
               event.preventDefault();
               setZeroKitsAsk(true);
@@ -487,7 +503,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
               >
                 {BREEDING_STATUSES.map((st) => (
                   <option key={st} value={st}>
-                    {formatBreedingStatusForSpecies(st, speciesProfile)}
+                    {keeperKindlingStatus(st, speciesProfile)}
                   </option>
                 ))}
               </select>
@@ -497,7 +513,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 htmlFor={`${baseId}-out-birth`}
                 className={mutedLabel}
               >
-                Actual {speciesProfile.birthEventLabel} Date
+                {speciesProfile.birthEventLabel} date
               </label>
               <input
                 id={`${baseId}-out-birth`}
@@ -505,6 +521,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 value={outBirthIso}
                 onChange={(e) => {
                   setOutBirthIso(e.target.value);
+                  setBirthDateTouched(true);
                   setOutConflictError(null);
                 }}
                 aria-invalid={birthDateFieldMessage ? true : undefined}
@@ -644,7 +661,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 htmlFor={`${baseId}-out-fostered`}
                 className={mutedLabel}
               >
-                Fostered ({young}, +in/−out)
+                Fostered {young} (use + for in, − for out)
               </label>
               <input
                 id={`${baseId}-out-fostered`}
@@ -683,7 +700,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
               aria-controls={ultrasoundPanelId}
               className="w-full min-h-[44px] flex items-center justify-between gap-2 text-left font-semibold text-[var(--workspace-ink)] rounded-lg hover:bg-[var(--workspace-subtle)]"
             >
-              <span>Ultrasound Confirmation (Optional)</span>
+              <span>Pregnancy scan confirmed (optional)</span>
               <ChevronDown
                 className={`w-4 h-4 shrink-0 transition-transform ${
                   ultrasoundOpen ? 'rotate-180' : ''
@@ -800,7 +817,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 <span className="text-base font-semibold leading-snug text-[var(--workspace-ink)]">
                   {outExistingLitterKitCount > 0
                     ? 'Keep these kits in the herd as animals'
-                    : 'Add these kits to the herd as animals'}
+                    : 'Add these kits to the herd'}
                 </span>
               </label>
               <p
@@ -1070,7 +1087,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 className="min-h-[40px] px-3.5 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
               >
                 <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                Breeding Cert
+                Breeding certificate
               </button>
             ) : (
               <span />
@@ -1093,7 +1110,9 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 {outcomeSubmitLock.isSubmitting && (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                 )}
-                {outcomeSubmitLock.isSubmitting ? 'Saving Outcome...' : 'Save Outcome'}
+                {outcomeSubmitLock.isSubmitting
+                  ? `Saving ${speciesProfile.birthEventLabel.toLowerCase()} outcome...`
+                  : `Save ${speciesProfile.birthEventLabel.toLowerCase()} outcome`}
               </button>
             </div>
           </div>

@@ -5,10 +5,9 @@
  * PART 1 — FOR HUMANS: Workspace 2: connectivity governor, clock skew, update policy and release gate, browser feature matrix, live handles and the sync outbox.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * One render region of `DevelopmentScreen.tsx`, moved here verbatim by IMP-577: markup, class
- * strings, copy, ordering and formatting are byte-identical to the console they came from. The
- * screen owns every hook, state value and handler; this module renders the bindings it is given and
- * nothing else, so the panel keeps its own guard only where it had one.
+ * Workspace 2, moved out of `DevelopmentScreen.tsx` by IMP-577: connectivity governor, clock skew,
+ * update policy, browser feature matrix, live handles and the sync outbox, rendered from the props
+ * it is given.
  */
 
 import type { Dispatch, SetStateAction } from 'react';

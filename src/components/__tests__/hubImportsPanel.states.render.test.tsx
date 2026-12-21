@@ -54,7 +54,7 @@ vi.mock('../ExternalImporterPanel', () => ({
         type="button"
         onClick={() =>
           onImportCommitted({
-            platformName: 'Spreadsheet & JSON Pedigree Importer',
+            platformName: 'Spreadsheet or backup file',
             animalCount: 5,
             weightCount: 2,
             recordCount: 1,
@@ -124,7 +124,7 @@ const envelope: EncryptedPayloadEnvelope = {
 function emptyPreview(): PlatformImportPreview {
   return {
     platformId: 'universal-pedigree',
-    platformName: 'Spreadsheet & JSON Pedigree Importer',
+    platformName: 'Spreadsheet or backup file',
     archiveNames: ['scanned.pdf'],
     diagnostics: [],
     stagedPhotos: [],
@@ -367,7 +367,7 @@ describe('HubImportsPanel states', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Finish external import' }));
     const status = screen.getByRole('status');
     expect(status.textContent).toBe(
-      'Import worked: 5 animals, 2 weights and 1 record added from Spreadsheet & JSON Pedigree Importer.'
+      'Import worked: 5 animals, 2 weights and 1 record added from Spreadsheet or backup file.'
     );
   });
 });

@@ -30,6 +30,8 @@ export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   // again): that intended change added the plain offline sentence and Try again button, and hoisted
   // the manual-offline and unreachable predicates. The lock itself is unchanged — same three files,
   // still enforced; only the bytes moved.
-  'src/App.tsx': 'dc4b95579d8e50b122de76f03f8d8f590479f7d6651e03c363986781d8999e8a',
+  // Re-pinned 2026-12-21 for HERD-BANNER-WORDS-1 (with the owner's explicit request): two visible
+  // Herd banner labels became plain. No logic changed; same three files remain locked.
+  'src/App.tsx': 'bdf06e5582dfe1ebd647538e9ae2600ad911953dbd5565e529c2fdc427445fe2',
   'index.html': 'a05edcb972da94c16bd7fcf19fb46777ed28b37df269d22486e252f771dc351c',
 };

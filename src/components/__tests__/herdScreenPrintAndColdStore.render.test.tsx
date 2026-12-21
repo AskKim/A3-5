@@ -206,7 +206,7 @@ describe('HerdScreen print previews', () => {
 
   it('opens a formal pedigree preview, hydrates the primary photo and closes it', async () => {
     const harness = renderHerd(willow.id);
-    fireEvent.click(screen.getByRole('button', { name: '.HTM / PDF' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print or save PDF' }));
 
     await screen.findByRole('dialog', { name: /Formal Pedigree/ });
     // The primary photo exists only as a thumbnail, so the preview asks the store for full res.
@@ -219,7 +219,7 @@ describe('HerdScreen print previews', () => {
 
   it('opens a birth certificate preview and clears it on close', async () => {
     renderHerd(willow.id);
-    fireEvent.click(screen.getByRole('button', { name: 'Birth Cert' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Birth Certificate' }));
 
     await screen.findByRole('dialog', { name: /Pet Birth Certificate — Willow/ });
     fireEvent.click(screen.getByRole('button', { name: 'Close preview' }));
@@ -272,7 +272,7 @@ describe('HerdScreen cage-cards gate', () => {
     try {
       renderHerd(willow.id);
       expect(screen.queryByRole('button', { name: 'Cage Card' })).toBeNull();
-      expect(screen.getByRole('button', { name: '.HTM / PDF' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Print or save PDF' })).toBeTruthy();
     } finally {
       HIDDEN_MODULES.delete('cage-cards');
     }

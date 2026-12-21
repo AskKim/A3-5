@@ -385,7 +385,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
     // The roster CSV door belongs to the CSV reader module, so it leaves with it.
     expect(screen.queryByRole('button', { name: /Import Herd \(\.CSV\)/i })).toBeNull();
     // No external import surface survives its module.
-    expect(screen.queryByText(/External Platform Importer/i)).toBeNull();
+    expect(screen.queryByText(/Import from a file/i)).toBeNull();
     expect(screen.queryByText(/Offline Paper & PDF Pedigree Scanner/i)).toBeNull();
     cleanup();
 
@@ -438,7 +438,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
     HIDDEN_MODULES.add('ocr-parser');
     renderHub({ initialSection: 'imports' });
     expect(screen.queryByText(/Offline Paper & PDF Pedigree Scanner/i)).toBeNull();
-    expect(screen.getAllByText(/External Platform Importer/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Import from a file/i).length).toBeGreaterThan(0);
     cleanup();
 
     HIDDEN_MODULES.clear();
@@ -446,7 +446,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
       HIDDEN_MODULES.add(moduleId);
     }
     renderHub({ initialSection: 'imports' });
-    expect(screen.queryByText(/External Platform Importer/i)).toBeNull();
+    expect(screen.queryByText(/Import from a file/i)).toBeNull();
     // OCR stages into the importer queue, so it leaves with the importers it feeds.
     expect(screen.queryByText(/Offline Paper & PDF Pedigree Scanner/i)).toBeNull();
   });
@@ -461,7 +461,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
     ).toBeNull();
     expect(
       within(screen.getByRole('combobox', { name: /Source Platform/i })).getAllByRole('option', {
-        name: /Spreadsheet & JSON/i,
+        name: /Spreadsheet or backup file/i,
       }).length
     ).toBe(1);
     cleanup();
@@ -471,7 +471,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
     renderHub({ initialSection: 'imports' });
     expect(
       within(screen.getByRole('combobox', { name: /Source Platform/i })).queryByRole('option', {
-        name: /Spreadsheet & JSON/i,
+        name: /Spreadsheet or backup file/i,
       })
     ).toBeNull();
     // HerdBoss import keeps working without the spreadsheet importer module.
@@ -480,7 +480,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
         name: /HerdBoss/i,
       }).length
     ).toBe(1);
-    expect(screen.getAllByText(/External Platform Importer/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Import from a file/i).length).toBeGreaterThan(0);
   });
 });
 

@@ -1214,7 +1214,7 @@ describe('PrintPreviewModal guards and cleanup', () => {
       />
     );
 
-    fireEvent.click(screen.getByLabelText('Include Primary Photo (This Export)'));
+    fireEvent.click(screen.getByLabelText('Include primary photo'));
     expect(onToggleIncludePrimaryPhoto).toHaveBeenCalledWith(true);
 
     fireEvent.click(screen.getByLabelText('QR Profile Code'));

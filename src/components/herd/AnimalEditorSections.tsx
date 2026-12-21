@@ -629,7 +629,7 @@ export function AnimalEditorVisibilityToggles({
               <span>
                 <strong className="text-[var(--workspace-ink)] inline-flex items-center gap-1">
                   <AlertCircle className="w-3.5 h-3.5 text-[var(--workspace-terracotta)]" aria-hidden="true" />
-                  Needs Attention (Review / Complete Record)
+                  Needs review (finish record details)
                 </strong>
                 <span className={EDITOR_MUTED_HINT_CLASS}>
                   Shows a reminder on Home &amp; Species Hub until details ({idLabels.shortLabel.toLowerCase()}, pedigree, breed)
@@ -931,7 +931,7 @@ export function AnimalEditorLineageParents({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-xs font-medium text-[var(--workspace-muted)]">
-                  Parents ({speciesProfile.name} Only)
+                  Parents ({speciesProfile.name} only)
                 </span>
                 {archivedParentCount > 0 && (
                   <label className="inline-flex items-center gap-1.5 text-xs text-[var(--workspace-ink)] cursor-pointer select-none">
@@ -971,7 +971,7 @@ export function AnimalEditorLineageParents({
                     label={parentLabels.sire}
                     value={sireId}
                     candidates={sireCandidates}
-                    unknownLabel={`Unknown / Foundation ${speciesProfile.maleLabel}`}
+                    unknownLabel={`Unknown or outside herd ${speciesProfile.maleLabel}`}
                     placeholder={`Search ${speciesProfile.maleLabel}s (incl. archived)...`}
                     onChange={(id) => setSireId(id)}
                   />
@@ -982,7 +982,7 @@ export function AnimalEditorLineageParents({
                     onChange={(e) => setSireId(e.target.value)}
                     className={FIELD_INPUT_CLASS}
                   >
-                    <option value="">Unknown / Foundation {speciesProfile.maleLabel}</option>
+                    <option value="">Unknown or outside herd {speciesProfile.maleLabel}</option>
                     {sireId && !sireCandidates.some((c) => c.id === sireId) && (
                       <option value={sireId}>
                         {currentSireObj
@@ -1019,7 +1019,7 @@ export function AnimalEditorLineageParents({
                     label={parentLabels.dam}
                     value={damId}
                     candidates={damCandidates}
-                    unknownLabel={`Unknown / Foundation ${speciesProfile.femaleLabel}`}
+                    unknownLabel={`Unknown or outside herd ${speciesProfile.femaleLabel}`}
                     placeholder={`Search ${speciesProfile.femaleLabel}s (incl. archived)...`}
                     onChange={(id) => setDamId(id)}
                   />
@@ -1030,7 +1030,7 @@ export function AnimalEditorLineageParents({
                     onChange={(e) => setDamId(e.target.value)}
                     className={FIELD_INPUT_CLASS}
                   >
-                    <option value="">Unknown / Foundation {speciesProfile.femaleLabel}</option>
+                    <option value="">Unknown or outside herd {speciesProfile.femaleLabel}</option>
                     {damId && !damCandidates.some((c) => c.id === damId) && (
                       <option value={damId}>
                         {currentDamObj

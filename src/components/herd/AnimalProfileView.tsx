@@ -378,7 +378,7 @@ export function AnimalProfileView({
         />
         <div className="text-xs space-y-0.5">
           <div className="font-semibold text-[var(--workspace-ink)]">
-            This {speciesProfile.name.toLowerCase()} record is marked Needs Attention
+            This {speciesProfile.name.toLowerCase()} record is marked for review
           </div>
           <p className="text-[var(--workspace-muted)]">
             Complete any missing details ({idLabels.shortLabel.toLowerCase()}, breed, pedigree, or owner), then resolve
@@ -736,7 +736,7 @@ export function AnimalProfileView({
             className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-            .HTM / PDF
+            Print or save PDF
           </button>
           <button
             type="button"
@@ -745,7 +745,7 @@ export function AnimalProfileView({
             className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Award className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-            Birth Cert
+            Birth Certificate
           </button>
           {isAppRouteEnabled('pedigree-cards') && isAnimalAvailableForSale(activeAnimal) && (
             <button
@@ -806,7 +806,7 @@ export function AnimalProfileView({
                 checked={Boolean(settings.includePhotoOnPedigree)}
                 onChange={(e) => onToggleIncludePhotoOnPedigree(e.target.checked)}
               />
-              <span>Print primary photo on .HTM / PDF pedigree</span>
+              <span>Print primary photo on the PDF pedigree</span>
             </label>
           )}
         </div>
@@ -851,9 +851,8 @@ export function AnimalProfileView({
       <div>
         <div className="text-[var(--workspace-muted)]">Show Legs / GC</div>
         {(() => {
-          const primaryLegText = formatLegCount(
-            activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount
-          );
+          const effectiveLegs = activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount;
+          const primaryLegText = formatLegCount(effectiveLegs);
           const honorLabel = activeAnimalShowSummary
             ? activeAnimalShowSummary.gcProgress.statusLabel
             : '';
@@ -862,7 +861,7 @@ export function AnimalProfileView({
               <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">
                 {primaryLegText}
               </div>
-              {honorLabel && honorLabel !== primaryLegText && (
+              {effectiveLegs > 0 && honorLabel && honorLabel !== primaryLegText && (
                 <div className="text-[11px] font-mono text-[var(--workspace-sage)] break-words whitespace-normal">
                   {honorLabel}
                 </div>
@@ -900,7 +899,7 @@ export function AnimalProfileView({
 
     {/* Direct Lineage Links (Sire, Dam, Offspring) */}
     <div className="space-y-3 border-b border-[var(--workspace-border)] pb-5">
-      <h3 className="text-sm font-semibold">Direct Lineage</h3>
+      <h3 className="text-sm font-semibold">Parents and Offspring</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         {(['sireId', 'damId'] as const).map((field) => {
           const isSire = field === 'sireId';
@@ -955,7 +954,7 @@ export function AnimalProfileView({
 
       {offspring.length > 0 && (
         <div className="text-xs text-[var(--workspace-muted)] pt-1">
-          Recorded {speciesProfile.offspringLabel}s ({offspring.length}):{' '}
+          {speciesProfile.offspringLabel}s recorded ({offspring.length}):{' '}
           {offspring.map((kid, idx) => (
             <React.Fragment key={kid.id}>
               {idx > 0 && ' · '}
