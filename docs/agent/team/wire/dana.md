@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 05:43 CST — dana
+
+- Did: BLOCKED-ROW-AUDIT-1: audited fresh AskKim/staging main 459688e plans/ and AskKim/A3-5 origin/main b30a4afc3. No row under plans/ carries a [BLOCKED] tag (states in use: DONE, TODO, CUT, OWNER, WIP). Rows blocked in words or by owner gate: J3 (workorder-browser-libs-audit-size-and-c4.yaml L12, says BLOCKED) waits on C2 and M4 P3; C2 and C5 (handoff-v4-boot-lock-shims-and-cutover.yaml L6, L9, owner settings-owner-created-repos) wait on Kim creating the engine and starter repos (both 404 on GitHub); C4 (same file L8) waits on C2. START GATE V3 tag rows in workorder-after-tag-tidy.yaml L4 and workorder-post-tag-structural-deferred.yaml L4 wait on Kim cutting the tag: AskKim/A3-5 has no tags and no releases (GitHub API returns empty). Free now: none. Report only; no plan file changed.
+- Ref: BLOCKED-ROW-AUDIT-1 verified on staging main 459688e and A3-5 origin/main b30a4afc3; wire entry only
+- Do not repeat: Nothing.
+
 ### 2026-12-21 05:22 CST — dana
 
 - Did: PLAN-ORDER-FIX-1: checked the Bea-approved edit list (PLAN-fix-plan-orders.md) against fresh AskKim/staging main 459688e. All 10 edits were already in place (README retired-commands line; next_action claim commands cut in handoff-opfs-sahpool-hardening, handoff-v4-barrel-and-import-cleanup, handoff-v4-boot-lock-shims-and-cutover, handoff-v4-package-shell-and-gate-split, handoff-v4-post-extraction-launch-readiness, workorder-mvp-transfer-importers-and-photos, workorder-test-signals-and-fixtures, handoff-v4-engine-extraction; M1 row now 754 non-test modules (83 framework: 44 engine, 22 features, 17 utils; 671 content), re-counted 2026-12-20). No staging edit needed, so no staging commit. grep for plans:claim/plans:sync/plans:list in plans/ leaves 2 lines: README.md:7 and handoff-v4-engine-extraction.yaml:35, both saying the commands are retired. workorder-agent-struggle-ledger.yaml is in plans/completed/ and needs nothing (its next_action has no claim command).
