@@ -366,7 +366,8 @@ describe('BenchScreen residuals', () => {
     expect(onOpenPedigree).toHaveBeenCalled();
 
     const workingOn = screen.getByTestId('bench-working-on').textContent;
-    fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
+    expect(screen.queryByRole('button', { name: 'Archive' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Move to Archived' }));
     // The archive port's resolved promise is the write signal; the next row is read after it.
     await waitFor(() => expect(onArchiveAnimal).toHaveBeenCalledTimes(1));
     const archivePortAnswer = onArchiveAnimal.mock.results[0]?.value;

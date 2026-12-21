@@ -975,7 +975,8 @@ describe('restore preview and commit', () => {
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
     const region = await screen.findByRole('region', { name: /Backup check/i });
-    expect(region.textContent).toMatch(/Photos-Only Archive/i);
+    expect(region.textContent).toMatch(/Photos Folder Backup/i);
+    expect(region.textContent).not.toMatch(/Photos-Only/i);
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
 
     await waitFor(() =>

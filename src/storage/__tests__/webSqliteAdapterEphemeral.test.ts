@@ -236,7 +236,7 @@ describe('OLD-FILE-5 — a SQLite backup must be an app database', () => {
     const sentence = describeUnreadableBackup('foreign-widgets.sqlite', null, cause);
     expect(sentence).toContain('foreign-widgets.sqlite');
     expect(sentence).toMatch(/SQLite database from another program/i);
-    expect(sentence).toMatch(/nothing in your records were changed/i);
+    expect(sentence).toMatch(/nothing was changed/i);
 
     await expect(
       adapter.importRawSqliteBytes(foreignBytes, { lightweightPhotos: true })

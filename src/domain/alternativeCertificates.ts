@@ -366,7 +366,7 @@ export function generateBreedingCertificateHtml(
   const breederNameWarning =
     (!isDeletedAnimalStub(sire) && !cleanCertificateName(sire?.breederName)) ||
     (!isDeletedAnimalStub(dam) && !cleanCertificateName(dam?.breederName))
-      ? `<div class="cert-warning">Breeder name is not set. Add it in Settings → Farm &amp; Identity → Breeder Name so it prints on this certificate.</div>`
+      ? `<div class="cert-warning">Breeder name is not set. Add it in Settings → Farm &amp; Breeder Identity → Breeder Name so it prints on this certificate.</div>`
       : '';
 
   return renderHtmlDocument({
@@ -416,7 +416,7 @@ export function generateBreedingCertificateHtml(
       <div class="brand">
         ${safeLogo ? `<img class="logo" src="${safeLogo}" alt="${escapeSafeHtml(workspaceDisplayName)} logo" />` : ''}
         <div>
-          <h1 class="title">Official Breeding Certificate</h1>
+          <h1 class="title">Breeding Certificate</h1>
           <div class="subtitle">${escapeSafeHtml(workspaceDisplayName)} &middot; ${escapeSafeHtml(speciesProfile.name)} Service Record</div>
         </div>
       </div>
@@ -446,7 +446,7 @@ export function generateBreedingCertificateHtml(
         <div class="fact-val">${escapeSafeHtml(formatReadableDate(breeding.bredDateIso))}</div>
       </div>
       <div>
-        <div class="fact-label">Expected Due Date</div>
+        <div class="fact-label">Expected ${escapeSafeHtml(speciesProfile.birthEventLabel)}</div>
         <div class="fact-val">${escapeSafeHtml(formatReadableDate(breeding.expectedDueDateIso))}</div>
       </div>
       <div>

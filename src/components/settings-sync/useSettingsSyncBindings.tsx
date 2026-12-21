@@ -807,7 +807,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const sectionJumpItems = ([
     {
       id: 'identity',
-      label: 'Farm & Identity',
+      label: 'Farm & Breeder Identity',
       icon: <Sliders className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
     },
     {

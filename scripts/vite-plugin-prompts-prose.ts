@@ -34,12 +34,25 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import type { Plugin } from 'vite';
+import {
+  HUMAN_REGISTER_REVIEWED_ON,
+  HUMAN_REGISTER_SECTIONS,
+} from '../src/domain/humanAttentionRegister.ts';
 
 /** The module id the Prompts Directory imports. */
 export const PROMPTS_PROSE_MODULE_ID = 'virtual:prompts-prose';
 
+/** The module id the Admin rescue screens import for their gzipped data payload. */
+export const ADMIN_DATA_MODULE_ID = 'virtual:admin-data';
+
 /** What Vite hands the `load` hook; the leading NUL keeps it out of other plugins' paths. */
 const RESOLVED_PROMPTS_PROSE_MODULE_ID = `\0${PROMPTS_PROSE_MODULE_ID}`;
+const RESOLVED_ADMIN_DATA_MODULE_ID = `\0${ADMIN_DATA_MODULE_ID}`;
+const ADMIN_DOC_FILES = [
+  'AGENT_EXPECTATIONS.md',
+  'PRE_RELEASE_DEVICE_VERIFICATION.md',
+  'PROJECT_RULES.md',
+] as const;
 
 const PROMPTS_DIR = 'prompts';
 const MARKDOWN_SUFFIX = '.md';
@@ -88,13 +101,32 @@ export function promptsProsePlugin(): Plugin {
       root = config.root;
     },
     resolveId(id) {
-      return id === PROMPTS_PROSE_MODULE_ID ? RESOLVED_PROMPTS_PROSE_MODULE_ID : null;
+      if (id === PROMPTS_PROSE_MODULE_ID) return RESOLVED_PROMPTS_PROSE_MODULE_ID;
+      if (id === ADMIN_DATA_MODULE_ID) return RESOLVED_ADMIN_DATA_MODULE_ID;
+      return null;
     },
     load(id) {
-      if (id !== RESOLVED_PROMPTS_PROSE_MODULE_ID) return null;
-      const json = JSON.stringify(readPromptsCorpus(root));
-      const payload = gzipSync(Buffer.from(json, 'utf8'), { level: 9 }).toString('base64');
-      return `export default ${JSON.stringify(payload)};`;
+      if (id === RESOLVED_PROMPTS_PROSE_MODULE_ID) {
+        const json = JSON.stringify(readPromptsCorpus(root));
+        const payload = gzipSync(Buffer.from(json, 'utf8'), { level: 9 }).toString('base64');
+        return `export default ${JSON.stringify(payload)};`;
+      }
+      if (id === RESOLVED_ADMIN_DATA_MODULE_ID) {
+        const adminDocs: Record<string, string> = {};
+        for (const name of ADMIN_DOC_FILES) {
+          adminDocs[name] = readFileSync(path.join(root, 'src', 'app', 'adminDocs', name), 'utf8');
+        }
+        const json = JSON.stringify({
+          humanAttentionRegister: {
+            reviewedOn: HUMAN_REGISTER_REVIEWED_ON,
+            sections: HUMAN_REGISTER_SECTIONS,
+          },
+          adminDocs,
+        });
+        const payload = gzipSync(Buffer.from(json, 'utf8'), { level: 9 }).toString('base64');
+        return `export default ${JSON.stringify(payload)};`;
+      }
+      return null;
     },
     configureServer(server) {
       const invalidate = (file: string): void => {
