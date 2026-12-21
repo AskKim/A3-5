@@ -138,7 +138,7 @@ export function buildBreedingCertificatePdfBytes(
     drawImage('ImLogo', left, 52 + (44 - drawH) / 2, drawW, drawH);
     titleX = left + drawW + 12;
   }
-  drawText(titleX, 68, 'Official Breeding Certificate', 'F2', 18, primaryRgb);
+  drawText(titleX, 68, 'Breeding Certificate', 'F2', 18, primaryRgb);
   drawText(
     titleX,
     84,
@@ -235,7 +235,7 @@ export function buildBreedingCertificatePdfBytes(
   drawRect(left, factsTop, width, factsH, { strokeRgb: cellBorderRgb, lineWidth: 0.8 });
   const facts: Array<[string, string]> = [
     ['Service / Bred Date', formatReadableDate(breeding.bredDateIso)],
-    ['Expected Due Date', formatReadableDate(breeding.expectedDueDateIso)],
+    [`Expected ${birthEvent}`, formatReadableDate(breeding.expectedDueDateIso)],
     [`Actual ${birthEvent} Date`, breeding.actualBirthDateIso ? formatReadableDate(breeding.actualBirthDateIso) : 'Pending / Not Recorded'],
     ['Breeding Status', statusDisplay],
     ['Projected Pairing COI', `${(breeding.projectedCoiPercent || 0).toFixed(2)}%`],

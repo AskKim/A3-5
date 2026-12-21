@@ -15,7 +15,7 @@
  * E-Leg lightbox. Every assertion is a row, a tab state, a store call or a dialog the breeder sees.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
 import { buildHerdStoreStub } from './support/herdStoreStub';
@@ -338,6 +338,68 @@ describe('HerdScreen — cage-side care log', () => {
     expect(harness.addCareLog).not.toHaveBeenCalled();
     expect((screen.getByLabelText('Entry date') as HTMLInputElement).value).toBe('2099-01-01');
     expect((screen.getByLabelText('Weight') as HTMLInputElement).value).toBe('1200');
+  });
+
+  it('puts the caret on Weight when Save Entry is pressed on an empty form, with one announced sentence', async () => {
+    const harness = renderHerd({ selectedAnimalId: willow.id });
+
+    fireEvent.click(screen.getByRole('button', { name: /Log weight or care/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
+
+    expect(harness.addCareLog).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(screen.getByLabelText('Weight'));
+    const form = screen.getByRole('button', { name: 'Save Entry' }).closest('form')!;
+    const alerts = within(form).getAllByRole('alert');
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0].textContent).toBe(
+      'Type a weight in g (for example 450 or 450 g). Nothing saved.'
+    );
+  });
+
+  it('puts the caret on Weight and says why when the weight is 0', async () => {
+    const harness = renderHerd({ selectedAnimalId: willow.id });
+
+    fireEvent.click(screen.getByRole('button', { name: /Log weight or care/ }));
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '0' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
+
+    expect(harness.addCareLog).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(screen.getByLabelText('Weight'));
+    const form = screen.getByRole('button', { name: 'Save Entry' }).closest('form')!;
+    const alerts = within(form).getAllByRole('alert');
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0].textContent).toBe(
+      'Type a weight in g (for example 450 or 450 g). Nothing saved.'
+    );
+  });
+
+  it('shows a pre-birth date refusal beside Entry date and puts the caret there, not on Weight', async () => {
+    const early = makeAnimal('a-early', {
+      name: 'Early',
+      sex: 'Female',
+      status: 'Active',
+      tattoo: 'E-1',
+      birthDateIso: '2026-06-01',
+    });
+    const harness = renderHerd({ selectedAnimalId: early.id, animals: [early] });
+
+    fireEvent.click(screen.getByRole('button', { name: /Log weight or care/ }));
+    const dateInput = screen.getByLabelText('Entry date') as HTMLInputElement;
+    fireEvent.change(dateInput, { target: { value: '1970-01-01' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
+
+    expect(harness.addCareLog).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(dateInput);
+    const form = screen.getByRole('button', { name: 'Save Entry' }).closest('form')!;
+    const alerts = within(form).getAllByRole('alert');
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0].textContent).toBe(
+      "That date is before this animal's birth date of 2026-06-01. Pick a later date."
+    );
+    expect(dateInput.getAttribute('aria-invalid')).toBe('true');
+    expect(dateInput.getAttribute('aria-describedby')).toBe('care-log-date-error');
+    expect(screen.getByLabelText('Weight').getAttribute('aria-invalid')).toBeNull();
+    expect(screen.getByLabelText('Weight').getAttribute('aria-describedby')).toBeNull();
   });
 
   it('saves one weigh-in when the save is fired twice in the same frame', async () => {

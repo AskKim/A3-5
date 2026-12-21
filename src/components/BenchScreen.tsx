@@ -952,7 +952,7 @@ export function BenchScreen({
                   className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40"
                 >
                   <Archive className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Archive</span>
+                  <span>Move to Archived</span>
                 </button>
               )}
             </div>

@@ -22,12 +22,45 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 02:43 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Recorded R8 section 1 rows 21-29 verdicts on 20ed4bdc9: 0 gone, 9 stand; rows 1-29 now 1 gone and 28 stand; section 1 done
+- Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md; docs/README.md
+- Do not repeat: section 1 code queue has 28 rows; sections 3 and 4 wait; duplicate fixes need a code round in the other chat
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
+### 2026-12-21 02:32 CST — chats (chat: zoom-clip-320-1)
+
+- Did: Fixed ZOOM-CLIP-320-1 on fresh origin/main 1b728abfd: high-zoom side padding on the Pedigree subject select and full-row 44 px inputs for the Birth certificate Companion and Keepsake fields; added docs/agent/state/ZOOM-CLIP-320-2026-12-21.md with README and LIVE_DOCS rows; re-walked the listed controls at 390/1280 px at 200%/400%: the finding page's 9 listed controls went 3/9 -> 0/9 clipped at 1280 px/400% (fresh-main total 4/172 -> 1/172, Weight hint still clips), 390 px widths unchanged.
+- Ref: Land through the Merge Train; branch freebuff/zoom-clip-320-1; state docs/agent/state/ZOOM-CLIP-320-2026-12-21.md.
+- Do not repeat: Waiting on the Merge Train landing; queue branch and merge sha to follow.
+- Chat: zoom-clip-320-1
+### 2026-12-21 02:35 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Recorded R8 section 1 rows 11-20 verdicts on 215954b3c: row 13 gone (a0f4e137c), rows 1-20 now 1 gone and 19 stand
+- Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md; docs/README.md
+- Do not repeat: rows 21-29 next; duplicate fixes need a code round in the other chat
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
+### 2026-12-21 02:25 CST — chats (chat: a11y-name-repeat-fixes)
+
+- Did: Cleared repeated accessible names on Home and care log: Week Ahead toggle aria-label drops the Clear status tag, Move species buttons drop title duplicates of aria-label, added focused tests and 390px screenshots; Chromium native date input sub-controls Month Month/Day Day/Year Year/Show date picker Show date picker are browser-owned and left unchanged
+- Ref: Accessible names on Home Week Ahead toggle and species reorder buttons; native date sub-controls are Chromium-owned
+- Do not repeat: Merge Train landing when main is green; native date duplicates wait on Chromium
+- Chat: a11y-name-repeat-fixes
 ### 2026-12-21 02:06 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
 - Did: ERROR-WORDS fix: gave 35 of 36 dead-end keeper messages a plain way out (copy only, no new screen, behaviour or check). Slow-boot notice left as written because a keeper has no action; new error-page count 101 sentences with a way out, 1 dead end. Updated 36 pinned test files, error page and index rows. 390x844 walk reached six changed messages (sample parent, empty file, no-rows sheet, XPEDX importer, XPEDX backup refusal, calendar no-title) with no horizontal scroll and 0 page errors. lint, verify:bundle-budget PASS in both directions (dev preview base /A3-5/ and keeper base / pass; no ceiling change), verify:gates, landing-tree, preflight PASS; App.tsx untouched.
 - Ref: Land the copy fixes, updated error page and new state page through the Merge Train; no ceiling or budget change.
 - Do not repeat: Merge Train landing; nothing else.
 - Chat: freebuff/34633767ad918e1ce28feee4
+### 2026-12-21 02:12 CST — chats (chat: refusal-focus)
+
+- Did: Fixed early-save refusals on Add animal and Log weight or care: weight refusal in Add animal now has a linked role=alert message and scrolls into view with focus on Weight; care journal now uses noValidate, puts focus on the refused Entry date or Weight row, gives Entry date its own error id/aria-invalid/describedby, and keeps weight-only error state on Weight. Red-first tests added in animalEditorModal.render.test.tsx and herdScreenResiduals.render.test.tsx; 45 focused tests pass; tsc, build, verify:gates, gen-preflight green; 390 screenshots in docs/agent/state/refusal-focus-2026-12-21/.
+- Ref: both forms now show one plain sentence per refused field, move the caret to the first refused row, keep the sentence until the field changes, and link the sentence for one screen-reader announcement; Add animal empty form was already correct and its name sibling code was not changed.
+- Do not repeat: nothing; ready for Merge Train.
+- Chat: refusal-focus
+
 ### 2026-12-21 01:41 CST — chats (chat: shape 20 screen-reader one-flow 2026-12-21)
 
 - Did: Shape 20 look-only walk at 390 wide on fresh origin/main 00c570de65 (local production build assets/index-WxMf_pj0.js, builtAt 2026-12-21T07:22:43.205Z): fresh onboarding farm Willow Bend, Rabbit only, Add your first animal, Clover Doe 5 lb, Log weight or care 5.2 lb, plus Add/Edit form and all seven care types; read Chromium CDP Accessibility.getFullAXTree and ariaSnapshot at 390; 126 app controls plus 4 Chromium date-field sub-controls recorded, 0 bad controls (0 bare-number, 0 single-letter, 0 empty-name, 0 punctuation-only); noted duplicated date sub-control names Month Month/Day Day/Year Year/Show date picker and Week Ahead Clear in toggle name; wrote docs/agent/findings/SCREEN_READER_FLOW_2026-12-21.md with README rows and LIVE_DOCS line; no app code or copy changed; origin/main 00c570de65 build check failure so branch left unlanded

@@ -168,7 +168,8 @@ describe('SettingsAndSyncScreen', () => {
   it('saves the workspace identity through onUpdateSettings on blur', () => {
     const { onUpdateSettings } = renderSettings();
 
-    fireEvent.click(screen.getByRole('button', { name: /Farm & Identity/ }));
+    expect(screen.queryByRole('button', { name: 'Farm & Identity' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Farm & Breeder Identity' }));
     const nameInput = screen.getByLabelText('Farm / Rabbitry Name');
     fireEvent.change(nameInput, { target: { value: 'Willow Bend Workspace' } });
     fireEvent.blur(nameInput);

@@ -527,7 +527,8 @@ describe('AnimalProfileView — header, status and routing actions', () => {
 
     const back = screen.getByRole('button', { name: 'Back' });
     const archive = screen.getByRole('button', { name: /Move to Archived/ });
-    const move = screen.getByRole('button', { name: /Move Species/ });
+    const move = screen.getByRole('button', { name: /Move to Species/ });
+    expect(screen.queryByRole('button', { name: /^Move Species$/ })).toBeNull();
     const facts = screen.getByRole('heading', { name: 'Willow' }).parentElement!;
 
     // One row: Back stays top-left and both moves sit beside it, not on a second stacked line.
@@ -556,7 +557,7 @@ describe('AnimalProfileView — header, status and routing actions', () => {
   it('opens the species migration modal for this one animal', () => {
     const props = renderView();
 
-    fireEvent.click(screen.getByRole('button', { name: /Move Species/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Move to Species/ }));
     expect(props.setMigrationModalState).toHaveBeenCalledWith({
       mode: 'single',
       animalIds: [willow.id],
@@ -793,7 +794,7 @@ describe('AnimalProfileView — phone first screen (C8)', () => {
     expect(note.className).toContain('col-span-full');
 
     // Every control and fact present before the change is still rendered and wired.
-    for (const name of ['Back', 'Move to Archived', 'Move Species', 'Pedigree Tree', 'Birth Certificate', 'Edit']) {
+    for (const name of ['Back', 'Move to Archived', 'Move to Species', 'Pedigree Tree', 'Birth Certificate', 'Edit']) {
       expect(screen.getByRole('button', { name })).toBeTruthy();
     }
     expect(facts!.textContent).toContain('4,000 g');

@@ -124,7 +124,7 @@ export function PreviewNotices(props: PreviewNoticesProps) {
               type="button"
               onClick={dismissFileActionError}
               aria-label="Dismiss file export error"
-              className="shrink-0 min-h-[32px] min-w-[32px] rounded-md hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center"
+              className="shrink-0 min-h-[44px] min-w-[44px] rounded-md hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -148,7 +148,7 @@ export function PreviewNotices(props: PreviewNoticesProps) {
                 type="button"
                 onClick={() => setPrintBlockedMessage(null)}
                 aria-label="Dismiss print notice"
-                className="sm:hidden shrink-0 min-h-[28px] min-w-[28px] rounded-md hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center"
+                className="sm:hidden shrink-0 min-h-[44px] min-w-[44px] rounded-md hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -164,7 +164,7 @@ export function PreviewNotices(props: PreviewNoticesProps) {
                     ? 'Share the .HTM web page using native share sheet'
                     : 'Native file sharing is unavailable in this browser — Share Web Page saves the file instead.'
                 }
-                className={`min-h-[34px] px-3 py-1 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${
+                className={`min-h-[44px] px-3 py-1 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${
                   fileActionBusy === null
                     ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                     : 'border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
@@ -182,7 +182,7 @@ export function PreviewNotices(props: PreviewNoticesProps) {
                 disabled={fileActionBusy !== null}
                 aria-busy={fileActionBusy === 'download'}
                 onClick={handleDownloadHtm}
-                className={`min-h-[34px] px-3 py-1 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${
+                className={`min-h-[44px] px-3 py-1 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${
                   fileActionBusy !== null ? 'opacity-60 cursor-not-allowed' : ''
                 }`}
               >
@@ -202,7 +202,7 @@ export function PreviewNotices(props: PreviewNoticesProps) {
                 type="button"
                 onClick={() => setPrintBlockedMessage(null)}
                 aria-label="Dismiss print notice"
-                className="hidden sm:flex min-h-[32px] min-w-[32px] rounded-md hover:bg-black/10 dark:hover:bg-white/10 items-center justify-center"
+                className="hidden sm:flex min-h-[44px] min-w-[44px] rounded-md hover:bg-black/10 dark:hover:bg-white/10 items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>

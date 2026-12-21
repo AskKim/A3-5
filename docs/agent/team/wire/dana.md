@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 02:34 CST — dana
+
+- Did: TAP-TARGETS-FOLLOWUP-4: raised the print-preview notice rows in PreviewNotices.tsx to 44 px: Dismiss file export error button (32 -> 44 px, min-h and min-w), Dismiss print notice button at phone width (28 -> 44 px) and at wide width (32 -> 44 px), Share Web Page button (34 -> 44 px) and Save HTML File button in the blocked-print banner (34 -> 44 px); size classes only; triggered the blocked-print notice with window.print throwing and the file error with URL.createObjectURL throwing in headless Chromium at 390 x 844 on production build assets/index-CBCDGvMq.js; notice text uncut, dialog and document scrollWidth stayed 390; tsc, verify:a11y-targets, verify:gates and 3 suites (80 tests) PASS.
+- Ref: src/components/print-preview/PreviewNotices.tsx
+- Do not repeat: Nothing.
+
 ### 2026-12-21 02:16 CST — dana
 
 - Did: TAP-TARGETS-FOLLOWUP-3: raised the print style panel logo branch in PedigreeStylePanel.tsx to 44 px: Show Farm Logo label (24 -> 44 px with important min-height), Change Logo button (28 -> 44 px) and Clear Logo button (28 -> 44 px); also raised the Include Coat Genotypes label in the genetics branch of the same panel (24 -> 44 px with important min-height); size classes only; measured in headless Chromium at 390 x 844 on production build assets/index-Tc9AJEbF.js with a logo set and the genetics module on; dialog and document scrollWidth stayed 390; tsc, verify:a11y-targets, verify:gates and 6 suites (145 tests) PASS.

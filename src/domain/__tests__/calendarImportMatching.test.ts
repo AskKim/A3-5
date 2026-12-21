@@ -575,7 +575,7 @@ describe('matchCalendarEvents', () => {
     const row = run('XYZ - bred A x B');
     expect(row.status).toBe('species-unknown');
     expect(row.speciesCode).toBe('XYZ');
-    expect(row.note).toContain('not assigned');
+    expect(row.note).toContain('has no species');
   });
 
   it('reports a title it cannot read as unparsed rather than dropping it', () => {
