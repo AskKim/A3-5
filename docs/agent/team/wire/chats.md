@@ -28,6 +28,19 @@ marker, newest first.
 - Ref: src/domain/syncAndExports.ts buildSingleAnimalTransferJson; src/domain/__tests__/singleAnimalTransfer.test.ts; wire index rebuilt
 - Do not repeat: Nothing; no backup, restore, calendar, prompt, scorecard, deploy, budget or ceiling change.
 - Chat: freebuff/dddf215902f0d9584c69d225
+### 2026-12-21 00:53 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R6 docs round: section 1 row 21 marked fixed; eight development panel files already had own PART 1 lines, so the repeated shared PART 2 paragraph at line 8 was replaced on each with its own PART 2 line; section 1 count 7 groups; docs/README matched; KNOWLEDGE_BASE.md regenerated
+- Ref: CODE_REVIEW_R6_FEATURES_2026-12-20.md section 1 row 21
+- Do not repeat: sections 3 and 4 untouched; rows 11-18 not touched
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
+### 2026-12-21 00:45 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: Landed HERD-BANNER-WORDS-1 on A3-5 main as merge 6f840fbb5 of queue branch 8c2912af9 (code commit 257e7065a): boot-locked src/App.tsx Herd banner labels now say 'Save a backup' and 'Remind me in 24 hours'; same behavior, same boot lock, App hash re-pinned in bootEntryLocks.ts and EXTRACTION_INVENTORY.md §0.2; verify:gates, lint and relock:boot pass; verify:android skipped because no version, manifest, bridge or gradle file changed. Stopped at 2026-12-21T06:45:46Z.
+- Ref: No ceiling, prompt or live deploy change. State page docs/agent/state/HERD-BANNER-WORDS-2026-12-21.md landed.
+- Do not repeat: Nothing.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
 
 ### 2026-12-21 00:36 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
 
