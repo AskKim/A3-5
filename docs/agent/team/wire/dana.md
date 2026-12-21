@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 04:16 CST — dana
+
+- Did: Rechecked TAP-AND-CONTRAST-2026-12-21 in the built app at 390 x 844 on fresh origin/main 8b1788ce5: selected Herd Doe label measures 10.73:1 (page states 10.60:1) and every current contrast pair passes, so no colour edit was made; appended one dated recheck line with the worst ratio 10.73:1.
+- Ref: docs/agent/state/TAP-AND-CONTRAST-2026-12-21.md
+- Do not repeat: Nothing.
+
 ### 2026-12-21 03:47 CST — dana
 
 - Did: ICS-IMPORT-FIXES-1 recheck: read docs/agent/state/ICS-IMPORT-FIXES-2026-12-21.md on fresh origin/main b8ad1377b and checked every fix it names; all present (part 1 left-out and unknown-name lists, Cancel labels, milestone timing in place; part 2 bulk deleteTasks in one store write; part 3 species-unknown pairing rows by default); no code edits; appended one dated recheck line at the end of the page (notes: Keep tasks in CalendarImportModal.tsx is line 787 not 791; part 1 visibility sentence superseded by part 3); tsc PASS; 13 ICS import suites 123 tests PASS; verify:gates PASS; build PASS.
