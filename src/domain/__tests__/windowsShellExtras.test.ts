@@ -70,12 +70,16 @@ describe('WIN-EXTRAS-1 start minimized, Jump List, file associations and drop im
     expect(lib).toContain('app://navigate-route');
   });
 
-  it('WIN-EXTRAS-1 the lazy incoming-file port drains shell files only when a Tauri host exists', () => {
+  it('WIN-EXTRAS-1 the shell script drains files and the lazy port takes them only on Tauri', () => {
     const incoming = readRepoFile('src/app/ports/incomingFile.tsx');
-    expect(incoming).toContain("invoke('bridge_drain_open_files')");
-    expect(incoming).toContain("listen('app://open-file-ready'");
+    const script = readRepoFile('desktop-wrapper/src-tauri/src/desktop_incoming.js');
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    expect(script).toContain("call('bridge_drain_open_files')");
+    expect(script).toContain("listen('app://open-file-ready'");
+    expect(script).toContain('__pedigreeTakePendingTauriFiles');
+    expect(lib).toContain('include_str!("desktop_incoming.js")');
     expect(incoming).toContain('installTauriIncomingFileBridge()');
-    expect(incoming).toContain('if (!invoke) return;');
+    expect(incoming).toContain('if (typeof take !== \'function\') return;');
   });
 
   it('WIN-EXTRAS-1 Settings exposes the start minimized toggle', () => {
@@ -84,5 +88,41 @@ describe('WIN-EXTRAS-1 start minimized, Jump List, file associations and drop im
     expect(section).toContain('Start minimized');
     expect(section).toContain('setStartMinimized');
     expect(client).toContain('bridge_sandbox_set_start_minimized');
+  });
+
+  it('WIN-BACKUP-1 scheduled and exit backups are off by default and exit closes the window first', () => {
+    const sandboxes = readRepoFile('desktop-wrapper/src-tauri/src/sandboxes.rs');
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    const helpers = readRepoFile('desktop-wrapper/src-tauri/src/shell_backups.rs');
+    expect(sandboxes).toContain('pub backup_on_exit: bool');
+    expect(sandboxes).toContain('pub backup_schedule: String');
+    expect(lib).toContain('backup_on_exit: false');
+    expect(lib).toContain('backup_schedule: "off"');
+    expect(lib).toContain('bridge_sandbox_set_backup_on_exit');
+    expect(lib).toContain('bridge_sandbox_set_backup_schedule');
+    expect(lib).toContain('spawn_backup_scheduler');
+    expect(lib).toContain('begin_exit_with_backup');
+    expect(lib).toContain('api.prevent_close()');
+    expect(lib).toContain('window.hide()');
+    expect(lib).toContain('app_handle.exit(0)');
+    expect(helpers).toContain('is_backup_due');
+    expect(helpers).toContain('local_backup_filename');
+  });
+
+  it('WIN-BACKUP-1 failed backups show on the next launch and folders open from Settings', () => {
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    const notices = readRepoFile('desktop-wrapper/src-tauri/src/desktop_shell_notices.js');
+    const section = readRepoFile('src/components/settings-sync/DesktopSandboxSection.tsx');
+    const client = readRepoFile('src/engine/bridge/desktopSandboxClient.ts');
+    expect(lib).toContain('record_backup_failure');
+    expect(lib).toContain('bridge_take_shell_notices');
+    expect(lib).toContain('bridge_shell_open_folder');
+    expect(lib).toContain('include_str!("desktop_shell_notices.js")');
+    expect(notices).toContain("call('bridge_take_shell_notices')");
+    expect(notices).toContain('pedigree-desktop-backup-notice');
+    expect(lib).toContain('BACKUP_FAILURE_FILE');
+    expect(section).toContain("'Backups' : 'Logs'");
+    expect(section).toContain('Open {kind');
+    expect(client).toContain('bridge_shell_open_folder');
   });
 });

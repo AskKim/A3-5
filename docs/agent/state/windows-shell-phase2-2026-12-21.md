@@ -2,9 +2,10 @@
 
 ## PART 1 — FOR HUMANS
 
-The Windows shell's first Phase 2 extras are built on Linux: start minimized, a taskbar Jump List,
-`.json` file associations and drag-and-drop import. The real Windows checks for these extras still
-need a Windows run.
+The Windows shell's Phase 2 extras are built on Linux: start minimized, a taskbar Jump List,
+`.json` file associations, drag-and-drop import, scheduled and on-exit local backups (both off by
+default), and Open Backups/Logs Folder. The real Windows checks for these extras still need a
+Windows run.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -34,4 +35,19 @@ the build as decided.
   path, extension, argument, route and Jump List task helpers.
 - No Windows machine here: the Tauri crate was not built and the Jump List COM calls, real file
   association, start-minimized window and live drag-and-drop still need a Windows run.
-- Second group, multi-window print preview and Phase 3 rows remain open in the workorder.
+- **Phase 2, second group — local backups and folders:**
+  - `shell_backups.rs` (pure std) supplies backup names, UTC stamps, schedule due checks and
+    folder allowlists; `lib.rs` adds `backupOnExit` (default false) and `backupSchedule` (`off`
+    default, `daily`) to `sandboxes.json`, plus `bridge_sandbox_set_backup_on_exit` and
+    `bridge_sandbox_set_backup_schedule`.
+  - Local backup writes a zip of the active sandbox folder to `backups/`, skipping `backups/`
+    itself. The daily worker checks once per minute; the exit backup hides the window at once and
+    runs in a worker before exiting, so the close is not held. A failure writes
+    `_last_backup_failure.txt`; the next launch's embedded `desktop_shell_notices.js` shows a
+    dismissible banner via `bridge_take_shell_notices`.
+  - `bridge_shell_open_folder` opens the active sandbox's `backups` or `logs` folder in the system
+    file manager.
+  - Settings adds both checkboxes and both folder buttons; the shell-incoming transfer script
+    moved out of the lazy port into embedded `desktop_incoming.js`, keeping dev precache at the
+    4961 KiB ceiling and boot at 1215/1212 KiB.
+- Multi-window print preview and Phase 3 rows remain open in the workorder.

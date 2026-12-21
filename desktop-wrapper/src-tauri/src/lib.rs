@@ -25,6 +25,7 @@ use tauri_plugin_updater::UpdaterExt;
 mod jumplist;
 mod oauth_loopback;
 mod sandboxes;
+mod shell_backups;
 mod shell_files;
 mod shell_naming;
 mod update_gate;
@@ -56,6 +57,10 @@ static NATIVE_DIALOGS_IN_FLIGHT: AtomicUsize = AtomicUsize::new(0);
 struct PendingOpenFiles(Mutex<Vec<PathBuf>>);
 /// True while an update download/install command is running.
 static UPDATE_APPLYING: AtomicBool = AtomicBool::new(false);
+/// One local backup at a time (scheduled or on exit).
+static BACKUP_IN_FLIGHT: AtomicBool = AtomicBool::new(false);
+/// True once an exit backup has hidden the windows and started its worker.
+static EXIT_BACKUP_STARTED: AtomicBool = AtomicBool::new(false);
 
 struct NativeDialogGuard;
 
@@ -674,6 +679,8 @@ fn manifest_to_json(inner: &SandboxManagerInner) -> serde_json::Value {
         "activeId": inner.manifest.active_id,
         "askOnLaunch": inner.manifest.ask_on_launch,
         "startMinimized": inner.manifest.start_minimized,
+        "backupOnExit": inner.manifest.backup_on_exit,
+        "backupSchedule": inner.manifest.backup_schedule,
         "sandboxes": entries,
     })
 }
@@ -695,6 +702,8 @@ fn save_sandbox_manifest(inner: &SandboxManagerInner) -> Result<(), String> {
         "activeId": inner.manifest.active_id,
         "askOnLaunch": inner.manifest.ask_on_launch,
         "startMinimized": inner.manifest.start_minimized,
+        "backupOnExit": inner.manifest.backup_on_exit,
+        "backupSchedule": inner.manifest.backup_schedule,
         "sandboxes": entries,
     });
     let bytes = serde_json::to_vec_pretty(&payload).map_err(|err| err.to_string())?;
@@ -713,6 +722,18 @@ fn load_manifest_from_disk(path: &Path) -> Option<SandboxManifest> {
         .get("startMinimized")
         .and_then(|v| v.as_bool())
         .unwrap_or(false);
+    let backup_on_exit = value
+        .get("backupOnExit")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let backup_schedule = match value
+        .get("backupSchedule")
+        .and_then(|v| v.as_str())
+        .unwrap_or("off")
+    {
+        "daily" => "daily".to_string(),
+        _ => "off".to_string(),
+    };
     let arr = value.get("sandboxes")?.as_array()?;
     let mut sandboxes = Vec::new();
     for item in arr {
@@ -744,6 +765,8 @@ fn load_manifest_from_disk(path: &Path) -> Option<SandboxManifest> {
         active_id: resolved_active,
         ask_on_launch,
         start_minimized,
+        backup_on_exit,
+        backup_schedule,
         sandboxes,
     })
 }
@@ -753,6 +776,208 @@ fn now_epoch_secs_string() -> String {
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs().to_string())
         .unwrap_or_else(|_| "0".to_string())
+}
+
+fn record_backup_failure(app: &AppHandle, label: &str, error: &str) {
+    if let Some(manager) = app.try_state::<SandboxManager>() {
+        if let Ok(guard) = manager.inner.lock() {
+            let message = format!("{label} failed: {error}");
+            let _ = write_atomic(
+                &guard
+                    .sandboxes_root
+                    .join(shell_backups::BACKUP_FAILURE_FILE),
+                message.as_bytes(),
+            );
+        }
+    }
+}
+
+fn unique_backup_destination(backups_dir: &Path, filename: &str) -> PathBuf {
+    let first = backups_dir.join(filename);
+    if !first.exists() {
+        return first;
+    }
+    let stem = filename.strip_suffix(".zip").unwrap_or(filename);
+    let mut counter = 2usize;
+    loop {
+        let candidate = backups_dir.join(format!("{stem}-{counter}.zip"));
+        if !candidate.exists() {
+            return candidate;
+        }
+        counter += 1;
+    }
+}
+
+fn create_local_backup(app: &AppHandle) -> Result<PathBuf, String> {
+    let (src_dir, backups_dir) = {
+        let manager = app.state::<SandboxManager>();
+        let guard = manager.inner.lock().map_err(|err| err.to_string())?;
+        if !is_valid_sandbox_id(&guard.manifest.active_id) {
+            return Err("Active sandbox id is invalid.".to_string());
+        }
+        let sandbox_dir = guard.sandboxes_root.join(&guard.manifest.active_id);
+        (
+            sandbox_dir.clone(),
+            sandbox_dir.join(shell_backups::BACKUPS_DIR_NAME),
+        )
+    };
+    if !src_dir.is_dir() {
+        return Err("Sandbox folder does not exist.".to_string());
+    }
+    fs::create_dir_all(&backups_dir).map_err(|err| err.to_string())?;
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let filename = shell_backups::local_backup_filename(&shell_backups::backup_stamp(now));
+    let dest = unique_backup_destination(&backups_dir, &filename);
+    zip_directory(&src_dir, &dest, Some(&backups_dir))?;
+    Ok(dest)
+}
+
+fn perform_local_backup(app: &AppHandle, label: &str) -> Result<Option<PathBuf>, String> {
+    if BACKUP_IN_FLIGHT
+        .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+        .is_err()
+    {
+        return Ok(None);
+    }
+    let result = create_local_backup(app);
+    BACKUP_IN_FLIGHT.store(false, Ordering::SeqCst);
+    match result {
+        Ok(path) => Ok(Some(path)),
+        Err(error) => {
+            record_backup_failure(app, label, &error);
+            Err(error)
+        }
+    }
+}
+
+fn spawn_backup_scheduler(app: AppHandle) {
+    thread::spawn(move || {
+        loop {
+            thread::sleep(Duration::from_secs(60));
+            let Some(manager) = app.try_state::<SandboxManager>() else {
+                continue;
+            };
+            let (schedule, backups_dir) = {
+                let Ok(guard) = manager.inner.lock() else {
+                    continue;
+                };
+                (
+                    guard.manifest.backup_schedule.clone(),
+                    guard
+                        .sandboxes_root
+                        .join(&guard.manifest.active_id)
+                        .join(shell_backups::BACKUPS_DIR_NAME),
+                )
+            };
+            if schedule != "daily" {
+                continue;
+            }
+            let now = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0);
+            let today = shell_backups::utc_day_string(now);
+            let last = fs::read_to_string(
+                backups_dir.join(shell_backups::LAST_SCHEDULE_DAY_FILE),
+            )
+            .ok();
+            if !shell_backups::is_backup_due(&schedule, last.as_deref(), &today) {
+                continue;
+            }
+            match perform_local_backup(&app, "Scheduled local backup") {
+                Ok(Some(_)) => {
+                    let _ = fs::create_dir_all(&backups_dir);
+                    let _ = write_atomic(
+                        &backups_dir.join(shell_backups::LAST_SCHEDULE_DAY_FILE),
+                        today.as_bytes(),
+                    );
+                }
+                Ok(None) => {}
+                Err(_) => {}
+            }
+        }
+    });
+}
+
+/// Starts an exit backup without holding the window close. Returns true when it took over the
+/// close (the window is hidden at once and the process exits when the backup worker finishes).
+fn begin_exit_with_backup(app: &AppHandle) -> bool {
+    let backup_on_exit = {
+        let manager = app.state::<SandboxManager>();
+        manager
+            .inner
+            .lock()
+            .map(|guard| guard.manifest.backup_on_exit)
+            .unwrap_or(false)
+    };
+    if !backup_on_exit {
+        return false;
+    }
+    if EXIT_BACKUP_STARTED.swap(true, Ordering::SeqCst) {
+        return true;
+    }
+    for window in app.webview_windows().values() {
+        let _ = window.hide();
+    }
+    let app_handle = app.clone();
+    thread::spawn(move || {
+        let _ = perform_local_backup(&app_handle, "Exit local backup");
+        app_handle.exit(0);
+    });
+    true
+}
+
+/// Opens the active sandbox's Backups or Logs folder in the system file manager.
+#[tauri::command]
+async fn bridge_shell_open_folder(app: AppHandle, kind: String) -> Result<serde_json::Value, String> {
+    if !shell_backups::is_valid_folder_kind(&kind) {
+        return Ok(json!({
+            "ok": false,
+            "status": "failed",
+            "error": "Unknown folder kind."
+        }));
+    }
+    let folder = {
+        let manager = app.state::<SandboxManager>();
+        let guard = manager.inner.lock().map_err(|err| err.to_string())?;
+        let sandbox_dir = guard.sandboxes_root.join(&guard.manifest.active_id);
+        shell_backups::folder_under_sandbox(&sandbox_dir, &kind)
+    };
+    let Some(folder) = folder else {
+        return Ok(json!({ "ok": false, "status": "failed", "error": "Unknown folder kind." }));
+    };
+    if let Err(err) = fs::create_dir_all(&folder) {
+        return Ok(json!({ "ok": false, "status": "failed", "error": err.to_string() }));
+    }
+    match app.opener().open_path(folder.clone(), None::<&str>) {
+        Ok(()) => Ok(json!({ "ok": true, "status": "opened", "folder": kind })),
+        Err(err) => Ok(json!({ "ok": false, "status": "failed", "error": err.to_string() })),
+    }
+}
+
+/// Returns and clears shell notices saved for the next launch (currently a failed local backup).
+#[tauri::command]
+async fn bridge_take_shell_notices(app: AppHandle) -> Result<serde_json::Value, String> {
+    let path = {
+        let manager = app.state::<SandboxManager>();
+        let guard = manager.inner.lock().map_err(|err| err.to_string())?;
+        guard
+            .sandboxes_root
+            .join(shell_backups::BACKUP_FAILURE_FILE)
+    };
+    if path.is_file() {
+        if let Ok(message) = fs::read_to_string(&path) {
+            let _ = fs::remove_file(&path);
+            let trimmed = message.trim();
+            if !trimmed.is_empty() {
+                return Ok(json!({ "ok": true, "backupError": trimmed }));
+            }
+        }
+    }
+    Ok(json!({ "ok": true }))
 }
 
 fn init_sandbox_manager(app: &AppHandle, init_script: String) -> Result<SandboxManager, String> {
@@ -793,6 +1018,8 @@ fn init_sandbox_manager(app: &AppHandle, init_script: String) -> Result<SandboxM
             active_id: first_id.clone(),
             ask_on_launch: false,
             start_minimized: false,
+            backup_on_exit: false,
+            backup_schedule: "off".to_string(),
             sandboxes: vec![SandboxEntry {
                 id: first_id,
                 name: "Default".to_string(),
@@ -881,7 +1108,7 @@ fn open_chooser_window(app: &AppHandle, inner: &SandboxManagerInner) -> Result<(
     Ok(())
 }
 
-fn zip_directory(src_dir: &Path, dest_zip: &Path) -> Result<(), String> {
+fn zip_directory(src_dir: &Path, dest_zip: &Path, skip_dir: Option<&Path>) -> Result<(), String> {
     let file = fs::File::create(dest_zip).map_err(|err| err.to_string())?;
     let mut writer = zip::ZipWriter::new(file);
     let options = zip::write::SimpleFileOptions::default()
@@ -890,6 +1117,7 @@ fn zip_directory(src_dir: &Path, dest_zip: &Path) -> Result<(), String> {
         base: &Path,
         current: &Path,
         dest_zip: &Path,
+        skip_dir: Option<&Path>,
         writer: &mut zip::ZipWriter<fs::File>,
         options: zip::write::SimpleFileOptions,
     ) -> Result<(), String> {
@@ -900,6 +1128,11 @@ fn zip_directory(src_dir: &Path, dest_zip: &Path) -> Result<(), String> {
             if is_backup_destination(&path, dest_zip) {
                 continue;
             }
+            if let Some(skip) = skip_dir {
+                if path == skip {
+                    continue;
+                }
+            }
             let rel = path
                 .strip_prefix(base)
                 .map_err(|err| err.to_string())?
@@ -909,7 +1142,7 @@ fn zip_directory(src_dir: &Path, dest_zip: &Path) -> Result<(), String> {
                 writer
                     .add_directory(format!("{rel}/"), options)
                     .map_err(|err| err.to_string())?;
-                add_dir_entries(base, &path, dest_zip, writer, options)?;
+                add_dir_entries(base, &path, dest_zip, skip_dir, writer, options)?;
             } else if path.is_file() {
                 writer
                     .start_file(&rel, options)
@@ -920,7 +1153,7 @@ fn zip_directory(src_dir: &Path, dest_zip: &Path) -> Result<(), String> {
         }
         Ok(())
     }
-    add_dir_entries(src_dir, src_dir, dest_zip, &mut writer, options)?;
+    add_dir_entries(src_dir, src_dir, dest_zip, skip_dir, &mut writer, options)?;
     writer.finish().map_err(|err| err.to_string())?;
     Ok(())
 }
@@ -1079,7 +1312,7 @@ async fn bridge_sandbox_backup(app: AppHandle, id: String) -> Result<serde_json:
             return Ok(json!({ "ok": false, "status": "failed", "error": err.to_string() }));
         }
     };
-    if let Err(err) = zip_directory(&src_dir, &path) {
+    if let Err(err) = zip_directory(&src_dir, &path, None) {
         return Ok(json!({ "ok": false, "status": "failed", "error": err }));
     }
     Ok(json!({ "ok": true, "status": "saved" }))
@@ -1105,6 +1338,33 @@ async fn bridge_sandbox_set_start_minimized(
     let manager = app.state::<SandboxManager>();
     let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
     guard.manifest.start_minimized = start_minimized;
+    save_sandbox_manifest(&guard)?;
+    Ok(manifest_to_json(&guard))
+}
+
+#[tauri::command]
+async fn bridge_sandbox_set_backup_on_exit(
+    app: AppHandle,
+    backup_on_exit: bool,
+) -> Result<serde_json::Value, String> {
+    let manager = app.state::<SandboxManager>();
+    let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    guard.manifest.backup_on_exit = backup_on_exit;
+    save_sandbox_manifest(&guard)?;
+    Ok(manifest_to_json(&guard))
+}
+
+#[tauri::command]
+async fn bridge_sandbox_set_backup_schedule(
+    app: AppHandle,
+    backup_schedule: String,
+) -> Result<serde_json::Value, String> {
+    if !shell_backups::is_valid_backup_schedule(&backup_schedule) {
+        return Ok(json!({ "ok": false, "error": "Unknown backup schedule." }));
+    }
+    let manager = app.state::<SandboxManager>();
+    let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    guard.manifest.backup_schedule = backup_schedule;
     save_sandbox_manifest(&guard)?;
     Ok(manifest_to_json(&guard))
 }
@@ -1206,9 +1466,13 @@ if (window.__TAURI__ && window.__TAURI__.event && typeof window.__TAURI__.event.
     if (typeof route === 'string' && route) window.location.assign('./?route=' + encodeURIComponent(route));
   }});
 }}
+{}
+{}
 {}"#,
                 OAUTH_LOOPBACK_REDIRECT_URI,
-                include_str!("desktop_update.js")
+                include_str!("desktop_update.js"),
+                include_str!("desktop_shell_notices.js"),
+                include_str!("desktop_incoming.js")
             );
             let manager = init_sandbox_manager(app.handle(), init_script)
                 .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err))?;
@@ -1251,6 +1515,7 @@ if (window.__TAURI__ && window.__TAURI__.event && typeof window.__TAURI__.event.
                 }
                 let _ = jumplist::register(&app.config().identifier);
             }
+            spawn_backup_scheduler(app.handle().clone());
 
             let show_item = MenuItem::with_id(app, "show", "Show App", true, None::<&str>)?;
             let back_item = MenuItem::with_id(app, "back", "Back", true, None::<&str>)?;
@@ -1279,7 +1544,9 @@ if (window.__TAURI__ && window.__TAURI__.event && typeof window.__TAURI__.event.
                             let _ = app.emit_to("main", "app://back-press", ());
                         }
                         "quit" => {
-                            app.exit(0);
+                            if !begin_exit_with_backup(app) {
+                                app.exit(0);
+                            }
                         }
                         _ => {}
                     })
@@ -1306,8 +1573,8 @@ if (window.__TAURI__ && window.__TAURI__.event && typeof window.__TAURI__.event.
             }
             Ok(())
         })
-        .on_window_event(|window, event| {
-            if let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) = event {
+        .on_window_event(|window, event| match event {
+            tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) => {
                 if window.label() == "main" {
                     let accepted: Vec<PathBuf> = paths
                         .iter()
@@ -1319,6 +1586,12 @@ if (window.__TAURI__ && window.__TAURI__.event && typeof window.__TAURI__.event.
                     }
                 }
             }
+            tauri::WindowEvent::CloseRequested { api, .. } => {
+                if window.label() == "main" && begin_exit_with_backup(window.app_handle()) {
+                    api.prevent_close();
+                }
+            }
+            _ => {}
         })
         .invoke_handler(tauri::generate_handler![
             bridge_export_binary,
@@ -1337,8 +1610,12 @@ if (window.__TAURI__ && window.__TAURI__.event && typeof window.__TAURI__.event.
             bridge_sandbox_backup,
             bridge_sandbox_set_ask_on_launch,
             bridge_sandbox_set_start_minimized,
+            bridge_sandbox_set_backup_on_exit,
+            bridge_sandbox_set_backup_schedule,
             bridge_sandbox_launch_main,
-            bridge_drain_open_files
+            bridge_drain_open_files,
+            bridge_shell_open_folder,
+            bridge_take_shell_notices
         ])
         .run(context)
         .expect("error while running the Pedigree desktop shell");
