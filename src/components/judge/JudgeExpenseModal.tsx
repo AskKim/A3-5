@@ -13,6 +13,7 @@ import { X } from 'lucide-react';
 import { FormEvent } from 'react';
 import { JUDGE_EXPENSE_CATEGORIES, JudgeAssignment, JudgeExpenseCategory } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
+import { JudgeModalNotesField } from './JudgeModalNotesField';
 import type { ExpenseFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
@@ -250,18 +251,11 @@ export function JudgeExpenseModal({
           </label>
         </div>
 
-        <div className="sm:col-span-2">
-          <label htmlFor={`${baseId}-eNotes`} className="block font-semibold mb-1">
-            Notes
-          </label>
-          <textarea
-            id={`${baseId}-eNotes`}
-            rows={2}
-            value={expenseForm.notes}
-            onChange={(e) => setExpenseForm((p) => ({ ...p, notes: e.target.value }))}
-            className="w-full px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
-          />
-        </div>
+        <JudgeModalNotesField
+          id={`${baseId}-eNotes`}
+          value={expenseForm.notes}
+          onChange={(e) => setExpenseForm((p) => ({ ...p, notes: e.target.value }))}
+        />
       </div>
 
       <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--workspace-border)]">

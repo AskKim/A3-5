@@ -322,6 +322,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `judge/JudgeAssignmentModal.tsx` | The show/bid editor: validation, money fields, delete confirmation and its dialog ref. |
 | `judge/JudgeClubModal.tsx` | The club-contact editor and its validation. |
 | `judge/JudgeExpenseModal.tsx` | The expense editor: amount parsing, reimbursable toggle and validation. |
+| `judge/JudgeModalNotesField.tsx` | The shared Notes textarea used by the club-contact and expense dialogs. |
 | `judge/JudgePrintPreviews.tsx` | The printable agreement and annual-summary previews. |
 | `judge/judgeNotebookTypes.ts` | The notebook's section union and three form states, types only. |
 | `judge/judgeStatusTone.ts` | The pure bid-status tint switch. |
