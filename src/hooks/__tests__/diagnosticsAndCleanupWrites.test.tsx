@@ -210,7 +210,7 @@ describe('Database connection reset', () => {
 
     expect(view.result.current.snapshot?.animals).toHaveLength(1);
     expect(view.result.current.statusMessage).toBe(
-      'Local database connection reset (1 animal & 0 photos intact).'
+      'Database connection reset. Your 1 animals and 0 photos are safe.'
     );
   });
 
@@ -226,7 +226,7 @@ describe('Database connection reset', () => {
     expect(reset).toHaveBeenCalledWith({ lightweightPhotos: true });
     expect(view.result.current.snapshot?.animals).toHaveLength(0);
     expect(view.result.current.statusMessage).toBe(
-      'Local database connection reset (0 animals & 0 photos intact).'
+      'Database connection reset. Your 0 animals and 0 photos are safe.'
     );
   });
 
