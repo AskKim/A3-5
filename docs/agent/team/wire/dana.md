@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 08:02 CST — dana
+
+- Did: Idle shape 6 (TAB-ORDER-LONGEST-FORM-1): walked the Edit animal / Add Rabbit dialog with Tab and Shift+Tab at 390x844 and 1280x900 on keeper build assets/index-Cns7XKCz.js (commit 3ac61009); 36 base stops, 328 total with both optional folds open (292 Sire/Dam listbox option buttons); no invisible, out-of-order, skipped, lost or off-screen stops; dialog traps focus, header and sample banner do not trap; no code changed; order notes left for the owner.
+- Ref: TAB-ORDER-LONGEST-FORM-1; docs/agent/state/TAB-ORDER-LONGEST-FORM-2026-12-21.md
+- Do not repeat: Do not re-walk this dialog on 3ac61009; Sire/Dam listbox Tab stops and small stops (Clear 29x15, birth fields 20x23) wait on the owner.
+
 ### 2026-12-21 07:30 CST — dana
 
 - Did: Idle shape 11 (ONE-RECORD-END-TO-END-1): followed sample rabbit Copper Creek Crimson Clover (NZR-202) across 15 keeper screens at 390x844 on keeper build assets/index-BQc-gW9b.js (commit 59cd15ce); named 11 seams; fixed formal pedigree .HTM breed line to New Zealand — Red via formatBreedVariety (red-first test, 44/44 pass) and wrote docs/agent/state/ONE-RECORD-END-TO-END-2026-12-21.md.
