@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 03:25 CST — dana
+
+- Did: ZOOM-REFLOW-390-1: measured built app at 390 x 844 at 100 percent and 150 percent browser zoom (260 x 563 CSS) on the pedigree explorer, certificate print preview, Style panel, blank-template dialog, Import/Export hub, calendar import dialog and Settings; every document scrollWidth equalled clientWidth; fixed two layout faults at 150 percent: CalendarImportModal.tsx Close button squeezed to 28 x 75 px with its label on five lines (added min-w-0 to the text column and shrink-0 to the button, now 57 x 36 px on one line), and PedigreeStylePanel.tsx breeder contact input squeezed to 30 px wide by the high-zoom min-width: 0 rule (min-w-[200px] to min-w-[200px]!, now 203 px wide on its own line); built build assets/index-BSy1G7hh.js; tsc, verify:a11y-targets, verify:gates and 6 suites (113 tests) PASS.
+- Ref: src/components/CalendarImportModal.tsx, src/components/print-preview/PedigreeStylePanel.tsx
+- Do not repeat: Nothing.
+
 ### 2026-12-21 02:34 CST — dana
 
 - Did: TAP-TARGETS-FOLLOWUP-4: raised the print-preview notice rows in PreviewNotices.tsx to 44 px: Dismiss file export error button (32 -> 44 px, min-h and min-w), Dismiss print notice button at phone width (28 -> 44 px) and at wide width (32 -> 44 px), Share Web Page button (34 -> 44 px) and Save HTML File button in the blocked-print banner (34 -> 44 px); size classes only; triggered the blocked-print notice with window.print throwing and the file error with URL.createObjectURL throwing in headless Chromium at 390 x 844 on production build assets/index-CBCDGvMq.js; notice text uncut, dialog and document scrollWidth stayed 390; tsc, verify:a11y-targets, verify:gates and 3 suites (80 tests) PASS.
