@@ -767,10 +767,7 @@ export function DevelopmentScreen({
             </p>
           </div>
           <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
-            {12} active
-            {false
-              ? ` · ${0} reserved schemas`
-              : ' · All built-in schemas ready'}
+            All built-in schemas ready
           </span>
         </div>
 
