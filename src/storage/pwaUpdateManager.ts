@@ -38,6 +38,7 @@ import { getSafeLocalStorage } from './storageProbes';
 import {
   getAdjustedNowIsoUtc,
   getEffectiveOnlineStatus,
+  markNetworkUnreachable,
   recordAcceptedResponseDateSkew,
 } from './storageProtection';
 
@@ -476,7 +477,9 @@ async function fetchJsonNoStore(
     recordAcceptedResponseDateSkew(res);
     return json;
   } catch {
-    // Absence is the answer: offline or invalid version.json returns null.
+    // The browser can still say online while every request fails: mark the app unreachable so
+    // saves say the work stays on this device and the offline banner can show.
+    markNetworkUnreachable();
     return null;
   }
 }
