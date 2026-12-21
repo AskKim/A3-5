@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 08:30 CST — bea
+
+- Did: Removed the owner row decision-v3-tag-start-gate from src/domain/humanAttentionRegister.ts and recorded Bea's ruling in docs/agent/state/V3-TAG-START-GATE-RULED-2026-12-21.md: Pedigree release v0.1.0-alpha.3 at baadeb22 on AskKim/Pedigree, published 2026-12-21 01:27 CST, satisfies the after-tag start gate so after-tag tidy rows may start; DB-TIDY-1 still waits on Bo's read; the V3 tag call remains Kim's. Added the page to docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; regenerated KNOWLEDGE_BASE.md. Commit b8b9f9bd2 ready 2026-12-21T14:28:32Z, pushed 2026-12-21T14:28:45Z, merged 2026-12-21T14:29:54Z as e4930882f, wait 1 minute.
+- Ref: verify:human-register PASS (75 open rows, 11 hard, 64 soft); verify:live-docs PASS; audit:docs PASS; verify:gates PASS; tsc PASS; focused humanAttentionRegisterPage test 6/6 PASS; no app code, tests or other rows changed; landed on main e4930882f.
+- Do not repeat: Nothing; Bea's ruling is recorded and DB-TIDY-1 stays with Bo.
+
 ### 2026-12-21 08:21 CST — bea
 
 - Did: Removed the two decided owner-queue rows (decision-bench-date-label, decision-zoom-leftovers) and applied both decisions in one landing: Bench header label Task Date is now Entry date (Add Task Task due date unchanged); Add Rabbit Weight placeholder is e.g. 10.5 or 10#5 with a wrapping helper line Enter weight like 10.5 or 10#5 (10 lb 5 oz). Updated TERMS-TWO-NAMES findings and fix state, ZOOM-CLIP-320 decision note and What still clips; regenerated KNOWLEDGE_BASE.md. Commit bc6a7458f ready 2026-12-21T14:19:46Z, pushed 2026-12-21T14:20:01Z, merged 2026-12-21T14:21:09Z as 90ecff9ec, wait 1 minute.
