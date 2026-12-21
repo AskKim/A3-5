@@ -21,7 +21,7 @@ This page reviews both together: **234 files** = 219 production code files + 14 
 
 | Section | Count |
 | --- | --- |
-| 1. Duplicate code and repeated text | **20 groups** (row 12 fixed in `0f8c05d35`) |
+| 1. Duplicate code and repeated text | **19 groups** (rows 3 and 12 fixed: row 3 in `73c56235c`, row 12 in `0f8c05d35`) |
 | 2. Files nothing references and no reader needs | **0 files** |
 | 3. Tests that prove nothing a reader would miss | **16 tests** |
 | 4. Doc statements out of date, wrong or contradictory | **6 statements** (4 README quotes, 2 repeated headers; one README row appears 4 times, one header appears 9 times) |
@@ -32,7 +32,7 @@ No file in the chunk can go whole. The largest find is inside live files: seven 
 
 **Method.** Read-only scan of all 234 files on `feff9585d`: import/reference graph across the tracked repo for Section 2; normalized declaration, literal and repeated-block matching plus line reads for Sections 1, 3 and 4; doc claims checked against code and the truth pages named in Section 4. Paths are repo-root relative and line numbers are the baseline tip. No fix is proposed in this round.
 
-### 1. Duplicate code and repeated text — 20 groups (row 12 fixed)
+### 1. Duplicate code and repeated text — 19 groups (rows 3 and 12 fixed: row 3 in `73c56235c`, row 12 in `0f8c05d35`)
 
 | # | Duplicate group | Copies (file:line) | Copy a fix should keep |
 | ---: | --- | --- | --- |
