@@ -18,6 +18,17 @@ import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import type { Animal, AnimalPhoto } from '../../domain/models';
 import { ExternalImporterPanel } from '../ExternalImporterPanel';
 
+const routeState = vi.hoisted(() => ({ ocrScannerEnabled: false }));
+
+vi.mock('../../app/ModuleHider', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ModuleHider')>();
+  return {
+    ...actual,
+    isAppRouteEnabled: (id: string) =>
+      id === 'ocr-parser' ? routeState.ocrScannerEnabled : actual.isAppRouteEnabled(id),
+  };
+});
+
 const downloadTextFileMock = vi.fn(
   async (_fileName: string, _content: string, _mimeType?: string) => undefined
 );
@@ -50,6 +61,7 @@ afterEach(() => {
   cleanup();
   downloadTextFileMock.mockClear();
   parseExternalImportMock.mockClear();
+  routeState.ocrScannerEnabled = false;
   vi.restoreAllMocks();
 });
 
@@ -355,7 +367,7 @@ describe('ExternalImporterPanel', () => {
         { fileName: 'payload.bin', bytes: unknownBytes },
       ],
       snapshot,
-      { fallbackSpeciesName: 'Rabbit' }
+      { fallbackSpeciesName: 'Rabbit', ocrScannerEnabled: true }
     );
     expect(preview.animals).toEqual([]);
     parseExternalImportMock.mockResolvedValue(preview);
@@ -383,6 +395,63 @@ describe('ExternalImporterPanel', () => {
     expect(text).toContain(
       'Skipped unsupported file(s) (payload.bin). Export other programs\' pedigrees as CSV.'
     );
+  });
+
+  it('keeps the scanner sentence when the scanner is enabled', async () => {
+    routeState.ocrScannerEnabled = true;
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const pdfBytes = new TextEncoder().encode('%PDF-1.4');
+    parseExternalImportMock.mockImplementation(async (_id, inputs, existing, options) =>
+      UniversalPedigreeImporter.parse(inputs, existing, options)
+    );
+    const { container } = renderPanel({ snapshot, availablePlatformIds: ['universal-pedigree'] });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File([pdfBytes], 'doc.pdf', { type: 'application/pdf' })],
+      },
+    });
+
+    await waitFor(() =>
+      expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
+    );
+    await waitFor(() =>
+      expect((document.body.textContent ?? '').length).toBeGreaterThan(0)
+    );
+    const text = document.body.textContent ?? '';
+    expect(text).toContain(
+      'Skipped "doc.pdf": PDF file; use the Paper & PDF Pedigree Scanner in section 2B below.'
+    );
+  });
+
+  it('gives a CSV way out when the scanner is hidden', async () => {
+    routeState.ocrScannerEnabled = false;
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const pdfBytes = new TextEncoder().encode('%PDF-1.4');
+    parseExternalImportMock.mockImplementation(async (_id, inputs, existing, options) =>
+      UniversalPedigreeImporter.parse(inputs, existing, options)
+    );
+    const { container } = renderPanel({ snapshot, availablePlatformIds: ['universal-pedigree'] });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File([pdfBytes], 'doc.pdf', { type: 'application/pdf' })],
+      },
+    });
+
+    await waitFor(() =>
+      expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
+    );
+    await waitFor(() =>
+      expect(document.body.textContent ?? '').toContain('Skipped "doc.pdf"')
+    );
+    const text = document.body.textContent ?? '';
+    expect(text).toContain(
+      'Skipped "doc.pdf": PDF file; copy or export the pedigree rows as CSV, then import that CSV here.'
+    );
+    expect(text).not.toContain('Paper & PDF Pedigree Scanner');
   });
 
   it('opens the app’s own roster CSV under the spreadsheet reader from the 2A door', async () => {
