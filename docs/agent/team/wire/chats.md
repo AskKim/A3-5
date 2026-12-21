@@ -28,6 +28,13 @@ marker, newest first.
 - Ref: docs/agent/findings/OFFLINE_SIGNAL_LOSS_KEEPER_WALK_2026-12-21.md; docs only; branch freebuff/7feb510bdece2339e3a7f113; main has red unit files so branch left unlanded
 - Do not repeat: land when main is green
 - Chat: offline-signal-loss-walk-2026-12-21
+### 2026-12-21 03:08 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Recorded R6 section 3 rows 1-16 verdicts on 0fd0cfa2d: 9 stand, 5 cut and 2 folded gone; 9 tests remain
+- Ref: docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md; docs/README.md
+- Do not repeat: R6 section 3 is checked; no test deleted in this round
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-21 02:59 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Recorded R8 section 3 rows 1-15 verdicts on c9bf15e9e: 11 stand, 0 gone, 4 changed; row 14 is not a duplicate and leaves the count (52)
