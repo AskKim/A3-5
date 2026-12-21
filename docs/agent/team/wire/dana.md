@@ -20,6 +20,8 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-21 05:10 CST — dana
 
+- Did: PREFLIGHT-PLAN-LINES-2: dropped retired plan commands from 4 preflight files — prompts/preflight/uni/run/agent-optimization-audit.md (lines 81, 126), prompts/preflight/uni/run/release-plan.md (line 27), prompts/preflight/uni/scripts/preflight-lint.mjs (line 475). preflight:gen, preflight:lint, verify:gates, tsc and git diff --check PASS; grep for plans:sync/plans:list/plans:claim in prompts/preflight/ now 0.
+- Ref: PREFLIGHT-PLAN-LINES-2 cleanup landed; no preflight file names plans:sync, plans:list or plans:claim.
 - Did: W1-P7-CLOSE-1: plan plans/workorder-w1-store-split.yaml was already closed and moved to plans/completed/ (state page 91c04b41e, docs merge d3c6e3b82). Re-checked on fresh origin/main tip cde112892: P5 merge 3c65f0b5a (source 164ad6db5) and P6 merge ae808dcff (source 7691f1477) are ancestors of origin/main. npm run audit:long-functions exit 0: useWorkspaceStore 1,451 lines (from 1,474), buildSampleDataForSpecies 965 (from 1,051); findLongFunctionsInSource(..., 100): LitterOutcomeModal 771 (761 on e114d86fa, 951 at baseline), LitterMilestonesPanel 199. npx vitest run src/hooks/__tests__/storeReplayGate.test.ts exit 0, 1/1 pass; storeContract + storeSliceBoundary 5/5 pass. All slices P4-P6 proved by the P1 gates; none parked. Added the dated re-check line under the P7 row in the completed plan.
 - Ref: W1-P7-CLOSE-1 re-check only; plan already closed and in plans/completed/; figures on cde112892; staging commit on main
 - Do not repeat: Nothing.
