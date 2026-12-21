@@ -14,7 +14,7 @@
 
 import { isQuotaExceededError } from './browserProbes';
 
-export type StorageWarningKind = 'write-refused' | 'store-unreadable' | 'driver-unavailable';
+export type StorageWarningKind = 'write-refused' | 'store-unreadable' | 'driver-unavailable' | 'follower';
 
 export interface StorageWarning {
   kind: StorageWarningKind;
@@ -66,4 +66,5 @@ export const STORAGE_WARNING_TEXT: Record<StorageWarningKind, string> = {
   'write-refused': 'The device is full, so the last save did not reach storage. Export a backup now.',
   'store-unreadable': 'The saved database could not be read. A copy is kept here. Export a backup now.',
   'driver-unavailable': 'The database driver did not load, so this store holds none of your records. Export a backup now.',
+  follower: 'Another tab is saving. This tab is read-only.',
 };

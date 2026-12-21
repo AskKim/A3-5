@@ -12,6 +12,7 @@ import {
   STORAGE_WARNING_TEXT,
   reportStorageWarning,
 } from './storageWatch';
+import { acquireWriterLease, FOLLOWER_SAVING_LINE, type WriterLease } from './crossTabSync';
 import { base64ToBytesPure, bytesToBase64Pure, utf8StringToBytes } from '../binaryEncoding';
 import { createPlatformBridge } from '../bridge/platformBridge';
 import type { IPlatformBridge } from '../bridge/platformBridge.interface';
@@ -23,7 +24,15 @@ import {
 } from './browserStorageAdapters';
 import { NativeBridgeStorageAdapter } from './nativeBridgeStorageAdapter';
 import { SqliteWasmStorageAdapter } from './sqliteWasmStorageAdapter';
-import { hasStorageOperation, type IStorageAdapter } from './storageAdapter.interface';
+import {
+  createStagedStorageTransaction,
+  hasStorageOperation,
+  type IStorageAdapter,
+  type StorageBatchOperation,
+  type StorageFilterOptions,
+  type StorageQuotaInfo,
+  type StorageTransaction,
+} from './storageAdapter.interface';
 
 export interface StorageResolutionOptions {
   namespace?: string;
@@ -115,6 +124,146 @@ function isRestorableEntry(entry: PortableStorageEntry | undefined): entry is Po
   );
 }
 
+/** Lock name shared by every tab of this origin for one storage namespace. */
+export function writerLeaseLockName(namespace: string): string {
+  return `core_storage_writer_v1:${namespace}`;
+}
+
+/**
+ * Read-only follower over the whole-image snapshot adapter. Writes do not reach storage: the
+ * follower shows one quiet line instead of an error, and stays read-only until the writer lease is
+ * promoted after the leader tab closes.
+ */
+export class FollowerStorageAdapter implements IStorageAdapter {
+  private delegate: IStorageAdapter;
+  private readonly lease: WriterLease;
+  private readonly openPool: () => Promise<IStorageAdapter | null>;
+  private noteShown = false;
+
+  constructor(
+    delegate: IStorageAdapter,
+    lease: WriterLease,
+    openPool: () => Promise<IStorageAdapter | null>
+  ) {
+    this.delegate = delegate;
+    this.lease = lease;
+    this.openPool = openPool;
+  }
+
+  public get name(): string {
+    return this.lease.isFollower() ? `follower(${this.delegate.name})` : this.delegate.name;
+  }
+
+  public get capabilities() {
+    return this.delegate.capabilities;
+  }
+
+  public isFollower(): boolean {
+    return this.lease.isFollower();
+  }
+
+  public getFollowerNotice(): string | null {
+    return this.lease.isFollower() ? FOLLOWER_SAVING_LINE : null;
+  }
+
+  public noteFollowerSave(): void {
+    if (this.noteShown) return;
+    this.noteShown = true;
+    reportStorageWarning('follower', FOLLOWER_SAVING_LINE);
+  }
+
+  /** Promoted follower: open the pool when it is ready, else keep the snapshot adapter. */
+  public async promote(): Promise<void> {
+    if (!this.lease.isWriter()) return;
+    try {
+      const pool = await this.openPool();
+      if (!pool) return;
+      await pool.initialize();
+      this.delegate = pool;
+    } catch {
+      // Keep the snapshot adapter the follower already reads.
+    }
+  }
+
+  public isSupported(): Promise<boolean> {
+    return this.delegate.isSupported();
+  }
+
+  public initialize(): Promise<void> {
+    return this.delegate.initialize();
+  }
+
+  public getItem(key: string): Promise<Uint8Array | string | null> {
+    return this.delegate.getItem(key);
+  }
+
+  public async setItem(key: string, value: Uint8Array | string): Promise<void> {
+    if (this.lease.isFollower()) {
+      this.noteFollowerSave();
+      return;
+    }
+    await this.delegate.setItem(key, value);
+  }
+
+  public async removeItem(key: string): Promise<void> {
+    if (this.lease.isFollower()) {
+      this.noteFollowerSave();
+      return;
+    }
+    await this.delegate.removeItem(key);
+  }
+
+  public async clear(): Promise<void> {
+    if (this.lease.isFollower()) {
+      this.noteFollowerSave();
+      return;
+    }
+    await this.delegate.clear();
+  }
+
+  public keys(filter?: StorageFilterOptions): Promise<string[]> {
+    return this.delegate.keys(filter);
+  }
+
+  public hasItem(key: string): Promise<boolean> {
+    return this.delegate.hasItem(key);
+  }
+
+  public getQuotaInfo(): Promise<StorageQuotaInfo> {
+    return this.delegate.getQuotaInfo();
+  }
+
+  public async batch(operations: StorageBatchOperation[]): Promise<void> {
+    if (this.lease.isFollower()) {
+      this.noteFollowerSave();
+      return;
+    }
+    await this.delegate.batch?.(operations);
+  }
+
+  public async beginTransaction(): Promise<StorageTransaction> {
+    return createStagedStorageTransaction(async (staged) => {
+      if (this.lease.isFollower()) {
+        this.noteFollowerSave();
+        return;
+      }
+      await this.delegate.batch?.(staged);
+    });
+  }
+
+  public async flush(): Promise<void> {
+    if (hasStorageOperation(this.delegate, 'flush')) {
+      await this.delegate.flush?.();
+    }
+  }
+
+  public async close(): Promise<void> {
+    if (hasStorageOperation(this.delegate, 'close')) {
+      await this.delegate.close?.();
+    }
+  }
+}
+
 export async function createResilientStorageAdapter(
   options: StorageResolutionOptions = {}
 ): Promise<IStorageAdapter> {
@@ -154,6 +303,44 @@ export async function createResilientStorageAdapter(
     const memory = new MemoryStorageAdapter();
     await memory.initialize();
     return memory;
+  }
+
+  const tryOpenPool = async (): Promise<IStorageAdapter | null> => {
+    if (!caps.supportsOpfs) return null;
+    const { createSqliteOpfsVfsAdapterOnProbe } = await import('./sqliteOpfsVfsLoader');
+    return createSqliteOpfsVfsAdapterOnProbe({ namespace });
+  };
+  let followerWrapper: FollowerStorageAdapter | null = null;
+  const lease = await acquireWriterLease({
+    lockName: writerLeaseLockName(namespace),
+    onPromoted: async () => {
+      if (followerWrapper) await followerWrapper.promote();
+    },
+  });
+  const asRole = (adapter: IStorageAdapter): IStorageAdapter => {
+    if (lease.isWriter()) return adapter;
+    const wrapper = new FollowerStorageAdapter(adapter, lease, tryOpenPool);
+    followerWrapper = wrapper;
+    wrapper.noteFollowerSave();
+    return wrapper;
+  };
+
+  // The writer holds the pool while the lease is held; a follower never calls the pool loader.
+  // Without Web Locks the current tab is a writer on today's single-tab path (no pool attempt).
+  if (lease.isWriter() && lease.webLocksAvailable) {
+    try {
+      const pool = await tryOpenPool();
+      if (pool && (await pool.isSupported())) {
+        await pool.initialize();
+        return pool;
+      }
+    } catch (err) {
+      bridge.logDiagnostic(
+        'warn',
+        'STORAGE_ADAPTER_FALLBACK',
+        `Falling back from the OPFS SAH-pool VFS: ${err instanceof Error ? err.message : 'init failed'}`
+      );
+    }
   }
 
   const candidates: IStorageAdapter[] = [];
@@ -199,7 +386,7 @@ export async function createResilientStorageAdapter(
             `The saved database could not be read; a copy is kept at ${adapter.unreadableCopyKey}`
           );
         }
-        return adapter;
+        return asRole(adapter);
       }
     } catch (err) {
       // A driver that will not start means the app opens on a store that holds none of the
@@ -221,7 +408,7 @@ export async function createResilientStorageAdapter(
 
   const memory = new MemoryStorageAdapter();
   await memory.initialize();
-  return memory;
+  return asRole(memory);
 }
 
 export async function exportPortableStorageBundle(

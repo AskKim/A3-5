@@ -243,6 +243,31 @@ input[type='date']:focus-within:not(:focus-visible) {
   white-space: normal;
 }
 
+/* Storage warning strip: one shared layout, an alert tone and a quiet follower status tone. */
+.sw-banner {
+  inset-inline: 0.5rem;
+  z-index: 60;
+  margin-inline: auto;
+  display: flex;
+  max-width: 48rem;
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  box-shadow: 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;
+}
+.sw-alert {
+  align-items: flex-start;
+  gap: 0.5rem;
+  border: 1px solid var(--workspace-terracotta);
+  background: var(--workspace-terracotta-tint);
+}
+.sw-follower {
+  align-items: center;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface);
+  color: var(--workspace-ink);
+}
+
 /*
  * WCAG 2.2 SC 1.4.11 — a bordered interactive control is identified by its boundary, so that
  * boundary needs 3:1. Dividers, cards and panels keep the softer --workspace-border token.
