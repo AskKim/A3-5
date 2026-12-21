@@ -762,8 +762,8 @@ export function SpeciesDashboardScreen({
           <p className="text-sm text-[var(--workspace-muted)] max-w-lg mx-auto">
             No {speciesProfile.name.toLowerCase()} records are logged yet. Register your first{' '}
             {speciesProfile.maleLabel.toLowerCase()} or{' '}
-            {speciesProfile.femaleLabel.toLowerCase()} to start your own herd — or load a sample herd
-            to try pedigrees and Master Task List cascading.
+            {speciesProfile.femaleLabel.toLowerCase()} to start your own herd, or load a sample herd
+            to look around.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             {isAppRouteEnabled('herd') && (

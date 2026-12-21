@@ -429,7 +429,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'When a linked animal is `Sold` or `Archived`, the row says so beside its name. An open task linked to a sold or archived animal stays listed. A line above the list says `1 open task belongs to a sold or archived animal. It stays listed; close or delete it here.` Use the plural `tasks` and `them` when there is more than one.',
       '',
-      'When the `Open` list has no rows, it says `No tasks here — add one above and it joins the hub board.` The `Done` list says `No tasks are ticked off yet. Add a task above, tick it off when it is done, and it will show here.` when it is empty.',
+      'When the `Open` list has no rows, it says `No tasks yet — press Add Task above to add one.` The `Done` list says `No tasks are ticked off yet. Add a task above, tick it off when it is done, and it will show here.` when it is empty.',
       '',
       'The hub `Rabbit Master Task List` has `List` and `Gantt` buttons, `Print list`, `Clear outdated and overdue tasks`, `Add Task`, and `Open (n)` and `Done (n)` filters. `Gantt` shows the tasks on a date timeline instead of a list. Its rows show the title, category, due date (`Overdue: <date>`, `Due <date>` or `No due date`), `High priority` when the priority is High, the linked animal and `Done` with `Undo` when completed. An empty list says `All rabbit tasks are caught up.` on `Open`, or `No completed tasks yet.` on `Done`.',
       '',

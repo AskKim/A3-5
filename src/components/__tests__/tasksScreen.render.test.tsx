@@ -89,6 +89,18 @@ describe('Tasks screen', () => {
     expect(screen.queryByText('Fill water bottles')).toBeNull();
   });
 
+  it('says why the Open and All lists are empty and names the Add Task action', () => {
+    renderScreen({ tasks: [] });
+
+    const message = 'No tasks yet — press Add Task above to add one.';
+    expect(screen.getByText(message)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add Task' })).toBeTruthy();
+    expect(screen.queryByText(/hub board/)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(screen.getByText(message)).toBeTruthy();
+  });
+
   it('says why the Done list is empty and how to fill it', () => {
     renderScreen({ tasks: [task({ id: 'open-1', title: 'Fill water bottles' })] });
 

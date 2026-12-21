@@ -211,7 +211,7 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('The `Open Tasks` tile at the top of the hub opens `Tasks — Rabbit`.');
     expect(doc.markdown).toContain('This guide uses Rabbit words: Buck, Doe, Kit and Kindling.');
     expect(doc.markdown).toContain('`Tasks — Rabbit` opens on `Open`.');
-    expect(doc.markdown).toContain('No tasks here — add one above and it joins the hub board.');
+    expect(doc.markdown).toContain('No tasks yet — press Add Task above to add one.');
     expect(doc.markdown).toContain(
       'No tasks are ticked off yet. Add a task above, tick it off when it is done, and it will show here.'
     );
