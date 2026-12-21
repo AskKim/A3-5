@@ -9,6 +9,7 @@
  * Wiring: docs/WIRING_GUIDE.md § 3 — wrapped by the app layer, published through PlatformBridgeContext.
  */
 
+import { toUint8Array } from '../engine/binaryEncoding';
 import { randomHexToken } from '../engine/primitives/randomToken';
 import { MAX_JSON_BACKUP_BYTES } from '../engine/primitives/sanitization';
 import type {
@@ -173,13 +174,6 @@ function readWindowOrigin(win: Window | null | undefined): string {
   const location = (win as { location?: { origin?: unknown } }).location;
   const origin = location && typeof location.origin === 'string' ? location.origin.trim() : '';
   return origin && origin !== 'null' ? origin : '';
-}
-
-function toUint8Array(input: Uint8Array | ArrayBuffer): Uint8Array {
-  if (input instanceof Uint8Array) {
-    return input;
-  }
-  return new Uint8Array(input);
 }
 
 function toSlicedArrayBuffer(bytes: Uint8Array): ArrayBuffer {
