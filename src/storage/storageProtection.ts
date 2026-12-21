@@ -709,6 +709,7 @@ function notifyConnectivityListeners(): void {
 /** Online only when the browser is online and manual offline mode is off. */
 /** One shared keeper sentence for every refused outside link while offline. */
 export const MANUAL_OFFLINE_LINK_MESSAGE = 'Turn off Manual Offline Mode to open links.';
+export const GOOGLE_CALENDAR_OFFLINE_MESSAGE = 'Turn off Manual Offline Mode to sync Calendar.';
 
 export function getEffectiveOnlineStatus(): boolean {
   return getConnectivitySnapshot().isEffectivelyOnline;

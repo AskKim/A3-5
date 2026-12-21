@@ -32,7 +32,10 @@ import {
   diffEntityFieldsToOperations,
   type SyncOperation,
 } from '../../domain/syncOutbox';
-import { getEffectiveOnlineStatus } from '../../storage/storageProtection';
+import {
+  getEffectiveOnlineStatus,
+  GOOGLE_CALENDAR_OFFLINE_MESSAGE,
+} from '../../storage/storageProtection';
 import { copyTextWithFallback } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { GoogleCalendarOption } from '../../app/pedigreeCalendarClient';
@@ -117,7 +120,6 @@ function exportTasksToCalendarAction(
  * Returns `false` while the browser is leaving for Google's consent screen.
  */
 const GOOGLE_OFFLINE_MESSAGE = 'No connection. Reconnect, then press Connect to try again.';
-const GOOGLE_CALENDAR_OFFLINE_MESSAGE = 'Turn off Manual Offline Mode to sync Calendar.';
 const GOOGLE_CALENDAR_UNREACHABLE_PREFIX = 'Could not reach Google Calendar —';
 
 async function connectGoogleCalendarAction(
