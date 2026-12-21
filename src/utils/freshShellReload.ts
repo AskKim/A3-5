@@ -24,7 +24,7 @@ export const FRESH_RELOAD_PARAM = 'fresh';
 export const FRESH_RELOAD_STORAGE_KEY = 'pedigree_fresh_reload_ts';
 
 /** How long a spent recovery reload stays spent. After this, a later deploy can recover again. */
-export const FRESH_RELOAD_MAX_AGE_MS = 5 * 60 * 1000;
+const FRESH_RELOAD_MAX_AGE_MS = 5 * 60 * 1000;
 
 /** Page → worker: drop the precache this shell would answer from. */
 export const FRESH_PRECACHE_REQUEST = 'PEDIGREE_REFRESH_PRECACHE';

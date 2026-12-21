@@ -36,6 +36,7 @@ import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { cleanWorkspacePersonName } from '../../domain/models';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { PedigreePrintOptions } from '../../domain/syncAndExports';
+import { buildEffectivePedigreePrintOptions } from '../../domain/syncAndExports';
 import type { ShareablePedigreeCardOptions } from '../../domain/shareablePedigreeCard';
 import type { SpeciesMigrationOptions } from '../../domain/speciesMigration';
 import type { ThermalCageCardOptions } from '../../domain/syncAndExports/thermalCageCard';
@@ -56,6 +57,18 @@ const PrintPreviewModal = lazyNamedRoute<ComponentProps<typeof import('../PrintP
 const ColdStoreModal = lazyNamedRoute<ComponentProps<typeof import('../ColdStoreModal')['ColdStoreModal']>>(() => import('../ColdStoreModal'), 'ColdStoreModal', 'Offloaded animals');
 const SpeciesMigrationModal = lazyNamedRoute<ComponentProps<typeof import('../SpeciesMigrationModal')['SpeciesMigrationModal']>>(() => import('../SpeciesMigrationModal'), 'SpeciesMigrationModal', 'Species Migration');
 const SpeciesEditorModal = lazyNamedRoute<ComponentProps<typeof import('../SpeciesEditorModal')['SpeciesEditorModal']>>(() => import('../SpeciesEditorModal'), 'SpeciesEditorModal', 'Species Settings');
+
+export type PreviewDocument = {
+  title: string;
+  filename: string;
+  html: string;
+  isPedigree?: boolean | undefined;
+  isShowcase?: boolean | undefined;
+  hasGenetics?: boolean | undefined;
+  pedigreeSubject?: Animal | undefined;
+  cageCardSubject?: Animal | undefined;
+  birthCertSubject?: Animal | undefined;
+};
 
 export interface HerdOverlaysProps {
   allAnimals: Animal[];
@@ -94,12 +107,13 @@ export interface HerdOverlaysProps {
   onDeleteAnimal: (animal: Animal) => void;
   onDismissSampleBeforeAdd: () => void;
   onMigrateAnimalsSpecies: (animalIds: string[], targetSpecies: string, options?: SpeciesMigrationOptions | undefined) => Promise<void>;
+  onOpenImportExportHub?: ((section?: import('../ImportExportHubScreen').ImportExportHubSection) => void) | undefined;
   onSaveAnimal: (draft: AnimalSaveDraft, pendingPhotos?: (OptimizedImagePayload & { caption?: string | undefined; })[] | undefined) => Promise<string | null>;
   onUpdateSettings: (patch: Partial<WorkspaceSettings>, options?: { silent?: boolean | undefined; } | undefined) => void;
   pedigreeDocMode: "formal_certificate" | "shareable_card";
   pedigreeIncludePhotoOverride: boolean;
   pedigreePrintOptions: PedigreePrintOptions;
-  previewDoc: { title: string; filename: string; html: string; isPedigree?: boolean | undefined; isShowcase?: boolean | undefined; hasGenetics?: boolean | undefined; pedigreeSubject?: Animal | undefined; cageCardSubject?: Animal | undefined; birthCertSubject?: Animal | undefined; } | null;
+  previewDoc: PreviewDocument | null;
   setBatchHydratedPhotos: Dispatch<SetStateAction<Record<string, string>>>;
   setBatchPhotoHydrating: Dispatch<SetStateAction<boolean>>;
   setBatchPrintOptions: Dispatch<SetStateAction<BatchPrintOptions>>;
@@ -113,7 +127,7 @@ export interface HerdOverlaysProps {
   setPedigreeDocMode: Dispatch<SetStateAction<"formal_certificate" | "shareable_card">>;
   setPedigreeIncludePhotoOverride: Dispatch<SetStateAction<boolean>>;
   setPedigreePrintOptions: Dispatch<SetStateAction<PedigreePrintOptions>>;
-  setPreviewDoc: Dispatch<SetStateAction<{ title: string; filename: string; html: string; isPedigree?: boolean | undefined; isShowcase?: boolean | undefined; hasGenetics?: boolean | undefined; pedigreeSubject?: Animal | undefined; cageCardSubject?: Animal | undefined; birthCertSubject?: Animal | undefined; } | null>>;
+  setPreviewDoc: Dispatch<SetStateAction<PreviewDocument | null>>;
   setShowAnimalModal: Dispatch<SetStateAction<boolean>>;
   setShowColdStoreModal: Dispatch<SetStateAction<boolean>>;
   setShowcaseOptions: Dispatch<SetStateAction<{ scopeAllSpecies: boolean; includePhotos: boolean; includeGenotypes: boolean; layoutMode: BreederShowcaseLayoutMode; }>>;
@@ -168,6 +182,7 @@ export function HerdOverlays({
   onDeleteAnimal,
   onDismissSampleBeforeAdd,
   onMigrateAnimalsSpecies,
+  onOpenImportExportHub,
   onSaveAnimal,
   onUpdateSettings,
   pedigreeDocMode,
@@ -303,6 +318,14 @@ export function HerdOverlays({
         setShowAnimalModal(false);
         setShowSpeciesSettings(true);
       }}
+      onOpenRecoveryBackups={
+        onOpenImportExportHub
+          ? () => {
+              setShowAnimalModal(false);
+              onOpenImportExportHub('backup');
+            }
+          : undefined
+      }
       onClose={() => setShowAnimalModal(false)}
     />
   </HerdModalSuspenseBoundary>
@@ -405,17 +428,14 @@ export function HerdOverlays({
   const isShareableCard =
     Boolean(resolvedPedigreeSubject) && pedigreeDocMode === 'shareable_card';
   const woolModuleVisible = isModulePanelOn('wool');
-  const effectivePedigreeOptions: PedigreePrintOptions = {
-    ...pedigreePrintOptions,
+  const effectivePedigreeOptions: PedigreePrintOptions = buildEffectivePedigreePrintOptions(
+    pedigreePrintOptions,
     shows,
     careLogs,
-    woolHarvests: woolModuleVisible ? woolHarvests : [],
+    woolHarvests,
     woolModuleVisible,
-    ancestorPhotosByAnimalId:
-      pedigreePrintOptions.layoutPreset === 'family_portrait'
-        ? familyPortraitPhotosByAnimalId
-        : undefined,
-  };
+    familyPortraitPhotosByAnimalId
+  );
   const showcaseSnapshot: WorkspaceSnapshot | null = previewDoc.isShowcase
     ? {
         ...snapshot,

@@ -18,7 +18,7 @@
 import { ArrowLeft, CheckCircle2, Gavel } from 'lucide-react';
 import { FormEvent, useCallback, useId, useMemo, useState } from 'react';
 import { buildJudgeCsvFileName, createJudgeAssignmentDraft, createJudgeClubDraft, createJudgeExpenseDraft, detectJudgeDateConflicts, exportJudgeAssignmentsCsv, exportJudgeExpensesCsv, filterJudgeAssignments, generateJudgeContractHtml, generateJudgeSummaryReportHtml, getAvailableJudgeYears, summarizeJudgeNotebook } from '../domain/judgeNotebook';
-import { WorkspaceSettings, DEFAULT_IRS_MILEAGE_RATE_CENTS, JudgeAssignment, JudgeBidStatus, JudgeClubContact, JudgeContractStatus, JudgeExpense, JudgeExpenseCategory, normalizeCurrencyCode, todayDateIso } from '../domain/models';
+import { WorkspaceSettings, DEFAULT_IRS_MILEAGE_RATE_CENTS, JudgeAssignment, JudgeBidStatus, JudgeClubContact, JudgeContractStatus, JudgeExpense, JudgeExpenseCategory, normalizeCurrencyCode, parseDollarsToCents, todayDateIso } from '../domain/models';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
@@ -61,13 +61,6 @@ interface JudgeNotebookScreenProps {
     draft: Omit<JudgeExpense, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
   ) => Promise<string | null> | Promise<boolean> | void;
   onDeleteJudgeExpense: (id: string) => Promise<void> | void;
-}
-
-function parseDollarsToCents(raw: string): number {
-  const cleaned = raw.replace(/[^0-9.-]/g, '').trim();
-  const num = Number.parseFloat(cleaned);
-  if (!Number.isFinite(num) || num <= 0) return 0;
-  return Math.round(num * 100);
 }
 
 function formatCentsInput(cents: number): string {

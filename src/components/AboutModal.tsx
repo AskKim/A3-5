@@ -27,6 +27,7 @@ import { CURRENT_APP_VERSION } from '../domain/upgradeGate';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
+import { MANUAL_OFFLINE_LINK_MESSAGE, useConnectivityStatus } from '@app/ports/storageProtection';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { staticFileHrefFor } from '@domain/routePaths';
 
@@ -49,11 +50,18 @@ export function AboutModal({
 }: AboutModalProps) {
   const dialogRef = useAccessibleDialog({ isOpen, onClose });
   const platformBridge = usePlatformBridge();
+  const isOnline = useConnectivityStatus().isEffectivelyOnline;
+  const [linkNotice, setLinkNotice] = React.useState<string | null>(null);
   const privacyHref = staticFileHrefFor('privacy.html', import.meta.env.BASE_URL || '/');
 
   if (!isOpen) return null;
 
   const handleOpenReleases = () => {
+    if (!isOnline) {
+      setLinkNotice(MANUAL_OFFLINE_LINK_MESSAGE);
+      return;
+    }
+    setLinkNotice(null);
     if (!platformBridge.openExternalUrl?.(RELEASES_URL) && typeof window !== 'undefined') {
       window.open(RELEASES_URL, '_blank', 'noopener,noreferrer');
     }
@@ -254,6 +262,12 @@ export function AboutModal({
             Done
           </button>
         </div>
+
+        {linkNotice && (
+          <p role="alert" className="text-xs text-[var(--workspace-terracotta)]">
+            {linkNotice}
+          </p>
+        )}
 
         <p className="text-center text-[11px]">
           <a

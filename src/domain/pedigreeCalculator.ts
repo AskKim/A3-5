@@ -20,7 +20,7 @@
  *    pedigrees or parent candidate lists of another species.
  */
 
-import { Animal, BiologicalSex, isSameSpecies, SpeciesProfile } from './models';
+import { Animal, BiologicalSex, getSpeciesParentLabels, isSameSpecies, SpeciesProfile } from './models';
 
 /** Breeding-risk band derived from a COI percentage. */
 type CoiRiskCode = 'OUTCROSS' | 'LOW' | 'MODERATE' | 'LINEBRED' | 'HIGH' | 'CYCLE';
@@ -611,11 +611,10 @@ export function calculateAnimalCoi(
 }
 
 function slotRoleLabel(gen: number, idx: number, speciesProfile?: SpeciesProfile): string {
-  const sireTitle = speciesProfile ? `Sire (${speciesProfile.maleLabel})` : 'Sire';
-  const damTitle = speciesProfile ? `Dam (${speciesProfile.femaleLabel})` : 'Dam';
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
 
   if (gen === 0) return 'Subject';
-  if (gen === 1) return idx === 0 ? sireTitle : damTitle;
+  if (gen === 1) return idx === 0 ? parentLabels.sire : parentLabels.dam;
   if (gen === 2) {
     switch (idx) {
       case 0:
@@ -805,7 +804,7 @@ export interface PedigreeSheetPlan {
 }
 
 /** Formats an ancestor for a printed sheet label. */
-export function formatPedigreeSheetAncestor(
+function formatPedigreeSheetAncestor(
   animal: Animal | null | undefined,
   roleFallback: string
 ): string {

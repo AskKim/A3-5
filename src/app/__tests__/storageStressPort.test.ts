@@ -78,6 +78,11 @@ describe('the storage stress port', () => {
     expect(STORAGE_STRESS_STORAGE_PORT.readRunBytesWritten()).toBe(3072);
     STORAGE_STRESS_STORAGE_PORT.resetRunBytesWritten();
     expect(STORAGE_STRESS_STORAGE_PORT.readRunBytesWritten()).toBe(0);
+    // Moved protection: zero, negative and broken figures never count.
+    recordDatabaseBytesWritten(0);
+    recordDatabaseBytesWritten(-10);
+    recordDatabaseBytesWritten(Number.NaN);
+    expect(STORAGE_STRESS_STORAGE_PORT.readRunBytesWritten()).toBe(0);
   });
 
   it('releases the duplicate mirror through the open adapter and the scratch files', async () => {

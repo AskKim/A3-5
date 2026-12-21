@@ -34,6 +34,7 @@ import {
   todayDateIso,
 } from './models';
 
+import { collectPreBirthDateWarnings } from './models/helpers';
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import {
   slugifySegment,
@@ -937,6 +938,7 @@ export function parseWorkspaceBackupJsonWithStamp(
     judgeAssignments,
     judgeExpenses,
   };
+  readWarnings.push(...collectPreBirthDateWarnings(snapshot));
   return { snapshot, declaredSchemaVersion, readWarnings };
 }
 
@@ -971,6 +973,7 @@ export {
   buildDefaultBreederContactLine,
   buildBlankPedigreeTemplateFileName,
   generateBlankPedigreeHtml,
+  buildEffectivePedigreePrintOptions,
 } from './syncExportBuilders';
 export type {
   PedigreePrintOrientation,

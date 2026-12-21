@@ -356,6 +356,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
 
     expect(screen.queryByRole('tab', { name: /03 · Exporters/i })).toBeNull();
     expect(screen.queryByRole('heading', { name: /Exporters \(Non-Native Formats\)/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Printable Reports/i })).toBeNull();
     // The other workspaces are untouched, so the hub still has somewhere to land.
     expect(screen.getByRole('tab', { name: /01 · System Backup/i })).toBeTruthy();
   });
@@ -380,7 +381,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
     expect(
       screen.getByRole('button', { name: /Restore \/ Replace \(\.JSON \/ \.ZIP\)/i })
     ).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Load \.SQLITE File/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Replace Workspace (.SQLITE)' })).toBeTruthy();
     // The roster CSV door belongs to the CSV reader module, so it leaves with it.
     expect(screen.queryByRole('button', { name: /Import Herd \(\.CSV\)/i })).toBeNull();
     // No external import surface survives its module.

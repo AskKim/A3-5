@@ -331,6 +331,7 @@ export async function archiveAnimalsAction(
       // A finished hard cull never comes back to breeding stock. Its record stays archived with the
       // hard cull on it; restoring is only correct for a sale, which is the soft kind.
       if (!archived && !canRestoreToHerd(animal)) continue;
+      if (!archived && !animal.archived && !['Archived', 'Retired', 'Sold', 'Deceased'].includes(animal.status)) continue;
       const rev = deps.nextEntityRev(animal.id, animal._rev);
       const nextStatus =
         !archived &&
@@ -363,10 +364,13 @@ export async function archiveAnimalsAction(
       );
     }
 
+    if (updatedBatch.length === 0) {
+      deps.notify(`Already in ${archived ? 'Archived' : 'Active herd'}.`);
+      return;
+    }
+
     try {
-      if (updatedBatch.length > 0) {
-        await deps.adapter.saveAnimalsBatch(updatedBatch);
-      }
+      await deps.adapter.saveAnimalsBatch(updatedBatch);
       await deps.recordOutboxOps(ops);
       const autoOffloadIds =
         archived && currentSnapshot.settings.autoOffloadRetiredToOpfs && deps.isOpfsSupported()
@@ -393,8 +397,8 @@ export async function archiveAnimalsAction(
           : '';
       deps.notify(
         archived
-          ? `Moved ${animalIds.length} animal${animalIds.length === 1 ? '' : 's'} to Archived (retained for pedigrees).${choreNote}`
-          : `Moved ${animalIds.length} animal${animalIds.length === 1 ? '' : 's'} back to Active herd. Details cleared by a delete stay cleared.`
+          ? `Moved ${updatedBatch.length} animal${updatedBatch.length === 1 ? '' : 's'} to Archived (retained for pedigrees).${choreNote}`
+          : `Moved ${updatedBatch.length} animal${updatedBatch.length === 1 ? '' : 's'} back to Active herd. Details cleared by a delete stay cleared.`
       );
     } catch (err) {
       deps.reportPersistenceFailure(archived ? 'archive animal(s)' : 'restore animal(s)', err);
@@ -435,7 +439,7 @@ function buildAnimalStub(animal: Animal, nowIso: string, rev: number): Animal {
  * place of each record (DEF-DEL-INUSE). A failed safety copy stops the delete before any record moves.
  */
 /** What a bulk delete says: what moved, what cleared, what still links, what stays, where backups are. */
-export function describeDeletedAnimals(
+function describeDeletedAnimals(
   snap: WorkspaceSnapshot,
   doomed: readonly Animal[],
   ids: ReadonlySet<string>

@@ -26,13 +26,16 @@ import {
 import {
   addDaysIso,
   Animal,
+  diffCalendarDaysIso,
   WorkspaceTask,
   CageLocation,
   HousingUnitType,
   isSameSpecies,
   todayDateIso,
+  YMD_DATE,
   selectOpenTasks,
 } from './models';
+export { diffCalendarDaysIso } from './models';
 
 type MaintenanceDueState =
   | 'none'
@@ -141,33 +144,6 @@ export type FacilityBoardFilter =
   | 'open'
   | 'occupied';
 
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
-function parseIsoDateToUtcDayNumber(iso: string): number | null {
-  if (!ISO_DATE_RE.test(iso)) return null;
-  const [y, m, d] = iso.split('-').map(Number);
-  const ms = Date.UTC(y, m - 1, d);
-  const dt = new Date(ms);
-  if (
-    dt.getUTCFullYear() !== y ||
-    dt.getUTCMonth() !== m - 1 ||
-    dt.getUTCDate() !== d
-  ) {
-    return null;
-  }
-  return Math.floor(ms / 86_400_000);
-}
-
-/**
- * Pure calendar day difference (`targetIso - baseIso`) using `Date.UTC` (zero DST/timezone drift).
- */
-export function diffCalendarDaysIso(baseIso: string, targetIso: string): number | null {
-  const a = parseIsoDateToUtcDayNumber(baseIso);
-  const b = parseIsoDateToUtcDayNumber(targetIso);
-  if (a === null || b === null) return null;
-  return b - a;
-}
-
 /**
  * Natural alphanumeric comparator (`Row 2` before `Row 10`, `Hutch R-02` before `Hutch R-10`).
  */
@@ -249,7 +225,7 @@ export function evaluateCageMaintenanceStatus(
     };
   }
 
-  if (!ISO_DATE_RE.test(lastCompletedDateIso)) {
+  if (!YMD_DATE.test(lastCompletedDateIso)) {
     return {
       hasSchedule: true,
       intervalDays,

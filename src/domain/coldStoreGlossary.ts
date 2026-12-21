@@ -21,10 +21,10 @@
  */
 
 /** A path the cold-store scan reads: our source, our scripts, our docs. */
-export const COLD_STORE_SCAN_PREFIXES = ['src/', 'scripts/', 'docs/'] as const;
+const COLD_STORE_SCAN_PREFIXES = ['src/', 'scripts/', 'docs/'] as const;
 
 /** Root-level documents that describe storage, so the rule covers them too. */
-export const COLD_STORE_SCAN_ROOT_FILES = [
+const COLD_STORE_SCAN_ROOT_FILES = [
   'ARCHITECTURE.md',
   'EXTRACTION_INVENTORY.md',
   'KNOWLEDGE_BASE.md',
@@ -37,7 +37,7 @@ export const COLD_STORE_SCAN_ROOT_FILES = [
  * Paths the rule does not read: historical snapshots, the third-party OCR file, and this rule's own
  * source, which has to spell the shapes it forbids.
  */
-export const COLD_STORE_EXEMPT_PREFIXES = [
+const COLD_STORE_EXEMPT_PREFIXES = [
   'docs/archive/',
   'public/ocr/',
   'src/domain/coldStoreGlossary.ts',
@@ -48,6 +48,26 @@ export const COLD_STORE_EXEMPT_PREFIXES = [
 ] as const;
 
 const MAX_LINE_TEXT = 160;
+
+export interface LineHit {
+  line: number;
+  text: string;
+}
+
+/** Every matching line in a file, trimmed to the shared hit-preview limit. */
+export const findLineHits = (
+  contents: string,
+  matches: (line: string) => boolean
+): LineHit[] => {
+  const hits: LineHit[] = [];
+  const lines = contents.split(/\r?\n/);
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index] ?? '';
+    if (!matches(line)) continue;
+    hits.push({ line: index + 1, text: line.trim().slice(0, MAX_LINE_TEXT) });
+  }
+  return hits;
+};
 
 interface ColdStoreWordHit {
   line: number;
@@ -98,15 +118,9 @@ export const findColdStoreWordHits = (
   contents: string
 ): ColdStoreWordHit[] => {
   if (!isColdStoreScanned(relativePath)) return [];
-
-  const hits: ColdStoreWordHit[] = [];
-  const lines = contents.split(/\r?\n/);
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index] ?? '';
-    if (!STORAGE_ARCHIVE_PATTERNS.some((pattern) => pattern.test(line))) continue;
-    hits.push({ line: index + 1, text: line.trim().slice(0, MAX_LINE_TEXT) });
-  }
-  return hits;
+  return findLineHits(contents, (line) =>
+    STORAGE_ARCHIVE_PATTERNS.some((pattern) => pattern.test(line))
+  );
 };
 
 /** The glossary line this rule enforces, quoted by the gate's failure message. */

@@ -22,6 +22,7 @@ export interface HerdBulkActionBarProps {
   setCheckedIds: React.Dispatch<React.SetStateAction<string[]>>;
   confirmBatchDelete: boolean;
   setConfirmBatchDelete: React.Dispatch<React.SetStateAction<boolean>>;
+  statusFilter?: 'Active' | 'Cull' | 'Archived';
   speciesProfile: ActiveSpeciesData['speciesProfile'];
   store: HerdScreenStore;
   openBatchPrintPreview: () => void;
@@ -38,6 +39,7 @@ export function HerdBulkActionBar({
   setCheckedIds,
   confirmBatchDelete,
   setConfirmBatchDelete,
+  statusFilter,
   speciesProfile,
   store,
   openBatchPrintPreview,
@@ -87,33 +89,27 @@ export function HerdBulkActionBar({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={() => {
-              store.archiveAnimals(checkedIds, true);
-              setCheckedIds([]);
-              // Archiving instead of deleting must drop the delete arm, or the next selection opens
-              // with a red "Confirm Delete" waiting for a single click.
-              setConfirmBatchDelete(false);
-            }}
-            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
-          >
-            <Archive className="w-3.5 h-3.5" aria-hidden="true" />
-            Move to Archived
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              store.archiveAnimals(checkedIds, false);
-              setCheckedIds([]);
-              setConfirmBatchDelete(false);
-            }}
-            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
-          >
-            <ArchiveRestore className="w-3.5 h-3.5" aria-hidden="true" />
-            Restore to Active
-          </button>
+          {([
+            [statusFilter !== 'Archived', true, Archive, 'Move to Archived'],
+            [statusFilter !== 'Active' && statusFilter !== 'Cull', false, ArchiveRestore, 'Restore to Active'],
+          ] as const).map(
+            ([show, to, Icon, text]) =>
+              show && (
+                <button
+                  key={text}
+                  type="button"
+                  onClick={() => {
+                    store.archiveAnimals(checkedIds, to);
+                    setCheckedIds([]);
+                    setConfirmBatchDelete(false);
+                  }}
+                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                  {text}
+                </button>
+              )
+          )}
 
           <button
             type="button"
@@ -170,6 +166,14 @@ export function HerdBulkActionBar({
           </button>
         </div>
       </div>
+      {confirmBatchDelete && (
+        <p
+          role="alert"
+          className="text-xs text-[var(--workspace-danger)] bg-[var(--workspace-surface)] border border-[var(--workspace-danger)]/40 rounded-xl px-3 py-2"
+        >
+          Delete archives these animals and clears photos, weights, care logs, notes and cage. Backups: Hub → System Backup.
+        </p>
+      )}
     </div>
   )}
 

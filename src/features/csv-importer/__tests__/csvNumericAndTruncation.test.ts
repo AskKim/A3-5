@@ -59,6 +59,16 @@ describe('parseCsvTable: a quote left open at the end of the file fails', () => 
   });
 });
 
+describe('parseCsvTable: delimiter detection after W7 merge', () => {
+  it('keeps comma, semicolon, tab and pipe detection on the shared engine helper', () => {
+    expect(parseCsvTable('name;tag\nMaple;1')).toEqual({ headers: ['name', 'tag'], rows: [{ name: 'Maple', tag: '1' }] });
+    expect(parseCsvTable('name\ttag\nMaple\t1')).toEqual({ headers: ['name', 'tag'], rows: [{ name: 'Maple', tag: '1' }] });
+    expect(parseCsvTable('name|tag\nMaple|1')).toEqual({ headers: ['name', 'tag'], rows: [{ name: 'Maple', tag: '1' }] });
+    expect(parseDelimitedTable('name;tag\nMaple;1')).toMatchObject({ headers: ['name', 'tag'] });
+  });
+});
+
+
 describe('parseDelimitedTable: the non-CSV import entry point has the same rule', () => {
   it('throws on a quote left open at the end of the file', () => {
     expect(() => parseDelimitedTable('name,id\n"abc,1\n')).toThrow(/ends inside a quoted field/);

@@ -31,7 +31,6 @@ import {
   listBreedingStillbornRecords,
   planLitterKitRecords,
   planLitterStillbornRecords,
-  survivorCountForLitter,
   type LitterOffspringDraft,
 } from '../../domain/animalConflicts';
 import {
@@ -41,6 +40,7 @@ import {
   normalizeUltrasoundResult,
   resolveSpeciesProfile,
 } from '../../domain/models';
+import { kindlingBeforeParentBirthMessage } from '../../domain/models/helpers';
 import {
   getPendingBreedingCleanupTasks,
   recalculatePostBirthTasksForBreeding,
@@ -53,6 +53,8 @@ import {
   type SyncOperation,
 } from '../../domain/syncOutbox';
 import { runMutation } from './slicePorts';
+
+const PALPATION_RECORDED = 'palpation_recorded';
 
 export type BreedingTaskCheckoffAction = (
   | { kind: 'palpated_positive' }
@@ -150,7 +152,7 @@ interface BreedingOutcomePatch {
   litterWeightMilestones?: LitterWeightMilestone[];
   notes: string;
   registerJuniorCount: number;
-  /** Total weaned kit records to hold, added from the weaning count rather than the live count. */
+  /** Total kit records to hold, as decided by survivorCountForLitter. */
   registerWeanedKitCount?: number;
   offspringDrafts?: Array<Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex'>>;
   shiftPostBirthTasksToActualDate?: boolean;
@@ -163,6 +165,18 @@ export async function logBreedingAction(
 ): Promise<boolean> {
   const { logBreedingAction: runLogBreedingAction } = await import('./logBreedingActionLazy');
   return runLogBreedingAction(deps, params);
+}
+
+/** Lazy-load the kindling-chore closer so its code stays out of the boot closure. */
+async function closeKindlingChores(
+  deps: BreedingDeps,
+  snapshot: WorkspaceSnapshot,
+  breeding: BreedingRecord,
+  ts: string,
+  ops: SyncOperation[],
+  skipTaskId?: string
+): Promise<number> {
+  return (await import('./closeKindlingCheckChoresLazy')).run(deps, snapshot, breeding, ts, ops, skipTaskId);
 }
 
 /** Save a litter outcome, optionally registering junior records and shifting post-birth chores. */
@@ -179,24 +193,45 @@ export async function updateBreedingOutcomeAction(
     const sire = currentSnapshot.animals.find((a) => a.id === existing.sireId);
     const dam = currentSnapshot.animals.find((a) => a.id === existing.damId);
     const { profile: effectiveSp } = resolveEffectiveSpeciesProfileForBreeding(sp, dam, sire);
+    const parentBirthRefusal = kindlingBeforeParentBirthMessage(
+      patch.actualBirthDateIso,
+      currentSnapshot.animals,
+      existing
+    );
+    if (parentBirthRefusal) {
+      deps.notify(parentBirthRefusal);
+      return false;
+    }
     const ops: SyncOperation[] = [];
 
     try {
       let createdAny = existing.offspringCreated;
       const requestedDrafts = patch.offspringDrafts;
-      // The survivor count is the ceiling: a stillborn kit never becomes an animal, and a count
-      // field that drifted must not invent one or drop the whole litter. Once a weaned count is
-      // entered it names the survivors, so that count caps creation too.
-      const survivorCeiling = survivorCountForLitter(patch.liveCount, patch.weanedCount);
-      const askedFor = requestedDrafts
-        ? requestedDrafts.length
-        : Math.max(0, patch.registerWeanedKitCount ?? patch.registerJuniorCount);
-      const effectiveCount = Math.min(16, survivorCeiling, askedFor);
       const existingKits = listBreedingLitterKits(
         existing,
         currentSnapshot.animals,
         patch.actualBirthDateIso
       );
+      // One rule decides the kit record count: live born minus stillborn, then the keeper's
+      // weaning, death and foster-out records must account for every kit that remains here.
+      const { litterKitCount, litterKitCountMessage } = await import('../../domain/litterKitCount');
+      const litterCount = litterKitCount(
+        patch.liveCount,
+        patch.stillbornCount,
+        patch.weanedCount,
+        patch.fosteredCount,
+        existingKits
+      );
+      if (litterCount.needsAnswer) {
+        deps.notify(
+          litterKitCountMessage(litterCount, sp.offspringLabel.toLowerCase() || 'kit')
+        );
+        return false;
+      }
+      const askedFor = requestedDrafts
+        ? requestedDrafts.length
+        : Math.max(0, patch.registerWeanedKitCount ?? patch.registerJuniorCount);
+      const effectiveCount = Math.min(16, litterCount.recordCount ?? 0, askedFor);
       const existingStillborn = listBreedingStillbornRecords(
         existing,
         currentSnapshot.animals,
@@ -351,43 +386,20 @@ export async function updateBreedingOutcomeAction(
             );
           }
         }
-      } else if (
-        patch.shiftPostBirthTasksToActualDate &&
-        (patch.status === 'Born' || patch.status === 'Weaned') &&
-        patch.actualBirthDateIso
-      ) {
-        const prevTaskById = new Map(currentSnapshot.tasks.map((t) => [t.id, t]));
-        const { updatedTasks } = recalculatePostBirthTasksForBreeding(
+      } else if (patch.status === 'Born' || patch.status === 'Weaned') {
+        shiftedTaskCount = await syncBirthTasks(
+          deps,
           currentSnapshot.tasks,
           updated,
           effectiveSp,
           ts,
-          patch.actualBirthDateIso
+          Boolean(patch.shiftPostBirthTasksToActualDate && patch.actualBirthDateIso),
+          patch.actualBirthDateIso,
+          ops
         );
-        if (updatedTasks.length > 0) {
-          const revAligned = updatedTasks.map((nextTask) => {
-            const prevTask = prevTaskById.get(nextTask.id);
-            const rev = deps.nextEntityRev(nextTask.id, prevTask?._rev);
-            return { ...nextTask, _rev: rev };
-          });
-          await deps.adapter.saveTasksBatch(revAligned);
-          shiftedTaskCount = revAligned.length;
-          for (const nextTask of revAligned) {
-            const prevTask = prevTaskById.get(nextTask.id);
-            ops.push(
-              ...diffEntityFieldsToOperations({
-                entityType: 'task',
-                previous: prevTask,
-                next: nextTask,
-                deviceId: deps.deviceId,
-                nextCounter: deps.allocateNextLogicalCounter,
-                timestamp: ts,
-                recordRev: nextTask._rev,
-              })
-            );
-          }
-        }
       }
+
+      await closeKindlingChores(deps, currentSnapshot, updated, ts, ops);
 
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
@@ -458,32 +470,13 @@ export async function recalculateBreedingPostBirthTasksAction(
     }
 
     try {
-      const revAligned = updatedTasks.map((nextTask) => {
-        const prevTask = prevTaskById.get(nextTask.id);
-        const rev = deps.nextEntityRev(nextTask.id, prevTask?._rev);
-        return { ...nextTask, _rev: rev };
-      });
-      await deps.adapter.saveTasksBatch(revAligned);
       const ops: SyncOperation[] = [];
-      for (const nextTask of revAligned) {
-        const prevTask = prevTaskById.get(nextTask.id);
-        ops.push(
-          ...diffEntityFieldsToOperations({
-            entityType: 'task',
-            previous: prevTask,
-            next: nextTask,
-            deviceId: deps.deviceId,
-            nextCounter: deps.allocateNextLogicalCounter,
-            timestamp: ts,
-            recordRev: nextTask._rev,
-          })
-        );
-      }
+      await persistTaskBatch(deps, prevTaskById, updatedTasks, ts, ops);
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
       deps.notify(
-        `Shifted ${revAligned.length} post-birth task${
-          revAligned.length === 1 ? '' : 's'
+        `Shifted ${updatedTasks.length} post-birth task${
+          updatedTasks.length === 1 ? '' : 's'
         } to ${breeding.actualBirthDateIso}.`
       );
       return true;
@@ -503,7 +496,7 @@ export async function completeBreedingTaskWithOutcomeAction(
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     if (!currentSnapshot) return false;
-    if (outcome.kind === 'palpation_recorded' && !normalizePalpationResult(outcome.result)) {
+    if (outcome.kind === PALPATION_RECORDED && !normalizePalpationResult(outcome.result)) {
       return false;
     }
     const ts = deps.nowIsoUtc();
@@ -513,6 +506,26 @@ export async function completeBreedingTaskWithOutcomeAction(
     };
 
     try {
+      const breeding = task.linkedBreedingId
+        ? currentSnapshot.breedings.find((b) => b.id === task.linkedBreedingId)
+        : undefined;
+
+      if (outcome.kind === 'birth_recorded' && breeding) {
+        const birthDateIso =
+          outcome.actualBirthDateIso ||
+          breeding.actualBirthDateIso ||
+          breeding.expectedDueDateIso;
+        const parentBirthRefusal = kindlingBeforeParentBirthMessage(
+          birthDateIso,
+          currentSnapshot.animals,
+          breeding
+        );
+        if (parentBirthRefusal) {
+          notify(parentBirthRefusal);
+          return false;
+        }
+      }
+
       const taskRev = deps.nextEntityRev(task.id, task._rev);
       const completedTask: WorkspaceTask = {
         ...task,
@@ -533,10 +546,6 @@ export async function completeBreedingTaskWithOutcomeAction(
         })
       );
 
-      const breeding = task.linkedBreedingId
-        ? currentSnapshot.breedings.find((b) => b.id === task.linkedBreedingId)
-        : undefined;
-
       if (!breeding) {
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
@@ -549,13 +558,13 @@ export async function completeBreedingTaskWithOutcomeAction(
       const dam = currentSnapshot.animals.find((a) => a.id === breeding.damId);
       const { profile: effectiveSp } = resolveEffectiveSpeciesProfileForBreeding(sp, dam, sire);
 
-      if (outcome.kind === 'palpated_positive' || outcome.kind === 'palpation_recorded') {
+      if (outcome.kind === 'palpated_positive' || outcome.kind === PALPATION_RECORDED) {
         const palpationResult: PalpationResult =
-          outcome.kind === 'palpation_recorded'
+          outcome.kind === PALPATION_RECORDED
             ? normalizePalpationResult(outcome.result)
             : 'Probably pregnant';
         const palpationDateIso =
-          (outcome.kind === 'palpation_recorded' ? outcome.dateIso : undefined) ||
+          (outcome.kind === PALPATION_RECORDED ? outcome.dateIso : undefined) ||
           ts.slice(0, 10);
         const previousResult = normalizePalpationResult(breeding.palpationResult);
         const nextStatus: BreedingRecord['status'] =
@@ -723,41 +732,18 @@ export async function completeBreedingTaskWithOutcomeAction(
         })
       );
 
-      let shiftedCount = 0;
-      if (outcome.shiftPostBirthTasks !== false && updatedBreeding.actualBirthDateIso) {
-        const prevTaskById = new Map(currentSnapshot.tasks.map((t) => [t.id, t]));
-        const tasksWithoutCompleted = currentSnapshot.tasks.filter((t) => t.id !== task.id);
-        const { updatedTasks } = recalculatePostBirthTasksForBreeding(
-          tasksWithoutCompleted,
-          updatedBreeding,
-          effectiveSp,
-          ts,
-          updatedBreeding.actualBirthDateIso
-        );
-        if (updatedTasks.length > 0) {
-          const revAligned = updatedTasks.map((nextTask) => {
-            const prevTask = prevTaskById.get(nextTask.id);
-            const rev = deps.nextEntityRev(nextTask.id, prevTask?._rev);
-            return { ...nextTask, _rev: rev };
-          });
-          await deps.adapter.saveTasksBatch(revAligned);
-          shiftedCount = revAligned.length;
-          for (const nextTask of revAligned) {
-            const prevTask = prevTaskById.get(nextTask.id);
-            ops.push(
-              ...diffEntityFieldsToOperations({
-                entityType: 'task',
-                previous: prevTask,
-                next: nextTask,
-                deviceId: deps.deviceId,
-                nextCounter: deps.allocateNextLogicalCounter,
-                timestamp: ts,
-                recordRev: nextTask._rev,
-              })
-            );
-          }
-        }
-      }
+      const shiftedCount = await syncBirthTasks(
+        deps,
+        currentSnapshot.tasks.filter((t) => t.id !== task.id),
+        updatedBreeding,
+        effectiveSp,
+        ts,
+        Boolean(outcome.shiftPostBirthTasks !== false && updatedBreeding.actualBirthDateIso),
+        updatedBreeding.actualBirthDateIso,
+        ops
+      );
+
+      await closeKindlingChores(deps, currentSnapshot, updatedBreeding, ts, ops, task.id);
 
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
@@ -899,4 +885,52 @@ export function useBreeding(deps: BreedingDeps): Breeding {
     completeBreedingTaskWithOutcome,
     deleteBreeding,
   };
+}
+
+async function syncBirthTasks(
+  deps: BreedingDeps,
+  tasks: WorkspaceTask[],
+  breeding: BreedingRecord,
+  effectiveSp: Parameters<typeof recalculatePostBirthTasksForBreeding>[2],
+  ts: string,
+  shouldShift: boolean,
+  birthDateIso: string | undefined,
+  ops: SyncOperation[]
+): Promise<number> {
+  if (!shouldShift || !birthDateIso) return 0;
+  const prevById = new Map(tasks.map((t) => [t.id, t]));
+  const { updatedTasks } = recalculatePostBirthTasksForBreeding(
+    tasks,
+    breeding,
+    effectiveSp,
+    ts,
+    birthDateIso
+  );
+  if (!updatedTasks.length) return 0;
+  await persistTaskBatch(deps, prevById, updatedTasks, ts, ops);
+  return updatedTasks.length;
+}
+
+async function persistTaskBatch(
+  deps: BreedingDeps,
+  prevById: Map<string, WorkspaceTask>,
+  tasks: WorkspaceTask[],
+  ts: string,
+  ops: SyncOperation[]
+): Promise<void> {
+  const aligned = tasks.map((t) => ({ ...t, _rev: deps.nextEntityRev(t.id, prevById.get(t.id)?._rev) }));
+  await deps.adapter.saveTasksBatch(aligned);
+  for (const t of aligned) {
+    ops.push(
+      ...diffEntityFieldsToOperations({
+        entityType: 'task',
+        previous: prevById.get(t.id),
+        next: t,
+        deviceId: deps.deviceId,
+        nextCounter: deps.allocateNextLogicalCounter,
+        timestamp: ts,
+        recordRev: t._rev,
+      })
+    );
+  }
 }

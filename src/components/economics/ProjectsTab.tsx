@@ -9,6 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
+import type { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import {
@@ -48,12 +49,12 @@ export interface ProjectsTabProps {
   activeTab: EconomicsTab;
   confirmDeleteProjectId: string | null;
   currencyCode: string;
-  deleteLock: { lockedKeys: string[]; hasAnyLocked: boolean; isKeyLocked: (key: string) => boolean; runKeyLocked: <T>(key: string, fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  deleteLock: ReturnType<typeof useAsyncKeyedLock>;
   expandedFeedProjectId: string | null;
   feedLogCost: string;
   feedLogDateIso: string;
   feedLogQty: string;
-  feedLogSubmitLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  feedLogSubmitLock: ReturnType<typeof useAsyncSubmitLock>;
   feedLogType: string;
   feedLogUnit: string;
   handleAddProjectFeedLog: (project: YouthProjectBook, e: FormEvent<Element>) => Promise<void>;

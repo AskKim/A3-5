@@ -41,7 +41,7 @@ at 367, 647 and 649. `src/components/routes/` now has 29 files (index, types, 27
 descriptors are not explicitly mounted. The counts in the 2026-12-03, 2026-12-10 and 2026-12-11
 rows stay as the records of those dates.
 
-**Where the two disagree:** Part 1 states its dark-line counts at the 2026-12-03 merged tip ("statement counts from the full 457-file run") and says `src/storage/pwaUpdateManager.ts` and `src/components/PWAInstallButton.tsx` now measure 100% of statements. Part 2 measures the tree on 2026-12-10 over 502 test files. The 2026-12-10 figures are the newer reading and are the one to quote for a percentage; the 2026-12-03 rows stay because each names the test, the line numbers and the IMP id that closed it, which no later page repeats.
+**Where the two disagree:** Part 1 states its dark-line counts at the 2026-12-03 merged tip ("statement counts from the full 457-file run") and says `src/storage/pwaUpdateManager.ts` and the PWA install button component (deleted on 2026-12-20 in `9a64d3a1a`) now measured 100% of statements. Part 2 measures the tree on 2026-12-10 over 502 test files. The 2026-12-10 figures are the newer reading and are the one to quote for a percentage; the 2026-12-03 rows stay because each names the test, the line numbers and the IMP id that closed it, which no later page repeats.
 
 **Contents**
 
@@ -89,12 +89,13 @@ for (const f of ["src/domain/genetics/alleleInference.ts", "src/domain/genetics/
 | --- | --- | --- |
 | `src/storage/pwaUpdateManager.ts` | 109, 198-200, 245, 316-323, 339, 357, 367, 464, 467 | `src/storage/__tests__/pwaUpdateRemainder.test.ts` (IMP-567) |
 | `src/storage/pwaUpdateManager.ts` | 300 (the `catch` answer), 360 (no registration reported), 458 (hook unsubscribe) | `src/storage/__tests__/pwaUpdateFinalSeams.test.ts` and the unmount assertion in `pwaUpdateRemainder.test.ts` (IMP-573) |
-| `src/components/PWAInstallButton.tsx` | 26 (`onClose`), 56, 80, 103, 115 | `src/components/__tests__/pwaInstallDialog.render.test.tsx` — Escape is the dialog hook's own close path (IMP-571, IMP-573) |
+| PWA install button component (deleted on 2026-12-20 in `9a64d3a1a`) | 26 (`onClose`), 56, 80, 103, 115 | its dialog test (deleted in `9a64d3a1a`) — Escape is the dialog hook's own close path (IMP-571, IMP-573) |
 | `src/domain/geneticsEngine.ts` | 1069, 1757 | `src/domain/__tests__/geneticsEngineFinalArms.test.ts` (IMP-571) |
 | `src/domain/geneticsEngine.ts` | 1797, 1837, 2072 | `src/domain/__tests__/geneticsEngineFinalArms.test.ts` — a son proving the queen's other X, a homozygous dam plus a son's proof, and a kit homozygous for the subject's first allele (IMP-573) |
 
-`pwaUpdateManager.ts` and `PWAInstallButton.tsx` now measure 100% of statements; there is nothing
-left dark in either.
+The update manager and the PWA install button component each measured 100% of statements at that
+tip; the component was deleted on 2026-12-20 in `9a64d3a1a`, and nothing is left dark in the update
+manager.
 
 #### Unreachable by design
 
@@ -1832,7 +1833,7 @@ points of headroom. Four areas gain; four numbers hold.
 | `src/hooks/**` | 85/70/78/87 | 89/76/84/89 | all four clear two points: 90.05 / 77.15 / 85.00 / 90.05 |
 | scripts shard | 10/10/10/11 | 17/16/18/17 | 19.90/18.67/20.20/19.95 measured; the plan caps a scripts raise at measured minus 2 |
 | Whole repo | 87/75/82/89 | unchanged | C8 may not move a global threshold |
-| `src/engine/**` | 85/75/90/88 | unchanged | `handoff-v4-package-shell-and-gate-split` P4 owns the post-split floor set |
+| `src/engine/**` | 85/75/90/88 | unchanged | `AskKim/staging/plans/handoff-v4-package-shell-and-gate-split.yaml` P4 owns the post-split floor set |
 
 ##### How to re-measure
 

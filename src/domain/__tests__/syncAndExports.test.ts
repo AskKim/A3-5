@@ -178,7 +178,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(restored.animals.find((a) => a.id === 'b2')?.needsAttention).toBe(false);
   });
 
-  it('generates valid Evans .HTM pedigrees for 5-gen (one sheet) and 6-gen (two 32-row sheets)', () => {
+  it('generates valid formal .HTM pedigrees for 5-gen (one sheet) and 6-gen (two 32-row sheets)', () => {
     const sire = makeAnimal('s1', { name: 'Sire Alpha', sex: 'Male', tattoo: 'S1' });
     const dam = makeAnimal('d1', { name: 'Dam Beta', sex: 'Female', tattoo: 'D1' });
     const subj = makeAnimal('sub', {
@@ -549,7 +549,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(restored.animalPhotos).toHaveLength(1);
   });
 
-  it('renders 7-gen and 8-gen Evans .HTM pedigrees with custom print presets locked to #FFFFFF paper', () => {
+  it('renders 7-gen and 8-gen formal .HTM pedigrees with custom print presets locked to #FFFFFF paper', () => {
     const gen8Sire = makeAnimal('g8-root', {
       sex: 'Male',
       name: 'Foundation Eighth',

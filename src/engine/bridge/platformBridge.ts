@@ -9,7 +9,7 @@
  */
 
 import { randomHexToken } from '../primitives/randomToken';
-import { bytesToBase64Pure } from '../binaryEncoding';
+import { bytesToBase64Pure, toUint8Array } from '../binaryEncoding';
 import {
   createDesktopBridgeDelegates,
   type DesktopHostLike,
@@ -72,6 +72,8 @@ export interface PlatformBridgeOptions {
   printHandler?: (options: PlatformPrintOptions) => Promise<boolean>;
   /** Optional delegate for opening external safe URLs. */
   externalUrlHandler?: (url: string, purpose?: string) => Promise<boolean> | boolean;
+  /** Existing offline switch; when present and false, external links are refused. */
+  isOnline?: () => boolean;
   /** Optional delegate for native persistent storage (used on iOS WKWebView / desktop containers). */
   storageBridgeHandler?: (
     operation: NativeStorageBridgeOperation
@@ -223,10 +225,6 @@ function safeCheckShareBinary(host: HostGlobalScope | undefined): boolean {
     // Capability probe: restricted navigator.share returns false.
     return false;
   }
-}
-
-function toUint8Array(bytes: Uint8Array | ArrayBuffer): Uint8Array {
-  return bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
 }
 
 function toArrayBuffer(bytes: Uint8Array | ArrayBuffer): ArrayBuffer {
@@ -545,6 +543,10 @@ export class PlatformBridge implements IPlatformBridge {
         'BLOCKED_UNSAFE_URL_SCHEME',
         `Blocked external URL with disallowed protocol: ${parsed.protocol}`
       );
+      return false;
+    }
+
+    if (this.options.isOnline && !this.options.isOnline()) {
       return false;
     }
 

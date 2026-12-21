@@ -13,6 +13,7 @@ import {
   buildVisibleCoiByAnimalId,
   countHerdFilterTabCounts,
   countHerdNoBreedAnimals,
+  countHerdVisibleFacets,
   filterAndSortHerdAnimals,
   resolveHerdAgeGroup,
   HERD_NO_BREED_FILTER,
@@ -225,6 +226,31 @@ describe('countHerdFilterTabCounts', () => {
     ).toBe('Junior');
   });
 
+  it('counts every visible facet to the rows the active filters can show', () => {
+    const rabbit = { name: 'Rabbit', juniorAgeMonths: 6 };
+    const allAges = countHerdVisibleFacets(
+      filterInputs({ speciesProfile: rabbit, todayIso: '2026-12-15', ageFilter: 'all' })
+    );
+    expect(allAges.activeCount).toBe(4);
+    expect(allAges.maleCount + allAges.femaleCount).toBe(4);
+    expect(allAges.juniorCount).toBe(1);
+    expect(allAges.adultCount).toBe(3);
+
+    const juniors = countHerdVisibleFacets(
+      filterInputs({ speciesProfile: rabbit, todayIso: '2026-12-15', ageFilter: 'Junior' })
+    );
+    expect(juniors.activeCount).toBe(1);
+    expect(juniors.maleCount + juniors.femaleCount).toBe(1);
+    expect(juniors.forSaleCount).toBe(0);
+    expect(
+      ids(
+        filterAndSortHerdAnimals(
+          filterInputs({ speciesProfile: rabbit, todayIso: '2026-12-15', ageFilter: 'all' })
+        )
+      )
+    ).toHaveLength(4);
+  });
+
   it('counts nothing for an empty herd', () => {
     expect(countHerdFilterTabCounts([], new Map(), 'Active')).toEqual({
       maleCount: 0,
@@ -350,7 +376,7 @@ describe('filterAndSortHerdAnimals', () => {
   it('searches every indexed field case-insensitively', () => {
     for (const [query, expected] of [
       ['will', ['a-doe']],
-      ['a-kin', ['a-kin']],
+      ['juniper', ['a-kin']],
       ['p-3', ['a-junior']],
       ['blue', ['a-junior']],
       ['s-1', ['a-kin']],

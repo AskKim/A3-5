@@ -1252,7 +1252,7 @@ function buildStagingReadme(manifest: TierSampleManifest): string {
   lines.push('```');
   lines.push('');
   lines.push(
-    'The generator, the manifest and the how-to page live in `AskKim/A3-5`: `scripts/generate-tier-sample-sets.ts`, `docs/fixtures/tier-sample-sets/manifest.json` and `docs/fixtures/tier-sample-sets/README.md`.'
+    'The generator and the manifest live in `AskKim/A3-5`: `scripts/generate-tier-sample-sets.ts` and `docs/fixtures/tier-sample-sets/manifest.json`. The how-to page lives in `AskKim/buffy`: `fixtures/tier-sample-sets/README.md`.'
   );
   lines.push('');
   lines.push('## Notes');

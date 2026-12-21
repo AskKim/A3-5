@@ -19,7 +19,7 @@ import { useCallback, useMemo, type MutableRefObject } from 'react';
 import type { SpeciesHubBlockId, SpeciesProfile, WorkspaceSettings, WorkspaceSnapshot } from '../../domain/models';
 import { normalizeSpeciesHubBlockOrder } from '../../domain/models';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
-import { runMutation } from './slicePorts';
+import { runMutation, storageNotReadyError } from './slicePorts';
 
 type OrderDirection = 'up' | 'down' | 'top';
 
@@ -96,7 +96,7 @@ export async function reorderSpeciesCardsUnqueued(
     }
 
     const adapter = deps.adapterRef.current;
-    if (!adapter) throw new Error('Storage adapter is not ready');
+    if (!adapter) throw storageNotReadyError();
     await adapter.saveSpeciesProfilesBatch(ordered);
     await deps.reloadFromAdapter();
   } catch (err) {

@@ -13,6 +13,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
 import type { ConflictSelectionMap } from '../../domain/importers/conflictResolver';
+import { UniversalPedigreeImporter } from '../../domain/importers/universalPedigreeImporter';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import type { Animal, AnimalPhoto } from '../../domain/models';
 import { ExternalImporterPanel } from '../ExternalImporterPanel';
@@ -269,6 +270,117 @@ describe('ExternalImporterPanel', () => {
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });
 
+  it('says plainly that a refused row is not in the receipt file-row total', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const mixedBody = [
+      'Name,Tattoo,Sex,Breed,DOB,Notes',
+      'Mixed Maple,MM-1,Doe,New Zealand Red,2024-01-01,ok',
+      'Mixed Juniper,MJ-2,Buck,New Zealand Red,2024-01-02,ok',
+      'Mixed Clover,MC-3,Doe,New Zealand Red,2024-01-03,ok',
+      'Mixed Birch,MB-4,Buck,New Zealand Red,2024-01-04,ok',
+      'Mixed Willow,MW-5,Doe,New Zealand Red,2024-01-05,ok',
+      'Mixed Broken, MX-6, Doe, New Zealand Red, 2024-01-06, note, extra',
+      ',,Doe,New Zealand Red,2024-01-07,',
+    ].join('\n');
+    const preview = UniversalPedigreeImporter.parse(
+      [{ fileName: 'mixed-messy.csv', bytes: new TextEncoder().encode(mixedBody) }],
+      snapshot,
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    expect(preview.diagnostics[0]?.rowCount).toBe(6);
+    expect(preview.warnings[0]).toContain('row 7 has 7 cells but the header has 6');
+    parseExternalImportMock.mockResolvedValue(preview);
+    const { container, onCommitImport } = renderPanel({ snapshot });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File([mixedBody], 'mixed-messy.csv', { type: 'text/csv' })],
+      },
+    });
+    await waitForParseSettled(callsBefore, preview);
+    fireEvent.click(screen.getByRole('button', { name: /Merge 5 Animals/i }));
+    await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+
+    const receipt = screen.getByRole('status', { name: /Import receipt/i });
+    const text = receipt.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(text).toContain('Came in: 5 animal rows from a 6-row file.');
+    expect(text).toContain('Left out: 1 row — no animal name or ear tag, so it was skipped.');
+    expect(text).toContain(
+      'Refused: 1 row — not in the 6-row file total above (named in the preview warning).'
+    );
+  });
+
+  it('names an app .SQLITE backup at the CSV reader and points to the Replace Workspace door', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const sqliteBytes = new Uint8Array(4096);
+    sqliteBytes.set(new TextEncoder().encode('SQLite format 3\0'), 0);
+    const preview = UniversalPedigreeImporter.parse(
+      [{ fileName: 'pedigree-backup.sqlite', bytes: sqliteBytes }],
+      snapshot,
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    expect(preview.animals).toEqual([]);
+    parseExternalImportMock.mockResolvedValue(preview);
+    const { container } = renderPanel({ snapshot, availablePlatformIds: ['universal-pedigree'] });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File([sqliteBytes], 'pedigree-backup.sqlite', { type: 'application/x-sqlite3' })],
+      },
+    });
+
+    await waitForParseSettled(callsBefore, preview);
+    const text = document.body.textContent ?? '';
+    expect(text).toContain(
+      'Skipped "pedigree-backup.sqlite": it is an app .SQLITE backup; restore it with Replace Workspace (.SQLITE) in section 2A above.'
+    );
+    expect(text).not.toContain('Save Excel sheets as CSV');
+  });
+
+  it('names PDF and Excel files at the CSV reader and points each to its real door', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const pdfBytes = new TextEncoder().encode('%PDF-1.4');
+    const xlsxBytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00]);
+    const unknownBytes = new Uint8Array([0x01, 0x02, 0x03, 0x04]);
+    const preview = UniversalPedigreeImporter.parse(
+      [
+        { fileName: 'pedigree.pdf', bytes: pdfBytes },
+        { fileName: 'herd.xlsx', bytes: xlsxBytes },
+        { fileName: 'payload.bin', bytes: unknownBytes },
+      ],
+      snapshot,
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    expect(preview.animals).toEqual([]);
+    parseExternalImportMock.mockResolvedValue(preview);
+    const { container } = renderPanel({ snapshot, availablePlatformIds: ['universal-pedigree'] });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [
+          new File([pdfBytes], 'pedigree.pdf', { type: 'application/pdf' }),
+          new File([xlsxBytes], 'herd.xlsx', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+          new File([unknownBytes], 'payload.bin', { type: 'application/octet-stream' }),
+        ],
+      },
+    });
+
+    await waitForParseSettled(callsBefore, preview);
+    const text = document.body.textContent ?? '';
+    expect(text).toContain(
+      'Skipped "pedigree.pdf": PDF file; use the Paper & PDF Pedigree Scanner in section 2B below.'
+    );
+    expect(text).toContain(
+      'Skipped "herd.xlsx": Excel workbook; save it as CSV, then pick it here.'
+    );
+    expect(text).toContain(
+      'Skipped unsupported file(s) (payload.bin). Export other programs\' pedigrees as CSV.'
+    );
+  });
+
   it('opens the app’s own roster CSV under the spreadsheet reader from the 2A door', async () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
     const incoming: Animal = {
@@ -340,7 +452,7 @@ describe('ExternalImporterPanel', () => {
 
     await waitForParseFailed(callsBefore);
     expect(screen.getByRole('alert').textContent).toContain(
-      'Could not read "broken.csv" as a spreadsheet.'
+      'Could not read "broken.csv" as a spreadsheet: no readable table or JSON pedigree was found.'
     );
     expect(screen.getByRole('alert').textContent).not.toContain('Unreadable spreadsheet table');
     expect(screen.queryByRole('button', { name: /Merge 1 Animals/i })).toBeNull();

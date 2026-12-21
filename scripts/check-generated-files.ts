@@ -6,8 +6,8 @@
  * PART 1 — FOR HUMANS: The work `.github/workflows/generated-files-check.yml` does every day on
  * fresh `main`. It runs the check modes for the generated files and catalogs — `verify:wire-index`,
  * `verify:ask-index`, `verify:knowledge-base`, `verify:modules`, `verify:inventory`,
- * `verify:remaining-work`, `verify:agent-config`, `verify:changelog-modules` and the drift tests for
- * `adminWorkflowsCatalog.test.ts` and `adminPlanRunSummary.test.ts`. When a check fails, it updates
+ * `verify:agent-config`, `verify:changelog-modules` and the drift test for
+ * `adminWorkflowsCatalog.test.ts`. (The plans checks left with the plans queue: `PLANS-RUN-DROP-1`.) When a check fails, it updates
  * one rolling GitHub issue labelled `generated-files-check` and lists each stale file, the command
  * that fixes it and the tree SHA. When everything is clean, the same issue gets a short clean
  * result. It never edits a repository file, never pushes to `main` and never opens a pull request.
@@ -17,7 +17,7 @@
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Monitor-only path (Option 2) of `docs/agent/state/recurring-job-offload-design-2026-12-19.md`.
+ * Monitor-only path (Option 2) of `AskKim/buffy` `agent/archive/state/recurring-job-offload-design-2026-12-19.md`.
  * No new check is invented: each entry runs an existing npm script or vitest file. None of them
  * needs a build. A check failure is a finding in the issue, never a red scheduled run on `main`;
  * the exit code stays 0 after a normal or failed check run. Only a crash before the top-level catch
@@ -88,14 +88,6 @@ export const GENERATED_CHECKS: readonly GeneratedCheckSpec[] = [
     fix: 'npm run verify:inventory -- --write',
   },
   {
-    id: 'verify:remaining-work',
-    command: 'npm run verify:remaining-work',
-    bin: 'npm',
-    args: ['run', '--silent', 'verify:remaining-work'],
-    files: ['docs/agent/state/REMAINING_WORK.md'],
-    fix: 'npm run plans:index -- --write',
-  },
-  {
     id: 'verify:agent-config',
     command: 'npm run verify:agent-config',
     bin: 'npm',
@@ -130,14 +122,6 @@ export const GENERATED_CHECKS: readonly GeneratedCheckSpec[] = [
     args: ['vitest', 'run', 'src/app/__tests__/adminWorkflowsCatalog.test.ts'],
     files: ['src/app/adminWorkflows.ts'],
     fix: 'npm run workflows:write',
-  },
-  {
-    id: 'adminPlanRunSummary.test.ts',
-    command: 'npx vitest run src/app/__tests__/adminPlanRunSummary.test.ts',
-    bin: 'npx',
-    args: ['vitest', 'run', 'src/app/__tests__/adminPlanRunSummary.test.ts'],
-    files: ['src/app/adminPlanRunSummary.ts'],
-    fix: 'npm run plan-run-summary -- --write',
   },
 ];
 
@@ -284,7 +268,7 @@ export function formatGeneratedFilesCheckReport(summary: GeneratedFilesCheckSumm
     `- Fresh \`main\` at \`${sha}\`.`,
     ...summary.checks.map((check) => `- \`${check.command}\` — ${check.ok ? 'PASS' : 'FAIL'}`),
     '',
-    'This job never edits repository files, never pushes to `main` and never opens a pull request. See `docs/agent/state/recurring-job-offload-monitor-2026-12-19.md`.'
+    'This job never edits repository files, never pushes to `main` and never opens a pull request. See `AskKim/buffy` `agent/archive/state/recurring-job-offload-monitor-2026-12-19.md`.'
   );
   return `${lines.join('\n')}\n`;
 }

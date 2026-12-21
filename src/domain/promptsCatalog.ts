@@ -38,7 +38,7 @@ export const PROMPTS_MOVED_DOCUMENTATION_NOTE =
  * schema document is not offered as executable instructions, and the audit
  * reports under `reports/` are output rather than prompts.
  */
-export const PROMPTS_CATALOG_NON_PROMPT_SEGMENTS: readonly string[] = [
+const PROMPTS_CATALOG_NON_PROMPT_SEGMENTS: readonly string[] = [
   'read',
   'templates',
   'scripts',
@@ -110,17 +110,17 @@ const CURATED_PROMPT_DESCRIPTIONS: Record<string, CuratedPromptDescription> = {
   'start_new_backlog_prompt.md': {
     title: 'Start New Backlog Item Prompt',
     summary:
-      '7-step workflow for picking the highest-priority item from docs/plans/suggestions-backlog.md, drafting docs/plans/active-backlog-plan.md, implementing end-to-end, auditing stability/memory/performance, and cleaning up completed items. The precheck refuses to start a new item while any plan or handoff is still open.',
+      '7-step workflow for picking the highest-priority item from docs/plans/suggestions-backlog.md, drafting the active plan in the staging plans folder, implementing end-to-end, auditing stability/memory/performance, and cleaning up completed items. The precheck refuses to start a new item while any plan or handoff is still open.',
     whenToUse:
-      'Run when starting the next pending item from the suggestions backlog (continues an open handoff, or redirects to resume_backlog_plan_prompt.md when an active plan exists).',
+      'Run when starting the next pending item from the suggestions backlog (continues an open handoff in the staging plans folder, or redirects to resume_backlog_plan_prompt.md when the active plan in the staging plans folder exists).',
     preferredOrder: 2,
   },
   'resume_backlog_plan_prompt.md': {
     title: 'Resume Backlog Plan Prompt',
     summary:
-      '4-phase continuation workflow that loads the active master system prompt, reads docs/plans/active-backlog-plan.md or an open handoff, executes the next pending task, runs tests/typechecks, and closes out the plan once all tasks pass. A milestone closure is a checkpoint, not a turn boundary: the run continues into the next milestone until the list is empty or the budget runs out.',
+      '4-phase continuation workflow that loads the active master system prompt, reads the active plan in the staging plans folder or an open handoff there, executes the next pending task, runs tests/typechecks, and closes out the plan once all tasks pass. A milestone closure is a checkpoint, not a turn boundary: the run continues into the next milestone until the list is empty or the budget runs out.',
     whenToUse:
-      'Run when resuming an in-progress implementation plan or open handoff in docs/plans/ across sessions.',
+      'Run when resuming an in-progress implementation plan or open handoff in the staging plans folder across sessions.',
     preferredOrder: 3,
   },
   'fix_error_log_prompt.md': {

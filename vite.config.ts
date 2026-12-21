@@ -15,6 +15,7 @@ import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { buildIdentityLabel, readBuildIdentity, type BuildIdentity } from './scripts/buildIdentity.ts';
+import { BUILD_CSS_TARGETS, BUILD_SYNTAX_TARGETS } from './scripts/buildTargets.ts';
 import { emitPrerenderedPages } from './scripts/prerender.ts';
 import {
   isDevPreviewRepo,
@@ -124,6 +125,35 @@ function promptsDirectoryPlugin(): Plugin {
         fileName: 'assets/prompts-manifest.json',
         source: JSON.stringify(manifest, null, 2),
       });
+    },
+  };
+}
+
+/**
+ * Minifies the built index.html before the CSP hashes are added: comments and layout whitespace
+ * cost about 4 KiB of the precached install bundle. Script, style, pre and textarea blocks stay
+ * byte-for-byte, so the inline boot guard and its CSP hash do not change.
+ */
+function minifyBuiltHtmlPlugin(): Plugin {
+  return {
+    name: 'pedigree:minify-built-html',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        return html
+          .split(/(<(?:script|style|pre|textarea)\b[^>]*>[\s\S]*?<\/(?:script|style|pre|textarea)>)/i)
+          .map((part, index) =>
+            index % 2 === 1
+              ? part
+              : part
+                  // Keep the prerender markers: `prerenderPlugin` reads them from the emitted shell.
+                  .replace(/<!--(?!\s*PRERENDER_)[\s\S]*?-->/g, '')
+                  .replace(/\s+/g, ' ')
+          )
+          .join('')
+          .trim();
+      },
     },
   };
 }
@@ -672,6 +702,7 @@ export default defineConfig(() => {
       siteIdentityPlugin(),
       llmsAlternateLinkPlugin(),
       prerenderPlugin(),
+      minifyBuiltHtmlPlugin(),
       cspMetaPlugin(),
       minifyBootAssetsPlugin(),
       // The prompt corpus ships as one gzip payload instead of 712 KiB of inlined markdown: the
@@ -907,8 +938,8 @@ export default defineConfig(() => {
     },
     build: {
       reportCompressedSize: false,
-      target: ['es2018', 'chrome68', 'safari12', 'firefox63', 'edge79'],
-      cssTarget: ['chrome68', 'safari12', 'firefox63', 'edge79'],
+      target: [...BUILD_SYNTAX_TARGETS],
+      cssTarget: [...BUILD_CSS_TARGETS],
       rolldownOptions: {
         output: {
           codeSplitting: {

@@ -88,6 +88,7 @@ import {
   doesAnimalNeedAttention,
   formatReadableDate,
   getSpeciesIdentifierLabels,
+  getSpeciesParentLabels,
   isAnimalArchived,
   isSameSpecies,
   normalizeCurrencyCode,
@@ -134,6 +135,12 @@ import {
   AnimalEditorCullPanel,
   AnimalEditorLineageParents,
 } from './herd/AnimalEditorSections';
+
+export const parseMoneyToCents = (raw: string): number => {
+  const parsed = Number.parseFloat(raw.trim());
+  if (!Number.isFinite(parsed) || parsed <= 0) return 0;
+  return Math.round(parsed * 100);
+};
 
 function splitIsoDateParts(value: string): { month: string; day: string; year: string } {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -278,6 +285,8 @@ interface AnimalEditorModalProps {
    * Called once, after a save that used a different unit from the species default.
    */
   onRememberWeightUnit?: (unit: WeightUnit) => void | Promise<void>;
+  /** Opens Recovery & Backups from the save-failure alert while this editor is open. */
+  onOpenRecoveryBackups?: () => void;
   onClose: () => void;
 }
 
@@ -308,6 +317,7 @@ export function AnimalEditorModal({
   onArchive,
   onOpenSpeciesSettings,
   onRememberWeightUnit,
+  onOpenRecoveryBackups,
   onClose,
 }: AnimalEditorModalProps) {
   const isEditing = Boolean(initialAnimal?.id);
@@ -416,6 +426,13 @@ export function AnimalEditorModal({
     null
   );
   const [submitGuardError, setSubmitGuardError] = useState<string | null>(null);
+  const saveFailureAlertRef = useRef<HTMLDivElement | null>(null);
+  // A failed save shows its message at the end of the long form; bring it into view when it appears
+  // so a phone keeper sees the kept-entries sentence without hunting for it.
+  useEffect(() => {
+    if (!submitGuardError) return;
+    saveFailureAlertRef.current?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+  }, [submitGuardError]);
   const [concurrentConflict, setConcurrentConflict] = useState<{
     conflictingFields: AnimalConcurrentConflictField[];
     remoteAnimal: Animal;
@@ -733,6 +750,7 @@ export function AnimalEditorModal({
   );
 
   const sexChangeMismatchError = useMemo(() => {
+    const parentLabels = getSpeciesParentLabels(speciesProfile);
     if (offspringParentConstraints.asSireOf.length > 0 && sex !== 'Male') {
       const sample = offspringParentConstraints.asSireOf
         .slice(0, 3)
@@ -740,7 +758,7 @@ export function AnimalEditorModal({
         .join(', ');
       return `Cannot change sex to ${sex}: ${offspringParentConstraints.asSireOf.length} offspring (${sample}${
         offspringParentConstraints.asSireOf.length > 3 ? ', ...' : ''
-      }) link this animal as Sire (${speciesProfile.maleLabel}). Unlink them first or keep Male.`;
+      }) link this animal as ${parentLabels.sire}. Unlink them first or keep Male.`;
     }
     if (offspringParentConstraints.asDamOf.length > 0 && sex !== 'Female') {
       const sample = offspringParentConstraints.asDamOf
@@ -749,10 +767,10 @@ export function AnimalEditorModal({
         .join(', ');
       return `Cannot change sex to ${sex}: ${offspringParentConstraints.asDamOf.length} offspring (${sample}${
         offspringParentConstraints.asDamOf.length > 3 ? ', ...' : ''
-      }) link this animal as Dam (${speciesProfile.femaleLabel}). Unlink them first or keep Female.`;
+      }) link this animal as ${parentLabels.dam}. Unlink them first or keep Female.`;
     }
     return null;
-  }, [offspringParentConstraints, sex, speciesProfile.maleLabel, speciesProfile.femaleLabel]);
+  }, [offspringParentConstraints, sex, speciesProfile]);
 
   const excludeSelfIds = useMemo(
     () => (initialAnimal?.id ? [initialAnimal.id] : []),
@@ -901,12 +919,6 @@ export function AnimalEditorModal({
         rec.trait.trim().toLowerCase() === lower ? { ...rec, ...patch } : rec
       )
     );
-  };
-
-  const parseMoneyToCents = (raw: string): number => {
-    const parsed = Number.parseFloat(raw.trim());
-    if (!Number.isFinite(parsed) || parsed <= 0) return 0;
-    return Math.round(parsed * 100);
   };
 
   const executeSave = async (forceConcurrentOverwrite = false, markNeedsFixLater = false) => {
@@ -1161,11 +1173,11 @@ export function AnimalEditorModal({
       ariaLabel={
         isEditing ? `Edit ${initialAnimal?.name}` : `Add ${speciesProfile.name}`
       }
-      className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
+      className="fixed inset-0 kb-overlay scrollbar-themed aad-ov z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
-      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-90vh flex flex-col overflow-hidden">
-        <div className="flex flex-wrap items-center gap-2 px-6 py-4 border-b border-[var(--workspace-border)]">
-          <div style={{ flex: 1, minWidth: 0 }}>
+      <div className="aad-p bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-90vh flex flex-col overflow-hidden">
+        <div className="aad-h flex flex-wrap items-center gap-2 px-6 py-4 border-b border-[var(--workspace-border)]">
+          <div className="aad-t" style={{ flex: 1, minWidth: 0 }}>
             <h2 className="font-display text-lg font-semibold">
               {pendingOffloadPrompt
                 ? `Offload photos & logs for ${pendingOffloadPrompt.animalName}`
@@ -1228,9 +1240,9 @@ export function AnimalEditorModal({
         <form
           noValidate
           onSubmit={(e) => void handleSubmit(e)}
-          className="flex-1 flex flex-col min-h-0"
+          className="aad-f flex-1 flex flex-col min-h-0"
         >
-          <DialogScrollBody className="p-6" contentClassName="space-y-5">
+          <DialogScrollBody className="aad-b p-6" contentClassName="space-y-5">
           {remoteUpdatedWhileOpen && initialAnimal && !concurrentConflict && (
 <AnimalEditorRemoteUpdateBanner
               initialAnimal={initialAnimal}
@@ -1302,7 +1314,9 @@ export function AnimalEditorModal({
               optional, so nothing is required that was not required before. */}
           <details className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/40">
             <summary className="cursor-pointer select-none px-4 py-3 text-xs font-semibold text-[var(--workspace-ink)]">
-              More details (optional) — ownership, cost, sale and cull
+              {isAppRouteEnabled('pedigree-cards')
+                ? 'More details (optional) — ownership, cost, sale and cull'
+                : 'More details (optional) — ownership, cost and cull'}
             </summary>
             <div className="px-4 pb-4 pt-1 space-y-5">
 <AnimalEditorOwnershipFields
@@ -1403,13 +1417,14 @@ export function AnimalEditorModal({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <div role="group" aria-labelledby={`${baseId}-birth-date-label`}>
-                <span
+                <label
                   id={`${baseId}-birth-date-label`}
+                  htmlFor={`${baseId}-birth-date`}
                   className={FIELD_LABEL_CLASS}
                 >
                   Birth Date
-                </span>
-                <div className="flex items-center w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono focus-within:ring-2 focus-within:ring-[var(--workspace-sage)]/40">
+                </label>
+                <div className="aad-date flex items-center w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono focus-within:ring-2 focus-within:ring-[var(--workspace-sage)]/40">
                   <input
                     id={`${baseId}-birth-date`}
                     ref={birthMonthInputRef}
@@ -1831,11 +1846,23 @@ export function AnimalEditorModal({
           )}
 
           {submitGuardError && (
-            <div
-              role="alert"
-              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)]"
-            >
-              {submitGuardError}
+            <div ref={saveFailureAlertRef} className="space-y-2">
+              <div
+                role="alert"
+                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)]"
+              >
+                {submitGuardError}
+              </div>
+              {onOpenRecoveryBackups &&
+                submitGuardError.includes('Open Recovery & Backups') && (
+                  <button
+                    type="button"
+                    onClick={onOpenRecoveryBackups}
+                    className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95"
+                  >
+                    Open Recovery &amp; Backups
+                  </button>
+                )}
             </div>
           )}
 
@@ -1843,7 +1870,7 @@ export function AnimalEditorModal({
 
           <div
             data-dialog-footer=""
-            className="shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4"
+            className="aad-foot shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4"
           >
             {ageWarning && (
               <p role="status" className="mb-3 text-xs text-[var(--workspace-terracotta)]">
@@ -1950,7 +1977,7 @@ export function AnimalEditorModal({
                 </button>
               </div>
             )}
-            <div className="flex items-center gap-2">
+            <div className="aad-act flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 disabled={submitLock.isSubmitting}

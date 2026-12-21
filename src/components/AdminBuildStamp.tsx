@@ -69,7 +69,7 @@ export interface BuildManifest {
 }
 
 /** The commit compiled into this bundle, read at check time so tests can drive it. */
-export function runningBuildCommit(): string {
+function runningBuildCommit(): string {
   const stamped = import.meta.env.VITE_BUILD_COMMIT;
   return typeof stamped === 'string' && stamped.trim().length > 0 ? stamped.trim() : 'unknown';
 }
@@ -84,7 +84,7 @@ function baseName(value: unknown): string {
  * match and be known before the copy may say `current`; a missing field, an unknown running commit
  * or a manifest that cannot be read is `could-not-check`, never a guess.
  */
-export function compareBuildManifest(
+function compareBuildManifest(
   manifest: BuildManifest | null | undefined,
   running: { entry: string; commit: string }
 ): BuildCheckResult {
@@ -105,7 +105,7 @@ export function compareBuildManifest(
 let buildCheckSequence = 0;
 
 /** A one-time address for the deployed manifest, so no cache can answer with its old copy. */
-export function buildJsonCheckUrl(
+function buildJsonCheckUrl(
   stampMs: number = Date.now(),
   baseUrl: string = import.meta.env.BASE_URL || '/'
 ): string {
@@ -168,10 +168,10 @@ function formatBuiltAt(value: unknown): string | null {
  * time. When the device is offline the installed worker and caches are kept, so the cached app
  * shell still opens; the panel says so plainly instead of wiping the only copy.
  */
-export const RELOAD_CLEANUP_TIMEOUT_MS = 1_500;
-export const RELOAD_BLOCKED_MESSAGE =
+const RELOAD_CLEANUP_TIMEOUT_MS = 1_500;
+const RELOAD_BLOCKED_MESSAGE =
   'Could not reload automatically. Use your browser reload button.';
-export const RELOAD_OFFLINE_MESSAGE =
+const RELOAD_OFFLINE_MESSAGE =
   'You are offline. The app stays on the copy already installed. Reconnect and reload to update.';
 
 export async function reloadFromNetwork(): Promise<boolean> {

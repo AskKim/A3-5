@@ -20,6 +20,7 @@ import { describe, expect, it } from 'vitest';
 import { strToU8, zipSync } from 'fflate';
 import {
   decodeTextBytes,
+  detectDelimiter,
   extractVirtualEntries,
   normalizeColumnKey,
   normalizeFlexibleDateIso,
@@ -178,5 +179,16 @@ describe('column and unit normalisers', () => {
     expect(parseFlexibleWeightToGrams('3850 g')).toBe(3850);
     expect(parseFlexibleWeightToGrams('8#')).toBe(3629);
     expect(parseFlexibleWeightToGrams('')).toBe(0);
+  });
+});
+
+describe('shared W7 helper — detectDelimiter', () => {
+  it('picks the same delimiter for comma, semicolon, tab and pipe samples', () => {
+    expect(detectDelimiter('name,tag\nMaple,1')).toBe(',');
+    expect(detectDelimiter('name;tag\nMaple;1')).toBe(';');
+    expect(detectDelimiter('name\ttag\nMaple\t1')).toBe('\t');
+    expect(detectDelimiter('name|tag\nMaple|1')).toBe('|');
+    expect(detectDelimiter('Title only\nname;tag\nMaple;1')).toBe(';');
+    expect(detectDelimiter('"a;b",c\n1,2')).toBe(',');
   });
 });

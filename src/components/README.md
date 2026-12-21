@@ -76,16 +76,15 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `importExportHubStoreProps.ts` | The same seam for the Import / Export Hub: the store's import, export, backup and vault keys plus the shell's snapshot and navigation callbacks in, `ImportExportHubScreen` props out. |
 | `CrashErrorBoundary.tsx` | The recovery screen (and support file) shown instead of a blank page after a crash. |
 | `DevBuildBanner.tsx` | A dev-only strip in the shell that says when the working tree is ahead of the page you are looking at; a production build shows nothing. |
-| `ActionNotice.tsx` | The short confirmation beside the control the keeper just used: sage success with a tick, terracotta error with a warning, and a chunky Dismiss button. |
+| `ActionNotice.tsx` | The short confirmation beside the control the keeper just used: sage success with a tick, terracotta error with a warning, and a chunky Dismiss button. Also exports `GoogleSignInNotice`, the calm warm-terracotta note shown wherever Google sign-in is offered: "Google sign-in is not ready yet", with a sentence that connecting may not finish and the rest of the app works without it. |
 | `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
 | `ShellModals.tsx` | The four app-level lazy dialogs the shell opens: calendar sync, storage recovery, health library and documentation. |
 | `StorageWarningBanner.tsx` | The strip that says storage refused a save or lost a database, and to export a backup. |
 | `saveFailureScope.ts` | Which save area a failed save belongs to, from the action label the reporter carries ("save location R-04" -> cages, "save Weight entry" -> care); first match wins, and an area the line never claims falls through to `screen`. Lazy, beside the line, so the boot store keeps only the label. |
 | `SaveFailureNotice.tsx` | The short "Not saved. Open the warning." line, mounted once per save area with that area's `SaveFailureScope`. It sticks to the bottom of its own area, so a keeper scrolled down a long screen still sees it, and its button brings the full message in the banner into view. |
-| `DialogShell.tsx` | The one overlay element every dialog renders: `role="dialog"`, `aria-modal`, the accessible name and backdrop dismissal, with focus trapping left to `useAccessibleDialog`. |
+| `DialogShell.tsx` | The one overlay element every dialog renders: `role="dialog"`, `aria-modal`, the accessible name and backdrop dismissal, with focus trapping left to `useAccessibleDialog`. Scroll bodies put the More above / More below cues in flow so they never cover a field. |
 | `PrimaryNav.tsx` | The desktop primary navigation: real anchors, filtered once, and the parent route lit for a nested screen. |
 | `MobileBottomNav.tsx` | The phone bottom bar: one grid track per rendered button, safe-area and 44px targets from the shell CSS, parent lit for a nested screen. |
-| `PWAInstallButton.tsx` | The install offer and the offline banner. |
 | `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full line at `sm` and up, the in-flow tap note that replaces the bar while it shows, and the one persisted dismissal flag. |
 | `InstallTapNotice.tsx` | The exact install tap lines and the in-flow note that takes the bar's place under the header, never covering it. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
@@ -171,7 +170,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | --- | --- |
 | `BenchScreen.tsx` | The fast sequential chore-entry screen down a row of cages. |
 | `bench/BenchQuickAddModal.tsx` | Compact barn-side Quick Add Animal modal with Dam recent-litter lookup. |
-| `WeightUnitSelect.tsx` | Shared weight field (number box and unit drop-down) used by Bench, Quick Add, Care Journal and the animal editor. |
+| `WeightUnitSelect.tsx` | Shared weight field (number box and unit drop-down) used by every screen that types a weight: Bench, Quick Add, Care Journal, the animal editor, litter milestones, goal curves, wool harvests and processing logs. Compact unit labels (lb/oz, lb#oz, lb, kg, g) keep both 44px targets on one line with a 16px gap at 200% phone width. |
 | `SchedulerGantt.tsx` | The drag-and-drop barn timeline, priority warnings and device reconciliation. |
 | `JournalScreen.tsx` | The private, date-organised journal per species. |
 | `SpeciesHubBlocks.tsx` | The species-hub block map: task, breeding, cage and show panels wired to the dashboard's handlers. |
@@ -285,6 +284,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `speciesDashboard/TaskCheckoffTray.tsx` | A breeding chore row's checkoff — the palpation outcome buttons and the birth tray that records live/stillborn counts — presentational, with the open tray and its fields kept by the screen. |
 | `speciesDashboard/NewTaskForm.tsx` | The Add Chore form under the task board — presentational, with the field state kept by the screen. |
 | `speciesDashboard/SpeciesTaskListPrintButton.tsx` | The "Print list" button beside the List / Gantt toggle — opens the one-page print preview of the open chores; it owns the preview's open state and loads the shared preview modal lazily, so the hub's chunk does not grow. |
+| `tasks/TasksPrintButton.tsx` | The "Print task list" button on the Tasks screen — opens the print preview of the rows the screen is showing right now, with the same filter and order; it owns the preview's open state and imports the shared preview modal statically, as the Breeding Tick Sheet button does. |
 | `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, hide control and route cards. |
 | `speciesDashboard/SpeciesAttentionAlerts.tsx` | The needs-attention and over-capacity notices. |
 | `speciesDashboard/CertificateLightbox.tsx` | The E-Leg certificate dialog, driven by the screen's accessible-dialog ref. |

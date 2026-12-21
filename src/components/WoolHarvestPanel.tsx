@@ -21,7 +21,9 @@ import {
   WOOL_HARVEST_METHODS,
   WoolHarvest,
   WoolHarvestMethod,
+  WeightUnit,
 } from '../domain/models';
+import { getWeightInputMeta, parseWeightInputToGrams } from '../domain/models/weightInput';
 import {
   compute90DayEquivalentGrams,
   computeDaysBetweenDateIso,
@@ -31,6 +33,7 @@ import {
   summarizeAnimalWoolHarvests,
 } from '../domain/woolFiber';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { WeightField } from './WeightUnitSelect';
 
 interface WoolHarvestPanelProps {
   speciesProfile: SpeciesProfile;
@@ -84,7 +87,9 @@ export function WoolHarvestPanel({
   const [woolDateIso, setWoolDateIso] = useState(() => todayDateIso());
   const [woolIntervalDays, setWoolIntervalDays] = useState('90');
   const [woolPrimeGrams, setWoolPrimeGrams] = useState('');
+  const [woolPrimeUnit, setWoolPrimeUnit] = useState<WeightUnit>('grams');
   const [woolGradeGrams, setWoolGradeGrams] = useState('');
+  const [woolGradeUnit, setWoolGradeUnit] = useState<WeightUnit>('grams');
   const [woolMethod, setWoolMethod] = useState<WoolHarvestMethod>('Shear');
   const [woolStapleMm, setWoolStapleMm] = useState('');
   const [woolWitnessedBy, setWoolWitnessedBy] = useState('');
@@ -99,7 +104,9 @@ export function WoolHarvestPanel({
     setWoolDateIso(todayDateIso());
     setWoolIntervalDays('90');
     setWoolPrimeGrams('');
+    setWoolPrimeUnit('grams');
     setWoolGradeGrams('');
+    setWoolGradeUnit('grams');
     setWoolMethod('Shear');
     setWoolStapleMm('');
     setWoolWitnessedBy('');
@@ -117,8 +124,8 @@ export function WoolHarvestPanel({
     e.preventDefault();
     if (!onSaveWoolHarvest) return;
     await woolSubmitLock.runLocked(async () => {
-      const prime = safeNonNegNumber(woolPrimeGrams, true, 100_000);
-      const grade = safeNonNegNumber(woolGradeGrams, true, 100_000);
+      const prime = Math.min(100_000, parseWeightInputToGrams(woolPrimeGrams, woolPrimeUnit));
+      const grade = Math.min(100_000, parseWeightInputToGrams(woolGradeGrams, woolGradeUnit));
       const interval = safeNonNegNumber(woolIntervalDays, true, 1825);
       const staple = safeNonNegNumber(woolStapleMm, false, 1000);
       const hasIagarbFields = Object.values(woolIagarbScore).some(
@@ -149,6 +156,9 @@ export function WoolHarvestPanel({
       setShowWoolForm(false);
     });
   };
+
+  const woolPrimeMeta = getWeightInputMeta(woolPrimeUnit);
+  const woolGradeMeta = getWeightInputMeta(woolGradeUnit);
 
   return (
     <div className="border-t border-[var(--workspace-border)] pt-5 space-y-3">
@@ -221,9 +231,9 @@ export function WoolHarvestPanel({
       {showWoolForm && onSaveWoolHarvest && (
         <form
           onSubmit={submitWoolHarvest}
-          className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
+          className="p-1 sm:p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             <label className="space-y-1">
               <span className="text-[11px] text-[var(--workspace-muted)]">Harvest Date</span>
               <input
@@ -254,30 +264,30 @@ export function WoolHarvestPanel({
                 className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
               />
             </label>
-            <label className="space-y-1">
-              <span className="text-[11px] text-[var(--workspace-muted)]">Prime Weight (g)</span>
-              <input
-                type="number"
-                min="0"
-                step="1"
-                placeholder="e.g. 285"
+            <div className="space-y-1">
+              <span className="text-[11px] text-[var(--workspace-muted)]">Prime Weight</span>
+              <WeightField
+                id="wool-prime-weight"
                 value={woolPrimeGrams}
-                onChange={(e) => setWoolPrimeGrams(e.target.value)}
-                className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                unit={woolPrimeUnit}
+                placeholder={woolPrimeMeta.placeholder}
+                ariaLabel={`Prime Weight (${woolPrimeMeta.shortUnit})`}
+                onValueChange={setWoolPrimeGrams}
+                onUnitChange={setWoolPrimeUnit}
               />
-            </label>
-            <label className="space-y-1">
-              <span className="text-[11px] text-[var(--workspace-muted)]">Grade / Seconds (g)</span>
-              <input
-                type="number"
-                min="0"
-                step="1"
-                placeholder="e.g. 60"
+            </div>
+            <div className="space-y-1">
+              <span className="text-[11px] text-[var(--workspace-muted)]">Grade / Seconds</span>
+              <WeightField
+                id="wool-grade-weight"
                 value={woolGradeGrams}
-                onChange={(e) => setWoolGradeGrams(e.target.value)}
-                className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                unit={woolGradeUnit}
+                placeholder={woolGradeMeta.placeholder}
+                ariaLabel={`Grade / Seconds (${woolGradeMeta.shortUnit})`}
+                onValueChange={setWoolGradeGrams}
+                onUnitChange={setWoolGradeUnit}
               />
-            </label>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -320,8 +330,8 @@ export function WoolHarvestPanel({
           </div>
 
           {(() => {
-            const p = Number(woolPrimeGrams) || 0;
-            const g = Number(woolGradeGrams) || 0;
+            const p = parseWeightInputToGrams(woolPrimeGrams, woolPrimeUnit);
+            const g = parseWeightInputToGrams(woolGradeGrams, woolGradeUnit);
             const d = Number(woolIntervalDays) || 0;
             const eq90 = compute90DayEquivalentGrams(p + g, d);
             const totalPts = computeIagarbScoreTotal(woolIagarbScore);

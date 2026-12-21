@@ -29,10 +29,14 @@ import { buildTaskAppDeepLink } from '../../domain/calendarExport';
 import type { PendingGoogleCalendarSync } from '../../domain/calendarExport';
 import {
   buildDiffEnvelope,
+  createOutboxOperation,
   diffEntityFieldsToOperations,
   type SyncOperation,
 } from '../../domain/syncOutbox';
-import { getEffectiveOnlineStatus } from '../../storage/storageProtection';
+import {
+  getEffectiveOnlineStatus,
+  GOOGLE_CALENDAR_OFFLINE_MESSAGE,
+} from '../../storage/storageProtection';
 import { copyTextWithFallback } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { GoogleCalendarOption } from '../../app/pedigreeCalendarClient';
@@ -45,6 +49,7 @@ interface TaskCalendarAdapterPort {
   saveTask(task: WorkspaceTask): Promise<void>;
   saveTasksBatch(tasks: WorkspaceTask[]): Promise<void>;
   deleteTask(taskId: string): Promise<void>;
+  deleteTasksBatch(taskIds: string[]): Promise<void>;
 }
 
 export interface TaskCalendarActionsDeps extends SliceCorePorts {
@@ -117,6 +122,7 @@ function exportTasksToCalendarAction(
  * Returns `false` while the browser is leaving for Google's consent screen.
  */
 const GOOGLE_OFFLINE_MESSAGE = 'No connection. Reconnect, then press Connect to try again.';
+const GOOGLE_CALENDAR_UNREACHABLE_PREFIX = 'Could not reach Google Calendar —';
 
 async function connectGoogleCalendarAction(
   deps: TaskCalendarActionsDeps,
@@ -187,6 +193,10 @@ async function refreshGoogleCalendarsAction(
   deps: TaskCalendarActionsDeps
 ): Promise<void> {
   const { getGoogleCalendarAccessToken, listWritableGoogleCalendars } = await loadPedigreeCalendarClient();
+  if (!getEffectiveOnlineStatus()) {
+    deps.setErrorMessage(GOOGLE_CALENDAR_OFFLINE_MESSAGE);
+    return;
+  }
   const token = getGoogleCalendarAccessToken();
   if (!token) {
     deps.setGoogleAuthConnected(false);
@@ -204,7 +214,7 @@ async function refreshGoogleCalendarsAction(
   }
 }
 
-export async function confirmGoogleCalendarSyncAction(
+async function confirmGoogleCalendarSyncAction(
   deps: TaskCalendarActionsDeps
 ): Promise<void> {
   const { snapshot, pendingCalendarSync, setPendingCalendarSync, notify } = deps;
@@ -259,13 +269,13 @@ export async function confirmGoogleCalendarSyncAction(
       fallbackPrefix:
         result.createdCount > 0
           ? `Added ${result.createdCount} to Google Calendar; saved offline .ICS fallback for remaining`
-          : 'Could not reach Google Calendar —',
+          : GOOGLE_CALENDAR_UNREACHABLE_PREFIX,
     });
   } catch {
     // Fallback: failed Google Calendar sync drops back to offline ICS download.
     setPendingCalendarSync(null);
     downloadOfflineIcsForTasksAction(deps, queuedTasks, filenameHint, {
-      fallbackPrefix: 'Could not reach Google Calendar —',
+      fallbackPrefix: GOOGLE_CALENDAR_UNREACHABLE_PREFIX,
     });
   } finally {
     deps.setGoogleSyncBusy(false);
@@ -328,7 +338,7 @@ async function toggleTaskCompletedAction(
   });
 }
 
-export async function rescheduleTaskAction(
+async function rescheduleTaskAction(
   deps: TaskCalendarActionsDeps,
   task: WorkspaceTask,
   nextDates: { startDateIso?: string; dueDateIso: string }
@@ -419,6 +429,43 @@ async function deleteTaskAction(
   );
 }
 
+/**
+ * Deletes many chores in one store write: one adapter batch, one outbox batch (one `__delete__`
+ * op per chore) and one reload, so a long clear cannot race its own reloads or stop half-way.
+ */
+async function deleteTasksAction(
+  deps: TaskCalendarActionsDeps,
+  ids: string[]
+): Promise<void> {
+  const uniqueIds = [...new Set(ids)];
+  if (uniqueIds.length === 0) return;
+  const ports = deps.entityCrudPorts;
+  return ports.enqueueStoreMutation(async () => {
+    const ts = ports.nowIsoUtc();
+    const rows = ports.snapshotRef.current?.tasks ?? [];
+    try {
+      await deps.adapterRef.current!.deleteTasksBatch(uniqueIds);
+      const ops = uniqueIds.map((id) => {
+        const target = rows.find((row) => row.id === id);
+        return createOutboxOperation({
+          entityType: 'task',
+          entityUuid: id,
+          deviceId: ports.deviceId,
+          logicalCounter: ports.allocateNextLogicalCounter(),
+          fieldName: '__delete__',
+          newValue: true,
+          timestamp: ts,
+          recordRev: ports.nextEntityRev(id, target?._rev),
+        });
+      });
+      await ports.recordOutboxOps(ops);
+      await ports.reloadFromAdapter();
+    } catch (err) {
+      ports.reportPersistenceFailure('delete tasks', err);
+    }
+  });
+}
+
 interface TaskCalendarActions {
   downloadOfflineIcsForTasks: (
     tasks: WorkspaceTask[],
@@ -440,6 +487,7 @@ interface TaskCalendarActions {
   ) => Promise<boolean>;
   applySmartTaskEscalations: (tasks?: WorkspaceTask[]) => Promise<number>;
   deleteTask: (id: string) => Promise<void>;
+  deleteTasks: (ids: string[]) => Promise<void>;
 }
 
 export function useTaskCalendarActions(deps: TaskCalendarActionsDeps): TaskCalendarActions {
@@ -499,6 +547,10 @@ export function useTaskCalendarActions(deps: TaskCalendarActionsDeps): TaskCalen
     [ports]
   );
   const deleteTask = useCallback((id: string) => deleteTaskAction(ports, id), [ports]);
+  const deleteTasks = useCallback(
+    (ids: string[]) => deleteTasksAction(ports, ids),
+    [ports]
+  );
 
   return {
     downloadOfflineIcsForTasks,
@@ -514,5 +566,6 @@ export function useTaskCalendarActions(deps: TaskCalendarActionsDeps): TaskCalen
     rescheduleTask,
     applySmartTaskEscalations,
     deleteTask,
+    deleteTasks,
   };
 }

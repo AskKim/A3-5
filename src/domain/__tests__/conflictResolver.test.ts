@@ -18,7 +18,6 @@ import {
   buildAnimalContradictions,
   buildInitialConflictSelections,
   findPreexistingAnimalMatch,
-  makeConflictSelectionKey,
   resolveAnimalsWithConflictChoices,
 } from '../importers/conflictResolver';
 import type { AnimalImportConflict } from '../importers/conflictResolver';
@@ -35,10 +34,6 @@ function existingRuby() {
 }
 
 describe('conflict resolver — matching a row to an animal already in the herd', () => {
-  it('builds the documented selection key', () => {
-    expect(makeConflictSelectionKey('a1', 'name')).toBe('a1::name');
-  });
-
   it('matches an exact id first, then a tag regardless of case, and never across species', () => {
     const ruby = existingRuby();
 

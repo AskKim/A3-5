@@ -175,6 +175,8 @@ interface ImportExportHubScreenProps {
   writeCalendarBreeding?: WorkspaceStore['logBreedingWithCascade'] | undefined;
   /** The store's task delete, for the review's Clear outdated tasks button. */
   deleteCalendarTask?: WorkspaceStore['deleteTask'] | undefined;
+  /** The store's batch task delete, so a long clear runs in one write. */
+  deleteCalendarTasks?: WorkspaceStore['deleteTasks'] | undefined;
 }
 
 export function ImportExportHubScreen({
@@ -207,6 +209,7 @@ export function ImportExportHubScreen({
   saveCalendarAnimal,
   writeCalendarBreeding,
   deleteCalendarTask,
+  deleteCalendarTasks,
 }: ImportExportHubScreenProps) {
   const {
     syncConflicts: syncConflictsProp,
@@ -879,6 +882,7 @@ export function ImportExportHubScreen({
         onCreateBreedings={createCalendarBreedings}
         tasks={snapshot.tasks}
         onDeleteTask={deleteCalendarTask}
+        onDeleteTasks={deleteCalendarTasks}
       />
     </div>
   );

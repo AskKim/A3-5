@@ -80,9 +80,9 @@ const EXEMPTIONS: readonly Exemption[] = [
     reason: 'Reviewed capture sets that a page links to; a person looks at each one before it is committed.',
   },
   {
-    path: 'docs/agent/state/google-calendar-download.md',
+    path: 'docs/agent/findings/messy-imports-2026-12-21/inputs/',
     reason:
-      'The state page for the Google Calendar download job; the `-download.md` suffix is its chat name, not a browser download.',
+      'Hand-written wrong-on-purpose import input files attached to MESSY_IMPORTS_2026-12-21.md so each defect can be reproduced; fake names and tags only, no real herd data, committed on purpose.',
   },
 ];
 

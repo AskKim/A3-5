@@ -12,7 +12,7 @@ This folder holds the team files so a teammate can pick up the work without read
 
 - `AskKim/buffy` `agent/team/LANDED.md` — what landed, when, and at which commit.
 
-- `WIRE.md` — the wire's signpost: it points at `wire/`, one append-only file per author, and at `wire/INDEX.md`, the generated index. `AskKim/buffy` `agent/team/WIRE_HOWTO.md` says it in plain words.
+- `AskKim/buffy` `agent/team/WIRE.md` — the wire's signpost: it points at `wire/`, one append-only file per author, and at `wire/INDEX.md`, the generated index. `AskKim/buffy` `agent/team/WIRE_HOWTO.md` says it in plain words.
 
 - `AskKim/buffy` `agent/team/CHANNEL.md` — how assistants reach each other: the wire, the three ways to wake one, the mail
   recipe, the cursor rule, and what permission may never travel this way.
@@ -27,7 +27,7 @@ This folder holds the team files so a teammate can pick up the work without read
 - `ASK.md` — the ask line's signpost: questions and answers live in `ask/`, one file per author, with a
   generated index. `npm run ask:append` writes one entry.
 
-- `RULINGS_<date>.md` — the owner's rulings for one day, in her words, with the reason and where each one is enforced. The newest is `AskKim/buffy` `agent/team/RULINGS_2026-12-13.md`.
+- `AskKim/buffy` `agent/team/RULINGS_<date>.md` — the owner's rulings for one day, in her words, with the reason and where each one is enforced. The newest is `AskKim/buffy` `agent/team/RULINGS_2026-12-13.md`.
 
 Team prose moved to `AskKim/buffy`: on 2026-12-17 the shared system's defect list at `agent/CROSS_TALK_FINDINGS.md` (no app change lives there) and the Recap template at `agent/RECAP_TEMPLATE.md` (its title line and ten sections); on 2026-12-18 Batch 4 moved the rest of the Buffy team pages out of A3-5, listed in `AskKim/buffy` `agent/MOVED_FROM_A3_5.md` (`STATE_OF_PLAY.md`, `OWNERSHIP.md`, `LANDED.md`, `CHANNEL.md`, `MISC_BRIDGE.md`, `WIRE_HOWTO.md`, the rulings pages, the seven `rules/` Buffy pages and the start pages). Who writes a Recap, when, and where it is kept: `AskKim/buffy` `agent/RECAP.md`. This folder keeps only what the build, a check or a poll reads.
 
@@ -62,12 +62,12 @@ These files live in the repo on purpose. An assistant's own notes are private to
 
 ### The ladder
 
-Today's team has six people: Bea and Bo are the assistants; Casey, Terry, Jamie and Frank work the queue with Kim. Bea, Bo and Casey are Kim's coding team: Bea is senior, Bo has less time in this code base, and Casey is junior with the least. That is a position, not an analogy. Big sticky things go to Bea. Kim says that may not always be true, but Bea has been in it longest.
+Today's team has eight people: Bea and Bo are the assistants; Casey, Terry, Jamie, Frank, Dana and Nora work the queue with Kim. Bea, Bo, Casey, Dana and Nora are Kim's coding team: Bea is senior, Bo has less time in this code base, and Casey, Dana and Nora are junior with the least. That is a position, not an analogy. Big sticky things go to Bea. Kim says that may not always be true, but Bea has been in it longest.
 
 ### How a taste call ends (2026-12-14)
 
 The order is three steps. The assistant solves it if it can. If it cannot, and there is a disagreement,
-the three coding assistants discuss it and try to settle it among themselves. Only if that fails does it go up,
+the five coding assistants discuss it and try to settle it among themselves. Only if that fails does it go up,
 and the final authority for that class of decision is Bea.
 
 Kim's reason, in her words: Bea's filter is good at this level, and she will bounce anything that

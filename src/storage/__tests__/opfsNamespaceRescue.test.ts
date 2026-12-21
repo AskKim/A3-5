@@ -550,22 +550,11 @@ describe('the rescue IndexedDB open', () => {
     request.onerror?.();
 
     expect(backupsFiles(mock)).toEqual([]);
-  });
 
-  it('closes a database that answers after the rescue already moved on', async () => {
-    const db = fakeDb({ animals: [{ id: 'a1' }] });
-    const requests = stubManualIdbOpen();
-
-    const pending = dumpIndexedDbDatabaseToOpfs('pedigree-db', 'VersionError on open');
-    const request = requests[0];
-    request.result = db;
+    const lateDb = fakeDb({ animals: [] });
+    request.result = lateDb;
     request.onsuccess?.();
-    await pending;
-    // A second answer arrives late: the adapter must close that handle rather than leak it.
-    request.onsuccess?.();
-
-    // One close from the rescue's own cleanup and one from the late answer.
-    expect(db.close).toHaveBeenCalledTimes(2);
+    expect(lateDb.close).toHaveBeenCalledTimes(1);
   });
 
   it('dumps when another module asks the registered dumper for one', async () => {

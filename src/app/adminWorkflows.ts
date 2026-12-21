@@ -130,7 +130,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/generated-files-check.yml',
     name: 'Generated Files Check',
     group: 'Repository ops & promotion',
-    humans: 'Runs every day on the newest `main` and checks that the generated files and catalogs still match their generators: the wire and ask indexes, the knowledge base, MODULES.md, EXTRACTION_INVENTORY.md, REMAINING_WORK.md, the agent primers, the changelog modules line, the Admin workflows catalog and the Admin plan run summary. If a generated file is stale, it updates ONE rolling GitHub issue labelled `generated-files-check` that names each stale file, the command that fixes it and the tree SHA. When everything is clean, it updates the same issue with a short clean result. It never edits a repository file, never pushes to `main` and never opens a pull request.',
+    humans: 'Runs every day on the newest `main` and checks that the generated files and catalogs still match their generators: the wire and ask indexes, the knowledge base, MODULES.md, EXTRACTION_INVENTORY.md, the agent primers, the changelog modules line and the Admin workflows catalog. (The two plan checks left with the plans queue on 2026-12-19.) If a generated file is stale, it updates ONE rolling GitHub issue labelled `generated-files-check` that names each stale file, the command that fixes it and the tree SHA. When everything is clean, it updates the same issue with a short clean result. It never edits a repository file, never pushes to `main` and never opens a pull request.',
   },
   {
     file: '.github/workflows/land-queue.yml',
@@ -160,13 +160,19 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/push-to-dev-repo.yml',
     name: 'Push Main to Dev Repo',
     group: 'Repository ops & promotion',
-    humans: 'Copies this repository\'s `main` branch into a Dev repository. If no dev repo is assigned or it doesn\'t exist yet, it creates one automatically (`dry_run: true` and `create_backup: true` by default so you can preview diffs safely first). After a successful push it keeps the two newest backups on the dev repo and deletes older ones with the same prefix.',
+    humans: 'Copies `main` to a Dev repo (creating it if needed; defaults `dry_run: true`, `create_backup: true`) and keeps only the two newest backups after a successful push.',
+  },
+  {
+    file: '.github/workflows/queue-preflight.yml',
+    name: 'Queue Preflight (parallel queue-* check)',
+    group: 'Repository ops & promotion',
+    humans: 'Runs parallel pre-checks on pushed `queue-*` branches so broken ones are flagged early without stalling the Merge Train.',
   },
   {
     file: '.github/workflows/repo-ops.yml',
     name: 'Repository Operations',
     group: 'Repository ops & promotion',
-    humans: 'Weekly Sunday maintenance sweep checking live-site uptime, broken doc links, build reproducibility, oversized images, expired artifacts, and security advisories.',
+    humans: 'Weekly Sunday maintenance sweep checking live-site uptime, broken doc links, build reproducibility, oversized images, and security advisories.',
   },
   {
     file: '.github/workflows/weekly-doc-sweep.yml',

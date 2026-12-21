@@ -127,7 +127,7 @@ describe('BreedingScreen residual pairing paths', () => {
     const dialog = openOutcome();
 
     // Units: each count is animals of this species, never a weight.
-    expect(within(dialog).getByLabelText('Live Born (kits)')).toBeTruthy();
+    expect(within(dialog).getByLabelText('Born (kits)')).toBeTruthy();
     expect(within(dialog).getByLabelText('Stillborn (kits)')).toBeTruthy();
     expect(within(dialog).getByLabelText(/^Fostered \(kits/)).toBeTruthy();
     expect(within(dialog).getByLabelText('Weaned (kits)')).toBeTruthy();
@@ -377,7 +377,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     fireEvent.change(within(dialog).getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
       target: { value: '2026-04-02' },
     });
-    fireEvent.change(within(dialog).getByLabelText(/^Live Born/), { target: { value: '2' } });
+    fireEvent.change(within(dialog).getByLabelText(/^Born/), { target: { value: '2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
     await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
     const patch = onUpdateOutcome.mock.calls[0][1];
@@ -388,7 +388,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
   it('selects the whole value of every kit count and the fetal count on focus', () => {
     renderScreen();
     const dialog = openOutcome();
-    for (const label of [/^Live Born/, /^Stillborn/, /^Fostered/, /^Weaned/]) {
+    for (const label of [/^Born/, /^Stillborn/, /^Fostered/, /^Weaned/]) {
       const input = within(dialog).getByLabelText(label) as HTMLInputElement;
       const selectSpy = vi.spyOn(input, 'select');
       fireEvent.focus(input);
@@ -492,6 +492,38 @@ describe('BreedingScreen residual litter outcome paths', () => {
     expect(milestones[0].totalWeightGrams).toBe(parseWeightInputToGrams('2', weightUnit));
   });
 
+  it('keeps the milestone grams when the row weight unit changes', async () => {
+    setSandboxModuleOverride('growth', 'active');
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({ onUpdateOutcome });
+    openOutcome();
+    fireEvent.change(screen.getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
+      target: { value: '2026-04-02' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Custom' }));
+    fireEvent.change(screen.getByLabelText('Milestone 1 age in days'), {
+      target: { value: '21' },
+    });
+    fireEvent.change(screen.getByLabelText('Milestone 1 live offspring weighed'), {
+      target: { value: '1' },
+    });
+    fireEvent.change(screen.getByLabelText(/Milestone 1 weight in/), {
+      target: { value: '10' },
+    });
+    fireEvent.change(screen.getAllByLabelText('Weight unit')[0], { target: { value: 'grams' } });
+    expect((screen.getByLabelText(/Milestone 1 weight in/) as HTMLInputElement).value).toBe(
+      '4536'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    fireEvent.click(screen.getByRole('button', { name: /Yes, no .* save it/ }));
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    const milestones = onUpdateOutcome.mock.calls[0][1].litterWeightMilestones ?? [];
+    expect(milestones[0].totalWeightGrams).toBe(4536);
+  });
+
   it('asks before it saves a litter with 0 live and 0 stillborn', async () => {
     const onUpdateOutcome = vi.fn(
       async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
@@ -537,7 +569,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
 
     fireEvent.click(within(dialog).getByRole('button', { name: /Breeding Cert/ }));
     const certificate = screen.getByRole('dialog', {
-      name: `Breeding Certificate — ${sire.name} × ${dam.name}`,
+      name: `Breeding Certificate — ${dam.name} × ${sire.name}`,
     });
     expect(
       (within(certificate).getByLabelText('Optional breeding certificate note') as HTMLInputElement)
@@ -551,7 +583,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     renderScreen();
     openOutcome();
 
-    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '2' } });
     fireEvent.change(screen.getByLabelText(`${profile.offspringLabel} #1 name`), {
       target: { value: 'Acorn' },
     });
@@ -575,7 +607,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
   it('NARROW-LITTER-KIT-1 makes kit names wrap in a multi-line field and gives the outcome note a scrollable box', () => {
     renderScreen();
     const dialog = openOutcome();
-    fireEvent.change(within(dialog).getByLabelText(/^Live Born/), { target: { value: '2' } });
+    fireEvent.change(within(dialog).getByLabelText(/^Born/), { target: { value: '2' } });
 
     const kitName = within(dialog).getByLabelText(`${profile.offspringLabel} #1 name`);
     expect(kitName.tagName).toBe('TEXTAREA');

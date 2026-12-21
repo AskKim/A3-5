@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The keep-off list — modules that may not quietly come back
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2026-12-19
 
 ## PART 1 — FOR HUMANS
 
@@ -32,8 +32,8 @@ It lives on this page, not inside the module, so it stays readable while the mod
 | `e-legs` | Kim, 2026-12-13 (recorded in the `MODULE_STATUS['e-legs']` comment in `src/app/moduleHiderIds.ts`): E-Legs is hidden and the legs an animal earned stay on the animal. The screen returns with legs and judges. One switch owns both the E-Legs screen and the Herd E-Legs button. |
 | `journal` | Kim, 2026-12-12 (recorded in the `MODULE_STATUS.journal` comment in `src/app/moduleHiderIds.ts`): off by choice for the lean V3 release. Turning it on needs a real door in the same change, or it is a screen with no way in. |
 | `wool` | Kim, 2026-12-15 (WOOL-HIDE-1): "wool has a ton of problems and is a very specialty situation that I'm not qualified to assess if it is even correct." The Wool & Fiber panel and its IAGARB scoring ship hidden until the module is proved right. |
-| `cages` | Kim, 2026-12-15 at 10:37 and 10:46 CST (HIDE-CAGES-1; recorded on the state page `docs/agent/state/hide-cages-1.md`): the Cages module goes into a module and is hidden for V3. The species hub cage block, the animal profile/editor cage fields and the Bench cage walkthrough leave the app; stored cage assignments, backups, CSV import/export and restores stay. |
-| `growth` | Kim, 2026-12-15 10:27 CST (HIDE-GROWTH-1; recorded on the state page `docs/agent/state/hide-growth-1.md`): "I believe growth and survival lab is already in a module and it needs hidden." Growth & Survival Lab ships hidden with its doors and its outcome-dialog milestone card off; stored weights, target curves and milestones stay readable. |
+| `cages` | Kim, 2026-12-15 at 10:37 and 10:46 CST (HIDE-CAGES-1; recorded on the state page `AskKim/buffy` `agent/archive/state/hide-cages-1.md`, moved there by the 2026-12-19 docs cleanup): the Cages module goes into a module and is hidden for V3. The species hub cage block, the animal profile/editor cage fields and the Bench cage walkthrough leave the app; stored cage assignments, backups, CSV import/export and restores stay. |
+| `growth` | Kim, 2026-12-15 10:27 CST (HIDE-GROWTH-1; recorded on the state page `AskKim/buffy` `agent/archive/state/hide-growth-1.md`, moved there by the 2026-12-19 docs cleanup): "I believe growth and survival lab is already in a module and it needs hidden." Growth & Survival Lab ships hidden with its doors and its outcome-dialog milestone card off; stored weights, target curves and milestones stay readable. |
 
 `evans-importer` was on this list from 2026-12-14 until 2026-12-15, when Bea ordered the hidden Evans
 `.HTM` reader removed rather than renamed. It is no longer a registered module, so its row is gone; a

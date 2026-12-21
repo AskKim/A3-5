@@ -17,13 +17,13 @@
 import {
   Search,
 } from 'lucide-react';
-import { ComponentProps } from 'react';
 
 import {
   cleanWorkspacePersonName,
   Animal,
   doesAnimalNeedAttention,
   getSpeciesIdentifierLabels,
+  getSpeciesParentLabels,
   isAnimalArchived,
   resolveSpeciesWeightUnit,
 } from '../../domain/models';
@@ -36,9 +36,9 @@ import {
 import {
   generateFormalPedigreeHtml,
   PedigreePrintOptions,
+  buildEffectivePedigreePrintOptions,
 } from '../../domain/syncAndExports';
 
-import { lazyNamedRoute } from '../../utils/lazyRoute';
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 
 import { AnimalEditorModal } from './../AnimalEditorModal';
@@ -46,9 +46,6 @@ import { AnimalEditorModal } from './../AnimalEditorModal';
 import { PrintPreviewModal } from './../PrintPreviewModal';
 import { DialogShell } from './../DialogShell';
 
-const FounderAndHeritabilityPanel = lazyNamedRoute<
-  ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
->(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
 import type { PedigreeScreenModel } from './pedigreeTypes';
 
 /**
@@ -100,6 +97,7 @@ export type PedigreeLinkParentDialogProps = Pick<
 
 export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
   const { allAnimals, animals, archivedLinkCount, cages, careLogs, creatingParentSlot, familyPortraitPhotosByAnimalId, generations, herdById, hydratedSubjectPhoto, includeArchivedInLink, lazyAncestorsById, linkSearchQuery, linkingDialogRef, linkingSlot, onSaveAnimal, onUpdateBreederLogo, pedigreeDocMode, pedigreePrintOptions, printIncludePhoto, setCreatingParentSlot, setFamilyPortraitPhotosByAnimalId, setHydratedSubjectPhoto, setIncludeArchivedInLink, setLinkSearchQuery, setLinkingSlot, setPedigreeDocMode, setPedigreePrintOptions, setPrintIncludePhoto, setShowPrintModal, settings, showPrintModal, shows, speciesProfile, speciesProfiles, subject, subjectPrimaryPhoto, visibleLinkCandidates, woolHarvests } = props;
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
   return (
     <>
       {/* Link Existing or Create New Parent Modal */}
@@ -112,9 +110,7 @@ export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-md p-6 space-y-4">
             <h3 className="font-display text-lg font-semibold">
               Assign{' '}
-              {linkingSlot.expectedSex === 'Male'
-                ? `Sire (${speciesProfile.maleLabel})`
-                : `Dam (${speciesProfile.femaleLabel})`}
+              {linkingSlot.expectedSex === 'Male' ? parentLabels.sire : parentLabels.dam}
             </h3>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--workspace-muted)]">
               <span>Showing {speciesProfile.name} candidates (active by default)</span>
@@ -266,17 +262,14 @@ export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
             : undefined;
         const isShareableCard = pedigreeDocMode === 'shareable_card';
         const woolModuleVisible = isModulePanelOn('wool');
-        const effectivePrintOptions: PedigreePrintOptions = {
-          ...pedigreePrintOptions,
+        const effectivePrintOptions: PedigreePrintOptions = buildEffectivePedigreePrintOptions(
+          pedigreePrintOptions,
           shows,
           careLogs,
-          woolHarvests: woolModuleVisible ? woolHarvests : [],
+          woolHarvests,
           woolModuleVisible,
-          ancestorPhotosByAnimalId:
-            pedigreePrintOptions.layoutPreset === 'family_portrait'
-              ? familyPortraitPhotosByAnimalId
-              : undefined,
-        };
+          familyPortraitPhotosByAnimalId
+        );
         return (
           <PrintPreviewModal
             title={

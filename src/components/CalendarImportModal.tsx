@@ -42,6 +42,8 @@ import { addDaysIso, resolveSpeciesProfile, todayDateIso } from '../domain/model
 import {
   calendarImportDateWindowPreset,
   countCalendarImportEventsLeftOut,
+  isCalendarImportDateInWindow,
+  isCalendarImportDateUnreadable,
   matchCalendarEvents,
   type CalendarImportDateWindow,
   type CalendarImportEventInput,
@@ -119,6 +121,8 @@ interface CalendarImportModalProps {
   todayIso?: string;
   /** Deletes one outdated task from the import review's clear button. */
   onDeleteTask?: (taskId: string) => Promise<void> | void;
+  /** Deletes the outdated tasks in one store write; when absent the review deletes them one by one. */
+  onDeleteTasks?: (taskIds: string[]) => Promise<void> | void;
   /**
    * A sentence to show at the top when there is nothing to review yet — the Settings sample in a
    * workspace that cannot match anything names the missing species code and where to set it.
@@ -129,6 +133,12 @@ interface CalendarImportModalProps {
 interface ManualPick {
   sireId: string;
   damId: string;
+}
+
+type EmptyCalendarKind = 'calendar-no-events' | 'not-calendar';
+
+function emptyCalendarKindFor(text: string): EmptyCalendarKind {
+  return /\bBEGIN:VCALENDAR\b/i.test(text) ? 'calendar-no-events' : 'not-calendar';
 }
 
 function animalLabel(animal: Animal | undefined): string {
@@ -149,6 +159,7 @@ export function CalendarImportModal({
   tasks = [],
   todayIso,
   onDeleteTask,
+  onDeleteTasks,
   notice,
 }: CalendarImportModalProps) {
   const today = todayIso ?? todayDateIso();
@@ -203,6 +214,9 @@ export function CalendarImportModal({
   const [clearMessage, setClearMessage] = useState('');
   const [readBusy, setReadBusy] = useState<string | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
+  const [emptyCalendarKind, setEmptyCalendarKind] = useState<EmptyCalendarKind | null>(() =>
+    initialIcsText && eventsFromIcs(initialIcsText).length === 0 ? emptyCalendarKindFor(initialIcsText) : null
+  );
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const readRequestId = useRef(0);
   const rows = useMemo(
@@ -224,8 +238,14 @@ export function CalendarImportModal({
   useEffect(() => {
     if (!open) return;
     const seeded = Boolean(initialIcsText || initialEvents);
-    setSourceEvents(
-      !seeded ? [] : initialIcsText ? eventsFromIcs(initialIcsText) : eventsFromSource(initialEvents ?? [])
+    const seededEvents = !seeded
+      ? []
+      : initialIcsText
+        ? eventsFromIcs(initialIcsText)
+        : eventsFromSource(initialEvents ?? []);
+    setSourceEvents(seededEvents);
+    setEmptyCalendarKind(
+      initialIcsText && seededEvents.length === 0 ? emptyCalendarKindFor(initialIcsText) : null
     );
     setDateWindow(calendarImportDateWindowPreset('recent', today));
     setFileName(seeded ? (initialIcsText ? 'Sample calendar' : 'Google Calendar') : '');
@@ -302,16 +322,46 @@ export function CalendarImportModal({
     leftOutCount === 0
       ? 'The date window left out no entries.'
       : `The date window left out ${leftOutCount} ${leftOutCount === 1 ? 'entry' : 'entries'}.`;
+  // The sentence above says how many entries the window left out; this list says which ones, so
+  // the keeper can widen the window knowingly instead of guessing.
+  const leftOutEvents = useMemo(
+    () =>
+      sourceEvents.filter(
+        (event) =>
+          !isCalendarImportDateUnreadable(event.dateIso) &&
+          !isCalendarImportDateInWindow(event.dateIso, dateWindow)
+      ),
+    [sourceEvents, dateWindow]
+  );
+  // The pairing titles that name an animal not in the herd all stay skipped; this is the list of
+  // those names (each name once), so the keeper can add them or choose Create instead.
+  const unknownAnimalNames = useMemo(() => {
+    const names = new Map<string, string>();
+    for (const row of rows) {
+      if (row.status !== 'species-unknown' || row.skipKind !== 'species-not-settled') continue;
+      for (const query of [row.sireQuery, row.damQuery]) {
+        const name = query.trim();
+        if (!name) continue;
+        const key = name.toLowerCase();
+        if (!names.has(key)) names.set(key, name);
+      }
+    }
+    return [...names.values()].sort((a, b) => a.localeCompare(b));
+  }, [rows]);
   const outdatedTasks = useMemo(() => selectOutdatedTasks(tasks, today), [tasks, today]);
   const outdatedLabel = `${outdatedTasks.length} outdated ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
 
   const clearOutdatedTasks = async () => {
-    if (!onDeleteTask || outdatedTasks.length === 0 || clearBusy) return;
+    if ((!onDeleteTask && !onDeleteTasks) || outdatedTasks.length === 0 || clearBusy) return;
     setClearBusy(true);
     setClearMessage('');
     try {
-      for (const task of outdatedTasks) {
-        await onDeleteTask(task.id);
+      if (onDeleteTasks) {
+        await onDeleteTasks(outdatedTasks.map((task) => task.id));
+      } else if (onDeleteTask) {
+        for (const task of outdatedTasks) {
+          await onDeleteTask(task.id);
+        }
       }
       setClearMessage(`Cleared ${outdatedLabel}.`);
     } catch {
@@ -536,6 +586,7 @@ export function CalendarImportModal({
     setPicks({});
     setChoices({});
     setClearMessage('');
+    setEmptyCalendarKind(null);
     setSourceEvents([]);
     let timedOut = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -550,7 +601,9 @@ export function CalendarImportModal({
         }),
       ]);
       if (requestId !== readRequestId.current) return;
-      setSourceEvents(eventsFromIcs(text));
+      const entries = eventsFromIcs(text);
+      setSourceEvents(entries);
+      setEmptyCalendarKind(entries.length === 0 ? emptyCalendarKindFor(text) : null);
     } catch {
       // The read failure is shown in this dialog's own readError line, never silently dropped.
       if (requestId !== readRequestId.current) return;
@@ -682,6 +735,20 @@ export function CalendarImportModal({
           {sourceEvents.length > 0 && (
             <p className="text-[11px] font-semibold text-[var(--workspace-ink)]">{leftOutMessage}</p>
           )}
+          {leftOutEvents.length > 0 && (
+            <details className="text-[11px] text-[var(--workspace-muted)]">
+              <summary className="cursor-pointer font-semibold text-[var(--workspace-ink)]">
+                Entries left out by the date window ({leftOutEvents.length})
+              </summary>
+              <ul className="mt-1 space-y-0.5">
+                {leftOutEvents.map((event) => (
+                  <li key={event.eventId}>
+                    {event.dateIso || 'no date'} — {event.summary || 'Entry with no title'}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <div className="rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2.5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-[11px] text-[var(--workspace-muted)]">
@@ -692,7 +759,7 @@ export function CalendarImportModal({
               <button
                 type="button"
                 onClick={() => setClearConfirmOpen(true)}
-                disabled={outdatedTasks.length === 0 || !onDeleteTask || clearBusy}
+                disabled={outdatedTasks.length === 0 || (!onDeleteTask && !onDeleteTasks) || clearBusy}
                 className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-ink)] disabled:opacity-50"
               >
                 Clear outdated and overdue tasks
@@ -777,7 +844,9 @@ export function CalendarImportModal({
             when there is something to count, and a blank panel reads as a file that was ignored. */}
         {fileName && !readBusy && !readError && !applyMessage && sourceEvents.length === 0 && rows.length === 0 && (
           <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
-            {`“${fileName}” has no calendar entries that could be read. Choose another calendar file, or check that this one is a .ics export.`}
+            {emptyCalendarKind === 'not-calendar'
+              ? `“${fileName}” is not a calendar export, so pick a .ics calendar file from your calendar app.`
+              : `“${fileName}” is a calendar file with no events, so pick a calendar file that has events.`}
           </p>
         )}
 
@@ -812,6 +881,27 @@ export function CalendarImportModal({
                     <p key={line}>{line}</p>
                   ))}
                 </div>
+              )}
+              {unknownAnimalNames.length > 0 && (
+                <details className="text-[11px] text-[var(--workspace-muted)]">
+                  <summary className="cursor-pointer font-semibold text-[var(--workspace-ink)]">
+                    Names not in your herd ({unknownAnimalNames.length})
+                  </summary>
+                  <p className="mt-1">
+                    These names appear in pairing titles but are not in your herd yet. Add them to
+                    the herd, or choose “Create the animals the title names” on a row.
+                  </p>
+                  <ul className="mt-1 flex flex-wrap gap-1.5">
+                    {unknownAnimalNames.map((name) => (
+                      <li
+                        key={name}
+                        className="px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] font-mono"
+                      >
+                        {name}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               )}
             </div>
 

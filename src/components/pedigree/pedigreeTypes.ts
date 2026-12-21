@@ -66,17 +66,41 @@ export const MAX_TREE_ZOOM = 2.0;
  * Viewport width (px) below which the tree opens at its drawn size: phones and tablets. 1024 px is the
  * same line the offline notice uses, so the two screens agree on where a small screen starts.
  */
-export const READABLE_TREE_VIEWPORT_MAX_WIDTH = 1024;
+const READABLE_TREE_VIEWPORT_MAX_WIDTH = 1024;
 
 /**
  * The zoom a small screen opens at: the chart at its drawn size. Box words are drawn at 10.5 px or
  * less, so a chart fitted into a 390 px screen draws them at about 3.7 px and no keeper can read one
  * name; a 768 px tablet fits them at about 8 px, which is no better.
  */
-export const READABLE_TREE_ZOOM = 1;
+const READABLE_TREE_ZOOM = 1;
 
 export function clampTreeZoom(value: number): number {
   return Math.min(MAX_TREE_ZOOM, Math.max(MIN_TREE_ZOOM, value));
+}
+
+/**
+ * Viewport width (px) below which the chart stacks one generation per row instead of drawing the
+ * sideways-positioned canvas. The sideways 1074 px canvas does not fit a phone window, and a fit
+ * there draws card text at about 4 px, so a phone reads the same cards in a single top-to-bottom
+ * column: one labelled generation per row, cards in two columns, Sire and Dam marked on each card.
+ */
+const STACKED_TREE_VIEWPORT_MAX_WIDTH = 640;
+
+export function resolveStackedTreeLayout(viewportWidth: number): boolean {
+  return viewportWidth < STACKED_TREE_VIEWPORT_MAX_WIDTH;
+}
+
+/**
+ * The plain heading over a generation in the stacked phone tree. Gen 0 is the subject; the words for
+ * the rest follow the printed certificate's own columns.
+ */
+export function pedigreeGenerationLabel(generation: number): string {
+  if (generation <= 0) return 'Subject (Gen 0)';
+  if (generation === 1) return 'Parents (Gen 1)';
+  if (generation === 2) return 'Grandparents (Gen 2)';
+  if (generation === 3) return 'Great-Grandparents (Gen 3)';
+  return `${generation}th Generation (Gen ${generation})`;
 }
 
 /**

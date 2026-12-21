@@ -38,6 +38,7 @@ import { runningShellBuildInfo } from '../utils/staleShell';
 import { downloadTextFile, shareBinaryFileOrDownload } from '../utils/webFileActions';
 import { KeeperActionField, readKeeperAction } from '../utils/keeperActionField';
 
+const SHARE_CANCELLED_MESSAGE = 'Share sheet cancelled — no file was saved.';
 const CN0 = 'bg-[var(--workspace-canvas,#f2e9da)]';
 const CN1 = 'disabled:opacity-50';
 const CN2 = 'font-semibold';
@@ -76,7 +77,7 @@ interface SupportSnapshotResult {
 }
 
 /** Recovery-screen report: shared builder, running build stamp and logs only unless a snapshot is passed. */
-export async function runRecoveryReportAction(
+async function runRecoveryReportAction(
   filenamePrefix = 'pedigree-route-error',
   keeperAction: string | null = readKeeperAction(),
   snapshot: WorkspaceSnapshot | null = null,
@@ -270,7 +271,7 @@ export class CrashErrorBoundary extends React.Component<
           lastBuiltMailMeta,
           feedback:
             mode === 'cancelled'
-              ? 'Share sheet cancelled — no file was saved.'
+              ? SHARE_CANCELLED_MESSAGE
               : mode === 'shared'
                 ? `Opened share sheet with ${built.filename}.${recipient ? ` You can send the bug report directly to ${recipient}.` : ''}`
                 : `Saved ${built.filename}. Tap "Open Email Draft" below and attach the downloaded .ZIP${recipient ? ` to send to ${recipient}` : ''}.`,
@@ -287,7 +288,7 @@ export class CrashErrorBoundary extends React.Component<
           lastBuiltMailMeta,
           feedback:
             mode === 'cancelled'
-              ? 'Share sheet cancelled — no file was saved.'
+              ? SHARE_CANCELLED_MESSAGE
               : `Exported ${built.filename} (${built.logCount} logs${
                   built.includedData ? `, ${built.animalCount} animals` : ''
                 }).`,

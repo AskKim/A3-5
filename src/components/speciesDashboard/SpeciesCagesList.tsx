@@ -16,7 +16,7 @@ import type {
   CageAssignmentCapacityWarning,
   SpeciesCagesOccupancySummary,
 } from '../../domain/alerts';
-import { normalizeCageLabelKey } from '../../domain/alerts';
+import { partitionCageAssignmentCandidates } from '../../domain/alerts';
 import { CageOccupantChips } from './CageOccupantChips';
 
 interface KeyedLock {
@@ -100,16 +100,8 @@ export function SpeciesCagesList({
                         const ratioLabel =
                           evalItem?.ratioLabel ?? `${occupants.length}/${capacity}`;
 
-                        const cageKey = normalizeCageLabelKey(c.label);
-                        const candidateAnimals = assignableAnimals.filter(
-                          (a) => normalizeCageLabelKey(a.cageLocation) !== cageKey
-                        );
-                        const unassignedCandidates = candidateAnimals.filter(
-                          (a) => !a.cageLocation.trim()
-                        );
-                        const otherCageCandidates = candidateAnimals.filter(
-                          (a) => Boolean(a.cageLocation.trim())
-                        );
+                        const { candidateAnimals, unassignedCandidates, otherCageCandidates } =
+                          partitionCageAssignmentCandidates(assignableAnimals, c.label);
 
                         const isEditingThisCage = editingCageId === c.id;
                         const isAssignBusy = cageAssignLock.isKeyLocked(c.id);

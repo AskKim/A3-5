@@ -105,6 +105,7 @@ export function buildSettingsScreenProps(
     writeCalendarBreeding: calendarModuleEnabled ? store.logBreedingWithCascade : undefined,
     saveCalendarAnimal: calendarModuleEnabled ? store.saveAnimal : undefined,
     deleteCalendarTask: calendarModuleEnabled ? store.deleteTask : undefined,
+    deleteCalendarTasks: calendarModuleEnabled ? store.deleteTasks : undefined,
     googleAuthConnected: store.googleAuthConnected,
     googleUserEmail: store.googleUserEmail,
     googleCalendars: store.googleCalendars,

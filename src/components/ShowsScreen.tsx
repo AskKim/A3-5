@@ -45,6 +45,7 @@ import {
   ShowEvent,
   SpeciesProfile,
   WorkspaceSettings,
+  isAnimalArchived,
 } from '../domain/models';
 import {
   computeAnimalShowSummary,
@@ -97,6 +98,10 @@ export function ShowsScreen({
 }: ShowsScreenProps) {
   const baseId = useId();
   const woolModuleVisible = isModulePanelOn('wool');
+  const activeAnimals = useMemo(
+    () => animals.filter((animal) => !isAnimalArchived(animal)),
+    [animals]
+  );
   const legCountByAnimalId = useMemo(
     () =>
       new Map(
@@ -405,6 +410,16 @@ export function ShowsScreen({
       setShowDateError(null);
       return false;
     }
+    if (!showLocation.trim()) {
+      setShowFormError('Add a show location to save.');
+      setShowDateError(null);
+      return false;
+    }
+    if (showAnimalIds.length === 0) {
+      setShowFormError('Add at least one animal to the show string to save.');
+      setShowDateError(null);
+      return false;
+    }
     if (!showDateIso) {
       setShowFormError('Pick the show date first.');
       setShowDateError(null);
@@ -502,7 +517,7 @@ export function ShowsScreen({
         </button>
       </div>
 
-      <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-4">
+      <section className="shw bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-4">
         <SpeciesShowsHeader
           speciesName={speciesProfile.name}
           index={0}
@@ -677,11 +692,11 @@ export function ShowsScreen({
           onBackdropDismiss={() => {
             if (!showSubmitLock.isSubmitting) closeShowEditor();
           }}
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center kb-overlay overflow-y-auto scrollbar-themed"
+          className="aad-ov fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center kb-overlay overflow-y-auto scrollbar-themed"
         >
           <form
             onSubmit={submitShow}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-92 flex flex-col overflow-hidden shadow-xl"
+            className="aad-p aad-f bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-92 flex flex-col overflow-hidden shadow-xl"
           >
             <SpeciesShowEditorHeader
               editingShowId={editingShowId}
@@ -690,7 +705,7 @@ export function ShowsScreen({
               onClose={closeShowEditor}
             />
 
-            <DialogScrollBody className="p-5 text-xs" contentClassName="space-y-4">
+            <DialogScrollBody className="aad-b p-5 text-xs" contentClassName="space-y-4">
               {showFormError && (
                 <p role="alert" className="text-[11px] font-semibold text-[var(--workspace-danger)]">
                   {showFormError}
@@ -722,7 +737,7 @@ export function ShowsScreen({
                 showDateWithdrawalByAnimalId={showDateWithdrawalByAnimalId}
                 setPendingShowWithdrawalWarning={setPendingShowWithdrawalWarning}
                 animals={animals}
-                activeAnimals={animals}
+                activeAnimals={activeAnimals}
                 speciesProfile={speciesProfile}
               />
 

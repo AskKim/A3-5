@@ -56,3 +56,16 @@ export function ActionNotice({ notice, onDismiss, className = '' }: ActionNotice
     </div>
   );
 }
+
+export function GoogleSignInNotice() {
+  return (
+    <div
+      role="note"
+      className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] p-2 text-xs"
+    >
+      <b>Google sign-in is not ready yet</b>
+      <br />
+      Connecting may not finish. The rest of the app works without it.
+    </div>
+  );
+}

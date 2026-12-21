@@ -445,22 +445,6 @@ describe('scanPedigreeDocumentFile — raster photos', () => {
     );
   });
 
-  it('passes the constrained canvas ceiling when the device is constrained', async () => {
-    tesseractStub.createWorker.mockResolvedValue(workerResult(LONG_TEXT));
-
-    await scanPedigreeDocumentFile(
-      makeFile('photo.jpg', 'image/jpeg', asciiBytes('jpeg-bytes')),
-      { constrainedDevice: true }
-    );
-
-    expect(canvasStub.buildContrastGrayscaleCanvas).toHaveBeenCalledWith(
-      {},
-      1200,
-      900,
-      expect.objectContaining({ maxDimensionPx: 1800, contrast: 1.32 })
-    );
-  });
-
   it('uses the standard ceiling and the caller species/unit by default', async () => {
     tesseractStub.createWorker.mockResolvedValue(workerResult(LONG_TEXT));
 
@@ -473,6 +457,17 @@ describe('scanPedigreeDocumentFile — raster photos', () => {
       expect.objectContaining({ maxDimensionPx: 2400 })
     );
     expect(result.pages[0].parseResult.detectedSpecies).toBe('Rabbit');
+
+    await scanPedigreeDocumentFile(
+      makeFile('photo-constrained.jpg', 'image/jpeg', asciiBytes('x')),
+      { constrainedDevice: true }
+    );
+    expect(canvasStub.buildContrastGrayscaleCanvas).toHaveBeenLastCalledWith(
+      {},
+      1200,
+      900,
+      expect.objectContaining({ maxDimensionPx: 1800, contrast: 1.32 })
+    );
   });
 
   it('times out a worker that never returns and still terminates it', async () => {

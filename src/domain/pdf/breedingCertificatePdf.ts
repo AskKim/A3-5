@@ -13,6 +13,7 @@ import {
 import {
   PT_LETTER_LONG,
   PT_LETTER_SHORT,
+  buildPdfBaseObjects,
   concatUint8Arrays,
   encodeAsciiBytes,
   estimateTextWidthPt,
@@ -32,12 +33,13 @@ import {
   formatBreedingStatusForSpecies,
   formatCurrencyCents,
   formatReadableDate,
+  getSpeciesParentLabels,
   normalizeCurrencyCode,
   nowIsoUtc,
   SpeciesProfile,
 } from '../models';
 import {
-  hexToPdfRgb,
+  pdfThemeColors,
   resolvePedigreePrintTheme,
 } from '../pedigreePrintStyles';
 import type {
@@ -80,17 +82,13 @@ export function buildBreedingCertificatePdfBytes(
   params: BreedingCertificatePdfParams
 ): Uint8Array {
   const { breeding, sire, dam, speciesProfile: sp, settings, options } = params;
+  const parentLabels = getSpeciesParentLabels(sp);
   const theme = resolvePedigreePrintTheme(
     { colorPreset: options?.colorPreset ?? 'classic_sage' },
     settings.customColors
   );
-  const primaryRgb = hexToPdfRgb(theme.primaryHex);
-  const borderRgb = hexToPdfRgb(theme.borderHex);
-  const cellBorderRgb = hexToPdfRgb(theme.cellBorderHex);
-  const inkRgb = hexToPdfRgb(theme.inkHex);
-  const mutedInkRgb = hexToPdfRgb(theme.mutedInkHex);
-  const sireRgb = hexToPdfRgb(theme.sireHex);
-  const damRgb = hexToPdfRgb(theme.damHex);
+  const { primaryRgb, borderRgb, cellBorderRgb, inkRgb, mutedInkRgb, sireRgb, damRgb } =
+    pdfThemeColors(theme);
 
   const pageWidth = PT_LETTER_SHORT;
   const pageHeight = PT_LETTER_LONG;
@@ -223,8 +221,8 @@ export function buildBreedingCertificatePdfBytes(
       drawText(x + 12, metaTop + idx * 13, wrapped, 'F1', 8, inkRgb);
     });
   };
-  renderCard(left, `Sire (${sp.maleLabel})`, sire, breeding.sireName, studOwner, sireRgb);
-  renderCard(left + cardW + cardGap, `Dam (${sp.femaleLabel})`, dam, breeding.damName, damOwner, damRgb);
+  renderCard(left, parentLabels.sire, sire, breeding.sireName, studOwner, sireRgb);
+  renderCard(left + cardW + cardGap, parentLabels.dam, dam, breeding.damName, damOwner, damRgb);
 
   // --- Nine facts, three across, in the preview's order ---
   const factsTop = cardTop + cardH + 14;
@@ -336,28 +334,17 @@ export function buildBreedingCertificatePdfBytes(
     });
   }
   const xObjDict = xObjects.length > 0 ? ` /XObject << ${xObjects.join(' ')} >>` : '';
-  const objects: Array<{ id: number; bytes: Uint8Array }> = [
-    { id: 1, bytes: encodeAsciiBytes('<< /Type /Catalog /Pages 2 0 R >>') },
-    { id: 2, bytes: encodeAsciiBytes('<< /Type /Pages /Kids [3 0 R] /Count 1 >>') },
-    {
-      id: 3,
-      bytes: encodeAsciiBytes(
-        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >>${xObjDict} >> /Contents 7 0 R >>`
-      ),
-    },
-    { id: 4, bytes: encodeAsciiBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>') },
-    { id: 5, bytes: encodeAsciiBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>') },
-    { id: 6, bytes: encodeAsciiBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>') },
-    {
-      id: 7,
-      bytes: concatUint8Arrays([
-        encodeAsciiBytes(`<< /Length ${stream.byteLength} >>\nstream\n`),
-        stream,
-        encodeAsciiBytes('\nendstream'),
-      ]),
-    },
-    ...imageObjects,
-  ];
+  const objects = buildPdfBaseObjects({
+    pageWidth,
+    pageHeight,
+    pageIds: [3],
+    contentIds: [7],
+    pageStreams: [stream],
+    fonts: { regular: 4, bold: 5, courier: 6 },
+    xObjDict,
+    extraObjects: imageObjects,
+    streamAfterFonts: true,
+  });
   return assemblePdfDocument(objects);
 }
 

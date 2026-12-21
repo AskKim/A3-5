@@ -135,7 +135,7 @@ const { useStorageStatus } = await import('../workspaceStore/useStorageStatus');
 const { SyncConflictSliceProvider, useSyncConflictSlice, selectOpenConflicts } = await import(
   '../workspaceStore/syncConflictSlice'
 );
-const { SyncStateSliceProvider, useSyncStateSlice } = await import(
+const { SyncStateSliceProvider, useSyncStateSlice, selectPendingOperationCount } = await import(
   '../workspaceStore/syncStateSlice'
 );
 const { VaultSliceProvider, useVaultSlice } = await import('../workspaceStore/vaultSlice');
@@ -484,6 +484,7 @@ describe('the context slices refuse to be read outside their provider', () => {
     expect(() => renderHook(() => useSyncStateSlice())).toThrow(
       'useSyncStateSlice must be used inside <SyncStateSliceProvider>.'
     );
+    expect(selectPendingOperationCount([op('a'), op('b'), op('c')])).toBe(3);
     expect(() => renderHook(() => useVaultSlice())).toThrow(
       'useVaultSlice must be used inside <VaultSliceProvider>.'
     );

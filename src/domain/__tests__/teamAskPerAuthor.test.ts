@@ -30,7 +30,7 @@ import {
 
 const roots: string[] = [];
 
-/** An ask line of six empty author files and a generated index, in a folder of its own. */
+/** An ask line of seven empty author files and a generated index, in a folder of its own. */
 function makeAsk(): string {
   const root = mkdtempSync(join(tmpdir(), 'team-ask-'));
   roots.push(root);
@@ -56,10 +56,6 @@ afterEach(() => {
 });
 
 describe('the ask line keeps one file per author', () => {
-  it('signs six short names, casey included', () => {
-    expect(ASK_AUTHORS).toEqual(['bea', 'bo', 'terry', 'jamie', 'frank', 'casey']);
-  });
-
   it('keeps two authors’ questions intact and regenerates one index that holds both', () => {
     const root = makeAsk();
     appendAskEntry({

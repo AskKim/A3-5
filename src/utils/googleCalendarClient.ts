@@ -35,9 +35,20 @@ interface GoogleCalendarClientHooks {
   onServerDateHeader?: (dateHeader: string | null | undefined) => void;
   /** App wiring supplies the Android wrapper's custom-scheme redirect URI when hosted natively. */
   resolveOAuthRedirectUri?: (webRedirectUri: string) => string;
+  /** App wiring supplies the existing Manual Offline Mode switch; absent means online. */
+  isOnline?: () => boolean;
 }
 
 let calendarClientHooks: GoogleCalendarClientHooks = {};
+
+/** Plain keeper sentence used by the read paths and the sign-in callback while offline. */
+export const GOOGLE_CALENDAR_OFFLINE_MESSAGE = 'Turn off Manual Offline Mode to sync Calendar.';
+
+function assertGoogleCalendarOnline(): void {
+  if (calendarClientHooks.isOnline && !calendarClientHooks.isOnline()) {
+    throw new Error(GOOGLE_CALENDAR_OFFLINE_MESSAGE);
+  }
+}
 
 export function configureGoogleCalendarClient(hooks: GoogleCalendarClientHooks): void {
   calendarClientHooks = { ...calendarClientHooks, ...hooks };
@@ -150,6 +161,7 @@ export function getCurrentGoogleCalendarUser(): GoogleCalendarUser | null {
 export async function listWritableGoogleCalendars(
   accessToken: string
 ): Promise<GoogleCalendarOption[]> {
+  assertGoogleCalendarOnline();
   const res = await fetch(
     'https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=writer',
     {
@@ -376,10 +388,19 @@ function isLoopbackOAuthRedirectUri(value: string): boolean {
   }
 }
 
+/** Vite's deployment base with one leading and trailing slash: `/`, `/subpath/` or `/A3-5/`. */
+function webOAuthRedirectPath(): string {
+  const raw = import.meta.env?.BASE_URL;
+  const trimmed = typeof raw === 'string' ? raw.trim() : '';
+  if (!trimmed || trimmed === '.' || trimmed === './') return '/';
+  const stripped = trimmed.replace(/^\/+/, '').replace(/\/+$/, '');
+  return stripped ? `/${stripped}/` : '/';
+}
+
 /**
  * Resolves the OAuth redirect URI: the Tauri shell's configured loopback URI when the shell
  * injects one, otherwise the Android wrapper's custom scheme when app wiring says so, otherwise
- * this page's own origin and path. A browser build is unchanged.
+ * this build's origin and deployment base. A browser build is unchanged.
  */
 export function resolveGoogleCalendarRedirectUri(
   host: DesktopHostLike | undefined = typeof window !== 'undefined'
@@ -397,9 +418,9 @@ export function resolveGoogleCalendarRedirectUri(
         : '';
     if (configured && isLoopbackOAuthRedirectUri(configured)) return configured;
   }
-  // A page opened at `/A3-5/index.html` still returns to the registered directory URL `/A3-5/`.
-  const pathname = window.location.pathname.replace(/\/index\.html?$/i, '/');
-  const webRedirectUri = `${window.location.origin}${pathname}`;
+  // A page opened at `/A3-5/settings/` or `/A3-5/index.html` returns to the registered deployment
+  // URL `/A3-5/`, so the redirect does not depend on which screen started sign-in.
+  const webRedirectUri = `${window.location.origin}${webOAuthRedirectPath()}`;
   return calendarClientHooks.resolveOAuthRedirectUri
     ? calendarClientHooks.resolveOAuthRedirectUri(webRedirectUri)
     : webRedirectUri;
@@ -626,6 +647,9 @@ export async function consumeGoogleCalendarOAuthCallback(
   if (!code || !pending.clientId || !pending.codeVerifier || pending.state !== returnedState) {
     return { handled: true, error: 'The Google sign-in response did not match this device. Press Connect to try again.' };
   }
+  if (calendarClientHooks.isOnline && !calendarClientHooks.isOnline()) {
+    return { handled: true, error: GOOGLE_CALENDAR_OFFLINE_MESSAGE };
+  }
 
   const body = new URLSearchParams({
     client_id: pending.clientId,
@@ -703,6 +727,7 @@ export async function fetchUpcomingGoogleCalendarEvents(params: {
   maxResults?: number;
   timeMinIso?: string;
 }): Promise<GoogleCalendarEventSummary[]> {
+  assertGoogleCalendarOnline();
   const days = Math.min(90, Math.max(1, Math.round(params.days ?? 14)));
   const maxResults = Math.min(250, Math.max(1, Math.round(params.maxResults ?? 25)));
   const timeMinMs = params.timeMinIso ? Date.parse(params.timeMinIso) : Date.now();
@@ -795,6 +820,7 @@ async function throwForGoogleError(res: Response, fallbackMessage: string): Prom
 
 /** Lists every calendar in the connected account's calendar list, following every page token. */
 export async function listGoogleCalendars(accessToken: string): Promise<GoogleCalendarOption[]> {
+  assertGoogleCalendarOnline();
   const calendars: GoogleCalendarOption[] = [];
   const seenTokens = new Set<string>();
   let pageToken = '';
@@ -843,6 +869,7 @@ async function fetchGoogleCalendarEventsForCalendar(params: {
   timeMinIso?: string;
   timeMaxIso?: string;
 }): Promise<GoogleCalendarEventRecord[]> {
+  assertGoogleCalendarOnline();
   const events: GoogleCalendarEventRecord[] = [];
   const seenTokens = new Set<string>();
   let pageToken = '';
@@ -931,6 +958,7 @@ export async function fetchAllGoogleCalendarData(params: {
   timeMinIso?: string;
   timeMaxIso?: string;
 }): Promise<GoogleCalendarDataSnapshot> {
+  assertGoogleCalendarOnline();
   const calendars = params.calendars ?? (await listGoogleCalendars(params.accessToken));
   const events: GoogleCalendarEventRecord[] = [];
   for (const calendar of calendars) {

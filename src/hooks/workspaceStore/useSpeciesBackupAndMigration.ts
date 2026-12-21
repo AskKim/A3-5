@@ -34,6 +34,7 @@ import {
   loadSpeciesMigration,
   loadSyncAndExports,
   runMutation,
+  storageNotReadyError,
 } from './slicePorts';
 
 /** The one persistence call migration needs; the store's full `StorageAdapter` satisfies it. */
@@ -132,7 +133,7 @@ export async function migrateAnimalsSpeciesAction(
         options
       );
       const adapter = deps.adapterRef.current;
-      if (!adapter) throw new Error('Storage adapter is not ready');
+      if (!adapter) throw storageNotReadyError();
       await adapter.replaceSnapshot(result.snapshot);
       const migrationOps = diffSnapshotsToSyncOperations({
         previous: currentSnapshot,

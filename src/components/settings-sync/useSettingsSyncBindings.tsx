@@ -78,6 +78,8 @@ import {
 } from '../../domain/calendarImportSettings';
 import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
 import {
+  MANUAL_OFFLINE_LINK_MESSAGE,
+  useConnectivityStatus,
   usePWAInstall,
 } from '../../app/ports/storageProtection';
 
@@ -466,9 +468,11 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const [showInternalAboutModal, setShowInternalAboutModal] = useState(false);
   const [showPromptsModal, setShowPromptsModal] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [externalLinkNotice, setExternalLinkNotice] = useState<string | null>(null);
   const saveNoticeTimerRef = useRef<number | null>(null);
 
   const platformBridge = usePlatformBridge();
+  const isOnline = useConnectivityStatus().isEffectivelyOnline;
   const { canPromptInstall, isInstalled, isIos, promptInstall } = usePWAInstall();
   const smartInstallEnv = useMemo(
     () =>
@@ -776,6 +780,11 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const totalVaultCount = opfsVaultBackups.length + rollingBackups.length;
 
   const openAndroidReleases = () => {
+    if (!isOnline) {
+      setExternalLinkNotice(MANUAL_OFFLINE_LINK_MESSAGE);
+      return;
+    }
+    setExternalLinkNotice(null);
     if (!platformBridge.openExternalUrl?.(ANDROID_APK_RELEASES_URL) && typeof window !== 'undefined') {
       window.open(ANDROID_APK_RELEASES_URL, '_blank', 'noopener,noreferrer');
     }
@@ -830,7 +839,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
 
   const storageQuotaSummary =
     storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
-      ? `${storageStatus.percentUsed}% quota`
+      ? `${storageStatus.percentUsed}% of browser space`
       : opfsSupported
       ? 'local files'
       : 'browser storage';
@@ -901,6 +910,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setGoogleEventsBusy,
     googleEventsError,
     setGoogleEventsError,
+    externalLinkNotice,
     googleCalendarNotice,
     downloadGoogleCalendarIcs,
     importGoogleCalendarEvents,

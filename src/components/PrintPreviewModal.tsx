@@ -74,9 +74,9 @@ export function formatPrintPreviewFileError(
       : 'Could Not Download This Page';
   const detail =
     action === 'share'
-      ? `"${safeName}" was not shared. Try Save Web Page or Print.`
+      ? `"${safeName}" was not shared. Try Save HTML File or Print.`
       : action === 'pdf'
-      ? `Could not save "${safeName}" as a PDF. Try Print or Save Web Page.`
+      ? `Could not save "${safeName}" as a PDF. Try Print or Save HTML File.`
       : `Could not download "${safeName}". Free device storage or try Save PDF.`;
 
   return { action, title, detail };
@@ -261,8 +261,10 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
 
   useEffect(() => {
     isMountedRef.current = true;
+    document.body.classList.add('print-preview-open');
     return () => {
       isMountedRef.current = false;
+      document.body.classList.remove('print-preview-open');
       if (wheelSyncTimerRef.current !== null) {
         window.clearTimeout(wheelSyncTimerRef.current);
       }
@@ -724,7 +726,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         .then((dispatched) => {
           if (!dispatched) {
             setPrintBlockedMessage(
-              'Native print could not be started on this device. Use Save Web Page (or Share Web Page) below to save the page, or Save PDF to save a PDF file.'
+              'Native print could not be started on this device. Use Save HTML File (or Share HTML File) below to save the page, or Save PDF to save a PDF file.'
             );
           }
         });
@@ -876,7 +878,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
           cleanup();
           if (!dispatched) {
             setPrintBlockedMessage(
-              'Native print could not be started on this device. Use Save Web Page (or Share Web Page) below to save the page, or Save PDF to save a PDF file.'
+              'Native print could not be started on this device. Use Save HTML File (or Share HTML File) below to save the page, or Save PDF to save a PDF file.'
             );
           }
         };
@@ -887,7 +889,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         if (!dispatched) {
           cleanup();
           setPrintBlockedMessage(
-            'Native print could not be started on this device. Use Save Web Page (or Share Web Page) below to save the page, or Save PDF to save a PDF file.'
+            'Native print could not be started on this device. Use Save HTML File (or Share HTML File) below to save the page, or Save PDF to save a PDF file.'
           );
         }
       });
@@ -910,7 +912,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     if (printThrew) {
       cleanup();
       setPrintBlockedMessage(
-        'This browser or embedded preview blocked the print dialog. Use Save Web Page or Save PDF below instead.'
+        'This browser or embedded preview blocked the print dialog. Use Save HTML File or Save PDF below instead.'
       );
       return;
     }
@@ -921,7 +923,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         if (!printEventFired) {
           cleanup();
           setPrintBlockedMessage(
-            'This embedded preview frame blocked the system print dialog. Use Save Web Page (or Share Web Page) to open the file in Chrome/Safari and print it there.'
+            'This embedded preview frame blocked the system print dialog. Use Save HTML File (or Share HTML File) to open the file in Chrome/Safari and print it there.'
           );
         }
       }, 450);
@@ -983,9 +985,9 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       dialogRef={dialogRef}
       ariaLabel={title}
       onBackdropDismiss={onClose}
-      className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
+      className="print-preview-dialog fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
-      <div className="relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl h-full max-h-full flex flex-col overflow-hidden shadow-2xl">
+      <div className="print-preview-panel relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl h-full max-h-full flex flex-col overflow-hidden shadow-2xl">
         {moduleBadgeId ? <ModuleBadge moduleId={moduleBadgeId} /> : null}
         <PreviewToolbar {...props} {...controller} />
         <PedigreeStylePanel {...props} {...controller} />

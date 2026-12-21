@@ -102,7 +102,7 @@ export const ALPHA_3_MILESTONES: ReleaseMilestone = {
 /**
  * Candidates shelved for Alpha 4 (V4). Not a commitment: this release does not exist yet.
  */
-export const ALPHA_4_MILESTONES: ReleaseMilestone = {
+const ALPHA_4_MILESTONES: ReleaseMilestone = {
   version: '0.1.0-alpha.4',
   label: 'Alpha 4',
   summary:
@@ -127,7 +127,7 @@ export const ALPHA_4_MILESTONES: ReleaseMilestone = {
         'Publish `src/engine`, `src/features` and `src/utils` as a standalone package once the tree is modular enough that it needs no rewrite after the split.',
       targetRelease: '0.1.0-alpha.4 or later',
       status: 'planned',
-      details: ['V4 or higher: worked in `docs/plans/handoff-v4-engine-extraction.yaml`'],
+      details: ['V4 or higher: worked in `AskKim/staging/plans/handoff-v4-engine-extraction.yaml`'],
     },
     {
       id: 'claim-safety',
@@ -175,7 +175,7 @@ export const ALPHA_4_MILESTONES: ReleaseMilestone = {
 /**
  * Possibilities shelved for Alpha 5 (V5). Deliberately unproven and uncommitted.
  */
-export const ALPHA_5_MILESTONES: ReleaseMilestone = {
+const ALPHA_5_MILESTONES: ReleaseMilestone = {
   version: '0.1.0-alpha.5',
   label: 'Alpha 5',
   summary:

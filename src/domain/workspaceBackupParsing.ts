@@ -17,7 +17,7 @@ import { assertSchemaNotFromBefore } from './models';
 import { reconcileCarrierTraitLists } from './carrierGenetics';
 import { formatTagMatches } from './formatTags';
 import { formatGenotypeArray, parseGenotypeString } from './geneticsEngine';
-import { Animal, AnimalPhoto, AnimalReservation, JournalEntry, WorkspaceSettings, WorkspaceTask, BreedingRecord, BreedingStatus, CageLocation, CareLog, CareLogType, ClientContact, assertSchemaNotFromFuture, FeedAllocation, FeedAllocationTargetType, FeedBatch, generateUuid, isAnimalArchived, JudgeAssignment, JudgeClubContact, JudgeExpense, LedgerEntry, MileageLog, readDeclaredSchemaVersion, millisToDateIso, normalizeAnimalStatus, normalizeBiologicalSex, normalizeBreedScheduleOverrides, normalizeCalendarSyncSettings, normalizeCrossbreedSettings, normalizeSpeciesHerdView, normalizeClientKind, normalizeCullKind, normalizeCurrencyCode, normalizeEarNumberUniqueness, normalizeFeedPurgeWindowDays, normalizeHousingUnitType, normalizeIgnoredConflicts, normalizeLedgerCategory, normalizeLedgerEntryType, normalizeLitterWeightMilestones, normalizeOwnershipType, normalizePalpationResult, normalizePeltGrade, normalizePreferredContactMethod, normalizeProcessingStatus, normalizeRecordStillbornOffspring, normalizeReservationStatus, normalizeRufusLevel, normalizeServiceFeeDirection, normalizeTargetWeightCurve, normalizeUltrasoundResult, normalizeWaitlistIntent, normalizeWaitlistStatus, normalizeWeatherForecastSettings, normalizeWeightUnit, normalizeYouthOrgType, normalizeYouthProjectFeedLogs, nowIsoUtc, PREDEFINED_SPECIES_PRESETS, ProcessingLog, YouthProjectBook, ShowEvent, SpeciesProfile, TaskCategory, TaskPriority, todayDateIso, WaitlistEntry, WoolHarvest } from './models';
+import { Animal, AnimalPhoto, AnimalReservation, JournalEntry, WorkspaceSnapshot, WorkspaceSettings, WorkspaceTask, BreedingRecord, BreedingStatus, CageLocation, CareLog, CareLogType, ClientContact, assertSchemaNotFromFuture, FeedAllocation, FeedAllocationTargetType, FeedBatch, generateUuid, isAnimalArchived, JudgeAssignment, JudgeClubContact, JudgeExpense, LedgerEntry, MileageLog, readDeclaredSchemaVersion, millisToDateIso, normalizeAnimalStatus, normalizeBiologicalSex, normalizeBreedScheduleOverrides, normalizeCalendarSyncSettings, normalizeCrossbreedSettings, normalizeSpeciesHerdView, normalizeClientKind, normalizeCullKind, normalizeCurrencyCode, normalizeEarNumberUniqueness, normalizeFeedPurgeWindowDays, normalizeHousingUnitType, normalizeIgnoredConflicts, normalizeLedgerCategory, normalizeLedgerEntryType, normalizeLitterWeightMilestones, normalizeOwnershipType, normalizePalpationResult, normalizePeltGrade, normalizePreferredContactMethod, normalizeProcessingStatus, normalizeRecordStillbornOffspring, normalizeReservationStatus, normalizeRufusLevel, normalizeServiceFeeDirection, normalizeTargetWeightCurve, normalizeUltrasoundResult, normalizeWaitlistIntent, normalizeWaitlistStatus, normalizeWeatherForecastSettings, normalizeWeightUnit, normalizeYouthOrgType, normalizeYouthProjectFeedLogs, nowIsoUtc, PREDEFINED_SPECIES_PRESETS, ProcessingLog, YouthProjectBook, ShowEvent, SpeciesProfile, TaskCategory, TaskPriority, todayDateIso, YMD_DATE, WaitlistEntry, WoolHarvest } from './models';
 
 import { normalizeCalendarImportSettings } from './calendarImportSettings';import { normalizeJournalEntry } from './journal';
 import { normalizeJudgeAssignment, normalizeJudgeClubContact, normalizeJudgeExpense } from './judgeNotebook';
@@ -57,7 +57,7 @@ export interface ParsedWorkspaceBackupHeader {
 const validIsoDateOrBlank = (v: unknown): string => {
   if (typeof v !== 'string') return '';
   const text = v.trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return '';
+  if (!YMD_DATE.test(text)) return '';
   const [year, month, day] = text.split('-').map((part) => Number(part));
   if (year < 1800) return '';
   const probe = new Date(Date.UTC(year, month - 1, day));
@@ -666,7 +666,7 @@ export function parseWorkspaceBackupHerdRecords(
       const maintenanceTaskLabel = sanitizeSingleLineText(c.maintenanceTaskLabel || '', 120);
       const rawLastMaint =
         typeof c.lastMaintenanceDateIso === 'string' ? c.lastMaintenanceDateIso.trim() : '';
-      const lastMaintenanceDateIso = /^\d{4}-\d{2}-\d{2}$/.test(rawLastMaint) ? rawLastMaint : '';
+      const lastMaintenanceDateIso = YMD_DATE.test(rawLastMaint) ? rawLastMaint : '';
 
       return {
         id: safeId(c.id),
@@ -725,7 +725,7 @@ export function parseWorkspaceBackupHerdRecords(
         projectedCoiPercent: finiteNonNeg(b.projectedCoiPercent, 0),
         liveCount: Math.round(finiteNonNeg(b.liveCount, 0)),
         stillbornCount: Math.round(finiteNonNeg(b.stillbornCount, 0)),
-        fosteredCount: Math.round(finiteNonNeg(b.fosteredCount, 0)),
+        fosteredCount: Math.round(finiteNum(b.fosteredCount, 0)),
         weanedCount: Math.round(finiteNonNeg(b.weanedCount, 0)),
         weanedDateIso: sanitizeSingleLineText(b.weanedDateIso || '', 32),
         offspringCreated: Boolean(b.offspringCreated),
@@ -928,8 +928,8 @@ export function parseWorkspaceBackupOperations(
         productName: sanitizeSingleLineText(f.productName || '', 180) || 'Feed Batch',
         lotNumber: sanitizeSingleLineText(f.lotNumber || '', 80),
         millCode: sanitizeSingleLineText(f.millCode || '', 80),
-        manufactureDateIso: /^\d{4}-\d{2}-\d{2}$/.test(rawMfgDate) ? rawMfgDate : '',
-        purchaseDateIso: /^\d{4}-\d{2}-\d{2}$/.test(rawPurchaseDate)
+        manufactureDateIso: YMD_DATE.test(rawMfgDate) ? rawMfgDate : '',
+        purchaseDateIso: YMD_DATE.test(rawPurchaseDate)
           ? rawPurchaseDate
           : todayDateIso(),
         bagCount: finiteNonNeg(f.bagCount, 0),
@@ -950,7 +950,7 @@ export function parseWorkspaceBackupOperations(
         ...(safeTagThumb ? { tagPhotoThumbnailDataUrl: safeTagThumb } : {}),
         ...(f.tagPhotoMimeType ? { tagPhotoMimeType: sanitizeSingleLineText(f.tagPhotoMimeType, 80) } : {}),
         ...(finiteNonNeg(f.tagPhotoBytes, 0) > 0 ? { tagPhotoBytes: finiteNonNeg(f.tagPhotoBytes, 0) } : {}),
-        ...( /^\d{4}-\d{2}-\d{2}$/.test(rawCapDate) ? { tagPhotoCapturedDateIso: rawCapDate } : {}),
+        ...( YMD_DATE.test(rawCapDate) ? { tagPhotoCapturedDateIso: rawCapDate } : {}),
         ...(typeof f.tagPhotoPurgedAtIso === 'string' && f.tagPhotoPurgedAtIso
           ? { tagPhotoPurgedAtIso: sanitizeSingleLineText(f.tagPhotoPurgedAtIso, 64) }
           : {}),
@@ -991,7 +991,7 @@ export function parseWorkspaceBackupOperations(
         targetType,
         targetId: typeof fa.targetId === 'string' && isSafeRecordKey(fa.targetId) ? fa.targetId : '',
         targetLabel: sanitizeSingleLineText(fa.targetLabel || '', 160),
-        dateIso: /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : todayDateIso(),
+        dateIso: YMD_DATE.test(rawDate) ? rawDate : todayDateIso(),
         quantity: finiteNonNeg(fa.quantity, 0),
         unit: sanitizeSingleLineText(fa.unit || 'lbs', 30) || 'lbs',
         notes: sanitizePlainText(fa.notes || '', 5000),
@@ -1012,7 +1012,7 @@ export function parseWorkspaceBackupOperations(
       return {
         id: safeId(le.id),
         species: sanitizeSingleLineText(le.species, 100) || 'Rabbit',
-        dateIso: /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : todayDateIso(),
+        dateIso: YMD_DATE.test(rawDate) ? rawDate : todayDateIso(),
         entryType: normalizeLedgerEntryType(le.entryType, 'expense'),
         category: normalizeLedgerCategory(le.category, 'other'),
         amountCents: Math.round(finiteNonNeg(le.amountCents, 0)),
@@ -1070,8 +1070,8 @@ export function parseWorkspaceBackupOperations(
         ...(typeof pl.linkedBreedingId === 'string' && isSafeRecordKey(pl.linkedBreedingId)
           ? { linkedBreedingId: pl.linkedBreedingId }
           : {}),
-        scheduledDateIso: /^\d{4}-\d{2}-\d{2}$/.test(schedDate) ? schedDate : '',
-        harvestDateIso: /^\d{4}-\d{2}-\d{2}$/.test(harvDate) ? harvDate : '',
+        scheduledDateIso: YMD_DATE.test(schedDate) ? schedDate : '',
+        harvestDateIso: YMD_DATE.test(harvDate) ? harvDate : '',
         status: normalizeProcessingStatus(pl.status, 'Processed'),
         animalCount: Math.max(1, Math.round(finiteNonNeg(pl.animalCount, 1))),
         liveWeightGrams: liveW,
@@ -1112,8 +1112,8 @@ export function parseWorkspaceBackupOperations(
         clubOrChapter: sanitizeSingleLineText(yp.clubOrChapter || '', 160),
         leaderOrAdvisor: sanitizeSingleLineText(yp.leaderOrAdvisor || '', 140),
         projectYear: sanitizeSingleLineText(yp.projectYear || todayDateIso().slice(0, 4), 16) || todayDateIso().slice(0, 4),
-        startDateIso: /^\d{4}-\d{2}-\d{2}$/.test(startDate) ? startDate : todayDateIso(),
-        endDateIso: /^\d{4}-\d{2}-\d{2}$/.test(endDate) ? endDate : '',
+        startDateIso: YMD_DATE.test(startDate) ? startDate : todayDateIso(),
+        endDateIso: YMD_DATE.test(endDate) ? endDate : '',
         status: yp.status === 'Completed' ? 'Completed' : 'Active',
         linkedAnimalIds: Array.isArray(yp.linkedAnimalIds)
           ? yp.linkedAnimalIds.filter((id: unknown): id is string => typeof id === 'string' && isSafeRecordKey(id))
@@ -1246,10 +1246,10 @@ export function parseWorkspaceBackupClientRegisters(
         ...(typeof wl.preferredBreedingId === 'string' && isSafeRecordKey(wl.preferredBreedingId)
           ? { preferredBreedingId: wl.preferredBreedingId }
           : {}),
-        requestedByDateIso: /^\d{4}-\d{2}-\d{2}$/.test(reqDate) ? reqDate : '',
-        inquiryDateIso: /^\d{4}-\d{2}-\d{2}$/.test(inqDate) ? inqDate : todayDateIso(),
-        followUpDateIso: /^\d{4}-\d{2}-\d{2}$/.test(fuDate) ? fuDate : '',
-        lastContactedDateIso: /^\d{4}-\d{2}-\d{2}$/.test(lcDate) ? lcDate : '',
+        requestedByDateIso: YMD_DATE.test(reqDate) ? reqDate : '',
+        inquiryDateIso: YMD_DATE.test(inqDate) ? inqDate : todayDateIso(),
+        followUpDateIso: YMD_DATE.test(fuDate) ? fuDate : '',
+        lastContactedDateIso: YMD_DATE.test(lcDate) ? lcDate : '',
         ...(wl.maxBudgetCents !== undefined && Number(wl.maxBudgetCents) > 0
           ? { maxBudgetCents: Math.round(finiteNonNeg(wl.maxBudgetCents, 0)) }
           : {}),
@@ -1266,7 +1266,7 @@ export function parseWorkspaceBackupClientRegisters(
     .filter(isObj)
     .map((ar: Record<string, unknown>) => {
       const isoOrEmpty = (val: unknown) =>
-        typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val.trim()) ? val.trim() : '';
+        typeof val === 'string' && YMD_DATE.test(val.trim()) ? val.trim() : '';
       return {
         id: safeId(ar.id),
         species: sanitizeSingleLineText(ar.species, 100) || 'Rabbit',

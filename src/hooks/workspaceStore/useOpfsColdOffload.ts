@@ -37,7 +37,7 @@ export interface OpfsColdStorePort {
   saveOpfsColdBundle: typeof saveOpfsColdBundle;
 }
 
-export const OPFS_COLD_STORE_PORT: OpfsColdStorePort = {
+const OPFS_COLD_STORE_PORT: OpfsColdStorePort = {
   isOpfsSupported,
   saveOpfsColdBundle,
 };

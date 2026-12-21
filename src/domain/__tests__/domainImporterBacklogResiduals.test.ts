@@ -15,7 +15,6 @@
 import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import {
-  createMissingSpeciesProfile,
   deterministicEntityId,
   detectSpeciesFromText,
   mergePedigreeImportPreviews,
@@ -23,6 +22,7 @@ import {
   parseAncestorTextLines,
   parseShowLine,
 } from '../importers/pedigreeImportEngine';
+import { createMissingSpeciesProfile } from '../importers/herdBossNormalization';
 import {
   PEDIGREE_OCR_SLOT_DESCRIPTORS,
   createEmptyPedigreeOcrSlots,

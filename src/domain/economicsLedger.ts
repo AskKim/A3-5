@@ -37,7 +37,7 @@ import {
   WeightUnit,
   YouthProjectBook,
 } from './models';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
+import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 
 interface AnimalProfitMarginRow {
   animal: Animal;
@@ -1034,9 +1034,7 @@ export function generateYouthProjectReportHtml(params: {
     </div>
   </div>
 `,
-    metaTags: [
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />`,
-    ],
+    metaTags: defaultHtmlMetaTags({ viewport: '1', colorScheme: false }),
     charset: 'utf-8',
   });
 }

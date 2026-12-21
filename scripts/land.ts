@@ -23,7 +23,6 @@
  *   npm run land -- --dry-run        # print what would be enqueued; change nothing
  *   npm run land                     # enqueue HEAD and poll until it lands or is quarantined
  *   npm run land -- --no-wait        # enqueue and return
- *   npm run land -- --branch <name>  # enqueue under this name instead of queue-<ts>-<sha>
  *   npm run land -- --sha <sha> --repo <owner/name> --timeout <ms>
  *
  * Token: `GH_TOKEN`/`GITHUB_TOKEN` (or `gh auth`) is used to read the `merge-train` commit status;
@@ -34,6 +33,11 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  assertPushAllowedInTestOrProbe,
+  buildQueueBranchName,
+  isValidQueueBranchName,
+} from './lib/pushGuard.ts';
 
 const API = 'https://api.github.com';
 const POLL_INTERVAL_MS = 15_000;
@@ -162,8 +166,18 @@ function fastForwardable(from: string, to: string): boolean {
  * markers this script has already checked.
  */
 function pushBranch(repo: string, branch: string, sha: string): void {
+  if (!isValidQueueBranchName(branch)) {
+    fail(2, `refusing to push malformed queue branch name "${branch}" — expected queue-<digits>-<sha>.`);
+  }
   const secret = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
   const remote = secret ? `https://x-access-token:${secret}@github.com/${repo}.git` : 'origin';
+  const remoteUrl = remote === 'origin' ? git(['remote', 'get-url', 'origin']) || 'origin' : remote;
+  try {
+    assertPushAllowedInTestOrProbe(remoteUrl);
+  } catch (error) {
+    // fail(2) exits with the guard's message, so this catch records the refusal and never swallows it.
+    fail(2, error instanceof Error ? error.message : String(error));
+  }
   try {
     execFileSync('git', ['push', '--quiet', '--no-verify', remote, `${sha}:refs/heads/${branch}`], {
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -244,7 +258,28 @@ async function mergeTrainStatuses(repo: string, sha: string): Promise<TrainStatu
   }
 }
 
+function queuePosition(branch: string): { position: number; total: number } | null {
+  const out = git(['ls-remote', '--heads', 'origin', 'queue-*']);
+  if (!out) return null;
+  const branches = out
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => (line.split(/\s+/)[1] ?? '').replace(/^refs\/heads\//, ''))
+    .filter((name) => name.startsWith('queue-'))
+    .sort((a, b) => a.localeCompare(b));
+  const idx = branches.indexOf(branch);
+  if (idx === -1) return null;
+  return { position: idx + 1, total: branches.length };
+}
+
 async function main(): Promise<void> {
+  try {
+    assertPushAllowedInTestOrProbe(git(['remote', 'get-url', 'origin']) || 'origin');
+  } catch (error) {
+    // fail(2) exits with the guard's message, so this catch records the refusal and never swallows it.
+    fail(2, error instanceof Error ? error.message : String(error));
+  }
   const repo = detectRepo();
   const dryRun = has('--dry-run');
   const noWait = has('--no-wait');
@@ -278,7 +313,18 @@ async function main(): Promise<void> {
   void artifacts;
 
   // No `/` in the name, for the reason in the header: `branches: ["*"]` does not match it.
-  const branch = flag('--branch') ?? `queue-${Date.now()}-${sha.slice(0, 7)}`;
+  // The name is built here and nowhere else; `--branch` is refused so no caller can choose a
+  // name that sorts ahead of other chats or falls outside queue-<digits>-<sha>.
+  if (has('--branch')) {
+    fail(2, '--branch is not supported: npm run land builds queue-<digits>-<shortsha> itself.');
+  }
+  let branch: string;
+  try {
+    branch = buildQueueBranchName(sha);
+  } catch (error) {
+    // fail(2) exits with the builder's reason, so this catch records the refusal and never swallows it.
+    fail(2, error instanceof Error ? error.message : String(error));
+  }
   const failedBranch = branch.replace(/^queue-/, 'failed-');
 
   if (dryRun) {
@@ -309,7 +355,8 @@ async function main(): Promise<void> {
     git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
     if (fastForwardable(sha, 'origin/main')) {
       const mergeSha = git(['rev-parse', '--short', 'origin/main']);
-      console.log(`[land] LANDED ${mergeSha} on ${MAIN}`);
+      const elapsedSec = Math.round((Date.now() - pushedAt) / 1000);
+      console.log(`[land] LANDED ${mergeSha} on ${MAIN} (${elapsedSec}s)`);
       return;
     }
     const statuses = await mergeTrainStatuses(repo, sha);
@@ -319,7 +366,10 @@ async function main(): Promise<void> {
       const detail = status?.description ? `${status.description} ` : '';
       fail(1, `${detail}(preserved branch: ${failedBranch})`);
     }
-    console.log(`[land] waiting for merge-train on ${branch}...`);
+    const elapsedSec = Math.round((Date.now() - pushedAt) / 1000);
+    const pos = queuePosition(branch);
+    const posLabel = pos ? ` (position ${pos.position}/${pos.total}, ${elapsedSec}s)` : ` (${elapsedSec}s)`;
+    console.log(`[land] waiting for merge-train on ${branch}${posLabel}...`);
     await sleep(POLL_INTERVAL_MS);
   }
   fail(1, `timed out after ${Math.round(timeoutMs / 1000)}s waiting for ${branch} to land on ${MAIN}`);

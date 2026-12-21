@@ -1159,6 +1159,7 @@ describe('AnimalProfileView — genetics and notes', () => {
     expect(screen.getByText(/Rufus Intensity: Medium/)).toBeTruthy();
     expect(screen.getByText(/Lineage Potential Carriers/)).toBeTruthy();
     expect(screen.getByText(/Cleared Pedigree Branch Firewalls Active/)).toBeTruthy();
+    expect(screen.getByText('A-B-')).toBeTruthy();
   });
 
   it('offers the inferred-allele save and lists its notes and conflicts', () => {

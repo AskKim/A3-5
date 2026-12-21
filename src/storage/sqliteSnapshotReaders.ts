@@ -92,7 +92,7 @@ export function queryObjectsFromDb(
   }
 }
 
-export const SALVAGE_BATCH_ROWS = 200;
+const SALVAGE_BATCH_ROWS = 200;
 
 /**
  * Streams a whole-table read in `SALVAGE_BATCH_ROWS`-row batches instead of accumulating every row:

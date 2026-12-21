@@ -17,9 +17,11 @@ import {
   LedgerEntryType,
   PeltGrade,
   ProcessingLog,
+  parseDollarsToCents,
   ProcessingStatus,
   resolveSpeciesWeightUnit,
   todayDateIso,
+  WeightUnit,
   YouthOrgType,
   YouthProjectBook,
 } from '../../domain/models';
@@ -57,6 +59,8 @@ export interface ProcessingFormDraft {
   animalCount: string;
   liveWeightInput: string;
   dressedWeightInput: string;
+  liveWeightUnit?: WeightUnit;
+  dressedWeightUnit?: WeightUnit;
   peltCount: string;
   peltGrade: PeltGrade;
   peltColorNotes: string;
@@ -87,11 +91,7 @@ export interface YouthProjectFormDraft {
 }
 
 export function parseCurrencyInputToCents(input: string): number {
-  const cleaned = input.replace(/[^0-9.-]/g, '').trim();
-  if (!cleaned) return 0;
-  const num = Number.parseFloat(cleaned);
-  if (!Number.isFinite(num) || num <= 0) return 0;
-  return Math.round(num * 100);
+  return parseDollarsToCents(input);
 }
 
 export function formatCentsToInput(cents: number | undefined): string {
@@ -173,6 +173,8 @@ export function processingToDraft(
     animalCount: String(log.animalCount || 1),
     liveWeightInput: formatWeightInputValue(log.liveWeightGrams, weightUnit),
     dressedWeightInput: formatWeightInputValue(log.dressedWeightGrams, weightUnit),
+    liveWeightUnit: weightUnit,
+    dressedWeightUnit: weightUnit,
     peltCount: String(log.peltCount || 0),
     peltGrade: log.peltGrade || '',
     peltColorNotes: log.peltColorNotes || '',

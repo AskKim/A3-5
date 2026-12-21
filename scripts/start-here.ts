@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: `npm run start:here` is the first command a new teammate runs. It prints where
- * this checkout is, what the queue holds, what only the owner can answer, whether the gates pass, the
+ * this checkout is, what only the owner can answer, whether the gates pass, the
  * coverage floors and the install ceilings — and it reads every line from a file in this repo, so the
  * report cannot drift from the tree it describes. It changes nothing.
  *
@@ -11,11 +11,10 @@
  *
  * The reader half. Each source is opened with `required()`, so a missing file stops the command with
  * its path instead of printing a zero. The parsing lives in `scripts/lib/start-here.ts` and is tested
- * by `src/app/__tests__/startHere.test.ts`; the claim arithmetic is the same `src/domain/planClaims.ts`
- * module `plan-claim.ts` uses.
+ * by `src/app/__tests__/startHere.test.ts`.
  *
- * Sources: `docs/agent/rules/AGENT_READING_MAP.md`, git refs, `docs/plans/*.yaml` and
- * `docs/plans/claims/*.json`, `src/domain/humanAttentionRegister.ts`, `scripts/gates.json`,
+ * Sources: `docs/agent/rules/AGENT_READING_MAP.md`, git refs, `src/domain/humanAttentionRegister.ts`,
+ * `scripts/gates.json`,
  * `vitest.config.ts`, `scripts/chunk-budget.json`, and `dist/sw.js` to say whether a build exists.
  * `--no-gates` skips the gate run and prints that it did; nothing else takes a flag.
  */
@@ -28,17 +27,12 @@ import {
   parseGates,
   parseInstall,
   parseReadingOrder,
-  planFacts,
   renderStartHere,
   sumOwnerRows,
-  sumPlans,
   type GateState,
 } from './lib/start-here';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const PLANS_DIR = path.join(ROOT, 'docs/plans');
-const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
-const PLAN_FILE = /^(?:workorder|handoff|plan)(?:-[^/]*)?\.yaml$/;
 
 function fail(message: string): never {
   process.stderr.write(`[start:here] FAIL — ${message}\n`);
@@ -82,20 +76,6 @@ function main(): void {
     build: fs.existsSync(path.join(ROOT, 'dist/sw.js')) ? ('present' as const) : ('missing' as const),
   };
 
-  if (!fs.existsSync(PLANS_DIR)) fail('docs/plans/ is missing — the queue lives there');
-  const planFiles = fs.readdirSync(PLANS_DIR).filter((file) => PLAN_FILE.test(file));
-  if (planFiles.length === 0) fail('docs/plans/ holds no plan file — the queue would read as empty');
-  const plans = planFiles.map((file) => planFacts(fs.readFileSync(path.join(PLANS_DIR, file), 'utf8')));
-  const claims = fs.existsSync(CLAIMS_DIR)
-    ? fs
-        .readdirSync(CLAIMS_DIR)
-        .filter((file) => file.endsWith('.json'))
-        .map((file) => ({
-          plan: file.replace(/\.json$/, ''),
-          raw: JSON.parse(fs.readFileSync(path.join(CLAIMS_DIR, file), 'utf8')) as unknown,
-        }))
-    : [];
-
   const report = fs.existsSync(path.join(ROOT, 'coverage/vitest-report.json'))
     ? 'coverage/vitest-report.json present'
     : null;
@@ -109,7 +89,6 @@ function main(): void {
         mainTip: git(['rev-parse', '--short', 'origin/main'], 'no origin/main ref — run git fetch'),
         dirty: git(['status', '--porcelain']).split('\n').filter(Boolean).length,
       },
-      plans: sumPlans(plans, claims, now),
       owner: sumOwnerRows([...HUMAN_REGISTER_OPEN_ITEMS]),
       gates: measureGates(gates.length),
       coverage: { areas: parseCoverageFloors(read('vitest.config.ts')), lastRun: report },

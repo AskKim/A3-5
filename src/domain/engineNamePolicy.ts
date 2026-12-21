@@ -27,7 +27,7 @@
  */
 
 /** Prefixes that may carry `core` because they are not ours to rename or are the right names. */
-export const CORE_NAME_ALLOW_PREFIXES: readonly string[] = [
+const CORE_NAME_ALLOW_PREFIXES: readonly string[] = [
   'docs/archive/',
   'src/engine/',
   'src/features/',

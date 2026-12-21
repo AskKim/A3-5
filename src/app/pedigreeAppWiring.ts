@@ -95,7 +95,7 @@ import {
   shareTextFileOrDownload,
 } from '../utils/webFileActions';
 
-export { PEDIGREE_APP_CONFIG, shareTextFileOrDownload };
+export { shareTextFileOrDownload };
 
 const ANIMAL_PROFILES_STORAGE_KEY = 'pedigree:animal-profiles:v1';
 const PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1';
@@ -107,6 +107,7 @@ let bridgeDiagnosticsUnsubscribe: (() => void) | null = null;
 export function createPedigreePlatformBridge(options: PlatformBridgeOptions = {}): IPlatformBridge {
   return createPlatformBridge({
     nativeBridgeKey: 'pedigreeNative',
+    isOnline: getEffectiveOnlineStatus,
     ...options,
   });
 }
@@ -116,7 +117,11 @@ export function createPedigreeBridgeAdapter(options: {
   bridge?: IPlatformBridge;
 } = {}): IPlatformBridge {
   const baseBridge = options.bridge ?? createPedigreePlatformBridge();
-  return createPedigreeBridgePlatformAdapter(options.nativeBridge ?? pedigreeBridge, baseBridge);
+  return createPedigreeBridgePlatformAdapter(
+    options.nativeBridge ?? pedigreeBridge,
+    baseBridge,
+    getEffectiveOnlineStatus
+  );
 }
 
 export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPlatformBridge {
@@ -178,6 +183,7 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
   configureGoogleCalendarClient({
     onDiagnosticEvent: (entry) => logDiagnosticEvent(entry),
     onServerDateHeader: (dateHeader) => recordServerDateHeaderSkew(dateHeader),
+    isOnline: getEffectiveOnlineStatus,
     resolveOAuthRedirectUri: (webRedirectUri) =>
       resolveOAuthRedirectUri(webRedirectUri, activeBridge.getCapabilities().shell === 'android-webview'),
   });
@@ -265,7 +271,7 @@ export async function createPedigreeStorageRuntime(options: {
   return { bridge, storage };
 }
 
-export interface AnimalProfileRepository {
+interface AnimalProfileRepository {
   loadProfiles(): Promise<Animal[]>;
   saveProfiles(profiles: Animal[]): Promise<number>;
   upsertProfiles(incoming: Animal[]): Promise<{ total: number; added: number; updated: number }>;
@@ -351,7 +357,7 @@ export function createAnimalProfileRepository(storage: IStorageAdapter): AnimalP
   };
 }
 
-export interface AnimalCsvImportWorkflowOptions
+interface AnimalCsvImportWorkflowOptions
   extends AnimalCsvConfigOptions,
     CsvImportOptions<AnimalCsvFieldKey> {}
 
@@ -496,7 +502,7 @@ export function extractPedigreeEncryptedEnvelopeFromZip(
   });
 }
 
-export const PEDIGREE_P2P_WIRE_CONFIG: GenericP2pWireConfig<
+const PEDIGREE_P2P_WIRE_CONFIG: GenericP2pWireConfig<
   'pedigree-p2p-delta-v1',
   'pedigree-p2p-ack-v1'
 > = {

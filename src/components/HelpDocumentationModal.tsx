@@ -20,7 +20,7 @@
 
 import { BookOpen, X } from 'lucide-react';
 
-import type { SpeciesProfile } from '../domain/models';
+import { getSpeciesParentLabels, type SpeciesProfile } from '../domain/models';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 
@@ -29,6 +29,8 @@ interface HelpDocumentationModalProps {
   activeSpeciesName?: string;
   onClose: () => void;
 }
+
+const rabbitParentLabels = getSpeciesParentLabels('Rabbit');
 
 /** The one sentence the screen shows while the guides are unwritten. */
 export const DOCS_SECTION_NOTICE =
@@ -125,7 +127,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       '- **Merge (.JSON / .ZIP)**: adds new animals and photos and matches existing ones. A matched record is replaced only when the copy in the file is newer; otherwise the copy already here stays.',
       '- **Restore / Replace (.JSON / .ZIP)**: replaces the current workspace with the backup.',
-      '- **Load .SQLITE File**: loads a raw `.SQLITE` file.',
+      '- **Replace Workspace (.SQLITE)**: replaces everything on this device with the raw `.SQLITE` file. It cannot merge two herds.',
       '',
       'Before anything changes, the Pre-Restore Inspector shows the file name and format, the workspace name, the mode (`Replace Current App Data` or `Merge Into Current App Data`), the animals (active and archived), photos, breedings and tasks, shows, and integrity checks. In Replace mode it shows the current workspace beside the incoming backup, names any existing animals that are not in the backup, and says `A safety backup of your current workspace is saved first.` Press `Confirm & Replace App Data` or `Confirm & Merge Into App Data`, or `Cancel`.',
       '',
@@ -256,7 +258,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'Open `Breeding Record` from the menu. You can also open the doe in Herd and press `Start a breeding`. That opens the screen with her picked as Dam.',
       '',
-      'The pairing form is called `<species> Breeding Record`. Pick the `Sire (Buck)` and the `Dam (Doe)`. The lists hold male and female animals of this species. They leave out retired animals and young animals. To pick an archived parent, tick `Include Archived (<n>)`.',
+      `The pairing form is called \`<species> Breeding Record\`. Pick the \`${rabbitParentLabels.sire}\` and the \`${rabbitParentLabels.dam}\`. The lists hold male and female animals of this species. They leave out retired animals and young animals. To pick an archived parent, tick \`Include Archived (<n>)\`.`,
       '',
       'Press `Or type new` to type a parent that is not in the herd yet. The helper line says `Auto-adds to Rabbit Herd as Buck (Needs Attention)`. When you save, that animal joins the herd with the `Needs Attention` flag.',
       '',
@@ -308,7 +310,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'If the kindling date is more than 7 days before or after the due date, the app shows a warning such as `Jan 25, 2027 is 10 days after the due date (Jan 15, 2027).` You can still save.',
       '',
-      '`Add these kits to the herd as animals` is ticked. The line under it says `N kit records will be added to your herd.` The count follows the survivors: `Weaned` when it is above 0, capped by `Live Born`; otherwise `Live Born`. The app makes up to 16 kit rows.',
+      '`Add these kits to the herd as animals` is ticked. The line under it says `N kit records will be added to your herd.` The count is live born (`Live Born` minus `Stillborn`) minus kits fostered out. Once `Weaned` is above 0, weaned plus died must account for every live kit in this herd; otherwise the app asks what happened to the missing kit and does not save. The app makes up to 16 kit rows.',
       '',
       'In `Review Kit Names, IDs & Sex`, each row is a kit. The app starts with a kit name, an ID and a sex. Change the name, ID or sex if you need to. The note above the rows says these are quick placeholder kits, to finish on the Herd page.',
       '',
@@ -326,7 +328,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'Open `Log Kindling / Counts` on the same pairing to change counts, dates or kit rows. The existing kits are filled in. The checkbox now says `Keep these kits in the herd as animals`. The line reads `N kit records in your herd will be updated.` or `N kit records in your herd will be updated and M added.` The app also says `N kit records already in the herd — kept, nothing deleted.` A save updates the existing kits and adds any new ones. It does not make a second set.',
       '',
-      'If you lower the counts, the app does not remove kits already in the herd. It keeps them and saves the new counts on the litter.',
+      'If you lower the counts, the app does not remove kits already in the herd. It keeps them. If the lower counts leave a live-born kit unaccounted for, the app asks what happened to the missing kit and does not save.',
       '',
       'When `Weaned` is above 0 and more kits are counted than are in the herd, the ledger shows `Add weaned kits to the herd`. Press it to add the missing kit records. The app says `Added N weaned kits to the herd.`',
       '',
@@ -363,7 +365,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'A kit row shows its sex, breed and variety if set, and `Kit`. For example: `Doe · New Zealand Red · Kit`.',
       '',
-      'Tap the kit row to open its record. The top shows the name, sex, breed and variety if set, the `Birth Date`, and `Kit` in the ID line. `Direct Lineage` shows `Sire (Buck)` and `Dam (Doe)` with a link to each parent. The `Memo Pad` at the bottom shows `Auto-registered from Atlas × Briar litter.`',
+      `Tap the kit row to open its record. The top shows the name, sex, breed and variety if set, the \`Birth Date\`, and \`Kit\` in the ID line. \`Direct Lineage\` shows \`${rabbitParentLabels.sire}\` and \`${rabbitParentLabels.dam}\` with a link to each parent. The \`Memo Pad\` at the bottom shows \`Auto-registered from Atlas × Briar litter.\``,
       '',
       'The dam\'s record and the sire\'s record list `Recorded Kits (<n>):` with a link to each kit they parent.',
       '',
@@ -459,7 +461,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'To delete one task on `Tasks — Rabbit`, press its trash icon. The app asks `Delete “<title>”? This cannot be undone.` Press `Yes, delete` or `Keep`. Escape also cancels. On the hub `Rabbit Master Task List`, the trash icon deletes the task at once, with no question.',
       '',
-      '`Clear outdated and overdue tasks` deletes the open tasks whose due date is before today. It is disabled when there are none. On `Tasks — Rabbit`, the confirm asks `Clear N overdue (outdated) task(s)? It/They will be deleted.`, lists the tasks, and says `Only open tasks due before today are deleted. Completed tasks, tasks due today or later, tasks with no due date, and animals are not touched.` The buttons are `Clear N task(s)` and `Keep tasks`. When it finishes, it says `Cleared N overdue tasks.` If a delete fails, it says `Could not clear all overdue tasks. Try again.`',
+      '`Clear outdated and overdue tasks` deletes the open tasks whose due date is before today. It is disabled when there are none. On `Tasks — Rabbit`, the confirm asks `Clear N overdue (outdated) task(s)? It/They will be deleted.`, lists the tasks, and says `Only open tasks due before today are deleted. Completed tasks, tasks due today or later, tasks with no due date, and animals are not touched.` The buttons are `Clear N task(s)` and `Cancel`. When it finishes, it says `Cleared N overdue tasks.` If a delete fails, it says `Could not clear all overdue tasks. Try again.`',
       '',
       'On the hub, the same button and confirm use `outdated` where `Tasks — Rabbit` uses `overdue`. The confirm asks `Clear N outdated (overdue) task(s)? It/They will be deleted.` and success says `Cleared N outdated tasks.` A failure says `Could not clear all outdated tasks. Try again.` Clearing deletes task records only. Animals and breeding records stay.',
       '',

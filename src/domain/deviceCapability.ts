@@ -33,6 +33,7 @@ import {
   getGenericHeavyZipExportGate,
   getGenericTierStoragePolicy,
   getSnapshotThumbnailBudgetCharsForTier,
+  GENERIC_TIER_SHARED_COPY,
   type BrowserBrandId,
   type BrowserCompatibilityAssessment,
   type BrowserFeatureSignals,
@@ -134,17 +135,14 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
     tier: 1,
     slug: 'critical-low-memory',
     shortLabel: 'Tier 1 · Very small phone',
-    title: 'Up to about 1,000 records (very small phone)',
+    title: GENERIC_TIER_SHARED_COPY.t1Title,
     badgeLabel: 'Tier 1 · Very small phone',
     severity: 'danger',
-    targetHardware:
-      '1 GB of memory (RAM) or less · older or very small phones and tablets (for example, Fire 7, or an older Android or iPad with 1 GB).',
-    browserReality:
-      'The browser gives the app about 50–100 MB of working memory. It keeps 1 recent automatic copy, 2 monthly copies, and only small photo previews in the saved copy.',
+    targetHardware: GENERIC_TIER_SHARED_COPY.t1Target,
+    browserReality: GENERIC_TIER_SHARED_COPY.t1Browser,
     workloadProfile:
       'Up to about 1,000 records. Large backup imports, restoring a whole database, or high-resolution photos can freeze or close this tab.',
-    cautionNotice:
-      'This device is below the minimum memory the app expects. It keeps only 2 monthly copies, 3 copies you save yourself and 1 recent automatic copy in this browser, with small photo previews. Connect a Backup Sync Folder or export a backup file before large imports.',
+    cautionNotice: GENERIC_TIER_SHARED_COPY.t1Caution,
     maxRecommendedRecords: 1000,
     recommendedImagePreset: 'compact',
     recommendedDefaultGenerations: 5,
@@ -156,17 +154,14 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
     tier: 2,
     slug: 'survival-baseline',
     shortLabel: 'Tier 2 · Everyday phone',
-    title: 'Up to about 3,000 records (everyday phone)',
+    title: GENERIC_TIER_SHARED_COPY.t2Title,
     badgeLabel: 'Tier 2 · Everyday phone',
     severity: 'warn',
-    targetHardware:
-      '2–3 GB of memory (RAM) · lower-cost or older phones and tablets (for example, Galaxy S7/J-series, iPhone 6, Fire HD 8/10, Galaxy Tab A7 Lite, iPad 6th Gen).',
-    browserReality:
-      'The browser gives the app about 150–250 MB of working memory. It compresses saved copies, keeps only small photo previews, and keeps 2 recent automatic copies in this browser.',
+    targetHardware: GENERIC_TIER_SHARED_COPY.t2Target,
+    browserReality: GENERIC_TIER_SHARED_COPY.t2Browser,
     workloadProfile:
       'Up to about 3,000 records — roughly 4–5 animals with full 8-generation family trees, with compact photos for about 25% of the photo set.',
-    cautionNotice:
-      'This phone has less working memory. Keep local records under about 3,000, choose Compact photos, and keep a Backup Sync Folder or a backup file saved away from this phone up to date. This browser keeps 3 monthly copies and 5 copies you save yourself.',
+    cautionNotice: GENERIC_TIER_SHARED_COPY.t2Caution,
     maxRecommendedRecords: 3000,
     recommendedImagePreset: 'compact',
     recommendedDefaultGenerations: 5,
@@ -178,11 +173,10 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
     tier: 3,
     slug: 'standard-mobile',
     shortLabel: 'Tier 3 · Main phone or tablet',
-    title: 'Up to about 10,000 records (main phone or tablet)',
+    title: GENERIC_TIER_SHARED_COPY.t3Title,
     badgeLabel: 'Tier 3 · Main phone or tablet',
     severity: 'neutral',
-    targetHardware:
-      '4 GB of memory (RAM) · everyday phones and mid-range tablets (for example, Galaxy A10–A20, iPhone 7/8/SE 2, Galaxy Tab A8/A9, iPad 9th Gen).',
+    targetHardware: GENERIC_TIER_SHARED_COPY.t3Target,
     browserReality:
       'The browser gives the app about 500 MB of working memory; steady performance for daily offline records and family trees.',
     workloadProfile:
@@ -199,14 +193,12 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
   4: {
     tier: 4,
     slug: 'modern-mobile',
-    shortLabel: 'Tier 4 · Newer phone or tablet',
-    title: '25,000+ records (newer phone or tablet)',
-    badgeLabel: 'Tier 4 · Newer phone or tablet',
+    shortLabel: GENERIC_TIER_SHARED_COPY.t4Short,
+    title: GENERIC_TIER_SHARED_COPY.t4Title,
+    badgeLabel: GENERIC_TIER_SHARED_COPY.t4Short,
     severity: 'good',
-    targetHardware:
-      '6–8 GB or more memory (RAM) · newer phones and high-end tablets (for example, Galaxy S20+/A15+, iPhone 11+, Galaxy Tab S8/S9, iPad Air/Pro M-series).',
-    browserReality:
-      'The browser gives the app plenty of working memory and can resize photos quickly.',
+    targetHardware: GENERIC_TIER_SHARED_COPY.t4Target,
+    browserReality: GENERIC_TIER_SHARED_COPY.t4Browser,
     workloadProfile:
       '25,000+ records — 50+ animals with full 8-generation family trees, with full compressed photo galleries.',
     cautionNotice:
@@ -225,8 +217,7 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
     title: 'Large herds and many photos (desktop or laptop)',
     badgeLabel: 'Tier 5 · Desktop or laptop',
     severity: 'good',
-    targetHardware:
-      '8–16 GB or more memory (RAM) · Windows, Mac, Linux and Chromebook computers with desktop-class processors.',
+    targetHardware: GENERIC_TIER_SHARED_COPY.t5Target,
     browserReality:
       'Plenty of memory here for the records, the photos and large backup files.',
     workloadProfile:

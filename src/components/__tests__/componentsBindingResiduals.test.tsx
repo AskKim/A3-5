@@ -464,10 +464,25 @@ describe('useHubBackupActions — archive arms', () => {
     const calls = (params.setBackupError as ReturnType<typeof vi.fn>).mock.calls;
     const message = calls[calls.length - 1][0] as string;
     expect(message).toBe(
-      'Could not build the complete archive (.ZIP); this device or browser is older or low-memory, so use Timestamped Backup (.JSON) instead.'
+      'Could not build the complete archive (.ZIP) on this device or browser, so use Timestamped Full Backup (.JSON) instead.'
     );
     expect(message).not.toContain('disk full');
-    expect(message).toContain('Timestamped Backup');
+    expect(message).toContain('Timestamped Full Backup (.JSON)');
+  });
+
+  it('names the Timestamped Full Backup (.JSON) button when the complete archive fails', async () => {
+    ports.buildCompleteBackupZipToOpfsTmpOffThread.mockRejectedValueOnce(new Error('disk full'));
+    const params = makeBackupParams();
+    const { result } = renderHook(() => useHubBackupActions(params));
+
+    await result.current.handleDownloadCompleteZip(true);
+
+    const calls = (params.setBackupError as ReturnType<typeof vi.fn>).mock.calls;
+    const message = calls[calls.length - 1][0] as string;
+    expect(message).toBe(
+      'Could not build the complete archive (.ZIP), so use Timestamped Full Backup (.JSON) instead.'
+    );
+    expect(message).not.toContain('Timestamped Backup (');
   });
 
   it('refuses a photos-only archive when the vault holds no photos', async () => {
@@ -618,7 +633,7 @@ describe('useHubBackupActions — restore inspection arms', () => {
 
     // H5: the keeper gets our sentence with the file name, never the thrown parser text.
     expect(params.setImportError).toHaveBeenCalledWith(
-      '"broken.json" could not be read as a backup. Nothing in your records was changed. Try that file again, or pick another backup.'
+      '"broken.json" could not be read as a backup: no backup header or workspace records were found. Nothing in your records was changed. Try that file again, or pick another backup.'
     );
     expect(params.setImportError).not.toHaveBeenCalledWith('unreadable file');
     expect(params.setPendingRestoreInspection).not.toHaveBeenCalledWith(
@@ -1837,7 +1852,7 @@ describe('useExternalImporterBindings — staging, diagnostics and commit', () =
     // IMP-620: the worker's own words are replaced by the app's sentence, file named.
     await waitFor(() =>
       expect(result.current.previewParseError).toBe(
-        'Could not read "other.csv" as a spreadsheet. Open it in a spreadsheet app to check it saves as CSV, then try again.'
+        'Could not read "other.csv" as a spreadsheet: no readable table or JSON pedigree was found. Open it in a spreadsheet app to check it saves as CSV, then try again.'
       )
     );
     expect(result.current.previewParseError).not.toContain('unreadable archive');

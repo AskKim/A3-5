@@ -17,13 +17,8 @@
 import {
   Printer,
 } from 'lucide-react';
-import { ComponentProps } from 'react';
 
-import { lazyNamedRoute } from '../../utils/lazyRoute';
 
-const FounderAndHeritabilityPanel = lazyNamedRoute<
-  ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
->(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
 import type { PedigreeScreenModel } from './pedigreeTypes';
 
 /**

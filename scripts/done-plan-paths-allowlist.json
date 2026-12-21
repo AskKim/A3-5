@@ -1,0 +1,264 @@
+{
+  "_comment": "Approved by Bea on 2026-12-20 12:08 CST for DONE-PATHS-ALLOWLIST-1. One entry per missing path citation in a [DONE] row. reason is moved, retired, or renamed; currentPath is required when the path moved or was renamed. Do not add an entry for an unnamed missing path.",
+  "entries": [
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "A3",
+      "path": "docs/agent/team/RULINGS_2026-12-13.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/team/RULINGS_2026-12-13.md"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "B2",
+      "path": "docs/agent/state/plan-freshness-commands.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/plan-freshness-commands.md"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "B2",
+      "path": "scripts/verify-plan-freshness.ts",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "B2",
+      "path": "scripts/plan-freshness-report.ts",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "B2",
+      "path": "src/domain/__tests__/verifyPlanFreshnessReport.test.ts",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "C1",
+      "path": "docs/agent/team/WIRE.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/team/WIRE.md"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "C1",
+      "path": "docs/agent/state/wire-number-base-and-direction.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/wire-number-base-and-direction.md"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "C3",
+      "path": "scripts/hidden-boot-allowlist.json",
+      "reason": "moved",
+      "currentPath": "scripts/fixtures/hidden-boot-eager/hidden-boot-allowlist.json"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "C3",
+      "path": "docs/agent/state/hidden-boot-eager-fixture.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/hidden-boot-eager-fixture.md"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "C5",
+      "path": "scripts/land.mjs",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "C6",
+      "path": "docs/agent/team/WIRE.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/team/WIRE.md"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "C6",
+      "path": "docs/agent/team/RULINGS_2026-12-13.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/team/RULINGS_2026-12-13.md"
+    },
+    {
+      "planFile": "workorder-android-sign-in-return.yaml",
+      "row": "line 14",
+      "path": "docs/plans/handoff-v4-post-extraction-launch-readiness.yaml",
+      "reason": "moved",
+      "currentPath": "AskKim/staging plans/handoff-v4-post-extraction-launch-readiness.yaml"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 12",
+      "path": "docs/agent/state/network-gain-loss-1-2026-12-17.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/network-gain-loss-1-2026-12-17.md"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 35",
+      "path": "docs/plans/workorder-after-tag-tidy.yaml",
+      "reason": "moved",
+      "currentPath": "AskKim/staging plans/workorder-after-tag-tidy.yaml"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 48",
+      "path": "docs/agent/state/network-gain-loss-1-h-2026-12-18.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/network-gain-loss-1-h-2026-12-18.md"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 49",
+      "path": "docs/agent/state/network-gain-loss-1-i-2026-12-18.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/network-gain-loss-1-i-2026-12-18.md"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 50",
+      "path": "docs/agent/state/network-gain-loss-1-j-2026-12-18.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/network-gain-loss-1-j-2026-12-18.md"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 51",
+      "path": "docs/agent/state/network-gain-loss-1-k-2026-12-18.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/network-gain-loss-1-k-2026-12-18.md"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 52",
+      "path": "docs/agent/state/network-gain-loss-1-l-2026-12-18.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/network-gain-loss-1-l-2026-12-18.md"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 53",
+      "path": "docs/agent/state/network-gain-loss-1-m-2026-12-18.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/network-gain-loss-1-m-2026-12-18.md"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 54",
+      "path": "docs/agent/state/network-gain-loss-1-nx-2026-12-19.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/network-gain-loss-1-nx-2026-12-19.md"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 56",
+      "path": "docs/agent/state/network-gain-loss-1-r-2026-12-18.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/network-gain-loss-1-r-2026-12-18.md"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 57",
+      "path": "docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/network-gain-loss-1-s-t-2026-12-19.md"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 58",
+      "path": "docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/network-gain-loss-1-s-t-2026-12-19.md"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 59",
+      "path": "docs/agent/state/network-gain-loss-1-u-v-2026-12-19.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/network-gain-loss-1-u-v-2026-12-19.md"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 60",
+      "path": "docs/agent/state/network-gain-loss-1-u-v-2026-12-19.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/network-gain-loss-1-u-v-2026-12-19.md"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 61",
+      "path": "docs/agent/state/network-gain-loss-1-wy-2026-12-19.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/network-gain-loss-1-wy-2026-12-19.md"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 62",
+      "path": "docs/agent/state/network-gain-loss-1-nx-2026-12-19.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/network-gain-loss-1-nx-2026-12-19.md"
+    },
+    {
+      "planFile": "workorder-network-gain-loss-1.yaml",
+      "row": "line 63",
+      "path": "docs/agent/state/network-gain-loss-1-wy-2026-12-19.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/network-gain-loss-1-wy-2026-12-19.md"
+    },
+    {
+      "planFile": "workorder-unreachable-screens.yaml",
+      "row": "U4",
+      "path": "docs/agent/state/storage-stress-u4-walk-2026-12-15.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/storage-stress-u4-walk-2026-12-15.md"
+    },
+    {
+      "planFile": "workorder-unreachable-screens.yaml",
+      "row": "U5",
+      "path": "docs/agent/state/unreachable-u5-2026-12-15.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/unreachable-u5-2026-12-15.md"
+    },
+    {
+      "planFile": "workorder-windows-installer.yaml",
+      "row": "line 13",
+      "path": "docs/agent/state/windows-installer-code-defects-2026-12-18.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/windows-installer-code-defects-2026-12-18.md"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "A1",
+      "path": "docs/agent/MEASURE_ONCE.md",
+      "reason": "moved",
+      "currentPath": "docs/agent/rules/MEASURING.md"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "A3",
+      "path": "docs/agent/MEASURE_ONCE.md",
+      "reason": "moved",
+      "currentPath": "docs/agent/rules/MEASURING.md"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "B2",
+      "path": "docs/plans/plan-scratch-bare-figure.yaml",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-spaghetti-shape-residuals.yaml",
+      "row": "W3",
+      "path": "docs/agent/state/w3-crm-390.png",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-spaghetti-shape-residuals.yaml",
+      "row": "W3",
+      "path": "docs/agent/state/w3-breeding-calendar-modal-390.png",
+      "reason": "retired"
+    }
+  ]
+}

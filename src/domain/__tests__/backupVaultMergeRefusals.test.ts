@@ -24,6 +24,7 @@ import {
   buildExportCanaryProbe,
   extractColdIndexMetadataOnly,
   mergeRestoredBundleIntoSnapshot,
+  sha256HexPure,
   unpackColdStoreBundle,
   verifyExportCanaryRoundTrip,
 } from '../backupVaultMerge';
@@ -188,5 +189,19 @@ describe('merge — an animal from a species the workspace dropped', () => {
     expect(after).toContain('Goat');
     expect(after.length).toBe(before.length + 1);
     expect(result.restoredAnimalCount).toBe(1);
+  });
+});
+
+describe('shared W7 helper — backupVaultMerge sha256HexPure export', () => {
+  it('keeps the public hash helper and matches standard SHA-256 vectors', () => {
+    expect(sha256HexPure('')).toBe('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
+    expect(sha256HexPure('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+    expect(sha256HexPure('a'.repeat(1000))).toBe(
+      '41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3'
+    );
+    expect(sha256HexPure('café 🐇')).toBe('1f65d95c37becba8edf9b78ba5047ff1b40639c71702fefece7d6b2c20fecd43');
+    expect(sha256HexPure(new TextEncoder().encode('abc'))).toBe(
+      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
+    );
   });
 });

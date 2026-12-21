@@ -15,6 +15,7 @@
  * behaviour that regresses here regresses exactly as it did before the move.
  */
 
+import fs from 'node:fs';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
@@ -144,6 +145,137 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+describe('ShowsScreen high zoom rows', () => {
+  it.each([195, 98])(
+    'wraps show card actions and Add Show without clipping at %i px',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        renderShows({ shows: baseData.shows });
+
+        const card = document.querySelector('section.shw');
+        expect(card).not.toBeNull();
+        const rows = document.querySelectorAll('.shw-r');
+        expect(rows.length).toBe(baseData.shows.length);
+        const columns = document.querySelectorAll('.shw-a');
+        expect(columns.length).toBe(baseData.shows.length);
+        for (const column of columns) {
+          const buttons = within(column as HTMLElement).getAllByRole('button');
+          expect(buttons.length).toBe(4);
+          for (const button of buttons) {
+            expect(button.className).toContain('flex-wrap');
+            expect(button.className).not.toContain('whitespace-nowrap');
+            expect(button.className).not.toContain('truncate');
+            expect(button.querySelector('span')?.textContent?.trim().length).toBeGreaterThan(0);
+          }
+        }
+
+        const addShow = screen.getByRole('button', { name: 'Add Show' });
+        expect(addShow.className).toContain('flex-wrap');
+        expect(addShow.className).not.toContain('whitespace-nowrap');
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toContain('.shw {');
+        expect(css).toContain('.shw-r {');
+        expect(css).toContain('.shw-a {');
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+});
+
+describe('ShowsScreen high zoom entry buttons', () => {
+  it.each([195, 98])(
+    'wraps every entered-animal button inside its card at %i px',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        const entered = baseData.animals[0];
+        const show = showFixture({
+          id: 'show-entry-buttons',
+          name: 'Spring Classic',
+          enteredAnimalIds: [entered.id],
+        });
+        renderShows({ shows: [show], animals: baseData.animals });
+        const card = document.querySelector('section.shw');
+        expect(card).not.toBeNull();
+        const entry = within(card as HTMLElement).getByRole('button', {
+          name: new RegExp(entered.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+        });
+        expect(entry.className).toContain('shw-e');
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.shw-e\s*\{[^}]*display:\s*block/);
+        expect(css).toMatch(/\.pbtn,\s*\.ped-k,\s*\.shw-e\s*\{[^}]*overflow-wrap:\s*anywhere/);
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+});
+
+describe('ShowsScreen high zoom show editor modal', () => {
+  it.each([195, 98])(
+    'lets the whole editor sheet scroll as one body at %i px',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        renderShows({ shows: baseData.shows });
+        fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+
+        const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+        const panel = dialog.querySelector('form');
+        expect(dialog.className).toContain('aad-ov');
+        expect(panel?.className).toContain('aad-p');
+        expect(panel?.className).toContain('aad-f');
+        expect(panel?.querySelector('.aad-h')).not.toBeNull();
+        expect(panel?.querySelector('.aad-t')).not.toBeNull();
+        expect(panel?.querySelector('.aad-b')).not.toBeNull();
+        const footer = panel?.querySelector('[data-dialog-footer]');
+        expect(footer?.className).toContain('aad-foot');
+        expect(footer?.querySelector('.ml-auto')?.className).toContain('flex-wrap');
+        expect(panel?.contains(screen.getByRole('button', { name: 'Cancel' }))).toBe(true);
+        expect(panel?.contains(screen.getByRole('button', { name: 'Save Show' }))).toBe(true);
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.aad-p \.aad-h\s*\{[^}]*flex-wrap:\s*wrap/);
+        expect(css).toMatch(/\.aad-p \.aad-h h3,[\s\S]*?\.aad-p \.aad-h p\s*\{[^}]*overflow-wrap:\s*anywhere/);
+        expect(css).toMatch(/\.aad-p input,[\s\S]*?\.aad-p select,[\s\S]*?\.aad-p textarea\s*\{[^}]*min-width:\s*0/);
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+
+  it.each([195, 98])(
+    'stacks edited show result fields and footer actions at %i px',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        renderShows({ shows: baseData.shows });
+        fireEvent.click(screen.getAllByRole('button', { name: 'Results' })[0]);
+
+        const dialog = screen.getByRole('dialog', { name: 'Edit Show & Results' });
+        const cards = dialog.querySelectorAll('.shw-rc');
+        expect(cards.length).toBeGreaterThan(0);
+        expect(cards[0].querySelector('.shw-r3')).not.toBeNull();
+        expect(dialog.querySelector('[data-dialog-footer] .ml-auto')?.className).toContain('flex-wrap');
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.shw-rc\s*\{[^}]*padding:/);
+        expect(css).toMatch(/\.shw-r3\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+});
+
 describe('ShowsScreen show editor', () => {
   it('saves a new show with one entered animal and no empty result rows', async () => {
     const animal = animalFixture('animal-show-one', 'Rosie');
@@ -155,6 +287,9 @@ describe('ShowsScreen show editor', () => {
     const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
     fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
       target: { value: '  Spring Classic  ' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
+      target: { value: 'Springfield, IL' },
     });
     tickAnimalCheckbox('Rosie');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
@@ -191,6 +326,9 @@ describe('ShowsScreen show editor', () => {
     fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
       target: { value: '   ' },
     });
+    fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
+      target: { value: 'Springfield, IL' },
+    });
     tickAnimalCheckbox('Rosie');
     fireEvent.click(within(dialog).getByRole('button', { name: 'BOB' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
@@ -199,6 +337,81 @@ describe('ShowsScreen show editor', () => {
     expect(alert.textContent).toContain('Add a show name to save.');
     expect(onSaveShow).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog', { name: 'Add Show & Results' })).toBeTruthy();
+  });
+
+  it('refuses a show with no animals and says to add one', async () => {
+    const animal = animalFixture('animal-empty-show', 'Rosie');
+    const { onSaveShow } = renderShows({ animals: [animal] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+    fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
+      target: { value: 'County Fair Empty' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
+      target: { value: 'Shelbyville, IL' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
+
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert.textContent).toContain('Add at least one animal to the show string to save.');
+    expect(onSaveShow).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Add Show & Results' })).toBeTruthy();
+  });
+
+  it('refuses a blank location and says so instead of dropping it', async () => {
+    const animal = animalFixture('animal-blank-location', 'Rosie');
+    const { onSaveShow } = renderShows({ animals: [animal] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+    const location = within(dialog).getByLabelText('Location / Fairgrounds *') as HTMLInputElement;
+    expect(location.required).toBe(true);
+    fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
+      target: { value: 'Heartland Classic' },
+    });
+    fireEvent.change(location, { target: { value: '   ' } });
+    tickAnimalCheckbox('Rosie');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
+
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert.textContent).toContain('Add a show location to save.');
+    expect(onSaveShow).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Add Show & Results' })).toBeTruthy();
+  });
+
+  it('marks the required show-form fields with an asterisk', () => {
+    renderShows({ animals: [animalFixture('animal-labels', 'Rosie')] });
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+
+    expect(within(dialog).getByText('Show Name *')).toBeTruthy();
+    expect(within(dialog).getByText('Location / Fairgrounds *')).toBeTruthy();
+    expect(within(dialog).getByText('Sanctioning Body *')).toBeTruthy();
+    expect(within(dialog).getByText('Event Date *')).toBeTruthy();
+    expect(within(dialog).getByText('Show String * (0 entered)')).toBeTruthy();
+    expect(within(dialog).getByText('Entry Deadline')).toBeTruthy();
+    expect(within(dialog).getByText('General Show Notes')).toBeTruthy();
+  });
+
+  it('keeps archived animals out of the active show string until archived stock is included', () => {
+    const active = animalFixture('animal-active-show', 'Rosie');
+    const archived: HerdAnimal = {
+      ...animalFixture('animal-archived-show', 'Hazel'),
+      status: 'Archived',
+      archived: true,
+    };
+    renderShows({ animals: [active, archived] });
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+
+    expect(within(dialog).getByText('Rosie')).toBeTruthy();
+    expect(within(dialog).queryByText(/Hazel/)).toBeNull();
+    const includeArchived = within(dialog).getByRole('checkbox', {
+      name: /Include Sold \/ Deceased \/ Archived stock/,
+    });
+    fireEvent.click(includeArchived);
+    expect(within(dialog).getByText(/Hazel/)).toBeTruthy();
   });
 
   it('warns when a withdrawal hold overlaps the show date and saves anyway on confirmation', async () => {
@@ -212,6 +425,9 @@ describe('ShowsScreen show editor', () => {
     const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
     fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
       target: { value: 'Fall Double Open' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
+      target: { value: 'Springfield, IL' },
     });
     tickAnimalCheckbox('Hazel');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
@@ -313,6 +529,9 @@ function openShowEditorFor(animalName: string): HTMLElement {
   const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
   fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
     target: { value: 'E-Leg Classic' },
+  });
+  fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
+    target: { value: 'Springfield, IL' },
   });
   tickAnimalCheckbox(animalName);
   return dialog;
@@ -530,6 +749,7 @@ describe('ShowsScreen deleting a show', () => {
     const storedShow = showFixture({ id: 'show-delete-empty', name: 'County Fair Empty' });
     const { onDeleteShow } = renderShows({ shows: [storedShow] });
 
+    expect(screen.getByText('No animals entered in this show.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Remove County Fair Empty' }));
 
     expect(onDeleteShow).toHaveBeenCalledWith('show-delete-empty');
@@ -546,6 +766,9 @@ describe('ShowsScreen future show dates', () => {
     const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
     fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
       target: { value: 'Future Classic' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
+      target: { value: 'Springfield, IL' },
     });
     fireEvent.change(within(dialog).getByLabelText('Event Date *'), {
       target: { value: addDaysIso(todayDateIso(), 5) },
@@ -567,6 +790,9 @@ describe('ShowsScreen future show dates', () => {
     const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
     fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
       target: { value: 'Spring Preview' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
+      target: { value: 'Springfield, IL' },
     });
     fireEvent.change(within(dialog).getByLabelText('Event Date *'), {
       target: { value: addDaysIso(todayDateIso(), 30) },

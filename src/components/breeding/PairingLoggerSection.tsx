@@ -18,6 +18,7 @@ import {
   BreedingStatus,
   formatBreedingStatusForSpecies,
   formatReadableDate,
+  getSpeciesParentLabels,
   isAnimalArchived,
   ServiceFeeDirection,
 } from '../../domain/models';
@@ -105,8 +106,7 @@ function quickParentHelperClass(isBlank: boolean): string {
  * The one line under the auto-cascade checkbox when there is no chore preview to count.
  *
  * Names the configuration the preview needs — the same three causes the bindings guard on — and
- * never prints a count of zero. A species with parents and a date but no milestones gets its own
- * sentence instead of being told to pick a parent that is already picked.
+ * never prints a count of zero.
  */
 function buildChorePreviewHint(args: {
   hasSire: boolean;
@@ -123,11 +123,8 @@ function buildChorePreviewHint(args: {
   } else if (!args.hasDam) {
     parents = `pick a ${args.femaleLabel}`;
   }
-  if (parents === '' && args.hasBredDate) {
-    return 'No Master Task List tasks are set up for this species yet.';
-  }
   const parts = [parents, args.hasBredDate ? '' : 'set the breeding date'].filter(Boolean);
-  return `To preview the tasks, ${parts.join(', then ')}.`;
+  return parts.length > 0 ? `To preview the tasks, ${parts.join(', then ')}.` : '';
 }
 
 export function PairingLoggerSection(props: PairingLoggerSectionProps) {
@@ -139,6 +136,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
     getSandboxModuleOverrides,
     getSandboxModuleOverrides
   );
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
   const geneticsOn = isModulePanelOn('genetics');
   const economicsOn = isModulePanelOn('economics');
   const quickSireBlank = quickSireName.trim() === '';
@@ -159,13 +157,13 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
       const sireName = usingQuickSire ? quickSireName.trim() : selectedSireName;
       const damName = usingQuickDam ? quickDamName.trim() : selectedDamName;
       if (wasEditing) {
-        actionNotice.showSuccess(`Updated ${sireName} × ${damName}.`);
+        actionNotice.showSuccess(`Updated ${damName} × ${sireName}.`);
       } else {
         const cascade =
           autoCascade && previewTasks.length > 0
             ? ` and cascaded ${previewTasks.length} tasks`
             : '';
-        actionNotice.showSuccess(`Logged ${sireName} × ${damName}${cascade}.`);
+        actionNotice.showSuccess(`Logged ${damName} × ${sireName}${cascade}.`);
       }
     } else if (result === false) {
       actionNotice.showError(
@@ -263,7 +261,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   htmlFor={`${baseId}-sire`}
                   className="block text-xs font-medium text-[var(--workspace-muted)]"
                 >
-                  Sire ({speciesProfile.maleLabel})
+                  {parentLabels.sire}
                 </label>
                 {males.length > 0 && (
                   <button
@@ -296,7 +294,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               ) : includeArchivedParents ? (
                 <SearchableParentPicker
                   id={`${baseId}-sire`}
-                  label={`Sire (${speciesProfile.maleLabel})`}
+                  label={parentLabels.sire}
                   value={sireId}
                   candidates={males}
                   placeholder={`Search ${speciesProfile.maleLabel}s (incl. archived)...`}
@@ -332,7 +330,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   htmlFor={`${baseId}-dam`}
                   className="block text-xs font-medium text-[var(--workspace-muted)]"
                 >
-                  Dam ({speciesProfile.femaleLabel})
+                  {parentLabels.dam}
                 </label>
                 {females.length > 0 && (
                   <button
@@ -365,7 +363,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               ) : includeArchivedParents ? (
                 <SearchableParentPicker
                   id={`${baseId}-dam`}
-                  label={`Dam (${speciesProfile.femaleLabel})`}
+                  label={parentLabels.dam}
                   value={damId}
                   candidates={females}
                   placeholder={`Search ${speciesProfile.femaleLabel}s (incl. archived)...`}

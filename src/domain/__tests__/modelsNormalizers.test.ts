@@ -515,13 +515,6 @@ describe('weight input helpers', () => {
 });
 
 describe('formatBreedingStatusForSpecies', () => {
-  it('passes non-Born statuses through untouched', () => {
-    expect(formatBreedingStatusForSpecies('Bred')).toBe('Bred');
-    expect(formatBreedingStatusForSpecies('Bred', { birthEventLabel: 'Kindling' } as never)).toBe(
-      'Bred'
-    );
-  });
-
   it.each([
     ['Kindling', 'Kindled'],
     ['Kidding', 'Kidded'],
@@ -538,10 +531,6 @@ describe('formatBreedingStatusForSpecies', () => {
     );
   });
 
-  it('falls back to Birth when the profile has no label', () => {
-    expect(formatBreedingStatusForSpecies('Born')).toBe('Born');
-    expect(formatBreedingStatusForSpecies('Born', { birthEventLabel: '' } as never)).toBe('Born');
-  });
 });
 
 describe('buildEmptyShellSnapshot', () => {

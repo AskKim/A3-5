@@ -528,7 +528,7 @@ describe('restore preview and commit', () => {
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
     expect(region.textContent).toMatch(/Replace Current App Data/);
-    expect(region.textContent).toMatch(/6\s+existing local animal\(s\) are not in this backup/);
+    expect(region.textContent).toMatch(/6\s+existing local animals are not in this backup/);
     expect(region.textContent).toMatch(/A safety backup of your current workspace is saved first/);
     // Nothing is written before the keeper presses the confirm button.
     expect(onImportJson).not.toHaveBeenCalled();
@@ -567,7 +567,7 @@ describe('restore preview and commit', () => {
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
-    expect(region.textContent).toMatch(/2\s+existing local animal\(s\) are not in this backup/);
+    expect(region.textContent).toMatch(/2\s+existing local animals are not in this backup/);
     expect(region.textContent).toMatch(/Willow \(NZR-504\)/);
     expect(region.textContent).toMatch(/Clover/);
     expect(region.textContent).not.toMatch(/Clover \(\)/);
@@ -606,7 +606,7 @@ describe('restore preview and commit', () => {
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
-    expect(region.textContent).toMatch(/3440\s+existing local animal\(s\) are not in this backup/);
+    expect(region.textContent).toMatch(/3440\s+existing local animals are not in this backup/);
     expect(region.textContent).toContain('Dropped Animal 1 (REG-1)');
     expect(region.textContent).toContain('Dropped Animal 2');
     expect(region.textContent).toContain('Dropped Animal 3');
@@ -707,6 +707,23 @@ describe('restore preview and commit', () => {
     expect(onImportJson).not.toHaveBeenCalled();
   });
 
+  it('names an Evans .HTM pedigree chart at the backup door, not a generic unreadable file', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    vi.mocked(inspectBackupArchiveOffThread).mockImplementationOnce(inspectWithRealParser);
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const chart = '<!DOCTYPE html><html><body><h1>Evans Pedigree</h1><table><tr><td>Invented Buck</td></tr></table></body></html>';
+    const file = new File([chart], 'evans-pedigree.htm', { type: 'text/html' });
+    fireEvent.change(firstFileInput(), { target: { files: [file] } });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(
+      '"evans-pedigree.htm" is an Evans .HTM pedigree chart, not an app backup. The .HTM reader is not built yet. Nothing in your records were changed.'
+    );
+    expect(alert.textContent).not.toMatch(/could not be read as a backup|Try that file again/);
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
   it.each([
     { door: 'Replace', inputIndex: 1, confirm: /Confirm & Replace App Data/i },
     { door: 'Merge', inputIndex: 0, confirm: /Confirm & Merge Into App Data/i },
@@ -748,7 +765,7 @@ describe('restore preview and commit', () => {
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
     expect(region.textContent).toMatch(/Pre-Restore Inspector: empty-herd\.json/);
-    expect(region.textContent).toMatch(/Animals\s*0\s+\(0 active \/ 0 arch\)/);
+    expect(region.textContent).toMatch(/Animals\s*0\s+\(0 active \/ 0 archived\)/);
     const confirm = within(region).getByRole('button', { name: /Confirm & Replace App Data/i });
     expect((confirm as HTMLButtonElement).disabled).toBe(false);
     expect(onImportJson).not.toHaveBeenCalled();

@@ -26,6 +26,7 @@ import {
   generateSpeciesBinderHtml,
 } from '../binder';
 import { buildBreederShowcaseResult } from '../breederShowcase';
+import { slugifySegment as sanitizeFileSlug } from '../inputSanitization';
 import { buildIcsCalendarForTasks } from '../calendarExport';
 import {
   analyzeAnimalCarrierLineage,
@@ -75,15 +76,6 @@ import type {
   ExporterExecutionContext,
   ExternalExporterDescriptor,
 } from './exporterTypes';
-
-function sanitizeFileSlug(raw: string | undefined, fallback: string): string {
-  const cleaned = (raw || '')
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return cleaned || fallback;
-}
 
 function getLocalDateSlug(): string {
   // The date a keeper sees on the file is the keeper's own calendar day, the same `todayDateIso()`
@@ -238,9 +230,9 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     scopeMode: 'all_or_species',
     supportsSpeciesFilter: true,
     status: 'ready',
-    description: 'One download: herd CSV, kindling CSV and a README.',
-    compatibilityNote: 'Same two CSVs zipped; README is plain text.',
-    schemaFields: ['herd.csv', 'kindling.csv'],
+    description: 'One download a breeder can keep or send: the herd spreadsheet, the kindling spreadsheet and a README naming each one.',
+    compatibilityNote: 'Same two CSVs as the single cards, zipped; the README is plain text. Spreadsheets only: to restore your herd later, use a backup.',
+    schemaFields: ['herd.csv', 'kindling.csv', 'README.txt'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName } = context;
       const { bytes, animalCount, litterCount } = buildHandoverPackZip(snapshot, speciesName);

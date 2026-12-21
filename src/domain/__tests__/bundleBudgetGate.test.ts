@@ -10,6 +10,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  budgetFailureLine,
   isReusableKeeperManifest,
   previewBase,
   summariseBudgetFailure,
@@ -30,6 +31,37 @@ describe('bundle budget gate', () => {
       'largest chunk (index-DV9uNUWA.js): 380KiB exceeds the 378KiB budget — biggest file: index-DV9uNUWA.js (380 KiB)'
     );
     expect(reason.length).toBeLessThanOrEqual(140);
+  });
+
+  it('lists every over-ceiling number in the dev preview direction with its count name, number and ceiling', () => {
+    const stderr = [
+      '[verify:chunks] FAIL — 3 bundle budget failure(s):',
+      '  - precache size: 4960KiB exceeds the 4955KiB budget — biggest file: sql-wasm-Bu87Kycj.wasm (673 KiB)',
+      '  - chunk count: 116 exceeds the 115 budget',
+      '  - boot closure size: 1216KiB exceeds the 1213KiB budget — biggest file: index-X.js (371 KiB)',
+    ].join('\n');
+
+    const lines = budgetFailureLine('dev preview (base /A3-5/)', stderr).split('\n');
+
+    expect(lines).toHaveLength(3);
+    expect(lines[0]).toContain('dev precache: 4960KiB exceeds the 4955KiB budget');
+    expect(lines[1]).toContain('dev chunks: 116 exceeds the 115 budget');
+    expect(lines[2]).toContain('dev boot: 1216KiB exceeds the 1213KiB budget');
+  });
+
+  it('lists keeper boot and chunk ceilings with the keeper direction and count names', () => {
+    const stderr = [
+      '[verify:chunks] FAIL — 2 bundle budget failure(s):',
+      '  - boot closure size: 1216KiB exceeds the 1213KiB budget — biggest file: index-K.js (371 KiB)',
+      '  - chunk count: 108 exceeds the 107 budget',
+    ].join('\n');
+
+    const lines = budgetFailureLine('keeper (base /)', stderr).split('\n');
+
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain('keeper boot: 1216KiB exceeds the 1213KiB budget');
+    expect(lines[1]).toContain('keeper chunks: 108 exceeds the 107 budget');
+    expect(lines.join('\n')).not.toContain('dev ');
   });
 
   it('says a ceiling failed when the check exits red without a failure line', () => {

@@ -76,6 +76,7 @@ store may gain a wiring call and a key, never a body.
 | `usePhotoMutations.ts` | Add optimized photos, set primary, retitle, delete, and photo-storage maintenance. |
 | `useBreeding.ts` | Log breeding with chore cascade, outcomes, recalculations, deletion. |
 | `logBreedingActionLazy.ts` | Lazy pairing-save body (`logBreedingAction`, quick parents, cascaded chores and calendar hand-off), loaded on first pairing save so it stays outside the boot closure. |
+| `closeKindlingCheckChoresLazy.ts` | Lazy kindling-chore closer: when a litter is logged, marks the pairing's uncompleted `Expected Kindling Check & Kit Count` chore completed (row kept, other chores untouched), loaded only on that save so it stays outside the boot closure. |
 | `useSpeciesProfileActions.ts` | Save a species profile; a rename moves every species-addressed record in one snapshot replace. |
 | `useReservationSale.ts` | Complete a reservation sale: ledger, animal, waitlist and reservation in one slot. |
 | `storeNoticeActions.ts` | Clear/dismiss banner state and locate herd conflicts; the closures behind the return literal. |
@@ -99,7 +100,7 @@ store may gain a wiring call and a key, never a body.
 | `useEntityAdapters.ts` | The animal, photo and cage write paths in one place: the three adapter facades (`animalsCrudAdapter`, `photoMutationAdapter`, `entityCrudPorts`), the `useAnimalsCrud`/`usePhotoMutations` calls, the two conflict-alert acknowledgements, cage save/delete and `assignAnimalToCage`. The three actions with logic of their own are plain port-driven functions, so tests need no React renderer. |
 | `useBreedingAndTasks.ts` | Log or update a breeding (with its chore cascade) and save a chore, including the calendar hand-off a new dated chore triggers: Google Calendar when online and configured, otherwise the `.ICS` download. The two functions with logic of their own are plain port-driven functions. |
 | `useCareLogActions.ts` | Log a care entry and cascade its weight/show-leg onto the animal, save a Barn Bench batch, delete an entry. Takes a four-method adapter port, so a test supplies plain functions instead of the 86-member `StorageAdapter`. |
-| `useShowAndFeedActions.ts` | Show placement with its leg deltas and feed batches/allocations: save, delete, and the feed-tag biosecurity auto-purge. |
+| `useShowAndFeedActions.ts` | Show placement with its leg deltas and feed batches/allocations: save, delete, the feed-tag biosecurity auto-purge, and its trigger (the once-per-session ref plus 2.5 s effect moved out of the store body unchanged in W1 P4). |
 | `useDiagnosticsMaintenance.ts` | Photo footprint and orphan/full-res pruning, photo re-optimization, the database health scan and repair, connection reset and cache recovery — each write behind a safety rolling backup, through a narrow adapter port. |
 | `useSpeciesSelection.ts` | The species-isolated view every screen consumes: the selector pass (empty on non-species routes), the herd conflict counts and the COI figure for the shown animal. The three builders are plain functions. |
 | `useBackupExports.ts` | Backup reminder status plus the two shared export paths: `hydrateSnapshotForExport` (write-queue wait, blank-target fallback, photo hydration) and `saveSafetyRollingBackup` (rolling, OPFS and native copies). The native bridge is optional. |

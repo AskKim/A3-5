@@ -1,7 +1,0 @@
-﻿Species,Tattoo_ID,Name,Breed,Variety,Sex,Birth_Date,Status,Archived,Sire,Sire_Tattoo_ID,Dam,Dam_Tattoo_ID,Weight,Weight_Grams,Genotype,Rufus_Intensity,Confirmed_Carrier_Of,Suspected_Carrier_Of,Cleared_Carrier_Of,Lineage_Potential_Carriers,Registration_No,Grand_Champion_No,Show_Legs,Cage_Location,Breeder,Owner,Photo_Count,Primary_Photo_File,Needs_Attention,Notes,Updated_At_UTC,Ownership,Culled,Cull_Date,Cull_Reason,Sold_Date,Sale_Price,Buyer,Deceased_Date,Death_Cause
-Rabbit,SAME-1,Clover,New Zealand,Red,Doe,2025-01-01,Active,No,,,,,8 lb 13 oz,4000,,,,,,,,,0,R-1,Breeder,Owner,0,,No,first SAME-1 animal,2026-01-15T12:00:00.000Z,Owned,No,,,,,,,
-Rabbit,C-9,Comet,New Zealand,Red,Buck,2025-01-01,Active,No,,,,,8 lb 13 oz,4000,,,,,,,,,0,R-1,Breeder,Owner,0,,No,"line two, with comma",2026-01-15T12:00:00.000Z,Owned,No,,,,,,,
-Rabbit,SAME-1,Copper,New Zealand,Red,Buck,2025-01-01,Active,No,,,,,8 lb 13 oz,4000,,,,,,,,,0,R-1,Breeder,Owner,0,,No,second SAME-1 animal,2026-01-15T12:00:00.000Z,Owned,No,,,,,,,
-Rabbit,D-1,Daisy,New Zealand,Red,Doe,2025-01-01,Active,No,,,,,8 lb 13 oz,4000,,,,,,,,,0,R-1,Breeder,Owner,0,,No,line one,2026-01-15T12:00:00.000Z,Owned,No,,,,,,,
-Rabbit,F-2,Fern 🌿,New Zealand,Red,Doe,2025-01-01,Active,No,,,,,8 lb 13 oz,4000,,,,,,,,,0,R-1,Breeder,Owner,0,,No,,2026-01-15T12:00:00.000Z,Owned,No,,,,,,,
-Rabbit,G-7,Ghost,New Zealand,Red,Buck,2025-01-01,Active,No,,,,,8 lb 13 oz,4000,,,,,,,,,0,R-1,Breeder,Owner,0,,No,,2026-01-15T12:00:00.000Z,Owned,No,,,,,,,

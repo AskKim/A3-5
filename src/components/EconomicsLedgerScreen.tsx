@@ -312,8 +312,14 @@ export function EconomicsLedgerScreen({
   }, [processingLogs, procStatusFilter]);
 
   // Live Dress-Out % preview in modal
-  const draftLiveGrams = parseWeightInputToGrams(procDraft.liveWeightInput, weightUnit);
-  const draftDressedGrams = parseWeightInputToGrams(procDraft.dressedWeightInput, weightUnit);
+  const draftLiveGrams = parseWeightInputToGrams(
+    procDraft.liveWeightInput,
+    procDraft.liveWeightUnit ?? weightUnit
+  );
+  const draftDressedGrams = parseWeightInputToGrams(
+    procDraft.dressedWeightInput,
+    procDraft.dressedWeightUnit ?? weightUnit
+  );
   const draftDressOutPreview = calculateDressOutPercent(draftLiveGrams, draftDressedGrams);
 
   const breedingLabelById = useMemo(() => {
@@ -442,8 +448,14 @@ export function EconomicsLedgerScreen({
       return;
     }
     setProcError(null);
-    const liveWeightGrams = parseWeightInputToGrams(procDraft.liveWeightInput, weightUnit);
-    const dressedWeightGrams = parseWeightInputToGrams(procDraft.dressedWeightInput, weightUnit);
+    const liveWeightGrams = parseWeightInputToGrams(
+      procDraft.liveWeightInput,
+      procDraft.liveWeightUnit ?? weightUnit
+    );
+    const dressedWeightGrams = parseWeightInputToGrams(
+      procDraft.dressedWeightInput,
+      procDraft.dressedWeightUnit ?? weightUnit
+    );
     const processingCostCents = parseCurrencyInputToCents(procDraft.processingCost);
     const meatValueCents = parseCurrencyInputToCents(procDraft.meatValue);
     const peltValueCents = parseCurrencyInputToCents(procDraft.peltValue);

@@ -93,6 +93,27 @@ import {
   type AppShellModalDeps,
 } from "./components/ShellModals";
 
+const APP_TERRACOTTA_BANNER =
+  "bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5";
+const APP_TERRACOTTA_ICON =
+  "w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5";
+const APP_ALERT_ACTIONS =
+  "flex flex-wrap items-center gap-2 max-w-full";
+const APP_ALERT_BODY =
+  "flex items-start gap-2 min-w-0 flex-1";
+const APP_TERRACOTTA_STACK_BANNER =
+  "w-full bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3";
+const APP_ALERT_BUTTON =
+  "min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap";
+const APP_TERRACOTTA_ROW_BANNER =
+  "bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3";
+const APP_LINK_BUTTON =
+  "min-h-[44px] sm:min-h-[32px] px-2 text-[11px] underline";
+const APP_MUTED_NOTE =
+  "text-[11px] text-[var(--workspace-muted)] break-words";
+const APP_ALERT_TEXT_BLOCK =
+  "min-w-0 space-y-0.5";
+
 export interface AppProps {
   bridge?: IPlatformBridge;
   storageAdapter?: StorageAdapter;
@@ -107,6 +128,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const deviceCapability = useDeviceCapability();
   const connectivity = useConnectivityStatus();
   const isOnline = connectivity.isEffectivelyOnline;
+  const manualOffline = connectivity.reason === "manual_offline";
+  const unreachable = connectivity.reason === "captive_or_unreachable";
   const { canPromptInstall, isInstalled, isIos, promptInstall } =
     usePWAInstall();
   const {
@@ -784,18 +807,18 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 type="button"
                 onClick={() => setRoute(ROUTES.development)}
                 title={
-                  connectivity.reason === "manual_offline"
+                  manualOffline
                     ? "Manual Offline — manage in Development"
-                    : connectivity.reason === "captive_or_unreachable"
+                    : unreachable
                       ? "Network probe could not reach origin — click to probe in Development"
                       : "Operating in offline workspace mode — click to inspect connectivity"
                 }
                 className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-sage)] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] hover:opacity-90"
               >
                 <WifiOff className="w-3.5 h-3.5" aria-hidden />
-                {connectivity.reason === "manual_offline"
+                {manualOffline
                   ? "Manual Offline — work saved here"
-                  : connectivity.reason === "captive_or_unreachable"
+                  : unreachable
                     ? "No Internet"
                     : "Offline Ready"}
               </button>
@@ -866,14 +889,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               tabIndex={-1}
               className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs font-medium flex flex-wrap items-center justify-between gap-3"
             >
-              <div className="flex items-start gap-2 min-w-0 flex-1">
+              <div className={APP_ALERT_BODY}>
                 <AlertTriangle
-                  className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
+                  className={APP_TERRACOTTA_ICON}
                   aria-hidden="true"
                 />
                 <span className="break-words">{store.errorMessage}</span>
               </div>
-              <div className="flex flex-wrap items-center gap-2 max-w-full">
+              <div className={APP_ALERT_ACTIONS}>
                 {openHubDoor && route !== ROUTES.importExport && (
                   <button
                     type="button"
@@ -934,14 +957,22 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       className="w-4 h-4 text-[var(--workspace-sage)] shrink-0"
                       aria-hidden="true"
                     />
-                    <span className="truncate">
-                      {connectivity.reason === "manual_offline"
+                    <span className="min-w-0">
+                      {manualOffline
                         ? "Manual Offline — network held, work saved here."
-                        : connectivity.reason === "captive_or_unreachable"
+                        : unreachable
                           ? "Unreachable or captive Wi-Fi — saving locally."
-                          : "Offline Workspace Mode — all records saved locally on device."}
+                          : "No connection. Everything you save stays on this device."}
                     </span>
                   </span>
+                  <button
+                    type="button"
+                    aria-label="Check the connection again"
+                    onClick={() => void connectivity.probeNow()}
+                    className={APP_ALERT_BUTTON}
+                  >
+                    Try again
+                  </button>
                 </div>
               )}
 
@@ -951,14 +982,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 !pwaUpdate.gateDecision.canProceedWithDirectSwSwap && (
                   <div
                     role="alert"
-                    className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5"
+                    className={APP_TERRACOTTA_BANNER}
                   >
-                    <div className="flex items-start gap-2 min-w-0 flex-1">
+                    <div className={APP_ALERT_BODY}>
                       <AlertTriangle
-                        className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
+                        className={APP_TERRACOTTA_ICON}
                         aria-hidden="true"
                       />
-                      <div className="min-w-0 space-y-0.5">
+                      <div className={APP_ALERT_TEXT_BLOCK}>
                         <div className="font-semibold">
                           {pwaUpdate.gateDecision.headline}
                         </div>
@@ -967,7 +998,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         </div>
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 max-w-full">
+                    <div className={APP_ALERT_ACTIONS}>
                       {pwaUpdate.gateDecision.status ===
                         "requires_verified_backup" && (
                         <button
@@ -1015,7 +1046,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         (passive notify mode).
                       </span>
                     </span>
-                    <div className="flex flex-wrap items-center gap-2 max-w-full">
+                    <div className={APP_ALERT_ACTIONS}>
                       {route !== ROUTES.settings && (
                         <button
                           type="button"
@@ -1040,12 +1071,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     aria-live="polite"
                     className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[var(--workspace-ink)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5"
                   >
-                    <div className="flex items-start gap-2 min-w-0 flex-1">
+                    <div className={APP_ALERT_BODY}>
                       <RefreshCw
                         className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
-                      <div className="min-w-0 space-y-0.5">
+                      <div className={APP_ALERT_TEXT_BLOCK}>
                         <div className="font-semibold">
                           App Update Ready Offline
                         </div>
@@ -1057,7 +1088,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         </div>
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 max-w-full">
+                    <div className={APP_ALERT_ACTIONS}>
                       <button
                         type="button"
                         disabled={hasOpenModal || pwaUpdate.applying}
@@ -1078,7 +1109,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       <button
                         type="button"
                         onClick={dismissPwaUpdate}
-                        className="min-h-[44px] sm:min-h-[32px] px-2 text-[11px] underline"
+                        className={APP_LINK_BUTTON}
                       >
                         Later
                       </button>
@@ -1098,23 +1129,23 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               {store.exportCanaryWarning && (
                 <div
                   role="alert"
-                  className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5"
+                  className={APP_TERRACOTTA_BANNER}
                 >
-                  <div className="flex items-start gap-2 min-w-0 flex-1">
+                  <div className={APP_ALERT_BODY}>
                     <AlertTriangle
-                      className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
+                      className={APP_TERRACOTTA_ICON}
                       aria-hidden="true"
                     />
-                    <div className="min-w-0 space-y-0.5">
+                    <div className={APP_ALERT_TEXT_BLOCK}>
                       <div className="font-semibold">
                         Backup Canary Integrity Warning
                       </div>
-                      <div className="text-[11px] text-[var(--workspace-muted)] break-words">
+                      <div className={APP_MUTED_NOTE}>
                         {store.exportCanaryWarning}
                       </div>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 max-w-full">
+                  <div className={APP_ALERT_ACTIONS}>
                     {openHubDoor && route !== ROUTES.importExport && (
                       <button
                         type="button"
@@ -1127,7 +1158,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     <button
                       type="button"
                       onClick={store.dismissExportCanaryWarning}
-                      className="min-h-[44px] sm:min-h-[32px] px-2 text-[11px] underline"
+                      className={APP_LINK_BUTTON}
                     >
                       Dismiss
                     </button>
@@ -1141,21 +1172,21 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 !store.cloudSyncState.circuitBreaker.warningDismissedAtIso && (
                   <div
                     role="alert"
-                    className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3"
+                    className={APP_TERRACOTTA_ROW_BANNER}
                   >
-                    <div className="flex items-start gap-2 min-w-0 flex-1">
+                    <div className={APP_ALERT_BODY}>
                       <ShieldAlert
-                        className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
+                        className={APP_TERRACOTTA_ICON}
                         aria-hidden="true"
                       />
-                      <div className="min-w-0 space-y-0.5">
+                      <div className={APP_ALERT_TEXT_BLOCK}>
                         <div className="font-semibold">
                           Optional Cloud Sync Paused (HTTP{" "}
                           {store.cloudSyncState.circuitBreaker.statusCode ??
                             "403/507"}{" "}
                           Quota)
                         </div>
-                        <div className="text-[11px] text-[var(--workspace-muted)] break-words">
+                        <div className={APP_MUTED_NOTE}>
                           {store.cloudSyncState.circuitBreaker.reason ||
                             "Cloud app-folder storage or rate quota ceiling was reached."}{" "}
                           Local IndexedDB saves continue uninterrupted.
@@ -1166,7 +1197,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         </div>
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 max-w-full">
+                    <div className={APP_ALERT_ACTIONS}>
                       {openHubDoor && route !== ROUTES.importExport && (
                         <button
                           type="button"
@@ -1179,7 +1210,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       <button
                         type="button"
                         onClick={store.dismissCloudCircuitBreakerWarning}
-                        className="min-h-[44px] sm:min-h-[32px] px-2 text-[11px] underline"
+                        className={APP_LINK_BUTTON}
                       >
                         Dismiss
                       </button>
@@ -1194,7 +1225,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 route !== ROUTES.importExport && (
                   <div
                     role="status"
-                    className="w-full bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3"
+                    className={APP_TERRACOTTA_STACK_BANNER}
                   >
                     <div className="w-full md:w-auto md:min-w-0 md:flex-1 space-y-1">
                       <div className="font-semibold leading-snug">
@@ -1238,7 +1269,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       <button
                         type="button"
                         onClick={() => void store.snoozeBackupReminder(24)}
-                        className="min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+                        className={APP_ALERT_BUTTON}
                       >
                         Snooze 24h
                       </button>
@@ -1251,7 +1282,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 vetDocsReminder.showBanner && (
                   <div
                     role="status"
-                    className="w-full bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3"
+                    className={APP_TERRACOTTA_STACK_BANNER}
                   >
                     <div className="w-full md:w-auto md:min-w-0 md:flex-1 space-y-1">
                       <div className="font-semibold leading-snug">
@@ -1287,7 +1318,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                             mod.snoozeVetDocsBackupReminder(7);
                           });
                         }}
-                        className="min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+                        className={APP_ALERT_BUTTON}
                       >
                         Snooze 7d
                       </button>
@@ -1299,14 +1330,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               {connectivity.clockDriftWarning && !dismissedClockDriftBanner && (
                 <div
                   role="status"
-                  className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5"
+                  className={APP_TERRACOTTA_BANNER}
                 >
-                  <div className="flex items-start gap-2 min-w-0 flex-1">
+                  <div className={APP_ALERT_BODY}>
                     <Clock
-                      className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
+                      className={APP_TERRACOTTA_ICON}
                       aria-hidden
                     />
-                    <div className="min-w-0 space-y-0.5">
+                    <div className={APP_ALERT_TEXT_BLOCK}>
                       <div className="font-semibold">
                         {`This device's clock is about ` +
                           formatClockSkewHuman(connectivity.clockSkewMs)}
@@ -1337,9 +1368,9 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     role="status"
                     className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3"
                   >
-                    <div className="flex items-start gap-2 min-w-0 flex-1">
+                    <div className={APP_ALERT_BODY}>
                       <AlertTriangle
-                        className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
+                        className={APP_TERRACOTTA_ICON}
                         aria-hidden="true"
                       />
                       <div className="space-y-0.5 min-w-0">
@@ -1359,7 +1390,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         </div>
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 max-w-full">
+                    <div className={APP_ALERT_ACTIONS}>
                       {openHubDoor && route !== ROUTES.importExport && (
                         <button
                           type="button"
@@ -1372,7 +1403,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       <button
                         type="button"
                         onClick={() => setDismissedCompatBanner(true)}
-                        className="min-h-[44px] sm:min-h-[32px] px-2 text-[11px] underline"
+                        className={APP_LINK_BUTTON}
                       >
                         Dismiss
                       </button>
@@ -1404,11 +1435,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               {store.importConflictAlert && (
                 <div
                   role="alert"
-                  className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3"
+                  className={APP_TERRACOTTA_ROW_BANNER}
                 >
-                  <div className="flex items-start gap-2 min-w-0 flex-1">
+                  <div className={APP_ALERT_BODY}>
                     <AlertTriangle
-                      className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
+                      className={APP_TERRACOTTA_ICON}
                       aria-hidden="true"
                     />
                     <div className="space-y-0.5 min-w-0">
@@ -1421,12 +1452,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                           : "s"}
                         )
                       </div>
-                      <div className="text-[11px] text-[var(--workspace-muted)] break-words">
+                      <div className={APP_MUTED_NOTE}>
                         {store.importConflictAlert.message}
                       </div>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 max-w-full">
+                  <div className={APP_ALERT_ACTIONS}>
                     <button
                       type="button"
                       onClick={() => {

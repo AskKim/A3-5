@@ -39,7 +39,7 @@ import {
   saveEntityRecord,
   type EntityCrudPorts,
 } from './entityCrudController';
-import { runMutation, type SliceCorePorts } from './slicePorts';
+import { runMutation, storageNotReadyError, type SliceCorePorts } from './slicePorts';
 import {
   useAnimalsCrud,
   type AnimalsCrud,
@@ -122,7 +122,7 @@ export async function ignoreAnimalConflictsAction(
     };
     try {
       const adapter = deps.adapterRef.current;
-      if (!adapter) throw new Error('Storage adapter is not ready');
+      if (!adapter) throw storageNotReadyError();
       await adapter.saveAnimal(updated);
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations(
@@ -170,7 +170,7 @@ export async function restoreAnimalConflictAlertAction(
     };
     try {
       const adapter = deps.adapterRef.current;
-      if (!adapter) throw new Error('Storage adapter is not ready');
+      if (!adapter) throw storageNotReadyError();
       await adapter.saveAnimal(updated);
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations(
@@ -207,7 +207,7 @@ export async function assignAnimalToCageAction(
     };
     try {
       const adapter = deps.adapterRef.current;
-      if (!adapter) throw new Error('Storage adapter is not ready');
+      if (!adapter) throw storageNotReadyError();
       await adapter.saveAnimal(updated);
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations(

@@ -90,6 +90,7 @@ function renderEditor(options: {
   careLogs?: CareLog[];
   save?: SaveBehaviour;
   onRememberWeightUnit?: (unit: string) => void | Promise<void>;
+  onOpenRecoveryBackups?: () => void;
   preferredUnit?: 'lbs_oz' | 'lbs_oz_hash' | 'lbs' | 'grams' | 'kg';
 } = {}) {
   const onSave = vi.fn(async (_draft: AnimalSaveDraft, _pendingPhotos?: OptimizedImagePayload[]) => {
@@ -112,6 +113,7 @@ function renderEditor(options: {
       defaultOwnerName="Owner"
       onSave={onSave}
       onRememberWeightUnit={options.onRememberWeightUnit}
+      onOpenRecoveryBackups={options.onOpenRecoveryBackups}
       onDelete={vi.fn(async () => undefined)}
       onClose={onClose}
     />
@@ -306,6 +308,14 @@ describe('AnimalEditorModal weight unit', () => {
     fireEvent.change(hashInput, { target: { value: '10.5' } });
     await saveWithBlankBreedWarning(second.onSave);
     expect(second.onSave.mock.calls[0][0].weightGrams).toBe(4678);
+  });
+
+  it('reads compound 4 lb 8 oz and saves 2,041 g', async () => {
+    const { onSave } = renderEditor({ preferredUnit: 'lbs_oz' });
+    fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Compound Doe' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '4 lb 8 oz' } });
+    await saveWithBlankBreedWarning(onSave);
+    expect(onSave.mock.calls[0][0].weightGrams).toBe(2041);
   });
 
   it('WEIGHT-UNITS-ENTRY-1: reads a bare number in grams and shows the grams example', async () => {
@@ -533,6 +543,35 @@ describe('AnimalEditorModal save failures', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could not save record to browser storage');
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('brings the save-failure alert into view and offers the recovery door inside the editor', async () => {
+    const scrolled: HTMLElement[] = [];
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+      scrolled.push(this);
+    } as typeof HTMLElement.prototype.scrollIntoView;
+    try {
+      const onOpenRecoveryBackups = vi.fn();
+      const { onSave } = renderEditor({
+        save: { kind: 'null' },
+        onOpenRecoveryBackups,
+      });
+
+      fireEvent.change(screen.getByLabelText('Animal Name *'), {
+        target: { value: 'Willow IV' },
+      });
+      await saveWithBlankBreedWarning(onSave);
+
+      const alert = await screen.findByRole('alert');
+      expect(alert.textContent).toContain('Could not save record to browser storage');
+      await waitFor(() => expect(scrolled).toContain(alert.parentElement));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
+      expect(onOpenRecoveryBackups).toHaveBeenCalledTimes(1);
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
   });
 });
 

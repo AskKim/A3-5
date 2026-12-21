@@ -19,7 +19,7 @@
 
 ## 1. Three-Layer Modular Boundaries (Alpha 3)
 
-The codebase enforces strict dependency direction and domain isolation across `src/` (see [`EXTRACTION_INVENTORY.md`](./EXTRACTION_INVENTORY.md) and [`docs/ARCHITECTURE_GUIDE.md`](./docs/ARCHITECTURE_GUIDE.md)):
+The codebase enforces strict dependency direction and domain isolation across `src/` (see [`EXTRACTION_INVENTORY.md`](./EXTRACTION_INVENTORY.md) and `AskKim/buffy` `ARCHITECTURE_GUIDE.md`):
 
 1. **Content-Agnostic Engine (`@engine/*` → `src/engine/`):**
    - Zero livestock or pedigree domain terms and zero upward imports.

@@ -112,7 +112,7 @@ export const MEASURE_ROWS: readonly MeasureRow[] = [
   {
     name: 'heap',
     title: 'Heap at each step of use (the memory map)',
-    command: 'node docs/agent/memory-map/measure.mjs 390\nnode docs/agent/memory-map/measure.mjs 1280',
+    command: 'npm run build && node docs/agent/memory-map/measure.mjs 390\nnpm run build && node docs/agent/memory-map/measure.mjs 1280',
     base: '/',
     direction: 'keeper',
     lands: 'docs/agent/memory-map/measure-390.json, measure-1280.json',

@@ -22,6 +22,7 @@ import {
 import { CalendarSyncSettings, formatReadableDate } from '../domain/models';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
+import { GoogleSignInNotice } from './ActionNotice';
 import { ModuleBadge } from './ModuleBadgeInspector';
 
 function SignInWithGoogleButton({
@@ -159,6 +160,7 @@ export function CalendarSyncConfirmModal({
         </div>
 
         <div className="p-5 overflow-y-auto space-y-4 text-xs scrollbar-themed">
+          <GoogleSignInNotice />
           {!isOnline && (
             <div className="p-3 rounded-xl bg-[var(--workspace-terracotta)]/10 border border-[var(--workspace-terracotta)]/40 flex items-start gap-2.5 text-[var(--workspace-ink)]">
               <AlertTriangle
@@ -169,8 +171,8 @@ export function CalendarSyncConfirmModal({
                 <div className="font-semibold">Device appears offline</div>
                 <p className="text-[var(--workspace-muted)] mt-0.5">
                   Online Google Calendar sync cannot connect right now. Use{' '}
-                  <strong>Download Offline .ICS</strong> below to import directly into desktop
-                  Outlook, Apple Calendar, or your device&apos;s local calendar app.
+                  <strong>Download Offline .ICS</strong> below for desktop Outlook, Apple Calendar,
+                  or your local calendar app.
                 </p>
               </div>
             </div>
@@ -203,9 +205,8 @@ export function CalendarSyncConfirmModal({
                 Offline .ICS &amp; Web Calendar Templates Ready
               </div>
               <p className="text-[var(--workspace-muted)]">
-                Sign in with your own Google OAuth Client ID — no Firebase and no background sync —
-                or use <strong>Download Offline .ICS</strong> below for any calendar app, plus a
-                quick browser template link when syncing a single chore.
+                Download <strong>Offline .ICS</strong> below for any calendar app, or a browser
+                link for one chore.
               </p>
               <SignInWithGoogleButton
                 onClick={() => {

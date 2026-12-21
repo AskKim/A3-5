@@ -329,7 +329,7 @@ export function tryExtractGenericEncryptedEnvelopeFromZip(
   }
 }
 
-export const DEFAULT_GENERIC_PBKDF2_ITERATIONS = 100_000;
+const DEFAULT_GENERIC_PBKDF2_ITERATIONS = 100_000;
 
 export function supportsPassphraseCryptoGeneric(): boolean {
   return (

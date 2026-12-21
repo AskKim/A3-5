@@ -10,6 +10,7 @@
  * handler, lock and piece of state; this module renders the same element tree in the same order, and
  * keeps the same guards, thresholds and formatting.
  */
+import type { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import React, { Suspense, useState } from 'react';
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
 import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Maximize2, Plus, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
@@ -38,6 +39,7 @@ import {
   formatSexForSpecies,
   formatWeight,
   getCullKind,
+  getSpeciesParentLabels,
   isAnimalArchived,
   isAnimalAvailableForSale,
   isAnimalCullPending,
@@ -65,7 +67,8 @@ import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
 import { generateThermalCageCardHtml } from '../../domain/syncAndExports/thermalCageCard';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
-import { buildShowHonorParts, formatGrandChampionNumber } from '../../domain/grandChampionLabel';
+import type { PreviewDocument } from './HerdOverlays';
+import { formatGrandChampionNumber } from '../../domain/grandChampionLabel';
 import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
@@ -88,11 +91,11 @@ export interface AnimalProfileViewProps {
   allAnimals: Animal[];
   alleleInference: ReturnType<typeof inferHiddenAlleles> | null;
   appBaseUrl: string;
-  careLogSubmitLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  careLogSubmitLock: ReturnType<typeof useAsyncSubmitLock>;
   effectiveWeightUnit: WeightUnit;
   idLabels: { fieldLabel: string; shortLabel: string; placeholder: string; };
   includeThermalCageCardQr: boolean;
-  inlineAnimalLock: { lockedKeys: string[]; hasAnyLocked: boolean; isKeyLocked: (key: string) => boolean; runKeyLocked: <T>(key: string, fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  inlineAnimalLock: ReturnType<typeof useAsyncKeyedLock>;
   logAdministrationRoute: string;
   logBodyConditionScore: string;
   logDateIso: string;
@@ -101,6 +104,8 @@ export interface AnimalProfileViewProps {
   logFecalEggCount: string;
   logMedicationName: string;
   logNotes: string;
+  editingCareLogId?: string | null;
+  onEditCareLog?: (log: CareLog) => void;
   onRecordShowLeg: () => Promise<ShowLegRecordResult>;
   logTitle: string;
   logType: CareLogType;
@@ -140,7 +145,7 @@ export interface AnimalProfileViewProps {
   setLogWeightUnit?: Dispatch<SetStateAction<WeightUnit>>;
   setLogWithdrawalDays: Dispatch<SetStateAction<string>>;
   setMigrationModalState: Dispatch<SetStateAction<{ mode: "multi-select" | "single"; animalIds: string[]; } | null>>;
-  setPreviewDoc: Dispatch<SetStateAction<{ title: string; filename: string; html: string; isPedigree?: boolean | undefined; isShowcase?: boolean | undefined; hasGenetics?: boolean | undefined; pedigreeSubject?: Animal | undefined; cageCardSubject?: Animal | undefined; birthCertSubject?: Animal | undefined; } | null>>;
+  setPreviewDoc: Dispatch<SetStateAction<PreviewDocument | null>>;
   setShowAnimalModal: Dispatch<SetStateAction<boolean>>;
   setShowColdStoreModal: Dispatch<SetStateAction<boolean>>;
   setShowLogForm: Dispatch<SetStateAction<boolean>>;
@@ -193,6 +198,8 @@ export function AnimalProfileView({
   logFecalEggCount,
   logMedicationName,
   logNotes,
+  editingCareLogId = null,
+  onEditCareLog,
   onRecordShowLeg,
   logTitle,
   logType,
@@ -250,6 +257,7 @@ export function AnimalProfileView({
 }: AnimalProfileViewProps) {
   // Two-press arm for the terminal cull: the first press asks, the second archives for good.
   const [confirmFinishHardCull, setConfirmFinishHardCull] = useState(false);
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
   const cullKind = getCullKind(activeAnimal);
   const ageWarning = speciesAgeWarning(
     activeAnimal.birthDateIso,
@@ -824,7 +832,7 @@ export function AnimalProfileView({
             </div>
             {factsCompleteness && (
               <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
-                {factsCompleteness.known3Gen}/{factsCompleteness.max3Gen} 3-gen ({factsCompleteness.percent3Gen}%)
+                {factsCompleteness.known3Gen}/{factsCompleteness.max3Gen} 3-gen ancestors named ({factsCompleteness.percent3Gen}%)
                 {factsCompleteness.isIncompleteZeroOutcross ? ' · incomplete pedigree' : ''}
               </div>
             )}
@@ -833,7 +841,7 @@ export function AnimalProfileView({
       </div>
       <div>
         <div className="text-[var(--workspace-muted)]">Registration / GC</div>
-        <div className="font-mono text-sm font-semibold mt-0.5 truncate">
+        <div className="font-mono text-sm font-semibold mt-0.5 break-words whitespace-normal">
           {activeAnimal.registrationNumber || 'Unregistered'}
           {formatGrandChampionNumber(activeAnimal.grandChampionNumber)
             ? ` · ${formatGrandChampionNumber(activeAnimal.grandChampionNumber)}`
@@ -842,18 +850,26 @@ export function AnimalProfileView({
       </div>
       <div>
         <div className="text-[var(--workspace-muted)]">Show Legs / GC</div>
-        <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">
-          {formatLegCount(activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount)}
-        </div>
-        {activeAnimalShowSummary && (
-          <div className="text-[11px] font-mono text-[var(--workspace-sage)] truncate">
-            {/* One stored GC form and one leg-count form, from the one display owners. */}
-            {buildShowHonorParts({
-              grandChampionNumber: activeAnimal.grandChampionNumber,
-              shortLabel: activeAnimalShowSummary.gcProgress.shortLabel,
-            }).legsLabel}
-          </div>
-        )}
+        {(() => {
+          const primaryLegText = formatLegCount(
+            activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount
+          );
+          const honorLabel = activeAnimalShowSummary
+            ? activeAnimalShowSummary.gcProgress.statusLabel
+            : '';
+          return (
+            <>
+              <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">
+                {primaryLegText}
+              </div>
+              {honorLabel && honorLabel !== primaryLegText && (
+                <div className="text-[11px] font-mono text-[var(--workspace-sage)] break-words whitespace-normal">
+                  {honorLabel}
+                </div>
+              )}
+            </>
+          );
+        })()}
       </div>
         {/* A number with no sentence beside it reads as jargon to a first-time keeper, and a
             0% over a hole in the pedigree is not the same 0% as a 0% between two known and
@@ -904,9 +920,7 @@ export function AnimalProfileView({
             >
               <div className="min-w-0 flex-1">
                 <div className="text-[var(--workspace-muted)]">
-                  {isSire
-                    ? `Sire (${speciesProfile.maleLabel})`
-                    : `Dam (${speciesProfile.femaleLabel})`}
+                  {isSire ? parentLabels.sire : parentLabels.dam}
                 </div>
                 {parent ? (
                   <>
@@ -976,7 +990,9 @@ export function AnimalProfileView({
         </div>
         {doeBreedings.length === 0 ? (
           <p className="text-xs text-[var(--workspace-muted)]">
-            No breeding recorded for {activeAnimal.name} yet.
+            {offspring.length > 0
+              ? `No breeding event for ${activeAnimal.name}; ${offspring.length} linked by parent fields.`
+              : `No breeding recorded for ${activeAnimal.name} yet.`}
           </p>
         ) : (
           <div className="space-y-2">
@@ -1368,6 +1384,8 @@ export function AnimalProfileView({
       setLogNotes={setLogNotes}
       logMedicationName={logMedicationName}
       setLogMedicationName={setLogMedicationName}
+      editingCareLogId={editingCareLogId}
+      onEditCareLog={onEditCareLog}
       logDosage={logDosage}
       setLogDosage={setLogDosage}
       logAdministrationRoute={logAdministrationRoute}

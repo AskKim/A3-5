@@ -22,7 +22,7 @@ export const DUE_BEFORE_BRED_MESSAGE = 'Due date cannot come before the bred dat
 export const KINDLING_FUTURE_MESSAGE = 'Kindling cannot come after today.';
 
 /** Shown under a weaning date that falls before the litter's kindling date. */
-export const WEANING_BEFORE_KINDLING_MESSAGE = 'Weaning cannot come before the kindling date.';
+const WEANING_BEFORE_KINDLING_MESSAGE = 'Weaning cannot come before the kindling date.';
 
 /** True when both are `YYYY-MM-DD` and `earlier` falls on a calendar day before `later`. */
 export function isIsoDateBefore(earlier: string, later: string): boolean {

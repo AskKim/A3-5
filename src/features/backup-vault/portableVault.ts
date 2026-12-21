@@ -25,9 +25,10 @@ import {
   type PortableStorageBundle,
   restorePortableStorageBundle,
 } from '@engine/storage';
+import { createFeatureModule } from '../featureModule.interface';
 import type { IFeatureModule } from '../featureModule.interface';
 
-export const PORTABLE_VAULT_FORMAT = 'engine-portable-vault-v1' as const;
+const PORTABLE_VAULT_FORMAT = 'engine-portable-vault-v1' as const;
 
 /** The only archive entry this vault format reads or writes. */
 const PORTABLE_VAULT_ENTRY = 'vault-backup.json';
@@ -204,25 +205,19 @@ export function createBackupVaultFeatureModule(): IFeatureModule<
   { appFormatTag?: string },
   { ready: boolean; appFormatTag?: string }
 > {
-  let ready = false;
-  let appFormatTag: string | undefined;
-
-  return {
+  return createFeatureModule<
+    { appFormatTag?: string },
+    { ready: boolean; appFormatTag?: string }
+  >({
     metadata: {
       id: 'backup-vault',
       name: 'Portable Backup Vault',
       version: '1.0.0',
       description: 'Content-agnostic SHA-256 verified portable vault exporter and restorer.',
     },
-    async initialize(context) {
-      appFormatTag = context.config?.appFormatTag;
-      ready = true;
+    initialState: { appFormatTag: undefined },
+    applyConfig: (state, config) => {
+      state.appFormatTag = config?.appFormatTag;
     },
-    async dispose() {
-      ready = false;
-    },
-    getStateSnapshot() {
-      return { ready, appFormatTag };
-    },
-  };
+  });
 }

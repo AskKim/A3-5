@@ -354,7 +354,7 @@ describe('HerdScreen registry list', () => {
     // The breed column stays the first order: Holland Lop, then the New Zealand animals by name.
     fireEvent.click(screen.getByRole('button', { name: 'Holland Lop (1)' }));
     fireEvent.click(screen.getByRole('option', { name: 'All breeds (4)' }));
-    expect(rowNames()).toEqual(['Lop Doe', 'Cedar', 'Willow']);
+    expect(rowNames()).toEqual(['Lop Doe', 'Cedar', 'Pip', 'Willow']);
   });
 
   it('HERD-BREED-FILTER-1: uses one breed dropdown beside Herd view that closes on Escape and on a choice', () => {
@@ -405,7 +405,7 @@ describe('HerdScreen registry list', () => {
         name: 'All breeds (4)',
       })
     );
-    expect(rowNames()).toEqual(['Lop Doe', 'Cedar', 'Willow']);
+    expect(rowNames()).toEqual(['Lop Doe', 'Cedar', 'Pip', 'Willow']);
   });
 
   it('HERD-BREED-MENU-NAV-OVERLAP-1: opens the breed menu upward on phones and keeps desktop below the control', () => {
@@ -552,15 +552,15 @@ describe('HerdScreen registry list', () => {
     setSandboxModuleOverride('cages', 'active');
     renderHerd();
     const search = screen.getByLabelText(
-      'Search Rabbit by name, ID, breed, variety, or cage'
+      'Search Rabbit by name, ID, registration, GC number, breed, variety, or cage'
     );
 
     expect((screen.getByLabelText('Herd status') as HTMLSelectElement).value).toBe('Active');
-    expect(rowNames()).toEqual(['Willow', 'Cedar']);
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip']);
 
     fireEvent.change(search, { target: { value: 'ced' } });
     expect(rowNames()).toEqual(['Cedar']);
-    expect(screen.getByText('Viewing 1–1 of 1')).toBeTruthy();
+    expect(screen.getByText('1 record')).toBeTruthy();
 
     fireEvent.change(search, { target: { value: 'a-9' } });
     expect(rowNames()).toEqual(['Willow']);
@@ -582,14 +582,14 @@ describe('HerdScreen registry list', () => {
   it('shows the empty state with a clear-search affordance', () => {
     renderHerd();
     fireEvent.change(
-      screen.getByLabelText('Search Rabbit by name, ID, breed, variety'),
+      screen.getByLabelText('Search Rabbit by name, ID, registration, GC number, breed, variety'),
       {
       target: { value: 'nobody' },
     });
 
     expect(screen.getByText(/No rabbit records match this filter/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Clear Search “nobody”/ }));
-    expect(rowNames()).toHaveLength(2);
+    expect(rowNames()).toHaveLength(3);
   });
 
   it('scopes the category choices to the chosen status, including For Sale and Withdrawal', () => {
@@ -599,7 +599,7 @@ describe('HerdScreen registry list', () => {
     const age = screen.getByLabelText('Age');
 
     fireEvent.change(sex, { target: { value: 'Female' } });
-    expect(rowNames()).toEqual(['Willow']);
+    expect(rowNames()).toEqual(['Willow', 'Pip']);
 
     fireEvent.change(age, { target: { value: 'Junior' } });
     expect(rowNames()).toEqual(['Pip']);
@@ -639,13 +639,13 @@ describe('HerdScreen registry list', () => {
     const sort = screen.getByLabelText('Sort herd list');
 
     fireEvent.change(sort, { target: { value: 'name' } });
-    expect(rowNames()).toEqual(['Cedar', 'Willow']);
+    expect(rowNames()).toEqual(['Cedar', 'Pip', 'Willow']);
 
     fireEvent.change(sort, { target: { value: 'tattoo' } });
-    expect(rowNames()).toEqual(['Willow', 'Cedar']);
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip']);
 
     fireEvent.change(sort, { target: { value: 'newest_dob' } });
-    expect(rowNames()).toEqual(['Willow', 'Cedar']);
+    expect(rowNames()).toEqual(['Pip', 'Willow', 'Cedar']);
 
     fireEvent.change(sort, { target: { value: 'withdrawal_soonest' } });
     expect(rowNames().slice(0, 2)).toEqual(['Cedar', 'Willow']);
@@ -719,23 +719,23 @@ describe('HerdScreen registry list', () => {
   it('selects all shown rows and completes a two-step batch delete', async () => {
     const harness = renderHerd();
 
-    fireEvent.click(screen.getByLabelText(/Select All Shown \(2\)/));
-    expect(screen.getByText('2 Rabbits selected')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(/Select All Shown \(3\)/));
+    expect(screen.getByText('3 Rabbits selected')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
-    expect(screen.getByRole('button', { name: 'Confirm Delete (2)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Confirm Delete (3)' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('button', { name: 'Confirm Delete (2)' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Confirm Delete (3)' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Delete Selected' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete (2)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete (3)' }));
     await waitForWrite<boolean>(harness.onDeleteAnimalsBatch);
-    expect(harness.onDeleteAnimalsBatch).toHaveBeenCalledWith(['a-doe', 'a-buck']);
+    expect(harness.onDeleteAnimalsBatch).toHaveBeenCalledWith(['a-doe', 'a-buck', 'a-junior']);
 
-    expect(screen.queryByText('2 Rabbits selected')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Confirm Delete (2)' })).toBeNull();
+    expect(screen.queryByText('3 Rabbits selected')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Confirm Delete (3)' })).toBeNull();
   });
 
   it('hides the Bench entry, growth compare and animal growth chart when their modules are hidden', () => {
@@ -769,11 +769,10 @@ describe('HerdScreen registry list', () => {
     expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-buck'], true);
     expect(screen.queryByText('1 Rabbit selected')).toBeNull();
 
+    // Restore to Active is hidden while in Active scope (HERD-KEEP-3).
     fireEvent.click(selectCedar());
-    fireEvent.click(screen.getByRole('button', { name: /Restore to Active/ }));
-    await waitForWrite<undefined>(harness.onArchiveAnimals, 1);
-    expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-buck'], false);
-    expect(screen.queryByText('1 Rabbit selected')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Restore to Active/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
 
     fireEvent.click(selectCedar());
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
@@ -1183,17 +1182,17 @@ describe('HerdScreen sample data', () => {
     // The visible hint is short enough for a 356 px phone field; the full sentence stays on the
     // input's aria-label. The species' identifier appears once, as its first name — the old
     // sentence led with a generic "ID" and then repeated the same field as "Ear Tattoo / ID".
-    const search = screen.getByPlaceholderText('Name, ID, breed…') as HTMLInputElement;
-    expect(search.placeholder).toBe('Name, ID, breed…');
+    const search = screen.getByPlaceholderText('Name, ID, reg, breed…') as HTMLInputElement;
+    expect(search.placeholder).toBe('Name, ID, reg, breed…');
     expect(search.getAttribute('aria-label')).toBe(
-      'Search Rabbit by name, ID, breed, variety'
+      'Search Rabbit by name, ID, registration, GC number, breed, variety'
     );
   });
 
   it('marks sample rows with a chip and filters the herd down to them', () => {
     renderHerd({ logs: [], roster: [ownDoe, seedDoe] });
     expect(screen.getAllByText('Sample').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Sample rabbits' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sample only \(\d+\)$/ }));
     expect(rowNames()).toEqual(['Sample Willow']);
   });
 
@@ -1234,7 +1233,7 @@ describe('HerdScreen sample data', () => {
     renderHerd({ logs: [], roster: [editedSeed] });
     expect(screen.queryByTitle('This animal belongs to the built-in sample herd')).toBeNull();
     // No untouched sample animal is left, so the Sample rabbits filter has nothing to offer and is not shown.
-    expect(screen.queryByRole('button', { name: 'Sample rabbits' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Sample only \(\d+\)$/ })).toBeNull();
   });
 
   it('opens the archived ancestors only after the active herd in a sample-only workspace', () => {

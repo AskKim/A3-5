@@ -440,6 +440,8 @@ describe('CalendarImportModal', () => {
     expect(text).toContain('Read 5 entries in Google Calendar — no breeding pairings ready.');
     expect(text).toContain('3 titles are not a pairing');
     expect(text).toContain('1 pairing title names an animal that is not in your herd');
+    expect(text).toMatch(/Names not in your herd \(\d+\)/);
+    expect(text).toContain('Dasey');
     expect(text).toContain('1 title names a species, but the herd does not match both animals');
     expect(text).not.toContain('0 matched');
     expect(text).not.toContain('Nothing matched');
@@ -471,6 +473,8 @@ describe('CalendarImportModal', () => {
     expect((screen.getByLabelText('From date') as HTMLInputElement).value).toBe('2026-08-16');
     expect((screen.getByLabelText('To date') as HTMLInputElement).value).toBe('2027-03-16');
     expect(document.body.textContent).toContain('The date window left out 3 entries.');
+    expect(document.body.textContent).toContain('Entries left out by the date window (3)');
+    expect(document.body.textContent).toContain('no date — RAB - bred Copper Creek Buck x Daisy');
     expect(document.body.textContent).toContain('2 entries');
     fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
     expect(document.querySelectorAll('[aria-label^="Decision for"]').length).toBe(2);
@@ -496,6 +500,7 @@ describe('CalendarImportModal', () => {
 
   it('asks with the count and clears every open outdated task from the review, imported or not', async () => {
     const onDeleteTask = vi.fn(async (_taskId: string) => undefined);
+    const onDeleteTasks = vi.fn(async (_taskIds: string[]) => undefined);
     const baseTask = (overrides: Partial<WorkspaceTask> & Pick<WorkspaceTask, 'id'>): WorkspaceTask => ({
       species: 'Rabbit',
       title: 'Scrub water bottles',
@@ -526,16 +531,18 @@ describe('CalendarImportModal', () => {
           baseTask({ id: 'future', dueDateIso: '2026-12-17' }),
         ]}
         onDeleteTask={onDeleteTask}
+        onDeleteTasks={onDeleteTasks}
       />
     );
     fireEvent.click(screen.getByRole('button', { name: 'Clear outdated and overdue tasks' }));
     expect(document.body.textContent).toContain('Clear 2 outdated (overdue) tasks? They will be deleted.');
     fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
-    await waitFor(() => expect(onDeleteTask).toHaveBeenCalledTimes(2));
-    expect(onDeleteTask.mock.calls.map((call) => call[0]).sort()).toEqual([
+    await waitFor(() => expect(onDeleteTasks).toHaveBeenCalledTimes(1));
+    expect((onDeleteTasks.mock.calls[0]?.[0] as string[]).slice().sort()).toEqual([
       'outdated-imported',
       'outdated-manual',
     ]);
+    expect(onDeleteTask).not.toHaveBeenCalled();
   });
 
   it('gives the picker a real Choose calendar file button', async () => {
@@ -560,7 +567,7 @@ describe('CalendarImportModal', () => {
     const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
     fireEvent.change(input, { target: { files: [file] } });
     expect(screen.getByText(/Reading long-export\.ics/)).toBeTruthy();
-    expect(screen.queryByText(/no calendar entries/)).toBeNull();
+    expect(screen.queryByText(/is not a calendar export|is a calendar file with no events/)).toBeNull();
     await act(async () => {
       resolveText?.(ICS);
     });
@@ -568,7 +575,7 @@ describe('CalendarImportModal', () => {
     expect(screen.queryByText(/Reading long-export\.ics/)).toBeNull();
   });
 
-  it('says a file that is not a calendar could not be read, instead of going blank', async () => {
+  it('says a file that is not a calendar export, instead of going blank', async () => {
     render(<Harness />);
     openFromTheButton();
     await screen.findByRole('dialog');
@@ -579,7 +586,9 @@ describe('CalendarImportModal', () => {
       },
     });
     await waitFor(() => expect(document.body.textContent).toContain('notes-renamed.ics'));
-    expect(document.body.textContent).toContain('no calendar entries');
+    expect(document.body.textContent).toContain(
+      '“notes-renamed.ics” is not a calendar export, so pick a .ics calendar file from your calendar app.'
+    );
   });
 
   it('MESSY-3 counts an untitled entry and recovers an unclosed entry from the messy fixture', async () => {

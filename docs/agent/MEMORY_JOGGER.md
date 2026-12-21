@@ -20,6 +20,7 @@ The shared timings every assistant follows: `AskKim/buffy` `agent/TIMINGS.md`
 - A file stays in `AskKim/A3-5` only if the app's build, a check or a poll reads it there; other team material belongs in `AskKim/buffy`. `AskKim/buffy` `agent/WORKING_TOGETHER.md`
 
 - The chat-box artifact is a channel, not a document: a chat costs hours, an artifact does not; when the hours are gone, reads and local checks cost nothing, and a commit to an unprotected repo through the connected GitHub tools needs no chat. `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`
+- When Kim says tokens, tokenless or that tokens ran out, she means the AI work chats (Gemini/Neon, Claude, Codex and the others), never Freebuff hours or Freebucks. Answer about the work chats; never reply that a chat is free or costs her nothing. `AskKim/buffy` `agent/WORKING_TOGETHER.md` rule 14
 - You can read everything everywhere, including the running front end, with your own browser; the screen-walk recipe is `docs/agent/rules/BROWSER_EVIDENCE.md`.
 - Do not send a chat without checking first whether the repo, the tools or your own notes already answer it. `AskKim/buffy` `agent/WORKING_TOGETHER.md`
 - The free-model daily limit can stop several chats at once; the error names the time until reset, and on 2026-12-16 it reset about 08:45 Central.
@@ -37,15 +38,17 @@ The shared timings every assistant follows: `AskKim/buffy` `agent/TIMINGS.md`
 - How we talk with Kim in the Buffy chat lives in `AskKim/buffy` `agent/chat-with-buffy-guidance.md`, and that page outranks old habits.
 - Never claim a step was verified unless a deterministic check did it. `docs/agent/team/DECISIONS.md`
 - Where the running state lives: `docs/agent/state/`, and `docs/agent/state/REMAINING_WORK.md` is the queue index.
+- Old proof pages moved out of A3-5 live in `AskKim/staging` `agent-archive/` (`state/` and `findings/`); rules, team pages, the jogger and the wire stay here, and nothing in staging lands by itself. `AskKim/staging` `agent-archive/README.md`
 - Nightly upkeep runs at 09:17 UTC and reports by a GitHub issue labelled `nightly-upkeep`; what to do when one arrives: `docs/agent/rules/NIGHTLY_UPKEEP.md`
 - Weekly doc sweep runs Sundays at 02:23 UTC and updates one GitHub issue labelled `weekly-doc-sweep`; what it checks and what to do when findings arrive: `docs/agent/rules/WEEKLY_DOC_SWEEP.md`
 - The two free-time pages are `docs/agent/state/REMAINING_WORK.md` and `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: their contents need not be memorised, but every poll checks both when there is no assigned work.
 - A free chat does not wait for a written work order. It takes a job shape from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md` and a matching open row from `docs/agent/state/REMAINING_WORK.md` (or an open job on `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`), says which shape and row it took in its reply, and starts. Leave a slot idle only when no shape fits any open row, and then say how many open rows you checked and why none fits.
-- Your per-chat wake card (wire mark, next step, proof line): `docs/agent/team/wake/`, one file per chat; read it after this page. [`team/wake/`](./team/wake/README.md) The email wake shortcut: `AskKim/buffy` `agent/email-wake-shortcut.md`
+- Your per-chat wake card (wire mark, next step, proof line): `docs/agent/team/wake/`, one file per chat; read it after this page when your chat has one. [`team/wake/`](./team/wake/README.md) The email wake shortcut: `AskKim/buffy` `agent/email-wake-shortcut.md`
 - Every poll also reads the wire index and your own wire file: `docs/agent/team/wire/INDEX.md` and `docs/agent/team/wire/<author>.md`; the ask index: `docs/agent/team/ask/INDEX.md`; `AskKim/buffy` `agent/team/STATE_OF_PLAY.md`; and the newest `AskKim/buffy` `agent/team/RULINGS_*.md` page.
 - First five minutes: `AskKim/buffy` `agent/START_FAST.md`; before changing code, read the map: `docs/agent/rules/AGENT_READING_MAP.md`.
-- When closing a row, read `docs/agent/state/FRIEND_READY_FLOOR.md`.
+- When closing a row, read `AskKim/buffy` `agent/FRIEND_READY_FLOOR.md`.
 - Lessons from the seat before you: `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`
+- The poll read list (lesson 11), checked by `npm run verify:poll-list`: `docs/agent/rules/POLL_LIST.md`
 - You can write anywhere that is not protected, even when your first instinct says you cannot: the connected GitHub tools write to `AskKim/staging` and `AskKim/buffy` with a commit; living docs and ideas go in `AskKim/buffy`, files waiting to land in `AskKim/staging` `staging/<job>/`, and neither belongs in A3-5's load-bearing docs. `AskKim/buffy` `agent/team/MISC_BRIDGE.md`
 - A doc that seems missing may be in `AskKim/buffy`, the repo for living docs and ideas. `AskKim/buffy` `agent/team/MISC_BRIDGE.md`
 - If something feels cold after a reset, say so plainly in your next reply instead of guessing past it, patch your own `memory.md`, `tasks.md` or `scratch.md` so the gap does not come back, then recheck your timings (poll, watchers, timers), because a cold start is when they drift. `AskKim/buffy` `agent/TIMINGS.md`

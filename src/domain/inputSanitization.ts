@@ -110,6 +110,17 @@ const ALLOWED_CUSTOM_COLOR_KEYS: ReadonlyArray<keyof CustomThemeColors> = [
   'darkSurface',
 ];
 
+/** True when bytes start with the ZIP magic header. */
+export function isZipMagicBytes(bytes: Uint8Array): boolean {
+  return (
+    bytes.byteLength >= 4 &&
+    bytes[0] === 0x50 &&
+    bytes[1] === 0x4b &&
+    (bytes[2] === 0x03 || bytes[2] === 0x05 || bytes[2] === 0x07) &&
+    (bytes[3] === 0x04 || bytes[3] === 0x06 || bytes[3] === 0x08)
+  );
+}
+
 /**
  * Filters a user/imported custom theme palette down to the exact allowed `CustomThemeColors`
  * keys with validated `#RRGGBB` hex colors.

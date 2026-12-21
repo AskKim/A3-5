@@ -21,7 +21,7 @@
  */
 
 import { escapeSafeHtml, slugifySegment } from '@engine/primitives';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
+import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import {
   addDaysIso,
   formatReadableDate,
@@ -32,13 +32,13 @@ import {
 import { computePrintPageBox } from './printPageBox';
 
 /** The app name in the footer, so a page found later can be dated and traced. */
-export const BREEDING_TICK_SHEET_APP_NAME = 'The Free Pedigree Project';
+const BREEDING_TICK_SHEET_APP_NAME = 'The Free Pedigree Project';
 
 /** The page margin in millimetres; the same 10 mm the tick sheet and task list use. */
-export const BREEDING_TICK_SHEET_MARGIN_MM = 10;
+const BREEDING_TICK_SHEET_MARGIN_MM = 10;
 
 /** The sheet width the print stylesheet locks; the modal reads it from `workspace-print-sheet`. */
-export const BREEDING_TICK_SHEET_WIDTH_PX = 740;
+const BREEDING_TICK_SHEET_WIDTH_PX = 740;
 
 /** The two windows Kim accepts, shortest first. 35 is about the shortest useful window for rabbits. */
 export const BREEDING_TICK_WINDOW_DAYS_OPTIONS = [35, 60] as const;
@@ -175,7 +175,7 @@ export function buildBreedingTickSheetRows(
 }
 
 /** File name for the printed sheet, e.g. `meadowbrook-rabbitry-rabbit-breeding-tick-sheet-2026-12-14.htm`. */
-export function buildBreedingTickSheetFileName(
+function buildBreedingTickSheetFileName(
   workspaceName: string | undefined,
   speciesName: string,
   printedOnIso: string
@@ -248,15 +248,16 @@ export function buildBreedingTickSheetPrintHtml(
   .empty-note { font-size: 12px; padding: 8px 0; border-bottom: 0; }
   .sheet-footer { border-top: 1px solid #000000; margin-top: 12px; padding-top: 4px; font-size: 9.5px; }
 `,
-    metaTags: [
-      '<meta name="color-scheme" content="light only" />',
-      '<meta name="workspace-page-orientation" content="portrait" />',
-      '<meta name="workspace-print-fit" content="one-page" />',
-      `<meta name="workspace-print-box" content="${Math.floor(pageBox.widthPx)}x${Math.floor(
-        pageBox.heightPx
-      )}" />`,
-      `<meta name="workspace-print-sheet" content="${BREEDING_TICK_SHEET_WIDTH_PX}" />`,
-    ],
+    metaTags: defaultHtmlMetaTags({
+      orientation: 'portrait',
+      extra: [
+        '<meta name="workspace-print-fit" content="one-page" />',
+        `<meta name="workspace-print-box" content="${Math.floor(pageBox.widthPx)}x${Math.floor(
+          pageBox.heightPx
+        )}" />`,
+        `<meta name="workspace-print-sheet" content="${BREEDING_TICK_SHEET_WIDTH_PX}" />`,
+      ],
+    }),
     body: `<div class="pedigree-frame breeding-tick-sheet">
     <header class="sheet-header">
       <div>

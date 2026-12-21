@@ -7,7 +7,7 @@
  * fails here instead of showing a stale sentence on the Admin page.
  */
 
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -15,27 +15,19 @@ import {
   ADMIN_WORKFLOW_SECTIONS,
   WORKFLOW_GROUPS,
 } from '../adminWorkflows';
-import { buildWorkflowEntry, classifyWorkflow, parseWorkflowSource } from '../adminWorkflowCatalog';
-
-const WORKFLOW_DIR = path.resolve(__dirname, '../../../.github/workflows');
-
-function workflowFiles(): string[] {
-  return readdirSync(WORKFLOW_DIR)
-    .filter((file) => /\.ya?ml$/.test(file))
-    .sort();
-}
+import { classifyWorkflow, parseWorkflowSource } from '../adminWorkflowCatalog';
+import {
+  compareWorkflowCatalog,
+  readWorkflowCatalog,
+  renderWorkflowModule,
+  WORKFLOW_CATALOG_TARGET,
+} from '../../../scripts/lib/workflowCatalog';
 
 describe('admin workflow catalog', () => {
   it('matches every file in .github/workflows, in the same order', () => {
-    const expected = workflowFiles().map((file) =>
-      buildWorkflowEntry(file, readFileSync(path.join(WORKFLOW_DIR, file), 'utf8'))
-    );
-    const byFile = new Map(ADMIN_WORKFLOWS.map((entry) => [entry.file, entry]));
-
-    expect(ADMIN_WORKFLOWS).toHaveLength(expected.length);
-    for (const entry of expected) {
-      expect(byFile.get(entry.file), `missing catalog row for ${entry.file}`).toEqual(entry);
-    }
+    const expected = readWorkflowCatalog();
+    expect(compareWorkflowCatalog(ADMIN_WORKFLOWS, expected)).toEqual([]);
+    expect(readFileSync(WORKFLOW_CATALOG_TARGET, 'utf8')).toBe(renderWorkflowModule(expected));
   });
 
   it('keeps every row inside a known group and lists each group once', () => {

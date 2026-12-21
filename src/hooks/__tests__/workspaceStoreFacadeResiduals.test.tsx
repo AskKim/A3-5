@@ -15,6 +15,7 @@ import { BackgroundPausedError } from '../../engine/storage/lifecycleCoordinator
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import { useWorkspaceStore } from '../useWorkspaceStore';
+import { selectShellFacade } from '../workspaceStore/storeFacades';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 
 afterEach(() => {
@@ -35,6 +36,7 @@ const quotaError = () => new DOMException('nope', 'QuotaExceededError');
 describe('adapter failures become keeper-readable notices', () => {
   it('names a full device when the write hits the quota', async () => {
     const { view, adapter, snapshot } = await bootStore();
+    expect(selectShellFacade(view.result.current)).toBe(view.result.current);
     adapter.saveCage = async () => {
       throw quotaError();
     };

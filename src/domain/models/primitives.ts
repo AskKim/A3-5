@@ -333,7 +333,7 @@ export interface ClearedCarrierRecord {
 export type SpeciesHubBlockId = 'tasks' | 'breedings' | 'cages' | 'feed' | 'shows';
 
 /** Default block order for a new species hub. */
-export const DEFAULT_SPECIES_HUB_BLOCK_ORDER: SpeciesHubBlockId[] = [
+const DEFAULT_SPECIES_HUB_BLOCK_ORDER: SpeciesHubBlockId[] = [
   'breedings',
   'tasks',
   'cages',

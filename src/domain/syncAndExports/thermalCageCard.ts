@@ -35,12 +35,8 @@ import { formatGenotypeArray } from '../geneticsEngine';
 import { formatCompactCarrierDisclosure } from '../carrierGenetics';
 import { buildSpeciesHerdMap, createSpeciesCoiEvaluator } from '../pedigreeCalculator';
 import { buildAnimalProfileDeepLink, renderQrSvg } from '../qrCode';
-import { escapeSafeHtml } from '../inputSanitization';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
-
-function escapeHtml(raw: string): string {
-  return escapeSafeHtml(raw);
-}
+import { escapeSafeHtml as escapeHtml } from '../inputSanitization';
+import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export interface ThermalCageCardOptions {
   /** Embed a scannable QR code jumping straight to the animal's local PWA profile. */
@@ -145,9 +141,7 @@ export function generateThermalCageCardHtml(
     </div>
   </div>
 `,
-    metaTags: [
-      `<meta name="color-scheme" content="light only" />`,
-    ],
+    metaTags: defaultHtmlMetaTags(),
   });
 }
 

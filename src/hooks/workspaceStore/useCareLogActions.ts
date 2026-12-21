@@ -31,7 +31,7 @@ import {
   type SyncOperation,
 } from '../../domain/syncOutbox';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
-import { runMutation } from './slicePorts';
+import { runMutation, storageNotReadyError } from './slicePorts';
 import { applySnapshotWritePatch, type SnapshotWritePatch } from './snapshotWritePatch';
 
 /**
@@ -162,6 +162,46 @@ export async function addCareLogAction(
   });
 }
 
+async function updateCareLogAction(
+  deps: CareLogActionDeps,
+  draft: Omit<CareLog, 'createdAt' | 'updatedAt'>
+): Promise<boolean> {
+  return runMutation(deps, async () => {
+    const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
+    const adapter = deps.adapterRef.current;
+    if (!currentSnapshot || !adapter) return false;
+    const prev = currentSnapshot.careLogs.find((l) => l.id === draft.id);
+    if (!prev) return false;
+    const animal = currentSnapshot.animals.find((a) => a.id === draft.animalId);
+    if (animal && recordDateRefusalMessage(draft.dateIso, animal.birthDateIso)) {
+      return false;
+    }
+    const ts = getAdjustedNowIsoUtc();
+    const log: CareLog = {
+      ...draft,
+      _rev: deps.nextEntityRev(draft.id, prev._rev),
+      createdAt: prev.createdAt,
+      updatedAt: ts,
+    };
+    try {
+      await adapter.saveCareLog(log);
+      const ops: SyncOperation[] = diffEntityFieldsToOperations({
+        entityType: 'careLog',
+        previous: prev,
+        next: log,
+        ...outboxMeta(deps, ts),
+        recordRev: log._rev ?? 1,
+      });
+      await deps.recordOutboxOps(ops);
+      await deps.reloadFromAdapter({ careLogs: [log] });
+      return true;
+    } catch (err) {
+      deps.reportPersistenceFailure(`save ${draft.type} entry`, err);
+      return false;
+    }
+  });
+}
+
 export async function commitBenchEntryAction(
   deps: CareLogActionDeps,
   draft: BenchBatchEntryDraft,
@@ -252,7 +292,7 @@ export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): 
     const ts = getAdjustedNowIsoUtc();
     try {
       const adapter = deps.adapterRef.current;
-      if (!adapter) throw new Error('Storage adapter is not ready');
+      if (!adapter) throw storageNotReadyError();
       await adapter.deleteCareLog(id);
       await deps.recordOutboxOps([
         createOutboxOperation({
@@ -275,6 +315,7 @@ export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): 
 
 interface CareLogActions {
   addCareLog: (draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>) => Promise<boolean>;
+  updateCareLog: (draft: Omit<CareLog, 'createdAt' | 'updatedAt'>) => Promise<boolean>;
   commitBenchEntry: (
     draft: BenchBatchEntryDraft,
     options?: { suppressStatusMessage?: boolean }
@@ -323,6 +364,11 @@ export function useCareLogActions(deps: CareLogActionDeps): CareLogActions {
     [ports]
   );
 
+  const updateCareLog = useCallback(
+    (draft: Omit<CareLog, 'createdAt' | 'updatedAt'>) => updateCareLogAction(ports, draft),
+    [ports]
+  );
+
   const commitBenchEntry = useCallback(
     (draft: BenchBatchEntryDraft, options?: { suppressStatusMessage?: boolean }) =>
       commitBenchEntryAction(ports, draft, options),
@@ -331,5 +377,5 @@ export function useCareLogActions(deps: CareLogActionDeps): CareLogActions {
 
   const deleteCareLog = useCallback((id: string) => deleteCareLogAction(ports, id), [ports]);
 
-  return { addCareLog, commitBenchEntry, deleteCareLog };
+  return { addCareLog, updateCareLog, commitBenchEntry, deleteCareLog };
 }

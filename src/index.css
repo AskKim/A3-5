@@ -147,14 +147,6 @@ body {
   overscroll-behavior-y: contain;
 }
 
-.font-display {
-  font-family: var(--font-display);
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
 /*
  * Square icon-only buttons in the top header: the Admin button beside Settings and the
  * keyboard-shortcuts help button. One shared rule keeps their outline, radius, size and hover
@@ -184,13 +176,16 @@ body {
 .header-admin-button {
   display: grid;
   place-items: center;
+}
+
+.header-admin-button,
+.header-icon-button {
   flex-shrink: 0;
 }
 
 .header-icon-button {
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
 }
 
 .header-admin-button:not(:hover),
@@ -348,20 +343,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
 @layer utilities {
   /*
-   * A row that scrolls sideways on purpose (the herd filter chips) should not paint the platform's
-   * scrollbar: on a phone that is a grey bar across the middle of a card, and on desktop Chromium it
-   * is a permanent stray strip even when nothing is scrolled. Scrollability itself is kept.
-   */
-  .scrollbar-hidden {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-
-  .scrollbar-hidden::-webkit-scrollbar {
-    display: none;
-  }
-
-  /*
    * A region that scrolls inside a card keeps its scrollbar, but painted in the workspace colors.
    * Left to the platform, Chromium paints a light strip with arrow buttons on a dark card, which
    * reads as a stray control at the card edge rather than as the scrollbar it is.
@@ -478,13 +459,15 @@ body:has([data-g]) [aria-label='Settings'] {
    * bottom bar and the content wrapper take the bare inset. Both resolve to 0 in portrait and on
    * every platform without a notch, so nothing shifts where there is nothing to clear.
    */
-  .safe-area-inline {
+  .safe-area-inline,
+  .safe-area-header {
     padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
     padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
   }
 
   @media (min-width: 640px) {
-    .safe-area-inline {
+    .safe-area-inline,
+    .safe-area-header {
       padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
       padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
     }
@@ -494,18 +477,6 @@ body:has([data-g]) [aria-label='Settings'] {
   .safe-area-edges {
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
-  }
-
-  .safe-area-header {
-    padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
-    padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
-  }
-
-  @media (min-width: 640px) {
-    .safe-area-header {
-      padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
-      padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
-    }
   }
 
   /*
@@ -535,24 +506,6 @@ body:has([data-g]) [aria-label='Settings'] {
       touch-action: none;
     }
 
-    /*
-     * 44px touch floor. WCAG 2.5.8 asks for 24px, Apple and Android's guidance for 44px, and the
-     * two controls a 320px sweep measured short were ordinary chips and a wordmark link that state
-     * a 34–40px minimum. Restating 44px in ~550 tags would be the same fix 550 times and would
-     * drift again; `[class]` out-specifies the `min-h-[34px]` utility those tags carry, exactly as
-     * the 16px field floor above does for `text-xs`. Anchors that are inline (prose links) ignore
-     * `min-height`, so only block and flex links grow, which is the intent: the wordmark, not a
-     * sentence's inline link.
-     */
-    button[class],
-    [role='button'][class],
-    [role='tab'][class],
-    [role='option'][class],
-    [role='menuitem'][class],
-    summary[class],
-    a[href][class] {
-      min-height: 44px;
-    }
   }
 
   /*
@@ -567,23 +520,8 @@ body:has([data-g]) [aria-label='Settings'] {
    * usable (≈195px on the same screen) and `.kb-overlay` keeps its full-height bottom padding and
    * scrolls, so the sheet, and the field inside it, can still be scrolled clear of the keyboard.
    */
-  .kb-sheet-70,
-  .kb-sheet-76,
-  .kb-sheet-85vh,
-  .kb-sheet-88,
-  .kb-sheet-88vh,
-  .kb-sheet-90vh,
-  .kb-sheet-92,
-  .kb-sheet-92vh {
+  [class*='kb-sheet-'] {
     max-height: calc(var(--kb-sheet-cap) - min(var(--kb-inset, 0px), 45dvh));
-  }
-
-  .kb-sheet-70 {
-    --kb-sheet-cap: 70dvh;
-  }
-
-  .kb-sheet-76 {
-    --kb-sheet-cap: 76dvh;
   }
 
   .kb-sheet-85vh {
@@ -592,10 +530,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .kb-sheet-88 {
     --kb-sheet-cap: 88dvh;
-  }
-
-  .kb-sheet-88vh {
-    --kb-sheet-cap: 88vh;
   }
 
   .kb-sheet-90vh {
@@ -608,11 +542,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .kb-sheet-92vh {
     --kb-sheet-cap: 92vh;
-  }
-
-  /* Panels that asked for a fixed height rather than a cap (`h-[92dvh] max-h-full`). */
-  .kb-h-88vh {
-    height: calc(88vh - min(var(--kb-inset, 0px), 45dvh));
   }
 
   .kb-h-92 {
@@ -663,14 +592,7 @@ body:has([data-g]) [aria-label='Settings'] {
    * fixed 90vh cap left the footer floating well above the keyboard on iOS Safari, because vh does
    * not shrink when the keyboard opens. The overlay already reserves the inset at the bottom.
    */
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-70,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-76,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-85vh,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-88,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-88vh,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-90vh,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-92,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-92vh {
+  html[data-kb-open='true'] .kb-overlay [class*='kb-sheet-'] {
     max-height: 100%;
   }
 
@@ -715,7 +637,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   /* Give flexible text columns inside wrapping rows a minimum threshold before buttons crowd/overflow */
   .flex-wrap > div.flex-1.min-w-0 {
-    flex-basis: 15rem;
     flex-basis: min(100%, 15rem);
   }
 
@@ -729,17 +650,8 @@ body:has([data-g]) [aria-label='Settings'] {
 
 /* Legacy viewport-unit fallbacks for Chrome 68-107, Safari 12-15.3, Firefox 63-100 without dvh support */
 @supports not (height: 1dvh) {
-  .h-\[92dvh\] {
-    height: 92vh;
-  }
   .h-\[56dvh\] {
     height: 56vh;
-  }
-  .max-h-\[92dvh\] {
-    max-height: 92vh;
-  }
-  .max-h-\[88dvh\] {
-    max-height: 88vh;
   }
   .max-h-\[76dvh\] {
     max-height: 76vh;
@@ -749,14 +661,7 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   /* Keyboard-aware sheets and overlays, same caps in viewport-height units. */
-  .kb-sheet-70 {
-    max-height: calc(70vh - min(var(--kb-inset, 0px), 45vh));
-  }
-  .kb-sheet-76 {
-    max-height: calc(76vh - min(var(--kb-inset, 0px), 45vh));
-  }
-  .kb-sheet-88,
-  .kb-sheet-88vh {
+  .kb-sheet-88 {
     max-height: calc(88vh - min(var(--kb-inset, 0px), 45vh));
   }
   .kb-sheet-90vh {
@@ -766,19 +671,291 @@ body:has([data-g]) [aria-label='Settings'] {
   .kb-sheet-92vh {
     max-height: calc(92vh - min(var(--kb-inset, 0px), 45vh));
   }
-  .kb-h-88vh {
-    height: calc(88vh - min(var(--kb-inset, 0px), 45vh));
-  }
   .kb-h-92 {
     height: calc(92vh - min(var(--kb-inset, 0px), 45vh));
   }
 }
 
+/*
+ * Add animal dialog at phone zoom. At 200% and 400% browser zoom on a 390 wide phone the 90vh
+ * sheet cap leaves the form a 48 px slot between its wrapped header and footer. At narrow or short
+ * viewports the sheet grows to its content and the overlay scrolls the whole dialog as a page body;
+ * container-scoped rules stack wide rows and keep every control's 44 px touch target.
+ */
+@media (max-width: 24rem), (max-height: 34rem) {
+  .aad-ov {
+    align-items: flex-start;
+  }
+
+  .aad-p {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .aad-p .aad-f,
+  .aad-p .aad-f > div,
+  .aad-p .aad-b {
+    flex: none;
+    min-height: 0;
+    overflow-y: visible;
+  }
+}
+
+/* Reports list rows at high zoom: long words wrap only when they do not fit. */
+.rpt-w {
+  overflow-wrap: anywhere;
+}
+
+/* Pedigree stacked tree at high zoom (browser zoom shrinks a 390 px phone to 195 px and 98 px).
+   One readable column per generation; ancestor names and IDs wrap instead of being clipped, and
+   every card button keeps a 44 x 44 px target. The 390 px 100% tree keeps its two-column grid. */
+@media (max-width: 24rem) {
+  .aad-p .aad-h,
+  .aad-p .aad-b,
+  .aad-p .aad-foot {
+    padding: 0.75rem 0.5rem;
+  }
+
+  .aad-p .aad-date {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .aad-p [role='group'][aria-labelledby$='-sex-label'],
+  .aad-p [role='group'][aria-labelledby$='-ownership-label'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aad-p [role='group'][aria-label^='Weight,'] {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .shw {
+    padding: 6px;
+  }
+
+  .shw-r {
+    flex-wrap: wrap;
+  }
+
+  .shw-a {
+    width: 100%;
+  }
+
+  .ped-t .ped-anc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ped-t .ped-name,
+  .ped-t .ped-id {
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+
+  .ped-t .ped-name {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .safe-area-header {
+    flex-wrap: wrap;
+  }
+
+  .safe-area-header > a {
+    white-space: normal;
+    flex: 1 1 0;
+  }
+
+  nav.safe-area-nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  nav.safe-area-nav > button {
+    flex: 33.333%;
+    height: auto;
+  }
+
+  .safe-area-content {
+    padding-bottom: 0;
+  }
+
+  .ass {
+    padding: 0.25rem;
+  }
+
+  .ass > div {
+    flex-wrap: wrap;
+  }
+
+  .ass select {
+    flex: 1 1 100%;
+    padding: 0;
+  }
+
+  .rpt-f > * {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .rpt-b {
+    flex-wrap: wrap;
+    padding: 0.5rem;
+  }
+
+  .rpt-k {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+    padding-inline: 0.25rem;
+  }
+
+  .rpt-p,
+  .rpt-c {
+    padding: 0.5rem;
+  }
+
+  .rpt-p h2,
+  .rpt-p p {
+    overflow-wrap: anywhere;
+  }
+
+  .rpt-x > button {
+    flex: 1 1 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+    padding-inline: 0.35rem;
+  }
+
+  .rpt-g {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .rpt-g select {
+    flex: 1 1 100%;
+  }
+
+  .rpt-s input {
+    padding-left: 1.5rem;
+    padding-right: 0.25rem;
+  }
+
+  .aad-p .aad-h {
+    flex-wrap: wrap;
+  }
+
+  .aad-p input,
+  .aad-p select,
+  .aad-p textarea {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .shw-rc {
+    padding: 0.5rem;
+  }
+
+  .shw-r3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 12rem) {
+  /* The title keeps inline flex: 1 so the 390 px header stays on one row; at 400% zoom it stacks. */
+  .aad-t {
+    flex: 0 0 100% !important;
+  }
+
+  .aad-p .aad-h h3,
+  .aad-p .aad-h p {
+    overflow-wrap: anywhere;
+  }
+
+  .aad-p label {
+    max-width: 100%;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .aad-p summary {
+    padding-inline: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .aad-p button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    flex-wrap: wrap;
+    padding-inline: 0.35rem;
+  }
+
+  .aad-act {
+    width: 100%;
+  }
+
+  .aad-act > button {
+    flex: 1 1 100%;
+  }
+
+  .ped-t,
+  .ped-t .ped-card {
+    padding: 0.25rem;
+  }
+
+  .ped-t .ped-top {
+    flex-wrap: wrap;
+    gap: 0.15rem;
+  }
+
+  .ped-t .ped-rel {
+    flex: 0 0 100%;
+  }
+
+  .ped-t .ped-name {
+    flex: 1 1 100%;
+  }
+
+  .safe-area-header {
+    padding-inline: 0;
+  }
+
+  .safe-area-header > a {
+    flex: 100%;
+  }
+
+  nav.safe-area-nav > button {
+    flex-basis: 50%;
+    font-size: 8px;
+  }
+
+  .ass select {
+    font-size: 10px;
+  }
+
+  .pbtn,
+  .ped-k,
+  .shw-e {
+    overflow-wrap: anywhere;
+    padding: 0;
+  }
+
+  .pbtn {
+    flex-wrap: wrap;
+  }
+
+  .shw-e {
+    display: block;
+  }
+}
+
 /* Reduce GPU compositing & VRAM pressure on older/low-RAM devices and reduced-transparency preferences */
-html.pedigree-low-power [class*='backdrop-blur'],
-html.pedigree-low-power .backdrop-blur-xs,
-html.pedigree-low-power .backdrop-blur-sm,
-html.pedigree-low-power .backdrop-blur-md {
+html.pedigree-low-power [class*='backdrop-blur'] {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
@@ -824,5 +1001,77 @@ html.pedigree-low-power .backdrop-blur-md {
   #workspace-print-stage[data-preserve-accent-ink="true"] * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  /* With the print preview open, print media carries only its sheet: hide the app shell and the
+     modal chrome, and show the preview document at full page width with no frame. */
+  body.print-preview-open #root *:not(.print-preview-dialog):not(.print-preview-dialog *):not(:has(.print-preview-dialog)) {
+    display: none !important;
+  }
+
+  body.print-preview-open #root,
+  body.print-preview-open #root *:has(.print-preview-dialog) {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  body.print-preview-open #root *:has(.print-preview-dialog) {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    overflow: visible !important;
+  }
+
+  body.print-preview-open .print-preview-dialog {
+    position: static !important;
+    display: block !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  body.print-preview-open .print-preview-dialog > div {
+    background: #ffffff !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  body.print-preview-open .print-preview-panel > *:not(.print-preview-stage) {
+    display: none !important;
+  }
+
+  body.print-preview-open .print-preview-stage {
+    display: block !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  body.print-preview-open .print-preview-stage > div {
+    width: auto !important;
+    height: auto !important;
+  }
+
+  body.print-preview-open .print-preview-stage iframe {
+    display: block !important;
+    width: 100% !important;
+    height: 100vh !important;
+    transform: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
   }
 }

@@ -16,7 +16,7 @@ import {
   isSampleSpeciesMemo,
   isSampleTestingId,
   nowEpochMs,
-  PREDEFINED_SPECIES_PRESETS,
+  PREDEFINED_SPECIES_LOWER,
 } from './models';
 
 
@@ -105,10 +105,6 @@ export interface BackupStatusEvaluation {
   lastExportRelative: string;
   latestChangeLabel: string;
 }
-
-const PREDEFINED_SPECIES_LOWER = new Set(
-  PREDEFINED_SPECIES_PRESETS.map((p) => p.name.trim().toLowerCase())
-);
 
 /**
  * Formats an ISO-8601 timestamp into a clean human-readable local date & time string.
@@ -270,7 +266,7 @@ export function hasWorkspaceDataToProtect(snapshot: WorkspaceSnapshot): boolean 
  * to the minute, so without this window the banner reports changes since a backup stamped in the
  * same minute. A real edit made later than the window still counts.
  */
-export const BACKUP_EXPORT_GRACE_MS = 60_000;
+const BACKUP_EXPORT_GRACE_MS = 60_000;
 
 /** Keys that record *when* a row was written, not what it holds. */
 const BOOKKEEPING_KEYS = new Set(['updatedAt', 'createdAt', '_rev']);
@@ -337,7 +333,7 @@ function canonicalize(value: unknown, key: string): unknown {
  * reordered array reads the same. Any real edit — a changed field, a renamed animal, a new photo,
  * a deleted record — changes the canonical text and so the fingerprint.
  */
-export function canonicalBackupContent(snapshot: WorkspaceSnapshot): string {
+function canonicalBackupContent(snapshot: WorkspaceSnapshot): string {
   const collections: Array<[string, Array<{ id?: string }>]> = [
     ['animals', snapshot.animals ?? []],
     ['animalPhotos', snapshot.animalPhotos ?? []],

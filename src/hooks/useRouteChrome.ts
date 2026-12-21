@@ -65,7 +65,7 @@ const HEAD_TAGS: readonly (readonly [string, HeadTagField, keyof RouteHeadMetada
  * deployment base and the route path. Null when the head has no canonical (a dev server, a broken
  * page), because a canonical this code invented would be worse than the one already there.
  */
-export function documentCanonicalHref(
+function documentCanonicalHref(
   route: WorkspaceRoute,
   base: string,
   liveCanonical: string | null
@@ -86,7 +86,7 @@ export function documentCanonicalHref(
  * Rewrites the head tags the page already carries. Json-LD, `<html lang>`, the manifest and the
  * static first-paint copy are never touched, and a missing tag is skipped rather than created.
  */
-export function syncDocumentHead(
+function syncDocumentHead(
   metadata: RouteHeadMetadata,
   canonicalUrl: string | null,
   root: Document = document

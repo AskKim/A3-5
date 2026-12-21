@@ -122,6 +122,18 @@ export function AnimalPhotoGallery({
   const activePhotoSrc = activePhoto
     ? activePhoto.dataUrl || hydratedUrls[activePhoto.id] || activePhoto.thumbnailDataUrl
     : '';
+  const activeSavingsPct = activePhoto
+    ? calculateSavingsPercent(activePhoto.originalBytes, activePhoto.storedBytes)
+    : 0;
+  const activeMetaName = activePhoto?.originalFileName || 'Synced photo metadata';
+
+  // Move the active photo by one step, wrapping around the strip.
+  const nudgePhoto = (step: number) => {
+    const target = photos[(activeIndex + step + photos.length) % photos.length];
+    if (target) setSelectedPhotoId(target.id);
+  };
+  const errorText = (err: unknown, fallback: string) =>
+    err instanceof Error && err.message ? err.message : fallback;
 
   const photosRef = useRef(photos);
   photosRef.current = photos;
@@ -300,12 +312,10 @@ export function AnimalPhotoGallery({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') {
         e.preventDefault();
-        const next = photos[(activeIndex + 1) % photos.length];
-        if (next) setSelectedPhotoId(next.id);
+        nudgePhoto(1);
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        const prev = photos[(activeIndex - 1 + photos.length) % photos.length];
-        if (prev) setSelectedPhotoId(prev.id);
+        nudgePhoto(-1);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -352,6 +362,7 @@ export function AnimalPhotoGallery({
         setIsOptimizing(true);
         const optimizedBatch: OptimizedImagePayload[] = [];
         const failedNames: string[] = [];
+        const failedReasons: string[] = [];
 
         try {
           for (let i = 0; i < files.length; i++) {
@@ -359,9 +370,14 @@ export function AnimalPhotoGallery({
             try {
               const result = await getImageOptimizerPort().optimizeImageFile(files[i], preset.id);
               optimizedBatch.push(result);
-            } catch {
-              // Recorded in failedNames list shown in gallery upload error.
-              failedNames.push(files[i].name);
+            } catch (err) {
+              const reason = err instanceof Error ? err.message : '';
+              // A pixel-limit refusal already names the dimension problem; everything else is a decode failure.
+              if (reason.includes('safe pixel resolution')) {
+                failedReasons.push(reason);
+              } else {
+                failedNames.push(files[i].name);
+              }
             }
           }
 
@@ -373,17 +389,16 @@ export function AnimalPhotoGallery({
               }
             } catch (err) {
               // The store has already reported the failure; keep the plain message at the control.
-              setUploadError(
-                err instanceof Error && err.message
-                  ? err.message
-                  : 'Could not save the photos. Try again.'
-              );
+              setUploadError(errorText(err, 'Could not save the photos. Try again.'));
               return;
             }
           }
-          if (failedNames.length > 0) {
+          if (failedReasons.length > 0 || failedNames.length > 0) {
             setUploadError(
-              `Could not decode ${failedNames.length} file(s): ${failedNames.slice(0, 3).join(', ')}. Try exporting HEIC/RAW images as JPG or PNG.`
+              failedReasons.slice(0, 3).join(' ') +
+                (failedNames.length > 0
+                  ? `${failedReasons.length > 0 ? ' ' : ''}Could not decode ${failedNames.length} file(s): ${failedNames.slice(0, 3).join(', ')}. Try exporting HEIC/RAW images as JPG or PNG.`
+                  : '')
             );
           }
         } finally {
@@ -395,11 +410,7 @@ export function AnimalPhotoGallery({
       // Shown beside the photo controls; the animal page stays open for another try.
       setIsOptimizing(false);
       setOptimizeStatus('');
-      setUploadError(
-        err instanceof Error && err.message
-          ? err.message
-          : 'Could not add the photos. Try again.'
-      );
+      setUploadError(errorText(err, 'Could not add the photos. Try again.'));
     }
   };
 
@@ -546,7 +557,7 @@ export function AnimalPhotoGallery({
               <div className="text-xs font-medium text-[var(--workspace-ink)]">
                 Add 1 or multiple photos for {animal.name}
               </div>
-              <div className="text-[11px] text-[var(--workspace-muted)] truncate">
+              <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
                 Drop images or tap to browse · Resized &amp; compressed ({preset.typicalSizeHint})
               </div>
             </div>
@@ -576,7 +587,7 @@ export function AnimalPhotoGallery({
                   <div className="w-full py-10 px-4 flex flex-col items-center justify-center text-center gap-1.5 text-xs text-white/85">
                     <Camera className="w-6 h-6 text-white/70" aria-hidden="true" />
                     <div className="font-medium">
-                      {activePhoto.originalFileName || 'Synced photo metadata'}
+                      {activeMetaName}
                     </div>
                     <p className="text-[11px] text-white/65 max-w-xs">
                       Photo metadata synced. Restore a Photos-Only or Complete .ZIP backup to view this image.
@@ -626,10 +637,7 @@ export function AnimalPhotoGallery({
                   <>
                     <button
                       type="button"
-                      onClick={() => {
-                        const prev = photos[(activeIndex - 1 + photos.length) % photos.length];
-                        if (prev) setSelectedPhotoId(prev.id);
-                      }}
+                      onClick={() => nudgePhoto(-1)}
                       aria-label="Previous photo"
                       className="absolute left-2.5 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center"
                     >
@@ -637,10 +645,7 @@ export function AnimalPhotoGallery({
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        const next = photos[(activeIndex + 1) % photos.length];
-                        if (next) setSelectedPhotoId(next.id);
-                      }}
+                      onClick={() => nudgePhoto(1)}
                       aria-label="Next photo"
                       className="absolute right-2.5 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center"
                     >
@@ -680,12 +685,7 @@ export function AnimalPhotoGallery({
                   <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                     {activePhoto.width > 0 ? `${activePhoto.width}×${activePhoto.height} · ` : ''}
                     {formatByteSizePure(activePhoto.storedBytes)}
-                    {calculateSavingsPercent(activePhoto.originalBytes, activePhoto.storedBytes) > 0
-                      ? ` (-${calculateSavingsPercent(
-                          activePhoto.originalBytes,
-                          activePhoto.storedBytes
-                        )}%)`
-                      : ''}
+                    {activeSavingsPct > 0 ? ` (-${activeSavingsPct}%)` : ''}
                   </span>
 
                   {confirmDeleteId === activePhoto.id ? (
@@ -874,7 +874,7 @@ export function AnimalPhotoGallery({
                 <div className="p-8 rounded-xl bg-black/50 border border-white/15 text-center text-white/85 text-xs space-y-1.5">
                   <Camera className="w-7 h-7 mx-auto text-white/70" aria-hidden="true" />
                   <div className="font-medium">
-                    {activePhoto.originalFileName || 'Synced photo metadata'}
+                    {activeMetaName}
                   </div>
                   <div className="text-[11px] text-white/65">
                     Restore a Photos-Only or Complete .ZIP backup to view this image.

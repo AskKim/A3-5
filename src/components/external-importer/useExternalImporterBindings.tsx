@@ -55,6 +55,7 @@ import {
   isSameSpecies,
   PREDEFINED_SPECIES_PRESETS,
   todayDateIso,
+  WorkspaceSnapshot,
 } from '../../domain/models';
 import {
   getImageOptimizerPort,
@@ -125,7 +126,7 @@ export function describeExternalImportFailure(
     case 'stage':
       return `Could not read ${named} from this device. Pick the file again, or copy it to this device first.`;
     case 'parse':
-      return `Could not read ${named} as a spreadsheet. Open it in a spreadsheet app to check it saves as CSV, then try again.`;
+      return `Could not read ${named} as a spreadsheet: no readable table or JSON pedigree was found. Open it in a spreadsheet app to check it saves as CSV, then try again.`;
     case 'template':
       return 'Could not save the starter spreadsheet to this device. Try the download again.';
     default:
@@ -138,6 +139,7 @@ export interface ExternalImportReceipt {
   platformName: string;
   fileRows: number;
   rowsRead: number;
+  rowsRefused: number;
   rowsAdded: number;
   rowsMatched: number;
   rowsSkipped: number;
@@ -152,7 +154,7 @@ function animalTablesReadByRow(preview: PlatformImportPreview) {
 }
 
 /** Every data row in the file's animal table; falls back to the animal count when rows are not counted. */
-export function countImportFileRows(preview: PlatformImportPreview): number {
+function countImportFileRows(preview: PlatformImportPreview): number {
   const tables = animalTablesReadByRow(preview);
   return tables.length > 0
     ? tables.reduce((total, table) => total + table.rowCount, 0)
@@ -160,7 +162,7 @@ export function countImportFileRows(preview: PlatformImportPreview): number {
 }
 
 /** Animal rows the reader took from the file. */
-export function countImportRowsRead(preview: PlatformImportPreview): number {
+function countImportRowsRead(preview: PlatformImportPreview): number {
   const tables = animalTablesReadByRow(preview);
   return tables.length > 0
     ? tables.reduce((total, table) => total + (table.animalsRead ?? 0), 0)
@@ -168,7 +170,7 @@ export function countImportRowsRead(preview: PlatformImportPreview): number {
 }
 
 /** Rows in a table that named no animal and were left behind by the reader, not date-window rows. */
-export function countSkippedImportRows(preview: PlatformImportPreview): number {
+function countSkippedImportRows(preview: PlatformImportPreview): number {
   return Math.max(
     0,
     countImportFileRows(preview) -
@@ -201,6 +203,22 @@ export function describeImportLeftOutRows(
 }
 
 export type ExternalImporterBindings = ReturnType<typeof useExternalImporterBindings>;
+/**
+ * Builds the starter spreadsheet, downloads it and returns the notice sentence. Sections 2A and 2B
+ * call this one path, so the file and its notice stay the same in both places.
+ */
+export async function downloadStarterCsvTemplateFile(
+  fallbackSpecies: string,
+  activeSpeciesName: string,
+  snapshot: WorkspaceSnapshot
+): Promise<string> {
+  const targetSpecies =
+    fallbackSpecies.trim() || activeSpeciesName || snapshot.settings.defaultSpecies || 'Rabbit';
+  const template = buildStarterCsvTemplate(targetSpecies, snapshot.speciesProfiles);
+  await downloadTextFile(template.filename, template.content, 'text/csv;charset=utf-8');
+  return `Downloaded ${template.filename} with standard columns (${template.headers.slice(0, 11).join(', ')}) and 3 linked sample rows. Fill it out in Excel or Google Sheets, then upload it using Universal Pedigree / Spreadsheets.`;
+}
+
 export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   const {
     snapshot,
@@ -726,12 +744,8 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setParseError(null);
     setTemplateNotice(null);
     try {
-      const targetSpecies =
-        fallbackSpecies.trim() || activeSpeciesName || snapshot.settings.defaultSpecies || 'Rabbit';
-      const template = buildStarterCsvTemplate(targetSpecies, snapshot.speciesProfiles);
-      await downloadTextFile(template.filename, template.content, 'text/csv;charset=utf-8');
       setTemplateNotice(
-        `Downloaded ${template.filename} with standard columns (${template.headers.slice(0, 11).join(', ')}) and 3 linked sample rows. Fill it out in Excel or Google Sheets, then upload it using Universal Pedigree / Spreadsheets.`
+        await downloadStarterCsvTemplateFile(fallbackSpecies, activeSpeciesName, snapshot)
       );
     } catch (err: unknown) {
       // The template notice under the staging controls carries the failure to the owner.
@@ -803,6 +817,10 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         platformName: applied?.platformName?.trim() || preview.platformName,
         fileRows: countImportFileRows(preview),
         rowsRead: countImportRowsRead(preview),
+        rowsRefused: preview.diagnostics.reduce(
+          (total, table) => total + (table.refusedRowCount ?? 0),
+          0
+        ),
         rowsAdded:
           applied?.animalCount ??
           Math.max(0, preview.animals.length - preview.matchedExistingAnimalsCount),

@@ -7,7 +7,8 @@
  * back to the store, and cancelling must not.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import fs from 'node:fs';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorModal } from '../AnimalEditorModal';
 import { makeCompactSampleSnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
@@ -45,6 +46,19 @@ afterEach(() => {
 });
 
 describe('AnimalEditorModal', () => {
+  it('gives a screen reader one Breed combobox and no separate options toggle on Add Rabbit', () => {
+    renderEditor(null);
+    const dialog = screen.getByRole('dialog');
+    const breed = within(dialog).getByRole('combobox', { name: 'Breed' });
+
+    expect(within(dialog).getAllByRole('combobox', { name: 'Breed' })).toHaveLength(1);
+    expect(within(dialog).queryByRole('button', { name: /Breed options/ })).toBeNull();
+    expect(within(dialog).queryByRole('button', { name: /Variety \/ Color options/ })).toBeNull();
+    expect(breed.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.focus(breed);
+    expect(breed.getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('requires a name and saves an edited animal draft', async () => {
     expect(subject).toBeDefined();
     const { onSave } = renderEditor();
@@ -120,6 +134,8 @@ describe('AnimalEditorModal', () => {
     fireEvent.scroll(body);
     expect(screen.getByText('More below')).toBeTruthy();
     expect(screen.queryByText('More above')).toBeNull();
+    // The cue sits in flow, never over the form controls it announces.
+    expect(document.querySelector('[data-dialog-scroll-cue="bottom"]')?.className).not.toContain('absolute');
 
     scrollTop = 680;
     fireEvent.scroll(body);
@@ -157,6 +173,48 @@ describe('AnimalEditorModal', () => {
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave.mock.calls[0][0].name).toBe('New Kit');
+  });
+
+  it('gives the Add Rabbit form a page-body scroll container at high zoom', () => {
+    renderEditor(null);
+    const dialog = screen.getByRole('dialog');
+    const panel = dialog.firstElementChild as HTMLElement | null;
+    const form = panel?.querySelector('form');
+    const footer = panel?.querySelector<HTMLElement>('[data-dialog-footer]');
+
+    // The overlay scrolls the whole sheet as a page body when the viewport is narrow or short
+    // (browser zoom), so the form is never squeezed into a tiny inner scroll slot.
+    expect(dialog.className).toContain('aad-ov');
+    expect(panel?.className).toContain('aad-p');
+    expect(form?.className).toContain('aad-f');
+    expect(form?.querySelector('.aad-b')).not.toBeNull();
+    expect(footer?.className).toContain('aad-foot');
+
+    // Every control stays inside the one dialog container, and the footer follows the form body.
+    for (const control of [
+      screen.getByRole('button', { name: 'Buck' }),
+      screen.getByLabelText('Birth month'),
+      screen.getByLabelText('Weight unit'),
+      screen.getByLabelText('Sire (Buck)'),
+      screen.getByLabelText('Memo Pad'),
+      screen.getByRole('button', { name: '+ Select Photo(s)' }),
+      screen.getByRole('button', { name: 'Cancel' }),
+      screen.getByRole('button', { name: `Save ${speciesProfile.name}` }),
+    ]) {
+      expect(panel?.contains(control)).toBe(true);
+    }
+    expect(form?.contains(footer ?? null)).toBe(true);
+
+    // The stylesheet carries the container-only rules the render relies on.
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toContain('.aad-ov');
+    expect(css).toContain('.aad-p');
+    expect(css).toContain('max-height: none');
+    expect(css).toContain('overflow: visible');
+    expect(css).toContain('align-items: flex-start');
+    expect(css).toContain('grid-template-columns: minmax(0, 1fr)');
+    expect(css).toContain('.aad-date');
+    expect(css).toContain('.aad-act');
   });
 
   it('opens the add form with focus on Animal Name, not Close modal', async () => {

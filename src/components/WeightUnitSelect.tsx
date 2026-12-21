@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The shared weight field: a number box with a unit drop-down beside it,
- * thumb-sized targets and a gloved-thumb gap, used by Bench, Quick Add, the Care Journal and the
- * animal editor.
+ * thumb-sized targets and a gloved-thumb gap, used everywhere a keeper types a weight.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * One weight field reads the single unit list from `@domain/models` (`WEIGHT_UNIT_OPTIONS`) and
@@ -18,11 +17,23 @@ import { WEIGHT_UNIT_OPTIONS, type WeightUnit } from '../domain/models';
 import { convertWeightInputUnit } from '../domain/models/weightInput';
 
 /** Group label for a weight box and its unit control: "Weight, 4.5 pounds". */
-export function weightFieldGroupLabel(input: string, unit: WeightUnit): string {
+function weightFieldGroupLabel(input: string, unit: WeightUnit): string {
   const spoken =
     unit === 'lbs' ? 'pounds' : unit === 'kg' ? 'kilograms' : unit === 'grams' ? 'grams' : 'pounds and ounces';
   return `Weight, ${input.trim() || '0'} ${spoken}`;
 }
+
+const UNIT_CHOICE_LABEL: Record<WeightUnit, string> = {
+  lbs_oz: 'lb/oz',
+  lbs_oz_hash: 'lb#oz',
+  lbs: 'lb',
+  kg: 'kg',
+  grams: 'g',
+};
+
+/** Small inline chevron: the native select arrow is removed at 200% phone width so the unit word fits. */
+const SELECT_CHEVRON =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a8a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")";
 
 export interface WeightFieldProps {
   id: string;
@@ -34,6 +45,7 @@ export interface WeightFieldProps {
   inputRef?: Ref<HTMLInputElement> | undefined;
   ariaInvalid?: boolean | undefined;
   ariaDescribedBy?: string | undefined;
+  ariaLabel?: string | undefined;
 }
 
 export function WeightField({
@@ -46,6 +58,7 @@ export function WeightField({
   inputRef,
   ariaInvalid,
   ariaDescribedBy,
+  ariaLabel = 'Weight',
 }: WeightFieldProps) {
   return (
     <div
@@ -58,13 +71,13 @@ export function WeightField({
         id={id}
         type="text"
         inputMode="text"
-        aria-label="Weight"
+        aria-label={ariaLabel}
         aria-invalid={ariaInvalid ? true : undefined}
         aria-describedby={ariaDescribedBy}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onValueChange(e.target.value)}
-        className="flex-1 min-w-[44px] min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+        className="flex-1 min-w-[44px] min-h-[48px] px-1 sm:px-2.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs sm:text-sm font-mono tabular-nums"
       />
       <select
         id={`${id}-unit`}
@@ -75,11 +88,17 @@ export function WeightField({
           onValueChange(convertWeightInputUnit(value, unit, nextUnit));
           onUnitChange(nextUnit);
         }}
-        className="min-h-[48px] min-w-[44px] max-w-[48%] shrink-0 px-2.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
+        className="min-h-[48px] min-w-[44px] shrink-0 appearance-none pl-1 pr-3.5 sm:pl-2 sm:pr-5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[11px] sm:text-sm font-medium"
+        style={{
+          backgroundImage: SELECT_CHEVRON,
+          backgroundRepeat: 'no-repeat',
+          backgroundPosition: 'right 3px center',
+          backgroundSize: '9px 5px',
+        }}
       >
         {WEIGHT_UNIT_OPTIONS.map((option) => (
           <option key={option.value} value={option.value} aria-label={option.label}>
-            {option.shortLabel}
+            {UNIT_CHOICE_LABEL[option.value]}
           </option>
         ))}
       </select>

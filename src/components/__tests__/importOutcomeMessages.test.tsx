@@ -217,10 +217,10 @@ describe('a failed import step speaks in the app’s words', () => {
     expect(sentence).not.toMatch(/NotReadableError|requested file/);
   });
 
-  it('replaces a worker unpack error with a spreadsheet sentence', () => {
+  it('names what it could not find when the reader fails to parse a file', () => {
     const sentence = describeExternalImportFailure('parse', 'herd.zip', new Error('Invalid zip data'));
     expect(sentence).toBe(
-      'Could not read "herd.zip" as a spreadsheet. Open it in a spreadsheet app to check it saves as CSV, then try again.'
+      'Could not read "herd.zip" as a spreadsheet: no readable table or JSON pedigree was found. Open it in a spreadsheet app to check it saves as CSV, then try again.'
     );
   });
 

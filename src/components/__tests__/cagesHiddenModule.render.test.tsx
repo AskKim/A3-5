@@ -320,7 +320,7 @@ describe('HIDE-CAGES-1: cage fields on the animal profile and editor while hidde
       />
     );
 
-    const search = screen.getByPlaceholderText('Name, ID, breed…') as HTMLInputElement;
+    const search = screen.getByPlaceholderText('Name, ID, reg, breed…') as HTMLInputElement;
     expect(search.getAttribute('aria-label')).not.toMatch(/cage/i);
     expect(document.body.textContent).not.toMatch(/Hutch R-07|Hutch R-08/);
     // A stored cage value stays searchable only when the module is on; hidden must not match it.

@@ -258,7 +258,7 @@ export function normalizeDefaultPedigreeGenerations(
  */
 export type SpeciesHerdViewMode = 'together' | 'by-breed';
 
-export const DEFAULT_SPECIES_HERD_VIEW: SpeciesHerdViewMode = 'together';
+const DEFAULT_SPECIES_HERD_VIEW: SpeciesHerdViewMode = 'together';
 
 /** Keeps only known modes and trims the species names, dropping empty or duplicate keys. */
 export function normalizeSpeciesHerdView(raw: unknown): Record<string, SpeciesHerdViewMode> {
@@ -499,7 +499,7 @@ export interface SpeciesCrossbreedSettings {
   pedigreeDepth: number;
 }
 
-export const DEFAULT_CROSSBREED_SETTINGS: SpeciesCrossbreedSettings = {
+const DEFAULT_CROSSBREED_SETTINGS: SpeciesCrossbreedSettings = {
   naming: 'cross-name',
   muttBreed: '',
   autoPromote: true,
@@ -575,8 +575,6 @@ export function normalizeEarNumberUniqueness(raw: unknown): EarNumberUniquenessL
 }
 
 /** Default for the species option that creates a record for each stillborn young. */
-export const DEFAULT_RECORD_STILLBORN_OFFSPRING = false;
-
 /** Reads a stored opt-in, falling back to off; older profiles and new species start off. */
 export function normalizeRecordStillbornOffspring(raw: unknown): boolean {
   return raw === true || raw === 1 || raw === '1';

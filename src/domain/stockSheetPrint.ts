@@ -16,25 +16,25 @@
  */
 
 import { escapeSafeHtml, slugifySegment } from '@engine/primitives';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
+import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import { formatReadableDate, todayDateIso, type Animal } from './models';
 import type { CalendarImportSettings } from './calendarImportSettings';
 import { computePrintPageBox } from './printPageBox';
 
 /** The app name in the footer, so a page found later can be dated and traced. */
-export const STOCK_SHEET_APP_NAME = 'The Free Pedigree Project';
+const STOCK_SHEET_APP_NAME = 'The Free Pedigree Project';
 
 /** The page margin in millimetres; the same 10 mm the task list and blank pedigree use. */
-export const STOCK_SHEET_MARGIN_MM = 10;
+const STOCK_SHEET_MARGIN_MM = 10;
 
 /** The sheet width the print stylesheet locks; the modal reads it from `workspace-print-sheet`. */
-export const STOCK_SHEET_WIDTH_PX = 740;
+const STOCK_SHEET_WIDTH_PX = 740;
 
 /** One sheet holds twelve animals. A thirteenth animal starts a second sheet, and this sheet stops. */
 export const STOCK_SHEET_ANIMALS_PER_SHEET = 12;
 
 /** The show-class blank is about twelve characters wide, as a light dotted rule. */
-export const STOCK_SHEET_SHOW_CLASS_CHARS = 12;
+const STOCK_SHEET_SHOW_CLASS_CHARS = 12;
 
 /**
  * The fields a line shows, in order — the one place a later "choose which fields show" option edits.
@@ -127,13 +127,13 @@ export function buildStockSheetRows(
 }
 
 /** Estimated sheet height before the modal measures it; used by the one-page test. */
-export function estimateStockSheetHeightPx(rowCount: number): number {
+function estimateStockSheetHeightPx(rowCount: number): number {
   const rows = Math.max(1, Math.floor(rowCount));
   return 96 + 22 + rows * 64 + 30;
 }
 
 /** File name for the printed sheet, e.g. `meadowbrook-rabbitry-rabbit-stock-sheet-2026-12-14.htm`. */
-export function buildStockSheetFileName(
+function buildStockSheetFileName(
   workspaceName: string | undefined,
   speciesName: string,
   printedOnIso: string
@@ -207,15 +207,16 @@ export function buildStockSheetPrintHtml(input: StockSheetPrintInput): StockShee
   .empty-note { font-size: 12px; padding: 8px 0; border-bottom: 0; }
   .sheet-footer { border-top: 1px solid #000000; margin-top: 12px; padding-top: 4px; font-size: 9.5px; }
 `,
-    metaTags: [
-      '<meta name="color-scheme" content="light only" />',
-      '<meta name="workspace-page-orientation" content="portrait" />',
-      '<meta name="workspace-print-fit" content="one-page" />',
-      `<meta name="workspace-print-box" content="${Math.floor(pageBox.widthPx)}x${Math.floor(
-        pageBox.heightPx
-      )}" />`,
-      `<meta name="workspace-print-sheet" content="${STOCK_SHEET_WIDTH_PX}" />`,
-    ],
+    metaTags: defaultHtmlMetaTags({
+      orientation: 'portrait',
+      extra: [
+        '<meta name="workspace-print-fit" content="one-page" />',
+        `<meta name="workspace-print-box" content="${Math.floor(pageBox.widthPx)}x${Math.floor(
+          pageBox.heightPx
+        )}" />`,
+        `<meta name="workspace-print-sheet" content="${STOCK_SHEET_WIDTH_PX}" />`,
+      ],
+    }),
     body: `<div class="pedigree-frame stock-sheet">
     <header class="sheet-header">
       <div>

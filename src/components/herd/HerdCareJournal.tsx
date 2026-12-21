@@ -12,7 +12,7 @@
  */
 import type React from 'react';
 import { useEffect, useState } from 'react';
-import { Award, HeartPulse, Loader2, Plus, Trash2, TrendingUp } from 'lucide-react';
+import { Award, Edit3, HeartPulse, Loader2, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { Animal, CareLog, CareLogType, UltrasoundResult, WeightUnit } from '../../domain/models';
 import { formatLegCount } from '../../domain/showResults';
@@ -42,6 +42,8 @@ import {
   OLD_BODY_CONDITION_NOTE,
   resolveBodyConditionScale,
 } from '../../domain/bodyConditionScale';
+
+const CARE_FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
 
 export type ShowLegRecordResult =
   | { ok: true; legCount: number }
@@ -81,6 +83,8 @@ export interface HerdCareJournalProps {
   setLogBodyConditionScore: React.Dispatch<React.SetStateAction<string>>;
   logFamachaScore: string;
   setLogFamachaScore: React.Dispatch<React.SetStateAction<string>>;
+  editingCareLogId?: string | null;
+  onEditCareLog?: (log: CareLog) => void;
   logFecalEggCount: string;
   setLogFecalEggCount: React.Dispatch<React.SetStateAction<string>>;
   logUltrasoundResult: UltrasoundResult;
@@ -130,6 +134,8 @@ export function HerdCareJournal({
   setLogBodyConditionScore,
   logFamachaScore,
   setLogFamachaScore,
+  editingCareLogId = null,
+  onEditCareLog,
   logFecalEggCount,
   setLogFecalEggCount,
   logUltrasoundResult,
@@ -222,6 +228,7 @@ export function HerdCareJournal({
             onClick={() => {
               setWeightRefusal(false);
               setDateRefusal(null);
+              if (showLogForm || editingCareLogId) resetLogFields();
               setShowLogForm((v) => !v);
             }}
             className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
@@ -256,55 +263,64 @@ export function HerdCareJournal({
             }
             void submitCareLog(event);
           }}
-          className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
+          className="p-1 sm:p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
         >
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <select
-              aria-label="Care or weight log entry type"
-              value={logType}
-              onChange={(e) => setLogType(e.target.value as CareLogType)}
-              className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
-            >
-              {careLogTypes.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-            {/* A weight or care note cannot predate the animal: the browser blocks a date before
-                birth instead of storing a weigh-in the growth chart can never place. It cannot be
-                in the future either, because the form records what already happened. */}
-            <input
-              type="date"
-              aria-label="Entry date"
-              min={activeAnimal.birthDateIso || undefined}
-              max={todayDateIso()}
-              value={logDateIso}
-              onChange={(e) => {
-                setDateRefusal(null);
-                setLogDateIso(e.target.value);
-              }}
-              className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
-            />
-            <WeightField
-              id="care-log-weight"
-              value={logWeightInput}
-              unit={activeWeightUnit}
-              onValueChange={(value) => {
-                setWeightRefusal(false);
-                setLogWeightInput(value);
-              }}
-              onUnitChange={(nextUnit) => {
-                setFallbackWeightUnit(nextUnit);
-                setLogWeightUnit?.(nextUnit);
-                setWeightRefusal(false);
-              }}
-              placeholder={activeWeightMeta.placeholder}
-              ariaInvalid={weightRefusal || Boolean(weightInputError)}
-              ariaDescribedBy={
-                weightRefusal || weightInputError ? 'care-log-weight-error' : undefined
-              }
-            />
+            <label className={CARE_FIELD_LABEL_CLASS}>
+              Care or weight log entry type
+              <select
+                value={logType}
+                onChange={(e) => setLogType(e.target.value as CareLogType)}
+                className="block w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+              >
+                {careLogTypes.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={CARE_FIELD_LABEL_CLASS}>
+              Entry date
+              {/* A weight or care note cannot predate the animal: the browser blocks a date before
+                  birth instead of storing a weigh-in the growth chart can never place. It cannot be
+                  in the future either, because the form records what already happened. */}
+              <input
+                type="date"
+                min={activeAnimal.birthDateIso || undefined}
+                max={todayDateIso()}
+                value={logDateIso}
+                onChange={(e) => {
+                  setDateRefusal(null);
+                  setLogDateIso(e.target.value);
+                }}
+                className="block w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
+              />
+            </label>
+            <div>
+              <label htmlFor="care-log-weight" className={CARE_FIELD_LABEL_CLASS}>
+                Weight
+              </label>
+              <WeightField
+                id="care-log-weight"
+                value={logWeightInput}
+                unit={activeWeightUnit}
+                onValueChange={(value) => {
+                  setWeightRefusal(false);
+                  setLogWeightInput(value);
+                }}
+                onUnitChange={(nextUnit) => {
+                  setFallbackWeightUnit(nextUnit);
+                  setLogWeightUnit?.(nextUnit);
+                  setWeightRefusal(false);
+                }}
+                placeholder={activeWeightMeta.placeholder}
+                ariaInvalid={weightRefusal || Boolean(weightInputError)}
+                ariaDescribedBy={
+                  weightRefusal || weightInputError ? 'care-log-weight-error' : undefined
+                }
+              />
+            </div>
           </div>
           {(() => {
             // One line under the weight box: the refusal when the save was held back, or the plain
@@ -333,15 +349,17 @@ export function HerdCareJournal({
             );
           })()}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input
-              type="text"
-              aria-label="Short summary"
-              placeholder="Short summary (e.g. 12-week weight check)"
-              value={logTitle}
-              onChange={(e) => setLogTitle(e.target.value)}
-              className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
-            />
-            {showsEnabled && (
+            <label className={CARE_FIELD_LABEL_CLASS}>
+              Short summary
+              <input
+                type="text"
+                placeholder="Short summary (e.g. 12-week weight check)"
+                value={logTitle}
+                onChange={(e) => setLogTitle(e.target.value)}
+                className="block w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+              />
+            </label>
+            {showsEnabled && !editingCareLogId && (
               <div className="flex flex-wrap items-center gap-2 px-2">
                 <button
                   type="button"
@@ -374,17 +392,19 @@ export function HerdCareJournal({
               </div>
             )}
           </div>
-          {showsEnabled && (
+          {showsEnabled && !editingCareLogId && (
             <ActionNotice notice={showLegNotice.notice} onDismiss={showLegNotice.dismiss} />
           )}
-          <input
-            type="text"
-            aria-label="Optional notes"
-            placeholder="Optional notes"
-            value={logNotes}
-            onChange={(e) => setLogNotes(e.target.value)}
-            className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
-          />
+          <label className={CARE_FIELD_LABEL_CLASS}>
+            Optional notes
+            <input
+              type="text"
+              placeholder="Optional notes"
+              value={logNotes}
+              onChange={(e) => setLogNotes(e.target.value)}
+              className="block w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+            />
+          </label>
 
           {logType === 'Health / Vet' && (
             <div className="p-3 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2">
@@ -649,14 +669,29 @@ export function HerdCareJournal({
                     </button>
                   </div>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => setPendingDeleteLogId(log.id)}
-                    aria-label={`Delete ${log.type} entry from ${formatReadableDate(log.dateIso)}`}
-                    className="min-h-[34px] min-w-[34px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    {onEditCareLog && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPendingDeleteLogId(null);
+                          onEditCareLog(log);
+                        }}
+                        aria-label={`Edit ${log.type} entry from ${formatReadableDate(log.dateIso)}`}
+                        className="min-h-[34px] min-w-[34px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setPendingDeleteLogId(log.id)}
+                      aria-label={`Delete ${log.type} entry from ${formatReadableDate(log.dateIso)}`}
+                      className="min-h-[34px] min-w-[34px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 )}
               </div>
             );
