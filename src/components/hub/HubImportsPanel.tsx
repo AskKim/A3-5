@@ -205,6 +205,7 @@ export function HubImportsPanel({
   // only on a change keeps a section switch from stealing focus.
   const [ownExportStaged, setOwnExportStaged] = useState(false);
   const [showAllDroppedAnimals, setShowAllDroppedAnimals] = useState(false);
+  const [showAllMatchedPhotos, setShowAllMatchedPhotos] = useState(false);
   const [starterTemplateNotice, setStarterTemplateNotice] = useState<string | null>(null);
   const [starterTemplateError, setStarterTemplateError] = useState<string | null>(null);
 
@@ -258,8 +259,15 @@ export function HubImportsPanel({
   );
   const droppedPreview = droppedAnimalNames.slice(0, 3);
   const droppedRestCount = droppedAnimalNames.length - droppedPreview.length;
+
+  const matchedPhotoNames =
+    pendingRestoreInspection?.inspection.mergeImpact?.matchedPhotoNames ?? [];
+  const matchedPhotoPreview = matchedPhotoNames.slice(0, 3);
+  const matchedPhotoRestCount = matchedPhotoNames.length - matchedPhotoPreview.length;
+
   useEffect(() => {
     setShowAllDroppedAnimals(false);
+    setShowAllMatchedPhotos(false);
   }, [pendingRestoreInspection]);
 
   return (
@@ -845,9 +853,28 @@ export function HubImportsPanel({
                     {pendingRestoreInspection.inspection.mergeImpact.existingAnimalsMatched}{' '}
                     existing animals and{' '}
                     {pendingRestoreInspection.inspection.mergeImpact.existingPhotosMatched}{' '}
-                    photo(s). A matched record is replaced only when the file copy is newer;
+                    photo(s){matchedPhotoNames.length > 0 && !showAllMatchedPhotos
+                      ? `: ${matchedPhotoPreview.join(', ')}${matchedPhotoRestCount > 0 ? `, and ${matchedPhotoRestCount} more` : ''}`
+                      : ''}. A matched record is replaced only when the file copy is newer;
                     otherwise the copy already here stays.
                   </p>
+                  {matchedPhotoRestCount > 0 && (
+                    <button
+                      type="button"
+                      aria-expanded={showAllMatchedPhotos}
+                      onClick={() => setShowAllMatchedPhotos((shown) => !shown)}
+                      className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold"
+                    >
+                      {showAllMatchedPhotos
+                        ? 'Show fewer names'
+                        : `Show all ${matchedPhotoNames.length} names`}
+                    </button>
+                  )}
+                  {showAllMatchedPhotos && matchedPhotoNames.length > 0 && (
+                    <p className="text-[var(--workspace-muted)] break-words">
+                      {matchedPhotoNames.join(', ')}.
+                    </p>
+                  )}
                 </div>
               )}
 

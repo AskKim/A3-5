@@ -100,6 +100,7 @@ describe('archiveInspector — the photos-only archive', () => {
       existingAnimalsMatched: 0,
       newPhotosToAdd: 2,
       existingPhotosMatched: 1,
+      matchedPhotoNames: ['a.jpg'],
     });
     expect(inspection.healthIssueCount).toBe(0);
   });
@@ -181,6 +182,7 @@ describe('archiveInspector — the full snapshot', () => {
       existingAnimalsMatched: 1,
       newPhotosToAdd: 1,
       existingPhotosMatched: 1,
+      matchedPhotoNames: ['a.jpg'],
     });
   });
 

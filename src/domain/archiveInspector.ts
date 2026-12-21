@@ -82,6 +82,8 @@ export interface PreRestoreArchiveInspection {
     existingAnimalsMatched: number;
     newPhotosToAdd: number;
     existingPhotosMatched: number;
+    /** File names of the incoming photos that already exist in the current workspace. */
+    matchedPhotoNames?: string[];
   } | null;
 }
 
@@ -217,11 +219,17 @@ export function inspectSnapshotBeforeRestorePure(
       droppedAnimals,
     };
 
+    const currentPhotoIdSet = new Set((current.animalPhotos ?? []).map((p) => p.id));
+    const matchedPhotoNames = photos
+      .filter((p) => currentPhotoIdSet.has(p.id))
+      .map((p) => p.originalFileName || p.id);
+
     mergeImpact = {
       newAnimalsToAdd: animalImpact.newIncomingCount,
       existingAnimalsMatched: animalImpact.matchedExistingCount,
       newPhotosToAdd: photoImpact.newIncomingCount,
       existingPhotosMatched: photoImpact.matchedExistingCount,
+      matchedPhotoNames,
     };
   }
 
@@ -319,6 +327,11 @@ export function inspectParsedArchiveBeforeRestorePure(
     }
   }
 
+  const currentPhotoIdSet = new Set((current?.animalPhotos ?? []).map((p) => p.id));
+  const matchedPhotoNames = photos
+    .filter((p) => currentPhotoIdSet.has(p.id))
+    .map((p) => p.originalFileName || p.id);
+
   return {
     fileName: options?.fileName || 'photos.zip',
     sourceFormat: 'zip',
@@ -356,6 +369,7 @@ export function inspectParsedArchiveBeforeRestorePure(
           existingAnimalsMatched: 0,
           newPhotosToAdd: photoImpact.newIncomingCount,
           existingPhotosMatched: photoImpact.matchedExistingCount,
+          matchedPhotoNames,
         }
       : null,
   };
