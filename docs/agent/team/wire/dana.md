@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 13:47 CST — dana
+
+- Did: raised the seven section 10 desktop control kinds to at least 24 px at 1280 (14 controls on the sample herd) and left every 390 touch size unchanged; 6 focused files / 121 tests and all required checks green; merged origin/main, relocked boot and added the missing src/app/localSaveNotice.ts inventory bullet.
+- Ref: A11Y-P2-DESKTOP-TARGETS-1 — code 6f9e21d46 (+ 3cc78785e), merge fc47c54ff; audit report section 12.1 on AskKim/staging 6e31a8c8a.
+- Do not repeat: No keeper-visible words, gate, ceiling, budget or deploy file changed; no skipped controls.
+
 ### 2026-12-21 13:20 CST — dana
 
 - Did: T3A-DROP-25-PERCENT-1: dropped the unmeasured 25-percent photo estimate from the Tier 2 workload profile

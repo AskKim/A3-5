@@ -30,25 +30,29 @@ export function StorageWarningBanner() {
     getStorageWarning,
     getStorageWarning
   );
-  if (!warning) return null;
-  return (
+  const quiet = warning?.kind === 'follower';
+  return warning ? (
     <div
-      role="alert"
-      className="fixed inset-x-2 top-[calc(3.5rem_+_env(safe-area-inset-top,0px))] z-[60] mx-auto flex max-w-3xl items-start gap-2 rounded-xl border border-(--workspace-terracotta) bg-(--workspace-terracotta-tint) px-3 py-2 text-xs shadow-lg"
+      role={quiet ? 'status' : 'alert'}
+      className={`fixed top-[calc(3.5rem_+_env(safe-area-inset-top,0px))] sw-banner ${quiet ? 'sw-follower' : 'sw-alert'}`}
     >
-      <AlertTriangle
-        className="mt-0.5 h-4 w-4 shrink-0 text-(--workspace-terracotta)"
-        aria-hidden="true"
-      />
+      {!quiet && (
+        <AlertTriangle
+          className="mt-0.5 h-4 w-4 shrink-0 text-(--workspace-terracotta)"
+          aria-hidden="true"
+        />
+      )}
       <p className="min-w-0 flex-1 leading-relaxed">{warning.message}</p>
-      <button
-        type="button"
-        onClick={clearStorageWarning}
-        aria-label="Dismiss the storage warning"
-        className="min-h-[28px] min-w-[28px] shrink-0 rounded-lg inline-flex items-center justify-center"
-      >
-        <X className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
+      {!quiet && (
+        <button
+          type="button"
+          onClick={clearStorageWarning}
+          aria-label="Dismiss the storage warning"
+          className="min-h-[28px] min-w-[28px] shrink-0 rounded-lg inline-flex items-center justify-center"
+        >
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      )}
     </div>
-  );
+  ) : null;
 }

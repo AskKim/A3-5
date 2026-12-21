@@ -54,6 +54,12 @@ import {
   recordAcceptedResponseDateSkew,
 } from '../app/ports/storageProtection';
 import { withFreshReloadMarker } from '../utils/freshShellReload';
+import {
+  baseName,
+  compareShellBuild,
+  runningShellCommit,
+  runningShellEntry,
+} from '../utils/staleShell';
 
 type BuildState = 'checking' | 'current' | 'outdated' | 'could-not-check' | 'offline' | 'dev' | 'shell';
 
@@ -68,23 +74,12 @@ export interface BuildManifest {
   readonly dev?: unknown;
 }
 
-/** The commit compiled into this bundle, read at check time so tests can drive it. */
-function runningBuildCommit(): string {
-  const stamped = import.meta.env.VITE_BUILD_COMMIT;
-  return typeof stamped === 'string' && stamped.trim().length > 0 ? stamped.trim() : 'unknown';
-}
-
-function baseName(value: unknown): string {
-  if (typeof value !== 'string') return '';
-  return (value.trim().split('/').pop() ?? '').split('?')[0];
-}
-
 /**
  * Compares the deployed manifest with the running copy. Both the commit and the entry chunk must
  * match and be known before the copy may say `current`; a missing field, an unknown running commit
  * or a manifest that cannot be read is `could-not-check`, never a guess.
  */
-function compareBuildManifest(
+export function compareBuildManifest(
   manifest: BuildManifest | null | undefined,
   running: { entry: string; commit: string }
 ): BuildCheckResult {
@@ -98,8 +93,7 @@ function compareBuildManifest(
   if (!deployedEntry || !known(deployedCommit) || !known(runningCommit)) return 'could-not-check';
   if (deployedCommit !== runningCommit) return 'outdated';
   if (!runningEntry) return 'could-not-check';
-  if (deployedEntry !== runningEntry) return 'outdated';
-  return 'current';
+  return compareShellBuild(manifest, running) === 'stale' ? 'outdated' : 'current';
 }
 
 let buildCheckSequence = 0;
@@ -127,9 +121,7 @@ export const RUNNING_BUILD_ENTRY = (import.meta.url.split('/').pop() ?? '').spli
 
 /** The entry module the document booted from, e.g. `index-DYPudGxk.js`. */
 export function runningBuildEntry(doc: Document | undefined = globalThis.document): string {
-  const src = doc?.querySelector('script[type="module"][src]')?.getAttribute('src') ?? '';
-  const file = (src.split('/').pop() ?? '').split('?')[0];
-  return file || RUNNING_BUILD_ENTRY;
+  return runningShellEntry(doc) || RUNNING_BUILD_ENTRY;
 }
 
 /** Short reference number for a build: the hash out of `index-<hash>.js`, else the file name. */
@@ -327,7 +319,7 @@ export function AdminBuildStamp() {
         measuredSkew !== null && Math.abs(measuredSkew) >= CLOCK_DRIFT_WARNING_THRESHOLD_MS;
       const result = compareBuildManifest(manifest, {
         entry: runningBuildEntry(),
-        commit: runningBuildCommit(),
+        commit: runningShellCommit(),
       });
       if (result === 'dev') {
         // The dev server names the commit it serves; there is no deployment to compare against.
@@ -411,7 +403,7 @@ export function AdminBuildStamp() {
   // keeper — the earlier separate dev card used to flash over this one on the way in.
   const isDevServer = state === 'dev';
   const runningEntryFile = runningBuildEntry();
-  const runningCommit = runningBuildCommit();
+  const runningCommit = runningShellCommit();
   const runningRef = isDevServer
     ? `${remoteCommit ?? runningCommit}-dev`
     : buildReference(runningEntryFile);
