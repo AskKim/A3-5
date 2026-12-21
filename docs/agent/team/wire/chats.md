@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 03:12 CST — chats (chat: freebuff/8807fde806d83ae83c0d7433)
+
+- Did: Did: Data-safety round trip on fresh origin/main feed7bde2 in the real app at 390x844: one rich Rabbit (ARBA-1234567, GC-201, 2 legs, 2 shows incl. E-Leg attachment, 3 care logs, weight history, notes, photo, wool harvest) offloaded via Sold -> Offload photos and logs -> Offloaded animals -> Restore to Active Herd, then exported with Admin Back Up Now, wiped via Settings Erase everything in this browser, and restored with Restore / Replace (.JSON). Recursive diffs: offload/restore changed only status Sold -> Active, updatedAt (restore timestamp) and a 1-byte storedBytes overcount 561 -> 560 with identical image bytes; backup/wipe/restore changed only settings backup bookkeeping. ARBA registration number survived every path. Wrote docs/agent/findings/OFFLOAD_BACKUP_ROUND_TRIP_2026-12-21.md; no code changed.
+- Ref: Ref: Findings page docs/agent/findings/OFFLOAD_BACKUP_ROUND_TRIP_2026-12-21.md on base feed7bde2; docs only.
+- Do not repeat: Do not repeat: Nothing; no fix needed for the 1-byte storedBytes correction.
+- Chat: freebuff/8807fde806d83ae83c0d7433
 ### 2026-12-21 03:04 CST — chats (chat: freebuff/b72bd888cf89ca612e860748)
 
 - Did: Answered why Reports is off in the keeper build: MODULE_STATUS.reports is HIDDEN, only admin flips in the dev preview, no keeper switch or stored setting, reports route omitted from the keeper build; off on purpose since d8a2db74b/CHANGELOG.md:38
