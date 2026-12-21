@@ -1,0 +1,10 @@
+Name,Ear Tag,Sex,Birth Date,Weight,Sire,Dam,Notes
+Bramble,BR-1,Doe,03/04/2023,8.5,,,first copy
+Bramble,BR-1,Doe,03/04/2023,8.5,,,exact duplicate row
+,BLANK-1,Buck,2023-05-06,9.1,,,row with no name
+Clover,CL-2,Doe,,7.2,,,row with no birth date
+Daisy,D-3,Doe,13/25/2023,6.8,,,impossible US date
+Fern,F-4,Doe,2023-07-08,not a weight,,,text in Weight
+Hazel,H-5,Doe,08/09/2023,2000-01-01,,,date in Weight
+Ivy,I-6,Doe,2023-10-11,5.4,BR-1,CL-2,normal row
+Juniper,J-7,Doe,12/31/2023,5.8,,,second US date

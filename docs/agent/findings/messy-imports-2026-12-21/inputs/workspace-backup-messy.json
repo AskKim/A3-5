@@ -1,0 +1,149 @@
+{
+  "format": "pedigree-backup",
+  "package": "Pedigree",
+  "version": 5,
+  "_schemaVersion": 6,
+  "exportedAtIsoUtc": "2026-12-21T00:00:00.000Z",
+  "exportedAtLocal": "12/20/2026, 6:00:00 PM",
+  "settings": {
+    "workspaceName": "Messy fixture",
+    "breederName": "Fixture Breeder"
+  },
+  "speciesProfiles": [
+    {
+      "id": "rabbit",
+      "name": "Rabbit",
+      "species": "Rabbit",
+      "birthGestationDays": 31,
+      "milestones": []
+    }
+  ],
+  "animals": [
+    {
+      "id": "a-1",
+      "tattoo": "BR-1",
+      "name": "Bramble",
+      "species": "Rabbit",
+      "sex": "Doe",
+      "status": "Active",
+      "birthDateIso": "2023-03-04",
+      "weightGrams": 8500,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "a-2",
+      "tattoo": "BR-1",
+      "name": "Bramble",
+      "species": "Rabbit",
+      "sex": "Doe",
+      "status": "Active",
+      "birthDateIso": "2023-03-04",
+      "weightGrams": 8500,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "a-1",
+      "tattoo": "BR-1",
+      "name": "Bramble Twin",
+      "species": "Rabbit",
+      "sex": "Doe",
+      "status": "Active",
+      "birthDateIso": "2023-03-04",
+      "weightGrams": 8500,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "a-3",
+      "tattoo": "BLANK-1",
+      "name": "",
+      "species": "Rabbit",
+      "sex": "Buck",
+      "status": "Active",
+      "birthDateIso": "2023-05-06",
+      "weightGrams": 9100,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "a-4",
+      "tattoo": "CL-2",
+      "name": "Clover",
+      "species": "Rabbit",
+      "sex": "Doe",
+      "status": "Active",
+      "birthDateIso": "",
+      "weightGrams": 7200,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "a-5",
+      "tattoo": "D-3",
+      "name": "Daisy",
+      "species": "Rabbit",
+      "sex": "Doe",
+      "status": "Active",
+      "birthDateIso": "03/04/2023",
+      "weightGrams": 6800,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "a-6",
+      "tattoo": "D-4",
+      "name": "Dahlia",
+      "species": "Rabbit",
+      "sex": "Doe",
+      "status": "Active",
+      "birthDateIso": "2023-13-45",
+      "weightGrams": 6800,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "a-7",
+      "tattoo": "F-4",
+      "name": "Fern",
+      "species": "Rabbit",
+      "sex": "Doe",
+      "status": "Active",
+      "birthDateIso": "2023-07-08",
+      "weightGrams": "heavy",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "a-8",
+      "tattoo": "H-5",
+      "name": "Hazel",
+      "species": "Rabbit",
+      "sex": "Doe",
+      "status": "Active",
+      "birthDateIso": "2023-08-09",
+      "weightGrams": "2000-01-01",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "a-9",
+      "tattoo": "I-6",
+      "name": "Ivy",
+      "species": "Rabbit",
+      "sex": "Doe",
+      "status": "Active",
+      "birthDateIso": "2023-10-11",
+      "weightGrams": "5400",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "animalPhotos": [],
+  "cages": [],
+  "breedings": [],
+  "tasks": [],
+  "careLogs": [],
+  "shows": []
+}
