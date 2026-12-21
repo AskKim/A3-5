@@ -15,10 +15,11 @@ check that keeps the shells in step are § 3 of
 
 | File | Owns |
 | --- | --- |
-| `pedigreeBridge.ts` | The bridge surface (`window.AndroidBridge` / `window.pedigreeNative`): request/reply envelopes, the back-navigation stack, native print hand-off, backup-vault delegation, file-import delivery and the Android OAuth redirect result (`OAUTH_RESULT`), all dispatched into the app ports. |
+| `pedigreeBridge.ts` | The bridge surface (`window.pedigreeNative` on Android, `window.webkit.messageHandlers.pedigreeNative` on iOS): request/reply envelopes, the back-navigation stack, native print hand-off, backup-vault delegation, file-import delivery and the OAuth redirect result (`OAUTH_RESULT`) from the Android and desktop wrappers, all dispatched into the app ports. |
 
-`pedigreeBridge.test.ts` exercises the bridge with a fake native object; it is a test, so the README
-gate does not require it to be listed as a module.
+Four bridge test files sit beside the module: `pedigreeBridge.test.ts`, `pedigreeBridgeDeadArms.test.ts`,
+`__tests__/pedigreeBridgeArms.test.ts` and `__tests__/pedigreeBridgePlatformCalls.test.ts`. They are
+tests, so the README gate does not require them to be listed as modules.
 
 `releaseSweepFreshness.test.ts` covers the native app side of the preflight release sweep: the release
 half that cuts the APK refuses to run on a stale sweep, so the test pins that bullet to the checker it

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:48 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 round 4: section 4 rows 20-23 — row 20 utils import rule corrected (npm packages allowed, no other app layer, no Node built-ins); row 21 native bridge surface corrected (window.pedigreeNative Android, webkit messageHandlers iOS; AndroidBridge belongs to engine platformBridge); row 22 native README names all four bridge test files; row 23 OAUTH_RESULT comments now name Android and desktop wrappers; KNOWLEDGE_BASE.md regenerated for fresh inventory; R8 section 4 now 0 open; docs/README matched
+- Ref: CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md section 4 rows 20-23
+- Do not repeat: R8 section 4 page closable; R6 rows 11-18 stay for Dana
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-21 01:41 CST — chats (chat: zoom-control-walk)
 
 - Did: Walked the leftover ZOOM-REFLOW-200-400-1 per-control zoom check at 200% and 400% on 390 px and 1280 px on fresh origin/main 7178641c5: 195 controls checked (690 checks), 81 clipped checks across 55 controls; wrote docs/agent/findings/ZOOM-CONTROL-WALK-2026-12-21.md, added README and LIVE_DOCS rows and updated the staging waiver row next; top bar, bottom nav and sample dialog clean, preview panel hidden overflow the worst cause; no app code changed.
