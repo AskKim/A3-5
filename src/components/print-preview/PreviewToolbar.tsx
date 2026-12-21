@@ -89,7 +89,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
             {onToggleIncludePrimaryPhoto && (
               <label
                 title="Override whether the primary animal photo appears in this print/export without changing global Settings"
-                className="min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium inline-flex items-center gap-2 cursor-pointer select-none"
+                className="min-h-[44px]! px-2.5 sm:px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium inline-flex items-center gap-2 cursor-pointer select-none"
               >
                 <input
                   type="checkbox"
