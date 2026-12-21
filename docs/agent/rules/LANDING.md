@@ -145,7 +145,9 @@ Two older mechanisms described a landing path the ruleset has closed:
   checks and promoted `main` over the API. The queue flow replaced it.
 
 Both are gone rather than deprecated, because a second landing path is a second set of guarantees to
-keep true. Live plans are read-only copies in `AskKim/staging/plans/`.
+keep true. Plans live in `AskKim/staging` `plans/` and are read-only from A3-5; a chat claims one on the
+wire, and a finished plan is deleted in the run that finishes it, then moved to `plans/completed/`. See
+[`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md) for the plan and claim rules.
 
 #### Checking a landing
 
@@ -372,9 +374,9 @@ Every finding the repair handoff raised, with the commit that closed it on `main
 | 6 | Six renders had no `merge=<driver>` line and `KNOWLEDGE_BASE.md` had lost its own; leg 5 now fails when a `regeneratedPaths` file has none. | `c69173e2` |
 | 7 | `merge=ours` kept the pre-merge copy because `.githooks/post-merge` did not rebuild `KNOWLEDGE_BASE.md`; it is regenerated and staged now. (The `HUMAN_ACK.md` render beside it was retired on 2026-12-09.) | `21097665` |
 | 8 | Leg 3 read a merge of a render-only `main` as a whole-tree copy and named the branch's own edits as casualties; it now counts only paths the kept side changed since the merge base. | `19b0e22f` |
-| 11 | Second pass — `release` on a claim whose plan file was already finished and deleted removed the claim and then exited 1 on the missing file, so its owner was told a working release had failed. It now skips the marker write and says the file was gone; verified by releasing an orphan claim in a scratch worktree. | `edfeb392` |
+| 11 | Second pass — `release` on a claim whose plan file was already finished and deleted removed the claim and then exited 1 on the missing file, so its owner was told a working release had failed. It now skips the marker write and says the file was gone; verified by releasing an orphan claim in a scratch worktree. (The plan-tool claim and release commands are retired; current plan rules are in [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md).) | `edfeb392` |
 | 10 | Second pass — `dda8b389` merged from a base before findings 5 and 8 and kept its own copy of the gate and its config, so the leg-3 precision, the 17 `mustExist` pins and the empty allowlist were silently gone. The gate named the loss on its next run; all three are restored on top of that commit's version. | `57a96c00` |
-| 9 | Second pass — a claim could be held under any kebab slug (`buffys8`), which names no branch and no chat id, and the branch was read from `.git/HEAD`, a file in a linked worktree, so claims recorded no branch at all. A chat now claims as `c<first six hex of its chat id>`, matching its `freebuff/<chat id>` branch: the full id and bare hex normalise to it, another branch's label and a bare slug are refused, `--project-holder` marks a non-chat holder, claims record `kind`, and `verify:plans` reports a pre-rule slug claim as `LEGACY-LABEL` instead of failing the chat that still has to release it. | `b15ef0b9` |
+| 9 | Second pass — a claim could be held under any kebab slug (`buffys8`), which names no branch and no chat id, and the branch was read from `.git/HEAD`, a file in a linked worktree, so claims recorded no branch at all. A chat now claims as `c<first six hex of its chat id>`, matching its `freebuff/<chat id>` branch: the full id and bare hex normalise to it, another branch's label and a bare slug are refused, `--project-holder` marks a non-chat holder, claims record `kind`, and the plans check (retired 2026-12-19) reported a pre-rule slug claim as `LEGACY-LABEL` instead of failing the chat that still had to release it. Current plan rules are in [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md). | `b15ef0b9` |
 | 12 | `31282980` — a single-parent landing written on a stale tree — deleted `entries/imp-612.ts`, `prose/imp-612.ts` and one plan claim while IMP-612's fix, its test and its claim survived and every gate stayed green. The entry and prose were restored from `b2860d17` and pinned in `mustExist`; `a93e38dae` later retired the improvement registry for the decision ledger, so both paths and pins are gone. | the landing that carries this row |
 
 Closed with a stated limit, not left open: `verify:coverage` was a Node 26 gate at the time (`.nvmrc` 26,
@@ -389,9 +391,10 @@ above is closed by a commit on `main`.
 
 The plan store is another chat's ledger and it moves under every landing, so this page no longer keeps
 a copy of it: the live queue — each plan, its holder, its open rows and its acceptance — is
-[`REMAINING_WORK.md`](../state/REMAINING_WORK.md); live plans are read-only copies in
-`AskKim/staging/plans/`; read them at the tip, because the counts move under every landing and none
-of them is this campaign's.
+[`REMAINING_WORK.md`](../state/REMAINING_WORK.md); plans live in `AskKim/staging` `plans/` and are
+read-only from A3-5, a chat claims one on the wire, and a finished plan is deleted in the run that
+finishes it, then moved to `plans/completed/` — see [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md).
+Read them at the tip, because the counts move under every landing and none of them is this campaign's.
 
 The snapshot table that used to sit here named nine plans and 52 rows. Four of those nine have since
 been finished and deleted by their holders (`handoff-component-decomposition`,

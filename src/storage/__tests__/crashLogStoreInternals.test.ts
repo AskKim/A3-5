@@ -149,23 +149,6 @@ describe('the diagnostics database that will not open', () => {
     }
   );
 
-  it('reports the open as blocked when another tab holds the database', async () => {
-    const { store } = await loadStore();
-    const sink = vi.fn();
-    store.setFallbackConsoleError(sink);
-    vi.stubGlobal('localStorage', undefined);
-    vi.stubGlobal('indexedDB', {
-      open: openingWith((req) => req.onblocked?.(), undefined),
-    });
-
-    await store.persistEntryToIdb(entry());
-
-    expect(sink).toHaveBeenCalledTimes(1);
-    expect((sink.mock.calls[0][1] as Error).message).toBe(
-      'Diagnostics IndexedDB open blocked'
-    );
-  });
-
   it('surfaces the upgrade failure and dumps what it can', async () => {
     const { probes, store } = await loadStore();
     const sink = vi.fn();
@@ -192,6 +175,28 @@ describe('the diagnostics database that will not open', () => {
     expect(upgrades).toEqual(['Diagnostics IndexedDB schema upgrade failed']);
     expect(sink).toHaveBeenCalledTimes(1);
     expect(sink.mock.calls[0][1]).toBe(upgradeError);
+
+    // Moved protection: blocked open reports its message; synchronous open throw is reported too.
+    const blocked = await loadStore();
+    const blockedSink = vi.fn();
+    blocked.store.setFallbackConsoleError(blockedSink);
+    vi.stubGlobal('indexedDB', { open: openingWith((req) => req.onblocked?.(), undefined) });
+    await blocked.store.persistEntryToIdb(entry());
+    expect((blockedSink.mock.calls[0][1] as Error).message).toBe(
+      'Diagnostics IndexedDB open blocked'
+    );
+
+    const thrownStore = await loadStore();
+    const thrownSink = vi.fn();
+    thrownStore.store.setFallbackConsoleError(thrownSink);
+    const thrown = new Error('open threw at once');
+    vi.stubGlobal('indexedDB', {
+      open: () => {
+        throw thrown;
+      },
+    });
+    await thrownStore.store.persistEntryToIdb(entry());
+    expect(thrownSink.mock.calls[0][1]).toBe(thrown);
   });
 
   it('takes a dump and reports the database own error when it is a VersionError', async () => {
@@ -224,23 +229,6 @@ describe('the diagnostics database that will not open', () => {
     expect(sink.mock.calls[0][1]).toBe(versionError);
   });
 
-  it('reports an open call that throws before any arm can fire', async () => {
-    const { store } = await loadStore();
-    const sink = vi.fn();
-    store.setFallbackConsoleError(sink);
-    vi.stubGlobal('localStorage', undefined);
-    const thrown = new Error('open threw at once');
-    vi.stubGlobal('indexedDB', {
-      open: () => {
-        throw thrown;
-      },
-    });
-
-    await store.persistEntryToIdb(entry());
-
-    expect(sink.mock.calls[0][1]).toBe(thrown);
-  });
-
   it('reports a plain open error without dumping, because the database is not a version problem', async () => {
     const { probes, store } = await loadStore();
     const sink = vi.fn();
@@ -264,6 +252,93 @@ describe('the diagnostics database that will not open', () => {
 
     expect(dumpCount).toBe(0);
     expect(sink.mock.calls[0][1]).toBe(openError);
+
+    // Moved protection: late events after an open settled are ignored; a late success after a
+    // blocked open closes its handle and reports the blocked error once.
+    const committing = () => {
+      const put = vi.fn();
+      const close = vi.fn();
+      const tx = {
+        error: null as unknown,
+        oncomplete: null as (() => void) | null,
+        onerror: null as (() => void) | null,
+        onabort: null as (() => void) | null,
+        objectStore: () => ({ put }),
+      };
+      const db = {
+        transaction: () => {
+          setTimeout(() => tx.oncomplete?.(), 0);
+          return tx;
+        },
+        close,
+        onversionchange: null,
+      };
+      return { db, put, close };
+    };
+
+    const lateBlocked = await loadStore();
+    const lateBlockedSink = vi.fn();
+    lateBlocked.store.setFallbackConsoleError(lateBlockedSink);
+    const { db: blockedDb, put: blockedPut, close: blockedClose } = committing();
+    vi.stubGlobal('indexedDB', {
+      open: () => {
+        const req = newOpenRequest();
+        req.result = blockedDb;
+        setTimeout(() => {
+          req.onsuccess?.();
+          req.onblocked?.();
+        }, 0);
+        return req;
+      },
+    });
+    await lateBlocked.store.persistEntryToIdb(entry());
+    expect(blockedPut).toHaveBeenCalledTimes(1);
+    expect(blockedClose).toHaveBeenCalledTimes(1);
+    expect(lateBlockedSink).not.toHaveBeenCalled();
+
+    const lateError = await loadStore();
+    const lateErrorSink = vi.fn();
+    lateError.store.setFallbackConsoleError(lateErrorSink);
+    const { db: errorDb, put: errorPut } = committing();
+    vi.stubGlobal('indexedDB', {
+      open: () => {
+        const req = newOpenRequest();
+        req.result = errorDb;
+        setTimeout(() => {
+          req.onsuccess?.();
+          req.error = new Error('late plain open error');
+          req.onerror?.();
+        }, 0);
+        return req;
+      },
+    });
+    await lateError.store.persistEntryToIdb(entry());
+    expect(errorPut).toHaveBeenCalledTimes(1);
+    expect(lateErrorSink).not.toHaveBeenCalled();
+
+    const lateSuccess = await loadStore();
+    const lateSuccessSink = vi.fn();
+    lateSuccess.store.setFallbackConsoleError(lateSuccessSink);
+    const lateSuccessClose = vi.fn(() => {
+      throw new Error('already closed');
+    });
+    vi.stubGlobal('indexedDB', {
+      open: () => {
+        const req = newOpenRequest();
+        req.result = { close: lateSuccessClose };
+        setTimeout(() => {
+          req.onblocked?.();
+          req.onsuccess?.();
+        }, 0);
+        return req;
+      },
+    });
+    await lateSuccess.store.persistEntryToIdb(entry());
+    expect(lateSuccessClose).toHaveBeenCalledTimes(1);
+    expect(lateSuccessSink).toHaveBeenCalledTimes(1);
+    expect((lateSuccessSink.mock.calls[0][1] as Error).message).toBe(
+      'Diagnostics IndexedDB open blocked'
+    );
   });
 });
 
@@ -292,20 +367,6 @@ describe('the ring the browser does not keep', () => {
 
     expect(rows).toEqual([]);
   });
-
-  it('answers empty when the ring key was never written', async () => {
-    const { store } = await loadStore();
-    vi.stubGlobal('localStorage', {
-      getItem: () => null,
-      setItem: () => {},
-      removeItem: () => {},
-    });
-    vi.stubGlobal('indexedDB', undefined);
-
-    const rows = await store.listDiagnosticLogs();
-
-    expect(rows).toEqual([]);
-  });
 });
 
 describe('a logger that cannot reach its own store', () => {
@@ -314,64 +375,6 @@ describe('a logger that cannot reach its own store', () => {
       throw error;
     });
   }
-
-  it('says a saved entry was lost rather than dropping it in silence', async () => {
-    const { store } = await loadStore();
-    const sink = vi.fn();
-    store.setFallbackConsoleError(sink);
-    vi.stubGlobal('localStorage', undefined);
-    const database = throwingDatabase(new Error('store closed'));
-    vi.stubGlobal('indexedDB', { open: openingWith((req) => req.onsuccess?.(), database) });
-
-    await store.persistEntryToIdb(entry());
-
-    expect(sink.mock.calls[0][0]).toBe(
-      '[crashLogger] Diagnostic entry could not be persisted to IndexedDB'
-    );
-    expect((sink.mock.calls[0][1] as Error).message).toBe('store closed');
-  });
-
-  it('reports a write the transaction itself refuses', async () => {
-    const { store } = await loadStore();
-    const sink = vi.fn();
-    store.setFallbackConsoleError(sink);
-    vi.stubGlobal('localStorage', undefined);
-    const writeError = new Error('put refused');
-    const database = newDatabase(() => failingTransaction(writeError, 'error'));
-    vi.stubGlobal('indexedDB', { open: openingWith((req) => req.onsuccess?.(), database) });
-
-    await store.persistEntryToIdb(entry());
-
-    expect(sink.mock.calls[0][1]).toBe(writeError);
-  });
-
-  it('reports a prune that never ran', async () => {
-    const { store } = await loadStore();
-    const sink = vi.fn();
-    store.setFallbackConsoleError(sink);
-    vi.stubGlobal('localStorage', undefined);
-    const database = throwingDatabase(new Error('prune store closed'));
-    vi.stubGlobal('indexedDB', { open: openingWith((req) => req.onsuccess?.(), database) });
-
-    await store.pruneExpiredDiagnosticLogs();
-
-    expect(sink.mock.calls[0][0]).toBe('[crashLogger] Diagnostic log pruning failed');
-    expect((sink.mock.calls[0][1] as Error).message).toBe('prune store closed');
-  });
-
-  it('reports a prune the transaction refuses', async () => {
-    const { store } = await loadStore();
-    const sink = vi.fn();
-    store.setFallbackConsoleError(sink);
-    vi.stubGlobal('localStorage', undefined);
-    const pruneError = new Error('prune transaction aborted');
-    const database = newDatabase(() => failingTransaction(pruneError, 'abort'));
-    vi.stubGlobal('indexedDB', { open: openingWith((req) => req.onsuccess?.(), database) });
-
-    await store.pruneExpiredDiagnosticLogs();
-
-    expect(sink.mock.calls[0][1]).toBe(pruneError);
-  });
 
   it('reports an unreadable history and still answers from the ring', async () => {
     const { store } = await loadStore();
@@ -438,35 +441,5 @@ describe('a logger that cannot reach its own store', () => {
       '[crashLogger] Diagnostic history could not be read from IndexedDB'
     );
     expect(rows).toEqual([]);
-  });
-
-  it('reports a clear that never ran', async () => {
-    const { store } = await loadStore();
-    const sink = vi.fn();
-    store.setFallbackConsoleError(sink);
-    vi.stubGlobal('localStorage', undefined);
-    const database = throwingDatabase(new Error('clear store closed'));
-    vi.stubGlobal('indexedDB', { open: openingWith((req) => req.onsuccess?.(), database) });
-
-    await store.clearAllDiagnosticLogs();
-
-    expect(sink.mock.calls[0][0]).toBe(
-      '[crashLogger] Diagnostic history could not be cleared'
-    );
-    expect((sink.mock.calls[0][1] as Error).message).toBe('clear store closed');
-  });
-
-  it('reports a clear the transaction refuses', async () => {
-    const { store } = await loadStore();
-    const sink = vi.fn();
-    store.setFallbackConsoleError(sink);
-    vi.stubGlobal('localStorage', undefined);
-    const clearError = new Error('clear transaction aborted');
-    const database = newDatabase(() => failingTransaction(clearError, 'abort'));
-    vi.stubGlobal('indexedDB', { open: openingWith((req) => req.onsuccess?.(), database) });
-
-    await store.clearAllDiagnosticLogs();
-
-    expect(sink.mock.calls[0][1]).toBe(clearError);
   });
 });

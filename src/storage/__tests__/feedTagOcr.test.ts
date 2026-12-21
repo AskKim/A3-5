@@ -152,6 +152,13 @@ describe('feed tag capture before compression', () => {
     expect(progress.at(-1)).toEqual({ label: 'Done', pct: 100 });
     expect(createWorker).toHaveBeenCalledTimes(1);
     expect(createWorker.mock.calls[0][0]).toBe('eng');
+    // Moved protection: tesseract gets same-origin OCR assets and no blob-URL worker.
+    expect(createWorker.mock.calls[0][2]).toMatchObject({
+      workerPath: expect.stringContaining('/ocr/worker.min.js'),
+      corePath: expect.stringContaining('/ocr/tesseract-core-simd-lstm.wasm.js'),
+      langPath: expect.stringMatching(/\/ocr$/),
+      workerBlobURL: false,
+    });
   });
 
   it('clamps an out-of-range confidence instead of storing nonsense', async () => {

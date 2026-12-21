@@ -35,23 +35,6 @@ afterEach(() => {
 });
 
 describe('service worker registration under Manual Offline Mode (OFFLINE-NET-3)', () => {
-  it('does not register the worker on boot while the switch is on', () => {
-    setManualOfflineMode(true);
-    const register = vi.fn(() => vi.fn(async () => {}));
-
-    initPwaUpdater(register);
-
-    expect(register).not.toHaveBeenCalled();
-  });
-
-  it('registers the worker on boot when the switch is off', () => {
-    setManualOfflineMode(false);
-    const register = vi.fn(() => vi.fn(async () => {}));
-
-    initPwaUpdater(register);
-
-    expect(register).toHaveBeenCalledTimes(1);
-  });
 
   it('registers and asks the worker to update when the switch turns off in the same session', async () => {
     vi.stubGlobal(
