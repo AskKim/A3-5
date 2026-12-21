@@ -240,7 +240,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     supportsSpeciesFilter: true,
     status: 'ready',
     description: 'One download a breeder can keep or send: the herd spreadsheet, the kindling spreadsheet and a README naming each one.',
-    compatibilityNote: 'Same two CSVs as the single cards, zipped; the README is plain text.',
+    compatibilityNote: 'Same two CSVs as the single cards, zipped; the README is plain text. Spreadsheets only: to restore your herd later, use a backup.',
     schemaFields: ['herd.csv', 'kindling.csv', 'README.txt'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName } = context;

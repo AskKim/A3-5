@@ -18,11 +18,23 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 20:36 CST — dana
+
+- Did: SPAGHETTI-W2-FIX-1: fixed docs/agent/state/spaghetti-w2-unused-exports-2026-12-20.md: named code use of PlatformBridge in src/app/pedigreeAppWiring.ts:108 and src/App.tsx:45, changed the test-move claim to 2 with test readers at src/components/__tests__/routeErrorReport.render.test.tsx:11 and src/hooks/__tests__/showAndFeedActions.test.ts:248, and named later commit 60f8ab4c4 for the 9 deletions and 108 un-exports; docs only.
+- Ref: SPAGHETTI-W2-FIX-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 20:28 CST — dana
 
 - Did: EMPTY-STATES-FIX-1: fixed docs/agent/state/EMPTY-STATES-2026-12-20.md: shortened the old ledger quote to the line at src/components/economics/LedgerTab.tsx:308, shortened the old mileage quote to the line at src/components/MileageTaxPanel.tsx:540, marked the old calendar sentence as no longer applying with the null assertion at src/components/__tests__/settingsAndSyncScreenFlows.render.test.tsx:872, and corrected the five-suite count from 141 to 147 (44 + 26 + 15 + 13 + 49); six extra cases come from 680774287 and e10120251.
 - Ref: EMPTY-STATES-FIX-1
 - Do not repeat: Nothing.
+### 2026-12-20 20:31 CST — dana (chat: freebuff/921aa61fc817085100474f4a)
+
+- Did: SHAPE-18-ROUTE-DOOR-OWNER: routeDoors.test.ts guarded route reachability by reading MODULE_STATUS alone, so it counted Admin-owned prompts, suggestions, workflows and hider-helper as shipped in a keeper build where admin is hidden; the gate now calls the real pure visibility rule isRouteVisibleWithHidden(HIDDEN_MODULE_IDS, id), and the four Admin door rows carry gatedBy: admin. Red-first check failed before the fix with AssertionError: prompts follows admin: expected true to be false // Object.is equality at src/domain/__tests__/routeDoors.test.ts:161; after the fix routeDoors and moduleHider pass (13 tests), tsc pass, verify:gates pass; KNOWLEDGE_BASE test line count regenerated (259,116). Commit 4b463c9d3 pushed 2026-12-21 02:29:15 UTC, landed on main as e724c7f00 (merge train merge 574272265 at 2026-12-21 02:30:19 UTC). No app behavior changed.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing; SHAPE-18-ROUTE-DOOR-OWNER is done. Next job revealed: the remaining source-text door needles still match identifiers (for example onOpenBench in HerdScreen) instead of rendered controls, so a deleted Bench button could keep the route-doors gate green; render one keeper door to check it.
+- Chat: freebuff/921aa61fc817085100474f4a
 
 ### 2026-12-20 20:05 CST — dana (chat: freebuff/921aa61fc817085100474f4a)
 

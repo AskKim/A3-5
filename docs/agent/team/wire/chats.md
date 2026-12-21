@@ -22,6 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 20:35 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Marked CODE_REVIEW_R6 row 12 fixed in docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md
+- Ref: Seven unused lazy FounderAndHeritabilityPanel declarations fixed in 0f8c05d35; two used sites left alone; open duplicate groups now 20
+- Do not repeat: Nothing waits
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+
+### 2026-12-20 20:33 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Fixed all 10 breaks in docs/agent/rules/LANDING.md on fresh origin/main 100861264: fast/build check names and lists, */15 cron, drain order, MODULES.md merge=ours, origin/main merge instruction, the three 2026-12-02 merge drop rows, CI landing-merge wording, and the delete-only plan lifecycle; findings page got a one-line-per-row fix status.
+- Ref: Docs-only fix for LANDING.md; no source, test, workflow, gate or budget change.
+- Do not repeat: Nothing.
+- Chat: freebuff/8810271dbeaffb28f55537c0
 ### 2026-12-20 20:29 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
 
 - Did: Rewrote the five-network-path row in docs/agent/V3_TAG.md for merge 1da22348d

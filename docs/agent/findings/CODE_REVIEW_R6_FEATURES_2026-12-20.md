@@ -21,7 +21,7 @@ This page reviews both together: **234 files** = 219 production code files + 14 
 
 | Section | Count |
 | --- | --- |
-| 1. Duplicate code and repeated text | **21 groups** |
+| 1. Duplicate code and repeated text | **20 groups** (row 12 fixed in `0f8c05d35`) |
 | 2. Files nothing references and no reader needs | **0 files** |
 | 3. Tests that prove nothing a reader would miss | **16 tests** |
 | 4. Doc statements out of date, wrong or contradictory | **6 statements** (4 README quotes, 2 repeated headers; one README row appears 4 times, one header appears 9 times) |
@@ -32,7 +32,7 @@ No file in the chunk can go whole. The largest find is inside live files: seven 
 
 **Method.** Read-only scan of all 234 files on `feff9585d`: import/reference graph across the tracked repo for Section 2; normalized declaration, literal and repeated-block matching plus line reads for Sections 1, 3 and 4; doc claims checked against code and the truth pages named in Section 4. Paths are repo-root relative and line numbers are the baseline tip. No fix is proposed in this round.
 
-### 1. Duplicate code and repeated text — 21 groups
+### 1. Duplicate code and repeated text — 20 groups (row 12 fixed)
 
 | # | Duplicate group | Copies (file:line) | Copy a fix should keep |
 | ---: | --- | --- | --- |
@@ -47,7 +47,7 @@ No file in the chunk can go whole. The largest find is inside live files: seven 
 | 9 | Effective pedigree print options | `src/components/herd/HerdOverlays.tsx:418-428`; `src/components/pedigree/PedigreeLinkParentDialog.tsx:269-279` | One helper extracted from `src/components/herd/HerdOverlays.tsx:418`. |
 | 10 | Candidate-animal partition for a pen/cage | `src/components/facility/FacilityPenCard.tsx:100-104`; `src/components/speciesDashboard/SpeciesCagesList.tsx:104-112` | One helper (`candidateAnimals`, unassigned, other-cage lists), modeled on `src/components/facility/FacilityPenCard.tsx:99-104`. |
 | 11 | Reducer `resolve<T>` helper | `src/components/animalEditor/useAnimalEditorForm.ts:216-218`; `src/components/herd/useHerdFilterState.ts:92-94` | One shared `resolveStateValue`; model on `src/components/animalEditor/useAnimalEditorForm.ts:216`. |
-| 12 | Lazy `FounderAndHeritabilityPanel` wrapper (9 files; 7 unused) | Used: `src/components/breeding/BreedingLabsPanels.tsx:19-23` (mounted at `:89`), `src/components/pedigree/PedigreeFounderAnalytics.tsx:27-29` (mounted at `:59`). Unused declarations: `src/components/pedigree/BlankTemplatePrintPreview.tsx:29-31`, `PedigreeCanvas.tsx:44-46`, `PedigreeControlsPanel.tsx:53-55`, `PedigreeEmptyState.tsx:24-26`, `PedigreeLinkParentDialog.tsx:50-52`, `PedigreeOffspringStrip.tsx:21-23`, `usePedigreeScreenBindings.tsx:56-58` | `src/components/pedigree/PedigreeFounderAnalytics.tsx:27-29` (the panel that owns the lazy mount); import it from `BreedingLabsPanels.tsx`, and delete the seven unused declarations with their now-dead `ComponentProps`/`lazyNamedRoute` imports. |
+| 12 | Lazy `FounderAndHeritabilityPanel` wrapper (9 files; 7 unused) — **fixed in `0f8c05d35`** | Used: `src/components/breeding/BreedingLabsPanels.tsx:19-23` (mounted at `:89`), `src/components/pedigree/PedigreeFounderAnalytics.tsx:27-29` (mounted at `:59`). Unused declarations: `src/components/pedigree/BlankTemplatePrintPreview.tsx:29-31`, `PedigreeCanvas.tsx:44-46`, `PedigreeControlsPanel.tsx:53-55`, `PedigreeEmptyState.tsx:24-26`, `PedigreeLinkParentDialog.tsx:50-52`, `PedigreeOffspringStrip.tsx:21-23`, `usePedigreeScreenBindings.tsx:56-58` | Fixed in merge `0f8c05d35`: deleted the seven unused declarations and their now-dead `ComponentProps`/`lazyNamedRoute` imports; the two used sites (`BreedingLabsPanels.tsx`, `PedigreeFounderAnalytics.tsx`) were left alone. |
 | 13 | `youthBooksLabel` expression | `src/components/economics/EconomicsHeaderBar.tsx:107`; `src/components/economics/ProjectsTab.tsx:114` | One helper beside `EconomicsHeaderBar.tsx:107`, which also computes the enabled-book filter. |
 | 14 | Parent picker / select branch | `src/components/breeding/PairingLoggerSection.tsx:303-325,372`; `src/components/herd/AnimalEditorSections.tsx:1050-1078,1103` | A shared parent picker modeled on `src/components/herd/AnimalEditorSections.tsx:1050-1078` (handles unknown, sex-mismatch and archived selection). |
 | 15 | Client/breeding `<option>` maps in CRM dialogs | `src/components/client-crm/ReservationFormDialog.tsx:118-122,183-187`; `src/components/client-crm/WaitlistFormDialog.tsx:84-88,219-223` | One shared option renderer; model on `src/components/client-crm/ReservationFormDialog.tsx:118-122`. |
@@ -100,4 +100,4 @@ No file can go whole. Seven live files do hold an unreferenced local declaration
 
 Also malformed, not a stale fact: `src/components/dev/syncConflictHarness.ts:5` and `src/components/SyncConflictHarnessPanel.tsx:5` both read `PART 1 — FOR HUMANS: PART 1 — FOR HUMANS:`.
 
-No fixes in this round. Follow-up work should start with Section 1 row 12's seven unused lazy declarations, then the lock prop types (rows 4-5), then the duplicate lifecycle and CSV helper tests in Section 3.
+Row 12 fixed in merge `0f8c05d35` (seven unused lazy declarations deleted; the two used sites left alone). No other finding was fixed in this round. Follow-up work should start with the lock prop types (rows 4-5), then the duplicate lifecycle and CSV helper tests in Section 3.
