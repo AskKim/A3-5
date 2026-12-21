@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 05:28 CST — chats (chat: empty-states-walk-2026-12-21)
+
+- Did: Idle work shape 4 empty-state walk on fresh origin/main a139e2a96b keeper build assets/index-DS92UbZD.js (a139e2a9, built 2026-12-21T11:03:38.896Z) at 390x844 and 1280x900: 10 keeper screens plus Animal Record page and Offloaded animals dialog; 37 empty states checked, 32 pass, 5 fail. Worst is EMPTY-DASHBOARD-1 Gantt: No scheduled rabbit tasks match the active filter. (false cause, no next step). Also EMPTY-HERD-1 Herd filter empty No rabbit records match this filter. with no reset; EMPTY-IMPORTEXPORT-1 Offloaded animals filter empty No offloaded animals match your current filter. with no reset; EMPTY-DASHBOARD-2 hub Task List Done No completed tasks yet.; EMPTY-DASHBOARD-3 hub Task List Open All rabbit tasks are caught up. One state source-only (breeding ledger filter empty, has Reset Ledger Filter). Wrote docs/agent/findings/EMPTY-STATES-WALK-2026-12-21.md with README rows and LIVE_DOCS line; no app code changed.
+- Ref: Land docs/agent/findings/EMPTY-STATES-WALK-2026-12-21.md plus index rows, live-docs line and wire entry through the Merge Train; no code change.
+- Do not repeat: Nothing blocking; report-only. Next job revealed: one copy-and-action row for the five failing states then rewalk at 390x844 and 1280x900.
+- Chat: empty-states-walk-2026-12-21
+
 ### 2026-12-21 04:45 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Fix red test: startupHydration.test.ts:70 now expects the current scanned-animal sentence; read the whole file, no other expectation quoted old copy; no production file touched
