@@ -93,7 +93,9 @@ describe('updateSettingsInternalAction', () => {
       },
     };
 
-    await updateSettingsInternalAction(h.deps, { defaultSpecies: 'Sheep' });
+    await expect(updateSettingsInternalAction(h.deps, { defaultSpecies: 'Sheep' })).resolves.toBe(
+      false
+    );
 
     expect(h.reportPersistenceFailure).toHaveBeenCalledWith(
       'save workspace preferences',
@@ -160,6 +162,23 @@ describe('togglePinSpeciesLandingAction', () => {
     await togglePinSpeciesLandingAction(h.deps, 'Sheep');
 
     expect(h.saved).toHaveLength(0);
+    expect(h.notify).not.toHaveBeenCalled();
+  });
+
+  it('does not report a pin when the settings save is refused', async () => {
+    const h = createDeps();
+    h.deps.adapterRef.current = {
+      saveSettings: async () => {
+        throw new Error('quota');
+      },
+    };
+
+    await togglePinSpeciesLandingAction(h.deps, 'Sheep');
+
+    expect(h.reportPersistenceFailure).toHaveBeenCalledWith(
+      'save workspace preferences',
+      expect.any(Error)
+    );
     expect(h.notify).not.toHaveBeenCalled();
   });
 });
