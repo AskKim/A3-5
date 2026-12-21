@@ -633,7 +633,7 @@ describe('useHubBackupActions — restore inspection arms', () => {
 
     // H5: the keeper gets our sentence with the file name, never the thrown parser text.
     expect(params.setImportError).toHaveBeenCalledWith(
-      '"broken.json" could not be read as a backup. Nothing in your records was changed. Try that file again, or pick another backup.'
+      '"broken.json" could not be read as a backup: no backup header or workspace records were found. Nothing in your records was changed. Try that file again, or pick another backup.'
     );
     expect(params.setImportError).not.toHaveBeenCalledWith('unreadable file');
     expect(params.setPendingRestoreInspection).not.toHaveBeenCalledWith(
