@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Job:** `SCREEN-WALK-COPY-1`, one copy-only row from the screen walk: plain keeper words for the backup banner, import preview and restore/merge check card.
 **Base:** fresh `origin/main` `b9d93367c142b0ef2581365deec8596b53d7223f`.
 **Chat / branch:** Freebuff chat `freebuff/7b58b49298be6d4a6d5801cc`.
-**Row status.** Landed on `AskKim/A3-5` main through the Merge Train; landing merge hash is recorded below after the train finishes.
+**Row status.** Landed on `AskKim/A3-5` main through the Merge Train as merge `1fc198cbecd4e68e3144f22a6b2e49e4e9cf0500` of queue `queue-1797838702954-ca23cbd` (code commit `e2091c7c3`, branch merge `ca23cbda0`). The first queue `queue-1797838429124-47fea83` was quarantined for a `docs/agent/LIVE_DOCS.txt` conflict with newer main; the conflict was resolved by keeping both index lines and the branch was enqueued again.
 
 ## PART 1 — FOR HUMANS
 

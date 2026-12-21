@@ -31,6 +31,7 @@ rewritten; a newer report is a new page.
 
 | Page | What it holds |
 | --- | --- |
+| [`EMPTY-STATES-2026-12-21.md`](./state/EMPTY-STATES-2026-12-21.md) | Idle shape 4 empty-state walk on keeper build `df053b6fa` at 390 x 844: 10 screens, 18 empty states, 3 fail (Herd Archived, Breeding Calendar selected day, Tasks Done) with exact words; all other empty states pass; no code or copy change. |
 | [`SCREEN-WALK-COPY-2026-12-21.md`](./state/SCREEN-WALK-COPY-2026-12-21.md) | `SCREEN-WALK-COPY-1`: screen-walk copy row, words only. Backup banner drops `external` and the `(.JSON)` detail; import preview uses `File type`, `Files to import`, `Remove all files` and a plain import paragraph; backup check card uses `Backup check`, plain mode choices, `Record checks`, `Species in this backup file` and plain impact headings. No `src/App.tsx`, duplicate Home banner or cut sample lines touched; no ceiling raised. |
 | [`IMPORT-EXPORT-HUB-WORDS-2026-12-20.md`](./state/IMPORT-EXPORT-HUB-WORDS-2026-12-20.md) | `IMPORT-EXPORT-HUB-WORDS-1` landed in merge `9a9ec2ed9`, row moved to `[DONE]`; part 1 SQLite door becomes `Replace Workspace (.SQLITE)` with replace/cannot-merge line and matching help entry; part 2 restore card becomes `archived)` and three plain integrity lines; final part: restore card uses plain delta words and names Local Backups under Section 01 for the safety copy, merge card drops `photo(s)`; focused tests, lint, gates, no ceiling raised. |
 | [`w1-store-split-replay-gate-2026-12-21.md`](./state/w1-store-split-replay-gate-2026-12-21.md) | W1 P1–P4: replay gate + fixtures, red-first proof, P3 baseline, P3b keeper walk at 390/1280 (0 console errors; file-picker/disk step for Kim), P4 feed auto-purge slice landed `db65e4166` after the 4957 KiB precache trim; P5 extraction reverted at +3,382 B over the boundary. |
@@ -159,6 +160,7 @@ rewritten; a newer report is a new page.
 | [`BOOT_NAMES_SWEEP_2026-12-20.md`](./findings/BOOT_NAMES_SWEEP_2026-12-20.md) | Boot-read files swept for retired commands and moved pages: three stale names fixed, plans wording listed. |
 | [`MERGE_TRAIN_STALL_2026-12-20.md`](./findings/MERGE_TRAIN_STALL_2026-12-20.md) | Merge Train stall diagnosis: failed refs and budget exits; fixed in `scripts/merge-train.ts` only. |
 | [`MEMORY_MAP_PAGE_CHECK_2026-12-20.md`](./findings/MEMORY_MAP_PAGE_CHECK_2026-12-20.md) | Fresh-eyes read of `MEMORY_MAP.md`: five-check table and remaining breaks; page untouched. |
+| [`ZOOM-CONTROL-WALK-2026-12-21.md`](./findings/ZOOM-CONTROL-WALK-2026-12-21.md) | Per-control zoom walk at 200% and 400% on 390 and 1280: 195 controls, 690 checks, 81 clipped across 55 controls; preview panel hidden overflow clips its controls; no app code changed. |
 
 ### reports/ — dated, one-off evidence
 

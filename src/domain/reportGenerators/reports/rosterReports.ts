@@ -26,27 +26,15 @@ function describeAnimalsHiddenFromActive(
     Partial<Pick<Animal, 'archived' | 'status' | 'culled' | 'cullKind'>>
   >
 ): string {
-  let retired = 0;
-  let archivedOnly = 0;
+  let archived = 0;
   let cullPending = 0;
-  let sold = 0;
-  let deceased = 0;
   for (const a of animals) {
-    if (isAnimalArchived(a)) {
-      if (a.status === 'Retired') retired++;
-      else if (a.status === 'Sold') sold++;
-      else if (a.status === 'Deceased') deceased++;
-      else archivedOnly++;
-    } else if (isAnimalCullPending(a)) {
-      cullPending++;
-    }
+    if (isAnimalArchived(a)) archived++;
+    else if (isAnimalCullPending(a)) cullPending++;
   }
   const parts = [
-    retired ? `${retired} retired` : '',
-    archivedOnly ? `${archivedOnly} archived` : '',
+    archived ? `${archived} archived` : '',
     cullPending ? `${cullPending} cull-pending` : '',
-    sold ? `${sold} sold` : '',
-    deceased ? `${deceased} deceased` : '',
   ].filter(Boolean);
   return parts.length > 0 ? `Active hides ${parts.join(', ')}.` : '';
 }

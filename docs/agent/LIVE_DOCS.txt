@@ -25,6 +25,7 @@ docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md — live reader: src/domain/humanA
 docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/agent/findings/BRANCH_TRIAGE_2026-12-20.md — live reader: dated report-only remote branch triage with counts and branch tables for Kim's deletion decisions; indexed in docs/agent/README.md and docs/README.md
+docs/agent/findings/ZOOM-CONTROL-WALK-2026-12-21.md — live reader: dated per-control 200%/400% zoom walk for the open ZOOM-REFLOW-200-400-1 leftover, with clipped controls by surface; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/HERD_KEEPER_WALK_2026-12-19.md — live reader: dated triage evidence for the open Herd findings; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/PEDIGREE_KEEPER_WALK_2026-12-19.md — live reader: dated triage evidence for the open Pedigree findings; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/TASKS_CARE_BREEDING_KEEPER_WALK_2026-12-19.md — live reader: dated triage evidence for the open Tasks, Care Journal and Breeding findings; indexed in docs/agent/README.md and docs/README.md
@@ -192,3 +193,4 @@ docs/agent/state/TWO-NAMES-2026-12-21.md — live reader: dated idle shape 23 li
 docs/agent/state/MAIN-RED-AFTER-HUB-2026-12-21.md — live reader: dated state page for MAIN-RED-AFTER-HUB-1 with five post-Hub red-test fixes, check results and scope; indexed in docs/README.md and docs/agent/README.md
 docs/agent/state/ERROR-WORDS-2026-12-21.md — live reader: dated error-words state page for idle shape 5 with the 102 keeper message families, 36 dead ends marked with screen and trigger, browser walk and source read; indexed in docs/README.md and docs/agent/README.md
 docs/agent/state/SCREEN-WALK-COPY-2026-12-21.md — live reader: dated state page for SCREEN-WALK-COPY-1 with plain backup banner, import preview and backup check card words, focused tests, lint, gates and bundle budget; indexed in docs/README.md and docs/agent/README.md
+docs/agent/state/EMPTY-STATES-2026-12-21.md — live reader: dated idle shape 4 empty-state walk on fresh main df053b6fa: 10 keeper screens at 390 x 844, 18 empty states checked, 3 failing with exact words; indexed in docs/README.md and docs/agent/README.md
