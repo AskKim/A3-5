@@ -55,3 +55,4 @@ At 390 the clipped names span 127–164 px against 111–115 px of available wid
 - `npm run build` — PASS (used for the measurement).
 
 Visual comparison of the three options: `docs/agent/state/pedigree-card-text-options-2026-12-21.png` (A today with cut names, B every word taller cards, C every word one card per row).
+Fourth option: `docs/agent/state/pedigree-card-text-options-4-2026-12-21.png` (D: names whole, detail line cut) costs 56 px of extra chart height and leaves 7 detail lines cut.
