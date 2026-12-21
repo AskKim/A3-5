@@ -514,7 +514,7 @@ export function TasksScreen({
           <p className="p-5 text-sm text-[var(--workspace-muted)]">
             {filter === 'done'
               ? 'No tasks are ticked off yet. Add a task above, tick it off when it is done, and it will show here.'
-              : 'No tasks here — add one above and it joins the hub board.'}
+              : 'No tasks yet — press Add Task above to add one.'}
           </p>
         ) : (
           visible.map((baseTask) => {
