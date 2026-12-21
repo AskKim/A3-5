@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 11:12 CST — bo
+
+- Did: Landed the restore verification line fix on main as merge 3f21c4ce2 (branch commit a13bf9a6c, queue-1797873003174-a13bf9a on base da7eb6ae8): reportPersistenceFailure keeps statusMessage for Restore verification errors so both banners are readable; red-first render test failed at getByRole('status') then passed, focused 3 files / 22 tests, tsc, build, verify:bundle-budget both directions and verify:gates pass. Post-merge keeper boot bytes (base /, keeper direction, readBootClosure, entry index-l0j_-De-.js, 23 boot chunks) are 1,242,089 B, 23 B headroom under ceiling 1,242,112 B unchanged. Main still has two red tests not from this change: animalEditorModal.render.test.tsx > AnimalEditorModal weight unit > puts the caret on Weight and announces its refusal once with a linked message, and openTaskRule.test.ts > one definition, not two > leaves the open-chore filter in the owner and nowhere else (src/domain/workspaceTidy.ts:75).
+- Ref: State page docs/agent/state/RESTORE-VERIFICATION-LINE-2026-12-21.md; screenshot docs/agent/state/restore-verification-line-390.png.
+- Do not repeat: Do not fix those two red tests in this branch; the restore wording and both banners must stay; do not raise ceilings.
+
 ### 2026-12-21 10:42 CST — bo
 
 - Did: Fixed the restore verification line that never painted: restoreOrchestrator notified the check result then reportPersistenceFailure cleared the status line in the same tick; reportPersistenceFailure now keeps statusMessage for Restore verification errors so the failure banner and the check-result line are both readable, and the two repeated verification sentences were factored into one to pay for the guard. Keeper boot (base /, keeper direction) is 1,241,909 B before and 1,241,898 B after, 11 B less, ceiling 1,242,112 B unchanged. Red-first render test restoreVerificationNotice.render.test.tsx failed at getByRole('status') then passed with 3 focused files / 23 tests; tsc, build, verify:chunks and verify:bundle-budget pass. Browser proof on dev preview build (base /A3-5/, entry assets/index-DhBoaxiD.js) at 390x844 shows both banners; screenshot docs/agent/state/restore-verification-line-390.png; state page docs/agent/state/RESTORE-VERIFICATION-LINE-2026-12-21.md.

@@ -72,8 +72,14 @@ both banners are in the picture). The page had no sideways scroll (`scrollWidth`
 **Not touched:** `prompts/master_system_prompt.md`, the scorecard, deploy files, budget ceilings,
 the keep-off list, and `AskKim/Pedigree`.
 
-**Landing.** Through the Merge Train; the queue branch, commit and merge hash are recorded in this
-chat's `bo` wire entry.
+**Landing.** Through the Merge Train as merge `3f21c4ce2` (branch commit `a13bf9a6c`, queue
+`queue-1797873003174-a13bf9a`, base `da7eb6ae8`). Post-merge keeper boot bytes (base `/`, keeper
+direction, `readBootClosure`, entry `index-l0j_-De-.js`, 23 boot chunks) are **1,242,089 B** (23 B
+headroom under the unchanged 1,242,112 B ceiling). Two red tests on this tip are not from this
+change and were left alone: `src/components/__tests__/animalEditorModal.render.test.tsx`
+(`AnimalEditorModal weight unit > puts the caret on Weight and announces its refusal once with a
+linked message`) and `src/domain/__tests__/openTaskRule.test.ts` (`one definition, not two > leaves
+the open-chore filter in the owner and nowhere else`).
 
 ## PART 2 — FOR AI / DEVELOPERS
 
