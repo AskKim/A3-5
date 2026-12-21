@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 00:17 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R6 docs round: src/features/README.md:36 names the one deep icsReader import (barrel complete; 673 static-edge ceiling); pedigreeTypes.ts gets own PART 1 line; R6 findings page marks section 1 rows 6, 7, 9 fixed and section 4 rows 1, 3, 4, 5, 6 fixed with row 2 part fixed; counts 12 open groups / 1 doc statement; docs/README matched
+- Ref: CODE_REVIEW_R6_FEATURES_2026-12-20.md sections 1 and 4
+- Do not repeat: section 3 rows owned by other chat; section 1 row 20's repeated header is also gone but left unmarked
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-21 00:04 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: docs R6 section 4 rows 5-6: src/components/README.md:71 now lists the five SpeciesHubBlockId blocks (tasks, breedings, cages, feed, shows); eight src/components/pedigree/* PART 1 lines replaced with each file's own PART 2 line (pedigreeTypes.ts stopped: PART 2 too thin)
