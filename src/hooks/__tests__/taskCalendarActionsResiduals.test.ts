@@ -127,6 +127,7 @@ function makeHarness(options: HarnessOptions = {}) {
     saveTask: vi.fn(async () => undefined),
     saveTasksBatch: vi.fn(async () => undefined),
     deleteTask: vi.fn(async () => undefined),
+    deleteTasksBatch: vi.fn(async () => undefined),
   };
   const setPendingCalendarSync = vi.fn();
   const setGoogleSyncBusy = vi.fn();
@@ -803,6 +804,42 @@ describe('task writes through the hook', () => {
     expect(harness.entityCrudPorts.recordOutboxOps).toHaveBeenCalledTimes(1);
   });
 
+  it('deletes many chores in one batch, one outbox batch and one reload', async () => {
+    const harness = makeHarness();
+    const result = hookFor(harness.deps);
+
+    await act(async () => {
+      await result.current.deleteTasks(['task-1', 'task-2', 'task-1']);
+    });
+
+    expect(harness.adapter.deleteTasksBatch).toHaveBeenCalledTimes(1);
+    expect(harness.adapter.deleteTasksBatch).toHaveBeenCalledWith(['task-1', 'task-2']);
+    expect(harness.adapter.deleteTask).not.toHaveBeenCalled();
+    expect(harness.entityCrudPorts.recordOutboxOps).toHaveBeenCalledTimes(1);
+    expect(harness.entityCrudPorts.reloadFromAdapter).toHaveBeenCalledTimes(1);
+  });
+
+  it('does nothing for an empty bulk delete and reports a refused one', async () => {
+    const harness = makeHarness();
+    harness.adapter.deleteTasksBatch.mockRejectedValueOnce(new Error('locked'));
+    const result = hookFor(harness.deps);
+
+    await act(async () => {
+      await result.current.deleteTasks([]);
+    });
+    expect(harness.adapter.deleteTasksBatch).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await result.current.deleteTasks(['task-1', 'task-2']);
+    });
+    expect(harness.entityCrudPorts.reportPersistenceFailure).toHaveBeenCalledWith(
+      'delete tasks',
+      expect.any(Error)
+    );
+    expect(harness.entityCrudPorts.recordOutboxOps).not.toHaveBeenCalled();
+    expect(harness.entityCrudPorts.reloadFromAdapter).not.toHaveBeenCalled();
+  });
+
   it('reports a refused delete without hiding it', async () => {
     const harness = makeHarness();
     harness.adapter.deleteTask.mockRejectedValueOnce(new Error('locked'));
@@ -829,6 +866,7 @@ describe('task writes through the hook', () => {
       'connectGoogleCalendar',
       'copyTaskAppLink',
       'deleteTask',
+      'deleteTasks',
       'disconnectGoogleCalendar',
       'downloadOfflineIcsForTasks',
       'exportTasksToCalendar',
