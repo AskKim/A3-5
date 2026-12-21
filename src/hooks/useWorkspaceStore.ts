@@ -69,9 +69,12 @@ import {
   getAdjustedNowIsoUtc,
   getEffectiveOnlineStatus,
   isQuotaExceededError,
+  readStorageFullKnown,
   RollingBackupMeta,
+  STORAGE_FULL_BANNER_MESSAGE,
   StorageProtectionStatus,
   useConnectivityStatus,
+  writeStorageFullKnown,
 } from '../storage/storageProtection';
 import {
   isOpfsSupported,
@@ -272,7 +275,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setStatusMessageState(value);
     setStatusMessageId((id) => id + 1);
   }, []);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(() =>
+    readStorageFullKnown() ? STORAGE_FULL_BANNER_MESSAGE : null
+  );
   // The newer-database warning sits beside the error rather than inside it: an unrelated error must not
   // overwrite it out of existence, and dismissing the warning must not clear a real error.
   const [startupSchemaNotice, setStartupSchemaNotice] = useState<string | null>(null);
@@ -387,8 +392,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     recordSaveFailure(actionLabel);
     if (quotaHit) {
       // The settled sentence for a full browser store: what happened, then the way out.
-      const msg = `This app's storage in this browser is full. Free some space, or export a backup first.`;
-      setErrorMessage(msg);
+      writeStorageFullKnown();
+      setErrorMessage(STORAGE_FULL_BANNER_MESSAGE);
     } else if (memoryHit) {
       const msg = `Low memory while trying to ${actionLabel}. Close tabs, or use Settings -> Device Storage, Photos & Memory -> Compact View · 960px.`;
       setErrorMessage(msg);

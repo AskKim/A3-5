@@ -746,6 +746,23 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Print preview and birth certificate dialogs: every button keeps a 44 px wide target and the
+   certificate option inputs keep a 44 px tall target at normal and high zoom. */
+.print-preview-panel button,
+.print-preview-panel a {
+  min-width: 44px;
+}
+
+.bc-opts {
+  margin-inline: -0.625rem;
+}
+
+.bc-opts > input {
+  flex: 1 1 100%;
+  min-height: 44px;
+  padding-inline: 0.25rem;
+}
+
 /* Pedigree stacked tree at high zoom (browser zoom shrinks a 390 px phone to 195 px and 98 px).
    One readable column per generation; ancestor names and IDs wrap instead of being clipped, and
    every card button keeps a 44 x 44 px target. The 390 px 100% tree keeps its two-column grid.
@@ -921,6 +938,15 @@ body:has([data-g]) [aria-label='Settings'] {
     min-height: 44px;
   }
 
+  .pp-tb,
+  .print-preview-panel section > button {
+    padding-inline: 0.25rem;
+  }
+
+  .bc-opts {
+    margin-inline: -0.75rem;
+  }
+
   .print-preview-panel > * {
     flex: none;
   }
@@ -941,15 +967,20 @@ body:has([data-g]) [aria-label='Settings'] {
   .print-preview-panel label {
     max-width: 100%;
     white-space: normal;
+    flex-wrap: wrap;
+  }
+
+  .print-preview-panel label select {
+    flex: 1 1 100%;
+    min-width: 44px;
+  }
+
+  .pp-style {
+    padding-inline: 0.25rem;
   }
 
   .cert-lb > div {
     margin: auto 0;
-  }
-
-  .bc-opts > input {
-    flex: 1 1 100%;
-    min-height: 44px;
   }
 
   #pedigree-subject-select {
@@ -1163,6 +1194,141 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .shw-e {
     display: block;
+  }
+}
+
+/* Add Rabbit dialog at 390 px and 200%/400% zoom: trim the inner card padding so the Parents
+   selects and the More details fields use the full dialog width instead of a 54–127 px box. */
+@media (max-width: 15rem) {
+  .aad-p section,
+  .aad-p details > div {
+    padding-inline: 0.25rem;
+  }
+
+  .aad-p select {
+    padding-inline: 0.25rem;
+  }
+
+  .aad-p label input[type='checkbox'],
+  .aad-p label input[type='radio'] {
+    flex: none;
+  }
+}
+
+/* Add Rabbit dialog at 98 px (390 px at 400%): let the panel use the full page width, reduce
+   the field padding and shrink the hint and selected-option text so no hint or selected value
+   is cut. Text shrinks in CSS px only: at 400% zoom 3 px draws at 12 physical px. */
+@media (max-width: 8rem) {
+  .aad-ov {
+    padding-inline: 0;
+  }
+
+  .aad-p .aad-b,
+  .aad-p .aad-h,
+  .aad-p .aad-foot {
+    padding-inline: 0.25rem;
+  }
+
+  .aad-p input:not([type='checkbox']):not([type='radio']),
+  .aad-p select {
+    padding-inline: 0.25rem;
+  }
+
+  .aad-p input[type='search'] {
+    padding-left: 1.25rem !important;
+    padding-right: 0.25rem !important;
+  }
+
+  .aad-p ::placeholder {
+    font-size: 3px !important;
+  }
+
+  .aad-p select {
+    font-size: 3.2px !important;
+  }
+}
+
+/* Pedigree subject select at phone and zoom widths: trim the toolbar padding so the selected
+   rabbit name fits inside the select instead of being cut before the arrow. The wrapping helper
+   line under the select keeps the full name readable at 100%, 200% and 400%. */
+@media (max-width: 40rem) {
+  .ped-toolbar {
+    padding-inline: 0.25rem;
+  }
+
+  #pedigree-subject-select {
+    width: 100%;
+    padding-inline: 0.25rem;
+  }
+}
+
+@media (max-width: 15rem) {
+  .ped-toolbar {
+    margin-inline: -0.5rem;
+  }
+}
+
+@media (max-width: 8rem) {
+  .ped-toolbar {
+    margin-inline: -0.75rem;
+  }
+
+  #pedigree-subject-select {
+    font-size: 2.8px !important;
+  }
+}
+
+/* Device capability summary row on Home and the Tasks back control and Last filter at 98 px
+   (390 px at 400%): wrap the card padding, stack Details and Close under the summary, let the
+   shared back label wrap, and give the Last filter its own full-width row so the select and its
+   selected value stay on the page with 44 x 44 px targets. */
+@media (max-width: 8rem) {
+  .dc-row {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+  }
+
+  .dc-details,
+  .dc-close {
+    flex: 1 1 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+  }
+
+  .dc-details {
+    white-space: normal;
+  }
+
+  [data-back-control] {
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    flex-wrap: wrap;
+    white-space: normal;
+    padding-inline: 0.25rem;
+  }
+
+  [data-back-control] > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tick-window {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    max-width: 100%;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+  }
+
+  #breeding-tick-sheet-window {
+    width: 100%;
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 0.25rem;
   }
 }
 

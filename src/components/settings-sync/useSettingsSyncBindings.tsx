@@ -60,10 +60,10 @@ import {
 import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
 import {
   MANUAL_OFFLINE_LINK_MESSAGE,
+  readStorageFullKnown,
   useConnectivityStatus,
   usePWAInstall,
 } from '../../app/ports/storageProtection';
-
 import type { SettingsAndSyncScreenProps, SettingsSectionId, SettingsSubunitId } from './settingsSyncTypes';
 import {
   buildCalendarImportSample,
@@ -72,6 +72,7 @@ import {
 import {
   ANDROID_APK_RELEASES_URL,
   SETTINGS_SECTION_IDS,
+  STORAGE_FULL_SETTINGS_SUMMARY,
   createDefaultSubunitOpenMap,
   detectSmartInstallEnvironment,
 } from './settingsSyncTypes';
@@ -820,9 +821,11 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     (item) => item.id !== 'calendar' || calendarModuleEnabled
   );
 
-  const storageQuotaSummary =
-    storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
-      ? `${storageStatus.percentUsed}% of browser space`
+  const storageFullKnown = readStorageFullKnown();
+  const storageQuotaSummary = storageFullKnown
+    ? STORAGE_FULL_SETTINGS_SUMMARY
+    : storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
+      ? `about ${storageStatus.percentUsed}% of the space this browser reports`
       : opfsSupported
       ? 'local files'
       : 'browser storage';
@@ -1003,6 +1006,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     handleOpenAboutTrigger,
     handleOpenPromptsTrigger,
     sectionJumpItems,
+    storageFullKnown,
     storageQuotaSummary,
     safeBreederLogoDataUrl,
   };

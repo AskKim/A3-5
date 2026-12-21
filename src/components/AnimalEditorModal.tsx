@@ -118,7 +118,11 @@ import {
   validateUploadFileSize,
 } from '../domain/inputSanitization';
 import { isAppRouteEnabled } from '../app/ModuleHider';
-import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
+import {
+  detectCurrentDeviceTier,
+  getImageOptimizerPort,
+  photoOffNoticeForAssessment,
+} from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { DialogScrollBody, DialogShell } from './DialogShell';
@@ -569,6 +573,7 @@ export function AnimalEditorModal({
   };
 
   const [stagedPhotos, setStagedPhotos] = useState<OptimizedImagePayload[]>([]);
+  const photosOffNotice = photoOffNoticeForAssessment({ tier: detectCurrentDeviceTier() });
   const [isOptimizingPhotos, setIsOptimizingPhotos] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
@@ -620,6 +625,7 @@ export function AnimalEditorModal({
   });
 
   const handleSelectModalPhotos = async (files: FileList | null) => {
+    if (photosOffNotice) return;
     // The file input clears its live FileList right after this call, so keep the chosen files
     // before the first await; otherwise the next loop pass reads `undefined.name`.
     const selectedFiles = Array.from(files ?? []).filter((file): file is File => Boolean(file));
@@ -1797,6 +1803,7 @@ export function AnimalEditorModal({
             maxDimension={activePreset.maxDimension}
             onSelectFiles={handleSelectModalPhotos}
             onRemovePhoto={(idx) => setStagedPhotos((prev) => prev.filter((_, i) => i !== idx))}
+            photosOff={Boolean(photosOffNotice)}
           />
 
           {activeWithdrawal?.isActive &&

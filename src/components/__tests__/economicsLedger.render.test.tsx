@@ -39,9 +39,14 @@ const optimizerState = vi.hoisted(() => ({
   }),
 }));
 
-vi.mock('../../app/ports/imageOptimizer', () => ({
-  getImageOptimizerPort: () => ({ optimizeImageFile: optimizerState.optimizeImageFile }),
-}));
+vi.mock('../../app/ports/imageOptimizer', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ports/imageOptimizer')>();
+  return {
+    ...actual,
+    detectCurrentDeviceTier: () => 5,
+    getImageOptimizerPort: () => ({ optimizeImageFile: optimizerState.optimizeImageFile }),
+  };
+});
 
 // 4-H and FFA books are separate switches, both off in the shipped build; this suite exercises the
 // screen itself, so both are forced on here.

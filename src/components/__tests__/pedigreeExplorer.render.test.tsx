@@ -205,6 +205,24 @@ describe('PedigreeScreen phone layout order', () => {
   });
 });
 
+describe('PedigreeScreen subject select at phone zoom', () => {
+  it('ZOOM-PEDIGREE-SUBJECT-1 keeps the Choose a rabbit select wide enough at 390 px zoom', () => {
+    renderPedigree();
+    const picker = screen.getByLabelText(`Choose a ${speciesProfile.name.toLowerCase()}`);
+    expect(picker.closest('.ped-toolbar')).toBeTruthy();
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(
+      /@media \(max-width: 40rem\)\s*\{[\s\S]*?\.ped-toolbar\s*\{[^}]*padding-inline:\s*0\.25rem/
+    );
+    expect(css).toMatch(
+      /@media \(max-width: 8rem\)\s*\{[\s\S]*?\.ped-toolbar\s*\{[^}]*margin-inline:\s*-0\.75rem/
+    );
+    expect(css).toMatch(
+      /@media \(max-width: 8rem\)\s*\{[\s\S]*?#pedigree-subject-select\s*\{[^}]*font-size:\s*2\.8px !important/
+    );
+  });
+});
+
 describe('PedigreeScreen depth and zoom controls', () => {
   it('PEDIGREE-GEN-BACK-1 offers 3 through 8 generations and choosing 6 then 3 returns the screen to 3 generations', () => {
     const handlers = renderPedigree({ generations: 3, liveGenerations: true });

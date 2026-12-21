@@ -10,6 +10,7 @@
 
 import { ouncesFromGrams, poundsFromGrams } from '../../engine/primitives/weightUnits';
 import { randomHexToken } from '../../engine/primitives/randomToken';
+import { localDateIsoFromDate } from '../../engine/primitives/localDate';
 import {
   type AnimalStatus,
   type BiologicalSex,
@@ -171,11 +172,7 @@ function utcDateIsoFromDate(dt: Date): string {
 }
 
 export function todayDateIso(): string {
-  const now = new Date(nowEpochMs());
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return localDateIsoFromDate(new Date(nowEpochMs()));
 }
 
 /**

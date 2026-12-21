@@ -270,6 +270,7 @@ describe('ExternalImporterPanel', () => {
     await waitForParseSettled(callsBefore, preview);
     fireEvent.click(screen.getByRole('button', { name: /Merge 2 Animals/i }));
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+    await waitFor(() => screen.getByRole('status', { name: /Import receipt/i }));
 
     const receipt = screen.getByRole('status', { name: /Import receipt/i });
     const text = receipt.textContent?.replace(/\s+/g, ' ') ?? '';
@@ -317,6 +318,7 @@ describe('ExternalImporterPanel', () => {
     await waitForParseSettled(callsBefore, preview);
     fireEvent.click(screen.getByRole('button', { name: /Merge 5 Animals/i }));
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+    await waitFor(() => screen.getByRole('status', { name: /Import receipt/i }));
 
     const receipt = screen.getByRole('status', { name: /Import receipt/i });
     const text = receipt.textContent?.replace(/\s+/g, ' ') ?? '';

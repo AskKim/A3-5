@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BROWSER_RUNTIME_SURFACES,
+  assessGenericBrowserCompatibility,
   buildBrowserRuntimeReport,
   classifyGenericDeviceCapability,
   detectBrowserIdentity,
@@ -15,8 +16,10 @@ import {
   getGenericTierStoragePolicy,
   inferDeviceFormFactor,
   parseAndroidMajorVersion,
+  parseBrowserEngineMajors,
   parseIosMajorVersion,
   resolveBrowserRuntimeSurfaceId,
+  type BrowserFeatureSignals,
   type BrowserRuntimeSignals,
   type DeviceHardwareSignals,
 } from '../primitives/deviceCapabilityProfile';
@@ -228,6 +231,154 @@ const SAFARI_IPAD_DESKTOP_UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15';
 const ANDROID_WEBVIEW_UA =
   'Mozilla/5.0 (Linux; Android 13; SM-G991B; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36';
+
+describe('Engine deviceCapabilityProfile browser engine majors', () => {
+  it('pins all five parsed majors for the browser families and platforms', () => {
+    const cases: Array<{
+      name: string;
+      ua: string;
+      expected: {
+        chromeMajor: number | null;
+        firefoxMajor: number | null;
+        safariMajor: number | null;
+        iosMajor: number | null;
+        androidMajor: number | null;
+      };
+    }> = [
+      {
+        name: 'Chrome on Android',
+        ua: CHROME_ANDROID_UA,
+        expected: { chromeMajor: 126, firefoxMajor: null, safariMajor: null, iosMajor: null, androidMajor: 14 },
+      },
+      {
+        name: 'Edge on Windows',
+        ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0',
+        expected: { chromeMajor: 126, firefoxMajor: null, safariMajor: null, iosMajor: null, androidMajor: null },
+      },
+      {
+        name: 'Opera',
+        ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 OPR/112.0.0.0',
+        expected: { chromeMajor: 126, firefoxMajor: null, safariMajor: null, iosMajor: null, androidMajor: null },
+      },
+      {
+        name: 'Samsung Internet',
+        ua: 'Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/23.0 Chrome/115.0.0.0 Mobile Safari/537.36',
+        expected: { chromeMajor: 115, firefoxMajor: null, safariMajor: null, iosMajor: null, androidMajor: 13 },
+      },
+      {
+        name: 'Firefox desktop',
+        ua: FIREFOX_DESKTOP_UA,
+        expected: { chromeMajor: null, firefoxMajor: 128, safariMajor: null, iosMajor: null, androidMajor: null },
+      },
+      {
+        name: 'Firefox iOS',
+        ua: FIREFOX_IOS_UA,
+        expected: { chromeMajor: null, firefoxMajor: null, safariMajor: null, iosMajor: 17, androidMajor: null },
+      },
+      {
+        name: 'Safari on macOS',
+        ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15',
+        expected: { chromeMajor: null, firefoxMajor: null, safariMajor: 17, iosMajor: null, androidMajor: null },
+      },
+      {
+        name: 'Chrome on iOS',
+        ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/126.0.6478.54 Mobile/15E148 Safari/604.1',
+        expected: { chromeMajor: 126, firefoxMajor: null, safariMajor: null, iosMajor: 17, androidMajor: null },
+      },
+      {
+        name: 'iPadOS 13+ desktop-style',
+        ua: SAFARI_IPAD_DESKTOP_UA,
+        expected: { chromeMajor: null, firefoxMajor: null, safariMajor: 17, iosMajor: null, androidMajor: null },
+      },
+      {
+        name: 'Android WebView',
+        ua: ANDROID_WEBVIEW_UA,
+        expected: { chromeMajor: 120, firefoxMajor: null, safariMajor: null, iosMajor: null, androidMajor: 13 },
+      },
+    ];
+    for (const entry of cases) {
+      expect(parseBrowserEngineMajors(entry.ua), entry.name).toEqual(entry.expected);
+    }
+  });
+
+  it('pins the same five numbers through the compatibility reasons', () => {
+    const compatible = (userAgent: string): BrowserFeatureSignals => ({
+      userAgent,
+      promiseSupported: true,
+      indexedDbSupported: true,
+      wasmSupported: true,
+      moduleWorkerSupported: true,
+      opfsSupported: true,
+      directoryPickerSupported: true,
+      persistStorageSupported: true,
+      clipboardWriteSupported: true,
+      webShareFilesSupported: true,
+      webpEncodeSupported: true,
+      createImageBitmapSupported: true,
+    });
+    const cases: Array<{ name: string; ua: string; reasons: string[] }> = [
+      {
+        name: 'Chrome on Android',
+        ua: 'Mozilla/5.0 (Linux; Android 9; Pixel 3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.0.0 Mobile Safari/537.36',
+        reasons: ['Older Chromium-based browser (v94)', 'Older Android WebView/OS (Android 9)'],
+      },
+      {
+        name: 'Edge on Windows',
+        ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.0.0 Safari/537.36 Edg/94.0.0.0',
+        reasons: ['Older Chromium-based browser (v94)'],
+      },
+      {
+        name: 'Opera',
+        ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.0.0 Safari/537.36 OPR/112.0.0.0',
+        reasons: ['Older Chromium-based browser (v94)'],
+      },
+      {
+        name: 'Samsung Internet',
+        ua: 'Mozilla/5.0 (Linux; Android 9; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/15.0 Chrome/94.0.0.0 Mobile Safari/537.36',
+        reasons: ['Older Chromium-based browser (v94)', 'Older Android WebView/OS (Android 9)'],
+      },
+      {
+        name: 'Firefox desktop',
+        ua: 'Mozilla/5.0 (X11; Linux x86_64; rv:101.0) Gecko/20100101 Firefox/101.0',
+        reasons: ['Older Firefox version (v101)'],
+      },
+      {
+        name: 'Firefox iOS',
+        ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/128.0 Mobile/15E148 Safari/604.1',
+        reasons: ['Older iOS version (iOS 14) with tighter WebKit limits'],
+      },
+      {
+        name: 'Safari on macOS',
+        ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1 Safari/605.1.15',
+        reasons: ['Older Safari engine (Safari 14)'],
+      },
+      {
+        name: 'Chrome on iOS',
+        ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/94.0.6478.54 Mobile/15E148 Safari/604.1',
+        reasons: [
+          'Older iOS version (iOS 14) with tighter WebKit limits',
+          'Older Chromium-based browser (v94)',
+        ],
+      },
+      {
+        name: 'iPadOS 13+ desktop-style',
+        ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.1 Safari/605.1.15',
+        reasons: ['Older Safari engine (Safari 13)'],
+      },
+      {
+        name: 'Android WebView',
+        ua: 'Mozilla/5.0 (Linux; Android 9; SM-G991B; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/94.0.0.0 Mobile Safari/537.36',
+        reasons: ['Older Chromium-based browser (v94)', 'Older Android WebView/OS (Android 9)'],
+      },
+    ];
+    for (const entry of cases) {
+      expect(
+        assessGenericBrowserCompatibility(compatible(entry.ua), 3).outdatedReasons,
+        entry.name
+      ).toEqual(entry.reasons);
+    }
+  });
+});
 
 const browserSignals = (
   overrides: Partial<BrowserRuntimeSignals> = {}

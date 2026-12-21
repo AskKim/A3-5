@@ -22,6 +22,73 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 16:25 CST — chats (chat: freebuff/fe8d9cbecb3b299bb8af82e1)
+
+- Did: Landed T3 photo tiers: Tier 1 keeps photos off with one plain sentence on the card, Settings storage panel, profile gallery and animal editor, and the tier card shows the measured-ladder table with blank counts waiting for device-real-device-smoke.
+- Ref: T3 parts (b) and (c) landed on origin/main in merge e779f6cbb559a28471491741fdf42becb602206d (queue-1797891846919-9c715769c); red-first test then 7 focused files / 179 tests, lint, verify:gates and verify:bundle-budget pass; dev preview (base `/A3-5/`) 115 chunks / 673 static edges at the unchanged budget, keeper build (base `/`) boot 1,241,923 B under the unchanged 1,242,112 B ceiling.
+- Do not repeat: Bea's read of the keeper-visible words; the owner row device-real-device-smoke for real ladder numbers.
+- Chat: freebuff/fe8d9cbecb3b299bb8af82e1
+### 2026-12-21 16:22 CST — chats (chat: freebuff/r8-row2-browser-message-limits-2026-12-21)
+
+- Did: Fixed R8 row 2 browser feature-gap and heavy-ZIP copy: the structured BROWSER_FEATURE_PROFILES entries in src/engine/primitives/deviceCapabilityProfile.ts are the one source for the feature-gap cards and the runtime report prose limits in src/engine/primitives/browserRuntimeSurfaces.ts; the hub no-device fallback now calls getHeavyZipExportGate. Every message string, order and punctuation stays identical. Red-first test src/engine/__tests__/browserFeatureCopy.test.ts pins the table entries, runtime prose list, all 14 per-surface limit arrays and every heavy-ZIP gate text. Step 2 per-surface limit derivation candidate was measured and kept by decision: keeper boot 1214 KiB over the 1213 ceiling with edges and boot chunks unchanged; step 1 landed alone.
+- Ref: Focused browser/capability suites pass before (128) and after (131); verify:bundle-budget base 20066a76f dev 115 chunks/673 edges/134 entries/4940 KiB/boot 23/1216, keeper 107/627/127/4629/boot 23/1213, unchanged by step 1; step 2 candidate dev 115/673/134/4940/boot 23/1217 keeper 107/627/127/4630/boot 23/1214. tsc, lint, lint:code, verify:gates, verify:knowledge-base, audit:docs, agent/wire verifiers, git diff --check and full npm test pass. Staging row 2 update follows landing.
+- Do not repeat: Row 2 staging update after landing; row 14 next not started; Bea dot-date import summary wording follow-up untouched.
+- Chat: freebuff/r8-row2-browser-message-limits-2026-12-21
+
+### 2026-12-21 15:42 CST — chats (chat: freebuff/r8-row16-csv-date-reading-2026-12-21)
+
+- Did: Fixed R8 row 16 CSV date reading: ambiguous dot dates with both parts 12 or under now return blank and report through existing birth-date validation; the importer calls the one engine normalizeFlexibleDateIso and its private formatUtcYmd copy is gone; unambiguous dot dates, US slashes, partial dates, serial values and named-month dates are table-tested on both sides, and named-month local getters are pinned. New state page docs/agent/state/CSV-DATE-READING-2026-12-21.md; no suitable docs/agent/rules import page exists for a TO REPO line, so none was invented. Every message string stays identical.
+- Ref: Focused tests, tsc, lint, verify:gates and verify:bundle-budget pass; budget numbers match base c37280e36 exactly; row 16 staging update follows landing.
+- Do not repeat: Row 16 staging update after landing; row 16 is not started elsewhere.
+- Chat: freebuff/r8-row16-csv-date-reading-2026-12-21
+
+### 2026-12-21 15:29 CST — chats (chat: freebuff/fix-workspace-store-facade-residuals-2026-12-21)
+
+- Did: Fixed the stale workspaceStoreFacadeResiduals paused-background test by clearing localStorage and sessionStorage between cases, so the full-storage marker persisted by the quota case cannot leak into the next case; no src product change.
+- Ref: The persisted full-storage marker is intentional at bf2eaa3cb (read at src/hooks/useWorkspaceStore.ts:279); the targeted test file and full npm test pass, and no gate, cap, ceiling, boot lock or deploy file changed.
+- Do not repeat: Nothing; row 16 remains not started.
+- Chat: freebuff/fix-workspace-store-facade-residuals-2026-12-21
+
+### 2026-12-21 15:04 CST — chats (chat: freebuff/fe8d9cbecb3b299bb8af82e1)
+
+- Did: Landed STORAGE-FULL-ESTIMATE-MISMATCH-1 on A3-5 main as merge 740f6ba791d1648c00230c1b364b9647055c417e (queue queue-1797886876186-bf2eaa3cb, commit bf2eaa3cb): persisted the existing full-storage refusal state in scoped localStorage key sf (scopeStorageKey + getSafeLocalStorage, try/catch), reused the existing banner state at boot and on quota errors, added Settings full sentence and plain browser-estimate note plus estimate wording about N% of the space this browser reports, removed the bare N% of browser space phrase, and cleared the marker on the next successful save/import commit; red-first test storageEstimateTruth.render.test.tsx failed on the old percentage then focused 4 files / 65 tests, verify:gates, build and verify:chunks pass on keeper build base `/` at boot 23 chunks / 1213 KiB with no ceiling raised; browser check at 390x844 and 1280x900; state page docs/agent/state/STORAGE-ESTIMATE-2026-12-21.md; AskKim/staging plan moved to completed and claim deleted in commit 4373eb115.
+- Ref: Commit bf2eaa3cb ready 2026-12-21T21:01:04Z UTC; merge landed at 2026-12-21T21:02:40Z UTC as 740f6ba79; wait 1 minute (66 seconds).
+- Do not repeat: Nothing waits on another chat; row DONE on staging main; no other row, walk, AskKim/Pedigree, gate, ceiling, release file or master prompt change.
+- Chat: freebuff/fe8d9cbecb3b299bb8af82e1
+### 2026-12-21 15:20 CST — chats (chat: freebuff/r8-row11-opfs-write-retry-2026-12-21)
+
+- Did: Landed R8 row 11: added private OPFS handle-body and quota-retry helpers in opfsStream.ts and routed all three write paths through them; behavior and log text unchanged.
+- Ref: New OPFS write helper test covers clean close, failed body, single quota retry, second quota error and exact messages; storage tests, lint, layers, gates and budget pass; full suite has one pre-existing unrelated hook test failure also failing on base 740f6ba79.
+- Do not repeat: Staging ledger update after landing.
+- Chat: freebuff/r8-row11-opfs-write-retry-2026-12-21
+
+### 2026-12-21 14:47 CST — chats (chat: freebuff/r8-row19-canvas-clamp-2026-12-21)
+
+- Did: Landed R8 row 19: one shared canvas area clamp in engine primitives, both callers keep their own ceiling defaults, helper grouped with offThreadWorkerClient so bundle numbers stayed unchanged.
+- Ref: canvasAreaClamp test pins both callers; lint, gates, budget and full suite green.
+- Do not repeat: Staging ledger update after landing.
+- Chat: freebuff/r8-row19-canvas-clamp-2026-12-21
+
+### 2026-12-21 14:26 CST — chats (chat: freebuff/r8-row17-local-date-2026-12-21)
+
+- Did: R8 row 17: added src/engine/primitives/localDate.ts localDateIsoFromDate(dt), exported from @engine/primitives; csvExporter localDateSlug calls it with new Date() and todayDateIso calls it with new Date(nowEpochMs()), keeping both clocks unchanged; added localDate.test.ts pinning both callers for a fixed local day, the UTC/local day split and zero-padded month and day; inventory, engine README, MODULES, agent reading map and KNOWLEDGE_BASE updated.
+- Ref: Red test failed before source change (helper missing, caller test passed); focused tests 4 files / 26 pass; full npm test 890 files / 9816 pass / 1 skipped; lint and lint:code 0 errors; verify:gates PASS; verify:bundle-budget PASS with unchanged graph (dev preview base /A3-5/ 115 chunks / 673 edges / boot 23, keeper base / 107 chunks / 627 edges / boot 23).
+- Do not repeat: Nothing waits on another chat; row 17 lands through the Merge Train.
+- Chat: freebuff/r8-row17-local-date-2026-12-21
+
+### 2026-12-21 14:13 CST — chats (chat: freebuff/r8-row1-ua-major-2026-12-21)
+
+- Did: R8 row 1: moved browser major-version parsing into browserRuntimeSurfaces parseBrowserMajorVersion, which takes an engine family or brand; deviceCapabilityProfile parseBrowserEngineMajors calls it for all five numbers, and browserRuntimeSurfaces engine and brand readers call it unchanged; added table tests pinning the five outputs and compatibility reasons for ten browser UAs; KNOWLEDGE_BASE regenerated.
+- Ref: Red table test failed before source change; focused tests 4 files / 142 pass; full npm test 889 files / 9814 pass / 1 skipped; lint and lint:code 0 errors; verify:gates PASS; verify:bundle-budget PASS with unchanged production graph (dev preview base /A3-5/ 115 chunks / 673 edges / boot 23, keeper base / 107 chunks / 627 edges / boot 23).
+- Do not repeat: Nothing waits on another chat; row 1 lands through the Merge Train.
+- Chat: freebuff/r8-row1-ua-major-2026-12-21
+### 2026-12-21 14:20 CST — chats (chat: freebuff/fe8d9cbecb3b299bb8af82e1)
+
+- Did: Near-full storage walk for idle shape 8 row W1 (STORAGE-FULL-WALK-1) on fresh origin/main 511b580c9 keeper build assets/index-DwEp0jz7.js: filled OPFS with real origin writes until the next small write was refused with QuotaExceededError while the browser storage estimate still reported gigabytes free; at 390x844 and 1280x900 Add Rabbit and small CSV import both refused with clear messages and saved nothing (herd stayed empty, database file unchanged), Complete Backup (.ZIP) and opening Settings finished with no stall, and Settings showed 0.1% of browser space while writes were refused; defect STORAGE-FULL-ESTIMATE-MISMATCH-1 named, no fix; docs only.
+- Ref: State page docs/agent/state/STORAGE-FULL-2026-12-21.md plus rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; build stamp assets/index-DwEp0jz7.js, appVersion 0.1.0-alpha.4, builtAt 2026-12-21T19:59:42.198Z, commit 511b580c; landing through Merge Train, merge sha to follow.
+- Do not repeat: No app code, copy, test, gate, ceiling, prompt, release or deploy file changed; no AskKim/Pedigree change; nothing waits on another chat.
+- Chat: freebuff/fe8d9cbecb3b299bb8af82e1
+
 ### 2026-12-21 13:48 CST — chats (chat: freebuff/r8-row20-build-stamp-2026-12-21)
 
 - Did: R8 row 20: AdminBuildStamp reuses staleShell runningShellCommit, runningShellEntry, exported baseName and compareShellBuild, keeping only the thin four-state mapping; added a test pinning both comparers for dev, missing field, unknown running commit, commit mismatch, entry mismatch and missing running entry; KNOWLEDGE_BASE regenerated.

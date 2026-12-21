@@ -10,7 +10,13 @@
  * Zero DOM, zero Node built-ins, zero domain terminology.
  */
 
-import { parseIosMajorVersion } from './deviceCapabilityTiers';
+import { parseAndroidMajorVersion, parseIosMajorVersion } from './deviceCapabilityTiers';
+interface BrowserFeatureRuntimeProfile {
+  key: string;
+  l?: string;
+}
+
+export const BROWSER_FEATURE_RUNTIME_PROFILES: BrowserFeatureRuntimeProfile[] = [];
 export type BrowserEngineFamily = 'chromium' | 'gecko' | 'webkit' | 'unknown';
 
 export type BrowserPlatformId =
@@ -253,37 +259,71 @@ const BROWSER_BRAND_LABELS: Record<BrowserBrandId, string> = {
   unknown: 'an unrecognised browser',
 };
 
+export type BrowserMajorTarget = BrowserEngineFamily | BrowserBrandId | 'ios' | 'android';
+
+/**
+ * One user-agent major-version reader for both callers: the runtime surfaces pass a brand (or an
+ * engine family with its brand and platform), and the device profile passes its five families.
+ * The engine profile keeps the narrower Chromium token set and Safari-like guard it has always
+ * used, while the brand and runtime readers keep their broader tokens.
+ */
+export function parseBrowserMajorVersion(
+  ua: string,
+  target: BrowserMajorTarget,
+  context?: { brand: BrowserBrandId; platform: BrowserPlatformId }
+): number | null {
+  const read = (pattern: RegExp | null): number | null => {
+    if (!pattern) return null;
+    const match = ua.match(pattern);
+    if (!match) return null;
+    const value = Number(match[1]);
+    return Number.isFinite(value) ? value : null;
+  };
+
+  if (target === 'ios') return parseIosMajorVersion(ua);
+  if (target === 'android') return parseAndroidMajorVersion(ua);
+  if (target === 'gecko') return read(/firefox\/(\d+)/i);
+  if (target === 'chromium') {
+    return read(
+      context
+        ? /(?:chrome|crios|chromium|edg|edga|edgios|opr|opios|samsungbrowser)\/(\d+)/i
+        : /(?:chrome|crios|edg|edga|edgios)\/(\d+)/i
+    );
+  }
+  if (target === 'webkit') {
+    if (context) {
+      if (context.platform === 'ios' || context.platform === 'ipados') {
+        // iPadOS 13+ sends a desktop "Macintosh" user agent with no `OS 17_5` token, so the WebKit
+        // version has to come from `Version/17.5` there; without it the identity reads "Safari · iPad".
+        const iosVersion = parseIosMajorVersion(ua);
+        if (iosVersion !== null) return iosVersion;
+        return read(/version\/(\d+)/i);
+      }
+      return context.brand === 'safari' ? read(/version\/(\d+)/i) : null;
+    }
+    const isSafariLike =
+      /safari/i.test(ua) && !/chrome|crios|chromium|edg|edga|edgios|fxios|firefox|opr\//i.test(ua);
+    return isSafariLike ? read(/version\/(\d+)/i) : null;
+  }
+
+  const brandPatterns: Partial<Record<BrowserBrandId, RegExp>> = {
+    chrome: /(?:chrome|crios)\/(\d+)/i,
+    edge: /edg(?:a|ios)?\/(\d+)/i,
+    opera: /(?:opr|opios)\/(\d+)/i,
+    firefox: /(?:firefox|fxios)\/(\d+)/i,
+    'samsung-internet': /samsungbrowser\/(\d+)/i,
+    safari: /version\/(\d+)/i,
+  };
+  return read(brandPatterns[target as BrowserBrandId] ?? null);
+}
+
 function parseBrowserEngineMajor(
   ua: string,
   brand: BrowserBrandId,
   engine: BrowserEngineFamily,
   platform: BrowserPlatformId
 ): number | null {
-  if (engine === 'chromium') {
-    const match = ua.match(/(?:chrome|crios|chromium|edg|edga|edgios|opr|opios|samsungbrowser)\/(\d+)/i);
-    const value = match ? Number(match[1]) : null;
-    return value !== null && Number.isFinite(value) ? value : null;
-  }
-  if (engine === 'gecko') {
-    const match = ua.match(/firefox\/(\d+)/i);
-    const value = match ? Number(match[1]) : null;
-    return value !== null && Number.isFinite(value) ? value : null;
-  }
-  if (engine === 'webkit') {
-    if (platform === 'ios' || platform === 'ipados') {
-      // iPadOS 13+ sends a desktop "Macintosh" user agent with no `OS 17_5` token, so the WebKit
-      // version has to come from `Version/17.5` there; without it the identity reads "Safari · iPad".
-      const iosVersion = parseIosMajorVersion(ua);
-      if (iosVersion !== null) return iosVersion;
-      const desktopVersion = ua.match(/version\/(\d+)/i);
-      const fallback = desktopVersion ? Number(desktopVersion[1]) : null;
-      return fallback !== null && Number.isFinite(fallback) ? fallback : null;
-    }
-    const match = brand === 'safari' ? ua.match(/version\/(\d+)/i) : null;
-    const value = match ? Number(match[1]) : null;
-    return value !== null && Number.isFinite(value) ? value : null;
-  }
-  return null;
+  return parseBrowserMajorVersion(ua, engine, { brand, platform });
 }
 
 /**
@@ -310,20 +350,7 @@ function brandVersionFromHints(
 }
 
 function parseBrandVersionMajor(ua: string, brand: BrowserBrandId): number | null {
-  const tokens: Partial<Record<BrowserBrandId, RegExp>> = {
-    chrome: /(?:chrome|crios)\/(\d+)/i,
-    edge: /edg(?:a|ios)?\/(\d+)/i,
-    opera: /(?:opr|opios)\/(\d+)/i,
-    firefox: /(?:firefox|fxios)\/(\d+)/i,
-    'samsung-internet': /samsungbrowser\/(\d+)/i,
-    safari: /version\/(\d+)/i,
-  };
-  const pattern = tokens[brand];
-  if (!pattern) return null;
-  const match = ua.match(pattern);
-  if (!match) return null;
-  const value = Number(match[1]);
-  return Number.isFinite(value) ? value : null;
+  return parseBrowserMajorVersion(ua, brand);
 }
 
 export function resolveBrowserRuntimeSurfaceId(
@@ -859,26 +886,16 @@ export function getBrowserPlatformOptions(
 
 function collectBrowserFeatureLimits(signals: BrowserRuntimeSignals): string[] {
   const limits: string[] = [];
-  if (signals.wasmSupported === false) {
-    limits.push('WebAssembly is blocked, so the database runs in the slower IndexedDB JSON mode.');
-  }
-  if (signals.opfsSupported === false) {
-    limits.push('OPFS vault storage is unavailable, so rolling snapshots stay inside IndexedDB.');
-  }
-  if (signals.directoryPickerSupported === false) {
-    limits.push('No direct folder picker, so a Backup Sync Folder cannot be connected here.');
-  }
-  if (signals.webShareFilesSupported === false) {
-    limits.push('No native file share sheet; exports download as files instead.');
-  }
-  if (signals.persistStorageSupported === false) {
-    limits.push(
-      'Persistent-storage locking is not offered, so the browser may clear data under pressure.'
-    );
-  }
-  if (signals.workerRuntimeDisabled === true) {
-    limits.push('Background archive workers are disabled, so .ZIP exports run in the page tab.');
-  }
+  const pushLimit = (key: string) => {
+    const limit = BROWSER_FEATURE_RUNTIME_PROFILES.find((profile) => profile.key === key)?.l;
+    if (limit) limits.push(limit);
+  };
+  if (signals.wasmSupported === false) pushLimit('wasm');
+  if (signals.opfsSupported === false) pushLimit('opfs');
+  if (signals.directoryPickerSupported === false) pushLimit('directoryPicker');
+  if (signals.webShareFilesSupported === false) pushLimit('webShare');
+  if (signals.persistStorageSupported === false) pushLimit('persistStorage');
+  if (signals.workerRuntimeDisabled === true) pushLimit('worker');
   return limits;
 }
 

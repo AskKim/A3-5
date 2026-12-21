@@ -24,9 +24,14 @@ import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtu
 
 const optimizer = vi.hoisted(() => ({ optimizeImageFile: vi.fn() }));
 
-vi.mock('../../app/ports/imageOptimizer', () => ({
-  getImageOptimizerPort: () => ({ optimizeImageFile: optimizer.optimizeImageFile }),
-}));
+vi.mock('../../app/ports/imageOptimizer', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ports/imageOptimizer')>();
+  return {
+    ...actual,
+    detectCurrentDeviceTier: () => 5,
+    getImageOptimizerPort: () => ({ optimizeImageFile: optimizer.optimizeImageFile }),
+  };
+});
 
 const speciesProfile = makeSpeciesProfile('Rabbit');
 

@@ -24,6 +24,7 @@ import {
 } from '../../storage/crashLogger';
 
 import {
+  clearStorageFullKnown,
   getAdjustedNowIsoUtc,
 } from '../../storage/storageProtection';
 import {
@@ -96,6 +97,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
             warnings: parsed.readWarnings,
           });
           if (!installed) return;
+          clearStorageFullKnown();
           const alertSuffix = installed.alertMessage ? ` ${installed.alertMessage}` : '';
           if (mode === 'replace') {
             notify(
@@ -151,6 +153,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
             );
             await adapterRef.current!.replaceSnapshot(photoMerge.nextSnapshot);
             await reloadFromAdapter();
+            clearStorageFullKnown();
             const skippedMsg =
               photoMerge.unmatchedSkipped > 0
                 ? ` (${photoMerge.unmatchedSkipped} unmatched skipped)`
@@ -174,6 +177,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
             warnings: parsed.readWarnings,
           });
           if (!installed) return;
+          clearStorageFullKnown();
           const alertSuffix = installed.alertMessage ? ` ${installed.alertMessage}` : '';
 
           if (mode === 'replace') {

@@ -23,6 +23,36 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: HALF-WRITE-NOTICE-1 built and checked on fresh origin/main: one plain line on the existing role=status banner after a cut-off animal save, import or Complete Backup (.ZIP) reopens in the old state; exact three sentences in src/domain/interruptedActionNotice.ts, pending mark in src/hooks/workspaceStore/pendingKeeperAction.ts, five hook points, tsc, 7 focused files / 100 tests, verify:gates and build (entry assets/index-Faaij2Gt.js, dev main 0.1.0-alpha.4; live /pedigree 0.1.0-alpha.3 at baadeb2) pass; browser cuts at 390 and 1280 plus one completed backup silent. NOT LANDED: queue-1797869284425-f6bbd3d quarantined as failed-1797869284425-f6bbd3d on bundle budget (keeper build base / boot 1215 KiB over 1213 KiB, entry +1,998 B from the two boot modules; dev preview build base /A3-5/ entry 372 KiB over 371 KiB and dev preview boot 1218 KiB over 1217 KiB). Ceiling not raised. Plan and claim stay in AskKim/staging.
 - Ref: HALF-WRITE-NOTICE-1; docs/agent/state/HALF-WRITE-NOTICE-2026-12-21.md; branch freebuff/half-write-notice-1 pushed
 - Do not repeat: Kim ruling on keeping the new boot code and raising the keeper boot ceiling by the measured 2 KiB, or a ruling to lazy-load part of it; then land the branch.
+### 2026-12-21 16:24 CST — dana
+
+- Did: HANDOFF-8-LABEL-1: Bea ruled the HANDOFF-8 label 'Animal notes:' becomes "This animal's notes:" (apostrophe). Code: TRANSFER_ANIMAL_OWN_NOTES_LINE in src/domain/syncAndExports.ts; test updated in singleAnimalTransfer.test.ts (6/6). 'Species memo from the transfer file:' kept. No other copy, behaviour or count changed. tsc 0, focused transfer tests pass, verify:gates 0, build 0, git diff --check 0.
+- Ref: landed
+- Do not repeat: none
+
+### 2026-12-21 16:17 CST — dana
+
+- Did: IMPORTER-PANEL-FLUSH-1: the externalImporterPanel 'reads in keeper order' test failed because it read the receipt right after onCommitImport resolved, before React flushed setImportReceipt in handleCommit. Fix: await waitFor(() => screen.getByRole('status', { name: /Import receipt/i })) before reading the receipt, in that test and the adjacent refused-row test which had the identical race. Test-side only; no assertion or app code changed. tsc 0, single file 12/12, full run 9847 pass / 0 fail / 1 skip (was 9846/1/1).
+- Ref: landed
+- Do not repeat: none
+
+### 2026-12-21 15:52 CST — dana
+
+- Did: T3-POINTER-SENTENCE-1: the measured-limits pointer on the Tier 2 device text. Option 3 landed, "Measured limits: see the device ladder.", because the ladder table (CapabilityMatrix) renders only on DevelopmentScreen and not below the Tier 2 text on Home, Settings or Getting Started. One sentence added to Tier 2 workloadProfile in src/domain/deviceCapability.ts; red-first test, 13 to 14. Code d773a3f80, merge 08aa1913.
+- Ref: landed 08aa1913
+- Do not repeat: none
+
+### 2026-12-21 15:52 CST — dana
+
+- Did: SAMPLE-NUDGES-FLAKE-1: the sampleDataNudges.render.test.tsx scrollIntoView flake. Cause: the confirmation scroll ran in useEffect, so under jsdom its timing against the act() flush was not deterministic. Fix: useLayoutEffect in src/components/SampleDataNotice.tsx; test untouched and the assertion kept. Checks: tsc, the file five times (20/20), full run 9794 pass with the 5 pre-existing wasm-env failures, gates PASS. Code 1307b8711, merge 0877863.
+- Ref: landed 0877863
+- Do not repeat: none
+
+### 2026-12-21 15:47 CST — dana
+
+- Did: T1-HANDOFF-8-SLICE-1: an Animal Transfer File no longer writes the sender's species memo into the receiver's species Memo Pad; parseWorkspaceBackupJsonWithStamp moves that memo onto the imported animal's notes as a labelled note 'Species memo from the transfer file:', and the animal's own note stays, labelled 'Animal notes:'; red-first tests in singleAnimalTransfer.test.ts; checks tsc 0, focused 5 files/33 tests pass, verify:gates 0, build 0, verify:bundle-budget 0, git diff --check 0; browser walk at 1280 and 390 merged a transfer file and saw the labelled notes on Maple Kit's profile while Rabbit Memo Pad kept its own text; landed.
+- Ref: AskKim/staging plans/workorder-mvp-transfer-importers-and-photos.yaml row T1 (HANDOFF-8); code commit a0b276281 ready 2026-12-21T21:45:17Z, merge 0e8942aaa at 2026-12-21T21:46:15Z (Merge Train wait 58s), auto-claim tip 7053daabc.
+- Do not repeat: Only HANDOFF-8 is sliced. New keeper lines for Bea's read: 'Species memo from the transfer file:' and, when the animal already has notes of its own, 'Animal notes:'. The repair log lines still say '(saved ID in Memo Pad)' (flagged in the HANDOFF-8 facts page) and the profile repair sentence is unchanged. Left in T1: QR handoff owner questions, preview 'Health issues: 2' not naming parents, fresh two-device walk.
+
 ### 2026-12-21 13:47 CST — dana
 
 - Did: raised the seven section 10 desktop control kinds to at least 24 px at 1280 (14 controls on the sample herd) and left every 390 touch size unchanged; 6 focused files / 121 tests and all required checks green; merged origin/main, relocked boot and added the missing src/app/localSaveNotice.ts inventory bullet.
