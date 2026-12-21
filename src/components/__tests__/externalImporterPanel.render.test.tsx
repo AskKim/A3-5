@@ -339,6 +339,48 @@ describe('ExternalImporterPanel', () => {
     expect(text).not.toContain('Save Excel sheets as CSV');
   });
 
+  it('names PDF and Excel files at the CSV reader and points each to its real door', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const pdfBytes = new TextEncoder().encode('%PDF-1.4');
+    const xlsxBytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00]);
+    const unknownBytes = new Uint8Array([0x01, 0x02, 0x03, 0x04]);
+    const preview = UniversalPedigreeImporter.parse(
+      [
+        { fileName: 'pedigree.pdf', bytes: pdfBytes },
+        { fileName: 'herd.xlsx', bytes: xlsxBytes },
+        { fileName: 'payload.bin', bytes: unknownBytes },
+      ],
+      snapshot,
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    expect(preview.animals).toEqual([]);
+    parseExternalImportMock.mockResolvedValue(preview);
+    const { container } = renderPanel({ snapshot, availablePlatformIds: ['universal-pedigree'] });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [
+          new File([pdfBytes], 'pedigree.pdf', { type: 'application/pdf' }),
+          new File([xlsxBytes], 'herd.xlsx', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+          new File([unknownBytes], 'payload.bin', { type: 'application/octet-stream' }),
+        ],
+      },
+    });
+
+    await waitForParseSettled(callsBefore, preview);
+    const text = document.body.textContent ?? '';
+    expect(text).toContain(
+      'Skipped "pedigree.pdf": PDF file; use the Paper & PDF Pedigree Scanner in section 2B below.'
+    );
+    expect(text).toContain(
+      'Skipped "herd.xlsx": Excel workbook; save it as CSV, then pick it here.'
+    );
+    expect(text).toContain(
+      'Skipped unsupported file(s) (payload.bin). Export other programs\' pedigrees as CSV.'
+    );
+  });
+
   it('opens the app’s own roster CSV under the spreadsheet reader from the 2A door', async () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
     const incoming: Animal = {
