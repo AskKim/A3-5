@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 04:21 CST — bea
+
+- Did: Landed PER-CHAT-CLAIMS-1 on A3-5 main as merge 168ff21dc (queue queue-1797848391818-9fa6f3009): per-chat claim files on AskKim/staging claims/ named from the chat id (freebuff-<chat id>.md), reader scripts/lib/stagingClaims.ts and non-gate verify:claims check scripts/verify-claims.ts, 8-hour work-chat hold and 1-hour Buffy hold unchanged, check names both files on a same-row conflict and prints a claim past its own hold as takeable; state page docs/agent/state/PER-CHAT-CLAIMS-2026-12-21.md. AskKim/staging claims/README.md updated and old shared claims/workorder-after-tag-tidy.yaml.md retired in commit c8be4ff. Commit ready and pushed at 2026-12-21T10:19:51Z; merge landed at 2026-12-21T10:20:43Z; wait 1 minute (52 seconds). Focused tests 7/7, tsc, verify:gates, preflight:lint, verify:wire, audit:docs, verify:agent-doc-links, verify:dual-audience, verify:live-docs and verify:landing-tree PASS; no gate list, ceiling, src/, deploy or master prompt change.
+- Ref: Fresh origin/main plus commit 4f0595214 and merge 9fa6f3009; state page docs/agent/state/PER-CHAT-CLAIMS-2026-12-21.md; AskKim/staging c8be4ff.
+- Do not repeat: Nothing; staging plan row PER-CHAT-CLAIMS-1 marked DONE in a small staging commit.
+
 ### 2026-12-17 22:18 CST — bea
 
 - Did: Landed SCANNER-POSTTAG-1 at docs/plans/workorder-scanner-posttag.md and added its post-V3-tag pointer row to docs/plans/handoff-v4-engine-extraction.yaml so the V4 process carries the order.
