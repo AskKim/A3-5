@@ -33,7 +33,7 @@ export interface BackupReminderActionDeps {
   updateSettingsInternal: (
     patch: Partial<WorkspaceSettings>,
     options?: { silent?: boolean }
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   snapshotRef: MutableRefObject<WorkspaceSnapshot | null>;
   setLocalLastBackupMeta: Dispatch<SetStateAction<LastBackupMeta | null>>;
   setLocalSnoozedUntilMs: Dispatch<SetStateAction<number>>;

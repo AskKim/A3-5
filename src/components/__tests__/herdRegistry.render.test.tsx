@@ -182,7 +182,7 @@ function renderHerd(
     onDeleteCareLog: vi.fn(),
     onAddCareLog: vi.fn(async () => true),
     onDeleteSpeciesTestingData: vi.fn(async () => undefined),
-    onUpdateSettings: vi.fn(async () => undefined),
+    onUpdateSettings: vi.fn(async () => true),
   };
   const view = render(
     <HerdScreen

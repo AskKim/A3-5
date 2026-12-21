@@ -352,7 +352,7 @@ function orderingDeps(
   const saved: SpeciesProfile[][] = [];
   const reloadFromAdapter = vi.fn(async () => {});
   const reportPersistenceFailure = vi.fn();
-  const updateSettingsInternal = vi.fn(async () => {});
+  const updateSettingsInternal = vi.fn(async () => true);
   const deps: SpeciesOrderingDeps = {
     enqueueStoreMutation: async (task) => task(),
     snapshotRef: { current: snapshot },
@@ -454,7 +454,7 @@ function profileWriteDeps(snapshot: WorkspaceSnapshot = makeEmptySnapshot()) {
   const recordOutboxOps = vi.fn(async () => {});
   const reloadFromAdapter = vi.fn(async () => {});
   const saveSafetyRollingBackup = vi.fn(async () => {});
-  const updateSettingsInternal = vi.fn(async () => {});
+  const updateSettingsInternal = vi.fn(async () => true);
   const active: string[] = [];
   const goHome = vi.fn();
   const notify = vi.fn();
