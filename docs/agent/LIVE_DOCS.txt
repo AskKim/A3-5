@@ -5,6 +5,7 @@
 # test (a test reads it), poll (a memory jogger or reading cycle reads it), live reader (the app,
 # another platform AI or a live reader uses it).
 
+docs/agent/state/PER-CHAT-CLAIMS-2026-12-21.md — live reader: dated state page for PER-CHAT-CLAIMS-1 with the per-chat claim file shape, both holds, and the check's passing and failing cases; indexed in docs/README.md and docs/agent/README.md
 docs/agent/state/VERIFY-SCRIPTS-GROUP-2026-12-21.md — live reader: dated state page for VERIFY-SCRIPTS-GROUP-1 with the 12 small verify scripts grouped under verify:docs, verify:static, verify:import-copy, verify:print-pages and verify:naming, before/after script and gate counts, every check still run, proof outputs and checks; indexed in docs/README.md and docs/agent/README.md
 docs/repo/README.md — live reader: signpost for the load-bearing repo-admin pages and where docs pages sit
 docs/AGENT_RULES_GENERATED_FILES.md — rule: AGENTS.md §6 names it

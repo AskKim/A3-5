@@ -398,7 +398,7 @@ above is closed by a commit on `main`.
 The plan store is another chat's ledger and it moves under every landing, so this page no longer keeps
 a copy of it: the live queue — each plan, its holder, its open rows and its acceptance — is
 [`REMAINING_WORK.md`](../state/REMAINING_WORK.md); plans live in `AskKim/staging` `plans/` and are
-read-only from A3-5, a chat claims one on the wire, and a finished plan is deleted in the run that
+read-only from A3-5, a chat claims one in its own file in `AskKim/staging` `claims/`, and a finished plan is deleted in the run that
 finishes it — see [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md).
 Read them at the tip, because the counts move under every landing and none of them is this campaign's.
 

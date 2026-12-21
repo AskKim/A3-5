@@ -125,7 +125,7 @@ claim to be current.
 - **Source files:** 760 TypeScript/TSX/CSS files, 263,292 lines.
 - **Tests:** 853 test files, 260,988 lines, run by Vitest.
 - **Module split:** 760 non-test modules — 88 reusable framework modules (engine, features, reusable utils) and 672 content-specific modules.
-- **npm scripts:** 121 declared in `package.json`.
+- **npm scripts:** 122 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1199,11 +1199,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-121 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+122 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (69)**
+**Verification gates (70)**
 
 | Script | Command |
 | --- | --- |
@@ -1259,6 +1259,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:live-docs` | `tsx scripts/verify-live-docs.ts` |
 | `npm run verify:poll-list` | `tsx scripts/verify-poll-list.ts` |
 | `npm run verify:done-plan-paths` | `tsx scripts/verify-done-plan-paths.ts` |
+| `npm run verify:claims` | `tsx scripts/verify-claims.ts` |
 | `npm run verify:wire` | `tsx scripts/verify-wire.ts` |
 | `npm run verify:wire-index` | `tsx scripts/verify-wire-index.ts` |
 | `npm run verify:ask` | `tsx scripts/verify-ask.ts` |
