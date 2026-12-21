@@ -13,6 +13,7 @@ import {
   IMAGE_OPTIMIZATION_PRESETS,
   ImageOptimizationPresetId,
 } from '../../domain/imageOptimizationSpec';
+import { STORAGE_FULL_SETTINGS_NOTE } from './settingsSyncTypes';
 import { DeviceCapabilityCard } from '.././DeviceCapabilityCard';
 import { ImageCompressionNotice } from '.././ImageCompressionNotice';
 
@@ -30,6 +31,7 @@ export type StorageMemorySectionProps = Pick<
   | 'setAutoOffloadRetiredToOpfs'
   | 'setImageOptimizationPreset'
   | 'settings'
+  | 'storageFullKnown'
   | 'storageQuotaSummary'
   | 'storageStatus'
   | 'subunitOpen'
@@ -40,7 +42,7 @@ export type StorageMemorySectionProps = Pick<
 >;
 
 export function StorageMemorySection(props: StorageMemorySectionProps) {
-  const { allPhotos, autoOffloadRetiredToOpfs, baseId, deviceCapability, imageOptimizationPreset, onUpdateSettings, opfsSupported, setAutoOffloadRetiredToOpfs, setImageOptimizationPreset, settings, storageQuotaSummary, storageStatus, subunitOpen, toggleSubunit, totalPhotoSavingsPct, totalStoredPhotoBytes, totalWorkspaceRecords } = props;
+  const { allPhotos, autoOffloadRetiredToOpfs, baseId, deviceCapability, imageOptimizationPreset, onUpdateSettings, opfsSupported, setAutoOffloadRetiredToOpfs, setImageOptimizationPreset, settings, storageFullKnown, storageQuotaSummary, storageStatus, subunitOpen, toggleSubunit, totalPhotoSavingsPct, totalStoredPhotoBytes, totalWorkspaceRecords } = props;
 
   return (
     <>
@@ -70,6 +72,11 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
                       {IMAGE_OPTIMIZATION_PRESETS[imageOptimizationPreset].shortBadge}
                     </span>
                   </div>
+                  {storageFullKnown && (
+                    <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                      {STORAGE_FULL_SETTINGS_NOTE}
+                    </p>
+                  )}
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                     Storage quotas, photo compression presets, offloaded animals, and device tier
                   </p>

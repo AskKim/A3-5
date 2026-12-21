@@ -23,6 +23,7 @@ import {
   stripRestoredBackupBookkeeping,
 } from '../../domain/backupStatus';
 import { appPerfTimings } from '../../utils/perfTiming';
+import { clearStorageFullKnown } from '../../storage/storageProtection';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { nextPaint } from './paintBeforeWrite';
 import {
@@ -183,6 +184,7 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
     }
 
     await deps.reloadFromAdapter();
+    clearStorageFullKnown();
     deps.notify(plan.successMessage(payload));
     return payload;
   } catch (err) {

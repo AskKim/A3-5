@@ -54,6 +54,7 @@ import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import type { PendingLargeRestore, PendingRestoreInspection, PendingRestorePassphrasePrompt } from './HubImportsPanel';
 import type { HeavyZipExportGate, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
 import type { DeviceCapabilityTierNumber } from '../../engine/primitives/deviceCapabilityProfile';
+import { isQuotaExceededError, writeStorageFullKnown } from '../../app/ports/storageProtection';
 
 export interface useHubBackupActionsParams {
   activeDeviceTier: DeviceCapabilityTierNumber;
@@ -252,6 +253,7 @@ export function useHubBackupActions({
           );
         }
       } catch (err: unknown) {
+        if (isQuotaExceededError(err)) writeStorageFullKnown();
         // Surfaced to user via setBackupError.
         setBackupError('Could not prepare the full JSON backup. Nothing was changed; try again.');
       } finally {
@@ -314,6 +316,7 @@ export function useHubBackupActions({
           );
         }
       } catch (err: unknown) {
+        if (isQuotaExceededError(err)) writeStorageFullKnown();
         // Surfaced to user via setBackupError.
         setBackupError('Could not prepare the records-only JSON backup. Nothing was changed; try again.');
       } finally {
@@ -402,6 +405,7 @@ export function useHubBackupActions({
           );
         }
       } catch (err: unknown) {
+        if (isQuotaExceededError(err)) writeStorageFullKnown();
         // Surfaced to user via setBackupError.
         setBackupError(
           heavyZipGate.requiresConfirmation
@@ -463,6 +467,7 @@ export function useHubBackupActions({
           );
         }
       } catch (err: unknown) {
+        if (isQuotaExceededError(err)) writeStorageFullKnown();
         // Surfaced to user via setBackupError.
         setBackupError(
           heavyZipGate.requiresConfirmation
@@ -490,6 +495,7 @@ export function useHubBackupActions({
         void recordBackupExport('sqlite', filename);
         setBackupFeedback(`Saved raw SQLite database to your browser's Downloads folder (${filename}).`);
       } catch (err: unknown) {
+        if (isQuotaExceededError(err)) writeStorageFullKnown();
         // Surfaced to user via setBackupError.
         setBackupError('Could not export the database file. Try again, or use Timestamped Backup (.JSON).');
       }
@@ -601,6 +607,7 @@ export function useHubBackupActions({
         });
       }
     } catch (err) {
+      if (isQuotaExceededError(err)) writeStorageFullKnown();
       // Surfaced to user via setImportError. The sentence is ours, so no parser text reaches a keeper,
       // and the merge input says the same words as the restore input. The error is passed only so a
       // whole file refused for its schema is not called half a backup.
@@ -707,6 +714,7 @@ export function useHubBackupActions({
         }
         setPendingRestoreInspection(null);
       } catch (err) {
+        if (isQuotaExceededError(err)) writeStorageFullKnown();
         // Surfaced to user via setImportError. The sentence is ours, so no parser text reaches a keeper.
         setImportError(describeFailedRestore(pending.inspection.fileName, err));
       }
@@ -763,6 +771,7 @@ export function useHubBackupActions({
         await onImportSqliteBytes(sqliteBytes);
       }
     } catch (err) {
+      if (isQuotaExceededError(err)) writeStorageFullKnown();
       // Surfaced to user via setImportError. The sentence is ours, so no parser text reaches a keeper.
       setImportError(describeUnreadableBackup(file.name, null, err));
     } finally {
@@ -802,6 +811,7 @@ export function useHubBackupActions({
         `Saved ${filename} to your browser's Downloads folder — ${exportSnapshot.animals.length} animal row(s) as a spreadsheet. A CSV opens in any spreadsheet app but cannot restore the workspace; keep a .JSON or .ZIP backup for that.${unreadableColdStoreNote(unreadableColdCount)}`
       );
     } catch (err: unknown) {
+      if (isQuotaExceededError(err)) writeStorageFullKnown();
       // Surfaced to user via setBackupError.
       setBackupError(`${err instanceof Error ? err.message : 'Could not prepare records CSV.'} Try again.`);
     } finally {
