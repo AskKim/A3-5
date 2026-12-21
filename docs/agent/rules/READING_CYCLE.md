@@ -25,11 +25,12 @@ This page lists the four groups. The lines to read each slot are the tables in `
 - `AskKim/buffy` `agent/START_FAST.md`
 - `AskKim/buffy` `agent/team/WT_POINTERS.md`
 
-### Day 1 afternoon — briefs, replies and landing
+### Day 1 afternoon — briefs, replies, landing, and WORK_ORDER_PROTOCOL.md is the Day 1 afternoon page
 
 - `docs/agent/rules/AGENT_READING_MAP.md`
 - `docs/agent/rules/ASSISTANT_ROUND.md`
 - `docs/agent/rules/LANDING.md`
+- `docs/agent/rules/WORK_ORDER_PROTOCOL.md`
 - `AskKim/buffy` `agent/work-chat-guidance.md`
 - `AskKim/buffy` `agent/chat-with-buffy-guidance.md`
 
@@ -55,7 +56,6 @@ This page lists the four groups. The lines to read each slot are the tables in `
 These are rules, but each one is for a particular kind of job. They stay out of the cycle so it never becomes a pile of forced reading. Read one only when the task touches it.
 
 - `AskKim/buffy` `agent/START_AS_A_NEW_ASSISTANT.md`
-- `docs/agent/rules/WORK_ORDER_PROTOCOL.md`
 - `docs/agent/rules/PLAN_LIFECYCLE.md`
 - `AskKim/buffy` `agent/HOUSEKEEPING.md`
 - `docs/agent/team/HANDS_OFF.md`
