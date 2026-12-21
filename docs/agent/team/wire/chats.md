@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Landing docs/agent/findings/ERROR-MESSAGES-WALK-2026-12-21.md plus index rows, live-docs line and wire entry through the Merge Train; no code change.
 - Do not repeat: Nothing; report-only.
 - Chat: error-messages-walk-2026-12-21
+### 2026-12-21 04:26 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 section 3 rows 46-53 checked and recorded: 4 stand, 0 gone, 4 changed; section 3 closed with 48 tests listed; docs only, no test deleted
+- Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md
+- Do not repeat: nothing
+- Chat: freebuff/8810271dbeaffb28f55537c0
 
 ### 2026-12-21 03:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
