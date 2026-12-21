@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 13:59 CST — bo
+
+- Did: Cut MEMORY_JOGGER.md to the must-not-forget list, with the rest left to their pointer pages, and rewrote READING_CYCLE.md to the four groups over two days (Day 1 morning, Day 1 afternoon, Day 2 morning, Day 2 afternoon) plus the on-demand list copied from AskKim/buffy agent/team/WARM_POINTERS.md at ed21aead1; moved three dropped lines that had no home to AskKim/buffy commit 139709cb9: the cold-reset rule to agent/TIMINGS.md (with its reading-cycle row updated to two days), the artifact-is-scratch-paper line to agent/MEMORY_AND_JUDGEMENT.md, and Kim-gets-the-tip to agent/START_FAST.md; updated the reading-cycle descriptions in docs/README.md and docs/agent/README.md.
+- Ref: Checks pass: verify:poll-list, verify:wake-cards, verify:knowledge-base, verify:agent-doc-links, preflight:gen, verify:live-docs, audit:docs --check and verify:docs; no verify:reading-cycle script exists in package.json; docs only, no prompt, scorecard, deploy file, ceiling, keep-off list or AskKim/Pedigree changed; no branch deleted.
+- Do not repeat: Nothing from the owner; lands through the Merge Train if main is green.
+
 ### 2026-12-21 13:32 CST — bo
 
 - Did: Added two MEMORY_JOGGER lines for Kim's 2026-12-21 12:56 notes: slot rules, the three-prompt cap on a project and the personal-task turnaround rule in AskKim/buffy work-chat-guidance.md and task-list-guidance.md, and the confidence rule with CHECK_BEFORE_YOU_SPEAK.md; added the Project Prompt Cap and Durable Work bullet to AGENTS.md §1 and regenerated AGENT_READING_MAP.md and PLATFORM_RULES_FINDINGS.md byte figures
