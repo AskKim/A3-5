@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 10:09 CST — chats (chat: freebuff/a5645157cf38452ff8af65e3)
+
+- Did: Fixed the Tasks list phone bottom clearance on branch freebuff/a5645157cf38452ff8af65e3, commit 6b80cb043: on a keeper build at 390x844 a 5-task list ended at 778.5 px with the bottom bar starting at 788 px (9.5 px gap, no overlap seen); the Task list section now carries pb-[calc(4rem+env(safe-area-inset-bottom,0px))] md:pb-0 so the last row ends at 714.5 px (73.5 px clear). One-task and empty state checked at 390 and 1280, no sideways scroll. One class test added, tasksScreen.render.test.tsx 21/21 pass. Keeper boot unchanged at 1,241,909 B (203 B room under 1,242,112 B cap; brief's 834 B was from an earlier landing, no ceiling moved).
+- Ref: State page docs/agent/state/TASKS-LIST-BOTTOM-SPACE-2026-12-21.md; merge sha recorded after the Merge Train lands it.
+- Do not repeat: Nothing waits on another chat; landing through the Merge Train.
+- Chat: freebuff/a5645157cf38452ff8af65e3
+
 ### 2026-12-21 09:52 CST — chats (chat: freebuff/596edc4b1ed900ea8a1788cc)
 
 - Did: Landed refused-save-no-dismissal on A3-5 main as merge 769f06f1dc252d8e843884088591e3d7e439600f (queue queue-1797868020008-4dc2e423a, commit 4dc2e423a). updateSettingsInternalAction now returns Promise<boolean> and callers toast only on true: Home task alert actions Ignore Permanently and Clear Alert (and togglePinSpeciesLanding) show the refusal reason and keep the alert on a refused settings save; no Dismissed or Cleared words. Red-first test alertDismissalRefusal.test.tsx failed on 2 tests with Dismissed/Cleared text, then 2 pass. Focused 10 files 178 tests pass, tsc 0, verify:gates PASS, verify:bundle-budget PASS both directions, preflight:lint and gen-preflight PASS. Keeper boot (base /) on fresh main 3e6497aad: 1,241,372 B before, 1,241,278 B after (94 B less, 834 B under the 1,242,112 B cap, 1213 KiB ceiling unchanged). 390x844 keeper look with refused OPFS write: refusal banner only, alert stayed. First queue push was quarantined on docs/README rows; merged fresh main 6e24a0696 and resubmitted.
