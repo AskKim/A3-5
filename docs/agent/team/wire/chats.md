@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 23:42 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: W1 P7 close (workorder-w1-store-split): P5 landed on main as merge 3c65f0b5a; P6 landed on main as merge ae808dcff. On landed tip e114d86fa, npm run audit:long-functions gives useWorkspaceStore 1,451 lines (from 1,474), buildSampleDataForSpecies 965 lines (from 1,051) and LitterMilestonesPanel 199 lines; LitterOutcomeModal is 761 lines (from 951) by findLongFunctionsInSource threshold 100. npx vitest run src/hooks/__tests__/storeReplayGate.test.ts passes 1/1. No gate, ceiling, budget, allowlist or lock checksum moved. State page docs/agent/state/w1-store-split-replay-gate-2026-12-21.md records before and after; plan moved to plans/completed/ and claim deleted in AskKim/staging.
+- Ref: No further W1 row; the work order is closed.
+- Do not repeat: Nothing. Not run at close: verify:coverage, verify:click-through and screens:walk (pre-existing mismatch from P3), and a browser look at the milestones panel with the growth module on (hidden in the keeper build; jsdom growth-override render test passes).
+- Chat: freebuff/34633767ad918e1ce28feee4
+
 ### 2026-12-20 22:58 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
 - Did: W1 P6 (workorder-w1-store-split): split LitterOutcomeModal 951 -> 761 lines by moving the Growth-owned milestones block into module-level LitterMilestonesPanel (199 lines) in the same file and moving selectAllOnFocus to module level; rendered output and callbacks unchanged. tsc 0; breedingScreen deep + remnants + componentsBindingBacklogResiduals + storeReplayGate 4 files / 148 tests pass; verify:bundle-budget PASS both directions (dev preview build, base /A3-5/: 134 entries / 4959 KiB of 4961; keeper build, base /: 127 entries / 4607 KiB of 4639). 390x844 headless Chromium look over built dist/: onboarding with sample herd, Breeding Record -> Log Kindling opens the Update Kindling dialog with 18 controls and Save Outcome, no horizontal overflow, 0 console errors. P5 landed on main as merge 3c65f0b5a; state page and AskKim/staging plan updated.
