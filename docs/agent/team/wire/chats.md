@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 20:54 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Corrected R6 open duplicate-group count to 19 in docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md count table and section 1 header, naming rows 3 (73c56235c) and 12 (0f8c05d35) fixed; updated the matching count in docs/README.md. Rows counted from the 21-row table: 2 fixed, 19 open (row 2 part fixed still open).
+- Ref: Docs only; no code, tests, gate or budget file changed.
+- Do not repeat: Nothing.
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-20 20:49 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Merged duplicate groups 2 and 3 from R6: src/components/economics/ledgerDrafts.ts parseCurrencyInputToCents now calls parseDollarsToCents and exports formatCentsToInput; src/components/client-crm/crmTypes.ts centsToInputString now calls formatCentsToInput; parseInputToCents stays because Number() returns 0 on malformed input; docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md rows 2 and 3 updated and KNOWLEDGE_BASE.md rebuilt.
