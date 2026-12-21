@@ -27,6 +27,7 @@ import {
   shouldTrySilentGoogleCalendarAuth,
   startGoogleCalendarOAuthRedirect,
 } from '../googleCalendarClient';
+import { jsonResponse } from './jsonResponse';
 
 const ORIGIN = 'https://app.test';
 const PATH = '/Pedigree/';
@@ -50,16 +51,6 @@ function stubLocation(href: string): void {
     configurable: true,
     writable: true,
   });
-}
-
-/** Minimal fetch stand-in: only what the client reads (ok/status/headers/json). */
-function jsonResponse(body: unknown, status = 200) {
-  return {
-    ok: status >= 200 && status < 300,
-    status,
-    headers: { get: () => null },
-    json: async () => body,
-  } as unknown as Response;
 }
 
 function makeIdToken(claims: Record<string, unknown>): string {
