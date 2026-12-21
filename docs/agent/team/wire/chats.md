@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 21:53 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R6 section 4 round: no src/features/README.md edit made. Rows 1-4 are barrel gaps in code (viewport has no index.ts; ics-calendar index omits icsReader while production imports it deep; src/features/index.ts omits reminders and viewport), so they wait on code calls. Rows 5-6 are outside src/features/README.md (src/components/README.md:71 and src/components/pedigree/BlankTemplatePrintPreview.tsx:5 plus siblings), so they wait on your call. Marked each wait in its row on docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md; section 4 count stays 6.
+- Ref: Docs-page only; src/features/README.md, code, tests and gates untouched.
+- Do not repeat: Nothing.
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-20 21:38 CST — chats (chat: freebuff/bcadc7ef7713a33a08bb6cb0)
 
 - Did: Claimed and closed workorder-android-sign-in-return: owner reported the A16 phone proof done, so the last row is DONE, the plan moved to plans/completed/ and the claim file was deleted (AskKim/staging 23da8ed91, f00363bee). verify:android PASS (26 checks).
