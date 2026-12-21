@@ -16,7 +16,8 @@ import {
   ColdStoreIndexEntry,
   VaultBackupMetadata,
 } from '../../domain/backupVault';
-import { AnimalPhoto } from '../../domain/models';
+import { AnimalPhoto, todayDateIso, type WorkspaceSettings, type WorkspaceSnapshot, type WorkspaceTask } from '../../domain/models';
+import { TidyPanel } from './TidyPanel';
 import { BackupSyncStatus } from '../../app/ports/localSyncChannels';
 import type { OpfsPruneSyncWarning } from '../../app/ports/opfsStorage';
 import { RollingBackupMeta } from '../../app/ports/storageProtection';
@@ -89,6 +90,15 @@ export interface HubBackupPanelProps {
   zipExportBusy: "complete" | "json" | "json-light" | "photos" | "csv" | null;
   onDeleteRollingBackup?: (key: string) => Promise<void>;
   onDownloadOpfsVaultBackup?: (key: string) => Promise<void>;
+  snapshot?: WorkspaceSnapshot;
+  activeSpeciesName?: string;
+  onDeleteTidyTasks?: ((taskIds: string[]) => Promise<void> | void) | undefined;
+  onSaveTidyTask?:
+    | ((
+        draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+      ) => Promise<boolean> | void)
+    | undefined;
+  onUpdateTidySettings?: ((patch: Partial<WorkspaceSettings>) => void) | undefined;
 }
 
 export function HubBackupPanel({
@@ -146,6 +156,11 @@ export function HubBackupPanel({
   showDevPreviewDownloadNote,
   sqliteExportLock,
   zipExportBusy,
+  snapshot,
+  activeSpeciesName,
+  onDeleteTidyTasks,
+  onSaveTidyTask,
+  onUpdateTidySettings,
 }: HubBackupPanelProps) {
   // Cold-store bundles hold photos the active workspace no longer carries, so the folder archive
   // counts them and stays available while only cold-store photos exist.
@@ -506,6 +521,19 @@ export function HubBackupPanel({
         Full .JSON and Complete .ZIP keep photos and archived records. Database Only keeps the
         records without photos.
       </p>
+
+      {snapshot && (
+        <TidyPanel
+          snapshot={snapshot}
+          activeSpeciesName={
+            activeSpeciesName || snapshot.settings.defaultSpecies || snapshot.speciesProfiles[0]?.name || 'Rabbit'
+          }
+          todayIso={todayDateIso()}
+          onDeleteTasks={onDeleteTidyTasks}
+          onSaveTask={onSaveTidyTask}
+          onUpdateSettings={onUpdateTidySettings}
+        />
+      )}
 
       {preUpgradeFeedback && (
         <p

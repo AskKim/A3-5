@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 08:03 CST — chats (chat: freebuff/67eca5a4f1f771531e4f304b)
+
+- Did: Built DB-TIDY-1 keeper Tidy step on a branch from fresh main b350b0ec7: Tidy card in System Backup beside backup buttons explains in plain words that it removes only finished chores older than 12 months and task reminder entries pointing to no task, keeps every animal, breeding, care log, photo, open chore, recent chore and backup, requires Confirm tidy -> Tidy now, and adds an ordinary four-month Tidy app data chore (rescheduled when completed in Tasks). Red-first tests 30/30 pass, tsc 0, verify:bundle-budget PASS both directions, keeper boot (base `/`), keeper build 1,241,418 B under 1,242,112 B cap (694 B margin), browser proof at 390x844 and 1280x900 on keeper build index-DCCP-N2K.js; tag facts recorded: v0.1.0-alpha.3 released at baadeb2 and A3-5 bump a81f5e2246, so tidy came after the release and did not ride in it.
+- Ref: Branch freebuff/67eca5a4f1f771531e4f304b; commit sha in branch; state page docs/agent/state/DB-TIDY-1-2026-12-21.md with screenshots db-tidy-1-390.png and db-tidy-1-1280.png; docs/README row added.
+- Do not repeat: Not landed or pushed. Waits for Bo's read on stored-data delete rule and Bea's read on keeper-visible Tidy words before Merge Train. TasksScreen keeps a tiny inline duplicate of the tidy title check and 4-month helper to avoid a new shared chunk; keep in sync with workspaceTidy.ts.
+- Chat: freebuff/67eca5a4f1f771531e4f304b
 ### 2026-12-21 07:45 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
 
 - Did: Updated docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md so it tells the truth for this tree and both live AskKim/Pedigree copies: AskKim/Pedigree's release copy starts the live deploy on a push to main or release, while this tree and the live main copy still need Run workflow. Kept the three-copy explanation and every existing step number. Did not add the CSV blank-fields line: the preview still has no pre-commit blank-field tracking to say which matched animals have a blank field the file will fill.
