@@ -688,8 +688,8 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                   ) : displayTasks.length === 0 ? (
                     <p className="text-sm text-[var(--workspace-muted)] py-3">
                       {taskFilter === 'open'
-                        ? `All ${speciesProfile.name.toLowerCase()} tasks are caught up.`
-                        : 'No completed tasks yet.'}
+                        ? `All ${speciesProfile.name.toLowerCase()} tasks are caught up. Press Add Task above to add one.`
+                        : 'No completed tasks yet. Add a task above and tick it off when it is done, and it will show here.'}
                     </p>
                   ) : (
                     <div className="divide-y divide-[var(--workspace-border)]">

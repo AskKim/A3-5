@@ -49,6 +49,7 @@ export interface HerdListCardProps {
   settings: WorkspaceSnapshot['settings'];
   speciesProfile: ActiveSpeciesData['speciesProfile'];
   statusFilter: HerdStatusFilter;
+  onResetHerdFilters: () => void;
   store: HerdScreenStore;
   toggleChecked: (id: string) => void;
   toggleSelectAllShown: () => void;
@@ -76,6 +77,7 @@ export function HerdListCard({
   settings,
   speciesProfile,
   statusFilter,
+  onResetHerdFilters,
   store,
   toggleChecked,
   toggleSelectAllShown,
@@ -102,7 +104,9 @@ export function HerdListCard({
             ? `No ${speciesName} has been archived yet. Open a ${speciesName} and press Move to Archived to keep its record here.`
             : animals.length === 0
             ? `No ${speciesName} in your herd yet. Add the first one to start.`
-            : `No ${speciesName} records match this filter.`}
+            : query.trim()
+            ? `No ${speciesName} records match this filter.`
+            : `No ${speciesName} records match this filter. Change the Herd status, sex, age or breed filter above, or press Reset Herd Filters to see all ${speciesName}s.`}
         </p>
         {animals.length > 0 && query.trim() && (
           <button
@@ -111,6 +115,15 @@ export function HerdListCard({
             className="min-h-[38px] px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
           >
             Clear Search &ldquo;{query.trim()}&rdquo;
+          </button>
+        )}
+        {animals.length > 0 && !query.trim() && !nothingArchived && (
+          <button
+            type="button"
+            onClick={onResetHerdFilters}
+            className="min-h-[38px] px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
+          >
+            Reset Herd Filters
           </button>
         )}
         {animals.length === 0 && !nothingArchived && (

@@ -988,7 +988,7 @@ export function SchedulerGantt({
       {/* Interactive Gantt Chart Grid */}
       {timeline.lanes.length === 0 ? (
         <div className="p-6 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-center text-xs text-[var(--workspace-muted)]">
-          No scheduled {speciesProfile.name.toLowerCase()} tasks match the active filter.
+          No {speciesProfile.name.toLowerCase()} tasks to show on the timeline yet. Press Add Task above to add one.
         </div>
       ) : (
         <div className="border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-x-auto">

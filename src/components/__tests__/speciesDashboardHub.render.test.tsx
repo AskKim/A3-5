@@ -378,6 +378,25 @@ describe('SpeciesDashboardScreen module blocks', () => {
 });
 
 describe('SpeciesDashboardScreen chore list', () => {
+  it('names the Add Task next step when the Open chore list is empty', () => {
+    renderHub({ activeData: { ...baseActiveData, tasks: [] } });
+
+    expect(
+      screen.getByText('All rabbit tasks are caught up. Press Add Task above to add one.')
+    ).toBeTruthy();
+  });
+
+  it('names the add-and-tick next step when the Done chore list is empty', () => {
+    renderHub({ activeData: { ...baseActiveData, tasks: [] } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Done (0)' }));
+    expect(
+      screen.getByText(
+        'No completed tasks yet. Add a task above and tick it off when it is done, and it will show here.'
+      )
+    ).toBeTruthy();
+  });
+
   it('keeps a chore linked to a sold animal and marks the animal Sold', () => {
     const soldAnimal = {
       ...dam,

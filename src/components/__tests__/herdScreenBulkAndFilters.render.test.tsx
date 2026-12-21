@@ -15,7 +15,7 @@
  * the conflict/show blocks, asserting the rows and sentences a breeder reads rather than internals.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
 import { buildHerdStoreStub } from './support/herdStoreStub';
@@ -161,10 +161,11 @@ interface HarnessOptions {
   animals?: Animal[];
   logs?: CareLog[];
   shows?: ShowEvent[];
+  settings?: WorkspaceSnapshot['settings'];
 }
 
 function renderHerd(options: HarnessOptions = {}) {
-  const settings = makeSettings({ preferredUnit: 'grams' });
+  const settings = options.settings ?? makeSettings({ preferredUnit: 'grams' });
   const speciesProfile = makeSpeciesProfile('Rabbit');
   const animals = options.animals ?? roster;
   const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
@@ -318,6 +319,58 @@ describe('HerdScreen filter tabs and live counts', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear Search “zzz”' }));
     expect(rowNames()).toHaveLength(5);
+  });
+
+  it('explains the filter empty state and resets status, sex, age and breed filters', () => {
+    renderHerd({
+      animals: [
+        ...roster,
+        makeAnimal('a-active-lop', {
+          name: 'Active Lop',
+          sex: 'Female',
+          status: 'Active',
+          breed: 'Holland Lop',
+          birthDateIso: '2025-04-01',
+        }),
+        makeAnimal('a-arch-lop', {
+          name: 'Archived Lop',
+          sex: 'Female',
+          status: 'Archived',
+          breed: 'Holland Lop',
+          birthDateIso: '2023-05-01',
+        }),
+      ],
+      settings: makeSettings({
+        preferredUnit: 'grams',
+        speciesHerdView: { Rabbit: 'by-breed' },
+      }),
+    });
+    const status = screen.getByLabelText('Herd status') as HTMLSelectElement;
+    const sex = screen.getByLabelText('Sex') as HTMLSelectElement;
+    const age = screen.getByLabelText('Age') as HTMLSelectElement;
+
+    fireEvent.change(status, { target: { value: 'Archived' } });
+    fireEvent.click(screen.getByRole('button', { name: 'All breeds (2)' }));
+    fireEvent.click(
+      within(screen.getByRole('listbox', { name: 'Breed filter' })).getByRole('option', {
+        name: 'New Zealand (1)',
+      })
+    );
+    fireEvent.change(sex, { target: { value: 'Male' } });
+    fireEvent.change(age, { target: { value: 'Kit' } });
+
+    expect(
+      screen.getByText(
+        'No rabbit records match this filter. Change the Herd status, sex, age or breed filter above, or press Reset Herd Filters to see all rabbits.'
+      )
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Herd Filters' }));
+
+    expect(status.value).toBe('Active');
+    expect(sex.value).toBe('all');
+    expect(age.value).toBe('all');
+    expect(screen.getByRole('button', { name: 'All breeds (6)' })).toBeTruthy();
+    expect(rowNames()).toHaveLength(6);
   });
 
   it('keeps the three dropdowns in one compact block and the age choices add up to Active', () => {

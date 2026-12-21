@@ -527,6 +527,57 @@ describe('ColdStoreModal', () => {
     expect(screen.getByText(/Bramble/)).toBeTruthy();
   });
 
+  it('explains the filtered empty state and resets the search and species filter', () => {
+    render(
+      <ColdStoreModal
+        isOpen
+        opfsSupported
+        coldBundles={[
+          makeColdStoreEntry(),
+          makeColdStoreEntry({
+            coldKey: 'archive-2',
+            fileName: 'goats.cold.zip',
+            speciesSummary: ['Goat'],
+            animals: [
+              {
+                id: 'archived-2',
+                name: 'Bramble',
+                tattoo: 'BR2',
+                species: 'Goat',
+                breed: 'Nubian',
+                variety: 'Black',
+                sex: 'Male',
+                status: 'Deceased',
+                birthDateIso: '2024-03-01',
+                hasPedigreeStubInDb: false,
+              },
+            ],
+          }),
+        ]}
+        autoOffloadEnabled={false}
+        {...handlers}
+      />
+    );
+    const search = screen.getByLabelText(/Search offloaded animals/i) as HTMLInputElement;
+    const speciesSelect = screen.getByLabelText(
+      /Filter offloaded animals by species/i
+    ) as HTMLSelectElement;
+
+    fireEvent.change(search, { target: { value: 'zzz' } });
+    fireEvent.change(speciesSelect, { target: { value: 'Goat' } });
+    expect(
+      screen.getByText(
+        'No offloaded animals match your current filter. Clear the search or set the species filter to All Species to see them again.'
+      )
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Offloaded Filter' }));
+
+    expect(search.value).toBe('');
+    expect(speciesSelect.value).toBe('all');
+    expect(screen.getByText(/Clover/)).toBeTruthy();
+    expect(screen.getByText(/Bramble/)).toBeTruthy();
+  });
+
   it('gates deletion behind a confirm button', async () => {
     render(
       <ColdStoreModal
