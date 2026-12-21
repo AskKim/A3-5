@@ -34,11 +34,13 @@ Each row is removed with its reason in the H1 landing commit:
 
 Rows kept when Kim still has to act: `decision-v4-start` (staging `workorder-mvp-transfer-importers-and-photos.yaml` says the owner will not say V4 until the importers work), all `release-*` rows for the next release, `decision-shows-gc-eligibility-and-copy` (award-code wording still open), `decision-herd-search-copy`, and the three open owner calls dated 2026-12-21.
 
-## H2 — rows merged (planned after H1)
+## H2 — rows merged into one each
 
-- Search-engine setup: `account-search-console`, `account-bing` and `account-verification-strings` become one row `account-verification-strings`; the old ids go in its note.
-- Cleanup calls: `decision-misc-staging-folders`, `decision-backup-branches-and-screenshot-rule` and `decision-dependabot-dev-dependencies-branch` become one row `decision-backup-branches-and-screenshot-rule`; the old ids go in its note.
+- Search-engine setup: `account-search-console` and `account-bing` are absorbed into `account-verification-strings` (hard). The surviving row keeps the secret setup, Google Search Console and Bing verification, and the sitemap in one action. Both old ids are in its `note`, and its anchor list keeps `scripts/verify-indexability.ts` and `prompts/preflight/uni/reports/crawl-audit.md`.
+- Cleanup calls: `decision-misc-staging-folders` and `decision-dependabot-dev-dependencies-branch` are absorbed into `decision-backup-branches-and-screenshot-rule` (soft), retitled "Clean up old branches and staging folders". Both old ids are in its `note`, and it keeps the existing anchors from the three rows.
+- The queue goes from 63 to 59 open rows (11 hard, 48 soft).
 - Release-day rows stay separate: `release-final-go-no-go`, `release-dispatch` and `release-branch` have distinct actions, done-when and tier.
+- Reports and Shows rows stay separate because each asks for a different choice.
 
 ## H3 — topic groups (planned after H2)
 
