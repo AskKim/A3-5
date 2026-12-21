@@ -28,6 +28,7 @@ docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md — live reader: src/domain/humanA
 docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/agent/findings/BRANCH_TRIAGE_2026-12-20.md — live reader: dated report-only remote branch triage with counts and branch tables for Kim's deletion decisions; indexed in docs/agent/README.md and docs/README.md
+docs/agent/findings/FOCUS-TAB-ORDER-2026-12-21.md — live reader: dated FOCUS-TAB-ORDER-1 keyboard-only walk of Add Rabbit at 390×844 and 1280×900 with four focus findings, source lines and what already works; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/ZOOM-CONTROL-WALK-2026-12-21.md — live reader: dated per-control 200%/400% zoom walk for the open ZOOM-REFLOW-200-400-1 leftover, with clipped controls by surface; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/HERD_KEEPER_WALK_2026-12-19.md — live reader: dated triage evidence for the open Herd findings; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/PEDIGREE_KEEPER_WALK_2026-12-19.md — live reader: dated triage evidence for the open Pedigree findings; indexed in docs/agent/README.md and docs/README.md
