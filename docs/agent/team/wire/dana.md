@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 12:16 CST — dana
+
+- Did: A11Y-P2-DATE-FOCUS-RING-1 landed: input[type='date']:focus-within:not(:focus-visible) in src/index.css draws the sage ring on the inner date-picker stop; pinned in calendarImportModal.render.test.tsx. Code 37e3b13b9, merge f4c45e484, tip 2d4d9bcb8.
+- Ref: AskKim/staging staging/a11y-audit-2026-12-21/REPORT.md section 12 (audit report, next staging commit).
+- Do not repeat: No per-field focus class, no layout change, no keeper-visible words; do not add a wrapper around date inputs or import a shared focus helper.
+
 ### 2026-12-21 12:12 CST — dana
 
 - Did: TEST-WEIGHT-SHARED-SETUP-ROUTETABLE-1: shared the real workspace mount across the six mount tests in routeTable.test.tsx via beforeAll (each test now unmounts only its screen); 36 tests still pass; file time 18.27 s -> 12.60 s. tsc, focused file, neighbour developmentScreen.deep.render.test.tsx, verify:gates and git diff --check all passed.
