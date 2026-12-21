@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 08:30 CST — dana
+
+- Did: Idle shape 35 (RESTORE-OVER-WORKSPACE-1) on fresh origin/main c6f7eb05e, keeper build assets/index-DqhWli6q.js: walked three JSON backup imports onto a workspace with records at 390 x 844 (different animals, same animals changed, app file made two minutes earlier); hub Restore/Replace and Merge doors say replace-all or merge with counts and dropped-animal names before acting, left as is. Defect: Local Backups Restore confirm row showed only Confirm Restore / Cancel while replacing the whole workspace; added one plain sentence (replaces all records on this device with the backup, does not merge, safety copy saved first in Local Backups) above both OPFS and rolling confirm rows in src/components/UnifiedBackupVaultPanel.tsx; red-first test in componentsModalBacklogResiduals; 390 and 320 checks no sideways scroll, 44 px buttons, fixed build assets/index-D5yQFaCB.js. tsc, 4 test files / 145 tests, verify:a11y-targets, verify:gates, build, git diff --check all exit 0. State page docs/agent/state/RESTORE-OVER-WORKSPACE-2026-12-21.md; commit 3aaa32eb1 (quarantined merge conflict), merged origin/main, 8f42dd90b, merge 99f41a6c2, wait 78 s.
+- Ref: Three JSON backup cases say replace or merge before acting; local backup restore row now says it replaces all records, does not merge and saves a safety copy first.
+- Do not repeat: Nothing.
+
 ### 2026-12-21 08:02 CST — dana
 
 - Did: Idle shape 6 (TAB-ORDER-LONGEST-FORM-1): walked the Edit animal / Add Rabbit dialog with Tab and Shift+Tab at 390x844 and 1280x900 on keeper build assets/index-Cns7XKCz.js (commit 3ac61009); 36 base stops, 328 total with both optional folds open (292 Sire/Dam listbox option buttons); no invisible, out-of-order, skipped, lost or off-screen stops; dialog traps focus, header and sample banner do not trap; no code changed; order notes left for the owner.

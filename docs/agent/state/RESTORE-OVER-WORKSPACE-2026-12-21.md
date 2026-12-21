@@ -7,6 +7,7 @@
 **Keeper build after the fix:** `assets/index-D5yQFaCB.js` (commit `c6f7eb05` plus the fix, built `2026-12-21T14:18:36.952Z`, 127 precache entries, 4608.19 KiB).
 **Method:** built keeper app served by `npx vite preview`; Chromium at 390 × 844 with touch emulation; real Backup and Restore controls in Import / Export. Workspaces were built through Getting Started, with animals added through the real Add Rabbit dialog. Backups were the real `Timestamped Full Backup (.JSON)` downloads from the app.
 **Result:** one defect found and fixed: restoring a Local Backup snapshot (Section 01 → Local Backups) replaced the whole workspace after only `Confirm Restore` / `Cancel`, with no words about what would happen.
+**Landing:** fix commit `3aaa32eb1` (ready 14:23:15Z) was quarantined by preflight as a merge conflict with `origin/main`; after merging `origin/main` (`ced7d1875`) and adding the state page README rows, commit `8f42dd90b` (ready 14:28:37Z) landed in merge `99f41a6c2` on `origin/main` at 14:29:55Z, wait 78 s.
 
 ## PART 1 — FOR HUMANS
 
