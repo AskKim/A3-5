@@ -213,7 +213,9 @@ async function seedSpeciesSampleDataAction(
     const { buildSampleDataForSpecies } = await loadSampleData();
     const bundle = buildSampleDataForSpecies(speciesName, existingProfile);
     if (!bundle) {
-      deps.notify(`No predefined testing dataset found for ${speciesName}.`);
+      deps.notify(
+        'No sample herd for this species yet. Enter your first animal, or load a sample herd for a species that has one.'
+      );
       return;
     }
     try {
@@ -525,7 +527,9 @@ export async function addSampleDataForSpeciesAction(
       await new Promise((resolve) => setTimeout(resolve, 0));
     }
     if (bundles.length === 0) {
-      deps.notify(`No predefined sample dataset found for ${names.join(', ')}.`);
+      deps.notify(
+        'No sample herd for this species yet. Enter your first animal, or load a sample herd for a species that has one.'
+      );
       return;
     }
     try {
