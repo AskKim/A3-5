@@ -633,7 +633,7 @@ describe('useHubBackupActions — restore inspection arms', () => {
 
     // H5: the keeper gets our sentence with the file name, never the thrown parser text.
     expect(params.setImportError).toHaveBeenCalledWith(
-      '"broken.json" could not be read as a backup. Nothing in your records was changed. Try that file again, or pick another backup.'
+      '"broken.json" could not be read as a backup: no backup header or workspace records were found. Nothing in your records was changed. Try that file again, or pick another backup.'
     );
     expect(params.setImportError).not.toHaveBeenCalledWith('unreadable file');
     expect(params.setPendingRestoreInspection).not.toHaveBeenCalledWith(
@@ -1852,7 +1852,7 @@ describe('useExternalImporterBindings — staging, diagnostics and commit', () =
     // IMP-620: the worker's own words are replaced by the app's sentence, file named.
     await waitFor(() =>
       expect(result.current.previewParseError).toBe(
-        'Could not read "other.csv" as a spreadsheet. Open it in a spreadsheet app to check it saves as CSV, then try again.'
+        'Could not read "other.csv" as a spreadsheet: no readable table or JSON pedigree was found. Open it in a spreadsheet app to check it saves as CSV, then try again.'
       )
     );
     expect(result.current.previewParseError).not.toContain('unreadable archive');
