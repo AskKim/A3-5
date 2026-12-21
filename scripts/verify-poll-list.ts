@@ -63,7 +63,7 @@ const REQUIRED_READS: readonly RequiredRead[] = [
     name: 'the four per-assistant files (memory.md, tasks.md, scratch.md, self.md)',
     tokens: ['per-assistant', 'memory.md', 'tasks.md', 'scratch.md', 'self.md'],
   },
-  { name: 'your own wake card under docs/agent/team/wake/', tokens: ['docs/agent/team/wake/'] },
+  { name: 'your own wake file under AskKim/buffy agent/team/wake/', tokens: ['agent/team/wake/<your seat>.md'] },
   {
     name: 'the working-together pointer sheet (WT_POINTERS.md)',
     tokens: ['WT_POINTERS.md'],
