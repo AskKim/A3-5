@@ -19,12 +19,11 @@ import {
   formatBreedingStatusForSpecies,
   formatReadableDate,
   getSpeciesParentLabels,
-  isAnimalArchived,
   ServiceFeeDirection,
 } from '../../domain/models';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 
-import { SearchableParentPicker } from '../SearchableParentPicker';
+import { ParentPicker } from '../SearchableParentPicker';
 import {
   getSandboxModuleOverrides,
   isModulePanelOn,
@@ -137,6 +136,16 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
     getSandboxModuleOverrides
   );
   const parentLabels = getSpeciesParentLabels(speciesProfile);
+  const currentSireParent =
+    males.find((male) => male.id === sireId) ??
+    females.find((female) => female.id === sireId) ??
+    archivedSireSelection ??
+    undefined;
+  const currentDamParent =
+    females.find((female) => female.id === damId) ??
+    males.find((male) => male.id === damId) ??
+    archivedDamSelection ??
+    undefined;
   const geneticsOn = isModulePanelOn('genetics');
   const economicsOn = isModulePanelOn('economics');
   const quickSireBlank = quickSireName.trim() === '';
@@ -292,36 +301,21 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                     Attention)
                   </p>
                 </div>
-              ) : includeArchivedParents ? (
-                <SearchableParentPicker
+              ) : (
+                <ParentPicker
                   id={`${baseId}-sire`}
                   label={parentLabels.sire}
                   value={sireId}
                   candidates={males}
+                  includeArchivedParents={includeArchivedParents}
                   placeholder={`Search ${speciesProfile.maleLabel}s (incl. archived)...`}
+                  emptyOptionLabel={`Select a ${speciesProfile.maleLabel}…`}
+                  archivedSelection={archivedSireSelection}
+                  currentParent={currentSireParent}
+                  missingIdLabel="Sire"
+                  showBlankTattooParens
                   onChange={(id) => setSireId(id)}
                 />
-              ) : (
-                <select
-                  id={`${baseId}-sire`}
-                  value={sireId}
-                  onChange={(e) => setSireId(e.target.value)}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
-                >
-                  {/* A blank first option, so an empty selection never displays the first animal. */}
-                  <option value="">Select a {speciesProfile.maleLabel}…</option>
-                  {archivedSireSelection && (
-                    <option value={archivedSireSelection.id}>
-                      {archivedSireSelection.name} ({archivedSireSelection.tattoo}) [Archived]
-                    </option>
-                  )}
-                  {males.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name} ({m.tattoo})
-                      {isAnimalArchived(m) ? ' [Archived]' : ''}
-                    </option>
-                  ))}
-                </select>
               )}
             </div>
 
@@ -361,36 +355,21 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                     (Needs Attention)
                   </p>
                 </div>
-              ) : includeArchivedParents ? (
-                <SearchableParentPicker
+              ) : (
+                <ParentPicker
                   id={`${baseId}-dam`}
                   label={parentLabels.dam}
                   value={damId}
                   candidates={females}
+                  includeArchivedParents={includeArchivedParents}
                   placeholder={`Search ${speciesProfile.femaleLabel}s (incl. archived)...`}
+                  emptyOptionLabel={`Select a ${speciesProfile.femaleLabel}…`}
+                  archivedSelection={archivedDamSelection}
+                  currentParent={currentDamParent}
+                  missingIdLabel="Dam"
+                  showBlankTattooParens
                   onChange={(id) => setDamId(id)}
                 />
-              ) : (
-                <select
-                  id={`${baseId}-dam`}
-                  value={damId}
-                  onChange={(e) => setDamId(e.target.value)}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
-                >
-                  {/* A blank first option, so an empty selection never displays the first animal. */}
-                  <option value="">Select a {speciesProfile.femaleLabel}…</option>
-                  {archivedDamSelection && (
-                    <option value={archivedDamSelection.id}>
-                      {archivedDamSelection.name} ({archivedDamSelection.tattoo}) [Archived]
-                    </option>
-                  )}
-                  {females.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.name} ({f.tattoo})
-                      {isAnimalArchived(f) ? ' [Archived]' : ''}
-                    </option>
-                  ))}
-                </select>
               )}
             </div>
           </div>
