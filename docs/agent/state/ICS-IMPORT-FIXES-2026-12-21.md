@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-21
 **Job:** `workorder-after-tag-tidy` PHASE B row `Calendar-import fixes (ICS-IMPORT-FIXES-1)`, run by Buffy on the owner's waiver of the V3 start gate.
 **Base:** fresh `AskKim/A3-5` `origin/main` `b5b665c1b`, branch `freebuff/407605bc7c013502b8314011`.
-**Outcome:** parts 1 and 2 landed (wording lists, Cancel label, in-place milestone timing, ICS-RT-10 bulk clear); the duplicate-skip parts (ICS-RT-11/12) are stopped for Kim's decision (see part 1 and the part 2 section at the end).
+**Outcome:** parts 1, 2 and 3 landed (wording lists, Cancel label, in-place milestone timing, ICS-RT-10 bulk clear, species-unknown pairing rows shown by default); the duplicate-skip parts (ICS-RT-11/12) are stopped for Kim's decision (see part 1 and parts 2 and 3 at the end).
 
 ## PART 1 — FOR HUMANS
 
@@ -66,3 +66,16 @@ Clearing overdue tasks now runs as one store write instead of one write per task
 - Dev preview precache re-record for this landing: `devPreview` largestChunkKiB 370 → 371 and precacheKiB 4960 → 4961, measured on the dev preview direction (base `/A3-5/`, identity set, `npx vite build --base /A3-5/`, `npm run verify:chunks -- --write-dev-preview-budget`): 115 chunks, 673 edges, 134 entries, 4961 KiB. The cost is `deleteTasksAction` in the boot store (entry chunk) and its wiring. Keeper numbers, `boot`, reason and allowance unchanged; the measured numbers, base, direction and reason are in the commit message.
 - Checks for this landing: fresh `origin/main` `7fb8f114b` `check:doc-claims` PASS (1091 sources); `npx tsc --noEmit` PASS; focused Vitest 4 files / 89 tests PASS; `npm run build` PASS; dev preview `verify:chunks` PASS after the re-record; docs checks and gates PASS (see run report).
 - Not in this landing: ICS-RT-11/12 still wait for Kim's matching rule; the other `Keep tasks` labels are unchanged by scope; no browser timing of the clear.
+
+## PART 3 — species-unknown pairing rows shown by default (third landing, 2026-12-21)
+
+### FOR HUMANS
+
+Calendar-import review now shows pairing titles whose species could not be settled without ticking **Show every calendar entry**. Each such row shows its title, date, the animal names it carries and its reason (a species code not assigned yet, names not in the herd, or names from two species). The row stays on **Skip**: **Create the animals the title names** and **Use an animal in the herd** are both off for it, so the review never invents a parent or picks a mate. Non-pairing entries (tasks, shows, kindled notes, vet visits) still stay behind the tick.
+
+### FOR AI / DEVELOPERS
+
+- `src/components/CalendarImportModal.tsx`: `visibleRows` now also keeps `row.status === 'species-unknown'` when `showAll` is false, and the choice radio disables `herd` as well as `create` when `!row.speciesName`. `defaultCalendarImportChoice` already starts those rows on `skip`, and `resolveCalendarImportPlan` still refuses to create without a species; no matcher, domain rule or parent guess was added.
+- Test: `src/components/__tests__/calendarImportModal.render.test.tsx` checks that a species-unknown pairing row shows by default with its note, both choices disabled, Skip selected and 0 pairings ready, while a non-pairing title stays behind the tick.
+- Not in this landing: ICS-RT-11 (skip already-imported ICS breedings) and ICS-RT-12 (skip duplicate own-CSV rows) still wait for Kim's matching rule; no new matcher was written.
+- Checks for this landing: `npx tsc --noEmit` PASS; focused Vitest 4 files / 34 tests PASS; `npm run build` PASS; dev preview build (base `/A3-5/`) and `verify:chunks` PASS within the unchanged 4961 KiB ceiling; `npm run verify:gates` PASS after `npm run knowledge:write`; `git diff --check` PASS. The dev preview and keeper bundle ceilings were not changed.

@@ -419,6 +419,43 @@ describe('CalendarImportModal', () => {
     });
   });
 
+  it('shows species-unknown pairing titles by default, keeps both choices off, and never guesses a parent', () => {
+    const onCreateBreedings = vi.fn(async (_rows: CalendarImportApplyRow[]) => 0);
+    render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={settings}
+        todayIso="2026-12-16"
+        onCreateBreedings={onCreateBreedings}
+        initialEvents={[
+          { id: 'u1', summary: 'Bred - New Buck x New Dam', dateIso: '2026-12-01' },
+          { id: 'u2', summary: 'Vet visit', dateIso: '2026-12-02' },
+        ]}
+      />
+    );
+    const text = document.body.textContent || '';
+    // The pairing title with no species is shown without ticking the checkbox.
+    expect(text).toContain('Bred - New Buck x New Dam');
+    expect(text).toContain('Neither "New Buck" nor "New Dam" matches an animal in your herd');
+    expect(document.querySelectorAll('[aria-label^="Decision for"]').length).toBe(1);
+    expect(screen.queryByRole('group', { name: 'Decision for Vet visit' })).toBeNull();
+    const decision = screen.getByRole('group', {
+      name: 'Decision for Bred - New Buck x New Dam',
+    });
+    // No species means no herd picker and no create; the row stays skipped and invents no parent.
+    expect(pickRadio(decision, 'Use an animal in the herd').disabled).toBe(true);
+    expect(pickRadio(decision, 'Create the animals the title names').disabled).toBe(true);
+    expect(pickRadio(decision, 'Skip').checked).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: 'Create 0 pairings' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
+    expect(screen.getByRole('group', { name: 'Decision for Vet visit' })).toBeTruthy();
+  });
+
   it('says what was read and why each kind stayed skipped when no pairing rows exist', () => {
     render(
       <CalendarImportModal
