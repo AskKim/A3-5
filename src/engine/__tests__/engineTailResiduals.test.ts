@@ -189,6 +189,23 @@ describe('sanitization filters', () => {
     expect(sanitizeCssHexColor(42)).toBeUndefined();
   });
 
+  it.each([
+    ['#a1b2c3', '#A1B2C3'],
+    [' #a1b2c3 ', '#A1B2C3'],
+    ['#A1B2C3', '#A1B2C3'],
+    ['#abc', undefined],
+    ['#abcd', undefined],
+    ['#a1b2c3d4', undefined],
+    ['a1b2c3', undefined],
+    ['', undefined],
+    [null, undefined],
+    [undefined, undefined],
+    [42, undefined],
+    [{}, undefined],
+  ])('accepts only a six-digit hex colour: %j', (input, expected) => {
+    expect(sanitizeCssHexColor(input)).toBe(expected);
+  });
+
   it('recognises an SVG by name and by its first bytes', () => {
     expect(isSvgImageInput(undefined, 'logo.SVG')).toBe(true);
     expect(isSvgImageInput('image/png', undefined, strToU8('<?xml version="1.0"?><svg>'))).toBe(

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 04:59 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Fixed R8 section 1 row 3: themeColor.ts imports sanitizeCssHexColor from sanitization.ts for resolveSemanticThemeCssVariables fallback and sanitizeHexColorRecord; normalizeHexColor deleted; behavior identical (only #RRGGBB trimmed and upper-cased; shorthand, 4/8-digit and bad values rejected); added table-driven shape test; keeper 627 and dev 673 static edges unchanged; section 1 count now 25 groups (4 gone, 1 kept by decision, 24 open)
+- Ref: Rows 3 and 12 handled as decided; row 3 single hex validator landed with callers on it and no export name removed; findings page and docs/README row updated
+- Do not repeat: Nothing blocking; full suite, coverage, build and bundle checks run before landing
+- Chat: freebuff/4bad12444441a81329a86e9e
+
 ### 2026-12-21 04:45 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Fix red test: startupHydration.test.ts:70 now expects the current scanned-animal sentence; read the whole file, no other expectation quoted old copy; no production file touched
