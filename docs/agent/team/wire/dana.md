@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:53 CST — dana
+
+- Did: TAP-TARGETS-FOLLOWUP-2: raised the blank-template Include farm / breeder header label in BlankTemplatePrintPreview.tsx (24 -> 44 px) and every under-44 px control in the same dialog Style panel in PedigreeStylePanel.tsx: orientation buttons (28 -> 44 px), colour, border and layout selects (29 -> 44 px), five quick-preset buttons (26 -> 44 px), Show Weights, Pounds and ounces and Breeder Signature Footer labels (24 -> 44 px), Upload Farm Logo (30 -> 44 px) and breeder contact input (32 -> 44 px); size classes only; measured in headless Chromium at 390 x 844 on production build assets/index-Bq6I057p.js; dialog and document scrollWidth stayed 390; tsc, verify:a11y-targets, verify:gates and 6 suites (145 tests) PASS.
+- Ref: src/components/pedigree/BlankTemplatePrintPreview.tsx, src/components/print-preview/PedigreeStylePanel.tsx
+- Do not repeat: Nothing.
+
 ### 2026-12-21 01:21 CST — dana
 
 - Did: TAP-TARGETS-FOLLOWUP-1: raised the Include primary photo checkbox label in PreviewToolbar.tsx to 44 px with important min-height (30 -> 44 px) and the blank-template 3G/4G/5G/6G buttons in BlankTemplatePrintPreview.tsx from min-h-[28px] to min-h-[44px] (28 -> 44 px); measured in headless Chromium at 390 x 844 on production build assets/index-u5PFpGP7.js; dialog scrollWidth stayed 390; tsc, verify:a11y-targets, verify:gates and 6 suites (143 tests) PASS.
