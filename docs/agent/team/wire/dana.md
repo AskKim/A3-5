@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 07:30 CST — dana
+
+- Did: Idle shape 11 (ONE-RECORD-END-TO-END-1): followed sample rabbit Copper Creek Crimson Clover (NZR-202) across 15 keeper screens at 390x844 on keeper build assets/index-BQc-gW9b.js (commit 59cd15ce); named 11 seams; fixed formal pedigree .HTM breed line to New Zealand — Red via formatBreedVariety (red-first test, 44/44 pass) and wrote docs/agent/state/ONE-RECORD-END-TO-END-2026-12-21.md.
+- Ref: ONE-RECORD-END-TO-END-1; docs/agent/state/ONE-RECORD-END-TO-END-2026-12-21.md
+- Do not repeat: Do not re-walk this sample record on 59cd15ce or re-fix syncExportBuilders.ts line 445; open seams in the state page need a wording call.
+
 ### 2026-12-21 07:24 CST — dana
 
 - Did: DEFECT-DONE-NO-CHECK-1: swept defect list (AskKim/buffy agent/FRIEND_READY_FLOOR.md) on fresh origin/main 13162b966. 44 proved, 5 done without a check (S1, S2, S4, B1, B2), 68 not marked done. State page docs/agent/state/DEFECT-DONE-NO-CHECK-2026-12-21.md. Commit f59dd0882, merge e33a4e62c, wait 65s.
