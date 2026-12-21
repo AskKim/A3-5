@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:07 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 single-edit round: section 4 rows 1-8 closed — rows 1, 3, 4, 5, 6 and 7 corrected (src/engine/README.md DOM rule and OPFS list, csvCells.ts, browserProbes.ts, trackedTransaction.ts, nativeOAuth.ts); rows 2 and 8 already true on the tip, files left alone; section 4 count 15 open statements; docs/README matched; KNOWLEDGE_BASE.md regenerated
+- Ref: CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md section 4 rows 1-8
+- Do not repeat: section 4 rows 9-23 open; sections 1-3 untouched
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-21 00:59 CST — chats (chat: freebuff/dddf215902f0d9584c69d225)
 
 - Did: Fixed both single-animal transfer file defects in buildSingleAnimalTransferJson: the file now carries the source snapshot's real settings and species stamps instead of the 1970-01-01T00:00:00.000Z sentinel, and the matching species memo is kept instead of blanked. Added a red-first test proving no 1970 stamp and the Rabbit species memo in the file; the round-trip merge test still keeps the receiving herd's settings and memo.
