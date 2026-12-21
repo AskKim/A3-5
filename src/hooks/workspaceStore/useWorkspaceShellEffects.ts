@@ -175,7 +175,7 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
   // Auto-clear transient status banner after 5s. A repeated identical notice gets a new id,
   // so it restarts this timer instead of inheriting the first notice's remaining time.
   useEffect(() => {
-    if (!statusMessage) return;
+    if (!statusMessage || statusMessage.includes('Nothing changed.')) return;
     const timer = setTimeout(() => setStatusMessage(null), 5000);
     return () => clearTimeout(timer);
   }, [statusMessage, statusMessageId, setStatusMessage]);

@@ -13,10 +13,62 @@
  * throwing — private browsing and sandboxed iframes reject `localStorage` at runtime.
  */
 import type { LastBackupMeta } from '../../domain/backupStatus';
+import { computeBackupContentFingerprint } from '../../domain/backupStatus';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import { scopeStorageKey } from '../../storage/storageNamespace';
 
 export const LAST_BACKUP_META_STORAGE_KEY = scopeStorageKey('pedigree.lastBackupMeta.v1');
 export const BACKUP_REMINDER_SNOOZE_STORAGE_KEY = scopeStorageKey('pedigree.backupReminderSnoozedUntil.v1');
+export const PENDING_KEEPER_ACTION_STORAGE_KEY = scopeStorageKey('pedigree.pendingKeeperAction.v1');
+
+const PENDING_NOTICE_TAIL = ' did not finish. Nothing changed.';
+
+type PendingAction = 'save' | 'import' | 'backup' | 'clear' | 'read';
+
+function backupIdentity(storage: ReminderStorage): string {
+  const meta = readStoredLastBackupMeta(storage);
+  return `${meta?.exportedAtIso ?? ''}|${meta?.fileName ?? ''}`;
+}
+
+export function pendingKeeperAction(
+  action: PendingAction,
+  snapshot?: WorkspaceSnapshot | null
+): string | null {
+  const storage = defaultStorage();
+  if (!storage) return null;
+  try {
+    if (action === 'clear') {
+      storage.removeItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+      return null;
+    }
+    if (action === 'read') {
+      const mark = storage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+      if (!mark) return null;
+      storage.removeItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+      const kind = mark[0];
+      const before =
+        kind === 'b'
+          ? backupIdentity(storage)
+          : computeBackupContentFingerprint(snapshot!);
+      if (before !== mark.slice(1)) return null;
+      return kind === 's' || kind === 'i' || kind === 'b'
+        ? `${kind === 's' ? 'Save' : kind === 'i' ? 'Import' : 'Backup'}${PENDING_NOTICE_TAIL}`
+        : null;
+    }
+    const before =
+      action === 'backup'
+        ? backupIdentity(storage)
+        : snapshot
+          ? computeBackupContentFingerprint(snapshot)
+          : null;
+    if (before !== null) {
+      storage.setItem(PENDING_KEEPER_ACTION_STORAGE_KEY, action[0] + before);
+    }
+  } catch {
+    // Blocked or quota-full storage: the action still runs without a future notice.
+  }
+  return null;
+}
 
 /** The subset of `Storage` this policy needs, so tests can pass a fake without a DOM. */
 export type ReminderStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;

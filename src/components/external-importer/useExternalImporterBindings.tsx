@@ -83,6 +83,7 @@ import {
 import type {
   ExternalImporterPanelProps,
 } from './externalImporterTypes';
+import { pendingKeeperAction } from '../../hooks/workspaceStore/backupReminder';
 
 /**
  * The one refusals this app writes for a file it could not read. A keeper may read these: each names
@@ -597,7 +598,19 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   ]);
 
   const preview = stagedArchives.length > 0 ? archivePreview : externalOcrPreview?.preview ?? null;
+  const hasPreview = preview !== null;
   const effectiveParseError = parseError || previewParseError;
+
+  // A review is an in-flight import: keep the pending mark while it is open, through photo
+  // optimization and the merge. Normal clear/unmount/cancel cleans it up; a tab close leaves it for
+  // the next boot to compare with the reopened state.
+  useEffect(() => {
+    if (!hasPreview) return;
+    pendingKeeperAction('import', snapshot);
+    return () => {
+      pendingKeeperAction('clear');
+    };
+  }, [hasPreview, snapshot]);
 
   // Seed default choices for any newly detected preexisting animal contradictions without clobbering user picks
   useEffect(() => {

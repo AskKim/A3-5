@@ -54,6 +54,7 @@ import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import type { PendingLargeRestore, PendingRestoreInspection, PendingRestorePassphrasePrompt } from './HubImportsPanel';
 import type { HeavyZipExportGate, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
 import type { DeviceCapabilityTierNumber } from '../../engine/primitives/deviceCapabilityProfile';
+import { pendingKeeperAction } from '../../hooks/workspaceStore/backupReminder';
 
 export interface useHubBackupActionsParams {
   activeDeviceTier: DeviceCapabilityTierNumber;
@@ -353,6 +354,7 @@ export function useHubBackupActions({
         const exportSnapshot = applySampleBackupChoice(coldSnapshot);
         const stampSlug = formatTimestampedBackupSlug();
         const baseFilename = `pedigree-archive-${stampSlug}.zip`;
+        pendingKeeperAction('backup', exportSnapshot);
         if (encryptBackupExport) {
           const archive = await buildCompleteBackupZipOffThread(exportSnapshot, undefined, {
             includeBinders,
@@ -364,7 +366,7 @@ export function useHubBackupActions({
           const finalBytes = wrapEncryptedZipContainer(env, baseFilename);
           const filename = `pedigree-archive-${stampSlug}-encrypted.zip`;
           await downloadBinaryFile(filename, finalBytes, 'application/zip');
-          void recordBackupExport('zip', filename);
+          await recordBackupExport('zip', filename);
           setBackupFeedback(
             buildCompleteArchiveSavedLine({
               filename,
@@ -386,7 +388,7 @@ export function useHubBackupActions({
             { includeBinders }
           );
           await downloadTempOpfsExport(baseFilename, archive, 'application/zip');
-          void recordBackupExport('zip', baseFilename);
+          await recordBackupExport('zip', baseFilename);
           setBackupFeedback(
             buildCompleteArchiveSavedLine({
               filename: baseFilename,
@@ -409,6 +411,7 @@ export function useHubBackupActions({
             : 'Could not build the complete archive (.ZIP), so use Timestamped Full Backup (.JSON) instead.'
         );
       } finally {
+        pendingKeeperAction('clear');
         setZipExportBusy(null);
       }
     });

@@ -31,6 +31,7 @@ import { UniversalPedigreeImporter } from '../../domain/importers/csvPedigreeImp
 import { parseDelimitedTable } from '@engine/codecs/archiveAndCsvUtils';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { useWorkspaceStore } from '../useWorkspaceStore';
+import { PENDING_KEEPER_ACTION_STORAGE_KEY } from '../workspaceStore/backupReminder';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 
 const TS = '2026-01-15T12:00:00.000Z';
@@ -134,6 +135,7 @@ afterEach(async () => {
   await act(async () => {
     for (const view of mountedViews.splice(0)) view.unmount();
   });
+  localStorage.clear();
 });
 
 async function bootStore(snapshotOverrides = {}) {
@@ -322,6 +324,70 @@ describe('Applying a platform import preview', () => {
     expect(view.result.current.errorMessage).toBe('Could not import HerdBoss data. Nothing was saved; try again.');
     expect(view.result.current.statusMessage).toBeNull();
     expect(view.result.current.snapshot?.animals.map((a) => a.id)).toEqual(['existing-1']);
+  });
+
+  it('writes the import mark before replaceSnapshot starts and clears it after success', async () => {
+    const { view, adapter } = await bootStore();
+    const originalReplace = adapter.replaceSnapshot.bind(adapter);
+    let markWriteStarted!: () => void;
+    let releaseReplace!: () => void;
+    const started = new Promise<void>((resolve) => {
+      markWriteStarted = resolve;
+    });
+    const gate = new Promise<void>((resolve) => {
+      releaseReplace = resolve;
+    });
+    adapter.replaceSnapshot = async (snapshot) => {
+      markWriteStarted();
+      await gate;
+      await originalReplace(snapshot);
+    };
+
+    let applyPromise: Promise<unknown> | undefined;
+    await act(async () => {
+      applyPromise = view.result.current.applyPlatformImportPreview(
+        makePreview({ animals: [makeAnimal('import-mark-1')] })
+      );
+      await started;
+    });
+    expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toMatch(/^i/);
+
+    await act(async () => {
+      releaseReplace();
+      await applyPromise;
+    });
+    expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+  });
+
+  it('clears the import mark when replaceSnapshot rejects', async () => {
+    const { view, adapter } = await bootStore();
+    let markWriteStarted!: () => void;
+    let rejectReplace!: (error: Error) => void;
+    const started = new Promise<void>((resolve) => {
+      markWriteStarted = resolve;
+    });
+    const gate = new Promise<void>((_resolve, reject) => {
+      rejectReplace = reject;
+    });
+    adapter.replaceSnapshot = async () => {
+      markWriteStarted();
+      await gate;
+    };
+
+    let applyPromise: Promise<unknown> | undefined;
+    await act(async () => {
+      applyPromise = view.result.current
+        .applyPlatformImportPreview(makePreview({ animals: [makeAnimal('import-mark-2')] }))
+        .catch(() => undefined);
+      await started;
+    });
+    expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toMatch(/^i/);
+
+    await act(async () => {
+      rejectReplace(new Error('disk full'));
+      await applyPromise;
+    });
+    expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
   });
 
   it('opens the imported species profile when it is the only one the import created', async () => {

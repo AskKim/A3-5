@@ -209,6 +209,29 @@ describe('useWorkspaceShellEffects', () => {
     }
   });
 
+  it('keeps each interrupted action line until Dismiss, past five seconds', () => {
+    vi.useFakeTimers();
+    try {
+      for (const message of [
+        'Save did not finish. Nothing changed.',
+        'Import did not finish. Nothing changed.',
+        'Backup did not finish. Nothing changed.',
+      ]) {
+        const deps = makeDeps({ statusMessage: message });
+        const { unmount } = renderHook(() => useWorkspaceShellEffects(deps));
+
+        act(() => {
+          vi.advanceTimersByTime(5000);
+        });
+
+        expect(deps.setStatusMessage).not.toHaveBeenCalledWith(null);
+        unmount();
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('restarts the five-second timer when the same notice arrives again', () => {
     vi.useFakeTimers();
     try {

@@ -21,10 +21,18 @@ import { VaultSliceProvider } from '../../hooks/workspaceStore/vaultSlice';
 import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlice';
 import { DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
+import { PENDING_KEEPER_ACTION_STORAGE_KEY } from '../../hooks/workspaceStore/backupReminder';
 
 const downloadTextFileMock = vi.fn(
   async (_fileName: string, _content: string, _mimeType?: string) => undefined
 );
+const downloadTextChunksMock = vi.fn(
+  async (_fileName: string, _chunks: unknown, _mimeType?: string) => undefined
+);
+const downloadTempOpfsExportMock = vi.fn(
+  async (_fileName: string, _archive: unknown, _mimeType?: string) => undefined
+);
+const buildCompleteBackupZipMock = vi.fn();
 
 /** Framework modules this file flips to `hidden`; the real predicate handles every other id. */
 const { HIDDEN_MODULES, FORCED_ENABLED, DEFAULT_FORCED } = vi.hoisted(() => {
@@ -63,6 +71,20 @@ vi.mock('../../utils/webFileActions', async (importOriginal) => {
     ...actual,
     downloadTextFile: (...args: Parameters<typeof actual.downloadTextFile>) =>
       downloadTextFileMock(...args),
+    downloadTextChunks: (...args: Parameters<typeof actual.downloadTextChunks>) =>
+      downloadTextChunksMock(...args),
+    downloadTempOpfsExport: (...args: Parameters<typeof actual.downloadTempOpfsExport>) =>
+      downloadTempOpfsExportMock(...args),
+  };
+});
+
+vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ports/offThreadWorkerClient')>();
+  return {
+    ...actual,
+    buildCompleteBackupZipToOpfsTmpOffThread: (
+      ...args: Parameters<typeof actual.buildCompleteBackupZipToOpfsTmpOffThread>
+    ) => buildCompleteBackupZipMock(...args),
   };
 });
 
@@ -89,6 +111,9 @@ afterEach(() => {
   FORCED_ENABLED.clear();
   for (const id of DEFAULT_FORCED) FORCED_ENABLED.add(id);
   downloadTextFileMock.mockClear();
+  downloadTextChunksMock.mockClear();
+  downloadTempOpfsExportMock.mockClear();
+  buildCompleteBackupZipMock.mockReset();
   readEmergencyTraceSpy.mockClear();
   vi.restoreAllMocks();
 });
@@ -407,7 +432,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
     // No format module is on, so the archive may not promise a binder it will not write; the
     // spreadsheet is a native records door, so it stays.
     expect(screen.queryByRole('button', { name: /Complete Backup \+ Binders/i })).toBeNull();
-    expect(screen.getByRole('button', { name: /Complete Backup \(\.ZIP\)/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Complete Backup.*\(\.ZIP\)/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Herd \(\.CSV\)/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i })).toBeTruthy();
     expect(
@@ -560,5 +585,61 @@ describe('DiagnosticsAndSupportPanel export & repair entry points', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(readEmergencyTraceSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('Complete Backup (.ZIP) pending action mark', () => {
+  it('writes the backup mark before the worker build, waits for the backup record, and clears it on success', async () => {
+    let releaseBuild!: () => void;
+    const buildGate = new Promise<void>((resolve) => {
+      releaseBuild = resolve;
+    });
+    let releaseRecord!: () => void;
+    const recordGate = new Promise<void>((resolve) => {
+      releaseRecord = resolve;
+    });
+    const recordBackupExport = vi.fn(() => recordGate);
+    buildCompleteBackupZipMock.mockImplementationOnce(async () => {
+      await buildGate;
+      return {
+        byteSize: 2048,
+        animalCount: 10,
+        photoCount: 1,
+        binderCount: 0,
+        skippedPhotoCount: 0,
+      };
+    });
+    renderHub({ initialSection: 'backup', recordBackupExport });
+
+    fireEvent.click(screen.getByRole('button', { name: /Complete Backup.*\(\.ZIP\)/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Try \.ZIP Export Anyway/i }));
+    await waitFor(() => expect(buildCompleteBackupZipMock).toHaveBeenCalledTimes(1));
+    const pendingKey = PENDING_KEEPER_ACTION_STORAGE_KEY;
+    expect(localStorage.getItem(pendingKey)).toMatch(/^b/);
+
+    releaseBuild();
+    await waitFor(() => expect(downloadTempOpfsExportMock).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(recordBackupExport).toHaveBeenCalledTimes(1));
+    expect(localStorage.getItem(pendingKey)).toMatch(/^b/);
+
+    releaseRecord();
+    await waitFor(() => expect(localStorage.getItem(pendingKey)).toBeNull());
+  });
+
+  it('clears the backup mark when the worker build rejects and leaves other exports unmarked', async () => {
+    buildCompleteBackupZipMock.mockRejectedValueOnce(new Error('worker failed'));
+    const recordBackupExport = vi.fn(async () => undefined);
+    renderHub({ initialSection: 'backup', recordBackupExport });
+
+    fireEvent.click(screen.getByRole('button', { name: /Complete Backup.*\(\.ZIP\)/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Try \.ZIP Export Anyway/i }));
+    await waitFor(() => expect(buildCompleteBackupZipMock).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull());
+
+    cleanup();
+    renderHub({ initialSection: 'backup', recordBackupExport });
+    fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup/ }));
+    await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('json', expect.any(String)));
+    expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
   });
 });

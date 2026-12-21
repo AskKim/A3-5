@@ -41,6 +41,7 @@ import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/s
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { runMutation } from './slicePorts';
 import { syncStaleAndReload } from './useSnapshotReload';
+import { pendingKeeperAction } from './backupReminder';
 
 /** The adapter methods animal mutations use. */
 export interface AnimalsCrudAdapter {
@@ -214,6 +215,10 @@ export async function saveAnimalAction(
     }
 
     try {
+      pendingKeeperAction(
+        'save',
+        latestSnapshot ?? deps.snapshotRef.current ?? deps.fallbackSnapshot
+      );
       await adapter.saveAnimal(animal);
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations({
@@ -307,6 +312,8 @@ export async function saveAnimalAction(
     } catch (err) {
       deps.reportPersistenceFailure(`save ${animal.name}`, err);
       return null;
+    } finally {
+      pendingKeeperAction('clear');
     }
   });
 }

@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import type { Animal, WorkspaceSnapshot } from '../../domain/models';
 import {
@@ -8,6 +9,7 @@ import {
   saveAnimalAction,
   type AnimalsCrudDeps,
 } from '../workspaceStore/useAnimalsCrud';
+import { PENDING_KEEPER_ACTION_STORAGE_KEY } from '../workspaceStore/backupReminder';
 
 const animal = (over: Partial<Animal> = {}): Animal =>
   ({
@@ -88,6 +90,10 @@ function makeDeps(over: Partial<AnimalsCrudDeps> = {}) {
   return { deps, calls };
 }
 
+beforeEach(() => {
+  localStorage.clear();
+});
+
 describe('saveAnimalAction', () => {
   const draft = {
     name: '  New Doe  ',
@@ -113,6 +119,44 @@ describe('saveAnimalAction', () => {
     expect(deps.notify).toHaveBeenCalledWith('New Doe (T9) saved.');
   });
 
+  it('writes the pending save mark before the adapter write and clears it on success', async () => {
+    let markWriteStarted!: () => void;
+    let releaseSave!: () => void;
+    const started = new Promise<void>((resolve) => {
+      markWriteStarted = resolve;
+    });
+    const gate = new Promise<void>((resolve) => {
+      releaseSave = resolve;
+    });
+    const { deps } = makeDeps();
+    (deps.adapter.saveAnimal as unknown as ReturnType<typeof vi.fn>).mockImplementationOnce(
+      async () => {
+        markWriteStarted();
+        await gate;
+      }
+    );
+
+    const pending = saveAnimalAction(deps, draft);
+    await started;
+    expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toMatch(/^s/);
+    releaseSave();
+
+    await expect(pending).resolves.toBeTruthy();
+    expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+  });
+
+  it('clears the pending save mark when the adapter write fails', async () => {
+    const error = new Error('disk full');
+    const { deps } = makeDeps();
+    (deps.adapter.saveAnimal as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(error);
+
+    const id = await saveAnimalAction(deps, draft);
+
+    expect(id).toBeNull();
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith('save New Doe', error);
+    expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+  });
+
   it('PRE-BIRTH-DATE-PARENT-1: refuses a child born before the chosen dam and writes nothing', async () => {
     const dam = animal({ id: 'd1', name: 'Daisy', tattoo: 'D-1', birthDateIso: '2026-06-01' });
     const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([dam]) } });
@@ -129,6 +173,7 @@ describe('saveAnimalAction', () => {
     expect(deps.notify).toHaveBeenCalledWith(
       'Birth date 2026-05-01 is before its Dam Daisy (born 2026-06-01). Fix the birth date or choose another parent.'
     );
+    expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
   });
 
   it('PRE-BIRTH-DATE-PARENT-1: refuses a child born before the chosen sire and writes nothing', async () => {

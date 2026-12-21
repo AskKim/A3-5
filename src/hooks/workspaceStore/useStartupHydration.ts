@@ -58,6 +58,7 @@ import {
 import type { StorageAdapter } from '../../storage/storageAdapter';
 import { firstRunLandingRoute, type WorkspaceRoute } from './workspaceRoutes';
 import { promoteAgedKits } from '../../domain/models/helpers';
+import { pendingKeeperAction } from './backupReminder';
 import { loadDataHealthCheck, runMutation } from './slicePorts';
 
 /**
@@ -477,6 +478,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       const result = await loadStartupWorkspace(adapter, { refreshVaultAndColdStore });
 
       if (result.kind === 'recovered') {
+        pendingKeeperAction('clear');
         if (!mounted) return;
         const emergencySnapshot = result.snapshot;
         setSnapshot(emergencySnapshot);
@@ -510,6 +512,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
 
       // A Kit past its species' junior age is a Junior now, with the reason on its own record.
       const loaded = result.snapshot;
+      const interruptedActionNotice = pendingKeeperAction('read', loaded);
       const promotion = promoteAgedKits(loaded.animals, loaded.speciesProfiles || []);
       const initial = promotion.promoted.length
         ? { ...loaded, animals: promotion.animals }
@@ -593,7 +596,9 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       setHighlightedCageId(landing.highlightedCageId);
       setHighlightedTaskId(landing.highlightedTaskId);
       setRoute(landing.route);
-      if (landing.statusMessage) {
+      if (interruptedActionNotice) {
+        setStatusMessage(interruptedActionNotice);
+      } else if (landing.statusMessage) {
         setStatusMessage(landing.statusMessage);
       } else if (unavailableRouteNotice && landing.route !== refusedRouteName) {
         // Never contradict the screen on display: `?route=home` and `/home/` both name the landing
