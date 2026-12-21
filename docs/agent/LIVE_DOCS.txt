@@ -105,6 +105,7 @@ docs/agent/state/SITE_FIELD_GUIDE.md — rule: docs/agent/rules/ARCHITECTURE_PAS
 docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/calendar-import-bred-due-2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/agent/state/repeat-questions-2026-12-16.md — rule: AGENTS.md §1 names it
+docs/agent/state/AFTER-TAG-TIDY-ARCHIVE-2026-12-21.md — live reader: dated state page for the after-tag tidy archive batch with counts before and after; indexed in docs/README.md and docs/agent/README.md
 docs/app/admin/screenshot-cleanup-2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/agent/state/starter-csv-template-2a-2026-12-19.md — check: docs/README.md and docs/agent/README.md carry its state row as the 2026-12-19 record for the starter CSV template move
@@ -158,9 +159,12 @@ docs/plans/README.md — rule: moved to AskKim/staging plans/README.md; plans st
 docs/plans/claims/README.md — check: docs/plans/claims/ is the A3-5 claims folder read by plan-claim and scripts/lib/plans-root.ts
 docs/plans/suggestions-backlog.md — live reader: the app bundles it through SuggestionsBacklogScreen.tsx and suggestionsBacklog.ts; suggestionsBacklog.test.ts reads it
 docs/agent/findings/MEMORY_MAP_PAGE_CHECK_2026-12-20.md — live reader: dated fresh-eyes evidence for the open memory-map fixes; indexed in docs/agent/README.md and docs/README.md
+docs/agent/findings/SITE_FIELD_GUIDE_READ_2026-12-20.md — live reader: dated cold read of SITE_FIELD_GUIDE.md with 39 claim groups checked, 20 holds, 19 breaks and page/source lines; indexed in docs/agent/README.md and docs/README.md
 docs/agent/state/spaghetti-w2-unused-exports-2026-12-20.md — live reader: dated W2 unused-export report with safe-removal evidence, keep reasons and measured coverage effect; indexed in docs/agent/README.md and docs/README.md
 docs/agent/state/IMPORT-RECEIPT-TOTAL-2026-12-20.md — live reader: dated state page for IMPORT-RECEIPT-TOTAL-1 with red-first proof, 390/1280 receipt screenshots and check results; indexed in docs/agent/README.md and docs/README.md
 docs/agent/state/EMPTY-STATES-2026-12-20.md — live reader: dated state page for EMPTY-STATES-1 with each file's old and new sentence/prop, red-first proof and check results; indexed in docs/agent/README.md and docs/README.md
 docs/agent/state/BREED-PICKER-SR-2026-12-20.md — live reader: dated state page for BREED-PICKER-SR-1 with before/after Add Rabbit accessibility tree, red-first proof and check results; indexed in docs/agent/README.md and docs/README.md
 docs/agent/state/POLL-LIST-GATE-GAP-2026-12-20.md — live reader: dated state page for POLL-LIST-GATE-GAP-1 with page item and gate list counts before/after, red proof and check results; indexed in docs/agent/README.md and docs/README.md
-docs/agent/state/TAP-TARGETS-44-2026-12-20.md — live reader: dated state page for TAP-TARGETS-44-1 with the before/after 390 px touch list, no remaining under-44 controls, dot-preserving Growth chart fix and check results; indexed in docs/agent/README.md and docs/README.md
+docs/agent/state/TAP-TARGETS-44-2026-12-20.md — live reader: state page for TAP-TARGETS-44-1: 390 px touch list, keeper screens 0 under 44 px; print dialogs not measured, toolbar targets open; Growth chart dot fix, checks; indexed in docs/agent/README.md and docs/README.md
+docs/agent/state/PHOTO-GALLERY-DIM-2026-12-20.md — live reader: dated state page for PHOTO-GALLERY-DIM-1 with old and new alert words, red-first test and 390/1280 browser look; indexed in docs/agent/README.md and docs/README.md
+docs/agent/state/DOC-REACHABILITY-2026-12-20.md — live reader: dated state page for DOC-REACHABILITY-1 with orphan count before and after; indexed in docs/agent/README.md and docs/README.md
