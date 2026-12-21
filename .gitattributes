@@ -10,6 +10,7 @@
 # the attribute is inert and git falls back to a normal conflict.
 MODULES.md         merge=ours
 KNOWLEDGE_BASE.md  merge=ours
+docs/agent/state/REMAINING_WORK.md  merge=ours
 # The same holds for every other render: the inventory is rebuilt by the post-merge hook, so its
 # merge answer is always the local copy.
 EXTRACTION_INVENTORY.md                     merge=ours
