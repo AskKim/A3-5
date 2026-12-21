@@ -3554,6 +3554,6 @@ marker, newest first.
 ### 2026-12-21 01:58 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
 
 - Did: Guarded `src/utils/perfTiming.ts` so the recorder is inert in production builds (default `enabled` follows `import.meta.env.DEV`, copied from `src/storage/webSqliteAdapter.ts`); added an inert-when-disabled test; fixed a stale Settings section name in `src/domain/humanAttentionRegister.ts`; regenerated `KNOWLEDGE_BASE.md`.
-- Ref: A3-5 branch queue-1797839927502-6fd4b67d1; commit and merge shas to follow.
+- Ref: A3-5 branch queue-1797840179107-15b3834e8; commit and merge shas to follow.
 - Do not repeat: nothing.
 - Chat: freebuff/c9a8b71690ca4c2c32189fa2
