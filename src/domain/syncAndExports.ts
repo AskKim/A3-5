@@ -479,6 +479,42 @@ export type SpeciesBackupReason =
   | 'pre-remove-non-testing'
   | 'pre-delete-all';
 
+/** The one plain line that says where a transfer file's species memo came from. */
+export const TRANSFER_MEMO_SOURCE_LINE = 'Species memo from the transfer file:';
+
+/** The label on the imported animal's own notes when a transfer file adds a note beside them. */
+export const TRANSFER_ANIMAL_OWN_NOTES_LINE = 'Animal notes:';
+
+/**
+ * Moves an Animal Transfer File's species memo out of the species Memo Pad and onto the imported
+ * animal's own notes, as a labelled note that says where it came from. The species Memo Pad is
+ * the keeper's own list, so a transfer file never writes into it and never overwrites it. When
+ * the animal already holds notes of its own, both stay, each labelled. Nothing is dropped.
+ */
+export function moveTransferSpeciesMemoToAnimalNote(
+  snapshot: WorkspaceSnapshot
+): WorkspaceSnapshot {
+  const memoBySpecies = new Map<string, string>();
+  for (const sp of snapshot.speciesProfiles) {
+    const text = sanitizeSpeciesMemo(sp.memoText).trim();
+    if (text) memoBySpecies.set(sp.name.trim().toLowerCase(), text);
+  }
+  if (memoBySpecies.size === 0) return snapshot;
+  const speciesProfiles = snapshot.speciesProfiles.map((sp) =>
+    sp.memoText || sp.memoUpdatedAt ? { ...sp, memoText: '', memoUpdatedAt: '' } : sp
+  );
+  const animals = snapshot.animals.map((animal) => {
+    const memo = memoBySpecies.get(animal.species.trim().toLowerCase());
+    if (!memo) return animal;
+    const own = (animal.notes ?? '').trim();
+    if (own.includes(TRANSFER_MEMO_SOURCE_LINE)) return animal;
+    const noteBlock = `${TRANSFER_MEMO_SOURCE_LINE}\n${memo}`;
+    const notes = own ? `${TRANSFER_ANIMAL_OWN_NOTES_LINE}\n${own}\n${noteBlock}` : noteBlock;
+    return { ...animal, notes };
+  });
+  return { ...snapshot, speciesProfiles, animals };
+}
+
 /**
  * Builds clean, human-readable filenames for external backups and exports.
  * Default `"My Workspace"` normalizes to `"pedigree"` so downloads look tidy.
@@ -942,9 +978,18 @@ export function parseWorkspaceBackupJsonWithStamp(
     judgeAssignments,
     judgeExpenses,
   };
-  readWarnings.push(...collectPreBirthDateWarnings(snapshot));
   const transferShape = raw.transferShape === 'single-animal' ? 'single-animal' : null;
-  return { snapshot, declaredSchemaVersion, readWarnings, transferShape };
+  // An Animal Transfer File carries the sender's species memo, which is their scratch pad. It
+  // never lands in the receiver's species Memo Pad: it becomes a labelled note on the imported
+  // animal instead, beside the animal's own note when it has one.
+  const arrivedSnapshot = transferShape === 'single-animal' ? moveTransferSpeciesMemoToAnimalNote(snapshot) : snapshot;
+  readWarnings.push(...collectPreBirthDateWarnings(arrivedSnapshot));
+  return {
+    snapshot: arrivedSnapshot,
+    declaredSchemaVersion,
+    readWarnings,
+    transferShape,
+  };
 }
 
 export {
