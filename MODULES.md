@@ -5,14 +5,14 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 759
+- **Total Non-Test Source Modules:** 760
 - **Reusable Framework (non-content-specific):** 88 (11.6%)
   - Engine Foundation (`src/engine/`): 48
   - Non-Content Features (`src/features/`): 23
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 671 (88.4%)
+- **Content-Specific Modules:** 672 (88.4%)
   - Domain Engines (`src/domain/`): 175
-  - App Composition & Configs (`src/app/`): 59
+  - App Composition & Configs (`src/app/`): 60
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 71
@@ -139,7 +139,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (671)
+## 2. Content-Specific Modules (672)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (175)
 
@@ -321,11 +321,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (59)
+### Application Composition & Configs (`src/app/`, `@app/*`) (60)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
 | `src/app/activeNavParent.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/adminData.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminModuleReference.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminQuickAddPack.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminWorkflowCatalog.ts` | Application-level species/domain configuration or dependency-injection wiring. |
