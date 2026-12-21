@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 17:11 CST — dana
+
+- Did: TRIM-HALF-WRITE-NOTICE-1 landed: the parked HALF-WRITE-NOTICE-1 notice now fits the keeper boot cap on fresh origin/main b7580da71. The pending mark and three exact sentences lazy-load through pendingKeeperActionLazy.ts and ride the existing speciesMigration chunk; the backupContentFingerprint wrapper adds no direct edge; boot token trims keep computed CSS and values. Keeper build base / boot 1,242,106 B with 6 B slack before, 1,241,931 B with 181 B slack after (175 B below fresh main, keeper entry index-B30BOPW4.js 376,733 B, -175 B); dev preview build base /A3-5/ 115 chunks / 673 edges / 134 precache entries / 4946 KiB and 1216 KiB boot. Checks exit 0: tsc, focused notice suite 7 files / 100 tests, verify:bundle-budget both directions, build, git diff --check, verify:gates. No cap, ceiling, budget or gate file changed.
+- Ref: HALF-WRITE-NOTICE-1; AskKim/staging plans/workorder-half-write-notice.yaml row; code commit 0f02ded32, docs commit 9d8c57b41, merge 094904cbc on origin/main (ready 2026-12-21T22:54:40Z to landed 22:55:50Z, Merge Train wait 70 s).
+- Do not repeat: No ceiling raised; gates untouched. Nothing waits.
+
 ### 2026-12-21 11:05 CST — dana
 
 - Did: HALF-WRITE-NOTICE-1 built and checked on fresh origin/main: one plain line on the existing role=status banner after a cut-off animal save, import or Complete Backup (.ZIP) reopens in the old state; exact three sentences in src/domain/interruptedActionNotice.ts, pending mark in src/hooks/workspaceStore/pendingKeeperAction.ts, five hook points, tsc, 7 focused files / 100 tests, verify:gates and build (entry assets/index-Faaij2Gt.js, dev main 0.1.0-alpha.4; live /pedigree 0.1.0-alpha.3 at baadeb2) pass; browser cuts at 390 and 1280 plus one completed backup silent. NOT LANDED: queue-1797869284425-f6bbd3d quarantined as failed-1797869284425-f6bbd3d on bundle budget (keeper build base / boot 1215 KiB over 1213 KiB, entry +1,998 B from the two boot modules; dev preview build base /A3-5/ entry 372 KiB over 371 KiB and dev preview boot 1218 KiB over 1217 KiB). Ceiling not raised. Plan and claim stay in AskKim/staging.
