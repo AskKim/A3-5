@@ -28,6 +28,37 @@ marker, newest first.
 - Ref: Land the copy fixes, updated error page and new state page through the Merge Train; no ceiling or budget change.
 - Do not repeat: Merge Train landing; nothing else.
 - Chat: freebuff/34633767ad918e1ce28feee4
+### 2026-12-21 01:41 CST — chats (chat: shape 20 screen-reader one-flow 2026-12-21)
+
+- Did: Shape 20 look-only walk at 390 wide on fresh origin/main 00c570de65 (local production build assets/index-WxMf_pj0.js, builtAt 2026-12-21T07:22:43.205Z): fresh onboarding farm Willow Bend, Rabbit only, Add your first animal, Clover Doe 5 lb, Log weight or care 5.2 lb, plus Add/Edit form and all seven care types; read Chromium CDP Accessibility.getFullAXTree and ariaSnapshot at 390; 126 app controls plus 4 Chromium date-field sub-controls recorded, 0 bad controls (0 bare-number, 0 single-letter, 0 empty-name, 0 punctuation-only); noted duplicated date sub-control names Month Month/Day Day/Year Year/Show date picker and Week Ahead Clear in toggle name; wrote docs/agent/findings/SCREEN_READER_FLOW_2026-12-21.md with README rows and LIVE_DOCS line; no app code or copy changed; origin/main 00c570de65 build check failure so branch left unlanded
+- Ref: docs/agent/findings/SCREEN_READER_FLOW_2026-12-21.md; docs only; main not green, branch freebuff/875917f4fe7d7ee285880293
+- Do not repeat: land when main is green
+- Chat: shape 20 screen-reader one-flow 2026-12-21
+### 2026-12-21 01:27 CST — chats (chat: add-animal-zoom-touch-2026-12-21)
+
+- Did: Re-walked the Add animal dialog at 390 wide at 200% and 400% on fresh origin/main 63f8bbbb64 after the earlier container fix: the whole sheet scrolls in the overlay (no 48 px slot). Added a focused red-first render test and container-scoped .ap rules on AnimalEditorModal only so controls keep 44x44 px at 200%/400%, nested section/details and birth-date row padding shrink to 4px at 400%, and 100% layout is unchanged. Refreshed 14 screenshots and the finding's Add animal rows; 0 clipped and 0 under-44 controls at 200%/400%.
+- Ref: Branch freebuff/924e15b202ce8a5866179b43; .ap class in src/components/AnimalEditorModal.tsx and .ap rules in src/index.css plus test in src/components/__tests__/animalEditor.render.test.tsx; finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md and 14 screenshots under docs/agent/state/add-animal-zoom-fix-2026-12-20; no field, label, validation or save change, no other screen, module hider, gate, ceiling, prompt, scorecard or deploy file touched.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: add-animal-zoom-touch-2026-12-21
+### 2026-12-21 01:48 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 round 4: section 4 rows 20-23 — row 20 utils import rule corrected (npm packages allowed, no other app layer, no Node built-ins); row 21 native bridge surface corrected (window.pedigreeNative Android, webkit messageHandlers iOS; AndroidBridge belongs to engine platformBridge); row 22 native README names all four bridge test files; row 23 OAUTH_RESULT comments now name Android and desktop wrappers; KNOWLEDGE_BASE.md regenerated for fresh inventory; R8 section 4 now 0 open; docs/README matched
+- Ref: CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md section 4 rows 20-23
+- Do not repeat: R8 section 4 page closable; R6 rows 11-18 stay for Dana
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
+### 2026-12-21 01:41 CST — chats (chat: zoom-control-walk)
+
+- Did: Walked the leftover ZOOM-REFLOW-200-400-1 per-control zoom check at 200% and 400% on 390 px and 1280 px on fresh origin/main 7178641c5: 195 controls checked (690 checks), 81 clipped checks across 55 controls; wrote docs/agent/findings/ZOOM-CONTROL-WALK-2026-12-21.md, added README and LIVE_DOCS rows and updated the staging waiver row next; top bar, bottom nav and sample dialog clean, preview panel hidden overflow the worst cause; no app code changed.
+- Ref: Land through the Merge Train; branch freebuff/ea90f3d152c4bb4908bfb4f8; finding docs/agent/findings/ZOOM-CONTROL-WALK-2026-12-21.md.
+- Do not repeat: Waiting on the Merge Train landing, then the AskKim/staging waiver row update.
+- Chat: zoom-control-walk
+### 2026-12-21 01:34 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Fixed the four red tests on main: schemaMigrations expected version 19 with fixture 18; componentsBinding label selector now uses Kindling date; keeper-facing Settings instruction strings now say Backup, Install & Shortcuts to match the keeper heading; themeContrastPins now expects the renamed badge text Not needed for most keepers. sampleDataNudges scrollIntoView failure was shared-state/ordering and passes alone and in the full run.
+- Ref: Commit pending; npm test full pass (859 files), verify:gates, verify:bundle-budget, check:doc-claims, git diff --check passed.
+- Do not repeat: Merge train landing of this commit; report merge sha.
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
 
 ### 2026-12-21 01:30 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
@@ -3525,3 +3556,10 @@ marker, newest first.
 - Ref: A3-5 commit for P4 slice; AskKim/staging 5f433b7 (P3 repo part DONE, P4 DONE, P3b owner walk TODO, heartbeat 2026-12-21T01:50:29Z); state page docs/agent/state/w1-store-split-replay-gate-2026-12-21.md.
 - Do not repeat: P5 (sampleData.ts) waits after the owner browser walk P3b result; claim stays with this chat.
 - Chat: freebuff/4649eb7bcf5759ead4e3abbe
+
+### 2026-12-21 01:58 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Guarded `src/utils/perfTiming.ts` so the recorder is inert in production builds (default `enabled` follows `import.meta.env.DEV`, copied from `src/storage/webSqliteAdapter.ts`); added an inert-when-disabled test; fixed a stale Settings section name in `src/domain/humanAttentionRegister.ts`; regenerated `KNOWLEDGE_BASE.md`.
+- Ref: A3-5 branch queue-1797840179107-15b3834e8; commit and merge shas to follow.
+- Do not repeat: nothing.
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2

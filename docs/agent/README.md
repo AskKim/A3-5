@@ -31,6 +31,8 @@ rewritten; a newer report is a new page.
 
 | Page | What it holds |
 | --- | --- |
+| [`EMPTY-STATES-2026-12-21.md`](./state/EMPTY-STATES-2026-12-21.md) | Idle shape 4 empty-state walk on keeper build `df053b6fa` at 390 x 844: 10 screens, 18 empty states, 3 fail (Herd Archived, Breeding Calendar selected day, Tasks Done) with exact words; all other empty states pass; no code or copy change. |
+| [`SCREEN-WALK-COPY-2026-12-21.md`](./state/SCREEN-WALK-COPY-2026-12-21.md) | `SCREEN-WALK-COPY-1`: screen-walk copy row, words only. Backup banner drops `external` and the `(.JSON)` detail; import preview uses `File type`, `Files to import`, `Remove all files` and a plain import paragraph; backup check card uses `Backup check`, plain mode choices, `Record checks`, `Species in this backup file` and plain impact headings. No `src/App.tsx`, duplicate Home banner or cut sample lines touched; no ceiling raised. |
 | [`IMPORT-EXPORT-HUB-WORDS-2026-12-20.md`](./state/IMPORT-EXPORT-HUB-WORDS-2026-12-20.md) | `IMPORT-EXPORT-HUB-WORDS-1` landed in merge `9a9ec2ed9`, row moved to `[DONE]`; part 1 SQLite door becomes `Replace Workspace (.SQLITE)` with replace/cannot-merge line and matching help entry; part 2 restore card becomes `archived)` and three plain integrity lines; final part: restore card uses plain delta words and names Local Backups under Section 01 for the safety copy, merge card drops `photo(s)`; focused tests, lint, gates, no ceiling raised. |
 | [`w1-store-split-replay-gate-2026-12-21.md`](./state/w1-store-split-replay-gate-2026-12-21.md) | W1 P1–P4: replay gate + fixtures, red-first proof, P3 baseline, P3b keeper walk at 390/1280 (0 console errors; file-picker/disk step for Kim), P4 feed auto-purge slice landed `db65e4166` after the 4957 KiB precache trim; P5 extraction reverted at +3,382 B over the boundary. |
 | [`OFFLINE-2-GUARD-WORDS-2026-12-20.md`](./state/OFFLINE-2-GUARD-WORDS-2026-12-20.md) | `OFFLINE-2-GUARD-WORDS-1` on fresh `origin/main` `9685059ff`: Startup Recovery Guard card tells an offline keeper to reconnect before pressing Reload Clean App; online footer unchanged; red-first test, 390/1280 look, no ceiling raised. |
@@ -48,6 +50,7 @@ rewritten; a newer report is a new page.
 | [`PHONE-WIDTH-PEDIGREE-2026-12-21.md`](./state/PHONE-WIDTH-PEDIGREE-2026-12-21.md) | Phone-width Pedigree: toolbar controls at 44 px tall and the phone subject picker helper; fit-on-open preview default held for Kim. |
 | [`PEDIGREE-CARD-TEXT-2026-12-21.md`](./state/PEDIGREE-CARD-TEXT-2026-12-21.md) | Pedigree card text cut-line counts at 390/1280; stopped for Kim's choice. |
 | [`OWNER-CALLS-2026-12-21.md`](./state/OWNER-CALLS-2026-12-21.md) | Three owner calls that hold the most rows: repeat-import duplicate skip, CSV conflict default, and Pedigree card text at 390; source-checked choices and waits, no decision made. |
+| [`TWO-NAMES-2026-12-21.md`](./state/TWO-NAMES-2026-12-21.md) | One thing, two names: 31 keeper-facing word pairs with exact words, screens, word to keep and why; list for Kim, no code or copy changed. |
 | [`ICS-IMPORT-FIXES-2026-12-21.md`](./state/ICS-IMPORT-FIXES-2026-12-21.md) | Calendar-import fixes parts 1 to 3, including species-unknown rows shown by default; duplicate-skip matching waits for Kim. |
 | [`ZOOM-REFLOW-200-400-1-2026-12-21.md`](./state/ZOOM-REFLOW-200-400-1-2026-12-21.md) | `ZOOM-REFLOW-200-400-1`: CSS-only high-zoom stacking and 11px control text at 640x512 and 320x512; walk leaves 4 flags at 200% and 17 at 400% named in the page; no ceiling or prompt change. |
 | [`ERROR-WORDS-2026-12-21.md`](./state/ERROR-WORDS-2026-12-21.md) | Error words, idle shape 5: 102 keeper-reachable message families, now 101 plain with a way out and 1 dead end (slow-boot notice, no keeper action); fix round gave 35 dead ends a way out; screen, trigger, source file and worst three included. |
@@ -147,6 +150,7 @@ rewritten; a newer report is a new page.
 | [`STANDING_CHECKS_2026-12-20.md`](./findings/STANDING_CHECKS_2026-12-20.md) | Standing checks audit: 108 checks compared for proof, cost and break caught, with three keep or remove calls. |
 | [`IDLE_SHAPE_READ_1_2026-12-20.md`](./findings/IDLE_SHAPE_READ_1_2026-12-20.md) | Read-only check of open staging plan rows against A3-5 and staging: 92 rows, 19 with a stale path or command. |
 | [`MESSY_IMPORTS_2026-12-21.md`](./findings/MESSY_IMPORTS_2026-12-21.md) | Shape 9 messy import run: 8 purpose-wrong input files through the real readers; 8 defects MESSY-IMPORT-1..8 with input files; no code changed. |
+| [`SCREEN_READER_FLOW_2026-12-21.md`](./findings/SCREEN_READER_FLOW_2026-12-21.md) | Shape 20 screen-reader one-flow walk at 390 wide on build `00c570de65`: onboarding, first animal, first weight; 126 app controls recorded; 0 bad controls. |
 | [`TEST_DATA_SHELF_2026-12-21.md`](./findings/TEST_DATA_SHELF_2026-12-21.md) | Row D1 exportable test-data shelf: 4 rabbits + 1 task exported and re-imported into an empty workspace cleanly; set and probe deleted; proposal only. |
 | [`ONE_THING_TWO_NAMES_2026-12-21.md`](./findings/ONE_THING_TWO_NAMES_2026-12-21.md) | Shape 23 one thing, two names at 390 × 844 plus print sheets on keeper build `assets/index-CdSIVfuw.js`: 10 keeper wording pairs, screens, which reads better, source lines and 33 screenshots; no code or copy changed. |
 | [`V3_TAG_PAGE_CHECK_2026-12-19.md`](./findings/V3_TAG_PAGE_CHECK_2026-12-19.md) | Fresh-eyes check of `V3_TAG.md` against rulings and today's pages: claim table, fixes and two related pages fixed. |
@@ -158,6 +162,7 @@ rewritten; a newer report is a new page.
 | [`BOOT_NAMES_SWEEP_2026-12-20.md`](./findings/BOOT_NAMES_SWEEP_2026-12-20.md) | Boot-read files swept for retired commands and moved pages: three stale names fixed, plans wording listed. |
 | [`MERGE_TRAIN_STALL_2026-12-20.md`](./findings/MERGE_TRAIN_STALL_2026-12-20.md) | Merge Train stall diagnosis: failed refs and budget exits; fixed in `scripts/merge-train.ts` only. |
 | [`MEMORY_MAP_PAGE_CHECK_2026-12-20.md`](./findings/MEMORY_MAP_PAGE_CHECK_2026-12-20.md) | Fresh-eyes read of `MEMORY_MAP.md`: five-check table and remaining breaks; page untouched. |
+| [`ZOOM-CONTROL-WALK-2026-12-21.md`](./findings/ZOOM-CONTROL-WALK-2026-12-21.md) | Per-control zoom walk at 200% and 400% on 390 and 1280: 195 controls, 690 checks, 81 clipped across 55 controls; preview panel hidden overflow clips its controls; no app code changed. |
 
 ### reports/ — dated, one-off evidence
 

@@ -466,6 +466,9 @@ export function evaluateBackupStatus(
     : hasValidRestore
     ? restoreLabel
     : 'Never backed up';
+  const lastBackupSavedLabel = hasValidLastBackup
+    ? formatLocalDateTimeReadable(lastBackup!.exportedAtIso)
+    : '';
   const lastExportRelative = hasValidLastBackup
     ? formatRelativeBackupAge(lastBackup!.exportedAtIso, nowMs)
     : hasValidRestore
@@ -475,7 +478,7 @@ export function evaluateBackupStatus(
   let level: BackupHealthLevel = 'up_to_date';
   let headline = 'Workspace data backed up externally';
   let detail = hasValidLastBackup
-    ? `Your latest workspace edits are covered by your ${lastExportLabel} backup.`
+    ? `Your latest workspace edits are covered by your backup from ${lastBackupSavedLabel}.`
     : 'No local backup file has been saved yet.';
   let detailOnHub = detail;
 
@@ -483,8 +486,8 @@ export function evaluateBackupStatus(
     if (!restoredFromFile) {
       level = 'never_backed_up';
       headline = 'Restored from a local snapshot';
-      detail = `No external backup has been saved yet. ${backupReminderDownloadDetail('elsewhere')}`;
-      detailOnHub = `No external backup has been saved yet. ${backupReminderDownloadDetail('hub')}`;
+      detail = `No backup file has been saved yet. ${backupReminderDownloadDetail('elsewhere')}`;
+      detailOnHub = `No backup file has been saved yet. ${backupReminderDownloadDetail('hub')}`;
     } else if (hasChangesSinceBackup && ageDays !== null && ageDays >= overdueDaysThreshold) {
       level = 'overdue';
       const wholeDays = Math.floor(ageDays);
@@ -506,18 +509,18 @@ export function evaluateBackupStatus(
     }
   } else if (!hasValidLastBackup) {
     level = 'never_backed_up';
-    headline = 'No external backup saved yet';
+    headline = 'No backup file saved yet';
     detail = backupReminderDownloadDetail('elsewhere');
     detailOnHub = backupReminderDownloadDetail('hub');
   } else if (hasChangesSinceBackup && ageDays !== null && ageDays >= overdueDaysThreshold) {
     level = 'overdue';
     const wholeDays = Math.floor(ageDays);
     headline = `Backup is ${wholeDays} day${wholeDays === 1 ? '' : 's'} old with new edits`;
-    detail = `Last export was ${lastExportLabel}, and records were updated ${latestChangeLabel}.`;
+    detail = `Your last backup was saved ${lastBackupSavedLabel}. Records were updated ${latestChangeLabel}.`;
   } else if (hasChangesSinceBackup) {
     level = 'changes_pending';
     headline = 'New changes since your last backup';
-    detail = `Records updated ${latestChangeLabel} after your ${lastExportLabel} backup.`;
+    detail = `Your last backup was saved ${lastBackupSavedLabel}. Records were updated ${latestChangeLabel}.`;
   } else if (ageDays !== null && ageDays >= overdueDaysThreshold) {
     level = 'overdue';
     const wholeDays = Math.floor(ageDays);
