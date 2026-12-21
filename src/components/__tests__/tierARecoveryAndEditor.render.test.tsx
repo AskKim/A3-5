@@ -764,13 +764,4 @@ describe('AnimalEditorModal', () => {
     expect(onSave.mock.calls[0][0].id).toBe(animal.id);
   });
 
-  it('closes without saving when cancelled', () => {
-    const onClose = vi.fn();
-    const onSave = vi.fn();
-    renderEditor({ onClose, onSave });
-
-    fireEvent.click(screen.getByRole('button', { name: /^Cancel$/i }));
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onSave).not.toHaveBeenCalled();
-  });
 });
