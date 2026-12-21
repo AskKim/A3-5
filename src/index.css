@@ -795,6 +795,7 @@ body:has([data-g]) [aria-label='Settings'] {
   .ass select {
     flex: 1 1 100%;
     padding: 0;
+    min-height: 44px;
   }
 
   .rpt-f > * {
@@ -863,9 +864,57 @@ body:has([data-g]) [aria-label='Settings'] {
   .shw-r3 {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* Print preview and certificate lightbox: keep tap targets at 44 px and let the toolbar wrap at high zoom. */
+  .print-preview-panel button,
+  .print-preview-panel label,
+  .print-preview-panel a {
+    min-height: 44px;
+  }
+
+  .print-preview-panel button {
+    white-space: normal;
+  }
+
+    .cert-lb button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* High-zoom global reflow: keep every control inside the viewport and let its text wrap. */
+  input,
+  select,
+  textarea,
+  button {
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  button,
+  a {
+    white-space: normal;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
+
 @media (max-width: 12rem) {
+  /* High-zoom tap targets: keep every interactive control at least 44 px tall. */
+  input,
+  select,
+  textarea,
+  button {
+    min-height: 44px;
+  }
+
   /* The title keeps inline flex: 1 so the 390 px header stays on one row; at 400% zoom it stacks. */
   .aad-t {
     flex: 0 0 100% !important;
@@ -936,6 +985,7 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .ass select {
     font-size: 10px;
+    min-height: 44px;
   }
 
   .pbtn,
