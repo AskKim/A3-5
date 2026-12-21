@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 16:24 CST — dana
+
+- Did: HANDOFF-8-LABEL-1: Bea ruled the HANDOFF-8 label 'Animal notes:' becomes "This animal's notes:" (apostrophe). Code: TRANSFER_ANIMAL_OWN_NOTES_LINE in src/domain/syncAndExports.ts; test updated in singleAnimalTransfer.test.ts (6/6). 'Species memo from the transfer file:' kept. No other copy, behaviour or count changed. tsc 0, focused transfer tests pass, verify:gates 0, build 0, git diff --check 0.
+- Ref: landed
+- Do not repeat: none
+
 ### 2026-12-21 16:17 CST — dana
 
 - Did: IMPORTER-PANEL-FLUSH-1: the externalImporterPanel 'reads in keeper order' test failed because it read the receipt right after onCommitImport resolved, before React flushed setImportReceipt in handleCommit. Fix: await waitFor(() => screen.getByRole('status', { name: /Import receipt/i })) before reading the receipt, in that test and the adjacent refused-row test which had the identical race. Test-side only; no assertion or app code changed. tsc 0, single file 12/12, full run 9847 pass / 0 fail / 1 skip (was 9846/1/1).
