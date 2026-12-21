@@ -18,11 +18,22 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 13:12 CST — dana
+
+- Did: RELEASE-SWEEP-FRESHNESS-FLAKE-1: flushed stdout before exit in preflight-state.mjs so --require-sweep JSON is not truncated when piped
+- Ref: landed ac0026fad
+- Do not repeat: none
+
 ### 2026-12-21 12:38 CST — dana
 
 - Did: TEST-WEIGHT-DATED-ARMS-CUT-1: re-checked the five free arms against rules, gates, staging plans and state pages. All five are cited, so 0 cut and no code landing: pathScopedTable (rule READING_CYCLE.md:99, state page repeat-questions-2026-12-16.md, gate verify:agent-config), knowledgeBaseLinks (KNOWLEDGE_BASE.md: verify:knowledge-base, rules AGENT_READING_MAP/MEASURING/LANDING, open v4 plans), agentDocLinks (verify:agent-doc-links gate in gates.json/package.json, docs/knowledge in rules and open plan handoff-v4-package-shell-and-gate-split), teamWirePerAuthor (AGENTS.md wire INDEX.md rule, verify:wire and verify:wire-index gates), engineNamePolicy (verify:naming gate imports engineNamePolicy.ts; state pages VERIFY-SCRIPTS-GROUP and spaghetti-w2; also a fixture-only arm). Full suite on c45885756: 885 files, 9785 passed, 1 skipped (9786), 205.40 s. Staging REPORT section 10 and a section 6 line: 66d84ce.
 - Ref: AskKim/staging staging/test-weight-audit-2026-12-21/REPORT.md sections 6 and 10.
 - Do not repeat: Do not cut these five arms as free; each one checks a file a rule, gate or open plan row cites. Focused five-file run 26 tests 1.05 s.
+### 2026-12-21 12:56 CST — dana
+
+- Did: T1-QR-HANDOFF-1: QR profile deep links (route=herd with an animalId) now parse with isHandoff=true, so the receiving app can tell a scanned QR handoff apart from other deep links. No URL, word, budget or gate change; tsc 0, 66 focused tests pass, verify:gates 0, verify:bundle-budget 0, build 0, git diff --check 0.
+- Ref: AskKim/staging plans/workorder-mvp-transfer-importers-and-photos.yaml row T1 (QR handoff); code commit 4d68649aa landed as merge 6c5ac39b1 on origin/main (83 s wait), registry rebuild b3b512e81.
+- Do not repeat: Left in T1: the three open scope questions for Kim (whether the share card prints a QR at all, whether PEDIGREE_QR_GENERATIONS applies to it, whether the QR is reachable in the keeper build), the buyer-facing wording for Bea (a scanned QR is only a link carrying no pedigree data), HANDOFF-8 species memo, the preview's 'Health issues: 2' not naming parents, and a fresh two-device walk of the new sentences.
 
 ### 2026-12-21 12:16 CST — dana
 

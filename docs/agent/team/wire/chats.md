@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 12:56 CST — chats (chat: freebuff/r8-row22-web-file-fixture-2026-12-21)
+
+- Did: R8 row 22: extracted src/utils/__tests__/webFileActionsFixture.ts with buildOpfs, installShareApi (function or options), removeShareApi, setupWebFileBrowser and teardownWebFileBrowser; webFileActionsBranches.test.ts and webFileActionsRefusals.test.ts use it; KNOWLEDGE_BASE regenerated; every test case and assertion unchanged.
+- Ref: Full npm test 886 files / 9790 pass / 1 skipped; verify:gates PASS; verify:bundle-budget PASS with unchanged production graph (115 chunks / 673 edges dev preview, 107 / 627 keeper); no production file changed.
+- Do not repeat: Nothing waits on another chat; row 22 lands through the Merge Train.
+- Chat: freebuff/r8-row22-web-file-fixture-2026-12-21
+
 ### 2026-12-21 12:47 CST — chats (chat: freebuff/r8-row24-image-loader-2026-12-21)
 
 - Did: R8 row 24: extracted src/utils/__tests__/controlledImage.ts (ControlledImage with fail flag plus stubControlledImage); canvasUtilsBranches.test.ts and webPdfActions.test.ts now use it instead of inline fake Image classes; KNOWLEDGE_BASE regenerated; every test case and assertion unchanged.
