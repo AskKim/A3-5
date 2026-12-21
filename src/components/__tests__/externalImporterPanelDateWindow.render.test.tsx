@@ -168,7 +168,7 @@ function fileInputOf(container: HTMLElement): HTMLInputElement {
 }
 
 function chooseSpreadsheetImporter() {
-  fireEvent.change(screen.getByLabelText('Source Platform'), {
+  fireEvent.change(screen.getByLabelText('File type'), {
     target: { value: 'universal-pedigree' },
   });
 }

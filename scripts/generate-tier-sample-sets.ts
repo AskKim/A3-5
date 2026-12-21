@@ -1222,7 +1222,7 @@ function buildStagingReadme(manifest: TierSampleManifest): string {
   lines.push('1. Open the app and go to **Import / Export**.');
   lines.push('2. Choose **Restore / Replace (.JSON / .ZIP)**.');
   lines.push('3. Pick one `.zip` file from this folder.');
-  lines.push('4. Read the Pre-Restore Inspector and check the workspace name and counts.');
+  lines.push('4. Read the Backup check and check the workspace name and counts.');
   lines.push('5. Press **Confirm & Replace Workspace Data**.');
   lines.push('');
   lines.push(

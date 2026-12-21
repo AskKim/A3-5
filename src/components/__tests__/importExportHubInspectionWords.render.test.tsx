@@ -3,7 +3,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Import / Export hub restore inspection card: the Animals and Integrity Checks tiles must use
+ * Import / Export hub restore inspection card: the Animals and Record checks tiles must use
  * keeper words and show the same numbers the inspection computes. The old abbreviations
  * arch), dup · and sex · must be gone from that card.
  */
@@ -76,12 +76,20 @@ describe('Import / Export hub — restore inspection card words', () => {
       },
     });
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     const text = region.textContent ?? '';
 
     expect(text).toContain('Animals');
     expect(text).toContain('12 (10 active / 2 archived)');
-    expect(text).toContain('Integrity Checks');
+    expect(text).toContain('Backup check: pedigree-full-backup-2026-11-28.json');
+    expect(text).toContain('Add to this app');
+    expect(text).toContain('Record checks');
+    expect(text).toContain('Species in this backup file');
+    expect(text).toContain('What adding will change');
+    expect(text).not.toContain('Pre-Restore');
+    expect(text).not.toContain('Integrity Checks');
+    expect(text).not.toContain('Species Breakdown in Archive');
+    expect(text).not.toContain('Merge Impact Summary');
     expect(text).toContain('Duplicate tattoos: 2');
     expect(text).toContain('Parent sex mismatch: 3');
     expect(text).toContain('Health issues: 4');
