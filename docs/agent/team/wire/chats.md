@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 14:26 CST — chats (chat: freebuff/r8-row17-local-date-2026-12-21)
+
+- Did: R8 row 17: added src/engine/primitives/localDate.ts localDateIsoFromDate(dt), exported from @engine/primitives; csvExporter localDateSlug calls it with new Date() and todayDateIso calls it with new Date(nowEpochMs()), keeping both clocks unchanged; added localDate.test.ts pinning both callers for a fixed local day, the UTC/local day split and zero-padded month and day; inventory, engine README, MODULES, agent reading map and KNOWLEDGE_BASE updated.
+- Ref: Red test failed before source change (helper missing, caller test passed); focused tests 4 files / 26 pass; full npm test 890 files / 9816 pass / 1 skipped; lint and lint:code 0 errors; verify:gates PASS; verify:bundle-budget PASS with unchanged graph (dev preview base /A3-5/ 115 chunks / 673 edges / boot 23, keeper base / 107 chunks / 627 edges / boot 23).
+- Do not repeat: Nothing waits on another chat; row 17 lands through the Merge Train.
+- Chat: freebuff/r8-row17-local-date-2026-12-21
+
 ### 2026-12-21 14:13 CST — chats (chat: freebuff/r8-row1-ua-major-2026-12-21)
 
 - Did: R8 row 1: moved browser major-version parsing into browserRuntimeSurfaces parseBrowserMajorVersion, which takes an engine family or brand; deviceCapabilityProfile parseBrowserEngineMajors calls it for all five numbers, and browserRuntimeSurfaces engine and brand readers call it unchanged; added table tests pinning the five outputs and compatibility reasons for ten browser UAs; KNOWLEDGE_BASE regenerated.

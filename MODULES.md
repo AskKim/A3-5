@@ -5,12 +5,12 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 774
-- **Reusable Framework (non-content-specific):** 92 (11.9%)
-  - Engine Foundation (`src/engine/`): 52
+- **Total Non-Test Source Modules:** 775
+- **Reusable Framework (non-content-specific):** 93 (12.0%)
+  - Engine Foundation (`src/engine/`): 53
   - Non-Content Features (`src/features/`): 23
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 682 (88.1%)
+- **Content-Specific Modules:** 682 (88.0%)
   - Domain Engines (`src/domain/`): 181
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
@@ -32,9 +32,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (92)
+## 1. Reusable Framework / Non-Content-Specific Modules (93)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (52)
+### Engine Foundation (`src/engine/`, `@engine/*`) (53)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -63,6 +63,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/primitives/genericSync.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/jsonStream.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/primitives/localDate.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/pdfDocumentExtractor.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/qrCodec.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/randomToken.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |

@@ -13,7 +13,7 @@
 
 import { utf8StringToBytes } from '@engine/binaryEncoding';
 import { CSV_UTF8_BOM, escapeCsvCellWithLimit } from '@engine/codecs/textFormats';
-import { slugifySegment } from '@engine/primitives';
+import { localDateIsoFromDate, slugifySegment } from '@engine/primitives';
 import { createFeatureModule } from '../featureModule.interface';
 import type { IFeatureModule } from '../featureModule.interface';
 import type {
@@ -37,14 +37,10 @@ export function escapeCsvCell(value: unknown): string {
 /**
  * The device's local calendar day as `YYYY-MM-DD`: a keeper exporting at 8 PM gets today's date,
  * not the UTC date that is already tomorrow. The feature layer cannot import the domain helper,
- * so the getters here do the same job as `todayDateIso()`.
+ * so the shared engine formatter does the local-getter job as `todayDateIso()` does.
  */
 function localDateSlug(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return localDateIsoFromDate(new Date());
 }
 
 /**

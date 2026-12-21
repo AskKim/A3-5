@@ -22,3 +22,4 @@ export * from './boundedCache';
 export * from './appConfig';
 export * from './diagnosticSink';
 export * from './engineEventBus';
+export * from './localDate';
