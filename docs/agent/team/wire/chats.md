@@ -55,6 +55,12 @@ marker, newest first.
 - Ref: Apply to AskKim/staging plans/workorder-test-signals-and-fixtures.yaml: change the D1 row from [TODO] to [DONE], keep the row's opening words and separator, and add this evidence after the sentence ending 'a clean git status after the run.' and before the row's final Waits for sentence: Proved on fresh origin/main 942a49d16 with a set of 4 invented rabbits (Pip, Bramble, Clover, Fern; name, sex, breed, date of birth and tag SP-101 to SP-104) and 1 care task linked to Clover, written through the real store save actions and exported with generateWorkspaceBackupJsonChunks (21,672-byte exported file, SHA-256 afae6b71206f77654f73962e2777928c9d7ee269d72731bca5a1683e391f3d7e). Re-imported with importJsonBackup in replace mode into a fresh empty workspace (buildEmptyShellSnapshot); the check compared all 4 animals name, sex, breed, birthDateIso and species, the task title, category, priority, dueDateIso, species, linkedAnimalName and linkedAnimalId, the stored adapter rows, and a second export of the restored workspace against the first. The probe and out/shelf-proof/ were deleted, git status was clean, npm run verify:gates and npm run verify:landing-tree passed, and the findings page landed at docs/agent/findings/TEST_DATA_SHELF_2026-12-21.md on main 509149bc4d. Not checked: the browser UI path and the .zip archive path. The row keeps its existing final sentence.
 - Do not repeat: Only the D1 row; do not touch another row; no new set or app work.
 - Chat: freebuff/823fe7551aceb8c464946061
+### 2026-12-20 21:10 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Named restore-state types in HubImportsPanel; PreviewDocument type in HerdOverlays
+- Ref: HubImportsPanel, useHubBackupActions, HerdOverlays, AnimalProfileView
+- Do not repeat: Nothing waits
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
 
 ### 2026-12-20 20:54 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
