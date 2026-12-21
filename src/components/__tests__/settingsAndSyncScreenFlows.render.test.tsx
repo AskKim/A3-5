@@ -251,7 +251,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
     expect(screen.queryByText('Workspace Configuration & Master Preferences')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Save Workspace Preferences' })).toBeNull();
 
-    openSection('Farm & Identity');
+    openSection('Farm & Breeder Identity');
     expect(screen.getByLabelText('Farm / Rabbitry Name')).toBeTruthy();
     expect(screen.getByText('Farm Logo (Printed Pedigree Header)')).toBeTruthy();
     expect(screen.getByText('Contact & Address Info (Optional)')).toBeTruthy();
@@ -321,7 +321,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
 
   it('SETTINGS-STICKY-SAVE-1: changing a text field saves it on blur without pressing a Save button', () => {
     const { onUpdateSettings } = renderScreen();
-    openSection('Farm & Identity');
+    openSection('Farm & Breeder Identity');
 
     const nameInput = screen.getByLabelText('Farm / Rabbitry Name');
     fireEvent.change(nameInput, { target: { value: 'Willow Bend Rabbitry' } });
@@ -369,7 +369,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
 
   it('falls back to a named workspace and confirms the save on blur, dismissible by the owner', () => {
     const { onUpdateSettings } = renderScreen();
-    openSection('Farm & Identity');
+    openSection('Farm & Breeder Identity');
 
     const nameInput = screen.getByLabelText('Farm / Rabbitry Name');
     fireEvent.change(nameInput, { target: { value: '   ' } });
@@ -386,7 +386,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
 
   it('removes optional contact fields by sending undefined instead of empty strings', () => {
     const { onUpdateSettings } = renderScreen();
-    openSection('Farm & Identity');
+    openSection('Farm & Breeder Identity');
 
     const breederNameInput = screen.getByLabelText(/Breeder Name/);
     fireEvent.change(breederNameInput, { target: { value: 'Ada Lane' } });
@@ -459,7 +459,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
 
   it('states only the real uses of contact details and the real export scope', () => {
     renderScreen();
-    openSection('Farm & Identity');
+    openSection('Farm & Breeder Identity');
 
     const text = document.body.textContent ?? '';
     expect(text).toContain(
@@ -691,7 +691,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
 describe('SettingsAndSyncScreen logo handling', () => {
   it('uploads a logo through the optimizer and saves the sanitised raster', async () => {
     const { onUpdateSettings } = renderScreen();
-    openSection('Farm & Identity');
+    openSection('Farm & Breeder Identity');
 
     const file = new File([new Uint8Array([1, 2, 3])], 'herd-logo.png', { type: 'image/png' });
     fireEvent.change(screen.getByLabelText('Upload farm or rabbitry logo'), {
@@ -711,7 +711,7 @@ describe('SettingsAndSyncScreen logo handling', () => {
   it('reports an optimizer failure beside the upload control', async () => {
     optimizerState.optimizeImageFile.mockRejectedValue(new Error('That image is 40 MB.'));
     const { onUpdateSettings } = renderScreen();
-    openSection('Farm & Identity');
+    openSection('Farm & Breeder Identity');
     const optimizerCalls = optimizerState.optimizeImageFile.mock.calls.length;
 
     fireEvent.change(screen.getByLabelText('Upload farm or rabbitry logo'), {
@@ -735,7 +735,7 @@ describe('SettingsAndSyncScreen logo handling', () => {
       thumbnailDataUrl: '',
     } as never);
     renderScreen();
-    openSection('Farm & Identity');
+    openSection('Farm & Breeder Identity');
 
     const optimizerCalls = optimizerState.optimizeImageFile.mock.calls.length;
     fireEvent.change(screen.getByLabelText('Upload farm or rabbitry logo'), {
@@ -754,7 +754,7 @@ describe('SettingsAndSyncScreen logo handling', () => {
     const { onUpdateSettings } = renderScreen({
       snapshot: snapshotWith({ breederLogoDataUrl: 'data:image/png;base64,BBBB' }),
     });
-    openSection('Farm & Identity');
+    openSection('Farm & Breeder Identity');
 
     expect(screen.getByAltText(/logo$/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Remove farm logo' }));

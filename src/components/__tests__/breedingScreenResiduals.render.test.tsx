@@ -567,7 +567,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
       (screen.getByLabelText(`${profile.birthEventLabel} date`) as HTMLInputElement).value
     ).toBe(todayDateIso());
 
-    fireEvent.click(within(dialog).getByRole('button', { name: /Breeding certificate/ }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /Breeding Certificate/ }));
     const certificate = screen.getByRole('dialog', {
       name: `Breeding Certificate — ${dam.name} × ${sire.name}`,
     });

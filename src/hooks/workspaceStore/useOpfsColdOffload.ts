@@ -113,7 +113,7 @@ export async function offloadAnimalsToColdStoreUnqueued(
 
     await deps.reloadFromAdapter();
     deps.notify(
-      `Offloaded ${built.indexEntry.animalCount} animal${built.indexEntry.animalCount === 1 ? '' : 's'} from your herd. To get it back, open Import/Export → Offloaded animals, then press Restore to Active.`
+      `Offloaded ${built.indexEntry.animalCount} animal${built.indexEntry.animalCount === 1 ? '' : 's'} from your herd. To get it back, open Import/Export → Offloaded animals, then press Restore to Active Herd.`
     );
     return {
       archivedCount: built.indexEntry.animalCount,

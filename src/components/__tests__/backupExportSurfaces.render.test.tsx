@@ -178,6 +178,20 @@ describe('ImportExportHubScreen backup & export workspaces', () => {
     }
   });
 
+  it('names the full backup Complete Backup in the exporters intro, not Complete Archive', () => {
+    renderHub();
+
+    expect(screen.getByText(/use Complete Backup \(\.ZIP\) in Backup/)).toBeTruthy();
+    expect(screen.queryByText(/Complete Archive/)).toBeNull();
+  });
+
+  it('names the photo backup Photos Folder Backup in the imports intro, not Photos-Only', () => {
+    renderHub({ initialSection: 'imports' });
+
+    expect(screen.getByText(/Complete Backup or Photos Folder Backup/)).toBeTruthy();
+    expect(screen.queryByText(/Photos-Only/)).toBeNull();
+  });
+
   it('prints on the hub a sentence that does not send a keeper to the hub', () => {
     const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
     const snapshot = makeEmptySnapshot({

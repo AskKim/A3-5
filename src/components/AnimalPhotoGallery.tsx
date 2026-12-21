@@ -590,7 +590,7 @@ export function AnimalPhotoGallery({
                       {activeMetaName}
                     </div>
                     <p className="text-[11px] text-white/65 max-w-xs">
-                      Photo metadata synced. Restore a Photos-Only or Complete .ZIP backup to view this image.
+                      Photo metadata synced. Restore a Photos Folder Backup or Complete Backup (.ZIP) to view this image.
                     </p>
                   </div>
                 )}
@@ -877,7 +877,7 @@ export function AnimalPhotoGallery({
                     {activeMetaName}
                   </div>
                   <div className="text-[11px] text-white/65">
-                    Restore a Photos-Only or Complete .ZIP backup to view this image.
+                    Restore a Photos Folder Backup or Complete Backup (.ZIP) to view this image.
                   </div>
                 </div>
               )}

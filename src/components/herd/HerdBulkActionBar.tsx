@@ -91,7 +91,7 @@ export function HerdBulkActionBar({
 
           {([
             [statusFilter !== 'Archived', true, Archive, 'Move to Archived'],
-            [statusFilter !== 'Active' && statusFilter !== 'Cull', false, ArchiveRestore, 'Restore to Active'],
+            [statusFilter !== 'Active' && statusFilter !== 'Cull', false, ArchiveRestore, 'Restore to Active Herd'],
           ] as const).map(
             ([show, to, Icon, text]) =>
               show && (
