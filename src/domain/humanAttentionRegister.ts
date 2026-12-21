@@ -1016,7 +1016,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         action:
           'In AskKim/A3-5 and AskKim/Pedigree, add the Actions repository variable `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` with the web OAuth client ID from the Google Cloud console.',
         doneWhen:
-          'Both Pages builds carry the client ID, and Settings → Calendar Integration connects without typing it.',
+          'Both Pages builds carry the client ID, and Settings → Calendar Integration & Task Alarms connects without typing it.',
         tier: 'soft',
         evidence: [
           { path: '.github/workflows/deploy-pages.yml', contains: 'vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID' },

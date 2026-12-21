@@ -28,6 +28,19 @@ marker, newest first.
 - Ref: docs/agent/findings/SCREEN_READER_FLOW_2026-12-21.md; docs only; main not green, branch freebuff/875917f4fe7d7ee285880293
 - Do not repeat: land when main is green
 - Chat: shape 20 screen-reader one-flow 2026-12-21
+### 2026-12-21 01:27 CST — chats (chat: add-animal-zoom-touch-2026-12-21)
+
+- Did: Re-walked the Add animal dialog at 390 wide at 200% and 400% on fresh origin/main 63f8bbbb64 after the earlier container fix: the whole sheet scrolls in the overlay (no 48 px slot). Added a focused red-first render test and container-scoped .ap rules on AnimalEditorModal only so controls keep 44x44 px at 200%/400%, nested section/details and birth-date row padding shrink to 4px at 400%, and 100% layout is unchanged. Refreshed 14 screenshots and the finding's Add animal rows; 0 clipped and 0 under-44 controls at 200%/400%.
+- Ref: Branch freebuff/924e15b202ce8a5866179b43; .ap class in src/components/AnimalEditorModal.tsx and .ap rules in src/index.css plus test in src/components/__tests__/animalEditor.render.test.tsx; finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md and 14 screenshots under docs/agent/state/add-animal-zoom-fix-2026-12-20; no field, label, validation or save change, no other screen, module hider, gate, ceiling, prompt, scorecard or deploy file touched.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: add-animal-zoom-touch-2026-12-21
+### 2026-12-21 02:14 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Recorded R8 section 1 rows 1-10 verdicts on d07090d08: 0 gone, 10 stand (rows 1, 2, 5 changed lines)
+- Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md; docs/README.md
+- Do not repeat: rows 11-20 next; duplicate fixes need a code round in the other chat
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-21 01:48 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R8 round 4: section 4 rows 20-23 — row 20 utils import rule corrected (npm packages allowed, no other app layer, no Node built-ins); row 21 native bridge surface corrected (window.pedigreeNative Android, webkit messageHandlers iOS; AndroidBridge belongs to engine platformBridge); row 22 native README names all four bridge test files; row 23 OAUTH_RESULT comments now name Android and desktop wrappers; KNOWLEDGE_BASE.md regenerated for fresh inventory; R8 section 4 now 0 open; docs/README matched
@@ -3544,3 +3557,10 @@ marker, newest first.
 - Ref: A3-5 commit for P4 slice; AskKim/staging 5f433b7 (P3 repo part DONE, P4 DONE, P3b owner walk TODO, heartbeat 2026-12-21T01:50:29Z); state page docs/agent/state/w1-store-split-replay-gate-2026-12-21.md.
 - Do not repeat: P5 (sampleData.ts) waits after the owner browser walk P3b result; claim stays with this chat.
 - Chat: freebuff/4649eb7bcf5759ead4e3abbe
+
+### 2026-12-21 01:58 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Guarded `src/utils/perfTiming.ts` so the recorder is inert in production builds (default `enabled` follows `import.meta.env.DEV`, copied from `src/storage/webSqliteAdapter.ts`); added an inert-when-disabled test; fixed a stale Settings section name in `src/domain/humanAttentionRegister.ts`; regenerated `KNOWLEDGE_BASE.md`.
+- Ref: A3-5 branch queue-1797840179107-15b3834e8; commit and merge shas to follow.
+- Do not repeat: nothing.
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
