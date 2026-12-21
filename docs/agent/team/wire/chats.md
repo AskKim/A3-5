@@ -25,7 +25,7 @@ marker, newest first.
 ### 2026-12-21 13:10 CST — chats (chat: freebuff/r8-row28-native-stubs-2026-12-21)
 
 - Did: R8 row 28: extracted src/native/__tests__/pedigreeBridgeDomFixture.ts with webWindow, androidWindow, iosWindow and installDom (returns win, doc, anchors, revoke); all four native bridge test files use the shared fixture; KNOWLEDGE_BASE regenerated; every test case and assertion unchanged.
-- Ref: Native bridge tests 4 files / 84 pass; verify:gates PASS; verify:bundle-budget PASS with unchanged production graph (115 chunks / 673 edges dev preview, 107 / 627 keeper). Full npm test had 886 of 887 files pass; src/native/releaseSweepFreshness.test.ts fails identically on clean origin/main 8627b4e2e because preflight-state.mjs stdout is cut at 146176 bytes before JSON end (state scope delta is huge), unrelated to row 28.
+- Ref: Native bridge tests 4 files / 84 pass; verify:gates PASS; verify:bundle-budget PASS with unchanged production graph (115 chunks / 673 edges dev preview, 107 / 627 keeper). Full npm test on tip 8627b4e2e had 886 of 887 files pass; src/native/releaseSweepFreshness.test.ts failed identically on clean origin/main 8627b4e2e because preflight-state.mjs stdout was cut before the JSON end; the preflight stdout fix b1073aa0b landed after that tip, unrelated to row 28.
 - Do not repeat: Nothing waits on another chat; row 28 lands through the Merge Train.
 - Chat: freebuff/r8-row28-native-stubs-2026-12-21
 
