@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 00:53 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R6 docs round: section 1 row 21 marked fixed; eight development panel files already had own PART 1 lines, so the repeated shared PART 2 paragraph at line 8 was replaced on each with its own PART 2 line; section 1 count 7 groups; docs/README matched; KNOWLEDGE_BASE.md regenerated
+- Ref: CODE_REVIEW_R6_FEATURES_2026-12-20.md section 1 row 21
+- Do not repeat: sections 3 and 4 untouched; rows 11-18 not touched
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-21 00:37 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R6 docs round: section 1 row 19 marked fixed (all eight feed-ledger files carry own PART 1 lines, feedLedgerTypes.ts and useFeedLedgerBindings.tsx now written from their contents); row 4 confirmed fixed in 601832ce9 across all ten files; section 1 count 8 groups; docs/README matched

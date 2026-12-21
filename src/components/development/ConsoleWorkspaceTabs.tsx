@@ -5,10 +5,9 @@
  * PART 1 — FOR HUMANS: The segmented four-workspace switcher, with its conflict count beside the icon.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * One render region of `DevelopmentScreen.tsx`, moved here verbatim by IMP-577: markup, class
- * strings, copy, ordering and formatting are byte-identical to the console they came from. The
- * screen owns every hook, state value and handler; this module renders the bindings it is given and
- * nothing else, so the panel keeps its own guard only where it had one.
+ * The segmented workspace-tab switcher, moved out of `DevelopmentScreen.tsx` by IMP-577: the four
+ * workspace tabs and the unresolved-conflict count beside the active one, rendered from the props
+ * it is given.
  */
 
 import type { Dispatch, SetStateAction } from 'react';
