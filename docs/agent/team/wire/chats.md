@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 21:32 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Merged R6 group 10 candidate-animal partition into partitionCageAssignmentCandidates in src/domain/alerts.ts; src/components/facility/FacilityPenCard.tsx and src/components/speciesDashboard/SpeciesCagesList.tsx now call it; KNOWLEDGE_BASE.md rebuilt. Findings page not changed (off limits this round).
+- Ref: Behaviour identical for both callers; no new dependency; bundle unchanged; tests 35 passed.
+- Do not repeat: Nothing.
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-20 21:23 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Marked R6 group 8 kept by decision on docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md: Casey decides from the standing rules (2026-12-21), the two prop sets stay apart because development requires deviceCapability, storageStatus and onRefreshStorageStatus while diagnostics has four extra UI props. Corrected open count to 16 in the count table, section 1 header and docs/README.md.
