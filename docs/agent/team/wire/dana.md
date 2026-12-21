@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 10:17 CST — dana
+
+- Did: S3: snapshot as interchange format, epoch compare and downgrade. PortableStorageBundle now carries epoch and formatVersion; export stamps them; restore compares and refuses older epochs and lower format versions. Added snapshotInterchange.test.ts (3 tests). Updated storage README. Verified: tsc pass, 3 tests pass, verify:gates pass, build pass, git diff --check clean. Note: VFS-adapter parts (pauseVfs, pool meta, write on pause/close/hidden/throttle) blocked because sqliteOpfsVfsAdapter.ts (S1 deliverable) is absent from A3-5.
+- Ref: S3 landed: portable-bundle epoch compare and downgrade refusal.
+- Do not repeat: Nothing waits on another chat.
+
 ### 2026-12-21 10:10 CST — dana
 
 - Did: S6: portability proof and written rule. Added portableBundlePortability.test.ts round-tripping a portable bundle pool -> sql.js -> pool with the driver field preserved; added src/engine/storage/README.md with the snapshot-as-interchange rule and driver roles; added the @sqlite.org/sqlite-wasm (Apache-2.0) licence line; synced KNOWLEDGE_BASE.md and docs index. Verified: tsc pass, focused tests pass (portableBundlePortability 1, lanWebRtcTransport 18), verify:gates pass, verify:readmes and verify:knowledge-base pass, build and verify:chunks pass, git diff --check clean.

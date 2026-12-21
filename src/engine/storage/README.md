@@ -42,3 +42,9 @@ cannot open must fall back, not erase.
 
 The LAN WebRTC transport (`lanWebRtcTransport.ts`) is unrelated to storage and must stay untouched by
 any storage change.
+
+## Epoch and format version
+
+A portable bundle carries an `epoch` and a `formatVersion`. `restorePortableStorageBundle` compares
+them with the pool it targets: an older epoch is refused as a downgrade, and a bundle whose format
+version is below the pool's is refused so a newer pool is never migrated downward.

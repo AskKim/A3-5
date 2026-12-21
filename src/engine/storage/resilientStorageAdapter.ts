@@ -51,6 +51,10 @@ export interface PortableStorageBundle {
   checksumHex: string;
   /** Cryptographic SHA-256 digest of the canonical entries payload (paired with FNV-1a `checksumHex`). */
   sha256Hex?: string;
+  /** Write epoch of the pool this bundle came from; used to decide which copy wins. */
+  epoch?: number;
+  /** Format version of the pool this bundle came from; a newer pool is never migrated downward. */
+  formatVersion?: number;
   entries: PortableStorageEntry[];
 }
 
@@ -222,7 +226,8 @@ export async function createResilientStorageAdapter(
 
 export async function exportPortableStorageBundle(
   adapter: IStorageAdapter,
-  prefix?: string
+  prefix?: string,
+  options: { epoch?: number; formatVersion?: number } = {}
 ): Promise<PortableStorageBundle> {
   const keyList = await adapter.keys(prefix ? { prefix } : undefined);
   const entries: PortableStorageEntry[] = [];
@@ -244,6 +249,8 @@ export async function exportPortableStorageBundle(
     schemaVersion: 1,
     exportedAtIso: new Date().toISOString(),
     driver: adapter.capabilities.driver,
+    epoch: options.epoch,
+    formatVersion: options.formatVersion ?? 1,
     entryCount: entries.length,
     checksumHex: computeEntriesChecksum(entries),
     sha256Hex: computeEntriesSha256(entries),
@@ -254,7 +261,7 @@ export async function exportPortableStorageBundle(
 export async function restorePortableStorageBundle(
   adapter: IStorageAdapter,
   bundleInput: PortableStorageBundle | string,
-  options: { clearExisting?: boolean } = {}
+  options: { clearExisting?: boolean; currentEpoch?: number; currentFormatVersion?: number } = {}
 ): Promise<{ restoredCount: number }> {
   const parsed =
     typeof bundleInput === 'string'
@@ -278,6 +285,25 @@ export async function restorePortableStorageBundle(
   }
   if (typeof parsed.entryCount === 'number' && parsed.entryCount !== entries.length) {
     throw new Error('Portable storage bundle entry count does not match its entries');
+  }
+
+  // Epoch compare: a snapshot that is older than the pool it targets must not overwrite it.
+  if (
+    typeof options.currentEpoch === 'number' &&
+    typeof parsed.epoch === 'number' &&
+    parsed.epoch < options.currentEpoch
+  ) {
+    throw new Error('Portable storage bundle epoch is older than the current pool; refusing downgrade');
+  }
+
+  // Format version: a pool stamped with a newer format version is never migrated downward.
+  const incomingFormatVersion =
+    typeof parsed.formatVersion === 'number' ? parsed.formatVersion : 1;
+  if (
+    typeof options.currentFormatVersion === 'number' &&
+    incomingFormatVersion < options.currentFormatVersion
+  ) {
+    throw new Error('Refusing to migrate a newer pool downward');
   }
 
   const legacyDigests = computeLegacyEntriesDigests(entries);
