@@ -368,7 +368,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
             )}
 
             <ModuleOwned moduleId="genetics" label="Include Coat Genotypes">
-              <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+              <label className="min-h-[44px]! inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={pedigreePrintOptions.showGenotypes ?? false}
@@ -394,7 +394,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
             />
             {effectiveBreederLogoUrl ? (
               <div className="inline-flex items-center gap-1.5">
-                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+                <label className="min-h-[44px]! inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
                   <input
                     type="checkbox"
                     checked={pedigreePrintOptions.showBreederLogo ?? true}
@@ -414,7 +414,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                       type="button"
                       disabled={logoUploading}
                       onClick={() => logoInputRef.current?.click()}
-                      className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
+                      className="min-h-[44px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
                     >
                       {logoUploading ? 'Loading...' : 'Change Logo'}
                     </button>
@@ -429,7 +429,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                         });
                       }}
                       aria-label="Remove farm logo"
-                      className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] hover:bg-[var(--workspace-danger)]/10 text-[11px] font-medium text-[var(--workspace-danger)] whitespace-nowrap"
+                      className="min-h-[44px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] hover:bg-[var(--workspace-danger)]/10 text-[11px] font-medium text-[var(--workspace-danger)] whitespace-nowrap"
                     >
                       Clear Logo
                     </button>

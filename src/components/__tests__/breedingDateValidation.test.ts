@@ -19,16 +19,16 @@ import {
 describe('breeding date rules', () => {
   it('refuses a kindling dated before the breeding, with the words the screen shows', () => {
     expect(kindlingBeforeBreedingError('2026-11-13', '2026-01-01')).toBe(
-      'Kindling cannot come before the breeding date.'
+      'Kindling cannot come before the breeding date. Pick a later date.'
     );
-    expect(KINDLING_BEFORE_BREEDING_MESSAGE).toBe('Kindling cannot come before the breeding date.');
+    expect(KINDLING_BEFORE_BREEDING_MESSAGE).toBe('Kindling cannot come before the breeding date. Pick a later date.');
   });
 
   it('refuses a due date dated before the bred date, with the words the screen shows', () => {
     expect(dueBeforeBredError('2026-11-13', '2026-10-01')).toBe(
-      'Due date cannot come before the bred date.'
+      'Due date cannot come before the bred date. Pick a later date.'
     );
-    expect(DUE_BEFORE_BRED_MESSAGE).toBe('Due date cannot come before the bred date.');
+    expect(DUE_BEFORE_BRED_MESSAGE).toBe('Due date cannot come before the bred date. Pick a later date.');
   });
 
   it('still allows a later date, the same day, and an empty one', () => {
@@ -42,9 +42,9 @@ describe('breeding date rules', () => {
 
   it('refuses a kindling dated after today, with one plain sentence', () => {
     expect(kindlingAfterTodayError('2026-12-25', '2026-12-15')).toBe(
-      'Kindling cannot come after today.'
+      'Kindling cannot come after today. Pick today or earlier.'
     );
-    expect(KINDLING_FUTURE_MESSAGE).toBe('Kindling cannot come after today.');
+    expect(KINDLING_FUTURE_MESSAGE).toBe('Kindling cannot come after today. Pick today or earlier.');
     expect(kindlingAfterTodayError('2026-12-15', '2026-12-15')).toBeNull();
     expect(kindlingAfterTodayError('2026-12-10', '2026-12-15')).toBeNull();
     expect(kindlingAfterTodayError('', '2026-12-15')).toBeNull();

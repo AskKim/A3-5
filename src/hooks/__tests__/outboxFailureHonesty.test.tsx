@@ -78,7 +78,7 @@ describe('outbox failure honesty', () => {
     expect(queueSyncOperations).toHaveBeenCalled();
     expect(view.result.current.syncOperations).toHaveLength(0);
     expect(
-      getActiveAsyncErrorToasts().some((toast) => toast.title === 'Sync queue write failed')
+      getActiveAsyncErrorToasts().some((toast) => toast.title === 'Could not queue this edit for other devices')
     ).toBe(true);
   });
 });

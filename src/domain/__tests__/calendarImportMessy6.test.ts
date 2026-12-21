@@ -34,7 +34,7 @@ const BAD_DATE_ICS = [
 
 const DATE_WINDOW = { fromIso: '2026-08-16', toIso: '2027-03-16' };
 const UNREADABLE_DATE_REASON =
-  'This calendar entry has a date that could not be read, so there is nothing to save.';
+  'Date could not be read, so nothing can be saved. Fix it or skip it.';
 
 function setup() {
   const profile = makeSpeciesProfile('Rabbit');

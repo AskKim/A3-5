@@ -403,7 +403,7 @@ describe('BreedingCalendarPanel month grid', () => {
     fireEvent.click(dayButton(emptyDay));
     expect(
       within(aside).getByText(
-        'No rabbit breeding events, tasks, or shows scheduled on this date.'
+        'No rabbit breeding events, tasks, or shows are scheduled on this date. Pick another date, or log a pairing or add a task with a date to fill the day.'
       )
     ).toBeTruthy();
   });

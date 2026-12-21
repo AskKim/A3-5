@@ -152,23 +152,23 @@ export function resolveCalendarImportPlan(params: {
     }
     const entryDateIso = calendarImportDayIso(row.dateIso);
     if (params.dateWindow && !isCalendarImportDateInWindow(entryDateIso, params.dateWindow)) {
-      skip('Outside the selected date window.');
+      skip('Outside the date window. Widen it or skip it.');
       continue;
     }
     if (!row.speciesName) {
       skip(
         row.status === 'unparsed'
           ? row.skipKind === 'missing-title'
-            ? 'This calendar entry has no title, so there is nothing to save.'
-            : 'This title is not a pairing, so there is nothing to save.'
+            ? 'No title, so nothing can be saved. Fix it or skip it.'
+            : 'Not a pairing, so nothing can be saved. Fix it or skip it.'
           : row.speciesCode
-            ? `Code ${row.speciesCode} is not assigned to a species yet.`
-            : row.note || 'The species for this title could not be settled from the herd.'
+            ? `Code ${row.speciesCode} has no species. Assign one or skip it.`
+            : row.note || 'Species unclear. Pick a species or skip it.'
       );
       continue;
     }
     if (!entryDateIso) {
-      skip('The entry carries no date, so there is no bred date to save.');
+      skip('No date to save. Add a date or skip it.');
       continue;
     }
 

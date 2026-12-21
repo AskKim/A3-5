@@ -663,7 +663,7 @@ describe('backupArchive — merging a photos-only archive onto the local herd', 
     };
     expect(manifest.photos).toHaveLength(0);
     expect(strFromU8(files['README.txt'])).toContain(
-      'Skipped: 1 photo(s) whose image data could not be read.'
+      'Skipped: 1 unreadable photo(s). Add them again.'
     );
   });
 
