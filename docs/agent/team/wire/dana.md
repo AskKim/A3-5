@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 02:16 CST — dana
+
+- Did: TAP-TARGETS-FOLLOWUP-3: raised the print style panel logo branch in PedigreeStylePanel.tsx to 44 px: Show Farm Logo label (24 -> 44 px with important min-height), Change Logo button (28 -> 44 px) and Clear Logo button (28 -> 44 px); also raised the Include Coat Genotypes label in the genetics branch of the same panel (24 -> 44 px with important min-height); size classes only; measured in headless Chromium at 390 x 844 on production build assets/index-Tc9AJEbF.js with a logo set and the genetics module on; dialog and document scrollWidth stayed 390; tsc, verify:a11y-targets, verify:gates and 6 suites (145 tests) PASS.
+- Ref: src/components/print-preview/PedigreeStylePanel.tsx
+- Do not repeat: Nothing.
+
 ### 2026-12-21 01:53 CST — dana
 
 - Did: TAP-TARGETS-FOLLOWUP-2: raised the blank-template Include farm / breeder header label in BlankTemplatePrintPreview.tsx (24 -> 44 px) and every under-44 px control in the same dialog Style panel in PedigreeStylePanel.tsx: orientation buttons (28 -> 44 px), colour, border and layout selects (29 -> 44 px), five quick-preset buttons (26 -> 44 px), Show Weights, Pounds and ounces and Breeder Signature Footer labels (24 -> 44 px), Upload Farm Logo (30 -> 44 px) and breeder contact input (32 -> 44 px); size classes only; measured in headless Chromium at 390 x 844 on production build assets/index-Bq6I057p.js; dialog and document scrollWidth stayed 390; tsc, verify:a11y-targets, verify:gates and 6 suites (145 tests) PASS.

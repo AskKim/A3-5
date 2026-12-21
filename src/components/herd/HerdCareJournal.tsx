@@ -11,7 +11,7 @@
  * the exact names the JSX already used and the markup is unchanged apart from its indentation.
  */
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Award, Edit3, HeartPulse, Loader2, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { Animal, CareLog, CareLogType, UltrasoundResult, WeightUnit } from '../../domain/models';
@@ -157,6 +157,8 @@ export function HerdCareJournal({
   // leave every typed entry in place. Nothing is written until a number the app can read arrives.
   const [weightRefusal, setWeightRefusal] = useState(false);
   const [dateRefusal, setDateRefusal] = useState<string | null>(null);
+  const dateInputRef = useRef<HTMLInputElement | null>(null);
+  const weightInputRef = useRef<HTMLInputElement | null>(null);
   const [fallbackWeightUnit, setFallbackWeightUnit] = useState<WeightUnit>(effectiveWeightUnit);
   const activeWeightUnit = logWeightUnit ?? fallbackWeightUnit;
   const activeWeightMeta = getWeightInputMeta(activeWeightUnit);
@@ -245,11 +247,13 @@ export function HerdCareJournal({
 
       {showLogForm && (
         <form
+          noValidate
           onSubmit={(event) => {
             const dateMessage = recordDateRefusalMessage(logDateIso, activeAnimal.birthDateIso);
             if (dateMessage) {
               event.preventDefault();
               setDateRefusal(dateMessage);
+              dateInputRef.current?.focus();
               return;
             }
             if (
@@ -259,6 +263,7 @@ export function HerdCareJournal({
             ) {
               event.preventDefault();
               setWeightRefusal(true);
+              weightInputRef.current?.focus();
               return;
             }
             void submitCareLog(event);
@@ -280,29 +285,44 @@ export function HerdCareJournal({
                 ))}
               </select>
             </label>
-            <label className={CARE_FIELD_LABEL_CLASS}>
-              Entry date
-              {/* A weight or care note cannot predate the animal: the browser blocks a date before
-                  birth instead of storing a weigh-in the growth chart can never place. It cannot be
-                  in the future either, because the form records what already happened. */}
+            <div>
+              <label htmlFor="care-log-date" className={CARE_FIELD_LABEL_CLASS}>
+                Entry date
+              </label>
+              {/* A weight or care note cannot predate the animal or be in the future: a weigh-in the
+                  growth chart can never place is refused in words, with the caret on this row. */}
               <input
+                id="care-log-date"
+                ref={dateInputRef}
                 type="date"
                 min={activeAnimal.birthDateIso || undefined}
                 max={todayDateIso()}
                 value={logDateIso}
+                aria-invalid={dateRefusal ? true : undefined}
+                aria-describedby={dateRefusal ? 'care-log-date-error' : undefined}
                 onChange={(e) => {
                   setDateRefusal(null);
                   setLogDateIso(e.target.value);
                 }}
                 className="block w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
               />
-            </label>
+              {dateRefusal && (
+                <p
+                  id="care-log-date-error"
+                  role="alert"
+                  className="mt-1 text-[11px] text-[var(--workspace-danger)]"
+                >
+                  {dateRefusal}
+                </p>
+              )}
+            </div>
             <div>
               <label htmlFor="care-log-weight" className={CARE_FIELD_LABEL_CLASS}>
                 Weight
               </label>
               <WeightField
                 id="care-log-weight"
+                inputRef={weightInputRef}
                 value={logWeightInput}
                 unit={activeWeightUnit}
                 onValueChange={(value) => {
@@ -332,11 +352,10 @@ export function HerdCareJournal({
                 </p>
               );
             }
-            if (weightRefusal || dateRefusal) {
+            if (weightRefusal) {
               return (
                 <p id="care-log-weight-error" role="alert" className="text-[11px] text-[var(--workspace-danger)]">
-                  {dateRefusal ||
-                    `Type a weight in ${activeWeightMeta.shortUnit} (for example ${activeWeightMeta.placeholder.replace('e.g. ', '')}). Nothing saved.`}
+                  {`Type a weight in ${activeWeightMeta.shortUnit} (for example ${activeWeightMeta.placeholder.replace('e.g. ', '')}). Nothing saved.`}
                 </p>
               );
             }

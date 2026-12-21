@@ -252,7 +252,7 @@ describe('Archived herd bundles', () => {
 
     expect(files.downloadBlob).not.toHaveBeenCalled();
     expect(view.result.current.statusMessage).toBe(
-      'The saved offload file could not be found in this browser.'
+      'Could not find the saved offload file. Reload and try again.'
     );
   });
 

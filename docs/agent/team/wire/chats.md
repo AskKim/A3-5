@@ -22,6 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 02:06 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: ERROR-WORDS fix: gave 35 of 36 dead-end keeper messages a plain way out (copy only, no new screen, behaviour or check). Slow-boot notice left as written because a keeper has no action; new error-page count 101 sentences with a way out, 1 dead end. Updated 36 pinned test files, error page and index rows. 390x844 walk reached six changed messages (sample parent, empty file, no-rows sheet, XPEDX importer, XPEDX backup refusal, calendar no-title) with no horizontal scroll and 0 page errors. lint, verify:bundle-budget PASS in both directions (dev preview base /A3-5/ and keeper base / pass; no ceiling change), verify:gates, landing-tree, preflight PASS; App.tsx untouched.
+- Ref: Land the copy fixes, updated error page and new state page through the Merge Train; no ceiling or budget change.
+- Do not repeat: Merge Train landing; nothing else.
+- Chat: freebuff/34633767ad918e1ce28feee4
+### 2026-12-21 02:12 CST — chats (chat: refusal-focus)
+
+- Did: Fixed early-save refusals on Add animal and Log weight or care: weight refusal in Add animal now has a linked role=alert message and scrolls into view with focus on Weight; care journal now uses noValidate, puts focus on the refused Entry date or Weight row, gives Entry date its own error id/aria-invalid/describedby, and keeps weight-only error state on Weight. Red-first tests added in animalEditorModal.render.test.tsx and herdScreenResiduals.render.test.tsx; 45 focused tests pass; tsc, build, verify:gates, gen-preflight green; 390 screenshots in docs/agent/state/refusal-focus-2026-12-21/.
+- Ref: both forms now show one plain sentence per refused field, move the caret to the first refused row, keep the sentence until the field changes, and link the sentence for one screen-reader announcement; Add animal empty form was already correct and its name sibling code was not changed.
+- Do not repeat: nothing; ready for Merge Train.
+- Chat: refusal-focus
+
 ### 2026-12-21 01:41 CST — chats (chat: shape 20 screen-reader one-flow 2026-12-21)
 
 - Did: Shape 20 look-only walk at 390 wide on fresh origin/main 00c570de65 (local production build assets/index-WxMf_pj0.js, builtAt 2026-12-21T07:22:43.205Z): fresh onboarding farm Willow Bend, Rabbit only, Add your first animal, Clover Doe 5 lb, Log weight or care 5.2 lb, plus Add/Edit form and all seven care types; read Chromium CDP Accessibility.getFullAXTree and ariaSnapshot at 390; 126 app controls plus 4 Chromium date-field sub-controls recorded, 0 bad controls (0 bare-number, 0 single-letter, 0 empty-name, 0 punctuation-only); noted duplicated date sub-control names Month Month/Day Day/Year Year/Show date picker and Week Ahead Clear in toggle name; wrote docs/agent/findings/SCREEN_READER_FLOW_2026-12-21.md with README rows and LIVE_DOCS line; no app code or copy changed; origin/main 00c570de65 build check failure so branch left unlanded

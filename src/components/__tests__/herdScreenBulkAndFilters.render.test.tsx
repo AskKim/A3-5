@@ -945,7 +945,7 @@ describe('HerdScreen empty state under the Archived status', () => {
 
     expect(
       screen.getByText(
-        'No rabbit has been archived yet. Archived records show here.'
+        'No rabbit has been archived yet. Open a rabbit and press Move to Archived to keep its record here.'
       )
     ).toBeTruthy();
     expect(screen.queryByText('No rabbit in your herd yet. Add the first one to start.')).toBeNull();
@@ -959,7 +959,7 @@ describe('HerdScreen empty state under the Archived status', () => {
     expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
     expect(
       screen.queryByText(
-        'No rabbit has been archived yet. Archived records show here.'
+        'No rabbit has been archived yet. Open a rabbit and press Move to Archived to keep its record here.'
       )
     ).toBeNull();
   });

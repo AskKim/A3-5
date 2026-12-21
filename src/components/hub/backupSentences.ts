@@ -104,7 +104,7 @@ function describeForeignFormatRefusal(fileName: string, cause: unknown): string 
 function describeWrongFileRefusal(fileName: string, cause: unknown): string | null {
   if (!(cause instanceof Error)) return null;
   if (/not a backup from this app: it has no app tables/i.test(cause.message)) {
-    return `"${fileName}" is a SQLite database from another program, not a backup from this app.${NOTHING_CHANGED_TEXT}`;
+    return `"${fileName}" is a SQLite database from another program, not an app backup. Pick an app backup instead; nothing was changed.`;
   }
   const notABackup =
     /not a valid JSON object|root structure is invalid|does not contain a backup from The Free Pedigree Project|does not have a valid SQLite 3 database header/i.test(
@@ -171,7 +171,7 @@ export function describeUnreadableBackup(
     return `"${fileName}" is a spreadsheet, not an app backup. Other programs' spreadsheets go in section 2B below, or pick the app's own JSON/ZIP/SQLITE backup.${NOTHING_CHANGED_TEXT}`;
   }
   if (/\.xpedx$/i.test(fileName)) {
-    return `"${fileName}" is an Evans .XPEDX pedigree file, not an app backup. The .XPEDX reader is not built yet.${NOTHING_CHANGED_TEXT}`;
+    return `"${fileName}" is an Evans .XPEDX pedigree file, not an app backup. Pick an app backup instead; nothing was changed.`;
   }
   if (/\.html?$/i.test(fileName)) {
     const chartExt = /\.html$/i.test(fileName) ? '.HTML' : '.HTM';

@@ -373,7 +373,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
     gapDays > 7
       ? `${formatReadableDate(outBirthIso)} is ${gapDays} days ${
           birthGapDays > 0 ? 'after' : 'before'
-        } the due date (${formatReadableDate(dueDateIso)}).`
+        } the due date (${formatReadableDate(dueDateIso)}). Check both dates.`
       : null;
   const needsBirthDate = outStatus === 'Born' || outStatus === 'Weaned';
   // The dates that cannot be true, named once next to the field they belong to rather than in a

@@ -13,16 +13,16 @@
  */
 
 /** Shown under the actual birth date when it falls before the pairing's bred date. */
-export const KINDLING_BEFORE_BREEDING_MESSAGE = 'Kindling cannot come before the breeding date.';
+export const KINDLING_BEFORE_BREEDING_MESSAGE = 'Kindling cannot come before the breeding date. Pick a later date.';
 
 /** Shown under a due date that falls before its bred date. */
-export const DUE_BEFORE_BRED_MESSAGE = 'Due date cannot come before the bred date.';
+export const DUE_BEFORE_BRED_MESSAGE = 'Due date cannot come before the bred date. Pick a later date.';
 
 /** Shown under a kindling date that falls after today. */
-export const KINDLING_FUTURE_MESSAGE = 'Kindling cannot come after today.';
+export const KINDLING_FUTURE_MESSAGE = 'Kindling cannot come after today. Pick today or earlier.';
 
 /** Shown under a weaning date that falls before the litter's kindling date. */
-const WEANING_BEFORE_KINDLING_MESSAGE = 'Weaning cannot come before the kindling date.';
+const WEANING_BEFORE_KINDLING_MESSAGE = 'Weaning cannot come before the kindling date. Pick a later date.';
 
 /** True when both are `YYYY-MM-DD` and `earlier` falls on a calendar day before `later`. */
 export function isIsoDateBefore(earlier: string, later: string): boolean {

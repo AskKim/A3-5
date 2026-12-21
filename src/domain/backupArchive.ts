@@ -381,7 +381,7 @@ export function buildPhotosOnlyZipArchive(
         `Photos Included: ${manifest.length} across ${animalCount} animal(s)`,
         ...(skippedPhotoCount > 0
           ? [
-              `Skipped: ${skippedPhotoCount} photo(s) whose image data could not be read.`,
+              `Skipped: ${skippedPhotoCount} unreadable photo(s). Add them again.`,
             ]
           : []),
         '',
@@ -536,7 +536,7 @@ export function buildCompleteBackupZipFiles(
         `Photos: ${manifest.length}`,
         `Printable Binders: ${binderCount}`,
         ...(skippedPhotoCount > 0
-          ? [`Skipped: ${skippedPhotoCount} photo(s) whose image data could not be read.`]
+          ? [`Skipped: ${skippedPhotoCount} unreadable photo(s). Add them again.`]
           : []),
         '',
         'Contents:',
@@ -813,7 +813,7 @@ export async function streamPhotosOnlyZipArchive(
       `Exported: ${nowIsoUtc()}`,
       `Photos Included: ${manifest.length} across ${animalCount} animal(s)`,
       ...(skippedPhotoCount > 0
-        ? [`Skipped: ${skippedPhotoCount} photo(s) whose image data could not be read.`]
+        ? [`Skipped: ${skippedPhotoCount} unreadable photo(s). Add them again.`]
         : []),
       '',
       'Folders inside photos/ hold standard viewable image files (.webp / .jpg / .png).',
@@ -961,7 +961,7 @@ export async function streamCompleteBackupZipArchive(
       `Photos: ${manifest.length}`,
       `Printable Binders: ${binderCount}`,
       ...(skippedPhotoCount > 0
-        ? [`Skipped: ${skippedPhotoCount} photo(s) whose image data could not be read.`]
+        ? [`Skipped: ${skippedPhotoCount} unreadable photo(s). Add them again.`]
         : []),
       '',
       'Contents:',
@@ -1152,7 +1152,7 @@ export function parseBackupArchiveInput(
       reconstructedPhotos.length > 0 ? reconstructedPhotos : parsedSnap.animalPhotos;
     const missingPhotoWarning =
       missingPhotoFiles > 0
-        ? `${missingPhotoFiles} photo file(s) named in "${fileName || 'backup.zip'}" were missing, so they were left out. Every other record was restored.`
+        ? `${missingPhotoFiles} photo file(s) named in "${fileName || 'backup.zip'}" were missing and left out. Every other record was restored; add them again.`
         : null;
     return {
       kind: 'full_snapshot',

@@ -227,7 +227,7 @@ describe('exportTasksToCalendar — delivery routing', () => {
 
     expect(result.current.exportTasksToCalendar([makeTask({ dueDateIso: '' })])).toBe(0);
     expect(harness.deps.notify).toHaveBeenCalledWith(
-      'Selected task(s) have no due date to add to calendar.'
+      'Selected task(s) have no due date. Add a due date first.'
     );
     expect(downloadOfflineIcsForTasksAction).not.toHaveBeenCalled();
   });

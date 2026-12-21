@@ -349,7 +349,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
       target: { value: '2026-04-01' },
     });
     expect(
-      within(dialog).getAllByText('Weaning cannot come before the kindling date.')
+      within(dialog).getAllByText('Weaning cannot come before the kindling date. Pick a later date.')
     ).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Save kindling outcome' }));
     await waitFor(() => expect(onUpdateOutcome).not.toHaveBeenCalled());
