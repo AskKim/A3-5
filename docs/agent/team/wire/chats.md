@@ -28,6 +28,13 @@ marker, newest first.
 - Ref: Land through the Merge Train; branch freebuff/zoom-clip-320-1; state docs/agent/state/ZOOM-CLIP-320-2026-12-21.md.
 - Do not repeat: Waiting on the Merge Train landing; queue branch and merge sha to follow.
 - Chat: zoom-clip-320-1
+### 2026-12-21 02:35 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Recorded R8 section 1 rows 11-20 verdicts on 215954b3c: row 13 gone (a0f4e137c), rows 1-20 now 1 gone and 19 stand
+- Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md; docs/README.md
+- Do not repeat: rows 21-29 next; duplicate fixes need a code round in the other chat
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-21 02:25 CST — chats (chat: a11y-name-repeat-fixes)
 
 - Did: Cleared repeated accessible names on Home and care log: Week Ahead toggle aria-label drops the Clear status tag, Move species buttons drop title duplicates of aria-label, added focused tests and 390px screenshots; Chromium native date input sub-controls Month Month/Day Day/Year Year/Show date picker Show date picker are browser-owned and left unchanged
