@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: rows 20-23 open
 - Chat: freebuff/8810271dbeaffb28f55537c0
 
+### 2026-12-21 01:17 CST — chats (chat: idle-shape-24-foreign-backup)
+
+- Did: Idle-work shape 24 (old backup or file from another product): probe showed a foreign JSON/ZIP backup carrying animals or settings was accepted because the backup header never checked its format tag; added a canonical-tag check in parseWorkspaceBackupHeader and a plain keeper sentence in backupSentences; tests in schemaStampGuard.test.ts and importRestorePlainSentences.test.tsx (114 focused tests pass, tsc pass, verify:naming pass).
+- Ref: Refuses a foreign-tagged backup file with one plain sentence (format tag is not one this app writes); old v1/v2 JSON, v4 legacy fixture and ZIP-missing-pieces paths unchanged.
+- Do not repeat: Waits on Merge Train drain; no calendar, budgets, ceilings, prompt, scorecard or deploy-pages.yml touched.
+- Chat: idle-shape-24-foreign-backup
 ### 2026-12-21 01:16 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R8 round 2: section 4 rows 9-15 — rows 9, 10, 11 already true on the tip (files left alone); rows 12 and 13 stopped (need a src/features edit); rows 14 and 15 corrected in src/utils/README.md, es2018Shims.ts, googleCalendarClient.ts; docs/knowledge/05-engine-features-app.md:54 updated (hand-written chapter source, not generated; KNOWLEDGE_BASE.md regenerated); R8 section 4 count 10 open; docs/README matched
@@ -36,6 +42,12 @@ marker, newest first.
 - Do not repeat: rows 12-13 wait on src/features permission; rows 16-23 open
 - Chat: freebuff/8810271dbeaffb28f55537c0
 
+### 2026-12-21 01:12 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: ZOOM-REFLOW-200-400-1 CSS-only high-zoom fix: widened the high-zoom media block to 640x512 (200%) as well as 320x512 (400%), shrank control text to 11px, stacked col-class form grids to one column, let .truncate wrap and gave the ledger search full row width; reused shared rules and removed now-duplicate declarations in that block so the unchanged bundle ceiling holds. Walk over built dist/ at 640x512@2x and 320x512@2x (12 screens, 0 page errors) leaves 4 detector flags at 200% (small selects, visible in screenshots) and 17 at 400% (long placeholder/select values named in docs/agent/state/ZOOM-REFLOW-200-400-1-2026-12-21.md).
+- Ref: Waiting on the Merge Train for this one landing; planning row evidence update on AskKim/staging after the merge sha; no ceiling, prompt, live deploy or AskKim/Pedigree change.
+- Do not repeat: Merge Train landing; then staging plan row ZOOM-REFLOW-200-400-1 evidence and claim landed line are updated by this chat.
+- Chat: freebuff/34633767ad918e1ce28feee4
 ### 2026-12-21 01:07 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R8 single-edit round: section 4 rows 1-8 closed — rows 1, 3, 4, 5, 6 and 7 corrected (src/engine/README.md DOM rule and OPFS list, csvCells.ts, browserProbes.ts, trackedTransaction.ts, nativeOAuth.ts); rows 2 and 8 already true on the tip, files left alone; section 4 count 15 open statements; docs/README matched; KNOWLEDGE_BASE.md regenerated
