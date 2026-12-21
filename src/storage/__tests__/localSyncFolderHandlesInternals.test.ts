@@ -260,28 +260,6 @@ describe('the device name and the export ledger when localStorage is hostile', (
   });
 });
 
-describe('the sync folder notes when the stored note is not a folder name', () => {
-  it('reports no folder when the note names a folder that is not text', async () => {
-    vi.stubGlobal('localStorage', memoryStorage());
-    (globalThis.localStorage as Storage).setItem(META_KEY, JSON.stringify({ folderName: 42 }));
-
-    const status = await getPersistedBackupSyncStatus();
-
-    expect(status.configured).toBe(false);
-    expect(status.folderName).toBeNull();
-  });
-
-  it('reports no folder when the note cannot be read at all', async () => {
-    vi.stubGlobal('localStorage', memoryStorage());
-    (globalThis.localStorage as Storage).setItem(META_KEY, 'not json at all');
-
-    const status = await getPersistedBackupSyncStatus();
-
-    expect(status.configured).toBe(false);
-    expect(status.folderName).toBeNull();
-  });
-});
-
 describe('a sync database that will not open', () => {
   it('refuses the write when the database is gone between the check and the open', async () => {
     let reads = 0;
@@ -305,31 +283,6 @@ describe('a sync database that will not open', () => {
     } finally {
       Reflect.deleteProperty(globalThis, 'indexedDB');
     }
-  });
-
-  it('gives up on an open that never answers, after the seven-second ceiling', async () => {
-    vi.useFakeTimers();
-    vi.stubGlobal(
-      'indexedDB',
-      handMadeFactory(() => ({
-        onupgradeneeded: () => undefined,
-        onblocked: () => undefined,
-        onsuccess: () => undefined,
-        onerror: () => undefined,
-      }))
-    );
-
-    const pending = saveSyncCheckpointToIdb(checkpoint());
-    await vi.advanceTimersByTimeAsync(7000);
-    await pending;
-
-    expect(logDiagnosticEvent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        level: 'warn',
-        category: 'storage',
-        message: expect.stringContaining('timed out after 7000ms'),
-      })
-    );
   });
 
   it('notes an upgrade blocked by another tab and then commits the write once', async () => {

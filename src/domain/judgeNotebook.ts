@@ -35,15 +35,14 @@ import {
   normalizeRecordStamps,
   nowIsoUtc,
   todayDateIso,
+  YMD_DATE,
 } from './models';
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
-
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function cleanDateIso(raw: unknown, fallback = ''): string {
   if (typeof raw !== 'string') return fallback;
   const trimmed = raw.trim();
-  return ISO_DATE_RE.test(trimmed) ? trimmed : fallback;
+  return YMD_DATE.test(trimmed) ? trimmed : fallback;
 }
 
 export function normalizeJudgeClubContact(raw: unknown): JudgeClubContact | null {

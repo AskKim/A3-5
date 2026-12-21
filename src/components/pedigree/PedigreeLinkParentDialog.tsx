@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The pedigree explorer: browse three to eight generations of ancestry for one species.
+ * PART 1 — FOR HUMANS: The accessible assign-parent dialog — candidate list, archived toggle, search, inline create form and the dialog footer.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Interactive 3- to 8-Generation Pedigree Tree Explorer (`Pedigree`).
@@ -17,7 +17,6 @@
 import {
   Search,
 } from 'lucide-react';
-import { ComponentProps } from 'react';
 
 import {
   cleanWorkspacePersonName,
@@ -37,9 +36,9 @@ import {
 import {
   generateFormalPedigreeHtml,
   PedigreePrintOptions,
+  buildEffectivePedigreePrintOptions,
 } from '../../domain/syncAndExports';
 
-import { lazyNamedRoute } from '../../utils/lazyRoute';
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 
 import { AnimalEditorModal } from './../AnimalEditorModal';
@@ -47,9 +46,6 @@ import { AnimalEditorModal } from './../AnimalEditorModal';
 import { PrintPreviewModal } from './../PrintPreviewModal';
 import { DialogShell } from './../DialogShell';
 
-const FounderAndHeritabilityPanel = lazyNamedRoute<
-  ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
->(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
 import type { PedigreeScreenModel } from './pedigreeTypes';
 
 /**
@@ -266,17 +262,14 @@ export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
             : undefined;
         const isShareableCard = pedigreeDocMode === 'shareable_card';
         const woolModuleVisible = isModulePanelOn('wool');
-        const effectivePrintOptions: PedigreePrintOptions = {
-          ...pedigreePrintOptions,
+        const effectivePrintOptions: PedigreePrintOptions = buildEffectivePedigreePrintOptions(
+          pedigreePrintOptions,
           shows,
           careLogs,
-          woolHarvests: woolModuleVisible ? woolHarvests : [],
+          woolHarvests,
           woolModuleVisible,
-          ancestorPhotosByAnimalId:
-            pedigreePrintOptions.layoutPreset === 'family_portrait'
-              ? familyPortraitPhotosByAnimalId
-              : undefined,
-        };
+          familyPortraitPhotosByAnimalId
+        );
         return (
           <PrintPreviewModal
             title={

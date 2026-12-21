@@ -24,7 +24,7 @@
  * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
  * 4. Calendar Integration & Task Alarms (Destination modes, Google calendar, Automated dispatch, Alarms)
  * 5. Device Storage, Photos & Memory (Storage meter, Compression presets, OPFS auto-offload, Device tier)
- * 6. Backup, Sync, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
+ * 6. Backup, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
  */
 
 import {
@@ -66,6 +66,7 @@ export type CalendarSectionProps = Pick<
   | 'calendarSync'
   | 'connectGoogleCalendarNow'
   | 'deleteCalendarTask'
+  | 'deleteCalendarTasks'
   | 'downloadGoogleCalendarIcs'
   | 'googleAuthConnected'
   | 'googleCalendarNotice'
@@ -103,7 +104,7 @@ export type CalendarSectionProps = Pick<
 >;
 
 export function CalendarSection(props: CalendarSectionProps) {
-  const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportEvents, calendarImportNotice, calendarImportOpen, calendarImportSample, calendarSync, connectGoogleCalendarNow, deleteCalendarTask, downloadGoogleCalendarIcs, googleAuthConnected, googleCalendarNotice, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, importGoogleCalendarEvents, onDisconnectGoogleCalendar, onCreateCalendarBreedings, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openCalendarImport, openDatedTasks, readUpcomingGoogleEvents, reviewGoogleCalendarEvents, selectedAlarmOffsets, setCalendarImportEvents, setCalendarImportOpen, setCalendarImportSample, setGoogleTokenDraft, shippedGoogleClientId, snapshot, speciesProfiles, startSampleCalendarImport, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
+  const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportEvents, calendarImportNotice, calendarImportOpen, calendarImportSample, calendarSync, connectGoogleCalendarNow, deleteCalendarTask, deleteCalendarTasks, downloadGoogleCalendarIcs, googleAuthConnected, googleCalendarNotice, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, importGoogleCalendarEvents, onDisconnectGoogleCalendar, onCreateCalendarBreedings, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openCalendarImport, openDatedTasks, readUpcomingGoogleEvents, reviewGoogleCalendarEvents, selectedAlarmOffsets, setCalendarImportEvents, setCalendarImportOpen, setCalendarImportSample, setGoogleTokenDraft, shippedGoogleClientId, snapshot, speciesProfiles, startSampleCalendarImport, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
 
   const tasksEnabled = isAppRouteEnabled('tasks');
   // The species the herd actually holds: a workspace keeps every preset in its profiles, so the
@@ -369,6 +370,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                       onCreateBreedings={onCreateCalendarBreedings}
                       tasks={snapshot.tasks}
                       onDeleteTask={deleteCalendarTask}
+                      onDeleteTasks={deleteCalendarTasks}
                     />
 
                     {calendarSync.deliveryMode === 'google_calendar' && (
@@ -726,7 +728,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                                 onChange={() => toggleAlarmOffset(opt.minutes)}
                                 className="w-3.5 h-3.5 accent-[var(--workspace-sage)] shrink-0 rounded"
                               />
-                              <span className="truncate">{opt.label}</span>
+                              <span className="break-words whitespace-normal">{opt.label}</span>
                             </label>
                           );
                         })}

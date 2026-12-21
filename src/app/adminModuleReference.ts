@@ -202,17 +202,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Read by Import/Export: the Source Platform selector only offers the spreadsheet/JSON importer while this module is active, and the importer panel and OCR queue go when no importer module is left — the panel is stubbed out of the hub chunk then, so no format loses it early.',
+      'Read by Import/Export: the File type selector only offers the spreadsheet/JSON importer while this module is active, and the importer panel and OCR queue go when no importer module is left — the panel is stubbed out of the hub chunk then, so no format loses it early.',
   },
   'csv-exporter': {
     id: 'csv-exporter',
     title: 'CSV exporter',
-    summary: 'Writes animals, ledger and care records out as spreadsheet-safe CSV.',
+    summary: 'Writes animals, ledger and care records out as spreadsheet-safe CSV, plus one animal as a transfer file.',
     suite: 'src/domain/__tests__/csvExport.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Two exporter cards leave the hub: Herd and Breed Registry & Show Worksheets. The exporter section is stubbed only once every export format is hidden.',
+      'Three exporter cards leave the hub: Herd, Breed Registry & Show Worksheets and Animal Transfer File. The exporter section is stubbed only once every export format is hidden.',
   },
   'backup-vault': {
     id: 'backup-vault',
@@ -278,7 +278,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Both directions leave together — the HerdBoss entry in the Source Platform selector and the HerdBoss Transfer Tables card leave the hub, and its reader is stubbed out of the build at the next build, taking the four-table parsing files with it. The transfer-table exporter descriptor stays in the shared exporters registry, where the hub still lists it.',
+      'Both directions leave together — the HerdBoss entry in the File type selector and the HerdBoss Transfer Tables card leave the hub, and its reader is stubbed out of the build at the next build, taking the four-table parsing files with it. The transfer-table exporter descriptor stays in the shared exporters registry, where the hub still lists it.',
   },
   'pedigree-print': {
     id: 'pedigree-print',

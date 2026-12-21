@@ -148,9 +148,13 @@ describe('ExternalImporterPanel', () => {
     expect(fileName).toMatch(/\.csv$/i);
     expect(mimeType).toContain('text/csv');
     expect(content.length).toBeGreaterThan(0);
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(/Downloaded .*\.csv/i)
-    );
+    await waitFor(() => {
+      const notice = screen.getByRole('status').textContent ?? '';
+      expect(notice).toContain('with all 15 columns and 3 example animals.');
+      expect(notice).toContain('The example animals are real records; delete them before you import.');
+      expect(notice).toContain('upload it from this screen.');
+      expect(notice).not.toMatch(/Universal Pedigree|standard columns|Ear_ID/i);
+    });
   });
 
   it('stages an uploaded file, shows the parsed preview, then merges it into the workspace', async () => {
@@ -200,7 +204,7 @@ describe('ExternalImporterPanel', () => {
     expect(receiptText).toContain('Already in your herd: 0 matched existing animals.');
     expect(receiptText).toContain('New animal added: 1.');
     expect(receiptText).toContain('Left out: 0 rows — every row had an animal name or ear tag.');
-    fireEvent.click(screen.getByRole('button', { name: /Close Receipt/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Close receipt/i }));
     expect(screen.queryByRole('status', { name: /Import receipt/i })).toBeNull();
   });
 
@@ -307,7 +311,77 @@ describe('ExternalImporterPanel', () => {
     expect(text).toContain('Came in: 5 animal rows from a 6-row file.');
     expect(text).toContain('Left out: 1 row — no animal name or ear tag, so it was skipped.');
     expect(text).toContain(
-      'Refused: 1 row — not in the 6-row file total above (named in the preview warning).'
+      'Not imported: 1 row — not in the 6-row file total above (named in the preview warning).'
+    );
+  });
+
+  it('names an app .SQLITE backup at the CSV reader and points to the Replace Workspace door', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const sqliteBytes = new Uint8Array(4096);
+    sqliteBytes.set(new TextEncoder().encode('SQLite format 3\0'), 0);
+    const preview = UniversalPedigreeImporter.parse(
+      [{ fileName: 'pedigree-backup.sqlite', bytes: sqliteBytes }],
+      snapshot,
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    expect(preview.animals).toEqual([]);
+    parseExternalImportMock.mockResolvedValue(preview);
+    const { container } = renderPanel({ snapshot, availablePlatformIds: ['universal-pedigree'] });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File([sqliteBytes], 'pedigree-backup.sqlite', { type: 'application/x-sqlite3' })],
+      },
+    });
+
+    await waitForParseSettled(callsBefore, preview);
+    const text = document.body.textContent ?? '';
+    expect(text).toContain(
+      'Skipped "pedigree-backup.sqlite": it is an app .SQLITE backup; restore it with Replace Workspace (.SQLITE) in section 2A above.'
+    );
+    expect(text).not.toContain('Save Excel sheets as CSV');
+  });
+
+  it('names PDF and Excel files at the CSV reader and points each to its real door', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const pdfBytes = new TextEncoder().encode('%PDF-1.4');
+    const xlsxBytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00]);
+    const unknownBytes = new Uint8Array([0x01, 0x02, 0x03, 0x04]);
+    const preview = UniversalPedigreeImporter.parse(
+      [
+        { fileName: 'pedigree.pdf', bytes: pdfBytes },
+        { fileName: 'herd.xlsx', bytes: xlsxBytes },
+        { fileName: 'payload.bin', bytes: unknownBytes },
+      ],
+      snapshot,
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    expect(preview.animals).toEqual([]);
+    parseExternalImportMock.mockResolvedValue(preview);
+    const { container } = renderPanel({ snapshot, availablePlatformIds: ['universal-pedigree'] });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [
+          new File([pdfBytes], 'pedigree.pdf', { type: 'application/pdf' }),
+          new File([xlsxBytes], 'herd.xlsx', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+          new File([unknownBytes], 'payload.bin', { type: 'application/octet-stream' }),
+        ],
+      },
+    });
+
+    await waitForParseSettled(callsBefore, preview);
+    const text = document.body.textContent ?? '';
+    expect(text).toContain(
+      'Skipped "pedigree.pdf": PDF file; use the Paper & PDF Pedigree Scanner in section 2B below.'
+    );
+    expect(text).toContain(
+      'Skipped "herd.xlsx": Excel workbook; save it as CSV, then pick it here.'
+    );
+    expect(text).toContain(
+      'Skipped unsupported file(s) (payload.bin). Export other programs\' pedigrees as CSV.'
     );
   });
 
@@ -338,7 +412,7 @@ describe('ExternalImporterPanel', () => {
     expect(screen.getByRole('button', { name: /Merge 1 Animals/i })).toBeTruthy();
   });
 
-  it('counts the weights the preview carries under Weights & Care Logs, not a care-log zero', async () => {
+  it('counts the weights the preview carries under Weights and care, not a care-log zero', async () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
     const base = snapshot.animals[0];
     const weighted: Animal[] = [
@@ -364,8 +438,8 @@ describe('ExternalImporterPanel', () => {
     await waitForParseSettled(callsBefore, preview);
 
     // The card counted `preview.careLogs.length`, which a spreadsheet with weights leaves at 0, so a
-    // file bringing two weights read as `Weights & Care Logs 0`.
-    const card = screen.getByText('Weights & Care Logs').parentElement as HTMLElement;
+    // file bringing two weights read as `Weights and care 0`.
+    const card = screen.getByText('Weights and care').parentElement as HTMLElement;
     expect(within(card).getByText('2')).toBeTruthy();
     expect(within(card).getByText(/0 care logs/)).toBeTruthy();
   });
@@ -382,7 +456,7 @@ describe('ExternalImporterPanel', () => {
 
     await waitForParseFailed(callsBefore);
     expect(screen.getByRole('alert').textContent).toContain(
-      'Could not read "broken.csv" as a spreadsheet.'
+      'Could not read "broken.csv" as a spreadsheet: no readable table or JSON pedigree was found.'
     );
     expect(screen.getByRole('alert').textContent).not.toContain('Unreadable spreadsheet table');
     expect(screen.queryByRole('button', { name: /Merge 1 Animals/i })).toBeNull();

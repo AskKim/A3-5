@@ -1,0 +1,9 @@
+Species,Tattoo_ID,Name,Breed,Variety,Sex,Birth_Date,Status,Archived,Sire,Sire_Tattoo_ID,Dam,Dam_Tattoo_ID,Weight,Weight_Grams,Genotype,Rufus_Intensity,Confirmed_Carrier_Of,Suspected_Carrier_Of,Cleared_Carrier_Of,Lineage_Potential_Carriers,Registration_No,Grand_Champion_No,Show_Legs,Cage_Location,Breeder,Owner,Photo_Count,Primary_Photo_File,Needs_Attention,Notes,Updated_At_UTC,Ownership,Culled,Cull_Date,Cull_Reason,Sold_Date,Sale_Price,Buyer,Deceased_Date,Death_Cause
+Rabbit,BR-1,Bramble,,,Doe,03/04/2023,,,,,,,8.5,,,,,,,,,,,,,,,,,first copy,,,,,,,,,,
+Rabbit,BR-1,Bramble,,,Doe,03/04/2023,,,,,,,8.5,,,,,,,,,,,,,,,,,exact duplicate row,,,,,,,,,,
+Rabbit,BLANK-1,,,,Buck,2023-05-06,,,,,,,9.1,,,,,,,,,,,,,,,,,row with no name,,,,,,,,,,
+Rabbit,CL-2,Clover,,,Doe,,,,,,,,7.2,,,,,,,,,,,,,,,,,row with no birth date,,,,,,,,,,
+Rabbit,D-3,Daisy,,,Doe,13/25/2023,,,,,,,6.8,,,,,,,,,,,,,,,,,impossible US date,,,,,,,,,,
+Rabbit,F-4,Fern,,,Doe,2023-07-08,,,,,,,not a weight,,,,,,,,,,,,,,,,,text in Weight,,,,,,,,,,
+Rabbit,H-5,Hazel,,,Doe,08/09/2023,,,,,,,2000-01-01,,,,,,,,,,,,,,,,,date in Weight,,,,,,,,,,
+Rabbit,I-6,Ivy,,,Doe,2023-10-11,,,BR-1,,CL-2,,5.4,,,,,,,,,,,,,,,,,normal row,,,,,,,,,,

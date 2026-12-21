@@ -106,6 +106,7 @@ describe('parseCalendarEventTitle', () => {
 describe('calendarTitleBreedingStatus', () => {
   it('says Bred when the title says it happened, however it was dictated', () => {
     expect(calendarTitleBreedingStatus('RAB - bred Buck x Dam')).toBe('Bred');
+    expect(calendarTitleBreedingStatus('RAB - mated Buck x Dam')).toBe('Bred');
     expect(calendarTitleBreedingStatus('rab - bread Buck x Dam')).toBe('Bred');
     expect(calendarTitleBreedingStatus('RAB - covered Buck x Dam')).toBe('Bred');
     expect(calendarTitleBreedingStatus('Due - Buck x Dam')).toBe('Bred');

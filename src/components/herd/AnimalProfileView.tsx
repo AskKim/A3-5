@@ -10,6 +10,7 @@
  * handler, lock and piece of state; this module renders the same element tree in the same order, and
  * keeps the same guards, thresholds and formatting.
  */
+import type { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import React, { Suspense, useState } from 'react';
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
 import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Maximize2, Plus, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
@@ -66,6 +67,7 @@ import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
 import { generateThermalCageCardHtml } from '../../domain/syncAndExports/thermalCageCard';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
+import type { PreviewDocument } from './HerdOverlays';
 import { formatGrandChampionNumber } from '../../domain/grandChampionLabel';
 import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
@@ -89,11 +91,11 @@ export interface AnimalProfileViewProps {
   allAnimals: Animal[];
   alleleInference: ReturnType<typeof inferHiddenAlleles> | null;
   appBaseUrl: string;
-  careLogSubmitLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  careLogSubmitLock: ReturnType<typeof useAsyncSubmitLock>;
   effectiveWeightUnit: WeightUnit;
   idLabels: { fieldLabel: string; shortLabel: string; placeholder: string; };
   includeThermalCageCardQr: boolean;
-  inlineAnimalLock: { lockedKeys: string[]; hasAnyLocked: boolean; isKeyLocked: (key: string) => boolean; runKeyLocked: <T>(key: string, fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  inlineAnimalLock: ReturnType<typeof useAsyncKeyedLock>;
   logAdministrationRoute: string;
   logBodyConditionScore: string;
   logDateIso: string;
@@ -143,7 +145,7 @@ export interface AnimalProfileViewProps {
   setLogWeightUnit?: Dispatch<SetStateAction<WeightUnit>>;
   setLogWithdrawalDays: Dispatch<SetStateAction<string>>;
   setMigrationModalState: Dispatch<SetStateAction<{ mode: "multi-select" | "single"; animalIds: string[]; } | null>>;
-  setPreviewDoc: Dispatch<SetStateAction<{ title: string; filename: string; html: string; isPedigree?: boolean | undefined; isShowcase?: boolean | undefined; hasGenetics?: boolean | undefined; pedigreeSubject?: Animal | undefined; cageCardSubject?: Animal | undefined; birthCertSubject?: Animal | undefined; } | null>>;
+  setPreviewDoc: Dispatch<SetStateAction<PreviewDocument | null>>;
   setShowAnimalModal: Dispatch<SetStateAction<boolean>>;
   setShowColdStoreModal: Dispatch<SetStateAction<boolean>>;
   setShowLogForm: Dispatch<SetStateAction<boolean>>;
@@ -376,7 +378,7 @@ export function AnimalProfileView({
         />
         <div className="text-xs space-y-0.5">
           <div className="font-semibold text-[var(--workspace-ink)]">
-            This {speciesProfile.name.toLowerCase()} record is marked Needs Attention
+            This {speciesProfile.name.toLowerCase()} record is marked for review
           </div>
           <p className="text-[var(--workspace-muted)]">
             Complete any missing details ({idLabels.shortLabel.toLowerCase()}, breed, pedigree, or owner), then resolve
@@ -734,7 +736,7 @@ export function AnimalProfileView({
             className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-            .HTM / PDF
+            Print or save PDF
           </button>
           <button
             type="button"
@@ -743,7 +745,7 @@ export function AnimalProfileView({
             className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Award className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-            Birth Cert
+            Birth Certificate
           </button>
           {isAppRouteEnabled('pedigree-cards') && isAnimalAvailableForSale(activeAnimal) && (
             <button
@@ -804,7 +806,7 @@ export function AnimalProfileView({
                 checked={Boolean(settings.includePhotoOnPedigree)}
                 onChange={(e) => onToggleIncludePhotoOnPedigree(e.target.checked)}
               />
-              <span>Print primary photo on .HTM / PDF pedigree</span>
+              <span>Print primary photo on the PDF pedigree</span>
             </label>
           )}
         </div>
@@ -839,7 +841,7 @@ export function AnimalProfileView({
       </div>
       <div>
         <div className="text-[var(--workspace-muted)]">Registration / GC</div>
-        <div className="font-mono text-sm font-semibold mt-0.5 truncate">
+        <div className="font-mono text-sm font-semibold mt-0.5 break-words whitespace-normal">
           {activeAnimal.registrationNumber || 'Unregistered'}
           {formatGrandChampionNumber(activeAnimal.grandChampionNumber)
             ? ` · ${formatGrandChampionNumber(activeAnimal.grandChampionNumber)}`
@@ -849,9 +851,8 @@ export function AnimalProfileView({
       <div>
         <div className="text-[var(--workspace-muted)]">Show Legs / GC</div>
         {(() => {
-          const primaryLegText = formatLegCount(
-            activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount
-          );
+          const effectiveLegs = activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount;
+          const primaryLegText = formatLegCount(effectiveLegs);
           const honorLabel = activeAnimalShowSummary
             ? activeAnimalShowSummary.gcProgress.statusLabel
             : '';
@@ -860,8 +861,8 @@ export function AnimalProfileView({
               <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">
                 {primaryLegText}
               </div>
-              {honorLabel && honorLabel !== primaryLegText && (
-                <div className="text-[11px] font-mono text-[var(--workspace-sage)] truncate">
+              {effectiveLegs > 0 && honorLabel && honorLabel !== primaryLegText && (
+                <div className="text-[11px] font-mono text-[var(--workspace-sage)] break-words whitespace-normal">
                   {honorLabel}
                 </div>
               )}
@@ -898,7 +899,7 @@ export function AnimalProfileView({
 
     {/* Direct Lineage Links (Sire, Dam, Offspring) */}
     <div className="space-y-3 border-b border-[var(--workspace-border)] pb-5">
-      <h3 className="text-sm font-semibold">Direct Lineage</h3>
+      <h3 className="text-sm font-semibold">Parents and Offspring</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         {(['sireId', 'damId'] as const).map((field) => {
           const isSire = field === 'sireId';
@@ -953,7 +954,7 @@ export function AnimalProfileView({
 
       {offspring.length > 0 && (
         <div className="text-xs text-[var(--workspace-muted)] pt-1">
-          Recorded {speciesProfile.offspringLabel}s ({offspring.length}):{' '}
+          {speciesProfile.offspringLabel}s recorded ({offspring.length}):{' '}
           {offspring.map((kid, idx) => (
             <React.Fragment key={kid.id}>
               {idx > 0 && ' · '}

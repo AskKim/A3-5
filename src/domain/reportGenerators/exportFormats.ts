@@ -16,7 +16,7 @@
 import { escapeSafeHtml, slugifySegment } from '@engine/primitives/sanitization';
 import { escapeCsvCell, UTF8_BOM } from '../csvExport';
 import { formatReadableDate, todayDateIso, WorkspaceSettings } from '../models';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
+import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import type { GeneratedReport } from './reportTypes';
 
 const escapeHtml = escapeSafeHtml;
@@ -149,8 +149,6 @@ export function buildPrintableReportHtml(
   ${summaryHtml}
   ${tableHtml}
 `,
-    metaTags: [
-      `<meta name="color-scheme" content="light only" />`,
-    ],
+    metaTags: defaultHtmlMetaTags(),
   });
 }

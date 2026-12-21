@@ -24,6 +24,10 @@ import type { SyncFileHandleLike } from '../../storage/localSyncChannels';
 import type { VetDocsFolderStatus } from '../../storage/vetDocsFolder';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { HealthReferenceModal, HealthReferencePanel } from '../HealthReferencePanel';
+import {
+  resetConnectivityStateForTests,
+  setManualOfflineMode,
+} from '../../storage/storageProtection';
 
 const speciesName = buildFullPredefinedSampleSnapshot().speciesProfiles[0].name;
 
@@ -370,6 +374,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  resetConnectivityStateForTests();
   vi.restoreAllMocks();
   Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
 });
@@ -403,6 +408,15 @@ describe('HealthReferencePanel wiki sources', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/Could not open external link/);
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss error' }));
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('keeps a guide closed and says why while Manual Offline Mode is on', () => {
+    setManualOfflineMode(true);
+    renderPanel();
+    fireEvent.click(screen.getAllByRole('button', { name: /Open Guide/ })[0]);
+
+    expect(mocks.openExternalUrl).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').textContent).toMatch(/Manual Offline Mode/);
   });
 
   it('never offers a guide whose domain is on the restricted list', () => {

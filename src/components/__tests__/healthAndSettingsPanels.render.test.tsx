@@ -16,6 +16,11 @@ import { SettingsAndSyncScreen } from '../SettingsAndSyncScreen';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import type { StorageProtectionStatus } from '../../storage/storageProtection';
+import {
+  resetConnectivityStateForTests,
+  setManualOfflineMode,
+} from '../../storage/storageProtection';
+import { getDefaultPedigreeBridge } from '../../app/pedigreeAppWiring';
 
 const snapshot = buildFullPredefinedSampleSnapshot();
 const speciesName = snapshot.speciesProfiles[0].name;
@@ -49,6 +54,7 @@ const backupStatus: BackupStatusEvaluation = {
 
 afterEach(() => {
   cleanup();
+  resetConnectivityStateForTests();
   vi.restoreAllMocks();
 });
 
@@ -122,6 +128,29 @@ describe('SettingsAndSyncScreen', () => {
       expect(apk.disabled).toBe(true);
       expect(screen.getByRole('button', { name: /See release builds/ })).toBeTruthy();
       expect(screen.getByText(/No APK ships with this build/)).toBeTruthy();
+    } finally {
+      Object.defineProperty(window.navigator, 'userAgent', { value: original, configurable: true });
+    }
+  });
+
+  it('keeps the Android release builds link closed and says why while Manual Offline Mode is on', () => {
+    const original = navigator.userAgent;
+    Object.defineProperty(window.navigator, 'userAgent', {
+      value:
+        'Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36',
+      configurable: true,
+    });
+    setManualOfflineMode(true);
+    const openExternalUrl = vi.spyOn(getDefaultPedigreeBridge(), 'openExternalUrl');
+    const openWindow = vi.spyOn(window, 'open').mockImplementation(() => null);
+    try {
+      renderSettings({ onOpenImportExportHub: vi.fn() });
+      fireEvent.click(screen.getByRole('button', { name: /Backup, Install/i }));
+      fireEvent.click(screen.getByRole('button', { name: /See release builds/ }));
+
+      expect(openExternalUrl).not.toHaveBeenCalled();
+      expect(openWindow).not.toHaveBeenCalled();
+      expect(screen.getByText(/Manual Offline Mode/)).toBeTruthy();
     } finally {
       Object.defineProperty(window.navigator, 'userAgent', { value: original, configurable: true });
     }

@@ -1238,7 +1238,8 @@ export function subscribeOAuthRedirect(
 
 export function createPedigreeBridgePlatformAdapter(
   nativeBridge: PedigreeBridge = pedigreeBridge,
-  baseBridge?: import('@engine/bridge').IPlatformBridge
+  baseBridge?: import('@engine/bridge').IPlatformBridge,
+  isOnline?: () => boolean
 ): import('@engine/bridge').IPlatformBridge {
   const resolveShellType = (): import('@engine/bridge').PlatformShellType => {
     const platform = nativeBridge.getPlatform();
@@ -1320,6 +1321,9 @@ export function createPedigreeBridgePlatformAdapter(
       return baseBridge.printDocument(options);
     },
     openExternalUrl(url, purpose) {
+      if (isOnline && !isOnline()) {
+        return false;
+      }
       if (nativeBridge.isNativeWrapper() || !baseBridge?.openExternalUrl) {
         return nativeBridge.openExternalUrl(url, purpose);
       }

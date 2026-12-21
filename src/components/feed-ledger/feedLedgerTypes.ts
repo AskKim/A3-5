@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Tracks feed stock and lot numbers, reads a tag number from a photo, and clears out expired lots as a biosecurity step.
+ * PART 1 — FOR HUMANS: The shared feed-ledger types and display helpers the screen and its tabs pass around: the screen props, the tab and filter unions, the batch form draft and the functions that fill and clear it.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Feed Inventory Ledger, Pre-Compression Tag Lot-Number OCR & Biosecurity Auto-Purge

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The pedigree explorer: browse three to eight generations of ancestry for one species.
+ * PART 1 — FOR HUMANS: The scrollable pinch-to-zoom Bezier canvas — node cards, genotype and flag overlays, connector paths, branch expanders, the lazy-loading skeletons and the subject card.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Interactive 3- to 8-Generation Pedigree Tree Explorer (`Pedigree`).
@@ -22,7 +22,6 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { ComponentProps } from 'react';
 
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
@@ -37,13 +36,9 @@ import {
   resolveSpeciesWeightUnit,
 } from '../../domain/models';
 
-import { lazyNamedRoute } from '../../utils/lazyRoute';
 
 import { ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
 
-const FounderAndHeritabilityPanel = lazyNamedRoute<
-  ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
->(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
 import { MAX_TREE_ZOOM, MIN_TREE_ZOOM, pedigreeGenerationLabel } from './pedigreeTypes';
 import type { PedigreeScreenModel } from './pedigreeTypes';
 
@@ -478,7 +473,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
         <div className="px-3 sm:px-4 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/55 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <span className="text-xs font-medium text-[var(--workspace-muted)] truncate">
+            <span className="text-xs font-medium text-[var(--workspace-muted)] break-words whitespace-normal">
               {subject.name} ·{' '}
               {drawnGenerations >= 4 && branchViewport.hiddenSlotsCount > 0 && expandedGen3Branches.size === 0
                 ? `Target ${drawnGenerations}-Gen (showing 3-Gen)`
@@ -503,7 +498,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                   <button
                     type="button"
                     onClick={() => handleExpandBranchesBatch(branchesWithKnownGen4)}
-                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)]/55 bg-[var(--workspace-sage-tint)] text-[11px] font-semibold text-[var(--workspace-ink)] hover:opacity-90 whitespace-nowrap"
+                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)]/55 bg-[var(--workspace-sage-tint)] text-[11px] font-semibold text-[var(--workspace-ink)] hover:opacity-90 whitespace-nowrap pbtn"
                   >
                     Expand Known Gen 4+ ({branchesWithKnownGen4.length})
                   </button>
@@ -517,7 +512,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                       handleExpandBranchesBatch([0, 1, 2, 3, 4, 5, 6, 7]);
                     }
                   }}
-                  className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
+                  className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap pbtn"
                 >
                   {expandedGen3Branches.size === 8 ? 'Collapse Gen 4+' : 'Expand All Gen 4+'}
                 </button>
@@ -535,7 +530,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                   ? 'Gray out unique (non-convergent) ancestors to spotlight repeated linebred ancestors'
                   : 'No repeated linebred ancestors in this chart (will automatically dim unique ancestors when convergence exists)'
               }
-              className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors pbtn ${
                 isConvergenceDimmingActive
                   ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold'
                   : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]'

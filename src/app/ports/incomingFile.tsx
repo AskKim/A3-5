@@ -292,6 +292,27 @@ export function applyShareIntakeNotice(data: unknown): boolean {
   return true;
 }
 
+interface TauriIncomingHost {
+  __pedigreeTakePendingTauriFiles?: () => unknown[];
+  __pedigreeOnTauriFileReady?: (file: unknown) => void;
+}
+
+let tauriIncomingBridgeInstalled = false;
+
+/** Windows shell file association, Jump List task and window drop all land in one queue. */
+function installTauriIncomingFileBridge(): void {
+  if (tauriIncomingBridgeInstalled || typeof window === 'undefined') return;
+  const host = window as unknown as TauriIncomingHost;
+  const take = host.__pedigreeTakePendingTauriFiles;
+  if (typeof take !== 'function') return;
+  tauriIncomingBridgeInstalled = true;
+  const accept = (file: unknown) => {
+    if (file && typeof file === 'object') notifyWebHandoff(file as IncomingExternalFile);
+  };
+  host.__pedigreeOnTauriFileReady = accept;
+  take().forEach(accept);
+}
+
 let shareIntakeObserverInstalled = false;
 
 /** Starts listening for the worker's notices; idempotent, and harmless outside a browser. */
@@ -314,6 +335,7 @@ export const webIncomingFilePort: IncomingFilePort = {
     installWebFileLaunchConsumer();
     installShareIntakeObserver();
     webListeners.add(listener);
+    installTauriIncomingFileBridge();
     // Replay anything that arrived during the cold launch, then keep the backlog empty.
     while (webBacklog.length > 0) {
       const handoff = webBacklog.shift();

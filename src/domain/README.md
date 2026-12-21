@@ -53,7 +53,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `animalConflicts.ts` | Import clashes — duplicate tattoos, contradictory records — flagged instead of overwritten. |
 | `litterKitCount.ts` | One rule for how many kit records a litter holds, the missing-kit prompt, and counting Deceased litter records. |
 | `animalUsage.ts` | Every place an animal is used — breedings, pedigrees, litters, shows, care records, photos — counted exactly before a delete, plus the stub left in its place so no pedigree breaks. |
-| `crossbreedFractions.ts` | The crossbreed split and the pedigree window — how much of an animal is one breed, when the outside ancestor drops off the three-generation pedigree, and which parent pairs the crossbreed rule refuses with a warning. |
 | `breedSpelling.ts` | One herd, one spelling per breed key: adopts the herd's existing spelling for the same trimmed-lowercase breed text on save, without adding an alias table. |
 | `speciesMigration.ts` | Moving animals and linked records between species. |
 | `speciesMemo.ts` | Per-species scratch-pad tidying and formatting. |
@@ -110,6 +109,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `pdfPrintability.ts` | Which fields of a pedigree or certificate the built-in font cannot print, named in plain words before the file is made. |
 | `grandChampionLabel.ts` | One Grand Champion string — the stored number normalised once, for both the HTML sheet and the PDF. |
 | `pedigreePrintStyles.ts` | Print colours, borders and layout presets. |
+| `pedigreeAncestorCell.ts` | One ancestor table cell for the formal pedigree, binder and batch print: the animal facts, genotype and carrier disclosure, with each exporter's own classes. |
 | `batchPrint.ts` | Many documents (pedigrees, cage cards) in one pass. |
 | `taskListPrint.ts` | The paper copy of a species task list: open chores only, soonest due first, each with a wide tick box and a blank writing line; overdue chores say "3 days late" in words. Letter portrait at today's row size: a short list is one sheet, a longer one breaks onto more sheets with the header and `Page 2 of 3` repeated, and past three pages the preview tells the keeper to split the job. |
 | `stockSheetPrint.ts` | The tick sheet for the animals a keeper ticks in the herd: one portrait Letter page, twelve animals, each line a tick box, the animal as the keeper's naming setting shows it, its number, its birth date, a twelve-character show-class blank and one short note rule. A larger selection prints the first twelve and says so. The field list is one constant, ready for a later "choose which fields show". |

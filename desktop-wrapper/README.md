@@ -36,6 +36,32 @@ Just like the Android and Apple wrappers, the desktop wrapper does not replace o
 - **Installer targets:** NSIS `.exe`, `.msi` and a portable zip, built by the manual `build-windows-installer.yml` caller of the shared `reusable-windows-installer.yml` workflow. It uploads artifacts and never publishes. All three targets bundle the x64 Fixed Version WebView2 Runtime (`./webview2-fixed-runtime`, verified with Microsoft Authenticode in CI) so the installers and portable zip run offline without a pre-installed system WebView2.
 - **Admin-test debug build (test-only):** the manual `build-windows-admin-test.yml` caller uses the same shared `reusable-windows-installer.yml` workflow with its admin-test config (`src-tauri/tauri.admin-test.conf.json`) and `dev-pages-repo: AskKim/A3-5`, so Admin is always on and the build is `noindex` and for testing only. It is `workflow_dispatch` only, never publishes a release, tag or deploy, and uploads distinct artifacts (`windows-admin-test-installer`, `windows-admin-test-msi`, `windows-admin-test-portable`). The keeper caller never sets `DEV_PAGES_REPO`, and every keeper/live build keeps Admin hidden. The Admin Installer builds page reads only `build-windows-installer.yml`, so it ignores this test build.
 
+### Windows extras (Phase 2 first group)
+
+- **Start minimized:** a Settings checkbox (`bridge_sandbox_set_start_minimized`, saved as `startMinimized` in `sandboxes.json`, off by default). The main window is created hidden and the tray icon still opens it; opening a file or using the Jump List import task shows the window.
+- **Jump List:** the taskbar and Start-menu Jump List has **Open Pedigree** and **Import Backup or Transfer File**. It uses `ICustomDestinationList` through the `windows` crate and registers for the running app identifier.
+- **File associations:** the installer associates `.json` backup and transfer files with the app. A launched file is queued, shown in the window, and handed to the Import / Export hub. Only `.json`, `.zip`, `.sqlite`, `.sqlite3` and `.db` files under 150 MiB are accepted.
+- **Drag-and-drop import:** a supported file dropped on the main window enters the same queue and opens the Import / Export hub. The browser build keeps its own launch-queue and share-target paths; the shell bridge only runs when a Tauri host exists.
+- **Not proved on Linux:** the Jump List COM calls, the real Windows file-association handoff and a live drag-and-drop need a Windows run. Linux static checks and the pure-std Rust tests cover the argument and extension rules.
+
+### Windows extras (Phase 2 second group)
+
+- **Scheduled local backup:** off by default; a Settings checkbox (`bridge_sandbox_set_backup_schedule`, saved as `backupSchedule: "off" | "daily"`). The shell worker writes one zip of the active sandbox folder to `backups/` per UTC day.
+- **On-exit local backup:** off by default (`bridge_sandbox_set_backup_on_exit`). When on, the window hides at once and the zip runs in a worker; the process exits when it finishes, so the close is never held. A failed backup writes a marker file, and the next launch shows a dismissible shell banner.
+- **Open folders:** Settings has **Open Backups Folder** and **Open Logs Folder** (`bridge_shell_open_folder`), which create and open `<sandbox>/backups` or `<sandbox>/logs`.
+- **Limit:** local backups are sandbox folder zips, not the JSON full-backup format; restore by unpacking while the app is closed. Live WebView2 file locks, a real exit zip and Windows Explorer opening the folder need a Windows run.
+
+### Multi-window print preview (Phase 2 decision)
+
+The shell keeps one full app window (`main`, single-instance). A print preview opens in the existing separate print window (`bridge_print_document` loads `desktop-print.html` and never starts the app or opens the database). That gives the keeper the herd list in one window and a preview in another while the store keeps one owner. A second full app window is **not offered** until two real app windows are proven against one database on Windows, because the store assumes one owner (SQLite WASM on OPFS and the Web Lock `pedigree_db_write_v1`). Decision: `2026-12-21-multi-window-print-preview-single-owner`.
+
+### Windows extras (Phase 3 measurement rows)
+
+- **LAN discovery:** the shell answers UDP discovery on port 45872 and `bridge_lan_discover_peers` broadcasts one request and returns the peers that reply. Not routed into the React local-sync screen yet; decision `2026-12-21-windows-lan-discovery-measurement` waits for a two-PC Windows measurement.
+- **USB backup drive detection:** `bridge_usb_drives_list` returns removable Windows drives (root, label, free/total bytes). Not wired into a backup picker yet; decision `2026-12-21-windows-usb-backup-drive-measurement` waits for a real Windows insertion/removal run.
+- **NSIS local-sync firewall rule:** `windows/hooks.nsh` adds the inbound rule for `pedigree-desktop.exe` on private and domain networks only, and removes it on uninstall; the Public profile is never allowed. Decision `2026-12-21-windows-nsis-local-sync-firewall-rule`.
+- **Limit:** no Windows run measured the LAN reply timing, USB drive states or the installer firewall rule yet.
+
 ### Uninstalling on Windows
 
 Uninstalling the Windows app removes the app, but it leaves the app's data folder in place. Your

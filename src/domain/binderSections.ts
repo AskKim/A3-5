@@ -16,10 +16,11 @@
 import { isCageOccupyingAnimal, normalizeCageLabelKey } from './alerts';
 import {
   analyzeAnimalCarrierLineage,
+  buildPedigreeSubjectGenetics,
   formatClearedProofBadge,
-  formatCompactCarrierDisclosure,
   getAnimalCarrierDisclosures,
 } from './carrierGenetics';
+import { renderPedigreeAncestorCell } from './pedigreeAncestorCell';
 import { formatGenotypeArray } from './geneticsEngine';
 import {
   formatBreedingStatusForSpecies,
@@ -48,7 +49,8 @@ import type { PedigreeSlot } from './pedigreeCalculator';
 import { computeAnimalShowSummary, formatLegCount } from './showResults';
 import { formatGrandChampionNumber } from './grandChampionLabel';
 import { sanitizeSpeciesMemo } from './speciesMemo';
-import { escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
+import { escapeSafeHtml as escapeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
+export { escapeHtml };
 /** Color PS paper mode: workspace accents on white paper, or pure black ink. */
 export type BinderColorMode = 'color' | 'ink_saver';
 
@@ -133,10 +135,6 @@ export interface BinderSectionContext {
   kinshipFor: (subject: Animal) => AnimalKinshipSummary;
 }
 
-export function escapeHtml(raw: string | undefined | null): string {
-  return escapeSafeHtml(raw);
-}
-
 function escapeMultilineHtml(raw: string | undefined | null): string {
   return escapeHtml(raw).replace(/\r\n|\r|\n/g, '<br />');
 }
@@ -176,47 +174,6 @@ function renderPedigreeTableHtml(
   const compactMode = generations >= 5;
 
   let anyAncestorGeno = false;
-  const renderAncestorCell = (gen: number, idx: number, rowspan: number): string => {
-    const slot = slotMap.get(`${gen}:${idx}`);
-    const a = slot?.animal;
-    const roleTag = idx % 2 === 0 ? sp.maleLabel : sp.femaleLabel;
-    if (!a) {
-      return `<td rowspan="${rowspan}" class="ped-cell ped-empty">
-        <div class="ped-role">${escapeHtml(roleTag)} &mdash; Unknown</div>
-      </td>`;
-    }
-    const geno = a.genotypeRaw || formatGenotypeArray(a.genotype);
-    if (!compactMode && geno) {
-      anyAncestorGeno = true;
-    }
-    const carrierSummary = formatCompactCarrierDisclosure(a, {
-      herdById,
-      includeCleared: true,
-      ultraCompact: compactMode,
-      maxItemsPerGroup: compactMode ? 2 : 4,
-    });
-    const metaParts = [
-      a.tattoo ? `ID: ${escapeHtml(a.tattoo)}` : '',
-      !compactMode && a.variety ? escapeHtml(a.variety) : '',
-      !compactMode && a.weightGrams > 0 ? escapeHtml(formatWeight(a.weightGrams, effectiveUnit)) : '',
-    ].filter(Boolean);
-    const regParts = [
-      a.registrationNumber ? `Reg: ${escapeHtml(a.registrationNumber)}` : '',
-      formatGrandChampionNumber(a.grandChampionNumber)
-        ? escapeHtml(formatGrandChampionNumber(a.grandChampionNumber))
-        : '',
-      a.legsCount > 0 ? escapeHtml(formatLegCount(a.legsCount)) : '',
-    ].filter(Boolean);
-
-    return `<td rowspan="${rowspan}" class="ped-cell ${idx % 2 === 0 ? 'ped-sire' : 'ped-dam'}">
-      <div class="ped-name">${escapeHtml(a.name)}</div>
-      ${metaParts.length ? `<div class="ped-meta">${metaParts.join(' &middot; ')}</div>` : ''}
-      ${!compactMode && a.birthDateIso ? `<div class="ped-meta">DOB: ${escapeHtml(formatReadableDate(a.birthDateIso))}</div>` : ''}
-      ${regParts.length ? `<div class="ped-meta ped-reg">${regParts.join(' &middot; ')}</div>` : ''}
-      ${!compactMode && geno ? `<div class="ped-geno">${escapeHtml(geno)}</div>` : ''}
-      ${carrierSummary ? `<div class="ped-carrier">${escapeHtml(carrierSummary)}</div>` : ''}
-    </td>`;
-  };
 
   const totalRows = 1 << generations;
   const rows: string[] = [];
@@ -226,7 +183,21 @@ function renderPedigreeTableHtml(
       const span = 1 << (generations - g);
       if (r % span === 0) {
         const slotIdx = Math.floor(r / span);
-        cells.push(renderAncestorCell(g, slotIdx, span));
+        const cell = renderPedigreeAncestorCell({
+          style: 'binder',
+          gen: g,
+          idx: slotIdx,
+          rowspan: span,
+          slotMap,
+          sp,
+          compactMode,
+          showGenotypes: true,
+          showWeights: true,
+          effectiveWeightUnit: effectiveUnit,
+          herdById,
+        });
+        if (cell.showsGenotype) anyAncestorGeno = true;
+        cells.push(cell.html);
       }
     }
     rows.push(`<tr>${cells.join('')}</tr>`);
@@ -245,12 +216,11 @@ function renderPedigreeTableHtml(
     showPhotos && primaryPhoto?.dataUrl
       ? sanitizeSafeRasterImageDataUrl(primaryPhoto.dataUrl)
       : '';
-  const subjectGeno = subject.genotypeRaw || formatGenotypeArray(subject.genotype);
-  const subjectCarriers = formatCompactCarrierDisclosure(subject, {
+  const { genotype: subjectGeno, carriers: subjectCarriers } = buildPedigreeSubjectGenetics(
+    subject,
     herdById,
-    includeLineage: true,
-    includeCleared: true,
-  });
+    true
+  );
 
   const sharedAncestorsHtml =
     coi.sharedAncestors.length > 0

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The pedigree explorer: browse three to eight generations of ancestry for one species.
+ * PART 1 — FOR HUMANS: The quick jump strip listing the subject's offspring with their sex and tattoo.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Interactive 3- to 8-Generation Pedigree Tree Explorer (`Pedigree`).
@@ -14,13 +14,8 @@
  * - Optional primary animal photo embedding in exported formal `.HTM` / PDF pedigrees
  */
 
-import { ComponentProps } from 'react';
 
-import { lazyNamedRoute } from '../../utils/lazyRoute';
 
-const FounderAndHeritabilityPanel = lazyNamedRoute<
-  ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
->(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
 import type { PedigreeScreenModel } from './pedigreeTypes';
 
 /**
@@ -49,7 +44,7 @@ export function PedigreeOffspringStrip(props: PedigreeOffspringStripProps) {
               key={kid.id}
               type="button"
               onClick={() => handleDrillToAnimal(kid.id)}
-              className="min-h-[34px] px-3 py-1 rounded-full bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] font-medium whitespace-nowrap hover:opacity-95 transition-opacity"
+              className="min-h-[34px] px-3 py-1 rounded-full bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] font-medium whitespace-nowrap hover:opacity-95 transition-opacity ped-k"
             >
               {kid.sex === 'Female' ? '♀ ' : kid.sex === 'Male' ? '♂ ' : ''}
               {kid.name} ({kid.tattoo})

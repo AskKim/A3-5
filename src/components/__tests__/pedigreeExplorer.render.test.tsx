@@ -93,6 +93,7 @@ const speciesAnimals: ActiveSpeciesData = activeDataFrom(
 
 function renderPedigree(options?: {
   activeData?: ActiveSpeciesData;
+  allAnimals?: Animal[];
   generations?: PedigreeGenerationDepth;
   selectedSubjectId?: string | null;
   liveGenerations?: boolean;
@@ -116,7 +117,7 @@ function renderPedigree(options?: {
   ) => (
     <PedigreeScreen
       activeData={options?.activeData ?? speciesAnimals}
-      allAnimals={herd}
+      allAnimals={options?.allAnimals ?? herd}
       speciesProfiles={snapshot.speciesProfiles}
       settings={snapshot.settings}
       selectedSubjectId={options?.selectedSubjectId ?? kit.id}
@@ -465,6 +466,67 @@ describe('PedigreeScreen high-zoom ancestor cards', () => {
       }
     }
   );
+});
+
+describe('PedigreeScreen high zoom page-card controls', () => {
+  it.each([195, 98])(
+    'lets page-card buttons and the offspring chip wrap at %i px without clipping',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        const kid: Animal = {
+          ...kit,
+          id: 'ped-kid',
+          name: 'Sprout',
+          sex: 'Male',
+          sireId: '',
+          damId: kit.id,
+          tattoo: 'KID-1',
+        };
+        const family = [...herd, kid];
+        const familyData = activeDataFrom(
+          makeEmptySnapshot({ speciesProfiles: [speciesProfile], animals: family }),
+          speciesProfile.name
+        );
+        renderPedigree({
+          activeData: familyData,
+          allAnimals: family,
+          generations: 4,
+          selectedSubjectId: kit.id,
+        });
+
+        for (const name of [
+          'Export .HTM / Print PDF',
+          'Blank Template',
+          /Expand All Gen 4\+|Collapse Gen 4\+/,
+          /^Dim Unique/,
+        ]) {
+          const button = screen.getByRole('button', { name });
+          expect(button.className).toContain('pbtn');
+        }
+        const chip = screen.getByRole('button', { name: /Sprout \(KID-1\)/ });
+        expect(chip.className).toContain('ped-k');
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.pbtn,\s*\.ped-k,\s*\.shw-e\s*\{[^}]*overflow-wrap:\s*anywhere/);
+        expect(css).toMatch(/\.pbtn,\s*\.ped-k,\s*\.shw-e\s*\{[^}]*padding:\s*0/);
+        expect(css).toMatch(/\.pbtn\s*\{[^}]*flex-wrap:\s*wrap/);
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+});
+
+describe('PedigreeScreen high zoom summary line', () => {
+  it('wraps the subject summary line instead of clipping it', () => {
+    renderPedigree({ generations: 4, selectedSubjectId: kit.id });
+
+    const summary = screen.getByText(/^Kit ·/);
+    expect(summary.className).not.toContain('truncate');
+    expect(summary.className).toContain('break-words');
+  });
 });
 
 describe('PedigreeScreen parent assignment dialog', () => {

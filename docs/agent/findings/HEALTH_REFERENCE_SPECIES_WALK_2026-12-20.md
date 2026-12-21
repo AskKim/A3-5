@@ -75,7 +75,7 @@ A species panel should show that species' manual. `Cat & General (4)` should not
 
 ### The one defect I proved
 
-`doesReferenceMatchSpecies` in `src/domain/healthReference.ts` (lines 809–824) matches species names by substring, not by whole word. The over-broad lines are 819–821:
+`doesReferenceMatchSpecies` in `src/domain/healthReference.ts` (lines 896–908 on current `main`) matched species names by substring, not by whole word at the time of the walk. The old over-broad code was:
 
 ```ts
     return parts.some(
@@ -86,17 +86,19 @@ A species panel should show that species' manual. `Cat & General (4)` should not
     );
 ```
 
-Consequences seen in the running app:
+Consequences seen in the running app before the fix:
 
-- `Cat` (line 412 tag `['Cat']`) matches `Cattle` (line 352 tag `['Cattle']`) through `part.includes(cleanSpecies)`: `"cattle".includes("cat")` is true. Result: `Cat & General (4)` lists `Merck Veterinary Manual: Cattle Health & Herd Care`.
+- `Cat` (line 413 tag `['Cat']`) matches `Cattle` (line 353 tag `['Cattle']`) through `part.includes(cleanSpecies)`: `"cattle".includes("cat")` is true. Result: `Cat & General (4)` lists `Merck Veterinary Manual: Cattle Health & Herd Care`.
 - `Cattle` matches `Cat` through `cleanSpecies.includes(part)`: `"cattle".includes("cat")` is true. Result: `Cattle & General (4)` lists `Veterinary Partner: Feline Health Library`.
-- `Guinea Pig` (line 362 tag `['Guinea Pig']`) matches `Swine / Pig` (line 342 tag `['Swine / Pig']`, split to parts `swine` and `pig`) through `cleanSpecies.includes(part)`: `"guinea pig".includes("pig")` is true. Result: `Guinea Pig & General (4)` lists `Merck Veterinary Manual: Swine Management & Biosecurity` before its own manual.
+- `Guinea Pig` (line 363 tag `['Guinea Pig']`) matches `Swine / Pig` (line 343 tag `['Swine / Pig']`, split to parts `swine` and `pig`) through `cleanSpecies.includes(part)`: `"guinea pig".includes("pig")` is true. Result: `Guinea Pig & General (4)` lists `Merck Veterinary Manual: Swine Management & Biosecurity` before its own manual.
 
-The correct tag still matches (Rabbit, Goat, Sheep, Swine / Pig, Guinea Pig, Chinchilla, Ferret, Alpaca, Dog, Cat and Cattle all have an exact-name card), so the defect is extra wrong cards and wrong ordering, not a missing default. There is no fall-through to a default manual in `getHealthWikiLinksForSpecies` (lines 832–885): unmatched entries go to `otherSpeciesReferences` and stay out of the `species` scope.
+The correct tag still matches (Rabbit, Goat, Sheep, Swine / Pig, Guinea Pig, Chinchilla, Ferret, Alpaca, Dog, Cat and Cattle all have an exact-name card), so the defect is extra wrong cards and wrong ordering, not a missing default. There is no fall-through to a default manual in `getHealthWikiLinksForSpecies` (lines 916–970): unmatched entries go to `otherSpeciesReferences` and stay out of the `species` scope.
 
-### Smallest honest fix I recommend (not made here)
+### Fix that landed — 2026-12-20
 
-In `doesReferenceMatchSpecies`, keep the exact normalized tag-part comparison and remove the two substring comparisons (lines 820–821). If an alias is ever wanted, add it as an explicit alias map (for example, `pig` → `swine / pig`) rather than a substring test. Add a focused test for `Cat`, `Cattle` and `Guinea Pig` so each gets only its own species card plus the general references.
+The defect is fixed on `main` by commit `160af4516` (`fix(health): match wiki species tags by whole name or alias`). The tests are in `src/domain/__tests__/healthReference.test.ts`: `matches species tags only on whole species names or aliases, never on word fragments` pins Cat, Cattle, Pig, Cavy, Guinea Pig, Swine, Cow and Feline, and `keeps the species alias table equal to the genetics spec aliases for every preset` pins the alias table.
+
+The recommended shape still describes what landed: keep the exact normalized tag-part comparison, remove the two substring comparisons, and use an explicit alias map (for example, `pig` → `swine / pig`) rather than a substring test, with focused tests for `Cat`, `Cattle` and `Guinea Pig`.
 
 ### Screenshot index
 
@@ -104,7 +106,7 @@ All screenshots are in `docs/agent/state/health-reference-walk-2026-12-20/`. Pho
 
 ### After-fix check — 2026-12-20
 
-Proof on the built audit app (`npm run build:audit`, commit `33208b27a` plus the walk docs) at 390 × 844 with the sample herd, using the same route as the walk (`localStorage["pedigree.dev.moduleStatusOverrides.v1"] = {"healthReference":"active"}`). Screenshots are in `docs/agent/state/health-reference-walk-2026-12-20/after-fix/`.
+Proof on the built audit app (`npm run build:audit`, commit `160af4516` on `main` plus the walk docs) at 390 × 844 with the sample herd, using the same route as the walk (`localStorage["pedigree.dev.moduleStatusOverrides.v1"] = {"healthReference":"active"}`). Screenshots are in `docs/agent/state/health-reference-walk-2026-12-20/after-fix/`.
 
 - Cat (`Cat & General (3)`): shows `Veterinary Partner: Feline Health Library` first; no Cattle manual. ([390-cat.png](../state/health-reference-walk-2026-12-20/after-fix/390-cat.png))
 - Cattle (`Cattle & General (3)`): shows `Merck Veterinary Manual: Cattle Health & Herd Care` first; no Feline manual. ([390-cattle.png](../state/health-reference-walk-2026-12-20/after-fix/390-cattle.png))

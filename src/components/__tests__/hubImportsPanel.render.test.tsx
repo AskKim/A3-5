@@ -93,7 +93,7 @@ inspectMock.fn.mockResolvedValue({ inspection });
 function ownRosterPreview(): PlatformImportPreview {
   return {
     platformId: 'universal-pedigree',
-    platformName: 'Spreadsheet & JSON Pedigree Importer',
+    platformName: 'Spreadsheet or backup file',
     archiveNames: ['herd-roster.csv'],
     diagnostics: [],
     stagedPhotos: [],
@@ -175,7 +175,7 @@ describe('HubImportsPanel', () => {
     renderHub({ section: 'imports' });
     expect(button(/Merge \(\.JSON \/ \.ZIP\)/)).toBeTruthy();
     expect(button(/Restore \/ Replace/)).toBeTruthy();
-    expect(button(/Load \.SQLITE File/)).toBeTruthy();
+    expect(button(/Replace Workspace \(\.SQLITE\)/)).toBeTruthy();
     expect(button(/Import Herd \(\.CSV\)/)).toBeTruthy();
     expect(screen.getByText(/Kintracs, ZooEasy, Hutch, Everbreed, CattleMax and other/i)).toBeTruthy();
   });
@@ -211,9 +211,20 @@ describe('HubImportsPanel', () => {
       expected.content,
       'text/csv;charset=utf-8',
     ]);
-    await waitFor(() =>
-      expect(within(block).getByRole('status').textContent).toMatch(/Downloaded .*\.csv/i)
-    );
+    await waitFor(() => {
+      const notice = within(block).getByRole('status').textContent ?? '';
+      expect(notice).toContain('with all 15 columns and 3 example animals.');
+      expect(notice).toContain('The example animals are real records; delete them before you import.');
+      expect(notice).not.toMatch(/Universal Pedigree|standard columns|Ear_ID/i);
+    });
+  });
+
+  it('gives Merge and Restore one plain sentence each', () => {
+    renderHub({ section: 'imports' });
+    const text = document.body.textContent ?? '';
+    expect(text).toContain('Merge adds new records and keeps what you already have');
+    expect(text).toContain('Restore replaces all records on this device with the backup');
+    expect(text).not.toMatch(/hydrate cleanly|Full Replaces/i);
   });
 
   it('opens the dry-run inspector for a picked archive', async () => {
@@ -225,7 +236,7 @@ describe('HubImportsPanel', () => {
     // The off-thread inspection is the read that produces the summary; the name is read after it.
     await waitFor(() => expect(inspectMock.fn).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getAllByText(/Willow Creek Rabbitry/).length).toBeGreaterThan(0));
-    expect(screen.getAllByText(/Animals to add|Merge impact|Replace impact/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/What adding will change|What replacing will change/i).length).toBeGreaterThan(0);
   });
 
   it('lists Shows with its count in the dry-run inspector', async () => {
@@ -234,7 +245,7 @@ describe('HubImportsPanel', () => {
     fireEvent.change(fileInputs()[0], {
       target: { files: [new File(['{"schemaVersion":3}'], 'pedigree-full-backup-2026-11-28.json', { type: 'application/json' })] },
     });
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     const showsTile = Array.from(region.querySelectorAll('div')).find(
       (el) => el.textContent?.trim() === 'Shows'
     )?.parentElement;
@@ -247,14 +258,14 @@ describe('HubImportsPanel', () => {
     fireEvent.change(fileInputs()[0], {
       target: { files: [new File(['{"schemaVersion":3}'], 'pedigree-full-backup-2026-11-28.json', { type: 'application/json' })] },
     });
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     const showsTile = Array.from(region.querySelectorAll('div')).find(
       (el) => el.textContent?.trim() === 'Shows'
     )?.parentElement;
     expect(showsTile?.textContent).toMatch(/Shows\s*No shows/);
   });
 
-  it('PRE-BIRTH-DATE-RESTORE-1 names pre-birth dates in the Pre-Restore Inspector', async () => {
+  it('PRE-BIRTH-DATE-RESTORE-1 names pre-birth dates in the Backup check', async () => {
     inspectMock.fn.mockResolvedValueOnce({
       inspection: {
         ...inspection,
@@ -267,7 +278,7 @@ describe('HubImportsPanel', () => {
     fireEvent.change(fileInputs()[0], {
       target: { files: [new File(['{"schemaVersion":3}'], 'early-birth.json', { type: 'application/json' })] },
     });
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     expect(region.textContent).toContain('2026-05-01');
     expect(region.textContent).toContain('2026-06-01');
     expect(region.textContent).toMatch(/before the birth date/i);
@@ -306,7 +317,7 @@ describe('HubImportsPanel', () => {
       expect(screen.queryByText(/Other programs’ spreadsheets and JSON pedigrees/i)).toBeNull()
     );
     expect(screen.getByText("This app's own CSV")).toBeTruthy();
-    expect(screen.queryByText('External Platform Importer')).toBeNull();
+    expect(screen.queryByText('Import from a file')).toBeNull();
     expect(screen.queryByText(/Imports other programs’ spreadsheets/i)).toBeNull();
     expect(screen.queryByText(/one press/i)).toBeNull();
   });
@@ -382,7 +393,7 @@ describe('HubImportsPanel', () => {
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Remove other-program.csv' })).toBeTruthy()
     );
-    expect(screen.getByRole('heading', { name: 'External Platform Importer' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Import from a file' })).toBeTruthy();
     expect(screen.getByText(/2B · Other Platform Spreadsheets/i)).toBeTruthy();
     expect(screen.getByText(/Other programs’ spreadsheets and JSON pedigrees/i)).toBeTruthy();
     expect(screen.queryByText("This app's own CSV")).toBeNull();
@@ -423,7 +434,7 @@ describe('HubImportsPanel', () => {
       },
     });
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     for (const warning of warnings) {
       expect(region.textContent).toContain(warning);
     }

@@ -544,14 +544,6 @@ describe('OPFS prune warning', () => {
     expect(unsupported?.count).toBe(1);
   });
 
-  it('reads a warning without a file name, or unreadable text, as no warning', () => {
-    window.localStorage.setItem(PRUNE_WARNING_KEY, JSON.stringify({ count: 3 }));
-    expect(readOpfsPruneSyncWarning()).toBeNull();
-
-    window.localStorage.setItem(PRUNE_WARNING_KEY, 'not json');
-    expect(readOpfsPruneSyncWarning()).toBeNull();
-  });
-
   it('clears the warning once the keeper has seen it', () => {
     window.localStorage.setItem(
       PRUNE_WARNING_KEY,

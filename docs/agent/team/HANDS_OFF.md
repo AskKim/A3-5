@@ -2,7 +2,7 @@
 
 Read this list before you open a gate (`scripts/gates.json`), the chunk budget
 (`scripts/chunk-budget.json`), the merge train (`scripts/merge-train.ts`) or a plan file in
-`docs/plans/`.
+`AskKim/staging` `plans/`.
 
 Add a row when you take one of those, and remove your row when your branch lands or is abandoned.
 
@@ -18,7 +18,7 @@ it. "Until" is a Central time (`2026-12-14 18:00 CST`), a date (`2026-12-14`), o
 
 | Path | Held by | Until | Why |
 | --- | --- | --- | --- |
-| `docs/plans/` | plan-files chat, 2026-12-13 | until the branch lands | Rewriting the open plan rows; a second editor would drop its steps. |
+| `AskKim/staging` `plans/` | plan-files chat, 2026-12-13 | until the branch lands | Rewriting the open plan rows; a second editor would drop its steps. |
 
 To add a row, copy the line above, change the four cells, and put it under the header. To remove one,
 delete its line. Nobody has to ask: if the row is yours and your branch is done, take it out.

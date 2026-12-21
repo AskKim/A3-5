@@ -113,17 +113,48 @@ function biggestEmittedChunk(): string | null {
   return largest ? `${largest.file} (${Math.ceil(largest.bytes / 1024)} KiB)` : null;
 }
 
+/** Said beside every budget refusal: the measurement is the branch on the merged tree, not alone. */
+export const BUDGET_MEASUREMENT_NOTE =
+  'The numbers are measured on the branch as it stands on the merged tree; a branch measured alone can read lower.';
+
+/** The count name a verify-chunks failure describes, for the direction being measured. */
+function countNameFor(direction: 'dev' | 'keeper', detail: string): string {
+  const head = detail.replace(/:\s*.*$/, '');
+  if (/^(?:chunk count|static edges|largest chunk\b)/.test(head)) return `${direction} chunks`;
+  if (/^(?:precache entries|precache size|precache lists|precache manifest|data chunk\b|data precache size)/.test(head)) {
+    return `${direction} precache`;
+  }
+  if (/^boot closure\b/.test(head)) return `${direction} boot`;
+  return `${direction} budget`;
+}
+
 /**
- * The first ceiling the check crossed, said in one line that names the direction, the ceiling, the
- * measured value and the biggest file. The check's own line carries the first three; a cell with no
- * file of its own (chunk count, static edges) gets the biggest emitted chunk appended, so a reader
- * always has somewhere to look.
+ * Every ceiling the check crossed in one direction, one line per over-ceiling number, labelled by
+ * direction and by what it counts (`dev precache`, `dev chunks`, `keeper boot`, ...). Each line keeps
+ * the check's measured value, its ceiling and the biggest file; a cell with no file of its own
+ * (chunk count, static edges) gets the biggest emitted chunk appended, so a reader always has
+ * somewhere to look. A failure with no named ceiling returns the no-ceiling sentence.
  */
 export function budgetFailureLine(label: string, stderr: string): string {
-  const detail = summariseBudgetFailure(stderr);
+  const direction: 'dev' | 'keeper' = /^dev preview\b/.test(label) ? 'dev' : 'keeper';
+  const failures = stderr
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith('- '))
+    .map((line) => line.replace(/^-\s*/, ''));
+  if (failures.length === 0) return 'the bundle budget check failed without naming a ceiling';
   const biggest = biggestEmittedChunk();
-  const withFile = detail.includes('biggest file') || biggest === null ? detail : `${detail} — biggest file: ${biggest}`;
-  return `${label}: ${withFile}`;
+  return failures
+    .map((detail) => {
+      const withoutHead = detail.replace(/^[^:]+:\s*/, '');
+      const countName = countNameFor(direction, detail);
+      const withFile =
+        withoutHead.includes('biggest file') || biggest === null
+          ? withoutHead
+          : `${withoutHead} — biggest file: ${biggest}`;
+      return `${countName}: ${withFile}`;
+    })
+    .join('\n');
 }
 
 /**
@@ -192,15 +223,14 @@ function checkDirection(direction: BudgetDirection, repository: string, reuseDis
     return 0;
   }
 
-  // `verify:chunks` names the ceiling and the measurement; the direction and the file are added
-  // here, because one line is all the train's quarantine reason has room for.
+  // `verify:chunks` names each ceiling and its measurement; the direction, the count name and the
+  // file are added here, one line per over-ceiling number.
   console.error(
     `[verify:bundle-budget] FAIL — the ${direction.label} tree is over a bundle ceiling, so the merge would carry it:`
   );
-  console.error(`  - ${budgetFailureLine(direction.label, check.stderr ?? '')}`);
-  console.error(
-    '[verify:bundle-budget] Cut the growth in that direction (lazy-load, split, or drop what nothing reachable uses); do not re-record the ceiling on the way past.'
-  );
+  for (const line of budgetFailureLine(direction.label, check.stderr ?? '').split('\n')) {
+    console.error(`  - ${line}`);
+  }
   return 1;
 }
 
@@ -214,10 +244,18 @@ export function verifyBundleBudget(
     ? [...directions].sort((a, b) => (a.id === 'keeper' ? -1 : b.id === 'keeper' ? 1 : 0))
     : directions;
 
+  let failed = false;
   for (const direction of ordered) {
     const reuse = canReuseKeeper && direction.id === 'keeper';
     const status = checkDirection(direction, repository, reuse);
-    if (status !== 0) return status;
+    if (status !== 0) failed = true;
+  }
+  if (failed) {
+    console.error(`[verify:bundle-budget] ${BUDGET_MEASUREMENT_NOTE}`);
+    console.error(
+      '[verify:bundle-budget] Cut the growth in that direction (lazy-load, split, or drop what nothing reachable uses); do not re-record the ceiling on the way past.'
+    );
+    return 1;
   }
   console.log(
     `[verify:bundle-budget] PASS — every direction is under its own ceiling (${ordered

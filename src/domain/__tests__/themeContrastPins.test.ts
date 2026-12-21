@@ -7,7 +7,7 @@
  *
  * The sample-data chooser reading measured white on the terracotta button at 3.12:1 and the default
  * placeholder on the dark field at 4.48:1. The tap-target and contrast pass of 2026-12-15 measured
- * the 10 px terracotta badges (+ / 1 / Leg / Not recommended) at 4.47:1 on their tint. These tokens
+ * the 10 px terracotta badges (+ / 1 / Leg / Not needed for most keepers) at 4.47:1 on their tint. These tokens
  * are the fixed surfaces behind those controls; this test checks both themes through the same
  * resolver the app uses at runtime.
  */
@@ -46,7 +46,7 @@ describe('theme contrast pins', () => {
     }
   });
 
-  it('keeps the terracotta badges (+ / 1 / Leg / Not recommended) at 4.5:1 or more on their tint in both themes', () => {
+  it('keeps the terracotta badges (+ / 1 / Leg / Not needed for most keepers) at 4.5:1 or more on their tint in both themes', () => {
     for (const mode of ['light', 'dark'] as const) {
       const vars = resolveThemeCssVariables(mode);
       expect(vars['--workspace-terracotta']).toBe(mode === 'light' ? '#8C3F20' : '#C88265');
@@ -57,7 +57,7 @@ describe('theme contrast pins', () => {
     }
   });
 
-  it('routes the + / 1 / Leg and Not recommended badges through the pinned terracotta pair', () => {
+  it('routes the + / 1 / Leg and Not needed for most keepers badges through the pinned terracotta pair', () => {
     const animalRecord = fs.readFileSync(path.resolve('src/components/herd/AnimalProfileView.tsx'), 'utf8');
     expect(animalRecord).toContain(
       'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-[10px]'
@@ -67,7 +67,7 @@ describe('theme contrast pins', () => {
     expect(hubBackup).toContain(
       'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50'
     );
-    expect(hubBackup).toContain('Not recommended');
+    expect(hubBackup).toContain('Not needed for most keepers');
   });
 
   it('routes the named buttons and default placeholders through the pinned tokens', () => {

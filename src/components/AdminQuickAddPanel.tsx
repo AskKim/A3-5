@@ -178,7 +178,7 @@ export function AdminQuickAddPanel({
         <div
           role="region"
           aria-label="Admin Quick Add panel"
-          className="order-last basis-full rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2"
+          className="order-last basis-full rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-2 space-y-1"
         >
           <p className="text-[var(--workspace-muted)]">
             Random test rabbits for {speciesProfile.name}: qadd- ids, {ADMIN_QUICK_ADD_TAG} tag;

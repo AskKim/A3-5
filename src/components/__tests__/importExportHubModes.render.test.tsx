@@ -542,7 +542,7 @@ describe('large restore warnings', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: /Proceed with Restore/i }));
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     expect(region.textContent).toMatch(/huge-backup\.json/);
   });
 
@@ -567,7 +567,7 @@ describe('large restore warnings', () => {
 
     await waitFor(() => expect(onInspectSqliteRestoreBytes).toHaveBeenCalledTimes(1));
     expect(
-      await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i })
+      await screen.findByRole('region', { name: /Backup check/i })
     ).toBeTruthy();
   });
 });
@@ -596,7 +596,7 @@ describe('encrypted archive restore', () => {
       expect(screen.getByRole('button', { name: /Decrypt & Inspect/i })).toBeTruthy()
     );
     expect(document.body.textContent).toMatch(/Incorrect passphrase|corrupt|decrypt/i);
-    expect(screen.queryByRole('region', { name: /Pre-Restore Archive Inspector/i })).toBeNull();
+    expect(screen.queryByRole('region', { name: /Backup check/i })).toBeNull();
 
     fireEvent.change(screen.getByLabelText(/Encrypted Backup Passphrase/i), {
       target: { value: 'right horse' },
@@ -604,7 +604,7 @@ describe('encrypted archive restore', () => {
     fireEvent.click(screen.getByRole('button', { name: /Decrypt & Inspect/i }));
 
     expect(
-      await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i })
+      await screen.findByRole('region', { name: /Backup check/i })
     ).toBeTruthy();
   });
 });
@@ -758,7 +758,7 @@ describe('encrypted export guards', () => {
   it('refuses every encrypted export until the passphrase is long enough', async () => {
     renderHub({ snapshot: snapshotWithPhoto() });
     fireEvent.click(
-      screen.getByRole('checkbox', { name: /Passphrase-encrypt exported/i })
+      screen.getByRole('checkbox', { name: /Protect exported backups with a passphrase/i })
     );
 
     for (const name of [
@@ -785,7 +785,7 @@ describe('encrypted export guards', () => {
 
   it('wraps the photos-only archive when encryption is on', async () => {
     renderHub({ snapshot: snapshotWithPhoto() });
-    fireEvent.click(screen.getByRole('checkbox', { name: /Passphrase-encrypt exported/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Protect exported backups with a passphrase/i }));
     fireEvent.change(screen.getByLabelText(/Backup Encryption Passphrase/i), {
       target: { value: 'correct horse' },
     });
@@ -885,7 +885,7 @@ describe('SQLite import without a preview step', () => {
     await waitFor(() =>
       expect(onImportSqliteBytes).toHaveBeenCalledWith(expect.any(Uint8Array))
     );
-    expect(screen.queryByRole('region', { name: /Pre-Restore Archive Inspector/i })).toBeNull();
+    expect(screen.queryByRole('region', { name: /Backup check/i })).toBeNull();
   });
 });
 
@@ -928,7 +928,7 @@ describe('sync passphrase field', () => {
 describe('backup passphrase visibility', () => {
   it('reveals and hides the export passphrase', async () => {
     renderHub();
-    fireEvent.click(screen.getByRole('checkbox', { name: /Passphrase-encrypt exported/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Protect exported backups with a passphrase/i }));
 
     const input = screen.getByLabelText(/Backup Encryption Passphrase/i) as HTMLInputElement;
     expect(input.type).toBe('password');
@@ -1066,7 +1066,7 @@ describe('files handed over by the shell', () => {
     renderHub({ initialSection: 'imports' });
 
     expect(
-      await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i })
+      await screen.findByRole('region', { name: /Backup check/i })
     ).toBeTruthy();
     expect(inspectBackupArchiveOffThread).toHaveBeenCalled();
   });
@@ -1085,7 +1085,7 @@ describe('files handed over by the shell', () => {
 describe('encrypted archive exports', () => {
   it('wraps the complete archive when encryption is on', async () => {
     renderHub();
-    fireEvent.click(screen.getByRole('checkbox', { name: /Passphrase-encrypt exported/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Protect exported backups with a passphrase/i }));
     fireEvent.change(screen.getByLabelText(/Backup Encryption Passphrase/i), {
       target: { value: 'correct horse' },
     });
@@ -1117,7 +1117,7 @@ describe('restore refusal', () => {
       target: { files: [file] },
     });
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
 
     // The import port's rejected promise is the write signal; the hub's sentence is read after it.

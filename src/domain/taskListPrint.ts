@@ -19,7 +19,7 @@
  */
 
 import { escapeSafeHtml, slugifySegment } from '@engine/primitives';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
+import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import {
   formatReadableDate,
   isTaskOpen,
@@ -358,16 +358,17 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
   .list-footer { border-top: 1px solid #000000; margin-top: 12px; padding-top: 4px; font-size: 9.5px; }
   .task-list-page:not(:last-child) { break-after: page; page-break-after: always; }
 `,
-    metaTags: [
-      '<meta name="color-scheme" content="light only" />',
-      '<meta name="workspace-page-orientation" content="portrait" />',
-      ...(onePage ? fitMetaTags : []),
-      // A long list is not shrunk, so the preview reads the keeper's own sentence instead of its
-      // blank-pedigree wording, which would tell a keeper to choose fewer generations.
-      longListNote
-        ? `<meta name="workspace-print-fit-note" content="${escapeSafeHtml(longListNote)}" />`
-        : '',
-    ],
+    metaTags: defaultHtmlMetaTags({
+      orientation: 'portrait',
+      extra: [
+        ...(onePage ? fitMetaTags : []),
+        // A long list is not shrunk, so the preview reads the keeper's own sentence instead of its
+        // blank-pedigree wording, which would tell a keeper to choose fewer generations.
+        longListNote
+          ? `<meta name="workspace-print-fit-note" content="${escapeSafeHtml(longListNote)}" />`
+          : '',
+      ],
+    }),
     body: onePage ? singlePageBody : multiPageBody,
   });
 

@@ -5,10 +5,9 @@
  * PART 1 — FOR HUMANS: The console header: engine and schema badge, back-to-settings, the three hub links and the collapse-or-open-everything control.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * One render region of `DevelopmentScreen.tsx`, moved here verbatim by IMP-577: markup, class
- * strings, copy, ordering and formatting are byte-identical to the console they came from. The
- * screen owns every hook, state value and handler; this module renders the bindings it is given and
- * nothing else, so the panel keeps its own guard only where it had one.
+ * The console header, moved out of `DevelopmentScreen.tsx` by IMP-577: engine and schema badge,
+ * back-to-settings, the three hub links and the collapse-or-open-everything control, with
+ * connectivity and the live handles passed in.
  */
 
 import type { DevelopmentScreenProps, LiveResourceSnapshot } from './developmentTypes';

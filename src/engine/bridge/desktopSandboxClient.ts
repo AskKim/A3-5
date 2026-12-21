@@ -25,6 +25,9 @@ export interface DesktopSandboxState {
   recordsFolderLabel: string;
   activeId: string;
   askOnLaunch: boolean;
+  startMinimized: boolean;
+  backupOnExit: boolean;
+  backupSchedule: string;
   sandboxes: DesktopSandboxEntry[];
   createdId?: string;
   error?: string;
@@ -36,6 +39,13 @@ export interface DesktopSandboxBackupResult {
   error?: string;
 }
 
+export interface DesktopOpenFolderResult {
+  ok: boolean;
+  status?: 'opened' | 'failed';
+  folder?: string;
+  error?: string;
+}
+
 export interface DesktopSandboxClient {
   getState: () => Promise<DesktopSandboxState>;
   create: (name: string, switchTo?: boolean) => Promise<DesktopSandboxState>;
@@ -44,6 +54,10 @@ export interface DesktopSandboxClient {
   remove: (id: string) => Promise<DesktopSandboxState>;
   backup: (id: string) => Promise<DesktopSandboxBackupResult>;
   setAskOnLaunch: (askOnLaunch: boolean) => Promise<DesktopSandboxState>;
+  setStartMinimized: (startMinimized: boolean) => Promise<DesktopSandboxState>;
+  setBackupOnExit: (backupOnExit: boolean) => Promise<DesktopSandboxState>;
+  setBackupSchedule: (backupSchedule: 'off' | 'daily') => Promise<DesktopSandboxState>;
+  openFolder: (kind: 'backups' | 'logs') => Promise<DesktopOpenFolderResult>;
 }
 
 function getInvoke(host: DesktopHostLike | undefined): TauriInvokeContainer['invoke'] | null {
@@ -77,5 +91,12 @@ export function createDesktopSandboxClient(
     backup: (id) => invokeFn<DesktopSandboxBackupResult>('bridge_sandbox_backup', { id }),
     setAskOnLaunch: (askOnLaunch) =>
       invokeFn<DesktopSandboxState>('bridge_sandbox_set_ask_on_launch', { askOnLaunch }),
+    setStartMinimized: (startMinimized) =>
+      invokeFn<DesktopSandboxState>('bridge_sandbox_set_start_minimized', { startMinimized }),
+    setBackupOnExit: (backupOnExit) =>
+      invokeFn<DesktopSandboxState>('bridge_sandbox_set_backup_on_exit', { backupOnExit }),
+    setBackupSchedule: (backupSchedule) =>
+      invokeFn<DesktopSandboxState>('bridge_sandbox_set_backup_schedule', { backupSchedule }),
+    openFolder: (kind) => invokeFn<DesktopOpenFolderResult>('bridge_shell_open_folder', { kind }),
   };
 }

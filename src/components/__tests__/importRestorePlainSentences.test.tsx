@@ -177,6 +177,19 @@ describe('every refused backup file names its own reason', () => {
     expect(text).toContain('Choose a .JSON, .ZIP or .SQLITE backup');
   });
 
+  it('names a file from another product by its foreign format tag, and says it is not a backup from this app', () => {
+    const foreign = JSON.stringify({
+      format: 'other-product-export-v1',
+      animals: [{ id: 'cow-1', name: 'Buttercup' }],
+    });
+    const cause = caught(() => parseWorkspaceBackupHeader(foreign));
+    const text = describeUnreadableBackup('other-product.json', foreign, cause);
+
+    expect(text).toContain('"other-product.json" is not a backup file from this app');
+    expect(text).toContain('format tag is not one this app writes');
+    expect(text).toContain('Nothing in your records was changed.');
+  });
+
   it('OLD-FILE-5: names a SQLite database from another program and says the records were not changed', () => {
     const text = describeUnreadableBackup(
       'foreign-widgets.sqlite',
@@ -265,11 +278,12 @@ describe('every refused backup file names its own reason', () => {
     expect(xpedx).not.toContain('Try that file again');
   });
 
-  it('keeps the honest general sentence when the code cannot tell the cause apart', () => {
+  it('names what it could not find when the code cannot tell the cause apart', () => {
     const text = describeUnreadableBackup('mystery.json', null, new Error('something else'));
 
-    expect(text).toContain('could not be read as a backup');
-    expect(text).toContain('Nothing in your records was changed');
+    expect(text).toBe(
+      '"mystery.json" could not be read as a backup: no backup header or workspace records were found. Nothing in your records was changed. Try that file again, or pick another backup.'
+    );
   });
 
   it('sends a photos-only ZIP at restore to the Merge door instead of trying it again', () => {

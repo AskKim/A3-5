@@ -287,7 +287,17 @@ describe('ELegsScreen leg ledger', () => {
         name: 'View E-Leg certificate for Wren at Autumn Show',
       })
     );
-    expect(screen.getByRole('dialog', { name: 'Wren — Autumn Show' })).toBeTruthy();
+    const dialog = screen.getByRole('dialog', { name: 'Wren — Autumn Show' });
+    expect(dialog.className).toContain('cert-lb');
+    const title = dialog.querySelector('div.text-sm.font-semibold');
+    expect(title?.className).not.toContain('truncate');
+    expect(title?.className).toContain('break-words');
+    const header = dialog.querySelector('.flex.items-center.justify-between');
+    expect(header?.className).toContain('flex-wrap');
+    const close = screen.getByLabelText('Close certificate preview');
+    expect(close.className).toContain('min-h-[44px]');
+    expect(close.className).toContain('min-w-[44px]');
+    expect(dialog.querySelector('img')?.className).toContain('max-w-full');
   });
 
   it('opens the animal it belongs to', () => {

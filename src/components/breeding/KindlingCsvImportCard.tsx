@@ -65,7 +65,7 @@ export function KindlingCsvImportCard({
   return (
     <details className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-4 py-3">
       <summary className="cursor-pointer text-sm font-semibold">
-        Bring in kindling records (CSV)
+        Import birth records (CSV)
       </summary>
       <div className="space-y-2 pt-2">
         <p className="text-[11px] text-[var(--workspace-muted)]">

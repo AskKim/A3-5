@@ -18,6 +18,205 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:21 CST — dana
+
+- Did: TAP-TARGETS-FOLLOWUP-1: raised the Include primary photo checkbox label in PreviewToolbar.tsx to 44 px with important min-height (30 -> 44 px) and the blank-template 3G/4G/5G/6G buttons in BlankTemplatePrintPreview.tsx from min-h-[28px] to min-h-[44px] (28 -> 44 px); measured in headless Chromium at 390 x 844 on production build assets/index-u5PFpGP7.js; dialog scrollWidth stayed 390; tsc, verify:a11y-targets, verify:gates and 6 suites (143 tests) PASS.
+- Ref: src/components/print-preview/PreviewToolbar.tsx, src/components/pedigree/BlankTemplatePrintPreview.tsx
+- Do not repeat: Nothing.
+### 2026-12-21 01:28 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-3: checked every remaining AskKim/staging plans/*.yaml file (the 12 left after rounds 1-2, plus the new plans/workorder-post-tag-structural-deferred.yaml) for count words against the steps listed under them; one wrong count fixed in plans/handoff-v4-post-extraction-launch-readiness.yaml X7 L18: 'every card has the four fields' to 'every card has the five fields' (the row lists app name, one-line purpose, live PWA link, source repo link and modules-used tags), staging commit 0b9cedf. No PLAN-COUNTS-TO-JOBS-1 row exists in plans/workorder-after-tag-tidy.yaml, so nothing was added there. npm run verify:plans does not exist in A3-5 package.json, skipped.
+- Ref: PLAN-COUNTS-TO-JOBS-3
+- Do not repeat: Nothing yet; this wire commit lands through the Merge Train.
+
+### 2026-12-21 01:06 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1: checked every count word in AskKim/staging plans/workorder-after-tag-tidy.yaml against the steps listed under it; every count matches the listed steps (for example four clipped Development tab subtitles, two Home Week Ahead summary lines, one state page at both widths, both WebKit rulings with Option 1, one commit button, one plain sentence for Merge and Restore, 14+7=21 lines and 5+15=20 lines on Pedigree cards, the three HubImportsPanel strings, four-month task, REMAINING items 1 and 2). No edit and no staging commit; items that list steps with no count got no count (for example START GATE, DB-TIDY-1 work steps, WEBKIT real-device recheck, CSV-IMPORT-CLICKS-1, ICS-IMPORT-FIXES-1 slices and PEDIGREE-CARD-TEXT-1 measurements).
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Nothing; no wrong count found and AskKim/staging workorder-after-tag-tidy.yaml unchanged.
+
+### 2026-12-21 00:35 CST — dana
+
+- Did: PRINT-TOOLBAR-44-1: measured every visible PreviewToolbar button in the 4-Generation Pedigree certificate dialog and the Blank 3-Generation Pedigree Template dialog in headless Chromium at 390 x 844 on production build assets/index-DH5BirBx.js (commit 0fa94093): Close preview, Zoom out preview, 36%, Zoom in preview, Share HTML File, Save HTML File, Save PDF and Print are all 44 px; desktop Close preview is hidden at 390; no code change; closed the open item on TAP-TARGETS-44-2026-12-20.md with one dated line; verify:gates PASS.
+- Ref: docs/agent/state/TAP-TARGETS-44-2026-12-20.md
+- Do not repeat: Nothing.
+
+### 2026-12-21 00:21 CST — dana
+
+- Did: W1-MERGE-HASH-1: corrected docs/agent/state/w1-store-split-replay-gate-2026-12-21.md:12, which named merge db65e4166; the real merge for that P4 branch is e0c696f0008b7ac4c8cd2a35d78898988b82d26e. Commit 41f37e0211eb9e389a10789f8db4f4218533b02a, merge bc49e7132e2fe76795b075e34fd5c2344c631837, commit ready to merged 52 s.
+- Ref: Every commit and merge hash the page cites is an ancestor of origin/main.
+- Do not repeat: Nothing.
+
+### 2026-12-21 00:07 CST — dana
+
+- Did: PHONE-WIDTH-PEDIGREE-1: raised the certificate and blank-template print-preview toolbar controls in PreviewToolbar.tsx (12 min-h-[38px] to min-h-[44px], lines 92-298); the Pedigree subject picker full label already wraps in the existing sm:hidden helper in PedigreeControlsPanel.tsx:153-155 on main, so no edit there; tsc, verify:gates, focused 7 suites 144 tests and verify:landing-tree PASS.
+- Ref: PHONE-WIDTH-PEDIGREE-1
+- Do not repeat: Nothing.
+
+### 2026-12-20 22:05 CST — dana
+
+- Did: Fixed the AskKim/staging archive index at agent-archive/state/ to list all four moved state pages; commit a5d997701ae15ca723dd00c9c99dc6b478dc8c51 in AskKim/staging.
+- Ref: WIRE-A5D9977-1
+- Do not repeat: Nothing.
+
+### 2026-12-20 21:37 CST — dana
+
+- Did: README-CITE-LINE-1: the staging workorder ICS title variants row cited docs/README.md:25; it now cites docs/README.md:30 in AskKim/staging commit 7a28a478c. docs/README.md itself has no line-number citations of another file.
+- Ref: README-CITE-LINE-1
+- Do not repeat: Nothing.
+
+### 2026-12-20 20:47 CST — dana (chat: freebuff/921aa61fc817085100474f4a)
+
+- Did: HERD-DOOR-RENDER: the herd routeDoors row no longer matches the ROUTES.herd identifier. Its gate now mounts PrimaryNav, finds the Herd link by role link and name Herd, clicks it and asserts onNavigate is called with herd. The row control is the Herd nav link in PrimaryNav, not a control inside the Herd screen. Red-first in a temp copy with the Herd nav link hidden: old gate passed 7/7 while ROUTES.herd appeared 2 times; new gate failed with TestingLibraryElementError: Unable to find an accessible element with the role link and name Herd. routeDoors 8 tests pass; tsc pass; verify:gates pass; KNOWLEDGE_BASE test line count regenerated. Commit ce0460f1d pushed 2026-12-21 02:46:01 UTC, landed on main as 20f459878 at 2026-12-21 02:46:28 UTC. No app behavior changed; other needles unchanged.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing; HERD-DOOR-RENDER is done. Other 11 identifier-only door rows remain: home, dashboard, breeding, pedigree, settings, growth, importExport, development, prompts, suggestions, workflows; five other rows still match source text (memo, tasks, shows, e-legs, hider-helper).
+- Chat: freebuff/921aa61fc817085100474f4a
+
+### 2026-12-20 20:36 CST — dana
+
+- Did: SPAGHETTI-W2-FIX-1: fixed docs/agent/state/spaghetti-w2-unused-exports-2026-12-20.md: named code use of PlatformBridge in src/app/pedigreeAppWiring.ts:108 and src/App.tsx:45, changed the test-move claim to 2 with test readers at src/components/__tests__/routeErrorReport.render.test.tsx:11 and src/hooks/__tests__/showAndFeedActions.test.ts:248, and named later commit 60f8ab4c4 for the 9 deletions and 108 un-exports; docs only.
+- Ref: SPAGHETTI-W2-FIX-1
+- Do not repeat: Nothing.
+### 2026-12-20 20:41 CST — dana (chat: freebuff/921aa61fc817085100474f4a)
+
+- Did: BENCH-DOOR-RENDER: the bench routeDoors row no longer matches the onOpenBench identifier. Its gate now mounts the Herd route, finds the Bench button by role and name Bench, clicks it and asserts navigate is called with bench. Red-first in a temp copy with the Bench button hidden: old gate passed 6/6 while onOpenBench appeared 4 times; new gate failed with TestingLibraryElementError: Unable to find role button and name Bench. routeDoors test now 7 tests pass (jsdom); tsc pass; verify:gates pass; KNOWLEDGE_BASE test line count regenerated. Commit ecaac473e pushed 2026-12-21 02:39:49 UTC, landed on main as a897a5944 at 2026-12-21 02:40:29 UTC. No app behavior changed; other door needles unchanged.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing; BENCH-DOOR-RENDER is done. Other 17 door rows still match source text; 12 match identifiers only: home, dashboard, herd, breeding, pedigree, settings, growth, importExport, development, prompts, suggestions, workflows.
+- Chat: freebuff/921aa61fc817085100474f4a
+
+### 2026-12-20 20:28 CST — dana
+
+- Did: EMPTY-STATES-FIX-1: fixed docs/agent/state/EMPTY-STATES-2026-12-20.md: shortened the old ledger quote to the line at src/components/economics/LedgerTab.tsx:308, shortened the old mileage quote to the line at src/components/MileageTaxPanel.tsx:540, marked the old calendar sentence as no longer applying with the null assertion at src/components/__tests__/settingsAndSyncScreenFlows.render.test.tsx:872, and corrected the five-suite count from 141 to 147 (44 + 26 + 15 + 13 + 49); six extra cases come from 680774287 and e10120251.
+- Ref: EMPTY-STATES-FIX-1
+- Do not repeat: Nothing.
+### 2026-12-20 20:31 CST — dana (chat: freebuff/921aa61fc817085100474f4a)
+
+- Did: SHAPE-18-ROUTE-DOOR-OWNER: routeDoors.test.ts guarded route reachability by reading MODULE_STATUS alone, so it counted Admin-owned prompts, suggestions, workflows and hider-helper as shipped in a keeper build where admin is hidden; the gate now calls the real pure visibility rule isRouteVisibleWithHidden(HIDDEN_MODULE_IDS, id), and the four Admin door rows carry gatedBy: admin. Red-first check failed before the fix with AssertionError: prompts follows admin: expected true to be false // Object.is equality at src/domain/__tests__/routeDoors.test.ts:161; after the fix routeDoors and moduleHider pass (13 tests), tsc pass, verify:gates pass; KNOWLEDGE_BASE test line count regenerated (259,116). Commit 4b463c9d3 pushed 2026-12-21 02:29:15 UTC, landed on main as e724c7f00 (merge train merge 574272265 at 2026-12-21 02:30:19 UTC). No app behavior changed.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing; SHAPE-18-ROUTE-DOOR-OWNER is done. Next job revealed: the remaining source-text door needles still match identifiers (for example onOpenBench in HerdScreen) instead of rendered controls, so a deleted Bench button could keep the route-doors gate green; render one keeper door to check it.
+- Chat: freebuff/921aa61fc817085100474f4a
+
+### 2026-12-20 20:05 CST — dana (chat: freebuff/921aa61fc817085100474f4a)
+
+- Did: RED-COVERAGE-TESTS-1: repaired the two stale tests that made verify:coverage red on fresh main. backupExportSurfaces.render.test.tsx:384 expected old button /Load \.SQLITE File/i and failed Unable to find accessible button; fe01e4f37 intentionally renamed it to Replace Workspace (.SQLITE), pinned by importExportHubSqliteWords.render.test.tsx, so the expectation now uses the new exact name. modularLayerArchitecture.test.ts:243 expected viteConfig to contain '\''es2018'\''; cddb9a55f moved vite.config.ts to BUILD_SYNTAX_TARGETS in scripts/buildTargets.ts (still contains es2018, enforced by verify:browser-floor), so the test now imports BUILD_SYNTAX_TARGETS, asserts it contains es2018 and viteConfig contains BUILD_SYNTAX_TARGETS. KNOWLEDGE_BASE test line count regenerated. No test deleted, no known-red row, no ceiling or floor changed. Before: verify:coverage exit 1 with 2 failing tests; after: exit 0 PASS, 9596 total tests, 0 failed (9595 passed, 1 skipped); coverage statements 94.98 percent, branches 86.44 percent, functions 93.25 percent, lines 96.19 percent. Focused vitest 6 files / 70 tests pass; tsc pass; verify:gates pass. Commit ffcb3ab94 pushed 2026-12-21 02:04:20 UTC, landed on main as c44dfccbc at 2026-12-21 02:04:34 UTC (wait 14 s).
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing; RED-COVERAGE-TESTS-1 is done.
+- Chat: freebuff/921aa61fc817085100474f4a
+
+### 2026-12-20 19:53 CST — dana (chat: freebuff/921aa61fc817085100474f4a)
+
+- Did: CROSSBREED-DEAD-CODE-1: deleted src/domain/crossbreedFractions.ts (398 lines) and its 21-test suite src/domain/__tests__/crossbreedFractions.test.ts (312 lines); regenerated EXTRACTION_INVENTORY, MODULES, KNOWLEDGE_BASE and AGENT_READING_MAP; removed the domain README row; marked decision 2026-12-11-crossbreed-naming superseded; updated the crossbreedHidden comment. Fresh-main reference search had 0 production, script or test imports (only its own test imported it). Commit 02c58c178 pushed 2026-12-21 01:50:22 UTC, landed on main as c1fd73fd1 at 2026-12-21 01:51:30 UTC (wait 68 s). Checks: npx tsc --noEmit PASS; focused vitest 9 files / 171 tests PASS; npm run build PASS; npm run verify:gates PASS. Coverage before: statements 94.98 percent, branches 86.41 percent, functions 93.27 percent, lines 96.20 percent; after: statements 94.98 percent, branches 86.44 percent, functions 93.25 percent, lines 96.19 percent; all area floors green and verify-zero-coverage PASS; npm run verify:coverage exits 1 only because 2 tests (backupExportSurfaces.render.test.tsx, modularLayerArchitecture.test.ts) already fail identically on clean origin/main, unrelated to this row. No ceiling or known-red change.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing; CROSSBREED-DEAD-CODE-1 is done.
+- Chat: freebuff/921aa61fc817085100474f4a
+
+### 2026-12-20 19:34 CST — dana
+
+- Did: DUP-HELPERS-11-18: extended the duplicate-code guard through R1 groups 11-18 on current main 703315801 (branch failed-1797761946498-2f054209b); no group was already merged. Shared homes: escapeSafeHtml aliases instead of four wrappers; one pedigreeAncestorCell.ts renderer for formal, binder and batch (kept main's formal Sire/Dam meta line); buildPdfBaseObjects in pdf/pdfPrimitives; pdfThemeColors in pedigreePrintStyles; buildPedigreeSubjectGenetics in carrierGenetics; defaultHtmlMetaTags beside renderHtmlDocument; YMD_DATE exported from models/helpers; findLineHits in coldStoreGlossary; duplicateCodeSingletons.test.ts pins all eighteen groups. Deleted the sixteen R1 low-value tests and kept the useful assertions (formatBreedingStatusForSpecies Born pass-through in modelsHelpers; calendarTitleBreedingStatus in calendarImportMatching); none pinned a keeper-visible refusal or error message. Budget: first dev preview build was over by 2 KiB (precache 4959 KiB vs 4957); trimmed by compacting the new shared pedigreeAncestorCell renderer (same HTML output, checked against the branch renderer over 192 style/flag combinations), with no ceiling raise; then dev preview (base /A3-5/) precache 4957 KiB, 115 chunks, boot 1216 KiB, keeper (base /) boot 1212 KiB, 107 chunks, precache 4605 KiB. Commit 70c3d9d08 pushed 2026-12-21 01:31:10 UTC, landed on main in merge 0e80a4dd0 at 01:31:52 UTC (wait 42 s). Checks: npx tsc --noEmit PASS; focused vitest 51 files / 687 tests PASS; npm run verify:gates PASS; npm run verify:landing-tree PASS; npm run verify:bundle-budget PASS in both directions. Keeper-visible difference: none found; PDF byte identity and print tests pass.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row; the open plan rows are done; suggest the dead src/domain/crossbreedFractions.ts module and its test (branch commit a41c16712, R1 dead-code item) as its own next row.
+
+### 2026-12-20 19:10 CST — dana
+
+- Did: DUP-HELPERS-6-10: extended the duplicate-code guard through R1 groups 6-10 and re-applied the branch helpers on current main (failed-1797759285854-0cf0cd34a), dropping the unrelated crossbreedFractions deletion commit a41c16712. Shared homes: normalizeSexLoose in pedigreeImportEngine, strict isZipMagicBytes in inputSanitization (re-exported from backupVault; backupArchive now uses the strict PK variants check), slugifySegment aliases for file/showcase slugs, ensurePrintInkHex in pedigreePrintStyles, PREDEFINED_SPECIES_LOWER in speciesPresets; duplicateCodeSingletons.test.ts pins the ten groups. Commit fb798995b pushed 2026-12-21 01:07:46 UTC, landed on main as 5250ac88e at 01:08:28 UTC (wait 42 s). Budgets held with no ceiling change: keeper (base /) boot 1212 KiB, 107 chunks, precache 4605 KiB; dev preview (base /A3-5/) PASS under every ceiling. Checks: npx tsc --noEmit PASS; focused vitest 25 files / 289 tests PASS; npm run verify:gates PASS; npm run verify:landing-tree PASS; npm run verify:bundle-budget PASS in both directions. Keeper-visible change: only malformed ZIP-like bytes (PK without the 03/05/07 + 04/06/08 variant bytes) are no longer treated as a ZIP by backupArchive, per R1; all five helpers otherwise behave the same.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row; DUP-HELPERS-11-18 is next and still open; the R1 dead crossbreedFractions module deletion (branch commit a41c16712) was left out of this row.
+
+### 2026-12-20 18:59 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / DUP-HELPERS-1-5: re-applied the branch groups 1-5 plus guard test on current main (failed-1797757574426-bad3bf144). Kept both fixed budgets: the species count core and the ISO date-part/month-shift helpers live once in models/helpers (speciesRecordBreakdown keeps only the lazy wording, count callers import from models), createMissingSpeciesProfile lives in herdBossNormalization, diffCalendarDaysIso lives in models/helpers with thin adapters, and duplicateCodeSingletons.test.ts pins the five groups. Commit e9fde26ad ready and pushed 2026-12-21 00:56:30 UTC, landed on main as 4ec811028 at 00:56:34 UTC (wait 4 s; two earlier attempt branches failed-1797812460657-5963952 and failed-1797813551440-235e0ea stayed preserved after keeper (base /) boot 1215 KiB and dev preview (base /A3-5/) chunk 116 failures). Checks: npx tsc --noEmit PASS; focused vitest 33 files / 569 tests plus 7 files / 76 tests PASS including duplicateCodeSingletons, speciesRecordBreakdown, calendarImportMatching, csvDateWindow, alerts, scheduler, woolFiber, growthAnalytics, facilityBoard, reportGenerators, domain importers, sample data and species dashboard; npm run verify:gates PASS; npm run verify:landing-tree PASS; npm run verify:bundle-budget PASS in both directions (keeper (base /) boot 1212 KiB, dev preview (base /A3-5/) precache 4957 KiB, chunks 115). Invalid-input edge only: alerts and woolFiber day diffs now return NaN/null for impossible or non-padded dates where the old loose parse returned a number.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row; the next open rows are DUP-HELPERS-6-10 and DUP-HELPERS-11-18.
+
+### 2026-12-20 18:30 CST — dana
+
+- Did: Fixed four repo-checkable breaks in docs/agent/state/repeat-questions-2026-12-16.md, ref REPEAT-QUESTIONS-FIX-1: Q1 now quotes both ask entries (23:11 says your jogger, 01:02 says the jogger) and drops the verbatim word; Q3 first answer now 17:39 CST with 23:31 replacing it; Q7 test path now src/components/__tests__/pedigreeScreenModes.render.test.tsx:465; Q9 now names the PART 1 paragraph instead of a heading; AGENTS paragraph now says WIRE_HOWTO is named as code text; Files changed adds docs/agent/state/IDLE_WORK.md (retired 2026-12-18) from merge d7b3cb9ba. Docs only.
+- Ref: REPEAT-QUESTIONS-FIX-1
+- Do not repeat: Nothing.
+
+### 2026-12-20 18:14 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / MEMORY-MAP-FIXES: re-applied commit 7a608b978's MEMORY_MAP.md change from failed-1797755136191-98f0d71a3 on current main e00fddb8d. The patch applied cleanly and the resulting blob acf5af3bd matches the branch; the findings page was already on main as ff48108dd and referenced scripts and paths exist. Commit 8ee3c193e ready and pushed 2026-12-21 00:12:17 UTC, landed on main as 63b8db919 at 00:12:54 UTC (wait 37 s). Checks: npm run verify:gates PASS; npm run verify:landing-tree PASS; docs only, no build needed.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row; the next open row is DUP-HELPERS-1-5.
+
+### 2026-12-20 18:14 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / MERGE-INTEGRITY-LANDING-MERGE: no re-land needed; already on main. dc05bba6e (Verify the landing merge itself instead of scanning all history: scripts/verify-landing-merge.ts, scripts/lib/merge-integrity-landing.ts, landingMerge.test.ts, ci.yml, land-queue.yml, package.json verify:landing-merge, gates.json) merged 25bf26823 at 2026-12-20 16:31:57 UTC; main's copies of the landing-merge scripts match branch failed-1797761333890-55d303560. Commit ready and pushed: none (no code push needed); merge landed: 16:31:57 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 18:14 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / OWNER-REGISTER-ROWS: no re-land needed; already on main. f90eef771 (docs(register): add Windows EXE, No breed phone check and Dependabot branch rows; blob 7e1025a0d identical to branch commit e9ed7426f of failed-1797749211894-e9ed7426f) merged b188582f3 at 2026-12-20 16:38:31 UTC; the digest page was refreshed later on main in 84811585b, and the stale branch diff only carries old herd rows that main has since moved. Commit ready and pushed: none (no code push needed); merge landed: 16:38:31 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 18:06 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / R2-TEST-CLEANUP: re-applied the branch's move and delete commits on current main 72405b0f2 with no conflicts: 30 missing assertions moved into staying tests, 53 named storage tests deleted, 3 files deleted whole, R2 page done table and index rows updated, KNOWLEDGE_BASE.md regenerated. Commit 701f0f576 ready and pushed 2026-12-21 00:03:35 UTC, landed on main as cc6ec31d0 at 00:04:10 UTC (wait 35 s). Checks on the branch: npx vitest run src/storage src/app/__tests__/storageStressPort.test.ts PASS 123 files / 1288 tests; npx tsc --noEmit PASS; npm run verify:gates PASS; npm run verify:landing-tree PASS.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row; the next open row is OWNER-REGISTER-ROWS.
+
+### 2026-12-20 18:06 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / R2-REVIEW-PAGE: no re-land needed; the page is already on main. docs/agent/findings/CODE_REVIEW_R2_STORAGE_2026-12-20.md landed through rescue 10dc95913, merged 9c6748b19 at 2026-12-20 18:16:01 UTC and byte-identical to branch failed-1797759261701-3c30c97. Commit ready and pushed: none (no code push needed); merge landed: 18:16:01 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 18:06 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / R3-REVIEW-PAGE: no re-land needed; the page is already on main. docs/agent/findings/CODE_REVIEW_R3_HOOKS_2026-12-20.md landed through rescue 10dc95913, merged 9c6748b19 at 2026-12-20 18:16:01 UTC and identical to branch failed-1797760514332-d67bd56 apart from the done note naming deletion 3e8084da3 (merged a1184fa41 at 18:08:41 UTC). Commit ready and pushed: none (no code push needed); merge landed: 18:16:01 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 18:06 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / R4-TEST-CLEANUP: no re-land needed; the cleanup is already on main. The 23 dead screen test files were deleted in 524e1a19f and the five one-line assertions moved into staying tests in b1556818f; both are in merge 1e3cd175d at 2026-12-20 18:45:35 UTC, and main's R4 findings page records the done table. Re-proved on main tip 72405b0f2 at 23:53 UTC: focus healthReference.test.ts + animalEditorModal.render.test.tsx + herdRegistry.render.test.tsx 103 passed, 1 skipped; npm run verify:gates PASS. Commit ready and pushed: none (no code push needed); merge landed: 18:45:35 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 18:06 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / R4-REVIEW-PAGE: no re-land needed; the page is already on main. docs/agent/findings/CODE_REVIEW_R4_SCREEN_TESTS_2026-12-20.md landed as da07e92d4, merged 602ab1018 at 2026-12-20 18:11:54 UTC; rescue 10dc95913 (merged 9c6748b19 at 18:16:01 UTC) and the R4 done-table commits 4f39e9359 (merged 1e3cd175d at 18:45:35 UTC) and c168737c6 (merged 1e86565aa at 18:49:44 UTC) made main's page newer than branch failed-1797756519502-53f94caad. Commit ready and pushed: none (no code push needed); merge landed: 18:11:54 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 17:54 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / HEALTH-WIKI-TAG-FIX: no re-land needed; main is ahead of branch failed-1797757116998-33208b2. 160af4516 (src/domain/healthReference.ts whole-name-or-alias species tag matcher, alias table beside the matcher to keep keeper boot at 1213 KiB on base /, tests in src/domain/__tests__/healthReference.test.ts) merged 434f6b725 at 2026-12-20 16:10:02 UTC; the branch's 33208b27a imported speciesSpecs into boot and was quarantined, so main's version supersedes it. Re-proved on main tip fa43472a9 at 23:53 UTC: healthReference.test.ts passed in the 103-test focused run; npm run verify:gates PASS. Commit ready and pushed: none (no code push needed); merge landed: 16:10:02 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 17:54 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / HEALTH-WALK-FINDINGS: no re-land needed; the findings page and its 25 screenshots are already on main and identical to branch failed-1797757116998-33208b2. docs/agent/findings/HEALTH_REFERENCE_SPECIES_WALK_2026-12-20.md landed as bd716bcd2, merged deadd0544 at 2026-12-20 16:35:32 UTC; its after-fix screenshots landed as de3198746, merged 25d07ca12 at 16:41:47 UTC; docs/README.md and docs/agent/README.md index rows are on main. Commit ready and pushed: none (no code push needed); merge landed: 16:41:47 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 17:54 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / VISIBLE-LABELS: no re-land needed; the visible labels on task, care and birth-date fields are already on main. 8078c5876 (src/components/herd/HerdCareJournal.tsx, src/components/speciesDashboard/NewTaskForm.tsx, src/components/AnimalEditorModal.tsx, screenshots, dev preview (base /A3-5/) precache ceiling 4957 KiB) merged as cc2f74157 at 2026-12-20 17:36:08 UTC; the two care and task files match branch failed-1797749863135-5a330f759 and main's AnimalEditorModal carries later zoom fixes on top. Re-proved on main tip fa43472a9 at 23:53 UTC: focus healthReference.test.ts + animalEditorModal.render.test.tsx + herdRegistry.render.test.tsx 103 passed, 1 skipped; npm run verify:gates PASS. Commit ready and pushed: none (no code push needed); merge landed: 17:36:08 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 17:43 CST — dana
+
+- Did: SHOWS-FIX-1: rewrote finding 8 Task title precedent sentence in docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md to match src/components/TasksScreen.tsx:294-297 and src/components/speciesDashboard/NewTaskForm.tsx:69-75, and added full path src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx; docs only, one commit.
+- Ref: SHOWS-FIX-1
+- Do not repeat: Nothing.
+### 2026-12-20 17:48 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / KINDLE-CHORE: no re-land was needed; the kindling-chore closer and dev preview precache raise are already on main. Main carries 697ca0bba + b09321cb7 (closeKindlingCheckChoresLazy.ts, useBreeding.ts closer calls, breeding.test.ts tests), merged as f110a7ab3 at 2026-12-20 18:22:07 UTC, and e0cd1ca3e (dev preview precache 4956 KiB) merged as c0c3660c0 at 16:22:39 UTC; a later main raise carries the dev preview (base /A3-5/) precache at 4957 KiB and boot stays 1213 KiB. Re-proved on main tip 5e565c65b at 23:49 UTC: focus breeding.test.ts 50/50 pass, npm run verify:gates PASS, npm run verify:bundle-budget PASS with dev preview (base /A3-5/) precache 134 entries / 4957 KiB against its 4957 KiB ceiling and boot 1216 KiB dev; keeper (base /) under every ceiling. Commit ready and pushed: none (no code push needed); merge landed: 18:22:07 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for KINDLE-CHORE; note main also carries 8078c5876 (visible labels on task and care-entry fields), merged 17:36:08 UTC, before VISIBLE-LABELS starts.
+
+### 2026-12-20 17:25 CST — dana
+
+- Did: OAUTH-PATHS-1: expanded 15 shorthand paths to repo-root paths in docs/agent/state/google-oauth-redirect-setup-2026-12-19.md (Android Kotlin, cloudAppFolderSync, googleCalendarClient, nativeOAuth, pedigreeAppWiring, workflow files); line numbers unchanged, docs only, one commit.
+- Ref: OAUTH-PATHS-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 17:19 CST — dana
 
 - Did: OWNER-REGISTER-FIX-1: fixed stale open-row counts in docs/agent/state/owner-register-digest-2026-12-17.md by quoting verify:human-register and owner:queue on commit a7053e2db on 2026-12-20: 67 open rows (12 hard, 55 soft), 105 evidence anchors, 0 tracked plans, 9 workflow-read names; labels Hard (12) and Soft (55); docs only, one commit.

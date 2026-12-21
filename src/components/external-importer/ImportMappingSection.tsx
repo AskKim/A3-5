@@ -41,6 +41,7 @@ export type ImportMappingSectionProps = Pick<
 export function ImportMappingSection(props: ImportMappingSectionProps) {
   const { snapshot, deviceCapabilityAssessment, baseId, csvColumnMapping, setCsvColumnMapping, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, importAndOptimizePhotos, importPreset, setImportPreset, preview, previewDataIntegritySummary, handleCsvColumnSelectionChange } = props;
   const [showSelfExportColumns, setShowSelfExportColumns] = useState(false);
+  const fieldLabels = new Map(CSV_TARGET_FIELD_OPTIONS.map((option) => [option.key, option.label]));
   const stagedFileKey = preview ? preview.archiveNames.join('|') : '';
 
   useEffect(() => {
@@ -111,8 +112,8 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                             : `All ${totalCols} columns are mapped.`}
                       </div>
                       <p className="text-[11px] text-[var(--workspace-muted)]">
-                        You can change any column mapping before merging. Sample cell values are
-                        shown for each header.
+                        The app matched what it could; leave these columns as they are unless one
+                        is wrong.
                       </p>
                       {(weightHint || unmappedNames.length > 0 || rebuiltNames.length > 0) && (
                         <p className="text-[11px] text-[var(--workspace-muted)]">
@@ -210,6 +211,8 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                             const selectId = `${baseId}-colmap-${table.entryPath}-${colIdx}`;
                             const isMapped = Boolean(col.assignedField);
                             const isRebuilt = Boolean(col.rebuiltByApp && !isMapped);
+                            const columnLabel =
+                              (col.assignedField && fieldLabels.get(col.assignedField)) || col.header;
                             return (
                               <div
                                 key={`${table.entryPath}::${col.header}`}
@@ -225,7 +228,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                                       htmlFor={isRebuilt ? undefined : selectId}
                                       className="font-mono font-semibold text-[var(--workspace-ink)] truncate"
                                     >
-                                      {col.header}
+                                      {columnLabel}
                                     </label>
                                     <span
                                       className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
@@ -238,11 +241,11 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                                     >
                                       {isMapped
                                         ? col.isUserOverride
-                                          ? 'Custom Map'
-                                          : 'Matched'
+                                          ? 'Set by you'
+                                          : 'Matched for you'
                                         : isRebuilt
                                           ? 'Rebuilt by the app'
-                                          : 'Unmapped'}
+                                          : 'Not mapped yet'}
                                     </span>
                                   </div>
                                   <div className="text-[11px] text-[var(--workspace-muted)] truncate">

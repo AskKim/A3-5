@@ -13,6 +13,7 @@
  */
 
 import { sanitizePlainText, sanitizeSingleLineText } from '@engine/primitives';
+import { createFeatureModule } from '../featureModule.interface';
 import type { IFeatureModule } from '../featureModule.interface';
 
 export interface OcrBoundingBox {
@@ -193,27 +194,21 @@ export function createOcrParserFeatureModule(): IFeatureModule<
   { lineMergeTolerancePx?: number },
   { ready: boolean; lineMergeTolerancePx: number }
 > {
-  let ready = false;
-  let lineMergeTolerancePx = 10;
-
-  return {
+  return createFeatureModule<
+    { lineMergeTolerancePx?: number },
+    { ready: boolean; lineMergeTolerancePx: number }
+  >({
     metadata: {
       id: 'ocr-parser',
       name: 'OCR Line & Field Extraction Pipeline',
       version: '1.0.0',
       description: 'Content-agnostic 2D word-box grouping and pattern extraction pipeline.',
     },
-    async initialize(context) {
-      if (typeof context.config?.lineMergeTolerancePx === 'number') {
-        lineMergeTolerancePx = context.config.lineMergeTolerancePx;
+    initialState: { lineMergeTolerancePx: 10 },
+    applyConfig: (state, config) => {
+      if (typeof config?.lineMergeTolerancePx === 'number') {
+        state.lineMergeTolerancePx = config.lineMergeTolerancePx;
       }
-      ready = true;
     },
-    async dispose() {
-      ready = false;
-    },
-    getStateSnapshot() {
-      return { ready, lineMergeTolerancePx };
-    },
-  };
+  });
 }

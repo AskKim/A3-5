@@ -242,6 +242,7 @@ export type WorkspaceStoreCalendarFacade = Pick<
   | 'setHighlightedCageId'
   | 'saveTask'
   | 'deleteTask'
+  | 'deleteTasks'
   | 'toggleTaskCompleted'
   | 'rescheduleTask'
   | 'applySmartTaskEscalations'

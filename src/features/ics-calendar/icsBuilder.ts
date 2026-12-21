@@ -18,6 +18,7 @@ import {
   sanitizeSingleLineText,
   slugifySegment,
 } from '@engine/primitives/sanitization';
+import { createFeatureModule } from '../featureModule.interface';
 import type { IFeatureModule } from '../featureModule.interface';
 
 export interface GenericCalendarEventInput {
@@ -198,25 +199,19 @@ export function createIcsCalendarFeatureModule(): IFeatureModule<
   { calendarName?: string },
   { ready: boolean; calendarName?: string }
 > {
-  let ready = false;
-  let calendarName: string | undefined;
-
-  return {
+  return createFeatureModule<
+    { calendarName?: string },
+    { ready: boolean; calendarName?: string }
+  >({
     metadata: {
       id: 'ics-calendar',
       name: 'RFC 5545 Calendar Feed Builder',
       version: '1.0.0',
       description: 'Content-agnostic VCALENDAR/VEVENT/VALARM generator.',
     },
-    async initialize(context) {
-      calendarName = context.config?.calendarName;
-      ready = true;
+    initialState: { calendarName: undefined },
+    applyConfig: (state, config) => {
+      state.calendarName = config?.calendarName;
     },
-    async dispose() {
-      ready = false;
-    },
-    getStateSnapshot() {
-      return { ready, calendarName };
-    },
-  };
+  });
 }

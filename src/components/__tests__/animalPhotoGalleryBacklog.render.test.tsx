@@ -181,6 +181,44 @@ describe('AnimalPhotoGallery — upload edges', () => {
     expect(onAddPhotos).not.toHaveBeenCalled();
   });
 
+  it('PHOTO-GALLERY-DIM-1 keeps the optimizer pixel-limit reason for a huge-dimension PNG', async () => {
+    optimizeImageFile.mockRejectedValueOnce(
+      new Error(
+        'Image "huge.png" (20000x300 px) exceeds the safe pixel resolution limit (16,384px / 100 MP).'
+      )
+    );
+    const onAddPhotos = vi.fn(async () => undefined);
+    const { input } = renderGallery({ onAddPhotos });
+
+    chooseFiles(input, [imageFile('huge.png')]);
+
+    expect(
+      await screen.findByText(
+        'Image "huge.png" (20000x300 px) exceeds the safe pixel resolution limit (16,384px / 100 MP).'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText(/Try exporting HEIC\/RAW images as JPG or PNG/)).toBeNull();
+    expect(onAddPhotos).not.toHaveBeenCalled();
+  });
+
+  it('PHOTO-GALLERY-DIM-1 still reports a renamed text file and a PDF as decode failures', async () => {
+    for (const name of ['notes.png', 'manual.pdf']) {
+      optimizeImageFile.mockRejectedValueOnce(
+        new Error(`Unsupported or unreadable image format (${name}). Try JPG, PNG, or WebP.`)
+      );
+      const { input } = renderGallery();
+
+      chooseFiles(input, [imageFile(name)]);
+
+      expect(
+        await screen.findByText(
+          `Could not decode 1 file(s): ${name}. Try exporting HEIC/RAW images as JPG or PNG.`
+        )
+      ).toBeTruthy();
+      cleanup();
+    }
+  });
+
   it('does not ask for a primary photo when the first photo is uploaded', async () => {
     const onAddPhotos = vi.fn(async () => undefined);
     const { input } = renderGallery({ photos: [], onAddPhotos });

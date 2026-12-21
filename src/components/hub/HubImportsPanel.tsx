@@ -33,7 +33,33 @@ import { PedigreeOcrScannerPanel } from '../PedigreeOcrScannerPanel';
 import { countLabel } from './HubHeader';
 import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
+import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import type { DeviceCapabilityTierNumber, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
+
+export type PendingLargeRestore =
+  | { file: File; kind: "archive" | "sqlite"; mode?: "merge" | "replace" | undefined; }
+  | null;
+
+export type PendingRestoreInspection =
+  | {
+      inspection: PreRestoreArchiveInspection;
+      mode: "merge" | "replace";
+      jsonText?: string | undefined;
+      archiveBytes?: Uint8Array<ArrayBufferLike> | undefined;
+      sqliteBytes?: Uint8Array<ArrayBufferLike> | undefined;
+    }
+  | null;
+
+export type PendingRestorePassphrasePrompt =
+  | {
+      fileName: string;
+      sourceFormat: "json" | "zip";
+      mode: "merge" | "replace";
+      envelope: EncryptedPayloadEnvelope;
+      passphrase: string;
+      error: string | null;
+    }
+  | null;
 
 const HUB_CLASS_1 =
   'min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5';
@@ -82,16 +108,16 @@ export interface HubImportsPanelProps {
   isSqliteUnavailable: boolean;
   mergeFileRef: RefObject<HTMLInputElement | null>;
   ocrScannerEnabled: boolean;
-  pendingLargeRestore: { file: File; kind: "archive" | "sqlite"; mode?: "merge" | "replace" | undefined; } | null;
-  pendingRestoreInspection: { inspection: PreRestoreArchiveInspection; mode: "merge" | "replace"; jsonText?: string | undefined; archiveBytes?: Uint8Array<ArrayBufferLike> | undefined; sqliteBytes?: Uint8Array<ArrayBufferLike> | undefined; } | null;
-  pendingRestorePassphrasePrompt: { fileName: string; sourceFormat: "json" | "zip"; mode: "merge" | "replace"; envelope: EncryptedPayloadEnvelope; passphrase: string; error: string | null; } | null;
+  pendingLargeRestore: PendingLargeRestore;
+  pendingRestoreInspection: PendingRestoreInspection;
+  pendingRestorePassphrasePrompt: PendingRestorePassphrasePrompt;
   platformImporterIds: string[];
   replaceFileRef: RefObject<HTMLInputElement | null>;
-  restoreCommitLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  restoreCommitLock: ReturnType<typeof useAsyncSubmitLock>;
   restoreInspectBusy: boolean;
-  setPendingLargeRestore: Dispatch<SetStateAction<{ file: File; kind: "archive" | "sqlite"; mode?: "merge" | "replace" | undefined; } | null>>;
-  setPendingRestoreInspection: Dispatch<SetStateAction<{ inspection: PreRestoreArchiveInspection; mode: "merge" | "replace"; jsonText?: string | undefined; archiveBytes?: Uint8Array<ArrayBufferLike> | undefined; sqliteBytes?: Uint8Array<ArrayBufferLike> | undefined; } | null>>;
-  setPendingRestorePassphrasePrompt: Dispatch<SetStateAction<{ fileName: string; sourceFormat: "json" | "zip"; mode: "merge" | "replace"; envelope: EncryptedPayloadEnvelope; passphrase: string; error: string | null; } | null>>;
+  setPendingLargeRestore: Dispatch<SetStateAction<PendingLargeRestore>>;
+  setPendingRestoreInspection: Dispatch<SetStateAction<PendingRestoreInspection>>;
+  setPendingRestorePassphrasePrompt: Dispatch<SetStateAction<PendingRestorePassphrasePrompt>>;
   setStagedOcrPreview: Dispatch<SetStateAction<{ key: string; preview: PlatformImportPreview; } | null>>;
   showImportsSection: boolean;
   sqliteFileRef: RefObject<HTMLInputElement | null>;
@@ -179,6 +205,7 @@ export function HubImportsPanel({
   // only on a change keeps a section switch from stealing focus.
   const [ownExportStaged, setOwnExportStaged] = useState(false);
   const [showAllDroppedAnimals, setShowAllDroppedAnimals] = useState(false);
+  const [showAllMatchedPhotos, setShowAllMatchedPhotos] = useState(false);
   const [starterTemplateNotice, setStarterTemplateNotice] = useState<string | null>(null);
   const [starterTemplateError, setStarterTemplateError] = useState<string | null>(null);
 
@@ -232,9 +259,21 @@ export function HubImportsPanel({
   );
   const droppedPreview = droppedAnimalNames.slice(0, 3);
   const droppedRestCount = droppedAnimalNames.length - droppedPreview.length;
+
+  const matchedPhotoNames =
+    pendingRestoreInspection?.inspection.mergeImpact?.matchedPhotoNames ?? [];
+  const matchedPhotoPreview = matchedPhotoNames.slice(0, 3);
+  const matchedPhotoRestCount = matchedPhotoNames.length - matchedPhotoPreview.length;
+
   useEffect(() => {
     setShowAllDroppedAnimals(false);
+    setShowAllMatchedPhotos(false);
   }, [pendingRestoreInspection]);
+
+  // One local name per preview object: the same values, read through fewer bytes in the bundle.
+  const restoreInspection = pendingRestoreInspection?.inspection;
+  const replaceImpact = restoreInspection?.replaceImpact;
+  const mergeImpact = restoreInspection?.mergeImpact;
 
   return (
     <>
@@ -414,22 +453,27 @@ export function HubImportsPanel({
               e.target.value = '';
             }}
           />
-          <button
-            type="button"
-            disabled={
-              isSqliteUnavailable || restoreInspectBusy || restoreCommitLock.isSubmitting
-            }
-            aria-describedby={isSqliteUnavailable ? `${baseId}-import-sqlite-reason` : undefined}
-            onClick={() => sqliteFileRef.current?.click()}
-            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center justify-center gap-1.5 ${
-              isSqliteUnavailable || restoreInspectBusy || restoreCommitLock.isSubmitting
-                ? 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
-                : 'bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)]'
-            }`}
-          >
-            <Database className={HUB_CLASS_12} aria-hidden="true" />
-            <span>Load .SQLITE File</span>
-          </button>
+          <div className="flex flex-col gap-1">
+            <button
+              type="button"
+              disabled={
+                isSqliteUnavailable || restoreInspectBusy || restoreCommitLock.isSubmitting
+              }
+              aria-describedby={isSqliteUnavailable ? `${baseId}-import-sqlite-reason` : undefined}
+              onClick={() => sqliteFileRef.current?.click()}
+              className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center justify-center gap-1.5 ${
+                isSqliteUnavailable || restoreInspectBusy || restoreCommitLock.isSubmitting
+                  ? 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
+                  : 'bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)]'
+              }`}
+            >
+              <Database className={HUB_CLASS_12} aria-hidden="true" />
+              <span>Replace Workspace (.SQLITE)</span>
+            </button>
+            <p className={HUB_CLASS_5}>
+              This replaces everything on this device. It cannot merge two herds.
+            </p>
+          </div>
 
           {csvImportEnabled && (
             <>
@@ -501,9 +545,9 @@ export function HubImportsPanel({
         )}
 
         <p className={HUB_CLASS_5}>
-          Photos-Only (<span className="font-mono">.ZIP</span>) archives hydrate cleanly onto
-          matching animals in Merge mode without overwriting existing herd records. Full
-          Replaces automatically create a local safety backup first.
+          Merge adds new records and keeps what you already have; a matching record is replaced
+          only when the file copy is newer. Restore replaces all records on this device with the
+          backup, and saves a safety backup first when there is something to save.
         </p>
 
         {restoreInspectBusy && (
@@ -576,11 +620,11 @@ export function HubImportsPanel({
           </form>
         )}
 
-        {/* Pre-Restore Archive Inspector Dry-Run Preview */}
-        {pendingRestoreInspection && (
+        {/* Backup check dry-run preview */}
+        {pendingRestoreInspection && restoreInspection && (
           <div
             role="region"
-            aria-label="Pre-Restore Archive Inspector"
+            aria-label="Backup check"
             className="p-4 rounded-xl bg-[var(--workspace-canvas)] border-2 border-[var(--workspace-sage)] text-xs space-y-3"
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -591,32 +635,32 @@ export function HubImportsPanel({
                     aria-hidden="true"
                   />
                   <span>
-                    Pre-Restore Inspector: {pendingRestoreInspection.inspection.fileName}
+                    Backup check: {restoreInspection.fileName}
                   </span>
                   <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[10px] uppercase">
-                    {pendingRestoreInspection.inspection.sourceFormat}
+                    {restoreInspection.sourceFormat}
                   </span>
-                  {pendingRestoreInspection.inspection.encrypted && (
+                  {restoreInspection.encrypted && (
                     <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] font-mono text-[10px]">
                       Encrypted
                     </span>
                   )}
                 </div>
                 <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                  {pendingRestoreInspection.inspection.workspaceName} · Mode:{' '}
+                  {restoreInspection.workspaceName} ·{' '}
                   <strong className={HUB_CLASS_8}>
                     {pendingRestoreInspection.mode === 'replace'
-                      ? 'Replace Current App Data'
-                      : 'Merge Into Current App Data'}
+                      ? 'Replace all data in this app'
+                      : 'Add to this app'}
                   </strong>
-                  {pendingRestoreInspection.inspection.isPhotosOnly
+                  {restoreInspection.isPhotosOnly
                     ? ' · Photos-Only Archive'
                     : ''}
                 </p>
               </div>
             </div>
 
-            {pendingRestoreInspection.inspection.preBirthDateWarnings.length > 0 && (
+            {restoreInspection.preBirthDateWarnings.length > 0 && (
               <div className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] space-y-1">
                 <div className={HUB_CLASS_6}>
                   Dates before birth in this backup
@@ -626,7 +670,7 @@ export function HubImportsPanel({
                   Check the dates; the rows stay as written.
                 </p>
                 <ul className="list-disc pl-4 space-y-0.5 text-[var(--workspace-ink)]">
-                  {pendingRestoreInspection.inspection.preBirthDateWarnings.map((warning, idx) => (
+                  {restoreInspection.preBirthDateWarnings.map((warning, idx) => (
                     <li key={`${idx}-${warning}`}>{warning}</li>
                   ))}
                 </ul>
@@ -668,64 +712,64 @@ export function HubImportsPanel({
               <div className={STAT_CARD_CLASS}>
                 <div className={HUB_CLASS_3}>Animals</div>
                 <div className={HUB_CLASS_2}>
-                  {pendingRestoreInspection.inspection.animalCount} (
-                  {pendingRestoreInspection.inspection.activeAnimalCount} active /{' '}
-                  {pendingRestoreInspection.inspection.archivedAnimalCount} arch)
+                  {restoreInspection.animalCount} (
+                  {restoreInspection.activeAnimalCount} active /{' '}
+                  {restoreInspection.archivedAnimalCount} archived)
                 </div>
               </div>
               <div className={STAT_CARD_CLASS}>
                 <div className={HUB_CLASS_3}>Photos</div>
                 <div className={HUB_CLASS_2}>
-                  {pendingRestoreInspection.inspection.photoCount} ·{' '}
-                  {formatByteSizePure(pendingRestoreInspection.inspection.photoBytes)}
+                  {restoreInspection.photoCount} ·{' '}
+                  {formatByteSizePure(restoreInspection.photoBytes)}
                 </div>
               </div>
               <div className={STAT_CARD_CLASS}>
                 <div className={HUB_CLASS_3}>Breedings / Tasks</div>
                 <div className={HUB_CLASS_2}>
-                  {pendingRestoreInspection.inspection.breedingCount} /{' '}
-                  {pendingRestoreInspection.inspection.taskCount}
+                  {restoreInspection.breedingCount} /{' '}
+                  {restoreInspection.taskCount}
                 </div>
               </div>
               <div className={STAT_CARD_CLASS}>
                 <div className={HUB_CLASS_3}>Shows</div>
                 <div className={HUB_CLASS_2}>
-                  {pendingRestoreInspection.inspection.showCount > 0
-                    ? pendingRestoreInspection.inspection.showCount
+                  {restoreInspection.showCount > 0
+                    ? restoreInspection.showCount
                     : 'No shows'}
                 </div>
               </div>
               <div className={STAT_CARD_CLASS}>
-                <div className={HUB_CLASS_3}>Integrity Checks</div>
-                <div className={HUB_CLASS_2}>
-                  {pendingRestoreInspection.inspection.duplicateTattooCount} dup ·{' '}
-                  {pendingRestoreInspection.inspection.parentSexMismatchCount} sex ·{' '}
-                  {pendingRestoreInspection.inspection.healthIssueCount} health
+                <div className={HUB_CLASS_3}>Record checks</div>
+                <div className={`${HUB_CLASS_6} tabular-nums`} style={{ letterSpacing: '-0.05em' }}>
+                  <div>{`Duplicate tattoos: ${restoreInspection.duplicateTattooCount}`}</div>
+                  <div>{`Parent sex mismatch: ${restoreInspection.parentSexMismatchCount}`}</div>
+                  <div>{`Health issues: ${restoreInspection.healthIssueCount}`}</div>
                 </div>
               </div>
             </div>
 
-            {(pendingRestoreInspection.inspection.feedBatchCount > 0 ||
-              pendingRestoreInspection.inspection.feedAllocationCount > 0 ||
-              pendingRestoreInspection.inspection.ledgerEntryCount > 0 ||
-              pendingRestoreInspection.inspection.processingLogCount > 0 ||
-              pendingRestoreInspection.inspection.youthProjectBookCount > 0) && (
-              <div className="rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-2.5 text-[11px] font-mono tabular-nums text-[var(--workspace-muted)] flex flex-wrap gap-x-4 gap-y-1">
-                <span>Feed Lots: {pendingRestoreInspection.inspection.feedBatchCount}</span>
-                <span>Feed Logs: {pendingRestoreInspection.inspection.feedAllocationCount}</span>
-                <span>Ledger: {pendingRestoreInspection.inspection.ledgerEntryCount}</span>
-                <span>Processing: {pendingRestoreInspection.inspection.processingLogCount}</span>
-                <span>4-H / FFA: {pendingRestoreInspection.inspection.youthProjectBookCount}</span>
+            {(restoreInspection.feedBatchCount > 0 ||
+              restoreInspection.feedAllocationCount > 0 ||
+              restoreInspection.ledgerEntryCount > 0 ||
+              restoreInspection.processingLogCount > 0 ||
+              restoreInspection.youthProjectBookCount > 0) && (
+              <div className={`${STAT_CARD_CLASS} text-[11px] font-mono tabular-nums text-[var(--workspace-muted)] flex flex-wrap gap-x-4 gap-y-1`}>
+                <span>Feed Lots: {restoreInspection.feedBatchCount}</span>
+                <span>Feed Logs: {restoreInspection.feedAllocationCount}</span>
+                <span>Ledger: {restoreInspection.ledgerEntryCount}</span>
+                <span>Processing: {restoreInspection.processingLogCount}</span>
+                <span>4-H / FFA: {restoreInspection.youthProjectBookCount}</span>
               </div>
             )}
 
-            {pendingRestoreInspection.inspection.speciesBreakdown.length > 0 && (
-              <div className="rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-2.5 space-y-1 text-[11px]">
+            {restoreInspection.speciesBreakdown.length > 0 && (
+              <div className={`${STAT_CARD_CLASS} space-y-1 text-[11px]`}>
                 <div className="font-semibold text-[var(--workspace-muted)]">
-                  Species Breakdown in Archive
+                  Species in this backup file
                 </div>
                 <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono tabular-nums">
-                  {pendingRestoreInspection.inspection.speciesBreakdown.map((sp) => (
+                  {restoreInspection.speciesBreakdown.map((sp) => (
                     <span key={sp.species}>
                       {sp.species}: {countLabel(sp.animalCount, 'animal')},{' '}
                       {countLabel(sp.photoCount, 'photo')} (
@@ -736,35 +780,30 @@ export function HubImportsPanel({
               </div>
             )}
 
-            {pendingRestoreInspection.mode === 'replace' &&
-              pendingRestoreInspection.inspection.replaceImpact && (
+            {pendingRestoreInspection.mode === 'replace' && restoreInspection && replaceImpact && (
                 <div className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] space-y-0.5">
                   <div className={HUB_CLASS_6}>
-                    Replace Impact Summary
+                    What replacing will change
                   </div>
                   <p className={HUB_CLASS_3}>
                     Current workspace (
-                    {countLabel(
-                      pendingRestoreInspection.inspection.replaceImpact.currentAnimalCount,
-                      'animal'
-                    )}: {pendingRestoreInspection.inspection.replaceImpact.currentActiveAnimalCount} active,{' '}
-                    {pendingRestoreInspection.inspection.replaceImpact.currentArchivedAnimalCount} archived)
+                    {countLabel(replaceImpact.currentAnimalCount, 'animal')}:{' '}
+                    {replaceImpact.currentActiveAnimalCount} active,{' '}
+                    {replaceImpact.currentArchivedAnimalCount} archived)
                     &rarr; Incoming (
-                    {countLabel(pendingRestoreInspection.inspection.animalCount, 'animal')}:{' '}
-                    {pendingRestoreInspection.inspection.activeAnimalCount} active,{' '}
-                    {pendingRestoreInspection.inspection.archivedAnimalCount} archived, net{' '}
-                    {pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta >= 0
-                      ? `+${pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta}`
-                      : pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta}
+                    {countLabel(restoreInspection.animalCount, 'animal')}:{' '}
+                    {restoreInspection.activeAnimalCount} active,{' '}
+                    {restoreInspection.archivedAnimalCount} archived,{' '}
+                    {replaceImpact.netAnimalDelta === 0
+                      ? 'same number of animals'
+                      : replaceImpact.netAnimalDelta > 0
+                        ? countLabel(replaceImpact.netAnimalDelta, 'more animal')
+                        : countLabel(-replaceImpact.netAnimalDelta, 'fewer animal')}
                     ).{' '}
-                    {pendingRestoreInspection.inspection.replaceImpact
-                      .currentAnimalsNotInIncoming > 0 && (
+                    {replaceImpact.currentAnimalsNotInIncoming > 0 && (
                       <strong className={HUB_CLASS_8}>
-                        {
-                          pendingRestoreInspection.inspection.replaceImpact
-                            .currentAnimalsNotInIncoming
-                        }{' '}
-                        existing local animal(s) are not in this backup
+                        {replaceImpact.currentAnimalsNotInIncoming}{' '}
+                        existing local animals are not in this backup
                         {droppedPreview.length > 0 && !showAllDroppedAnimals
                           ? `: ${droppedPreview.join(', ')}${
                               droppedRestCount > 0 ? `, and ${droppedRestCount} more` : ''
@@ -773,7 +812,7 @@ export function HubImportsPanel({
                       </strong>
                     )}{' '}
                     {hasWorkspaceDataToProtect(snapshot) &&
-                      'A safety backup of your current workspace is saved first.'}
+                      'A safety backup of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'}
                   </p>
                   {droppedRestCount > 0 && (
                     <button
@@ -795,28 +834,46 @@ export function HubImportsPanel({
                 </div>
               )}
 
-            {pendingRestoreInspection.mode === 'merge' &&
-              pendingRestoreInspection.inspection.mergeImpact && (
+            {pendingRestoreInspection.mode === 'merge' && mergeImpact && (
                 <div className="p-2.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[11px] space-y-0.5">
                   <div className={HUB_CLASS_6}>
-                    Merge Impact Summary
+                    What adding will change
                   </div>
                   <p className={HUB_CLASS_3}>
                     Will add{' '}
                     <strong className={HUB_CLASS_8}>
-                      {pendingRestoreInspection.inspection.mergeImpact.newAnimalsToAdd}
+                      {countLabel(mergeImpact.newAnimalsToAdd, 'new animal')}
                     </strong>{' '}
-                    new animal(s) &amp;{' '}
+                    &amp;{' '}
                     <strong className={HUB_CLASS_8}>
-                      {pendingRestoreInspection.inspection.mergeImpact.newPhotosToAdd}
-                    </strong>{' '}
-                    new photo(s), while matching{' '}
-                    {pendingRestoreInspection.inspection.mergeImpact.existingAnimalsMatched}{' '}
-                    existing animal(s) and{' '}
-                    {pendingRestoreInspection.inspection.mergeImpact.existingPhotosMatched}{' '}
-                    photo(s). A matched record is replaced only when the file copy is newer;
+                      {countLabel(mergeImpact.newPhotosToAdd, 'new photo')}
+                    </strong>
+                    , while matching{' '}
+                    {countLabel(mergeImpact.existingAnimalsMatched, 'existing animal')}{' '}
+                    and{' '}
+                    {countLabel(mergeImpact.existingPhotosMatched, 'photo')}
+                    {matchedPhotoNames.length > 0 && !showAllMatchedPhotos
+                      ? `: ${matchedPhotoPreview.join(', ')}${matchedPhotoRestCount > 0 ? `, and ${matchedPhotoRestCount} more` : ''}`
+                      : ''}. A matched record is replaced only when the file copy is newer;
                     otherwise the copy already here stays.
                   </p>
+                  {matchedPhotoRestCount > 0 && (
+                    <button
+                      type="button"
+                      aria-expanded={showAllMatchedPhotos}
+                      onClick={() => setShowAllMatchedPhotos((shown) => !shown)}
+                      className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold"
+                    >
+                      {showAllMatchedPhotos
+                        ? 'Show fewer names'
+                        : `Show all ${matchedPhotoNames.length} names`}
+                    </button>
+                  )}
+                  {showAllMatchedPhotos && matchedPhotoNames.length > 0 && (
+                    <p className="text-[var(--workspace-muted)] break-words">
+                      {matchedPhotoNames.join(', ')}.
+                    </p>
+                  )}
                 </div>
               )}
 

@@ -15,6 +15,7 @@ import { JUDGE_BID_STATUSES, JUDGE_CONTRACT_STATUSES, JudgeBidStatus, JudgeClubC
 import { DialogShell } from '../DialogShell';
 import type { AssignmentFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
+import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import type { MileageLog } from '../../domain/models';
 
 export interface JudgeAssignmentModalProps {
@@ -28,7 +29,7 @@ export interface JudgeAssignmentModalProps {
   currencyCode: string;
   handleSubmitAssignment: (e: FormEvent<Element>) => Promise<void>;
   setAssignmentForm: Dispatch<SetStateAction<AssignmentFormState>>;
-  submitLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  submitLock: ReturnType<typeof useAsyncSubmitLock>;
   judgeClubs: JudgeClubContact[];
   mileageLogs: MileageLog[];
 }

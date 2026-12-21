@@ -5,13 +5,10 @@
  * PART 1 — FOR HUMANS: Workspace 3: the support panel, the validated manual diagnostic trigger and the sample-data seeding tool.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * One render region of `DevelopmentScreen.tsx`, moved here verbatim by IMP-577: markup, class
- * strings, copy, ordering and formatting are byte-identical to the console they came from. The
- * screen owns the data and the handlers; this module renders the bindings it is given, so the panel
- * keeps its own guard only where it had one. One exception: the manual trigger's level, message and
- * note are local state here, so typing in that form re-renders this panel instead of all four
- * console workspaces, and the screen validates and records the values on submit via
- * `onInjectDiagnosticTrigger`.
+ * Workspace 3, moved out of `DevelopmentScreen.tsx` by IMP-577: the support panel, log viewer,
+ * validated manual diagnostic trigger and sample-data seeding tool, with only the trigger fields
+ * and the seed note kept as local state here; the screen validates and records the trigger on
+ * submit via `onInjectDiagnosticTrigger`.
  */
 
 import { useState } from 'react';

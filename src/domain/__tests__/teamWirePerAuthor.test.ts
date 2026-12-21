@@ -50,10 +50,6 @@ afterEach(() => {
 });
 
 describe('the wire keeps one file per author', () => {
-  it('signs seven short names, casey and dana included, plus the shared chats file', () => {
-    expect(WIRE_AUTHORS).toEqual(['bea', 'bo', 'terry', 'jamie', 'frank', 'casey', 'dana', 'nora', 'chats']);
-  });
-
   it('keeps two authors’ entries intact and regenerates one index that holds both', () => {
     const root = makeWire();
     appendWireEntry({

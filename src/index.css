@@ -147,14 +147,6 @@ body {
   overscroll-behavior-y: contain;
 }
 
-.font-display {
-  font-family: var(--font-display);
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
 /*
  * Square icon-only buttons in the top header: the Admin button beside Settings and the
  * keyboard-shortcuts help button. One shared rule keeps their outline, radius, size and hover
@@ -166,6 +158,9 @@ body {
 .header-icon-button {
   width: 2.75rem;
   height: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--workspace-border);
   border-radius: 0.75rem;
   transition-property: color, background-color, border-color, outline-color, text-decoration-color,
@@ -184,13 +179,6 @@ body {
 .header-admin-button {
   display: grid;
   place-items: center;
-  flex-shrink: 0;
-}
-
-.header-icon-button {
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
 }
 
 .header-admin-button:not(:hover),
@@ -347,20 +335,6 @@ body:has([data-g]) [aria-label='Settings'] {
 }
 
 @layer utilities {
-  /*
-   * A row that scrolls sideways on purpose (the herd filter chips) should not paint the platform's
-   * scrollbar: on a phone that is a grey bar across the middle of a card, and on desktop Chromium it
-   * is a permanent stray strip even when nothing is scrolled. Scrollability itself is kept.
-   */
-  .scrollbar-hidden {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-
-  .scrollbar-hidden::-webkit-scrollbar {
-    display: none;
-  }
-
   /*
    * A region that scrolls inside a card keeps its scrollbar, but painted in the workspace colors.
    * Left to the platform, Chromium paints a light strip with arrow buttons on a dark card, which
@@ -543,24 +517,12 @@ body:has([data-g]) [aria-label='Settings'] {
     max-height: calc(var(--kb-sheet-cap) - min(var(--kb-inset, 0px), 45dvh));
   }
 
-  .kb-sheet-70 {
-    --kb-sheet-cap: 70dvh;
-  }
-
-  .kb-sheet-76 {
-    --kb-sheet-cap: 76dvh;
-  }
-
   .kb-sheet-85vh {
     --kb-sheet-cap: 85vh;
   }
 
   .kb-sheet-88 {
     --kb-sheet-cap: 88dvh;
-  }
-
-  .kb-sheet-88vh {
-    --kb-sheet-cap: 88vh;
   }
 
   .kb-sheet-90vh {
@@ -573,11 +535,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .kb-sheet-92vh {
     --kb-sheet-cap: 92vh;
-  }
-
-  /* Panels that asked for a fixed height rather than a cap (`h-[92dvh] max-h-full`). */
-  .kb-h-88vh {
-    height: calc(88vh - min(var(--kb-inset, 0px), 45dvh));
   }
 
   .kb-h-92 {
@@ -632,7 +589,6 @@ body:has([data-g]) [aria-label='Settings'] {
     max-height: 100%;
   }
 
-  html[data-kb-open='true'] .kb-overlay .kb-h-88vh,
   html[data-kb-open='true'] .kb-overlay .kb-h-92 {
     height: 100%;
     max-height: 100%;
@@ -673,7 +629,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   /* Give flexible text columns inside wrapping rows a minimum threshold before buttons crowd/overflow */
   .flex-wrap > div.flex-1.min-w-0 {
-    flex-basis: 15rem;
     flex-basis: min(100%, 15rem);
   }
 
@@ -687,17 +642,8 @@ body:has([data-g]) [aria-label='Settings'] {
 
 /* Legacy viewport-unit fallbacks for Chrome 68-107, Safari 12-15.3, Firefox 63-100 without dvh support */
 @supports not (height: 1dvh) {
-  .h-\[92dvh\] {
-    height: 92vh;
-  }
   .h-\[56dvh\] {
     height: 56vh;
-  }
-  .max-h-\[92dvh\] {
-    max-height: 92vh;
-  }
-  .max-h-\[88dvh\] {
-    max-height: 88vh;
   }
   .max-h-\[76dvh\] {
     max-height: 76vh;
@@ -707,14 +653,7 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   /* Keyboard-aware sheets and overlays, same caps in viewport-height units. */
-  .kb-sheet-70 {
-    max-height: calc(70vh - min(var(--kb-inset, 0px), 45vh));
-  }
-  .kb-sheet-76 {
-    max-height: calc(76vh - min(var(--kb-inset, 0px), 45vh));
-  }
-  .kb-sheet-88,
-  .kb-sheet-88vh {
+  .kb-sheet-88 {
     max-height: calc(88vh - min(var(--kb-inset, 0px), 45vh));
   }
   .kb-sheet-90vh {
@@ -723,9 +662,6 @@ body:has([data-g]) [aria-label='Settings'] {
   .kb-sheet-92,
   .kb-sheet-92vh {
     max-height: calc(92vh - min(var(--kb-inset, 0px), 45vh));
-  }
-  .kb-h-88vh {
-    height: calc(88vh - min(var(--kb-inset, 0px), 45vh));
   }
   .kb-h-92 {
     height: calc(92vh - min(var(--kb-inset, 0px), 45vh));
@@ -757,7 +693,16 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
-@media (max-width: 24rem) {
+/* Reports list rows at high zoom: long words wrap only when they do not fit. */
+.rpt-w {
+  overflow-wrap: anywhere;
+}
+
+/* Pedigree stacked tree at high zoom (browser zoom shrinks a 390 px phone to 195 px and 98 px).
+   One readable column per generation; ancestor names and IDs wrap instead of being clipped, and
+   every card button keeps a 44 x 44 px target. The 390 px 100% tree keeps its two-column grid.
+   The same rules cover the 200% and 400% zoom geometry (640x512 and 320x512 CSS). */
+@media (max-width: 40rem) and (max-height: 33rem), (max-width: 24rem) {
   .aad-p .aad-h,
   .aad-p .aad-b,
   .aad-p .aad-foot {
@@ -778,51 +723,7 @@ body:has([data-g]) [aria-label='Settings'] {
     flex-wrap: wrap;
     gap: 0.5rem;
   }
-}
 
-@media (max-width: 12rem) {
-  /* The title keeps inline flex: 1 so the 390 px header stays on one row; at 400% zoom it stacks. */
-  .aad-t {
-    flex: 0 0 100% !important;
-  }
-
-  .aad-p label {
-    max-width: 100%;
-    flex-wrap: wrap;
-    overflow-wrap: anywhere;
-  }
-
-  .aad-p summary {
-    padding-inline: 0.5rem;
-    overflow-wrap: anywhere;
-  }
-
-  .aad-p button {
-    max-width: 100%;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    flex-wrap: wrap;
-    padding-inline: 0.35rem;
-  }
-
-  .aad-act {
-    width: 100%;
-  }
-
-  .aad-act > button {
-    flex: 1 1 100%;
-  }
-}
-
-/* Reports list rows at high zoom: long words wrap only when they do not fit. */
-.rpt-w {
-  overflow-wrap: anywhere;
-}
-
-/* Pedigree stacked tree at high zoom (browser zoom shrinks a 390 px phone to 195 px and 98 px).
-   One readable column per generation; ancestor names and IDs wrap instead of being clipped, and
-   every card button keeps a 44 x 44 px target. The 390 px 100% tree keeps its two-column grid. */
-@media (max-width: 24rem) {
   .shw {
     padding: 6px;
   }
@@ -875,9 +776,195 @@ body:has([data-g]) [aria-label='Settings'] {
   .safe-area-content {
     padding-bottom: 0;
   }
+
+  .ass {
+    padding: 0.25rem;
+  }
+
+  .ass > div {
+    flex-wrap: wrap;
+  }
+
+  .ass select {
+    flex: 1 1 100%;
+    padding: 0;
+    min-height: 44px;
+  }
+
+  .rpt-f > * {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .rpt-b {
+    flex-wrap: wrap;
+    padding: 0.5rem;
+  }
+
+  .rpt-k {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+    padding-inline: 0.25rem;
+  }
+
+  .rpt-p,
+  .rpt-c {
+    padding: 0.5rem;
+  }
+
+  .rpt-x > button {
+    flex: 1 1 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding-inline: 0.35rem;
+  }
+
+  .rpt-g {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .rpt-g select {
+    flex: 1 1 100%;
+  }
+
+  .rpt-s input {
+    padding-left: 1.5rem;
+    padding-right: 0.25rem;
+  }
+
+  .aad-p .aad-h {
+    flex-wrap: wrap;
+  }
+
+  .shw-rc {
+    padding: 0.5rem;
+  }
+
+  .shw-r3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Print preview and certificate lightbox: keep tap targets at 44 px and let the panels scroll at high zoom. */
+  .print-preview-panel button,
+  .print-preview-panel label,
+  .print-preview-panel a {
+    min-height: 44px;
+  }
+
+  .print-preview-panel > * {
+    flex: none;
+  }
+
+  .pp-tb h2 {
+    flex: 1 1 100%;
+    font-size: 10px;
+  }
+
+  .pp-tb label > span {
+    flex: 1 1 100%;
+  }
+
+  .cert-lb .text-sm {
+    font-size: 10px;
+  }
+
+  .print-preview-panel label {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .cert-lb > div {
+    margin: auto 0;
+  }
+
+  /* High-zoom global reflow: keep every control inside the viewport and let its text wrap. */
+  input,
+  select,
+  textarea,
+  button,
+  .aad-p input,
+  .aad-p select,
+  .aad-p textarea {
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 11px;
+  }
+
+  button,
+  a,
+  .truncate {
+    white-space: normal;
+    overflow: visible;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .rpt-p p {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* 200% and 400% zoom: one-column form grids keep each value readable. */
+  [class*='col'] {
+    grid-template-columns: 1fr;
+    grid-column: 1;
+  }
+
+  .sm\:w-56 {
+    flex: 100%;
+  }
 }
 
 @media (max-width: 12rem) {
+  /* High-zoom tap targets: keep every interactive control at least 44 px tall. */
+  input,
+  select,
+  textarea,
+  button {
+    min-height: 44px;
+  }
+
+  /* The title keeps inline flex: 1 so the 390 px header stays on one row; at 400% zoom it stacks. */
+  .aad-t {
+    flex: 0 0 100% !important;
+  }
+
+  .aad-p .aad-h h3,
+  .aad-p .aad-h p {
+    overflow-wrap: anywhere;
+  }
+
+  .aad-p label {
+    max-width: 100%;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .aad-p summary {
+    padding-inline: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .aad-p button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    flex-wrap: wrap;
+    padding-inline: 0.35rem;
+  }
+
+  .aad-act {
+    width: 100%;
+  }
+
+  .aad-act > button {
+    flex: 1 1 100%;
+  }
+
   .ped-t,
   .ped-t .ped-card {
     padding: 0.25rem;
@@ -907,6 +994,26 @@ body:has([data-g]) [aria-label='Settings'] {
   nav.safe-area-nav > button {
     flex-basis: 50%;
     font-size: 8px;
+  }
+
+  .ass select {
+    font-size: 10px;
+    min-height: 44px;
+  }
+
+  .pbtn,
+  .ped-k,
+  .shw-e {
+    overflow-wrap: anywhere;
+    padding: 0;
+  }
+
+  .pbtn {
+    flex-wrap: wrap;
+  }
+
+  .shw-e {
+    display: block;
   }
 }
 

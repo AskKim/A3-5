@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The pedigree explorer: browse three to eight generations of ancestry for one species.
+ * PART 1 — FOR HUMANS: The subject picker, generation depth, zoom, photo, flag and dimming controls, the population-conflict alert, the retained soft warning and the ARBA readiness banner.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Interactive 3- to 8-Generation Pedigree Tree Explorer (`Pedigree`).
@@ -22,7 +22,6 @@ import {
   Share2,
   ShieldAlert,
 } from 'lucide-react';
-import { ComponentProps } from 'react';
 
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
@@ -42,7 +41,6 @@ import {
   getPedigreeCompletenessSummary,
 } from '../../domain/pedigreeCalculator';
 
-import { lazyNamedRoute } from '../../utils/lazyRoute';
 
 import { AlleleProvenanceLegend } from './../ColoredGenotypeDisplay';
 import { BackControl } from '../BackControl';
@@ -50,9 +48,6 @@ import { ColorGeneticsNotice } from './../ColorGeneticsNotice';
 
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 
-const FounderAndHeritabilityPanel = lazyNamedRoute<
-  ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
->(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
 import type { PedigreeScreenModel } from './pedigreeTypes';
 import {
   MAX_DRAWN_PEDIGREE_GENERATIONS,
@@ -143,7 +138,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                 id="pedigree-subject-select"
                 value={subject.id}
                 onChange={(e) => handleSelectRootFromDropdown(e.target.value)}
-                className="w-full sm:w-auto max-w-full min-w-0 min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
+                className="w-full sm:w-auto max-w-full min-w-0 min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
               >
                 {activeAnimals.length > 0 && (
                   <optgroup label="Active Herd">{activeAnimals.map(renderSubjectOption)}</optgroup>
@@ -154,6 +149,10 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                   </optgroup>
                 )}
               </select>
+              {/* At phone width the 16px native select cannot fit a long label plus the arrow; repeat the full label as wrapping text. */}
+              <p className="sm:hidden mt-1 text-xs text-[var(--workspace-muted)] break-words whitespace-normal">
+                {subject.name} ({subject.tattoo || 'No ID'}) — {formatSexForSpecies(subject.sex, speciesProfile)}
+              </p>
             </div>
 
             <div className="space-y-1">
@@ -265,7 +264,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
               disabled={printHydrating}
               aria-busy={printHydrating}
               onClick={() => void handleOpenPrintModal('formal_certificate')}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-65"
+              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-65 pbtn"
             >
               <FileText className="w-3.5 h-3.5" aria-hidden="true" />
               {printHydrating ? 'Loading Ancestors...' : 'Export .HTM / Print PDF'}
@@ -286,7 +285,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
               type="button"
               onClick={handleOpenBlankTemplateModal}
               title="Generate a clean blank write-in pedigree template for printing or .HTM / PDF export"
-              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap pbtn"
             >
               <Printer className="w-3.5 h-3.5" aria-hidden="true" />
               Blank Template

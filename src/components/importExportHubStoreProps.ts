@@ -36,6 +36,7 @@ export type ImportExportHubStore = Pick<
   | 'deleteColdStoreBundle'
   | 'deleteRollingIdbBackupByKey'
   | 'deleteTask'
+  | 'deleteTasks'
   | 'deviceId'
   | 'downloadColdStoreBundle'
   | 'downloadOpfsVaultBackupByKey'
@@ -116,5 +117,6 @@ export function buildImportExportHubStoreProps(
     saveCalendarAnimal: store.saveAnimal,
     writeCalendarBreeding: store.logBreedingWithCascade,
     deleteCalendarTask: store.deleteTask,
+    deleteCalendarTasks: store.deleteTasks,
   };
 }

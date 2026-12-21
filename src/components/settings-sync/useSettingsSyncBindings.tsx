@@ -24,7 +24,7 @@
  * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
  * 4. Calendar Integration & Task Alarms (Destination modes, Google calendar, Automated dispatch, Alarms)
  * 5. Device Storage, Photos & Memory (Storage meter, Compression presets, OPFS auto-offload, Device tier)
- * 6. Backup, Sync, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
+ * 6. Backup, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
  */
 
 import {
@@ -78,6 +78,8 @@ import {
 } from '../../domain/calendarImportSettings';
 import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
 import {
+  MANUAL_OFFLINE_LINK_MESSAGE,
+  useConnectivityStatus,
   usePWAInstall,
 } from '../../app/ports/storageProtection';
 
@@ -466,9 +468,11 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const [showInternalAboutModal, setShowInternalAboutModal] = useState(false);
   const [showPromptsModal, setShowPromptsModal] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [externalLinkNotice, setExternalLinkNotice] = useState<string | null>(null);
   const saveNoticeTimerRef = useRef<number | null>(null);
 
   const platformBridge = usePlatformBridge();
+  const isOnline = useConnectivityStatus().isEffectivelyOnline;
   const { canPromptInstall, isInstalled, isIos, promptInstall } = usePWAInstall();
   const smartInstallEnv = useMemo(
     () =>
@@ -776,6 +780,11 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const totalVaultCount = opfsVaultBackups.length + rollingBackups.length;
 
   const openAndroidReleases = () => {
+    if (!isOnline) {
+      setExternalLinkNotice(MANUAL_OFFLINE_LINK_MESSAGE);
+      return;
+    }
+    setExternalLinkNotice(null);
     if (!platformBridge.openExternalUrl?.(ANDROID_APK_RELEASES_URL) && typeof window !== 'undefined') {
       window.open(ANDROID_APK_RELEASES_URL, '_blank', 'noopener,noreferrer');
     }
@@ -901,6 +910,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setGoogleEventsBusy,
     googleEventsError,
     setGoogleEventsError,
+    externalLinkNotice,
     googleCalendarNotice,
     downloadGoogleCalendarIcs,
     importGoogleCalendarEvents,

@@ -9,6 +9,7 @@
  * bench auto-advance queue actually run.
  */
 
+import fs from 'node:fs';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -101,6 +102,111 @@ describe('ReportsScreen', () => {
           expect(title?.className).not.toContain('truncate');
           expect(description?.className).not.toContain('truncate');
         }
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+
+  it.each([195, 98])(
+    'stacks the report filter selects and date inputs inside the %i px viewport (high zoom)',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        render(
+          <div style={{ width: `${width}px` }}>
+            <ReportsScreen
+              snapshot={snapshot}
+              activeSpeciesName={speciesName}
+              speciesProfiles={snapshot.speciesProfiles}
+            />
+          </div>
+        );
+
+        const strip = screen.getByLabelText('Sex & Age Filter').closest('.rpt-f');
+        expect(strip).not.toBeNull();
+        expect(strip?.querySelector('#report-audience-filter')).not.toBeNull();
+        expect(strip?.querySelector('#report-category-filter')).not.toBeNull();
+        expect(strip?.querySelector('#report-date-from')).not.toBeNull();
+        expect(strip?.querySelector('#report-date-to')).not.toBeNull();
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.rpt-f > \*\s*\{[^}]*flex:\s*1 1 100%/);
+        expect(css).toMatch(/\.rpt-f > \*\s*\{[^}]*min-width:\s*0/);
+        expect(css).toMatch(/\.rpt-f > \*\s*\{[^}]*flex:\s*1 1 100%/);
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+
+  it.each([195, 98])(
+    'wraps the mobile report preview controls at %i px (high zoom)',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        render(
+          <div style={{ width: `${width}px` }}>
+            <ReportsScreen
+              snapshot={snapshot}
+              activeSpeciesName={speciesName}
+              speciesProfiles={snapshot.speciesProfiles}
+            />
+          </div>
+        );
+        fireEvent.click(screen.getAllByText('Rabbit Roster Report')[0]);
+
+        const back = screen.getByRole('button', { name: `All ${speciesName} Reports` });
+        expect(back.className).toContain('rpt-k');
+        expect(back.className).not.toContain('whitespace-nowrap');
+        const preview = screen.getByRole('region', { name: /Preview$/ });
+        expect(preview.querySelector('.rpt-b')).not.toBeNull();
+        expect(preview.querySelector('.rpt-p')).not.toBeNull();
+        expect(preview.querySelector('.rpt-x')).not.toBeNull();
+        expect(preview.querySelector('.rpt-c')).not.toBeNull();
+        expect(preview.querySelector('.rpt-s')).not.toBeNull();
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.rpt-b\s*\{[^}]*flex-wrap:\s*wrap/);
+        expect(css).toMatch(/\.rpt-k\s*\{[^}]*overflow-wrap:\s*anywhere/);
+        expect(css).toMatch(/\.rpt-x > button\s*\{[^}]*flex:\s*1 1 100%/);
+        expect(css).toMatch(/\.rpt-s input\s*\{[^}]*padding-left:/);
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+
+  it.each([195, 98])(
+    'stacks the breed-with focus row inside the report preview at %i px (high zoom)',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        render(
+          <div style={{ width: `${width}px` }}>
+            <ReportsScreen
+              snapshot={snapshot}
+              activeSpeciesName={speciesName}
+              speciesProfiles={snapshot.speciesProfiles}
+            />
+          </div>
+        );
+        fireEvent.click(screen.getAllByText('Breed With Compatibility Report')[0]);
+
+        const select = document.querySelector('#breed-with-subject') as HTMLSelectElement | null;
+        expect(select).not.toBeNull();
+        const row = select?.closest('.rpt-g');
+        expect(row).not.toBeNull();
+        const label = row?.querySelector('label');
+        expect(label?.className).not.toContain('whitespace-nowrap');
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.rpt-g\s*\{[^}]*flex-wrap:\s*wrap/);
+        expect(css).toMatch(/\.rpt-g\s*\{[^}]*min-width:\s*0/);
+        expect(css).toMatch(/\.rpt-g select\s*\{[^}]*flex:\s*1 1 100%/);
       } finally {
         Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
       }

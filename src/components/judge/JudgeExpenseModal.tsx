@@ -15,6 +15,7 @@ import { JUDGE_EXPENSE_CATEGORIES, JudgeAssignment, JudgeExpenseCategory } from 
 import { DialogShell } from '../DialogShell';
 import type { ExpenseFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
+import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 
 export interface JudgeExpenseModalProps {
   baseId: string;
@@ -26,7 +27,7 @@ export interface JudgeExpenseModalProps {
   expenseModalOpen: boolean;
   handleSubmitExpense: (e: FormEvent<Element>) => Promise<void>;
   setExpenseForm: Dispatch<SetStateAction<ExpenseFormState>>;
-  submitLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  submitLock: ReturnType<typeof useAsyncSubmitLock>;
   judgeAssignments: JudgeAssignment[];
 }
 

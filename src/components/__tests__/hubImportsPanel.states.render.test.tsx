@@ -54,7 +54,7 @@ vi.mock('../ExternalImporterPanel', () => ({
         type="button"
         onClick={() =>
           onImportCommitted({
-            platformName: 'Spreadsheet & JSON Pedigree Importer',
+            platformName: 'Spreadsheet or backup file',
             animalCount: 5,
             weightCount: 2,
             recordCount: 1,
@@ -124,7 +124,7 @@ const envelope: EncryptedPayloadEnvelope = {
 function emptyPreview(): PlatformImportPreview {
   return {
     platformId: 'universal-pedigree',
-    platformName: 'Spreadsheet & JSON Pedigree Importer',
+    platformName: 'Spreadsheet or backup file',
     archiveNames: ['scanned.pdf'],
     diagnostics: [],
     stagedPhotos: [],
@@ -219,7 +219,7 @@ describe('HubImportsPanel states', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Merge \(\.JSON \/ \.ZIP\)/ }));
     fireEvent.click(screen.getByRole('button', { name: /Restore \/ Replace/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Load \.SQLITE File/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Replace Workspace \(\.SQLITE\)/ }));
     fireEvent.click(screen.getByRole('button', { name: /Import Herd/ }));
 
     const inputs = Array.from(document.querySelectorAll('input[type="file"]')) as HTMLInputElement[];
@@ -269,7 +269,7 @@ describe('HubImportsPanel states', () => {
     render(<HubImportsPanel {...props} />);
     const reason = document.getElementById('hub-test-import-sqlite-reason');
     expect(reason?.textContent).toMatch(/SQLITE.*disabled in/i);
-    const sqliteButton = screen.getByRole('button', { name: /Load \.SQLITE File/ });
+    const sqliteButton = screen.getByRole('button', { name: /Replace Workspace \(\.SQLITE\)/ });
     expect(sqliteButton.getAttribute('aria-describedby')).toBe('hub-test-import-sqlite-reason');
     expect((sqliteButton as HTMLButtonElement).disabled).toBe(true);
     expect(props.handleSqliteUpload).not.toHaveBeenCalled();
@@ -320,7 +320,7 @@ describe('HubImportsPanel states', () => {
         })}
       />
     );
-    const region = screen.getByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = screen.getByRole('region', { name: /Backup check/i });
     expect(region.textContent).toMatch(/Encrypted/);
     expect(region.textContent).toMatch(/Feed Lots: 4/);
     expect(region.textContent).toMatch(/Feed Logs: 7/);
@@ -367,7 +367,7 @@ describe('HubImportsPanel states', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Finish external import' }));
     const status = screen.getByRole('status');
     expect(status.textContent).toBe(
-      'Import worked: 5 animals, 2 weights and 1 record added from Spreadsheet & JSON Pedigree Importer.'
+      'Import worked: 5 animals, 2 weights and 1 record added from Spreadsheet or backup file.'
     );
   });
 });

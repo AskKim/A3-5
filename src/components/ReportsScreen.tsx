@@ -377,7 +377,7 @@ export function ReportsScreen({
 
         {/* Global Audience, Category & Date Range Filter Strip */}
         {selectedSpeciesProfile && (
-          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-3 flex flex-wrap items-end gap-2.5">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-3 flex flex-wrap items-end gap-2.5 rpt-f">
             <div className="flex-1 min-w-[180px]">
               <label
                 htmlFor="report-audience-filter"
@@ -614,11 +614,11 @@ export function ReportsScreen({
             } bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden min-w-0`}
           >
             {/* Mobile Back-to-Catalog Bar */}
-            <div className="lg:hidden px-3.5 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/70 flex items-center justify-between gap-2">
+            <div className="rpt-b lg:hidden px-3.5 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/70 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => setMobileView('catalog')}
-                className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="rpt-k min-h-[36px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium inline-flex items-center gap-1.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 All {selectedSpeciesProfile.name} Reports
@@ -629,7 +629,7 @@ export function ReportsScreen({
             </div>
 
             {/* Active Report Header + Export Controls */}
-            <div className="p-4 border-b border-[var(--workspace-border)] flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+            <div className="rpt-p p-4 border-b border-[var(--workspace-border)] flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
               <div className="min-w-0 space-y-1">
                 <div className="text-[11px] text-[var(--workspace-muted)]">
                   <span>{activeReport.speciesName} Only</span>
@@ -654,7 +654,7 @@ export function ReportsScreen({
                 <p className="text-xs text-[var(--workspace-muted)]">{activeReport.description}</p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 max-w-full">
+              <div className="rpt-x flex flex-wrap items-center gap-2 max-w-full">
                 <button
                   type="button"
                   onClick={handleDownloadCsv}
@@ -702,12 +702,12 @@ export function ReportsScreen({
 
             {/* Report-Specific Controls (Breed With Subject Focus + In-Table Search) */}
             {(activeReport.reportId === 'breed-with-report' || activeReport.rows.length > 0) && (
-              <div className="px-4 py-2.5 border-b border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2.5">
+              <div className="rpt-c px-4 py-2.5 border-b border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2.5">
                 {activeReport.reportId === 'breed-with-report' ? (
-                  <div className="flex items-center gap-2 min-w-[220px] flex-1 max-w-sm">
+                  <div className="rpt-g flex items-center gap-2 min-w-[220px] flex-1 max-w-sm">
                     <label
                       htmlFor="breed-with-subject"
-                      className="text-xs text-[var(--workspace-muted)] whitespace-nowrap"
+                      className="text-xs text-[var(--workspace-muted)]"
                     >
                       Focus Animal:
                     </label>
@@ -739,7 +739,7 @@ export function ReportsScreen({
                 )}
 
                 {activeReport.rows.length > 0 && (
-                  <div className="relative w-full sm:w-64">
+                  <div className="rpt-s relative w-full sm:w-64">
                     <Search
                       className="w-3.5 h-3.5 text-[var(--workspace-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
                       aria-hidden="true"

@@ -8,11 +8,11 @@
  * Extracted from `src/domain/syncAndExports.ts` (pure TypeScript, zero browser DOM dependencies).
  */
 
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
-import { formatCompactCarrierDisclosure } from './carrierGenetics';
-import { formatGenotypeArray } from './geneticsEngine';
+import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
+import { buildPedigreeSubjectGenetics } from './carrierGenetics';
+import { renderPedigreeAncestorCell } from './pedigreeAncestorCell';
 import {
-  escapeSafeHtml,
+  escapeSafeHtml as escapeHtml,
   sanitizeSafeRasterImageDataUrl,
   slugifySegment,
 } from './inputSanitization';
@@ -67,14 +67,10 @@ import {
   summarizeAnimalWoolHarvests,
 } from './woolFiber';
 
-function escapeHtml(raw: string): string {
-  return escapeSafeHtml(raw);
-}
-
 /** Paper orientation for a printed pedigree. */
 export type PedigreePrintOrientation = 'landscape' | 'portrait';
 
-/** Options for an Evans-style HTML pedigree print. */
+/** Options for a formal HTML pedigree print. */
 export interface PedigreePrintOptions {
   /** Page orientation for 8.5" x 11" printing & PDF export (default: 'landscape'). */
   orientation?: PedigreePrintOrientation;
@@ -107,6 +103,32 @@ export interface PedigreePrintOptions {
   woolModuleVisible?: boolean;
   /** Optional map of ancestor animalId -> portrait data URL used by `family_portrait` layout. */
   ancestorPhotosByAnimalId?: Record<string, string>;
+}
+
+/**
+ * Builds the effective print options for a pedigree preview, merging the base options with the
+ * resolved shows, care logs, wool harvests and portrait photos. Shared by the herd overlays and
+ * the link-parent dialog so both previews use one shape.
+ */
+export function buildEffectivePedigreePrintOptions(
+  pedigreePrintOptions: PedigreePrintOptions,
+  shows: ShowEvent[],
+  careLogs: CareLog[],
+  woolHarvests: WoolHarvest[],
+  woolModuleVisible: boolean,
+  familyPortraitPhotosByAnimalId: Record<string, string>
+): PedigreePrintOptions {
+  return {
+    ...pedigreePrintOptions,
+    shows,
+    careLogs,
+    woolHarvests: woolModuleVisible ? woolHarvests : [],
+    woolModuleVisible,
+    ancestorPhotosByAnimalId:
+      pedigreePrintOptions.layoutPreset === 'family_portrait'
+        ? familyPortraitPhotosByAnimalId
+        : undefined,
+  };
 }
 
 /**
@@ -214,85 +236,6 @@ export function generateFormalPedigreeHtml(
     theme.colorPreset !== 'classic_sage' && !theme.isMonochrome;
 
   let anyAncestorGeno = false;
-  const renderAncestorCell = (gen: number, idx: number, rowspan: number): string => {
-    const slot = slotMap.get(`${gen}:${idx}`);
-    const a = slot?.animal;
-    const roleTag = idx % 2 === 0 ? sp.maleLabel : sp.femaleLabel;
-    const isTinyLeaf = ultraCompactMode && rowspan <= 2;
-    if (!a) {
-      return `<td rowspan="${rowspan}" class="cell empty${isTinyLeaf ? ' leaf' : ''}">
-        <div class="role">${escapeHtml(roleTag)} &mdash; Unknown</div>
-      </td>`;
-    }
-    const geno = showGenotypes ? a.genotypeRaw || formatGenotypeArray(a.genotype) : '';
-    if (showGenotypes && !compactMode && geno) {
-      anyAncestorGeno = true;
-    }
-    const fullCarrierText = formatCompactCarrierDisclosure(a, {
-      herdById,
-      includeCleared: true,
-    });
-    const carrierText = isTinyLeaf
-      ? ''
-      : formatCompactCarrierDisclosure(a, {
-          herdById,
-          includeCleared: true,
-          ultraCompact: compactMode,
-          maxItemsPerGroup: compactMode ? 2 : 4,
-        });
-    const metaParts = [
-      a.tattoo ? `ID: ${escapeHtml(a.tattoo)}` : '',
-      !compactMode && a.variety ? escapeHtml(a.variety) : '',
-      showWeights && !compactMode && a.weightGrams > 0
-        ? escapeHtml(formatPedigreeWeight(a.weightGrams, effectiveWeightUnit, arbaLbsOzDotNotation))
-        : '',
-    ].filter(Boolean);
-
-    const ancShowSummary =
-      (printOptions?.shows?.length || 0) > 0 || (printOptions?.careLogs?.length || 0) > 0
-        ? computeAnimalShowSummary(a, printOptions?.shows ?? [], printOptions?.careLogs ?? [])
-        : null;
-    const ancLegs = ancShowSummary ? ancShowSummary.effectiveLegs : a.legsCount;
-    const regParts = [
-      a.registrationNumber ? `Reg: ${escapeHtml(a.registrationNumber)}` : '',
-      formatGrandChampionNumber(a.grandChampionNumber)
-        ? escapeHtml(formatGrandChampionNumber(a.grandChampionNumber))
-        : '',
-      ancLegs > 0 ? escapeHtml(formatLegCount(ancLegs)) : '',
-      ancShowSummary?.awardsSummaryText ? escapeHtml(ancShowSummary.awardsSummaryText) : '',
-    ].filter(Boolean);
-
-    const ancWool = woolSummaryByAnimalId.get(a.id);
-    const ancWoolText =
-      ancWool && (ancWool.harvestCount > 0 || ancWool.highestIagarbScore)
-        ? formatWoolWeightSummary(ancWool, { compact: true })
-        : '';
-
-    const ancSafePhoto =
-      isFamilyPortrait && !compactMode && gen <= 2
-        ? sanitizeSafeRasterImageDataUrl(printOptions?.ancestorPhotosByAnimalId?.[a.id])
-        : '';
-
-    if (isTinyLeaf) {
-      return `<td rowspan="${rowspan}" class="cell leaf ${idx % 2 === 0 ? 'sire' : 'dam'}">
-      <div class="name">${escapeHtml(a.name)}${a.tattoo ? ` <span class="meta">(${escapeHtml(a.tattoo)})</span>` : ''}</div>
-    </td>`;
-    }
-
-    return `<td rowspan="${rowspan}" class="cell ${idx % 2 === 0 ? 'sire' : 'dam'}">
-      ${ancSafePhoto ? `<div class="anc-photo-row"><img class="anc-photo" src="${ancSafePhoto}" alt="${escapeHtml(a.name)}" /><div>` : ''}
-      <div class="meta">${idx % 2 === 0 ? 'Sire' : 'Dam'}</div>
-      <div class="name">${escapeHtml(a.name)}</div>
-      ${metaParts.length ? `<div class="meta">${metaParts.join(' &middot; ')}</div>` : ''}
-      ${!compactMode && a.birthDateIso ? `<div class="meta">DOB: ${escapeHtml(formatReadableDate(a.birthDateIso))}</div>` : ''}
-      ${!compactMode && regParts.length ? `<div class="meta">${regParts.join(' &middot; ')}</div>` : ''}
-      ${!compactMode && ancWoolText ? `<div class="wool-line">${escapeHtml(ancWoolText)}</div>` : ''}
-      ${showGenotypes && !compactMode && geno ? `<div class="geno">${escapeHtml(geno)}</div>` : ''}
-      ${carrierText ? `<div class="carrier" title="${escapeHtml(fullCarrierText)}">${escapeHtml(carrierText)}</div>` : ''}
-      ${ancSafePhoto ? `</div></div>` : ''}
-    </td>`;
-  };
-
   const renderSheetTable = (sheet: PedigreeSheetPlan): { headers: string[]; rows: string[] } => {
     const displayGenStart = sheet.rootGen + 1;
     const displayColCount = depth - sheet.rootGen;
@@ -317,7 +260,28 @@ export function generateFormalPedigreeHtml(
           const relDepth = g - sheet.rootGen;
           const localIdx = Math.floor(r / span);
           const globalIdx = (sheet.rootSlotIdx << relDepth) + localIdx;
-          cells.push(renderAncestorCell(g, globalIdx, span));
+          const cell = renderPedigreeAncestorCell({
+            style: 'formal',
+            gen: g,
+            idx: globalIdx,
+            rowspan: span,
+            slotMap,
+            sp,
+            compactMode,
+            showGenotypes,
+            showWeights,
+            effectiveWeightUnit,
+            arbaLbsOzDotNotation,
+            herdById,
+            ultraCompactMode,
+            isFamilyPortrait,
+            shows: printOptions?.shows,
+            careLogs: printOptions?.careLogs,
+            ancestorPhotosByAnimalId: printOptions?.ancestorPhotosByAnimalId,
+            woolSummaryByAnimalId,
+          });
+          if (cell.showsGenotype) anyAncestorGeno = true;
+          cells.push(cell.html);
         }
       }
       rows.push(`<tr>${cells.join('')}</tr>`);
@@ -325,14 +289,11 @@ export function generateFormalPedigreeHtml(
     return { headers, rows };
   };
 
-  const subjectGeno = showGenotypes
-    ? subject.genotypeRaw || formatGenotypeArray(subject.genotype)
-    : '';
-  const subjectCarriers = formatCompactCarrierDisclosure(subject, {
+  const { genotype: subjectGeno, carriers: subjectCarriers } = buildPedigreeSubjectGenetics(
+    subject,
     herdById,
-    includeLineage: true,
-    includeCleared: true,
-  });
+    showGenotypes
+  );
   const safePhoto = sanitizeSafeRasterImageDataUrl(primaryPhotoDataUrl);
 
   const familyPortraitStripHtml = (() => {
@@ -628,11 +589,12 @@ ${woolModuleVisible ? `  .wool-line { color: ${theme.primaryHex}; font-family: A
     body: `
   ${sheetsHtml}
 `,
-    metaTags: [
-      `<meta name="color-scheme" content="light only" />`,
-      `<meta name="workspace-page-orientation" content="${orientation}" />`,
-      `<meta name="workspace-preserve-accent-ink" content="${preserveColorInk ? 'true' : 'false'}" />`,
-    ],
+    metaTags: defaultHtmlMetaTags({
+      orientation,
+      extra: [
+        `<meta name="workspace-preserve-accent-ink" content="${preserveColorInk ? 'true' : 'false'}" />`,
+      ],
+    }),
   });
 }
 
@@ -880,14 +842,15 @@ export function generateBlankPedigreeHtml(
     </div>
   </div>
 `,
-    metaTags: [
-      `<meta name="color-scheme" content="light only" />`,
-      `<meta name="workspace-page-orientation" content="${orientation}" />`,
-      `<meta name="workspace-preserve-accent-ink" content="${preserveColorInk ? 'true' : 'false'}" />`,
-      `<meta name="workspace-print-fit" content="one-page:${depth}" />`,
-      `<meta name="workspace-print-box" content="${Math.floor(pageBox.widthPx)}x${Math.floor(pageBox.heightPx)}" />`,
-      `<meta name="workspace-print-sheet" content="${isPortrait ? 820 : 1080}" />`,
-    ],
+    metaTags: defaultHtmlMetaTags({
+      orientation,
+      extra: [
+        `<meta name="workspace-preserve-accent-ink" content="${preserveColorInk ? 'true' : 'false'}" />`,
+        `<meta name="workspace-print-fit" content="one-page:${depth}" />`,
+        `<meta name="workspace-print-box" content="${Math.floor(pageBox.widthPx)}x${Math.floor(pageBox.heightPx)}" />`,
+        `<meta name="workspace-print-sheet" content="${isPortrait ? 820 : 1080}" />`,
+      ],
+    }),
   });
 }
 

@@ -28,10 +28,19 @@ Allowlisted Rust commands invoked via `invoke(cmd, args)`:
 - `bridge_sandbox_delete`
 - `bridge_sandbox_backup`
 - `bridge_sandbox_set_ask_on_launch`
+- `bridge_sandbox_set_start_minimized`
+- `bridge_sandbox_set_backup_on_exit`
+- `bridge_sandbox_set_backup_schedule`
 - `bridge_sandbox_launch_main`
+- `bridge_drain_open_files`
+- `bridge_shell_open_folder`
+- `bridge_take_shell_notices`
+- `bridge_lan_discover_peers`
+- `bridge_usb_drives_list`
 
-The shell also emits two events to the `main` window: `app://back-press` (tray **Back** item)
-and `app://oauth-callback` (loopback sign-in result). `desktopBridgeAdapter.ts` subscribes through
+The shell also emits four events to the `main` window: `app://back-press` (tray **Back** item),
+`app://oauth-callback` (loopback sign-in result), `app://open-file-ready` (a file arrived from a
+file association, a Jump List task or a window drop) and `app://navigate-route` (Jump List import). `desktopBridgeAdapter.ts` subscribes through
 `window.__TAURI__.event.listen`. `withGlobalTauri` stays on for these hooks: moving them to
 `__TAURI_INTERNALS__` (`plugin:event|listen`) was measured at about 650 B more in the boot chunk,
 and the boot closure is at its fixed ceiling. No extra command name is added.
@@ -101,11 +110,74 @@ contract, so `true` means the print window opened, and a failed result is `false
 ### Sandbox command result shape (WIN-SANDBOX-PATH-1)
 
 `bridge_sandbox_state`, `bridge_sandbox_create`, `bridge_sandbox_switch`,
-`bridge_sandbox_rename`, `bridge_sandbox_delete` and `bridge_sandbox_set_ask_on_launch` return
-`{ ok, isPortable, isAdminTest, productName, recordsFolderLabel, activeId, askOnLaunch, sandboxes }`.
+`bridge_sandbox_rename`, `bridge_sandbox_delete`, `bridge_sandbox_set_ask_on_launch` and
+`bridge_sandbox_set_start_minimized` return
+`{ ok, isPortable, isAdminTest, productName, recordsFolderLabel, activeId, askOnLaunch, startMinimized, sandboxes }`.
 `recordsFolderLabel` is a friendly label (`"Beside the app (portable)"` or
 `"App data folder (installed)"`), never a raw filesystem path. `bridge_sandbox_create` also returns
 `createdId`, and `bridge_sandbox_backup` returns `{ ok, status: "saved" | "canceled" | "failed", error? }`.
+
+### Phase 3 capabilities (measurement rows)
+
+`bridge_lan_discover_peers({ timeoutMs? })` broadcasts `PEDIGREE_DISCOVER_V1` on UDP port 45872
+and waits (100–3000 ms, default 800 ms) for tab-separated `PEDIGREE_PEER_V1` replies. The shell
+answers the same request with its app identifier, product name and port. Result:
+`{ "ok": true, "peers": [{ "address", "port", "name", "app" }] }`. The command is not routed into
+the React local-sync screen yet; the local-sync WebRTC signaling path is unchanged.
+
+`bridge_usb_drives_list()` returns Windows removable drives (`GetDriveTypeW == 2`):
+`{ "ok": true, "drives": [{ "path": "E:\\", "label", "freeBytes", "totalBytes" }] }`, or
+`{ "ok": false, "status": "failed", "error" }` on a non-Windows host. It is not wired into a
+backup picker yet. Measurements and decisions: `2026-12-21-windows-lan-discovery-measurement` and
+`2026-12-21-windows-usb-backup-drive-measurement`.
+
+The NSIS installer hook `desktop-wrapper/src-tauri/windows/hooks.nsh` adds one inbound firewall rule
+named `Free Pedigree Project Local Sync` for `$INSTDIR\pedigree-desktop.exe` on `private,domain`
+networks only, and deletes it on uninstall. Decision:
+`2026-12-21-windows-nsis-local-sync-firewall-rule`. Not proved on Linux: two real PCs discovering
+each other, USB drive insertion/removal and the NSIS rule creation need a Windows run.
+
+### Local backups and folders (PHASE 2 second group)
+
+`backupOnExit` (default `false`) and `backupSchedule` (`off` default or `daily`) are stored in
+`sandboxes.json` and returned by the sandbox state commands. `bridge_sandbox_set_backup_on_exit({ backupOnExit })`
+and `bridge_sandbox_set_backup_schedule({ backupSchedule })` save them.
+
+A local backup is a zip of the active sandbox folder written to `<sandbox>/backups/` as
+`pedigree-local-backup-<YYYYMMDD-HHMMSSZ>.zip`; the backups folder itself is skipped so a backup
+never contains older backups. The scheduled worker runs at most once per UTC day while the app
+is open and writes `backups/_last_scheduled_backup_day.txt` after a success. The on-exit backup
+hides the window at once, runs in a worker, and exits the process when it finishes, so the close
+is never held. A failed exit or scheduled backup writes a message to
+`<sandboxes_root>/_last_backup_failure.txt`; the next launch's embedded
+`desktop_shell_notices.js` calls `bridge_take_shell_notices` and shows a dismissible banner with
+`{ "ok": true, "backupError": "<label> failed: <reason>" }` (then clears the file).
+
+`bridge_shell_open_folder({ kind })` accepts only `"backups"` or `"logs"`, creates the folder
+under the active sandbox, opens it in the system file manager, and returns
+`{ ok: true, status: "opened", folder: kind }` or `{ ok: false, status: "failed", error }`.
+Not proved on Linux: WebView2 file locks during a live scheduled backup, a real exit zip and the
+Windows Explorer folder open need a Windows run.
+
+### Windows file associations, Jump List and window drop (PHASE 2 extras)
+
+Tauri's `bundle.fileAssociations` associates `.json` with the app (`Editor` role). A file opened
+through Windows, a Jump List task (`--task import`) or a drop onto the main window is queued in the
+shell (`PendingOpenFiles`). The shell shows the window for an opened file even when start-minimized
+is on, and opens the main window at `index.html?route=importExport` for a cold launch with a file or
+the import task. `bridge_drain_open_files` returns one entry per queued file:
+
+- readable supported file: `{ "ok": true, "file": { "filename", "mimeType", "source": "view", "sizeBytes", "base64Data" } }`
+- unreadable or over the 150 MiB shell ceiling: `{ "ok": false, "status": "failed", "error": "<reason>", "filename": "<name>" }`
+
+The shell accepts only existing `.json`, `.zip`, `.sqlite`, `.sqlite3` and `.db` files. The lazy
+incoming-file port calls `bridge_drain_open_files` and listens for `app://open-file-ready`; it does
+nothing when no Tauri host exists, so the browser build keeps its own launch-queue and share-target
+paths. Jump List tasks are **Open Pedigree** and **Import Backup or Transfer File**, registered per
+app identifier with `ICustomDestinationList`. Start minimized is stored in `sandboxes.json` as
+`startMinimized` and off by default; a file launch or Import task overrides it for that launch.
+Not proved on Linux: the Jump List COM calls, the real Windows association handoff and a live
+drag-and-drop need a Windows run.
 
 ### `bridge_export_binary` result shape (WIN-SAVE-CANCEL-1)
 

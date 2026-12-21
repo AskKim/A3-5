@@ -25,7 +25,7 @@ export function ExternalImporterHeader(props: ExternalImporterHeaderProps) {
         <div>
           <div className="inline-flex items-center gap-2">
             <h2 className="font-display text-xl font-semibold">
-              {isOwnExport ? 'Herd Review' : 'External Platform Importer'}
+              {isOwnExport ? 'Herd Review' : 'Import from a file'}
             </h2>
             <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-semibold">
               {isOwnExport ? "This app's own CSV" : importer.badge}

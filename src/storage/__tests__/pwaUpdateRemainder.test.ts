@@ -21,7 +21,6 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import {
-  attachControllerChangeReloadGuard,
   checkForPwaUpdateNow,
   fetchUpgradeGateDecision,
   getPwaUpdateState,
@@ -50,6 +49,15 @@ describe('purgePrecacheCaches — clearing a build the origin replaced', () => {
   it('returns zero when the browser has no Cache Storage at all', async () => {
     vi.stubGlobal('caches', undefined);
     await expect(purgePrecacheCaches()).resolves.toBe(0);
+
+    // Moved protection: a cache list that rejects is also a zero purge.
+    vi.stubGlobal('caches', {
+      keys: async () => {
+        throw new Error('cache storage is gone');
+      },
+      delete: async () => true,
+    });
+    await expect(purgePrecacheCaches()).resolves.toBe(0);
   });
 
   it('deletes only the workbox and precache caches and reports how many went', async () => {
@@ -65,41 +73,6 @@ describe('purgePrecacheCaches — clearing a build the origin replaced', () => {
     await expect(purgePrecacheCaches()).resolves.toBe(2);
     expect(deleted).toEqual(['workbox-precache-v2', 'keeper-runtime-precache']);
     expect(deleted).not.toContain('keeper-data');
-  });
-
-  it('reports zero rather than failing when the cache list cannot be read', async () => {
-    vi.stubGlobal('caches', {
-      keys: async () => {
-        throw new Error('cache storage is gone');
-      },
-      delete: async () => true,
-    });
-
-    await expect(purgePrecacheCaches()).resolves.toBe(0);
-  });
-});
-
-describe('attachControllerChangeReloadGuard — the swap the browser forces', () => {
-  it('reloads through the default path and marks the exit clean', async () => {
-    const reload = vi.fn();
-    const original = window.location;
-    Object.defineProperty(window, 'location', { configurable: true, value: { ...original, reload } });
-    const handlers: Record<string, () => void> = {};
-
-    try {
-      // IMP-618 D: a page that booted WITH a worker (an installed app, a returning tab) is the one
-      // a takeover replaces; the guard still reloads it exactly once.
-      attachControllerChangeReloadGuard({
-        controller: { state: 'activated' },
-        addEventListener: (event: string, fn: () => void) => {
-          handlers[event] = fn;
-        },
-      });
-      handlers.controllerchange?.();
-      expect(reload).toHaveBeenCalledTimes(1);
-    } finally {
-      Object.defineProperty(window, 'location', { configurable: true, value: original });
-    }
   });
 });
 
@@ -148,20 +121,19 @@ describe('initPwaUpdater — the worker reports back', () => {
     act(() => listeners.updatefound?.());
 
     expect(getPwaUpdateState().updateAvailable).toBe(false);
-  });
 
-  it('stops the focus auto-check while the owner has marked the device offline', () => {
-    setPwaUpdatePolicy('auto');
+    // Moved protection: auto focus check stays quiet while the device is offline.
+    resetPwaUpdateManagerForTests();
+    resetConnectivityStateForTests();
     setManualOfflineMode(true);
-    const update = vi.fn(async () => undefined);
+    const offlineUpdate = vi.fn(async () => undefined);
     initPwaUpdater((options) => {
-      options?.onRegisteredSW?.('/sw.js', { waiting: null, update } as never);
+      options?.onRegisteredSW?.('/sw.js', { waiting: null, update: offlineUpdate } as never);
       return async () => {};
     });
-
     window.dispatchEvent(new Event('focus'));
-
-    expect(update).not.toHaveBeenCalled();
+    expect(offlineUpdate).not.toHaveBeenCalled();
+    setManualOfflineMode(false);
   });
 });
 

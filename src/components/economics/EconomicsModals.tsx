@@ -47,6 +47,7 @@ import type {
 import { PrintPreviewModal } from '../PrintPreviewModal';
 import { DialogShell } from '../DialogShell';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
+import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import type { Animal, BreedingRecord, FeedBatch, SpeciesProfile } from '../../domain/models';
 
 export interface EconomicsModalsProps {
@@ -64,19 +65,19 @@ export interface EconomicsModalsProps {
   ledgerDraft: LedgerFormDraft;
   ledgerError: string | null;
   ledgerModalOpen: boolean;
-  ledgerSubmitLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  ledgerSubmitLock: ReturnType<typeof useAsyncSubmitLock>;
   lightboxDialogRef: RefObject<HTMLDivElement | null>;
   lightboxEntry: LedgerEntry | null;
   procDialogRef: RefObject<HTMLDivElement | null>;
   procDraft: ProcessingFormDraft;
   procError: string | null;
   procModalOpen: boolean;
-  procSubmitLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  procSubmitLock: ReturnType<typeof useAsyncSubmitLock>;
   projectDialogRef: RefObject<HTMLDivElement | null>;
   projectDraft: YouthProjectFormDraft;
   projectError: string | null;
   projectModalOpen: boolean;
-  projectSubmitLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  projectSubmitLock: ReturnType<typeof useAsyncSubmitLock>;
   receiptBusy: boolean;
   receiptInputRef: RefObject<HTMLInputElement | null>;
   reportPreview: { title: string; filename: string; htmlContent: string; } | null;

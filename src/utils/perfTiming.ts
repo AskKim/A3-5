@@ -2,15 +2,15 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Development timers for the operations that get slow as the stored data grows.
+ * PART 1 — FOR HUMANS: Timers for the operations that get slow as the stored data grows.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Development timing instrumentation.
+ * Timing instrumentation.
  *
  * Restores, offloads and exports are the operations that get slow as the stored dataset grows, and
- * "it feels slow" is not a measurement. These recorders hold a small ring of labelled durations so the
- * diagnostics screen can show where the time actually went, without a profiler attached and without
- * leaking timings into production behaviour.
+ * "it feels slow" is not a measurement. These recorders hold a small ring of labelled durations so a
+ * future diagnostics screen can show where the time actually went, without a profiler attached.
+ * They run in every build; the app-wide recorder is fed by the destructive restore today.
  *
  * They never throw: a recorder failure must not break the operation it is measuring.
  */

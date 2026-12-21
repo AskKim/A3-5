@@ -492,7 +492,7 @@ function describeDeletedAnimals(
           openChores === 1 ? 'stays' : 'stay'
         } in Tasks, marked Archived.`
       : '';
-  return `${list} moved to Archived. Restore to Active Herd brings ${one ? 'it' : 'them'} back without ${one ? 'its' : 'their'} cleared details. Cleared with ${one ? 'it' : 'them'}: ${cleared || 'none'}. Linked to ${one ? 'it' : 'them'}: ${linked || 'none'}.${choreNote} Kits keep a marker. Backups: Hub → System Backup.`;
+  return `${list} moved to Deleted. Restore to Active Herd brings ${one ? 'it' : 'them'} back without ${one ? 'its' : 'their'} cleared details. Cleared with ${one ? 'it' : 'them'}: ${cleared || 'none'}. Linked to ${one ? 'it' : 'them'}: ${linked || 'none'}.${choreNote} Kits keep a marker. Backups: Hub → System Backup.`;
 }
 
 export async function deleteAnimalsBatchAction(

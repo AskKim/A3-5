@@ -95,6 +95,7 @@ export const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = Object.free
   'kindling-records-csv': 'csv-exporter',
   'tasks-csv': 'csv-exporter',
   'handover-pack': 'csv-exporter',
+  'single-animal-transfer-file': 'csv-exporter',
   'herdboss-transfer-bundle': 'herdboss',
   'formal-pedigree-htm': 'pedigree-print',
   'shareable-pedigree-card': 'pedigree-cards',
@@ -174,6 +175,8 @@ interface ImportExportHubScreenProps {
   writeCalendarBreeding?: WorkspaceStore['logBreedingWithCascade'] | undefined;
   /** The store's task delete, for the review's Clear outdated tasks button. */
   deleteCalendarTask?: WorkspaceStore['deleteTask'] | undefined;
+  /** The store's batch task delete, so a long clear runs in one write. */
+  deleteCalendarTasks?: WorkspaceStore['deleteTasks'] | undefined;
 }
 
 export function ImportExportHubScreen({
@@ -206,6 +209,7 @@ export function ImportExportHubScreen({
   saveCalendarAnimal,
   writeCalendarBreeding,
   deleteCalendarTask,
+  deleteCalendarTasks,
 }: ImportExportHubScreenProps) {
   const {
     syncConflicts: syncConflictsProp,
@@ -878,6 +882,7 @@ export function ImportExportHubScreen({
         onCreateBreedings={createCalendarBreedings}
         tasks={snapshot.tasks}
         onDeleteTask={deleteCalendarTask}
+        onDeleteTasks={deleteCalendarTasks}
       />
     </div>
   );

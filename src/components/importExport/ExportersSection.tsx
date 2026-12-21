@@ -28,9 +28,6 @@ import type {
   ExporterCategory,
   ExternalExporterDescriptor,
 } from '../../domain/exporters/exporterTypes';
-import {
-  PLANNED_EXTERNAL_SCHEMA_TARGETS,
-} from '../../domain/exporters/registry';
 import { exporterButtonText } from '../../domain/exporters/exporterLabels';
 import {
   isAnimalArchived,
@@ -122,7 +119,8 @@ export function ExportersSection({
             <p className="text-xs text-[var(--workspace-muted)]">
               Generate the open formats below; each card names the file it writes, and a
               switched-off module leaves this list. A spreadsheet is not a backup: photos and
-              archived records travel only in the ZIP or SQLite backup.
+              archived records travel only in the ZIP or SQLite backup. For a full copy with
+              photos, use Complete Archive (.ZIP) in Backup.
             </p>
           </div>
           <FileSpreadsheet className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
@@ -344,52 +342,6 @@ export function ExportersSection({
           })}
         </div>
 
-        {/* Extensible External Schema Registry */}
-        <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="text-xs font-semibold text-[var(--workspace-ink)]">
-                Extensible External Schema Registry
-              </h3>
-              <p className="text-[11px] text-[var(--workspace-muted)]">
-                Pure TypeScript descriptors in{' '}
-                <code className="font-mono">src/domain/exporters/registry.ts</code> allow future
-                external platform templates to drop in with zero UI rewrites.
-              </p>
-            </div>
-            <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
-              {exporters.length} active
-              {PLANNED_EXTERNAL_SCHEMA_TARGETS.length > 0
-                ? ` · ${PLANNED_EXTERNAL_SCHEMA_TARGETS.length} reserved schemas`
-                : ' · All built-in schemas ready'}
-            </span>
-          </div>
-
-          {PLANNED_EXTERNAL_SCHEMA_TARGETS.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-              {PLANNED_EXTERNAL_SCHEMA_TARGETS.map((target) => (
-                <div
-                  key={target.id}
-                  className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-dashed border-[var(--workspace-border)] space-y-1.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-[var(--workspace-ink)]">{target.name}</span>
-                    <span className="font-mono text-[10px] text-[var(--workspace-muted)]">
-                      {target.formatExtension} · Registered Slot
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-[var(--workspace-muted)]">{target.description}</p>
-                  {target.schemaFields && (
-                    <p className="text-[10px] font-mono text-[var(--workspace-muted)]">
-                      Columns: {target.schemaFields.join(' · ')}
-                    </p>
-                  )}
-                  <p className="text-[11px] text-[var(--workspace-sage)]">{target.compatibilityNote}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
       </section>
   );
 }

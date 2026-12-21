@@ -23,6 +23,7 @@ import type {
 } from '../../domain/importers/importerTypes';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { HERD_ROSTER_CSV_HEADERS } from '../../domain/csvExport';
+import { STARTER_CSV_REAL_ANIMALS_SENTENCE } from '../../domain/importers/csvStarterTemplate';
 import {
   DEVICE_CAPABILITY_TIERS,
   type DeviceCapabilityAssessment,
@@ -510,6 +511,72 @@ describe('ExternalImporterPanel species and template controls', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
+  it('shows the example-animal warning on a starter-template preview', async () => {
+    const { container } = renderPanel();
+    await stageAndPreview(
+      container,
+      buildPreview({
+        archiveNames: ['free-pedigree-starter-template.csv'],
+        animals: [incomingAnimal()],
+      })
+    );
+
+    expect(screen.getByText(STARTER_CSV_REAL_ANIMALS_SENTENCE)).toBeTruthy();
+  });
+
+  it('shows keeper field names instead of raw spreadsheet headers in the mapping list', async () => {
+    const { container } = renderPanel();
+    await stageAndPreview(
+      container,
+      buildPreview({
+        archiveNames: ['free-pedigree-starter-template.csv'],
+        animals: [incomingAnimal()],
+        csvTables: [
+          {
+            archiveName: 'free-pedigree-starter-template.csv',
+            entryPath: 'free-pedigree-starter-template.csv',
+            rowCount: 3,
+            columns: [
+              {
+                header: 'Ear_ID',
+                normalizedKey: 'earid',
+                assignedField: 'tattoo',
+                autoMatchedField: 'tattoo',
+                isUserOverride: false,
+                sampleValues: ['OR-101'],
+              },
+              {
+                header: 'DOB',
+                normalizedKey: 'dob',
+                assignedField: 'birthDateIso',
+                autoMatchedField: 'birthDateIso',
+                isUserOverride: false,
+                sampleValues: ['2023-04-12'],
+              },
+              {
+                header: 'GC_No',
+                normalizedKey: 'gcno',
+                assignedField: 'grandChampionNumber',
+                autoMatchedField: 'grandChampionNumber',
+                isUserOverride: false,
+                sampleValues: ['GC-881'],
+              },
+            ],
+          },
+        ],
+      })
+    );
+
+    const region = screen.getByRole('region', { name: 'Spreadsheet Column Mapping' });
+    expect(within(region).getByLabelText('Ear ID / Tattoo / Tag')).toBeTruthy();
+    expect(within(region).getByLabelText('Birth Date')).toBeTruthy();
+    expect(within(region).getByLabelText('Grand Champion No.')).toBeTruthy();
+    expect(within(region).queryByText('Ear_ID')).toBeNull();
+    expect(within(region).queryByText('DOB')).toBeNull();
+    expect(within(region).queryByText('GC_No')).toBeNull();
+    expect(within(region).getAllByText('Matched for you').length).toBeGreaterThan(0);
+  });
+
   it('reports a starter-template download failure and offers the spreadsheet importer after success', async () => {
     renderPanel();
 
@@ -530,7 +597,7 @@ describe('ExternalImporterPanel species and template controls', () => {
     fireEvent.click(switchButton);
 
     expect(
-      (screen.getByRole('combobox', { name: /Source Platform/i }) as HTMLSelectElement).value
+      (screen.getByRole('combobox', { name: /File type/i }) as HTMLSelectElement).value
     ).toBe('universal-pedigree');
     expect(screen.queryByRole('button', { name: /Switch to Spreadsheet Importer/i })).toBeNull();
   });
@@ -577,7 +644,8 @@ describe('ExternalImporterPanel spreadsheet review', () => {
       within(region).getByText(/We matched 1 of 2 columns — map the remaining 1/i)
     ).toBeTruthy();
     expect(within(region).getByText(/Samples: Bramble · Clover/i)).toBeTruthy();
-    expect(within(region).getByText('Unmapped')).toBeTruthy();
+    expect(within(region).getByText('Not mapped yet')).toBeTruthy();
+    expect(within(region).getByText(/The app matched what it could/i)).toBeTruthy();
 
     const beforeTag = parseExternalImportMock.mock.calls.length;
     fireEvent.change(within(region).getByLabelText('Ear Tag'), {
@@ -654,7 +722,7 @@ describe('ExternalImporterPanel spreadsheet review', () => {
       within(region).getByText('Rebuilt from the photos, which travel outside the CSV.')
     ).toBeTruthy();
     expect(within(region).queryByText(/Not imported/i)).toBeNull();
-    expect(within(region).queryByText('Unmapped')).toBeNull();
+    expect(within(region).queryByText('Not mapped yet')).toBeNull();
   });
 
   it('accounts for all 41 columns in the summary and the table line without a missing-column fraction', async () => {
@@ -720,7 +788,7 @@ describe('ExternalImporterPanel spreadsheet review', () => {
 
     expect(screen.getByRole('heading', { name: 'Herd Review' })).toBeTruthy();
     expect(screen.getByText("This app's own CSV")).toBeTruthy();
-    expect(screen.queryByText('External Platform Importer')).toBeNull();
+    expect(screen.queryByText('Import from a file')).toBeNull();
     expect(screen.queryByText(/Other platforms · CSV · JSON/i)).toBeNull();
     expect(screen.queryByText(/Imports other programs’ spreadsheets/i)).toBeNull();
     expect(screen.getByText(/This file is the app's own herd roster export/i)).toBeTruthy();
@@ -858,7 +926,7 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     await stageAndPreview(container, buildPreview({ animals: [archived, active] }));
 
     expect(
-      screen.getByText(/Herd Lifecycle Classification: 2 animals · 1 active · 1 archived/i)
+      screen.getByText(/Active and archived animals: 2 animals · 1 active · 1 archived/i)
     ).toBeTruthy();
     const review = screen.getByRole('button', {
       name: /Review Active \/ Archived \(2 animals\)/,
@@ -866,7 +934,7 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     expect(review.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(review);
 
-    const list = screen.getByText(/Deceased, sold, retired, or ancestor-only animals/i)
+    const list = screen.getByText(/Animals marked deceased, sold, retired, or only in the pedigree/i)
       .closest('div')?.parentElement;
     expect(list).toBeTruthy();
     const checkboxes = screen.getAllByRole('checkbox');
@@ -1031,7 +1099,7 @@ describe('ExternalImporterPanel conflict resolver', () => {
       /Sample data will be replaced: importing Rabbit will replace 327 sample Rabbit records \(293 sample animals plus 34 other sample records\) with the 1 Rabbit animal from this file\./i
     );
     expect(
-      screen.getByText(/Herd Lifecycle Classification: 1 animal · 0 active · 1 archived/i)
+      screen.getByText(/Active and archived animals: 1 animal · 0 active · 1 archived/i)
     ).toBeTruthy();
     expect(screen.queryByText(/No new animals will be added/i)).toBeNull();
     expect(screen.queryByText(/zero data contradictions/i)).toBeNull();
@@ -1149,12 +1217,12 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
     );
 
     const inspect = screen.getByRole('button', {
-      name: /Inspect CSV file & detected columns \(1 table\)/,
+      name: /View file details and column names \(1 table\)/,
     });
-    expect(inspect.textContent).toContain('Inspect CSV file & detected columns (1 table)');
+    expect(inspect.textContent).toContain('View file details and column names (1 table)');
     expect(inspect.textContent).not.toMatch(/ZIP|tables/);
     fireEvent.click(inspect);
-    fireEvent.click(screen.getByRole('button', { name: /Copy QA Schema Report/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Copy file details/ }));
 
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /Copied/ })).toBeTruthy()
@@ -1167,9 +1235,9 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
     fireEvent.click(screen.getByRole('button', { name: /Copied/ }));
 
     await waitFor(() =>
-      expect(screen.getByText(/Clipboard access is blocked in this browser/i)).toBeTruthy()
+      expect(screen.getByText(/Copy is blocked in this browser/i)).toBeTruthy()
     );
-    const textarea = screen.getByLabelText(/Selectable QA schema diagnostic report/i);
+    const textarea = screen.getByLabelText(/File details text/i);
     expect((textarea as HTMLTextAreaElement).value).toBe(
       'herd.csv · 1 row · headers: Name, Species'
     );

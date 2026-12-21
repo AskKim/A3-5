@@ -144,6 +144,19 @@ export function extractFailedGate(description: string): string | undefined {
   let text = description.trim();
   const prefix = /^failed-[^:\s]+:\s*/.exec(text);
   if (prefix) text = text.slice(prefix[0].length);
+  // A bundle-budget refusal starts with the direction and the count, not a gate name: the current
+  // message says `dev precache:`, `dev chunks:` or `keeper boot:`; older failed-* branches still
+  // carry `dev preview (base /A3-5/): precache size:` or `keeper (base /): boot closure size:`.
+  if (
+    /^(?:dev|keeper)\s+(?:chunks|precache|boot|budget):/i.test(text) ||
+    /^(?:dev preview \(base [^)]+\)|keeper \(base \/\)):/i.test(text)
+  ) {
+    return 'verify:bundle-budget';
+  }
+  // A `verify:gates` refusal carries the gate that actually failed on its FAIL line, for example
+  // `verify:gates: [verify:gates] FAIL verify:wire`. Name that inner gate rather than the runner.
+  const innerGate = /^verify:gates:\s*\[verify:gates\]\s+FAIL\s+([a-z][a-z0-9:-]*)/i.exec(text);
+  if (innerGate) return innerGate[1];
   const colonGate = /^(verify:[a-z0-9-]+|preflight:[a-z0-9-]+)/i.exec(text);
   if (colonGate) return colonGate[1];
   const wordGate = /^(gen-preflight|rules:load)\b/i.exec(text);

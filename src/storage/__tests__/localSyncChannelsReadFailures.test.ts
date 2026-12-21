@@ -296,13 +296,8 @@ describe('the outbox and review-log reads that fail', () => {
     vi.stubGlobal('indexedDB', fake.indexedDb);
 
     await expect(loadAllSyncOperationsFromIdb()).resolves.toEqual([]);
-  });
 
-  it('answers with no operations when only the request errors', async () => {
-    const fake = createFakeSyncIndexedDb();
     fake.faults.set('sync_outbox', 'request-error');
-    vi.stubGlobal('indexedDB', fake.indexedDb);
-
     await expect(loadAllSyncOperationsFromIdb()).resolves.toEqual([]);
   });
 

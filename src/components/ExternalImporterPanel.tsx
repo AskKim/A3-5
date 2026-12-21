@@ -79,7 +79,7 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
           </p>
           {importReceipt.rowsRefused > 0 && (
             <p className="text-[var(--workspace-muted)]">
-              {`Refused: ${importReceipt.rowsRefused} ${importReceipt.rowsRefused === 1 ? 'row' : 'rows'} — not in the ${importReceipt.fileRows}-row file total above (named in the preview warning${importReceipt.rowsRefused === 1 ? '' : 's'}).`}
+              {`Not imported: ${importReceipt.rowsRefused} ${importReceipt.rowsRefused === 1 ? 'row' : 'rows'} — not in the ${importReceipt.fileRows}-row file total above (named in the preview warning${importReceipt.rowsRefused === 1 ? '' : 's'}).`}
             </p>
           )}
           {importReceipt.sampleRemovedNote && (
@@ -90,7 +90,7 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
             onClick={dismissImportReceipt}
             className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
           >
-            Close Receipt
+            Close receipt
           </button>
         </div>
       )}

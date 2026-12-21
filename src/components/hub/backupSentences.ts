@@ -88,6 +88,16 @@ function describeDamagedSqliteRefusal(fileName: string, cause: unknown): string 
 }
 
 /**
+ * The file declares a format tag this app does not write for a backup, so it came from another
+ * product (or a retired header) even when it carries an `animals` or `settings` key.
+ */
+function describeForeignFormatRefusal(fileName: string, cause: unknown): string | null {
+  if (!(cause instanceof Error)) return null;
+  if (!/format this app does not read as a backup/i.test(cause.message)) return null;
+  return `"${fileName}" is not a backup file from this app: its format tag is not one this app writes. Choose a .JSON, .ZIP or .SQLITE backup.${NOTHING_CHANGED_WAS}`;
+}
+
+/**
  * The file parsed and is not a backup from this app: the wrong file, not a damaged one. Each message
  * below is thrown by the reader itself, so the cause is proved, never guessed.
  */
@@ -128,7 +138,8 @@ function describeVaultEnvelopeRefusal(fileName: string, cause: unknown): string 
  * starts with `{`. A whole backup refused for another reason — a schema this build cannot read, a
  * checksum that did not match — is not half a file, and telling a keeper that sent them to download
  * it again. When the caller passes the error, only a `SyntaxError` earns the half-a-backup sentence.
- * An older-schema refusal keeps its own reason instead of the generic unreadable sentence.
+ * An older-schema refusal keeps its own reason instead of the fallback sentence. The fallback still
+ * names what the reader could not find: no backup header or workspace records.
  */
 export function describeUnreadableBackup(
   fileName: string,
@@ -145,26 +156,33 @@ export function describeUnreadableBackup(
   if (cutShortSqlite) return cutShortSqlite;
   const damagedSqlite = describeDamagedSqliteRefusal(fileName, cause);
   if (damagedSqlite) return damagedSqlite;
+  const foreignFormat = describeForeignFormatRefusal(fileName, cause);
+  if (foreignFormat) return foreignFormat;
   const wrongFile = describeWrongFileRefusal(fileName, cause);
   if (wrongFile) return wrongFile;
   const damagedArchive = describeDamagedArchiveRefusal(fileName, cause);
   if (damagedArchive) return damagedArchive;
   const vaultEnvelope = describeVaultEnvelopeRefusal(fileName, cause);
   if (vaultEnvelope) return vaultEnvelope;
-  // A CSV spreadsheet or an Evans .XPEDX pedigree file is not an app backup: say what it is and
-  // where it belongs instead of sending the keeper back to the same file.
+  // A CSV spreadsheet, an Evans .XPEDX pedigree file or an Evans .HTM/.HTML pedigree chart is not
+  // an app backup: say what it is and where it belongs instead of sending the keeper back to the
+  // same file.
   if (/\.csv$/i.test(fileName)) {
     return `"${fileName}" is a spreadsheet, not an app backup. Other programs' spreadsheets go in section 2B below, or pick the app's own JSON/ZIP/SQLITE backup.${NOTHING_CHANGED_TEXT}`;
   }
   if (/\.xpedx$/i.test(fileName)) {
     return `"${fileName}" is an Evans .XPEDX pedigree file, not an app backup. The .XPEDX reader is not built yet.${NOTHING_CHANGED_TEXT}`;
   }
+  if (/\.html?$/i.test(fileName)) {
+    const chartExt = /\.html$/i.test(fileName) ? '.HTML' : '.HTM';
+    return `"${fileName}" is an Evans ${chartExt} pedigree chart, not an app backup. The ${chartExt} reader is not built yet.${NOTHING_CHANGED_TEXT}`;
+  }
   const startsLikeBackup = Boolean(jsonText && jsonText.trimStart().startsWith('{'));
   const stoppedPartway =
     startsLikeBackup && (cause === undefined || cause instanceof SyntaxError);
   return stoppedPartway
     ? `"${fileName}" is only half a backup: it starts like one and stops partway. ${NOTHING_CHANGED}`
-    : `"${fileName}" could not be read as a backup. ${NOTHING_CHANGED}`;
+    : `"${fileName}" could not be read as a backup: no backup header or workspace records were found. ${NOTHING_CHANGED}`;
 }
 
 /**

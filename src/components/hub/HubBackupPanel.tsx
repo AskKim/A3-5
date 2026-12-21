@@ -23,6 +23,7 @@ import { RollingBackupMeta } from '../../app/ports/storageProtection';
 import { UnifiedBackupVaultPanel } from '../UnifiedBackupVaultPanel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
+import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import type { DeviceCapabilityTierNumber, HeavyZipExportGate } from '../../engine/primitives/deviceCapabilityProfile';
 
 const HUB_CLASS_1 =
@@ -39,7 +40,7 @@ const HUB_CLASS_5 =
 export interface HubBackupPanelProps {
   activeDeviceTier: DeviceCapabilityTierNumber;
   allPhotos: AnimalPhoto[];
-  archiveExportLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  archiveExportLock: ReturnType<typeof useAsyncSubmitLock>;
   coldStoreBundles: ColdStoreIndexEntry[];
   backupError: string | null;
   backupExportPassphrase: string;
@@ -74,7 +75,7 @@ export interface HubBackupPanelProps {
   opfsSupported: boolean;
   opfsVaultBackups: VaultBackupMetadata[];
   pendingHeavyZipExport: "complete" | "photos" | null;
-  preUpgradeBackupLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  preUpgradeBackupLock: ReturnType<typeof useAsyncSubmitLock>;
   preUpgradeFeedback: string | null;
   pruneSyncWarning: OpfsPruneSyncWarning | null;
   rollingBackups: RollingBackupMeta[];
@@ -89,7 +90,7 @@ export interface HubBackupPanelProps {
   showBackupSection: boolean;
   /** True only while the admin module is on, so this dev-preview note leaves the app with admin. */
   showDevPreviewDownloadNote: boolean;
-  sqliteExportLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  sqliteExportLock: ReturnType<typeof useAsyncSubmitLock>;
   zipExportBusy: "complete" | "json" | "json-light" | "photos" | "csv" | null;
   onDeleteRollingBackup?: (key: string) => Promise<void>;
   onDownloadOpfsVaultBackup?: (key: string) => Promise<void>;
@@ -270,13 +271,13 @@ export function HubBackupPanel({
               className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
             />
             <Lock className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-            <span>Passphrase-encrypt exported .ZIP &amp; .JSON system backups</span>
+            <span>Protect exported backups with a passphrase</span>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50">
-              Not recommended
+              Not needed for most keepers
             </span>
           </label>
-          <span className="text-[10px] font-mono text-[var(--workspace-muted)]">
-            PBKDF2 · AES-256-GCM
+          <span className="text-[10px] text-[var(--workspace-muted)]">
+            Uses a passphrase only you know
           </span>
         </div>
         {encryptBackupExport && (
@@ -503,6 +504,11 @@ export function HubBackupPanel({
           </button>
         )}
       </div>
+
+      <p className={HUB_CLASS_3}>
+        Full .JSON and Complete .ZIP keep photos and archived records. Database Only keeps the
+        records without photos.
+      </p>
 
       {preUpgradeFeedback && (
         <p

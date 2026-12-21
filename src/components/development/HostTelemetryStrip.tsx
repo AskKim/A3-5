@@ -5,10 +5,9 @@
  * PART 1 — FOR HUMANS: The collapsible four-column host telemetry strip: tier, storage headroom, database footprint and network/update/outbox counters.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * One render region of `DevelopmentScreen.tsx`, moved here verbatim by IMP-577: markup, class
- * strings, copy, ordering and formatting are byte-identical to the console they came from. The
- * screen owns every hook, state value and handler; this module renders the bindings it is given and
- * nothing else, so the panel keeps its own guard only where it had one.
+ * The collapsible host telemetry strip, moved out of `DevelopmentScreen.tsx` by IMP-577: tier,
+ * storage headroom, database footprint and the network, update and outbox counters, reading its
+ * live status from the hooks and props it is given.
  */
 
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';

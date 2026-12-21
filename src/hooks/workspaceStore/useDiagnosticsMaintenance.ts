@@ -300,9 +300,9 @@ export async function resetDatabaseConnectionAction(
         message: `Reset local database connection (${adapter.engineName}: ${animalCount} animals intact)`,
       });
       deps.notify(
-        `Local database connection reset (${animalCount} animal${animalCount - 1 ? 's' : ''} & ${
+        `Database connection reset. Your ${animalCount} animals and ${
           (fresh.animalPhotos ?? []).length
-        } photos intact).`
+        } photos are safe.`
       );
     } catch (err) {
       deps.reportPersistenceFailure('reset database connection', err);

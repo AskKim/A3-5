@@ -25,7 +25,7 @@
  *   5. Structured data — every JSON-LD block parses, no `@id` repeats within a page, the landing
  *      page carries exactly one `WebApplication`, and every page carries one `WebPage` (matching
  *      its canonical) and one `BreadcrumbList`.
- *   6. Soft-404 control — `404.html` exists with `noindex`, explains the address it was served
+ *   6. Soft-404 control — `404.html` exists with `noindex` and a phone viewport meta, explains the address it was served
  *      for instead of redirecting automatically, links back to the app, prints that address, says
  *      that a switched-off screen is not in this build, and names every hidden screen's address;
  *      no emitted file stands in for an unknown path; the worker knows every screen and answers
@@ -392,6 +392,15 @@ export function verifyIndexability(distDir: string, explicitBase?: string): Inde
   } else {
     if (!/name="robots"[^>]*content="[^"]*noindex/i.test(notFoundHtml)) {
       problems.push('404.html: no noindex robots meta tag.');
+    }
+    // Without a phone viewport meta the 404 page lays out at 980 px on a phone, so the words
+    // render tiny. M5 fixed this once; this check keeps the meta from being dropped again.
+    if (
+      !/<meta\b(?=[^>]*\bname=["']viewport["'])(?=[^>]*\bcontent=["'][^"']*width=device-width)[^>]*>/i.test(
+        notFoundHtml
+      )
+    ) {
+      problems.push('404.html: no viewport meta, so a phone lays it out at 980 px.');
     }
     // The not-found page answers where the visitor stands: it names what failed and offers the
     // screens that exist. It must not bounce a reader to the hub without a word — that silence was

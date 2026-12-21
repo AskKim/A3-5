@@ -16,7 +16,7 @@ caller, and the app layer does the assembly (§ 1 and § 8 of
 | `csv-importer` | `csvImporter.ts`, `csvParser.ts`, `types.ts` | Schema-driven tabular import: header normalization, column mapping, type inference, preview rows, conflict-ready values. |
 | `csv-exporter` | `csvExporter.ts`, `types.ts` | RFC 4180 serialization with formula-injection escaping. |
 | `backup-vault` | `portableVault.ts` | Portable vault archive framing with SHA-256 payload verification. |
-| `document-export` | `htmlPrintPackage.ts`, `printStagePresenters.ts` | Builds a self-contained HTML print package and hands it to a platform print bridge; the presenters hold the print-stage CSS scoping, `@page` detection and export-failure wording. |
+| `document-export` | `htmlPrintPackage.ts`, `printStagePresenters.ts` | Builds a self-contained HTML print package and hands it to a platform print bridge; the presenters hold the print-stage CSS scoping, `@page` detection and the abort check. Export-failure wording lives in `src/components/PrintPreviewModal.tsx` (`formatPrintPreviewFileError`). |
 | `viewport` | `zoomFocalPoint.ts` | The zoom-around-a-focal-point arithmetic shared by the pedigree tree and the print preview: project the focal point onto the unscaled content, then place the scaled content under it. |
 | `ics-calendar` | `icsBuilder.ts`, `icsReader.ts` | RFC 5545 event stream builder, including all-day entries, and the tolerant reader that pulls titles back out of a calendar file for import. |
 | `ocr-parser` | `ocrTextPipeline.ts` | 2D line grouping and rule-based field extraction over OCR text. |
@@ -34,7 +34,7 @@ caller, and the app layer does the assembly (§ 1 and § 8 of
   terminology and schemas rather than importing `@domain/*`.
 - **No React.** These are pure TypeScript engines. UI lives in `src/components/`, wiring in `src/app/`.
 - **One public entry per feature.** `index.ts` is the surface; keep internals unexported so the
-  feature can be extracted later.
+  feature can be extracted later. One production import still reaches past a barrel: `src/components/CalendarImportModal.tsx` imports `parseIcsEntries` from `@features/ics-calendar/icsReader`; the barrel already exports the reader, so the move is one line when the dev preview static-edge ceiling of 673 has room, and it waits because the move adds two static edges to a ceiling with no slack.
 
 ## Verification
 

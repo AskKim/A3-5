@@ -184,7 +184,7 @@ function describeDeletedAnimal(name: string, usage: AnimalUsage | null, weightGr
     descendants > 0
       ? ` ${descendants} animal${descendants === 1 ? '' : 's'} below it keep${descendants === 1 ? 's' : ''} a parent marker.`
       : '';
-  return `${name} moved to Archived. Cleared with it: ${cleared.join(', ') || 'none'}. Still linked to its marker: ${linked.join(', ') || 'none'}. Restore to Active Herd brings the row back, but cleared details stay cleared.${below} Backups: Hub → System Backup.`;
+  return `${name} moved to Deleted. Cleared with it: ${cleared.join(', ') || 'none'}. Still linked to its marker: ${linked.join(', ') || 'none'}. Restore to Active Herd brings the row back, but cleared details stay cleared.${below} Backups: Hub → System Backup.`;
 }
 
 interface EditorWarningAction {
@@ -1176,9 +1176,9 @@ export function AnimalEditorModal({
       className="fixed inset-0 kb-overlay scrollbar-themed aad-ov z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="aad-p bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-90vh flex flex-col overflow-hidden">
-        <div className="aad-h flex flex-wrap items-center gap-2 px-6 py-4 border-b border-[var(--workspace-border)]">
+        <div className="aad-h flex flex-wrap items-center gap-1.5 px-6 py-2 border-b border-[var(--workspace-border)]">
           <div className="aad-t" style={{ flex: 1, minWidth: 0 }}>
-            <h2 className="font-display text-lg font-semibold">
+            <h2 className="font-display text-base font-semibold">
               {pendingOffloadPrompt
                 ? `Offload photos & logs for ${pendingOffloadPrompt.animalName}`
                 : isEditing
@@ -1186,7 +1186,7 @@ export function AnimalEditorModal({
                 : `Add ${speciesProfile.name}`}
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
-              Species: {speciesProfile.name} · Parent links restricted to {speciesProfile.name} herd
+              Species: {speciesProfile.name} · Parents can only be {speciesProfile.name}s in this herd
             </p>
           </div>
           {!isEditing && quickAddSnapshot && !pendingOffloadPrompt && !deletedNotice && (
@@ -1315,8 +1315,8 @@ export function AnimalEditorModal({
           <details className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/40">
             <summary className="cursor-pointer select-none px-4 py-3 text-xs font-semibold text-[var(--workspace-ink)]">
               {isAppRouteEnabled('pedigree-cards')
-                ? 'More details (optional) — ownership, cost, sale and cull'
-                : 'More details (optional) — ownership, cost and cull'}
+                ? 'More details (optional) — owner, cost, sale and removal from breeding'
+                : 'More details (optional) — owner, cost and sale'}
             </summary>
             <div className="px-4 pb-4 pt-1 space-y-5">
 <AnimalEditorOwnershipFields

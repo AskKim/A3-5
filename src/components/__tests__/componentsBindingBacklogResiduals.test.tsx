@@ -945,12 +945,12 @@ describe('litter outcome modal finished arms', () => {
     const harness = renderHook(() => useBreedingBindings(props));
     act(() => harness.result.current.openOutcomeModal(record!));
     const { rerender } = render(<LitterOutcomeModal {...harness.result.current} />);
-    const birth = screen.getByLabelText(/Actual .* Date/) as HTMLInputElement;
+    const birth = screen.getByLabelText(/Kindling date/) as HTMLInputElement;
     fireEvent.change(birth, { target: { value: '' } });
     rerender(<LitterOutcomeModal {...harness.result.current} />);
     fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'Weaned' } });
     rerender(<LitterOutcomeModal {...harness.result.current} />);
-    expect((screen.getByLabelText(/Actual .* Date/) as HTMLInputElement).value).toBe(
+    expect((screen.getByLabelText(/Kindling date/) as HTMLInputElement).value).toBe(
       todayDateIso()
     );
   });
@@ -1039,7 +1039,7 @@ describe('hub upload finished arms', () => {
     });
     // T7: the thrown text is replaced by the shared plain sentence for a file that cannot be read.
     expect(params.setImportError).toHaveBeenCalledWith(
-      '"small.sqlite" could not be read as a backup. Nothing in your records was changed. Try that file again, or pick another backup.'
+      '"small.sqlite" could not be read as a backup: no backup header or workspace records were found. Nothing in your records was changed. Try that file again, or pick another backup.'
     );
     expect(params.setImportError).not.toHaveBeenCalledWith('inspection failed');
   });
@@ -1228,7 +1228,7 @@ describe('external importer archive and commit arms', () => {
     await stageOneFile(result.current);
     await waitFor(() =>
       expect(result.current.effectiveParseError).toBe(
-        'Could not read "herd.csv" as a spreadsheet. Open it in a spreadsheet app to check it saves as CSV, then try again.'
+        'Could not read "herd.csv" as a spreadsheet: no readable table or JSON pedigree was found. Open it in a spreadsheet app to check it saves as CSV, then try again.'
       )
     );
     expect(result.current.effectiveParseError).not.toContain('unpack failed');
@@ -2100,7 +2100,7 @@ describe('describeUnreadableBackup', () => {
     const text = describeUnreadableBackup('notes.zip', null);
 
     expect(text).toBe(
-      '"notes.zip" could not be read as a backup. Nothing in your records was changed. Try that file again, or pick another backup.'
+      '"notes.zip" could not be read as a backup: no backup header or workspace records were found. Nothing in your records was changed. Try that file again, or pick another backup.'
     );
   });
 

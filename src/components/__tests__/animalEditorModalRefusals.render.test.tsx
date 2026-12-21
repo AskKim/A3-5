@@ -453,7 +453,7 @@ describe('AnimalEditorModal delete message and unreadable-photo edges', () => {
 
     await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
     const text = screen.getByRole('status').textContent ?? '';
-    expect(text).toContain('That animal moved to Archived. Cleared with it: none.');
+    expect(text).toContain('That animal moved to Deleted. Cleared with it: none.');
   });
 
   it('names the species in the discard ask when the animal has no name', () => {

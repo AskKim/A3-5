@@ -215,6 +215,7 @@ describe('Stage B pure domain features (IMP-023)', () => {
         existingAnimalsMatched: 1,
         newPhotosToAdd: 0,
         existingPhotosMatched: 0,
+        matchedPhotoNames: [],
       });
     });
 

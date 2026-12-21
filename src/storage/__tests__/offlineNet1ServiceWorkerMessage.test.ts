@@ -45,16 +45,13 @@ describe('Manual Offline Mode tells the service worker (OFFLINE-NET-1)', () => {
 
     expect(postMessage).toHaveBeenNthCalledWith(1, { type: 'OFFLINE', on: true });
     expect(postMessage).toHaveBeenNthCalledWith(2, { type: 'OFFLINE', on: false });
-  });
 
-  it('posts the stored switch state to the worker at page boot', async () => {
+    vi.resetModules();
     localStorage.setItem('pedigree_manual_offline_v1', 'true');
-    const postMessage = vi.fn();
-    stubController(postMessage);
-
+    const bootPostMessage = vi.fn();
+    stubController(bootPostMessage);
     await import('../storageProtection');
-
-    expect(postMessage).toHaveBeenCalledWith({ type: 'OFFLINE', on: true });
+    expect(bootPostMessage).toHaveBeenCalledWith({ type: 'OFFLINE', on: true });
   });
 
   it('does not fail when there is no controlling worker', async () => {

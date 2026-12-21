@@ -9,6 +9,7 @@
  * owns the state; this hook receives the bindings it reads and returns the same handlers it did,
  * unchanged in body, order, guards, thresholds and messages.
  */
+import type { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import { useRef } from 'react';
 import type { ExternalExporterDescriptor } from '../../domain/exporters/exporterTypes';
 import { PedigreeGenerationDepth } from '../../domain/models';
@@ -27,20 +28,20 @@ import { EncryptedSyncPassphraseError, parseDeltaFileTextAsync, reauthorizeBacku
 import { stripPhotoDataUrlsFromSnapshot } from '../../app/ports/photoHydration';
 import { getAdjustedNowMs } from '../../app/ports/storageProtection';
 import { readBlobAsText } from '../../utils/es2018Shims';
-import { downloadBinaryFile, downloadTextFile } from '../../utils/webFileActions';
+import { downloadBinaryFile, downloadTextFile, shareTextFileOrDownload } from '../../utils/webFileActions';
 import type { Dispatch, SetStateAction } from 'react';
 import type { DeviceCapabilityTierNumber } from '../../engine/primitives/deviceCapabilityProfile';
 
 export interface useHubImportActionsParams {
   activeDeviceTier: DeviceCapabilityTierNumber;
   binderIncludeArchived: boolean;
-  deltaUploadLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => Promise<T> | T) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  deltaUploadLock: ReturnType<typeof useAsyncSubmitLock>;
   encryptOutgoingSync: boolean;
-  exporterActionLock: { lockedKeys: string[]; hasAnyLocked: boolean; isKeyLocked: (key: string) => boolean; runKeyLocked: <T>(key: string, fn: () => Promise<T> | T) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  exporterActionLock: ReturnType<typeof useAsyncKeyedLock>;
   exporterAnimalId: string;
   exporterGenerations: PedigreeGenerationDepth;
   exporterSpeciesScope: string;
-  folderSyncLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => Promise<T> | T) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  folderSyncLock: ReturnType<typeof useAsyncSubmitLock>;
   resolvedBinderSpecies: string;
   setExporterError: Dispatch<SetStateAction<string | null>>;
   setExporterFeedback: Dispatch<SetStateAction<{ message: string; warnings: string[]; } | null>>;
@@ -349,9 +350,12 @@ export function useHubImportActions({
       setExporterFeedback(null);
       try {
         let workingSnapshot = snapshot;
+        const isAnimalTransfer = descriptor.id === 'single-animal-transfer-file';
         if (
-          descriptor.category === 'pedigree_document' &&
-          (descriptor.id === 'breeder-showcase-html' || settings.includePhotoOnPedigree !== false) &&
+          (isAnimalTransfer ||
+            (descriptor.category === 'pedigree_document' &&
+              (descriptor.id === 'breeder-showcase-html' ||
+                settings.includePhotoOnPedigree !== false))) &&
           activeDeviceTier >= 2 &&
           onHydrateSnapshotForExport
         ) {
@@ -381,15 +385,23 @@ export function useHubImportActions({
           appBaseUrl,
         });
 
+        let message = artifact.summary;
         if (artifact.binaryContent) {
           await downloadBinaryFile(artifact.filename, artifact.binaryContent, artifact.mimeType);
+        } else if (isAnimalTransfer) {
+          // The transfer file goes to the share sheet (email, messages, nearby share) and falls
+          // back to a normal download where no share sheet is offered.
+          const outcome = await shareTextFileOrDownload({
+            filename: artifact.filename,
+            content: artifact.content,
+            mimeType: artifact.mimeType,
+            title: descriptor.name,
+          });
+          if (outcome === 'shared') message += ' Opened the share sheet.';
         } else {
           await downloadTextFile(artifact.filename, artifact.content, artifact.mimeType);
         }
-        setExporterFeedback({
-          message: artifact.summary,
-          warnings: artifact.warnings,
-        });
+        setExporterFeedback({ message, warnings: artifact.warnings });
       } catch (err: unknown) {
         // Surfaced to user via setExporterError. An exporter with no rows throws its own plain
         // "Nothing to export" sentence; keep it instead of calling the empty export a failure.

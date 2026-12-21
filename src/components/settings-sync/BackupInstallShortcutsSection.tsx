@@ -24,7 +24,7 @@
  * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
  * 4. Calendar Integration & Task Alarms (Destination modes, Google calendar, Automated dispatch, Alarms)
  * 5. Device Storage, Photos & Memory (Storage meter, Compression presets, OPFS auto-offload, Device tier)
- * 6. Backup, Sync, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
+ * 6. Backup, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
  */
 
 import {
@@ -66,10 +66,10 @@ export type BackupInstallShortcutsSectionProps = Pick<
   | 'subunitOpen'
   | 'toggleSubunit'
   | 'totalVaultCount'
->;
+> & { externalLinkNotice?: string | null };
 
 export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSectionProps) {
-  const { baseId, canPromptInstall, cloudFoldersEnabled, onOpenHealthReference, onOpenImportExportHub, openAndroidReleases, peerSyncModuleEnabled, promptInstall, smartInstallEnv, snapshot, subunitOpen, toggleSubunit, totalVaultCount } = props;
+  const { baseId, canPromptInstall, cloudFoldersEnabled, externalLinkNotice, onOpenHealthReference, onOpenImportExportHub, openAndroidReleases, peerSyncModuleEnabled, promptInstall, smartInstallEnv, snapshot, subunitOpen, toggleSubunit, totalVaultCount } = props;
   const desktopTauriShell = isDesktopTauriShell();
   const [tapLine, setTapLine] = useState<string | null>(null);
   const shortcutEntries: ReadonlyArray<{ key: string; label: string; route?: string }> = [
@@ -290,6 +290,11 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                                 See release builds
                               </button>
                             </div>
+                            {externalLinkNotice && (
+                              <p role="alert" className="w-full text-[11px] text-[var(--workspace-terracotta)]">
+                                {externalLinkNotice}
+                              </p>
+                            )}
                           </div>
                         )}
                       </div>

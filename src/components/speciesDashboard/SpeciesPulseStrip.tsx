@@ -36,6 +36,9 @@ import type { ActiveSpeciesData, WorkspaceRoute } from '../../hooks/workspaceSto
 import type { evaluateCrmFollowUpReminders } from '../../domain/clientCrm';
 import type { evaluateFeedInventorySummary } from '../../domain/feedInventory';
 
+const SPECIES_PULSE_ICON_CLASS =
+  'w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0';
+
 interface SpeciesPulseStripProps {
   /** Whether the strip is shown at all (`settings.showHomeSummaryGrid !== false`). */
   showSummaryGrid: boolean;
@@ -88,7 +91,7 @@ export function SpeciesPulseStrip({
                 onClick={() => onNavigate('herd')}
                 className="text-left min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-[var(--workspace-muted)] sm:truncate leading-snug">
+                <span className="text-xs text-[var(--workspace-muted)] break-words leading-snug">
                   {speciesProfile.name} Herd
                 </span>
                 <span className="font-mono text-xs font-semibold tabular-nums whitespace-nowrap">
@@ -103,7 +106,7 @@ export function SpeciesPulseStrip({
                 onClick={() => onNavigate('breeding')}
                 className="text-left min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-[var(--workspace-muted)] sm:truncate leading-snug">
+                <span className="text-xs text-[var(--workspace-muted)] break-words leading-snug">
                   {speciesProfile.birthEventLabel}s
                 </span>
                 <span className="font-mono text-xs font-semibold tabular-nums whitespace-nowrap">
@@ -118,7 +121,7 @@ export function SpeciesPulseStrip({
                 onClick={() => onNavigate('tasks')}
                 className="text-left min-h-[44px] min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-[var(--workspace-muted)] sm:truncate leading-snug">Open Tasks</span>
+                <span className="text-xs text-[var(--workspace-muted)] break-words leading-snug">Open Tasks</span>
                 <span className="font-mono text-xs font-semibold tabular-nums">
                   {openTasksCount}
                 </span>
@@ -131,7 +134,7 @@ export function SpeciesPulseStrip({
                 onClick={() => onNavigate('shows')}
                 className="text-left min-h-[44px] min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-[var(--workspace-muted)] sm:truncate leading-snug">
+                <span className="text-xs text-[var(--workspace-muted)] break-words leading-snug">
                   {cagesEnabled ? 'Cages / Shows' : 'Shows'}
                 </span>
                 <span className="font-mono text-xs font-semibold tabular-nums">
@@ -206,7 +209,7 @@ export function SpeciesPulseStrip({
               className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
+                <span className={SPECIES_PULSE_ICON_CLASS}>
                   <BookOpen className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
@@ -229,7 +232,7 @@ export function SpeciesPulseStrip({
               className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
+                <span className={SPECIES_PULSE_ICON_CLASS}>
                   <Package className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
@@ -255,7 +258,7 @@ export function SpeciesPulseStrip({
               className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
+                <span className={SPECIES_PULSE_ICON_CLASS}>
                   <DollarSign className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
@@ -278,7 +281,7 @@ export function SpeciesPulseStrip({
               className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
+                <span className={SPECIES_PULSE_ICON_CLASS}>
                   <Users className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
@@ -304,7 +307,7 @@ export function SpeciesPulseStrip({
                 className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
               >
                 <span className="inline-flex items-center gap-2.5 min-w-0">
-                  <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
+                  <span className={SPECIES_PULSE_ICON_CLASS}>
                     <Gavel className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
@@ -327,7 +330,7 @@ export function SpeciesPulseStrip({
               className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
+                <span className={SPECIES_PULSE_ICON_CLASS}>
                   <BookOpen className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
@@ -351,7 +354,7 @@ export function SpeciesPulseStrip({
                 className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
               >
                 <span className="inline-flex items-center gap-2.5 min-w-0">
-                  <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
+                  <span className={SPECIES_PULSE_ICON_CLASS}>
                     <HeartPulse className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
@@ -400,7 +403,7 @@ export function SpeciesPulseStrip({
             className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
+              <span className={SPECIES_PULSE_ICON_CLASS}>
                 <Package className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
@@ -423,7 +426,7 @@ export function SpeciesPulseStrip({
             className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
+              <span className={SPECIES_PULSE_ICON_CLASS}>
                 <DollarSign className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
@@ -446,7 +449,7 @@ export function SpeciesPulseStrip({
             className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
+              <span className={SPECIES_PULSE_ICON_CLASS}>
                 <Users className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
@@ -472,7 +475,7 @@ export function SpeciesPulseStrip({
             className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
+              <span className={SPECIES_PULSE_ICON_CLASS}>
                 <BookOpen className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
@@ -518,7 +521,7 @@ export function SpeciesPulseStrip({
             className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
+              <span className={SPECIES_PULSE_ICON_CLASS}>
                 <BookOpen className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
@@ -541,7 +544,7 @@ export function SpeciesPulseStrip({
               className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
+                <span className={SPECIES_PULSE_ICON_CLASS}>
                   <Gavel className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
@@ -565,7 +568,7 @@ export function SpeciesPulseStrip({
               className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
+                <span className={SPECIES_PULSE_ICON_CLASS}>
                   <HeartPulse className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">

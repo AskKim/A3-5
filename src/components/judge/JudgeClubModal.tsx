@@ -14,6 +14,7 @@ import { FormEvent } from 'react';
 import { DialogShell } from '../DialogShell';
 import type { ClubFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
+import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 
 export interface JudgeClubModalProps {
   baseId: string;
@@ -24,7 +25,7 @@ export interface JudgeClubModalProps {
   clubModalOpen: boolean;
   handleSubmitClub: (e: FormEvent<Element>) => Promise<void>;
   setClubForm: Dispatch<SetStateAction<ClubFormState>>;
-  submitLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  submitLock: ReturnType<typeof useAsyncSubmitLock>;
 }
 
 export function JudgeClubModal({

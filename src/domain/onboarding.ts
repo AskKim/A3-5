@@ -33,7 +33,7 @@ import {
   isSampleSpeciesMemo,
   isSameSpecies,
   isSampleTestingId,
-  PREDEFINED_SPECIES_PRESETS,
+  PREDEFINED_SPECIES_LOWER,
   type InitialWorkspaceMode,
   type WorkspaceSettings,
   type WorkspaceSnapshot,
@@ -56,10 +56,6 @@ export interface SetupState {
   /** True only for a workspace with no records at all that has never completed setup. */
   needsGettingStarted: boolean;
 }
-
-const PREDEFINED_SPECIES_LOWER = new Set(
-  PREDEFINED_SPECIES_PRESETS.map((preset) => preset.name.trim().toLowerCase())
-);
 
 function countNonSeedIds(rows: readonly { id: string }[] | undefined): number {
   return (rows ?? []).filter((row) => !isSampleTestingId(row.id)).length;
@@ -295,11 +291,8 @@ export function selectPresetSpeciesProfiles(
 ): WorkspaceSnapshot['speciesProfiles'] {
   const wanted = selectedNames.map((name) => name.trim()).filter(Boolean);
   if (wanted.length === 0) return snapshot.speciesProfiles;
-  const presetKeys = new Set(
-    PREDEFINED_SPECIES_PRESETS.map((preset) => preset.name.trim().toLowerCase())
-  );
   return snapshot.speciesProfiles.filter((sp) => {
-    if (!presetKeys.has(sp.name.trim().toLowerCase())) return true;
+    if (!PREDEFINED_SPECIES_LOWER.has(sp.name.trim().toLowerCase())) return true;
     return wanted.some((name) => isSameSpecies(sp.name, name));
   });
 }

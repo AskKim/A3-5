@@ -183,7 +183,8 @@ export function todayDateIso(): string {
  * sentence to show beside the action, or null when the date is fine. Blank or malformed dates
  * fall back to today, matching the Bench plan's own date fallback.
  */
-const YMD_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** Shared shape test for a `YYYY-MM-DD` calendar-date string. */
+export const YMD_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function recordDateRefusalMessage(
   recordDateIso: string | undefined,
@@ -283,6 +284,248 @@ export function parseIsoUtcMs(iso: string | undefined): number | null {
     return null;
   }
   return Number.isFinite(ms) ? ms : null;
+}
+
+/**
+ * Pure calendar day difference (`targetIso - baseIso`) using `Date.UTC` (zero DST/timezone drift).
+ */
+export function diffCalendarDaysIso(baseIso: string, targetIso: string): number | null {
+  const base = parseIsoUtcMs(baseIso);
+  const target = parseIsoUtcMs(targetIso);
+  if (base === null || target === null) return null;
+  return Math.round((target - base) / 86_400_000);
+}
+
+/** Splits a strict, real `YYYY-MM-DD` calendar day into `[year, month, day]`; else `null`. */
+export function parseIsoDateParts(dateIso: string): [number, number, number] | null {
+  if (!YMD_DATE.test(dateIso) || parseIsoUtcMs(dateIso) === null) return null;
+  return dateIso.split('-').map(Number) as [number, number, number];
+}
+
+/** Moves an ISO calendar day by whole months, clamping the day to the target month. */
+export function shiftIsoDateByMonths(dateIso: string, months: number): string {
+  const parts = parseIsoDateParts(dateIso);
+  if (!parts) return '';
+  const target = parts[0] * 12 + (parts[1] - 1) + months;
+  const year = Math.floor(target / 12);
+  const month = ((target % 12) + 12) % 12;
+  const day = Math.min(parts[2], new Date(Date.UTC(year, month + 1, 0)).getUTCDate());
+  return `${String(year).padStart(4, '0')}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+
+/** Per-kind record counts for one species, used by the species dashboard and count helpers. */
+export type SpeciesRecordBreakdown = {
+  animals: number;
+  breedings: number;
+  chores: number;
+  photos: number;
+  cages: number;
+  careLogs: number;
+  shows: number;
+  feedBatches: number;
+  feedAllocations: number;
+  ledgerEntries: number;
+  processingLogs: number;
+  youthProjectBooks: number;
+  clientContacts: number;
+  waitlistEntries: number;
+  animalReservations: number;
+  woolHarvests: number;
+  mileageLogs: number;
+  journalEntries: number;
+  judgeClubs: number;
+  judgeAssignments: number;
+  judgeExpenses: number;
+  total: number;
+};
+
+export type SpeciesRecordBreakdownMode = 'all' | 'testing' | 'non-testing';
+
+function sumBreakdownCounts(counts: Omit<SpeciesRecordBreakdown, 'total'>): number {
+  return Object.values(counts).reduce((sum, count) => sum + count, 0);
+}
+
+function buildSpeciesRecordBreakdowns(
+  snapshot: WorkspaceSnapshot,
+  speciesName: string
+): { all: SpeciesRecordBreakdown; testing: SpeciesRecordBreakdown } {
+  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
+  const seedAnimalIds = new Set(
+    snapshot.animals
+      .filter((a) => isSameSpecies(a.species, speciesName) && sampleManagedIds.has(a.id))
+      .map((a) => a.id)
+  );
+  const seedBreedingIds = new Set(
+    snapshot.breedings
+      .filter((b) => isSameSpecies(b.species, speciesName) && isSampleTestingId(b.id))
+      .map((b) => b.id)
+  );
+  const seedFeedBatchIds = new Set(
+    (snapshot.feedBatches ?? [])
+      .filter((f) => isSameSpecies(f.species, speciesName) && isSampleTestingId(f.id))
+      .map((f) => f.id)
+  );
+  const ofSpecies = (items?: readonly { species?: string }[]) =>
+    (items ?? []).filter((item) => isSameSpecies(item.species, speciesName)).length;
+  const ofTesting = (items?: readonly { id?: string; species?: string }[]) =>
+    (items ?? []).filter(
+      (item) => isSameSpecies(item.species, speciesName) && isSampleTestingId(item.id)
+    ).length;
+
+  const source = snapshot as unknown as Record<
+    string,
+    readonly { id?: string; species?: string }[] | undefined
+  >;
+  const allKeys = [
+    'animals',
+    'breedings',
+    'chores',
+    'photos',
+    'cages',
+    'careLogs',
+    'shows',
+    'feedBatches',
+    'feedAllocations',
+    'ledgerEntries',
+    'processingLogs',
+    'youthProjectBooks',
+    'clientContacts',
+    'waitlistEntries',
+    'animalReservations',
+    'woolHarvests',
+    'mileageLogs',
+    'journalEntries',
+    'judgeClubs',
+    'judgeAssignments',
+    'judgeExpenses',
+  ] as const;
+  const allCounts = {} as Omit<SpeciesRecordBreakdown, 'total'>;
+  for (const key of allKeys) {
+    const field = key === 'chores' ? 'tasks' : key === 'photos' ? 'animalPhotos' : key;
+    allCounts[key] = ofSpecies(source[field]);
+  }
+
+  const testingCounts = {
+    // Only the sample animals the purge will actually remove: an animal the keeper has saved is
+    // theirs, so it is not counted here and the "Remove N sample records" number stays true.
+    animals: seedAnimalIds.size,
+    breedings: seedBreedingIds.size,
+    chores: snapshot.tasks.filter(
+      (t) =>
+        isSameSpecies(t.species, speciesName) &&
+        (isSampleTestingId(t.id) ||
+          seedAnimalIds.has(t.linkedAnimalId) ||
+          seedBreedingIds.has(t.linkedBreedingId))
+    ).length,
+    photos: (snapshot.animalPhotos ?? []).filter(
+      (p) =>
+        isSameSpecies(p.species, speciesName) &&
+        (isSampleTestingId(p.id) || seedAnimalIds.has(p.animalId))
+    ).length,
+    careLogs: (snapshot.careLogs ?? []).filter(
+      (l) =>
+        isSameSpecies(l.species, speciesName) &&
+        (isSampleTestingId(l.id) || seedAnimalIds.has(l.animalId))
+    ).length,
+    feedBatches: seedFeedBatchIds.size,
+    feedAllocations: (snapshot.feedAllocations ?? []).filter(
+      (fa) =>
+        isSameSpecies(fa.species, speciesName) &&
+        (isSampleTestingId(fa.id) || seedFeedBatchIds.has(fa.feedBatchId))
+    ).length,
+  } as unknown as Omit<SpeciesRecordBreakdown, 'total'>;
+
+  for (const key of [
+    'cages',
+    'shows',
+    'ledgerEntries',
+    'processingLogs',
+    'youthProjectBooks',
+    'clientContacts',
+    'waitlistEntries',
+    'animalReservations',
+    'woolHarvests',
+    'mileageLogs',
+    'journalEntries',
+    'judgeClubs',
+    'judgeAssignments',
+    'judgeExpenses',
+  ] as const) {
+    (testingCounts as Record<string, number>)[key] = ofTesting(source[key]);
+  }
+
+  return {
+    all: { ...allCounts, total: sumBreakdownCounts(allCounts) },
+    testing: { ...testingCounts, total: sumBreakdownCounts(testingCounts) },
+  };
+}
+
+/**
+ * Breaks down the records of one species by plain-word kind, for `all`, `testing` (sample) or
+ * `non-testing` (keeper / imported) records. Non-testing counts are strictly complementary to the
+ * sample counts, so the parts always add up to the total.
+ */
+export function countSpeciesRecordBreakdown(
+  snapshot: WorkspaceSnapshot,
+  speciesName: string,
+  mode: SpeciesRecordBreakdownMode = 'all'
+): SpeciesRecordBreakdown {
+  const { all, testing } = buildSpeciesRecordBreakdowns(snapshot, speciesName);
+  if (mode === 'all') return all;
+  if (mode === 'testing') return testing;
+  const nonTestingCounts = Object.fromEntries(
+    (Object.keys(testing) as (keyof SpeciesRecordBreakdown)[])
+      .filter((key) => key !== 'total')
+      .map((key) => [key, Math.max(0, (all[key] as number) - (testing[key] as number))])
+  ) as unknown as Omit<SpeciesRecordBreakdown, 'total'>;
+  return { ...nonTestingCounts, total: sumBreakdownCounts(nonTestingCounts) };
+}
+
+/**
+ * Counts how many seeded sample/testing records currently exist for `speciesName`
+ * (including any photos, care logs, or chores attached to seeded animals/breedings).
+ */
+export function countSpeciesTestingRecords(
+  snapshot: WorkspaceSnapshot,
+  speciesName: string
+): number {
+  return countSpeciesRecordBreakdown(snapshot, speciesName, 'testing').total;
+}
+
+/**
+ * Counts the unedited sample animals for `speciesName` — the animal part of
+ * `countSpeciesTestingRecords`, so a sentence can say how many records are animals.
+ */
+export function countSpeciesTestingAnimals(
+  snapshot: WorkspaceSnapshot,
+  speciesName: string
+): number {
+  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
+  return snapshot.animals.filter(
+    (a) => isSameSpecies(a.species, speciesName) && sampleManagedIds.has(a.id)
+  ).length;
+}
+
+/**
+ * Counts all records scoped to `speciesName`.
+ */
+export function countAllSpeciesRecords(
+  snapshot: WorkspaceSnapshot,
+  speciesName: string
+): number {
+  return countSpeciesRecordBreakdown(snapshot, speciesName, 'all').total;
+}
+
+/**
+ * Counts non-testing (real / imported / user-entered) records scoped to `speciesName`,
+ * strictly complementary to `countSpeciesTestingRecords`.
+ */
+export function countSpeciesNonTestingRecords(
+  snapshot: WorkspaceSnapshot,
+  speciesName: string
+): number {
+  return countSpeciesRecordBreakdown(snapshot, speciesName, 'non-testing').total;
 }
 
 /**
@@ -1203,236 +1446,6 @@ export function countEditedSampleAnimals(
   return snapshot.animals.filter(
     (a) => isSameSpecies(a.species, speciesName) && isSampleTestingId(a.id) && !isSampleRecordAnimal(a)
   ).length;
-}
-
-/**
- * Counts how many seeded sample/testing records currently exist for `speciesName`
- * (including any photos, care logs, or chores attached to seeded animals/breedings).
- */
-export function countSpeciesTestingRecords(
-  snapshot: WorkspaceSnapshot,
-  speciesName: string
-): number {
-  // Only the sample animals the purge will actually remove: built-in sample animals the keeper
-  // has not edited plus every sample-managed animal with a sample parent.
-  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
-  const seedAnimalIds = new Set(
-    snapshot.animals
-      .filter((a) => isSameSpecies(a.species, speciesName) && sampleManagedIds.has(a.id))
-      .map((a) => a.id)
-  );
-  const seedBreedingIds = new Set(
-    snapshot.breedings
-      .filter((b) => isSameSpecies(b.species, speciesName) && isSampleTestingId(b.id))
-      .map((b) => b.id)
-  );
-
-  const photos = (snapshot.animalPhotos ?? []).filter(
-    (p) =>
-      isSameSpecies(p.species, speciesName) &&
-      (isSampleTestingId(p.id) || seedAnimalIds.has(p.animalId))
-  ).length;
-  const cages = snapshot.cages.filter(
-    (c) => isSameSpecies(c.species, speciesName) && isSampleTestingId(c.id)
-  ).length;
-  const tasks = snapshot.tasks.filter(
-    (t) =>
-      isSameSpecies(t.species, speciesName) &&
-      (isSampleTestingId(t.id) ||
-        seedAnimalIds.has(t.linkedAnimalId) ||
-        seedBreedingIds.has(t.linkedBreedingId))
-  ).length;
-  const careLogs = snapshot.careLogs.filter(
-    (l) =>
-      isSameSpecies(l.species, speciesName) &&
-      (isSampleTestingId(l.id) || seedAnimalIds.has(l.animalId))
-  ).length;
-  const shows = snapshot.shows.filter(
-    (s) => isSameSpecies(s.species, speciesName) && isSampleTestingId(s.id)
-  ).length;
-  const seedFeedBatchIds = new Set(
-    (snapshot.feedBatches ?? [])
-      .filter((f) => isSameSpecies(f.species, speciesName) && isSampleTestingId(f.id))
-      .map((f) => f.id)
-  );
-  const feedAllocations = (snapshot.feedAllocations ?? []).filter(
-    (fa) =>
-      isSameSpecies(fa.species, speciesName) &&
-      (isSampleTestingId(fa.id) || seedFeedBatchIds.has(fa.feedBatchId))
-  ).length;
-  const ledgerEntries = (snapshot.ledgerEntries ?? []).filter(
-    (le) => isSameSpecies(le.species, speciesName) && isSampleTestingId(le.id)
-  ).length;
-  const processingLogs = (snapshot.processingLogs ?? []).filter(
-    (pl) => isSameSpecies(pl.species, speciesName) && isSampleTestingId(pl.id)
-  ).length;
-  const youthProjectBooks = (snapshot.youthProjectBooks ?? []).filter(
-    (yp) => isSameSpecies(yp.species, speciesName) && isSampleTestingId(yp.id)
-  ).length;
-  const clientContacts = (snapshot.clientContacts ?? []).filter(
-    (cc) => isSameSpecies(cc.species, speciesName) && isSampleTestingId(cc.id)
-  ).length;
-  const waitlistEntries = (snapshot.waitlistEntries ?? []).filter(
-    (wl) => isSameSpecies(wl.species, speciesName) && isSampleTestingId(wl.id)
-  ).length;
-  const animalReservations = (snapshot.animalReservations ?? []).filter(
-    (ar) => isSameSpecies(ar.species, speciesName) && isSampleTestingId(ar.id)
-  ).length;
-  const woolHarvests = (snapshot.woolHarvests ?? []).filter(
-    (wh) => isSameSpecies(wh.species, speciesName) && isSampleTestingId(wh.id)
-  ).length;
-  const mileageLogs = (snapshot.mileageLogs ?? []).filter(
-    (ml) => isSameSpecies(ml.species, speciesName) && isSampleTestingId(ml.id)
-  ).length;
-  const journalEntries = (snapshot.journalEntries ?? []).filter(
-    (je) => isSameSpecies(je.species, speciesName) && isSampleTestingId(je.id)
-  ).length;
-  const judgeClubs = (snapshot.judgeClubs ?? []).filter(
-    (jc) => isSameSpecies(jc.species, speciesName) && isSampleTestingId(jc.id)
-  ).length;
-  const judgeAssignments = (snapshot.judgeAssignments ?? []).filter(
-    (ja) => isSameSpecies(ja.species, speciesName) && isSampleTestingId(ja.id)
-  ).length;
-  const judgeExpenses = (snapshot.judgeExpenses ?? []).filter(
-    (jx) => isSameSpecies(jx.species, speciesName) && isSampleTestingId(jx.id)
-  ).length;
-
-  return (
-    seedAnimalIds.size +
-    seedBreedingIds.size +
-    photos +
-    cages +
-    tasks +
-    careLogs +
-    shows +
-    seedFeedBatchIds.size +
-    feedAllocations +
-    ledgerEntries +
-    processingLogs +
-    youthProjectBooks +
-    clientContacts +
-    waitlistEntries +
-    animalReservations +
-    woolHarvests +
-    mileageLogs +
-    journalEntries +
-    judgeClubs +
-    judgeAssignments +
-    judgeExpenses
-  );
-}
-
-/**
- * Counts the unedited sample animals for `speciesName` — the animal part of
- * `countSpeciesTestingRecords`, so a sentence can say how many records are animals.
- */
-export function countSpeciesTestingAnimals(
-  snapshot: WorkspaceSnapshot,
-  speciesName: string
-): number {
-  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
-  return snapshot.animals.filter(
-    (a) => isSameSpecies(a.species, speciesName) && sampleManagedIds.has(a.id)
-  ).length;
-}
-
-/**
- * Counts all records scoped to `speciesName`.
- */
-export function countAllSpeciesRecords(
-  snapshot: WorkspaceSnapshot,
-  speciesName: string
-): number {
-  const animals = snapshot.animals.filter((a) => isSameSpecies(a.species, speciesName)).length;
-  const photos = (snapshot.animalPhotos ?? []).filter((p) =>
-    isSameSpecies(p.species, speciesName)
-  ).length;
-  const cages = snapshot.cages.filter((c) => isSameSpecies(c.species, speciesName)).length;
-  const breedings = snapshot.breedings.filter((b) => isSameSpecies(b.species, speciesName)).length;
-  const tasks = snapshot.tasks.filter((t) => isSameSpecies(t.species, speciesName)).length;
-  const careLogs = snapshot.careLogs.filter((l) => isSameSpecies(l.species, speciesName)).length;
-  const shows = snapshot.shows.filter((s) => isSameSpecies(s.species, speciesName)).length;
-  const feedBatches = (snapshot.feedBatches ?? []).filter((f) =>
-    isSameSpecies(f.species, speciesName)
-  ).length;
-  const feedAllocations = (snapshot.feedAllocations ?? []).filter((fa) =>
-    isSameSpecies(fa.species, speciesName)
-  ).length;
-  const ledgerEntries = (snapshot.ledgerEntries ?? []).filter((le) =>
-    isSameSpecies(le.species, speciesName)
-  ).length;
-  const processingLogs = (snapshot.processingLogs ?? []).filter((pl) =>
-    isSameSpecies(pl.species, speciesName)
-  ).length;
-  const youthProjectBooks = (snapshot.youthProjectBooks ?? []).filter((yp) =>
-    isSameSpecies(yp.species, speciesName)
-  ).length;
-  const clientContacts = (snapshot.clientContacts ?? []).filter((cc) =>
-    isSameSpecies(cc.species, speciesName)
-  ).length;
-  const waitlistEntries = (snapshot.waitlistEntries ?? []).filter((wl) =>
-    isSameSpecies(wl.species, speciesName)
-  ).length;
-  const animalReservations = (snapshot.animalReservations ?? []).filter((ar) =>
-    isSameSpecies(ar.species, speciesName)
-  ).length;
-  const woolHarvests = (snapshot.woolHarvests ?? []).filter((wh) =>
-    isSameSpecies(wh.species, speciesName)
-  ).length;
-  const mileageLogs = (snapshot.mileageLogs ?? []).filter((ml) =>
-    isSameSpecies(ml.species, speciesName)
-  ).length;
-  const journalEntries = (snapshot.journalEntries ?? []).filter((je) =>
-    isSameSpecies(je.species, speciesName)
-  ).length;
-  const judgeClubs = (snapshot.judgeClubs ?? []).filter((jc) =>
-    isSameSpecies(jc.species, speciesName)
-  ).length;
-  const judgeAssignments = (snapshot.judgeAssignments ?? []).filter((ja) =>
-    isSameSpecies(ja.species, speciesName)
-  ).length;
-  const judgeExpenses = (snapshot.judgeExpenses ?? []).filter((jx) =>
-    isSameSpecies(jx.species, speciesName)
-  ).length;
-
-  return (
-    animals +
-    photos +
-    cages +
-    breedings +
-    tasks +
-    careLogs +
-    shows +
-    feedBatches +
-    feedAllocations +
-    ledgerEntries +
-    processingLogs +
-    youthProjectBooks +
-    clientContacts +
-    waitlistEntries +
-    animalReservations +
-    woolHarvests +
-    mileageLogs +
-    journalEntries +
-    judgeClubs +
-    judgeAssignments +
-    judgeExpenses
-  );
-}
-
-/**
- * Counts non-testing (real / imported / user-entered) records scoped to `speciesName`,
- * strictly complementary to `countSpeciesTestingRecords`.
- */
-export function countSpeciesNonTestingRecords(
-  snapshot: WorkspaceSnapshot,
-  speciesName: string
-): number {
-  return Math.max(
-    0,
-    countAllSpeciesRecords(snapshot, speciesName) -
-      countSpeciesTestingRecords(snapshot, speciesName)
-  );
 }
 
 /**
