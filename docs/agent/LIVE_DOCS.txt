@@ -48,6 +48,7 @@ docs/agent/findings/IDLE_SHAPE_READ_1_2026-12-20.md — live reader: read-only c
 docs/agent/findings/MESSY_IMPORTS_2026-12-21.md — live reader: shape 9 messy import fixtures and defects MESSY-IMPORT-1..8 with attached input files; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/SCREEN_READER_FLOW_2026-12-21.md — live reader: shape 20 screen-reader one-flow walk at 390 wide on build 00c570de65 with every announced control name and 0 bad controls; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/OFFLINE_SIGNAL_LOSS_KEEPER_WALK_2026-12-21.md — live reader: dated signal-loss walk at 390 wide on build 294cea41c with the four-step table, offline reload proof and the missing-banner gap; indexed in docs/agent/README.md and docs/README.md
+docs/agent/findings/NEW_BUILD_UPDATE_KEEPER_WALK_2026-12-21.md — live reader: dated 390-wide new-build walk with before/after stamps, focus trigger, deferral and half-filled form result, and the plain cross-schema write answer; indexed in docs/agent/README.md and docs/README.md
 docs/app/admin/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/QR_HANDOFF_2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)

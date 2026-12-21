@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 03:27 CST — chats (chat: freebuff/0c64c27d4a6f93d4ac21528c)
+
+- Did: Look-only new-build walk at 390 wide on fresh main d8ce325ca (build A d8ce325c/index-Dd-30VPg.js, build B e4f9d2ea/index-DJ74iEWQ.js on the same origin): focus/visibility check triggers a service-worker update; on idle Herd the card shows Applying Update... for about 1.5 s then the page reloads itself; with the Add Rabbit dialog open and Half Filled Kit typed the update defers with a clear notice and keeps the input, then auto-applies after Discard changes; both builds share SQLite schema 19 and backup schema 6 so no cross-schema write; recorded the narrow old-code-to-newer-database path (old tab syncing newer DB bytes without schema notice, INSERT OR REPLACE omits new columns) and the upgrade gate reading backup schema 6 not SQLite 19; wrote docs/agent/findings/NEW_BUILD_UPDATE_KEEPER_WALK_2026-12-21.md with README rows and LIVE_DOCS line; no code, copy or test changed.
+- Ref: docs/agent/findings/NEW_BUILD_UPDATE_KEEPER_WALK_2026-12-21.md; docs only; no app code changed
+- Do not repeat: nothing.
+- Chat: freebuff/0c64c27d4a6f93d4ac21528c
+
 ### 2026-12-21 03:06 CST — chats (chat: offline-signal-loss-walk-2026-12-21)
 
 - Did: Look-only signal-loss walk at 390 wide on local production build of 294cea41c (v0.1.0-alpha.3, builtAt 2026-12-21T08:48:52.202Z, entry assets/index-BH1AnU1s.js): added Bramble online, cut the network and saved weight 4#8 and Journal Note (both kept), reloaded offline from the service-worker cache (both entries present), restored and saved weight 5#2 and Journal Note (4 entries total). Offline toasts said Weight Check logged. / Journal Note logged.; banner No connection. Everything you save stays on this device. showed at 390 when navigator.onLine was false, but no banner appeared when requests failed while the cloud browser kept navigator.onLine true, before or after reload; no work dropped; no sent/pending view in the keeper build. Wrote docs/agent/findings/OFFLINE_SIGNAL_LOSS_KEEPER_WALK_2026-12-21.md with README rows and LIVE_DOCS line; no code, copy or test changed.
