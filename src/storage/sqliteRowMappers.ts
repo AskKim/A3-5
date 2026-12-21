@@ -559,7 +559,7 @@ export function mapSqliteAnimalRow(
     notes: String(r.notes),
     offloadedColdKey: r.offloaded_cold_key ? String(r.offloaded_cold_key) : undefined,
     offloadedAtIso: r.offloaded_at_iso ? String(r.offloaded_at_iso) : undefined,
-    deletedAtIso: r.deleted_at_iso ? String(r.deleted_at_iso) : undefined,
+    deletedAtIso: (r.deleted_at_iso as string) || undefined,
     createdAt: String(r.created_at),
     updatedAt: String(r.updated_at),
   };

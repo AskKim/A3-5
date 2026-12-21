@@ -25,7 +25,6 @@ import {
   doesAnimalNeedAttention,
   getCullKind,
   isAnimalArchived,
-  isDeletedAnimalStub,
   isAnimalAvailableForSale,
   normalizeOwnershipType,
 } from '../../domain/models';
@@ -162,9 +161,8 @@ export function HerdListCard({
             {visibleAnimals.map((a, localIdx) => {
               const rowIndex = herdVirtual.windowRange.startIndex + localIdx;
               const isChecked = checkedIdSet.has(a.id);
-              const isDeleted = isDeletedAnimalStub(a);
               const isArch = isAnimalArchived(a);
-              const statusLabel = isDeleted ? 'Deleted' : a.status;
+              const statusLabel = a.deletedAtIso ? 'Deleted' : a.status;
               const coi = visibleCoiByAnimalId.get(a.id);
               const coverPhoto = primaryPhotoByAnimalId.get(a.id);
               const photoCount = photosByAnimalId.get(a.id)?.length || 0;
@@ -178,21 +176,14 @@ export function HerdListCard({
               // One string for the line under the name, so its tooltip can never drift from its
               // text: the phone wraps the whole line, and the tooltip stays the desktop courtesy.
               const breedVariety = formatBreedVariety(a.breed, a.variety);
-              const rowSubtitle = [
-                `${formatSexForSpecies(a.sex, speciesProfile)}${breedVariety ? ` · ${breedVariety}` : ''} · ${statusLabel}`,
-                normalizeOwnershipType(a.ownershipType) !== 'Owned'
-                  ? normalizeOwnershipType(a.ownershipType)
-                  : '',
-                getCullKind(a)
-                  ? getCullKind(a) === 'Hard'
-                    ? 'Hard cull (terminal)'
-                    : 'Soft cull (to sell)'
-                  : '',
-                a.offloadedColdKey ? 'Offloaded animal' : '',
-                cagesEnabled ? a.cageLocation || '' : '',
-              ]
-                .filter(Boolean)
-                .join(' · ');
+              const sexLabel = formatSexForSpecies(a.sex, speciesProfile);
+              const ownership = normalizeOwnershipType(a.ownershipType);
+              const cullKind = getCullKind(a);
+              let rowSubtitle = `${sexLabel}${breedVariety ? ` · ${breedVariety}` : ''} · ${statusLabel}`;
+              if (ownership !== 'Owned') rowSubtitle += ` · ${ownership}`;
+              if (cullKind) rowSubtitle += ` · ${cullKind === 'Hard' ? 'Hard cull (terminal)' : 'Soft cull (to sell)'}`;
+              if (a.offloadedColdKey) rowSubtitle += ' · Offloaded animal';
+              if (cagesEnabled && a.cageLocation) rowSubtitle += ` · ${a.cageLocation}`;
 
               return (
                 <div
@@ -267,15 +258,11 @@ export function HerdListCard({
                               {a.tattoo}
                             </span>
                           )}
-                          {isDeleted ? (
+                          {isArch && (
                             <span className="text-[11px] font-medium text-[var(--workspace-muted)] shrink-0">
-                              · Deleted
+                              · {a.deletedAtIso ? 'Deleted' : 'Archived'}
                             </span>
-                          ) : isArch ? (
-                            <span className="text-[11px] font-medium text-[var(--workspace-muted)] shrink-0">
-                              · Archived
-                            </span>
-                          ) : null}
+                          )}
                           {isSampleAnimal(a) && (
                             <span
                               title="This animal belongs to the built-in sample herd"
@@ -349,20 +336,8 @@ export function HerdListCard({
                           title={rowSubtitle}
                           className="text-xs text-[var(--workspace-muted)] mt-0.5 break-words whitespace-normal"
                         >
-                          <span className={`font-medium ${sexColor}`}>
-                            {formatSexForSpecies(a.sex, speciesProfile)}
-                          </span>
-                          {breedVariety ? ` · ${breedVariety}` : ''}
-                          {' · '}
-                          {statusLabel}
-                          {normalizeOwnershipType(a.ownershipType) !== 'Owned'
-                            ? ` · ${normalizeOwnershipType(a.ownershipType)}`
-                            : ''}
-                          {getCullKind(a)
-                            ? ` · ${getCullKind(a) === 'Hard' ? 'Hard cull (terminal)' : 'Soft cull (to sell)'}`
-                            : ''}
-                          {a.offloadedColdKey ? ' · Offloaded animal' : ''}
-                          {cagesEnabled && a.cageLocation ? ` · ${a.cageLocation}` : ''}
+                          <span className={`font-medium ${sexColor}`}>{sexLabel}</span>
+                          {rowSubtitle.slice(sexLabel.length)}
                         </div>
                         {(() => {
                           const rowAnalysis = carrierAnalysisById.get(a.id);

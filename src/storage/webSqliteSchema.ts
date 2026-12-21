@@ -72,6 +72,7 @@ const ALTER_STATEMENTS: readonly string[] = [
       "for_sale INTEGER NOT NULL DEFAULT 0",
       "asking_price_cents INTEGER NOT NULL DEFAULT 0",
       "sale_notes TEXT NOT NULL DEFAULT ''",
+      "deleted_at_iso TEXT NOT NULL DEFAULT ''",
     ]),
     ...alterTable('breedings', [
       "service_fee_cents INTEGER NOT NULL DEFAULT 0",
@@ -123,7 +124,6 @@ const ALTER_STATEMENTS: readonly string[] = [
     ]),
     ...alterTable('species_profiles', ["record_stillborn_offspring INTEGER NOT NULL DEFAULT 0"]),
     ...alterTable('care_logs', ["body_condition_scale INTEGER NOT NULL DEFAULT 0"]),
-    ...alterTable('animals', ["deleted_at_iso TEXT NOT NULL DEFAULT ''"]),
 ];
 
 export interface SqliteSchemaAlterColumn {
