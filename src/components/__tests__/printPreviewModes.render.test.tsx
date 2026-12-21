@@ -637,9 +637,21 @@ describe('PrintPreviewModal phone toolbar', () => {
     expect(toolbar?.querySelector('h2')).not.toBeNull();
     expect(toolbar?.querySelector('.flex-wrap')).not.toBeNull();
     const panel = document.querySelector('.print-preview-panel');
-    expect(panel?.className).toContain('overflow-y-auto');
+    expect(panel?.className).toContain('overflow-auto');
+    expect(panel?.className).not.toContain('overflow-hidden');
     const css = fs.readFileSync('src/index.css', 'utf8');
     expect(css).toMatch(/\.print-preview-panel label\s*\{[^}]*white-space:\s*normal/);
+  });
+
+  it('ZOOM-DIALOG-PRINT-1 lets the panel scroll both ways and keeps preview buttons 44 px wide', () => {
+    render(<ModalHarness modalProps={{ onDownloadPdf: vi.fn(async () => undefined) }} />);
+    const panel = document.querySelector('.print-preview-panel');
+    expect(panel?.className).toContain('overflow-auto');
+    expect(panel?.className).not.toContain('overflow-hidden');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(
+      /\.print-preview-panel button,\s*\.print-preview-panel a\s*\{[^}]*min-width:\s*44px/
+    );
   });
 });
 

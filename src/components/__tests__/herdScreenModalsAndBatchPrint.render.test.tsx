@@ -14,6 +14,7 @@
  * `printPreview*.test.tsx`; here only the options the screen passes and reacts to matter).
  */
 
+import fs from 'node:fs';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -224,6 +225,22 @@ describe('HerdScreen preview options', () => {
     expect((companion as HTMLInputElement).value).toBe('The Alvarez family');
     expect((keepsake as HTMLInputElement).value).toBe('Welcome home, Willow!');
     expect(screen.getByText(/Privacy mode: Breeder contact info/)).toBeTruthy();
+  });
+
+  it('ZOOM-DIALOG-BIRTH-1 gives the certificate inputs a 44 px target at normal zoom and never hides the panel overflow', async () => {
+    renderHerd(willow.id);
+    fireEvent.click(screen.getByRole('button', { name: 'Birth Certificate' }));
+
+    await screen.findByRole('dialog', { name: /Pet Birth Certificate — Willow/ });
+    const panel = document.querySelector('.print-preview-panel');
+    expect(panel?.className).toContain('overflow-auto');
+    expect(panel?.className).not.toContain('overflow-hidden');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    const inputRule = css.indexOf('.bc-opts > input {');
+    const highZoom = css.indexOf('@media (max-width: 40rem) and (max-height: 33rem)');
+    expect(inputRule).toBeGreaterThan(-1);
+    expect(inputRule).toBeLessThan(highZoom);
+    expect(css.slice(inputRule, inputRule + 120)).toMatch(/min-height:\s*44px/);
   });
 
   it('switches a batch to 4×6 photo cards and hydrates the full-res prints', async () => {
