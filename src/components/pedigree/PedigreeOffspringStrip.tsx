@@ -49,7 +49,7 @@ export function PedigreeOffspringStrip(props: PedigreeOffspringStripProps) {
               key={kid.id}
               type="button"
               onClick={() => handleDrillToAnimal(kid.id)}
-              className="min-h-[34px] px-3 py-1 rounded-full bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] font-medium whitespace-nowrap hover:opacity-95 transition-opacity"
+              className="min-h-[34px] px-3 py-1 rounded-full bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] font-medium whitespace-nowrap hover:opacity-95 transition-opacity ped-k"
             >
               {kid.sex === 'Female' ? '♀ ' : kid.sex === 'Male' ? '♂ ' : ''}
               {kid.name} ({kid.tattoo})

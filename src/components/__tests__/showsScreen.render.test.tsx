@@ -186,6 +186,37 @@ describe('ShowsScreen high zoom rows', () => {
   );
 });
 
+describe('ShowsScreen high zoom entry buttons', () => {
+  it.each([195, 98])(
+    'wraps every entered-animal button inside its card at %i px',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        const entered = baseData.animals[0];
+        const show = showFixture({
+          id: 'show-entry-buttons',
+          name: 'Spring Classic',
+          enteredAnimalIds: [entered.id],
+        });
+        renderShows({ shows: [show], animals: baseData.animals });
+        const card = document.querySelector('section.shw');
+        expect(card).not.toBeNull();
+        const entry = within(card as HTMLElement).getByRole('button', {
+          name: new RegExp(entered.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+        });
+        expect(entry.className).toContain('shw-e');
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.shw-e\s*\{[^}]*display:\s*block/);
+        expect(css).toMatch(/\.pbtn,\s*\.ped-k,\s*\.shw-e\s*\{[^}]*overflow-wrap:\s*anywhere/);
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+});
+
 describe('ShowsScreen show editor', () => {
   it('saves a new show with one entered animal and no empty result rows', async () => {
     const animal = animalFixture('animal-show-one', 'Rosie');

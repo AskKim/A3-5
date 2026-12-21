@@ -67,7 +67,7 @@ export function ActiveSpeciesSwitcher({
 
   return (
     <div
-      className={`bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-4 py-0 sm:py-2.5 flex items-center justify-between gap-3${
+      className={`bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-4 py-0 sm:py-2.5 flex items-center justify-between gap-3 ass${
         route === 'herd' ? ' max-sm:-mt-[18px] max-sm:py-0.5' : ''
       }`}
     >
