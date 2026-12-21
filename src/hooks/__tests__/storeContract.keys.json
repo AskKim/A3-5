@@ -60,6 +60,7 @@
   "deleteSpeciesProfile",
   "deleteSpeciesTestingData",
   "deleteTask",
+  "deleteTasks",
   "deleteWaitlistEntry",
   "deleteWoolHarvest",
   "deleteYouthProjectBook",
