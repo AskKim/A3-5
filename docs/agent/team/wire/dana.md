@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 09:16 CST — dana
+
+- Did: Landed LISTBOX-ONE-TAB-1 on origin/main 1b8c9d95c (commit 3de1c1bba): SearchableParentPicker option buttons now tabIndex -1; ArrowDown/ArrowUp move, Enter/Space picks. Focused test + build green; Edit animal tab count 38 (was 328).
+- Ref: Same look/text; no modal, button, route or component added; no gate/budget/ceiling touched.
+- Do not repeat: Work order moved to plans/completed/ on staging (local commit 7216bf6; push to staging failed for auth).
+
 ### 2026-12-21 08:50 CST — dana
 
 - Did: PLAN-COUNTS-TO-JOBS-1 round 1: checked the tree figures and file counts in AskKim/staging plans/workorder-after-tag-tidy.yaml on a fresh AskKim/A3-5 origin/main clone 99926ce6a. Corrected one wrong row: PHASE A state tracked files 244 to 243 and Markdown pages 17 to 16 (was 242 and 15). Kept past dates with was wording and named the commit and command for every count: 1683 files on 2026-12-09 at 69f3c1b8d, 4133 on 2026-12-15 at adbbad160, 5017 tracked files and docs/agent 1925 (state 1647, findings 177) and docs/screenshots 726 on 2026-12-19 at 2a31e6e58; screenshots 0 on 2026-12-20 at 9ee721d12 and 3 now at 99926ce6a; findings 68 to 66 and Markdown pages 29 to 27 at 489a336f2. Staging commit 881308d pushed to AskKim/staging main. No gate, ceiling, budget or gate-read number changed.
