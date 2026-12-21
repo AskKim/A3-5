@@ -15,6 +15,7 @@ import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { buildIdentityLabel, readBuildIdentity, type BuildIdentity } from './scripts/buildIdentity.ts';
+import { BUILD_CSS_TARGETS, BUILD_SYNTAX_TARGETS } from './scripts/buildTargets.ts';
 import { emitPrerenderedPages } from './scripts/prerender.ts';
 import {
   isDevPreviewRepo,
@@ -907,8 +908,8 @@ export default defineConfig(() => {
     },
     build: {
       reportCompressedSize: false,
-      target: ['es2018', 'chrome68', 'safari12', 'firefox63', 'edge79'],
-      cssTarget: ['chrome68', 'safari12', 'firefox63', 'edge79'],
+      target: [...BUILD_SYNTAX_TARGETS],
+      cssTarget: [...BUILD_CSS_TARGETS],
       rolldownOptions: {
         output: {
           codeSplitting: {
