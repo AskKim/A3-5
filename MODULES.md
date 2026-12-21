@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 767
+- **Total Non-Test Source Modules:** 769
 - **Reusable Framework (non-content-specific):** 89 (11.6%)
   - Engine Foundation (`src/engine/`): 49
   - Non-Content Features (`src/features/`): 23
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 678 (88.4%)
-  - Domain Engines (`src/domain/`): 177
+- **Content-Specific Modules:** 680 (88.4%)
+  - Domain Engines (`src/domain/`): 179
   - App Composition & Configs (`src/app/`): 60
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
@@ -140,9 +140,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (678)
+## 2. Content-Specific Modules (680)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (177)
+### Domain Engines & Compatibility Facades (`src/domain/`) (179)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -212,6 +212,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/importers/csvDateWindow.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvPedigreeImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvStarterTemplate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/evans/evansReader.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/evans/evansXml.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/herdBossImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/herdBossNormalization.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/herdBossRunState.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
