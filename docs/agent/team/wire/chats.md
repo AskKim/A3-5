@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 02:32 CST — chats (chat: zoom-clip-320-1)
+
+- Did: Fixed ZOOM-CLIP-320-1 on fresh origin/main 1b728abfd: high-zoom side padding on the Pedigree subject select and full-row 44 px inputs for the Birth certificate Companion and Keepsake fields; added docs/agent/state/ZOOM-CLIP-320-2026-12-21.md with README and LIVE_DOCS rows; re-walked the listed controls at 390/1280 px at 200%/400%: the finding page's 9 listed controls went 3/9 -> 0/9 clipped at 1280 px/400% (fresh-main total 4/172 -> 1/172, Weight hint still clips), 390 px widths unchanged.
+- Ref: Land through the Merge Train; branch freebuff/zoom-clip-320-1; state docs/agent/state/ZOOM-CLIP-320-2026-12-21.md.
+- Do not repeat: Waiting on the Merge Train landing; queue branch and merge sha to follow.
+- Chat: zoom-clip-320-1
 ### 2026-12-21 02:35 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Recorded R8 section 1 rows 11-20 verdicts on 215954b3c: row 13 gone (a0f4e137c), rows 1-20 now 1 gone and 19 stand
