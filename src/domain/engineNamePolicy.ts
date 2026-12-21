@@ -14,7 +14,7 @@
  * the next file cut from an old habit. The word is not a technical name here: it names a different,
  * lean build, so a file of ours that carries it sends a reader to the wrong thing.
  *
- * This module is the rule `npm run verify:engine-name` applies to every tracked path: a path whose own
+ * This module is the rule the engine-name check inside `npm run verify:naming` applies to every tracked path: a path whose own
  * name has `core` as a word is a failure unless it is one of the deliberate exemptions below.
  *
  * - `public/ocr/tesseract-core-simd-lstm.wasm.js` is the OCR library's own file name; renaming it

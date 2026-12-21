@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 03:19 CST — chats (chat: verify-scripts-group-1)
+
+- Did: Grouped VERIFY-SCRIPTS-GROUP-1 on fresh origin/main 458682476: 12 small one-check verify:* scripts into verify:docs (structure, licence, rule-duplication), verify:static (contrast, facades), verify:import-copy (3 import sentence checks), verify:print-pages (blank and task-list print pages) and the existing verify:naming (cold-store, engine-name); verify:* scripts 75 -> 67, npm scripts 129 -> 121, scripts/gates.json 57 -> 52, ci.yml steps grouped, every check still runs; old scripts and grouped scripts both pass on the same tree; state page docs/agent/state/VERIFY-SCRIPTS-GROUP-2026-12-21.md indexed on docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt.
+- Ref: Land through the Merge Train; branch freebuff/verify-scripts-group-1; state docs/agent/state/VERIFY-SCRIPTS-GROUP-2026-12-21.md; no AskKim/staging edits.
+- Do not repeat: Waiting on the Merge Train landing; queue branch and merge sha to follow.
+- Chat: verify-scripts-group-1
+
 ### 2026-12-21 02:59 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Recorded R8 section 3 rows 1-15 verdicts on c9bf15e9e: 11 stand, 0 gone, 4 changed; row 14 is not a duplicate and leaves the count (52)
