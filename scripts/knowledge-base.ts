@@ -72,6 +72,7 @@ const DEPENDENCY_PURPOSE: Readonly<Record<string, string>> = {
   react: 'The UI runtime. The web app is React and must stay React (AGENTS.md §2).',
   'react-dom': 'React rendering into the DOM, imported as `react-dom/client` at the boot entry.',
   'sql.js': 'SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes.',
+  '@sqlite.org/sqlite-wasm': 'SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN.',
   'tesseract.js': 'The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387).',
   vite: 'Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`.',
   'workbox-precaching': 'Precache of the built shell from `self.__WB_MANIFEST`, plus outdated-cache cleanup.',

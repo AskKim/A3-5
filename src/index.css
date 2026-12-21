@@ -198,6 +198,16 @@ body {
 }
 
 /*
+ * Native date fields: the fourth Tab stop is the browser's calendar-picker button inside
+ * the input's shadow DOM, so the host stops matching :focus-visible. Draw the same sage
+ * ring on the host while focus is inside it; the first three stops are unchanged.
+ */
+input[type='date']:focus-within:not(:focus-visible) {
+  outline: 2px solid var(--workspace-sage);
+  outline-offset: 2px;
+}
+
+/*
  * First Tab stop in the shell: hidden until focused, then pinned to the top-left with the same
  * sage focus ring. Kept in CSS so the entry chunk stays inside its 372 KiB ceiling.
  */

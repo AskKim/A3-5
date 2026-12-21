@@ -22,6 +22,26 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 12:18 CST — chats (chat: freebuff/r8-row15-header-normalizer-2026-12-21)
+
+- Did: R8 row 15: deleted normalizeHeaderKey copy in src/features/csv-importer/csvParser.ts; csvImporter.ts now imports normalizeColumnKey from @engine/codecs/archiveAndCsvUtils; csvParser re-exports normalizeColumnKey as normalizeHeaderKey to keep the feature public name; test utilsFeaturesAppResiduals.test.tsx points at normalizeColumnKey; KNOWLEDGE_BASE regenerated.
+- Ref: Both header normalizer bodies were byte-identical. Chunk edges unchanged 627 keeper (base /) and 673 dev preview (base /A3-5/); boot 23 chunks; verify:bundle-budget PASS; npm test 885 files / 9784 pass; verify:gates PASS.
+- Do not repeat: Nothing waits on another chat; row 15 landing through the Merge Train.
+- Chat: freebuff/r8-row15-header-normalizer-2026-12-21
+
+### 2026-12-21 12:01 CST — chats (chat: freebuff/r8-section1-ledger-2026-12-21)
+
+- Did: Reconciled R8 section 1 ledger in AskKim/staging plans/workorder-r8-duplicate-rows.yaml on tip abb5d9384: rows 29, fixed 12, kept by decision 2, open 15; re-found all 15 open rows as still duplicated; removed 23 docs/agent/LIVE_DOCS.txt lines naming findings pages deleted by prune 308e8f0f3; docs/README.md and docs/agent/README.md had no links to deleted pages.
+- Ref: Counts taken on tip abb5d93845801aca3d4732f6895a743e8e303fd7; row 6 landed as 562a4b483ae8ee2fa044de785e3635e4d817574f; staging count fixed 11 to 12; no src change.
+- Do not repeat: Nothing waits on another chat; landing through the Merge Train.
+- Chat: freebuff/r8-section1-ledger-2026-12-21
+### 2026-12-21 12:03 CST — chats (chat: freebuff/7c53ecec9895029fb25f25be)
+
+- Did: Built S1 OPFS SAH-pool driver: probeOpfsSahPoolVfs, SqliteOpfsVfsAdapter (clearOnInit false, fake-VFS test), probe-gated loader whose only door is await import(), @sqlite.org/sqlite-wasm wasm in public/sqlite-wasm ignored by precache, docs and notices updated; runtime selection untouched; tsc, 7 focused tests, verify:gates, build, chunks, syntax-floor, audit-budget and bundle-budget pass.
+- Ref: State page docs/agent/state/S1-OPFS-SAH-POOL-DRIVER-2026-12-21.md; merge sha to follow.
+- Do not repeat: No gate, ceiling or budget raised; driver remains unreachable from createResilientStorageAdapter by design.
+- Chat: freebuff/7c53ecec9895029fb25f25be
+
 ### 2026-12-21 11:40 CST — chats (chat: freebuff/7c53ecec9895029fb25f25be)
 
 - Did: S5 syntax gate and precache exclusion: verify:layers fails any static import of sqliteOpfsVfsAdapter or @sqlite.org/sqlite-wasm (dynamic await import() allowed; red-first probed in a temp copy, exit 1 for both static forms and exit 0 for dynamic), vite.config.ts gives the driver and sqlite-wasm a named chunk and keeps it out of the service-worker precache, new scripts/verify-syntax-floor.ts runs es-check es2018 over the build's eager chunks and excludes only the lazy driver chunk recorded as SYNTAX_FLOOR_ALLOWANCE in scripts/verify-browser-floor.ts, with es-check added as a devDependency and its DEPENDENCY_PURPOSE row; es-check red-first probe (appended optional chaining to an eager chunk) failed then passed on 23 chunks; build.target stays ES2018; driver and probe remain absent from A3-5.
