@@ -1,0 +1,616 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "name": "boot",
+      "writes": [],
+      "result": {
+        "route": "breeding",
+        "animalIds": [
+          "replay-dam-1",
+          "replay-sire-1"
+        ],
+        "species": [
+          "Rabbit"
+        ]
+      }
+    },
+    {
+      "name": "save-parent",
+      "writes": [
+        "save:animal:replay-dam-1"
+      ],
+      "result": {
+        "animals": [
+          "replay-sire-1|Atlas|Male|Active",
+          "replay-dam-1|Briar Updated|Female|Active"
+        ],
+        "activeNames": [
+          "Atlas",
+          "Briar Updated"
+        ],
+        "statusMessage": "Briar Updated (REPLAY-DAM-1) saved."
+      }
+    },
+    {
+      "name": "log-breeding",
+      "writes": [
+        "save:breeding:00000000-0000-4000-8000-00000000000c",
+        "save:task:00000000-0000-4000-8000-00000000000d",
+        "save:task:00000000-0000-4000-8000-00000000000e",
+        "save:task:00000000-0000-4000-8000-00000000000f",
+        "save:task:00000000-0000-4000-8000-000000000010",
+        "save:task:00000000-0000-4000-8000-000000000012",
+        "save:task:00000000-0000-4000-8000-000000000011"
+      ],
+      "result": {
+        "breeding": {
+          "status": "Bred",
+          "sireId": "replay-sire-1",
+          "damId": "replay-dam-1",
+          "bredDateIso": "2026-12-01",
+          "expectedDueDateIso": "2027-01-01"
+        },
+        "linkedChoreCount": 6,
+        "linkedChoreTitles": [
+          "Expected Kindling Check & Kit Count: Briar Updated (× Atlas)",
+          "Palpation Check: Briar Updated (× Atlas)",
+          "Place Nestbox: Briar Updated (× Atlas)",
+          "Rebreed Readiness Check: Briar Updated",
+          "Remove & Clean Nestbox: Briar Updated (× Atlas)",
+          "Wean Kits: Briar Updated (× Atlas)"
+        ],
+        "linkedChoresOpen": 6
+      }
+    },
+    {
+      "name": "litter-outcome",
+      "writes": [
+        "save:animal:00000000-0000-4000-8000-00000000001a",
+        "save:animal:00000000-0000-4000-8000-00000000001b",
+        "save:breeding:00000000-0000-4000-8000-00000000000c",
+        "save:task:00000000-0000-4000-8000-000000000010",
+        "save:task:00000000-0000-4000-8000-000000000012",
+        "save:task:00000000-0000-4000-8000-000000000011",
+        "save:task:00000000-0000-4000-8000-00000000000f"
+      ],
+      "result": {
+        "status": "Born",
+        "actualBirthDateIso": "2026-12-20",
+        "liveCount": 2,
+        "stillbornCount": 0,
+        "kitCount": 2,
+        "kits": [
+          "Briar Updated Kit #1|Kit|Female|2026-12-20",
+          "Briar Updated Kit #2|Kit|Male|2026-12-20"
+        ],
+        "linkedChoreCount": 6,
+        "linkedChoreTitles": [
+          "Expected Kindling Check & Kit Count: Briar Updated (× Atlas)",
+          "Palpation Check: Briar Updated (× Atlas)",
+          "Place Nestbox: Briar Updated (× Atlas)",
+          "Rebreed Readiness Check: Briar Updated",
+          "Remove & Clean Nestbox: Briar Updated (× Atlas)",
+          "Wean Kits: Briar Updated (× Atlas)"
+        ],
+        "linkedChoresOpen": 5
+      }
+    },
+    {
+      "name": "export-backup",
+      "writes": [],
+      "result": {
+        "animalCount": 4,
+        "hasLitter": true
+      }
+    },
+    {
+      "name": "restore-backup",
+      "writes": [
+        "replace"
+      ],
+      "result": {
+        "restoredName": "Briar Restored",
+        "activeName": "Briar Restored",
+        "animalCount": 4
+      }
+    },
+    {
+      "name": "import-csv-breeding",
+      "writes": [
+        "save:breeding:replay-import-breeding-1"
+      ],
+      "result": {
+        "breedingIds": [
+          "<uuid>",
+          "replay-import-breeding-1"
+        ],
+        "imported": {
+          "status": "Born",
+          "liveCount": 3,
+          "sireName": "Imported Buck",
+          "damName": "Imported Doe",
+          "bredDateIso": "2026-09-01"
+        }
+      }
+    },
+    {
+      "name": "cross-tab-commit",
+      "writes": [],
+      "result": {
+        "sireName": "Atlas Remote",
+        "statusMessage": "Another tab changed the data."
+      }
+    }
+  ],
+  "persisted": {
+    "settings": {
+      "id": "workspace_settings",
+      "workspaceName": "Meadowbrook Rabbitry",
+      "breederName": "Breeder",
+      "preferredUnit": "lbs_oz",
+      "currencyCode": "USD",
+      "defaultSpecies": "Rabbit",
+      "pinnedLandingSpecies": "",
+      "defaultGenerations": 3,
+      "themeMode": "light",
+      "imageOptimizationPreset": "balanced",
+      "showHomeSummaryGrid": true,
+      "workspaceNameOnboarded": false,
+      "ignoredTaskIds": [],
+      "dismissedTaskGroupKeys": {},
+      "dismissedMemoAlertSignatures": {},
+      "allSpeciesMemoText": "",
+      "speciesHubBlockOrder": {},
+      "speciesHerdView": {},
+      "includePhotoOnPedigree": false,
+      "calendarSync": {
+        "autoAddNewTasks": false,
+        "includeBreedingTasks": true,
+        "includeManualTasks": true,
+        "reminderTimeLocal": "08:00",
+        "alarmEnabled": true,
+        "alarmMinutesBefore": 15,
+        "alarmMinutesBeforeList": [
+          15
+        ],
+        "includeAnimalPrefix": true,
+        "includeAnimalName": true,
+        "deliveryMode": "offline_ics",
+        "googleCalendarId": "primary",
+        "googleCalendarName": "Primary Google Calendar",
+        "googleCalendarOAuthClientId": ""
+      },
+      "weatherForecast": {
+        "enabled": false,
+        "locationLabel": "",
+        "latitude": null,
+        "longitude": null,
+        "temperatureUnit": "F",
+        "promptAnswered": false
+      },
+      "autoOffloadRetiredToOpfs": false,
+      "feedTagPurgeWindowDays": 60,
+      "enableJudgeNotebook": false,
+      "showShowBreederTerms": true,
+      "lastRestoreMeta": {
+        "restoredAtIso": "<iso>",
+        "format": "json"
+      },
+      "updatedAt": "<iso>"
+    },
+    "speciesProfiles": [
+      {
+        "id": "species-rabbit",
+        "name": "Rabbit",
+        "sortOrder": 0,
+        "defaultAnimalPrefix": "",
+        "memoText": "",
+        "memoUpdatedAt": "",
+        "gestationDays": 31,
+        "rebreedDaysAfterBirth": 28,
+        "weanDaysAfterBirth": 42,
+        "juniorAgeMonths": 6,
+        "birthEventLabel": "Kindling",
+        "maleLabel": "Buck",
+        "femaleLabel": "Doe",
+        "offspringLabel": "Kit",
+        "exampleBreeds": [
+          "New Zealand Red",
+          "New Zealand White",
+          "Californian",
+          "Rex",
+          "Holland Lop",
+          "Flemish Giant"
+        ],
+        "milestones": [
+          {
+            "label": "Palpation Check",
+            "relativeTo": "AFTER_BRED",
+            "daysOffset": 14,
+            "category": "Palpation",
+            "priority": "High"
+          },
+          {
+            "label": "Place Nestbox",
+            "relativeTo": "BEFORE_BIRTH",
+            "daysOffset": 3,
+            "category": "Nestbox",
+            "priority": "High"
+          },
+          {
+            "label": "Expected Kindling Check & Kit Count",
+            "relativeTo": "BEFORE_BIRTH",
+            "daysOffset": 0,
+            "category": "Birth Check",
+            "priority": "High"
+          },
+          {
+            "label": "Remove & Clean Nestbox",
+            "relativeTo": "AFTER_BIRTH",
+            "daysOffset": 21,
+            "category": "Nestbox",
+            "priority": "Normal"
+          }
+        ],
+        "breedOverrides": [],
+        "targetWeightCurve": [],
+        "crossbreed": {
+          "naming": "cross-name",
+          "muttBreed": "",
+          "autoPromote": true,
+          "pedigreeDepth": 3
+        },
+        "earNumberUniqueness": "Sex",
+        "recordStillbornOffspring": false,
+        "createdAt": "<iso>",
+        "updatedAt": "<iso>"
+      }
+    ],
+    "animals": [
+      {
+        "id": "replay-sire-1",
+        "tattoo": "REPLAY-SIRE-1",
+        "name": "Atlas Remote",
+        "species": "Rabbit",
+        "breed": "New Zealand",
+        "variety": "Red",
+        "sex": "Male",
+        "status": "Active",
+        "archived": false,
+        "needsAttention": false,
+        "needsFixLater": false,
+        "ignoredConflicts": [],
+        "birthDateIso": "2025-01-01",
+        "weightGrams": 4000,
+        "genotype": [],
+        "genotypeRaw": "",
+        "rufusLevel": "",
+        "suspectedCarrierOf": [],
+        "confirmedCarrierOf": [],
+        "clearedCarrierOf": [],
+        "registrationNumber": "",
+        "grandChampionNumber": "",
+        "legsCount": 0,
+        "cageLocation": "R-1",
+        "breederName": "Breeder",
+        "ownerName": "Owner",
+        "ownershipType": "Owned",
+        "culled": false,
+        "cullDateIso": "",
+        "cullReason": "",
+        "deceasedDateIso": "",
+        "deathCause": "",
+        "soldDateIso": "",
+        "salePriceCents": 0,
+        "purchaseCostCents": 0,
+        "buyerName": "",
+        "forSale": false,
+        "askingPriceCents": 0,
+        "saleNotes": "",
+        "sireId": "",
+        "damId": "",
+        "notes": "",
+        "createdAt": "<iso>",
+        "updatedAt": "<iso>"
+      },
+      {
+        "id": "replay-dam-1",
+        "tattoo": "REPLAY-DAM-1",
+        "name": "Briar Restored",
+        "species": "Rabbit",
+        "breed": "New Zealand",
+        "variety": "Red",
+        "sex": "Female",
+        "status": "Active",
+        "archived": false,
+        "needsAttention": false,
+        "needsFixLater": false,
+        "ignoredConflicts": [],
+        "birthDateIso": "2025-01-01",
+        "weightGrams": 4000,
+        "genotype": [],
+        "genotypeRaw": "",
+        "rufusLevel": "",
+        "suspectedCarrierOf": [],
+        "confirmedCarrierOf": [],
+        "clearedCarrierOf": [],
+        "registrationNumber": "",
+        "grandChampionNumber": "",
+        "legsCount": 0,
+        "cageLocation": "R-1",
+        "breederName": "Breeder",
+        "ownerName": "Owner",
+        "ownershipType": "Owned",
+        "culled": false,
+        "cullDateIso": "",
+        "cullReason": "",
+        "deceasedDateIso": "",
+        "deathCause": "",
+        "soldDateIso": "",
+        "salePriceCents": 0,
+        "purchaseCostCents": 0,
+        "buyerName": "",
+        "forSale": false,
+        "askingPriceCents": 0,
+        "saleNotes": "",
+        "sireId": "",
+        "damId": "",
+        "notes": "",
+        "createdAt": "<iso>",
+        "updatedAt": "<iso>"
+      },
+      {
+        "id": "<uuid>",
+        "tattoo": "REPLAY-K1",
+        "name": "Briar Updated Kit #1",
+        "species": "Rabbit",
+        "breed": "New Zealand",
+        "variety": "Red",
+        "sex": "Female",
+        "status": "Kit",
+        "archived": false,
+        "needsAttention": false,
+        "needsFixLater": false,
+        "ignoredConflicts": [],
+        "birthDateIso": "2026-12-20",
+        "weightGrams": 0,
+        "genotype": [],
+        "genotypeRaw": "",
+        "rufusLevel": "",
+        "suspectedCarrierOf": [],
+        "confirmedCarrierOf": [],
+        "clearedCarrierOf": [],
+        "registrationNumber": "",
+        "grandChampionNumber": "",
+        "legsCount": 0,
+        "cageLocation": "R-1",
+        "breederName": "Breeder",
+        "ownerName": "Meadowbrook Rabbitry",
+        "ownershipType": "Owned",
+        "culled": false,
+        "cullDateIso": "",
+        "cullReason": "",
+        "deceasedDateIso": "",
+        "deathCause": "",
+        "soldDateIso": "",
+        "salePriceCents": 0,
+        "purchaseCostCents": 0,
+        "buyerName": "",
+        "forSale": false,
+        "askingPriceCents": 0,
+        "saleNotes": "",
+        "sireId": "replay-sire-1",
+        "damId": "replay-dam-1",
+        "notes": "Auto-registered from Atlas × Briar Updated litter.",
+        "createdAt": "<iso>",
+        "updatedAt": "<iso>"
+      },
+      {
+        "id": "<uuid>",
+        "tattoo": "REPLAY-K2",
+        "name": "Briar Updated Kit #2",
+        "species": "Rabbit",
+        "breed": "New Zealand",
+        "variety": "Red",
+        "sex": "Male",
+        "status": "Kit",
+        "archived": false,
+        "needsAttention": false,
+        "needsFixLater": false,
+        "ignoredConflicts": [],
+        "birthDateIso": "2026-12-20",
+        "weightGrams": 0,
+        "genotype": [],
+        "genotypeRaw": "",
+        "rufusLevel": "",
+        "suspectedCarrierOf": [],
+        "confirmedCarrierOf": [],
+        "clearedCarrierOf": [],
+        "registrationNumber": "",
+        "grandChampionNumber": "",
+        "legsCount": 0,
+        "cageLocation": "R-1",
+        "breederName": "Breeder",
+        "ownerName": "Meadowbrook Rabbitry",
+        "ownershipType": "Owned",
+        "culled": false,
+        "cullDateIso": "",
+        "cullReason": "",
+        "deceasedDateIso": "",
+        "deathCause": "",
+        "soldDateIso": "",
+        "salePriceCents": 0,
+        "purchaseCostCents": 0,
+        "buyerName": "",
+        "forSale": false,
+        "askingPriceCents": 0,
+        "saleNotes": "",
+        "sireId": "replay-sire-1",
+        "damId": "replay-dam-1",
+        "notes": "Auto-registered from Atlas × Briar Updated litter.",
+        "createdAt": "<iso>",
+        "updatedAt": "<iso>"
+      }
+    ],
+    "animalPhotos": [],
+    "cages": [],
+    "breedings": [
+      {
+        "id": "<uuid>",
+        "species": "Rabbit",
+        "sireId": "replay-sire-1",
+        "damId": "replay-dam-1",
+        "sireName": "Atlas",
+        "damName": "Briar Updated",
+        "bredDateIso": "2026-12-01",
+        "expectedDueDateIso": "2027-01-01",
+        "actualBirthDateIso": "2026-12-20",
+        "projectedCoiPercent": 0,
+        "liveCount": 2,
+        "stillbornCount": 0,
+        "fosteredCount": 0,
+        "weanedCount": 0,
+        "weanedDateIso": "",
+        "offspringCreated": true,
+        "status": "Born",
+        "serviceFeeCents": 0,
+        "serviceFeeDirection": "none",
+        "ultrasoundDateIso": "",
+        "ultrasoundResult": "",
+        "ultrasoundFetalCount": 0,
+        "ultrasoundProjectedDueIso": "",
+        "palpationResult": "",
+        "palpationDateIso": "",
+        "litterWeightMilestones": [],
+        "notes": "Replay litter",
+        "createdAt": "<iso>",
+        "updatedAt": "<iso>"
+      },
+      {
+        "id": "replay-import-breeding-1",
+        "species": "Rabbit",
+        "sireId": "",
+        "damId": "",
+        "sireName": "Imported Buck",
+        "damName": "Imported Doe",
+        "bredDateIso": "2026-09-01",
+        "expectedDueDateIso": "2026-10-02",
+        "actualBirthDateIso": "2026-10-03",
+        "status": "Born",
+        "notes": "CSV replay row",
+        "liveCount": 3,
+        "stillbornCount": 0,
+        "fosteredCount": 0,
+        "weanedCount": 0,
+        "projectedCoiPercent": 0,
+        "offspringCreated": false,
+        "createdAt": "<iso>",
+        "updatedAt": "<iso>",
+        "_rev": 1
+      }
+    ],
+    "tasks": [
+      {
+        "id": "<uuid>",
+        "species": "Rabbit",
+        "title": "Palpation Check: Briar Updated (× Atlas)",
+        "category": "Palpation",
+        "priority": "High",
+        "dueDateIso": "2026-12-15",
+        "linkedAnimalId": "replay-dam-1",
+        "linkedAnimalName": "Briar Updated",
+        "linkedBreedingId": "<uuid>",
+        "completed": false,
+        "createdAt": "<iso>",
+        "updatedAt": "<iso>"
+      },
+      {
+        "id": "<uuid>",
+        "species": "Rabbit",
+        "title": "Place Nestbox: Briar Updated (× Atlas)",
+        "category": "Nestbox",
+        "priority": "High",
+        "dueDateIso": "2026-12-29",
+        "linkedAnimalId": "replay-dam-1",
+        "linkedAnimalName": "Briar Updated",
+        "linkedBreedingId": "<uuid>",
+        "completed": false,
+        "createdAt": "<iso>",
+        "updatedAt": "<iso>"
+      },
+      {
+        "id": "<uuid>",
+        "species": "Rabbit",
+        "title": "Expected Kindling Check & Kit Count: Briar Updated (× Atlas)",
+        "category": "Birth Check",
+        "priority": "High",
+        "dueDateIso": "2027-01-01",
+        "linkedAnimalId": "replay-dam-1",
+        "linkedAnimalName": "Briar Updated",
+        "linkedBreedingId": "<uuid>",
+        "completed": true,
+        "createdAt": "<iso>",
+        "updatedAt": "<iso>"
+      },
+      {
+        "id": "<uuid>",
+        "species": "Rabbit",
+        "title": "Remove & Clean Nestbox: Briar Updated (× Atlas)",
+        "category": "Nestbox",
+        "priority": "Normal",
+        "dueDateIso": "2027-01-10",
+        "linkedAnimalId": "replay-dam-1",
+        "linkedAnimalName": "Briar Updated",
+        "linkedBreedingId": "<uuid>",
+        "completed": false,
+        "createdAt": "<iso>",
+        "updatedAt": "<iso>"
+      },
+      {
+        "id": "<uuid>",
+        "species": "Rabbit",
+        "title": "Rebreed Readiness Check: Briar Updated",
+        "category": "Rebreed",
+        "priority": "Low",
+        "dueDateIso": "2027-01-17",
+        "linkedAnimalId": "replay-dam-1",
+        "linkedAnimalName": "Briar Updated",
+        "linkedBreedingId": "<uuid>",
+        "completed": false,
+        "createdAt": "<iso>",
+        "updatedAt": "<iso>"
+      },
+      {
+        "id": "<uuid>",
+        "species": "Rabbit",
+        "title": "Wean Kits: Briar Updated (× Atlas)",
+        "category": "Weaning",
+        "priority": "Normal",
+        "dueDateIso": "2027-01-31",
+        "linkedAnimalId": "replay-dam-1",
+        "linkedAnimalName": "Briar Updated",
+        "linkedBreedingId": "<uuid>",
+        "completed": false,
+        "createdAt": "<iso>",
+        "updatedAt": "<iso>"
+      }
+    ],
+    "careLogs": [],
+    "shows": [],
+    "feedBatches": [],
+    "feedAllocations": [],
+    "ledgerEntries": [],
+    "processingLogs": [],
+    "youthProjectBooks": [],
+    "clientContacts": [],
+    "waitlistEntries": [],
+    "animalReservations": [],
+    "woolHarvests": [],
+    "mileageLogs": [],
+    "journalEntries": [],
+    "judgeClubs": [],
+    "judgeAssignments": [],
+    "judgeExpenses": []
+  }
+}
