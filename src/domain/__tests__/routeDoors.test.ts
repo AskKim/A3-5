@@ -1,4 +1,4 @@
-// @vitest-environment node
+// @vitest-environment jsdom
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -19,14 +19,22 @@
  * fails the gate just as plainly as adding a screen with no door. Hidden routes need no door: the
  * build drops their screen module, so nothing can open them.
  *
- * This test never renders the app. It reads source text, which is cheap, stable and names the file
- * that broke the rule.
+ * Most rows read source text, which is cheap, stable and names the file that broke the rule. The
+ * Bench row renders the Herd route instead: its old `onOpenBench` needle stayed in the props even
+ * when the Bench button was removed.
  */
 
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { createElement, Suspense } from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HIDDEN_MODULE_IDS, SHELL_ROUTE_IDS, isRouteVisibleWithHidden } from '../../app/moduleHiderIds';
+import { herdRoute } from '../../components/routes/herd';
+import type { RouteRenderContext } from '../../components/routes/types';
+import { buildHerdStoreStub } from '../../components/__tests__/support/herdStoreStub';
+import { activeDataFrom } from '../../components/__tests__/activeSpeciesDataFixture';
+import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
 
 const ROOT = process.cwd();
 const ROUTES_DIR = path.join(ROOT, 'src/components/routes');
@@ -47,8 +55,8 @@ interface Door {
   readonly control: string;
   /** File that carries the control, repo-relative. */
   readonly file: string;
-  /** Text that must appear in that file for the door to still exist. */
-  readonly needle: string;
+  /** Text that must appear in that file, when the door has no rendered check. */
+  readonly needle?: string;
   /**
    * The module that owns the control. When that module is hidden the control does not render, so a
    * hidden screen may keep its row: the build drops the module, and the door with it.
@@ -81,7 +89,8 @@ const ROUTE_DOORS: Readonly<Record<string, Door>> = {
     needle: 'ROUTES.pedigree',
   },
   settings: { control: 'Settings button in the header', file: 'src/App.tsx', needle: 'ROUTES.settings' },
-  bench: { control: 'Bench button on the Herd page', file: 'src/components/HerdScreen.tsx', needle: 'onOpenBench' },
+  // Rendered check below: `onOpenBench` survives in the props even if the Bench button is gone.
+  bench: { control: 'Bench button on the Herd page', file: 'src/components/HerdScreen.tsx' },
   growth: {
     control: 'Compare growth in the Herd bulk-action bar, owned by the `growth` module',
     file: 'src/components/herd/HerdBulkActionBar.tsx',
@@ -156,6 +165,8 @@ function isDoorHiddenWithModule(door: Door): boolean {
   return door.gatedBy !== undefined && !isShipped(door.gatedBy);
 }
 
+afterEach(cleanup);
+
 describe('route doors', () => {
   const routes = routeIds();
 
@@ -191,7 +202,9 @@ describe('route doors', () => {
         broken.push(`${id}: ${door.file} is gone`);
         continue;
       }
-      if (!text.includes(door.needle)) broken.push(`${id}: "${door.needle}" is gone from ${door.file}`);
+      if (door.needle !== undefined && !text.includes(door.needle)) {
+        broken.push(`${id}: "${door.needle}" is gone from ${door.file}`);
+      }
     }
     expect(broken, `Doors that no longer exist:\n${broken.join('\n')}`).toEqual([]);
   });
@@ -213,5 +226,44 @@ describe('route doors', () => {
       hiddenWithDoor,
       `Hidden routes still claim a door: ${hiddenWithDoor.join(', ')}. A hidden screen cannot be opened, so drop the row or make the module active.`
     ).toEqual([]);
+  });
+
+  it('opens Bench from the rendered Bench button on the Herd screen', async () => {
+    const snapshot = makeEmptySnapshot({
+      settings: makeSettings({ preferredUnit: 'grams' }),
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      animals: [makeAnimal('a-doe', { name: 'Willow', sex: 'Female', breed: 'New Zealand' })],
+    });
+    const activeSpeciesData = activeDataFrom(snapshot, 'Rabbit');
+    const navigate = vi.fn();
+    const context = {
+      store: buildHerdStoreStub(snapshot, { selectedAnimalId: null }),
+      snapshot,
+      activeSpeciesData,
+      activeSpeciesName: 'Rabbit',
+      deviceCapability: { assessment: { shouldApplyLowMemoryHandling: false } },
+      isPinned: false,
+      calendarModuleEnabled: true,
+      openHubDoor: undefined,
+      openHealthReference: undefined,
+      navigate,
+      dismissedWithdrawalSpecies: [],
+      onDismissWithdrawalSpecies: vi.fn(),
+      requestedHerdWithdrawalNonce: 0,
+      onConsumeWithdrawalFocus: vi.fn(),
+      onRequestWithdrawalFocus: vi.fn(),
+      importExportInitialSection: 'all',
+      onConsumeImportExportSection: vi.fn(),
+      openHelpDocs: vi.fn(),
+    } as unknown as RouteRenderContext;
+    render(
+      createElement(
+        Suspense,
+        { fallback: createElement('p', null, 'loading') },
+        herdRoute.render(context)
+      )
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Bench' }, { timeout: 10_000 }));
+    expect(navigate).toHaveBeenCalledWith('bench');
   });
 });
