@@ -24,7 +24,7 @@ marker, newest first.
 
 ### 2026-12-21 10:09 CST — chats (chat: freebuff/a5645157cf38452ff8af65e3)
 
-- Did: Fixed the Tasks list phone bottom clearance on branch freebuff/a5645157cf38452ff8af65e3, commit 6b80cb043: on a keeper build at 390x844 a 5-task list ended at 778.5 px with the bottom bar starting at 788 px (9.5 px gap, no overlap seen); the Task list section now carries pb-[calc(4rem+env(safe-area-inset-bottom,0px))] md:pb-0 so the last row ends at 714.5 px (73.5 px clear). One-task and empty state checked at 390 and 1280, no sideways scroll. One class test added, tasksScreen.render.test.tsx 21/21 pass. Keeper boot unchanged at 1,241,909 B (203 B room under 1,242,112 B cap; brief's 834 B was from an earlier landing, no ceiling moved).
+- Did: Fixed the Tasks list phone bottom clearance on branch freebuff/a5645157cf38452ff8af65e3, commit 6b80cb043: on a keeper build at 390x844 a 5-task list ended at 778.5 px with the bottom bar starting at 788 px (9.5 px gap, no overlap seen); the Task list section now carries pb-[calc(4rem+env(safe-area-inset-bottom,0px))] md:pb-0 so the last row ends at 714.5 px (73.5 px clear). One-task and empty state checked at 390 and 1280, no sideways scroll. One class test added, tasksScreen.render.test.tsx 21/21 pass. Keeper boot (base `/`) unchanged at 1,241,909 B (203 B room under 1,242,112 B cap; brief's 834 B was from an earlier landing, no ceiling moved).
 - Ref: State page docs/agent/state/TASKS-LIST-BOTTOM-SPACE-2026-12-21.md; merge sha recorded after the Merge Train lands it.
 - Do not repeat: Nothing waits on another chat; landing through the Merge Train.
 - Chat: freebuff/a5645157cf38452ff8af65e3
