@@ -122,15 +122,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 768 TypeScript/TSX/CSS files, 265,012 lines.
-- **Tests:** 870 test files, 263,630 lines, run by Vitest.
-- **Module split:** 768 non-test modules — 89 reusable framework modules (engine, features, reusable utils) and 679 content-specific modules.
+- **Source files:** 769 TypeScript/TSX/CSS files, 265,076 lines.
+- **Tests:** 871 test files, 263,804 lines, run by Vitest.
+- **Module split:** 769 non-test modules — 89 reusable framework modules (engine, features, reusable utils) and 680 content-specific modules.
 - **npm scripts:** 123 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 315 | 111,645 |
-| `src/domain/` | 179 | 77,234 |
+| `src/domain/` | 180 | 77,298 |
 | `src/storage/` | 48 | 22,883 |
 | `src/hooks/` | 71 | 19,013 |
 | `src/engine/` | 49 | 13,583 |
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 49 | 6.4% |
 | Non-content features (`src/features/`) | 23 | 3.0% |
 | Reusable utilities (`src/utils/`) | 17 | 2.2% |
-| Domain engines (`src/domain/`) | 179 | 23.3% |
+| Domain engines (`src/domain/`) | 180 | 23.4% |
 | App composition (`src/app/`) | 60 | 7.8% |
-| Storage adapters (`src/storage/`) | 48 | 6.3% |
+| Storage adapters (`src/storage/`) | 48 | 6.2% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 71 | 9.2% |
 | UI screens (`src/components/`) | 315 | 41.0% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 768 | 100% |
+| **Total** | 769 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
