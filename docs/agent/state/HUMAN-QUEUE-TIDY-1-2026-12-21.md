@@ -42,9 +42,26 @@ Rows kept when Kim still has to act: `decision-v4-start` (staging `workorder-mvp
 - Release-day rows stay separate: `release-final-go-no-go`, `release-dispatch` and `release-branch` have distinct actions, done-when and tier.
 - Reports and Shows rows stay separate because each asks for a different choice.
 
-## H3 — topic groups (planned after H2)
+## H3 — rows sorted into 12 topic groups
 
-Rows will be sorted into topic groups named for the work Kim does. Pending landing.
+All 59 rows are sorted into topic groups named for the work Kim does. The five old groups are gone. Counts by group:
+
+| Group | Rows |
+| --- | ---: |
+| Before the release | 7 |
+| Version, V4 and modules | 4 |
+| Build, budget and browsers | 3 |
+| First-run and phone wording | 2 |
+| Herd and Shows screens | 3 |
+| Reports and Economics | 7 |
+| Imports and offline | 6 |
+| Pedigree and printing | 2 |
+| Repo, gates and housekeeping | 5 |
+| Accounts and secrets | 5 |
+| Repository and policy settings | 6 |
+| Proofs that need a device | 9 |
+
+The row objects stay in one flat list and each section lists its row ids, so a row cannot be silently left out: an unknown id throws, and `verify:human-register` checks every row and anchor. No single-row group was created.
 
 ## H4 — admin screen, docs and tests (planned after H3)
 

@@ -95,13 +95,7 @@ export interface HumanRegisterSection {
  */
 export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-21';
 
-export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.freeze([
-  {
-    id: 'release',
-    title: 'Before the release',
-    intro:
-      'The release row that must be a person is the press itself. The rest are proofs and decisions: they never stop a build, and the release workflow prints every open row and continues.',
-    items: [
+const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
       {
         id: 'release-human-testing',
         title: 'Exercise the 47 module surfaces yourself',
@@ -192,14 +186,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'hard',
         evidence: [{ path: 'docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md', contains: 'release' }],
       },
-    ],
-  },
-  {
-    id: 'decisions',
-    title: 'Decisions only you can make',
-    intro:
-      'These are choices, not chores. Each one changes behaviour or commits the project to something, so no agent can settle it for you — and none of them breaks a build while it is open.',
-    items: [
       {
         id: 'decision-soft-404-gate-direction',
         title: 'Decide whether the soft-404 gate change stands',
@@ -791,14 +777,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           },
         ],
       },
-    ],
-  },
-  {
-    id: 'accounts',
-    title: 'Accounts and secrets',
-    intro:
-      'One-time setup that no agent can complete: it needs your accounts, and the values must be stored as secrets rather than committed.',
-    items: [
       {
         id: 'account-android-signing',
         title: 'Add the four Android signing secrets',
@@ -884,14 +862,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: '.github/workflows/deploy-pages.yml', contains: 'vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID' },
         ],
       },
-    ],
-  },
-  {
-    id: 'settings',
-    title: 'Repository and policy settings',
-    intro:
-      'Small reads and clicks in GitHub and the repo — each one is a sentence in the owner guide. The security settings are hard: losing them can move or delete a branch or a tag.',
-    items: [
       {
         id: 'settings-about-and-branches',
         title: 'Tidy the home repository’s public face',
@@ -966,14 +936,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           },
         ],
       },
-    ],
-  },
-  {
-    id: 'devices',
-    title: 'Proofs that need a device',
-    intro:
-      'These cannot be proven in a preview: they need an installed build, a real phone, or paper. Open-with `.json`, `.sqlite` and `.zip` were proven on hardware on 2026-11-29.',
-    items: [
       {
         id: 'device-real-device-smoke',
         title: 'Real-device smoke, offline reload and print',
@@ -1166,9 +1128,178 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           },
         ],
       },
+]);
+
+const REGISTER_SECTION_DEFS: readonly {
+  id: string;
+  title: string;
+  intro: string;
+  itemIds: readonly string[];
+}[] = Object.freeze([
+  {
+    id: 'release',
+    title: 'Before the release',
+    intro:
+      'The release row that must be a person is the press itself. The rest are proofs and decisions: they never stop a build, and the release workflow prints every open row and continues.',
+    itemIds: [
+      'release-human-testing',
+      'release-post-merge-smoke',
+      'release-offline-reload',
+      'release-recovery-accepted',
+      'release-final-go-no-go',
+      'release-dispatch',
+      'release-branch',
+    ],
+  },
+  {
+    id: 'version-v4',
+    title: 'Version, V4 and modules',
+    intro:
+      'Choices about what version comes next, what V4 and V5 include, and which modules stay in view.',
+    itemIds: [
+      'decision-v4-start',
+      'decision-v5-extras',
+      'decision-qr-module-scope',
+      'decision-engine-package-name',
+    ],
+  },
+  {
+    id: 'build-budget-browsers',
+    title: 'Build, budget and browsers',
+    intro:
+      'Choices about build behaviour, the space a new feature may take, and which browsers stay supported.',
+    itemIds: [
+      'decision-back-button',
+      'decision-legacy-browser-session',
+      'decision-install-budget-room',
+    ],
+  },
+  {
+    id: 'first-run-phone',
+    title: 'First-run and phone wording',
+    intro:
+      'What a new keeper sees first, and what a phone or tablet keeper is told.',
+    itemIds: ['decision-ios-home', 'decision-first-run-device-card'],
+  },
+  {
+    id: 'herd-shows',
+    title: 'Herd and Shows screens',
+    intro:
+      'Wording and field choices on the Herd screen and the Shows and E-Legs screens.',
+    itemIds: [
+      'decision-herd-search-copy',
+      'decision-shows-gc-eligibility-and-copy',
+      'decision-shows-identity-field-placement',
+    ],
+  },
+  {
+    id: 'reports-economics',
+    title: 'Reports and Economics',
+    intro:
+      'Choices about which reports show, what they say, and how Economics and youth-project screens read.',
+    itemIds: [
+      'decision-reports-catalogue-hidden-modules',
+      'decision-reports-ledger-project-book-field',
+      'decision-reports-mileage-export-error-presentation',
+      'decision-reports-processed-harvest-scheduled-date',
+      'decision-reports-hub-card-hidden-module-naming',
+      'decision-reports-empty-copy',
+      'decision-reports-projects-tab-youth-wording',
+    ],
+  },
+  {
+    id: 'imports-offline',
+    title: 'Imports and offline',
+    intro:
+      'Calls about imported data, repeated imports, sweep campaigns and how offline mode behaves.',
+    itemIds: [
+      'decision-sweep-campaign-calls',
+      'decision-import-show-fields',
+      'decision-repeat-import-duplicate-skip',
+      'decision-csv-conflict-default',
+      'decision-offline-outbox-drain-or-stop',
+      'decision-offline-switch-stops-updates',
+    ],
+  },
+  {
+    id: 'pedigree-printing',
+    title: 'Pedigree and printing',
+    intro: 'Layout and depth choices for pedigree cards and blank print sheets.',
+    itemIds: ['decision-pedigree-card-text', 'decision-blank-print-six-generations'],
+  },
+  {
+    id: 'repo-gates-housekeeping',
+    title: 'Repo, gates and housekeeping',
+    intro:
+      'Choices about repo gates, branches, prompts and old folders and branches that wait for your call.',
+    itemIds: [
+      'decision-soft-404-gate-direction',
+      'decision-personal-branch',
+      'decision-backup-branches-and-screenshot-rule',
+      'decision-master-prompt-plan-lifecycle-line',
+      'decision-pedigree-branch-listing-workflow',
+    ],
+  },
+  {
+    id: 'accounts',
+    title: 'Accounts and secrets',
+    intro:
+      'One-time setup that no agent can complete: it needs your accounts, and the values must be stored as secrets rather than committed.',
+    itemIds: [
+      'account-android-signing',
+      'account-verification-strings',
+      'account-oauth-two-device-proofs',
+      'account-sign-in-redirect-uris',
+      'account-calendar-oauth-client-id',
+    ],
+  },
+  {
+    id: 'settings',
+    title: 'Repository and policy settings',
+    intro:
+      'Small reads and clicks in GitHub and the repo — each one is a sentence in the owner guide. The security settings are hard: losing them can move or delete a branch or a tag.',
+    itemIds: [
+      'settings-about-and-branches',
+      'settings-licence-notices',
+      'settings-privacy-sweep',
+      'settings-rotate-leaked-key',
+      'settings-pedigree-advisories',
+      'settings-owner-created-repos',
+    ],
+  },
+  {
+    id: 'devices',
+    title: 'Proofs that need a device',
+    intro:
+      'These cannot be proven in a preview: they need an installed build, a real phone, or paper. Open-with `.json`, `.sqlite` and `.zip` were proven on hardware on 2026-11-29.',
+    itemIds: [
+      'device-real-device-smoke',
+      'device-apk-upgrade',
+      'device-galaxy-site-data-clear',
+      'device-windows-exe-run',
+      'device-breed-filter-phone-check',
+      'proof-ios-iphone-15',
+      'device-webkit-select-keyboard-recheck',
+      'device-share-sheet',
+      'device-calendar-final-check',
     ],
   },
 ]);
+
+export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.freeze(
+  REGISTER_SECTION_DEFS.map((section) => ({
+    id: section.id,
+    title: section.title,
+    intro: section.intro,
+    items: Object.freeze(
+      section.itemIds.map((id) => {
+        const item = ALL_REGISTER_ITEMS.find((entry) => entry.id === id);
+        if (!item) throw new Error(`Owner register section ${section.id} names unknown row ${id}`);
+        return item;
+      })
+    ),
+  }))
+);
 
 /** Every row, in display order. */
 export const HUMAN_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze(
