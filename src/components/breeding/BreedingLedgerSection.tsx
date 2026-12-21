@@ -76,7 +76,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
     <>
     {/* Species Breeding & Litter History Ledger */}
     <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-wrap flex-col sm:flex-row sm:items-center justify-between gap-3">
         <h2 className="font-display text-lg font-semibold">
           {speciesProfile.name} Breeding &amp; {speciesProfile.birthEventLabel} Ledger (
           {filteredBreedings.length}
@@ -84,7 +84,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
         </h2>
         {breedings.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative flex-1 sm:w-56">
+            <div className="relative flex-1 basis-full sm:w-56">
               <Search
                 className="w-3.5 h-3.5 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"

@@ -64,7 +64,7 @@ export function WeightField({
     <div
       role="group"
       aria-label={weightFieldGroupLabel(value, unit)}
-      className="flex items-stretch gap-4"
+      className="flex flex-wrap items-stretch gap-4"
     >
       <input
         ref={inputRef}
@@ -77,7 +77,7 @@ export function WeightField({
         placeholder={placeholder}
         value={value}
         onChange={(e) => onValueChange(e.target.value)}
-        className="flex-1 min-w-[44px] min-h-[48px] px-1 sm:px-2.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs sm:text-sm font-mono tabular-nums"
+        className="flex-1 basis-full min-w-[44px] min-h-[48px] px-1 sm:px-2.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs sm:text-sm font-mono tabular-nums"
       />
       <select
         id={`${id}-unit`}
@@ -88,7 +88,7 @@ export function WeightField({
           onValueChange(convertWeightInputUnit(value, unit, nextUnit));
           onUnitChange(nextUnit);
         }}
-        className="min-h-[48px] min-w-[44px] shrink-0 appearance-none pl-1 pr-3.5 sm:pl-2 sm:pr-5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[11px] sm:text-sm font-medium"
+        className="basis-full min-h-[48px] min-w-[44px] shrink-0 appearance-none pl-1 pr-3.5 sm:pl-2 sm:pr-5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[11px] sm:text-sm font-medium"
         style={{
           backgroundImage: SELECT_CHEVRON,
           backgroundRepeat: 'no-repeat',

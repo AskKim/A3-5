@@ -872,6 +872,58 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           },
         ],
       },
+      {
+        id: 'decision-repeat-import-duplicate-skip',
+        title: 'Decide the repeat-import duplicate-skip matching rule',
+        summary:
+          'Repeat imports in the calendar import currently skip only rows repeated inside the same import. Decide how a row matches an animal or breeding already saved: same species, sire and dam (name or ID) and bred date, and whether own-CSV rows with blank tattoo or birth date may match by exact name even when the name repeats (`ICS-RT-11`, `ICS-RT-12`).',
+        action:
+          "Write the matching rule in the register item's terms so both rows can be built.",
+        doneWhen:
+          "The rule is written in the register item's terms and the two rows can be built.",
+        tier: 'soft',
+        evidence: [
+          {
+            path: 'docs/agent/state/OWNER-CALLS-2026-12-21.md',
+            contains:
+              '### 1. Repeat imports: duplicate-skip matching (`ICS-RT-11`, `ICS-RT-12`)',
+          },
+        ],
+      },
+      {
+        id: 'decision-csv-conflict-default',
+        title: 'Decide the CSV conflict default: current herd value or incoming value',
+        summary:
+          'When an imported CSV row matches an animal already in the herd, choose whether each conflicting field starts on the current herd value or the incoming file value. Weight and notes keep their own current defaults unless Kim says otherwise (`CSV-IMPORT-CLICKS-1`).',
+        action:
+          'Set the starting default for each conflicting CSV field and record it so the conflict controls can say which value they start on.',
+        doneWhen:
+          'The default is recorded and the CSV conflict controls say which value they start on.',
+        tier: 'soft',
+        evidence: [
+          {
+            path: 'docs/agent/state/OWNER-CALLS-2026-12-21.md',
+            contains: '### 2. CSV conflict default (`CSV-IMPORT-CLICKS-1`)',
+          },
+        ],
+      },
+      {
+        id: 'decision-pedigree-card-text',
+        title: 'Decide the Pedigree card layout at 390 and 1280',
+        summary:
+          "At 390 px, Pedigree cards cut 21 lines on 14 of 15 cards. Choose either wrapping long names and details in the current two-column cards (taller cards) or one full-width card per row on the phone; the 1280 desktop layout is also Kim's call (`PEDIGREE-CARD-TEXT-1`). No code changes until she picks.",
+        action:
+          'Choose wrapping or one full-width card per row at 390 px, and the 1280 desktop layout. No code changes until you pick.',
+        doneWhen:
+          'The card layout choice is recorded and the layout work can start.',
+        tier: 'soft',
+        evidence: [
+          {
+            path: 'docs/agent/state/PEDIGREE-CARD-TEXT-2026-12-21.md',
+            contains: "A taller card or a longer phone list is Kim's call.",
+          },
+        ],
+      },
     ],
   },
   {
@@ -964,7 +1016,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         action:
           'In AskKim/A3-5 and AskKim/Pedigree, add the Actions repository variable `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` with the web OAuth client ID from the Google Cloud console.',
         doneWhen:
-          'Both Pages builds carry the client ID, and Settings → Calendar Integration connects without typing it.',
+          'Both Pages builds carry the client ID, and Settings → Calendar Integration & Task Alarms connects without typing it.',
         tier: 'soft',
         evidence: [
           { path: '.github/workflows/deploy-pages.yml', contains: 'vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID' },

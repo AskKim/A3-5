@@ -181,6 +181,7 @@ body {
   place-items: center;
 }
 
+
 .header-admin-button:not(:hover),
 .header-icon-button:not(:hover) {
   border-color: var(--workspace-control-border);
@@ -719,11 +720,6 @@ body:has([data-g]) [aria-label='Settings'] {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .aad-p [role='group'][aria-label^='Weight,'] {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
   .shw {
     padding: 6px;
   }
@@ -837,6 +833,7 @@ body:has([data-g]) [aria-label='Settings'] {
     flex-wrap: wrap;
   }
 
+
   .shw-rc {
     padding: 0.5rem;
   }
@@ -907,7 +904,6 @@ body:has([data-g]) [aria-label='Settings'] {
     white-space: normal;
     overflow-wrap: anywhere;
   }
-
   /* 200% and 400% zoom: one-column form grids keep each value readable. */
   [class*='col'] {
     grid-template-columns: 1fr;
@@ -916,6 +912,30 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .sm\:w-56 {
     flex: 100%;
+  }
+}
+
+@media (max-width: 40rem) and (max-height: 34rem) {
+  .aad-p .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  input,
+  select {
+    font-size: 7px !important;
+  }
+
+  input[type='search'] {
+    padding-left: 1.75rem !important;
+    padding-right: 1.25rem !important;
+  }
+
+  .truncate {
+    white-space: normal;
+  }
+
+  .ped-name {
+    font-size: 10px;
   }
 }
 
@@ -966,8 +986,10 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .ped-t,
-  .ped-t .ped-card {
-    padding: 0.25rem;
+  .ped-t .ped-card,
+  .ap section,
+  .ap details > div {
+    padding: 4px;
   }
 
   .ped-t .ped-top {
@@ -998,7 +1020,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .ass select {
     font-size: 10px;
-    min-height: 44px;
   }
 
   .pbtn,

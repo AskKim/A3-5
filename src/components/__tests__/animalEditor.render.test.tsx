@@ -217,6 +217,20 @@ describe('AnimalEditorModal', () => {
     expect(css).toContain('.aad-act');
   });
 
+  it('keeps Add animal nested panels wide at high zoom without changing the Show editor', () => {
+    renderEditor(null);
+    const dialog = screen.getByRole('dialog');
+    const panel = dialog.firstElementChild as HTMLElement | null;
+    expect(panel?.className).toMatch(/\bap\b/);
+
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    const scopeStart = css.indexOf('.ap section,');
+    expect(scopeStart).toBeGreaterThan(-1);
+    const scope = css.slice(scopeStart);
+    expect(scope).toMatch(/\.ap section,[\s\S]*?\.ap details > div\s*\{[^}]*padding:\s*4px/);
+    expect(css).not.toMatch(/\.aad-p \.aad-date\s*\{[^}]*padding:\s*4px/);
+  });
+
   it('opens the add form with focus on Animal Name, not Close modal', async () => {
     // jsdom has no layout; the dialog hook only focuses elements a browser would paint.
     const rects = vi

@@ -628,7 +628,7 @@ export function HerdOverlays({
                 }
                 placeholder="Companion / adopter family name (optional)"
                 aria-label="Companion or adopter family name"
-                className="min-h-[30px] min-w-[200px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                className="basis-full min-h-[30px] min-w-[200px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
               />
               <input
                 type="text"
@@ -641,7 +641,7 @@ export function HerdOverlays({
                 }
                 placeholder="Optional keepsake welcome note..."
                 aria-label="Optional keepsake welcome note"
-                className="flex-1 min-w-[200px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                className="basis-full flex-1 min-w-[200px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
               />
               <span className="text-[11px] text-[var(--workspace-muted)]">
                 Privacy mode: Breeder contact info &amp; pricing omitted.
