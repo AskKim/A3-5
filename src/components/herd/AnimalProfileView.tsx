@@ -337,7 +337,7 @@ export function AnimalProfileView({
         className="min-h-[44px] px-2.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
       >
         <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
-        Move Species
+        Move to Species
       </button>
   </div>
 

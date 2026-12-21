@@ -456,7 +456,8 @@ describe('HerdScreen multi-select bulk actions', () => {
     // Hazel is archived, so she is listed under the Archived status, not the Active one.
     fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
     fireEvent.click(screen.getByLabelText('Select Hazel'));
-    fireEvent.click(screen.getByRole('button', { name: 'Restore to Active' }));
+    expect(screen.queryByRole('button', { name: 'Restore to Active' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Restore to Active Herd' }));
 
     await waitFor(() => expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-arch'], false));
   });

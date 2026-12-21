@@ -615,7 +615,10 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     expect(pdfText.startsWith('%PDF-1.4')).toBe(true);
     expect(pdfText).toContain('/MediaBox [0 0 612 792]');
     expect(pdfText).toContain('/Count 1');
-    expect(pdfText).toContain('Official Breeding Certificate');
+    expect(pdfText).toContain('Breeding Certificate');
+    expect(pdfText).not.toContain('Official Breeding Certificate');
+    expect(pdfText).toContain('EXPECTED KINDLING');
+    expect(pdfText).not.toContain('EXPECTED DUE DATE');
     expect(pdfText).toContain('SIRE');
     expect(pdfText).toContain('BUCK');
     expect(pdfText).toContain('DAM');

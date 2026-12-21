@@ -134,7 +134,7 @@ export function ColdStoreModal({
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
               Offloaded animals are kept in this browser, not in your active herd. Their photos
-              and care logs stay with them. Press Restore to Active to bring one back. Clearing
+              and care logs stay with them. Press Restore to Active Herd to bring one back. Clearing
               this browser's site data removes them.
             </p>
           </div>
@@ -264,7 +264,7 @@ export function ColdStoreModal({
                               className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
                             >
                               <ArchiveRestore className="w-3.5 h-3.5" aria-hidden="true" />
-                              {isBusy ? 'Restoring...' : 'Restore to Active'}
+                              {isBusy ? 'Restoring...' : 'Restore to Active Herd'}
                             </button>
                             <button
                               type="button"

@@ -137,7 +137,10 @@ describe('alternativeCertificates — Pet-Sale Birth Cert & Breeding Certificate
       }
     );
 
-    expect(html).toContain('Official Breeding Certificate');
+    expect(html).toContain('Breeding Certificate');
+    expect(html).not.toContain('Official Breeding Certificate');
+    expect(html).toContain('Expected Kindling');
+    expect(html).not.toContain('Expected Due Date');
     expect(html).toContain('Thunderbolt');
     expect(html).toContain('Snowflake');
     // The stored values already carry their own labels, so the card adds no second word.

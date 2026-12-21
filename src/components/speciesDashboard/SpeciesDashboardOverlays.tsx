@@ -303,7 +303,7 @@ export function SpeciesDashboardSettingsSection({
           title={
             hasTestingData
               ? 'Removes only sample records. Your own records stay.'
-              : `Unavailable: ${speciesProfile.name} has no sample records to delete.`
+              : `Unavailable: ${speciesProfile.name} has no sample records to remove.`
           }
           className={`min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap ${
             hasTestingData
@@ -313,8 +313,8 @@ export function SpeciesDashboardSettingsSection({
         >
           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
           {hasTestingData
-            ? `Delete Sample Data (${testingBreakdownLabel})`
-            : 'Delete Sample Data (unavailable: no sample records)'}
+            ? `Remove sample data (${testingBreakdownLabel})`
+            : 'Remove sample data (unavailable: no sample records)'}
         </button>
 
         {!hasTestingData && !hubIsEmpty && (

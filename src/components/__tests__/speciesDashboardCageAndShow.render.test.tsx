@@ -578,7 +578,8 @@ describe('SpeciesDashboardScreen species settings section', () => {
 
   it('labels the sample-data button by kind and explains when it is unavailable', () => {
     renderHub({});
-    expect(screen.getByRole('button', { name: /^Delete Sample Data \(\d+ rabbits?, / })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Remove sample data \(\d+ rabbits?, / })).toBeTruthy();
+    expect(screen.queryByText(/Delete Sample Data/)).toBeNull();
 
     cleanup();
     const noSampleSnapshot: WorkspaceSnapshot = {
@@ -607,7 +608,7 @@ describe('SpeciesDashboardScreen species settings section', () => {
     };
     renderHub({ snapshot: noSampleSnapshot });
     const unavailable = screen.getByRole('button', {
-      name: 'Delete Sample Data (unavailable: no sample records)',
+      name: 'Remove sample data (unavailable: no sample records)',
     });
     expect((unavailable as HTMLButtonElement).disabled).toBe(true);
   });
@@ -630,7 +631,7 @@ describe('SpeciesDashboardScreen species settings section', () => {
       countSpeciesRecordBreakdown(snapshot, species.name, 'testing'),
       species.name
     );
-    const buttonName = `Delete Sample Data (${testingLabel})`;
+    const buttonName = `Remove sample data (${testingLabel})`;
     const panelTitle = `Delete ${testingLabel} of sample data in ${species.name}?`;
 
     fireEvent.click(screen.getByRole('button', { name: buttonName }));
