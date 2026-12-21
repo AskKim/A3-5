@@ -51,6 +51,10 @@ Just like the Android and Apple wrappers, the desktop wrapper does not replace o
 - **Open folders:** Settings has **Open Backups Folder** and **Open Logs Folder** (`bridge_shell_open_folder`), which create and open `<sandbox>/backups` or `<sandbox>/logs`.
 - **Limit:** local backups are sandbox folder zips, not the JSON full-backup format; restore by unpacking while the app is closed. Live WebView2 file locks, a real exit zip and Windows Explorer opening the folder need a Windows run.
 
+### Multi-window print preview (Phase 2 decision)
+
+The shell keeps one full app window (`main`, single-instance). A print preview opens in the existing separate print window (`bridge_print_document` loads `desktop-print.html` and never starts the app or opens the database). That gives the keeper the herd list in one window and a preview in another while the store keeps one owner. A second full app window is **not offered** until two real app windows are proven against one database on Windows, because the store assumes one owner (SQLite WASM on OPFS and the Web Lock `pedigree_db_write_v1`). Decision: `2026-12-21-multi-window-print-preview-single-owner`.
+
 ### Uninstalling on Windows
 
 Uninstalling the Windows app removes the app, but it leaves the app's data folder in place. Your

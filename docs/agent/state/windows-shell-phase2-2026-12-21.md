@@ -50,4 +50,11 @@ the build as decided.
   - Settings adds both checkboxes and both folder buttons; the shell-incoming transfer script
     moved out of the lazy port into embedded `desktop_incoming.js`, keeping dev precache at the
     4961 KiB ceiling and boot at 1215/1212 KiB.
-- Multi-window print preview and Phase 3 rows remain open in the workorder.
+- **Phase 2, multi-window print preview — decision, not a second full window:** the existing
+  print window loads the static `desktop-print.html` without starting the app or opening the
+  database, so the herd list in `main` plus a preview in the print window already gives two
+  windows against one database owner. A second full app window is not offered because the store
+  assumes one owner (SQLite WASM on OPFS and Web Lock `pedigree_db_write_v1`); proving two full
+  app windows against one database needs a Windows run. Decision row:
+  `2026-12-21-multi-window-print-preview-single-owner`.
+- Phase 3 rows remain open in the workorder.
