@@ -11,6 +11,8 @@
  * completely decoupled from domain storage or device-tier stores.
  */
 
+import { clampCanvasDimensionsToAreaCeiling } from '@engine/primitives/canvasAreaClamp';
+
 export type ReleasableCanvas = HTMLCanvasElement | OffscreenCanvas;
 
 export const DEFAULT_STANDARD_CANVAS_AREA_CEILING = 16_000_000; // Strict Safari limit
@@ -52,19 +54,7 @@ export function clampCanvasDimensions(
   height: number,
   maxAreaPixels: number = DEFAULT_STANDARD_CANVAS_AREA_CEILING
 ): { width: number; height: number; wasClamped: boolean } {
-  const safeW = Math.max(1, Math.round(Number.isFinite(width) ? width : 1));
-  const safeH = Math.max(1, Math.round(Number.isFinite(height) ? height : 1));
-  const ceiling = Math.max(1, Math.floor(maxAreaPixels));
-  const area = safeW * safeH;
-  if (area <= ceiling) {
-    return { width: safeW, height: safeH, wasClamped: false };
-  }
-  const scale = Math.sqrt(ceiling / area);
-  return {
-    width: Math.max(1, Math.floor(safeW * scale)),
-    height: Math.max(1, Math.floor(safeH * scale)),
-    wasClamped: true,
-  };
+  return clampCanvasDimensionsToAreaCeiling(width, height, maxAreaPixels);
 }
 
 interface DecodedCanvasSource {

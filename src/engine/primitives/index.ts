@@ -23,3 +23,4 @@ export * from './appConfig';
 export * from './diagnosticSink';
 export * from './engineEventBus';
 export * from './localDate';
+export * from './canvasAreaClamp';
