@@ -22,6 +22,26 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:34 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Fixed the four red tests on main: schemaMigrations expected version 19 with fixture 18; componentsBinding label selector now uses Kindling date; keeper-facing Settings instruction strings now say Backup, Install & Shortcuts to match the keeper heading; themeContrastPins now expects the renamed badge text Not needed for most keepers. sampleDataNudges scrollIntoView failure was shared-state/ordering and passes alone and in the full run.
+- Ref: Commit pending; npm test full pass (859 files), verify:gates, verify:bundle-budget, check:doc-claims, git diff --check passed.
+- Do not repeat: Merge train landing of this commit; report merge sha.
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+
+### 2026-12-21 01:30 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: Idle work shape 5 every error message a keeper can reach: built app walked at 390x844 (sample-data warning on Add Rabbit, empty-name alert, no-breed confirm) and current source read; landed docs/agent/state/ERROR-WORDS-2026-12-21.md with 102 keeper message families (66 plain sentence with a way out, 36 dead ends, 36 unchanged) each with screen, trigger and file; worst three named on the page; no app code or copy changed.
+- Ref: Landing docs/agent/state/ERROR-WORDS-2026-12-21.md plus index rows, live-docs line and wire entry through the Merge Train; no code change.
+- Do not repeat: Merge Train landing; nothing else.
+- Chat: freebuff/34633767ad918e1ce28feee4
+### 2026-12-21 01:29 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 round 3: section 4 rows 12, 13, 16-19 — row 12 pointed at formatPrintPreviewFileError in PrintPreviewModal (features README, printStagePresenters header, knowledge chapter); row 13 added @license header to icsLineFolding.test.ts per src/features/README.md:47 rule; rows 16-19 corrected in utils README and file headers (perfTiming always-on, keeperActionField users, webFileActions export-only, browser swap boundary) and knowledge chapter; R8 section 4 count 4 open; docs/README matched
+- Ref: CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md section 4 rows 12, 13, 16-19
+- Do not repeat: rows 20-23 open
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-21 01:17 CST — chats (chat: idle-shape-24-foreign-backup)
 
 - Did: Idle-work shape 24 (old backup or file from another product): probe showed a foreign JSON/ZIP backup carrying animals or settings was accepted because the backup header never checked its format tag; added a canonical-tag check in parseWorkspaceBackupHeader and a plain keeper sentence in backupSentences; tests in schemaStampGuard.test.ts and importRestorePlainSentences.test.tsx (114 focused tests pass, tsc pass, verify:naming pass).
@@ -139,6 +159,12 @@ marker, newest first.
 - Ref: P6 queued for the Merge Train; next row is P7 close.
 - Do not repeat: Nothing.
 - Chat: freebuff/34633767ad918e1ce28feee4
+### 2026-12-21 01:28 CST — chats (chat: shape 23 one thing two names)
+
+- Did: Shape 23 look-and-record on fresh origin/main f9faa9329, keeper build assets/index-CdSIVfuw.js at 390 x 844 plus print sheets: wrote docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-21.md with 10 keeper wording pairs, screens, which reads better, source lines and 31 screenshots; fix-first Archived (282) vs Active hides 282 retired.; no code or copy changed.
+- Ref: Findings page docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-21.md on base f9faa9329; docs only.
+- Do not repeat: No repeat needed; wording calls are the owner's.
+- Chat: shape 23 one thing two names
 
 ### 2026-12-20 22:36 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 

@@ -16,7 +16,7 @@
  * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
  * 4. Calendar Integration & Task Alarms (Destination modes, Google calendar, Automated dispatch, Alarms)
  * 5. Device Storage, Photos & Memory (Storage meter, Compression presets, OPFS auto-offload, Device tier)
- * 6. Backup, Sync, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
+ * 6. Backup, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
  */
 
 import { AdminBuildStamp } from './AdminBuildStamp';
@@ -269,7 +269,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
               RIGHT COLUMN (6 Columns):
               3. Appearance & Custom Color Studio
               4. Calendar Integration & Task Alarms
-              6. Backup, Sync, Install & Shortcuts
+              6. Backup, Install & Shortcuts
              ========================================================================= */}
           <div className="lg:col-span-6 space-y-5">
             {/* -----------------------------------------------------------------------
@@ -285,7 +285,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
             )}
 
             {/* -----------------------------------------------------------------------
-                SUBUNIT 6: Backup, Sync, Install & Shortcuts (Default: Collapsed)
+                SUBUNIT 6: Backup, Install & Shortcuts (Default: Collapsed)
                 Merged: Backup/Sync/Install + Keyboard Navigation Shortcuts
                 (Duplicate Prompts/About/Developer/Help cards removed — unified in Top Unit)
                ----------------------------------------------------------------------- */}

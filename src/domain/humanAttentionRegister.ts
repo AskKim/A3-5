@@ -593,7 +593,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'soft',
         note: 'Raised by the 2026-12-15 Herd screen keeper walk; the alert component belongs to the shell, not the Herd screen.',
         evidence: [
-          { path: 'src/domain/backupStatus.ts', contains: 'No external backup saved yet' },
+          { path: 'src/domain/backupStatus.ts', contains: 'No backup file saved yet' },
           { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-backup-alert-above-list' },
         ],
       },
@@ -955,6 +955,20 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'hard',
         note: 'Held by the Phase 1 row in `AskKim/staging/plans/workorder-windows-installer.yaml`. The Android half also needs the wrapper handler, which is a stub today: `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt`, `onOAuthRedirectIntent`.',
         evidence: [{ path: 'src/utils/googleCalendarClient.ts', contains: 'redirect_uri' }],
+      },
+      {
+        id: 'account-calendar-oauth-client-id',
+        title: 'Set the calendar OAuth client ID variable',
+        summary:
+          'Google Calendar sign-in reads the client ID from the build variable; an empty value leaves the manual field.',
+        action:
+          'In AskKim/A3-5 and AskKim/Pedigree, add the Actions repository variable `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` with the web OAuth client ID from the Google Cloud console.',
+        doneWhen:
+          'Both Pages builds carry the client ID, and Settings → Calendar Integration connects without typing it.',
+        tier: 'soft',
+        evidence: [
+          { path: '.github/workflows/deploy-pages.yml', contains: 'vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID' },
+        ],
       },
     ],
   },
