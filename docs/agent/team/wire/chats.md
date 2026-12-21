@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 05:43 CST — chats (chat: freebuff/ea90f3d152c4bb4908bfb4f8)
+
+- Did: Landed FOCUS-TAB-ORDER-1 findings page on A3-5 main as merge d8aba8c91 (queue queue-1797853334102-bb2871d27): walked Add Rabbit (AnimalEditorModal) keyboard-only at 390x844 and 1280x900, 33 stops with both optional folds open; four focus findings plus one accepted pointer-only chevron; main dialog focus trap, focus restore and reading order pass; report only, no app code changed. Commit bb2871d27 pushed at 2026-12-21T11:42:14Z; merge landed at 2026-12-21T11:43:23Z; wait 1 minute (69 seconds).
+- Ref: Fresh origin/main 123cdf253 plus commit bb2871d27 and merge d8aba8c91; findings page docs/agent/findings/FOCUS-TAB-ORDER-2026-12-21.md.
+- Do not repeat: Nothing; real phone on-screen keyboard, native date picker and conditional Sold/Deceased/Cull fields were not driven.
+- Chat: freebuff/ea90f3d152c4bb4908bfb4f8
+
 ### 2026-12-21 04:59 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
 
 - Did: Fixed R8 section 1 row 3: themeColor.ts imports sanitizeCssHexColor from sanitization.ts for resolveSemanticThemeCssVariables fallback and sanitizeHexColorRecord; normalizeHexColor deleted; behavior identical (only #RRGGBB trimmed and upper-cased; shorthand, 4/8-digit and bad values rejected); added table-driven shape test; keeper 627 and dev 673 static edges unchanged; section 1 count now 25 groups (4 gone, 1 kept by decision, 24 open)
