@@ -258,6 +258,9 @@ export function AnimalProfileView({
   // Two-press arm for the terminal cull: the first press asks, the second archives for good.
   const [confirmFinishHardCull, setConfirmFinishHardCull] = useState(false);
   const parentLabels = getSpeciesParentLabels(speciesProfile);
+  // The repair pass writes this marker into Notes when an imported parent ID is not in the herd.
+  const hasUnlinkedMissingParentNote = (role: 'sire' | 'dam') =>
+    (activeAnimal.notes || '').includes(`[Health Repair: unlinked missing ${role} ID `);
   const cullKind = getCullKind(activeAnimal);
   const ageWarning = speciesAgeWarning(
     activeAnimal.birthDateIso,
@@ -940,11 +943,20 @@ export function AnimalProfileView({
                     )}
                   </>
                 ) : (
-                  <div className="text-sm text-[var(--workspace-muted)] italic mt-0.5">
-                    {isSire
-                      ? 'No sire is recorded yet. One parent is missing — use Edit Details or Pedigree to add or link one.'
-                      : 'No dam is recorded yet. One parent is missing — use Edit Details or Pedigree to add or link one.'}
-                  </div>
+                  <>
+                    <div className="text-sm text-[var(--workspace-muted)] italic mt-0.5">
+                      {isSire
+                        ? 'No sire is recorded yet. One parent is missing — use Edit Details or Pedigree to add or link one.'
+                        : 'No dam is recorded yet. One parent is missing — use Edit Details or Pedigree to add or link one.'}
+                    </div>
+                    {hasUnlinkedMissingParentNote(isSire ? 'sire' : 'dam') && (
+                      <div className="text-[11px] text-[var(--workspace-muted)] mt-1">
+                        {isSire
+                          ? 'The file named a sire that was not in the file. The sire is not linked, and the old ID is kept in Notes.'
+                          : 'The file named a dam that was not in the file. The dam is not linked, and the old ID is kept in Notes.'}
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             </div>

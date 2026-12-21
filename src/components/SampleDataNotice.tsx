@@ -27,10 +27,35 @@
  */
 
 import { ChevronDown, Database, Sparkles, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { countSpeciesTestingRecords, type WorkspaceSnapshot } from '../domain/models';
 import { evaluateSetupState } from '../domain/onboarding';
 import { countEditedSampleAnimals, isSampleRecordAnimal, isSampleTestingId } from '../domain/models';
+
+/** Arrow, Home and End step over the enabled menu items, wrapping like the BreedPicker pattern. */
+function stepMenuIndex(
+  current: number,
+  total: number,
+  key: string,
+  isDisabled: (index: number) => boolean
+): number {
+  if (total <= 0) return -1;
+  if (key === 'Home') {
+    for (let i = 0; i < total; i++) if (!isDisabled(i)) return i;
+    return -1;
+  }
+  if (key === 'End') {
+    for (let i = total - 1; i >= 0; i--) if (!isDisabled(i)) return i;
+    return -1;
+  }
+  const delta = key === 'ArrowDown' ? 1 : -1;
+  let next = current < 0 || current >= total ? (delta > 0 ? 0 : total - 1) : (current + delta + total) % total;
+  for (let steps = 0; steps < total; steps++) {
+    if (!isDisabled(next)) return next;
+    next = (next + delta + total) % total;
+  }
+  return -1;
+}
 
 interface SampleDataNoticeProps {
   snapshot: WorkspaceSnapshot;
@@ -72,8 +97,43 @@ export function SampleDataNotice({
   /** The menu button and the menu panel: a tap on anything else closes the open menu. */
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  /** ArrowDown opens on the first item and ArrowUp opens on the last, like a menu button. */
+  const menuOpenFocusRef = useRef<'first' | 'last'>('first');
+  const getMenuItems = () =>
+    menuRef.current
+      ? Array.from(menuRef.current.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'))
+      : [];
+  const onMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const items = getMenuItems();
+    if (items.length === 0) return;
+    if (event.key === 'Tab') {
+      // Menu items stay out of the Tab order; Tab closes the menu and moves on.
+      setMenuOpen(false);
+      return;
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      const current = items.indexOf(document.activeElement as HTMLButtonElement);
+      const next = stepMenuIndex(current, items.length, event.key, (i) => items[i].disabled);
+      if (next >= 0) items[next].focus();
+      return;
+    }
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      const current = items.indexOf(document.activeElement as HTMLButtonElement);
+      if (current >= 0) items[current].click();
+    }
+  };
   useEffect(() => {
     if (!menuOpen) return;
+    const items = getMenuItems();
+    const start = stepMenuIndex(
+      -1,
+      items.length,
+      menuOpenFocusRef.current === 'last' ? 'ArrowUp' : 'ArrowDown',
+      (i) => items[i].disabled
+    );
+    if (start >= 0) items[start].focus();
     /** A tap outside the button and the panel closes the menu; a tap inside either one is kept. */
     const onPointerDown = (event: Event) => {
       const target = event.target as Node | null;
@@ -272,7 +332,17 @@ export function SampleDataNotice({
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 aria-controls="sample-data-removal-menu"
-                onClick={() => setMenuOpen((open) => !open)}
+                onClick={() => {
+                  menuOpenFocusRef.current = 'first';
+                  setMenuOpen((open) => !open);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    menuOpenFocusRef.current = event.key === 'ArrowUp' ? 'last' : 'first';
+                    setMenuOpen(true);
+                  }
+                }}
                 className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -300,6 +370,7 @@ export function SampleDataNotice({
             id="sample-data-removal-menu"
             role="menu"
             aria-label="Remove sample data options"
+            onKeyDown={onMenuKeyDown}
             className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-1.5 space-y-0.5"
           >
             {onRemoveSpeciesSampleData &&
@@ -308,6 +379,7 @@ export function SampleDataNotice({
                   key={row.name}
                   type="button"
                   role="menuitem"
+                  tabIndex={-1}
                   disabled={busy}
                   onClick={() => chooseRemoval(row.name)}
                   className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-subtle)] text-left text-xs text-[var(--workspace-ink)] transition-colors hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)] active:translate-y-px active:bg-[var(--workspace-border)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] disabled:opacity-50 flex items-center justify-between gap-2"
@@ -322,6 +394,7 @@ export function SampleDataNotice({
               <button
                 type="button"
                 role="menuitem"
+                tabIndex={-1}
                 disabled={busy}
                 onClick={() => chooseRemoval('all')}
                 className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-left text-xs font-semibold text-[var(--workspace-terracotta)] transition-colors hover:bg-[var(--workspace-terracotta)] hover:text-[var(--workspace-on-danger)] active:translate-y-px active:bg-[var(--workspace-terracotta)] active:text-[var(--workspace-on-danger)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-terracotta)] disabled:opacity-50 flex items-center justify-between gap-2"

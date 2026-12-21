@@ -107,9 +107,10 @@ describe('Evans XML preview before anything is written', () => {
       legsCount: 0,
       grandChampionNumber: '',
     });
-    // Row 2 shows the animals only; parent links are row 3.
-    expect(active?.sireId).toBe('');
+    // The sire key resolves to the other animal in the file, which has no dam key.
+    expect(active?.sireId).toBe(preview.animals[1]?.id);
     expect(active?.damId).toBe('');
+    expect(preview.parentLinksResolved).toBe(1);
 
     const archived = preview.animals[1];
     expect(archived).toMatchObject({

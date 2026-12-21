@@ -35,8 +35,9 @@ registered Import/Export entry `evans/evansImporter.ts` and its preview `evans/e
 (part 2 of `EVANS-READER-1`). It reads the `ExportedData` XML export only; the `.XPEDX` file is not
 read, and the retired `.HTM` chart reader (removed 2026-12-15 because no real file exists) is not
 back. The whole family sits behind the hidden `evans` module, stubbed out of the keeper build until
-a real Evans XML export proves the import. The parent links and the Evans XML writer follow in the
-remaining part 2 rows.
+a real Evans XML export proves the import. The parent links to herd ids are set in the preview and
+saved through the shared keeper confirm; `evans/evansWriter.ts` writes the same `ExportedData` XML
+shape for one species through the Exporters card (also behind the hidden `evans` module).
 
 ## Rules
 

@@ -378,7 +378,10 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       message: `${actionLabel} failed`,
       error: err,
     });
-    setStatusMessage(null);
+    // A restore verification line set just before this failure stays on screen beside the banner.
+    if (!(err instanceof Error && /^Restore.*verification failed/.test(err.message))) {
+      setStatusMessage(null);
+    }
     // Also put a short line where the save was made: on a long screen the banner above it is off
     // screen, and the keeper walks away thinking the save worked.
     recordSaveFailure(actionLabel);

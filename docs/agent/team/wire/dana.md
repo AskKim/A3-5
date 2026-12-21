@@ -18,6 +18,24 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 11:04 CST — dana
+
+- Did: A11Y-P3-ARROW-KEYS-1 landed: the sample-data removal menu now follows the BreedPicker arrow pattern; ArrowDown and ArrowUp move focus through the items with wrap, Home and End go to first and last, Enter picks, Escape closes and returns focus to the button; new keyboard test in sampleDataNudges.render.test.tsx (code a6a2760b7, merge bfb0c255f); audit report section 8 updated (staging b541a5bb5).
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
+### 2026-12-21 10:55 CST — dana
+
+- Did: TEST-WEIGHT-CUT-LAND-1 landed ten duplicate test arms in two Merge Train runs and removed pair 6's empty describe
+- Ref: Suite stays green with the same two known-red failures; 203.13 s then 187.65 s
+- Do not repeat: nothing waits
+
+### 2026-12-21 10:49 CST — dana
+
+- Did: T1-HANDOFF-7-SLICE-1: the animal profile now shows a plain repair sentence beside an empty Sire or Dam card when Notes carry the repair marker from an import (missing parent ID not in the herd); small red-first test in animalProfileView.render.test.tsx; checks tsc 0, focused 50 tests pass, verify:gates 0, build 0, git diff --check 0; browser walk at 390 merged a transfer file with missing parents and saw both sentences; landed.
+- Ref: AskKim/staging plans/workorder-mvp-transfer-importers-and-photos.yaml row T1 (HANDOFF-7); code commit 146a81338 ready 2026-12-21T16:47:35Z, merged 5d319ba46 at 2026-12-21T16:49:13Z (Merge Train wait 98s).
+- Do not repeat: Only HANDOFF-7 is sliced; HANDOFF-8 (species memo), the QR handoff, the full backup path and the preview's 'Health issues: 2' wording are untouched. New keeper sentence for Bea's read: 'The file named a sire that was not in the file. The sire is not linked, and the old ID is kept in Notes.' (dam version swaps sire for dam).
+
 ### 2026-12-21 10:17 CST — dana
 
 - Did: S3: snapshot as interchange format, epoch compare and downgrade. PortableStorageBundle now carries epoch and formatVersion; export stamps them; restore compares and refuses older epochs and lower format versions. Added snapshotInterchange.test.ts (3 tests). Updated storage README. Verified: tsc pass, 3 tests pass, verify:gates pass, build pass, git diff --check clean. Note: VFS-adapter parts (pauseVfs, pool meta, write on pause/close/hidden/throttle) blocked because sqliteOpfsVfsAdapter.ts (S1 deliverable) is absent from A3-5.
