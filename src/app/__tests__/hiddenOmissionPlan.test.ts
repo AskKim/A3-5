@@ -199,6 +199,7 @@ describe('hidden module stubs', () => {
       // Bea, 2026-12-21 (EVANS-READER-1 part 2): the Evans XML entry ships hidden until a real
       // Evans XML export proves the import, so its stand-in leaves the keeper build.
       'EvansXmlImporter',
+      'buildEvansXml',
       'HealthReferenceModal',
       'BinderOptionsPanel',
       'HelpDocumentationModal',

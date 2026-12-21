@@ -11,8 +11,9 @@
  * schema (CSV spreadsheets, Printable Binders, Report DTO JSON, .ICS calendars, and future HerdBoss /
  * Kintracs / Registry CSV schemas) registers in one declarative structure with zero UI rewrite.
  *
- * There is no Evans exporter or reader. Real Evans exports are `.XPEDX` flat files, and a reader and
- * exporter for them are still post-V3 work; this registry writes only the formats listed below.
+ * The Evans XML export writes the `ExportedData` XML shape its reader reads; it sits behind the
+ * hidden `evans` module, so the keeper build shows the card to nobody until a real Evans XML export
+ * proves the round trip. The `.XPEDX` flat file is not read or written here.
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript with zero browser DOM (`window`, `document`, `File`, `Blob`) dependencies.
@@ -67,8 +68,8 @@ import {
   generateFormalPedigreeHtml,
   buildSingleAnimalTransferJson,
 } from '../syncAndExports';
-import {
-  buildGenericExporterCatalog,
+import { buildEvansXml } from '../importers/evans/evansWriter';
+import { buildGenericExporterCatalog,
   createGenericExporterRegistry,
 } from '@engine/primitives/genericRegistries';
 import type {
@@ -975,6 +976,47 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         warnings:
           scopedAnimals.length === 0
             ? [`Zero ${targetSpecies} records found — exported header template only.`]
+            : [],
+      };
+    },
+  },
+  {
+    id: 'evans-xml',
+    name: 'Evans XML Export',
+    formatExtension: '.XML',
+    category: 'external_schema',
+    targetPlatform: 'Evans XML export',
+    scopeMode: 'species_required',
+    supportsSpeciesFilter: true,
+    status: 'ready',
+    description: 'Writes the ExportedData XML shape the Evans XML import reads, one species per file.',
+    compatibilityNote: 'Animals only: the other eight sections are written empty. Re-imports through the Evans XML export entry.',
+    schemaFields: ['ExportedData', 'Header', 'Animals'],
+    exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
+      const { snapshot, speciesName } = context;
+      const targetSpecies =
+        speciesName?.trim() ||
+        snapshot.settings.defaultSpecies ||
+        snapshot.speciesProfiles[0]?.name ||
+        'Rabbit';
+      const scopedAnimals = snapshot.animals.filter(
+        (a) => !a.deletedAtIso && isSameSpecies(a.species, targetSpecies)
+      );
+      const content = buildEvansXml(snapshot, { speciesName: targetSpecies });
+      const workspaceSlug = sanitizeFileSlug(snapshot.settings.workspaceName, 'pedigree');
+      const spSlug = sanitizeFileSlug(targetSpecies, 'species');
+      const filename = `${workspaceSlug}-${spSlug}-evans-${getLocalDateSlug()}.xml`;
+
+      return {
+        exporterId: 'evans-xml',
+        filename,
+        mimeType: 'application/xml;charset=utf-8',
+        content,
+        recordCount: scopedAnimals.length,
+        summary: `Exported ${scopedAnimals.length} ${targetSpecies} animal record(s) to ${filename} in the Evans XML shape.`,
+        warnings:
+          scopedAnimals.length === 0
+            ? [`Zero ${targetSpecies} records found — exported an empty Evans XML file.`]
             : [],
       };
     },

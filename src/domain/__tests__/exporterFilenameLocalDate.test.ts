@@ -112,7 +112,7 @@ describe('an exporter file name carries the keeper’s local day', () => {
     const second = runAll();
     for (const [id, filename] of first) {
       expect(filename, id).toBe(second.get(id));
-      expect(filename, id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*\.(?:csv|zip|json|htm|html|ics)$/);
+      expect(filename, id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*\.(?:csv|zip|json|htm|html|ics|xml)$/);
     }
   });
 

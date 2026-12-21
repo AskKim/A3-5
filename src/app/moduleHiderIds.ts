@@ -330,11 +330,17 @@ export const MODULE_BUILD_STUBS: Readonly<
   // The Evans XML entry, preview, keeper confirm and writer are one format family, hidden until a
   // real Evans XML export proves the import. The redirect replaces the entry with an empty
   // stand-in, so the registry drops it, the File type picker never lists it, and the reader and
-  // preview leave the keeper graph with it. The writer gets its own stub row when it lands.
+  // preview leave the keeper graph with it. The writer has its own stand-in so the exporter
+  // registry row leaves the keeper graph too; `buildEvansXml` returns null there and is never
+  // called because the hidden `evans` module drops the Exporters card as well.
   evans: [
     {
       modulePath: 'src/domain/importers/evans/evansImporter',
       exportName: 'EvansXmlImporter',
+    },
+    {
+      modulePath: 'src/domain/importers/evans/evansWriter',
+      exportName: 'buildEvansXml',
     },
   ],
   // The importer panel is one mount for both remaining formats; it leaves only when no importer is
