@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 04:43 CST — dana
+
+- Did: Fixed TAP-SPACING-1 severe tap gaps at 390 x 844: added 8 px spacing to Species Hub task view and filter groups, Bench queue rows, Memo Pad view toggle and Pedigree generation buttons; left the Import/Export Default Species input and its chevron button alone because the button sits inside the field and spacing would change the layout shape. 23 of 25 severe controls are fixed; 2 severe controls (1 pair) remain. Re-measured in the built app: all touched gaps 8 px, scrollWidth 380. verify:gates, a11y targets, tsc, build and 10 focused suites pass.
+- Ref: src/components/SpeciesHubBlocks.tsx; src/components/BenchScreen.tsx; src/components/SpeciesMemoScreen.tsx; src/components/pedigree/PedigreeControlsPanel.tsx
+- Do not repeat: Nothing.
+
 ### 2026-12-21 04:16 CST — dana
 
 - Did: Rechecked TAP-AND-CONTRAST-2026-12-21 in the built app at 390 x 844 on fresh origin/main 8b1788ce5: selected Herd Doe label measures 10.73:1 (page states 10.60:1) and every current contrast pair passes, so no colour edit was made; appended one dated recheck line with the worst ratio 10.73:1.

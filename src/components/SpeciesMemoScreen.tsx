@@ -314,7 +314,7 @@ export function SpeciesMemoScreen({
             <div
               role="group"
               aria-label="Memo view mode"
-              className="flex items-center p-0.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+              className="flex items-center gap-2 p-0.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
             >
               <button
                 type="button"
