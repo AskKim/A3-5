@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 05:22 CST — dana
+
+- Did: PLAN-ORDER-FIX-1: checked the Bea-approved edit list (PLAN-fix-plan-orders.md) against fresh AskKim/staging main 459688e. All 10 edits were already in place (README retired-commands line; next_action claim commands cut in handoff-opfs-sahpool-hardening, handoff-v4-barrel-and-import-cleanup, handoff-v4-boot-lock-shims-and-cutover, handoff-v4-package-shell-and-gate-split, handoff-v4-post-extraction-launch-readiness, workorder-mvp-transfer-importers-and-photos, workorder-test-signals-and-fixtures, handoff-v4-engine-extraction; M1 row now 754 non-test modules (83 framework: 44 engine, 22 features, 17 utils; 671 content), re-counted 2026-12-20). No staging edit needed, so no staging commit. grep for plans:claim/plans:sync/plans:list in plans/ leaves 2 lines: README.md:7 and handoff-v4-engine-extraction.yaml:35, both saying the commands are retired. workorder-agent-struggle-ledger.yaml is in plans/completed/ and needs nothing (its next_action has no claim command).
+- Ref: PLAN-ORDER-FIX-1 verified already applied on staging main 459688e; working tree clean; wire entry only
+- Do not repeat: Nothing.
+
 ### 2026-12-21 05:10 CST — dana
 
 - Did: W1-P7-CLOSE-1: plan plans/workorder-w1-store-split.yaml was already closed and moved to plans/completed/ (state page 91c04b41e, docs merge d3c6e3b82). Re-checked on fresh origin/main tip cde112892: P5 merge 3c65f0b5a (source 164ad6db5) and P6 merge ae808dcff (source 7691f1477) are ancestors of origin/main. npm run audit:long-functions exit 0: useWorkspaceStore 1,451 lines (from 1,474), buildSampleDataForSpecies 965 (from 1,051); findLongFunctionsInSource(..., 100): LitterOutcomeModal 771 (761 on e114d86fa, 951 at baseline), LitterMilestonesPanel 199. npx vitest run src/hooks/__tests__/storeReplayGate.test.ts exit 0, 1/1 pass; storeContract + storeSliceBoundary 5/5 pass. All slices P4-P6 proved by the P1 gates; none parked. Added the dated re-check line under the P7 row in the completed plan.
