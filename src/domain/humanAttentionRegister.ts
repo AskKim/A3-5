@@ -958,13 +958,13 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
       },
       {
         id: 'account-calendar-oauth-client-id',
-        title: 'Set the Google Calendar OAuth client ID repository variable',
+        title: 'Set the calendar OAuth client ID variable',
         summary:
-          'Google Calendar sign-in reads the OAuth client ID from the build. If the repository variable is empty, the app leaves the manual field, so the keeper has to type the ID by hand.',
+          'Google Calendar sign-in reads the client ID from the build variable; an empty value leaves the manual field.',
         action:
-          'In AskKim/A3-5 and AskKim/Pedigree, open Settings → Secrets and variables → Actions, open the Variables tab, and add the repository variable `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` with the web OAuth client ID from the Google Cloud console. Never commit the value or put a client secret in it.',
+          'In AskKim/A3-5 and AskKim/Pedigree, add the Actions repository variable `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` with the web OAuth client ID from the Google Cloud console.',
         doneWhen:
-          'A Deploy to GitHub Pages build on each repository carries the client ID, and Settings → Calendar Integration connects Google Calendar without typing the ID.',
+          'Both Pages builds carry the client ID, and Settings → Calendar Integration connects without typing it.',
         tier: 'soft',
         evidence: [
           { path: '.github/workflows/deploy-pages.yml', contains: 'vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID' },
