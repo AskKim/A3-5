@@ -486,6 +486,29 @@ function importFolderGuardPlugin(): Plugin {
  * Workbox precache glob on purpose: a cached answer would let a stale copy claim to be current.
  * Build only (`apply: 'build'`), so `npm run dev` keeps serving a single in-memory graph.
  */
+/**
+ * Drops the sqlite-wasm OPFS async proxy asset when no emitted chunk references it. Vite emits the
+ * proxy as a side effect of transforming the lazy pool driver even when the driver chunk itself is
+ * tree-shaken out (S2 wires the driver into the adapter ladder, which is dormant in this build); an
+ * unreferenced proxy would add a chunk and miss the unchanged chunk-count ceiling. When a later build
+ * keeps the driver chunk, its reference keeps the proxy asset.
+ */
+function dropUnreferencedSqliteProxyAssetPlugin(): Plugin {
+  return {
+    name: 'drop-unreferenced-sqlite-proxy-asset',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const chunks = Object.values(bundle).filter((item) => item.type === 'chunk');
+      for (const [fileName, output] of Object.entries(bundle)) {
+        if (output.type !== 'asset' || !/^assets\/sqlite3-opfs-async-proxy-.*\.js$/.test(fileName)) {
+          continue;
+        }
+        if (!chunks.some((chunk) => chunk.code.includes(fileName))) delete bundle[fileName];
+      }
+    },
+  };
+}
+
 function buildManifestPlugin(): Plugin {
   return {
     name: 'emit-build-manifest',
@@ -695,6 +718,7 @@ export default defineConfig(() => {
       omitHiddenScreensPlugin({ devPreview }),
       omitHiddenPayloadsPlugin(),
       buildManifestPlugin(),
+      dropUnreferencedSqliteProxyAssetPlugin(),
       // Records which source files each chunk holds, outside `dist/`, for `verify:hidden-boot`.
       bootMapPlugin(),
       devServiceWorkerCleanupPlugin(),
@@ -760,6 +784,10 @@ export default defineConfig(() => {
             // through `await import()` after the capability probe succeeds, so they stay out of the
             // service-worker precache (the syntax floor gate excludes this same chunk by name).
             'assets/sqliteOpfsVfsAdapter-*.js',
+            // S2: the same lazy driver's sqlite-wasm payload assets are emitted under hashed
+            // `assets/sqlite3-*` names, so they stay out of the precache too.
+            'assets/sqlite3-*.wasm',
+            'assets/sqlite3-opfs-async-proxy-*.js',
             // The Admin Simulate errors page is a dev-preview-only test tool, loaded lazily from
             // AdminScreen and never part of a keeper build. It stays out of the precache so the
             // rescue Admin chunk keeps the install budget; a keeper build omits the chunk whole.

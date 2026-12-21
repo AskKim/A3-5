@@ -17,8 +17,8 @@
 export interface SafeWebLocksApi {
   request<R>(
     name: string,
-    options: { mode?: 'exclusive' | 'shared'; signal?: AbortSignal },
-    callback: () => Promise<R>
+    options: { mode?: 'exclusive' | 'shared'; ifAvailable?: boolean; signal?: AbortSignal },
+    callback: (lock?: { name?: string } | null) => Promise<R>
   ): Promise<R>;
 }
 

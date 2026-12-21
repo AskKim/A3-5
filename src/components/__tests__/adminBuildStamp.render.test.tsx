@@ -14,9 +14,11 @@ import {
   AdminBuildStamp,
   RUNNING_BUILD_ENTRY,
   buildReference,
+  compareBuildManifest,
   reloadFromNetwork,
   runningBuildEntry,
 } from '../AdminBuildStamp';
+import { compareShellBuild } from '../../utils/staleShell';
 
 const adminEnabled = vi.fn((): boolean => true);
 
@@ -280,6 +282,56 @@ describe('AdminBuildStamp', () => {
     expect(stamp.textContent).toContain('dev server, not a deployed build');
     expect(stamp.textContent).not.toContain('up to date');
     expect(stamp.textContent).not.toContain('checking');
+  });
+
+  it('maps both manifest comparers for dev, missing, unknown, commit and entry mismatches', () => {
+    const running = { commit: '89d99461', entry: 'assets/index-A.js' };
+    const cases: Array<{
+      name: string;
+      manifest: Record<string, unknown> | null;
+      running?: { commit: string; entry: string };
+      shell: 'current' | 'stale' | 'unknown';
+      admin: 'current' | 'outdated' | 'could-not-check' | 'dev';
+    }> = [
+      {
+        name: 'dev manifest',
+        manifest: { commit: '89d99461', entry: 'assets/index-A.js', dev: true },
+        shell: 'unknown',
+        admin: 'dev',
+      },
+      { name: 'missing field', manifest: {}, shell: 'unknown', admin: 'could-not-check' },
+      {
+        name: 'unknown running commit',
+        manifest: { commit: '89d99461', entry: 'assets/index-A.js' },
+        running: { ...running, commit: 'unknown' },
+        shell: 'unknown',
+        admin: 'could-not-check',
+      },
+      {
+        name: 'commit mismatch',
+        manifest: { commit: 'other', entry: 'assets/index-A.js' },
+        shell: 'stale',
+        admin: 'outdated',
+      },
+      {
+        name: 'entry mismatch',
+        manifest: { commit: '89d99461', entry: 'assets/index-B.js' },
+        shell: 'stale',
+        admin: 'outdated',
+      },
+      {
+        name: 'missing running entry',
+        manifest: { commit: '89d99461', entry: 'assets/index-A.js' },
+        running: { commit: '89d99461', entry: '' },
+        shell: 'current',
+        admin: 'could-not-check',
+      },
+    ];
+    for (const entry of cases) {
+      const current = entry.running ?? running;
+      expect(compareShellBuild(entry.manifest, current), entry.name).toBe(entry.shell);
+      expect(compareBuildManifest(entry.manifest, current), entry.name).toBe(entry.admin);
+    }
   });
 
   it('reads current against the document entry even when this chunk has another hash', async () => {
