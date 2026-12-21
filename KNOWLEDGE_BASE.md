@@ -123,9 +123,9 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 760 TypeScript/TSX/CSS files, 263,292 lines.
-- **Tests:** 853 test files, 260,988 lines, run by Vitest.
+- **Tests:** 854 test files, 261,016 lines, run by Vitest.
 - **Module split:** 760 non-test modules — 88 reusable framework modules (engine, features, reusable utils) and 672 content-specific modules.
-- **npm scripts:** 121 declared in `package.json`.
+- **npm scripts:** 122 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1199,7 +1199,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-121 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+122 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1324,7 +1324,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ scripts --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its ow` |
 
-**Other (25)**
+**Other (26)**
 
 | Script | Command |
 | --- | --- |
@@ -1341,6 +1341,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run measure` | `tsx scripts/measure.ts` |
 | `npm run guard` | `node scripts/repo-guard.mjs` |
 | `npm run land` | `tsx scripts/land.ts` |
+| `npm run land:batch` | `tsx scripts/land.ts --batch` |
 | `npm run start:here` | `tsx scripts/start-here.ts` |
 | `npm run proof:factory-reset` | `tsx scripts/proof-factory-reset-browser.ts` |
 | `npm run check:offline-deep-links` | `tsx scripts/verify-offline-deep-links.ts` |
