@@ -125,4 +125,23 @@ describe('WIN-EXTRAS-1 start minimized, Jump List, file associations and drop im
     expect(section).toContain('Open {kind');
     expect(client).toContain('bridge_shell_open_folder');
   });
+
+  it('WIN-MULTI-WINDOW-1 keeps one main window and one database owner; print opens a static second window', () => {
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    const printPage = readRepoFile('public/desktop-print.html');
+    expect(lib).toContain('tauri_plugin_single_instance::init');
+    expect(lib).toContain('WebviewWindowBuilder::new(app, "main"');
+    expect(lib).not.toContain('WebviewWindowBuilder::new(app, "main-2"');
+    expect(lib).toContain('WebviewUrl::App(PRINT_WINDOW_PAGE.into())');
+    expect(lib).toContain('join("_print")');
+    expect(printPage).not.toMatch(/index\.html|sqlite|indexedDB|opfs/i);
+    const decisions = JSON.parse(readRepoFile('docs/decisions/decisions.json')) as {
+      decisions: Array<{ id: string; status: string }>;
+    };
+    expect(
+      decisions.decisions.some(
+        (row) => row.id === '2026-12-21-multi-window-print-preview-single-owner' && row.status === 'active'
+      )
+    ).toBe(true);
+  });
 });
