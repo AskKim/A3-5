@@ -63,6 +63,37 @@ export interface StorageTransaction {
   rollback(): Promise<void>;
 }
 
+/**
+ * Builds a `StorageTransaction` that stages `put`/`delete` calls and hands the staged operations to
+ * `commitBatch` on `commit`. Shared by every transactional adapter so settlement rules and the
+ * settled error stay identical.
+ */
+export function createStagedStorageTransaction(
+  commitBatch: (operations: StorageBatchOperation[]) => Promise<void>
+): StorageTransaction {
+  const staged: StorageBatchOperation[] = [];
+  let settled = false;
+  return {
+    put: async (key, value) => {
+      if (settled) throw new Error('Transaction already settled');
+      staged.push({ type: 'put', key, value });
+    },
+    delete: async (key) => {
+      if (settled) throw new Error('Transaction already settled');
+      staged.push({ type: 'delete', key });
+    },
+    commit: async () => {
+      if (settled) throw new Error('Transaction already settled');
+      settled = true;
+      await commitBatch(staged);
+    },
+    rollback: async () => {
+      settled = true;
+      staged.length = 0;
+    },
+  };
+}
+
 export interface StorageFilterOptions {
   prefix?: string;
   limit?: number;

@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/S5-SYNTAX-FLOOR-AND-PRECACHE-EXCLUSION-2026-12-21.md; tsc, verify:gates, build, verify:syntax-floor and verify:chunks pass; git diff --check clean; landing through the Merge Train.
 - Do not repeat: Driver sqliteOpfsVfsAdapter and probeOpfsSahPoolVfs (S1 deliverables) are still absent from A3-5, so the probe-branch call site has nothing to move yet; when they land, the gates are in place.
 - Chat: freebuff/7c53ecec9895029fb25f25be
+### 2026-12-21 11:46 CST — chats (chat: freebuff/r8-row6-begin-transaction-2026-12-21)
+
+- Did: R8 single-row fix: three identical beginTransaction bodies now call one createStagedStorageTransaction helper beside StorageTransaction in storageAdapter.interface.ts; Memory, IndexedDB, and SQLite WASM adapters pass this.batch as the commit action; stagedStorageTransaction.test.ts adds a two-row table proving commit/rollback and settled errors; KNOWLEDGE_BASE inventory regenerated.
+- Ref: Storage folder 138/138 tests pass; verify:chunks and verify:bundle-budget pass both directions; keeper (base `/`) boot 1,242,089 B before and 1,242,089 B after; behaviour and error text unchanged.
+- Do not repeat: Nothing waits on another chat; landing through the Merge Train.
+- Chat: freebuff/r8-row6-begin-transaction-2026-12-21
 
 ### 2026-12-21 10:34 CST — chats (chat: freebuff/b044035a89351c7633cc92b6)
 
