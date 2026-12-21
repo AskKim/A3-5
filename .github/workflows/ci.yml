@@ -185,8 +185,8 @@ jobs:
       - name: Verify folder READMEs name their modules
         run: npm run verify:readmes
 
-      - name: Verify .github/structure.txt names every file in .github/
-        run: npm run verify:structure
+      - name: Verify repository map, licence terms and rule duplication
+        run: npm run verify:docs
 
       - name: Verify the boot-locked imports still resolve
         run: npm run verify:boot-shims
@@ -203,9 +203,6 @@ jobs:
       - name: Verify every agent rule file still agrees with the canonical rules
         run: npm run verify:agent-config
 
-      - name: Verify no rule paragraph is duplicated across the agent rule sources
-        run: npm run verify:rule-duplication
-
       - name: Verify the agent docs and primers link only to files that exist
         run: npm run verify:agent-doc-links
 
@@ -218,14 +215,8 @@ jobs:
       - name: Verify the decision ledger, its gates and its on-disk invariants
         run: npm run verify:decisions
 
-      - name: Verify a field heading never becomes an animal name
-        run: npm run verify:import-field-label
-
-      - name: Verify import and restore refusals carry our sentence, not a parser message
-        run: npm run verify:import-plain-sentences
-
-      - name: Verify an empty review list gets the sentence that fits it
-        run: npm run verify:import-empty-review
+      - name: Verify import field labels, refusals and empty review sentences
+        run: npm run verify:import-copy
 
       - name: Verify the owner attention register is still current
         run: npm run verify:human-register
@@ -271,10 +262,6 @@ jobs:
           npm run verify:windows-installer
           npm run verify:contract
           npm run verify:versions
-          npm run verify:facades
-
-      - name: Verify the dual licence still states AGPL-3.0-or-later and Apache-2.0
-        run: npm run verify:licence
 
       - name: Verify every module can leave the build
         run: npm run verify:module-hidability
@@ -304,9 +291,11 @@ jobs:
           npm run verify:extraction
           npm run verify:a11y-keyboard
           npm run verify:a11y-targets
-          npm run verify:contrast
           npm run verify:browser-floor
           npm run verify:reflow
+
+      - name: Verify colour contrast and component facades
+        run: npm run verify:static
 
       - name: Run TypeScript typecheck (lint)
         run: npm run lint

@@ -125,7 +125,7 @@ claim to be current.
 - **Source files:** 760 TypeScript/TSX/CSS files, 263,273 lines.
 - **Tests:** 853 test files, 260,924 lines, run by Vitest.
 - **Module split:** 760 non-test modules — 88 reusable framework modules (engine, features, reusable utils) and 672 content-specific modules.
-- **npm scripts:** 129 declared in `package.json`.
+- **npm scripts:** 121 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -858,7 +858,7 @@ the browser hooks, `googleCalendarClient`, `es2018Shims`) and need a native chec
 
 `npm run verify:layers` (import direction, sibling rules, DOM globals, empty coupling budget),
 `npm run verify:engine` (isolated typecheck), `npm run verify:extraction` (compile with no app layers
-present), `npm run verify:facades` (screens use facades), `npm run verify:readmes` (each layer README
+present), `npm run verify:static` (screens use facades and colours pass contrast), `npm run verify:readmes` (each layer README
 names its modules) and `npm run verify:dual-audience` (every module header has both halves).
 
 #### Pre-extraction boundary realities (V4 engine split)
@@ -1140,7 +1140,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 57 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 52 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1153,7 +1153,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run audit:docs`
 - `npm run verify:inventory`
 - `npm run verify:readmes`
-- `npm run verify:structure`
+- `npm run verify:docs`
 - `npm run verify:layers`
 - `npm run verify:engine`
 - `npm run verify:boot-shims`
@@ -1162,20 +1162,17 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:android`
 - `npm run verify:windows-installer`
 - `npm run verify:versions`
-- `npm run verify:licence`
 - `npm run verify:changelog-modules`
 - `npm run verify:dual-audience`
 - `npm run verify:knowledge-base`
-- `npm run verify:facades`
+- `npm run verify:static`
 - `npm run verify:contract`
 - `npm run verify:a11y-keyboard`
 - `npm run verify:a11y-targets`
-- `npm run verify:contrast`
 - `npm run verify:browser-floor`
 - `npm run verify:reflow`
 - `npm run verify:human-register`
 - `npm run verify:agent-config`
-- `npm run verify:rule-duplication`
 - `npm run verify:agent-doc-links`
 - `npm run verify:live-docs`
 - `npm run verify:poll-list`
@@ -1195,20 +1192,18 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:sweep-hygiene`
 - `npm run verify:pages-publication`
 - `npm run verify:decisions`
-- `npm run verify:import-field-label`
-- `npm run verify:import-plain-sentences`
-- `npm run verify:import-empty-review`
+- `npm run verify:import-copy`
 - `npm run verify:audit-budget`
 
 Build-dependent gates deliberately sit outside that chain because they read `dist/`: `npm run build`, `verify:chunks`, `verify:hidden-omission`, `verify:reflow-browser`, `verify:indexability` and the subpath `verify:site-identity` run. CI runs the same list as separate steps; `verify:sweep-parity` fails when the local chain, CI and the full-sweep table disagree.
 
 **All npm scripts (generated).**
 
-129 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+121 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (77)**
+**Verification gates (69)**
 
 | Script | Command |
 | --- | --- |
@@ -1224,7 +1219,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:active-adapter` | `tsx scripts/verify-active-adapter-imports.ts` |
 | `npm run verify:inventory` | `tsx scripts/verify-inventory.ts` |
 | `npm run verify:readmes` | `tsx scripts/verify-readmes.ts` |
-| `npm run verify:structure` | `tsx scripts/verify-structure.ts` |
+| `npm run verify:docs` | `tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts` |
 | `npm run audit:docs` | `tsx scripts/audit-docs.ts` |
 | `npm run verify:dual-audience` | `tsx scripts/verify-dual-audience.ts` |
 | `npm run verify:layers` | `tsx scripts/audit-layers.ts` |
@@ -1232,11 +1227,8 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:android` | `tsx scripts/verify-android.ts` |
 | `npm run verify:windows-installer` | `tsx scripts/verify-windows-installer.ts` |
 | `npm run verify:versions` | `tsx scripts/verify-versions.ts` |
-| `npm run verify:licence` | `tsx scripts/verify-licence.ts` |
 | `npm run verify:changelog-modules` | `tsx scripts/changelog-modules.ts` |
-| `npm run verify:naming` | `tsx scripts/verify-naming.ts && npm run verify:cold-store && npm run verify:engine-name` |
-| `npm run verify:cold-store` | `tsx scripts/verify-cold-store.ts` |
-| `npm run verify:engine-name` | `tsx scripts/verify-engine-name.ts` |
+| `npm run verify:naming` | `tsx scripts/verify-naming.ts && tsx scripts/verify-cold-store.ts && tsx scripts/verify-engine-name.ts` |
 | `npm run audit:long-functions` | `tsx scripts/count-long-functions.ts` |
 | `npm run verify:gates` | `tsx scripts/run-gates.ts` |
 | `npm run verify:test-baseline` | `tsx scripts/verify-test-baseline.ts` |
@@ -1249,17 +1241,15 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:contract` | `tsx scripts/verify-contract-changelog.ts` |
 | `npm run verify:decisions` | `tsx scripts/verify-decisions.ts` |
 | `npm run verify:agent-config` | `tsx scripts/verify-agent-config.ts` |
-| `npm run verify:rule-duplication` | `tsx scripts/verify-rule-duplication.ts` |
 | `npm run verify:agent-doc-links` | `tsx scripts/verify-agent-doc-links.ts` |
 | `npm run verify:sweep-parity` | `tsx scripts/verify-sweep-parity.ts` |
 | `npm run verify:a11y-keyboard` | `tsx scripts/verify-a11y-keyboard.ts` |
 | `npm run verify:a11y-targets` | `tsx scripts/verify-a11y-targets.ts` |
-| `npm run verify:contrast` | `tsx scripts/verify-contrast.ts` |
+| `npm run verify:static` | `tsx scripts/verify-contrast.ts && tsx scripts/verify-facades.ts` |
 | `npm run verify:browser-floor` | `tsx scripts/verify-browser-floor.ts` |
 | `npm run verify:reflow` | `tsx scripts/verify-reflow.ts` |
 | `npm run verify:reflow-browser` | `tsx scripts/verify-reflow-browser.ts` |
-| `npm run verify:blank-print-pages` | `tsx scripts/verify-blank-print-pages.ts` |
-| `npm run verify:task-list-print-pages` | `tsx scripts/verify-task-list-print-pages.ts` |
+| `npm run verify:print-pages` | `tsx scripts/verify-blank-print-pages.ts && tsx scripts/verify-task-list-print-pages.ts` |
 | `npm run verify:click-through` | `tsx scripts/click-through-browser.ts` |
 | `npm run verify:sweep-hygiene` | `tsx scripts/verify-sweep-hygiene.ts` |
 | `npm run verify:pages-publication` | `tsx scripts/verify-pages-publication.ts` |
@@ -1280,14 +1270,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:coverage` | `tsx scripts/coverage-scope.ts` |
 | `npm run verify:site-identity` | `tsx scripts/verify-site-identity.ts` |
 | `npm run verify:indexability` | `tsx scripts/verify-indexability.ts` |
-| `npm run verify:facades` | `tsx scripts/verify-facades.ts` |
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
 | `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
 | `npm run verify:landing-merge` | `tsx scripts/verify-landing-merge.ts` |
 | `npm run verify:audit-budget` | `tsx scripts/verify-audit-budget.ts` |
-| `npm run verify:import-field-label` | `vitest run src/domain/__tests__/pedigreeCellMeta.test.ts` |
-| `npm run verify:import-plain-sentences` | `vitest run src/components/__tests__/importRestorePlainSentences.test.tsx` |
-| `npm run verify:import-empty-review` | `vitest run src/domain/__tests__/csvNoNameColumnSentence.test.ts` |
+| `npm run verify:import-copy` | `vitest run src/domain/__tests__/pedigreeCellMeta.test.ts && vitest run src/components/__tests__/importRestorePlainSentences.test.tsx && vitest run src/domain/__tests__/csvNoNameColumnSentence.test.ts` |
 | `npm run verify:hidden-boot` | `tsx scripts/verify-hidden-boot.ts` |
 
 **Generators and registries (5)**
