@@ -255,6 +255,23 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
+        id: 'decision-v3-tag-start-gate',
+        title: 'Say whether the alpha.3 release meets the V3 tag start gate',
+        summary:
+          'The after-tag tidy plan says no row starts until the V3 tag is cut and the tag commit is on main, and the tag is Kim’s call alone. On 2026-12-21 at 01:27 CST the release v0.1.0-alpha.3 was published on AskKim/Pedigree from tag v0.1.0-alpha.3 at commit baadeb22, while AskKim/A3-5 has no tags. Say which repository’s tag the gate means and whether the 37 tag-gated open plan rows may start.',
+        action:
+          'Say whether the AskKim/Pedigree tag v0.1.0-alpha.3 satisfies the start gate, or name the tag or commit AskKim/A3-5 needs. Then write the tag commit in the state page of the first row that starts.',
+        doneWhen:
+          'The answer is recorded, the start-gate rows say whether work may start, and the tag commit and date are written down.',
+        tier: 'soft',
+        evidence: [
+          {
+            path: 'docs/agent/state/AFTER-TAG-TIDY-ARCHIVE-2026-12-21.md',
+            contains: 'The owner waived the V3 tag start gate for this run',
+          },
+        ],
+      },
+      {
         id: 'decision-v5-extras',
         title: 'Say whether you want the V5 extras',
         summary:
@@ -848,6 +865,45 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           {
             path: 'docs/agent/team/wire/chats.md',
             contains: 'Owner decides the old Dependabot dev-dependencies branch',
+          },
+        ],
+      },
+      {
+        id: 'decision-master-prompt-plan-lifecycle-line',
+        title: 'Sign or drop the held Plan Lifecycle line for the master prompt',
+        summary:
+          'A rewritten Plan Lifecycle line for prompts/master_system_prompt.md was proposed on 2026-12-20 as MASTER-PROMPT-LINE-32-1. It edits the master system prompt, so it is held off main until you sign it. Three old failed-* branches still carry the same edit; the cleanup job cannot delete them because their patch is not on main. Nothing in the master prompt changes until you answer.',
+        action:
+          'Read the proposed line in prompts/master_system_prompt.md on the branch failed-!0-fc94ce18e (same edit as on failed-!0-0458d0f22 and failed-!0-4fb8be2a1; quote the branch names in the shell) and say yes to land it or no to drop it.',
+        doneWhen:
+          'You said yes or no; the line is landed with your sign-off, or the old failed branches may be cleaned up.',
+        tier: 'soft',
+        note: 'Moved from Bo\'s task list 2026-12-21, found while triaging the failed-branch pile.',
+        evidence: [
+          {
+            path: 'prompts/master_system_prompt.md',
+            contains: '**Plan Lifecycle (Delete on Wrap-Up):**',
+          },
+          {
+            path: 'docs/agent/team/wire/bo.md',
+            contains: 'Moved two owner calls from Bo\'s task list into the human queue',
+          },
+        ],
+      },
+      {
+        id: 'decision-pedigree-branch-listing-workflow',
+        title: 'Say yes or no to a read-only Pedigree branch listing workflow',
+        summary:
+          'Of the workflow offload candidates of 2026-12-17, seven report-only jobs landed. Candidate 8, a branch listing for AskKim/Pedigree, was left for you because the home repo is live and any deletion there is your call. A listing would be read-only and would delete nothing.',
+        action:
+          'Say yes to a report-only workflow that only lists AskKim/Pedigree branches, or no to keep every workflow off the home repo.',
+        doneWhen: 'You said yes or no, and if yes the listing workflow is on main.',
+        tier: 'soft',
+        note: 'Moved from Bo\'s task list 2026-12-21; candidate 8 of the 2026-12-17 workflow offload.',
+        evidence: [
+          {
+            path: 'docs/agent/team/wire/bo.md',
+            contains: 'Moved two owner calls from Bo\'s task list into the human queue',
           },
         ],
       },

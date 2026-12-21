@@ -15,6 +15,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DiagnosticLogEntry, DiagnosticSummary } from '../../app/ports/diagnostics';
 import type { VaultBackupMetadata } from '../../domain/backupVault';
+import { CURRENT_APP_VERSION } from '../../domain/upgradeGate';
 
 const diagnostics = vi.hoisted(() => ({
   listDiagnosticLogs: vi.fn(),
@@ -33,7 +34,6 @@ vi.mock('../../utils/webFileActions', () => files);
 
 import { WipedStorageRecoveryModal } from '../WipedStorageRecoveryModal';
 import '../CrashErrorBoundary';
-
 const ENTRY: DiagnosticLogEntry = {
   id: 'recovery-1',
   timestampIso: '2026-12-19T06:10:00.000Z',
@@ -160,7 +160,7 @@ describe('WipedStorageRecoveryModal report actions', () => {
     ];
     expect(filename).toMatch(/^pedigree-storage-recovery-.*\.txt$/);
     expect(mime).toBe('text/plain');
-    expect(content).toContain('App Version:        0.1.0-alpha.3');
+    expect(content).toContain(`App Version:        ${CURRENT_APP_VERSION}`);
     expect(content).toContain('Build Stamp:        commit=abc123def · entry=index-RouteTest.js');
     assertNoWorkspaceData(content);
 

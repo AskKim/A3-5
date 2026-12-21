@@ -23,8 +23,9 @@ const HUB_CLASS_1 =
   'p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]';
 const HUB_CLASS_2 =
   'text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 break-words';
-const HUB_CLASS_3 =
-  'text-[11px] text-[var(--workspace-muted)]';
+export const HUB_MUTED_TEXT_CLASS = 'text-[11px] text-[var(--workspace-muted)]';
+export const HUB_SAGE_ICON_CLASS = 'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
+export const HUB_SHRINK_ICON_CLASS = 'w-4 h-4 shrink-0';
 const HUB_CLASS_4 =
   'font-mono font-semibold tabular-nums mt-0.5 break-words';
 type ImportExportHubSection = 'all' | 'sync' | 'backup' | 'imports' | 'exporters';
@@ -147,7 +148,7 @@ export function HubHeader({
   {/* Live Telemetry Summary Strip */}
   <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
     <div className={HUB_CLASS_1}>
-      <div className={HUB_CLASS_3}>All Records</div>
+      <div className={HUB_MUTED_TEXT_CLASS}>All Records</div>
       <div className={HUB_CLASS_4}>
         {countLabel(totalAnimalCount, 'animal')} ·{' '}
         {countLabel(snapshot.breedings.length, 'breeding')}
@@ -161,7 +162,7 @@ export function HubHeader({
       </div>
     </div>
     <div className={HUB_CLASS_1}>
-      <div className={HUB_CLASS_3}>Stored Photos</div>
+      <div className={HUB_MUTED_TEXT_CLASS}>Stored Photos</div>
       <div className={HUB_CLASS_4}>
         {countLabel(totalPhotoCount, 'photo')}
         {coldStorePhotoCount > 0 ? '' : ` · ${formatByteSizePure(totalStoredPhotoBytes)}`}
@@ -174,7 +175,7 @@ export function HubHeader({
     </div>
     {backupVaultEnabled && (
     <div className={HUB_CLASS_1}>
-      <div className={HUB_CLASS_3}>Local Backups</div>
+      <div className={HUB_MUTED_TEXT_CLASS}>Local Backups</div>
       <div className={HUB_CLASS_4}>
         {countLabel(totalVaultEntries, 'snapshot')}
       </div>
@@ -186,7 +187,7 @@ export function HubHeader({
     </div>
     )}
     <div className={HUB_CLASS_1}>
-      <div className={HUB_CLASS_3}>Backup Status</div>
+      <div className={HUB_MUTED_TEXT_CLASS}>Backup Status</div>
       <div
         className={`font-semibold mt-0.5 break-words ${
           backupStatus?.level === 'up_to_date'

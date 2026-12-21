@@ -18,6 +18,24 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 08:21 CST — bea
+
+- Did: Removed the two decided owner-queue rows (decision-bench-date-label, decision-zoom-leftovers) and applied both decisions in one landing: Bench header label Task Date is now Entry date (Add Task Task due date unchanged); Add Rabbit Weight placeholder is e.g. 10.5 or 10#5 with a wrapping helper line Enter weight like 10.5 or 10#5 (10 lb 5 oz). Updated TERMS-TWO-NAMES findings and fix state, ZOOM-CLIP-320 decision note and What still clips; regenerated KNOWLEDGE_BASE.md. Commit bc6a7458f ready 2026-12-21T14:19:46Z, pushed 2026-12-21T14:20:01Z, merged 2026-12-21T14:21:09Z as 90ecff9ec, wait 1 minute.
+- Ref: verify:human-register PASS (75 open rows, 11 hard, 64 soft, 126 evidence anchors); verify:gates PASS; tsc PASS; focused tests benchScreenFlows, animalEditor, humanAttentionRegisterPage, modelsHelpers 4 files 87 tests PASS; build PASS; targeted Add Rabbit high-zoom browser check 8/8 PASS at 1280 px 400% and 200% and Bench Entry date at 390 and 1280; landed on main 90ecff9ec.
+- Do not repeat: Nothing; Bea's two decisions are applied.
+
+### 2026-12-21 07:54 CST — bea
+
+- Did: Added two soft decision rows to the owner queue in src/domain/humanAttentionRegister.ts: decision-bench-date-label (Name the Bench date field, TERMS-BENCH-1) and decision-zoom-leftovers (Decide the two zoom leftovers at 390 px, ZOOM-CLIP-320-1), beside the other decision-* rows in the soft section; regenerated KNOWLEDGE_BASE.md; no decision made for Kim and no code, gate, ceiling, prompt or workflow changed. Commit db8c29ed9 ready and pushed 2026-12-21T13:52:59Z, merged 2026-12-21T13:54:19Z as bd12916c2, wait 1 minute.
+- Ref: verify:human-register PASS (77 open rows, 11 hard, 66 soft); verify:gates PASS; tsc PASS; focused humanAttentionRegisterPage test 6/6 PASS; landed on main bd12916c2.
+- Do not repeat: Nothing; both rows wait on Kim.
+
+### 2026-12-21 07:36 CST — bea
+
+- Did: Fixed HANDOFF-9 and HANDOFF-10 on fresh main e33a4e62c: an open animal form now refuses a stale save when another tab changes status, offloads the animal, or restores the workspace; the editor shows one reload sentence with Reload This Animal and keeps ordinary field merge. Offloaded copy stays Maple Kit · Sold and All Records stays 3; restored Willow Doe stays. State page docs/agent/state/HANDOFF-9-10-STALE-SAVE-2026-12-21.md.
+- Ref: verify:versions unaffected; focused suites 6 files 96 tests pass; npx tsc --noEmit, verify:gates, verify:landing-tree and docs checks pass; red-first tests failed before fix.
+- Do not repeat: none
+
 ### 2026-12-21 07:08 CST — bea
 
 - Did: Bumped version to 0.1.0-alpha.4 (verify:versions PASS), updated CHANGELOG/ROADMAP/live version docs, and recorded v0.1.0-alpha.3 as cut and published 2026-12-21 on AskKim/Pedigree release at baadeb2; waiting rows can start.
