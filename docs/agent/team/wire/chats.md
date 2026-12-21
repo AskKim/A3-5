@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:27 CST — chats (chat: add-animal-zoom-touch-2026-12-21)
+
+- Did: Re-walked the Add animal dialog at 390 wide at 200% and 400% on fresh origin/main 63f8bbbb64 after the earlier container fix: the whole sheet scrolls in the overlay (no 48 px slot). Added a focused red-first render test and container-scoped .ap rules on AnimalEditorModal only so controls keep 44x44 px at 200%/400%, nested section/details and birth-date row padding shrink to 4px at 400%, and 100% layout is unchanged. Refreshed 14 screenshots and the finding's Add animal rows; 0 clipped and 0 under-44 controls at 200%/400%.
+- Ref: Branch freebuff/924e15b202ce8a5866179b43; .ap class in src/components/AnimalEditorModal.tsx and .ap rules in src/index.css plus test in src/components/__tests__/animalEditor.render.test.tsx; finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md and 14 screenshots under docs/agent/state/add-animal-zoom-fix-2026-12-20; no field, label, validation or save change, no other screen, module hider, gate, ceiling, prompt, scorecard or deploy file touched.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: add-animal-zoom-touch-2026-12-21
+
 ### 2026-12-21 00:53 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R6 docs round: section 1 row 21 marked fixed; eight development panel files already had own PART 1 lines, so the repeated shared PART 2 paragraph at line 8 was replaced on each with its own PART 2 line; section 1 count 7 groups; docs/README matched; KNOWLEDGE_BASE.md regenerated

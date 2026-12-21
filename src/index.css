@@ -164,6 +164,7 @@ body {
     fill, stroke;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 0.15s;
+  flex-shrink: 0;
 }
 
 @media (min-width: 40rem) {
@@ -176,11 +177,6 @@ body {
 .header-admin-button {
   display: grid;
   place-items: center;
-}
-
-.header-admin-button,
-.header-icon-button {
-  flex-shrink: 0;
 }
 
 .header-icon-button {
@@ -719,6 +715,7 @@ body:has([data-g]) [aria-label='Settings'] {
   .aad-p .aad-date {
     flex-wrap: wrap;
     gap: 0.25rem;
+    padding: 4px;
   }
 
   .aad-p [role='group'][aria-labelledby$='-sex-label'],
@@ -857,6 +854,13 @@ body:has([data-g]) [aria-label='Settings'] {
     min-width: 0;
   }
 
+  .ap button,
+  .ap input,
+  .ap select {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
   .shw-rc {
     padding: 0.5rem;
   }
@@ -942,6 +946,11 @@ body:has([data-g]) [aria-label='Settings'] {
     overflow-wrap: anywhere;
     flex-wrap: wrap;
     padding-inline: 0.35rem;
+  }
+
+  .ap section,
+  .ap details > div {
+    padding: 4px;
   }
 
   .aad-act {

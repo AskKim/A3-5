@@ -217,6 +217,21 @@ describe('AnimalEditorModal', () => {
     expect(css).toContain('.aad-act');
   });
 
+  it('keeps Add animal controls at 44 px targets and nested panels wide at high zoom', () => {
+    renderEditor(null);
+    const dialog = screen.getByRole('dialog');
+    const panel = dialog.firstElementChild as HTMLElement | null;
+    expect(panel?.className).toMatch(/\bap\b/);
+
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    const scopeStart = css.indexOf('.ap button,');
+    expect(scopeStart).toBeGreaterThan(-1);
+    const scope = css.slice(scopeStart);
+    expect(scope).toMatch(/\.ap button,[\s\S]*?\.ap input,[\s\S]*?\.ap select\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px/);
+    expect(scope).toMatch(/\.ap section,[\s\S]*?\.ap details > div\s*\{[^}]*padding:\s*4px/);
+    expect(css).toMatch(/\.aad-p \.aad-date\s*\{[^}]*padding:\s*4px/);
+  });
+
   it('opens the add form with focus on Animal Name, not Close modal', async () => {
     // jsdom has no layout; the dialog hook only focuses elements a browser would paint.
     const rects = vi
