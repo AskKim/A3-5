@@ -23,6 +23,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: SPAGHETTI-W2-FIX-1: fixed docs/agent/state/spaghetti-w2-unused-exports-2026-12-20.md: named code use of PlatformBridge in src/app/pedigreeAppWiring.ts:108 and src/App.tsx:45, changed the test-move claim to 2 with test readers at src/components/__tests__/routeErrorReport.render.test.tsx:11 and src/hooks/__tests__/showAndFeedActions.test.ts:248, and named later commit 60f8ab4c4 for the 9 deletions and 108 un-exports; docs only.
 - Ref: SPAGHETTI-W2-FIX-1
 - Do not repeat: Nothing.
+### 2026-12-20 20:41 CST — dana (chat: freebuff/921aa61fc817085100474f4a)
+
+- Did: BENCH-DOOR-RENDER: the bench routeDoors row no longer matches the onOpenBench identifier. Its gate now mounts the Herd route, finds the Bench button by role and name Bench, clicks it and asserts navigate is called with bench. Red-first in a temp copy with the Bench button hidden: old gate passed 6/6 while onOpenBench appeared 4 times; new gate failed with TestingLibraryElementError: Unable to find role button and name Bench. routeDoors test now 7 tests pass (jsdom); tsc pass; verify:gates pass; KNOWLEDGE_BASE test line count regenerated. Commit ecaac473e pushed 2026-12-21 02:39:49 UTC, landed on main as a897a5944 at 2026-12-21 02:40:29 UTC. No app behavior changed; other door needles unchanged.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing; BENCH-DOOR-RENDER is done. Other 17 door rows still match source text; 12 match identifiers only: home, dashboard, herd, breeding, pedigree, settings, growth, importExport, development, prompts, suggestions, workflows.
+- Chat: freebuff/921aa61fc817085100474f4a
 
 ### 2026-12-20 20:28 CST — dana
 
