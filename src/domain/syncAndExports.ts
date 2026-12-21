@@ -729,6 +729,8 @@ export function exportWorkspaceBackupJson(
     backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
+    /** Marks a single-animal transfer file so the receiving door can name the shape it reads. */
+    transferShape?: 'single-animal';
     /** False leaves sample animals (and any animal with a sample parent) out of the backup. */
     includeSampleData?: boolean;
   }
@@ -884,6 +886,8 @@ export function parseWorkspaceBackupJsonWithStamp(
   declaredSchemaVersion: number | null;
   /** Things the file held that could not be read as written, in keeper-facing words. */
   readWarnings: string[];
+  /** 'single-animal' when the file marks itself as an Animal Transfer File, else null. */
+  transferShape: 'single-animal' | null;
 } {
   // A backup re-saved by a Windows editor starts with a UTF-8 BOM, which `JSON.parse` rejects: the
   // user only sees "not valid JSON" for a file that is otherwise perfectly intact.
@@ -939,7 +943,8 @@ export function parseWorkspaceBackupJsonWithStamp(
     judgeExpenses,
   };
   readWarnings.push(...collectPreBirthDateWarnings(snapshot));
-  return { snapshot, declaredSchemaVersion, readWarnings };
+  const transferShape = raw.transferShape === 'single-animal' ? 'single-animal' : null;
+  return { snapshot, declaredSchemaVersion, readWarnings, transferShape };
 }
 
 export {
@@ -1027,7 +1032,7 @@ export function buildSingleAnimalTransferJson(snapshot: WorkspaceSnapshot, anima
     judgeClubs: [],
     judgeAssignments: [],
     judgeExpenses: [],
-  });
+  }, { transferShape: 'single-animal' });
 }
 
 /**

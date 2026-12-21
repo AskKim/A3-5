@@ -114,6 +114,8 @@ export type ParsedBackupArchive =
       declaredSchemaVersion: number | null;
       /** What the file held that could not be read as written, for the same toast the JSON door uses. */
       readWarnings?: string[];
+      /** 'single-animal' when the JSON marks itself as an Animal Transfer File, else null. */
+      transferShape?: 'single-animal' | null;
     }
   | {
       kind: 'photos_only';
@@ -1041,7 +1043,7 @@ export function parseBackupArchiveInput(
 
   if (!isZip) {
     const jsonText = strFromU8(bytes);
-    const { snapshot, declaredSchemaVersion, readWarnings } = parseWorkspaceBackupJsonWithStamp(
+    const { snapshot, declaredSchemaVersion, readWarnings, transferShape } = parseWorkspaceBackupJsonWithStamp(
       jsonText,
       fallbackSettings
     );
@@ -1052,6 +1054,7 @@ export function parseBackupArchiveInput(
       sourceFormat: 'json',
       declaredSchemaVersion,
       readWarnings,
+      transferShape,
     };
   }
 
