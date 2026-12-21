@@ -557,7 +557,7 @@ export function AnimalPhotoGallery({
               <div className="text-xs font-medium text-[var(--workspace-ink)]">
                 Add 1 or multiple photos for {animal.name}
               </div>
-              <div className="text-[11px] text-[var(--workspace-muted)] truncate">
+              <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
                 Drop images or tap to browse · Resized &amp; compressed ({preset.typicalSizeHint})
               </div>
             </div>

@@ -154,6 +154,10 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                   </optgroup>
                 )}
               </select>
+              {/* At phone width the 16px native select cannot fit a long label plus the arrow; repeat the full label as wrapping text. */}
+              <p className="sm:hidden mt-1 text-xs text-[var(--workspace-muted)] break-words whitespace-normal">
+                {subject.name} ({subject.tattoo || 'No ID'}) — {formatSexForSpecies(subject.sex, speciesProfile)}
+              </p>
             </div>
 
             <div className="space-y-1">
