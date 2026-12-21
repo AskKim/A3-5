@@ -431,6 +431,30 @@ describe('Tasks screen', () => {
     );
   });
 
+  it('schedules the next four-month tidy chore when the tidy reminder is ticked off', async () => {
+    const { addMonthsToIsoDate, TIDY_TASK_TITLE } = await import('../../domain/workspaceTidy');
+    const tidyTask = task({
+      id: 'tidy-1',
+      title: TIDY_TASK_TITLE,
+      dueDateIso: todayDateIso(),
+    });
+    const onSaveTask = vi.fn(async () => true);
+    renderScreen({ tasks: [tidyTask], onSaveTask });
+
+    fireEvent.click(screen.getByRole('button', { name: /Complete Tidy app data/i }));
+
+    await waitFor(() =>
+      expect(onSaveTask).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: TIDY_TASK_TITLE,
+          species: 'Rabbit',
+          dueDateIso: addMonthsToIsoDate(todayDateIso(), 4),
+          completed: false,
+        })
+      )
+    );
+  });
+
   it('does not send a blank chore and keeps the form open when the save is refused', async () => {
     const onSaveTask = vi.fn(async () => false);
     renderScreen({ tasks: [], onSaveTask });
