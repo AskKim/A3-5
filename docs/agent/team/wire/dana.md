@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 11:33 CST — dana
+
+- Did: FLAKE-SCROLL-STUB-1 landed: acf2231 (merge 2d9a163f4). Removed the scrollIntoView global leak in three jsdom-shared tests: sampleDataNudges renders before installing the stub and restores to a no-op fallback; growthAndSurvivalLabResiduals and moduleReferenceScreen restore the prototype instead of deleting it. tsc, the three focused files together, verify:gates, and git diff --check all green.
+- Ref: Tests only; no product code, gate, ceiling, budget, release or deploy-pages change. KNOWLEDGE_BASE.md regenerated.
+- Do not repeat: Nothing.
+
 ### 2026-12-21 09:52 CST — dana
 
 - Did: P3: created vitest.engine.config.ts at the repo root. It runs the framework suites under src/engine, src/features and src/utils on their own, with node and jsdom projects, native v8 coverage, fake-indexeddb-aware isolation, and only the @, @engine, @features and @utils aliases (no @domain or @app aliases). Pinned src/engine/** thresholds at 85/75/90/88 and src/features/** at the isolated run's measured value minus one point (74/72/77/76). Verified: npx tsc --noEmit (pass), npx vitest run --config vitest.engine.config.ts (68 files, 925 tests pass), npm run verify:gates (pass), git diff --check (clean). No change to vitest.config.ts, app code, tests, gates or aliases there.
