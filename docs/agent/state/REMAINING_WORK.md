@@ -24,3 +24,4 @@ This is a hand-written map of where remaining work lives. It is a pointer, not a
 - State pages under `docs/agent/state/` and findings pages under `docs/agent/findings/` hold the evidence each row found.
 - Owner-only work is the `hard` and `soft` tiers in `src/domain/humanAttentionRegister.ts`; do not decide an owner row in a coding run.
 - Land one row per landing through the Merge Train (`docs/agent/rules/LANDING.md`). The wire entry records the two UTC times and the wait in minutes.
+- The V4 engine prep is five plan sets in `AskKim/staging` `plans/` (`v4-engine-prep-set-1-of-5-boundary-hooks.md` through `-5-of-5-route-descriptors.md`), and none of it has started.

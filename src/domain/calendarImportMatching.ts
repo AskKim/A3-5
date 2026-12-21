@@ -35,6 +35,7 @@
  * a "show everything" control; nothing here decides what is created.
  */
 import type { Animal, BreedingStatus, SpeciesProfile } from './models';
+import { parseIsoDateParts, shiftIsoDateByMonths } from './models';
 import { todayDateIso } from './models';
 import {
   calendarImportFallbackSpecies,
@@ -101,28 +102,6 @@ export interface CalendarImportDateWindow {
 
 export type CalendarImportDateWindowPreset = 'recent' | 'wider';
 
-function padIsoPart(value: number, length: number): string {
-  return String(value).padStart(length, '0');
-}
-
-function parseIsoDateParts(dateIso: string): [number, number, number] | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateIso);
-  if (!match) return null;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-  const check = new Date(Date.UTC(year, month - 1, day));
-  if (
-    check.getUTCFullYear() !== year ||
-    check.getUTCMonth() !== month - 1 ||
-    check.getUTCDate() !== day
-  ) {
-    return null;
-  }
-  return [year, month, day];
-}
-
 /**
  * The keeper's calendar day for an entry date.
  *
@@ -160,21 +139,6 @@ export function isCalendarImportDateUnreadable(dateIso: string): boolean {
   const raw = (dateIso || '').trim();
   if (!raw) return false;
   return parseIsoDateParts(calendarImportDayIso(raw)) === null;
-}
-
-/** Moves an ISO calendar day by whole months, clamping the day to the target month. */
-function shiftIsoDateByMonths(dateIso: string, months: number): string {
-  const parts = parseIsoDateParts(dateIso);
-  if (!parts) return '';
-  const [year, month, day] = parts;
-  const targetIndex = year * 12 + (month - 1) + months;
-  const targetYear = Math.floor(targetIndex / 12);
-  const targetMonth = ((targetIndex % 12) + 12) % 12;
-  const daysInTargetMonth = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
-  return `${padIsoPart(targetYear, 4)}-${padIsoPart(targetMonth + 1, 2)}-${padIsoPart(
-    Math.min(day, daysInTargetMonth),
-    2
-  )}`;
 }
 
 /** The recent default (4 back, 3 ahead) and the wider preset (12 back, 3 ahead). */

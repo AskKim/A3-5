@@ -31,15 +31,17 @@ rewritten; a newer report is a new page.
 
 | Page | What it holds |
 | --- | --- |
+| [`DOC-REACHABILITY-2026-12-20.md`](./state/DOC-REACHABILITY-2026-12-20.md) | `DOC-REACHABILITY-1` on fresh `origin/main` `21ef5a174`: orphan count 1 before, 0 after; REMAINING_WORK PART 2 names the five V4 engine prep plan sets in staging, docs/README names the archived PR review page. |
 | [`PHOTO-GALLERY-DIM-2026-12-20.md`](./state/PHOTO-GALLERY-DIM-2026-12-20.md) | `PHOTO-GALLERY-DIM-1` on fresh `origin/main` `d62e597c13`: the photo gallery alert keeps the optimizer's pixel-limit reason (`Image "huge.png" (20000x300 px) exceeds the safe pixel resolution limit (16,384px / 100 MP).`) for a huge-dimension image and keeps the decode hint for renamed text and PDF failures; red-first and guard tests in `animalPhotoGalleryBacklog.render.test.tsx`; alert checked at 390 × 844 and 1280 × 900; no pixel limit, storage, layout, `src/App.tsx` or boot-lock change. |
 | [`IMPORT-RECEIPT-TOTAL-2026-12-20.md`](./state/IMPORT-RECEIPT-TOTAL-2026-12-20.md) | Import receipt refused-row total fix: existing lines kept, refused-row sentence added only when a row was refused; tests and 390/1280 screenshots. |
 | [`EMPTY-STATES-2026-12-20.md`](./state/EMPTY-STATES-2026-12-20.md) | `EMPTY-STATES-1` fix: empty-state sentences verified, dead Master Task List hint and full-herd prop removed; tests pass. |
 | [`BREED-PICKER-SR-2026-12-20.md`](./state/BREED-PICKER-SR-2026-12-20.md) | `BREED-PICKER-SR-1` fix: Breed options folded into the combobox as a hidden arrow; tests and 390/1280 tree checks. |
 | [`POLL-LIST-GATE-GAP-2026-12-20.md`](./state/POLL-LIST-GATE-GAP-2026-12-20.md) | `POLL-LIST-GATE-GAP-1` fix: poll list 13 reads incl. WT_POINTERS and Dev chat box, wake card conditional, wake README matches. |
 | [`TAP-TARGETS-44-2026-12-20.md`](./state/TAP-TARGETS-44-2026-12-20.md) | `TAP-TARGETS-44-1` on fresh `origin/main` `7178641c5`: keeper screens 0 under 44 px after `61e4b7425`; 390 x 844 sweep found 10 left, all Growth chart points (7 growth at 3.6 px, 3 seasonal at 3.8 px); 44 x 44 overlay buttons with nearest-point taps fix all ten, dots unchanged, scrollWidth 390, no colour change, 39 tests pass; print dialogs not measured; toolbar targets open. |
-| [`DOC-CLAIMS-STALE-PATHS-2026-12-20.md`](./state/DOC-CLAIMS-STALE-PATHS-2026-12-20.md) | Stale path claims cleared: `check:doc-claims` 29 to 0; dead paths replaced with the deletion commits. |
+| [`AFTER-TAG-TIDY-ARCHIVE-2026-12-21.md`](./state/AFTER-TAG-TIDY-ARCHIVE-2026-12-21.md) | After-tag tidy archive batch: 2 state and 2 findings pages moved to `AskKim/staging` `agent-archive/`. |
+| [`AskKim/staging/agent-archive/state/DOC-CLAIMS-STALE-PATHS-2026-12-20.md`](https://github.com/AskKim/staging/blob/main/agent-archive/state/DOC-CLAIMS-STALE-PATHS-2026-12-20.md) | Archived from A3-5 in the after-tag tidy. Stale path claims cleared: `check:doc-claims` 29 to 0; dead paths replaced with the deletion commits. |
 | [`w7-duplicate-helpers-2026-12-19.md`](./state/w7-duplicate-helpers-2026-12-19.md) | W7 cleanup: duplicate helper scan and safe merges; 85 names left apart with reasons; budget proof. |
-| [`google-oauth-redirect-setup-2026-12-19.md`](./state/google-oauth-redirect-setup-2026-12-19.md) | Google OAuth redirect look and fix: `BASE_URL` redirects, console URIs and Android return; fix on `main`. |
+| [`AskKim/staging/agent-archive/state/google-oauth-redirect-setup-2026-12-19.md`](https://github.com/AskKim/staging/blob/main/agent-archive/state/google-oauth-redirect-setup-2026-12-19.md) | Archived from A3-5 in the after-tag tidy. Google OAuth redirect look and fix: `BASE_URL` redirects, console URIs and Android return; fix on `main`. |
 | [`ARCHIVE.md`](./state/ARCHIVE.md) | Where moved A3-5 pages went: the `AskKim/buffy` map and the Tier 2 archive homes. |
 | [`AskKim/staging/plans/two-device-handoff-2026-12-19.md`](https://github.com/AskKim/staging/blob/main/plans/two-device-handoff-2026-12-19.md) | Moved to the staging plans home; work orders and handoffs live there. |
 | [`starter-csv-template-2a-2026-12-19.md`](./state/starter-csv-template-2a-2026-12-19.md) | Keeper first-hour fix 1: starter CSV download sits in 2A beside Import Herd; tests, build and browser looks. |
@@ -102,11 +104,12 @@ rewritten; a newer report is a new page.
 
 | Page | What it holds |
 | --- | --- |
+| [`SITE_FIELD_GUIDE_READ_2026-12-20.md`](./findings/SITE_FIELD_GUIDE_READ_2026-12-20.md) | Cold read of `SITE_FIELD_GUIDE.md`: 39 claim groups, 20 hold and 19 breaks, with page and source lines; guide untouched. |
 | [`ICS_TITLE_VARIANTS_2026-12-20.md`](./findings/ICS_TITLE_VARIANTS_2026-12-20.md) | Calendar ICS title shapes: skipped rows stay for the keeper, `?` parents skip, matching and wording proposal only. |
 | [`ZOOM_REFLOW_2026-12-20.md`](./findings/ZOOM_REFLOW_2026-12-20.md) | Report-only zoom reflow look at 200% and 400% on Pedigree, Add animal, Shows and Reports; clipped controls listed. |
 | [`BRANCH_TRIAGE_2026-12-20.md`](./findings/BRANCH_TRIAGE_2026-12-20.md) | Report-only remote branch triage: merged, stale and odd refs counted; no branch deleted or pushed. |
-| [`KEEPER-ERROR-MESSAGES_2026-12-20.md`](./findings/KEEPER-ERROR-MESSAGES_2026-12-20.md) | Keeper error and warning walk: 64 message families name a next step, 36 dead ends listed with plain fixes. |
-| [`OFFLINE-SWITCH-NETWORK-WALK_2026-12-20.md`](./findings/OFFLINE-SWITCH-NETWORK-WALK_2026-12-20.md) | Read-only offline-switch network walk: every outbound request and 9 named defects; no app code changed. |
+| [`AskKim/staging/agent-archive/findings/KEEPER-ERROR-MESSAGES_2026-12-20.md`](https://github.com/AskKim/staging/blob/main/agent-archive/findings/KEEPER-ERROR-MESSAGES_2026-12-20.md) | Archived from A3-5 in the after-tag tidy. Keeper error and warning walk: 64 message families name a next step, 36 dead ends listed with plain fixes. |
+| [`AskKim/staging/agent-archive/findings/OFFLINE-SWITCH-NETWORK-WALK_2026-12-20.md`](https://github.com/AskKim/staging/blob/main/agent-archive/findings/OFFLINE-SWITCH-NETWORK-WALK_2026-12-20.md) | Archived from A3-5 in the after-tag tidy. Read-only offline-switch network walk: every outbound request and 9 named defects; no app code changed. |
 | [`DEFECT_DONE_WITHOUT_CHECK_SWEEP_FRESH_EYES_2026-12-20.md`](./findings/DEFECT_DONE_WITHOUT_CHECK_SWEEP_FRESH_EYES_2026-12-20.md) | Done-without-check sweep: 137 done rows checked, 5 rows have no check; report-only. |
 | [`CODE_REVIEW_IMAGES_2026-12-20.md`](./findings/CODE_REVIEW_IMAGES_2026-12-20.md) | Image and junk chunk review D1-D3 and T6: 240.22 MB removed over two passes, 27.31 MB left. |
 | [`CODE_REVIEW_R5_SCREENS_2026-12-20.md`](./findings/CODE_REVIEW_R5_SCREENS_2026-12-20.md) | Code review R5 screens chunk: 117 component files measured, optimization table, duplicate groups and cuts; report-only. |

@@ -21,6 +21,7 @@ import {
   BreedingRecord,
   CageLocation,
   CareLog,
+  diffCalendarDaysIso as diffCalendarDaysIsoOrNull,
   doesAnimalNeedAttention,
   formatReadableDate,
   isAnimalArchived,
@@ -60,12 +61,7 @@ interface ArrivingBabiesAlertEvaluation {
  * Positive means `toIso` is in the future; `0` means same day; negative means past.
  */
 export function diffCalendarDaysIso(fromIso: string, toIso: string): number {
-  const [fy, fm, fd] = fromIso.split('-').map(Number);
-  const [ty, tm, td] = toIso.split('-').map(Number);
-  if (!fy || !fm || !fd || !ty || !tm || !td) return Number.NaN;
-  const fromUtc = Date.UTC(fy, fm - 1, fd);
-  const toUtc = Date.UTC(ty, tm - 1, td);
-  return Math.round((toUtc - fromUtc) / 86_400_000);
+  return diffCalendarDaysIsoOrNull(fromIso, toIso) ?? Number.NaN;
 }
 
 /**
