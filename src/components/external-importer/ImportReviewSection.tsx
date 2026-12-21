@@ -79,13 +79,13 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div className="font-semibold text-[var(--workspace-ink)]">
-                      {`Herd Lifecycle Classification: ${preview.animals.length} animal${
+                      {`Active and archived animals: ${preview.animals.length} animal${
                         preview.animals.length === 1 ? '' : 's'
                       } · ${effectiveActiveCount} active · ${effectiveArchived.length} archived`}
                     </div>
                     <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                      Deceased, sold, retired, or ancestor-only animals are tagged Archived (kept
-                      for pedigrees, left out of active workspace tasks).
+                      Animals marked deceased, sold, retired, or only in the pedigree are saved as
+                      Archived. They stay in pedigrees and are left out of active tasks.
                     </p>
                   </div>
                   <button

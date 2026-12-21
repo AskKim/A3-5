@@ -15,6 +15,9 @@ import { slugifySegment } from '@engine/primitives/sanitization';
 import { escapeCsvCell, UTF8_BOM } from '../csvExport';
 import { resolveSpeciesProfile, SpeciesProfile } from '../models';
 
+export const STARTER_CSV_REAL_ANIMALS_SENTENCE =
+  'The example animals are real records; delete them before you import.';
+
 const STARTER_CSV_TEMPLATE_HEADERS = [
   'Name',
   'Ear_ID',

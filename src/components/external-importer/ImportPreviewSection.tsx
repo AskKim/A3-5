@@ -6,6 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: the preview card and its summary grid; it mounts the mapping, review and commit sections.
  */
 import { ImportMappingSection } from './ImportMappingSection';
+import { STARTER_CSV_REAL_ANIMALS_SENTENCE } from '../../domain/importers/csvStarterTemplate';
 import { ImportReviewSection } from './ImportReviewSection';
 import { ImportCommitSection } from './ImportCommitSection';
 import {
@@ -82,6 +83,9 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
         .filter((row): row is NonNullable<typeof row> => row !== null)
     : [];
   const replacingSampleData = sampleReplacementRows.length > 0;
+  const isStarterTemplatePreview =
+    preview !== null &&
+    preview.archiveNames.some((name) => /^free-pedigree-.*template\.csv$/i.test(name));
   const hasOtherSpeciesSampleData =
     preview !== null &&
     snapshot.speciesProfiles.some(
@@ -153,6 +157,15 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
               <span className="text-[var(--workspace-ink)]">
                 {preview.speciesDetected.join(', ')}
               </span>
+            </div>
+          )}
+
+          {isStarterTemplatePreview && (
+            <div
+              role="note"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] font-medium text-[var(--workspace-ink)]"
+            >
+              {STARTER_CSV_REAL_ANIMALS_SENTENCE}
             </div>
           )}
 

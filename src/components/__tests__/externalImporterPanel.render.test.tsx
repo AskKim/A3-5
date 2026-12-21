@@ -148,9 +148,13 @@ describe('ExternalImporterPanel', () => {
     expect(fileName).toMatch(/\.csv$/i);
     expect(mimeType).toContain('text/csv');
     expect(content.length).toBeGreaterThan(0);
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(/Downloaded .*\.csv/i)
-    );
+    await waitFor(() => {
+      const notice = screen.getByRole('status').textContent ?? '';
+      expect(notice).toContain('with all 15 columns and 3 example animals.');
+      expect(notice).toContain('The example animals are real records; delete them before you import.');
+      expect(notice).toContain('upload it from this screen.');
+      expect(notice).not.toMatch(/Universal Pedigree|standard columns|Ear_ID/i);
+    });
   });
 
   it('stages an uploaded file, shows the parsed preview, then merges it into the workspace', async () => {

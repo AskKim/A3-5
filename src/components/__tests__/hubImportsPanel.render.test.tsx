@@ -211,9 +211,20 @@ describe('HubImportsPanel', () => {
       expected.content,
       'text/csv;charset=utf-8',
     ]);
-    await waitFor(() =>
-      expect(within(block).getByRole('status').textContent).toMatch(/Downloaded .*\.csv/i)
-    );
+    await waitFor(() => {
+      const notice = within(block).getByRole('status').textContent ?? '';
+      expect(notice).toContain('with all 15 columns and 3 example animals.');
+      expect(notice).toContain('The example animals are real records; delete them before you import.');
+      expect(notice).not.toMatch(/Universal Pedigree|standard columns|Ear_ID/i);
+    });
+  });
+
+  it('gives Merge and Restore one plain sentence each', () => {
+    renderHub({ section: 'imports' });
+    const text = document.body.textContent ?? '';
+    expect(text).toContain('Merge adds new records and keeps what you already have');
+    expect(text).toContain('Restore replaces all records on this device with the backup');
+    expect(text).not.toMatch(/hydrate cleanly|Full Replaces/i);
   });
 
   it('opens the dry-run inspector for a picked archive', async () => {

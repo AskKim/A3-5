@@ -39,6 +39,7 @@ import {
 } from '../../domain/importers/csvDateWindow';
 import {
   buildStarterCsvTemplate,
+  STARTER_CSV_REAL_ANIMALS_SENTENCE,
 } from '../../domain/importers/csvStarterTemplate';
 import {
   CsvColumnMappingSelection,
@@ -216,7 +217,7 @@ export async function downloadStarterCsvTemplateFile(
     fallbackSpecies.trim() || activeSpeciesName || snapshot.settings.defaultSpecies || 'Rabbit';
   const template = buildStarterCsvTemplate(targetSpecies, snapshot.speciesProfiles);
   await downloadTextFile(template.filename, template.content, 'text/csv;charset=utf-8');
-  return `Downloaded ${template.filename} with standard columns (${template.headers.slice(0, 11).join(', ')}) and 3 linked sample rows. Fill it out in Excel or Google Sheets, then upload it using Universal Pedigree / Spreadsheets.`;
+  return `Downloaded ${template.filename} with all 15 columns and 3 example animals. ${STARTER_CSV_REAL_ANIMALS_SENTENCE} Fill it out in Excel or Google Sheets, then upload it from this screen.`;
 }
 
 export function useExternalImporterBindings(props: ExternalImporterPanelProps) {

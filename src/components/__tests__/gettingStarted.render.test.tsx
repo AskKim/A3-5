@@ -324,6 +324,17 @@ describe('GettingStartedScreen', () => {
     expect(alert.textContent).toMatch(/Not saved\.\s*Open the warning/);
   });
 
+  it('describes the import option in plain words without a HerdBoss name', async () => {
+    renderScreen();
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    const card = screen.getByRole('radio', { name: /Import my records/i }).closest('label');
+    expect(card?.textContent).toContain(
+      'Finish setup and open Import / Export to bring in a backup, a spreadsheet or another file.'
+    );
+    expect(card?.textContent).not.toMatch(/HerdBoss/i);
+  });
+
   it('hands off to Import / Export when the keeper chooses to import', async () => {
     const onOpenImport = vi.fn();
     const { onComplete } = renderScreen({ onOpenImport });
