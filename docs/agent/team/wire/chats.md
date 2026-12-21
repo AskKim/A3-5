@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 00:59 CST — chats (chat: freebuff/dddf215902f0d9584c69d225)
+
+- Did: Fixed both single-animal transfer file defects in buildSingleAnimalTransferJson: the file now carries the source snapshot's real settings and species stamps instead of the 1970-01-01T00:00:00.000Z sentinel, and the matching species memo is kept instead of blanked. Added a red-first test proving no 1970 stamp and the Rabbit species memo in the file; the round-trip merge test still keeps the receiving herd's settings and memo.
+- Ref: src/domain/syncAndExports.ts buildSingleAnimalTransferJson; src/domain/__tests__/singleAnimalTransfer.test.ts; wire index rebuilt
+- Do not repeat: Nothing; no backup, restore, calendar, prompt, scorecard, deploy, budget or ceiling change.
+- Chat: freebuff/dddf215902f0d9584c69d225
+
 ### 2026-12-21 00:36 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
 
 - Did: Landed NEW-KEEPER-WALK-12-17-1 on A3-5 main as merge 14e512731 of queue branch b31edc354: plain Keeper words across import, Add, record, weigh, print, breeding, kindling, Home and Hub, plus Sync in ZIP README and restore hints; copy only, focused tests, tsc, knowledge:write and verify:gates pass. Claim line added on AskKim/staging at 2026-12-21T06:07:12Z; stopped at 2026-12-21T06:36:47Z.
