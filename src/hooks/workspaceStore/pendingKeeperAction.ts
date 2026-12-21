@@ -12,7 +12,6 @@
  * quota-full storage can never break a save, import, backup or boot.
  */
 import type { LastBackupMeta } from '../../domain/backupStatus';
-import { computeBackupContentFingerprint } from '../../domain/backupStatus';
 import {
   INTERRUPTED_ACTION_NOTICES,
   type InterruptedActionKind,
@@ -20,7 +19,10 @@ import {
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { getSafeLocalStorage } from '../../storage/storageProbes';
 import { scopeStorageKey } from '../../storage/storageNamespace';
-import { readStoredLastBackupMeta } from './backupReminder';
+import {
+  backupContentFingerprint,
+  readStoredLastBackupMeta,
+} from './backupReminder';
 
 export const PENDING_KEEPER_ACTION_STORAGE_KEY = scopeStorageKey(
   'pedigree.pendingKeeperAction.v1'
@@ -80,7 +82,7 @@ export function beginPendingKeeperAction(
       v: 1,
       action,
       startedAtIso,
-      beforeFingerprint: computeBackupContentFingerprint(snapshot),
+      beforeFingerprint: backupContentFingerprint(snapshot),
     };
     storage.setItem(PENDING_KEEPER_ACTION_STORAGE_KEY, JSON.stringify(mark));
   } catch {
@@ -156,7 +158,7 @@ export function readInterruptedActionNotice(snapshot: WorkspaceSnapshot): string
         if (current === mark.beforeBackupSignature) {
           notice = INTERRUPTED_ACTION_NOTICES.backup;
         }
-      } else if (computeBackupContentFingerprint(snapshot) === mark.beforeFingerprint) {
+      } else if (backupContentFingerprint(snapshot) === mark.beforeFingerprint) {
         notice = INTERRUPTED_ACTION_NOTICES[mark.action];
       }
     }
@@ -172,3 +174,8 @@ export function readInterruptedActionNotice(snapshot: WorkspaceSnapshot): string
   }
   return notice;
 }
+
+/** Short aliases for the boot-side dynamic-import facade; one lazy chunk carries the names. */
+export const b = beginPendingKeeperAction;
+export const c = clearPendingKeeperAction;
+export const r = readInterruptedActionNotice;

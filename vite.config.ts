@@ -1047,9 +1047,10 @@ export default defineConfig(() => {
                 // migration, already a lazy chunk the entry reaches by dynamic import, and one whose
                 // static imports already include both the OPFS helpers and the bundle runtime. Same
                 // bytes, no chunk, no edge, no precache entry. The migrator returns without touching
-                // a file unless an older build left bundles behind.
+                // a file unless an older build left bundles behind. The half-write notice core and its
+                // three sentences ride here too, so the notice adds no chunk, precache entry or edge.
                 name: 'speciesMigration',
-                test: /[\\/]src[\\/]domain[\\/]speciesMigration\.ts$|[\\/]src[\\/]storage[\\/]coldStoreMigration\.ts$/,
+                test: /[\\/]src[\\/]domain[\\/](?:speciesMigration|interruptedActionNotice)\.ts$|[\\/]src[\\/]storage[\\/]coldStoreMigration\.ts$|[\\/]src[\\/]hooks[\\/]workspaceStore[\\/]pendingKeeperAction\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },

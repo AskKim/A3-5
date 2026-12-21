@@ -28,7 +28,6 @@ import {
 } from '../../app/ports/oauthRedirect';
 import type { WorkspaceRoute } from './workspaceRoutes';
 import { loadPedigreeCalendarClient } from './slicePorts';
-import { isInterruptedActionNotice } from '../../domain/interruptedActionNotice';
 
 export interface WorkspaceShellEffectsDeps {
   route: WorkspaceRoute;
@@ -178,7 +177,7 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
   useEffect(() => {
     if (!statusMessage) return;
     // The interrupted-action line stays until the keeper presses Dismiss.
-    if (isInterruptedActionNotice(statusMessage)) return;
+    if (statusMessage.includes('did not finish.')) return;
     const timer = setTimeout(() => setStatusMessage(null), 5000);
     return () => clearTimeout(timer);
   }, [statusMessage, statusMessageId, setStatusMessage]);

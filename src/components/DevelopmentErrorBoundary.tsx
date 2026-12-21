@@ -20,7 +20,7 @@ import { runningShellBuildInfo } from '../utils/staleShell';
 import { downloadTextFile } from '../utils/webFileActions';
 import { KeeperActionField, readKeeperAction } from '../utils/keeperActionField';
 
-const CB1 = 'min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl border border-(--workspace-border) ';
+const CB1 = 'min-h-11 sm:min-h-[38px] px-4 py-2 rounded-xl border border-(--workspace-border) ';
 const CB0 = `${CB1}bg-(--workspace-canvas) hover:bg-(--workspace-subtle) text-xs font-semibold inline-flex items-center gap-1.5`;
 
 interface DevelopmentErrorBoundaryProps {
@@ -156,7 +156,7 @@ export class DevelopmentErrorBoundary extends React.Component<
           <button
             type="button"
             onClick={this.handleResetBoundary}
-            className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl bg-(--workspace-sage) text-(--workspace-on-sage) text-xs font-semibold inline-flex items-center gap-1.5"
+            className="min-h-11 sm:min-h-[38px] px-4 py-2 rounded-xl bg-(--workspace-sage) text-(--workspace-on-sage) text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
             Retry Developer Panel

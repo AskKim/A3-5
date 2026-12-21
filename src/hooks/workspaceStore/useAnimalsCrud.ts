@@ -46,7 +46,7 @@ import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation } from './slicePorts';
 import { syncStaleAndReload } from './useSnapshotReload';
-import { beginPendingKeeperAction, clearPendingKeeperAction } from './pendingKeeperAction';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 /** The adapter methods animal mutations use. */
 export interface AnimalsCrudAdapter {
@@ -246,7 +246,7 @@ export async function saveAnimalAction(
 
     try {
       const beforeSnapshot = latestSnapshot ?? deps.snapshotRef.current ?? deps.fallbackSnapshot;
-      beginPendingKeeperAction('save', beforeSnapshot);
+      await (await loadPendingKeeperAction()).b('save', beforeSnapshot);
       await adapter.saveAnimal(animal);
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations({
@@ -342,7 +342,7 @@ export async function saveAnimalAction(
       deps.reportPersistenceFailure(`save ${animal.name}`, err);
       return null;
     } finally {
-      clearPendingKeeperAction();
+      await (await loadPendingKeeperAction()).c();
     }
   });
 }

@@ -59,7 +59,7 @@ import type { StorageAdapter } from '../../storage/storageAdapter';
 import { firstRunLandingRoute, type WorkspaceRoute } from './workspaceRoutes';
 import { promoteAgedKits } from '../../domain/models/helpers';
 import { loadDataHealthCheck, runMutation } from './slicePorts';
-import { readInterruptedActionNotice, clearPendingKeeperAction } from './pendingKeeperAction';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 /**
  * When a boot is worth one plain sentence on screen. A small workspace opens in well under a second;
@@ -482,7 +482,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       const result = await loadStartupWorkspace(adapter, { refreshVaultAndColdStore });
 
       if (result.kind === 'recovered') {
-        clearPendingKeeperAction();
+        await (await loadPendingKeeperAction()).c();
         if (!mounted) return;
         const emergencySnapshot = result.snapshot;
         setSnapshot(emergencySnapshot);
@@ -520,9 +520,9 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       // recovery shows no interrupted line and clears the mark instead.
       let interruptedActionNotice: string | null = null;
       if (result.wiped) {
-        clearPendingKeeperAction();
+        await (await loadPendingKeeperAction()).c();
       } else {
-        interruptedActionNotice = readInterruptedActionNotice(loaded);
+        interruptedActionNotice = (await loadPendingKeeperAction()).r(loaded);
       }
       const promotion = promoteAgedKits(loaded.animals, loaded.speciesProfiles || []);
       const initial = promotion.promoted.length

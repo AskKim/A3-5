@@ -172,7 +172,7 @@ describe('useExternalImporterBindings archive parse guard', () => {
     expect(parseExternalImportMock).toHaveBeenCalledTimes(1);
   });
 
-  it('HALF-WRITE-NOTICE-1: an open review writes the import mark and clears it on preview clear or unmount', () => {
+  it('HALF-WRITE-NOTICE-1: an open review writes the import mark and clears it on preview clear or unmount', async () => {
     window.localStorage.clear();
     type Props = Parameters<typeof useExternalImporterBindings>[0];
     const withPreview: Props = { ...hookProps, externalOcrPreview: { key: 'ocr-1', preview: buildPreview() } };
@@ -180,22 +180,27 @@ describe('useExternalImporterBindings archive parse guard', () => {
       (props: Props) => useExternalImporterBindings(props),
       { initialProps: withPreview }
     );
-    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toContain('"action":"import"');
+    await waitFor(() =>
+      expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toContain('"action":"import"')
+    );
 
     rerender({ ...hookProps, externalOcrPreview: null });
-    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+    await waitFor(() => expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull());
 
     const second = renderHook(() => useExternalImporterBindings(withPreview as Props));
-    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toContain('"action":"import"');
+    await waitFor(() =>
+      expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toContain('"action":"import"')
+    );
     second.unmount();
-    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+    await waitFor(() => expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull());
   });
 
-  it('HALF-WRITE-NOTICE-1: a review-only close leaves the old fingerprint matching', () => {
+  it('HALF-WRITE-NOTICE-1: a review-only close leaves the old fingerprint matching', async () => {
     window.localStorage.clear();
     const withPreview = { ...hookProps, externalOcrPreview: { key: 'ocr-2', preview: buildPreview() } };
     renderHook(() => useExternalImporterBindings(withPreview));
     // A tab close never runs React cleanup: the mark left by an open review matches the old snapshot.
+    await waitFor(() => expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).not.toBeNull());
     const raw = window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY) ?? '';
     const mark = JSON.parse(raw) as { v: number; action: string; beforeFingerprint: string };
     expect(mark).toMatchObject({ v: 1, action: 'import' });

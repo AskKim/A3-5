@@ -46,7 +46,7 @@ import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 import { clearPhotoCache } from './usePhotoCache';
 import { nextPaint } from './paintBeforeWrite';
 import { loadSampleData, loadSyncAndExports, runMutation } from './slicePorts';
-import { beginPendingKeeperAction, clearPendingKeeperAction } from './pendingKeeperAction';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 /** The adapter reads and writes a backup file needs; the full `StorageAdapter` satisfies them. */
 export interface BackupFileTransferStoragePort {
@@ -301,7 +301,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           notify(`Merging ${resolvedAnimals.length} ${preview.platformName} animals into the local database…`);
           // Paint the note before the write takes the main thread.
           await nextPaint();
-          beginPendingKeeperAction('import', currentSnapshot);
+          await (await loadPendingKeeperAction()).b('import', currentSnapshot);
           await adapterRef.current!.replaceSnapshot(finalSnapshot);
           await reloadFromAdapter();
           const conflictCard = describeImportConflictCard(flagRes);
@@ -360,7 +360,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           reportPersistenceFailure(`import ${preview.platformName} data`, err);
           throw err;
         } finally {
-          clearPendingKeeperAction();
+          await (await loadPendingKeeperAction()).c();
         }
       });
     },

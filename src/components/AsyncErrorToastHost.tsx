@@ -28,6 +28,9 @@ interface AsyncErrorToastHostProps {
   isOnBackupsRoute?: boolean;
 }
 
+const TOAST_BODY = "text-[11px] text-(--workspace-muted) leading-relaxed break-words";
+const TOAST_ICON = "w-4 h-4 text-(--workspace-terracotta) shrink-0 mt-0.5";
+
 export function AsyncErrorToastHost({
   onOpenDiagnostics,
   isOnSettingsRoute,
@@ -59,7 +62,7 @@ export function AsyncErrorToastHost({
 
   return (
     <div
-      className="fixed bottom-20 md:bottom-5 right-3 left-3 sm:left-auto sm:w-[400px] z-40 space-y-2 pointer-events-none"
+      className="fixed bottom-20 md:bottom-5 right-3 left-3 sm:left-auto sm:w-100 z-40 space-y-2 pointer-events-none"
       aria-label="System notifications"
     >
       {pausedJobs.slice(0, 1).map((job) => (
@@ -71,14 +74,14 @@ export function AsyncErrorToastHost({
         >
           <div className="flex items-start gap-2.5">
             <ShieldAlert
-              className="w-4 h-4 text-(--workspace-terracotta) shrink-0 mt-0.5"
+              className={TOAST_ICON}
               aria-hidden="true"
             />
             <div className="min-w-0 flex-1 space-y-0.5">
               <div className="font-semibold text-(--workspace-ink)">
                 {job.label} Paused — Action Needed
               </div>
-              <p className="text-[11px] text-(--workspace-muted) leading-relaxed break-words">
+              <p className={TOAST_BODY}>
                 {job.severityReason ||
                   'Background suspension interrupted this task and requires confirmation to continue safely.'}
               </p>
@@ -97,7 +100,7 @@ export function AsyncErrorToastHost({
                     setResumingJobId(null);
                   });
                 }}
-                className="min-h-[44px] sm:min-h-[34px] px-3.5 py-1.5 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+                className="min-h-11 sm:min-h-[34px] px-3.5 py-1.5 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${resumingJobId === job.taskId ? 'animate-spin' : ''}`}
@@ -131,13 +134,13 @@ export function AsyncErrorToastHost({
                 />
               ) : (
                 <AlertTriangle
-                  className="w-4 h-4 text-(--workspace-terracotta) shrink-0 mt-0.5"
+                  className={TOAST_ICON}
                   aria-hidden="true"
                 />
               )}
               <div className="min-w-0 flex-1 space-y-0.5">
                 <div className="font-semibold text-(--workspace-ink)">{notice.title}</div>
-                <p className="text-[11px] text-(--workspace-muted) leading-relaxed break-words">
+                <p className={TOAST_BODY}>
                   {notice.detail}
                 </p>
               </div>
@@ -145,7 +148,7 @@ export function AsyncErrorToastHost({
                 type="button"
                 aria-label={`Dismiss ${notice.title}`}
                 onClick={() => getDiagnosticsPort().dismissAsyncErrorToast(notice.id)}
-                className="min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] -mt-1 -mr-1 rounded-lg hover:bg-(--workspace-subtle) inline-flex items-center justify-center shrink-0 text-(--workspace-muted)"
+                className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 -mt-1 -mr-1 rounded-lg hover:bg-(--workspace-subtle) inline-flex items-center justify-center shrink-0 text-(--workspace-muted)"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -162,7 +165,7 @@ export function AsyncErrorToastHost({
                       getDiagnosticsPort().dismissAsyncErrorToast(notice.id);
                       onOpenBackups();
                     }}
-                    className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold hover:opacity-95"
+                    className="min-h-11 sm:min-h-8 px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold hover:opacity-95"
                   >
                     Open Recovery &amp; Backups
                   </button>
@@ -174,7 +177,7 @@ export function AsyncErrorToastHost({
                       getDiagnosticsPort().dismissAsyncErrorToast(notice.id);
                       onOpenDiagnostics();
                     }}
-                    className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-canvas) text-[11px] font-semibold hover:bg-(--workspace-subtle)"
+                    className="min-h-11 sm:min-h-8 px-3 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-canvas) text-[11px] font-semibold hover:bg-(--workspace-subtle)"
                   >
                     Open Diagnostics
                   </button>
@@ -182,7 +185,7 @@ export function AsyncErrorToastHost({
                 <button
                   type="button"
                   onClick={() => getDiagnosticsPort().dismissAsyncErrorToast(notice.id)}
-                  className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg bg-(--workspace-subtle) text-(--workspace-ink) text-[11px] font-medium hover:opacity-90"
+                  className="min-h-11 sm:min-h-8 px-3 py-1 rounded-lg bg-(--workspace-subtle) text-(--workspace-ink) text-[11px] font-medium hover:opacity-90"
                 >
                   Dismiss
                 </button>

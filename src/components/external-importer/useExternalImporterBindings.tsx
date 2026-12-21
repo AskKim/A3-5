@@ -16,10 +16,7 @@ import {
 import {
   readBlobAsArrayBuffer,
 } from '../../utils/es2018Shims';
-import {
-  beginPendingKeeperAction,
-  clearPendingKeeperAction,
-} from '../../hooks/workspaceStore/pendingKeeperAction';
+import { loadPendingKeeperAction } from '../../hooks/workspaceStore/pendingKeeperActionLazy';
 import {
   analyzeWorkspaceAnimalConflicts,
 } from '../../domain/animalConflicts';
@@ -610,8 +607,10 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   const hasPreview = preview !== null;
   useEffect(() => {
     if (!hasPreview) return;
-    beginPendingKeeperAction('import', snapshot);
-    return () => clearPendingKeeperAction();
+    void loadPendingKeeperAction().then((m) => m.b('import', snapshot));
+    return () => {
+      void loadPendingKeeperAction().then((m) => m.c());
+    };
   }, [hasPreview, snapshot]);
 
   // Seed default choices for any newly detected preexisting animal contradictions without clobbering user picks
