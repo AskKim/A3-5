@@ -77,6 +77,13 @@ interface AdminScreenProps {
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
+const CARD_BUTTON_CLASS = `${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`;
+const FLEX_ROW_CLASS = 'flex items-center gap-2';
+const SECTION_TITLE_CLASS = 'font-display text-sm font-bold text-[var(--workspace-ink)]';
+const SAGE_ICON_CLASS = 'h-4 w-4 text-[var(--workspace-sage)]';
+const SAGE_ICON_LOCK_CLASS = 'h-4 w-4 shrink-0 text-[var(--workspace-sage)]';
+const TEXT_LABEL_CLASS = 'text-sm font-semibold text-[var(--workspace-ink)]';
+const MUTED_HINT_CLASS = 'mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]';
 
 /**
  * The "Hide Module Helper" door: one button to the page that owns both halves of module hiding,
@@ -87,13 +94,13 @@ function HideModuleHelperButton({ onOpen }: { onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+      className={CARD_BUTTON_CLASS}
     >
-      <div className="flex items-center gap-2">
-        <Layers className="h-4 w-4 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
-        <span className="text-sm font-semibold text-[var(--workspace-ink)]">Hide Module Helper</span>
+      <div className={FLEX_ROW_CLASS}>
+        <Layers className={SAGE_ICON_LOCK_CLASS} aria-hidden="true" />
+        <span className={TEXT_LABEL_CLASS}>Hide Module Helper</span>
       </div>
-      <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+      <p className={MUTED_HINT_CLASS}>
         The module chart and the live switch list: every module, what hiding it removes, and the
         copyable <span className="font-mono">MODULE_STATUS</span> block.
       </p>
@@ -121,20 +128,20 @@ function AdminToolCard({
     <button
       type="button"
       onClick={onClick}
-      className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+      className={CARD_BUTTON_CLASS}
     >
-      <div className="flex items-center gap-2">
+      <div className={FLEX_ROW_CLASS}>
         <Icon
           className={
             tone === 'terracotta'
               ? 'h-4 w-4 text-[var(--workspace-terracotta)]'
-              : 'h-4 w-4 text-[var(--workspace-sage)]'
+              : SAGE_ICON_CLASS
           }
           aria-hidden="true"
         />
-        <span className="text-sm font-semibold text-[var(--workspace-ink)]">{label}</span>
+        <span className={TEXT_LABEL_CLASS}>{label}</span>
       </div>
-      <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">{blurb}</p>
+      <p className={MUTED_HINT_CLASS}>{blurb}</p>
     </button>
   );
 }
@@ -271,7 +278,7 @@ export function AdminScreen({
         className={`${CARD_CLASS} flex flex-wrap items-start justify-between gap-3`}
       >
         <div className="min-w-0 space-y-1">
-          <div className="flex items-center gap-2">
+          <div className={FLEX_ROW_CLASS}>
             <LayoutGrid
               className="h-5 w-5 shrink-0 text-[var(--workspace-sage)]"
               aria-hidden="true"
@@ -306,14 +313,14 @@ export function AdminScreen({
       <section className={CARD_CLASS} aria-labelledby="admin-backup-now-title">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            <div className="flex items-center gap-2">
+            <div className={FLEX_ROW_CLASS}>
               <Download
-                className="h-4 w-4 shrink-0 text-[var(--workspace-sage)]"
+                className={SAGE_ICON_LOCK_CLASS}
                 aria-hidden="true"
               />
               <h2
                 id="admin-backup-now-title"
-                className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+                className={SECTION_TITLE_CLASS}
               >
                 Back Up Now
               </h2>
@@ -355,11 +362,11 @@ export function AdminScreen({
         (2026-12-19).
       */}
       <section className="space-y-3" aria-labelledby="admin-project-state-title">
-        <div className="flex items-center gap-2">
-          <Activity className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+        <div className={FLEX_ROW_CLASS}>
+          <Activity className={SAGE_ICON_CLASS} aria-hidden="true" />
           <h2
             id="admin-project-state-title"
-            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+            className={SECTION_TITLE_CLASS}
           >
             Project state
           </h2>
@@ -372,7 +379,7 @@ export function AdminScreen({
             <MarkdownLite source={PROJECT_RULES_MARKDOWN} />
           </div>
           <div className={CARD_CLASS}>
-            <h3 className="font-display text-sm font-bold text-[var(--workspace-ink)]">
+            <h3 className={SECTION_TITLE_CLASS}>
               Needs the owner ({HUMAN_REGISTER_OPEN_ITEMS.length})
             </h3>
             <ul className="mt-2 space-y-2">
@@ -399,11 +406,11 @@ export function AdminScreen({
       </section>
 
       <section className="space-y-3" aria-labelledby="admin-tools-title">
-        <div className="flex items-center gap-2">
-          <LayoutGrid className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+        <div className={FLEX_ROW_CLASS}>
+          <LayoutGrid className={SAGE_ICON_CLASS} aria-hidden="true" />
           <h2
             id="admin-tools-title"
-            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+            className={SECTION_TITLE_CLASS}
           >
             Admin tools
           </h2>
@@ -471,11 +478,11 @@ export function AdminScreen({
       </section>
 
       <section className="space-y-3" aria-labelledby="admin-module-hider-title">
-        <div className="flex items-center gap-2">
-          <Layers className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+        <div className={FLEX_ROW_CLASS}>
+          <Layers className={SAGE_ICON_CLASS} aria-hidden="true" />
           <h2
             id="admin-module-hider-title"
-            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+            className={SECTION_TITLE_CLASS}
           >
             Hide Module Helper
           </h2>
@@ -486,11 +493,11 @@ export function AdminScreen({
       </section>
 
       <section className="space-y-3" aria-labelledby="admin-docs-title">
-        <div className="flex items-center gap-2">
-          <BookOpen className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+        <div className={FLEX_ROW_CLASS}>
+          <BookOpen className={SAGE_ICON_CLASS} aria-hidden="true" />
           <h2
             id="admin-docs-title"
-            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+            className={SECTION_TITLE_CLASS}
           >
             Documentation
           </h2>
@@ -503,15 +510,15 @@ export function AdminScreen({
                 key={doc.id}
                 type="button"
                 onClick={() => setOpenDoc(doc.id)}
-                className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+                className={CARD_BUTTON_CLASS}
               >
-                <div className="flex items-center gap-2">
-                  <Icon className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-                  <span className="text-sm font-semibold text-[var(--workspace-ink)]">
+                <div className={FLEX_ROW_CLASS}>
+                  <Icon className={SAGE_ICON_CLASS} aria-hidden="true" />
+                  <span className={TEXT_LABEL_CLASS}>
                     {doc.label}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+                <p className={MUTED_HINT_CLASS}>
                   {doc.blurb}
                 </p>
               </button>
