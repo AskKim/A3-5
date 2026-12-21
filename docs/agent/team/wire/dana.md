@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 11:05 CST — dana
+
+- Did: HALF-WRITE-NOTICE-1 built and checked on fresh origin/main: one plain line on the existing role=status banner after a cut-off animal save, import or Complete Backup (.ZIP) reopens in the old state; exact three sentences in src/domain/interruptedActionNotice.ts, pending mark in src/hooks/workspaceStore/pendingKeeperAction.ts, five hook points, tsc, 7 focused files / 100 tests, verify:gates and build (entry assets/index-Faaij2Gt.js, dev main 0.1.0-alpha.4; live /pedigree 0.1.0-alpha.3 at baadeb2) pass; browser cuts at 390 and 1280 plus one completed backup silent. NOT LANDED: queue-1797869284425-f6bbd3d quarantined as failed-1797869284425-f6bbd3d on bundle budget (keeper build base / boot 1215 KiB over 1213 KiB, entry +1,998 B from the two boot modules; dev preview build base /A3-5/ entry 372 KiB over 371 KiB and dev preview boot 1218 KiB over 1217 KiB). Ceiling not raised. Plan and claim stay in AskKim/staging.
+- Ref: HALF-WRITE-NOTICE-1; docs/agent/state/HALF-WRITE-NOTICE-2026-12-21.md; branch freebuff/half-write-notice-1 pushed
+- Do not repeat: Kim ruling on keeping the new boot code and raising the keeper boot ceiling by the measured 2 KiB, or a ruling to lazy-load part of it; then land the branch.
+
 ### 2026-12-21 09:52 CST — dana
 
 - Did: P3: created vitest.engine.config.ts at the repo root. It runs the framework suites under src/engine, src/features and src/utils on their own, with node and jsdom projects, native v8 coverage, fake-indexeddb-aware isolation, and only the @, @engine, @features and @utils aliases (no @domain or @app aliases). Pinned src/engine/** thresholds at 85/75/90/88 and src/features/** at the isolated run's measured value minus one point (74/72/77/76). Verified: npx tsc --noEmit (pass), npx vitest run --config vitest.engine.config.ts (68 files, 925 tests pass), npm run verify:gates (pass), git diff --check (clean). No change to vitest.config.ts, app code, tests, gates or aliases there.
