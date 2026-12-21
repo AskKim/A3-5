@@ -699,6 +699,18 @@ body:has([data-g]) [aria-label='Settings'] {
   overflow-wrap: anywhere;
 }
 
+/* Phone stacked tree: card names and detail lines wrap instead of being cut with an ellipsis.
+   Type size and the 44 px touch target stay, and the card row grows taller. The sideways desktop
+   canvas cards are outside .ped-t and keep their truncation. */
+@media (max-width: 40rem) {
+  .ped-t .ped-name,
+  .ped-t .ped-id {
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* Pedigree stacked tree at high zoom (browser zoom shrinks a 390 px phone to 195 px and 98 px).
    One readable column per generation; ancestor names and IDs wrap instead of being clipped, and
    every card button keeps a 44 x 44 px target. The 390 px 100% tree keeps its two-column grid.

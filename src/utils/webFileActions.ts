@@ -193,12 +193,15 @@ function toBlobCompatibleUint8Array(bytes: Uint8Array): Uint8Array<ArrayBuffer> 
   return copy;
 }
 
+function withUtf8Charset(mimeType: string): string {
+  return mimeType.toLowerCase().includes('charset')
+    ? mimeType
+    : `${mimeType};charset=utf-8`;
+}
+
 function toDirectBlob(payload: string | Uint8Array, mimeType: string): Blob {
   if (typeof payload === 'string') {
-    const typedMime = mimeType.toLowerCase().includes('charset')
-      ? mimeType
-      : `${mimeType};charset=utf-8`;
-    return new Blob([payload], { type: typedMime });
+    return new Blob([payload], { type: withUtf8Charset(mimeType) });
   }
   return new Blob([toBlobCompatibleUint8Array(payload)], { type: mimeType });
 }
@@ -504,10 +507,7 @@ export async function downloadTextChunks(
       parts.push(toBlobCompatibleUint8Array(chunk));
     }
   }
-  const typedMime = mimeType.toLowerCase().includes('charset')
-    ? mimeType
-    : `${mimeType};charset=utf-8`;
-  await downloadBlobDirect(filename, new Blob(parts, { type: typedMime }));
+  await downloadBlobDirect(filename, new Blob(parts, { type: withUtf8Charset(mimeType) }));
 }
 
 /** Downloads a string as a file with the given MIME type. */
