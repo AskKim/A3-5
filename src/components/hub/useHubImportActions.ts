@@ -27,7 +27,7 @@ import { EncryptedSyncPassphraseError, parseDeltaFileTextAsync, reauthorizeBacku
 import { stripPhotoDataUrlsFromSnapshot } from '../../app/ports/photoHydration';
 import { getAdjustedNowMs } from '../../app/ports/storageProtection';
 import { readBlobAsText } from '../../utils/es2018Shims';
-import { downloadBinaryFile, downloadTextFile } from '../../utils/webFileActions';
+import { downloadBinaryFile, downloadTextFile, shareTextFileOrDownload } from '../../utils/webFileActions';
 import type { Dispatch, SetStateAction } from 'react';
 import type { DeviceCapabilityTierNumber } from '../../engine/primitives/deviceCapabilityProfile';
 
@@ -349,9 +349,12 @@ export function useHubImportActions({
       setExporterFeedback(null);
       try {
         let workingSnapshot = snapshot;
+        const isAnimalTransfer = descriptor.id === 'single-animal-transfer-file';
         if (
-          descriptor.category === 'pedigree_document' &&
-          (descriptor.id === 'breeder-showcase-html' || settings.includePhotoOnPedigree !== false) &&
+          (isAnimalTransfer ||
+            (descriptor.category === 'pedigree_document' &&
+              (descriptor.id === 'breeder-showcase-html' ||
+                settings.includePhotoOnPedigree !== false))) &&
           activeDeviceTier >= 2 &&
           onHydrateSnapshotForExport
         ) {
@@ -381,15 +384,23 @@ export function useHubImportActions({
           appBaseUrl,
         });
 
+        let message = artifact.summary;
         if (artifact.binaryContent) {
           await downloadBinaryFile(artifact.filename, artifact.binaryContent, artifact.mimeType);
+        } else if (isAnimalTransfer) {
+          // The transfer file goes to the share sheet (email, messages, nearby share) and falls
+          // back to a normal download where no share sheet is offered.
+          const outcome = await shareTextFileOrDownload({
+            filename: artifact.filename,
+            content: artifact.content,
+            mimeType: artifact.mimeType,
+            title: descriptor.name,
+          });
+          if (outcome === 'shared') message += ' Opened the share sheet.';
         } else {
           await downloadTextFile(artifact.filename, artifact.content, artifact.mimeType);
         }
-        setExporterFeedback({
-          message: artifact.summary,
-          warnings: artifact.warnings,
-        });
+        setExporterFeedback({ message, warnings: artifact.warnings });
       } catch (err: unknown) {
         // Surfaced to user via setExporterError. An exporter with no rows throws its own plain
         // "Nothing to export" sentence; keep it instead of calling the empty export a failure.
