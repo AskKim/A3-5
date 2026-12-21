@@ -9,7 +9,11 @@
  */
 
 import { bytesToUtf8String } from '@engine/binaryEncoding';
-import { detectDelimiter, normalizeColumnKey } from '@engine/codecs/archiveAndCsvUtils';
+import {
+  detectDelimiter,
+  normalizeColumnKey,
+  normalizeFlexibleDateIso,
+} from '@engine/codecs/archiveAndCsvUtils';
 
 export { normalizeColumnKey as normalizeHeaderKey };
 
@@ -153,21 +157,6 @@ export function parseCsvTable(
   };
 }
 
-function formatUtcYmd(year: number, month: number, day: number): string {
-  if (year < 1850 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) {
-    return '';
-  }
-  const verify = new Date(Date.UTC(year, month - 1, day));
-  if (
-    verify.getUTCFullYear() === year &&
-    verify.getUTCMonth() === month - 1 &&
-    verify.getUTCDate() === day
-  ) {
-    return `${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-  }
-  return '';
-}
-
 /**
  * Parses an imported number without silently rescaling it. A comma is a thousands separator only
  * when it groups three digits (`1,234`); otherwise it is the decimal mark a European export writes
@@ -192,51 +181,5 @@ export function parseCsvNumber(raw: string): number {
 }
 
 export function normalizeDateStringIso(raw: string): string {
-  const s = raw.trim();
-  if (!s) return '';
-
-  const isoMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|T|\s)/);
-  if (isoMatch) {
-    return formatUtcYmd(Number(isoMatch[1]), Number(isoMatch[2]), Number(isoMatch[3]));
-  }
-
-  if (/^\d{5}(?:\.\d+)?$/.test(s)) {
-    const serial = Math.floor(Number(s));
-    if (serial >= 10000 && serial <= 80000) {
-      const d = new Date(Date.UTC(1899, 11, 30 + serial));
-      return formatUtcYmd(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
-    }
-  }
-
-  const numericMatch = s.match(/^(\d{1,4})[/. -](\d{1,2})[/. -](\d{1,4})(?:\s.*)?$/);
-  if (numericMatch) {
-    const [, p1, p2, p3] = numericMatch;
-    if (/^\d{4}$/.test(p1)) {
-      const formatted = formatUtcYmd(Number(p1), Number(p2), Number(p3));
-      if (formatted) return formatted;
-    }
-    if (/^\d{2,4}$/.test(p3)) {
-      let year = Number(p3);
-      if (p3.length === 2) {
-        year += year > 40 ? 1900 : 2000;
-      }
-      let month = Number(p1);
-      let day = Number(p2);
-      if (month > 12 && day <= 12) {
-        const tmp = month;
-        month = day;
-        day = tmp;
-      }
-      const formatted = formatUtcYmd(year, month, day);
-      if (formatted) return formatted;
-    }
-  }
-
-  const parsedMs = Date.parse(s);
-  if (!Number.isNaN(parsedMs)) {
-    const d = new Date(parsedMs);
-    return formatUtcYmd(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
-  }
-
-  return '';
+  return normalizeFlexibleDateIso(raw);
 }
