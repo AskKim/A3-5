@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 05:39 CST — chats (chat: freebuff/6de48d30591e86f78f17a54b)
+
+- Did: Completed TERMS-TWO-NAMES-1 report-only shape 23 look on fresh origin/main 12f3e06bf, keeper build assets/index-nrBL5N5M.js at 390 x 844 and 1280 x 900: wrote docs/agent/findings/TERMS-TWO-NAMES-2026-12-21.md with 15 keeper-facing pairs (4 matter, 11 tidy-up), exact strings, routes, keep calls, wrong-control/file calls and source lines; no app code or copy changed.
+- Ref: Findings page docs/agent/findings/TERMS-TWO-NAMES-2026-12-21.md on base 12f3e06bf plus docs/README.md row, docs/agent/README.md row and docs/agent/LIVE_DOCS.txt line; docs only.
+- Do not repeat: No AskKim/staging row covers this; no staging row claimed or closed. Merge Train landing; report merge sha and next main tip.
+- Chat: freebuff/6de48d30591e86f78f17a54b
+
 ### 2026-12-21 04:59 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
 
 - Did: Fixed R8 section 1 row 3: themeColor.ts imports sanitizeCssHexColor from sanitization.ts for resolveSemanticThemeCssVariables fallback and sanitizeHexColorRecord; normalizeHexColor deleted; behavior identical (only #RRGGBB trimmed and upper-cased; shorthand, 4/8-digit and bad values rejected); added table-driven shape test; keeper 627 and dev 673 static edges unchanged; section 1 count now 25 groups (4 gone, 1 kept by decision, 24 open)
