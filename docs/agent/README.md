@@ -161,6 +161,8 @@ rewritten; a newer report is a new page.
 
 ### findings/ — one page per area, proved and kept
 
+Finding pages older than 24 hours are deleted whole, file and images together; keep only findings from the last 24 hours.
+
 | Page | What it holds |
 | --- | --- |
 | [`HANDOFF-TWO-DEVICES-2026-12-21.md`](./findings/HANDOFF-TWO-DEVICES-2026-12-21.md) | Idle shape 13 handoff walk on fresh `origin/main` `f5382265` keeper build `assets/index-yWXOaR1r.js` (`builtAt 2026-12-21T12:22:18.218Z`) at 390×844 and 1280×900: 11 rows, 6 pass, 5 fail. `.JSON` backup restores whole workspace with same ids; `.CSV` brings 3 animals with new `univ-rabbit-*` ids and 2 parent links plus weight 1400 g but misses photo, tasks, breeding, care log and memo; Animal Transfer File brings photo, task, care and animal but unlinks both parents into Health Repair notes and injects the sender's memo; worst `HANDOFF-9` unsaved tab save duplicates an offloaded Sold rabbit in Active herd (All Records 4 vs 3) and undoes the offload; `HANDOFF-10` restore with another tab's unsaved edit only toasts, then stale form saves over restored data; no app code changed. |
