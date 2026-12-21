@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 20:49 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Merged duplicate groups 2 and 3 from R6: src/components/economics/ledgerDrafts.ts parseCurrencyInputToCents now calls parseDollarsToCents and exports formatCentsToInput; src/components/client-crm/crmTypes.ts centsToInputString now calls formatCentsToInput; parseInputToCents stays because Number() returns 0 on malformed input; docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md rows 2 and 3 updated and KNOWLEDGE_BASE.md rebuilt.
+- Ref: R6 duplicate groups 2 (part) and 3; no new file, dependency or cast; bundle unchanged.
+- Do not repeat: Nothing.
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-20 20:35 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
 
 - Did: Marked CODE_REVIEW_R6 row 12 fixed in docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md
