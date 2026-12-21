@@ -139,6 +139,12 @@ marker, newest first.
 - Ref: P6 queued for the Merge Train; next row is P7 close.
 - Do not repeat: Nothing.
 - Chat: freebuff/34633767ad918e1ce28feee4
+### 2026-12-21 01:28 CST — chats (chat: shape 23 one thing two names)
+
+- Did: Shape 23 look-and-record on fresh origin/main f9faa9329, keeper build assets/index-CdSIVfuw.js at 390 x 844 plus print sheets: wrote docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-21.md with 10 keeper wording pairs, screens, which reads better, source lines and 31 screenshots; fix-first Archived (282) vs Active hides 282 retired.; no code or copy changed.
+- Ref: Findings page docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-21.md on base f9faa9329; docs only.
+- Do not repeat: No repeat needed; wording calls are the owner's.
+- Chat: shape 23 one thing two names
 
 ### 2026-12-20 22:36 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
