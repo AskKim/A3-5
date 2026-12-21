@@ -274,7 +274,7 @@ describe('Tasks screen', () => {
       within(confirm).queryByText(/Old done chore|Feed today|Future chore|No date chore/)
     ).toBeNull();
 
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Keep tasks' }));
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Cancel' }));
     expect(onDeleteTask).not.toHaveBeenCalled();
     expect(screen.queryByRole('group', { name: 'Confirm clear outdated and overdue tasks' })).toBeNull();
 

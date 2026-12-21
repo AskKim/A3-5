@@ -110,6 +110,7 @@ docs/agent/state/EVANS-NAME-ONLY-2026-12-21.md — live reader: dated state page
 docs/agent/state/TWO-TABS-ASLEEP-2026-12-21.md — live reader: dated state page for the asleep-tab catch-up test row with its red proof; indexed in docs/README.md and docs/agent/README.md
 docs/agent/state/EVERY-SCREEN-CLIPS-2026-12-21.md — live reader: dated state page for the Pedigree and clipped-line fixes row with its 390/1280 recheck; indexed in docs/README.md and docs/agent/README.md
 docs/agent/state/PEDIGREE-CARD-TEXT-2026-12-21.md — live reader: dated state page for the Pedigree card-text measurement row with its cut-line counts and Kim's choice; indexed in docs/README.md and docs/agent/README.md
+docs/agent/state/ICS-IMPORT-FIXES-2026-12-21.md — live reader: dated state page for the calendar-import fixes part 1 row with its lists, Cancel label and open decision; indexed in docs/README.md and docs/agent/README.md
 docs/app/admin/screenshot-cleanup-2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/agent/state/starter-csv-template-2a-2026-12-19.md — check: docs/README.md and docs/agent/README.md carry its state row as the 2026-12-19 record for the starter CSV template move
