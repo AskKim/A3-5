@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 11:40 CST — chats (chat: freebuff/7c53ecec9895029fb25f25be)
+
+- Did: S5 syntax gate and precache exclusion: verify:layers fails any static import of sqliteOpfsVfsAdapter or @sqlite.org/sqlite-wasm (dynamic await import() allowed; red-first probed in a temp copy, exit 1 for both static forms and exit 0 for dynamic), vite.config.ts gives the driver and sqlite-wasm a named chunk and keeps it out of the service-worker precache, new scripts/verify-syntax-floor.ts runs es-check es2018 over the build's eager chunks and excludes only the lazy driver chunk recorded as SYNTAX_FLOOR_ALLOWANCE in scripts/verify-browser-floor.ts, with es-check added as a devDependency and its DEPENDENCY_PURPOSE row; es-check red-first probe (appended optional chaining to an eager chunk) failed then passed on 23 chunks; build.target stays ES2018; driver and probe remain absent from A3-5.
+- Ref: State page docs/agent/state/S5-SYNTAX-FLOOR-AND-PRECACHE-EXCLUSION-2026-12-21.md; tsc, verify:gates, build, verify:syntax-floor and verify:chunks pass; git diff --check clean; landing through the Merge Train.
+- Do not repeat: Driver sqliteOpfsVfsAdapter and probeOpfsSahPoolVfs (S1 deliverables) are still absent from A3-5, so the probe-branch call site has nothing to move yet; when they land, the gates are in place.
+- Chat: freebuff/7c53ecec9895029fb25f25be
+
 ### 2026-12-21 10:34 CST — chats (chat: freebuff/b044035a89351c7633cc92b6)
 
 - Did: E7: recorded the fixed lists one new screen must edit, with file:line, in docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md §2.5 and ARCHITECTURE_PASS.md finding 3. Master is the WorkspaceRoute union; none of the 15 lists is reachable from a package outside the app.
