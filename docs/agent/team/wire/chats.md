@@ -24,11 +24,24 @@ marker, newest first.
 
 ### 2026-12-20 20:08 CST — chats (chat: freebuff-offline-gcal-links)
 
-- Did: Fixed OFFLINE-GCAL-READ-1, OFFLINE-GCAL-TOKEN-1 and OFFLINE-EXTERNAL-LINKS-1: the four Google Calendar reads and the pending sign-in token exchange make no fetch call while Manual Offline Mode is on, openExternalUrl refuses outside links, and About, Settings, Health Reference and Diagnostics show one short shared keeper sentence. Shared the duplicate device-tier copy between the engine and domain chunks to trim 1443 B, so dev preview measures 4956.421 KiB against 4957 KiB; focused tests 354 pass, verify:gates, both bundle directions, build/chunks, check:doc-claims and diff check pass; no ceiling changed.
+- Did: Fixed OFFLINE-GCAL-READ-1, OFFLINE-GCAL-TOKEN-1 and OFFLINE-EXTERNAL-LINKS-1: the four Google Calendar reads and the pending sign-in token exchange make no fetch call while Manual Offline Mode is on, openExternalUrl refuses outside links, and About, Settings, Health Reference and Diagnostics show one short shared keeper sentence. Shared the duplicate device-tier copy between the engine and domain chunks to trim 1443 B on base `/A3-5/` (dev preview) (deviceCapabilityDetector -1730 B, deviceCapabilityProfile +287 B vs 790217958), so dev preview measures 4956.421 KiB against 4957 KiB at 790217958; focused tests 354 pass, verify:gates, both bundle directions, build/chunks, check:doc-claims and diff check pass; no ceiling changed by this branch.
 - Ref: Land through the Merge Train.
 - Do not repeat: Merge Train landing.
 - Chat: freebuff-offline-gcal-links
 
+### 2026-12-20 20:01 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
+
+- Did: Fixed extractFailedGate in scripts/report-failed-branches.ts to return verify:bundle-budget for real budget refusal lines: new format dev precache:/keeper boot:/dev chunks: and the older dev preview (base /A3-5/): / keeper (base /): text still on the 22 failed branches. Added two red-first tests in scripts/report-failed-branches.test.ts (red lines expected undefined to be verify:bundle-budget at lines 35 and 48); tests 16/16 green across reportFailedBranches and bundleBudgetGate suites, tsc exit 0, verify:gates 57/57 PASS. Report check on real failed-1797805764759-06e2e6392 shows failed gate verify:bundle-budget instead of dash. summariseBudgetFailure unchanged.
+- Ref: Fix lands on queue branch; no keeper-visible change, cleanup report now names the gate for budget refusals.
+- Do not repeat: Nothing; staging claim claims/fix-extract-budget-gate.md removed after landing.
+- Chat: freebuff/a08d975345484cbc9a34508e
+
+### 2026-12-20 19:58 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Corrected retired plan commands in src/app/adminDocs/AGENT_EXPECTATIONS.md: removed npm run plans:index, verify:remaining-work and plans:claim; explained staging plans/claims now; checks green
+- Ref: Text-only admin doc fix; doc-claims, audit:docs, agent-doc-links, verify:gates and git diff --check pass
+- Do not repeat: nothing
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
 ### 2026-12-20 19:55 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
 
 - Did: Fixed verify:bundle-budget refusal output: it now runs both directions and prints one line per over-ceiling number labelled by direction and count (dev chunks, dev precache, dev boot, keeper boot, keeper chunks), each with measured value, ceiling and biggest file, plus the note that numbers are measured on the branch as it stands on the merged tree and a branch alone can read lower. Added two red-first tests in src/domain/__tests__/bundleBudgetGate.test.ts (dev preview three-ceiling case and keeper boot/chunks case; red lines expected array length 3/2 but got 1); tests 14/14 green with reportFailedBranches suites, tsc exit 0, verify:gates 57/57 PASS after knowledge:write; ceilings and exit 0/1 behaviour unchanged.

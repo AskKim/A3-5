@@ -6,21 +6,21 @@ How work is picked up in this repository, and what any agent working here is hel
 
 `docs/agent/state/REMAINING_WORK.md` is the queue. It counts every open plan file in `docs/plans/`, every open row inside them, how many plans are claimed, how many claims have gone quiet, and it lists each plan with the next action, the files it touches and what done means.
 
-It is generated from the plan files by `npm run plans:index -- --write`, and `npm run verify:remaining-work` fails when the page and the folder disagree. Do not hand-edit it. If a row on the page disagrees with its plan file, the plan file wins and the page is the bug.
+Open work is `[TODO]` rows in YAML plans under `AskKim/staging` `plans/`; a row is taken by writing a claim file in that repo's `claims/`. The retired `npm run plans:index -- --write` and `npm run verify:remaining-work` have no replacement. Queue: `docs/agent/state/REMAINING_WORK.md`. Claim and land: `docs/agent/rules/LANDING.md`. Plan file wins on disagreement.
 
 ## 2. How to pick up an order
 
-1. **Claim it.** `npm run plans:claim -- claim --plan workorder-<topic> --mine <label>`. The label is `c` plus the first six hex characters of your chat id. A refused claim means another chat holds it: take a different plan, never wait.
+1. **Claim it.** Write a claim file in `AskKim/staging` `claims/`. The retired `npm run plans:claim -- claim --plan workorder-<topic> --mine <label>` is gone. If another chat holds a live claim, take a different plan.
 2. **Read the heartbeat.** The claim file records when the holder last touched it. `touch` it on each later run so the claim stays live.
 3. **Leave a live claim alone for eight hours.** A claim whose heartbeat is older than eight hours is scored free by the gate, and `claim` then adopts it.
 4. **Take one over only if it is older than an hour and `origin/main` has no newer reclaim for that plan.** Then `claim` adopts it and names the claim it replaced. Anything newer belongs to the chat that wrote it.
 
-## 3. The four commands, in order
+## 3. The steps, in order
 
 | Command | What it does |
 | --- | --- |
 | `npm run rules:load` | Loads the three binding rule files and prints the reply shape. Run it before reading code. |
-| `npm run plans:claim -- claim --plan <name> --mine <label>` | Reserves the order, writes its claim file, and refuses a tree that is behind `origin/main`. |
+| Claim an order (no command) | Write a claim file in `AskKim/staging` `claims/`. Retired `npm run plans:claim ...` is gone. |
 | `npm run verify` | Runs both gate halves. Add `npm run build` when the change touches UI, routes or the bundle. |
 | `npm run land` | Puts the commit on a `queue-*` branch. The Merge Train merges it to `main` and runs the gates again. |
 

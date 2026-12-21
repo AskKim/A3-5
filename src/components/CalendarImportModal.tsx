@@ -42,6 +42,8 @@ import { addDaysIso, resolveSpeciesProfile, todayDateIso } from '../domain/model
 import {
   calendarImportDateWindowPreset,
   countCalendarImportEventsLeftOut,
+  isCalendarImportDateInWindow,
+  isCalendarImportDateUnreadable,
   matchCalendarEvents,
   type CalendarImportDateWindow,
   type CalendarImportEventInput,
@@ -302,6 +304,32 @@ export function CalendarImportModal({
     leftOutCount === 0
       ? 'The date window left out no entries.'
       : `The date window left out ${leftOutCount} ${leftOutCount === 1 ? 'entry' : 'entries'}.`;
+  // The sentence above says how many entries the window left out; this list says which ones, so
+  // the keeper can widen the window knowingly instead of guessing.
+  const leftOutEvents = useMemo(
+    () =>
+      sourceEvents.filter(
+        (event) =>
+          !isCalendarImportDateUnreadable(event.dateIso) &&
+          !isCalendarImportDateInWindow(event.dateIso, dateWindow)
+      ),
+    [sourceEvents, dateWindow]
+  );
+  // The pairing titles that name an animal not in the herd all stay skipped; this is the list of
+  // those names (each name once), so the keeper can add them or choose Create instead.
+  const unknownAnimalNames = useMemo(() => {
+    const names = new Map<string, string>();
+    for (const row of rows) {
+      if (row.status !== 'species-unknown' || row.skipKind !== 'species-not-settled') continue;
+      for (const query of [row.sireQuery, row.damQuery]) {
+        const name = query.trim();
+        if (!name) continue;
+        const key = name.toLowerCase();
+        if (!names.has(key)) names.set(key, name);
+      }
+    }
+    return [...names.values()].sort((a, b) => a.localeCompare(b));
+  }, [rows]);
   const outdatedTasks = useMemo(() => selectOutdatedTasks(tasks, today), [tasks, today]);
   const outdatedLabel = `${outdatedTasks.length} outdated ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
 
@@ -682,6 +710,20 @@ export function CalendarImportModal({
           {sourceEvents.length > 0 && (
             <p className="text-[11px] font-semibold text-[var(--workspace-ink)]">{leftOutMessage}</p>
           )}
+          {leftOutEvents.length > 0 && (
+            <details className="text-[11px] text-[var(--workspace-muted)]">
+              <summary className="cursor-pointer font-semibold text-[var(--workspace-ink)]">
+                Entries left out by the date window ({leftOutEvents.length})
+              </summary>
+              <ul className="mt-1 space-y-0.5">
+                {leftOutEvents.map((event) => (
+                  <li key={event.eventId}>
+                    {event.dateIso || 'no date'} — {event.summary || 'Entry with no title'}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <div className="rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2.5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-[11px] text-[var(--workspace-muted)]">
@@ -812,6 +854,27 @@ export function CalendarImportModal({
                     <p key={line}>{line}</p>
                   ))}
                 </div>
+              )}
+              {unknownAnimalNames.length > 0 && (
+                <details className="text-[11px] text-[var(--workspace-muted)]">
+                  <summary className="cursor-pointer font-semibold text-[var(--workspace-ink)]">
+                    Names not in your herd ({unknownAnimalNames.length})
+                  </summary>
+                  <p className="mt-1">
+                    These names appear in pairing titles but are not in your herd yet. Add them to
+                    the herd, or choose “Create the animals the title names” on a row.
+                  </p>
+                  <ul className="mt-1 flex flex-wrap gap-1.5">
+                    {unknownAnimalNames.map((name) => (
+                      <li
+                        key={name}
+                        className="px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] font-mono"
+                      >
+                        {name}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               )}
             </div>
 

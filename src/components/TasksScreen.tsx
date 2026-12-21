@@ -460,7 +460,7 @@ export function TasksScreen({
               onClick={() => setClearOverdueConfirmOpen(false)}
               className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold"
             >
-              Keep tasks
+              Cancel
             </button>
           </div>
         </div>
