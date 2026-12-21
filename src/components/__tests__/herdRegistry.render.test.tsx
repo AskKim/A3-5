@@ -328,6 +328,38 @@ describe('HerdScreen registry list', () => {
     );
   });
 
+  it('names an archived record in the Archived tab as archived, never by its Retired herd status', () => {
+    const archivedRetired = makeAnimal('a-ret-arch', {
+      name: 'Sorrel Archived',
+      sex: 'Male',
+      tattoo: 'SR2',
+      status: 'Retired',
+      archived: true,
+    });
+    const archivedSold = makeAnimal('a-sold-arch', {
+      name: 'Rowan Sold',
+      sex: 'Female',
+      tattoo: 'RW3',
+      status: 'Sold',
+      archived: true,
+    });
+    const activeRetired = makeAnimal('a-ret-active', {
+      name: 'Alder Active Retired',
+      sex: 'Male',
+      tattoo: 'AL4',
+      status: 'Retired',
+    });
+    renderHerd({ roster: [willow, archivedRetired, archivedSold, activeRetired] });
+
+    const status = screen.getByLabelText('Herd status') as HTMLSelectElement;
+    const archivedOption = Array.from(status.options).find((opt) => opt.value === 'Archived');
+    expect(archivedOption?.textContent).toBe('Archived (2)');
+    const hint = screen.getByTestId('herd-active-hint').textContent ?? '';
+    expect(hint).toBe('Active hides 2 archived.');
+    expect(hint).not.toMatch(/retired|sold|deceased/i);
+    expect(rowNames()).toEqual(['Willow', 'Alder Active Retired']);
+  });
+
   it('opens on one breed at a time when the species asks for it, and keeps every animal in the herd', () => {
     const lop = makeAnimal('a-lop', {
       name: 'Lop Doe',
