@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 12:12 CST — dana
+
+- Did: TEST-WEIGHT-SHARED-SETUP-ROUTETABLE-1: shared the real workspace mount across the six mount tests in routeTable.test.tsx via beforeAll (each test now unmounts only its screen); 36 tests still pass; file time 18.27 s -> 12.60 s. tsc, focused file, neighbour developmentScreen.deep.render.test.tsx, verify:gates and git diff --check all passed.
+- Ref: commit 61d9f59ff landed as merge 75744da25 on origin/main (82 s wait); no gate, ceiling or threshold changed; no product code.
+- Do not repeat: none.
+
 ### 2026-12-21 11:28 CST — dana
 
 - Did: A11Y-P3-BATCH-1 landed: Pedigree stacked-tree generation headings changed from h3 to h2 (finding 5, PedigreeCanvas.tsx:678), and the Edit animal Sire/Dam results list got tabIndex -1 so it is no longer an extra Tab stop (finding 6, SearchableParentPicker.tsx:376); red tests first in pedigreeExplorer and parentPickerCases, 4 focused files / 68 tests pass, 1280 and 390 keyboard walks clean; audit report section 11 added (staging 6643cf35f).
