@@ -956,6 +956,20 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Held by the Phase 1 row in `AskKim/staging/plans/workorder-windows-installer.yaml`. The Android half also needs the wrapper handler, which is a stub today: `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt`, `onOAuthRedirectIntent`.',
         evidence: [{ path: 'src/utils/googleCalendarClient.ts', contains: 'redirect_uri' }],
       },
+      {
+        id: 'account-calendar-oauth-client-id',
+        title: 'Set the Google Calendar OAuth client ID repository variable',
+        summary:
+          'Google Calendar sign-in reads the OAuth client ID from the build. If the repository variable is empty, the app leaves the manual field, so the keeper has to type the ID by hand.',
+        action:
+          'In AskKim/A3-5 and AskKim/Pedigree, open Settings → Secrets and variables → Actions, open the Variables tab, and add the repository variable `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` with the web OAuth client ID from the Google Cloud console. Never commit the value or put a client secret in it.',
+        doneWhen:
+          'A Deploy to GitHub Pages build on each repository carries the client ID, and Settings → Calendar Integration connects Google Calendar without typing the ID.',
+        tier: 'soft',
+        evidence: [
+          { path: '.github/workflows/deploy-pages.yml', contains: 'vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID' },
+        ],
+      },
     ],
   },
   {
