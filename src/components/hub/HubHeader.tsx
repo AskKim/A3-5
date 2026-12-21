@@ -197,11 +197,11 @@ export function HubHeader({
         {backupStatus
           ? backupStatus.level === 'up_to_date'
             ? 'Protected & Current'
-            : 'Backup Recommended'
+            : 'Off-device backup recommended'
           : 'Ready'}
       </div>
       <div className={HUB_CLASS_2}>
-        {backupStatus ? `Last: ${backupStatus.lastExportLabel}` : 'No external export yet'}
+        {backupStatus ? `Last: ${backupStatus.lastExportLabel}` : 'No copy saved off this device yet'}
       </div>
     </div>
   </div>
