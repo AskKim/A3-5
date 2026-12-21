@@ -528,7 +528,7 @@ describe('restore preview and commit', () => {
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
     expect(region.textContent).toMatch(/Replace Current App Data/);
-    expect(region.textContent).toMatch(/6\s+existing local animal\(s\) are not in this backup/);
+    expect(region.textContent).toMatch(/6\s+existing local animals are not in this backup/);
     expect(region.textContent).toMatch(/A safety backup of your current workspace is saved first/);
     // Nothing is written before the keeper presses the confirm button.
     expect(onImportJson).not.toHaveBeenCalled();
@@ -567,7 +567,7 @@ describe('restore preview and commit', () => {
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
-    expect(region.textContent).toMatch(/2\s+existing local animal\(s\) are not in this backup/);
+    expect(region.textContent).toMatch(/2\s+existing local animals are not in this backup/);
     expect(region.textContent).toMatch(/Willow \(NZR-504\)/);
     expect(region.textContent).toMatch(/Clover/);
     expect(region.textContent).not.toMatch(/Clover \(\)/);
@@ -606,7 +606,7 @@ describe('restore preview and commit', () => {
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
-    expect(region.textContent).toMatch(/3440\s+existing local animal\(s\) are not in this backup/);
+    expect(region.textContent).toMatch(/3440\s+existing local animals are not in this backup/);
     expect(region.textContent).toContain('Dropped Animal 1 (REG-1)');
     expect(region.textContent).toContain('Dropped Animal 2');
     expect(region.textContent).toContain('Dropped Animal 3');
