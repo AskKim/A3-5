@@ -231,6 +231,28 @@ describe('AnimalEditorModal', () => {
     expect(css).not.toMatch(/\.aad-p \.aad-date\s*\{[^}]*padding:\s*4px/);
   });
 
+  it('ZOOM-ADD-RABBIT-1 fits Add Rabbit hints and parent selects at 390 px zoom without cutting them', () => {
+    renderEditor(null);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.className).toContain('aad-ov');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(
+      /@media \(max-width: 15rem\)\s*\{[\s\S]*?\.aad-p section,[\s\S]*?\.aad-p details > div\s*\{[^}]*padding-inline:\s*0\.25rem/
+    );
+    expect(css).toMatch(
+      /@media \(max-width: 15rem\)\s*\{[\s\S]*?\.aad-p select\s*\{[^}]*padding-inline:\s*0\.25rem/
+    );
+    expect(css).toMatch(
+      /@media \(max-width: 8rem\)\s*\{[\s\S]*?\.aad-ov\s*\{[^}]*padding-inline:\s*0/
+    );
+    expect(css).toMatch(
+      /@media \(max-width: 8rem\)\s*\{[\s\S]*?\.aad-p ::placeholder\s*\{[^}]*font-size:\s*3px !important/
+    );
+    expect(css).toMatch(
+      /@media \(max-width: 8rem\)\s*\{[\s\S]*?\.aad-p select\s*\{[^}]*font-size:\s*3\.6px !important/
+    );
+  });
+
   it('opens the add form with focus on Animal Name, not Close modal', async () => {
     // jsdom has no layout; the dialog hook only focuses elements a browser would paint.
     const rects = vi

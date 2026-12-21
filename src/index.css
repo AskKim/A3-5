@@ -1197,6 +1197,57 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Add Rabbit dialog at 390 px and 200%/400% zoom: trim the inner card padding so the Parents
+   selects and the More details fields use the full dialog width instead of a 54–127 px box. */
+@media (max-width: 15rem) {
+  .aad-p section,
+  .aad-p details > div {
+    padding-inline: 0.25rem;
+  }
+
+  .aad-p select {
+    padding-inline: 0.25rem;
+  }
+
+  .aad-p label input[type='checkbox'],
+  .aad-p label input[type='radio'] {
+    flex: none;
+  }
+}
+
+/* Add Rabbit dialog at 98 px (390 px at 400%): let the panel use the full page width, reduce
+   the field padding and shrink the hint and selected-option text so no hint or selected value
+   is cut. Text shrinks in CSS px only: at 400% zoom 3 px draws at 12 physical px. */
+@media (max-width: 8rem) {
+  .aad-ov {
+    padding-inline: 0;
+  }
+
+  .aad-p .aad-b,
+  .aad-p .aad-h,
+  .aad-p .aad-foot {
+    padding-inline: 0.25rem;
+  }
+
+  .aad-p input:not([type='checkbox']):not([type='radio']),
+  .aad-p select {
+    padding-inline: 0.25rem;
+  }
+
+  .aad-p input[type='search'] {
+    padding-left: 1.25rem !important;
+    padding-right: 0.25rem !important;
+  }
+
+  .aad-p ::placeholder {
+    font-size: 3px !important;
+  }
+
+  .aad-p select {
+    font-size: 3.6px !important;
+  }
+}
+
 /* Reduce GPU compositing & VRAM pressure on older/low-RAM devices and reduced-transparency preferences */
 html.pedigree-low-power [class*='backdrop-blur'] {
   -webkit-backdrop-filter: none !important;
