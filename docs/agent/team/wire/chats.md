@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 22:02 CST — chats (chat: freebuff/bcadc7ef7713a33a08bb6cb0)
+
+- Did: P5 headroom cut for workorder-w1-store-split in commit 0a16ad9d6: minified the built index.html in vite.config.ts (HTML comments and layout whitespace outside script/style/pre/textarea; PRERENDER markers kept), so dist/index.html fell from 20,515 B to 16,852 B. Dev preview (base /A3-5/, npm run verify:bundle-budget) precache 5,079,737 B -> 5,076,074 B (-3,663 B), 4958 KiB against the unchanged 4961 KiB ceiling, 3,990 B slack; keeper (base /) 4606 KiB. P5's measured +3,382 B fits with 608 B spare. No ceiling, budget, gate or boot lock moved. Checks: verify:bundle-budget PASS both directions, tsc 0, 75 focused tests pass, verify:gates PASS.
+- Ref: P5 headroom cut landed on its own; no P5 source moved.
+- Do not repeat: P5 extraction can now fit; next chat takes P5.
+- Chat: freebuff/bcadc7ef7713a33a08bb6cb0
+
 ### 2026-12-20 21:53 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R6 section 4 round: no src/features/README.md edit made. Rows 1-4 are barrel gaps in code (viewport has no index.ts; ics-calendar index omits icsReader while production imports it deep; src/features/index.ts omits reminders and viewport), so they wait on code calls. Rows 5-6 are outside src/features/README.md (src/components/README.md:71 and src/components/pedigree/BlankTemplatePrintPreview.tsx:5 plus siblings), so they wait on your call. Marked each wait in its row on docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md; section 4 count stays 6.
