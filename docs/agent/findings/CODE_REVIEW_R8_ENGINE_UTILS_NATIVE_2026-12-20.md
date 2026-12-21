@@ -24,7 +24,7 @@ The chunk is `src/engine/` (all layers and tests), `src/features/` (including it
 | --- | --- |
 | 1. Files or groups that say the same thing twice | **27 groups** (rows 13 and 26 gone: row 13 fixed by `a0f4e137c`; row 26 fixed in this round; row 12 stopped on the chunk-graph constraint; rows 1 to 29 checked: 2 gone, 27 stand) |
 | 2. Files nothing references and no reader needs | **0 files** |
-| 3. Tests that prove nothing a reader would miss | **48 tests** (row 14 removed after check: it covers closing an untracked connection; rows 1 to 15 checked on `c9bf15e9e`, rows 16 to 30 on `0fd0cfa2d` and rows 31 to 45 on `8b5cb44ab`: 23 stand, 4 gone, 18 changed) |
+| 3. Tests that prove nothing a reader would miss | **48 tests** (section closed: all 53 rows checked; row 14 removed after check: it covers closing an untracked connection; rows 1 to 15 checked on `c9bf15e9e`, rows 16 to 30 on `0fd0cfa2d`, rows 31 to 45 on `8b5cb44ab` and rows 46 to 53 on `ef1f75ec9`: 27 stand, 4 gone, 22 changed) |
 | 4. Doc statements stale or contradictory | **0 statements** (all 23 closed: rows 1, 3, 4, 5, 6, 7, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22 and 23 corrected; rows 2, 8, 9, 10 and 11 were already true, files left alone) |
 
 No production file can go whole. The strongest removals are duplicate logic inside live files: the browser parser and feature-gap copy in `deviceCapabilityProfile.ts`, three copies of staged `beginTransaction`, the CSV parser/date normalizer in `src/features/` duplicating `archiveAndCsvUtils.ts`, and the OPFS write/close/retry block written three times. The biggest test waste is duplicate coverage of the feature lifecycle factories, CSV helpers and the native bridge's origin/envelope paths. The native README names the wrong global (`window.AndroidBridge`), and the engine README claims only `bridge/` and `storage/` touch Web APIs while four other engine files do.
@@ -81,13 +81,15 @@ Three files look unreferenced by a naive import count and are not removal candid
 
 `src/engine/storage/schemaMigrator.interface.ts` similarly has no production caller of `runSafeSchemaMigration` (only `src/engine/__tests__/schemaMigrator.test.ts`), but it is exported from `storage/index.ts:22`, named in `src/engine/README.md:18`, and required by `docs/decisions/decisions.json:1698-1701`.
 
-### 3. Tests that prove nothing a reader would miss — 48 tests
+### 3. Tests that prove nothing a reader would miss — 48 tests (section closed: all 53 rows checked)
 
 Rows 1 to 15 checked on `c9bf15e9e`: **11 stand, 0 gone, 4 changed** (rows 1, 3 and 8 corrected lines or caveat; row 14's reason was wrong and the test should stay, so row 14 is left out of the count).
 
 Rows 16 to 30 checked on `0fd0cfa2d`: **8 stand, 0 gone, 7 changed** (rows 17-18 and 26-29 corrected moved source lines; row 24 corrected a wrong coverage claim; section 3 then listed 52 tests).
 
 Rows 31 to 45 checked on `8b5cb44ab`: **4 stand, 4 gone, 7 changed** (rows 31, 33, 34 and 36 were removed in `258e699a2`; rows 32, 35 and 41-45 corrected moved lines or wrong reasons; section 3 now lists 48 tests).
+
+Rows 46 to 53 checked on `ef1f75ec9`: **4 stand, 0 gone, 4 changed** (rows 48, 49, 50 and 52 corrected moved source lines; section 3 closes with 48 tests listed).
 
 Several rows below test documented public surfaces with no app caller (`contentCodecRegistry`, `createEngineEventBus`); their caveat is in the last column. Delete a redundant test only after its duplicate and its source line are checked, and keep any contract test whose public surface is mandated by `docs/decisions/decisions.json:1687`.
 
@@ -140,11 +142,11 @@ Several rows below test documented public surfaces with no app caller (`contentC
 | 45 | utils | `src/utils/__tests__/googleCalendarFetchAll.test.ts:391` | `src/utils/googleCalendarClient.ts:723-781` `fetchUpcomingGoogleCalendarEvents` empty result | Stubs `items: []` and asserts only the resolved `[]`; it never checks that `fetch` was called, the URL/params/headers sent, or the offline guard at `:730`. Request window and mapping are covered at `googleCalendarOAuth.test.ts:637-676`. Row corrected: the function moved from `:708` to `:723-781` after `3d294cbd9`; the old claim that the test passes if the fetch call is removed was wrong, because it would throw on the undefined `res`. |
 | 46 | utils | `src/utils/__tests__/lazyRoute.test.ts:143` | `src/utils/lazyRoute.tsx:380-383` retry delay before the single retry | Test title says it checks the delay, but it only asserts result and two loader calls, identical to `lazyRoute.test.ts:24-34`; it passes if `:380-383` is deleted. |
 | 47 | utils | `src/utils/__tests__/lazyRouteBoundary.render.test.tsx:195` | `src/utils/lazyRoute.tsx:240-247` stale-shell sentence branch | `it.each` with three labels (`:196-198`) runs the same template/branch; the two extra cases prove nothing beyond one label. |
-| 48 | native | `src/native/pedigreeBridge.test.ts:89` | `src/native/pedigreeBridge.ts:630-633` immediate null container info | Duplicate of `src/native/__tests__/pedigreeBridgePlatformCalls.test.ts:589-592`. |
-| 49 | native | `src/native/pedigreeBridge.test.ts:97` | `pedigreeBridge.ts:551-554` `window.print()` fallback | Same web print path, including refusal when absent, is covered at `pedigreeBridgePlatformCalls.test.ts:443-456`. |
-| 50 | native | `src/native/__tests__/pedigreeBridgePlatformCalls.test.ts:732` | `pedigreeBridge.ts:749,797` untrusted origin and malformed envelope refusal | Duplicates `src/native/pedigreeBridge.test.ts:331-349,646-656` and `pedigreeBridgePlatformCalls.test.ts:624-637`. |
+| 48 | native | `src/native/pedigreeBridge.test.ts:89` | `src/native/pedigreeBridge.ts:625-629` immediate null container info | Duplicate of `src/native/__tests__/pedigreeBridgePlatformCalls.test.ts:589-592`. Row corrected: source moved from `:630-633` to `:625-629` (immediate null at `:627-628`). |
+| 49 | native | `src/native/pedigreeBridge.test.ts:97` | `pedigreeBridge.ts:545-550` `window.print()` fallback | Same web print path, including refusal when absent, is covered at `pedigreeBridgePlatformCalls.test.ts:443-456`. Row corrected: source moved from `:551-554` to `:545-550` (the print branch is `:546-549`). |
+| 50 | native | `src/native/__tests__/pedigreeBridgePlatformCalls.test.ts:732` | `pedigreeBridge.ts:741-748,788-796` untrusted origin and malformed envelope refusal | Duplicates `src/native/pedigreeBridge.test.ts:331-349,646-656` and `pedigreeBridgePlatformCalls.test.ts:624-637`. Row corrected: source moved from `:749,797` to the checks at `:741-748,788-796` (codes at `:744,792`). |
 | 51 | native | `src/native/__tests__/pedigreeBridgePlatformCalls.test.ts:473` | `pedigreeBridge.ts` Android binary export streaming and legacy base64 envelope | Normal Android streaming is covered at `pedigreeBridge.test.ts:221-252`; legacy fallback payload at `:411-444`. |
-| 52 | native | `src/native/pedigreeBridge.test.ts:692` | `pedigreeBridge.ts:28` encoded ceiling formula and `:34-39` boundary | Test repeats the formula literally instead of testing a distinct behavior; boundary is a simple `data.length <= Math.max(0, maxChars)`. |
+| 52 | native | `src/native/pedigreeBridge.test.ts:692` | `pedigreeBridge.ts:29` encoded ceiling formula and `:35-40` boundary | Test repeats the formula literally instead of testing a distinct behavior; boundary is a simple `data.length <= Math.max(0, maxChars)`. Row corrected: the formula moved from `:28` to `:29` and the boundary function from `:34-39` to `:35-40` (one import line added above). |
 | 53 | native | `src/native/releaseSweepFreshness.test.ts:162` | `prompts/preflight/uni/run/release-check.md:36` Android `versionCode` machine-half bullet | Only checks that a substring appears in Markdown; does not run the release check or assert placement/value. Version facts are pinned at `releaseSweepFreshness.test.ts:141-160`. |
 
 Additional dead assertions inside useful tests: `src/utils/__tests__/webPdfActions.test.ts:116` `expect(result).toBeDefined()` follows exact width/height/bytes checks at `:117-119`; `src/utils/__tests__/useVirtualWindowBranches.test.ts:308,328` check `observer` is defined before immediately dereferencing it.
