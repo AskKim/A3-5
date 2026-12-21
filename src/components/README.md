@@ -334,6 +334,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `client-crm/ClientFormDialog.tsx` | New/edit client contact dialog. |
 | `client-crm/WaitlistFormDialog.tsx` | New/edit waitlist inquiry dialog. |
 | `client-crm/ReservationFormDialog.tsx` | New/edit reservation dialog. |
+| `client-crm/CrmOptionList.tsx` | The shared saved-client and pairing option lists used by the reservation and waitlist dialogs. |
 | `client-crm/PaymentDialog.tsx` | Record-payment dialog. |
 | `client-crm/CompleteSaleDialog.tsx` | Complete-handoff dialog, including the active-withdrawal disclosure. |
 | `client-crm/crmSelectors.ts` | Pure selectors: client map, reservable-stock and open-pairing lists, the three tab filters and the next queue rank. |
