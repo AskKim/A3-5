@@ -13,6 +13,7 @@
  * with only the tasks, breedings and settings this file needs swapped in.
  */
 
+import fs from 'node:fs';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
@@ -442,6 +443,18 @@ describe('SpeciesDashboardScreen chore list', () => {
     expect(handlers.deleteTask.mock.calls.map((call) => call[0]).sort()).toEqual(
       [overdueTask.id, manualOutdated.id].sort()
     );
+  });
+
+  it('wraps the task row and its actions on the page at high zoom', () => {
+    renderHub();
+    const row = document.getElementById(`pedigree-task-${overdueTask.id}`);
+    if (!row) throw new Error('overdue row missing');
+    expect(row.querySelector('.hub-task-row')).toBeTruthy();
+    const actions = within(row).getByRole('button', { name: /^Copy app link for / }).parentElement;
+    expect(actions?.className).toContain('hub-task-actions');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/\.hub-task-row,[^{]*\.hub-task-actions\s*\{[^}]*flex-wrap:\s*wrap/);
+    expect(css).toMatch(/\.hub-task-actions button\s*\{[^}]*min-width:\s*44px/);
   });
 
   it('toggles, filters, exports and deletes chores from the list rows', async () => {
