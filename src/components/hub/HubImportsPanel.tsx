@@ -540,9 +540,9 @@ export function HubImportsPanel({
         )}
 
         <p className={HUB_CLASS_5}>
-          Photos-Only (<span className="font-mono">.ZIP</span>) archives hydrate cleanly onto
-          matching animals in Merge mode without overwriting existing herd records. Full
-          Replaces automatically create a local safety backup first.
+          Merge adds new records and keeps what you already have; a matching record is replaced
+          only when the file copy is newer. Restore replaces all records on this device with the
+          backup, and saves a safety backup first when there is something to save.
         </p>
 
         {restoreInspectBusy && (
