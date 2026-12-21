@@ -422,7 +422,7 @@ export function DesktopSandboxSection() {
           disabled={busy || !state}
           onChange={(e) => void handleToggleStartMinimized(e.target.checked)}
         />
-        <span>Start minimized (tray icon stays; opening a file still shows the window)</span>
+        <span>Start minimized</span>
       </label>
 
       <label className="flex items-center gap-2 text-[11px] text-[var(--workspace-ink)] cursor-pointer">
@@ -432,7 +432,7 @@ export function DesktopSandboxSection() {
           disabled={busy || !state}
           onChange={(e) => void handleBackupSetting('onExit', e.target.checked)}
         />
-        <span>Back up on exit (never blocks close; a failure shows next launch)</span>
+        <span>Back up on exit</span>
       </label>
 
       <label className="flex items-center gap-2 text-[11px] text-[var(--workspace-ink)] cursor-pointer">
@@ -442,26 +442,21 @@ export function DesktopSandboxSection() {
           disabled={busy || !state}
           onChange={(e) => void handleBackupSetting('schedule', e.target.checked)}
         />
-        <span>Daily local backup</span>
+        <span>Daily backup</span>
       </label>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          disabled={busy || !state}
-          onClick={() => void handleOpenFolder('backups')}
-          className="min-h-[34px] px-2 py-1 rounded-lg border text-[11px] disabled:opacity-50"
-        >
-          Open Backups Folder
-        </button>
-        <button
-          type="button"
-          disabled={busy || !state}
-          onClick={() => void handleOpenFolder('logs')}
-          className="min-h-[34px] px-2 py-1 rounded-lg border text-[11px] disabled:opacity-50"
-        >
-          Open Logs Folder
-        </button>
+        {(['backups', 'logs'] as const).map((kind) => (
+          <button
+            key={kind}
+            type="button"
+            disabled={busy || !state}
+            onClick={() => void handleOpenFolder(kind)}
+            className="min-h-[34px] px-2 py-1 rounded-lg border text-[11px] disabled:opacity-50"
+          >
+            Open {kind === 'backups' ? 'Backups' : 'Logs'} Folder
+          </button>
+        ))}
       </div>
     </div>
   );

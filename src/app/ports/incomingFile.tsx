@@ -299,23 +299,6 @@ interface TauriIncomingHost {
 
 let tauriIncomingBridgeInstalled = false;
 
-function deliverTauriIncomingEnvelope(value: unknown): void {
-  if (!value || typeof value !== 'object') return;
-  const raw = value as Record<string, unknown>;
-  const filename = typeof raw.filename === 'string' ? raw.filename : '';
-  const base64Data = typeof raw.base64Data === 'string' ? raw.base64Data : '';
-  if (!filename || !base64Data) return;
-  notifyWebHandoff({
-    filename,
-    mimeType:
-      typeof raw.mimeType === 'string' && raw.mimeType ? raw.mimeType : guessMimeType(filename),
-    source: 'view',
-    sizeBytes:
-      typeof raw.sizeBytes === 'number' ? raw.sizeBytes : Math.floor((base64Data.length * 3) / 4),
-    base64Data,
-  });
-}
-
 /** Windows shell file association, Jump List task and window drop all land in one queue. */
 function installTauriIncomingFileBridge(): void {
   if (tauriIncomingBridgeInstalled || typeof window === 'undefined') return;
@@ -323,8 +306,11 @@ function installTauriIncomingFileBridge(): void {
   const take = host.__pedigreeTakePendingTauriFiles;
   if (typeof take !== 'function') return;
   tauriIncomingBridgeInstalled = true;
-  host.__pedigreeOnTauriFileReady = (file) => deliverTauriIncomingEnvelope(file);
-  take().forEach((file) => deliverTauriIncomingEnvelope(file));
+  const accept = (file: unknown) => {
+    if (file && typeof file === 'object') notifyWebHandoff(file as IncomingExternalFile);
+  };
+  host.__pedigreeOnTauriFileReady = accept;
+  take().forEach(accept);
 }
 
 let shareIntakeObserverInstalled = false;

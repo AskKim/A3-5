@@ -102,7 +102,7 @@ describe('DesktopSandboxSection', () => {
         backupOnExit: true,
       });
     });
-    fireEvent.click(screen.getByRole('checkbox', { name: /Daily local backup/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Daily backup/i }));
     await waitFor(() => {
       expect(invoke).toHaveBeenCalledWith('bridge_sandbox_set_backup_schedule', {
         backupSchedule: 'daily',

@@ -121,8 +121,8 @@ describe('WIN-EXTRAS-1 start minimized, Jump List, file associations and drop im
     expect(notices).toContain("call('bridge_take_shell_notices')");
     expect(notices).toContain('pedigree-desktop-backup-notice');
     expect(lib).toContain('BACKUP_FAILURE_FILE');
-    expect(section).toContain('Open Backups Folder');
-    expect(section).toContain('Open Logs Folder');
+    expect(section).toContain("'Backups' : 'Logs'");
+    expect(section).toContain('Open {kind');
     expect(client).toContain('bridge_shell_open_folder');
   });
 });
