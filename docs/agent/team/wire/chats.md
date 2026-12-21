@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 16:22 CST — chats (chat: freebuff/r8-row2-browser-message-limits-2026-12-21)
+
+- Did: Fixed R8 row 2 browser feature-gap and heavy-ZIP copy: the structured BROWSER_FEATURE_PROFILES entries in src/engine/primitives/deviceCapabilityProfile.ts are the one source for the feature-gap cards and the runtime report prose limits in src/engine/primitives/browserRuntimeSurfaces.ts; the hub no-device fallback now calls getHeavyZipExportGate. Every message string, order and punctuation stays identical. Red-first test src/engine/__tests__/browserFeatureCopy.test.ts pins the table entries, runtime prose list, all 14 per-surface limit arrays and every heavy-ZIP gate text. Step 2 per-surface limit derivation candidate was measured and kept by decision: keeper boot 1214 KiB over the 1213 ceiling with edges and boot chunks unchanged; step 1 landed alone.
+- Ref: Focused browser/capability suites pass before (128) and after (131); verify:bundle-budget base 20066a76f dev 115 chunks/673 edges/134 entries/4940 KiB/boot 23/1216, keeper 107/627/127/4629/boot 23/1213, unchanged by step 1; step 2 candidate dev 115/673/134/4940/boot 23/1217 keeper 107/627/127/4630/boot 23/1214. tsc, lint, lint:code, verify:gates, verify:knowledge-base, audit:docs, agent/wire verifiers, git diff --check and full npm test pass. Staging row 2 update follows landing.
+- Do not repeat: Row 2 staging update after landing; row 14 next not started; Bea dot-date import summary wording follow-up untouched.
+- Chat: freebuff/r8-row2-browser-message-limits-2026-12-21
+
 ### 2026-12-21 15:42 CST — chats (chat: freebuff/r8-row16-csv-date-reading-2026-12-21)
 
 - Did: Fixed R8 row 16 CSV date reading: ambiguous dot dates with both parts 12 or under now return blank and report through existing birth-date validation; the importer calls the one engine normalizeFlexibleDateIso and its private formatUtcYmd copy is gone; unambiguous dot dates, US slashes, partial dates, serial values and named-month dates are table-tested on both sides, and named-month local getters are pinned. New state page docs/agent/state/CSV-DATE-READING-2026-12-21.md; no suitable docs/agent/rules import page exists for a TO REPO line, so none was invented. Every message string stays identical.

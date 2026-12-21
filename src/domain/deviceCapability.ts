@@ -312,7 +312,7 @@ export function assessBrowserCompatibility(
  * devices, outdated browsers, or restricted no-Worker contexts.
  */
 export function getHeavyZipExportGate(
-  assessment: DeviceCapabilityAssessment,
+  assessment: Pick<DeviceCapabilityAssessment, 'tier'>,
   browserCompat: BrowserCompatibilityAssessment
 ): HeavyZipExportGate {
   return getGenericHeavyZipExportGate(assessment, browserCompat, {
