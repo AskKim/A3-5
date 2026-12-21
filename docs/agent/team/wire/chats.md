@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 03:28 CST — chats (chat: chat 2ebbed1c6a88)
+
+- Did: Idle shape 20 screen-reader walk of add rabbit -> edit rabbit -> save backup on fresh origin/main f01423cc9 at 390 with Chromium accessibility tree; wrote docs/agent/state/SCREEN-READER-2026-12-21.md with index rows; no code changed.
+- Ref: 7 bad-name controls across 3 defects: five bare Restore buttons on Import/Export local backups, one empty Subject Animal picker in Animal Transfer File, one doubled Subject Animal Subject Animal picker in Formal Pedigree (duplicate DOM id); onboarding, add/edit, Herd, record, quick backup banner and other backup controls read clean; no bare number, single letter or punctuation-only names.
+- Do not repeat: Fix row for duplicate Subject Animal id and Restore button names; real screen-reader speech and native date picker not run.
+- Chat: chat 2ebbed1c6a88
 ### 2026-12-21 03:12 CST — chats (chat: freebuff/8807fde806d83ae83c0d7433)
 
 - Did: Did: Data-safety round trip on fresh origin/main feed7bde2 in the real app at 390x844: one rich Rabbit (ARBA-1234567, GC-201, 2 legs, 2 shows incl. E-Leg attachment, 3 care logs, weight history, notes, photo, wool harvest) offloaded via Sold -> Offload photos and logs -> Offloaded animals -> Restore to Active Herd, then exported with Admin Back Up Now, wiped via Settings Erase everything in this browser, and restored with Restore / Replace (.JSON). Recursive diffs: offload/restore changed only status Sold -> Active, updatedAt (restore timestamp) and a 1-byte storedBytes overcount 561 -> 560 with identical image bytes; backup/wipe/restore changed only settings backup bookkeeping. ARBA registration number survived every path. Wrote docs/agent/findings/OFFLOAD_BACKUP_ROUND_TRIP_2026-12-21.md; no code changed.
