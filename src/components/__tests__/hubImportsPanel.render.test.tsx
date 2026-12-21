@@ -195,6 +195,9 @@ describe('HubImportsPanel', () => {
     const block = heading.closest('div.space-y-4') as HTMLElement;
     expect(block).toBeTruthy();
     expect(block.textContent).toContain('Kintracs, ZooEasy, Hutch');
+    expect(block.textContent).toContain(
+      '15-column Download Starter CSV Template file goes in 2B below, not here.'
+    );
     const importHerd = within(block).getByRole('button', { name: /Import Herd \(\.CSV\)/i });
     const templateButton = within(block).getByRole('button', {
       name: /Download Starter CSV Template/i,
@@ -341,9 +344,12 @@ describe('HubImportsPanel', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain(
-      '"everbreed-invented.csv" is not the app\'s own Herd Records Spreadsheet'
+      '"everbreed-invented.csv" belongs in section 2B below'
     );
-    expect(alert.textContent).toContain('section 2B below');
+    expect(alert.textContent).toContain('15-column starter template');
+    expect(alert.textContent).toContain(
+      '41-column Herd export this app writes in 01 · System Backup'
+    );
     expect(alert.textContent).toContain('Nothing in your records were changed.');
     expect(parseExternalImportMock.fn).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: /Merge \d+ Animals/i })).toBeNull();
