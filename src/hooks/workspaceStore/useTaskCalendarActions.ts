@@ -117,6 +117,7 @@ function exportTasksToCalendarAction(
  * Returns `false` while the browser is leaving for Google's consent screen.
  */
 const GOOGLE_OFFLINE_MESSAGE = 'No connection. Reconnect, then press Connect to try again.';
+const GOOGLE_CALENDAR_OFFLINE_MESSAGE = 'Turn off Manual Offline Mode to sync Calendar.';
 const GOOGLE_CALENDAR_UNREACHABLE_PREFIX = 'Could not reach Google Calendar —';
 
 async function connectGoogleCalendarAction(
@@ -188,6 +189,10 @@ async function refreshGoogleCalendarsAction(
   deps: TaskCalendarActionsDeps
 ): Promise<void> {
   const { getGoogleCalendarAccessToken, listWritableGoogleCalendars } = await loadPedigreeCalendarClient();
+  if (!getEffectiveOnlineStatus()) {
+    deps.setErrorMessage(GOOGLE_CALENDAR_OFFLINE_MESSAGE);
+    return;
+  }
   const token = getGoogleCalendarAccessToken();
   if (!token) {
     deps.setGoogleAuthConnected(false);

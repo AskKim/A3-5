@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 20:08 CST — chats (chat: freebuff-offline-gcal-links)
+
+- Did: Fixed OFFLINE-GCAL-READ-1, OFFLINE-GCAL-TOKEN-1 and OFFLINE-EXTERNAL-LINKS-1: the four Google Calendar reads and the pending sign-in token exchange make no fetch call while Manual Offline Mode is on, openExternalUrl refuses outside links, and About, Settings, Health Reference and Diagnostics show one short shared keeper sentence. Shared the duplicate device-tier copy between the engine and domain chunks to trim 1443 B, so dev preview measures 4956.421 KiB against 4957 KiB; focused tests 354 pass, verify:gates, both bundle directions, build/chunks, check:doc-claims and diff check pass; no ceiling changed.
+- Ref: Land through the Merge Train.
+- Do not repeat: Merge Train landing.
+- Chat: freebuff-offline-gcal-links
+
 ### 2026-12-20 19:55 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
 
 - Did: Fixed verify:bundle-budget refusal output: it now runs both directions and prints one line per over-ceiling number labelled by direction and count (dev chunks, dev precache, dev boot, keeper boot, keeper chunks), each with measured value, ceiling and biggest file, plus the note that numbers are measured on the branch as it stands on the merged tree and a branch alone can read lower. Added two red-first tests in src/domain/__tests__/bundleBudgetGate.test.ts (dev preview three-ceiling case and keeper boot/chunks case; red lines expected array length 3/2 but got 1); tests 14/14 green with reportFailedBranches suites, tsc exit 0, verify:gates 57/57 PASS after knowledge:write; ceilings and exit 0/1 behaviour unchanged.

@@ -107,6 +107,7 @@ let bridgeDiagnosticsUnsubscribe: (() => void) | null = null;
 export function createPedigreePlatformBridge(options: PlatformBridgeOptions = {}): IPlatformBridge {
   return createPlatformBridge({
     nativeBridgeKey: 'pedigreeNative',
+    isOnline: getEffectiveOnlineStatus,
     ...options,
   });
 }
@@ -116,7 +117,11 @@ export function createPedigreeBridgeAdapter(options: {
   bridge?: IPlatformBridge;
 } = {}): IPlatformBridge {
   const baseBridge = options.bridge ?? createPedigreePlatformBridge();
-  return createPedigreeBridgePlatformAdapter(options.nativeBridge ?? pedigreeBridge, baseBridge);
+  return createPedigreeBridgePlatformAdapter(
+    options.nativeBridge ?? pedigreeBridge,
+    baseBridge,
+    getEffectiveOnlineStatus
+  );
 }
 
 export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPlatformBridge {
@@ -178,6 +183,7 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
   configureGoogleCalendarClient({
     onDiagnosticEvent: (entry) => logDiagnosticEvent(entry),
     onServerDateHeader: (dateHeader) => recordServerDateHeaderSkew(dateHeader),
+    isOnline: getEffectiveOnlineStatus,
     resolveOAuthRedirectUri: (webRedirectUri) =>
       resolveOAuthRedirectUri(webRedirectUri, activeBridge.getCapabilities().shell === 'android-webview'),
   });
