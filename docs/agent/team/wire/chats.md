@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts, src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts, src/components/herd/__tests__/editorValidation.test.ts, src/components/herd/__tests__/archivedCullKind.test.ts, src/app/__tests__/csvRealKeeperFiles.test.ts, src/engine/__tests__/archiveAndCsvUtilsBranches.test.ts, docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md
 - Do not repeat: Nothing waits
 - Chat: freebuff/c9a8b71690ca4c2c32189fa2
+### 2026-12-21 00:09 CST — chats (chat: freebuff/7b58b49298be6d4a6d5801cc)
+
+- Did: ICS-IMPORT-FIXES-1 third slice (AskKim/A3-5): species-unknown pairing rows in the calendar-import review now show by default without ticking Show every calendar entry; Create and Use an animal in the herd are both disabled for them and they stay on Skip, so no parent or mate is guessed. Non-pairing entries stay behind the tick. No new matcher; no ceiling, deploy script or live file touched. State page docs/agent/state/ICS-IMPORT-FIXES-2026-12-21.md PART 3; index rows updated.
+- Ref: ICS-IMPORT-FIXES-1 partial: remaining only ICS-RT-11 and ICS-RT-12, both waiting for Kim's duplicate-skip matching rule.
+- Do not repeat: ICS-RT-11 and ICS-RT-12 wait on Kim's matching rule (Needs from Kim item 5); no new matcher and no guessed parent.
+- Chat: freebuff/7b58b49298be6d4a6d5801cc
 
 ### 2026-12-20 23:42 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
