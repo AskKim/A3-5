@@ -141,7 +141,7 @@ describe('HomeSpeciesScreen', () => {
   it('lists every sample species and opens a hub', () => {
     const { onOpenSpecies } = renderHome();
 
-    expect(screen.getByText('Your Livestock (11)')).toBeTruthy();
+    expect(screen.getByText('Species (11)')).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: 'Open Hub' })[0]);
     expect(onOpenSpecies).toHaveBeenCalledWith('Rabbit', expect.anything());
   });

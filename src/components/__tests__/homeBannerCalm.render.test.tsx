@@ -137,13 +137,13 @@ describe('HOME-BANNER-CALM-1 home notices', () => {
     expect(within(backupRow).getByText(rawBackup.headline)).toBeTruthy();
     expect(within(backupRow).queryByText(rawBackup.detail)).toBeNull();
 
-    fireEvent.click(within(backupRow).getByRole('button', { name: 'Save to Vault' }));
+    fireEvent.click(within(backupRow).getByRole('button', { name: 'Save a backup' }));
     expect(handlers.onSaveVaultBackup).toHaveBeenCalledTimes(1);
 
     fireEvent.click(within(backupRow).getByRole('button', { name: 'Open Backups' }));
     expect(handlers.onOpenImportExportHub).toHaveBeenCalledWith('backup');
 
-    fireEvent.click(within(backupRow).getByRole('button', { name: 'Snooze 24h' }));
+    fireEvent.click(within(backupRow).getByRole('button', { name: 'Remind me in 24 hours' }));
     expect(handlers.onSnoozeBackupReminder).toHaveBeenCalledWith(24);
   });
 

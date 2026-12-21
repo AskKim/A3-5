@@ -31,6 +31,7 @@ import {
 } from '../utils/canvasUtils';
 import { optimizeImageBlob } from './webImageOptimizer';
 import { OCR_ENGINE_PATHS } from './ocrEngineAssets';
+import { getEffectiveOnlineStatus, MANUAL_OFFLINE_OCR_MESSAGE } from './storageProtection';
 
 export type FeedTagOcrStatus =
   | 'detected'
@@ -166,6 +167,11 @@ export async function captureFeedTagWithPreCompressionOcr(
       rawText = nativeText;
       confidence = 85;
       engine = 'native-text-detector';
+    } else if (!getEffectiveOnlineStatus()) {
+      // Manual Offline Mode (or no network): the OCR engine is not cached on this device yet, so do
+      // not reach for it. The photo is still saved and the lot number can be entered by hand.
+      ocrErroredOffline = true;
+      warningMessage = MANUAL_OFFLINE_OCR_MESSAGE;
     } else {
       // 2. Fallback to lazy tesseract.js OCR on the pre-compressed high-contrast canvas
       try {

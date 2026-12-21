@@ -53,7 +53,7 @@ export type RepoGuardVerdict = { ok: true; reason: string } | { ok: false; messa
 const normalize = (value: string | undefined): string =>
   (value ?? '').trim().toLowerCase().replace(/^\/+|\/+$/g, '');
 
-const readEvent = (input: RepoGuardInput): { hasEvent: boolean; value: string } => {
+const readEvent = (input: RepoGuardInput): string => {
   const candidates = [
     input.eventName,
     input.event,
@@ -63,22 +63,28 @@ const readEvent = (input: RepoGuardInput): { hasEvent: boolean; value: string } 
     input.event_name,
   ];
   const index = candidates.findIndex((value) => value !== undefined);
-  if (index === -1) return { hasEvent: false, value: 'workflow_dispatch' };
-  return { hasEvent: true, value: candidates[index] ?? '' };
+  if (index === -1) return '';
+  return candidates[index] ?? '';
 };
 
 /** The whole decision, pure, so a test can hold both answers without a workflow run. */
 export function devPagesRepoVerdict(input: RepoGuardInput): RepoGuardVerdict {
   const repo = normalize(input.repository);
   const declared = normalize(input.declaredDevRepo);
-  const eventInfo = readEvent(input);
-  const event = normalize(eventInfo.value);
+  const event = normalize(readEvent(input));
 
   if (!repo) {
     return {
       ok: false,
       message:
         'github.repository is empty, so this run cannot prove which repository it is in. The dev Pages site publishes only from the dev repo.',
+    };
+  }
+  if (!event) {
+    return {
+      ok: false,
+      message:
+        "This run has no event name, so it cannot prove its trigger. The dev Pages site publishes only from a manual workflow_dispatch press or a workflow_call from the Merge Train, so a run with an unknown trigger is refused. Nothing was built or deployed.",
     };
   }
   if (repo === normalize(LIVE_REPO)) {
@@ -90,7 +96,7 @@ export function devPagesRepoVerdict(input: RepoGuardInput): RepoGuardVerdict {
     }
     return {
       ok: false,
-      message: `This is the live repository ${LIVE_REPO}. Its GitHub Pages site serves the release branch and is published by hand from there, so the dev workflow must never build or publish in it automatically. It is allowed only for a manual workflow_dispatch press; this run is '${eventInfo.value.trim() || '(none)'}', so it is refused. Nothing was built or deployed.`,
+      message: `This is the live repository ${LIVE_REPO}. Its GitHub Pages site serves the release branch and is published by hand from there, so the dev workflow must never build or publish in it automatically. It is allowed only for a manual workflow_dispatch press; this run is '${readEvent(input).trim() || '(none)'}', so it is refused. Nothing was built or deployed.`,
     };
   }
   const isDev = declared !== '' && declared === repo;
@@ -100,7 +106,7 @@ export function devPagesRepoVerdict(input: RepoGuardInput): RepoGuardVerdict {
     }
     return {
       ok: false,
-      message: `This dev repository (${input.repository.trim()}) publishes only through a manual workflow_dispatch press or a workflow_call from the Merge Train. This run is '${eventInfo.value.trim() || '(none)'}', so it is refused. Nothing was built or deployed.`,
+      message: `This dev repository (${input.repository.trim()}) publishes only through a manual workflow_dispatch press or a workflow_call from the Merge Train. This run is '${readEvent(input).trim() || '(none)'}', so it is refused. Nothing was built or deployed.`,
     };
   }
   if (!declared) {
@@ -125,12 +131,11 @@ export function devPagesRepoVerdict(input: RepoGuardInput): RepoGuardVerdict {
 function main(): void {
   const repository = process.env.GITHUB_REPOSITORY ?? '';
   const declaredDevRepo = process.env.DEV_PAGES_REPO ?? '';
-  const eventName = process.env.GITHUB_EVENT_NAME ?? process.env.EVENT_NAME ?? process.env.GITHUB_EVENT;
-  const verdict = devPagesRepoVerdict(
-    eventName === undefined
-      ? { repository, declaredDevRepo }
-      : { repository, declaredDevRepo, eventName }
-  );
+  const verdict = devPagesRepoVerdict({
+    repository,
+    declaredDevRepo,
+    eventName: process.env.GITHUB_EVENT_NAME ?? process.env.EVENT_NAME ?? process.env.GITHUB_EVENT,
+  });
   if (!verdict.ok) {
     console.error(`::error::${verdict.message}`);
     process.exit(1);

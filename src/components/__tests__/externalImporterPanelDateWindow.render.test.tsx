@@ -147,7 +147,7 @@ function renderPanel() {
       _preview: PlatformImportPreview,
       _optimizedPhotos: AnimalPhoto[],
       _conflictSelections: ConflictSelectionMap
-    ) => ({ platformName: 'Spreadsheet & JSON Pedigree Importer', animalCount: 1, weightCount: 0, recordCount: 0 })
+    ) => ({ platformName: 'Spreadsheet or backup file', animalCount: 1, weightCount: 0, recordCount: 0 })
   );
   return {
     ...render(

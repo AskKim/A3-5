@@ -1252,7 +1252,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         >
                           {vaultBannerLock.isSubmitting
                             ? "Saving..."
-                            : "Save to Vault"}
+                            : "Save a backup"}
                         </button>
                       )}
                       <button
@@ -1271,7 +1271,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         onClick={() => void store.snoozeBackupReminder(24)}
                         className={APP_ALERT_BUTTON}
                       >
-                        Snooze 24h
+                        Remind me in 24 hours
                       </button>
                     </div>
                   </div>

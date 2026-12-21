@@ -204,7 +204,7 @@ describe('ExternalImporterPanel', () => {
     expect(receiptText).toContain('Already in your herd: 0 matched existing animals.');
     expect(receiptText).toContain('New animal added: 1.');
     expect(receiptText).toContain('Left out: 0 rows — every row had an animal name or ear tag.');
-    fireEvent.click(screen.getByRole('button', { name: /Close Receipt/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Close receipt/i }));
     expect(screen.queryByRole('status', { name: /Import receipt/i })).toBeNull();
   });
 
@@ -311,7 +311,7 @@ describe('ExternalImporterPanel', () => {
     expect(text).toContain('Came in: 5 animal rows from a 6-row file.');
     expect(text).toContain('Left out: 1 row — no animal name or ear tag, so it was skipped.');
     expect(text).toContain(
-      'Refused: 1 row — not in the 6-row file total above (named in the preview warning).'
+      'Not imported: 1 row — not in the 6-row file total above (named in the preview warning).'
     );
   });
 
@@ -412,7 +412,7 @@ describe('ExternalImporterPanel', () => {
     expect(screen.getByRole('button', { name: /Merge 1 Animals/i })).toBeTruthy();
   });
 
-  it('counts the weights the preview carries under Weights & Care Logs, not a care-log zero', async () => {
+  it('counts the weights the preview carries under Weights and care, not a care-log zero', async () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
     const base = snapshot.animals[0];
     const weighted: Animal[] = [
@@ -438,8 +438,8 @@ describe('ExternalImporterPanel', () => {
     await waitForParseSettled(callsBefore, preview);
 
     // The card counted `preview.careLogs.length`, which a spreadsheet with weights leaves at 0, so a
-    // file bringing two weights read as `Weights & Care Logs 0`.
-    const card = screen.getByText('Weights & Care Logs').parentElement as HTMLElement;
+    // file bringing two weights read as `Weights and care 0`.
+    const card = screen.getByText('Weights and care').parentElement as HTMLElement;
     expect(within(card).getByText('2')).toBeTruthy();
     expect(within(card).getByText(/0 care logs/)).toBeTruthy();
   });

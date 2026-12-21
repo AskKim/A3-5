@@ -161,7 +161,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
       } else {
         const cascade =
           autoCascade && previewTasks.length > 0
-            ? ` and cascaded ${previewTasks.length} tasks`
+            ? ` and scheduled ${previewTasks.length} tasks`
             : '';
         actionNotice.showSuccess(`Logged ${damName} × ${sireName}${cascade}.`);
       }
@@ -198,10 +198,11 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               {speciesProfile.name} Breeding Record
             </h2>
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-              Select or quick-type a {speciesProfile.maleLabel} and {speciesProfile.femaleLabel} to{' '}
+              Pick a {speciesProfile.maleLabel} and a {speciesProfile.femaleLabel}, or type a new
+              name, to{' '}
               {geneticsOn
-                ? 'test Wright COI, coat color Punnett ratios, and auto-schedule workspace tasks.'
-                : 'log the pairing and auto-schedule workspace tasks.'}
+                ? 'check inbreeding, coat color chances, and schedule tasks.'
+                : 'log the pairing and schedule tasks.'}
             </p>
           </div>
           {archivedCount > 0 && (
@@ -270,7 +271,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                     className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1 min-h-[24px] px-1 -mx-1"
                   >
                     <UserPlus className="w-3 h-3" aria-hidden="true" />
-                    {usingQuickSire ? 'Pick from herd' : 'Or type new'}
+                    {usingQuickSire ? 'Pick from herd' : 'Or type a new name'}
                   </button>
                 )}
               </div>
@@ -339,7 +340,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                     className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1 min-h-[24px] px-1 -mx-1"
                   >
                     <UserPlus className="w-3 h-3" aria-hidden="true" />
-                    {usingQuickDam ? 'Pick from herd' : 'Or type new'}
+                    {usingQuickDam ? 'Pick from herd' : 'Or type a new name'}
                   </button>
                 )}
               </div>
@@ -428,11 +429,11 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                 {statusChoices.map((st) => (
                   <option key={st} value={st}>
                     {st === 'Bred'
-                      ? 'Bred Today / Confirmed Fall-Offs'
+                      ? 'Bred today / mating confirmed'
                       : st === 'Planned'
-                        ? 'Planned Pairing'
+                        ? 'Planned pairing'
                         : st === 'Palpated Positive'
-                          ? 'Palpated / Confirmed Pregnant'
+                          ? 'Pregnancy check / confirmed pregnant'
                           : formatBreedingStatusForSpecies(st, speciesProfile)}
                   </option>
                 ))}
@@ -491,7 +492,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
           <input
             type="text"
             aria-label="Breeding notes"
-            placeholder="Breeding notes (e.g. 2 fall-offs at 7:15 AM)"
+            placeholder="Breeding notes (e.g. 2 matings at 7:15 AM)"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
@@ -507,7 +508,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
             <span>
               {previewTasks.length > 0 ? (
                 <>
-                  <strong>Auto-cascade {previewTasks.length} Master Task List tasks</strong>
+                  <strong>Schedule {previewTasks.length} tasks</strong>
                   {bredDateIso !== '' && (
                     <>
                       {' '}
@@ -520,7 +521,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                 </>
               ) : (
                 <>
-                  <strong>Auto-cascade Master Task List tasks</strong>
+                  <strong>Schedule tasks</strong>
                   <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
                     {choreHint}
                   </span>

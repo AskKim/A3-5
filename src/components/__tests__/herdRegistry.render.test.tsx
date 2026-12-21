@@ -784,7 +784,7 @@ describe('HerdScreen registry list', () => {
 describe('HerdScreen animal page care log', () => {
   const weightLabel = () => screen.getByLabelText('Weight');
   const openLogForm = () =>
-    fireEvent.click(screen.getByRole('button', { name: /Log Weight \/ Care/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Log weight or care/ }));
 
   it('renders the animal page with its withdrawal banner, care history and weight trend', () => {
     renderHerd({ selectedAnimalId: 'a-doe' });
@@ -928,8 +928,8 @@ describe('HerdScreen animal page care log', () => {
     openLogForm();
 
     fireEvent.change(weightLabel(), { target: { value: '1800' } });
-    fireEvent.change(screen.getByLabelText('Short summary'), { target: { value: 'Week 8' } });
-    fireEvent.change(screen.getByLabelText('Optional notes'), { target: { value: 'steady' } });
+    fireEvent.change(screen.getByLabelText('Short note (optional)'), { target: { value: 'Week 8' } });
+    fireEvent.change(screen.getByLabelText('More details (optional)'), { target: { value: 'steady' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
 
     const saved = await waitForWrite<boolean>(harness.onAddCareLog);
@@ -1116,7 +1116,7 @@ describe('HerdScreen animal page care log', () => {
   it('cancels the form and deletes an existing care log', () => {
     const harness = renderHerd({ selectedAnimalId: 'a-doe' });
     openLogForm();
-    fireEvent.change(screen.getByLabelText('Short summary'), { target: { value: 'draft' } });
+    fireEvent.change(screen.getByLabelText('Short note (optional)'), { target: { value: 'draft' } });
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByLabelText('Entry date')).toBeNull();
 
@@ -1145,7 +1145,7 @@ describe('HerdScreen animal page care log', () => {
     cleanup();
 
     const attention = renderHerd({ selectedAnimalId: 'a-buck' });
-    expect(screen.getByText(/marked Needs Attention/)).toBeTruthy();
+    expect(screen.getByText(/marked for review/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Mark Attention Resolved/ }));
     await waitForWrite<string | null>(attention.onSaveAnimal);
     // The editor's `undefined` second argument is the adapter's, moved verbatim from `App.tsx`.

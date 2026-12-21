@@ -339,7 +339,7 @@ describe('HomeSpeciesScreen — card ordering', () => {
     fireEvent.dragLeave(sheepCard);
     fireEvent.dragEnd(rabbitCard);
     expect(cardFor('Sheep')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Your Livestock (3)' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Species (3)' })).toBeTruthy();
   });
 
   it('moves a card up, down and to the top from its own controls', () => {
@@ -389,7 +389,7 @@ describe('HomeSpeciesScreen — agenda', () => {
     const { handlers } = renderHome();
     fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
 
-    fireEvent.click(screen.getByRole('button', { name: /Export Agenda \.ICS/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Export calendar \(\.ICS\)/ }));
     expect(handlers.onExportTasksToCalendar).toHaveBeenLastCalledWith(
       expect.any(Array),
       'workspace-all-species-next-7d-agenda'
@@ -398,7 +398,7 @@ describe('HomeSpeciesScreen — agenda', () => {
     fireEvent.change(screen.getByLabelText('Filter agenda by added species'), {
       target: { value: 'Sheep' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Export Agenda \.ICS/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Export calendar \(\.ICS\)/ }));
     expect(handlers.onExportTasksToCalendar).toHaveBeenLastCalledWith(
       [expect.objectContaining({ id: 't-sheep' })],
       'Sheep-next-7d-agenda'
@@ -410,7 +410,7 @@ describe('HomeSpeciesScreen — agenda', () => {
     renderHome();
     fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
 
-    expect(screen.queryByRole('button', { name: /Export Agenda \.ICS/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Export calendar \(\.ICS\)/ })).toBeNull();
     // The agenda itself is task data, not the export module, so it stays readable.
     expect(screen.getByRole('button', { name: 'Complete task Feed the herd' })).toBeTruthy();
   });
@@ -420,9 +420,9 @@ describe('HomeSpeciesScreen — agenda', () => {
     renderHome();
 
     expect(screen.queryByText(/Week Ahead/)).toBeNull();
-    expect(screen.queryByRole('button', { name: /Export Agenda \.ICS/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Export calendar \(\.ICS\)/ })).toBeNull();
     expect(screen.queryByText(/overdue ·|today ·|upcoming/)).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Your Livestock (3)' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Species (3)' })).toBeTruthy();
   });
 
   it('completes a chore from the agenda and opens the species it belongs to', () => {
@@ -593,7 +593,7 @@ describe('HomeSpeciesScreen — card alerts', () => {
     expect(screen.queryByText('Open Tasks')).toBeNull();
     expect(within(cardFor('Rabbit')).queryByText(/Due \/ Overdue Task/)).toBeNull();
     // The chores are still records; home just stops advertising a screen that is switched off.
-    expect(screen.getByRole('heading', { name: 'Your Livestock (3)' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Species (3)' })).toBeTruthy();
   });
 
   it('honours a legacy array of cleared task ids and a cleared group signature', () => {
@@ -643,7 +643,7 @@ describe('HomeSpeciesScreen — empty workspace and calls to action', () => {
         careLogs: [],
       }),
     });
-    expect(screen.getByRole('heading', { name: 'Your Livestock (0)' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Species (0)' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Week Ahead/ })).toBeNull();
     expect(screen.queryByText(/Due \/ Overdue Task/)).toBeNull();
     expect(
@@ -661,7 +661,7 @@ describe('HomeSpeciesScreen — empty workspace and calls to action', () => {
     const { handlers } = renderHome();
     fireEvent.click(screen.getByRole('button', { name: /Add Species \(Configure Livestock/ }));
     expect(handlers.onNavigateToAddSpecies).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole('button', { name: /Open Import\/Export/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Open Import \/ Export/ }));
     expect(handlers.onOpenImportExportHub).toHaveBeenCalledWith('all');
   });
 });
@@ -701,7 +701,7 @@ describe('HomeSpeciesScreen — All Species header order (ALLSPECIES-HEADER-ORDE
       const root = titleSection.parentElement as HTMLElement;
       const notices = screen.getByRole('region', { name: 'Home notices' });
       const livestock = screen
-        .getByRole('heading', { name: 'Your Livestock (1)' })
+        .getByRole('heading', { name: 'Species (1)' })
         .closest('section') as HTMLElement;
       const card = cardFor('Rabbit');
       const addSpecies = screen.getByRole('button', {
@@ -742,7 +742,7 @@ describe('HomeSpeciesScreen — All Species header order (ALLSPECIES-HEADER-ORDE
     const root = titleSection.parentElement as HTMLElement;
     const notices = screen.getByRole('region', { name: 'Home notices' });
     const emptyLivestock = screen
-      .getByRole('heading', { name: 'Your Livestock (0)' })
+      .getByRole('heading', { name: 'Species (0)' })
       .closest('section') as HTMLElement;
     const addSpecies = screen.getByRole('button', {
       name: /Add Species \(Configure Livestock/,
@@ -753,7 +753,7 @@ describe('HomeSpeciesScreen — All Species header order (ALLSPECIES-HEADER-ORDE
     expect(order.indexOf(notices)).toBeLessThan(order.indexOf(emptyLivestock));
     expect(
       screen
-        .getByRole('heading', { name: 'Your Livestock (0)' })
+        .getByRole('heading', { name: 'Species (0)' })
         .compareDocumentPosition(addSpecies) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
   });
