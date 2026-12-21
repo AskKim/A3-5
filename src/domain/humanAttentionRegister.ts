@@ -999,14 +999,32 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         id: 'account-sign-in-redirect-uris',
         title: 'Register every sign-in redirect URI in the Google OAuth client, in one sitting',
         summary:
-          'Google only accepts a redirect URI that is registered on the client. Two are needed and neither is registered yet: the Windows shell returns to a loopback address, and the Android wrapper returns through Chrome Custom Tabs. Both are collected here so they can be done together rather than one at a time.',
+          'Google only accepts a redirect URI that is registered on the client. Two exact URIs are needed and neither is registered yet: `http://127.0.0.1:45871/oauth/callback` for the Windows shell and `org.askkim.wrapper.oauth:/oauth2redirect` for the Android wrapper. Both app-side handlers have landed.',
         action:
-          'In the Google Cloud console, open the OAuth client the app already uses. Add `http://127.0.0.1` with the port the Windows shell picks. Add the Android redirect URI once the wrapper handler lands, which is the address `android-wrapper/` returns to after Custom Tabs. Do not create a second client and do not paste a client secret anywhere.',
+          'In the Google Cloud console, open the OAuth client the app already uses. Add both exact redirect URIs: `http://127.0.0.1:45871/oauth/callback` and `org.askkim.wrapper.oauth:/oauth2redirect`. Do not create a second client and do not paste a client secret anywhere.',
         doneWhen:
           'A sign-in started from the Windows shell and a sign-in started from the Android app both return to the app, and the calendar or cloud folder connects on each.',
         tier: 'hard',
-        note: 'Held by the Phase 1 row in `AskKim/staging/plans/workorder-windows-installer.yaml`. The Android half also needs the wrapper handler, which is a stub today: `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt`, `onOAuthRedirectIntent`.',
-        evidence: [{ path: 'src/utils/googleCalendarClient.ts', contains: 'redirect_uri' }],
+        note: 'Both app-side handlers have landed: `desktop-wrapper/src-tauri/src/oauth_loopback.rs` and `ExternalNavigationBridge.onOAuthRedirectIntent` in `android-wrapper/`, with keeper sentences and tests. Only the Google console registration and the two-device proof remain.',
+        evidence: [
+          {
+            path: 'desktop-wrapper/README.md',
+            contains: 'http://127.0.0.1:45871/oauth/callback',
+          },
+          {
+            path: 'android-wrapper/README.md',
+            contains: 'org.askkim.wrapper.oauth:/oauth2redirect',
+          },
+          { path: 'src/utils/googleCalendarClient.ts', contains: 'redirect_uri' },
+          {
+            path: 'src/domain/__tests__/windowsShellSignInLoopback.test.ts',
+            contains: 'http://127.0.0.1:45871/oauth/callback',
+          },
+          {
+            path: 'src/storage/__tests__/cloudAppFolderSync.test.ts',
+            contains: 'org.askkim.wrapper.oauth:/oauth2redirect',
+          },
+        ],
       },
       {
         id: 'account-calendar-oauth-client-id',
@@ -1125,35 +1143,53 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
       },
       {
         id: 'device-apk-upgrade',
-        title: 'Install the APK over the previous version',
+        title: 'Install the newest APK on the Galaxy A16 over the previous version',
         summary:
-          'An upgrade that conflicts or wipes local data is worse than a missing feature, and only an installed build can show it.',
+          'An upgrade that conflicts or wipes local data is worse than a missing feature, and only an installed build can show it. Admin → Installer builds shows the newest successful Android APK on `main` and says plainly whether it is fresh or stale.',
         action:
-          'Install the new APK over the old one, force-close it, reopen it, and check that local data persists and that external and mail links leave the app cleanly.',
+          'On the Galaxy A16, open Admin → Installer builds, download the newest APK whose row says Fresh, install it over the old one, force-close it, reopen it, and check that local data persists and that external and mail links leave the app cleanly.',
         doneWhen: 'The install succeeds over the old version and every record is still there.',
         tier: 'soft',
-        evidence: [{ path: 'prompts/preflight/uni/human-review-needed.md', contains: 'Install And Smoke-Test' }],
+        evidence: [
+          { path: 'prompts/preflight/uni/human-review-needed.md', contains: 'Install And Smoke-Test' },
+          {
+            path: 'src/components/AdminInstallerBuildsPage.tsx',
+            contains: 'The newest successful Android APK and Windows installer builds on',
+          },
+          {
+            path: 'src/components/__tests__/adminInstallerBuildsPage.render.test.tsx',
+            contains: 'shows both fresh builds with run commit, build date, artifacts, expiry and live links',
+          },
+        ],
       },
       {
         id: 'device-windows-exe-run',
-        title: 'Run the Windows EXE on a real Windows machine',
+        title: 'Finish the real Windows checks on the Windows shell',
         summary:
-          'The Windows shell builds and its Linux checks pass, but no run of the built installer or portable EXE on a real Windows machine is recorded on current main. A Windows machine and Kim’s word are both still missing, and no agent here has one.',
+          'Kim reported the real Windows 11 Phase 1 shell testing is done. The Phase 2 extras (start minimized, Jump List, `.json` file associations, drag-and-drop import, local backups, Open Backups/Logs Folder) are built on Linux and have only static and pure-std Rust checks; they still need one real Windows run.',
         action:
-          'On a Windows 11 machine, install the newer NSIS `.exe` or open the portable zip built from current main. Open the app, save a record, close it late and early, turn the network off during a save, restart, and check that the records and the last record are still there. Then work through the real-Windows checklist in `desktop-wrapper/UPDATER_RELEASE.md` for the updater and record the result.',
+          'On Windows 11, install the NSIS `.exe` or open the portable zip built from current main. Check start minimized, both Jump List tasks, opening a `.json` file, drag-and-drop import, a scheduled and an on-exit backup, Open Backups/Logs Folder, and one A4 print preview. Then work through the real-Windows updater checklist in `desktop-wrapper/UPDATER_RELEASE.md` and record each result.',
         doneWhen:
-          'Kim reports the Windows EXE opened, the save and reopen checks passed, and the Linux/Windows runtime proof is recorded.',
+          'Kim reports the Phase 2 Windows checks and the updater checklist passed, and the results are recorded in the state page.',
         tier: 'soft',
         note:
-          'The Windows state and findings pages moved to `AskKim/buffy`; the open checklist stays in `desktop-wrapper/README.md` and `desktop-wrapper/UPDATER_RELEASE.md`.',
+          'The Phase 2 state page is `docs/agent/state/windows-shell-phase2-2026-12-21.md`; the open checklists stay in `desktop-wrapper/README.md` and `desktop-wrapper/UPDATER_RELEASE.md`.',
         evidence: [
+          {
+            path: 'docs/agent/state/windows-shell-phase2-2026-12-21.md',
+            contains: 'The owner reported the real Windows 11 Phase 1 testing is done',
+          },
+          {
+            path: 'docs/agent/state/windows-shell-phase2-2026-12-21.md',
+            contains: 'The real Windows checks for these extras still need a',
+          },
           {
             path: 'desktop-wrapper/README.md',
             contains: 'still open and must be recorded on a real Windows machine',
           },
           {
-            path: 'docs/agent/team/wire/chats.md',
-            contains: 'this is not a Windows runtime proof',
+            path: 'desktop-wrapper/UPDATER_RELEASE.md',
+            contains: 'Kim has done real Windows runs of the shell, and more are coming',
           },
         ],
       },
