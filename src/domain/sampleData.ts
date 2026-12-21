@@ -456,6 +456,140 @@ interface SpeciesSeedBundle {
   woolHarvests: WoolHarvest[];
 }
 
+interface SampleAnimalParams {
+  id: string;
+  idx: string;
+  name: string;
+  sex: 'Male' | 'Female';
+  status: 'Active' | 'Junior' | 'Retired';
+  archived?: boolean;
+  daysOld: number;
+  weightGrams: number;
+  variety: string;
+  genoRaw?: string;
+  breed?: string;
+  sireId?: string;
+  damId?: string;
+  cage: string;
+  legs: number;
+  regSuffix: string;
+  notes: string;
+}
+
+interface SampleAncestorParams {
+  rootId: string;
+  branchKey: string;
+  branchCode: string;
+  depth: number;
+}
+
+interface SampleAncestorDeps {
+  animals: Animal[];
+  animalById: Map<string, Animal>;
+  makeAnimal: (params: SampleAnimalParams) => Animal;
+  today: string;
+  generationDays: number;
+  slug: string;
+  spec: SeedFamilySpec;
+  herdPrefixes: string[];
+  maleAncestorNames: string[];
+  femaleAncestorNames: string[];
+  rabbitAncestorGeno: string;
+}
+
+function attachSampleAncestors(deps: SampleAncestorDeps, params: SampleAncestorParams): void {
+  const {
+    animalById,
+    animals,
+    makeAnimal,
+    today,
+    generationDays,
+    slug,
+    spec,
+    herdPrefixes,
+    maleAncestorNames,
+    femaleAncestorNames,
+    rabbitAncestorGeno,
+  } = deps;
+  const root = animalById.get(params.rootId);
+  if (!root || params.depth <= 0) return;
+
+  // The root's own age, read back from its birth date, then one `generationDays` per level: an
+  // ancestor can never be younger than its descendant plus a viable generation.
+  const rootBirthDaysAgo = Math.round(
+    (Date.parse(today) - Date.parse(root.birthDateIso)) / 86400000
+  );
+
+  let currentLevelIds: string[] = [root.id];
+
+  for (let level = 1; level <= params.depth; level++) {
+    const nextLevelIds: string[] = [];
+    const levelDaysOld = rootBirthDaysAgo + level * generationDays;
+    const ancNotes = `Archived pedigree ancestor (Gen +${level} from ${root.name}).`;
+
+    for (let i = 0; i < currentLevelIds.length; i++) {
+      const child = animalById.get(currentLevelIds[i])!;
+      const sireIdx = i * 2;
+      const damIdx = i * 2 + 1;
+
+      const ancSireId = seedId(slug, `anc-${params.branchKey}-l${level}-${sireIdx}`);
+      const ancDamId = seedId(slug, `anc-${params.branchKey}-l${level}-${damIdx}`);
+      const sireReg = `${params.branchCode}${level}${String(sireIdx + 1).padStart(2, '0')}`;
+      const damReg = `${params.branchCode}${level}${String(damIdx + 1).padStart(2, '0')}`;
+
+      const sirePrefix = herdPrefixes[(level * 3 + sireIdx) % herdPrefixes.length];
+      const sireGiven = maleAncestorNames[(level * 5 + sireIdx) % maleAncestorNames.length];
+      const damPrefix = herdPrefixes[(level * 3 + damIdx + 2) % herdPrefixes.length];
+      const damGiven = femaleAncestorNames[(level * 5 + damIdx) % femaleAncestorNames.length];
+
+      const ancSire = makeAnimal({
+        id: ancSireId,
+        idx: sireReg,
+        name: `${sirePrefix} ${sireGiven} ${params.branchCode}${level}-${sireIdx + 1}`,
+        sex: 'Male',
+        status: 'Retired',
+        archived: true,
+        daysOld: levelDaysOld,
+        weightGrams: spec.avgAdultGrams,
+        variety: sireIdx % 4 === 0 ? spec.varietyB : spec.varietyA,
+        genoRaw: rabbitAncestorGeno,
+        cage: '',
+        legs: level <= 2 && sireIdx === 0 ? 1 : 0,
+        regSuffix: level <= 3 ? sireReg : '',
+        notes: ancNotes,
+      });
+
+      const ancDam = makeAnimal({
+        id: ancDamId,
+        idx: damReg,
+        name: `${damPrefix} ${damGiven} ${params.branchCode}${level}-${damIdx + 1}`,
+        sex: 'Female',
+        status: 'Retired',
+        archived: true,
+        daysOld: levelDaysOld - 15,
+        weightGrams: Math.round(spec.avgAdultGrams * 1.02),
+        variety: damIdx % 4 === 1 ? spec.varietyA : spec.varietyB,
+        genoRaw: rabbitAncestorGeno,
+        cage: '',
+        legs: level === 1 ? 1 : 0,
+        regSuffix: level <= 3 ? damReg : '',
+        notes: ancNotes,
+      });
+
+      child.sireId = ancSireId;
+      child.damId = ancDamId;
+
+      animals.push(ancSire, ancDam);
+      animalById.set(ancSireId, ancSire);
+      animalById.set(ancDamId, ancDam);
+
+      nextLevelIds.push(ancSireId, ancDamId);
+    }
+
+    currentLevelIds = nextLevelIds;
+  }
+}
+
 /**
  * Builds a complete 3-generation sample herd, cages, active breeding, cascaded Master Task List
  * chores, weight/show care logs, and upcoming show for any predefined or custom species.
@@ -552,25 +686,7 @@ export function buildSampleDataForSpecies(
   const jrFemaleId = seedId(slug, 'jr-female');
   const jrMaleId = seedId(slug, 'jr-male');
 
-  const makeAnimal = (params: {
-    id: string;
-    idx: string;
-    name: string;
-    sex: 'Male' | 'Female';
-    status: 'Active' | 'Junior' | 'Retired';
-    archived?: boolean;
-    daysOld: number;
-    weightGrams: number;
-    variety: string;
-    genoRaw?: string;
-    breed?: string;
-    sireId?: string;
-    damId?: string;
-    cage: string;
-    legs: number;
-    regSuffix: string;
-    notes: string;
-  }): Animal => {
+  const makeAnimal = (params: SampleAnimalParams): Animal => {
     const genoRaw = params.genoRaw || '';
     return {
       id: params.id,
@@ -804,94 +920,26 @@ export function buildSampleDataForSpecies(
   const animalById = new Map(animals.map((a) => [a.id, a]));
   const rabbitAncestorGeno = spec.genoPgs ? 'Aa Bb CC Dd ee ww' : '';
 
-  const attachAncestors = (params: {
-    rootId: string;
-    branchKey: string;
-    branchCode: string;
-    depth: number;
-  }) => {
-    const root = animalById.get(params.rootId);
-    if (!root || params.depth <= 0) return;
-
-    // The root's own age, read back from its birth date, then one `generationDays` per level: an
-    // ancestor can never be younger than its descendant plus a viable generation.
-    const rootBirthDaysAgo = Math.round(
-      (Date.parse(today) - Date.parse(root.birthDateIso)) / 86400000
-    );
-
-    let currentLevelIds: string[] = [root.id];
-
-    for (let level = 1; level <= params.depth; level++) {
-      const nextLevelIds: string[] = [];
-      const levelDaysOld = rootBirthDaysAgo + level * generationDays;
-
-      for (let i = 0; i < currentLevelIds.length; i++) {
-        const child = animalById.get(currentLevelIds[i])!;
-        const sireIdx = i * 2;
-        const damIdx = i * 2 + 1;
-
-        const ancSireId = seedId(slug, `anc-${params.branchKey}-l${level}-${sireIdx}`);
-        const ancDamId = seedId(slug, `anc-${params.branchKey}-l${level}-${damIdx}`);
-
-        const sirePrefix = herdPrefixes[(level * 3 + sireIdx) % herdPrefixes.length];
-        const sireGiven = maleAncestorNames[(level * 5 + sireIdx) % maleAncestorNames.length];
-        const damPrefix = herdPrefixes[(level * 3 + damIdx + 2) % herdPrefixes.length];
-        const damGiven = femaleAncestorNames[(level * 5 + damIdx) % femaleAncestorNames.length];
-
-        const ancSire = makeAnimal({
-          id: ancSireId,
-          idx: `${params.branchCode}${level}${String(sireIdx + 1).padStart(2, '0')}`,
-          name: `${sirePrefix} ${sireGiven} ${params.branchCode}${level}-${sireIdx + 1}`,
-          sex: 'Male',
-          status: 'Retired',
-          archived: true,
-          daysOld: levelDaysOld,
-          weightGrams: spec.avgAdultGrams,
-          variety: sireIdx % 4 === 0 ? spec.varietyB : spec.varietyA,
-          genoRaw: rabbitAncestorGeno,
-          cage: '',
-          legs: level <= 2 && sireIdx === 0 ? 1 : 0,
-          regSuffix: level <= 3 ? `${params.branchCode}${level}${String(sireIdx + 1).padStart(2, '0')}` : '',
-          notes: `Archived pedigree ancestor (Gen +${level} from ${root.name}).`,
-        });
-
-        const ancDam = makeAnimal({
-          id: ancDamId,
-          idx: `${params.branchCode}${level}${String(damIdx + 1).padStart(2, '0')}`,
-          name: `${damPrefix} ${damGiven} ${params.branchCode}${level}-${damIdx + 1}`,
-          sex: 'Female',
-          status: 'Retired',
-          archived: true,
-          daysOld: levelDaysOld - 15,
-          weightGrams: Math.round(spec.avgAdultGrams * 1.02),
-          variety: damIdx % 4 === 1 ? spec.varietyA : spec.varietyB,
-          genoRaw: rabbitAncestorGeno,
-          cage: '',
-          legs: level === 1 ? 1 : 0,
-          regSuffix: level <= 3 ? `${params.branchCode}${level}${String(damIdx + 1).padStart(2, '0')}` : '',
-          notes: `Archived pedigree ancestor (Gen +${level} from ${root.name}).`,
-        });
-
-        child.sireId = ancSireId;
-        child.damId = ancDamId;
-
-        animals.push(ancSire, ancDam);
-        animalById.set(ancSireId, ancSire);
-        animalById.set(ancDamId, ancDam);
-
-        nextLevelIds.push(ancSireId, ancDamId);
-      }
-
-      currentLevelIds = nextLevelIds;
-    }
+  const ancestorDeps: SampleAncestorDeps = {
+    animals,
+    animalById,
+    makeAnimal,
+    today,
+    generationDays,
+    slug,
+    spec,
+    herdPrefixes,
+    maleAncestorNames,
+    femaleAncestorNames,
+    rabbitAncestorGeno,
   };
 
-  attachAncestors({ rootId: pgsId, branchKey: 'pgs', branchCode: 'P', depth: 5 });
-  attachAncestors({ rootId: pgdId, branchKey: 'pgd', branchCode: 'Q', depth: 5 });
+  attachSampleAncestors(ancestorDeps, { rootId: pgsId, branchKey: 'pgs', branchCode: 'P', depth: 5 });
+  attachSampleAncestors(ancestorDeps, { rootId: pgdId, branchKey: 'pgd', branchCode: 'Q', depth: 5 });
   if (!spec.shareGrandsireForLinebreeding) {
-    attachAncestors({ rootId: mgsId, branchKey: 'mgs', branchCode: 'M', depth: 4 });
+    attachSampleAncestors(ancestorDeps, { rootId: mgsId, branchKey: 'mgs', branchCode: 'M', depth: 4 });
   }
-  attachAncestors({ rootId: mgdId, branchKey: 'mgd', branchCode: 'N', depth: 4 });
+  attachSampleAncestors(ancestorDeps, { rootId: mgdId, branchKey: 'mgd', branchCode: 'N', depth: 4 });
 
   // Second breed line, crossbred pair and a linebred pair. Together they give the sample herd
   // three breed groups, one animal whose pedigree repeats the same ancestors, and one animal bred
@@ -942,13 +990,13 @@ export function buildSampleDataForSpecies(
   animalById.set(altFoundationSireId, animals[animals.length - 2]);
   animalById.set(altFoundationDamId, animals[animals.length - 1]);
 
-  attachAncestors({
+  attachSampleAncestors(ancestorDeps, {
     rootId: altFoundationSireId,
     branchKey: 'alt-sire',
     branchCode: 'S',
     depth: 5,
   });
-  attachAncestors({
+  attachSampleAncestors(ancestorDeps, {
     rootId: altFoundationDamId,
     branchKey: 'alt-dam',
     branchCode: 'T',

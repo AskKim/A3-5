@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 22:36 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: W1 P5 (workorder-w1-store-split): split buildSampleDataForSpecies 1,051 -> 965 lines by moving attachAncestors to module-level attachSampleAncestors with SampleAnimalParams/SampleAncestorParams/SampleAncestorDeps and shared note and id/registration suffix strings; no behaviour change. tsc 0; sampleData* + storeReplayGate 6 files / 27 tests pass; verify:bundle-budget PASS both directions (dev preview build, base `/A3-5/`: 134 entries / 4958 KiB of 4961; keeper build, base `/`: 127 entries / 4607 KiB of 4639); verify:gates PASS after npm run knowledge:write; no ceiling, budget, gate or boot lock moved. State page docs/agent/state/w1-store-split-replay-gate-2026-12-21.md updated; AskKim/staging plan updated (P5 DONE, P6 next).
+- Ref: P5 queued for the Merge Train; next row is P6 (LitterOutcomeModal).
+- Do not repeat: Nothing; verify:fast's one red file backupExportSurfaces.render.test.tsx fails on clean origin/main too (fe01e4f37), not this slice.
+- Chat: freebuff/34633767ad918e1ce28feee4
+
 ### 2026-12-20 22:22 CST — chats (chat: freebuff/c2d20ad6acec7a638c32a876)
 
 - Did: Corrected the P4 landing merge hash in docs/agent/state/w1-store-split-replay-gate-2026-12-21.md line 12 from db65e4166 to e0c696f0008b7ac4c8cd2a35d78898988b82d26e (queue queue-1797819958403-1176d0ce1, source commit 3fb4295c0); all other page claims unchanged; Last-Edited Timestamp 2026-12-21.
