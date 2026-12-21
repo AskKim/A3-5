@@ -16,7 +16,7 @@ import {
   isSampleSpeciesMemo,
   isSampleTestingId,
   nowEpochMs,
-  PREDEFINED_SPECIES_PRESETS,
+  PREDEFINED_SPECIES_LOWER,
 } from './models';
 
 
@@ -105,10 +105,6 @@ export interface BackupStatusEvaluation {
   lastExportRelative: string;
   latestChangeLabel: string;
 }
-
-const PREDEFINED_SPECIES_LOWER = new Set(
-  PREDEFINED_SPECIES_PRESETS.map((p) => p.name.trim().toLowerCase())
-);
 
 /**
  * Formats an ISO-8601 timestamp into a clean human-readable local date & time string.

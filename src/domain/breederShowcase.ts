@@ -31,6 +31,7 @@ import {
   sanitizeSafeExternalHttpUrl,
   sanitizeSafeRasterImageDataUrl,
   sanitizeSingleLineText,
+  slugifySegment as sanitizeShowcaseFileSlug,
 } from './inputSanitization';
 import {
   Animal,
@@ -110,23 +111,14 @@ interface BreederShowcaseResult {
   hasPhotosEmbedded: boolean;
 }
 
-function sanitizeShowcaseFileSlug(raw: string | undefined, fallback: string): string {
-  const cleaned = (raw || '')
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return cleaned || fallback;
-}
-
 export function buildBreederShowcaseFileName(
   workspaceName: string | undefined,
   speciesName?: string,
   dateIso: string = todayDateIso()
 ): string {
-  const workspaceSlug = sanitizeShowcaseFileSlug(workspaceName, 'breeder');
+  const workspaceSlug = sanitizeShowcaseFileSlug(workspaceName ?? '', 'breeder');
   const spSlug = speciesName?.trim()
-    ? `-${sanitizeShowcaseFileSlug(speciesName, 'stock')}`
+    ? `-${sanitizeShowcaseFileSlug(speciesName ?? '', 'stock')}`
     : '';
   const dateSlug = /^\d{4}-\d{2}-\d{2}$/.test(dateIso) ? dateIso : todayDateIso();
   return `${workspaceSlug}${spSlug}-for-sale-showcase-${dateSlug}.html`;
