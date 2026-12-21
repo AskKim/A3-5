@@ -50,6 +50,7 @@ import {
   downloadTextFile,
 } from '../../utils/webFileActions';
 import type { Dispatch, SetStateAction } from 'react';
+import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import type { HeavyZipExportGate, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
 import type { DeviceCapabilityTierNumber } from '../../engine/primitives/deviceCapabilityProfile';
 
@@ -57,7 +58,7 @@ export interface useHubBackupActionsParams {
   activeDeviceTier: DeviceCapabilityTierNumber;
   activeTierPolicy: TierStoragePolicy;
   allPhotos: AnimalPhoto[];
-  archiveExportLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => Promise<T> | T) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  archiveExportLock: ReturnType<typeof useAsyncSubmitLock>;
   backupExportPassphrase: string;
   encryptBackupExport: boolean;
   /** True when the keeper chose to leave sample animals (and their children) out of backups. */
@@ -71,7 +72,7 @@ export interface useHubBackupActionsParams {
   ) => Promise<{ bundles: UnpackedColdStoreBundle[]; unreadableCount: number }>;
   pendingRestoreInspection: { inspection: PreRestoreArchiveInspection; mode: "merge" | "replace"; jsonText?: string | undefined; archiveBytes?: Uint8Array<ArrayBufferLike> | undefined; sqliteBytes?: Uint8Array<ArrayBufferLike> | undefined; } | null;
   pendingRestorePassphrasePrompt: { fileName: string; sourceFormat: "json" | "zip"; mode: "merge" | "replace"; envelope: EncryptedPayloadEnvelope; passphrase: string; error: string | null; } | null;
-  restoreCommitLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => Promise<T> | T) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  restoreCommitLock: ReturnType<typeof useAsyncSubmitLock>;
   setBackupError: Dispatch<SetStateAction<string | null>>;
   setBackupFeedback: Dispatch<SetStateAction<string | null>>;
   setImportError: Dispatch<SetStateAction<string | null>>;
@@ -87,7 +88,7 @@ export interface useHubBackupActionsParams {
   setPendingRestorePassphrasePrompt: Dispatch<SetStateAction<{ fileName: string; sourceFormat: "json" | "zip"; mode: "merge" | "replace"; envelope: EncryptedPayloadEnvelope; passphrase: string; error: string | null; } | null>>;
   setRestoreInspectBusy: Dispatch<SetStateAction<boolean>>;
   setZipExportBusy: Dispatch<SetStateAction<"complete" | "json" | "json-light" | "photos" | "csv" | null>>;
-  sqliteExportLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => Promise<T> | T) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  sqliteExportLock: ReturnType<typeof useAsyncSubmitLock>;
   onHydrateSnapshotForExport?: ( targetSnapshot?: WorkspaceSnapshot, filterSpecies?: string ) => Promise<WorkspaceSnapshot>;
   onInspectSqliteRestoreBytes?: ( bytes: Uint8Array, fileName?: string ) => Promise<PreRestoreArchiveInspection>;
   /** Resolves with the import summary lines, when the import produced them. */

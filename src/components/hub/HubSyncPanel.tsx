@@ -9,7 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
-import type { useAsyncKeyedLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import { Eye, EyeOff, FolderSync, KeyRound, Loader2, Share2, Upload } from 'lucide-react';
 
 import type { SyncConflictEntry, SyncOperation } from '../../domain/syncOutbox';
@@ -36,13 +36,13 @@ export interface HubSyncPanelProps {
   conflictRowLock: ReturnType<typeof useAsyncKeyedLock>;
   cryptoSupported: boolean;
   deltaImportRef: RefObject<HTMLInputElement | null>;
-  deltaShareLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
-  deltaUploadLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  deltaShareLock: ReturnType<typeof useAsyncSubmitLock>;
+  deltaUploadLock: ReturnType<typeof useAsyncSubmitLock>;
   dirPickerSupported: boolean;
   dismissSyncConflict: (conflictId: string) => Promise<void>;
   encryptOutgoingSync: boolean;
   folderSyncBusy: boolean;
-  folderSyncLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  folderSyncLock: ReturnType<typeof useAsyncSubmitLock>;
   handleDeltaFilesUpload: (files: FileList | null) => Promise<void>;
   handleDirectorySync: () => Promise<void>;
   nativeShareSupported: boolean;

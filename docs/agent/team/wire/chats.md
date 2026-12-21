@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 21:07 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R6 group 5 fixed in 427c65444: replaced 20 inline submit-lock prop shapes with ReturnType<typeof useAsyncSubmitLock> in src/components/herd/AnimalProfileView.tsx, src/components/hub/HubImportsPanel.tsx, src/components/hub/HubBackupPanel.tsx, src/components/hub/useHubBackupActions.ts, src/components/hub/useHubImportActions.ts, src/components/hub/HubSyncPanel.tsx, src/components/judge/JudgeAssignmentModal.tsx, src/components/judge/JudgeClubModal.tsx, src/components/judge/JudgeExpenseModal.tsx, src/components/economics/ProjectsTab.tsx and src/components/economics/EconomicsModals.tsx; docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md row 5 and count updated to 18 open; docs/README.md count updated to match.
+- Ref: Type-only R6 group 5 cleanup; all 20 shapes matched, no file left alone, bundle unchanged.
+- Do not repeat: Nothing.
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-20 20:54 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Corrected R6 open duplicate-group count to 19 in docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md count table and section 1 header, naming rows 3 (73c56235c) and 12 (0f8c05d35) fixed; updated the matching count in docs/README.md. Rows counted from the 21-row table: 2 fixed, 19 open (row 2 part fixed still open).

@@ -10,7 +10,7 @@
  * handler, lock and piece of state; this module renders the same element tree in the same order, and
  * keeps the same guards, thresholds and formatting.
  */
-import type { useAsyncKeyedLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import React, { Suspense, useState } from 'react';
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
 import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Maximize2, Plus, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
@@ -90,7 +90,7 @@ export interface AnimalProfileViewProps {
   allAnimals: Animal[];
   alleleInference: ReturnType<typeof inferHiddenAlleles> | null;
   appBaseUrl: string;
-  careLogSubmitLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  careLogSubmitLock: ReturnType<typeof useAsyncSubmitLock>;
   effectiveWeightUnit: WeightUnit;
   idLabels: { fieldLabel: string; shortLabel: string; placeholder: string; };
   includeThermalCageCardQr: boolean;

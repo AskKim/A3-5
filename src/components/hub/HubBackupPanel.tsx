@@ -23,6 +23,7 @@ import { RollingBackupMeta } from '../../app/ports/storageProtection';
 import { UnifiedBackupVaultPanel } from '../UnifiedBackupVaultPanel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
+import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import type { DeviceCapabilityTierNumber, HeavyZipExportGate } from '../../engine/primitives/deviceCapabilityProfile';
 
 const HUB_CLASS_1 =
@@ -39,7 +40,7 @@ const HUB_CLASS_5 =
 export interface HubBackupPanelProps {
   activeDeviceTier: DeviceCapabilityTierNumber;
   allPhotos: AnimalPhoto[];
-  archiveExportLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  archiveExportLock: ReturnType<typeof useAsyncSubmitLock>;
   coldStoreBundles: ColdStoreIndexEntry[];
   backupError: string | null;
   backupExportPassphrase: string;
@@ -74,7 +75,7 @@ export interface HubBackupPanelProps {
   opfsSupported: boolean;
   opfsVaultBackups: VaultBackupMetadata[];
   pendingHeavyZipExport: "complete" | "photos" | null;
-  preUpgradeBackupLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  preUpgradeBackupLock: ReturnType<typeof useAsyncSubmitLock>;
   preUpgradeFeedback: string | null;
   pruneSyncWarning: OpfsPruneSyncWarning | null;
   rollingBackups: RollingBackupMeta[];
@@ -89,7 +90,7 @@ export interface HubBackupPanelProps {
   showBackupSection: boolean;
   /** True only while the admin module is on, so this dev-preview note leaves the app with admin. */
   showDevPreviewDownloadNote: boolean;
-  sqliteExportLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  sqliteExportLock: ReturnType<typeof useAsyncSubmitLock>;
   zipExportBusy: "complete" | "json" | "json-light" | "photos" | "csv" | null;
   onDeleteRollingBackup?: (key: string) => Promise<void>;
   onDownloadOpfsVaultBackup?: (key: string) => Promise<void>;
