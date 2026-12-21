@@ -352,6 +352,7 @@ export function AnimalPhotoGallery({
         setIsOptimizing(true);
         const optimizedBatch: OptimizedImagePayload[] = [];
         const failedNames: string[] = [];
+        const failedReasons: string[] = [];
 
         try {
           for (let i = 0; i < files.length; i++) {
@@ -359,9 +360,16 @@ export function AnimalPhotoGallery({
             try {
               const result = await getImageOptimizerPort().optimizeImageFile(files[i], preset.id);
               optimizedBatch.push(result);
-            } catch {
-              // Recorded in failedNames list shown in gallery upload error.
-              failedNames.push(files[i].name);
+            } catch (err) {
+              // A pixel-limit refusal already names the dimension problem; everything else reads as a decode failure.
+              if (
+                err instanceof Error &&
+                err.message.includes('exceeds the safe pixel resolution limit')
+              ) {
+                failedReasons.push(err.message);
+              } else {
+                failedNames.push(files[i].name);
+              }
             }
           }
 
@@ -381,10 +389,17 @@ export function AnimalPhotoGallery({
               return;
             }
           }
-          if (failedNames.length > 0) {
-            setUploadError(
-              `Could not decode ${failedNames.length} file(s): ${failedNames.slice(0, 3).join(', ')}. Try exporting HEIC/RAW images as JPG or PNG.`
-            );
+          if (failedReasons.length > 0 || failedNames.length > 0) {
+            const parts: string[] = [];
+            if (failedReasons.length > 0) {
+              parts.push(failedReasons.slice(0, 3).join(' '));
+            }
+            if (failedNames.length > 0) {
+              parts.push(
+                `Could not decode ${failedNames.length} file(s): ${failedNames.slice(0, 3).join(', ')}. Try exporting HEIC/RAW images as JPG or PNG.`
+              );
+            }
+            setUploadError(parts.join(' '));
           }
         } finally {
           setIsOptimizing(false);

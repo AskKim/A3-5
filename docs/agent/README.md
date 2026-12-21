@@ -31,6 +31,7 @@ rewritten; a newer report is a new page.
 
 | Page | What it holds |
 | --- | --- |
+| [`PHOTO-GALLERY-DIM-2026-12-20.md`](./state/PHOTO-GALLERY-DIM-2026-12-20.md) | `PHOTO-GALLERY-DIM-1` on fresh `origin/main` `d62e597c13`: the photo gallery alert keeps the optimizer's pixel-limit reason (`Image "huge.png" (20000x300 px) exceeds the safe pixel resolution limit (16,384px / 100 MP).`) for a huge-dimension image and keeps the decode hint for renamed text and PDF failures; red-first and guard tests in `animalPhotoGalleryBacklog.render.test.tsx`; alert checked at 390 × 844 and 1280 × 900; no pixel limit, storage, layout, `src/App.tsx` or boot-lock change. |
 | [`IMPORT-RECEIPT-TOTAL-2026-12-20.md`](./state/IMPORT-RECEIPT-TOTAL-2026-12-20.md) | Import receipt refused-row total fix: existing lines kept, refused-row sentence added only when a row was refused; tests and 390/1280 screenshots. |
 | [`EMPTY-STATES-2026-12-20.md`](./state/EMPTY-STATES-2026-12-20.md) | `EMPTY-STATES-1` fix: empty-state sentences verified, dead Master Task List hint and full-herd prop removed; tests pass. |
 | [`BREED-PICKER-SR-2026-12-20.md`](./state/BREED-PICKER-SR-2026-12-20.md) | `BREED-PICKER-SR-1` fix: Breed options folded into the combobox as a hidden arrow; tests and 390/1280 tree checks. |

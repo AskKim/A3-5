@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 18:13 CST — chats (chat: freebuff/8e4fdf8092620b031c8ca95b)
+
+- Did: Fixed PHOTO-GALLERY-DIM-1 on fresh origin/main d62e597c13: AnimalPhotoGallery keeps the optimizer pixel-limit reason when a file is refused for dimensions (alert: Image "huge.png" (20000x300 px) exceeds the safe pixel resolution limit (16,384px / 100 MP).) and keeps the generic decode hint for real decode failures (renamed text, PDF). Two tests in animalPhotoGalleryBacklog.render.test.tsx: pixel case failed on main before the fix (1 failed, 1 passed), decode guard passed.
+- Ref: No record, photo storage, pixel-limit, layout, App.tsx or boot-lock change; no new dependency.
+- Do not repeat: Land through the Merge Train; checks run before landing are listed in the Ref line after landing.
+- Chat: freebuff/8e4fdf8092620b031c8ca95b
+
 ### 2026-12-20 17:01 CST — chats (chat: zoom-reflow-6 app frame)
 
 - Did: Fixed top header and bottom nav at 390 px wide, 200% and 400% zoom on Pedigree and Reports: header wraps the brand beside Settings then stacks at 400%, bottom nav moves into page flow and wraps the six items into 3x2 at 200% and 2x3 at 400%, all targets at least 44 px, no labels shortened. Added red-first 195/98 px test; browser walk at 390 wide at 100%, 200% and 400% on both screens (audit build, base /, all modules) shows header and Settings inside the viewport, labels inside buttons, no sideways scroll, coveredAtTop 0; 10 screenshots replaced and finding rows updated. After merging the newer origin/main (which added 340 B of app code), trimmed redundant CSS selectors (low-power blur list and base/keyboard-open kb-sheet lists) to keep the merged tree inside the unchanged ceiling. Checked 6 focused render test files (121/121), npx tsc --noEmit, verify:gates, preflight:lint and verify:bundle-budget.
