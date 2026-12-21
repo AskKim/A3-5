@@ -224,9 +224,9 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
       logDiagnosticEvent({
         level: 'warn',
         category: 'storage',
-        message: `Rolling backup IndexedDB open timed out (${ROLLING_IDB_TIMEOUT_MS}ms)`,
+        message: `Rolling backup open timed out (${ROLLING_IDB_TIMEOUT_MS}ms)`,
       });
-      reject(new Error('Rolling backup IndexedDB open timeout'));
+      reject(new Error('Rolling backup open timeout'));
     }, ROLLING_IDB_TIMEOUT_MS);
 
     const finishReject = (err: unknown) => {
@@ -248,7 +248,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
           // Recorded via triggerIndexedDbOpfsDump and finishReject.
           triggerIndexedDbOpfsDump(
             dbName,
-            'Rolling backup IndexedDB schema upgrade failed'
+            'Rolling backup schema upgrade failed'
           );
           finishReject(upgradeErr);
         }
@@ -257,7 +257,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
         logDiagnosticEvent({
           level: 'warn',
           category: 'storage',
-          message: 'Rolling backup IndexedDB upgrade blocked by another tab',
+          message: 'Rolling backup upgrade blocked by another tab',
         });
       };
       req.onsuccess = () => {
@@ -725,7 +725,7 @@ export function getEffectiveOnlineStatus(): boolean {
 export function markNetworkUnreachable(): void {
   if (manualOfflineState || probeStatusState === 'unreachable') return;
   probeStatusState = 'unreachable';
-  probeDetailState = 'Network request failed — local.';
+  probeDetailState = 'Request failed — local.';
   notifyConnectivityListeners();
 }
 
@@ -788,13 +788,13 @@ export async function probeNetworkConnectivity(options?: {
   const snapBefore = getConnectivitySnapshot();
   if (snapBefore.manualOffline) {
     probeStatusState = 'idle';
-    probeDetailState = 'Skipped probe: Manual Offline on.';
+    probeDetailState = 'Skipped probe.';
     notifyConnectivityListeners();
     return getConnectivitySnapshot();
   }
   if (!snapBefore.navigatorOnline) {
     probeStatusState = 'unreachable';
-    probeDetailState = 'No network connection.';
+    probeDetailState = 'No connection.';
     lastProbeAtIsoState = getAdjustedNowIsoUtc();
     notifyConnectivityListeners();
     return getConnectivitySnapshot();
@@ -836,7 +836,7 @@ export async function probeNetworkConnectivity(options?: {
       const contentType = res.headers?.get?.('content-type') || '';
       if (contentType && !/json|text\/plain/i.test(contentType)) {
         probeStatusState = 'unreachable';
-        probeDetailState = 'Unexpected captive portal response.';
+        probeDetailState = 'Unexpected captive portal.';
       } else {
         await res.json();
         recordAcceptedResponseDateSkew(res);
@@ -850,7 +850,7 @@ export async function probeNetworkConnectivity(options?: {
     const isAbort = err instanceof Error && err.name === 'AbortError';
     probeDetailState = isAbort
       ? `Probe timed out after ${timeoutMs}ms.`
-      : 'Network unreachable — holding edits locally.';
+      : 'Unreachable — holding edits locally.';
   } finally {
     if (timer !== null) {
       clearTimeout(timer);

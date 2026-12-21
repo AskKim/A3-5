@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 13:14 CST — bo
+
+- Did: Fixed the species hub task row and the shared Species select at high zoom on origin/main b3b512e81: the row wraps its own layout at 200% and 400% (hub-task-row, hub-task-actions, hub-tasks-card) so copy-link and delete stay on the 98 px page with 44x44 px targets and can be pressed; the Species select on the species hub, Tasks and Pedigree toolbar now keeps Rabbit readable at 10 px (the 7 px !important rule had beaten the intended 10 px rule). Red-first 2 tests failed on main b3b512e81 then passed; focused 2 files / 35 tests, tsc, build, verify:gates, verify:bundle-budget both directions, preflight:lint, gen-preflight and verify:landing-tree pass. Keeper boot (base /, keeper direction) 1,241,907 B before and 1,241,907 B after (0 B added, cap 1,242,112 B unchanged). 390x844 browser walk at 100%, 200% and 400% on keeper build assets/index-D8gkQOUE.js (sha256 89e2d6237ebd), 14 screenshots, 0 console errors.
+- Ref: State page docs/agent/state/ZOOM-HUB-TASK-SELECT-2026-12-21.md; commit 63ba89dde on branch freebuff/9eb7c2dc580ee45e2b153baf, landed through the Merge Train (merge hash in final report).
+- Do not repeat: Other finding controls stay clipped on purpose: Home hub strip and memo buttons, Tasks Back to Rabbit Hub and Last filter, Pedigree Choose a rabbit select, Add Rabbit hints/selects, and the Birth certificate and Print preview dialogs; each needs its own layout change. Do not touch prompts/master_system_prompt.md, the scorecard, deploy files, ceilings, the keep-off list or AskKim/Pedigree; do not delete a branch.
+
+### 2026-12-21 12:48 CST — bo
+
+- Did: Extended offline save truth from care logs to Bench, herd edits, notes, tasks, legs, shows, settings and related saves through one localSaveNotice helper in src/app/localSaveNotice.ts that reuses getEffectiveOnlineStatus; added 7 red-first tests that fail on origin/main 8ad0be9c1; browser proof at 390x844 on keeper build assets/index-BC7wk3i5.js with blocked requests and navigator.onLine true.
+- Ref: Every save notice now says saved on this device only. Not sent. when requests fail while the browser says online; online copy unchanged; keeper boot (base /, keeper direction) 1,242,069 B before and 1,241,879 B after (190 B less, cap unchanged); focused 8 files / 145 tests, tsc, build pass.
+- Do not repeat: Nothing from the owner. Imports, local backups/exports, local-only actions and help text were left alone on purpose; no ceiling or locked file moved.
+
 ### 2026-12-21 11:54 CST — bo
 
 - Did: Fixed the offline save truth defect on fresh origin/main 44f8f2ee3: when requests fail while navigator.onLine stays true, fetchJsonNoStore now calls markNetworkUnreachable so the existing mobile offline banner shows Unreachable or captive Wi-Fi — saving locally., and a care-log save says Weight Check saved on this device only. Not sent. instead of Weight Check logged.; an accepted response clears unreachable. Red-first src/hooks/__tests__/offlineSaveTruth.test.tsx failed on the online snapshot then passed; focused 11 files / 123 tests pass, tsc, build, verify:chunks, verify:gates, verify:bundle-budget both directions pass. Keeper boot bytes (base /, keeper direction) 1,242,089 B before, 1,242,069 B after pre-merge (entry index-B02z5BTd.js) and 1,242,069 B on merged tree (entry index-14Y5Z79Z.js, 23 chunks, 43 B headroom, cap 1,242,112 B unchanged). 390x844 browser proof with blocked requests and navigator.onLine true on build index-B02z5BTd.js.

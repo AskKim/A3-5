@@ -22,6 +22,7 @@ import { SpeciesCagesList as SpeciesCagesList } from './speciesDashboard/Species
 import { SaveFailureNotice as SaveFailureNotice } from './SaveFailureNotice';
 import { ActionNotice as ActionNotice } from './ActionNotice';
 import { useActionNotice as useActionNotice } from '../utils/useActionNotice';
+import { localSaveNotice } from '../app/localSaveNotice';
 import { SpeciesTaskListPrintButton as SpeciesTaskListPrintButton } from './speciesDashboard/SpeciesTaskListPrintButton';
 import { SpeciesFeedBlock as SpeciesFeedBlock } from './speciesDashboard/SpeciesFeedBlock';
 import { BirthCheckoffTray as BirthCheckoffTray, TaskQuickCheckoff as TaskQuickCheckoff, WeaningTray as WeaningTray } from './speciesDashboard/TaskCheckoffTray';
@@ -478,7 +479,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
 
             if (blockId === 'tasks') {
               return (
-                <section key={blockId} {...dragProps} className={cardClass}>
+                <section key={blockId} {...dragProps} className={`${cardClass} hub-tasks-card`}>
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex items-start gap-1.5 min-w-0">
                       <span
@@ -738,7 +739,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                 : ''
                             }`}
                           >
-                            <div className="flex items-start justify-between gap-2 sm:gap-3">
+                            <div className="hub-task-row flex items-start justify-between gap-2 sm:gap-3">
                               <TaskRowHeader
                                 task={t}
                                 displayTitle={displayTitle}
@@ -791,7 +792,9 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                       [t.id]: { ...t, completed: true },
                                     }));
                                     setTaskNoticeTaskId(t.id);
-                                    taskNotice.showSuccess(`Done: ${displayTitle}.`);
+                                    taskNotice.showSuccess(
+                                      localSaveNotice(`Done: ${displayTitle}.`)
+                                    );
                                   });
                                 }}
                                 onOpenAnimal={onOpenAnimal}
@@ -844,9 +847,11 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                                 ? ` (was ${previous})`
                                                 : '';
                                             taskNotice.showSuccess(
-                                              `Palpation for ${linkedBreeding.damName}: ${result} · ${formatReadableDate(
-                                                dateIso
-                                              )}${prior}.`
+                                              localSaveNotice(
+                                                `Palpation for ${linkedBreeding.damName}: ${result} · ${formatReadableDate(
+                                                  dateIso
+                                                )}${prior}.`
+                                              )
                                             );
                                           } else {
                                             setTaskNoticeTaskId(t.id);
@@ -967,7 +972,9 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                     }));
                                     setTaskNoticeTaskId(t.id);
                                     taskNotice.showSuccess(
-                                      `Saved ${live} live / ${stillborn} stillborn for ${linkedBreeding?.damName ?? 'the dam'}.`
+                                      localSaveNotice(
+                                        `Saved ${live} live / ${stillborn} stillborn for ${linkedBreeding?.damName ?? 'the dam'}.`
+                                      )
                                     );
                                   } else {
                                     setTaskNoticeTaskId(t.id);
@@ -1017,7 +1024,9 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                       }));
                                       setTaskNoticeTaskId(t.id);
                                       taskNotice.showSuccess(
-                                        `Saved ${weaned} weaned for ${linkedBreeding?.damName ?? 'the dam'}.`
+                                        localSaveNotice(
+                                          `Saved ${weaned} weaned for ${linkedBreeding?.damName ?? 'the dam'}.`
+                                        )
                                       );
                                     } else {
                                       setTaskNoticeTaskId(t.id);

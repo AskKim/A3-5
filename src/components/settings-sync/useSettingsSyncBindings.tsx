@@ -36,6 +36,7 @@ import {
   DEFAULT_WARM_THEME_COLORS,
 } from '../../domain/themePalette';
 import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
@@ -553,7 +554,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     if (saveNoticeTimerRef.current !== null) {
       window.clearTimeout(saveNoticeTimerRef.current);
     }
-    setSavedNotice(msg);
+    setSavedNotice(localSaveNotice(msg));
     saveNoticeTimerRef.current = window.setTimeout(() => {
       setSavedNotice(null);
       saveNoticeTimerRef.current = null;

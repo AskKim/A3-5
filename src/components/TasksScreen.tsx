@@ -32,6 +32,7 @@ import { SaveFailureNotice } from './SaveFailureNotice';
 import { ActionNotice } from './ActionNotice';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useActionNotice } from '../utils/useActionNotice';
+import { localSaveNotice } from '../app/localSaveNotice';
 
 type TaskFilter = 'open' | 'done' | 'all';
 
@@ -285,7 +286,7 @@ export function TasksScreen({
         [task.id]: { ...task, completed: true },
       }));
       setNoticeTaskId(task.id);
-      actionNotice.showSuccess(`Done: ${task.title}.`);
+      actionNotice.showSuccess(localSaveNotice(`Done: ${task.title}.`));
       // The tidy reminder is a repeating chore: finishing it schedules the next one four months
       // out. It never runs the tidy itself, so nothing is deleted without the keeper's agreement.
       // The rule lives in `src/domain/workspaceTidy.ts`; this tiny repeat is kept inline so the

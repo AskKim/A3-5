@@ -30,7 +30,6 @@ export {
   getSafeIndexedDb,
   getSafeStorageManager,
   getSafeWebLocks,
-  getTrackedActiveResourceCountsForTests,
   hasActiveForegroundTransferLease,
   isIndexedDbBlockedError,
   isQuotaExceededError,

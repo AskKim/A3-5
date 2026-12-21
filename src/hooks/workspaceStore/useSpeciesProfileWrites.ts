@@ -33,6 +33,7 @@ import {
   type SyncOperation,
 } from '../../domain/syncOutbox';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
 import { runMutation, storageNotReadyError } from './slicePorts';
 
@@ -97,9 +98,11 @@ export async function updateSpeciesTargetWeightCurveAction(
       );
       await deps.reloadFromAdapter();
       deps.notify(
-        cleanCurve.length > 0
-          ? `Saved ${cleanCurve.length} target weight goal point${cleanCurve.length === 1 ? '' : 's'} for ${existing.name}.`
-          : `Cleared target weight curve for ${existing.name}.`
+        localSaveNotice(
+          cleanCurve.length > 0
+            ? `Saved ${cleanCurve.length} target weight goal point${cleanCurve.length === 1 ? '' : 's'} for ${existing.name}.`
+            : `Cleared target weight curve for ${existing.name}.`
+        )
       );
       return true;
     } catch (err) {
@@ -143,7 +146,7 @@ export async function saveSpeciesMemoAction(
       );
       await deps.reloadFromAdapter();
       if (!options?.silent) {
-        deps.notify(`${existing.name} memo pad saved.`);
+        deps.notify(localSaveNotice(`${existing.name} memo pad saved.`));
       }
     } catch (err) {
       deps.reportPersistenceFailure(`save ${existing.name} memo pad`, err);
@@ -205,7 +208,7 @@ export async function deleteSpeciesProfileAction(
         deps.setActiveSpeciesName(fallbackName);
         deps.goHome();
       }
-      deps.notify(`${profile.name} removed from configured species.`);
+      deps.notify(localSaveNotice(`${profile.name} removed from configured species.`));
     } catch (err) {
       deps.reportPersistenceFailure(`remove ${profile.name} species`, err);
     }

@@ -25,6 +25,7 @@ import {
 } from '../../domain/models';
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation, storageNotReadyError } from './slicePorts';
 
 /** The one persistence call these actions need; the store's full `StorageAdapter` satisfies it. */
@@ -85,7 +86,7 @@ export async function updateSettingsInternalAction(
     deps.snapshotRef.current = { ...currentSnapshot, settings: updated };
     deps.setSnapshot((prev) => (prev ? { ...prev, settings: updated } : prev));
     if (!options?.silent) {
-      deps.notify('Workspace preferences saved locally.');
+      deps.notify(localSaveNotice('Workspace preferences saved locally.'));
     }
     return true;
   } catch (err) {
@@ -123,9 +124,11 @@ export async function togglePinSpeciesLandingAction(
       )
     ) {
       deps.notify(
-        nextPinned
-          ? `Pinned ${speciesName} hub as your startup landing page.`
-          : 'Unpinned startup species — app will open on All-Species Home.'
+        localSaveNotice(
+          nextPinned
+            ? `Pinned ${speciesName} hub as your startup landing page.`
+            : 'Unpinned startup species — app will open on All-Species Home.'
+        )
       );
     }
   });

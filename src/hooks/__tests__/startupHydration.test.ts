@@ -26,6 +26,7 @@ function makeDeepTarget(overrides: Partial<AppDeepLinkTarget> = {}): AppDeepLink
     route: '',
     emergencyReset: false,
     hasDeepLink: false,
+    isHandoff: false,
     ...overrides,
   };
 }

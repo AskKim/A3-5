@@ -30,7 +30,8 @@ import {
   diffEntityFieldsToOperations,
   type SyncOperation,
 } from '../../domain/syncOutbox';
-import { getAdjustedNowIsoUtc, getEffectiveOnlineStatus } from '../../storage/storageProtection';
+import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation, storageNotReadyError } from './slicePorts';
 import { applySnapshotWritePatch, type SnapshotWritePatch } from './snapshotWritePatch';
 
@@ -153,11 +154,7 @@ export async function addCareLogAction(
 
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter(patch);
-      deps.notify(
-        getEffectiveOnlineStatus()
-          ? `${draft.type} logged.`
-          : `${draft.type} saved on this device only. Not sent.`
-      );
+      deps.notify(localSaveNotice(`${draft.type} logged.`));
       return true;
     } catch (err) {
       deps.reportPersistenceFailure(`save ${draft.type} entry`, err);
@@ -279,7 +276,9 @@ export async function commitBenchEntryAction(
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
       if (!options.suppressStatusMessage) {
-        deps.notify(`${animal.name}: ${plan.summaryParts.join(' · ')} saved.`);
+        deps.notify(
+          localSaveNotice(`${animal.name}: ${plan.summaryParts.join(' · ')} saved.`)
+        );
       }
       return { ok: true, animalId: animal.id, summary: plan.summaryParts };
     } catch (err) {

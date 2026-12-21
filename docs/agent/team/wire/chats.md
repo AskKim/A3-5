@@ -22,6 +22,34 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 12:56 CST — chats (chat: freebuff/r8-row22-web-file-fixture-2026-12-21)
+
+- Did: R8 row 22: extracted src/utils/__tests__/webFileActionsFixture.ts with buildOpfs, installShareApi (function or options), removeShareApi, setupWebFileBrowser and teardownWebFileBrowser; webFileActionsBranches.test.ts and webFileActionsRefusals.test.ts use it; KNOWLEDGE_BASE regenerated; every test case and assertion unchanged.
+- Ref: Full npm test 886 files / 9790 pass / 1 skipped; verify:gates PASS; verify:bundle-budget PASS with unchanged production graph (115 chunks / 673 edges dev preview, 107 / 627 keeper); no production file changed.
+- Do not repeat: Nothing waits on another chat; row 22 lands through the Merge Train.
+- Chat: freebuff/r8-row22-web-file-fixture-2026-12-21
+
+### 2026-12-21 12:47 CST — chats (chat: freebuff/r8-row24-image-loader-2026-12-21)
+
+- Did: R8 row 24: extracted src/utils/__tests__/controlledImage.ts (ControlledImage with fail flag plus stubControlledImage); canvasUtilsBranches.test.ts and webPdfActions.test.ts now use it instead of inline fake Image classes; KNOWLEDGE_BASE regenerated; every test case and assertion unchanged.
+- Ref: Full npm test 886 files / 9790 pass / 1 skipped; verify:gates PASS; verify:bundle-budget PASS with unchanged production graph (115 chunks / 673 edges dev preview, 107 / 627 keeper); no production file changed.
+- Do not repeat: Nothing waits on another chat; row 24 lands through the Merge Train.
+- Chat: freebuff/r8-row24-image-loader-2026-12-21
+
+### 2026-12-21 12:28 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
+
+- Did: R8 section 1 row 10 landed: removed both ForTests resource-count getters. Kept getActiveOpfsHandleCount and getTrackedActiveResourceCounts, removed their facade re-exports, repointed browserProbesArms and restrictedBrowserAndBfcache tests to the kept getters, and updated row 10 in AskKim/staging plans/workorder-r8-duplicate-rows.yaml.
+- Ref: Batch diff only; storage plus engine tests 138 files / 1450 tests green, verify:gates green, verify:chunks 107 chunks / 627 edges / boot 23 unchanged, git diff --check clean.
+- Do not repeat: Nothing.
+- Chat: freebuff/9d193ec95c1d2791d231d2e9
+
+### 2026-12-21 12:18 CST — chats (chat: freebuff/r8-row15-header-normalizer-2026-12-21)
+
+- Did: R8 row 15: deleted normalizeHeaderKey copy in src/features/csv-importer/csvParser.ts; csvImporter.ts now imports normalizeColumnKey from @engine/codecs/archiveAndCsvUtils; csvParser re-exports normalizeColumnKey as normalizeHeaderKey to keep the feature public name; test utilsFeaturesAppResiduals.test.tsx points at normalizeColumnKey; KNOWLEDGE_BASE regenerated.
+- Ref: Both header normalizer bodies were byte-identical. Chunk edges unchanged 627 keeper (base /) and 673 dev preview (base /A3-5/); boot 23 chunks; verify:bundle-budget PASS; npm test 885 files / 9784 pass; verify:gates PASS.
+- Do not repeat: Nothing waits on another chat; row 15 landing through the Merge Train.
+- Chat: freebuff/r8-row15-header-normalizer-2026-12-21
+
 ### 2026-12-21 12:01 CST — chats (chat: freebuff/r8-section1-ledger-2026-12-21)
 
 - Did: Reconciled R8 section 1 ledger in AskKim/staging plans/workorder-r8-duplicate-rows.yaml on tip abb5d9384: rows 29, fixed 12, kept by decision 2, open 15; re-found all 15 open rows as still duplicated; removed 23 docs/agent/LIVE_DOCS.txt lines naming findings pages deleted by prune 308e8f0f3; docs/README.md and docs/agent/README.md had no links to deleted pages.

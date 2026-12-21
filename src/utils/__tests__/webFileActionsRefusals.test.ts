@@ -27,42 +27,17 @@ import {
   downloadTextChunks,
   downloadTextFile,
   isInstalledIosPwa,
-  resetWebFileConfiguration,
   shareBinaryFileOrDownload,
   shareTextFileOrDownload,
 } from '../webFileActions';
+import {
+  buildOpfs,
+  installShareApi,
+  setupWebFileBrowser,
+  teardownWebFileBrowser,
+} from './webFileActionsFixture';
 
-type OpfsHooks = NonNullable<Parameters<typeof configureWebFileRuntime>[0]['opfsTemp']>;
 type Bridge = Parameters<typeof configureWebFileBridge>[0];
-
-function buildOpfs(overrides: Partial<OpfsHooks> = {}): NonNullable<OpfsHooks> {
-  return {
-    isSupported: vi.fn(() => true),
-    markActive: vi.fn(),
-    unmarkActive: vi.fn(),
-    readAsBlob: vi.fn(async () => new Blob(['staged'])),
-    remove: vi.fn(async () => undefined),
-    write: vi.fn(async () => ({ fileName: 'export-staged.bin' })),
-    writeStreamed: vi.fn(async (_prefix, _ext, writer) => {
-      await writer(async () => undefined);
-      return { fileName: 'export-streamed.bin', blob: new Blob(['streamed']) };
-    }),
-    ...overrides,
-  };
-}
-
-function installShareApi(shareImpl: (...args: unknown[]) => Promise<void>) {
-  const share = vi.fn(shareImpl);
-  const canShare = vi.fn(() => true);
-  Object.defineProperty(navigator, 'share', { value: share, configurable: true });
-  Object.defineProperty(navigator, 'canShare', { value: canShare, configurable: true });
-  return { share, canShare };
-}
-
-function removeShareApi() {
-  Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
-  Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true });
-}
 
 function configureNativeBridge(
   exportOrShareBinary: Bridge['exportOrShareBinary']
@@ -80,28 +55,16 @@ let revokeObjectURL: ReturnType<typeof vi.fn>;
 let anchorClick: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
-  resetWebFileConfiguration();
-  removeShareApi();
-  createObjectURL = vi.fn(() => 'blob:refusal-url');
-  revokeObjectURL = vi.fn();
-  Object.defineProperty(URL, 'createObjectURL', { value: createObjectURL, configurable: true });
-  Object.defineProperty(URL, 'revokeObjectURL', { value: revokeObjectURL, configurable: true });
-  anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
-  Object.defineProperty(window, 'matchMedia', { value: undefined, configurable: true });
-  Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (X11; Linux x86_64)', configurable: true });
-  Object.defineProperty(navigator, 'platform', { value: 'Linux x86_64', configurable: true });
-  Object.defineProperty(navigator, 'maxTouchPoints', { value: 0, configurable: true });
-  Object.defineProperty(navigator, 'standalone', { value: undefined, configurable: true });
-  Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
-  vi.useFakeTimers();
+  ({ createObjectURL, revokeObjectURL, anchorClick } = setupWebFileBrowser({
+    createObjectUrl: 'blob:refusal-url',
+    platform: 'Linux x86_64',
+    maxTouchPoints: 0,
+    clearClipboard: true,
+  }));
 });
 
 afterEach(() => {
-  vi.useRealTimers();
-  anchorClick.mockRestore();
-  resetWebFileConfiguration();
-  removeShareApi();
-  document.body.innerHTML = '';
+  teardownWebFileBrowser(anchorClick, { clearBody: true });
 });
 
 describe('a download the host refuses', () => {

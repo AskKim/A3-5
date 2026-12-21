@@ -18,6 +18,46 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 13:20 CST — dana
+
+- Did: T3A-DROP-25-PERCENT-1: dropped the unmeasured 25-percent photo estimate from the Tier 2 workload profile
+- Ref: landed 7e973ea00
+- Do not repeat: none
+
+### 2026-12-21 13:12 CST — dana
+
+- Did: RELEASE-SWEEP-FRESHNESS-FLAKE-1: flushed stdout before exit in preflight-state.mjs so --require-sweep JSON is not truncated when piped
+- Ref: landed ac0026fad
+- Do not repeat: none
+
+### 2026-12-21 12:38 CST — dana
+
+- Did: TEST-WEIGHT-DATED-ARMS-CUT-1: re-checked the five free arms against rules, gates, staging plans and state pages. All five are cited, so 0 cut and no code landing: pathScopedTable (rule READING_CYCLE.md:99, state page repeat-questions-2026-12-16.md, gate verify:agent-config), knowledgeBaseLinks (KNOWLEDGE_BASE.md: verify:knowledge-base, rules AGENT_READING_MAP/MEASURING/LANDING, open v4 plans), agentDocLinks (verify:agent-doc-links gate in gates.json/package.json, docs/knowledge in rules and open plan handoff-v4-package-shell-and-gate-split), teamWirePerAuthor (AGENTS.md wire INDEX.md rule, verify:wire and verify:wire-index gates), engineNamePolicy (verify:naming gate imports engineNamePolicy.ts; state pages VERIFY-SCRIPTS-GROUP and spaghetti-w2; also a fixture-only arm). Full suite on c45885756: 885 files, 9785 passed, 1 skipped (9786), 205.40 s. Staging REPORT section 10 and a section 6 line: 66d84ce.
+- Ref: AskKim/staging staging/test-weight-audit-2026-12-21/REPORT.md sections 6 and 10.
+- Do not repeat: Do not cut these five arms as free; each one checks a file a rule, gate or open plan row cites. Focused five-file run 26 tests 1.05 s.
+### 2026-12-21 12:56 CST — dana
+
+- Did: T1-QR-HANDOFF-1: QR profile deep links (route=herd with an animalId) now parse with isHandoff=true, so the receiving app can tell a scanned QR handoff apart from other deep links. No URL, word, budget or gate change; tsc 0, 66 focused tests pass, verify:gates 0, verify:bundle-budget 0, build 0, git diff --check 0.
+- Ref: AskKim/staging plans/workorder-mvp-transfer-importers-and-photos.yaml row T1 (QR handoff); code commit 4d68649aa landed as merge 6c5ac39b1 on origin/main (83 s wait), registry rebuild b3b512e81.
+- Do not repeat: Left in T1: the three open scope questions for Kim (whether the share card prints a QR at all, whether PEDIGREE_QR_GENERATIONS applies to it, whether the QR is reachable in the keeper build), the buyer-facing wording for Bea (a scanned QR is only a link carrying no pedigree data), HANDOFF-8 species memo, the preview's 'Health issues: 2' not naming parents, and a fresh two-device walk of the new sentences.
+
+### 2026-12-21 12:16 CST — dana
+
+- Did: A11Y-P2-DATE-FOCUS-RING-1 landed: input[type='date']:focus-within:not(:focus-visible) in src/index.css draws the sage ring on the inner date-picker stop; pinned in calendarImportModal.render.test.tsx. Code 37e3b13b9, merge f4c45e484, tip 2d4d9bcb8.
+- Ref: AskKim/staging staging/a11y-audit-2026-12-21/REPORT.md section 12 (audit report, next staging commit).
+- Do not repeat: No per-field focus class, no layout change, no keeper-visible words; do not add a wrapper around date inputs or import a shared focus helper.
+### 2026-12-21 12:24 CST — dana
+
+- Did: TEST-WEIGHT-SHARED-SETUP-MERGETRAIN-1: cached the seed bare repo in getTemplateBare() and cloned from it in setupBareFixture instead of rebuilding seed files per test; 28 tests still pass; file time 12.60 s -> 12.02 s. Fixture isolation preserved (per-test clones). Template kept local to this file.
+- Ref: commit 083b64e50 landed as merge edcf37bb8 on origin/main (98 s wait); no gate, ceiling or threshold changed; no product code; tsc, focused file, verify:gates and git diff --check passed.
+- Do not repeat: none.
+
+### 2026-12-21 12:12 CST — dana
+
+- Did: TEST-WEIGHT-SHARED-SETUP-ROUTETABLE-1: shared the real workspace mount across the six mount tests in routeTable.test.tsx via beforeAll (each test now unmounts only its screen); 36 tests still pass; file time 18.27 s -> 12.60 s. tsc, focused file, neighbour developmentScreen.deep.render.test.tsx, verify:gates and git diff --check all passed.
+- Ref: commit 61d9f59ff landed as merge 75744da25 on origin/main (82 s wait); no gate, ceiling or threshold changed; no product code.
+- Do not repeat: none.
+
 ### 2026-12-21 11:28 CST — dana
 
 - Did: A11Y-P3-BATCH-1 landed: Pedigree stacked-tree generation headings changed from h3 to h2 (finding 5, PedigreeCanvas.tsx:678), and the Edit animal Sire/Dam results list got tabIndex -1 so it is no longer an extra Tab stop (finding 6, SearchableParentPicker.tsx:376); red tests first in pedigreeExplorer and parentPickerCases, 4 focused files / 68 tests pass, 1280 and 390 keyboard walks clean; audit report section 11 added (staging 6643cf35f).

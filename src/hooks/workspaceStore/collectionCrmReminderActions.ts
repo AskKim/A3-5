@@ -31,6 +31,7 @@ import {
 import {
   getAdjustedNowIsoUtc,
 } from '../../storage/storageProtection';
+import { localSaveNotice } from '../../app/localSaveNotice';
 
 import { useCallback } from 'react';
 
@@ -86,7 +87,7 @@ export function useCollectionCrmReminderActions(deps: CollectionActionsDeps) {
             })
           );
           await reloadFromAdapter();
-          notify(`Added Master Task: ${task.title}`);
+          notify(localSaveNotice(`Added Master Task: ${task.title}`));
           return true;
         } catch (err) {
           reportPersistenceFailure(`create CRM task ${task.title}`, err);
