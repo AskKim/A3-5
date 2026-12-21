@@ -9,7 +9,9 @@
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { setManualOfflineMode } from '../../storage/storageProtection';
 import {
   DOCS_SECTION_NOTICE,
   HelpDocumentationModal,
@@ -262,6 +264,41 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('`Delete this <type> entry from <date>? This cannot be undone.`');
     expect(doc.markdown).toContain('but its saved row says `Scan: <result>`.');
     expect(doc.markdown).toContain('The save itself has no date check.');
+  });
+
+  it('pins the care save examples to the shared save-notice helper in both states', () => {
+    const weights = KEEPER_HELP_DOCS.find(
+      (entry) => entry.id === 'weights-and-weigh-ins',
+    );
+    const care = KEEPER_HELP_DOCS.find(
+      (entry) => entry.id === 'care-journal-entries',
+    );
+    expect(weights).toBeTruthy();
+    expect(care).toBeTruthy();
+    if (!weights || !care) throw new Error('the care help docs are missing');
+
+    const notices = (message: string) => {
+      setManualOfflineMode(false);
+      const online = localSaveNotice(message);
+      setManualOfflineMode(true);
+      try {
+        return { online, offline: localSaveNotice(message) };
+      } finally {
+        setManualOfflineMode(false);
+      }
+    };
+
+    const weightCheck = notices('Weight Check logged.');
+    expect(weights.markdown).toContain(`\`${weightCheck.online}\``);
+    expect(weights.markdown).toContain(`\`${weightCheck.offline}\``);
+
+    const careLog = notices('<type> logged.');
+    expect(care.markdown).toContain(`\`${careLog.online}\``);
+    expect(care.markdown).toContain(`\`${careLog.offline}\``);
+
+    const healthVet = notices('Health / Vet logged.');
+    expect(care.markdown).toContain(`\`${healthVet.online}\``);
+    expect(care.markdown).toContain(`\`${healthVet.offline}\``);
   });
 
   it('closes from the close button', () => {

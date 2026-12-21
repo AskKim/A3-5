@@ -11,15 +11,29 @@
  */
 import { getEffectiveOnlineStatus } from '../storage/storageProtection';
 
+/** The online and offline forms of one save notice, both taken from the same rule. */
+export interface LocalSaveNoticeStates {
+  online: string;
+  offline: string;
+}
+
+/**
+ * Pure form of `localSaveNotice`: returns the online and offline sentences together so docs can
+ * show both without reading live connectivity.
+ */
+export function localSaveNoticeStates(message: string, offlineMessage?: string): LocalSaveNoticeStates {
+  const offline = offlineMessage ?? `${message
+    .replace(/[.\s]+$/, '')
+    .replace(/ logged$/i, ' saved')
+    .replace(/^logged\b/i, 'Saved')} on this device only. Not sent.`;
+  return { online: message, offline };
+}
+
 /**
  * Keeps an online save notice unchanged. When the app is not effectively online, says the work
  * stays on this device and was not sent, in the same words as the care-log notice.
  */
 export function localSaveNotice(message: string, offlineMessage?: string): string {
-  if (getEffectiveOnlineStatus()) return message;
-  if (offlineMessage) return offlineMessage;
-  return `${message
-    .replace(/[.\s]+$/, '')
-    .replace(/ logged$/i, ' saved')
-    .replace(/^logged\b/i, 'Saved')} on this device only. Not sent.`;
+  const states = localSaveNoticeStates(message, offlineMessage);
+  return getEffectiveOnlineStatus() ? states.online : states.offline;
 }
