@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 03:04 CST — chats (chat: freebuff/b72bd888cf89ca612e860748)
+
+- Did: Answered why Reports is off in the keeper build: MODULE_STATUS.reports is HIDDEN, only admin flips in the dev preview, no keeper switch or stored setting, reports route omitted from the keeper build; off on purpose since d8a2db74b/CHANGELOG.md:38
+- Ref: Wrote docs/agent/findings/REPORTS_MODULE_OFF_BY_DEFAULT_2026-12-21.md with code and running-keeper-build evidence; no app code changed
+- Do not repeat: Nothing; docs-only landing
+- Chat: freebuff/b72bd888cf89ca612e860748
 ### 2026-12-21 03:06 CST — chats (chat: offline-signal-loss-walk-2026-12-21)
 
 - Did: Look-only signal-loss walk at 390 wide on local production build of 294cea41c (v0.1.0-alpha.3, builtAt 2026-12-21T08:48:52.202Z, entry assets/index-BH1AnU1s.js): added Bramble online, cut the network and saved weight 4#8 and Journal Note (both kept), reloaded offline from the service-worker cache (both entries present), restored and saved weight 5#2 and Journal Note (4 entries total). Offline toasts said Weight Check logged. / Journal Note logged.; banner No connection. Everything you save stays on this device. showed at 390 when navigator.onLine was false, but no banner appeared when requests failed while the cloud browser kept navigator.onLine true, before or after reload; no work dropped; no sent/pending view in the keeper build. Wrote docs/agent/findings/OFFLINE_SIGNAL_LOSS_KEEPER_WALK_2026-12-21.md with README rows and LIVE_DOCS line; no code, copy or test changed.
