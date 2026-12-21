@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 04:45 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Fix red test: startupHydration.test.ts:70 now expects the current scanned-animal sentence; read the whole file, no other expectation quoted old copy; no production file touched
+- Ref: src/hooks/__tests__/startupHydration.test.ts
+- Do not repeat: nothing
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-21 04:19 CST — chats (chat: error-messages-walk-2026-12-21)
 
 - Did: Idle work shape 5 error-message walk on fresh origin/main ed1fb1806 keeper build assets/index-D0jd49go.js: re-walk at 390x844 and 1280x900 after the ERROR-WORDS copy round fixed 35 earlier dead ends; found 3 remaining failures on this tip — worst is still the Google Calendar connect error with wrong cause/way out and Connected as Google Account contradiction; new skipped-PDF sentence points to the Paper & PDF Pedigree Scanner that is hidden in the keeper build; slow-boot notice remains a dead end; bad import, wrong file types, storage full, offline save and expired sign-in passed. Landed docs/agent/findings/ERROR-MESSAGES-WALK-2026-12-21.md with index rows and live-docs line; no app code changed.
