@@ -184,7 +184,7 @@ function describeDeletedAnimal(name: string, usage: AnimalUsage | null, weightGr
     descendants > 0
       ? ` ${descendants} animal${descendants === 1 ? '' : 's'} below it keep${descendants === 1 ? 's' : ''} a parent marker.`
       : '';
-  return `${name} moved to Archived. Cleared with it: ${cleared.join(', ') || 'none'}. Still linked to its marker: ${linked.join(', ') || 'none'}. Restore to Active Herd brings the row back, but cleared details stay cleared.${below} Backups: Hub → System Backup.`;
+  return `${name} moved to Deleted. Cleared with it: ${cleared.join(', ') || 'none'}. Still linked to its marker: ${linked.join(', ') || 'none'}. Restore to Active Herd brings the row back, but cleared details stay cleared.${below} Backups: Hub → System Backup.`;
 }
 
 interface EditorWarningAction {
