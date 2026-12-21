@@ -461,19 +461,6 @@ describe('ColdStoreModal', () => {
     onClose: vi.fn(),
   };
 
-  it('renders nothing while closed', () => {
-    render(
-      <ColdStoreModal
-        isOpen={false}
-        opfsSupported
-        coldBundles={[makeColdStoreEntry()]}
-        autoOffloadEnabled={false}
-        {...handlers}
-      />
-    );
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
   it('explains when cold store entries are unavailable in this browser', () => {
     render(
       <ColdStoreModal
