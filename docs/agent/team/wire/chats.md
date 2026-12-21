@@ -35,6 +35,12 @@ marker, newest first.
 - Ref: CODE_REVIEW_R6_FEATURES_2026-12-20.md section 4 rows 5-6
 - Do not repeat: findings page marks next round; pedigreeTypes.ts header; no code changes
 - Chat: freebuff/8810271dbeaffb28f55537c0
+### 2026-12-21 00:10 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Section 3 cuts/folds: cut csvNumericAndTruncation decimal-comma, csvImportQuotingAndNumbers quoted-delimiter, editorValidation duplicate-warning, archivedCullKind sold-soft and never-culled tests; folded unclosed-quote into csvRealKeeperFiles and grouping-decimal into archiveAndCsvUtilsBranches; corrected findings rows 3,4,5,6,7,15.
+- Ref: src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts, src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts, src/components/herd/__tests__/editorValidation.test.ts, src/components/herd/__tests__/archivedCullKind.test.ts, src/app/__tests__/csvRealKeeperFiles.test.ts, src/engine/__tests__/archiveAndCsvUtilsBranches.test.ts, docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md
+- Do not repeat: Nothing waits
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
 
 ### 2026-12-20 23:42 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
