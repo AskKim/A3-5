@@ -270,6 +270,11 @@ export function HubImportsPanel({
     setShowAllMatchedPhotos(false);
   }, [pendingRestoreInspection]);
 
+  // One local name per preview object: the same values, read through fewer bytes in the bundle.
+  const restoreInspection = pendingRestoreInspection?.inspection;
+  const replaceImpact = restoreInspection?.replaceImpact;
+  const mergeImpact = restoreInspection?.mergeImpact;
+
   return (
     <>
 {/* SECTION 02 — IMPORTS (NATIVE SYSTEM FIRST, THEN EXTERNAL PLATFORMS) */}
@@ -775,42 +780,29 @@ export function HubImportsPanel({
               </div>
             )}
 
-            {pendingRestoreInspection.mode === 'replace' &&
-              pendingRestoreInspection.inspection.replaceImpact && (
+            {pendingRestoreInspection.mode === 'replace' && restoreInspection && replaceImpact && (
                 <div className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] space-y-0.5">
                   <div className={HUB_CLASS_6}>
                     Replace Impact Summary
                   </div>
                   <p className={HUB_CLASS_3}>
                     Current workspace (
-                    {countLabel(
-                      pendingRestoreInspection.inspection.replaceImpact.currentAnimalCount,
-                      'animal'
-                    )}: {pendingRestoreInspection.inspection.replaceImpact.currentActiveAnimalCount} active,{' '}
-                    {pendingRestoreInspection.inspection.replaceImpact.currentArchivedAnimalCount} archived)
+                    {countLabel(replaceImpact.currentAnimalCount, 'animal')}:{' '}
+                    {replaceImpact.currentActiveAnimalCount} active,{' '}
+                    {replaceImpact.currentArchivedAnimalCount} archived)
                     &rarr; Incoming (
-                    {countLabel(pendingRestoreInspection.inspection.animalCount, 'animal')}:{' '}
-                    {pendingRestoreInspection.inspection.activeAnimalCount} active,{' '}
-                    {pendingRestoreInspection.inspection.archivedAnimalCount} archived,{' '}
-                    {pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta === 0
+                    {countLabel(restoreInspection.animalCount, 'animal')}:{' '}
+                    {restoreInspection.activeAnimalCount} active,{' '}
+                    {restoreInspection.archivedAnimalCount} archived,{' '}
+                    {replaceImpact.netAnimalDelta === 0
                       ? 'same number of animals'
-                      : pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta > 0
-                        ? countLabel(
-                            pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta,
-                            'more animal'
-                          )
-                        : countLabel(
-                            -pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta,
-                            'fewer animal'
-                          )}
+                      : replaceImpact.netAnimalDelta > 0
+                        ? countLabel(replaceImpact.netAnimalDelta, 'more animal')
+                        : countLabel(-replaceImpact.netAnimalDelta, 'fewer animal')}
                     ).{' '}
-                    {pendingRestoreInspection.inspection.replaceImpact
-                      .currentAnimalsNotInIncoming > 0 && (
+                    {replaceImpact.currentAnimalsNotInIncoming > 0 && (
                       <strong className={HUB_CLASS_8}>
-                        {
-                          pendingRestoreInspection.inspection.replaceImpact
-                            .currentAnimalsNotInIncoming
-                        }{' '}
+                        {replaceImpact.currentAnimalsNotInIncoming}{' '}
                         existing local animals are not in this backup
                         {droppedPreview.length > 0 && !showAllDroppedAnimals
                           ? `: ${droppedPreview.join(', ')}${
@@ -842,8 +834,7 @@ export function HubImportsPanel({
                 </div>
               )}
 
-            {pendingRestoreInspection.mode === 'merge' &&
-              pendingRestoreInspection.inspection.mergeImpact && (
+            {pendingRestoreInspection.mode === 'merge' && mergeImpact && (
                 <div className="p-2.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[11px] space-y-0.5">
                   <div className={HUB_CLASS_6}>
                     Merge Impact Summary
@@ -851,28 +842,16 @@ export function HubImportsPanel({
                   <p className={HUB_CLASS_3}>
                     Will add{' '}
                     <strong className={HUB_CLASS_8}>
-                      {countLabel(
-                        pendingRestoreInspection.inspection.mergeImpact.newAnimalsToAdd,
-                        'new animal'
-                      )}
+                      {countLabel(mergeImpact.newAnimalsToAdd, 'new animal')}
                     </strong>{' '}
                     &amp;{' '}
                     <strong className={HUB_CLASS_8}>
-                      {countLabel(
-                        pendingRestoreInspection.inspection.mergeImpact.newPhotosToAdd,
-                        'new photo'
-                      )}
+                      {countLabel(mergeImpact.newPhotosToAdd, 'new photo')}
                     </strong>
                     , while matching{' '}
-                    {countLabel(
-                      pendingRestoreInspection.inspection.mergeImpact.existingAnimalsMatched,
-                      'existing animal'
-                    )}{' '}
+                    {countLabel(mergeImpact.existingAnimalsMatched, 'existing animal')}{' '}
                     and{' '}
-                    {countLabel(
-                      pendingRestoreInspection.inspection.mergeImpact.existingPhotosMatched,
-                      'photo'
-                    )}
+                    {countLabel(mergeImpact.existingPhotosMatched, 'photo')}
                     {matchedPhotoNames.length > 0 && !showAllMatchedPhotos
                       ? `: ${matchedPhotoPreview.join(', ')}${matchedPhotoRestCount > 0 ? `, and ${matchedPhotoRestCount} more` : ''}`
                       : ''}. A matched record is replaced only when the file copy is newer;
