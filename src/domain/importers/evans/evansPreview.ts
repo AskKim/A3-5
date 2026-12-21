@@ -15,7 +15,7 @@
  * Nothing is written here; `applyPlatformImportPreview` installs the preview after the keeper
  * confirms. Parent links (`SireKey`/`DamKey`) are resolved in row 3.
  */
-import type { WorkspaceSnapshot } from '../../models';
+import type { Animal, WorkspaceSnapshot } from '../../models';
 import type {
   ImporterRunOptions,
   PlatformImportPreview,
@@ -98,12 +98,28 @@ export function buildEvansImportPreview(
     const speciesRaw =
       result.header?.species?.trim() || options.fallbackSpeciesName || 'Rabbit';
     const speciesProfile = state.ensureSpecies(speciesRaw, '', input.fileName);
+    const keyToAnimal = new Map<string, Animal>();
+    const mapped: Array<{ animal: EvansAnimal; created: Animal }> = [];
     for (const animal of kept) {
-      state.resolveOrInsertAnimal(
+      const created = state.resolveOrInsertAnimal(
         speciesProfile.name,
         toCellMeta(animal),
         `${input.fileName}#${animal.key}`
       );
+      if (!keyToAnimal.has(animal.key)) keyToAnimal.set(animal.key, created);
+      mapped.push({ animal, created });
+    }
+    // Row 3: SireKey and DamKey resolve against CID in this file; the link is stored as the herd id
+    // the parent was saved under (its existing herd id when it matched an animal already here).
+    for (const { animal, created } of mapped) {
+      if (animal.sireKey !== undefined) {
+        const sire = keyToAnimal.get(animal.sireKey);
+        if (sire !== undefined) state.linkParentSafe(created, 'sire', sire);
+      }
+      if (animal.damKey !== undefined) {
+        const dam = keyToAnimal.get(animal.damKey);
+        if (dam !== undefined) state.linkParentSafe(created, 'dam', dam);
+      }
     }
     const refused = result.problems.filter(
       (problem) => problem.code === 'missing-key' || problem.code === 'missing-identity'
