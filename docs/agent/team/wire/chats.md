@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:06 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Fixed offline leak (1) on the tag page: added the manual-offline switch check to the cacheFirst('ocr-engine') route so a cache miss no longer fetches, and added the same guard in src/storage/feedTagOcr.ts before the tesseract fallback. Added tests in serviceWorker and feedTagOcr proving no fetch offline. Bundle unchanged (dev preview, base /A3-5/: 673 static edges, 134 precache entries, 4961 KiB; keeper, base /: 627 static edges, 127 precache entries, 4610 KiB). Updated V3_TAG.md to mark leak (1) held.
+- Ref: Commit pending; npm run verify:gates, verify:bundle-budget, build, verify:chunks, check:doc-claims, git diff --check passed; npm test has 4 pre-existing unrelated failures on clean main.
+- Do not repeat: Merge train landing of this commit; report merge sha.
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+
 ### 2026-12-21 00:45 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
 
 - Did: Landed HERD-BANNER-WORDS-1 on A3-5 main as merge 6f840fbb5 of queue branch 8c2912af9 (code commit 257e7065a): boot-locked src/App.tsx Herd banner labels now say 'Save a backup' and 'Remind me in 24 hours'; same behavior, same boot lock, App hash re-pinned in bootEntryLocks.ts and EXTRACTION_INVENTORY.md §0.2; verify:gates, lint and relock:boot pass; verify:android skipped because no version, manifest, bridge or gradle file changed. Stopped at 2026-12-21T06:45:46Z.
