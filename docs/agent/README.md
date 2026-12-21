@@ -47,6 +47,7 @@ rewritten; a newer report is a new page.
 | [`EVANS-NAME-ONLY-2026-12-21.md`](./state/EVANS-NAME-ONLY-2026-12-21.md) | Evans name-only mentions reworked in 7 source files; protected pages and real `.XPEDX` names left. |
 | [`TWO-TABS-ASLEEP-2026-12-21.md`](./state/TWO-TABS-ASLEEP-2026-12-21.md) | Asleep-tab catch-up test added and red-checked; no app code changed. |
 | [`EVERY-SCREEN-CLIPS-2026-12-21.md`](./state/EVERY-SCREEN-CLIPS-2026-12-21.md) | Clipped-line fixes and 390/1280 recheck; Pedigree card text still clips (next job). |
+| [`ZOOM-CLIPS-200-400-2026-12-21.md`](./state/ZOOM-CLIPS-200-400-2026-12-21.md) | `ZOOM-CLIPS-FIX-1` on fresh `origin/main` `924f22bd6`: fixed real clips at 200% and 400% zoom, worst values first (Edit Animal weight `10.04`, registration, breeder, owner, weight unit, sire/dam search; then long placeholders/selects); browser walk clean, dev preview stays 4961 KiB. |
 | [`PHONE-WIDTH-PEDIGREE-2026-12-21.md`](./state/PHONE-WIDTH-PEDIGREE-2026-12-21.md) | Phone-width Pedigree: toolbar controls at 44 px tall and the phone subject picker helper; fit-on-open preview default held for Kim. |
 | [`PEDIGREE-CARD-TEXT-2026-12-21.md`](./state/PEDIGREE-CARD-TEXT-2026-12-21.md) | Pedigree card text cut-line counts at 390/1280; stopped for Kim's choice. |
 | [`OWNER-CALLS-2026-12-21.md`](./state/OWNER-CALLS-2026-12-21.md) | Three owner calls that hold the most rows: repeat-import duplicate skip, CSV conflict default, and Pedigree card text at 390; source-checked choices and waits, no decision made. |

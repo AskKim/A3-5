@@ -36,6 +36,10 @@ import type { ActiveSpeciesData, WorkspaceRoute } from '../../hooks/workspaceSto
 import type { evaluateCrmFollowUpReminders } from '../../domain/clientCrm';
 import type { evaluateFeedInventorySummary } from '../../domain/feedInventory';
 
+const SPECIES_PULSE_ACTION_WIDE_CLASS =
+  'w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors';
+const SPECIES_PULSE_ACTION_CLASS =
+  'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors';
 const SPECIES_PULSE_ICON_CLASS =
   'w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0';
 
@@ -206,7 +210,7 @@ export function SpeciesPulseStrip({
             <button
               type="button"
               onClick={() => onNavigate('journal')}
-              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
+              className={SPECIES_PULSE_ACTION_CLASS}
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
                 <span className={SPECIES_PULSE_ICON_CLASS}>
@@ -229,7 +233,7 @@ export function SpeciesPulseStrip({
             <button
               type="button"
               onClick={() => onNavigate('feed')}
-              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
+              className={SPECIES_PULSE_ACTION_CLASS}
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
                 <span className={SPECIES_PULSE_ICON_CLASS}>
@@ -255,7 +259,7 @@ export function SpeciesPulseStrip({
             <button
               type="button"
               onClick={() => onNavigate('economics')}
-              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
+              className={SPECIES_PULSE_ACTION_CLASS}
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
                 <span className={SPECIES_PULSE_ICON_CLASS}>
@@ -278,7 +282,7 @@ export function SpeciesPulseStrip({
             <button
               type="button"
               onClick={() => onNavigate('crm')}
-              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
+              className={SPECIES_PULSE_ACTION_CLASS}
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
                 <span className={SPECIES_PULSE_ICON_CLASS}>
@@ -304,7 +308,7 @@ export function SpeciesPulseStrip({
               <button
                 type="button"
                 onClick={() => onNavigate('judge')}
-                className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
+                className={SPECIES_PULSE_ACTION_CLASS}
               >
                 <span className="inline-flex items-center gap-2.5 min-w-0">
                   <span className={SPECIES_PULSE_ICON_CLASS}>
@@ -327,7 +331,7 @@ export function SpeciesPulseStrip({
             <button
               type="button"
               onClick={openBinder}
-              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
+              className={SPECIES_PULSE_ACTION_CLASS}
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
                 <span className={SPECIES_PULSE_ICON_CLASS}>
@@ -351,7 +355,7 @@ export function SpeciesPulseStrip({
               <button
                 type="button"
                 onClick={() => onOpenHealthReference('all')}
-                className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
+                className={SPECIES_PULSE_ACTION_CLASS}
               >
                 <span className="inline-flex items-center gap-2.5 min-w-0">
                   <span className={SPECIES_PULSE_ICON_CLASS}>
@@ -400,7 +404,7 @@ export function SpeciesPulseStrip({
           <button
             type="button"
             onClick={() => onNavigate('feed')}
-            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
+            className={SPECIES_PULSE_ACTION_WIDE_CLASS}
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
               <span className={SPECIES_PULSE_ICON_CLASS}>
@@ -423,7 +427,7 @@ export function SpeciesPulseStrip({
           <button
             type="button"
             onClick={() => onNavigate('economics')}
-            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
+            className={SPECIES_PULSE_ACTION_WIDE_CLASS}
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
               <span className={SPECIES_PULSE_ICON_CLASS}>
@@ -446,7 +450,7 @@ export function SpeciesPulseStrip({
           <button
             type="button"
             onClick={() => onNavigate('crm')}
-            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
+            className={SPECIES_PULSE_ACTION_WIDE_CLASS}
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
               <span className={SPECIES_PULSE_ICON_CLASS}>
@@ -472,7 +476,7 @@ export function SpeciesPulseStrip({
           <button
             type="button"
             onClick={openBinder}
-            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
+            className={SPECIES_PULSE_ACTION_WIDE_CLASS}
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
               <span className={SPECIES_PULSE_ICON_CLASS}>
@@ -518,7 +522,7 @@ export function SpeciesPulseStrip({
           <button
             type="button"
             onClick={() => onNavigate('journal')}
-            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
+            className={SPECIES_PULSE_ACTION_WIDE_CLASS}
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
               <span className={SPECIES_PULSE_ICON_CLASS}>
@@ -541,7 +545,7 @@ export function SpeciesPulseStrip({
             <button
               type="button"
               onClick={() => onNavigate('judge')}
-              className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
+              className={SPECIES_PULSE_ACTION_WIDE_CLASS}
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
                 <span className={SPECIES_PULSE_ICON_CLASS}>
@@ -565,7 +569,7 @@ export function SpeciesPulseStrip({
             <button
               type="button"
               onClick={() => onOpenHealthReference('all')}
-              className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
+              className={SPECIES_PULSE_ACTION_WIDE_CLASS}
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
                 <span className={SPECIES_PULSE_ICON_CLASS}>

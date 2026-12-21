@@ -10,7 +10,8 @@
  * Restores, offloads and exports are the operations that get slow as the stored dataset grows, and
  * "it feels slow" is not a measurement. These recorders hold a small ring of labelled durations so a
  * future diagnostics screen can show where the time actually went, without a profiler attached.
- * They run in every build; the app-wide recorder is fed by the destructive restore today.
+ * The app-wide recorder runs only in development builds; in production it is inert. The destructive
+ * restore is its one caller today.
  *
  * They never throw: a recorder failure must not break the operation it is measuring.
  */
@@ -39,11 +40,25 @@ interface PerfTimingRecorderOptions {
   limit?: number;
   clock?: () => number;
   isoClock?: () => string;
+  /** When false the recorder is inert (production builds); defaults to dev mode. */
+  enabled?: boolean;
 }
 
 export function createPerfTimingRecorder(
   options: PerfTimingRecorderOptions = {}
 ): PerfTimingRecorder {
+  // Dev-only diagnostic: production builds never record, so the restore path pays nothing.
+  // Pattern copied from src/storage/webSqliteAdapter.ts (import.meta.env.DEV guard).
+  const enabled = options.enabled ?? import.meta.env.DEV;
+  if (!enabled) {
+    return {
+      time: async <T,>(label: string, operation: () => Promise<T>): Promise<T> => operation(),
+      record: () => {},
+      samples: () => [],
+      clear: () => {},
+    };
+  }
+
   const limit = Math.max(1, Math.floor(options.limit ?? 50));
   const clock = options.clock ?? now;
   const isoClock = options.isoClock ?? (() => new Date().toISOString());
