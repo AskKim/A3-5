@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:21 CST — dana
+
+- Did: TAP-TARGETS-FOLLOWUP-1: raised the Include primary photo checkbox label in PreviewToolbar.tsx to 44 px with important min-height (30 -> 44 px) and the blank-template 3G/4G/5G/6G buttons in BlankTemplatePrintPreview.tsx from min-h-[28px] to min-h-[44px] (28 -> 44 px); measured in headless Chromium at 390 x 844 on production build assets/index-u5PFpGP7.js; dialog scrollWidth stayed 390; tsc, verify:a11y-targets, verify:gates and 6 suites (143 tests) PASS.
+- Ref: src/components/print-preview/PreviewToolbar.tsx, src/components/pedigree/BlankTemplatePrintPreview.tsx
+- Do not repeat: Nothing.
+
 ### 2026-12-21 00:35 CST — dana
 
 - Did: PRINT-TOOLBAR-44-1: measured every visible PreviewToolbar button in the 4-Generation Pedigree certificate dialog and the Blank 3-Generation Pedigree Template dialog in headless Chromium at 390 x 844 on production build assets/index-DH5BirBx.js (commit 0fa94093): Close preview, Zoom out preview, 36%, Zoom in preview, Share HTML File, Save HTML File, Save PDF and Print are all 44 px; desktop Close preview is hidden at 390; no code change; closed the open item on TAP-TARGETS-44-2026-12-20.md with one dated line; verify:gates PASS.

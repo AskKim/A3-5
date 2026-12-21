@@ -96,7 +96,7 @@ export function BlankTemplatePrintPreview(props: BlankTemplatePrintPreviewProps)
                     onClick={() =>
                       setBlankTemplateOptions((prev) => ({ ...prev, generations: g }))
                     }
-                    className={`min-h-[28px] px-2 py-0.5 rounded-md text-xs font-medium ${
+                    className={`min-h-[44px] px-2 py-0.5 rounded-md text-xs font-medium ${
                       blankTemplateOptions.generations === g
                         ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                         : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
