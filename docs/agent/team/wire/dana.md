@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 07:43 CST — dana
+
+- Did: STOOD-BACK-CHECKS-1: standing checks sweep on fresh origin/main c6f7eb05e. 52 gates + 7 CI checks + 5 slowest test files measured. 13 earn their time, 1 overlaps (verify:import-copy, 3.6 s), 45 protect nothing found. Proposed removal: verify:import-copy saves 3.6 s (same 3 tests run in the unit suite). State page docs/agent/state/STOOD-BACK-CHECKS-2026-12-21.md. Commit e425249d3, merge 6666ddf60, wait 66 s.
+- Ref: Nothing.
+- Do not repeat: none
+
 ### 2026-12-21 07:24 CST — dana
 
 - Did: DEFECT-DONE-NO-CHECK-1: swept defect list (AskKim/buffy agent/FRIEND_READY_FLOOR.md) on fresh origin/main 13162b966. 44 proved, 5 done without a check (S1, S2, S4, B1, B2), 68 not marked done. State page docs/agent/state/DEFECT-DONE-NO-CHECK-2026-12-21.md. Commit f59dd0882, merge e33a4e62c, wait 65s.
