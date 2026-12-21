@@ -121,6 +121,8 @@ interface CalendarImportModalProps {
   todayIso?: string;
   /** Deletes one outdated task from the import review's clear button. */
   onDeleteTask?: (taskId: string) => Promise<void> | void;
+  /** Deletes the outdated tasks in one store write; when absent the review deletes them one by one. */
+  onDeleteTasks?: (taskIds: string[]) => Promise<void> | void;
   /**
    * A sentence to show at the top when there is nothing to review yet — the Settings sample in a
    * workspace that cannot match anything names the missing species code and where to set it.
@@ -151,6 +153,7 @@ export function CalendarImportModal({
   tasks = [],
   todayIso,
   onDeleteTask,
+  onDeleteTasks,
   notice,
 }: CalendarImportModalProps) {
   const today = todayIso ?? todayDateIso();
@@ -334,12 +337,16 @@ export function CalendarImportModal({
   const outdatedLabel = `${outdatedTasks.length} outdated ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
 
   const clearOutdatedTasks = async () => {
-    if (!onDeleteTask || outdatedTasks.length === 0 || clearBusy) return;
+    if ((!onDeleteTask && !onDeleteTasks) || outdatedTasks.length === 0 || clearBusy) return;
     setClearBusy(true);
     setClearMessage('');
     try {
-      for (const task of outdatedTasks) {
-        await onDeleteTask(task.id);
+      if (onDeleteTasks) {
+        await onDeleteTasks(outdatedTasks.map((task) => task.id));
+      } else if (onDeleteTask) {
+        for (const task of outdatedTasks) {
+          await onDeleteTask(task.id);
+        }
       }
       setClearMessage(`Cleared ${outdatedLabel}.`);
     } catch {
@@ -734,7 +741,7 @@ export function CalendarImportModal({
               <button
                 type="button"
                 onClick={() => setClearConfirmOpen(true)}
-                disabled={outdatedTasks.length === 0 || !onDeleteTask || clearBusy}
+                disabled={outdatedTasks.length === 0 || (!onDeleteTask && !onDeleteTasks) || clearBusy}
                 className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-ink)] disabled:opacity-50"
               >
                 Clear outdated and overdue tasks

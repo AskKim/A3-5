@@ -46,6 +46,8 @@ export interface TasksScreenProps {
   ) => Promise<boolean>;
   onToggleTaskCompleted: (task: WorkspaceTask) => Promise<boolean> | boolean | void;
   onDeleteTask: (taskId: string) => Promise<void> | void;
+  /** Deletes many chores in one store write; when absent the screen deletes them one by one. */
+  onDeleteTasks?: (taskIds: string[]) => Promise<void> | void;
 }
 
 const FILTERS: ReadonlyArray<{ id: TaskFilter; label: string }> = [
@@ -87,6 +89,7 @@ export function TasksScreen({
   onSaveTask,
   onToggleTaskCompleted,
   onDeleteTask,
+  onDeleteTasks,
 }: TasksScreenProps) {
   const { speciesProfile, tasks, activeAnimals, breedings, herdById } = activeData;
   const todayIso = todayDateIso();
@@ -151,9 +154,13 @@ export function TasksScreen({
     setClearOverdueMessage('');
     const label = outdatedLabel;
     try {
-      // Wait for each delete before the next: the store reloads its state after each one, so
-      // fire-and-forget calls race each other and leave most of the overdue tasks behind.
-      for (const task of outdatedTasks) await onDeleteTask(task.id);
+      if (onDeleteTasks) {
+        await onDeleteTasks(outdatedTasks.map((task) => task.id));
+      } else {
+        // Hosts without the batch delete: wait for each delete before the next, because the store
+        // reloads after each one.
+        for (const task of outdatedTasks) await onDeleteTask(task.id);
+      }
       setClearOverdueMessage(`Cleared ${label}.`);
     } catch {
       // The message below is this button's own failure report; no store notice is duplicated here.

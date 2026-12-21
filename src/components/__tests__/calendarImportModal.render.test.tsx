@@ -500,6 +500,7 @@ describe('CalendarImportModal', () => {
 
   it('asks with the count and clears every open outdated task from the review, imported or not', async () => {
     const onDeleteTask = vi.fn(async (_taskId: string) => undefined);
+    const onDeleteTasks = vi.fn(async (_taskIds: string[]) => undefined);
     const baseTask = (overrides: Partial<WorkspaceTask> & Pick<WorkspaceTask, 'id'>): WorkspaceTask => ({
       species: 'Rabbit',
       title: 'Scrub water bottles',
@@ -530,16 +531,18 @@ describe('CalendarImportModal', () => {
           baseTask({ id: 'future', dueDateIso: '2026-12-17' }),
         ]}
         onDeleteTask={onDeleteTask}
+        onDeleteTasks={onDeleteTasks}
       />
     );
     fireEvent.click(screen.getByRole('button', { name: 'Clear outdated and overdue tasks' }));
     expect(document.body.textContent).toContain('Clear 2 outdated (overdue) tasks? They will be deleted.');
     fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
-    await waitFor(() => expect(onDeleteTask).toHaveBeenCalledTimes(2));
-    expect(onDeleteTask.mock.calls.map((call) => call[0]).sort()).toEqual([
+    await waitFor(() => expect(onDeleteTasks).toHaveBeenCalledTimes(1));
+    expect((onDeleteTasks.mock.calls[0]?.[0] as string[]).slice().sort()).toEqual([
       'outdated-imported',
       'outdated-manual',
     ]);
+    expect(onDeleteTask).not.toHaveBeenCalled();
   });
 
   it('gives the picker a real Choose calendar file button', async () => {

@@ -35,6 +35,7 @@ export const tasksRoute = {
       onSaveTask={store.saveTask}
       onToggleTaskCompleted={store.toggleTaskCompleted}
       onDeleteTask={store.deleteTask}
+      onDeleteTasks={store.deleteTasks}
     />
   ),
 } as const satisfies RouteView;
