@@ -38,18 +38,19 @@ decision wraps the existing candidates; it does not reorder them. `WebSqliteAdap
 - `webSqliteAdapterInternals.test.ts` 25/25 pass, including the follower backing store skipping the
   save and showing the quiet line once.
 - `npx tsc --noEmit` pass; `npm run verify:gates` pass; `npm run build` pass;
-  `npm run verify:chunks` pass; `git diff --check` clean.
-- `npm run verify:coverage` runs the full suite: 9,796 tests pass and 1 unrelated test fails
-  (`src/native/releaseSweepFreshness.test.ts`, a truncated stdout JSON parse from
-  `preflight-state.mjs`); the same test fails on fresh `origin/main` in a clean worktree, and no
-  S2 file or test fails. It was left untouched.
+  `npm run verify:chunks` pass; `npm run verify:bundle-budget` pass in both directions;
+  `git diff --check` clean; preflight lint, preflight generator and landing-tree pass.
+- `npm run verify:coverage` ran before the second merge of newer `origin/main`: 9,796 tests passed
+  and 1 unrelated test failed (`src/native/releaseSweepFreshness.test.ts`, a truncated stdout JSON
+  parse from `preflight-state.mjs`). That test also failed on fresh `origin/main` at the start of
+  the run; newer `origin/main` changed `preflight-state.mjs`, and after merging it that file passes
+  8/8. No S2 file or test failed, and the test was not edited.
 
 ### Ceilings and placement
 
-No gate, ceiling or budget value was raised. Keeper boot is 1,242,079 B against the unchanged
-1,242,112 B ceiling (33 B headroom; baseline main 1,242,069 B); precache is 127 entries / 4624 KiB
-against 133 / 4639 KiB; chunks are 107 / 627 static edges / 0 cycles / largest 369 KiB, all equal
-to baseline. The banner keeps its existing look through two rules in `src/index.css` so the keeper
+No gate, ceiling or budget value was raised. On the merged tree keeper boot is 1,241,925 B against
+the unchanged 1,242,112 B ceiling (187 B headroom); precache is 127 entries / 4625 KiB against
+133 / 4639 KiB; chunks are 107 / 627 static edges / 0 cycles / largest 369 KiB. The banner keeps its existing look through two rules in `src/index.css` so the keeper
 boot byte ceiling did not move. `vite.config.ts` keeps the `storage-sync` chunk group unchanged and
 adds a small build plugin that drops the sqlite-wasm async-proxy asset when no emitted chunk
 references it (the lazy driver chunk is still tree-shaken in this build), plus precache ignores for
