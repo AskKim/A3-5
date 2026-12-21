@@ -36,6 +36,30 @@ describe('animal CSV schema configuration arms', () => {
     );
   });
 
+  it('names a blank dot date as a date the file does not settle, and keeps the sentence for any other unreadable date', () => {
+    const unsettled = parseAndValidateCsv('Animal Name,Birth Date\nBramble,03.05.2024\n', schema);
+
+    expect(unsettled.validRecords).toHaveLength(0);
+    expect(unsettled.skippedRowCount).toBe(1);
+    expect(unsettled.issues).toHaveLength(1);
+    expect(unsettled.issues[0]).toMatchObject({
+      rowIndex: 1,
+      field: 'birthDateIso',
+      severity: 'error',
+      message: 'A date the file does not settle is not read.',
+    });
+
+    const unreadable = parseAndValidateCsv('Animal Name,Birth Date\nBramble,next tuesday\n', schema);
+    expect(unreadable.validRecords).toHaveLength(0);
+    expect(unreadable.issues).toHaveLength(1);
+    expect(unreadable.issues[0]).toMatchObject({
+      rowIndex: 1,
+      field: 'birthDateIso',
+      severity: 'error',
+      message: 'Unrecognized birth date format',
+    });
+  });
+
   it('reads a row with only a name and no optional columns', () => {
     const result = parseAndValidateCsv('Animal Name\nBramble\n', createAnimalCsvSchemaConfig());
 

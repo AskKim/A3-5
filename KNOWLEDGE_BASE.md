@@ -122,8 +122,8 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 779 TypeScript/TSX/CSS files, 266,937 lines.
-- **Tests:** 889 test files, 266,790 lines, run by Vitest.
+- **Source files:** 779 TypeScript/TSX/CSS files, 266,953 lines.
+- **Tests:** 889 test files, 266,814 lines, run by Vitest.
 - **Module split:** 779 non-test modules — 94 reusable framework modules (engine, features, reusable utils) and 685 content-specific modules.
 - **npm scripts:** 124 declared in `package.json`.
 
@@ -133,8 +133,8 @@ claim to be current.
 | `src/domain/` | 182 | 77,548 |
 | `src/storage/` | 48 | 22,938 |
 | `src/hooks/` | 73 | 19,326 |
-| `src/engine/` | 54 | 14,369 |
-| `src/app/` | 61 | 8,403 |
+| `src/engine/` | 54 | 14,374 |
+| `src/app/` | 61 | 8,414 |
 | `src/utils/` | 17 | 4,874 |
 | `src/features/` | 23 | 2,501 |
 | `src/App.tsx/` | 1 | 1,615 |
@@ -1570,10 +1570,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 120 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 121 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-21 | A dot date with both parts 12 or under is left blank and counted as a date the file does not settle, never guessed; one part over 12 makes the other the day; slashed dates keep the US reading; every other unreadable date keeps `Unrecognized birth date format`. |
 | 2026-12-21 | The weight trend chart on an animal record belongs to the growth module (`GROWTH-CHART-DECISION`). While `growth` is hidden, the animal record draws no weight trend chart; the weight and care entries stay readable in the journal and `Log weight or care` stays for every keeper. |
 | 2026-12-21 | The NSIS installer adds one inbound firewall rule named `Free Pedigree Project Local Sync` for `pedigree-desktop.exe` on private and domain networks only, and removes it on uninstall. The Public profile is never allowed. |
 | 2026-12-21 | The Windows shell exposes removable-drive discovery through `bridge_usb_drives_list` (GetLogicalDrives + GetDriveTypeW DRIVE_REMOVABLE, with label and free/total bytes). The result is not wired into a backup picker yet. |
@@ -1585,7 +1586,6 @@ usually a scar.
 | 2026-12-19 | Any file another AI platform loading the code (AI Studio, Claude) does not need does not belong in AskKim/A3-5. A file stays in AskKim/A3-5 only if an AI platform loading the code needs it, plus what the build, a check or a poll reads there. |
 | 2026-12-18 | The Merge Train batches `scripts/post-git-merge.sh`, `verify:gates -- --skip-build`, and 3-build `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` once per drain pass (with one-by-one quarantine fallback on failure), and `.gitattributes` + `scripts/merge-integrity.json` auto-resolve `docs/agent/state/REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and append-only `wire/*.md`. |
 | 2026-12-17 | The Merge Train runs fast static gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`) per branch, defers both build-heavy gates (`verify:audit-budget -- --build` and `verify:bundle-budget`) to once per drain pass with a one-by-one quarantine fallback on combined failure, and skips both build gates only when every changed path in `origin/main..HEAD` matches `isNonBundlePath` (strictly non-bundled docs/primers; never `src/` or `prompts/`). |
-| 2026-12-16 | ARBA registration number and Grand Champion number are core identity for a rabbit, on the same level as the name. The registration number is a recovery key: with it ARBA can find a lost pedigree months later, and a Grand Champion number can sometimes be found from it. Neither field may belong to a module a keeper can hide, and neither may be dropped by backup, export, restore or migration. Hiding one removes only the row on screen, never the stored value. Any future change that moves either field needs a proof that every one of those paths still carries it. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

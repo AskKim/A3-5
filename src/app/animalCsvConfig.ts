@@ -9,6 +9,7 @@
  */
 
 import { parseFlexibleWeightToGrams } from '@engine/codecs';
+import { isUnsettledDotDate } from '@engine/codecs/archiveAndCsvUtils';
 import { type Animal, formatWeight, normalizeAnimalStatus, type WeightUnit } from '../domain/models';
 import type { CsvExportSchema } from '@features/csv-exporter';
 import {
@@ -42,6 +43,9 @@ export type AnimalCsvFieldKey =
   | 'breederName'
   | 'ownerName'
   | 'notes';
+
+const INVALID_BIRTH_DATE = '__invalid_date__';
+const UNSETTLED_BIRTH_DATE = '__unsettled_date__';
 
 export const ANIMAL_CSV_FIELDS: readonly CsvFieldDefinition<AnimalCsvFieldKey>[] = [
   {
@@ -99,9 +103,15 @@ export const ANIMAL_CSV_FIELDS: readonly CsvFieldDefinition<AnimalCsvFieldKey>[]
     aliases: ['dob', 'birthdate', 'birthdatedob', 'dateofbirth', 'born', 'kindled', 'whelped'],
     normalize: (raw) => {
       const trimmed = raw.trim();
-      return trimmed ? normalizeDateStringIso(trimmed) || '__invalid_date__' : '';
+      if (!trimmed) return '';
+      const iso = normalizeDateStringIso(trimmed);
+      if (iso) return iso;
+      return isUnsettledDotDate(trimmed) ? UNSETTLED_BIRTH_DATE : INVALID_BIRTH_DATE;
     },
-    validate: (val) => (val === '__invalid_date__' ? 'Unrecognized birth date format' : null),
+    validate: (val) => {
+      if (val === UNSETTLED_BIRTH_DATE) return 'A date the file does not settle is not read.';
+      return val === INVALID_BIRTH_DATE ? 'Unrecognized birth date format' : null;
+    },
   },
   {
     key: 'weight',
@@ -212,7 +222,8 @@ export function createAnimalCsvSchemaConfig(
           status: mappedValues.status as Animal['status'],
           birthDateIso:
             typeof mappedValues.birthDateIso === 'string' &&
-            mappedValues.birthDateIso !== '__invalid_date__'
+            mappedValues.birthDateIso !== INVALID_BIRTH_DATE &&
+            mappedValues.birthDateIso !== UNSETTLED_BIRTH_DATE
               ? mappedValues.birthDateIso
               : '',
           weightGrams,

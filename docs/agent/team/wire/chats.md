@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 17:08 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
+
+- Did: CSV dot-date rule durable homes: added decision row 2026-12-21-csv-dot-date-reading to docs/decisions/decisions.json, pointed the human half of docs/agent/state/CSV-DATE-READING-2026-12-21.md at that row, and changed only the blank dot-date import summary sentence to A date the file does not settle is not read. while every other unreadable date keeps Unrecognized birth date format; shared engine check isUnsettledDotDate keeps one rule.
+- Ref: Red-first animalCsvConfigArms test failed on Unrecognized birth date format for 03.05.2024 then 4 focused files / 45 tests pass, verify:decisions PASS 121 rows, tsc, git diff --check, KNOWLEDGE_BASE rebuilt; branch fix/r8-row16-csv-dot-date, commit and merge shas to follow.
+- Do not repeat: Landing merge confirmation on fresh origin/main and row 16 staging bookkeeping.
+- Chat: freebuff/9d193ec95c1d2791d231d2e9
+
 ### 2026-12-21 16:38 CST — chats (chat: freebuff/fe8d9cbecb3b299bb8af82e1)
 
 - Did: T3-WORDS-1 landed Bea's one-line change: the measured ladder note is now Record limits come from a measured ladder; see the table below. in the photo port and the local DeviceCapabilityCard copy, with the state page quote and card test updated; no other keeper-visible word changed.
