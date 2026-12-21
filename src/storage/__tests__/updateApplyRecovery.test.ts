@@ -250,39 +250,39 @@ describe('update apply recovery (Galaxy A16 Chrome, 2026-12-17)', () => {
       expect(target.pathname).toBe('/A3-5/settings/');
       expect(target.searchParams.get('route')).toBe('settings');
       expect(target.searchParams.has('fresh')).toBe(true);
-    } finally {
-      Object.defineProperty(window, 'location', {
-        configurable: true,
-        value: originalLocation,
-      });
-    }
-  });
 
-  it('keeps a plain reload while offline so the cached new worker can answer', () => {
-    setManualOfflineMode(true);
-    const replace = vi.fn();
-    const reload = vi.fn();
-    const originalLocation = window.location;
-    Object.defineProperty(window, 'location', {
-      configurable: true,
-      value: {
-        href: 'https://askkim.github.io/A3-5/settings/',
-        replace,
-        reload,
-      },
-    });
-    const handlers: Array<() => void> = [];
-    try {
+      // Moved protection: offline uses a plain reload, and a missing replace hook falls back to it.
+      resetPwaUpdateManagerForTests();
+      setManualOfflineMode(true);
+      replace.mockClear();
+      reload.mockClear();
+      const offlineHandlers: Array<() => void> = [];
       attachControllerChangeReloadGuard({
         controller: { state: 'activated' },
         addEventListener: (_event: 'controllerchange', fn: () => void) => {
-          handlers.push(fn);
+          offlineHandlers.push(fn);
         },
       });
-      handlers[0]?.();
-
+      offlineHandlers[0]?.();
       expect(reload).toHaveBeenCalledTimes(1);
       expect(replace).not.toHaveBeenCalled();
+
+      setManualOfflineMode(false);
+      resetPwaUpdateManagerForTests();
+      const fallbackReload = vi.fn();
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: { reload: fallbackReload },
+      });
+      const fallbackHandlers: Array<() => void> = [];
+      attachControllerChangeReloadGuard({
+        controller: { state: 'activated' },
+        addEventListener: (_event: 'controllerchange', fn: () => void) => {
+          fallbackHandlers.push(fn);
+        },
+      });
+      fallbackHandlers[0]?.();
+      expect(fallbackReload).toHaveBeenCalledTimes(1);
     } finally {
       Object.defineProperty(window, 'location', {
         configurable: true,

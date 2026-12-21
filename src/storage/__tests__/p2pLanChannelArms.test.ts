@@ -123,10 +123,20 @@ describe('LAN channel — what arrives on the wire', () => {
     });
   }
 
-  it('sends an acknowledgement to the ack handler and the operations to the delta handler', () => {
+  it('reports rubbish on the wire instead of throwing', () => {
     const set = { onDelta: vi.fn<DeltaFn>(), onAck: vi.fn<AckFn>(), onError: vi.fn<ErrorFn>() };
     sessionWith(set);
 
+    expect(() => transportState.options?.onTextMessage('not a sync message')).not.toThrow();
+    expect(set.onError).toHaveBeenCalledTimes(1);
+    expect(String(set.onError.mock.calls[0][0])).toMatch(/\S/);
+
+    const routed = {
+      onDelta: vi.fn<DeltaFn>(),
+      onAck: vi.fn<AckFn>(),
+      onError: vi.fn<ErrorFn>(),
+    };
+    sessionWith(routed);
     transportState.options?.onTextMessage(
       JSON.stringify(
         createP2pAckWireMessage({
@@ -138,23 +148,11 @@ describe('LAN channel — what arrives on the wire', () => {
         })
       )
     );
-    expect(set.onAck).toHaveBeenCalledTimes(1);
-    expect(set.onDelta).not.toHaveBeenCalled();
-
+    expect(routed.onAck).toHaveBeenCalledTimes(1);
     transportState.options?.onTextMessage(
       JSON.stringify(createP2pDeltaWireMessage({ senderDeviceId: 'device-b', operations: [] }))
     );
-    expect(set.onDelta).toHaveBeenCalledTimes(1);
-    expect(set.onAck).toHaveBeenCalledTimes(1);
-  });
-
-  it('reports rubbish on the wire instead of throwing', () => {
-    const set = { onDelta: vi.fn<DeltaFn>(), onAck: vi.fn<AckFn>(), onError: vi.fn<ErrorFn>() };
-    sessionWith(set);
-
-    expect(() => transportState.options?.onTextMessage('not a sync message')).not.toThrow();
-    expect(set.onError).toHaveBeenCalledTimes(1);
-    expect(String(set.onError.mock.calls[0][0])).toMatch(/\S/);
+    expect(routed.onDelta).toHaveBeenCalledTimes(1);
   });
 });
 

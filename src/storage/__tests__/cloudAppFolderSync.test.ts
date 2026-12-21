@@ -823,6 +823,12 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     expect(url.searchParams.get('code_challenge')).toBeTruthy();
     expect(url.searchParams.get('state')).toBe(pending.state);
     expect(url.searchParams.get('redirect_uri')).toBe('https://app.example/pedigree/');
+
+    const { assign: onedriveAssign } = stubWindow({});
+    await startCloudOAuthPkceRedirect('onedrive', 'client-od');
+    expect(String(onedriveAssign.mock.calls[0][0])).toMatch(
+      /^https:\/\/login\.microsoftonline\.com\/common\/oauth2\/v2\.0\/authorize\?/
+    );
   });
 
   it('OAUTH-REDIRECT-BASE-1 uses the build base when sign-in starts from a nested screen', async () => {
@@ -870,14 +876,6 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     expect(pOAuth).toHaveBeenCalledWith(expect.any(String), 'pedigree.cloudPkcePending.v1');
     const url = new URL(String(pOAuth.mock.calls[0][0]));
     expect(url.searchParams.get('redirect_uri')).toBe('https://app.example/pedigree/');
-  });
-
-  it('redirects OneDrive sign-in to the Microsoft identity endpoint', async () => {
-    const { assign } = stubWindow({});
-    await startCloudOAuthPkceRedirect('onedrive', 'client-od');
-    expect(String(assign.mock.calls[0][0])).toMatch(
-      /^https:\/\/login\.microsoftonline\.com\/common\/oauth2\/v2\.0\/authorize\?/
-    );
   });
 
   it('returns through the Android wrapper scheme when window.pedigreeNative is present', async () => {
