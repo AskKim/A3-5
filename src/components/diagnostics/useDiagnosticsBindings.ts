@@ -44,7 +44,9 @@ import {
   checkStorageStatus,
   DiagnosticQuotaPreflightResult,
   isQuotaExceededError,
+  MANUAL_OFFLINE_LINK_MESSAGE,
   StorageProtectionStatus,
+  useConnectivityStatus,
   verifyStorageQuotaForDiagnosticAction,
 } from '../../app/ports/storageProtection';
 import { runningShellBuildInfo } from '../../utils/staleShell';
@@ -140,6 +142,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
   const [healthRepairsList, setHealthRepairsList] = useState<string[] | null>(null);
   const [photoFootprint, setPhotoFootprint] = useState<PhotoStorageFootprintReport | null>(null);
   const platformBridge = usePlatformBridge();
+  const connectivity = useConnectivityStatus();
   const [confirmPruneFullRes, setConfirmPruneFullRes] = useState(false);
   const [photoMaintenanceFeedback, setPhotoMaintenanceFeedback] = useState<string | null>(null);
   const [localStorageStatus, setLocalStorageStatus] = useState<StorageProtectionStatus | null>(null);
@@ -469,6 +472,14 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
     }
   };
 
+  const handleOpenSupportEmail = (href: string) => {
+    if (!connectivity.isEffectivelyOnline) {
+      setFeedback(MANUAL_OFFLINE_LINK_MESSAGE);
+      return;
+    }
+    platformBridge.openExternalUrl?.(href, 'support_email');
+  };
+
   const currentHeapPct = summary?.currentMemory.heapPercent;
   const currentHeapUsed = summary?.currentMemory.usedHeapBytes;
   const currentHeapLimit = summary?.currentMemory.heapLimitBytes;
@@ -508,6 +519,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
     filteredEntries,
     handleBuildBundle,
     handleCopySupportText,
+    handleOpenSupportEmail,
     handleDownloadLogsJson,
     handleDownloadLogsTxt,
     handleRetentionChange,
@@ -518,6 +530,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
     heavyBundleGate,
     includeDataInBundle,
     includePhotosInBundle,
+    isOnline: connectivity.isEffectivelyOnline,
     isMountedRef,
     isSectionExpanded,
     keeperAction,

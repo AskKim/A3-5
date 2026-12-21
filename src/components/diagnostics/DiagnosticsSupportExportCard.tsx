@@ -31,12 +31,14 @@ export type DiagnosticsSupportExportCardProps = Pick<
   | 'feedback'
   | 'handleBuildBundle'
   | 'handleCopySupportText'
+  | 'handleOpenSupportEmail'
   | 'handleDownloadLogsJson'
   | 'handleDownloadLogsTxt'
   | 'handleSupportEmailChange'
   | 'heavyBundleGate'
   | 'includeDataInBundle'
   | 'includePhotosInBundle'
+  | 'isOnline'
   | 'keeperAction'
   | 'mailtoHref'
   | 'manualCopyBox'
@@ -62,12 +64,14 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
     feedback,
     handleBuildBundle,
     handleCopySupportText,
+    handleOpenSupportEmail,
     handleDownloadLogsJson,
     handleDownloadLogsTxt,
     handleSupportEmailChange,
     heavyBundleGate,
     includeDataInBundle,
     includePhotosInBundle,
+    isOnline,
     keeperAction,
     mailtoHref,
     manualCopyBox,
@@ -309,9 +313,9 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
                 <a
                   href={mailtoHref}
                   onClick={(e) => {
-                    if (platformBridge.getCapabilities().hasNativeBridge) {
+                    if (!isOnline || platformBridge.getCapabilities().hasNativeBridge) {
                       e.preventDefault();
-                      platformBridge.openExternalUrl?.(mailtoHref, 'support_email');
+                      handleOpenSupportEmail(mailtoHref);
                     }
                   }}
                   className="min-h-[34px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold inline-flex items-center gap-1.5"

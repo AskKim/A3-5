@@ -33,7 +33,10 @@ import {
   diffEntityFieldsToOperations,
   type SyncOperation,
 } from '../../domain/syncOutbox';
-import { getEffectiveOnlineStatus } from '../../storage/storageProtection';
+import {
+  getEffectiveOnlineStatus,
+  GOOGLE_CALENDAR_OFFLINE_MESSAGE,
+} from '../../storage/storageProtection';
 import { copyTextWithFallback } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { GoogleCalendarOption } from '../../app/pedigreeCalendarClient';
@@ -190,6 +193,10 @@ async function refreshGoogleCalendarsAction(
   deps: TaskCalendarActionsDeps
 ): Promise<void> {
   const { getGoogleCalendarAccessToken, listWritableGoogleCalendars } = await loadPedigreeCalendarClient();
+  if (!getEffectiveOnlineStatus()) {
+    deps.setErrorMessage(GOOGLE_CALENDAR_OFFLINE_MESSAGE);
+    return;
+  }
   const token = getGoogleCalendarAccessToken();
   if (!token) {
     deps.setGoogleAuthConnected(false);

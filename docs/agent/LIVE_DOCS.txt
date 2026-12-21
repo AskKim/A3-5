@@ -44,6 +44,7 @@ docs/agent/findings/CODE_REVIEW_D4_AGENT_TEXT_2026-12-20.md — live reader: dat
 docs/agent/findings/BOOT_NAMES_SWEEP_2026-12-20.md — live reader: dated sweep evidence for the boot-read rule and index files; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/MERGE_TRAIN_STALL_2026-12-20.md — live reader: dated Merge Train run evidence and the merge-train.ts fix for the 2026-12-20 stall; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/IDLE_SHAPE_READ_1_2026-12-20.md — live reader: read-only check of open work-order rows in AskKim/staging plans/ for stale paths and retired commands; indexed in docs/agent/README.md and docs/README.md
+docs/agent/findings/MESSY_IMPORTS_2026-12-21.md — live reader: shape 9 messy import fixtures and defects MESSY-IMPORT-1..8 with attached input files; indexed in docs/agent/README.md and docs/README.md
 docs/app/admin/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/QR_HANDOFF_2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
@@ -176,3 +177,4 @@ docs/agent/state/DOC-REACHABILITY-2026-12-20.md — live reader: dated state pag
 docs/agent/state/IMPORT-EXPORT-HUB-WORDS-2026-12-20.md — live reader: dated state page for IMPORT-EXPORT-HUB-WORDS-1 parts 1 and 2 with old and new SQLite panel verbatim words, restore inspection card plain words, row parts in and waiting, red-first proof, 390/1280 looks and budget before/after; indexed in docs/agent/README.md and docs/README.md
 docs/agent/state/OFFLINE-2-GUARD-WORDS-2026-12-20.md — live reader: dated state page for OFFLINE-2-GUARD-WORDS-1 with offline and online guard footer words and before/after boot KiB; indexed in docs/agent/README.md and docs/README.md
 docs/agent/state/w1-store-split-replay-gate-2026-12-21.md — live reader: dated W1 store-split state page for P1 replay gate, P2 red-first proof, P3 baseline and P4 first slice; indexed in docs/README.md and docs/agent/README.md
+docs/agent/findings/LANDING_RULE_READ_2026-12-20.md — live reader: dated cold read of LANDING.md with 36 claim groups checked, 26 holds, 10 breaks and page/source lines; indexed in docs/agent/README.md and docs/README.md

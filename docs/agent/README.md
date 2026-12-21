@@ -112,6 +112,7 @@ rewritten; a newer report is a new page.
 
 | Page | What it holds |
 | --- | --- |
+| [`LANDING_RULE_READ_2026-12-20.md`](./findings/LANDING_RULE_READ_2026-12-20.md) | Cold read of `LANDING.md`: 36 claim groups, 26 hold and 10 breaks, with page and source lines; page untouched. |
 | [`SITE_FIELD_GUIDE_READ_2026-12-20.md`](./findings/SITE_FIELD_GUIDE_READ_2026-12-20.md) | Cold read of `SITE_FIELD_GUIDE.md`: 39 claim groups, 20 hold and 19 breaks, with page and source lines; guide untouched. |
 | [`ICS_TITLE_VARIANTS_2026-12-20.md`](./findings/ICS_TITLE_VARIANTS_2026-12-20.md) | Calendar ICS title shapes: skipped rows stay for the keeper, `?` parents skip, matching and wording proposal only. |
 | [`ZOOM_REFLOW_2026-12-20.md`](./findings/ZOOM_REFLOW_2026-12-20.md) | Report-only zoom reflow look at 200% and 400% on Pedigree, Add animal, Shows and Reports; clipped controls listed. |
@@ -133,6 +134,7 @@ rewritten; a newer report is a new page.
 | [`CODE_REVIEW_D4_AGENT_TEXT_2026-12-20.md`](./findings/CODE_REVIEW_D4_AGENT_TEXT_2026-12-20.md) | Code review D4 agent text chunk: 118 pages, boot cost, repetition, stale pages, dead claims and proposed cuts; report-only. |
 | [`STANDING_CHECKS_2026-12-20.md`](./findings/STANDING_CHECKS_2026-12-20.md) | Standing checks audit: 108 checks compared for proof, cost and break caught, with three keep or remove calls. |
 | [`IDLE_SHAPE_READ_1_2026-12-20.md`](./findings/IDLE_SHAPE_READ_1_2026-12-20.md) | Read-only check of open staging plan rows against A3-5 and staging: 92 rows, 19 with a stale path or command. |
+| [`MESSY_IMPORTS_2026-12-21.md`](./findings/MESSY_IMPORTS_2026-12-21.md) | Shape 9 messy import run: 8 purpose-wrong input files through the real readers; 8 defects MESSY-IMPORT-1..8 with input files; no code changed. |
 | [`V3_TAG_PAGE_CHECK_2026-12-19.md`](./findings/V3_TAG_PAGE_CHECK_2026-12-19.md) | Fresh-eyes check of `V3_TAG.md` against rulings and today's pages: claim table, fixes and two related pages fixed. |
 | [`docs-no-reader-2026-12-19.md`](./findings/docs-no-reader-2026-12-19.md) | Docs-with-no-reader audit: 698 pages counted, 116 have a reader and 582 have none; full table, nothing moved. |
 | [`HERD_KEEPER_WALK_2026-12-19.md`](./findings/HERD_KEEPER_WALK_2026-12-19.md) | One rabbit keeper walk of Herd on the public preview at 390 and 1280: 27 screenshots and 16 findings. |

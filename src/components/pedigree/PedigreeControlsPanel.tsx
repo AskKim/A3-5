@@ -22,7 +22,6 @@ import {
   Share2,
   ShieldAlert,
 } from 'lucide-react';
-import { ComponentProps } from 'react';
 
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
@@ -42,7 +41,6 @@ import {
   getPedigreeCompletenessSummary,
 } from '../../domain/pedigreeCalculator';
 
-import { lazyNamedRoute } from '../../utils/lazyRoute';
 
 import { AlleleProvenanceLegend } from './../ColoredGenotypeDisplay';
 import { BackControl } from '../BackControl';
@@ -50,9 +48,6 @@ import { ColorGeneticsNotice } from './../ColorGeneticsNotice';
 
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 
-const FounderAndHeritabilityPanel = lazyNamedRoute<
-  ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
->(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
 import type { PedigreeScreenModel } from './pedigreeTypes';
 import {
   MAX_DRAWN_PEDIGREE_GENERATIONS,
