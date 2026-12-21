@@ -14,7 +14,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Animal, AnimalPhoto, CareLog, WorkspaceSnapshot, WorkspaceTask } from '../models';
 import { runExternalExporter } from '../exporters/registry';
-import { parseWorkspaceBackupJsonWithStamp } from '../syncAndExports';
+import { parseBackupArchiveInput } from '../backupArchive';
+import { inspectParsedArchiveBeforeRestorePure } from '../archiveInspector';
+import { exportWorkspaceBackupJson, parseWorkspaceBackupJsonWithStamp } from '../syncAndExports';
 import { installImportedSnapshot, type BackupImportPorts } from '../../hooks/workspaceStore/backupImportController';
 import { makeAnimal, makeEmptySnapshot } from './testFixtures';
 
@@ -316,5 +318,37 @@ describe('single-animal transfer file round trip', () => {
     expect(rabbit?.memoText).toBe('Source species memo');
     expect(rabbit?.memoUpdatedAt).toBe(sourceRabbit.memoUpdatedAt);
     expect(rabbit?.updatedAt).toBe(sourceRabbit.updatedAt);
+  });
+
+  it('marks the file as an Animal Transfer File so the receiving door names the shape', () => {
+    const source = sourceSnapshot();
+    const subject = source.animals[0];
+    const artifact = runExternalExporter('single-animal-transfer-file', {
+      snapshot: source,
+      speciesName: 'Rabbit',
+      animalId: subject.id,
+    });
+    const raw = JSON.parse(artifact.content) as { transferShape?: string };
+    expect(raw.transferShape).toBe('single-animal');
+
+    const fresh = freshSnapshot();
+    expect(parseWorkspaceBackupJsonWithStamp(artifact.content, fresh.settings).transferShape).toBe(
+      'single-animal'
+    );
+    const archive = parseBackupArchiveInput(
+      new TextEncoder().encode(artifact.content),
+      artifact.filename,
+      fresh.settings
+    );
+    const inspection = inspectParsedArchiveBeforeRestorePure(archive, fresh, {
+      fileName: artifact.filename,
+    });
+    expect(inspection.transferShape).toBe('single-animal');
+
+    const full = parseWorkspaceBackupJsonWithStamp(
+      exportWorkspaceBackupJson(fresh),
+      fresh.settings
+    );
+    expect(full.transferShape).toBeNull();
   });
 });
