@@ -27,7 +27,7 @@
  */
 
 import { ChevronDown, Database, Sparkles, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { countSpeciesTestingRecords, type WorkspaceSnapshot } from '../domain/models';
 import { evaluateSetupState } from '../domain/onboarding';
 import { countEditedSampleAnimals, isSampleRecordAnimal, isSampleTestingId } from '../domain/models';
@@ -91,7 +91,7 @@ export function SampleDataNotice({
   const loadChooserRef = useRef<HTMLDivElement | null>(null);
   /** The confirmation panel can sit below a long per-species list; bring it into view when it opens. */
   const confirmRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (confirming !== null) confirmRef.current?.scrollIntoView?.({ block: 'nearest' });
   }, [confirming]);
   /** The menu button and the menu panel: a tap on anything else closes the open menu. */
