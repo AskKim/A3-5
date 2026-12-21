@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 05:50 CST — dana
+
+- Did: the 05:10 entry holds two jobs under one heading and the W1-P7-CLOSE-1 line belongs with the PREFLIGHT-PLAN-LINES-2 line; both carry the same sentence
+- Ref: PREFLIGHT-PLAN-LINES-2 has no follow-up and needs no repeat work
+- Do not repeat: Nothing.
+
 ### 2026-12-21 05:43 CST — dana
 
 - Did: BLOCKED-ROW-AUDIT-1: audited fresh AskKim/staging main 459688e plans/ and AskKim/A3-5 origin/main b30a4afc3. No row under plans/ carries a [BLOCKED] tag (states in use: DONE, TODO, CUT, OWNER, WIP). Rows blocked in words or by owner gate: J3 (workorder-browser-libs-audit-size-and-c4.yaml L12, says BLOCKED) waits on C2 and M4 P3; C2 and C5 (handoff-v4-boot-lock-shims-and-cutover.yaml L6, L9, owner settings-owner-created-repos) wait on Kim creating the engine and starter repos (both 404 on GitHub); C4 (same file L8) waits on C2. START GATE V3 tag rows in workorder-after-tag-tidy.yaml L4 and workorder-post-tag-structural-deferred.yaml L4 wait on Kim cutting the tag: AskKim/A3-5 has no tags and no releases (GitHub API returns empty). Free now: none. Report only; no plan file changed.
