@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Landing docs/agent/findings/ERROR-MESSAGES-WALK-2026-12-21.md plus index rows, live-docs line and wire entry through the Merge Train; no code change.
 - Do not repeat: Nothing; report-only.
 - Chat: error-messages-walk-2026-12-21
+### 2026-12-21 04:31 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Extracted the duplicated judge modal Notes textarea (R6 section 1 row 16) into src/components/judge/JudgeModalNotesField.tsx and pointed JudgeClubModal and JudgeExpenseModal at it, keeping the -cNotes/-eNotes ids, Notes label, rows=2, change handlers and classes; added judgeModalNotesField.render.test.tsx and marked row 16 fixed in this round with checks.
+- Ref: Findings page docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md row 16; checks: npm test exit 0 (861 files, 9670 passed, 1 skipped), verify:coverage exit 0, build PASS, verify:chunks PASS (dev preview 673 static edges unchanged), doc gates PASS; branch queue pushed through Merge Train, commit and merge shas to follow.
+- Do not repeat: No other R6 row or R8 touched; no modal behaviour, dialog wiring, save path, engine, domain or storage change.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-21 03:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
