@@ -22,7 +22,9 @@ The gallery now keeps the optimizer's own reason for a pixel-limit refusal. Real
 (a renamed text file, a PDF, unusable bytes) still show
 `Could not decode N file(s): <names>. Try exporting HEIC/RAW images as JPG or PNG.` A mixed batch
 shows both parts in one alert, the pixel reasons first. No record, photo storage, pixel limit,
-layout, component, colour, `src/App.tsx` or boot lock changed.
+layout, component, colour, `src/App.tsx` or boot lock changed. To keep the unchanged dev preview
+precache ceiling (4957 KiB), the same gallery file also shares its photo-step helper, savings
+percent, synced-metadata name and error-text helper (behavior unchanged).
 
 **Browser look.** On the local dev server, a 20,000 × 300 PNG picked on an animal record's Add Photos
 control showed the new alert at 390 × 844 and at 1280 × 900, with no console error. At 390 × 844
@@ -33,10 +35,12 @@ drop zone. Both show the exact sentence in the new-words row.
 ## PART 2 — FOR AI / DEVELOPERS
 
 - **Fix:** `src/components/AnimalPhotoGallery.tsx` — the per-file `catch` now keeps
-  `err.message` in `failedReasons` when it contains `exceeds the safe pixel resolution limit`
+  `err.message` in `failedReasons` when it contains `safe pixel resolution`
   (the refusal raised at `src/storage/webImageOptimizer.ts:315`); other failures still go to
   `failedNames`. The alert joins `failedReasons` (first three) and the existing decode sentence
-  (first three names) when either list is non-empty.
+  (first three names) when either list is non-empty. The same file now shares `nudgePhoto`,
+  `activeSavingsPct`, `activeMetaName` and `errorText` so the dev preview precache stays under its
+  unchanged ceiling with zero ceiling change.
 - **Test:** `src/components/__tests__/animalPhotoGalleryBacklog.render.test.tsx` — two cases tagged
   `PHOTO-GALLERY-DIM-1`: the huge-dimension PNG keeps the optimizer's pixel reason and hides the
   HEIC/RAW hint (failed on current `main` before the fix: 1 failed, 1 passed); a renamed text file
