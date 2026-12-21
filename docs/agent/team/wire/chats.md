@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:41 CST — chats (chat: zoom-control-walk)
+
+- Did: Walked the leftover ZOOM-REFLOW-200-400-1 per-control zoom check at 200% and 400% on 390 px and 1280 px on fresh origin/main 7178641c5: 195 controls checked (690 checks), 81 clipped checks across 55 controls; wrote docs/agent/findings/ZOOM-CONTROL-WALK-2026-12-21.md, added README and LIVE_DOCS rows and updated the staging waiver row next; top bar, bottom nav and sample dialog clean, preview panel hidden overflow the worst cause; no app code changed.
+- Ref: Land through the Merge Train; branch freebuff/ea90f3d152c4bb4908bfb4f8; finding docs/agent/findings/ZOOM-CONTROL-WALK-2026-12-21.md.
+- Do not repeat: Waiting on the Merge Train landing, then the AskKim/staging waiver row update.
+- Chat: zoom-control-walk
 ### 2026-12-21 01:34 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
 
 - Did: Fixed the four red tests on main: schemaMigrations expected version 19 with fixture 18; componentsBinding label selector now uses Kindling date; keeper-facing Settings instruction strings now say Backup, Install & Shortcuts to match the keeper heading; themeContrastPins now expects the renamed badge text Not needed for most keepers. sampleDataNudges scrollIntoView failure was shared-state/ordering and passes alone and in the full run.
