@@ -636,7 +636,7 @@ export function CalendarImportModal({
       <div className="relative w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-5 space-y-4 scrollbar-themed">
         <ModuleBadge moduleId="ics-calendar" />
         <div className="flex items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <h2
               id="calendar-import-title"
               className="text-base font-bold text-[var(--workspace-ink)]"
@@ -656,7 +656,7 @@ export function CalendarImportModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] px-3 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold"
+            className="shrink-0 min-h-[36px] px-3 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold"
           >
             Close
           </button>

@@ -28,6 +28,49 @@ marker, newest first.
 - Ref: 7 bad-name controls across 3 defects: five bare Restore buttons on Import/Export local backups, one empty Subject Animal picker in Animal Transfer File, one doubled Subject Animal Subject Animal picker in Formal Pedigree (duplicate DOM id); onboarding, add/edit, Herd, record, quick backup banner and other backup controls read clean; no bare number, single letter or punctuation-only names.
 - Do not repeat: Fix row for duplicate Subject Animal id and Restore button names; real screen-reader speech and native date picker not run.
 - Chat: chat 2ebbed1c6a88
+### 2026-12-21 03:12 CST — chats (chat: freebuff/8807fde806d83ae83c0d7433)
+
+- Did: Did: Data-safety round trip on fresh origin/main feed7bde2 in the real app at 390x844: one rich Rabbit (ARBA-1234567, GC-201, 2 legs, 2 shows incl. E-Leg attachment, 3 care logs, weight history, notes, photo, wool harvest) offloaded via Sold -> Offload photos and logs -> Offloaded animals -> Restore to Active Herd, then exported with Admin Back Up Now, wiped via Settings Erase everything in this browser, and restored with Restore / Replace (.JSON). Recursive diffs: offload/restore changed only status Sold -> Active, updatedAt (restore timestamp) and a 1-byte storedBytes overcount 561 -> 560 with identical image bytes; backup/wipe/restore changed only settings backup bookkeeping. ARBA registration number survived every path. Wrote docs/agent/findings/OFFLOAD_BACKUP_ROUND_TRIP_2026-12-21.md; no code changed.
+- Ref: Ref: Findings page docs/agent/findings/OFFLOAD_BACKUP_ROUND_TRIP_2026-12-21.md on base feed7bde2; docs only.
+- Do not repeat: Do not repeat: Nothing; no fix needed for the 1-byte storedBytes correction.
+- Chat: freebuff/8807fde806d83ae83c0d7433
+### 2026-12-21 03:19 CST — chats (chat: verify-scripts-group-1)
+
+- Did: Grouped VERIFY-SCRIPTS-GROUP-1 on fresh origin/main 458682476: 12 small one-check verify:* scripts into verify:docs (structure, licence, rule-duplication), verify:static (contrast, facades), verify:import-copy (3 import sentence checks), verify:print-pages (blank and task-list print pages) and the existing verify:naming (cold-store, engine-name); verify:* scripts 75 -> 67, npm scripts 129 -> 121, scripts/gates.json 57 -> 52, ci.yml steps grouped, every check still runs; old scripts and grouped scripts both pass on the same tree; state page docs/agent/state/VERIFY-SCRIPTS-GROUP-2026-12-21.md indexed on docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt.
+- Ref: Land through the Merge Train; branch freebuff/verify-scripts-group-1; state docs/agent/state/VERIFY-SCRIPTS-GROUP-2026-12-21.md; no AskKim/staging edits.
+- Do not repeat: Waiting on the Merge Train landing; queue branch and merge sha to follow.
+- Chat: verify-scripts-group-1
+### 2026-12-21 03:04 CST — chats (chat: freebuff/b72bd888cf89ca612e860748)
+
+- Did: Answered why Reports is off in the keeper build: MODULE_STATUS.reports is HIDDEN, only admin flips in the dev preview, no keeper switch or stored setting, reports route omitted from the keeper build; off on purpose since d8a2db74b/CHANGELOG.md:38
+- Ref: Wrote docs/agent/findings/REPORTS_MODULE_OFF_BY_DEFAULT_2026-12-21.md with code and running-keeper-build evidence; no app code changed
+- Do not repeat: Nothing; docs-only landing
+- Chat: freebuff/b72bd888cf89ca612e860748
+### 2026-12-21 03:27 CST — chats (chat: freebuff/0c64c27d4a6f93d4ac21528c)
+
+- Did: Look-only new-build walk at 390 wide on fresh main d8ce325ca (build A d8ce325c/index-Dd-30VPg.js, build B e4f9d2ea/index-DJ74iEWQ.js on the same origin): focus/visibility check triggers a service-worker update; on idle Herd the card shows Applying Update... for about 1.5 s then the page reloads itself; with the Add Rabbit dialog open and Half Filled Kit typed the update defers with a clear notice and keeps the input, then auto-applies after Discard changes; both builds share SQLite schema 19 and backup schema 6 so no cross-schema write; recorded the narrow old-code-to-newer-database path (old tab syncing newer DB bytes without schema notice, INSERT OR REPLACE omits new columns) and the upgrade gate reading backup schema 6 not SQLite 19; wrote docs/agent/findings/NEW_BUILD_UPDATE_KEEPER_WALK_2026-12-21.md with README rows and LIVE_DOCS line; no code, copy or test changed.
+- Ref: docs/agent/findings/NEW_BUILD_UPDATE_KEEPER_WALK_2026-12-21.md; docs only; no app code changed
+- Do not repeat: nothing.
+- Chat: freebuff/0c64c27d4a6f93d4ac21528c
+
+### 2026-12-21 03:06 CST — chats (chat: offline-signal-loss-walk-2026-12-21)
+
+- Did: Look-only signal-loss walk at 390 wide on local production build of 294cea41c (v0.1.0-alpha.3, builtAt 2026-12-21T08:48:52.202Z, entry assets/index-BH1AnU1s.js): added Bramble online, cut the network and saved weight 4#8 and Journal Note (both kept), reloaded offline from the service-worker cache (both entries present), restored and saved weight 5#2 and Journal Note (4 entries total). Offline toasts said Weight Check logged. / Journal Note logged.; banner No connection. Everything you save stays on this device. showed at 390 when navigator.onLine was false, but no banner appeared when requests failed while the cloud browser kept navigator.onLine true, before or after reload; no work dropped; no sent/pending view in the keeper build. Wrote docs/agent/findings/OFFLINE_SIGNAL_LOSS_KEEPER_WALK_2026-12-21.md with README rows and LIVE_DOCS line; no code, copy or test changed.
+- Ref: docs/agent/findings/OFFLINE_SIGNAL_LOSS_KEEPER_WALK_2026-12-21.md; docs only; branch freebuff/7feb510bdece2339e3a7f113; main has red unit files so branch left unlanded
+- Do not repeat: land when main is green
+- Chat: offline-signal-loss-walk-2026-12-21
+### 2026-12-21 03:08 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Recorded R6 section 3 rows 1-16 verdicts on 0fd0cfa2d: 9 stand, 5 cut and 2 folded gone; 9 tests remain
+- Ref: docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md; docs/README.md
+- Do not repeat: R6 section 3 is checked; no test deleted in this round
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-21 03:14 CST — chats (chat: chat 5ff2ab2b)
+
+- Did: Fixed the Herd list nested scroll: HerdListCard no longer caps max-h-[72vh]/overflow-y-auto and useVirtualWindow follows the window scroll with scrollTarget 'window'. Archived shares the card; Bench was already page-scrolled. Added render and hook tests.
+- Ref: No open claims; ready to land via Merge Train queue branch.
+- Do not repeat: Merge Train drain.
+- Chat: chat 5ff2ab2b
 
 ### 2026-12-21 02:59 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 

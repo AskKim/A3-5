@@ -218,6 +218,38 @@ describe('useVirtualWindow — attach, scroll and measure', () => {
     expect(result.current.windowRange.startIndex).toBe(0);
   });
 
+  it('follows the page scroll when scrollTarget is window', () => {
+    let pageScrollY = 0;
+    const scrollSpy = vi.spyOn(window, 'scrollY', 'get').mockImplementation(() => pageScrollY);
+    const heightSpy = vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(844);
+    const { result } = renderHook(() =>
+      useVirtualWindow({
+        itemCount: 100,
+        estimateSize: 50,
+        overscan: 0,
+        scrollTarget: 'window',
+      })
+    );
+    const list = document.createElement('div');
+    const listTop = 694;
+    Object.defineProperty(list, 'getBoundingClientRect', {
+      configurable: true,
+      value: () => new DOMRect(0, listTop - pageScrollY, 300, 5000),
+    });
+    act(() => result.current.scrollContainerRef(list));
+    expect(result.current.windowRange.startIndex).toBe(0);
+
+    // Scrolling the page 400 px into the list shows rows from index 8 (50 px each).
+    pageScrollY = listTop + 400;
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(result.current.windowRange.startIndex).toBe(8);
+    expect(result.current.windowRange.endIndex).toBe(24);
+    scrollSpy.mockRestore();
+    heightSpy.mockRestore();
+  });
+
   it('detaches the old scroller when a new node replaces it', () => {
     const { result } = renderHook(() =>
       useVirtualWindow({ itemCount: 50, estimateSize: 50, overscan: 0 })

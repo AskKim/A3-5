@@ -142,7 +142,7 @@ the browser hooks, `googleCalendarClient`, `es2018Shims`) and need a native chec
 
 `npm run verify:layers` (import direction, sibling rules, DOM globals, empty coupling budget),
 `npm run verify:engine` (isolated typecheck), `npm run verify:extraction` (compile with no app layers
-present), `npm run verify:facades` (screens use facades), `npm run verify:readmes` (each layer README
+present), `npm run verify:static` (screens use facades and colours pass contrast), `npm run verify:readmes` (each layer README
 names its modules) and `npm run verify:dual-audience` (every module header has both halves).
 
 #### Pre-extraction boundary realities (V4 engine split)
