@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 13:48 CST — chats (chat: freebuff/r8-row20-build-stamp-2026-12-21)
+
+- Did: R8 row 20: AdminBuildStamp reuses staleShell runningShellCommit, runningShellEntry, exported baseName and compareShellBuild, keeping only the thin four-state mapping; added a test pinning both comparers for dev, missing field, unknown running commit, commit mismatch, entry mismatch and missing running entry; KNOWLEDGE_BASE regenerated.
+- Ref: Full npm test 886 files passed of 888 (9802 passed / 1 skipped); herdRegistry.render.test.tsx and moduleGating.render.test.tsx failed under load and both passed alone (2 files / 97 tests). Focused tests 3 files / 56 pass; lint and lint:code 0 errors; verify:gates PASS; verify:bundle-budget PASS with unchanged production graph (dev preview base /A3-5/ 115 chunks / 673 edges / boot 23; keeper base / 107 chunks / 627 edges / boot 23).
+- Do not repeat: Nothing waits on another chat; row 20 lands through the Merge Train.
+- Chat: freebuff/r8-row20-build-stamp-2026-12-21
+
 ### 2026-12-21 13:37 CST — chats (chat: freebuff/r8-row29-bridge-helpers-2026-12-21)
 
 - Did: R8 row 29: extracted src/native/__tests__/pedigreeBridgeTestHelpers.ts with AdapterFullSurface, createAdapter, asAdapter, sentEnvelopes, diagnosticEvents and diagnosticCodes; PlatformCalls, Arms and DeadArms use it; KNOWLEDGE_BASE regenerated; every test case and assertion unchanged.
