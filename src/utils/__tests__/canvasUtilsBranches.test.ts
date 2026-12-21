@@ -8,6 +8,7 @@ import {
   DEFAULT_CONSTRAINED_CANVAS_AREA_CEILING,
   DEFAULT_STANDARD_CANVAS_AREA_CEILING,
 } from '../canvasUtils';
+import { stubControlledImage } from './controlledImage';
 
 interface FakeContext2D {
   clearRect: (x: number, y: number, width: number, height: number) => void;
@@ -161,24 +162,7 @@ describe('canvas utils — decoding an image blob', () => {
     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:mock-image') });
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
 
-    class LoadingImage {
-      onload: (() => void) | null = null;
-      onerror: (() => void) | null = null;
-      decoding = '';
-      naturalWidth = 320;
-      naturalHeight = 200;
-      width = 0;
-      height = 0;
-      private source = '';
-      get src(): string {
-        return this.source;
-      }
-      set src(value: string) {
-        this.source = value;
-        if (value) queueMicrotask(() => this.onload?.());
-      }
-    }
-    vi.stubGlobal('Image', LoadingImage);
+    stubControlledImage({ naturalWidth: 320, naturalHeight: 200 });
 
     const decoded = await decodeBlobToCanvasSource(new Blob(['x'], { type: 'image/png' }));
     expect(decoded.width).toBe(320);
@@ -193,24 +177,7 @@ describe('canvas utils — decoding an image blob', () => {
     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:broken') });
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
 
-    class BrokenImage {
-      onload: (() => void) | null = null;
-      onerror: (() => void) | null = null;
-      decoding = '';
-      naturalWidth = 0;
-      naturalHeight = 0;
-      width = 0;
-      height = 0;
-      private source = '';
-      get src(): string {
-        return this.source;
-      }
-      set src(value: string) {
-        this.source = value;
-        if (value) queueMicrotask(() => this.onerror?.());
-      }
-    }
-    vi.stubGlobal('Image', BrokenImage);
+    stubControlledImage({ fail: true });
 
     await expect(
       decodeBlobToCanvasSource(new Blob(['x'], { type: 'image/png' }), {
@@ -224,24 +191,7 @@ describe('canvas utils — decoding an image blob', () => {
     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:broken') });
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
 
-    class BrokenImage {
-      onload: (() => void) | null = null;
-      onerror: (() => void) | null = null;
-      decoding = '';
-      naturalWidth = 0;
-      naturalHeight = 0;
-      width = 0;
-      height = 0;
-      private source = '';
-      get src(): string {
-        return this.source;
-      }
-      set src(value: string) {
-        this.source = value;
-        if (value) queueMicrotask(() => this.onerror?.());
-      }
-    }
-    vi.stubGlobal('Image', BrokenImage);
+    stubControlledImage({ fail: true });
 
     await expect(decodeBlobToCanvasSource(new Blob(['x'], { type: 'image/png' }))).rejects.toThrow(
       'Could not decode image in this browser.'
@@ -253,24 +203,7 @@ describe('canvas utils — decoding an image blob', () => {
     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:sizeless') });
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
 
-    class SizelessImage {
-      onload: (() => void) | null = null;
-      onerror: (() => void) | null = null;
-      decoding = '';
-      naturalWidth = 0;
-      naturalHeight = 0;
-      width = 0;
-      height = 0;
-      private source = '';
-      get src(): string {
-        return this.source;
-      }
-      set src(value: string) {
-        this.source = value;
-        if (value) queueMicrotask(() => this.onload?.());
-      }
-    }
-    vi.stubGlobal('Image', SizelessImage);
+    stubControlledImage();
 
     const decoded = await decodeBlobToCanvasSource(new Blob(['x'], { type: 'image/png' }));
     expect(decoded.width).toBe(1);
@@ -283,24 +216,7 @@ describe('canvas utils — decoding an image blob', () => {
     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:plain') });
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
 
-    class LoadingImage {
-      onload: (() => void) | null = null;
-      onerror: (() => void) | null = null;
-      decoding = '';
-      naturalWidth = 0;
-      naturalHeight = 0;
-      width = 150;
-      height = 90;
-      private source = '';
-      get src(): string {
-        return this.source;
-      }
-      set src(value: string) {
-        this.source = value;
-        if (value) queueMicrotask(() => this.onload?.());
-      }
-    }
-    vi.stubGlobal('Image', LoadingImage);
+    stubControlledImage({ width: 150, height: 90 });
 
     const decoded = await decodeBlobToCanvasSource(new Blob(['x'], { type: 'image/png' }));
     expect(decoded.width).toBe(150);
