@@ -640,7 +640,7 @@ export function HomeSpeciesScreen({
               onClick={() => setAgendaOpen((prev) => !prev)}
               aria-expanded={agendaOpen}
               aria-label={`Week Ahead — Next ${agendaHorizonDays} Days`}
-              className="flex items-center gap-2 text-left min-w-0"
+              className="flex items-center gap-2 text-left min-w-0 min-h-6"
             >
               <CalendarDays className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)]">

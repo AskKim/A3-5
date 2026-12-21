@@ -97,7 +97,7 @@ export function TaskRowHeader({
                                               <button
                                                 type="button"
                                                 onClick={() => onOpenAnimal(task.linkedAnimalId)}
-                                                className="underline hover:text-[var(--workspace-ink)]"
+                                                className="inline-flex items-center min-h-6 underline hover:text-[var(--workspace-ink)]"
                                               >
                                                 {task.linkedAnimalName || 'View animal'}
                                               </button>

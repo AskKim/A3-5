@@ -348,7 +348,7 @@ export function SearchableParentPicker({
               <button
                 type="button"
                 onClick={() => handleSelect('')}
-                className="text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline shrink-0"
+                className="inline-flex items-center min-h-6 text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline shrink-0"
               >
                 Clear
               </button>
