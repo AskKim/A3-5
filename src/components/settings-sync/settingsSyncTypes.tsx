@@ -2,21 +2,14 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Preferences, calendar setup, appearance, and the buttons that launch backups and tools.
+ * PART 1 — FOR HUMANS: The settings screen's shared types and small pure helpers: the screen props, section ids, weight-unit labels, the Backup/Install/Shortcuts section naming, the smart-install check and the default open map.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Workspace Preferences, Calendar Integration, Appearance Studio & Backup/Tool Launchers (`Settings`).
- * Logically organized with a default-open Top Navigation & Status Hub plus 6 collapsible subunits
- * (all defaulting to collapsed until expanded individually or via "Open All"):
- * - Top Unit (Open by default): Title, "Open All / Collapse All" control, unified Quick Launchers
- *   (Backup Hub, Health Library, Help Guides, Developer, About, Prompts), Jump-to-Section nav,
- *   and Live Status strip.
- * 1. Farm & Breeder Details (Workspace name, Breeder name, Logo, Contact & Address with 100% Local Privacy)
- * 2. Species & Pedigree Standards (Merged Species Setup + Units, Currency & Pedigree)
- * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
- * 4. Calendar Integration & Task Alarms (Destination modes, Google calendar, Automated dispatch, Alarms)
- * 5. Device Storage, Photos & Memory (Storage meter, Compression presets, OPFS auto-offload, Device tier)
- * 6. Backup, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
+ * The shared settings types and pure helpers used by `SettingsAndSyncScreen.tsx` and its panels:
+ * `ANDROID_APK_RELEASES_URL`, `SettingsSubunitId`, `SettingsSectionId`, `SETTINGS_SECTION_IDS`,
+ * `createDefaultSubunitOpenMap`, `BackupInstallShortcutsLabelFlags`,
+ * `buildBackupInstallShortcutsLabels`, `WEIGHT_UNIT_LABELS`, `detectSmartInstallEnvironment` and
+ * `SettingsAndSyncScreenProps`.
  */
 
 import { BackupStatusEvaluation } from '../../domain/backupStatus';

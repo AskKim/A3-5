@@ -40,6 +40,12 @@ marker, newest first.
 - Ref: Shared predicate placed in sanitization.ts instead of archiveAndCsvUtils.ts because a direct crypto -> archiveAndCsvUtils import pulled archive code into the boot crypto chunk (+1 static edge, keeper boot 1213 -> 1222 KiB (base /)); sanitization.ts is already in both chunk closures
 - Do not repeat: Row 4 fixed in this commit; section 1 count 24 groups (5 gone, 1 kept by decision, 23 open); findings page and docs/README row updated
 - Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-21 05:58 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: R6 section 1 row 18: the nine settings-sync files now carry their own PART 1 lines and delete the copied SettingsAndSyncScreen header; the owner screen states the full screen once; row 18, section 1 count and heading and docs/README updated.
+- Ref: A3-5 merge train branch for row 18; commit and merge shas to follow.
+- Do not repeat: No code, prop, type, export or render changed; stay off R6 rows 13, 14 and 17 and R8 rows 3, 4 and 27.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-21 04:59 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
 
