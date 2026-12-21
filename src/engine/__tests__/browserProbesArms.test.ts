@@ -24,7 +24,6 @@ import {
   getSafeStorageManager,
   getSafeWebLocks,
   getTrackedActiveResourceCounts,
-  getTrackedActiveResourceCountsForTests,
   hasActiveForegroundTransferLease,
   isIndexedDbBlockedError,
   isQuotaExceededError,
@@ -345,13 +344,13 @@ describe('active resource tracking and cleanup', () => {
     });
     const db = { close, onversionchange: prev } as unknown as IDBDatabase;
     const untrack = trackActiveIdbConnection(db);
-    expect(getTrackedActiveResourceCountsForTests().idbConnections).toBe(1);
+    expect(getTrackedActiveResourceCounts().idbConnections).toBe(1);
 
     const handler = db.onversionchange as (ev: IDBVersionChangeEvent) => void;
     expect(() => handler({} as IDBVersionChangeEvent)).not.toThrow();
     expect(prev).toHaveBeenCalledTimes(1);
     expect(close).toHaveBeenCalledTimes(1);
-    expect(getTrackedActiveResourceCountsForTests().idbConnections).toBe(0);
+    expect(getTrackedActiveResourceCounts().idbConnections).toBe(0);
     untrack();
   });
 
@@ -365,7 +364,7 @@ describe('active resource tracking and cleanup', () => {
     trackActiveIdbConnection(throwingDb);
     const handler = throwingDb.onversionchange as unknown as (ev: IDBVersionChangeEvent) => void;
     expect(() => handler({} as IDBVersionChangeEvent)).not.toThrow();
-    expect(getTrackedActiveResourceCountsForTests().idbConnections).toBe(0);
+    expect(getTrackedActiveResourceCounts().idbConnections).toBe(0);
   });
 
   it('survives a connection that refuses onversionchange and still tracks it', () => {
@@ -379,9 +378,9 @@ describe('active resource tracking and cleanup', () => {
       close: vi.fn(),
     } as unknown as IDBDatabase;
     const untrack1 = trackActiveIdbConnection(getterThrows);
-    expect(getTrackedActiveResourceCountsForTests().idbConnections).toBe(1);
+    expect(getTrackedActiveResourceCounts().idbConnections).toBe(1);
     untrack1();
-    expect(getTrackedActiveResourceCountsForTests().idbConnections).toBe(0);
+    expect(getTrackedActiveResourceCounts().idbConnections).toBe(0);
 
     const setterThrows = {
       onversionchange: null,
@@ -395,9 +394,9 @@ describe('active resource tracking and cleanup', () => {
       configurable: true,
     });
     const untrack2 = trackActiveIdbConnection(setterThrows as unknown as IDBDatabase);
-    expect(getTrackedActiveResourceCountsForTests().idbConnections).toBe(1);
+    expect(getTrackedActiveResourceCounts().idbConnections).toBe(1);
     untrack2();
-    expect(getTrackedActiveResourceCountsForTests().idbConnections).toBe(0);
+    expect(getTrackedActiveResourceCounts().idbConnections).toBe(0);
   });
 
   it('closes tracked connections through closeTrackedDb and ignores a missing one', () => {
@@ -409,7 +408,7 @@ describe('active resource tracking and cleanup', () => {
     trackActiveIdbConnection(db);
     closeTrackedDb(db);
     expect(close).toHaveBeenCalledTimes(1);
-    expect(getTrackedActiveResourceCountsForTests().idbConnections).toBe(0);
+    expect(getTrackedActiveResourceCounts().idbConnections).toBe(0);
 
     const throwing = {
       close: () => {
@@ -418,7 +417,7 @@ describe('active resource tracking and cleanup', () => {
     } as unknown as IDBDatabase;
     trackActiveIdbConnection(throwing);
     expect(() => closeTrackedDb(throwing)).not.toThrow();
-    expect(getTrackedActiveResourceCountsForTests().idbConnections).toBe(0);
+    expect(getTrackedActiveResourceCounts().idbConnections).toBe(0);
   });
 
   it('tracks IDB transactions, cleans up on events, and records release counts', () => {
@@ -432,9 +431,9 @@ describe('active resource tracking and cleanup', () => {
       },
     } as unknown as IDBTransaction;
     trackActiveIdbTransaction(tx);
-    expect(getTrackedActiveResourceCountsForTests().idbTransactions).toBe(1);
+    expect(getTrackedActiveResourceCounts().idbTransactions).toBe(1);
     listeners.get('complete')?.();
-    expect(getTrackedActiveResourceCountsForTests().idbTransactions).toBe(0);
+    expect(getTrackedActiveResourceCounts().idbTransactions).toBe(0);
 
     const throwingAttach = {
       addEventListener: () => {
@@ -442,9 +441,9 @@ describe('active resource tracking and cleanup', () => {
       },
     } as unknown as IDBTransaction;
     const cleanup = trackActiveIdbTransaction(throwingAttach);
-    expect(getTrackedActiveResourceCountsForTests().idbTransactions).toBe(1);
+    expect(getTrackedActiveResourceCounts().idbTransactions).toBe(1);
     cleanup();
-    expect(getTrackedActiveResourceCountsForTests().idbTransactions).toBe(0);
+    expect(getTrackedActiveResourceCounts().idbTransactions).toBe(0);
 
     const noAbort = {} as unknown as IDBTransaction;
     const abort = vi.fn();
@@ -471,7 +470,7 @@ describe('active resource tracking and cleanup', () => {
     expect(releaseOpenIdbResources()).toEqual({ transactionsAborted: 1, connectionsClosed: 1 });
     expect(abort).toHaveBeenCalledTimes(1);
     expect(close).toHaveBeenCalledTimes(1);
-    expect(getTrackedActiveResourceCountsForTests()).toEqual({
+    expect(getTrackedActiveResourceCounts()).toMatchObject({
       idbConnections: 0,
       idbTransactions: 0,
       broadcastChannels: 0,
@@ -484,9 +483,9 @@ describe('active resource tracking and cleanup', () => {
 
     const channel = {} as unknown as BroadcastChannel;
     const untrack = trackBroadcastChannel(channel);
-    expect(getTrackedActiveResourceCountsForTests().broadcastChannels).toBe(1);
+    expect(getTrackedActiveResourceCounts().broadcastChannels).toBe(1);
     untrack();
-    expect(getTrackedActiveResourceCountsForTests().broadcastChannels).toBe(0);
+    expect(getTrackedActiveResourceCounts().broadcastChannels).toBe(0);
 
     const forceClose = vi.fn();
     const close = vi.fn();
@@ -512,7 +511,7 @@ describe('active resource tracking and cleanup', () => {
     expect(forceClose).toHaveBeenCalledTimes(1);
     expect(close).toHaveBeenCalledTimes(1);
     expect(throwingCallback.close).toHaveBeenCalledTimes(1);
-    expect(getTrackedActiveResourceCountsForTests().broadcastChannels).toBe(0);
+    expect(getTrackedActiveResourceCounts().broadcastChannels).toBe(0);
   });
 
   it('aborts pending web locks and ignores a throwing aborter', () => {
@@ -546,7 +545,7 @@ describe('active resource tracking and cleanup', () => {
     expect(getTrackedActiveResourceCounts().activeForegroundTransferLeases).toBe(1);
     second();
     expect(hasActiveForegroundTransferLease()).toBe(false);
-    expect(getTrackedActiveResourceCountsForTests()).toEqual({
+    expect(getTrackedActiveResourceCounts()).toMatchObject({
       idbConnections: 0,
       idbTransactions: 0,
       broadcastChannels: 0,

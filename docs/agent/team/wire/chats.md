@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 12:28 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
+
+- Did: R8 section 1 row 10 landed: removed both ForTests resource-count getters. Kept getActiveOpfsHandleCount and getTrackedActiveResourceCounts, removed their facade re-exports, repointed browserProbesArms and restrictedBrowserAndBfcache tests to the kept getters, and updated row 10 in AskKim/staging plans/workorder-r8-duplicate-rows.yaml.
+- Ref: Batch diff only; storage plus engine tests 138 files / 1450 tests green, verify:gates green, verify:chunks 107 chunks / 627 edges / boot 23 unchanged, git diff --check clean.
+- Do not repeat: Nothing.
+- Chat: freebuff/9d193ec95c1d2791d231d2e9
+
 ### 2026-12-21 12:18 CST — chats (chat: freebuff/r8-row15-header-normalizer-2026-12-21)
 
 - Did: R8 row 15: deleted normalizeHeaderKey copy in src/features/csv-importer/csvParser.ts; csvImporter.ts now imports normalizeColumnKey from @engine/codecs/archiveAndCsvUtils; csvParser re-exports normalizeColumnKey as normalizeHeaderKey to keep the feature public name; test utilsFeaturesAppResiduals.test.tsx points at normalizeColumnKey; KNOWLEDGE_BASE regenerated.

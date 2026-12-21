@@ -386,18 +386,6 @@ export function getTrackedActiveResourceCounts(): {
   };
 }
 
-export function getTrackedActiveResourceCountsForTests(): {
-  idbConnections: number;
-  idbTransactions: number;
-  broadcastChannels: number;
-} {
-  return {
-    idbConnections: activeIdbConnections.size,
-    idbTransactions: activeIdbTransactions.size,
-    broadcastChannels: activeBroadcastChannels.size,
-  };
-}
-
 // ---------------------------------------------------------------------------
 // Cycle-Free Hook for Dumping Failing IndexedDB Stores to OPFS Recovery Vault
 // ---------------------------------------------------------------------------

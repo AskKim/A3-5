@@ -266,10 +266,6 @@ export function getActiveOpfsHandleCount(): number {
   return activeOpfsHandles.size;
 }
 
-export function getActiveOpfsHandleCountForTests(): number {
-  return activeOpfsHandles.size;
-}
-
 export function getActiveTempFiles(): string[] {
   return Array.from(activeTempFiles.values());
 }

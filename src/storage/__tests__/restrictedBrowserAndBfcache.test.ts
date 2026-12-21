@@ -22,7 +22,7 @@ import {
   withCrossTabLock,
 } from '../localSyncChannels';
 import {
-  getActiveOpfsHandleCountForTests,
+  getActiveOpfsHandleCount,
   OpfsCloseableHandle,
   resetOpfsProbesForTests,
   trackActiveOpfsHandle,
@@ -31,7 +31,7 @@ import {
   getSafeIndexedDb,
   getSafeLocalStorage,
   getSafeWebLocks,
-  getTrackedActiveResourceCountsForTests,
+  getTrackedActiveResourceCounts,
   probeBroadcastChannelSupport,
   probeLocalStorageSupport,
   trackActiveIdbConnection,
@@ -259,12 +259,12 @@ describe('Restricted-Browser Probes, Web Lock Timeouts, bfcache Release & Epheme
     await Promise.resolve();
 
     expect(opfsCloseSpy).toHaveBeenCalledTimes(1);
-    expect(getActiveOpfsHandleCountForTests()).toBe(0);
+    expect(getActiveOpfsHandleCount()).toBe(0);
     expect(idbTxAbortSpy).toHaveBeenCalledTimes(1);
     expect(idbDbCloseSpy).toHaveBeenCalledTimes(1);
     expect(adhocBc.closed).toBe(true);
     expect(openChannels.size).toBe(0);
-    expect(getTrackedActiveResourceCountsForTests()).toEqual({
+    expect(getTrackedActiveResourceCounts()).toMatchObject({
       idbConnections: 0,
       idbTransactions: 0,
       broadcastChannels: 0,
