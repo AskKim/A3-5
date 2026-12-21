@@ -230,9 +230,9 @@ describe('ImportExportHubScreen backup & export workspaces', () => {
       screen.getByRole('tab', { name: /01 · System Backup/i }).getAttribute('aria-selected')
     ).toBe('true');
     expect(screen.getAllByText(/Backup Status/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Protected & Current|Backup Recommended|Ready/i).length).toBeGreaterThan(
-      0
-    );
+    expect(
+      screen.getAllByText(/Protected & Current|Off-device backup recommended|Ready/i).length
+    ).toBeGreaterThan(0);
   });
 
   it('switches to the imports workspace and keeps the native restore entry point visible', () => {
