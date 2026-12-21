@@ -707,6 +707,23 @@ describe('restore preview and commit', () => {
     expect(onImportJson).not.toHaveBeenCalled();
   });
 
+  it('names an Evans .HTM pedigree chart at the backup door, not a generic unreadable file', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    vi.mocked(inspectBackupArchiveOffThread).mockImplementationOnce(inspectWithRealParser);
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const chart = '<!DOCTYPE html><html><body><h1>Evans Pedigree</h1><table><tr><td>Invented Buck</td></tr></table></body></html>';
+    const file = new File([chart], 'evans-pedigree.htm', { type: 'text/html' });
+    fireEvent.change(firstFileInput(), { target: { files: [file] } });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(
+      '"evans-pedigree.htm" is an Evans .HTM pedigree chart, not an app backup. The .HTM reader is not built yet. Nothing in your records were changed.'
+    );
+    expect(alert.textContent).not.toMatch(/could not be read as a backup|Try that file again/);
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
   it.each([
     { door: 'Replace', inputIndex: 1, confirm: /Confirm & Replace App Data/i },
     { door: 'Merge', inputIndex: 0, confirm: /Confirm & Merge Into App Data/i },
