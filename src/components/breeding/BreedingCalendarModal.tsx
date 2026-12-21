@@ -74,7 +74,7 @@ export function BreedingCalendarModal({
           </button>
         </div>
 
-        <DialogScrollBody className="p-3 sm:p-5">
+        <DialogScrollBody className="max-sm:p-1 sm:p-5">
           <BreedingCalendarPanel
             speciesProfile={speciesProfile}
             breedings={breedings}

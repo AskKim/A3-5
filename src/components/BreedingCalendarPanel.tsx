@@ -353,7 +353,7 @@ export function BreedingCalendarPanel({
   return (
     <section
       aria-label={`${speciesProfile.name} Breeding Calendar`}
-      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-6 space-y-5"
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl max-sm:px-0.5 max-sm:py-1 sm:p-6 space-y-5"
     >
       {/* Header Controls */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
