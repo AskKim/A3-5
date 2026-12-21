@@ -34,14 +34,6 @@ describe('csv import reads inch marks and locale numbers correctly', () => {
     ]);
   });
 
-  it('still reads a quoted delimiter and a doubled quote', () => {
-    const table = parseCsvTable('a,b\n"x,y",2\n"he said ""hi""",3\n');
-    expect(table.rows).toEqual([
-      { a: 'x,y', b: '2' },
-      { a: 'he said "hi"', b: '3' },
-    ]);
-  });
-
   it('treats a comma as a decimal mark unless it groups three digits', () => {
     expect(parseCsvNumber('12,5')).toBe(12.5);
     expect(parseCsvNumber('2,50')).toBe(2.5);

@@ -175,6 +175,7 @@ describe('column and unit normalisers', () => {
   it('reads pound-ounce, grouped and European-decimal weights as grams', () => {
     expect(parseFlexibleWeightToGrams('8 lbs 4 oz')).toBe(3742);
     expect(parseFlexibleWeightToGrams('1,234 lbs')).toBe(559733);
+    expect(parseFlexibleWeightToGrams('1,234.5 lbs')).toBe(Math.round(1234.5 * 453.59237));
     expect(parseFlexibleWeightToGrams('12,5 kg')).toBe(12500);
     expect(parseFlexibleWeightToGrams('3850 g')).toBe(3850);
     expect(parseFlexibleWeightToGrams('8#')).toBe(3629);

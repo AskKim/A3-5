@@ -15,6 +15,7 @@ import {
   parseCsvNumber,
   parseCsvTable,
 } from '@features/csv-importer/csvParser';
+import { parseDelimitedTable } from '@engine/codecs/archiveAndCsvUtils';
 import { parseAndValidateCsv, runCsvImport } from '@features/csv-importer/csvImporter';
 import { createAnimalCsvSchemaConfig } from '@app/animalCsvConfig';
 
@@ -61,6 +62,9 @@ describe('the schema-agnostic reader on a real keeper file', () => {
       { Name: 'Clover', Notes: 'ok' },
     ]);
     expect(() => parseCsvTable('Name,Notes\n"Bramble,opened\n')).toThrow(/opened on row 2/);
+    expect(() => parseDelimitedTable('Quarterly Export\n\nname,id\n"abc,1\n')).toThrow(
+      /ends inside a quoted field/
+    );
   });
 
   it('matches a header in another case, with spaces, and names a column it does not know', () => {
