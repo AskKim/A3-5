@@ -9,7 +9,7 @@
  * boot closure stays under its ceiling.
  */
 
-import type { DesktopHostLike, TauriInvokeContainer } from './desktopBridgeAdapter';
+import { getTauriInvokeFn, type DesktopHostLike } from './desktopBridgeAdapter';
 
 export interface DesktopSandboxEntry {
   id: string;
@@ -60,26 +60,12 @@ export interface DesktopSandboxClient {
   openFolder: (kind: 'backups' | 'logs') => Promise<DesktopOpenFolderResult>;
 }
 
-function getInvoke(host: DesktopHostLike | undefined): TauriInvokeContainer['invoke'] | null {
-  if (!host) return null;
-  if (typeof host.__TAURI_INTERNALS__?.invoke === 'function') {
-    return host.__TAURI_INTERNALS__.invoke.bind(host.__TAURI_INTERNALS__);
-  }
-  if (typeof host.__TAURI__?.core?.invoke === 'function') {
-    return host.__TAURI__.core.invoke.bind(host.__TAURI__.core);
-  }
-  if (typeof host.__TAURI__?.invoke === 'function') {
-    return host.__TAURI__.invoke.bind(host.__TAURI__);
-  }
-  return null;
-}
-
 export function createDesktopSandboxClient(
   host: DesktopHostLike | undefined = typeof window !== 'undefined'
     ? (window as unknown as DesktopHostLike)
     : undefined
 ): DesktopSandboxClient | null {
-  const invokeFn = getInvoke(host);
+  const invokeFn = getTauriInvokeFn(host);
   if (!invokeFn) return null;
   return {
     getState: () => invokeFn<DesktopSandboxState>('bridge_sandbox_state'),

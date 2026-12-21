@@ -68,7 +68,7 @@ export interface DesktopBridgeDelegates {
   subscribeBackPressed?: (handler: () => void) => () => void;
 }
 
-function getTauriInvokeFn(
+export function getTauriInvokeFn(
   host: DesktopHostLike | undefined
 ): TauriInvokeContainer['invoke'] | null {
   if (!host) return null;
