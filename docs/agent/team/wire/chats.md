@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:30 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: Idle work shape 5 every error message a keeper can reach: built app walked at 390x844 (sample-data warning on Add Rabbit, empty-name alert, no-breed confirm) and current source read; landed docs/agent/state/ERROR-WORDS-2026-12-21.md with 102 keeper message families (66 plain sentence with a way out, 36 dead ends, 36 unchanged) each with screen, trigger and file; worst three named on the page; no app code or copy changed.
+- Ref: Landing docs/agent/state/ERROR-WORDS-2026-12-21.md plus index rows, live-docs line and wire entry through the Merge Train; no code change.
+- Do not repeat: Merge Train landing; nothing else.
+- Chat: freebuff/34633767ad918e1ce28feee4
 ### 2026-12-21 01:29 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R8 round 3: section 4 rows 12, 13, 16-19 — row 12 pointed at formatPrintPreviewFileError in PrintPreviewModal (features README, printStagePresenters header, knowledge chapter); row 13 added @license header to icsLineFolding.test.ts per src/features/README.md:47 rule; rows 16-19 corrected in utils README and file headers (perfTiming always-on, keeperActionField users, webFileActions export-only, browser swap boundary) and knowledge chapter; R8 section 4 count 4 open; docs/README matched
