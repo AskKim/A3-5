@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 07:08 CST — bea
+
+- Did: Bumped version to 0.1.0-alpha.4 (verify:versions PASS), updated CHANGELOG/ROADMAP/live version docs, and recorded v0.1.0-alpha.3 as cut and published 2026-12-21 on AskKim/Pedigree release at baadeb2; waiting rows can start.
+- Ref: verify:versions PASS with versionCode 3 and changelogs/3.txt; verify:changelog-modules PASS; docs checks and verify:gates PASS.
+- Do not repeat: none
+
 ### 2026-12-21 06:45 CST — bea
 
 - Did: Walked idle shape 13 handoff between devices and people on fresh origin/main f5382265, keeper build assets/index-yWXOaR1r.js built 2026-12-21T12:22:18.218Z, at 390x844 and 1280x900; report docs/agent/findings/HANDOFF-TWO-DEVICES-2026-12-21.md, 11 rows (6 pass, 5 fail). Full Timestamped Full Backup (.JSON) restored into a fresh workspace brings all 3 animals with same ids, 1 photo, 8 tasks, 1 breeding, 1 care log, memo and settings, Herd filter returns to defaults. Herd (.CSV) at the Restore door stops with the spreadsheet refusal and way out; Import Herd (.CSV) brings 3 animals with new univ-rabbit ids, 2 parent links and weight 1400 g, but misses photo (Photo_Count 1 ignored), 8 tasks, 1 breeding, 1 care log and memo. Animal Transfer File brings Maple Kit with same id, photo, linked task and care log into a buyer workspace with 2 animals, but unlinks both parents with Health Repair notes in the notes and 'Health issues: 2' unexplained in preview, and injects the sender's Rabbit memo into the buyer's memo pad. Worst HANDOFF-9: two tabs, person A holds unsaved Maple edit while person B marks Sold and offloads; A only sees 'Another tab changed the data.' toast, then Save Rabbit succeeds and puts Active Maple Unsaved A back while Offloaded copy stays Sold, so All Records shows 4 animals instead of 3. HANDOFF-10: B Restore/Replace while A holds unsaved Willow edit has no warning; A only sees the toast and Save Rabbit writes over restored data. No app code, gate, ceiling, budget, master prompt, release.yml, deploy, workflow, AskKim/Pedigree or AskKim/A3-6 change.

@@ -82,7 +82,7 @@ export interface DiagnosticSummary {
 
 // Kept literal on purpose: importing upgradeGate here splits it out of the boot chunk and adds
 // a boot chunk; releaseReadiness.test.ts pins this to package.json / CURRENT_APP_VERSION.
-const REPORT_APP_VERSION = '0.1.0-alpha.3';
+const REPORT_APP_VERSION = '0.1.0-alpha.4';
 
 export interface DiagnosticBuildInfo {
   /** App version the running bundle carries. */

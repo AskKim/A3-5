@@ -4,6 +4,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Dev — What the V3 Tag Means Now
 
 **Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-21
+**Status:** The V3 tag `v0.1.0-alpha.3` was cut and published on 2026-12-21, on `AskKim/Pedigree`
+`release` at `baadeb2` (pre-release published 2026-12-21 01:27 CST with the PWA zip, APKs and Windows
+installers). Rows that waited for the tag can start.
 
 ## PART 1 — FOR HUMANS
 
@@ -11,9 +14,9 @@ The V3 tag is a much narrower MVP than V3 was planned to be. Several things will
 including the Evans and Everbreed importers, which move to after V3 and before V4. CSV import and CSV
 export are in it and must work fully. That is Kim's decision of 2026-12-14, and this page is the one the
 team works from.
-This tag is `v0.1.0-alpha.3`, and the plan rows that wait for `0.1.0-alpha.3` are this same gate.
-Rows that wait for the V3 tag start once it is cut and run before V4, and the engine-extraction plans
-sit in that gap.
+This tag is `v0.1.0-alpha.3`, and the plan rows that waited for `0.1.0-alpha.3` were this same gate.
+The tag is cut and published (2026-12-21, `AskKim/Pedigree` `release` at `baadeb2`), so those rows
+can start and run before V4; the engine-extraction plans sit in that gap.
 
 Each fact below says where it came from: **Kim's word**, a **measurement**, or **team history**. Team
 history means the team's own record — the chat box and the reports of the run. The tree may not hold a
@@ -65,7 +68,7 @@ plus the recorded 4 KiB allowance in `scripts/lib/chunk-budget-dev-preview.ts`).
 only the dev-preview precache ceiling, by the measured +4 KiB from 4,935 to 4,939 KiB, with the ruling
 recorded in both build blocks; later landings have taken that ceiling to 4,957 KiB in
 `scripts/chunk-budget.json`. The keeper precache ceiling stays 4,639 KiB. The plan row D1 of
-`AskKim/staging/plans/workorder-durable-backup-now-1.yaml` is DONE; D2 waits after the tag. Kim's note
+`AskKim/staging/plans/workorder-durable-backup-now-1.yaml` is DONE; D2 can start now that the tag is cut (2026-12-21). Kim's note
 that the future Admin installer-builds page may link the rescue entry and the backup is recorded, not
 built in this job.
 
@@ -76,10 +79,10 @@ no dated page for that run.*
 
 The data loss and the database failures seen then must be gone. The bar is unchanged.
 
-**Offline handling fixes are a firm tag block.** Kim will do one phone check covering them and the
-OAuth callback row (`OAUTH-CALLBACK-CROSSTALK-1`, the quick check in `AskKim/buffy`
-`agent/PHONE_TEST_LIST.md`). That phone check has not happened yet, and this page does not claim it has.
-*Kim's word, 2026-12-19.*
+**Offline handling fixes were a firm tag block.** At the 2026-12-19 record, Kim planned one phone
+check covering them and the OAuth callback row (`OAUTH-CALLBACK-CROSSTALK-1`, the quick check in
+`AskKim/buffy` `agent/PHONE_TEST_LIST.md`); that phone check had not happened yet, and this page does
+not claim it has. The tag was cut and published on 2026-12-21. *Kim's word, 2026-12-19.*
 
 On 2026-12-15 Kim ran the short chain on the Galaxy A16 and reported it fully done: open the app, add
 a sire and a dam, log a breeding, read Bred and Due on the calendar, add kits with both parents, check
@@ -96,15 +99,16 @@ present and accounted for after time, after an app update and after closing the 
 the installed iPhone copy survives time, an update and a tab close. *Kim's word, relayed by Bea in
 the desk box.*
 
-Where the bar stands: the Galaxy A16 short chain proves the app opened and that the chain's records
+Where the bar stood on 2026-12-19: the Galaxy A16 short chain proves the app opened and that the chain's records
 survived a close and reopen on that phone. Kim's 2026-12-16 report records that data written on the
 installed iPhone copy survives time, an update and a tab close. That does not prove the database
 failures seen on 2026-12-13 are gone on either phone, because the short chain did not run the
 Storage Stress steps in `AskKim/buffy` `agent/PHONE_TEST_LIST.md`, and it does not prove the rest
 of the iPhone 15 checks, which are detailed only in Bea's record, not in the repo. The offline handling
-fixes are a firm tag block, and Kim's one phone check over them and the OAuth callback row has not
-happened yet. The bar is not met on this record, a desktop run is not a phone, and the tag call stays
-Kim's.
+fixes were a firm tag block, and Kim's one phone check over them and the OAuth callback row had not
+happened yet. The bar was not met on that record, a desktop run is not a phone, and the tag call
+stayed Kim's. The tag was cut and published on 2026-12-21, on `AskKim/Pedigree` `release` at
+`baadeb2`; rows that waited for it can start.
 
 ### The testing to the end
 
@@ -219,11 +223,11 @@ A run works from this page and stops where it says unconfirmed.
   Kim's tag bar line, puts one local-only full-workspace backup button in the Admin rescue screen
   (`src/components/AdminScreen.tsx`, using `src/app/backupNowAction.ts`), reachable offline from
   Herd and Settings through the always-cached rescue area. It hydrates the snapshot, merges the
-  OPFS cold-store bundles when readable, blocks an empty export over a non-empty live herd, records
-  the export and calls the existing full-backup builder with no new format and no network. Import
-  and restore wait for after the tag. D1 of `AskKim/staging/plans/workorder-durable-backup-now-1.yaml`
-  is DONE; D2 waits after the tag. Kim's note about a future installer-builds page linking the rescue
-  entry and backup is recorded, not built.
+    OPFS cold-store bundles when readable, blocks an empty export over a non-empty live herd, records the
+  export and calls the existing full-backup builder with no new format and no network. Import
+  and restore can start after the tag. D1 of `AskKim/staging/plans/workorder-durable-backup-now-1.yaml`
+  is DONE; D2 can start now that the tag is cut (2026-12-21). Kim's note about a future installer-builds
+  page linking the rescue entry and backup is recorded, not built.
 - **No Evans and no Everbreed import is promised for this release.** The row is
   `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`, `level: rule`, `status: active`, in
   `docs/decisions/decisions.json`. The hidden `.HTM` reader was removed on 2026-12-15, so `evans-importer` is no
@@ -240,14 +244,15 @@ A run works from this page and stops where it says unconfirmed.
 - **The wording line is not Kim's approval.** The save-failure notice shows, and that is proved. "Not
   saved. Open the warning." is settled by Bea as team wording on 2026-12-14, not Kim's approval, so no
   page may say Kim approved it.
-- **The device test is not done.** On 2026-12-15 Kim ran the short chain on the Galaxy A16 and reported
+- **The device test was not done at the 2026-12-19 record.** On 2026-12-15 Kim ran the short chain on the Galaxy A16 and reported
   it fully done, and a different set of checks ran on the iPhone 15 after the overnight patch made it
   stable. Kim said at 12:44 CST on 2026-12-15 that the most recent iPhone 15 crash was a failed
   automatic backup, now fixed, and she handed the rest of those checks to Bea; that detail is Bea's
   record and is not in the repo yet. One fixed crash is not a proven data-loss pass on the iPhone 15.
   The short chain did not run
   the database (Storage Stress) steps, and no repo record proves the 2026-12-13 data-loss or database
-  failures gone on both phones. Offline handling fixes are a firm tag block, and Kim will do one
+  failures gone on both phones. Offline handling fixes were a firm tag block, and Kim planned one
   phone check covering them and the OAuth callback row (`OAUTH-CALLBACK-CROSSTALK-1` in `AskKim/buffy`
-  `agent/PHONE_TEST_LIST.md`); that phone check has not happened yet. Until that is recorded, no run
-  may call the device bar met, and a desktop browser is not a phone.
+  `agent/PHONE_TEST_LIST.md`); at that record the phone check had not happened yet, so no run could
+  call the device bar met, and a desktop browser is not a phone. The tag was cut and published on
+  2026-12-21, on `AskKim/Pedigree` `release` at `baadeb2`.
