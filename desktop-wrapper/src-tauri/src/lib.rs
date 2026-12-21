@@ -22,8 +22,10 @@ use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_updater::UpdaterExt;
 
+mod jumplist;
 mod oauth_loopback;
 mod sandboxes;
+mod shell_files;
 mod shell_naming;
 mod update_gate;
 
@@ -48,6 +50,10 @@ static OAUTH_LISTENER: Mutex<Option<OAuthListener>> = Mutex::new(None);
 
 /// Native save dialogs currently blocking a bridge command (export or sandbox backup).
 static NATIVE_DIALOGS_IN_FLIGHT: AtomicUsize = AtomicUsize::new(0);
+
+/// File paths handed to the shell by Windows (file association, Jump List or drag-and-drop).
+/// The main window drains them through `bridge_drain_open_files` once the import hub listens.
+struct PendingOpenFiles(Mutex<Vec<PathBuf>>);
 /// True while an update download/install command is running.
 static UPDATE_APPLYING: AtomicBool = AtomicBool::new(false);
 
@@ -200,6 +206,69 @@ async fn bridge_oauth_start(app: AppHandle, auth_url: String) -> Result<serde_js
         });
     }
     Ok(json!({ "ok": true, "status": "started" }))
+}
+
+fn incoming_file_envelope(path: &Path) -> Result<serde_json::Value, String> {
+    let metadata = fs::metadata(path).map_err(|err| err.to_string())?;
+    if !metadata.is_file() {
+        return Err("Incoming path is not a file.".to_string());
+    }
+    if metadata.len() > shell_files::MAX_INCOMING_FILE_BYTES {
+        return Err("Incoming file is larger than the shell can hand to the app.".to_string());
+    }
+    let bytes = fs::read(path).map_err(|err| err.to_string())?;
+    let filename = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("incoming-file")
+        .to_string();
+    let mime_type = shell_files::incoming_mime_for_name(&filename);
+    let base64_data = base64::engine::general_purpose::STANDARD.encode(&bytes);
+    Ok(json!({
+        "ok": true,
+        "file": {
+            "filename": filename,
+            "mimeType": mime_type,
+            "source": "view",
+            "sizeBytes": bytes.len(),
+            "base64Data": base64_data,
+        }
+    }))
+}
+
+fn queue_open_files(app: &AppHandle, paths: Vec<PathBuf>) {
+    if paths.is_empty() {
+        return;
+    }
+    if let Some(state) = app.try_state::<PendingOpenFiles>() {
+        if let Ok(mut guard) = state.0.lock() {
+            guard.extend(paths);
+        }
+    }
+    let _ = app.emit_to("main", "app://open-file-ready", ());
+}
+
+/// Returns the files the OS handed to the shell since the last drain, one envelope per file.
+/// Result shape: `BRIDGE_CONTRACT.md` §2 `bridge_drain_open_files`.
+#[tauri::command]
+async fn bridge_drain_open_files(app: AppHandle) -> Result<Vec<serde_json::Value>, String> {
+    let paths = {
+        let state = app.state::<PendingOpenFiles>();
+        let mut guard = state.0.lock().map_err(|err| err.to_string())?;
+        std::mem::take(&mut *guard)
+    };
+    Ok(paths
+        .iter()
+        .map(|path| match incoming_file_envelope(path) {
+            Ok(envelope) => envelope,
+            Err(error) => json!({
+                "ok": false,
+                "status": "failed",
+                "error": error,
+                "filename": path.file_name().and_then(|name| name.to_str()).unwrap_or("incoming-file"),
+            }),
+        })
+        .collect())
 }
 
 fn storage_root(app: &AppHandle) -> Result<PathBuf, String> {
@@ -604,6 +673,7 @@ fn manifest_to_json(inner: &SandboxManagerInner) -> serde_json::Value {
         "recordsFolderLabel": records_folder_label(inner.is_portable),
         "activeId": inner.manifest.active_id,
         "askOnLaunch": inner.manifest.ask_on_launch,
+        "startMinimized": inner.manifest.start_minimized,
         "sandboxes": entries,
     })
 }
@@ -624,6 +694,7 @@ fn save_sandbox_manifest(inner: &SandboxManagerInner) -> Result<(), String> {
     let payload = json!({
         "activeId": inner.manifest.active_id,
         "askOnLaunch": inner.manifest.ask_on_launch,
+        "startMinimized": inner.manifest.start_minimized,
         "sandboxes": entries,
     });
     let bytes = serde_json::to_vec_pretty(&payload).map_err(|err| err.to_string())?;
@@ -636,6 +707,10 @@ fn load_manifest_from_disk(path: &Path) -> Option<SandboxManifest> {
     let active_id = value.get("activeId")?.as_str()?.to_string();
     let ask_on_launch = value
         .get("askOnLaunch")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let start_minimized = value
+        .get("startMinimized")
         .and_then(|v| v.as_bool())
         .unwrap_or(false);
     let arr = value.get("sandboxes")?.as_array()?;
@@ -668,6 +743,7 @@ fn load_manifest_from_disk(path: &Path) -> Option<SandboxManifest> {
     Some(SandboxManifest {
         active_id: resolved_active,
         ask_on_launch,
+        start_minimized,
         sandboxes,
     })
 }
@@ -716,6 +792,7 @@ fn init_sandbox_manager(app: &AppHandle, init_script: String) -> Result<SandboxM
         let created = SandboxManifest {
             active_id: first_id.clone(),
             ask_on_launch: false,
+            start_minimized: false,
             sandboxes: vec![SandboxEntry {
                 id: first_id,
                 name: "Default".to_string(),
@@ -749,7 +826,12 @@ fn init_sandbox_manager(app: &AppHandle, init_script: String) -> Result<SandboxM
     })
 }
 
-fn open_main_window(app: &AppHandle, inner: &SandboxManagerInner) -> Result<(), String> {
+fn open_main_window(
+    app: &AppHandle,
+    inner: &SandboxManagerInner,
+    show: bool,
+    route: Option<&str>,
+) -> Result<(), String> {
     if let Some(existing) = app.get_webview_window("main") {
         let _ = existing.unminimize();
         let _ = existing.show();
@@ -758,11 +840,16 @@ fn open_main_window(app: &AppHandle, inner: &SandboxManagerInner) -> Result<(), 
     }
     let data_dir = inner.sandboxes_root.join(&inner.manifest.active_id);
     fs::create_dir_all(&data_dir).map_err(|err| err.to_string())?;
-    WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+    let url = match route {
+        Some(value) if !value.is_empty() => format!("index.html?route={value}"),
+        _ => "index.html".to_string(),
+    };
+    WebviewWindowBuilder::new(app, "main", WebviewUrl::App(url.into()))
         .title(&inner.product_name)
         .inner_size(1280.0, 860.0)
         .min_inner_size(960.0, 640.0)
         .resizable(true)
+        .visible(show)
         .data_directory(data_dir)
         .initialization_script(inner.init_script.clone())
         .build()
@@ -1011,6 +1098,18 @@ async fn bridge_sandbox_set_ask_on_launch(
 }
 
 #[tauri::command]
+async fn bridge_sandbox_set_start_minimized(
+    app: AppHandle,
+    start_minimized: bool,
+) -> Result<serde_json::Value, String> {
+    let manager = app.state::<SandboxManager>();
+    let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    guard.manifest.start_minimized = start_minimized;
+    save_sandbox_manifest(&guard)?;
+    Ok(manifest_to_json(&guard))
+}
+
+#[tauri::command]
 async fn bridge_sandbox_launch_main(app: AppHandle, id: String) -> Result<serde_json::Value, String> {
     let manager = app.state::<SandboxManager>();
     let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
@@ -1019,7 +1118,7 @@ async fn bridge_sandbox_launch_main(app: AppHandle, id: String) -> Result<serde_
     }
     guard.manifest.active_id = id;
     save_sandbox_manifest(&guard)?;
-    open_main_window(&app, &guard)?;
+    open_main_window(&app, &guard, true, None)?;
     if let Some(chooser) = app.get_webview_window("chooser") {
         let _ = chooser.close();
     }
@@ -1043,11 +1142,19 @@ pub fn run() {
         }
     }
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
+            let cwd_path = PathBuf::from(cwd);
+            let launch_args: Vec<String> = args.into_iter().skip(1).collect();
+            let files = shell_files::collect_launch_file_paths(&launch_args, &cwd_path);
+            let wants_import = shell_files::wants_import_route(&launch_args, &cwd_path);
+            queue_open_files(app, files);
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();
                 let _ = window.show();
                 let _ = window.set_focus();
+                if wants_import {
+                    let _ = app.emit_to("main", "app://navigate-route", "importExport");
+                }
             } else if let Some(chooser) = app.get_webview_window("chooser") {
                 let _ = chooser.unminimize();
                 let _ = chooser.show();
@@ -1093,6 +1200,12 @@ window.__pOAuth = function (authUrl, pendingKey) {{
   }});
 }};
 window.__pedigreeDesktopUpdateAutoStart = true;
+if (window.__TAURI__ && window.__TAURI__.event && typeof window.__TAURI__.event.listen === 'function') {{
+  window.__TAURI__.event.listen('app://navigate-route', function (event) {{
+    var route = event && event.payload ? event.payload : event;
+    if (typeof route === 'string' && route) window.location.assign('./?route=' + encodeURIComponent(route));
+  }});
+}}
 {}"#,
                 OAUTH_LOOPBACK_REDIRECT_URI,
                 include_str!("desktop_update.js")
@@ -1100,6 +1213,12 @@ window.__pedigreeDesktopUpdateAutoStart = true;
             let manager = init_sandbox_manager(app.handle(), init_script)
                 .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err))?;
             app.manage(manager);
+            let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+            let launch_args: Vec<String> = std::env::args().skip(1).collect();
+            let launch_files = shell_files::collect_launch_file_paths(&launch_args, &cwd);
+            let launch_import = shell_files::wants_import_route(&launch_args, &cwd);
+            let launch_has_files = !launch_files.is_empty();
+            app.manage(PendingOpenFiles(Mutex::new(launch_files)));
             let state = app.state::<SandboxManager>();
             let product_name;
             let show_chooser;
@@ -1119,9 +1238,18 @@ window.__pedigreeDesktopUpdateAutoStart = true;
                     open_chooser_window(app.handle(), &guard)
                         .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err))?;
                 } else {
-                    open_main_window(app.handle(), &guard)
+                    let start_minimized = guard.manifest.start_minimized
+                        && !launch_has_files
+                        && !launch_import;
+                    let route = if launch_import || launch_has_files {
+                        Some("importExport")
+                    } else {
+                        None
+                    };
+                    open_main_window(app.handle(), &guard, !start_minimized, route)
                         .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err))?;
                 }
+                let _ = jumplist::register(&app.config().identifier);
             }
 
             let show_item = MenuItem::with_id(app, "show", "Show App", true, None::<&str>)?;
@@ -1178,6 +1306,20 @@ window.__pedigreeDesktopUpdateAutoStart = true;
             }
             Ok(())
         })
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) = event {
+                if window.label() == "main" {
+                    let accepted: Vec<PathBuf> = paths
+                        .iter()
+                        .filter(|path| shell_files::is_supported_incoming_path(path))
+                        .cloned()
+                        .collect();
+                    if !accepted.is_empty() {
+                        queue_open_files(window.app_handle(), accepted);
+                    }
+                }
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             bridge_export_binary,
             bridge_print_document,
@@ -1194,7 +1336,9 @@ window.__pedigreeDesktopUpdateAutoStart = true;
             bridge_sandbox_delete,
             bridge_sandbox_backup,
             bridge_sandbox_set_ask_on_launch,
-            bridge_sandbox_launch_main
+            bridge_sandbox_set_start_minimized,
+            bridge_sandbox_launch_main,
+            bridge_drain_open_files
         ])
         .run(context)
         .expect("error while running the Pedigree desktop shell");

@@ -292,6 +292,70 @@ export function applyShareIntakeNotice(data: unknown): boolean {
   return true;
 }
 
+interface TauriIncomingHost {
+  __TAURI__?: {
+    event?: { listen?: (name: string, handler: (event: unknown) => void) => Promise<unknown> };
+    core?: { invoke?: (cmd: string, args?: Record<string, unknown>) => Promise<unknown> };
+  };
+  __TAURI_INTERNALS__?: {
+    invoke?: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
+  };
+}
+
+let tauriIncomingBridgeInstalled = false;
+
+function deliverTauriIncomingEnvelope(value: unknown): void {
+  if (!value || typeof value !== 'object') return;
+  const record = value as { ok?: unknown; file?: unknown };
+  if (record.ok === false || !record.file || typeof record.file !== 'object') return;
+  const raw = record.file as Record<string, unknown>;
+  const filename = typeof raw.filename === 'string' ? raw.filename : '';
+  const base64Data = typeof raw.base64Data === 'string' ? raw.base64Data : '';
+  if (!filename || !base64Data) return;
+  const sizeBytes =
+    typeof raw.sizeBytes === 'number'
+      ? raw.sizeBytes
+      : Math.floor((base64Data.length * 3) / 4);
+  notifyWebHandoff({
+    filename,
+    mimeType:
+      typeof raw.mimeType === 'string' && raw.mimeType
+        ? raw.mimeType
+        : guessMimeType(filename),
+    source: 'view',
+    sizeBytes,
+    base64Data,
+  });
+}
+
+/** Windows shell file association, Jump List task and window drop all land in one queue. */
+function installTauriIncomingFileBridge(): void {
+  if (tauriIncomingBridgeInstalled || typeof window === 'undefined') return;
+  const host = window as unknown as TauriIncomingHost;
+  const invoke =
+    typeof host.__TAURI_INTERNALS__?.invoke === 'function'
+      ? host.__TAURI_INTERNALS__.invoke.bind(host.__TAURI_INTERNALS__)
+      : typeof host.__TAURI__?.core?.invoke === 'function'
+        ? host.__TAURI__.core.invoke.bind(host.__TAURI__.core)
+        : null;
+  if (!invoke) return;
+  tauriIncomingBridgeInstalled = true;
+  const drain = () => {
+    void invoke('bridge_drain_open_files')
+      .then((entries) => {
+        if (Array.isArray(entries)) entries.forEach(deliverTauriIncomingEnvelope);
+      })
+      .catch(() => {
+        // The browser build and a shell without the command are quiet no-ops here.
+      });
+  };
+  const listen = host.__TAURI__?.event?.listen;
+  if (typeof listen === 'function') {
+    void listen('app://open-file-ready', () => drain());
+  }
+  drain();
+}
+
 let shareIntakeObserverInstalled = false;
 
 /** Starts listening for the worker's notices; idempotent, and harmless outside a browser. */
@@ -314,6 +378,7 @@ export const webIncomingFilePort: IncomingFilePort = {
     installWebFileLaunchConsumer();
     installShareIntakeObserver();
     webListeners.add(listener);
+    installTauriIncomingFileBridge();
     // Replay anything that arrived during the cold launch, then keep the backlog empty.
     while (webBacklog.length > 0) {
       const handoff = webBacklog.shift();
