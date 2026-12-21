@@ -52,7 +52,7 @@ describe('backup archive size refusals', () => {
   it('refuses an empty selection before it is read as a backup', () => {
     expect(() =>
       parseBackupArchiveInput(new Uint8Array(0), 'empty-backup.json', makeSettings())
-    ).toThrow(/is empty \(0 bytes\) and cannot be imported/);
+    ).toThrow(/is empty \(0 bytes\)\. Pick another file\./);
   });
 });
 
