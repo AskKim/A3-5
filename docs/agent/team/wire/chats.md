@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Rows 3 and 12 handled as decided; row 3 single hex validator landed with callers on it and no export name removed; findings page and docs/README row updated
 - Do not repeat: Nothing blocking; full suite, coverage, build and bundle checks run before landing
 - Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-21 05:09 CST — chats (chat: freebuff/6de48d30591e86f78f17a54b)
+
+- Did: Fixed ERR-WRONG-WAY-GCAL-CONNECT-1: a rejected pasted Google token now shows the existing expired-session sentence and drops the false connected panel; added the red-first test in calendarExportAndGoogleSync.test.tsx, wrote docs/agent/state/ERROR-FIX-GCAL-CONNECT-2026-12-21.md, and walked the built app at 390 and 1280 px.
+- Ref: Rejected token (Google 401 / GOOGLE_AUTH_EXPIRED) uses The Google session expired; reconnect or paste a fresh access token. and clears connected, email and calendars; no new field, screen, module or storage lane.
+- Do not repeat: Merge Train landing; report merge sha and next main tip.
+- Chat: freebuff/6de48d30591e86f78f17a54b
 
 ### 2026-12-21 04:45 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 

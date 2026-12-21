@@ -361,6 +361,27 @@ describe('Google Calendar connection', () => {
     expect(view.result.current.errorMessage).not.toContain('popup blocked');
   });
 
+  it('reports a rejected pasted token as an expired session and clears the connected panel', async () => {
+    google.token.mockReturnValue('expired-token');
+    google.currentUser.mockReturnValue(connectedUser);
+    google.list.mockRejectedValueOnce(new Error('GOOGLE_AUTH_EXPIRED'));
+    const view = await bootStore();
+
+    let returned = true;
+    await act(async () => {
+      returned = await view.result.current.connectGoogleCalendar();
+    });
+
+    expect(returned).toBe(false);
+    expect(view.result.current.googleAuthConnected).toBe(false);
+    expect(view.result.current.googleUserEmail).toBeNull();
+    expect(view.result.current.googleCalendars).toEqual([]);
+    expect(view.result.current.errorMessage).toBe(
+      'The Google session expired; reconnect or paste a fresh access token.'
+    );
+    expect(view.result.current.googleSyncBusy).toBe(false);
+  });
+
   it('names the account fallback when Google returns no email', async () => {
     google.token.mockReturnValue('token-1');
     google.currentUser.mockReturnValue({ email: '', displayName: 'Barn Tablet' });
