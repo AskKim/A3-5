@@ -69,8 +69,7 @@ the write in `upsertSpeciesRow` (`src/storage/sqliteRowWriters.ts`), the read in
    the owner's call (`release-dispatch`, `release-final-go-no-go`).
 2. **First-run landing** — choose whether fresh setup lands on All Species or the Dashboard
    (`click-through`): the product and the journey disagree, so no code edit closes it.
-3. **Search Console plus sitemap** — verify the property and submit the sitemap (`account-search-console`,
-   `account-bing`).
+3. **Search Console plus sitemap** — add the Google and Bing verification secrets, verify the property in Google Search Console and Bing Webmaster Tools, and submit the sitemap (`account-verification-strings`).
 4. **`lightningcss` licence** — 12 MPL-2.0 build-time packages: accept on the record or replace it.
 5. **Installed-client upgrade** — needs a tagged build or a device holding the last build
    (`device-apk-upgrade`).
@@ -78,7 +77,7 @@ the write in `upsertSpeciesRow` (`src/storage/sqliteRowWriters.ts`), the read in
 Also still open, and still yours: the two OAuth device proofs (`account-oauth-two-device-proofs`) — a real
 account pushing a delta from one device and reading it on another — and the leaked Google API key row
 (`settings-rotate-leaked-key`), deferred to its 2027-01-09 recheck. The full open list is the owner
-register (`src/domain/humanAttentionRegister.ts`): **64 open items, 10 hard**; the release section has 7
+register (`src/domain/humanAttentionRegister.ts`): **59 open items, 11 hard**; the release section has 7
 rows (`release-human-testing`, `release-post-merge-smoke`, `release-offline-reload`,
 `release-recovery-accepted`, `release-final-go-no-go`, `release-dispatch`, `release-branch`), and other
 hard rows include `account-android-signing` and `account-verification-strings`.

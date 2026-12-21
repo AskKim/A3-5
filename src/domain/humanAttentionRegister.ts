@@ -1140,7 +1140,7 @@ const REGISTER_SECTION_DEFS: readonly {
     id: 'release',
     title: 'Before the release',
     intro:
-      'The release row that must be a person is the press itself. The rest are proofs and decisions: they never stop a build, and the release workflow prints every open row and continues.',
+      'The one row here that only you can do is the press itself. The rest are proofs and decisions: they never stop a build, and the release workflow prints every open row and continues.',
     itemIds: [
       'release-human-testing',
       'release-post-merge-smoke',
