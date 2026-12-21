@@ -21,7 +21,7 @@ This page reviews both together: **234 files** = 219 production code files + 14 
 
 | Section | Count |
 | --- | --- |
-| 1. Duplicate code and repeated text | **18 groups** (rows 3, 5 and 12 fixed: row 3 in `73c56235c`, row 5 in `427c65444`, row 12 in `0f8c05d35`) |
+| 1. Duplicate code and repeated text | **17 groups** (rows 1, 3, 5 and 12 fixed: row 1 in `942a49d16`, row 3 in `73c56235c`, row 5 in `427c65444`, row 12 in `0f8c05d35`) |
 | 2. Files nothing references and no reader needs | **0 files** |
 | 3. Tests that prove nothing a reader would miss | **16 tests** |
 | 4. Doc statements out of date, wrong or contradictory | **6 statements** (4 README quotes, 2 repeated headers; one README row appears 4 times, one header appears 9 times) |
@@ -32,11 +32,11 @@ No file in the chunk can go whole. The largest find is inside live files: seven 
 
 **Method.** Read-only scan of all 234 files on `feff9585d`: import/reference graph across the tracked repo for Section 2; normalized declaration, literal and repeated-block matching plus line reads for Sections 1, 3 and 4; doc claims checked against code and the truth pages named in Section 4. Paths are repo-root relative and line numbers are the baseline tip. No fix is proposed in this round.
 
-### 1. Duplicate code and repeated text — 18 groups (rows 3, 5 and 12 fixed: row 3 in `73c56235c`, row 5 in `427c65444`, row 12 in `0f8c05d35`)
+### 1. Duplicate code and repeated text — 17 groups (rows 1, 3, 5 and 12 fixed: row 1 in `942a49d16`, row 3 in `73c56235c`, row 5 in `427c65444`, row 12 in `0f8c05d35`)
 
 | # | Duplicate group | Copies (file:line) | Copy a fix should keep |
 | ---: | --- | --- | --- |
-| 1 | Feature module lifecycle factories (6 files) | `src/features/backup-vault/portableVault.ts:203`; `src/features/csv-exporter/csvExporter.ts:108`; `src/features/csv-importer/csvImporter.ts:363`; `src/features/document-export/htmlPrintPackage.ts:134`; `src/features/ics-calendar/icsBuilder.ts:197`; `src/features/ocr-parser/ocrTextPipeline.ts:192` | One generic factory in `src/features/featureModule.interface.ts`, modeled on `src/features/document-export/htmlPrintPackage.ts:134` (defaults plus config override). |
+| 1 | Feature module lifecycle factories (6 files) — **fixed in `942a49d16`** | `src/features/backup-vault/portableVault.ts:203`; `src/features/csv-exporter/csvExporter.ts:108`; `src/features/csv-importer/csvImporter.ts:363`; `src/features/document-export/htmlPrintPackage.ts:134`; `src/features/ics-calendar/icsBuilder.ts:197`; `src/features/ocr-parser/ocrTextPipeline.ts:192` | One generic factory in `src/features/featureModule.interface.ts`, modeled on `src/features/document-export/htmlPrintPackage.ts:134` (defaults plus config override). |
 | 2 | Dollar-to-cents parser — **part fixed: `parseCurrencyInputToCents` now calls `parseDollarsToCents`; `parseInputToCents` stays** | `src/components/economics/ledgerDrafts.ts:92` (`parseCurrencyInputToCents`); `src/components/client-crm/crmTypes.ts:135` (`parseInputToCents`) | `src/domain/models/helpers.ts:1625` (`parseDollarsToCents`); same stripping, rounding and non-positive fallback. `parseInputToCents` stays because its `Number()` parse returns `0` on malformed input such as `"12.34.56"` or `"1-2"`, while `parseDollarsToCents` would return `1234` or `100`. |
 | 3 | Cents-to-input formatter — **fixed** | `src/components/economics/ledgerDrafts.ts:100` (`formatCentsToInput`); `src/components/client-crm/crmTypes.ts:130` (`centsToInputString`) | `src/components/economics/ledgerDrafts.ts:100` (`formatCentsToInput`, now exported; `centsToInputString` calls it). `src/components/JudgeNotebookScreen.tsx:66` is a third copy outside the chunk and stays. |
 | 4 | Keyed-lock prop type written inline (10 files) | `src/components/herd/AnimalProfileView.tsx:96`; `src/components/hub/useHubImportActions.ts:39`; `src/components/hub/HubSyncPanel.tsx:35`; `src/components/judge/JudgeShowsTab.tsx:21`; `src/components/judge/JudgeHeader.tsx:20`; `src/components/judge/JudgeExpensesTab.tsx:21`; `src/components/judge/JudgeClubsTab.tsx:19`; `src/components/economics/ProjectsTab.tsx:51`; `src/components/economics/ProcessingTab.tsx:50`; `src/components/economics/LedgerTab.tsx:64` | `ReturnType<typeof useAsyncKeyedLock>` from `src/utils/useAsyncSubmitLock.ts:182`. |
