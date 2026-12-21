@@ -910,6 +910,7 @@ export default defineConfig(() => {
         { find: '@', replacement: path.resolve(import.meta.dirname, '.') },
         { find: '@engine', replacement: path.resolve(import.meta.dirname, 'src/engine') },
         { find: '@features', replacement: path.resolve(import.meta.dirname, 'src/features') },
+        { find: '@utils', replacement: path.resolve(import.meta.dirname, 'src/utils') },
         // Explicit file: on Windows `src/app` + `.tsx` resolves to `src/App.tsx` through the
         // case-insensitive filesystem, so the barrel alias must name `index.ts` directly.
         {
