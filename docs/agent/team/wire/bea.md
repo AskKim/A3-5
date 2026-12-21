@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 08:21 CST — bea
+
+- Did: Removed the two decided owner-queue rows (decision-bench-date-label, decision-zoom-leftovers) and applied both decisions in one landing: Bench header label Task Date is now Entry date (Add Task Task due date unchanged); Add Rabbit Weight placeholder is e.g. 10.5 or 10#5 with a wrapping helper line Enter weight like 10.5 or 10#5 (10 lb 5 oz). Updated TERMS-TWO-NAMES findings and fix state, ZOOM-CLIP-320 decision note and What still clips; regenerated KNOWLEDGE_BASE.md. Commit bc6a7458f ready 2026-12-21T14:19:46Z, pushed 2026-12-21T14:20:01Z, merged 2026-12-21T14:21:09Z as 90ecff9ec, wait 1 minute.
+- Ref: verify:human-register PASS (75 open rows, 11 hard, 64 soft, 126 evidence anchors); verify:gates PASS; tsc PASS; focused tests benchScreenFlows, animalEditor, humanAttentionRegisterPage, modelsHelpers 4 files 87 tests PASS; build PASS; targeted Add Rabbit high-zoom browser check 8/8 PASS at 1280 px 400% and 200% and Bench Entry date at 390 and 1280; landed on main 90ecff9ec.
+- Do not repeat: Nothing; Bea's two decisions are applied.
+
 ### 2026-12-21 07:54 CST — bea
 
 - Did: Added two soft decision rows to the owner queue in src/domain/humanAttentionRegister.ts: decision-bench-date-label (Name the Bench date field, TERMS-BENCH-1) and decision-zoom-leftovers (Decide the two zoom leftovers at 390 px, ZOOM-CLIP-320-1), beside the other decision-* rows in the soft section; regenerated KNOWLEDGE_BASE.md; no decision made for Kim and no code, gate, ceiling, prompt or workflow changed. Commit db8c29ed9 ready and pushed 2026-12-21T13:52:59Z, merged 2026-12-21T13:54:19Z as bd12916c2, wait 1 minute.
