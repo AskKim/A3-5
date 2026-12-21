@@ -14,7 +14,7 @@
  * batch stock (and optionally tops up a cage), and deleting either reverses it. The cascades run
  * inside the same queued mutation, so a failure rolls the whole change back.
  */
-import { useCallback, useMemo, type MutableRefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import {
   normalizeFeedPurgeWindowDays,
   todayDateIso,
@@ -54,6 +54,10 @@ interface ShowFeedAdapterPort {
 }
 
 export interface ShowFeedActionsDeps extends SliceCorePorts {
+  /** W1 P4: the feed-tag auto-purge trigger reads these from the store shell. */
+  isLoading?: boolean;
+  hasSnapshotReady?: boolean;
+  wipedRecoveryDetected?: boolean;
   entityCrudPorts: EntityCrudPorts;
   adapterRef: MutableRefObject<ShowFeedAdapterPort | null>;
 }
@@ -495,6 +499,47 @@ export function useShowAndFeedActions(deps: ShowFeedActionsDeps): ShowFeedAction
       runFeedTagBiosecurityAutoPurgeAction(ports, options),
     [ports]
   );
+
+  // Feed-tag biosecurity auto-purge trigger (W1 P4): the once-per-session ref and the 2.5 s effect
+  // that calls the purge after the workspace is ready. Moved out of `useWorkspaceStore` unchanged,
+  // with the same hook order, guards, timer, hidden-tab skip and dependency list.
+  const feedAutoPurgeRanRef = useRef<boolean>(false);
+  useEffect(() => {
+    if (
+      deps.isLoading ||
+      !deps.hasSnapshotReady ||
+      deps.wipedRecoveryDetected ||
+      feedAutoPurgeRanRef.current
+    ) {
+      return;
+    }
+    const currentSnapshot = deps.snapshotRef.current;
+    if (!currentSnapshot) return;
+    const windowDays = normalizeFeedPurgeWindowDays(currentSnapshot.settings.feedTagPurgeWindowDays);
+    if (windowDays <= 0) {
+      feedAutoPurgeRanRef.current = true;
+      return;
+    }
+    const hasUnpurgedTagPhoto = (currentSnapshot.feedBatches ?? []).some(
+      (b) => !b.tagPhotoPurgedAtIso && Boolean(b.tagPhotoThumbnailDataUrl || b.tagPhotoDataUrl)
+    );
+    if (!hasUnpurgedTagPhoto) {
+      feedAutoPurgeRanRef.current = true;
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (feedAutoPurgeRanRef.current) return;
+      feedAutoPurgeRanRef.current = true;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      void runFeedTagBiosecurityAutoPurge({ silent: true, windowDays });
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [
+    deps.isLoading,
+    deps.hasSnapshotReady,
+    deps.wipedRecoveryDetected,
+    runFeedTagBiosecurityAutoPurge,
+  ]);
 
   return {
     saveShow,

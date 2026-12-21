@@ -5,17 +5,17 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 759
+- **Total Non-Test Source Modules:** 758
 - **Reusable Framework (non-content-specific):** 87 (11.5%)
   - Engine Foundation (`src/engine/`): 48
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 672 (88.5%)
+- **Content-Specific Modules:** 671 (88.5%)
   - Domain Engines (`src/domain/`): 175
   - App Composition & Configs (`src/app/`): 59
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 72
+  - State Store Hook (`src/hooks/`): 71
   - UI Screens & Modals (`src/components/`): 312
   - Root Entry & Styles (`src/`): 5
 
@@ -138,7 +138,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (672)
+## 2. Content-Specific Modules (671)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (175)
 
@@ -443,7 +443,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (72)
+### Content-Specific State Controller Hook (`src/hooks/`) (71)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -491,7 +491,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/useCollectionActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useDiagnosticsMaintenance.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useEntityAdapters.ts` | Content-specific application state hook. |
-| `src/hooks/workspaceStore/useFeedAutoPurge.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useIdleMaintenance.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useOpfsColdOffload.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useOpfsVaultActions.ts` | Content-specific application state hook. |

@@ -104,7 +104,6 @@ import { useSettingsActions } from './workspaceStore/useSettingsActions';
 import { useSpeciesDataActions } from './workspaceStore/useSpeciesDataActions';
 import { useTaskCalendarActions } from './workspaceStore/useTaskCalendarActions';
 import { useShowAndFeedActions } from './workspaceStore/useShowAndFeedActions';
-import { useFeedAutoPurge } from './workspaceStore/useFeedAutoPurge';
 import { useDiagnosticsMaintenance } from './workspaceStore/useDiagnosticsMaintenance';
 import { useSpeciesSelection, type SpeciesBaseData } from './workspaceStore/useSpeciesSelection';
 import { useBackupExports } from './workspaceStore/useBackupExports';
@@ -1093,14 +1092,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     ...sliceCorePorts,
     entityCrudPorts,
     adapterRef,
-  });
-
-  useFeedAutoPurge({
     isLoading,
     hasSnapshotReady,
     wipedRecoveryDetected,
-    snapshotRef,
-    runFeedTagBiosecurityAutoPurge,
   });
 
   // =============================================================================================
