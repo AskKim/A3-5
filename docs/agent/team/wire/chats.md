@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md; docs/README.md
 - Do not repeat: R6 section 3 is checked; no test deleted in this round
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-21 03:14 CST — chats (chat: chat 5ff2ab2b)
+
+- Did: Fixed the Herd list nested scroll: HerdListCard no longer caps max-h-[72vh]/overflow-y-auto and useVirtualWindow follows the window scroll with scrollTarget 'window'. Archived shares the card; Bench was already page-scrolled. Added render and hook tests.
+- Ref: No open claims; ready to land via Merge Train queue branch.
+- Do not repeat: Merge Train drain.
+- Chat: chat 5ff2ab2b
 
 ### 2026-12-21 02:59 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
