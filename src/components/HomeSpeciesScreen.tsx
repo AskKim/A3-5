@@ -755,7 +755,7 @@ export function HomeSpeciesScreen({
                           />
                         )}
                         <div className="min-w-0">
-                          <div className="font-semibold text-[var(--workspace-ink)] truncate">
+                          <div className="font-semibold text-[var(--workspace-ink)] break-words whitespace-normal">
                             {item.title}
                           </div>
                           <div className="text-[11px] text-[var(--workspace-muted)]">
@@ -977,7 +977,7 @@ export function HomeSpeciesScreen({
                               {withdrawalAlert.items.length} Medication Withdrawal Hold
                               {withdrawalAlert.items.length === 1 ? '' : 's'}
                             </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)] truncate">
+                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
                               {withdrawalAlert.items
                                 .slice(0, 2)
                                 .map(
@@ -1038,7 +1038,7 @@ export function HomeSpeciesScreen({
                                 : pluralizeSpeciesLabel(damWord)}{' '}
                               Due Soon
                             </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)] truncate">
+                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
                               {arrivingAlert.items
                                 .slice(0, 2)
                                 .map((item) => `${item.breeding.damName} (${item.timingLabel})`)
@@ -1072,7 +1072,7 @@ export function HomeSpeciesScreen({
                               {attentionAlert.animals.length === 1 ? 'Record' : 'Records'} Need
                               Attention
                             </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)] truncate">
+                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
                               {attentionAlert.animals
                                 .slice(0, 2)
                                 .map((a) => a.name)
@@ -1115,7 +1115,7 @@ export function HomeSpeciesScreen({
                                 ? 'Cage Over Capacity'
                                 : 'Cages Over Capacity'}
                             </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)] truncate font-mono tabular-nums">
+                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal font-mono tabular-nums">
                               {cagesOccupancy.overCapacityCages
                                 .slice(0, 2)
                                 .map((ev) => `${ev.cage.label} (${ev.ratioLabel})`)
@@ -1150,7 +1150,7 @@ export function HomeSpeciesScreen({
                             {dueTasks.length} Due / Overdue Task
                             {dueTasks.length === 1 ? '' : 's'}
                           </div>
-                          <div className="text-[11px] text-[var(--workspace-muted)] truncate">
+                          <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
                             {dueTasks
                               .slice(0, 2)
                               .map((t) => {
@@ -1215,7 +1215,7 @@ export function HomeSpeciesScreen({
                             <div className="font-medium text-[var(--workspace-ink)]">
                               Memo Pad
                             </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)] truncate">
+                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
                               {memoAlert.previewText}
                             </div>
                           </div>

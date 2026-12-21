@@ -839,7 +839,7 @@ export function AnimalProfileView({
       </div>
       <div>
         <div className="text-[var(--workspace-muted)]">Registration / GC</div>
-        <div className="font-mono text-sm font-semibold mt-0.5 truncate">
+        <div className="font-mono text-sm font-semibold mt-0.5 break-words whitespace-normal">
           {activeAnimal.registrationNumber || 'Unregistered'}
           {formatGrandChampionNumber(activeAnimal.grandChampionNumber)
             ? ` · ${formatGrandChampionNumber(activeAnimal.grandChampionNumber)}`
@@ -861,7 +861,7 @@ export function AnimalProfileView({
                 {primaryLegText}
               </div>
               {honorLabel && honorLabel !== primaryLegText && (
-                <div className="text-[11px] font-mono text-[var(--workspace-sage)] truncate">
+                <div className="text-[11px] font-mono text-[var(--workspace-sage)] break-words whitespace-normal">
                   {honorLabel}
                 </div>
               )}

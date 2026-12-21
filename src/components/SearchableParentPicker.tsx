@@ -236,9 +236,9 @@ export function SearchableParentPicker({
       <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)]/70 border border-[var(--workspace-border)] text-xs min-w-0">
         {selectedAnimal ? (
           <>
-            <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+            <span className="inline-flex flex-wrap items-center gap-1.5 min-w-0">
               <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span className="font-medium text-[var(--workspace-ink)] truncate">
+              <span className="font-medium text-[var(--workspace-ink)] break-words whitespace-normal min-w-0">
                 {selectedAnimal.name}
                 {selectedAnimal.tattoo ? ` (${selectedAnimal.tattoo})` : ''}
               </span>

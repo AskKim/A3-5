@@ -268,7 +268,10 @@ describe('SearchableParentPicker virtualization & constrained memory bounds', ()
     });
 
     const chip = JSON.stringify(
-      collectNodes(tree, (n) => typeof n.props.className === 'string' && n.props.className.includes('truncate'))
+      collectNodes(
+        tree,
+        (n) => typeof n.props.className === 'string' && n.props.className.includes('rounded-lg bg-[var(--workspace-canvas)]/70')
+      )
     );
     expect(chip).toContain('Buck 0');
     expect(chip).toContain('Archived');
