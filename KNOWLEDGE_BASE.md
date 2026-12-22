@@ -2,6 +2,8 @@
 
 <!-- GENERATED FILE: do not edit by hand. The prose lives in docs/knowledge/*.md and the facts are read from the tree. Regenerate with `npm run knowledge:write`; `npm run verify:knowledge-base` fails when this file is stale. -->
 
+This file is the written map of the whole project. It holds what the product is, how each layer works, which dependencies and SQLite tables it uses, how the app is built and shipped, which gates protect it and which past bugs taught each lesson. It is organised as ten chapters in reading order; each chapter opens with a plain half for a person, then a technical half for an assistant. The contents list sits below, and the facts that change on their own — routes, dependencies, tables, scripts, gates, module split and recent decisions — are generated from the living tree. Open Chapter 01, The system at a glance, first; then read top to bottom once, and later use the contents and the generated tables as an index. The binding rules stay in `AGENTS.md`, and file-by-file detail is in `MODULES.md`.
+
 This is the single map of the repository at version `0.1.0-alpha.4`: what the product is, how every layer works, which dependencies it carries, how the offline build and the native shells are produced, which invariants the gates defend, and which bugs taught those lessons. It is written for two readers at once — a person new to the project and an assistant about to change it — and every chapter therefore opens with a plain-English half before the technical half.
 
 Read it top to bottom once; afterwards use the table of contents and the generated tables as the index. Nothing here replaces the binding rule files (`AGENTS.md`, `prompts/master_system_prompt.md`, `GEMINI.md`), the folder READMEs, `MODULES.md` (every source file, classified) or `docs/decisions/decisions.json` (every settled decision). It is the explanation those documents assume you already have.
@@ -122,7 +124,7 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 699 TypeScript/TSX/CSS files, 249,725 lines.
+- **Source files:** 699 TypeScript/TSX/CSS files, 249,727 lines.
 - **Tests:** 833 test files, 251,514 lines, run by Vitest.
 - **Module split:** 699 non-test modules — 9 reusable framework modules (engine, features, reusable utils) and 690 content-specific modules.
 - **npm scripts:** 124 declared in `package.json`.
@@ -130,7 +132,7 @@ claim to be current.
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 317 | 112,665 |
-| `src/domain/` | 184 | 78,021 |
+| `src/domain/` | 184 | 78,023 |
 | `src/storage/` | 48 | 22,969 |
 | `src/hooks/` | 73 | 19,488 |
 | `src/app/` | 62 | 8,924 |
