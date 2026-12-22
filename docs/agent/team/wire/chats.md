@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 11:57 CST — chats (chat: freebuff/79a9a85283ad607780ed2348)
+
+- Did: SHAPE-32-TWO-TABS-1 look job on fresh origin/main 938a1269f keeper build assets/index-DeBcePwy.js at 390x844 touch and 1280x900: two real tabs on one My Workspace at /herd/ (Getting Started empty); (a) adding Maple Seed TT-1 in tab one appeared in tab two with toast Another tab changed the data.; (b) both tabs edited Animal Name, tab one saved Maple Seed One, tab two saved Maple Seed Two last and was stopped with This animal changed in another tab. / Your typed entries are kept. / Changed here too: Name. and Reload This Animal / Overwrite With My Edits, stored name stayed Maple Seed One, and pressing Reload This Animal changed the field to Maple Seed One despite the kept-words line; (c) tab one logged Weight Check 5.4 -> 5 lb 4 oz while tab two had the same animal open with Journal Note Care Note B typed; tab two showed Another tab changed the data., then saved the note and both entries survived (Weights & Care Journal (2 entries), weight 5 lb 4 oz, both tabs after reload); no silent win and no silent data loss in any run; wrote docs/agent/state/SHAPE-32-TWO-TABS-2026-12-22.md with 32 screenshots and docs rows; no app code/test/ceiling change.
+- Ref: Land this docs-only state page through the Merge Train.
+- Do not repeat: nothing.
+- Chat: freebuff/79a9a85283ad607780ed2348
+
 ### 2026-12-22 11:26 CST — chats (chat: freebuff/559c656c4b8658d56bf68e22)
 
 - Did: Landed PEDIGREE-PICKER-SEARCH-1: Pedigree Choose a rabbit picker is now a search field on the SearchableParentPicker pattern with Active Herd and Archived / Pedigree Ancestors groups; 1,500-animal herd finds Alder Breezy by SB-0205 in 3 taps + 7 keys at 390 x 844 touch and 2 taps + 8 keypresses at 1280 x 900 (was 2 taps + 33), archived animal found and same chart opens; one new test, verify:gates/build/verify:landing-tree PASS, keeper build (base `/`) precache 4640 KiB of unchanged 4643 and dev preview build (base `/A3-5/`) 4960 KiB of unchanged 4961. Code 24445160e, docs a40533fec, merge 4a5036f13, main tip e3951e7da.
