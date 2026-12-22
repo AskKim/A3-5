@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 00:30 CST — chats (chat: chat 1c8aee87e19a8d633edf22b1)
+
+- Did: RE-VIEW-1 browser pass on the six WALK-HOME-HIDER-1 fixes: published preview a42fcbef checked at 390x844 touch and 1280x900; five fixes verified in browser, finding 2 still showed breeding-linked Week Ahead tasks.
+- Ref: Follow-up 95d3409b7 landed as merge 0bf34cd8b and cleared Week Ahead at both sizes on local dev build 95d3409b7; after screenshots and one line per finding added to docs/agent/findings/WALK-HOME-HIDER-2026-12-22.md.
+- Do not repeat: Nothing open; owner call settled to leave sideways MODULE_STATUS snippet unchanged.
+- Chat: chat 1c8aee87e19a8d633edf22b1
+
 ### 2026-12-22 00:10 CST — chats (chat: chat 1c8aee87e19a8d633edf22b1)
 
 - Did: WALK-HOME-HIDER-1: walked Home and Hide Module Helper on published preview at 390x844 touch and 1280x900; fixed Home Tab-order DOM mismatch and hidden breeding/dashboard rows, counts and dead doors, plus hider sideways tables at 390 and sandbox count mismatch across switch list, reference chart and extraction panel.
