@@ -222,15 +222,19 @@ describe('SampleDataNotice removal menu', () => {
       />
     );
     const scrollIntoView = vi.fn();
-    const original = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = scrollIntoView;
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView');
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      writable: true,
+      value: scrollIntoView,
+    });
     try {
       openMenu();
       fireEvent.click(screen.getByRole('menuitem', { name: /Remove Rabbit sample data/ }));
       await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
     } finally {
-      Element.prototype.scrollIntoView =
-        typeof original === 'function' ? original : () => {};
+      if (original) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', original);
+      else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
     }
   });
 

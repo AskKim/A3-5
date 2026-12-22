@@ -412,6 +412,6 @@ jobs:
   schema-guard:
     uses: ./.github/workflows/reusable-schema-guard.yml
     with:
-      schema-globs: "src/storage/sqliteSchema.ts,src/storage/webSqliteSchema.ts,src/storage/webSqliteAdapter.ts,src/storage/sqliteWasmStorageAdapter.ts,src/engine/storage/sqliteWasmStorageAdapter.ts"
+      schema-globs: "src/storage/sqliteSchema.ts,src/storage/webSqliteSchema.ts,src/storage/webSqliteAdapter.ts,src/engine/storage/sqliteWasmStorageAdapter.ts,src/engine/storage/sqliteOpfsVfsAdapter.ts"
       version-file: src/storage/webSqliteSchema.ts
       advisory: false
