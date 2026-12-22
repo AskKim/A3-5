@@ -340,7 +340,7 @@ export function detectProtectedPages(a3Root: string, candidatePaths: string[]): 
       ruleFiles.add(file);
     }
   }
-  for (const file of ['README.md', 'ASK.md', 'HANDS_OFF.md', 'DECISIONS.md']) {
+  for (const file of ['README.md', 'ASK.md', 'HANDS_OFF.md']) {
     const rel = `docs/agent/team/${file}`;
     if (fs.existsSync(absoluteOf(a3Root, rel))) ruleFiles.add(rel);
   }

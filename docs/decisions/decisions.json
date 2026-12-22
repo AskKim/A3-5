@@ -1613,7 +1613,7 @@
       "why": "Kim's agreed consequences of the 2026-12-16 dev-versus-docs split: checks and polls still read the A3-5 files where they live, writing team prose in the docs repo costs no agent tokens, and the wire and ask move waits until the current rebuild settles.",
       "level": "rule",
       "status": "superseded",
-      "where": "docs/agent/team/DECISIONS.md",
+      "where": "docs/decisions/decisions.json",
       "supersededBy": "2026-12-19-only-what-an-ai-platform-needs-stays"
     },
     {
@@ -1623,7 +1623,7 @@
       "why": "Kim's decision of 2026-12-16: the live repo does not carry the recent assistant files, so an assistant started there would otherwise work without them.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/team/DECISIONS.md"
+      "where": "docs/decisions/decisions.json"
     },
     {
       "id": "2026-12-16-recovery-keys-are-core-identity",

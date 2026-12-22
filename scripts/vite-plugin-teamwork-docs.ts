@@ -10,7 +10,7 @@
  *
  * Build and dev Vite plugin (`scripts/vite-plugin-teamwork-docs.ts`).
  *
- * Sources: `docs/agent/team/README.md` and `docs/agent/team/DECISIONS.md` are this repo's copies;
+ * Sources: `docs/agent/team/README.md` is this repo's copy;
  * `src/app/adminDocs/team/` holds the copies of `AskKim/buffy` `agent/team/STATE_OF_PLAY.md`,
  * `OWNERSHIP.md` and `LANDED.md` (AskKim/buffy `main` `2f9b6e3a4`) because the viewer is built and
  * served from this repo.
@@ -30,7 +30,6 @@ export const TEAMWORK_DOC_FILES: readonly { readonly id: string; readonly source
   { id: 'README', source: 'docs/agent/team/README.md' },
   { id: 'STATE_OF_PLAY', source: 'src/app/adminDocs/team/STATE_OF_PLAY.md' },
   { id: 'OWNERSHIP', source: 'src/app/adminDocs/team/OWNERSHIP.md' },
-  { id: 'DECISIONS', source: 'docs/agent/team/DECISIONS.md' },
   { id: 'LANDED', source: 'src/app/adminDocs/team/LANDED.md' },
 ];
 

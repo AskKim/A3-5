@@ -55,6 +55,6 @@ bundle.
 | Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
 | Team folder: what each team page is for | [`docs/agent/team/README.md`](../team/README.md) |
 | Ask line: questions and answers, one file per author | [`docs/agent/team/ASK.md`](../team/ASK.md), `npm run verify:ask` |
-| Decisions already settled, with their reasons | [`docs/agent/team/DECISIONS.md`](../team/DECISIONS.md) |
+| Decisions already settled, with their reasons | [`docs/decisions/decisions.json`](../../decisions/decisions.json), `npm run verify:decisions` |
 | Files a chat holds before opening a gate, chunk budget, merge train or plan | [`docs/agent/team/HANDS_OFF.md`](../team/HANDS_OFF.md) |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |
