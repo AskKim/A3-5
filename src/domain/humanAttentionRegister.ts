@@ -404,7 +404,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         id: 'decision-herd-search-copy',
         title: 'Settle the Herd search hint, field list and no-match sentence',
         summary:
-          'The search box shows “Name, ID, breed…”, its accessible name is “Search Rabbit by name, Ear Tattoo, breed, variety, or cage”, and it also matches registration number, Grand Champion number and the internal record id. A search with no match says “No rabbit records match this filter.”, and Clear Search clears the text only, so a pressed chip can keep the list empty after it.',
+          'The search box shows “Name, ID, breed…”, its accessible name is “Search Rabbit by name, Ear Tattoo, breed, variety, or cage”, and it also matches registration number, Grand Champion number and the internal record id. A search with no match says “No rabbit animals match this filter.”, and Clear Search clears the text only, so a pressed chip can keep the list empty after it.',
         action:
           'Decide the visible and accessible wording for the search, whether the extra matched fields are named, and whether the no-match sentence and clear control cover chips too.',
         doneWhen:

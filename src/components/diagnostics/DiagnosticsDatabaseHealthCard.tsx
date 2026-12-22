@@ -160,7 +160,7 @@ export function DiagnosticsDatabaseHealthCard(props: DiagnosticsDatabaseHealthCa
         {healthRepairsList && healthRepairsList.length > 0 && (
           <div className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs space-y-1">
             <div className="font-semibold">
-              Applied {healthRepairsList.length} safe repair(s) (safety snapshot saved first):
+              Applied {healthRepairsList.length} safe repair(s) (Backup Copy saved first):
             </div>
             <ul className="list-disc pl-4 text-[11px] space-y-0.5">
               {healthRepairsList.slice(0, 10).map((item, idx) => (

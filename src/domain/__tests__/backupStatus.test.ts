@@ -410,9 +410,9 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
 
     const status = evaluateBackupStatus(snap, null, nowMs, 0);
     expect(status.level).toBe('never_backed_up');
-    expect(status.headline).toBe('Restored from a local snapshot');
+    expect(status.headline).toBe('Restored from a local Backup Copy');
     expect(status.detail).toContain('No copy saved off this device yet');
-    expect(status.lastExportLabel).toContain('Restored from local snapshot');
+    expect(status.lastExportLabel).toContain('Restored from local Backup Copy');
     expect(status.lastExportLabel).not.toContain('No copy saved off this device yet');
   });
 
@@ -423,8 +423,8 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     expect(status.level).toBe('never_backed_up');
     expect(status.lastExportLabel).toBe('No copy saved off this device yet');
     expect(status.headline).toBe('No copy saved off this device yet');
-    expect(status.detail).toContain('Local snapshots stay in this browser.');
-    expect(status.detailOnHub).toContain('Local snapshots stay in this browser.');
+    expect(status.detail).toContain('Local Backup Copies stay in this browser.');
+    expect(status.detailOnHub).toContain('Local Backup Copies stay in this browser.');
   });
 
   it('formats readable relative and local timestamps safely', () => {

@@ -436,7 +436,7 @@ describe('deleteAnimalsBatchAction guards', () => {
 
     expect(deps.adapter.deleteAnimalsBatch).toHaveBeenCalledWith(['a1', 'a2']);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Doe and Buck moved to Deleted. Restore to Active Herd brings them back without their cleared details. Cleared with them: 1 photo. Linked to them: none. Kits keep a marker. Backups: Hub → System Backup.'
+      'Doe and Buck moved to Deleted. Restore to Active brings them back without their cleared details. Cleared with them: 1 photo. Linked to them: none. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 });

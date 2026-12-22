@@ -166,7 +166,7 @@ export function WipedStorageRecoveryModal({
       await onRestoreRollingBackup(key);
     } catch {
       // Surfaced to user via setErrorMsg. The sentence is ours, so no parser text reaches a keeper.
-      setErrorMsg(`That rolling backup could not be restored. ${REFUSED}`);
+      setErrorMsg(`That Backup Copy could not be restored. ${REFUSED}`);
     } finally {
       setBusyAction(null);
       setWipedNote(null);
@@ -326,8 +326,8 @@ export function WipedStorageRecoveryModal({
               <div className={`${CN6} ${CL2} flex ${CN7} gap-1.5`}>
                 <HardDrive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                 <span>
-                  {nonEmptyRollingBackups.length} Rolling IndexedDB Snapshot
-                  {nonEmptyRollingBackups.length === 1 ? '' : 's'} Found
+                  {nonEmptyRollingBackups.length} Backup
+                  {nonEmptyRollingBackups.length === 1 ? 'Copy' : 'Copies'} Found
                 </span>
               </div>
               <div className={`text-[11px] font-mono tabular-nums ${CL1}`}>
@@ -340,7 +340,7 @@ export function WipedStorageRecoveryModal({
             <div className={`text-[11px] ${CL1}`}>
               {context.opfsColdCount > 0
                 ? `Found offloaded animals in ${context.opfsColdCount} saved file${context.opfsColdCount === 1 ? '' : 's'}, or upload an exported backup file below.`
-                : 'No local backup or rolling snapshot was found in this browser. Upload an exported .JSON, .ZIP, or .SQLITE backup file below, or explicitly choose Start Fresh.'}
+                : 'No local backup or Backup Copy was found in this browser. Upload an exported .JSON, .ZIP, or .SQLITE backup file below, or explicitly choose Start Fresh.'}
             </div>
           )}
         </div>
@@ -397,7 +397,7 @@ export function WipedStorageRecoveryModal({
           {latest && (
             <p className={`text-[10px] leading-relaxed ${CL1}`}>
               This restores a local backup this build wrote. A backup from an earlier build is not
-              imported by design — restore its JSON or ZIP export below, or pick a snapshot.
+              imported by design — restore its JSON or ZIP export below, or pick a Backup Copy.
             </p>
           )}
 
@@ -417,8 +417,8 @@ export function WipedStorageRecoveryModal({
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
                 {busyAction === 'rolling'
-                  ? 'Restoring Rolling Snapshot...'
-                  : `Restore Rolling Backup (${new Date(rb.savedAtIso).toLocaleString('en-US')} · ${rb.animalCount} animals)`}
+                  ? 'Restoring Backup Copy...'
+                  : `Restore Backup Copy (${new Date(rb.savedAtIso).toLocaleString('en-US')} · ${rb.animalCount} animals)`}
               </button>
             ))}
 

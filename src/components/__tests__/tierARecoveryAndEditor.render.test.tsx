@@ -301,7 +301,7 @@ describe('WipedStorageRecoveryModal', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Restore Rolling Backup/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Restore Backup Copy/i }));
     await waitFor(() => expect(onRestoreRollingBackup).toHaveBeenCalledWith('rolling-1'));
   });
 
@@ -662,7 +662,7 @@ describe('UnifiedBackupVaultPanel', () => {
     const onSaveManualVaultBackup = vi.fn(async () => undefined);
     renderPanel({ onSaveManualVaultBackup });
 
-    fireEvent.change(screen.getByLabelText(/Optional backup snapshot note/i), {
+    fireEvent.change(screen.getByLabelText(/Optional Backup Copy note/i), {
       target: { value: 'Pre-show weekend check' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/i }));
@@ -680,7 +680,7 @@ describe('UnifiedBackupVaultPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/i }));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
-        'Could not save this backup snapshot. Try again.'
+        'Could not save this Backup Copy. Try again.'
       )
     );
     expect(screen.getByRole('alert').textContent).not.toContain('QuotaExceededError');
@@ -690,7 +690,7 @@ describe('UnifiedBackupVaultPanel', () => {
     const onRestoreOpfsBackup = vi.fn(async () => undefined);
     renderPanel({ opfsBackups: [makeVaultBackup()], onRestoreOpfsBackup });
 
-    fireEvent.click(screen.getByRole('button', { name: /^Restore Manual Backup from /i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Restore Manual Backup Copy from /i }));
     expect(onRestoreOpfsBackup).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: /Confirm Restore/i }));
     await waitFor(() => expect(onRestoreOpfsBackup).toHaveBeenCalledWith(makeVaultBackup().key));
@@ -700,7 +700,7 @@ describe('UnifiedBackupVaultPanel', () => {
     const onDeleteRollingBackup = vi.fn(async () => undefined);
     renderPanel({ rollingBackups: [makeRollingBackup()], onDeleteRollingBackup });
 
-    fireEvent.click(screen.getByRole('button', { name: /Delete IndexedDB rolling backup/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete IndexedDB Backup Copy/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(onDeleteRollingBackup).toHaveBeenCalledWith('rolling-1'));
   });

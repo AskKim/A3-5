@@ -294,7 +294,7 @@ describe('saveSafetyRollingBackupAction — copy notes', () => {
     expect(opfsMock).toHaveBeenCalledTimes(1);
     expect(opfsMock.mock.calls[0][1]).toMatchObject({
       kind: 'pre_reset',
-      note: 'Automatic pre-destructive safety snapshot',
+      note: 'Automatic Backup Copy before delete',
     });
     expect(refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
   });

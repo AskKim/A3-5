@@ -297,7 +297,7 @@ describe('callbacks wired from the store into its slices', () => {
       await deleteRollingSnapshotBackup(newest.key);
     }
 
-    expect(view.result.current.statusMessage).toContain('Restored rolling snapshot');
+    expect(view.result.current.statusMessage).toContain('Restored Backup Copy');
     expect(adapter.read().animals.map((a) => a.id)).toEqual(['rolling-real-1']);
   });
 

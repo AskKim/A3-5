@@ -1135,7 +1135,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
 
     mocks.state.quota = 'ok';
     fireEvent.click(screen.getByRole('button', { name: /Compact Full-Res to Thumbnails/i }));
-    expect(screen.getByRole('alert').textContent).toMatch(/safety snapshot/i);
+    expect(screen.getByRole('alert').textContent).toMatch(/Backup Copy/i);
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('alert')).toBeNull();
 
