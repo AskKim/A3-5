@@ -11,7 +11,7 @@ import {
   isIncomingBase64WithinLimit,
   PedigreeBridge,
 } from './pedigreeBridge';
-import { MAX_JSON_BACKUP_BYTES } from '../engine/primitives/sanitization';
+import { MAX_JSON_BACKUP_BYTES } from '@engine/primitives/sanitization';
 import { installDom, webWindow } from './__tests__/pedigreeBridgeDomFixture';
 
 describe('PedigreeBridge', () => {

@@ -28,12 +28,12 @@ import {
   gramsFromPounds,
   gramsFromPoundsOunces,
   poundsFromGrams,
-} from '../../engine/primitives/weightUnits';
+} from '@engine/primitives/weightUnits';
 import { formatPedigreeWeight, formatWeight } from '../models';
 import { parseWeightInputToGrams } from '../models/weightInput';
 import { formatCompactWeightAxisTick, gramsToAxisNumeric } from '../growthAnalytics';
 import { formatWeightRatePerDay } from '../reportGenerators/reportHelpers';
-import { parseFlexibleWeightToGrams } from '../../engine/codecs/archiveAndCsvUtils';
+import { parseFlexibleWeightToGrams } from '@engine/codecs/archiveAndCsvUtils';
 
 describe('one pound, one rounding rule', () => {
   it('stores whole grams from a pound figure', () => {

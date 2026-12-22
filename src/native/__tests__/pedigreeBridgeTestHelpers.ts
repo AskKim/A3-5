@@ -1,6 +1,6 @@
 // Shared test-only adapter, envelope and diagnostic helpers for the native bridge tests.
 import { vi } from 'vitest';
-import type { IPlatformBridge } from '../../engine/bridge';
+import type { IPlatformBridge } from '@engine/bridge';
 import { createPedigreeBridgePlatformAdapter } from '../pedigreeBridge';
 
 /**

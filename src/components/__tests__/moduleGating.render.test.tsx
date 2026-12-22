@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { APP_MODULES, PEDIGREE_APP_CONFIG } from '../../app/ModuleHider';
-import { isModuleEnabled } from '../../engine/primitives/appConfig';
+import { isModuleEnabled } from '@engine/primitives/appConfig';
 import {
   DEEP_LINKABLE_ROUTE_NAMES,
   resolveDeepLinkableRouteName,

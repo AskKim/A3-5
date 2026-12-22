@@ -23,7 +23,7 @@
  * restore of any backup older than the current settings shape, so both sides go through
  * `settingsAsStorageReadsThem()` first.
  */
-import { sha256HexPure } from '../engine/primitives/crypto';
+import { sha256HexPure } from '@engine/primitives/crypto';
 import { normalizeCalendarImportSettings } from './calendarImportSettings';
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import {

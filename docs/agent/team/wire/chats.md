@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 18:37 CST — chats (chat: V4-B3)
+
+- Did: M2 row B3: swept all 41 relative ../engine/* and ../features/* imports in 32 files under src/components, src/domain, src/native and src/storage to @engine/* and @features/*; calendarImportSample now uses @features/ics-calendar and durabilityKillPoints uses the @engine/storage barrel; rg '../engine/' and '../features/' under those four folders is 0. Left archiveAndImport.worker.ts importing @engine/storage/opfsStream (not barrel) and its Opfs test mock deep because the barrel import pulled the storage bundle into the worker and pushed the largest chunk and precache past the keeper build limits (base `/`, keeper direction) and the audit build chunk ceiling, needing a deeper chunking change; two relative engine/features test imports remain in src/app/__tests__/utilsFeaturesAppResiduals.test.tsx and src/hooks/__tests__/workspaceStoreFacadeResiduals.test.tsx, outside B3 folders. lint, verify:layers, verify:engine, verify:extraction, build, verify:chunks, verify:gates and the three focused suites pass.
+- Ref: Only B3; boot-locked files, deploy pair and master prompt untouched; no files moved.
+- Do not repeat: Owner/next B row may decide the barrel import and the two out-of-folder test files.
+- Chat: V4-B3
+
 ### 2026-12-21 18:31 CST — chats (chat: V4-B2)
 
 - Did: M2 row B2: swept all 374 relative ../utils/ imports and vi.mock/typeof import strings in 224 files across src/ (outside src/utils/) to @utils/*; rg '../utils/' under src/ is now 0 outside src/utils; fixed alias-path resolution in scripts/verify-boot-shims.ts so the locked shim src/hooks/useKeyboardInset.ts can re-export from @utils/useKeyboardInset; lint, verify:layers, verify:engine, verify:extraction, build, verify:chunks and verify:gates pass.

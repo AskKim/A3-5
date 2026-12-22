@@ -19,7 +19,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   createDesktopBridgeDelegates,
   type DesktopHostLike,
-} from '../../engine/bridge/desktopBridgeAdapter';
+} from '@engine/bridge/desktopBridgeAdapter';
 
 const ROOT = process.cwd();
 

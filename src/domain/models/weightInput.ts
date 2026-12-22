@@ -23,7 +23,7 @@ import {
   gramsFromPounds,
   gramsFromPoundsOunces,
   poundsFromGrams,
-} from '../../engine/primitives/weightUnits';
+} from '@engine/primitives/weightUnits';
 import type { WeightUnit } from './primitives';
 import { formatWeightArbaLbsOzDot } from './helpers';
 

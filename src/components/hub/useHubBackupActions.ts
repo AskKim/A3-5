@@ -52,8 +52,8 @@ import {
 import type { Dispatch, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { PendingLargeRestore, PendingRestoreInspection, PendingRestorePassphrasePrompt } from './HubImportsPanel';
-import type { HeavyZipExportGate, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
-import type { DeviceCapabilityTierNumber } from '../../engine/primitives/deviceCapabilityProfile';
+import type { HeavyZipExportGate, TierStoragePolicy } from '@engine/primitives/deviceCapabilityProfile';
+import type { DeviceCapabilityTierNumber } from '@engine/primitives/deviceCapabilityProfile';
 import { isQuotaExceededError, writeStorageFullKnown } from '../../app/ports/storageProtection';
 import { loadPendingKeeperAction } from '../../hooks/workspaceStore/pendingKeeperActionLazy';
 

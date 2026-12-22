@@ -17,7 +17,7 @@ import {
   isStorageFullError,
   reportStorageWarning,
   subscribeStorageWarning,
-} from '../../engine/storage/storageWatch';
+} from '@engine/storage/storageWatch';
 
 afterEach(() => {
   cleanup();
