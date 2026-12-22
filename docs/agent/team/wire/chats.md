@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 18:26 CST — chats (chat: V4-M1)
+
+- Did: M1 re-baseline and utils protocol-vs-meaning disposition: on fresh origin/main f628e18bf recounted 781 non-test modules (94 framework: 54 engine, 23 features, 17 utils; 687 content), confirmed sqliteWasmStorageAdapter.ts routes writes via 5 persistDatabase() call sites, and recorded all 17 src/utils per-file verdicts under 2026-12-07-split-by-protocol-not-by-read-write (5 fold-into-engine, 2 adopt lib, 10 keep-in-Pedigree; lazyRoute, es2018Shims, webFileActions, webPdfActions kept in Pedigree/Starter); verify:layers, engine, extraction, modules and gates pass; no file moved, no boot-locked file edited.
+- Ref: Records only in docs/agent/state/M1-UTILS-PROTOCOL-VS-MEANING-2026-12-21.md, docs indexes, LIVE_DOCS.txt and wire; M2/M4/M5/M6 not started.
+- Do not repeat: Nothing waits; landing through the Merge Train.
+- Chat: V4-M1
+
 ### 2026-12-21 18:13 CST — chats (chat: MESSY-IMPORT-1)
 
 - Did: Landed rows M2-M6 of MESSY-IMPORT-1 on top of M1 6e7a2d22d: duplicate-row dropped warning and matched CSV/own-CSV counts plus HerdBoss duplicate ID warning; HerdBoss blank and month-first date sentence; JSON human-style keys and refusal ending Use keys like name and earTag.; .ics US date marked unreadable; one table-driven fixture test (6/8 red then 8/8 pass), partial M1 test folded in.
