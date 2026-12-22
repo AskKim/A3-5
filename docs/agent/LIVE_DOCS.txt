@@ -1,5 +1,6 @@
 # A3-5 docs pages that must stay
 docs/agent/findings/ZOOM-NEW-1-2026-12-22.md — live reader: dated ZOOM-NEW-1 zoom check of Dashboard hub, Herd list, Import/Export hub and first-run setup at 390 px and 200%/400% with before/after counts, three landed CSS fixes, screenshots and owner notes; indexed in docs/README.md and docs/agent/README.md
+docs/agent/findings/CONTRAST-1-2026-12-22.md — live reader: dated CONTRAST-1 colour contrast check of Home, Herd list, one animal page, Tasks, Settings, warnings and notices at 390 x 844 in the light theme with before/after counts, one landed CSS token-rule fix and merge SHA, full measured pairs and owner notes; indexed in docs/README.md and docs/agent/README.md
 # One line each: docs/<path>.md — <why it stays>.
 # Keep this list short. A page with no reader and no line here fails verify:live-docs.
 # Reasons: rule (a rule page tells an assistant to read it), check (a script/gate/workflow reads it),

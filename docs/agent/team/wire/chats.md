@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 06:37 CST — chats (chat: freebuff/e0ab7d7b23c6b39620790512)
+
+- Did: CONTRAST-1: measured every visible text run and control border on Home, Herd list, one animal page, Tasks and Settings at 390 x 844 in the light Warm Parchment keeper build (origin/main cbd98bd70) and wrote docs/agent/findings/CONTRAST-1-2026-12-22.md with full tables, notice lines and owner notes. Row 1 fixed the WCAG 1.4.11 control-border override to also match Tailwind v4 shorthand border-(--workspace-border), fixing the 1.43:1 Settings header border and 1.59:1 species select border; red-first test in themeContrastPins.test.ts, browser re-measure 3.56:1 and 3.95:1, failing pairs 2 before and 0 after.
+- Ref: Landed Row 1 d41d9ce97 in merge 75f1c3707; failing pairs 2 before and 0 after; owner notes on dark-theme Details 2.43:1 and narrow muted-on-tint 4.56/4.58 margins.
+- Do not repeat: Nothing for Row 2; owner design call on the dark-theme sage-tint control border.
+- Chat: freebuff/e0ab7d7b23c6b39620790512
+
 ### 2026-12-22 06:15 CST — chats (chat: freebuff/c5402ad07180b705a8e039d3)
 
 - Did: EMPTY-STATES-1: walked the empty list screens at 390x844 on the keeper build of current origin/main 16b971464 with a fresh empty workspace. Herd (Active and Archived), Tasks (Open/All and Done), Breeding (logger, ledger, calendar day) and Notes as the Memo Pad (Write and Formatted View) show 9 reachable empty states and all 9 pass. Cages, Shows and Reports are hidden modules in the keeper build; Litters, Photos and Weights are not standalone list screens (Breeding ledger or an animal record). No empty state failed so no code fix row ran. Findings page docs/agent/findings/EMPTY-STATES-1-2026-12-22.md, 16 screenshots, README rows and LIVE_DOCS line added.
