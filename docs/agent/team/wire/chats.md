@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 05:13 CST — chats (chat: IMPORT-WALK-1-2026-12-22)
+
+- Did: Did: IMPORT-WALK-1 on origin/main b70cf3da0 keeper build: messy-herd.csv (duplicate row, blank name, bad date, unknown breed Unicorn, two extra columns) through 2A refusal and 2B import at 390x844 and 1280x900; preview warnings, merge receipt (4 animals, 2 weights) and Herd (4 rows) checked; keeper-notes.pdf refused with a plain sentence and herd stayed at 4; fixed false duplicate-tag warning, added folded repeat-row receipt line, and made blank-row and bad-date warning copy plain with red-first tests. Wrote docs/agent/findings/IMPORT-WALK-1-2026-12-22.md with screenshots and inputs; raised no budget.
+- Ref: Claim: IMPORT-WALK-1 walk, three small fixes and findings page; owner questions on the page (unknown breed warning, bad-date row naming, 2A extra columns, repeat-row folding).
+- Do not repeat: Waits: Merge Train landing; then owner answers to the page questions.
+- Chat: IMPORT-WALK-1-2026-12-22
+
 ### 2026-12-21 03:06 CST — chats (chat: offline-signal-loss-walk-2026-12-21)
 
 - Did: Look-only signal-loss walk at 390 wide on local production build of 294cea41c (v0.1.0-alpha.3, builtAt 2026-12-21T08:48:52.202Z, entry assets/index-BH1AnU1s.js): added Bramble online, cut the network and saved weight 4#8 and Journal Note (both kept), reloaded offline from the service-worker cache (both entries present), restored and saved weight 5#2 and Journal Note (4 entries total). Offline toasts said Weight Check logged. / Journal Note logged.; banner No connection. Everything you save stays on this device. showed at 390 when navigator.onLine was false, but no banner appeared when requests failed while the cloud browser kept navigator.onLine true, before or after reload; no work dropped; no sent/pending view in the keeper build. Wrote docs/agent/findings/OFFLINE_SIGNAL_LOSS_KEEPER_WALK_2026-12-21.md with README rows and LIVE_DOCS line; no code, copy or test changed.

@@ -170,6 +170,7 @@ rewritten; a newer report is a new page.
 | [`MERGE_TRAIN_STALL_2026-12-20.md`](./findings/MERGE_TRAIN_STALL_2026-12-20.md) | Merge Train stall diagnosis: failed refs and budget exits; fixed in `scripts/merge-train.ts` only. |
 | [`MEMORY_MAP_PAGE_CHECK_2026-12-20.md`](./findings/MEMORY_MAP_PAGE_CHECK_2026-12-20.md) | Fresh-eyes read of `MEMORY_MAP.md`: five-check table and remaining breaks; page untouched. |
 | [`ZOOM-CONTROL-WALK-2026-12-21.md`](./findings/ZOOM-CONTROL-WALK-2026-12-21.md) | Per-control zoom walk at 200% and 400% on 390 and 1280: 195 controls, 690 checks, 81 clipped across 55 controls; preview panel hidden overflow clips its controls; no app code changed. |
+| [`IMPORT-WALK-1-2026-12-22.md`](./findings/IMPORT-WALK-1-2026-12-22.md) | IMPORT-WALK-1 messy CSV import walk at 390x844 and 1280x900: warning cards, receipt counts, herd match, PDF refusal, three small fixes and owner questions. |
 
 ### reports/ — dated, one-off evidence
 
