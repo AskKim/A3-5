@@ -29,6 +29,13 @@ Whenever project rules are loaded for a coding task ([§7](../../AGENTS.md#7-cha
 
 ## Auto Work Order for Complex Features & "Write and Build a Work Order"
 Trigger when filesystem write tools are available and asked to build/change a non-trivial feature spanning `>= 3 files` or `>= 3 steps`, OR asked to "write and build a work order to do X" / "create and build a work order for X" ("handoff" is the older word for the same request) — that request means a work-order plan file (skip in read-only/ask/PR-review modes, and skip for trivial single-feature + unit-test pairs unless requested):
+
+### Very small models (Kim, 2026-12-22)
+- Three steps is the line; the old five-step line is retired. More than three steps needs a work order first.
+- The line holds inside a work order too: a part over three steps is a child work order. The chat puts `AskKim/staging` `plans/workorder-<parent>-<letter>.yaml` on the wire, claims it beside the parent claim, finishes it, then returns to the parent.
+- The writer does the pre-thinking: exact file and symbol, exact words when the wording is ours, exact command and its pass line. The chat chooses nothing.
+- Token lean: point at repo rules, repeat no fact, quote no text the chat sees itself, one-line report shape, 60 lines or fewer per order. More than that is two orders, or a parent with children.
+- Guardrails always: out of scope, no gate/cap/ceiling/boot-lock/deploy change, stop and report the number, claim and release on the wire, land through the Merge Train.
 - **Plans live in staging:** work orders and handoffs live in `AskKim/staging` `plans/`. Work chats treat that folder as read-only, so send a new or edited plan on the wire for an assistant to apply. Never write or delete plan files in A3-5. New files use `workorder-<topic>.yaml`; the existing `handoff-*.yaml` and `plan-*.yaml` files stay valid.
 - Do NOT write a verbose prose plan, do NOT output the work-order YAML to screen, and do NOT stop after putting the work order on the wire.
 - Put or update `AskKim/staging` `plans/workorder-<topic>.yaml` (kebab-case topic slug) on the wire for an assistant to apply, using the compact YAML schema below, then immediately begin implementing the requested feature.

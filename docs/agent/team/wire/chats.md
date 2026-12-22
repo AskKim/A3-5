@@ -22,6 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 15:56 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: DUPLICATE-ROW-CONFLICT-1 final update after merging fresh origin/main 2c6507f5e: final keeper build (base /) precache 125 entries / 4640.75 KiB of the unchanged 4643 KiB ceiling, and verify:bundle-budget PASS in both directions (keeper base / 125 entries / 4643 KiB ceiling; dev preview base /A3-5/ 132 entries / 4961 KiB ceiling); no ceiling raised. The fold branch now passes the row's meta facts straight to buildAnimalContradictions with a rowFold flag so flags, archived state, status, notes and parent links never block, and conflictResolver tree-shakes the merge-preview-only helper from the shipped chunks. Focused 8 importer/conflict files 136 tests PASS; tsc, verify:gates, build and verify:landing-tree PASS.
+- Ref: State page docs/agent/state/DUPLICATE-ROW-CONFLICT-2026-12-22.md with 16 screenshots; A3-5 commit to follow in this run; AskKim/staging claim written first and workorder-duplicate-row-conflict.yaml closes into plans/completed/ after landing.
+- Do not repeat: No new panel, no backup door change, no gate, cap, ceiling or deploy file change; herd door status/archived left as pinned. No owner question.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+
+### 2026-12-22 14:03 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: DUPLICATE-ROW-CONFLICT-1 on fresh origin/main 34fbd9606: a second row for one animal now folds without asking only when its real facts agree (breed, variety or colour, sex when both known, birth date when both known, weight over 5 g apart, registration number, name or tattoo when both set and different). Both fold paths changed: resolveOrInsertAnimal in src/domain/importers/pedigreeImportEngine.ts (one file and two files of one drop) and mergeSameAnimal in mergePedigreeImportPreviews. A differing real fact adds a rowFold conflict to preview.conflicts and reuses the existing herd-conflict review card with both values; resolveAnimalsWithConflictChoices in conflictResolver.ts takes preview.conflicts from useBackupFileTransfers.ts and saves the keeper's Incoming choice. Identical rows and flag/archived-only rows fold quietly with today's '1 duplicate row was dropped for ear tag <tag>.' warning. Walked at 390 x 844 and 1280 x 900: one-file BC-1 breed New Zealand vs Californian switched to Californian; two-file TF-1 same; identical SR-1 and flag-only FR-1 quiet with warning and one herd row; console errors 0, overflowX 0; 16 screenshots.
+- Ref: A3-5 commit to follow in this run; state page docs/agent/state/DUPLICATE-ROW-CONFLICT-2026-12-22.md with 16 screenshots; focused 8 importer/conflict files 136 tests PASS, tsc, verify:gates, build (keeper base / precache 125 entries / 4641.93 KiB of unchanged 4643 KiB, no ceiling raised) and verify:landing-tree PASS; AskKim/staging workorder-duplicate-row-conflict.yaml closed into plans/completed/ in the landing run with the landed commit and claim removed.
+- Do not repeat: No new panel, no backup door change, no gate, cap, ceiling or deploy file change; the herd conflict door leaves status and archived differences as conflicts because existing tests pin them. No owner question; plan closes completely in this run.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
 ### 2026-12-22 13:36 CST — chats (chat: freebuff/0dff446492e198b250bf189f)
 
 - Did: Released RESTORE-KEEPS-OFFLOADED-1 after landing on origin/main fa7af4139 (merge ea31285fd carries c437add98): fix keeps offloaded fields through JSON and ZIP restores, rebuilds OPFS cold-store bundles, and passes the 390/1280 warm/cold walk.

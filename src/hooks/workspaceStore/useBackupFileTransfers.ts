@@ -232,7 +232,8 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           const resolvedAnimals = resolveAnimalsWithConflictChoices(
             preview.animals,
             currentSnapshot,
-            conflictSelections
+            conflictSelections,
+            preview.conflicts
           );
 
           let localAdjustedSnapshot = currentSnapshot;
