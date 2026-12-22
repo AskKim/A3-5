@@ -9,8 +9,7 @@ Wording fixed on 2026-12-21 against `094904cbc0`; the facts were not re-read.
 Three files have the name `deploy-pages.yml`, and each one behaves differently. This page says which
 file publishes which site, so a reader does not have to guess from one copy.
 
-**Two words first.** The Merge Train is the service that lands a finished branch on `main` in this
-repo. A drain is one run of it that moves `main`, and that run is what starts the preview deploy.
+For the Merge Train and what a drain is, see [`docs/agent/rules/LANDING.md`](./agent/rules/LANDING.md).
 
 ### The three copies
 

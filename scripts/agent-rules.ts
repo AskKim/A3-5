@@ -49,6 +49,7 @@ const RULES: readonly { path: string; role: string }[] = [
   { path: 'AGENTS.md', role: 'platform rules — Codex / Freebuff / generic agents' },
   { path: 'GEMINI.md', role: 'platform rules — Gemini / AI Studio' },
   { path: 'prompts/master_system_prompt.md', role: 'canonical rules — binds every platform' },
+  { path: 'docs/agent/rules/USER_TERMS.md', role: 'owner terms — read before the first work order or landing' },
 ];
 
 /** The opener and closer every reply owes the owner, copied from `AGENTS.md` §7 and §8. */
