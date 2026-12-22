@@ -248,15 +248,21 @@ export function FacilityPenBoard({
   const handleLogMaintenanceDone = async (cage: CageLocation) => {
     const today = todayDateIso();
     await actionLock.runKeyLocked(`maint:${cage.id}`, async () => {
+      const nextTask = scheduleNextTaskOnMaint
+        ? buildCageMaintenanceTaskDraft(cage, today)
+        : null;
+      const hasOpenMaintenanceTask = nextTask
+        ? (boardModel.byCageId.get(cage.id)?.openLinkedTasks ?? []).some(
+            (task) => !task.completed && task.title === nextTask.title
+          )
+        : false;
+      if (cage.lastMaintenanceDateIso === today && hasOpenMaintenanceTask) return;
       const saved = await onSaveCage({
         ...cage,
         lastMaintenanceDateIso: today,
       });
-      if (saved !== false && scheduleNextTaskOnMaint) {
-        const nextTask = buildCageMaintenanceTaskDraft(cage, today);
-        if (nextTask) {
-          await onSaveTask(nextTask);
-        }
+      if (saved !== false && nextTask && !hasOpenMaintenanceTask) {
+        await onSaveTask(nextTask);
       }
     });
   };

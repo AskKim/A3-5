@@ -25,6 +25,7 @@ import {
   type WorkspaceSnapshot,
   type WorkspaceTask,
   normalizeCalendarSyncSettings,
+  YMD_DATE,
 } from '../../domain/models';
 import { downloadTextFile, shareTextFileOrDownload } from '@utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
@@ -91,7 +92,10 @@ export async function saveTaskAction(
       readRows: (snap) => snap?.tasks,
       build: (task, base) => ({ ...task, ...base, title: task.title.trim() }),
       persist: (task) => deps.adapterRef.current!.saveTask(task),
-      describe: () => 'Task saved.',
+      describe: (task) =>
+        task.dueDateIso && YMD_DATE.test(task.dueDateIso)
+          ? `Task ${task.title} saved. Next due ${task.dueDateIso}.`
+          : `Task ${task.title} saved.`,
       failureLabel: () => 'save task',
       afterSave: async ({ row: task, prev, snapshot: currentSnapshot }) => {
         if (prev || !task.dueDateIso) return undefined;

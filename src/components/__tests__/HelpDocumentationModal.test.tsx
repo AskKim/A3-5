@@ -224,7 +224,8 @@ describe('HelpDocumentationModal', () => {
     );
     expect(doc.markdown).toContain('`Record Weaning`');
     expect(doc.markdown).toContain('`Save Task`');
-    expect(doc.markdown).toContain('`Task saved.`');
+    expect(doc.markdown).toContain('`Task <title> saved.`');
+    expect(doc.markdown).toContain('`Next due <date>.`');
     expect(doc.markdown).toContain('`Delete “<title>”? This cannot be undone.`');
     expect(doc.markdown).toContain(
       '`Clear N overdue (outdated) task(s)? It/They will be deleted.`'
