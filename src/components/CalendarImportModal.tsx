@@ -430,6 +430,7 @@ export function CalendarImportModal({
       codeUnassigned: 0,
       animalUnmatched: 0,
       skippedByYou: 0,
+      savedMatch: 0,
       other: 0,
     };
     for (const row of rows) {
@@ -443,7 +444,10 @@ export function CalendarImportModal({
         else counts.speciesNotSettled += 1;
       } else if (row.status === 'animal-unmatched') counts.animalUnmatched += 1;
       else if (row.status === 'matched') {
-        if (choices[row.eventId] === 'skip') counts.skippedByYou += 1;
+        const effectiveChoice =
+          savedMatchByEvent.has(row.eventId) && !choices[row.eventId] ? 'skip' : rowChoice(row);
+        if (savedMatchByEvent.has(row.eventId) && !choices[row.eventId]) counts.savedMatch += 1;
+        else if (effectiveChoice === 'skip') counts.skippedByYou += 1;
         else counts.other += 1;
       }
     }
@@ -480,6 +484,11 @@ export function CalendarImportModal({
     if (counts.animalUnmatched > 0) {
       noPairingSummaryLines.push(
         `${counts.animalUnmatched} ${counts.animalUnmatched === 1 ? 'title names' : 'titles name'} a species, but the herd does not match both animals; ${counts.animalUnmatched === 1 ? 'it stays' : 'they stay'} skipped.`
+      );
+    }
+    if (counts.savedMatch > 0) {
+      noPairingSummaryLines.push(
+        `${counts.savedMatch} ${counts.savedMatch === 1 ? 'entry matches' : 'entries match'} a saved breeding and ${counts.savedMatch === 1 ? 'starts' : 'start'} on Skip.`
       );
     }
     if (counts.skippedByYou > 0) {
@@ -944,7 +953,7 @@ export function CalendarImportModal({
                       {(['herd', 'create', 'skip'] as const).map((option) => (
                         <label
                           key={option}
-                          className="inline-flex items-center gap-1.5 text-[11px] text-[var(--workspace-ink)]"
+                          className="min-h-[44px] inline-flex items-center gap-1.5 px-2 text-[11px] text-[var(--workspace-ink)]"
                         >
                           <input
                             type="radio"
