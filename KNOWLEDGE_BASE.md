@@ -122,8 +122,8 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 786 TypeScript/TSX/CSS files, 267,473 lines.
-- **Tests:** 892 test files, 267,286 lines, run by Vitest.
+- **Source files:** 786 TypeScript/TSX/CSS files, 267,495 lines.
+- **Tests:** 892 test files, 267,265 lines, run by Vitest.
 - **Module split:** 786 non-test modules — 98 reusable framework modules (engine, features, reusable utils) and 688 content-specific modules.
 - **npm scripts:** 124 declared in `package.json`.
 
@@ -134,7 +134,7 @@ claim to be current.
 | `src/storage/` | 48 | 22,938 |
 | `src/hooks/` | 73 | 19,326 |
 | `src/engine/` | 57 | 14,695 |
-| `src/app/` | 61 | 8,615 |
+| `src/app/` | 61 | 8,637 |
 | `src/utils/` | 16 | 3,906 |
 | `src/features/` | 25 | 3,381 |
 | `src/App.tsx/` | 1 | 1,615 |
@@ -820,8 +820,9 @@ visibility check), `moduleSharedCode.ts` (route-less modules whose code is genui
 fails the typecheck), `animalCsvConfig.ts`, `animalProfileSchema.ts`,
 `pedigreeCalendarClient.ts` (the app's Google Calendar binding: it owns the build client-ID variable,
 the OAuth state prefix, session keys, redirect URI, online check and in-memory token, delegates the
-PKCE and REST protocol to `@features/google-calendar`, and supplies each task's event payload from
-`calendarExport.ts`), `pedigreePdfActions.ts` (document
+   PKCE and REST protocol to `@features/google-calendar`, and supplies each task's event payload from
+   `calendarExport.ts`; app wiring registers a hooks loader it resolves on demand, so the binding
+   chunk stays out of the boot closure), `pedigreePdfActions.ts` (document
 export bound to pedigree/cage-card jobs) and `PlatformBridgeContext.tsx` (the React context that lets a
 screen reach the bridge without importing it).
 
@@ -988,7 +989,11 @@ closure of **1,198 KiB against the 1,213 KiB cap** — about 15 KiB of room. Tha
 boot list in `chunk-budget.json` now names `genotypeParsing` where it named `pairingSimulation`, and
 the cap and chunk count never moved. A screen that runs a Punnett simulation fetches
 **`alleleInference` at 15,334 bytes with the Breeding screen**, so the simulator costs one fetch on
-first use and nothing before the first paint.
+first use and nothing before the first paint. On 2026-12-22 B6 briefly raised the keeper ceiling to
+1218 KiB for the Google Calendar app binding; AR-9 rejected that raise ("a row does not raise a
+ceiling"), restored the 1213 KiB ceiling and took the binding out of boot with an on-demand hooks
+loader. Keeper boot now measures 23 chunks / 1,200 KiB, with 127 precache entries / 4,641 KiB
+(unchanged ceiling 4,643 KiB).
 
 #### PWA and the service worker
 

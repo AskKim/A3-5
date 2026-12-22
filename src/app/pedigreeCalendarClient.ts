@@ -10,7 +10,8 @@
  * Layer 3 wrapper binding `WorkspaceTask` and `CalendarSyncSettings` to the stateless
  * `@features/google-calendar` transport. Owns the build client-ID variable, the `'cpcal_'` state
  * prefix, the session keys, the browser location and desktop-shell bridges, and the in-memory
- * access token and user. This is the only Google Calendar surface the app imports.
+ * access token and user. App wiring registers its hooks loader in `pedigreeAppWiring.ts`; the hooks
+ * resolve when a screen asks this binding to act.
  */
 
 import { detectDesktopShellType, type DesktopHostLike } from '@engine/bridge/desktopBridgeAdapter';
@@ -35,6 +36,11 @@ import {
   type GenericIcsEventExportOutput,
 } from '../domain/calendarExport';
 import type { WorkspaceTask, CalendarSyncSettings } from '../domain/models';
+import {
+  getDefaultPedigreeBridge,
+  loadGoogleCalendarClientHooks,
+  type GoogleCalendarClientHooks,
+} from './pedigreeAppWiring';
 
 declare global {
   /**
@@ -45,20 +51,6 @@ declare global {
   interface ImportMetaEnv {
     readonly VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID?: string;
   }
-}
-
-interface GoogleCalendarClientHooks {
-  onDiagnosticEvent?: (entry: {
-    level: 'info' | 'warn' | 'error';
-    category: 'runtime' | 'storage' | 'memory';
-    message: string;
-    error?: unknown;
-  }) => void;
-  onServerDateHeader?: (dateHeader: string | null | undefined) => void;
-  /** App wiring supplies the Android wrapper's custom-scheme redirect URI when hosted natively. */
-  resolveOAuthRedirectUri?: (webRedirectUri: string) => string;
-  /** App wiring supplies the existing Manual Offline Mode switch; absent means online. */
-  isOnline?: () => boolean;
 }
 
 let calendarClientHooks: GoogleCalendarClientHooks = {};
@@ -73,8 +65,14 @@ const GOOGLE_CALENDAR_CONSENTED_SS_KEY = 'app.calendarConsented.v1';
 const GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY = 'app.calendarSilentAuthFailed.v1';
 const GOOGLE_CALENDAR_OAUTH_STATE_PREFIX = 'cpcal_';
 
+/** App wiring's loader resolves on demand; explicit configure calls stay on top for tests and hosts. */
+function currentCalendarClientHooks(): GoogleCalendarClientHooks {
+  return { ...loadGoogleCalendarClientHooks(), ...calendarClientHooks };
+}
+
 function assertGoogleCalendarOnline(): void {
-  if (calendarClientHooks.isOnline && !calendarClientHooks.isOnline()) {
+  const hooks = currentCalendarClientHooks();
+  if (hooks.isOnline && !hooks.isOnline()) {
     throw new Error(GOOGLE_CALENDAR_OFFLINE_MESSAGE);
   }
 }
@@ -150,9 +148,8 @@ export function resolveGoogleCalendarRedirectUri(
   // A page opened at `/A3-5/settings/` or `/A3-5/index.html` returns to the registered deployment
   // URL `/A3-5/`, so the redirect does not depend on which screen started sign-in.
   const webRedirectUri = `${window.location.origin}${webOAuthRedirectPath()}`;
-  return calendarClientHooks.resolveOAuthRedirectUri
-    ? calendarClientHooks.resolveOAuthRedirectUri(webRedirectUri)
-    : webRedirectUri;
+  const hooks = currentCalendarClientHooks();
+  return hooks.resolveOAuthRedirectUri ? hooks.resolveOAuthRedirectUri(webRedirectUri) : webRedirectUri;
 }
 
 /** The URI Google returns to: the shell loopback URI in desktop, the Android scheme in the wrapper, this page in a browser. */
@@ -211,7 +208,7 @@ const googleCalendarTransport = createGoogleCalendarTransport({
     cachedUser = user;
   },
   assertOnline: assertGoogleCalendarOnline,
-  onServerDateHeader: (dateHeader) => calendarClientHooks.onServerDateHeader?.(dateHeader),
+  onServerDateHeader: (dateHeader) => currentCalendarClientHooks().onServerDateHeader?.(dateHeader),
 });
 
 export function initGoogleCalendarAuth(
@@ -227,7 +224,7 @@ export async function signInGoogleCalendar(): Promise<{
   user: GoogleCalendarUser;
   accessToken: string;
 }> {
-  calendarClientHooks.onDiagnosticEvent?.({
+  currentCalendarClientHooks().onDiagnosticEvent?.({
     level: 'info',
     category: 'runtime',
     message:
@@ -320,7 +317,6 @@ export async function pushTasksToGoogleCalendar(params: {
   workspaceName: string;
   context?: CalendarExportContext;
 }): Promise<GoogleCalendarPushResult> {
-  const { getDefaultPedigreeBridge } = await import('./pedigreeAppWiring');
   getDefaultPedigreeBridge();
   return pushGenericTasksToGoogleCalendar({
     accessToken: params.accessToken,

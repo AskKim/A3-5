@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 20:12 CST — chats (chat: freebuff/47a8f70492fdae6a08f616d1)
+
+- Did: AR-9 restored keeper boot ceiling to the owner's pre-B6 cap (B6 raise kept as rejected history with the exact required words), removed the eager @app/pedigreeCalendarClient import from pedigreeAppWiring.ts and resolved the four calendar hooks through a lazy loader; client imports wiring for getDefaultPedigreeBridge and loadGoogleCalendarClientHooks so no new chunk or static edge was added. Keeper boot (base /) and dev preview boot (base /A3-5/) are both under their ceilings again; verify:bundle-budget both directions, verify:chunks, verify:gates, focused tests and Calendar settings browser walk pass.
+- Ref: AR-9 complete; handoff-v4-barrel-and-import-cleanup stays in AskKim/staging until this lands, then the plan is closed for good; state page docs/agent/state/AR9-BOOT-CEILING-CALENDAR-BINDING-2026-12-22.md.
+- Do not repeat: Nothing; delete the plan from staging after this lands.
+- Chat: freebuff/47a8f70492fdae6a08f616d1
+
 ### 2026-12-21 20:02 CST — chats (chat: chat 2ebbed1c6a88)
 
 - Did: OWNER-CALLS-ANSWERED-1 K2 on fresh main 3454f19bf: removed truncate from button.ped-name and div.ped-id on the stacked phone non-compact card in PedigreeCanvas; kept truncate on the 1280 px canvas and compact path; state page PEDIGREE-WRAP-390-2026-12-21.md with before/after 390 x 844 screenshots, height cost +335.5 px, index rows and LIVE_DOCS line; K3 still waits for another chat.
