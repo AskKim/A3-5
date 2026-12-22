@@ -74,6 +74,12 @@ marker, newest first.
 - Ref: Land this docs-only state page through the Merge Train.
 - Do not repeat: nothing.
 - Chat: freebuff/661b981d26b60ff0840db142
+### 2026-12-22 11:57 CST — chats (chat: chat: freebuff/afbc9839fad201439df74727)
+
+- Did: SHAPE-41-FIRE-DRILL-1 look job: seeded a Rabbit herd (4 animals, 4 photos, 1 breeding, 3 tasks, 4 care logs, 1 species; Fire Drill Retired offloaded) on fresh origin/main 0deee8e66 keeper build assets/index-Oi6p9E3C.js, builtAt 2026-12-22T17:27:03.643Z at 390x844 and 1280x900; took ZIP and JSON backups, wiped with Start over: erase everything in this browser, restored each backup warm and again from a cold start after the wipe; all counts came back except Offloaded animals (1 - 1 animal) -> (0) and Herd Archived 0 -> 1; Fire Drill Retired (FD-004) came back as Archived without offloadedColdKey/offloadedAtIso; all 17 records present; wrote docs/agent/state/SHAPE-41-FIRE-DRILL-2026-12-22.md with 32 screenshots, docs rows and checks; no app code/test/ceiling change; next job: make restore keep offloaded animals in cold store or say on the restore card that they return as Archived.
+- Ref: Landed docs-only state page, screenshots, docs rows and wire entry through the Merge Train.
+- Do not repeat: nothing.
+- Chat: chat: freebuff/afbc9839fad201439df74727
 
 ### 2026-12-22 10:52 CST — chats (chat: chat: freebuff/0fc0f89d0b8c404fe56108c6)
 
