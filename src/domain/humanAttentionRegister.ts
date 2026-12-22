@@ -721,23 +721,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         ],
       },
       {
-        id: 'decision-csv-conflict-default',
-        title: 'Decide the CSV conflict default: current herd value or incoming value',
-        summary:
-          'When an imported CSV row matches an animal already in the herd, choose whether each conflicting field starts on the current herd value or the incoming file value. Weight and notes keep their own current defaults unless Kim says otherwise (`CSV-IMPORT-CLICKS-1`).',
-        action:
-          'Set the starting default for each conflicting CSV field and record it so the conflict controls can say which value they start on.',
-        doneWhen:
-          'The default is recorded and the CSV conflict controls say which value they start on.',
-        tier: 'soft',
-        evidence: [
-          {
-            path: 'docs/agent/state/OWNER-CALLS-2026-12-21.md',
-            contains: '### 2. CSV conflict default (`CSV-IMPORT-CLICKS-1`)',
-          },
-        ],
-      },
-      {
         id: 'decision-pedigree-card-text',
         title: 'Decide the Pedigree card layout at 390 and 1280',
         summary:
@@ -1212,7 +1195,6 @@ const REGISTER_SECTION_DEFS: readonly {
       'decision-sweep-campaign-calls',
       'decision-import-show-fields',
       'decision-repeat-import-duplicate-skip',
-      'decision-csv-conflict-default',
       'decision-offline-outbox-drain-or-stop',
       'decision-offline-switch-stops-updates',
     ],

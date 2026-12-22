@@ -176,7 +176,7 @@ describe('buildAnimalContradictions — every field', () => {
     );
     expect(list.map((item) => item.field)).toEqual(['birthDateIso', 'weightGrams']);
     expect(list.find((item) => item.field === 'weightGrams')).toMatchObject({
-      defaultChoice: 'incoming',
+      defaultChoice: 'existing',
     });
 
     expect(
@@ -301,7 +301,13 @@ describe('resolveAnimalsWithConflictChoices — the merge rules', () => {
     expect(resolved).toMatchObject({ sex: 'Male', status: 'Sold' });
   });
 
-  it('keeps the heavier weight and honours an explicit existing choice', () => {
+  it('keeps the current weight by default and honours an explicit existing choice', () => {
+    const [defaulted] = resolve(
+      [makeAnimal('a1', { weightGrams: 4000 })],
+      [makeAnimal('a1', { weightGrams: 5000 })]
+    );
+    expect(defaulted.weightGrams).toBe(4000);
+
     const [kept] = resolve(
       [makeAnimal('a1', { weightGrams: 4000 })],
       [makeAnimal('a1', { weightGrams: 5000 })],
