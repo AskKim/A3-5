@@ -131,6 +131,20 @@ describe('GettingStartedScreen', () => {
     expect(STEP_ONE_EXPLANATION.match(/[.!?]/g)).toHaveLength(1);
   });
 
+  // FIRST-RUN-FOCUS-RING: focusing the step 1 heading on first paint matches :focus-visible and
+  // draws the global sage outline box around the title at 390 and 1280. Step 1 is already at the
+  // top, so the wizard focuses and scrolls only when it moves to step 2 or 3.
+  it('does not focus the step 1 heading on first paint, but focuses it when the wizard moves on', () => {
+    renderScreen();
+    const heading = document.getElementById('page-title');
+    expect(heading?.tagName).toBe('H1');
+    expect(document.activeElement).not.toBe(heading);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+
+    expect(document.activeElement?.textContent).toContain('Choose your species');
+  });
+
   it('puts the Been here before? helper above the wizard card', () => {
     renderScreen();
     const trigger = screen.getByRole('button', { name: 'Been here before?' });
