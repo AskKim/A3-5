@@ -583,6 +583,6 @@ describe('DeviceCapabilityCard', () => {
     const close = screen.getByRole('button', { name: 'Close device capability notice' });
     expect(close.className).toContain('settings-dc-close');
     const css = fs.readFileSync('src/index.css', 'utf8');
-    expect(css).toMatch(/\.settings-screen \.settings-dc-close\s*\{[^}]*font-size:\s*3px/);
+    expect(css).toMatch(/\.settings-screen \.settings-dc-close\s*\{[^}]*font-size:\s*5px/);
   });
 });
