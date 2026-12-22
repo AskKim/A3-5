@@ -18,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `verify:extraction` | 10.4 | `time npm run verify:extraction` |
 | `lint` (`tsc --noEmit`) | 5.2 | `time npm run lint` |
 | `verify:audit-budget -- --build` | 5.0 | `time npm run verify:audit-budget -- --build` |
-| `verify:import-copy` | 3.6 | `time npm run verify:import-copy` |
+| `verify:import-copy` (retired) | 3.6 | `time npm run verify:import-copy` |
 | `build` (`vite build`) | 2.4 | `time npm run build` |
 | `verify:memory` | 2.0 | `time npm run verify:memory` |
 | `lint:code` (oxlint) | 1.8 | `time npm run lint:code` |

@@ -9,7 +9,7 @@ The five files are:
 - Team README: `docs/agent/team/README.md`
 - State of play: `AskKim/buffy` `agent/team/STATE_OF_PLAY.md`
 - Ownership: `AskKim/buffy` `agent/team/OWNERSHIP.md`
-- Decisions: `docs/agent/team/DECISIONS.md`
+- Decisions: `docs/agent/team/DECISIONS.md` (removed from A3-5 on 2026-12-22)
 - Landed: `AskKim/buffy` `agent/team/LANDED.md`
 
 The first two A3-5 files are read straight from `docs/agent/team/`. The three `AskKim/buffy` pages are copied into `src/app/adminDocs/team/` at `AskKim/buffy` `main` `d40b392` so the build can serve them; the state page names where the copies came from.

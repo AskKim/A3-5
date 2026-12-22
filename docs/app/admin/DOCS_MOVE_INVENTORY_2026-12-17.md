@@ -15,7 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 `AskKim/buffy` `agent/WORKING_TOGETHER.md` rule 8 says: "A file stays on dev only if the app's build, a
 check, or a poll needs it there. Everything else that is team material — living docs, ideas, audits
-and prose — belongs in `AskKim/buffy`." `docs/agent/MEMORY_JOGGER.md` repeats it for every poll.
+and prose — belongs in `AskKim/buffy`." `docs/agent/MEMORY_JOGGER.md` (since moved to `AskKim/buffy`) repeats it for every poll.
 
 The decision ledger holds three 2026-12-16 rows:
 
@@ -32,7 +32,7 @@ non-load-bearing docs, ideas, agent working docs and audit reports.
 
 **Not candidates (stay by rule):** `docs/agent/rules/`, `docs/agent/findings/` (including the
 `KEEPER_WALK_*` and `JOB_*` walk findings), `docs/agent/state/`, `docs/decisions/`, the wire and ask
-folders and wake cards, `docs/agent/MEMORY_JOGGER.md`, and the start pages
+folders and wake cards, `docs/agent/MEMORY_JOGGER.md` (since moved to `AskKim/buffy`), and the start pages
 `AskKim/buffy` `agent/START_FAST.md` and `AskKim/buffy` `agent/START_AS_A_NEW_ASSISTANT.md`.
 
 **Check-read docs outside this list stay:** `docs/knowledge/` (`verify:knowledge-base`),

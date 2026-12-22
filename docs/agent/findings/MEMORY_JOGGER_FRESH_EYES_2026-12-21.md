@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Memory jogger fresh-eyes read — 2026-12-21
 
 **Last-Edited Timestamp:** 2026-12-21
-**Job:** Fresh-eyes read of `docs/agent/MEMORY_JOGGER.md`, the page every poll reads first. Read only: no edit to the jogger, source, test, plan row, `vite.config.ts` or ceiling.
+**Job:** Fresh-eyes read of `docs/agent/MEMORY_JOGGER.md` (since moved to `AskKim/buffy`), the page every poll reads first. Read only: no edit to the jogger, source, test, plan row, `vite.config.ts` or ceiling.
 **Base:** fresh `origin/main` from `AskKim/A3-5`, `791bcc618679bfea48682cf2587ae4b5f0cebd93` (`791bcc618`), read 2026-12-21.
 
 ## PART 1 — FOR HUMANS
