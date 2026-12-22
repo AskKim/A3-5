@@ -1160,6 +1160,33 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         ],
       },
       {
+        id: 'decision-breeding-litter-live-count',
+        title: 'Decide what Born and live count mean on a litter',
+        summary:
+          'The litter outcome dialog treats Born as total born before stillbirths: Born 5, Stillborn 2 creates 3 kit records. The Breeding ledger and calendar then show 5 live / 2 stillborn while the same record holds 3 kits, and growth analytics reads liveCount as already live-born.',
+        action:
+          'Choose which number is live-born in a saved litter and which is total born, then align the dialog label, ledger, calendar, certificate and analytics to it.',
+        doneWhen:
+          'One litter with stillborn kits shows the same live count in the outcome dialog, ledger, calendar and analytics, and the findings page records it.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 Breeding screen keeper walk (WALK-BREEDING-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-BREEDING-1-2026-12-22.md',
+            contains: 'Born 5, Stillborn 2 shows `5 live / 2 stillborn` but only 3 kits were added',
+          },
+          {
+            path: 'src/domain/litterKitCount.ts',
+            contains: 'countValue(bornCount) - countValue(stillbornCount)',
+          },
+          {
+            path: 'src/components/breeding/BreedingLedgerSection.tsx',
+            contains: '${b.liveCount} live / ${b.stillbornCount} stillborn',
+          },
+          { path: 'src/domain/growthAnalytics.ts', contains: 'liveCount / totalBorn' },
+        ],
+      },
+      {
         id: 'decision-animal-no-copy-banner',
         title: 'Choose where the no-backup banner sits on an animal page',
         summary:
@@ -1268,6 +1295,7 @@ const REGISTER_SECTION_DEFS: readonly {
       'decision-animal-empty-parent-wording',
       'decision-animal-no-copy-banner',
       'decision-animal-h1-heading',
+      'decision-breeding-litter-live-count',
     ],
   },
   {
