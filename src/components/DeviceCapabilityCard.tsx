@@ -335,7 +335,7 @@ export function DeviceCapabilityCard({
                   ? 'Close notice on Home (reopen anytime in Settings)'
                   : 'Close notice (reopen anytime in Settings)'
               }
-              className="min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium text-[var(--workspace-ink)] inline-flex items-center gap-1"
+              className="settings-dc-close min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium text-[var(--workspace-ink)] inline-flex items-center gap-1"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
               Close

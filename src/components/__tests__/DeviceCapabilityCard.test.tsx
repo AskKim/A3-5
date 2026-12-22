@@ -570,4 +570,19 @@ describe('DeviceCapabilityCard', () => {
     expect(css).toMatch(/\.dc-details,\s*\.dc-close\s*\{[^}]*min-width:\s*44px/);
     expect(css).toMatch(/\.dc-details,\s*\.dc-close\s*\{[^}]*min-height:\s*44px/);
   });
+
+  it('ZOOM-SETTINGS-1 keeps the Settings Close button inside the 98 px page at 390 px and 400%', () => {
+    render(
+      <DeviceCapabilityCard
+        location="settings"
+        controller={makeController(3)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={40}
+      />,
+    );
+    const close = screen.getByRole('button', { name: 'Close device capability notice' });
+    expect(close.className).toContain('settings-dc-close');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/\.settings-screen \.settings-dc-close\s*\{[^}]*font-size:\s*3px/);
+  });
 });
