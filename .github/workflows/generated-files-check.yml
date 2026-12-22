@@ -47,6 +47,7 @@ jobs:
       - name: Checkout newest main
         uses: actions/checkout@v7
         with:
+          submodules: recursive
           ref: main
           fetch-depth: 1
 
