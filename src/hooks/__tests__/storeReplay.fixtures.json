@@ -176,7 +176,7 @@
         ],
         "includeAnimalPrefix": true,
         "includeAnimalName": true,
-        "deliveryMode": "offline_ics",
+        "deliveryMode": "google_calendar",
         "googleCalendarId": "primary",
         "googleCalendarName": "Primary Google Calendar",
         "googleCalendarOAuthClientId": ""

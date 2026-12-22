@@ -199,6 +199,34 @@ describe('Tasks screen', () => {
     );
   });
 
+  it('moves focus into the edit form when Edit is pressed and returns it to the row Edit button on Cancel', () => {
+    renderScreen({ tasks: [task({ id: 'edit-1', title: 'Fill water bottles' })] });
+
+    const editButton = screen.getByRole('button', { name: 'Edit Fill water bottles' });
+    editButton.focus();
+    fireEvent.click(editButton);
+
+    const titleInput = screen.getByLabelText('Task title') as HTMLInputElement;
+    expect(document.activeElement).toBe(titleInput);
+    expect(titleInput.value).toBe('Fill water bottles');
+
+    const form = titleInput.closest('form') as HTMLFormElement;
+    fireEvent.click(within(form).getByRole('button', { name: 'Cancel' }));
+    expect(document.activeElement).toBe(editButton);
+  });
+
+  it('returns focus to Add Task when the add form is cancelled', () => {
+    renderScreen({ tasks: [] });
+
+    const addButton = screen.getByRole('button', { name: 'Add Task' });
+    addButton.focus();
+    fireEvent.click(addButton);
+    const form = screen.getByLabelText('Task title').closest('form') as HTMLFormElement;
+    fireEvent.click(within(form).getByRole('button', { name: 'Cancel' }));
+
+    expect(document.activeElement).toBe(addButton);
+  });
+
   it('adds one chore when the save is fired twice in the same frame', async () => {
     const { onSaveTask } = renderScreen({ tasks: [] });
 
@@ -228,6 +256,28 @@ describe('Tasks screen', () => {
     expect(draft).toMatchObject({ title: 'Weigh the litter', species: 'Rabbit', completed: false });
     // The form closes once the store accepts the draft.
     await within(document.body).findByRole('button', { name: /Add Task/i });
+  });
+
+  it('wraps a long task title and linked animal name so they stay inside the row', () => {
+    const longTitle = 'Checkwaterbottlesandhayforpenonewithaverylongunbrokentitlethatmayoverflow';
+    const longName = 'WillowBendCloverWithAnUnusuallyLongUnbrokenNameForAPhoneRow';
+    renderScreen({
+      tasks: [
+        task({
+          id: 'long-1',
+          title: longTitle,
+          linkedAnimalId: 'rabbit-1',
+          linkedAnimalName: longName,
+        }),
+      ],
+    });
+
+    const title = screen.getByText(longTitle);
+    expect(title.className).toContain('break-words');
+    expect(title.className).toContain('min-w-0');
+    const link = screen.getByRole('button', { name: longName });
+    expect(link.className).toContain('break-words');
+    expect(link.className).toContain('max-w-full');
   });
 
   it('keeps a chore linked to a sold animal listed and marks the animal Sold', () => {
