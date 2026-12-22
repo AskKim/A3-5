@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 05:09 CST — chats (chat: chat bb7ae537b1f68489a18e8ee8)
+
+- Did: did: BACKUP-ROUND-TRIP-1 on fresh origin/main 2e1f2ed56 (local keeper build base /) at 390x844 and 1280x900 with the Rabbit sample workspace: exported pedigree-full-backup JSON (595,169 bytes), cleared via factory reset, restored the same file; 293 animals (11 active, 282 archived), 81 registration numbers, 3 grand champion numbers, 1 photo, 8 care logs, 3 breedings, 8 tasks, 2 shows all came back and app counts matched before and after (export diff only export and restore timestamps); not-a-backup.json refused with one plain sentence and counts unchanged. Fixed refusal grammar were changed to was changed in cdb94a8e9 red-first; findings page docs/agent/findings/BACKUP-ROUND-TRIP-1-2026-12-22.md with screenshots, README rows and LIVE_DOCS.
+- Ref: ref: Fix cdb94a8e9 plus findings page, screenshots, README rows and this wire entry land through the Merge Train; no prompt, rule page, ceiling or deploy file touched.
+- Do not repeat: do not repeat: Merge Train landing of cdb94a8e9 and the docs landing; no owner question raised.
+- Chat: chat bb7ae537b1f68489a18e8ee8
+
 ### 2026-12-22 04:28 CST — chats (chat: chat 1445eeea126bff9ce0bcb4d3)
 
 - Did: PROMPT-CLAIMS-CHECK-1 on fresh origin/main 3325dc8d1: settled the two unproven master-prompt claims without editing the prompt. C28 Landing Authority owner-policy date 2026-12-01 is supported by commit 45ae99f50 dated 2026-12-01 (body Owner policy 2026-12-01; imp-383 decidedOn 2026-12-01). C50 quota write cache purge is BREAK: no QuotaExceededError write handler purges non-essential caches before retry; src/storage/sqliteIdbPersistence.ts executeIdbWriteWithQuotaRecovery:149-177 and idbSetAtomic:210-246 purge only OPFS /tmp via onPurgeTemp, webSqliteAdapter.ts purgePrimaryQuotaCaches:174-176 calls purgeOpfsTmp only, capturedIdeasStore.ts withQuotaRetry:294-307 calls purgeOpfsTmp only; caches.delete is only in purgeStaleBrowserCaches (sqliteIdbPersistence.ts:274-307) and pwaUpdateManager.ts purgePrecacheCaches:606-614. Wrote docs/agent/state/PROMPT_CLAIMS_CHECK_2026-12-22.md, added findings pointer in MASTER_PROMPT_FRESH_EYES_2026-12-22.md, three index rows and this wire entry.
