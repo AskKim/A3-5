@@ -1003,7 +1003,8 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   #pedigree-subject-select {
-    padding-inline: 0.375rem;
+    padding-left: 1.25rem;
+    padding-right: 0.25rem;
   }
 
   /* High-zoom global reflow: keep every control inside the viewport and let its text wrap. */
@@ -1277,7 +1278,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   #pedigree-subject-select {
     width: 100%;
-    padding-inline: 0.25rem;
   }
 }
 

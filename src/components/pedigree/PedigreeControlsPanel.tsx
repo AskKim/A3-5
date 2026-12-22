@@ -30,7 +30,6 @@ import { formatLegCount } from '../../domain/showResults';
 
 import {
   Animal,
-  formatSexForSpecies,
   getSpeciesParentLabels,
   isAnimalArchived,
   normalizePedigreeGenerationDepth,
@@ -44,6 +43,7 @@ import {
 
 import { AlleleProvenanceLegend } from './../ColoredGenotypeDisplay';
 import { BackControl } from '../BackControl';
+import { SearchableParentPicker } from '../SearchableParentPicker';
 import { ColorGeneticsNotice } from './../ColorGeneticsNotice';
 
 import { isAppRouteEnabled } from '../../app/ModuleHider';
@@ -110,11 +110,13 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
   // label, so the same state is not read twice from the option text.
   const activeAnimals = animals.filter((animal) => !isAnimalArchived(animal));
   const archivedAnimals = animals.filter((animal) => isAnimalArchived(animal));
-  const renderSubjectOption = (animal: Animal) => (
-    <option key={animal.id} value={animal.id}>
-      {animal.name} ({animal.tattoo || 'No ID'}) — {formatSexForSpecies(animal.sex, speciesProfile)}
-    </option>
-  );
+  const subjectGroups = [
+    ...(activeAnimals.length > 0 ? [{ label: 'Active Herd', candidates: activeAnimals }] : []),
+    ...(archivedAnimals.length > 0
+      ? [{ label: 'Archived / Pedigree Ancestors', candidates: archivedAnimals }]
+      : []),
+  ];
+  const animalNoun = speciesProfile.name.toLowerCase();
   return (
     <>
       {/* Pedigree Controls Toolbar */}
@@ -134,25 +136,18 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
               >
                 Choose a {speciesProfile.name.toLowerCase()}
               </label>
-              <select
-                id="pedigree-subject-select"
-                value={subject.id}
-                onChange={(e) => handleSelectRootFromDropdown(e.target.value)}
-                className="w-full sm:w-auto max-w-full min-w-0 min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
-              >
-                {activeAnimals.length > 0 && (
-                  <optgroup label="Active Herd">{activeAnimals.map(renderSubjectOption)}</optgroup>
-                )}
-                {archivedAnimals.length > 0 && (
-                  <optgroup label="Archived / Pedigree Ancestors">
-                    {archivedAnimals.map(renderSubjectOption)}
-                  </optgroup>
-                )}
-              </select>
-              {/* At phone width the 16px native select cannot fit a long label plus the arrow; repeat the full label as wrapping text. */}
-              <p className="sm:hidden mt-1 text-xs text-[var(--workspace-muted)] break-words whitespace-normal">
-                {subject.name} ({subject.tattoo || 'No ID'}) — {formatSexForSpecies(subject.sex, speciesProfile)}
-              </p>
+              <div className="w-full sm:w-72 max-w-full min-w-0">
+                <SearchableParentPicker
+                  id="pedigree-subject-select"
+                  label={animalNoun}
+                  inputAriaLabel={`Choose a ${animalNoun}`}
+                  value={subject.id}
+                  candidates={animals}
+                  groups={subjectGroups}
+                  placeholder={`Search ${animalNoun} by name or Ear Number / ID...`}
+                  onChange={handleSelectRootFromDropdown}
+                />
+              </div>
             </div>
 
             <div className="space-y-1">

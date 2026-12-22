@@ -305,9 +305,9 @@ describe('PedigreeScreen depth and zoom controls', () => {
 describe('PedigreeScreen subject navigation', () => {
   it('switches the subject from the dropdown', () => {
     const handlers = renderPedigree();
-    fireEvent.change(screen.getByLabelText(`Choose a ${speciesProfile.name.toLowerCase()}`), {
-      target: { value: unrelated.id },
-    });
+    const input = screen.getByLabelText(`Choose a ${speciesProfile.name.toLowerCase()}`);
+    fireEvent.focus(input);
+    fireEvent.click(screen.getByRole('option', { name: new RegExp(unrelated.name) }));
     expect(handlers.onSelectSubject).toHaveBeenCalledWith(unrelated.id);
   });
 
@@ -324,22 +324,30 @@ describe('PedigreeScreen subject navigation', () => {
 
     renderPedigree({ activeData: data, selectedSubjectId: null });
 
-    const select = screen.getByLabelText(
-      `Choose a ${speciesProfile.name.toLowerCase()}`
-    ) as HTMLSelectElement;
-    const groups = [...select.querySelectorAll('optgroup')];
-    expect(groups.map((group) => group.getAttribute('label'))).toEqual([
-      'Active Herd',
-      'Archived / Pedigree Ancestors',
-    ]);
-    const archivedOptions = [...groups[1].querySelectorAll('option')];
-    expect(archivedOptions.length).toBeGreaterThan(0);
-    for (const option of archivedOptions) {
-      expect(option.textContent).not.toContain('[Archived]');
-    }
+    const input = screen.getByLabelText(`Choose a ${speciesProfile.name.toLowerCase()}`);
+    fireEvent.focus(input);
+    expect(screen.getByText('Active Herd')).toBeTruthy();
+    expect(screen.getByText('Archived / Pedigree Ancestors')).toBeTruthy();
+    const options = screen.getAllByRole('option');
+    const archivedOption = options.find((option) => option.textContent?.includes(archived.name));
+    expect(archivedOption?.textContent).toContain('Archived');
+    expect(archivedOption?.textContent).not.toContain('[Archived]');
     // The archived animal is listed first in the herd, but the live group comes first in the picker.
     const firstLive = data.animals.find((animal) => !isAnimalArchived(animal));
-    expect(groups[0].querySelector('option')?.value).toBe(firstLive?.id);
+    expect(options[0].textContent).toContain(firstLive?.name);
+  });
+
+  it('filters the subject picker by name and Ear Number and chooses the match', () => {
+    const handlers = renderPedigree();
+    const input = screen.getByLabelText(`Choose a ${speciesProfile.name.toLowerCase()}`);
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: dam.tattoo } });
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    expect(screen.getByRole('option').textContent).toContain(dam.name);
+    fireEvent.change(input, { target: { value: 'Atlas' } });
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('option'));
+    expect(handlers.onSelectSubject).toHaveBeenCalledWith(sire.id);
   });
 
   it('shows one zoom hint beside the chart with the real range', () => {
