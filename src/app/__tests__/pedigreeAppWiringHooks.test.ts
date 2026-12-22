@@ -119,8 +119,8 @@ vi.mock('@utils/webFileActions', async (importOriginal) => {
   };
 });
 
-vi.mock('@utils/googleCalendarClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@utils/googleCalendarClient')>();
+vi.mock('@app/pedigreeCalendarClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@app/pedigreeCalendarClient')>();
   return {
     ...actual,
     configureGoogleCalendarClient: (options: Record<string, unknown>) => {

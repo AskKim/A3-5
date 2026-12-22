@@ -5,12 +5,12 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 784
-- **Reusable Framework (non-content-specific):** 96 (12.2%)
+- **Total Non-Test Source Modules:** 785
+- **Reusable Framework (non-content-specific):** 97 (12.4%)
   - Engine Foundation (`src/engine/`): 56
-  - Non-Content Features (`src/features/`): 23
-  - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 688 (87.8%)
+  - Non-Content Features (`src/features/`): 25
+  - Reusable Utilities (`src/utils/`): 16
+- **Content-Specific Modules:** 688 (87.6%)
   - Domain Engines (`src/domain/`): 183
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
@@ -32,7 +32,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (96)
+## 1. Reusable Framework / Non-Content-Specific Modules (97)
 
 ### Engine Foundation (`src/engine/`, `@engine/*`) (56)
 
@@ -95,7 +95,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/storage/trackedTransaction.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/sync/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 
-### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (23)
+### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (25)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -112,6 +112,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/document-export/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/document-export/printStagePresenters.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/featureModule.interface.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
+| `src/features/google-calendar/googleCalendarTransport.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
+| `src/features/google-calendar/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/ics-calendar/icsBuilder.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/ics-calendar/icsReader.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/ics-calendar/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
@@ -123,7 +125,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/viewport/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/viewport/zoomFocalPoint.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 
-### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (17)
+### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (16)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -132,7 +134,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/utils/comboboxNav.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/es2018Shims.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/freshShellReload.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
-| `src/utils/googleCalendarClient.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/keeperActionField.tsx` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/lazyRoute.tsx` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/perfTiming.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |

@@ -18,7 +18,7 @@ import {
   getGoogleCalendarAccessToken,
   resetGoogleCalendarClientConfiguration,
   startGoogleCalendarOAuthRedirect,
-} from '@utils/googleCalendarClient';
+} from '@app/pedigreeCalendarClient';
 import {
   clearAllCloudSyncState,
   consumeCloudOAuthPkceCallback,
