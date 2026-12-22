@@ -205,10 +205,10 @@ function renderHerd(options: HarnessOptions = {}) {
     onRestoreConflictAlert: vi.fn(),
   };
 
-  const view = render(
+  const treeFor = (selectedAnimalId: string | null) => (
     <HerdScreen
       store={buildHerdStoreStub(snapshot, {
-        selectedAnimalId: options.selectedAnimalId ?? null,
+        selectedAnimalId,
         setSelectedAnimalId: spies.onSelectAnimal,
         saveAnimal: spies.onSaveAnimal,
         archiveAnimals: spies.onArchiveAnimals,
@@ -225,7 +225,10 @@ function renderHerd(options: HarnessOptions = {}) {
       onOpenBench={vi.fn()}
     />
   );
-  return { ...spies, ...view, snapshot, activeData };
+  const view = render(treeFor(options.selectedAnimalId ?? null));
+  const rerenderWithAnimal = (selectedAnimalId: string | null) =>
+    view.rerender(treeFor(selectedAnimalId));
+  return { ...spies, ...view, snapshot, activeData, rerenderWithAnimal };
 }
 
 /** A span whose own text (including nested markup) matches, for sentences split by icons. */
@@ -706,6 +709,23 @@ describe('HerdScreen animal-page show honors', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Clover (K-8)' }));
     expect(harness.onSelectAnimal).toHaveBeenCalledWith('a-clover');
+  });
+
+  it('starts an opened animal record at the top of the page', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const harness = renderHerd();
+    scrollTo.mockClear();
+
+    harness.rerenderWithAnimal('a-doe');
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'auto' });
+
+    scrollTo.mockClear();
+    harness.rerenderWithAnimal('a-clover');
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'auto' });
+
+    scrollTo.mockClear();
+    harness.rerenderWithAnimal(null);
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 
   it('offers to add the first animal when the species roster is empty', () => {

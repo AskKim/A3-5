@@ -1096,6 +1096,14 @@ export function HerdScreen({
     resetLogFields();
   }, [speciesProfile.id, selectedAnimalId]);
 
+  // Opening a record or tapping a parent/offspring swaps the animal on the same /herd/ route,
+  // so the window would keep the herd list's scroll offset and show the record mid-page.
+  // Start every animal record at the top so the ear tattoo, name and actions are on screen.
+  useEffect(() => {
+    if (!selectedAnimalId) return;
+    scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [selectedAnimalId]);
+
   useEffect(() => {
     if (!showLogForm) setEditingCareLogId(null);
   }, [showLogForm]);
