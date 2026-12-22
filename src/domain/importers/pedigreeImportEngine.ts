@@ -583,7 +583,12 @@ export function createPedigreeImportState(
               if (c) c.count > 2 ? (c.count -= 1) : tagCollisions.delete(collisionTagKey);
               collisionTagKey = '';
             }
-            if (countDuplicateRows) duplicateRowCount += 1;
+            if (countDuplicateRows) {
+              duplicateRowCount += 1;
+              warnings.push(
+                importDuplicateRowWarning(meta.tattoo || meta.registrationNumber || meta.name)
+              );
+            }
             if (!existing.tattoo && meta.tattoo) existing.tattoo = meta.tattoo;
             if (!existing.notes && meta.notes) existing.notes = meta.notes;
             if (!existing.variety && meta.variety) existing.variety = meta.variety;
@@ -824,7 +829,6 @@ export function buildPedigreeImportPreview(
 ): PlatformImportPreview {
       const {
     binaryUnsupportedNames, warnings, animalsById, matchedExistingByAnimalId, tagCollisions,
-    duplicateRowCount,
     workingSpeciesProfiles, diagnostics, parentLinksResolved,
     speciesDetectedSet, newSpeciesProfiles, placeholderAncestorsCreated,
     csvTables, unresolvedParentLinks, showHintsByAnimalId, ocrScannerEnabled,
@@ -886,7 +890,6 @@ export function buildPedigreeImportPreview(
           : `${count} animals have the ear tag ${tag}, so all were kept — check which one you meant.`
       );
     }
-    if (duplicateRowCount > 0) warnings.push(importDuplicateRowWarning(duplicateRowCount));
 
     const allKnownAnimalsById = new Map<string, Animal>();
     for (const ex of existingSnapshot.animals) allKnownAnimalsById.set(ex.id, ex);
