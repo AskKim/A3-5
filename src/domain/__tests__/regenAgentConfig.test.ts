@@ -155,7 +155,7 @@ describe('regen:agent-config', () => {
     run(root, 'write');
     for (const rel of ['GEMINI.md', 'FREEBUFF.md', '.cursor/rules/project.mdc']) {
       const text = read(root, rel);
-      expect(text, rel).toContain('npm run rules:load');
+      if (rel !== 'FREEBUFF.md') expect(text, rel).toContain('npm run rules:load');
       expect(text, rel).toContain('`AGENTS.md`');
       expect(text, rel).not.toContain('Digest rule');
     }

@@ -309,7 +309,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.',
         tier: 'hard',
         evidence: [
-          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4643' },
+          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4655' },
           { path: 'docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
         ],
       },
