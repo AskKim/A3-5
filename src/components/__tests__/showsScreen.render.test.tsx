@@ -759,6 +759,30 @@ describe('ShowsScreen deleting a show', () => {
   });
 });
 
+describe('ShowsScreen document preview over the show editor', () => {
+  it('paints the entry form preview above the show editor and closes only the preview on Escape', async () => {
+    const animal = animalFixture('animal-preview-layer', 'Rosie');
+    renderShows({ animals: [animal] });
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const editor = screen.getByRole('dialog', { name: 'Add Show & Results' });
+    fireEvent.change(within(editor).getByLabelText('Show Name *'), {
+      target: { value: 'Layer Classic' },
+    });
+    fireEvent.change(within(editor).getByLabelText('Location / Fairgrounds *'), {
+      target: { value: 'Springfield, IL' },
+    });
+    tickAnimalCheckbox('Rosie');
+    fireEvent.click(within(editor).getByRole('button', { name: 'Entry Form' }));
+    const preview = await screen.findByRole('dialog', { name: /Show Entry Form — Layer Classic/ });
+
+    expect(editor.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /Show Entry Form/ })).toBeNull());
+    expect(screen.getByRole('dialog', { name: 'Add Show & Results' })).toBeTruthy();
+  });
+});
+
 describe('ShowsScreen future show dates', () => {
   it('refuses to save results for a show dated after today and says so beside the date', async () => {
     const animal = animalFixture('animal-future-show', 'Rosie');

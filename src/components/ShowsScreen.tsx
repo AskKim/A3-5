@@ -165,7 +165,7 @@ export function ShowsScreen({
   const showEditorDialogRef = useAccessibleDialog({
     isOpen: showEditorOpen,
     onClose: closeShowEditor,
-    closeOnEscape: !eLegLightbox,
+    closeOnEscape: !eLegLightbox && !showDocPreview,
   });
 
   const closeELegLightbox = useCallback(() => setELegLightbox(null), []);
@@ -538,7 +538,112 @@ export function ShowsScreen({
         />
       </section>
 
-      {/* Show Entry Form & Remark Cards Print / Email Preview */}
+      {/* Structured Show, Placements, Awards, Judge Notes & E-Leg Vault Editor Modal */}
+      {showEditorOpen && (
+        <DialogShell
+          dialogRef={showEditorDialogRef}
+          ariaLabel={editingShowId ? 'Edit Show & Results' : 'Add Show & Results'}
+          onBackdropDismiss={() => {
+            if (!showSubmitLock.isSubmitting) closeShowEditor();
+          }}
+          className="aad-ov fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center kb-overlay overflow-y-auto scrollbar-themed"
+        >
+          <form
+            onSubmit={submitShow}
+            className="aad-p aad-f bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-92 flex flex-col overflow-hidden shadow-xl"
+          >
+            <SpeciesShowEditorHeader
+              editingShowId={editingShowId}
+              speciesName={speciesProfile.name}
+              isSubmitting={showSubmitLock.isSubmitting}
+              onClose={closeShowEditor}
+            />
+
+            <DialogScrollBody className="aad-b p-5 text-xs" contentClassName="space-y-4">
+              {showFormError && (
+                <p role="alert" className="text-[11px] font-semibold text-[var(--workspace-danger)]">
+                  {showFormError}
+                </p>
+              )}
+              <SpeciesShowFieldsGrid
+                baseId={baseId}
+                showName={showName}
+                showLocation={showLocation}
+                setShowName={setShowName}
+                setShowLocation={setShowLocation}
+                showSanction={showSanction}
+                setShowSanction={setShowSanction}
+                showDateIso={showDateIso}
+                setShowDateIso={(value) => {
+                  setShowDateIso(value);
+                  setShowDateError(null);
+                }}
+                showDateError={showDateError}
+                showDeadlineIso={showDeadlineIso}
+                setShowDeadlineIso={setShowDeadlineIso}
+                showNotes={showNotes}
+                setShowNotes={setShowNotes}
+                showPhotoError={showPhotoError}
+                showIncludeArchivedEntries={showIncludeArchivedEntries}
+                setShowIncludeArchivedEntries={setShowIncludeArchivedEntries}
+                showAnimalIds={showAnimalIds}
+                setShowAnimalIds={setShowAnimalIds}
+                showDateWithdrawalByAnimalId={showDateWithdrawalByAnimalId}
+                setPendingShowWithdrawalWarning={setPendingShowWithdrawalWarning}
+                animals={animals}
+                activeAnimals={activeAnimals}
+                speciesProfile={speciesProfile}
+              />
+
+
+              {/* Per-Animal Structured Placements, Awards, Judge Notes & E-Leg Vault */}
+              <SpeciesShowResultsEditor
+                baseId={baseId}
+                showName={showName}
+                showPhotoBusyAnimalId={showPhotoBusyAnimalId}
+                showAnimalIds={showAnimalIds}
+                legCountByAnimalId={legCountByAnimalId}
+                setShowAnimalIds={setShowAnimalIds}
+                showResultsByAnimalId={showResultsByAnimalId}
+                herdById={herdById}
+                showDateWithdrawalByAnimalId={showDateWithdrawalByAnimalId}
+                updateAnimalShowResult={updateAnimalShowResult}
+                toggleAnimalShowAward={toggleAnimalShowAward}
+                handleUploadELegFiles={handleUploadELegFiles}
+                onOpenELegLightbox={setELegLightbox}
+              />
+
+              <SpeciesShowWithdrawalWarning
+                warning={pendingShowWithdrawalWarning}
+                isSubmitting={showSubmitLock.isSubmitting}
+                onAdjustSelection={() => setPendingShowWithdrawalWarning(null)}
+                onSaveAnyway={() => void executeSaveShow()}
+              />
+            </DialogScrollBody>
+
+            <SpeciesShowFooter
+              showAnimalIds={showAnimalIds}
+              showSubmitLock={showSubmitLock}
+              showPhotoBusyAnimalId={showPhotoBusyAnimalId}
+              editingShowId={editingShowId}
+              closeShowEditor={closeShowEditor}
+              openShowDocumentPreview={openShowDocumentPreview}
+              speciesProfile={speciesProfile}
+              showName={showName}
+              showLocation={showLocation}
+              showSanction={showSanction}
+              showDateIso={showDateIso}
+              showDeadlineIso={showDeadlineIso}
+              showNotes={showNotes}
+              today={today}
+              showResultsByAnimalId={showResultsByAnimalId}
+            />
+          </form>
+        </DialogShell>
+      )}
+
+      {/* Show Entry Form & Remark Cards Print / Email Preview — rendered after the editor so it
+          paints above the dialog when opened from the editor footer and takes Escape first. */}
       {showDocPreview && renderedShowDocument && (
         <PrintPreviewModal
           title={renderedShowDocument.title}
@@ -682,110 +787,6 @@ export function ShowsScreen({
           </div>
           }
         />
-      )}
-
-      {/* Structured Show, Placements, Awards, Judge Notes & E-Leg Vault Editor Modal */}
-      {showEditorOpen && (
-        <DialogShell
-          dialogRef={showEditorDialogRef}
-          ariaLabel={editingShowId ? 'Edit Show & Results' : 'Add Show & Results'}
-          onBackdropDismiss={() => {
-            if (!showSubmitLock.isSubmitting) closeShowEditor();
-          }}
-          className="aad-ov fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center kb-overlay overflow-y-auto scrollbar-themed"
-        >
-          <form
-            onSubmit={submitShow}
-            className="aad-p aad-f bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-92 flex flex-col overflow-hidden shadow-xl"
-          >
-            <SpeciesShowEditorHeader
-              editingShowId={editingShowId}
-              speciesName={speciesProfile.name}
-              isSubmitting={showSubmitLock.isSubmitting}
-              onClose={closeShowEditor}
-            />
-
-            <DialogScrollBody className="aad-b p-5 text-xs" contentClassName="space-y-4">
-              {showFormError && (
-                <p role="alert" className="text-[11px] font-semibold text-[var(--workspace-danger)]">
-                  {showFormError}
-                </p>
-              )}
-              <SpeciesShowFieldsGrid
-                baseId={baseId}
-                showName={showName}
-                showLocation={showLocation}
-                setShowName={setShowName}
-                setShowLocation={setShowLocation}
-                showSanction={showSanction}
-                setShowSanction={setShowSanction}
-                showDateIso={showDateIso}
-                setShowDateIso={(value) => {
-                  setShowDateIso(value);
-                  setShowDateError(null);
-                }}
-                showDateError={showDateError}
-                showDeadlineIso={showDeadlineIso}
-                setShowDeadlineIso={setShowDeadlineIso}
-                showNotes={showNotes}
-                setShowNotes={setShowNotes}
-                showPhotoError={showPhotoError}
-                showIncludeArchivedEntries={showIncludeArchivedEntries}
-                setShowIncludeArchivedEntries={setShowIncludeArchivedEntries}
-                showAnimalIds={showAnimalIds}
-                setShowAnimalIds={setShowAnimalIds}
-                showDateWithdrawalByAnimalId={showDateWithdrawalByAnimalId}
-                setPendingShowWithdrawalWarning={setPendingShowWithdrawalWarning}
-                animals={animals}
-                activeAnimals={activeAnimals}
-                speciesProfile={speciesProfile}
-              />
-
-
-              {/* Per-Animal Structured Placements, Awards, Judge Notes & E-Leg Vault */}
-              <SpeciesShowResultsEditor
-                baseId={baseId}
-                showName={showName}
-                showPhotoBusyAnimalId={showPhotoBusyAnimalId}
-                showAnimalIds={showAnimalIds}
-                legCountByAnimalId={legCountByAnimalId}
-                setShowAnimalIds={setShowAnimalIds}
-                showResultsByAnimalId={showResultsByAnimalId}
-                herdById={herdById}
-                showDateWithdrawalByAnimalId={showDateWithdrawalByAnimalId}
-                updateAnimalShowResult={updateAnimalShowResult}
-                toggleAnimalShowAward={toggleAnimalShowAward}
-                handleUploadELegFiles={handleUploadELegFiles}
-                onOpenELegLightbox={setELegLightbox}
-              />
-
-              <SpeciesShowWithdrawalWarning
-                warning={pendingShowWithdrawalWarning}
-                isSubmitting={showSubmitLock.isSubmitting}
-                onAdjustSelection={() => setPendingShowWithdrawalWarning(null)}
-                onSaveAnyway={() => void executeSaveShow()}
-              />
-            </DialogScrollBody>
-
-            <SpeciesShowFooter
-              showAnimalIds={showAnimalIds}
-              showSubmitLock={showSubmitLock}
-              showPhotoBusyAnimalId={showPhotoBusyAnimalId}
-              editingShowId={editingShowId}
-              closeShowEditor={closeShowEditor}
-              openShowDocumentPreview={openShowDocumentPreview}
-              speciesProfile={speciesProfile}
-              showName={showName}
-              showLocation={showLocation}
-              showSanction={showSanction}
-              showDateIso={showDateIso}
-              showDeadlineIso={showDeadlineIso}
-              showNotes={showNotes}
-              today={today}
-              showResultsByAnimalId={showResultsByAnimalId}
-            />
-          </form>
-        </DialogShell>
       )}
 
       {eLegLightbox && (
