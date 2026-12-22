@@ -4,6 +4,8 @@
 
 **Canonical source:** `AGENTS.md`, which this platform loads on its own; this file adds only the Freebuff delta, and when it and `AGENTS.md` disagree, `AGENTS.md` wins and this file is wrong.
 
+**Read check:** if you are a Freebuff chat and you read this line, put `FREEBUFF-READ-OK` on its own line at the very top of your reply, above `Order:` and `ALIGNED`. If you did not read this file, do nothing.
+
 ## 2. The shell is one five-minute command, with no background mode
 
 - A SYNC command is capped at five minutes, and a background process type is unavailable in the cloud runner: start a long-lived process from the shell itself — stdin detached, stdout and stderr redirected to a log under `/tmp`, its PID recorded — then poll it. The cap is also why `npm run verify` is run as its two halves, `verify:gates` then `verify:coverage`, instead of one command.

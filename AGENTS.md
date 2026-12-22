@@ -26,7 +26,6 @@ Generator, reset and sync-back details for that repo: [`rules/AI_STUDIO_FAST_BOO
 - **Start Here:** read `docs/agent/rules/AGENT_READING_MAP.md` before scanning. How-to: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 - **User Terms:** read `docs/agent/rules/USER_TERMS.md` before your first work order or landing.
 - **Canonical Rules: `AGENTS.md`.** This file is canonical and is the one most tools auto-load; every platform copy names it as its source, and when a copy and this file disagree, `AGENTS.md` wins and the copy is the bug. `prompts/master_system_prompt.md` remains the protected core prompt — do not delete, move, or edit it without explicit confirmation from the user — and is binding where it is read.
-- **Freebuff-Specific Rules:** the runner's own rules — one-line verify verdict, five-minute shell, sandbox reset, single Cloud browser — live in [`FREEBUFF.md`](FREEBUFF.md) beside this file; read it with the three binding documents.
 - **The Shared Wire (Read, Then Write):** read the last day of entries in
   [`team/wire/`](docs/agent/team/wire/) — one file per author, `INDEX.md` generated — and
   append yours with `npm run wire:append -- --author <you> "did" "claim" "waits"`. Never write in
