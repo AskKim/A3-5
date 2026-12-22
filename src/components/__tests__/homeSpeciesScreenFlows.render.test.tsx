@@ -531,20 +531,38 @@ describe('HomeSpeciesScreen — card alerts', () => {
     expect(within(card).queryByRole('button', { name: 'View Breeding Record' })).toBeNull();
   });
 
-  it('drops breeding rows and counts from Week Ahead when breeding is hidden', () => {
-    const shown = renderHome();
+  it('drops breeding rows, breeding-linked tasks and counts from Week Ahead when breeding is hidden', () => {
+    const snapshot = baseSnapshot({
+      tasks: [
+        ...baseSnapshot().tasks,
+        makeTask({
+          id: 't-kindling',
+          species: 'Rabbit',
+          title: 'Expected Kindling Check & Kit Count: Copper Creek Clover',
+          category: 'Birth Check',
+          dueDateIso: addDays(TODAY, 2),
+          linkedBreedingId: 'b1',
+        }),
+      ],
+    });
+    const shown = renderHome({ snapshot });
     const weekAhead = screen.getByRole('button', { name: /Week Ahead/ });
     expect(weekAhead.textContent).toContain('2 today · 1 upcoming');
     fireEvent.click(weekAhead);
-    expect(screen.getByText(/Expected Kindling: Copper Creek Clover/)).toBeTruthy();
+    expect(
+      screen.getByRole('button', {
+        name: 'Complete task Expected Kindling Check & Kit Count: Copper Creek Clover',
+      })
+    ).toBeTruthy();
     shown.unmount();
 
     HIDDEN_MODULES.add('breeding');
-    renderHome();
+    renderHome({ snapshot });
     const hiddenWeekAhead = screen.getByRole('button', { name: /Week Ahead/ });
     expect(hiddenWeekAhead.textContent).toContain('2 today · 0 upcoming');
     fireEvent.click(hiddenWeekAhead);
     expect(screen.queryByText(/Expected Kindling/)).toBeNull();
+    expect(screen.queryByText(/Expected Kindling Check & Kit Count/)).toBeNull();
   });
 
   it('hides dashboard doors and routes chore doors to Tasks when dashboard is hidden', () => {

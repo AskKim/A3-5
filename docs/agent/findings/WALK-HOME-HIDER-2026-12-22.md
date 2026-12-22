@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Job:** `WALK-HOME-HIDER-1`, a keeper walk of the published preview `https://askkim.github.io/A3-5/` at 390 × 844 touch and 1280 × 900 on the Home screen and the module hider screen (`Admin → Hide Module Helper`), with a fresh `Willow Bend Rabbitry` sample workspace (293 animals / 327 records).
 **Build walked:** published preview before the fixes; after-fix checks are build/test/typecheck only, not a second browser walk of the published preview.
 **Screenshots:** `docs/agent/findings/walk-home-hider-2026-12-22/` (untouched before-state captures).
-**Commits:** `2b28e88e1` (Home focus order and hidden-module doors, landed on main as merge `248ec5adf`); `a544c5e97` (hider phone tables and sandbox counts, landed on main as merge `8c7dd7e4e`); `59b9331b1` (this findings page and screenshots, landed as merge `a42fcbef5`).
+**Commits:** `2b28e88e1` (Home focus order and hidden-module doors, landed on main as merge `248ec5adf`); `a544c5e97` (hider phone tables and sandbox counts, landed on main as merge `8c7dd7e4e`); `59b9331b1` (this findings page and screenshots, landed as merge `a42fcbef5`); `95d3409b7` (hide breeding-linked tasks from Week Ahead, landed as merge `0bf34cd8b`).
 
 ## PART 1 — FOR HUMANS
 
@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | # | Finding | 390 px y | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | 1 | **HOME-FOCUS-ORDER** — Tab order followed DOM order while CSS `order` changed the visual order. After `Close device capability notice` (y 431) Tab jumped to `Open All species Memo Pad` (y 1418) and `Hide strip` (y 1551), then back up to `Week Ahead` (y 1147) and `Rabbit` (y 573). | 431 → 1418 → 1551 → 1147 → 573 | `home-390-before.png`, `home-1280-before.png` | **Fixed** in `2b28e88e1`, landed in `248ec5adf` |
-| 2 | **HOME-HIDDEN-AGENDA** — With `breeding` hidden, Week Ahead still showed the breeding-sourced `Expected Kindling Check & Kit Count` row and its `1 overdue · 0 today · 1 upcoming` meta; its `Open Rabbit` opened the hidden breeding screen. | Week Ahead header 1049; item / `Open Rabbit` 1452 | `home-390-breeding-hidden-week-ahead.png` | **Fixed** in `2b28e88e1`, landed in `248ec5adf` |
+| 2 | **HOME-HIDDEN-AGENDA** — With `breeding` hidden, Week Ahead still showed the breeding-sourced `Expected Kindling Check & Kit Count` row and its `1 overdue · 0 today · 1 upcoming` meta; its `Open Rabbit` opened the hidden breeding screen. | Week Ahead header 1049; item / `Open Rabbit` 1452 | `home-390-breeding-hidden-week-ahead.png` | **Fixed** in `2b28e88e1` (birth items) and completed in `95d3409b7` (breeding-linked tasks), landed in `248ec5adf` and `0bf34cd8b` |
 | 3 | **HOME-HIDDEN-DASHBOARD** — With `dashboard` hidden, Home still showed the species name button, `Open Hub` and `Do Tasks`, plus Week Ahead `Open Rabbit`; clicks did nothing (route fell back to Home). | `Open Hub` 586; `Do Tasks` 818 | `home-390-hidden-modules.png`, `home-390-hidden-more.png` | **Fixed** in `2b28e88e1`, landed in `248ec5adf` |
 | 4 | **HIDER-SWITCH-TABLE** — `The switch` module table wrapper scrolled sideways (`scrollWidth 620` vs `clientWidth 320`); Status, Follows and Sandbox (`Test Hide` / `Test Show`) were off-screen until a sideways scroll. | Table start 1439 | `hider-390-switch.png`, `hider-1280-switch.png` | **Fixed** in `a544c5e97`, landed in `8c7dd7e4e` |
 | 5 | **HIDER-REFERENCE-TABLES** — The four Module reference tables each scrolled sideways (`scrollWidth 900` vs `clientWidth 354`); right-hand columns were off-screen until a sideways scroll. | First table 2169 | `hider-390-reference.png` | **Fixed** in `a544c5e97`, landed in `8c7dd7e4e` |
@@ -45,12 +45,24 @@ Checked `docs/agent/findings/` and `docs/agent/state/` first: `ZOOM-REFLOW-200-4
 
 ### Owner calls
 
-None of the fixes changed keeper wording. The `MODULE_STATUS` code snippet remains sideways-scrolling by design; whether to wrap it at phone width is a product call left to the owner.
+None of the fixes changed keeper wording. Owner call settled: the sideways-scrolling `MODULE_STATUS` code block stays as it is and was not changed.
 
 ### Checks
 
 - **Code landing `2b28e88e1`:** `npx tsc --noEmit` PASS, `npm run verify:gates` PASS, `npm run build` PASS, `npm run verify:chunks` PASS (106 chunks, 601 edges, 125 precache entries / 4623 KiB, boot 21 chunks / 1184 KiB, under 1,242,112 B boot and unchanged keeper precache ceiling), `git diff --check` PASS; focused Home tests 42 PASS.
 - **Code landing `a544c5e97`:** `npx tsc --noEmit` PASS, `npm run verify:gates` PASS, `npm run build` PASS, `npm run verify:chunks` PASS (same 106 chunks / 601 edges / 125 entries / 4623 KiB, boot 21 chunks / 1184 KiB), `git diff --check` PASS; focused hider tests 3 files / 23 tests PASS.
+- **Follow-up landing `95d3409b7`:** `npx tsc --noEmit` PASS, `npm run verify:gates` PASS, `npm run build` PASS, `npm run verify:chunks` PASS (106 chunks / 601 edges / 125 entries / 4623 KiB, boot 21 chunks / 1184 KiB), `git diff --check` PASS; focused Home tests 42 PASS.
+
+### After browser pass (RE-VIEW-1)
+
+**Build viewed:** published preview `https://askkim.github.io/A3-5/` served `a42fcbef` (contains `248ec5adf` and `8c7dd7e4e`) at 390 × 844 touch and 1280 × 900 for five fixes. Finding 2 first failed there: Week Ahead still showed both breeding-linked tasks and `1 overdue · 0 today · 1 upcoming`. After the follow-up merge `0bf34cd8b`, the published preview still served `a42fcbef`, so finding 2 was re-checked at 390 × 844 touch and 1280 × 900 on the local dev server at `95d3409b7` (shown through the chat preview host); that build printed `repo 95d3409b7`.
+
+- **HOME-FOCUS-ORDER:** at 390, Tab now runs down the page: notice y 431 → `Rabbit` 573 → `Open Hub` 586 → `Do Tasks` 818 → `Add Species` 996 → `Week Ahead` 1147 → `Open All species Memo Pad` 1418 → `Hide strip` 1551; at 1280 the order is also monotonic. After screenshot: `home-390-after-focus-order.png`.
+- **HOME-HIDDEN-AGENDA:** at 390 and 1280 with `breeding` hidden, Week Ahead header y 1036 now reads `Clear`, the section says no tasks or expected births are scheduled, the export button is disabled at `(0)`, and no `Expected Kindling` row remains. Card due alert for the remaining task is unchanged. After screenshot: `home-390-after-breeding-hidden.png`.
+- **HOME-HIDDEN-DASHBOARD:** at 390 and 1280 with `dashboard` hidden, the `Rabbit` heading is plain text at y 573, `Open Hub` is gone from y 586, `Do Tasks` at y 818 opens `/tasks/`, and Week Ahead `Open Rabbit` opens `/tasks/`; `Do Tasks` tap measured 44 px high. After screenshot: `home-390-after-dashboard-hidden.png`.
+- **HIDER-SWITCH-TABLE:** at 390 below 768 px, each switch row stacks under `Module`, `Bracket`, `Status`, `Follows` and `Sandbox` labels; the wrapper measures `scrollWidth 320 = clientWidth 320`, the page is 380/380 with no sideways scroll, and every `Test Hide` / `Test Show` is 296 × 44 px. The stacked table starts at y 25847 after the reference rows above it. At 1280 the table keeps its normal row layout (`1178 = 1178`). After screenshot: `hider-390-after-switch.png`.
+- **HIDER-REFERENCE-TABLES:** at 390, all four tables stack under their seven column labels; each wrapper measures `scrollWidth 354 = clientWidth 354` (first table at y 2170) with no sideways scroll. At 1280 each measures `1220 = 1220`. After screenshot: `hider-390-after-reference.png`.
+- **HIDER-COUNTS-MISMATCH:** after `Test Hide memo`, at 390 and 1280 the switch list says `48 modules · 19 active · 29 hidden`, the reference summary says `29 hidden`, the memo row reads `Hidden`, and Engine extraction says `19 modules are on and 29 hidden today`; the memo switch row is at y 35851 at 390. After screenshots: `hider-390-after-counts.png`, `hider-1280-after-counts.png`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -60,4 +72,5 @@ None of the fixes changed keeper wording. The `MODULE_STATUS` code snippet remai
 - **`src/index.css`:** responsive stacked-row rules under `@media (max-width: 48rem)`; desktop keeps `min-width: 620px` / `900px`.
 - **`src/app/engineExtractionReport.ts` / `src/components/EngineExtractionSection.tsx`:** optional `Partial<Record<AppModuleId, AppModuleStatus>>` override argument defaults to `{}`; panel passes sandbox overrides.
 - **Tests:** `moduleReferenceScreen.render.test.tsx` and `engineExtractionSection.render.test.tsx` pin sandbox-hidden rows, summary count and extraction count.
-- **Screenshots:** `docs/agent/findings/walk-home-hider-2026-12-22/` (`home-390-before.png`, `home-1280-before.png`, `hider-390-collapsed.png`, `hider-390-switch.png`, `hider-390-reference.png`, `hider-1280-switch.png`, `home-390-hidden-modules.png`, `home-390-hidden-more.png`, `home-390-breeding-hidden-week-ahead.png`).
+- **Week Ahead follow-up (`95d3409b7`):** `HomeSpeciesScreen` filters `snapshot.tasks` by `!task.linkedBreedingId` when `breedingEnabled` is false before building the agenda; test covers a breeding-linked Birth Check task and the birth item together.
+- **Screenshots:** `docs/agent/findings/walk-home-hider-2026-12-22/` before files (`home-390-before.png`, `home-1280-before.png`, `hider-390-collapsed.png`, `hider-390-switch.png`, `hider-390-reference.png`, `hider-1280-switch.png`, `home-390-hidden-modules.png`, `home-390-hidden-more.png`, `home-390-breeding-hidden-week-ahead.png`) and after files (`home-390-after-focus-order.png`, `home-390-after-breeding-hidden.png`, `home-390-after-dashboard-hidden.png`, `hider-390-after-switch.png`, `hider-390-after-reference.png`, `hider-390-after-counts.png`, `hider-1280-after-counts.png`).
