@@ -105,6 +105,19 @@ describe('a keeper export with two animals on one ear tag comes back whole', () 
       'Two animals have the ear tag C-9, so both were kept — check which one you meant.'
     );
   });
+
+  it('does not claim both were kept when a repeat row folded into the first copy', () => {
+    const csv = [
+      'Name,Tattoo_ID,Notes',
+      'Bramble,BR-1,first copy',
+      'Bramble,BR-1,exact duplicate row',
+    ].join('\r\n');
+
+    const preview = importCsv(csv);
+
+    expect(preview.animals).toHaveLength(1);
+    expect(preview.warnings.join(' ')).not.toContain('both were kept');
+  });
 });
 
 describe('a second sighting of one animal still merges, and drops nothing', () => {
