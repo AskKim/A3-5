@@ -197,6 +197,23 @@ describe('Applying a platform import preview', () => {
     );
   });
 
+  it('W2: names the own-roster CSV import as Herd (.CSV) in the toast', async () => {
+    const { view } = await bootStore();
+
+    await act(async () => {
+      await view.result.current.applyPlatformImportPreview(
+        makePreview({
+          platformName: 'Herd (.CSV)',
+          animals: [makeAnimal('own-csv-1', { weightGrams: 0, sex: 'Male' })],
+        })
+      );
+    });
+
+    expect(view.result.current.statusMessage).toBe(
+      'Herd (.CSV) import complete: 1 new animal (0 parent links), 0 weights saved on the animals, 0 breedings, 0 care journal entries.'
+    );
+  });
+
   it('writes the animals, litters and care history and reports every count', async () => {
     const { view } = await bootStore();
 

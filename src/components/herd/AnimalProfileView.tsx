@@ -601,7 +601,7 @@ export function AnimalProfileView({
     <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 md:gap-4 md:items-start border-b border-[var(--workspace-border)] pb-4 sm:pb-5">
       <div className="order-1 md:col-start-1 md:row-start-1 space-y-0.5 sm:space-y-1">
         <div className="text-xs text-[var(--workspace-muted)] font-mono">
-          {activeAnimal.tattoo || 'UNMARKED'} · {activeAnimal.species} ·{' '}
+          {activeAnimal.tattoo || 'No ID'} · {activeAnimal.species} ·{' '}
           {activeAnimal.status}
           {normalizeOwnershipType(activeAnimal.ownershipType) !== 'Owned'
             ? ` · ${normalizeOwnershipType(activeAnimal.ownershipType)}`

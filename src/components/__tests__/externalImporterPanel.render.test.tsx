@@ -12,6 +12,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
+import { HERD_ROSTER_CSV_HEADERS } from '../../domain/csvExport';
 import type { ConflictSelectionMap } from '../../domain/importers/conflictResolver';
 import { UniversalPedigreeImporter } from '../../domain/importers/universalPedigreeImporter';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
@@ -212,6 +213,7 @@ describe('ExternalImporterPanel', () => {
     // The result card stays on screen where the preview was, until the keeper closes it.
     const receipt = screen.getByRole('status', { name: /Import receipt/i });
     const receiptText = receipt.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(receiptText).toContain('Import receipt — Universal Pedigree / Spreadsheet');
     expect(receiptText).toContain('Came in: 1 animal row from a 1-row file.');
     expect(receiptText).toContain('Already in your herd: 0 matched existing animals.');
     expect(receiptText).toContain('New animal added: 1.');
@@ -527,6 +529,63 @@ describe('ExternalImporterPanel', () => {
     expect(parseExternalImportMock).toHaveBeenCalledTimes(1);
     expect(parseExternalImportMock.mock.calls[0][0]).toBe('universal-pedigree');
     expect(screen.getByRole('button', { name: /Merge 1 Animals/i })).toBeTruthy();
+  });
+
+  it('W2: names the app’s own roster CSV Herd (.CSV) in the commit and receipt', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const incoming: Animal = {
+      ...snapshot.animals[0],
+      id: 'own-csv-import-1',
+      name: 'Roster Clover',
+      tattoo: 'RC1',
+    };
+    const preview: PlatformImportPreview = {
+      ...buildPreview([incoming]),
+      platformName: 'Spreadsheet or backup file',
+      archiveNames: ['herd-roster.csv'],
+      csvTables: [
+        {
+          archiveName: 'herd-roster.csv',
+          entryPath: 'herd-roster.csv',
+          rowCount: 1,
+          columns: HERD_ROSTER_CSV_HEADERS.map((header, index) => ({
+            header,
+            normalizedKey: header.toLowerCase().replace(/[^a-z0-9]/g, ''),
+            assignedField: index < 38 ? ('name' as const) : ('' as const),
+            autoMatchedField: index < 38 ? ('name' as const) : ('' as const),
+            isUserOverride: false,
+            sampleValues: ['Roster Clover'],
+            ...(index >= 38 ? { rebuiltByApp: 'Rebuilt by the app from the rest of the row.' } : {}),
+          })),
+        },
+      ],
+    };
+    parseExternalImportMock.mockResolvedValue(preview);
+    const onCommitImport = vi.fn(async (committed: PlatformImportPreview) => ({
+      platformName: committed.platformName,
+      animalCount: 1,
+      weightCount: 0,
+      recordCount: 0,
+    }));
+    const { container } = renderPanel({ snapshot, onCommitImport });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File(['Name,Species\nRoster Clover,Rabbit\n'], 'herd-roster.csv', { type: 'text/csv' })],
+      },
+    });
+    await waitForParseSettled(callsBefore, preview);
+    expect(screen.getByRole('heading', { name: 'Herd Review' })).toBeTruthy();
+    expect(screen.getByText("This app's own CSV")).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animals/i }));
+    await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+
+    const committed = onCommitImport.mock.calls[0]?.[0] as PlatformImportPreview;
+    expect(committed.platformName).toBe('Herd (.CSV)');
+    expect(preview.platformName).toBe('Spreadsheet or backup file');
+    const receipt = screen.getByRole('status', { name: /Import receipt/i });
+    expect(receipt.textContent).toContain('Import receipt — Herd (.CSV)');
   });
 
   it('counts the weights the preview carries under Weights and care, not a care-log zero', async () => {
