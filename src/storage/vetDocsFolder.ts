@@ -606,7 +606,7 @@ export async function connectVetDocsFolder(
     );
     if (!picker) {
       throw new Error(
-        'Persistent folder pointers (showDirectoryPicker) are not supported in this browser.'
+        'This browser cannot keep a folder link for vet PDFs. Save a folder path note, or pick PDF files directly instead.'
       );
     }
     handle = await picker({ id: 'pedigree-vet-pdfs', mode: 'read' });

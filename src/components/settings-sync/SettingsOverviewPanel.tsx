@@ -52,9 +52,11 @@ export type SettingsOverviewPanelProps = Pick<
   | 'onOpenImportExportHub'
   | 'openSectionCount'
   | 'opfsSupported'
+  | 'savedError'
   | 'savedNotice'
   | 'sectionJumpItems'
   | 'setEnableJudgeNotebook'
+  | 'setSavedError'
   | 'setSavedNotice'
   | 'snapshot'
   | 'subunitOpen'
@@ -64,7 +66,7 @@ export type SettingsOverviewPanelProps = Pick<
 >;
 
 export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
-  const { activeSpeciesName, activeJumpSection, backupStatus, baseId, defaultSpecies, enableJudgeNotebook, handleOpenAboutTrigger, handleToggleOpenAll, isDark, isEverythingOpen, jumpToSection, onBackToWorkspace, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, openSectionCount, opfsSupported, savedNotice, sectionJumpItems, setEnableJudgeNotebook, setSavedNotice, snapshot, subunitOpen, toggleSubunit, totalVaultCount, workspaceName } = props;
+  const { activeSpeciesName, activeJumpSection, backupStatus, baseId, defaultSpecies, enableJudgeNotebook, handleOpenAboutTrigger, handleToggleOpenAll, isDark, isEverythingOpen, jumpToSection, onBackToWorkspace, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, openSectionCount, opfsSupported, savedError, savedNotice, sectionJumpItems, setEnableJudgeNotebook, setSavedError, setSavedNotice, snapshot, subunitOpen, toggleSubunit, totalVaultCount, workspaceName } = props;
 
   return (
     <>
@@ -351,6 +353,26 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
             onClick={() => setSavedNotice(null)}
             className="text-[var(--workspace-on-sage)]/80 hover:text-[var(--workspace-on-sage)] p-1"
             aria-label="Dismiss confirmation"
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      {savedError && (
+        <div
+          role="alert"
+          className="p-3.5 rounded-2xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] text-xs font-semibold flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{savedError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSavedError(null)}
+            className="p-1 hover:opacity-80"
+            aria-label="Dismiss save error"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>

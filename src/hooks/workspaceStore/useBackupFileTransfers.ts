@@ -134,7 +134,9 @@ export async function inspectSqliteRestoreBytesAction(
 ): Promise<PreRestoreArchiveInspection> {
   const adapter = deps.adapterRef.current!;
   if (!adapter.inspectRawSqliteBytes) {
-    throw new Error('SQLite inspection is unavailable in this browser.');
+    throw new Error(
+      'This browser cannot check this database backup before restore. Restore a JSON or ZIP backup instead.'
+    );
   }
   const incomingSnap = await adapter.inspectRawSqliteBytes(bytes, { lightweightPhotos: true });
   const baseSnap = deps.snapshotRef.current ?? deps.snapshot ?? incomingSnap;
@@ -164,7 +166,9 @@ export async function importSqliteBytesAction(
       clearPhotoCache(deps.photoCacheRef);
       const adapter = deps.adapterRef.current!;
       if (!adapter.importRawSqliteBytes) {
-        throw new Error('SQLite import is unavailable in this browser.');
+        throw new Error(
+          'This browser cannot load this database backup. Restore a JSON or ZIP backup instead.'
+        );
       }
       const snap = await adapter.importRawSqliteBytes(bytes, { lightweightPhotos: true });
       snap.settings = stripRestoredBackupBookkeeping(

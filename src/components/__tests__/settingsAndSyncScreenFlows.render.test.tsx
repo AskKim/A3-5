@@ -394,6 +394,18 @@ describe('SettingsAndSyncScreen preference flows', () => {
     expect(screen.queryByText('Preferences saved successfully.')).toBeNull();
   });
 
+  it('does not confirm a preferences save when the settings write fails', async () => {
+    renderScreen({ onUpdateSettings: vi.fn(async () => false) });
+    openSection('Farm & Breeder Identity');
+
+    const nameInput = screen.getByLabelText('Farm / Rabbitry Name');
+    fireEvent.change(nameInput, { target: { value: 'Second Farm' } });
+    fireEvent.blur(nameInput);
+
+    await screen.findByText('Preferences were not saved. Free some space, then try again.');
+    expect(screen.queryByText('Preferences saved successfully.')).toBeNull();
+  });
+
   it('removes optional contact fields by sending undefined instead of empty strings', () => {
     const { onUpdateSettings } = renderScreen();
     openSection('Farm & Breeder Identity');

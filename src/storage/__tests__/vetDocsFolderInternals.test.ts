@@ -163,7 +163,7 @@ describe('asking the browser for a folder', () => {
     vi.stubGlobal('window', undefined);
 
     await expect(connectVetDocsFolder()).rejects.toThrow(
-      'Persistent folder pointers (showDirectoryPicker) are not supported in this browser.'
+      'This browser cannot keep a folder link for vet PDFs. Save a folder path note, or pick PDF files directly instead.'
     );
   });
 
@@ -171,7 +171,7 @@ describe('asking the browser for a folder', () => {
     Reflect.deleteProperty(globalThis as unknown as { showDirectoryPicker?: unknown }, 'showDirectoryPicker');
 
     await expect(connectVetDocsFolder()).rejects.toThrow(
-      'Persistent folder pointers (showDirectoryPicker) are not supported in this browser.'
+      'This browser cannot keep a folder link for vet PDFs. Save a folder path note, or pick PDF files directly instead.'
     );
     expect(readLocalVetDocsMeta().folderName).toBeNull();
   });

@@ -163,7 +163,11 @@ async function openSyncIdb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const idb = getSafeIndexedDb();
     if (!idb) {
-      reject(new Error('Sync IndexedDB is unavailable in this browser context.'));
+      reject(
+        new Error(
+          'This browser cannot keep sync data here. Try another browser, or keep exporting backups.'
+        )
+      );
       return;
     }
     let settled = false;
