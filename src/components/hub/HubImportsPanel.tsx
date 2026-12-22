@@ -31,6 +31,7 @@ import {
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { PedigreeOcrScannerPanel } from '../PedigreeOcrScannerPanel';
 import { countLabel, HUB_MUTED_TEXT_CLASS, HUB_SAGE_ICON_CLASS, HUB_SHRINK_ICON_CLASS } from './HubHeader';
+import { TRANSFER_PREVIEW_PARENTS_SENTENCE } from './transferPreviewSentence';
 import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
@@ -654,9 +655,14 @@ export function HubImportsPanel({
                     : ''}
                 </p>
                 {restoreInspection.transferShape === 'single-animal' && (
-                  <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                    Animal Transfer File: one animal with its photos, tasks and care log, not a full backup; parents not in the file are not linked.
-                  </p>
+                  <>
+                    <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                      Animal Transfer File: one animal with its photos, tasks and care log, not a full backup; parents not in the file are not linked.
+                    </p>
+                    <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                      {TRANSFER_PREVIEW_PARENTS_SENTENCE}
+                    </p>
+                  </>
                 )}
               </div>
             </div>
