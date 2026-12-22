@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 17:43 CST — dana
+
+- Did: scripts/SCRIPT_GATE_MAP.md now lists scripts/coverage-area.mjs and the map file itself, so all 195 files under scripts/ appear once: 184 table rows plus 11 uncalled lines. Dana built the branch with her own tools; Nora (Buffy E) signed off; a work chat landed it as merge 29c996d25 on main, wait 66 s.
+- Ref: SCRIPT-GATE-MAP-1
+- Do not repeat: Nothing.
+
 ### 2026-12-22 17:03 CST — dana
 
 - Did: Decision index landed, docs/decisions/INDEX.md, 134 rows, 17,532 bytes (base /A3-5/, all modules), landed 1f0e1211a after a rewrite pass. It replaces reading a 134 KB ledger. The first build had 108 cut sentences; the rewrite made every line a full sentence of 6 to 12 words with five zero-count checks.
