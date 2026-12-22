@@ -230,6 +230,28 @@ describe('Tasks screen', () => {
     await within(document.body).findByRole('button', { name: /Add Task/i });
   });
 
+  it('wraps a long task title and linked animal name so they stay inside the row', () => {
+    const longTitle = 'Checkwaterbottlesandhayforpenonewithaverylongunbrokentitlethatmayoverflow';
+    const longName = 'WillowBendCloverWithAnUnusuallyLongUnbrokenNameForAPhoneRow';
+    renderScreen({
+      tasks: [
+        task({
+          id: 'long-1',
+          title: longTitle,
+          linkedAnimalId: 'rabbit-1',
+          linkedAnimalName: longName,
+        }),
+      ],
+    });
+
+    const title = screen.getByText(longTitle);
+    expect(title.className).toContain('break-words');
+    expect(title.className).toContain('min-w-0');
+    const link = screen.getByRole('button', { name: longName });
+    expect(link.className).toContain('break-words');
+    expect(link.className).toContain('max-w-full');
+  });
+
   it('keeps a chore linked to a sold animal listed and marks the animal Sold', () => {
     const snapshot = makeCompactSampleSnapshot({
       animals: [

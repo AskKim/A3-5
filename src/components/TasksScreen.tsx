@@ -593,7 +593,7 @@ export function TasksScreen({
               </button>
               <div className="min-w-0 flex-1 space-y-1">
                 <div
-                  className={`text-sm ${
+                  className={`min-w-0 break-words text-sm ${
                     task.completed
                       ? 'line-through text-[var(--workspace-muted)]'
                       : 'font-medium text-[var(--workspace-ink)]'
@@ -638,13 +638,13 @@ export function TasksScreen({
                     <button
                       type="button"
                       onClick={() => onOpenAnimal(task.linkedAnimalId)}
-                      className="min-h-[28px] px-1.5 py-0.5 rounded border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
+                      className="min-h-[28px] max-w-full break-words text-left px-1.5 py-0.5 rounded border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
                     >
                       {task.linkedAnimalName || task.linkedAnimalId}
                     </button>
                   ) : (
                     task.linkedAnimalName && (
-                      <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]">
+                      <span className="max-w-full break-words px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]">
                         {task.linkedAnimalName}
                       </span>
                     )
