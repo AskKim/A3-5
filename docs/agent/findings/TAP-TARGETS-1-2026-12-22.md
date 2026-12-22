@@ -5,8 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Order:** TAP-TARGETS-1
 **Last-Edited Timestamp:** 2026-12-22
-**Base:** `origin/main` `cd01cf687` from `AskKim/A3-5`.
-**Build walked:** local keeper build, `npm run build` (default base `/`), entry `assets/index-CvJ7EjPi.js`, `dist/build.json` commit `cd01cf68`, served on loopback from `dist/` in headless Chromium at 390 x 844 with touch on. The chat preview host was not used; the walk ran on the local build.
+**Base:** `origin/main` `cd01cf687` from `AskKim/A3-5`, merged forward to `75f1c3707` (then `1dc79ca6`) before landing.
+**Build walked:** local keeper build, `npm run build` (default base `/`), entry `assets/index-CvJ7EjPi.js`, `dist/build.json` commit `cd01cf68`, served on loopback from `dist/` in headless Chromium at 390 x 844 with touch on. The chat preview host was not used; the walk ran on the local build. After merging `origin/main` `75f1c3707` into the branch, the tree was rebuilt (`dist/build.json` commit `1dc79ca6`, entry `assets/index-BJXmvZQ9.js`) and the main screens were re-measured at 390 x 844 touch: the same state counts, 0 controls under 44 x 44.
 **Screenshots:** `docs/agent/findings/tap-targets-1-2026-12-22/` — 9 screens at 390 x 844.
 **Commits:** none. The walk found 0 controls under 44 x 44, so no CSS, row, test or landing for a fix was made. This findings page, its screenshots and README rows land in one docs landing.
 
@@ -118,7 +118,8 @@ Beyond the landing state of each screen, the main forms and dialogs reached from
 ### Checks
 
 - `npx tsc --noEmit` PASS.
-- `npm run build` PASS, keeper precache 126 entries / 4,634.01 KiB, entry `assets/index-CvJ7EjPi.js`.
+- `npm run build` PASS, keeper precache 126 entries / 4,634.01 KiB, entry `assets/index-CvJ7EjPi.js`; after merging `origin/main` `75f1c3707` the rebuild PASSed with 126 entries / 4,634.91 KiB, entry `assets/index-BJXmvZQ9.js`, and the 390 x 844 touch re-measure still showed 0 controls under 44 x 44 on Home, Herd, animal, Tasks (and its Add form), Breeding, Memo, Bench, Settings (closed and Open All).
+- `npm run preflight:lint` PASS; `node prompts/preflight/uni/scripts/gen-preflight.mjs --check` PASS (31 steps); `npm run verify:landing-tree` PASS.
 - `npm run verify:gates` PASS (see landing note).
 - `node prompts/preflight/uni/scripts/gen-preflight.mjs --check` PASS.
 - `npm run verify:landing-tree` PASS.
