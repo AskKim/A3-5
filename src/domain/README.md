@@ -17,6 +17,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `inputSanitization.ts` | Cleaning and refusal of anything arriving from a file or form: oversize payloads, prototype keys, zip-slip paths, CSV/HTML escaping. |
 | `importedAnimalCompleteness.ts` | The gate an imported animal record must pass: a name or a tattoo, so nothing anonymous reaches the herd and shows up as "Unnamed". |
 | `snapshotChecksum.ts` | The snapshot fingerprint a restore uses to prove it brought back exactly what was saved. |
+| `backupIntegrity.ts` | The JSON backup seal (`_backupByteLength`, `_backupSha256`) and the exact mismatch refusal and older-file warning sentences. |
 | `dataHealthCheck.ts` | Database inspection and the safe subset of repair that never destroys good records. |
 | `moduleCatalog.ts` | Which modules are generic and which are animal-specific; read by the modularity gates. |
 | `bootEntryLocks.ts` | The SHA-256 lock on `src/main.tsx`, `src/App.tsx` and `index.html`, re-pinned only by `npm run relock:boot -- --write`. |

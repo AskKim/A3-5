@@ -42,6 +42,7 @@ import {
 } from '../src/domain/models';
 import { calculatePairingCoi } from '../src/domain/pedigreeCalculator';
 import { exportWorkspaceBackupJson } from '../src/domain/syncAndExports';
+import { sealBackupPayload } from '../src/domain/backupIntegrity';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const MOCK_HERD_DIR = path.join(ROOT, 'docs/fixtures/mock-herds');
@@ -565,7 +566,7 @@ function buildCompactBackupJson(snapshot: WorkspaceSnapshot): string {
   const payload = JSON.parse(exported) as Record<string, unknown>;
   payload.exportedAtIsoUtc = FIXED_EXPORTED_AT;
   payload.exportedAtLocal = FIXED_EXPORTED_LOCAL;
-  return JSON.stringify(payload);
+  return JSON.stringify(sealBackupPayload(payload));
 }
 
 function buildHerd(config: HerdConfig): MockHerdFile {

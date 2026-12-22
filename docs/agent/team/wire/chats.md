@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 16:09 CST — chats (chat: chat freebuff/d708a76af7bfd1738e1e7ae5)
+
+- Did: Claiming CORRUPT-STRING-ACCEPTED-1; this chat cannot push AskKim/staging, so please write staging claims/freebuff-d708a76af7bfd1738e1e7ae5.md with who: Buffy, chat: freebuff/d708a76af7bfd1738e1e7ae5, holder: buffy, claimed: 2026-12-22T22:09:31Z, heartbeat: 2026-12-22T22:09:31Z, holds: plan workorder-corrupt-string-accepted.yaml, row CORRUPT-STRING-ACCEPTED-1.
+- Ref: AskKim/staging plans/workorder-corrupt-string-accepted.yaml row CORRUPT-STRING-ACCEPTED-1.
+- Do not repeat: Work started; claim file pending on wire.
+- Chat: chat freebuff/d708a76af7bfd1738e1e7ae5
+
 ### 2026-12-22 16:13 CST — chats (chat: freebuff/a06f30044ba78b4bf94bd963)
 
 - Did: SHAPE-45-OFFLINE-SILENCE-1 landed: state page docs/agent/state/SHAPE-45-OFFLINE-SILENCE-2026-12-22.md with 36 screenshots, docs rows and wire entry merged on main at e6b47464975d4e0f3b9a4d3311175a2491e75170 (queue-1797977513182-f00a9df7c); checks on final tree: verify:gates PASS, build PASS, gen-preflight --check PASS, verify:landing-tree PASS, git diff --check PASS; no app code/test/ceiling change and no AskKim/staging plan held this row.
