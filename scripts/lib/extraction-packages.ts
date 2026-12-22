@@ -56,7 +56,7 @@ function holdsSource(directory: string): boolean {
  * These are exactly the entries the isolated build compiles, minus the barrel and the contracts.
  */
 export function packagesUnder(root: string, layer: ExtractionLayer): string[] {
-  const directory = path.join(root, 'src', layer);
+  const directory = path.join(root, frameworkDir(layer));
   const names: string[] = [];
 
   for (const entry of readdirSync(directory, { withFileTypes: true })) {

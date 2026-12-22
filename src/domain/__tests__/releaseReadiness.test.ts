@@ -53,6 +53,10 @@ describe('IMP-053 release readiness — version sync, calendar math, worker free
       path.join(ROOT_DIR, 'android-wrapper/app/build.gradle.kts'),
       'utf8'
     );
+    const wrapperProperties = fs.readFileSync(
+      path.join(ROOT_DIR, 'android-wrapper/wrapper.properties'),
+      'utf8'
+    );
     const fastlaneChangelog = fs.readFileSync(
       path.join(ROOT_DIR, 'fastlane/metadata/android/en-US/changelogs/3.txt'),
       'utf8'
@@ -65,8 +69,10 @@ describe('IMP-053 release readiness — version sync, calendar math, worker free
     expect(parsedStatus).not.toBeNull();
     expect(parsedStatus?.allowUpdates).toBe(true);
 
-    const gradleVersionMatch = gradleSrc.match(/versionName\s*=\s*"([^"]+)"/);
-    expect(gradleVersionMatch?.[1]).toBe(pkg.version);
+    const wrapperVersionMatch = wrapperProperties.match(/^pedigree\.wrapper\.versionName=(.+)$/m);
+    expect(wrapperVersionMatch?.[1]?.trim()).toBe(pkg.version);
+    expect(gradleSrc).toContain('wrapperProp("pedigree.wrapper.versionName")');
+    expect(gradleSrc).toContain('versionName = wrapperVersionName');
     expect(parsedVersion?.appVersion).toBe(pkg.version);
     expect(CURRENT_APP_VERSION).toBe(pkg.version);
     expect(pkg.version).toBe('0.1.0-alpha.4');
