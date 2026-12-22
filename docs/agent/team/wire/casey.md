@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 03:05 CST — casey
+
+- Did: Closed the seed-backup.ts total-count gap on fresh main 7cb3ab596: added EXPECTED_TOTAL = 427 beside EXPECTED_ACTIVE and a guard that throws when snapshot.animals.length differs from 427, keeping the active guard; updated the seed sentence in docs/agent/state/MEMORY_MAP.md; real run wrote /tmp/mm-seed/seed-backup-total-check.json and printed Active (300), 427 animals; a 300-row active-only temp CSV hit the new total guard and wrote no file.
+- Ref: seed-backup.ts now rejects a short herd even when the active count is 300; CSV, importer, EXPECTED_ACTIVE and map measurements unchanged; no test file exists for this top-level script; npm test, verify:gates, tsc and check:doc-claims exit 0.
+- Do not repeat: Nothing.
+
 ### 2026-12-22 02:48 CST — casey
 
 - Did: Closed verify:merge-integrity on fresh main 15e180e2c: gate named merge 3ac09e861237 and 11 paths, not 12; all 11 are older duplicate HALF-WRITE-NOTICE-1 copies from d17d9ce43 superseded by main's newer commits when the merge kept main's tree; added one allowedDrops entry in scripts/merge-integrity.json for those 11 paths with superseding commit evidence; wrote docs/agent/findings/MERGE-INTEGRITY-2026-12-22.md and its three index rows.
