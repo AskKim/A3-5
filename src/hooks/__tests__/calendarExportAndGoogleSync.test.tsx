@@ -156,7 +156,7 @@ async function bootStore(calendarSync: Partial<CalendarSyncSettings> = {}) {
 describe('Calendar export delivery modes', () => {
   it('reports chores with no due date instead of exporting nothing', async () => {
     files.download.mockResolvedValue(undefined);
-    const view = await bootStore();
+    const view = await bootStore({ deliveryMode: 'offline_ics' });
 
     let returned = -1;
     await act(async () => {
@@ -175,7 +175,7 @@ describe('Calendar export delivery modes', () => {
 
   it('downloads an .ics for offline delivery and names the alarm', async () => {
     files.download.mockResolvedValue(undefined);
-    const view = await bootStore();
+    const view = await bootStore({ deliveryMode: 'offline_ics' });
 
     let returned = -1;
     await act(async () => {
@@ -201,7 +201,7 @@ describe('Calendar export delivery modes', () => {
 
   it('drops the alarm wording when alarms are turned off', async () => {
     files.download.mockResolvedValue(undefined);
-    const view = await bootStore({ alarmEnabled: false });
+    const view = await bootStore({ deliveryMode: 'offline_ics', alarmEnabled: false });
 
     await act(async () => {
       await view.result.current.exportTasksToCalendar([makeTask('a')]);
