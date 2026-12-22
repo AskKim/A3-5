@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Half-write notice — one keeper line after a cut-off save, import or ZIP backup — 2026-12-21
 
-**Last-Edited Timestamp:** 2026-12-21
+**Last-Edited Timestamp:** 2026-12-22
 
 **Job:** `HALF-WRITE-NOTICE-1`, `AskKim/staging` `plans/workorder-half-write-notice.yaml`, proof base `docs/agent/state/HALF-WRITE-2026-12-21.md`. The file header still says "Plan only; do not build yet" while the row's `next_action` says start now. No stronger plan-only sign exists in the file or proof page, so `next_action` was taken as the current word and the row was built.
 
@@ -86,3 +86,25 @@ After the trim pass on this branch merged with fresh main `b7580da71`: keeper bo
 Checks: `npx tsc --noEmit` exit 0; focused notice suite 7 files / 100 tests exit 0; `npm run verify:bundle-budget` both directions exit 0; `npm run build` exit 0; `git diff --check` exit 0; `npm run verify:gates` exit 0. Keeper boot before (fresh main) 1,242,106 B → after 1,241,931 B; slack before 6 B → after 181 B. `npm run build` keeper entry `assets/index-B30BOPW4.js`.
 
 **Landed:** code commit `0f02ded327386cc1396ee77889ec7e5c147920ff`, docs commit `9d8c57b41d982516ca1e8c35d6a27d3f60bb2fe6`, branch tip `dee5dab9d5049cc5623e1814438c9fda2fa0d318`; landed on `origin/main` as merge `094904cbc09decd8319e24ac918c821d324cf73b` on 2026-12-21 (queue `queue-1797893638410-dee5dab` enqueued 22:54:40Z, `merge-train` success 22:55:50Z, ready-to-merge wait 70 s). No cap, ceiling, budget or gate file was changed.
+
+
+## SECOND RUN — 2026-12-22, fresh-main check and Merge Train landing
+
+**Base:** fresh `origin/main` `7053daabc`; later merged with `origin/main` `aeaa87986`, which already carried the feature commits from the first run (`06ceb4c5d`, trim `0f02ded32`). This run re-implemented the same row from a red test on `7053daabc` (commit `d17d9ce43`) and merged `origin/main` into it (`3ac09e861`); the merged tree keeps the landed feature unchanged and adds no other source change.
+
+**Checks on the merged tree (`3ac09e861`, then this docs commit):**
+- `npx tsc --noEmit` exit 0.
+- Focused notice suite (7 files: `interruptedActionNotice`, `interruptedActionStartup`, `animalsCrud`, `platformImportApply`, `externalImporterHookResiduals`, `backupExportSurfaces.render`, `workspaceShellEffects`) exit 0: 7 files, 100 tests pass.
+- `npm run verify:gates` exit 0 (all gates green; coverage floor not run by this half).
+- `npm run build` exit 0; `dist/build.json`: entry `assets/index-Bkwfo8se.js`, `appVersion 0.1.0-alpha.4`, `builtAt 2026-12-22T03:42:50.286Z`, `commit d17d9ce4`, `dev false`; precache 127 entries / 4639.35 KiB.
+- `npm run verify:chunks` exit 0: 107 chunks, 627 static edges, 0 cycles, 127 precache entries; keeper boot 23 chunks / **1,227,963 B** (1200 KiB, **14,149 B slack** under the unchanged 1,242,112 B cap); entry chunk `index-Bkwfo8se.js` **376,381 B**. No cap, ceiling, budget or gate file changed.
+
+**Browser check — cloud Chromium, viewport 390 × 844, served built `dist/` (entry `index-fWUhSyNz.js`, appVersion `0.1.0-alpha.4`, fresh-main build before the merge):**
+1. **Save cut:** edited `Cinnamon Hollow Ember` → `Cinnamon Hollow Ember Edited`, held OPFS `createWritable` `close` for `/db/pedigree_master.sqlite` after 3 writes (`Saving Rabbit...`), closed the tab. Reopen `/herd/`: old state (11 active, old name), banner showed exactly `Your last save did not finish. Nothing was changed. Open Herd and save again.` with Dismiss (`aria-label "Dismiss save notice"`); pending key removed. Line stayed past 5.5 s and on SPA navigation Home and Herd. Dismiss cleared it; next reload quiet.
+2. **Import review cut:** staged `half-write-import.csv` in External Importer section 2B (`Merge 1 Animals Into This App` on screen), pending import mark present, closed the tab. Reopen `/import-export/`: old state 293 animals / 3 breedings, no `Half Write Import`, banner showed exactly `Your last import did not finish. Nothing was changed. Open Import / Export and import the file again.`; pending key removed. Line stayed past 5.5 s and on Home/Herd navigation. Dismiss cleared it; next reload quiet.
+3. **Complete Backup (.ZIP) cut:** pressed `Complete Backup (.ZIP)`, wrote the backup mark before the worker build, held the worker `postMessage` (`Building Backup (.ZIP)...`), closed the tab. Reopen `/import-export/`: old state 293 animals / 3 breedings, still `Last: No copy saved off this device yet`, banner showed exactly `Your last backup did not finish. Nothing was changed. Open Import / Export and download the backup again.`; pending key removed. Line stayed past 5.5 s and on Home/Herd navigation. Dismiss cleared it; next reload quiet.
+4. **Completed action after a leftover mark:** wrote a leftover save mark on `/herd/`, completed a normal save (`Cinnamon Hollow Ember Final`), saw `saved on this device only. Not sent.`, mark cleared; reload was quiet and the new name persisted.
+
+Not tested in this run: import mid-merge cut, encrypted Complete Backup (.ZIP), phone/installed PWA, other browsers. `App.tsx` was not edited. The plan file in `AskKim/staging` is already in `plans/completed/` and no claim file remains; a work chat cannot push to `AskKim/staging`, so the wire entry carries the closure note.
+
+**Landed (this run):** proof commit `b640cab0a` landed on `origin/main` as merge `9b4fb2d78fa2381337c31f72070a965bab2d08d9` (queue `queue-1797911088041-b640cab`, preflight `--skip-build --docs-only`); the wire entry for author `chats` names this merge.

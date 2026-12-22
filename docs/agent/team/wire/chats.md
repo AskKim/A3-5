@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: A3-5 code commit 0012d9279 plus docs commit; keeper build, base /, 127 entries / 4642 KiB of 4643 KiB precache (1 KiB under; base aeaa87986 already measured 4642 KiB, no ceiling raised); dev preview build, base /A3-5/, 134 entries / 4955 KiB; branch commit pushed to the Merge Train.
 - Do not repeat: Bea's read of the changed own-roster import wording Herd (.CSV) is open; delete the claim and move plans/workorder-walk-words-1.yaml to plans/completed/ once landed.
 - Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
+### 2026-12-21 21:47 CST — chats (chat: freebuff/140bfbc879618f690bd358f7)
+
+- Did: HALF-WRITE-NOTICE-1 second-run proof: re-built the row from a red test on fresh origin/main 7053daabc, then found origin/main aeaa87986 already carried the landed feature (06ceb4c5d, trim 0f02ded32). Merged fresh main into branch 3ac09e861, verified merged tree: tsc 0, focused notice suite 7 files / 100 tests pass, verify:gates 0, build 0 (entry index-Bkwfo8se.js, appVersion 0.1.0-alpha.4, keeper build base `/` 127 precache entries / 4639.35 KiB), verify:chunks 0 (23 boot chunks, keeper boot 1,227,963 B, 14,149 B slack under unchanged 1,242,112 B cap). Browser at 390x844 cloud Chromium: cut save, import review and Complete Backup (.ZIP); each reopened old state showed its exact line once, removed the pending key, stayed past 5.5 s and across Home/Herd, Dismiss cleared it, next reload quiet, and a completed save after a leftover mark showed nothing. Proof updated on docs/agent/state/HALF-WRITE-NOTICE-2026-12-21.md.
+- Ref: AskKim/staging plans/completed/workorder-half-write-notice.yaml (already completed by the first run; no claim file remains) and docs/agent/state/HALF-WRITE-NOTICE-2026-12-21.md; landed proof commit b640cab0a as merge 9b4fb2d78fa2381337c31f72070a965bab2d08d9; follow-up landed-SHA note on the same state page.
+- Do not repeat: Nothing; AskKim/staging plan and claim are already closed and a work chat cannot push there, so no staging edit is pending.
+- Chat: freebuff/140bfbc879618f690bd358f7
 
 ### 2026-12-21 21:09 CST — chats (chat: freebuff/78552d98357bfb2f0071c015)
 

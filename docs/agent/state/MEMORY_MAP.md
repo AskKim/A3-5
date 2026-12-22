@@ -38,8 +38,8 @@ herd — it is the screen in front of the keeper.
 **Where the memory goes, three things:**
 
 1. **The restore path, 13.4 MB at its peak.** Reading a backup back in is the heaviest moment in the
-   app: it holds the parsed backup and the rebuilt workspace at the same time, and it is the only
-   step that never drops back on its own.
+   app. The parsed file is unreachable once `setPendingRestoreInspection(null)` runs after the write
+   and the reload; leaving the hub drops the reading.
 2. **The pedigree screen, about 3,900 extra page nodes for one tree.** A six-generation pedigree
    costs about 2.6 MB over first paint, and almost all of it is page structure, not data. It is the
    widest step in the table after restore.
@@ -83,10 +83,10 @@ in a desktop browser is not the same animal as a phone holding a herd for an hou
 - **Rule and row:** `docs/agent/rules/MEASURING.md` owns the measuring rule, and its heap row's note
   names this page; `scripts/measure.ts` holds the same heap row and says to update
   `MEMORY_MAP.md` in the same change.
-- **Navigation between steps is a reload.** Each step loads its own address, so the numbers are
-  "what this screen holds once it is open", not "what accumulates in one long session". That is the
-  honest reading of a set of screens; an hour in one tab is a different measurement and is not made
-  here.
+- **How screens open between steps.** Steps 1, 2, 5 and 8 load with `go(...)`; step 3 clicks a
+  herd row, step 4 adds a photo on the same profile, and step 7 restores inside the same hub load
+  as step 6 (step 6 also loads with `go(...)`). The numbers are "what this screen holds once it
+  is open", not "what accumulates in one long session"; an hour in one tab is not measured here.
 - A step measured the screen, not the write: the import and restore rows include the modal that ran
   them, before it was dismissed.
 
@@ -127,10 +127,10 @@ from it.
 ### Top three consumers
 
 1. **Restore** — 13.4 MB at the end of the step, 4.7 MB over first paint and the highest reading in
-   the map. It holds the parsed backup and the rebuilt workspace together. Part of the residue is the
-   hub's own rendered state, not the file: measured in 2026-12-13, on the same hub the reading was
-   9.3 MB before the restore and 11.6 MB after it at 390 (9.2 and 11.6 at 1280), and leaving for the
-   herd list dropped it to 8.7 MB (8.8 at 1280) with no page reload. See "After the first pass" below.
+   the map. The parsed file is unreachable once `setPendingRestoreInspection(null)` runs; what stays
+   is the hub's own rendered state. Measured in 2026-12-13, on the same hub the reading was 9.3 MB
+   before the restore and 11.6 MB after it at 390 (9.2 and 11.6 at 1280), and leaving for the herd
+   list dropped it to 8.7 MB (8.8 at 1280) with no page reload. See "After the first pass" below.
 2. **Pedigree** — 11.3 MB, about 3,900 of the page's nodes and about 2.6 MB over first paint, for one
    six-generation tree. The tree is drawn in full; nothing is virtualized.
 3. **Photo** — 11.6 MB with one photo, 1.8 MB over the same profile without one. The compressed
@@ -240,7 +240,7 @@ Both halves live outside the app. Nothing in `src/`, `public/` or `dist/` change
 browser: it reads `herd-large-427.csv` through the app's own importer (`UniversalPedigreeImporter.parse`)
 and writes it with the app's own exporter (`exportWorkspaceBackupJson`). It printed
 `[memory-map] seed backup written to /tmp/mm-seed/seed-backup.json (Active (300), 427 animals)` —
-534,143 B — and it refuses to write any other count. Run with no argument,
+534,143 B — and the guard checks that animals are not zero and that the active count is 300; it checks nothing about the total count. Run with no argument,
 `npx tsx docs/agent/memory-map/seed-backup.ts` writes `docs/agent/memory-map/seed-backup.json`
 inside the repo, and that file is not tracked and does not exist in the tree: pass a target path such
 as `/tmp/mm-seed/seed-backup.json` (as `seed.mjs` does) to keep it out of the tree.
