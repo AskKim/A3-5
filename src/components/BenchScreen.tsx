@@ -1237,7 +1237,7 @@ export function BenchScreen({
                   onClick={() => setFocusMode('all')}
                   className="text-[11px] underline text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
                 >
-                  Show all 4 entry fields for this animal
+                  Show all {cagesEnabled ? 4 : 3} entry fields for this animal
                 </button>
               </div>
             )}

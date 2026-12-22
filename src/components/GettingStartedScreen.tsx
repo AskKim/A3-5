@@ -465,7 +465,7 @@ export function GettingStartedScreen({
               type="text"
               value={workspaceName}
               onChange={(event) => setWorkspaceName(event.target.value)}
-              placeholder="e.g. Copper Creek Rabbitry or Maple Hill Homestead"
+              placeholder="e.g. Willow Creek Rabbitry"
               autoComplete="organization"
               className="gs-name-input w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
             />

@@ -222,8 +222,9 @@ export function DeviceCapabilityCard({
 
   const isHome = location === 'home';
   const isOnboardingHome = isHome && isOnboardingActive;
-  // A fresh Home visit is one compact row at every width; onboarding keeps its existing layout.
-  const isFreshHomeCollapsed = isHome && !isOnboardingActive && !showHomeDetails;
+  // A fresh Home visit is one compact row at every width. Onboarding now starts collapsed too
+  // (Dana, 2026-12-22): the owner-row wording is not a keeper's business mid-setup.
+  const isFreshHomeCollapsed = isHome && !showHomeDetails;
   const boundaryTier = assessment.nearTierBoundary ?? null;
   const deviceNoun = formFactor === 'tablet' ? 'tablet' : 'phone';
   const recordLimitLabel = definition.maxRecommendedRecords
@@ -263,7 +264,7 @@ export function DeviceCapabilityCard({
     >
       {/* One-row summary under `sm`, so the workspace heading comes first on a phone. */}
       {isHome && !showHomeDetails && (
-        <div className={`${isOnboardingHome ? 'sm:hidden ' : ''}dc-row flex items-center gap-2 p-3`}>
+        <div className="dc-row flex items-center gap-2 p-3">
           <StatusIcon className={`w-4 h-4 shrink-0 ${iconColorClass}`} aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <div className="font-semibold text-[var(--workspace-ink)] leading-tight">
@@ -295,7 +296,7 @@ export function DeviceCapabilityCard({
       {!isFreshHomeCollapsed && (
       <div
         id={homeDetailsId}
-        className={`${isOnboardingHome && !showHomeDetails ? 'hidden sm:block' : 'block'} p-4 sm:p-5 space-y-3`}
+        className={`${isOnboardingHome && !showHomeDetails ? 'hidden' : 'block'} p-4 sm:p-5 space-y-3`}
       >
       {/* Header Row: on a phone the tier chip or Close button drops below the heading, so the
           heading keeps the full card width and never wraps one word per line. */}

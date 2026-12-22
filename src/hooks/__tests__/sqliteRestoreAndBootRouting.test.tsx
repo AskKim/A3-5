@@ -134,7 +134,7 @@ describe('SQLite restore inspection', () => {
     expect(adapter.inspectRawSqliteBytes).toBeUndefined();
 
     await expect(view.result.current.inspectSqliteRestoreBytes(BYTES)).rejects.toThrow(
-      'SQLite inspection is unavailable in this browser.'
+      'This browser cannot check this database backup before restore. Restore a JSON or ZIP backup instead.'
     );
   });
 

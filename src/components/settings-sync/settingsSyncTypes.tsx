@@ -208,7 +208,11 @@ export interface SettingsAndSyncScreenProps {
     format: 'zip' | 'sqlite' | 'json',
     fileName?: string
   ) => Promise<void> | void;
-  onUpdateSettings: (patch: Partial<WorkspaceSettings>, options?: { silent?: boolean }) => void;
+  /** Resolves true/false when the host reports the write result; the screen confirms only true. */
+  onUpdateSettings: (
+    patch: Partial<WorkspaceSettings>,
+    options?: { silent?: boolean }
+  ) => Promise<boolean> | void;
   onSaveSpecies: (profile: SpeciesProfile) => Promise<boolean | void> | void;
   onDeleteSpecies: (profile: SpeciesProfile) => void;
   onDownloadTimestampedSpeciesBackup: (speciesName: string) => Promise<void> | void;
