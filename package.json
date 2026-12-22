@@ -39,6 +39,7 @@
     "verify:docs": "tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts",
     "audit:docs": "tsx scripts/audit-docs.ts",
     "verify:dual-audience": "tsx scripts/verify-dual-audience.ts",
+    "verify:team-copy-drift": "tsx scripts/verify-team-copy-drift.ts",
     "verify:layers": "tsx scripts/audit-layers.ts",
     "verify:extraction": "tsx scripts/rehearse-engine-extraction.ts",
     "verify:android": "tsx scripts/verify-android.ts",

@@ -37,6 +37,7 @@
   "verify:silent-catches",
   "verify:landing-merge",
   "verify:memory",
+  "verify:team-copy-drift",
   "verify:wire",
   "verify:wire-index",
   "verify:ask",
