@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 07:35 CST — chats (chat: freebuff-litter-1)
+
+- Did: LITTER-1 breeding and litter read-back walk at 390 x 844 touch and 1280 x 900 on the local keeper build: fixed the doe's Breeding card showing no litter counts (3502ff017) and the ledger hiding 0 live / 0 stillborn counts (11dccdf6d), both red-first; added owner rows decision-breeding-second-open-pairing and decision-breeding-delete-litter-kits; findings page docs/agent/findings/LITTER-1-2026-12-22.md with screenshots, README rows and LIVE_DOCS line.
+- Ref: Land agent/litter-1 through the merge train; merge shas to follow on the wire.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff-litter-1
+
 ### 2026-12-22 07:00 CST — chats (chat: WALK-GROWTH-1)
 
 - Did: Walked the weight and growth records on current main at 390x844 touch and 1280x900 on the Rabbit sample workspace: the keeper build hides growth, so the Growth & Survival Lab was walked on an audit build with the browser-local growth override; added two weigh-ins for Cinnamon Hollow Ember, corrected one, deleted them, and compared every growth number by hand against the weight list.
