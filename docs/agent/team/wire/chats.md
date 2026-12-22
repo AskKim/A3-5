@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 01:26 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: HANDOFF-B-B4 closed W2-1 and W2-2 from the V4 baseline walk on fresh origin/main 971606555: Home Do Tasks now opens /tasks/ directly, and a completed task in the Done filter labels its date Due Jan 19, 2027 beside Completed and Undo. Added focused tests and a real-browser walk at 390 x 844 and 1280 x 900: logged the breeding, ticked Place Nestbox, reloaded, checked Done; 12 screenshots and docs/agent/state/V4-B4-BREEDING-NESTBOX-GAPS-2026-12-22.md. Lint, 2 focused test files / 64 tests, 54 gates and bundle budget pass at keeper build (base /) 4624 KiB of 4643 KiB precache (no ceiling raised).
+- Ref: A3-5 commit to follow in this run; state page docs/agent/state/V4-B4-BREEDING-NESTBOX-GAPS-2026-12-22.md with screenshots; AskKim/staging claim claims/freebuff-e94068b7902311c0b27aa7cc.md (B4) removed after landing.
+- Do not repeat: B4 plan status and next_action stay for Nora to record; B3, B5 and B6 untouched.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
 ### 2026-12-22 01:13 CST — chats (chat: WALK-HERD-1)
 
 - Did: walked the Herd list on published preview a42fcbef at 390x844 touch and 1280x900 with a 20-animal Rabbit herd; fixed three plain defects one per landing: Reset Herd Filters now clears the chip, carrier and search (80289ff87, landed 27503cd3b), a search no-match with an active filter now shows Reset Herd Filters beside Clear Search (ce6b416d5, landed e1fe43d63), and 1280 desktop Tab order now matches the filter-bar-first layout (e78ba6428, landed b6c6a8b95); each fix seen in a local keeper build at both sizes
