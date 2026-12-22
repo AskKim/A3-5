@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 21:06 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
+
+- Did: Did: K3-POLISH-1 on fresh main 41ca20442: raised every choice label in the repeat-import likely-match review and the calendar import review to 44 px minimum height with thumb padding at 390 and 1280 (only label className changed; radios, keyboard and focus ring untouched); fixed noPairingSummaryLines in CalendarImportModal.tsx to count the effective choice, so a saved-breeding default Skip now gets its own sentence '1 entry matches a saved breeding and starts on Skip.' instead of 'could not be saved as a pairing'; exact Tag/Tattoo merge and 'tattoo agrees' copy untouched. Updated the two K3 render tests, state page docs/agent/state/K3-POLISH-2026-12-22.md, index rows and LIVE_DOCS line.
+- Ref: Ref: K3-POLISH-1 done: measured labels at 390x844 and 1280x800 (repeat Skip 61x44, Import as a new animal 154.75x44; calendar Use an animal in the herd 164.2x44, Create the animals the title names 212.78x44, Skip 61x44), focus ring rgb(141,214,163) solid 2px, ArrowRight/ArrowLeft moves and Create count 0 to 1 then back; focused 2 files / 38 tests, lint, verify:gates and verify:bundle-budget PASS both directions with no ceiling raised (keeper build, base `/`, 127 entries / 4641 KiB of 4643 KiB, 2 KiB under; dev preview build, base `/A3-5/`, 4955 KiB of 4961 KiB); branch commit 0278b161e plus docs commit; landing through the Merge Train.
+- Do not repeat: Do not repeat: Bea read of the new keeper sentence is open; Tag/Tattoo merge and 'tattoo agrees' copy wait for Kim's ruling.
+- Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
+
 ### 2026-12-21 20:36 CST — chats (chat: chat e94068b79023)
 
 - Did: OWNER-CALLS-ANSWERED-1 K3: repeat imports keep the keeper in the decision. Own-CSV/spreadsheet name matches no longer merge; the review shows each likely match with a reason line and a per-row Skip (default) or Import as a new animal choice, and only Import rows are added with their own id. Calendar rows matching a saved breeding by species, sire/dam id or name and bred date start on Skip and show a line; keeper can still choose herd/create to import again. Out-of-window and unknown-animal lists unchanged. Removed answered decision-repeat-import-duplicate-skip row, updated owner-call record, index rows and state page docs/agent/state/REPEAT-IMPORT-CHOICE-2026-12-21.md.
