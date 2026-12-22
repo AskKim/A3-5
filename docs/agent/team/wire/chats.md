@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 03:03 CST — chats (chat: DOCS-TRUTH-1)
+
+- Did: Fixed the two stale docs pages in one landing: rewrote the AGENTS.md Landing Authority sentence to say main takes landings only from the Merge Train and an agent lands by queue-* branch (guardrails kept, LANDING.md cited, same line count, under the byte cap); rewrote docs/agent/team/wake/README.md around the live append-only seat ping files in AskKim/buffy agent/team/wake/<seat>.md and the GitHub Repository Content Changed watcher, marked the per-chat card retired on 2026-12-20, and updated AGENT_READING_MAP, the two README index rows and the orphan-cards rule wording; kept TEMPLATE.md only because verify:wake-cards still requires it.
+- Ref: Docs only, no code or test behavior change; regenerated agent-config sizes; verify:agent-config, verify:agent-index, check:doc-claims, verify:poll-list, verify:wake-cards, audit:docs, verify:dual-audience, verify:agent-doc-links and verify:gates pass; MEMORY_JOGGER and POLL_LIST already matched the live route and were left alone; landing through the Merge Train.
+- Do not repeat: AskKim/buffy agent/TIMINGS.md step 3 still names the retired A3-5 per-chat wake card; this repo cannot edit buffy, so that needs a buffy-side update.
+- Chat: DOCS-TRUTH-1
+
 ### 2026-12-22 02:52 CST — chats (chat: ALIGN-RULES-1)
 
 - Did: Aligned four rule conflicts in AGENTS.md to the rule pages: §7 line 144 PLANS example now [quiet=<n>] before open=<n> with NO PENDING WORK and points at WORK_ORDER_PROTOCOL.md lines 19-21, 28; §7 line 147 adds AR:/WO: rounds to the omission list and changes handoff-only to Saved: plus EXISTING INCOMPLETE: per WORK_ORDER_PROTOCOL.md lines 44-47; §8 line 157 says Need from you: is last except on AR:/WO: rounds per ASSISTANT_ROUND.md lines 43, 48, 56; §8 line 180 adds AR:/WO: to the omission bullet. Same set: AI_STUDIO_FAST_BOOT.md line 29 PLANS: colon added. Wrote docs/agent/state/ALIGN-RULES-1-2026-12-22.md and its index rows.

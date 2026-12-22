@@ -1,70 +1,49 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Per-chat wake cards
+# Seat wake files (the per-chat card is retired)
 
 ## PART 1 — FOR HUMANS
 
 Every poll follows the shared read order in [`POLL_LIST.md`](../../rules/POLL_LIST.md). First the
-standing memory, [`MEMORY_JOGGER.md`](../../MEMORY_JOGGER.md), which is the same for every chat. Then
-the four per-assistant files in your own folder, then the one small wake card that belongs to this
-chat, kept in this folder, when this chat has one: a wake card exists only when a chat has one, so a
-chat with no card skips that read. The rest of the poll list is in
-[`POLL_LIST.md`](../../rules/POLL_LIST.md).
+standing memory, [`MEMORY_JOGGER.md`](../../MEMORY_JOGGER.md), which is the same for every chat, then
+the four per-assistant files in your own folder, then your own wake file.
 
-A wake card holds three lines and nothing else: the main tip the chat last saw with the time, the
-one next step for that chat, and the proof line that closes that step — the check and what it gave.
-No history, no logs, no prose. When the card is full, the chat replaces a line; it never appends.
+The live wake route is one append-only ping file per seat in `AskKim/buffy`
+`agent/team/wake/<seat>.md`: `bea`, `bo`, `casey`, `dana` and `nora`. A line written there wakes
+that seat through a GitHub `Repository Content Changed` watcher on that one path. Write the newest
+line at the bottom of the file, in the shape `date time — who — what`. Never rewrite or delete an
+old line, and put no work in the file: a ping names the need and where to look; the work lives on
+the wire, in the box or in the job's page.
 
-The card home is `docs/agent/team/wake/`, beside `wire/` and `ask/` in the shared team folder.
-`wire/` and `ask/` already hold one file per author; this folder holds one file per chat, so a chat
-owns its card the same way an author owns a wire file. The fixed names `README.md` and `TEMPLATE.md`
-stay for the explanation and the shape; every other `.md` file is one chat's card, named by its chat
-label (`<chat-label>.md`), never a person's name.
+The per-chat wake card was retired on 2026-12-20. That card lived in this folder as
+`<chat-label>.md` and held three lines — `Wire mark:`, `Next step:` and `Proof line:` — replaced in
+place. It never woke a seat, and this folder holds no cards now. `TEMPLATE.md` beside this page
+belongs to that dead card shape. I kept it only because the repo's `npm run verify:wake-cards` gate
+still requires it for the retired shape; this page does not use it.
 
-The check is `npm run verify:wake-cards`. It fails a card with a field outside the three, an empty
-field, a multi-line or extra-text card, a card with no matching chat label, and a jogger that grows
-per-chat state or loses its one pointer line. It does not fail a folder that holds no cards.
+Watcher setup, done by each seat for its own file: GitHub app event **Repository Content Changed**,
+account `AskKim`, `repo` `buffy`, `path` `agent/team/wake/<your seat>.md`, `ref` `main`; label it
+`Wake file: <your seat>`. The event arrives within about two minutes. Your own edit to your own file
+also wakes you. The full setup is in `AskKim/buffy` `agent/team/wake/README.md`.
+
+The check is `npm run verify:wake-cards`. It still checks the retired card shape, `TEMPLATE.md` and
+the one pointer line in `MEMORY_JOGGER.md`; it passes with no cards in this folder.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Path and why.** `docs/agent/team/wake/<chat-label>.md`, with `README.md` (this page) and
-`TEMPLATE.md`. It sits inside `docs/agent/team/` beside `wire/` and `ask/`, the two existing
-one-file-per-writer homes, so the team folder stays the one place a chat's own record lives. One
-file per chat means two chats never edit the same card. The label is the chat's own id or title in
-lowercase slug form (`[a-z0-9][a-z0-9-]*`); it is not the wire's free-text `- Chat:` label copied word
-for word, and it may not be one of the eight people's names.
+**Live route.** One append-only ping file per seat in `AskKim/buffy` `agent/team/wake/<seat>.md`
+(`bea`, `bo`, `casey`, `dana`, `nora`). Newest line at the bottom, shape `date time — who — what`,
+never rewrite an old line, no work in it. A line there wakes that seat through a GitHub
+`Repository Content Changed` watcher on that one path (`owner` `AskKim`, `repo` `buffy`, `path`
+`agent/team/wake/<seat>.md`, `ref` `main`, label `Wake file: <seat>`).
 
-**Card shape.** Heading plus exactly three single-line fields, in this order:
+**Retired card, 2026-12-20.** The per-chat card `docs/agent/team/wake/<chat-label>.md` (heading
+`# Wake card — <chat label>`, exactly three single-line fields `Wire mark:`, `Next step:` and
+`Proof line:`, replaced in place) is retired. It was not the route that woke people; the seat ping
+file is. This folder holds no cards. `TEMPLATE.md` is kept only because `npm run verify:wake-cards`
+still requires it; do not use it for a new wake.
 
-```
-# Wake card — <chat label>
-
-- Wire mark: main `<tip sha>` <YYYY-MM-DD HH:MM CST|CDT>
-- Next step: <one line>
-- Proof line: <the check that closes that step and what it gave>
-```
-
-- `Wire mark:` names `main`, the commit tip the chat last saw (7–40 lowercase hex), and a real
-  Central time.
-- `Next step:` is one non-empty line naming the one next step for this chat.
-- `Proof line:` is one non-empty line naming the check that closes that step and its result.
-- The heading's label must equal the file stem and be a lowercase slug; a missing heading, a
-  mismatch, a placeholder or a person's name fails.
-- Any other field (`- Owner:`, `- History:`, …), any extra prose line or any continuation line
-  fails. `TEMPLATE.md` is held to the same three fields with placeholder values; `README.md` is a
-  normal docs page.
-
-**Jogger rule.** `docs/agent/MEMORY_JOGGER.md` keeps one pointer line to this folder and never
-carries per-chat state: no card field (`Wire mark:`, `Next step:`, `Proof line:`), no main tip mark,
-no chat label, no branch name, and no second mention of wake cards.
-
-**Files and gate.** Start from [`TEMPLATE.md`](./TEMPLATE.md), save as `<chat-label>.md`, and run
-`npm run verify:wake-cards` (wired into `npm run verify:gates`). `scripts/verify-wake-cards.ts` is
-the CLI; `scripts/lib/teamWake.ts` holds the checks. `--dir <path>` reads another card folder and
-`--jogger <path>` another jogger for a deliberate-failure proof. Wake cards are machine-shaped
-records, like plan files: `scripts/audit-docs.ts` skips them for the docs-page header and index
-rules, while this gate enforces their shape.
-
-A chat has a wake card only when a chat has one; when no chat has one, this folder holds only
-`README.md` and `TEMPLATE.md`.
+**Gate.** `npm run verify:wake-cards` (wired into `npm run verify:gates`) checks `README.md`,
+`TEMPLATE.md`, any card still placed here and the `MEMORY_JOGGER.md` pointer line. The jogger keeps
+one pointer line to `team/wake/` and no per-chat state.
