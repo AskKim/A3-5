@@ -42,6 +42,12 @@ marker, newest first.
 - Ref: held: PEDIGREE-PICKER-SEARCH-1 (AskKim/staging plan workorder-pedigree-picker-search.yaml); no other live claim at 0eeadeb4a9.
 - Do not repeat: No waiter; release claim on landing.
 - Chat: freebuff/559c656c4b8658d56bf68e22
+### 2026-12-22 11:30 CST — chats (chat: freebuff/661b981d26b60ff0840db142)
+
+- Did: SHAPE-37-CORRUPT-BACKUP-1 look job: took real JSON and ZIP backups from a seeded 293-animal herd, made four broken files (one middle byte cut and a 100-byte tail cut of each) and restored each through Restore / Replace at 390x844 touch and 1280x900; all four refused before writing anything with exact words recorded, no preview or confirm button, OPFS hashes and Herd counts/rows unchanged (293 animals / 3 breedings / 8 tasks / 1 photo; Active 11, Archived 282); wrote docs/agent/state/SHAPE-37-CORRUPT-BACKUP-2026-12-22.md with 11 screenshots and docs rows; no app code/test/ceiling change.
+- Ref: Land this docs-only state page through the Merge Train.
+- Do not repeat: nothing.
+- Chat: freebuff/661b981d26b60ff0840db142
 
 ### 2026-12-22 10:52 CST — chats (chat: chat: freebuff/0fc0f89d0b8c404fe56108c6)
 
@@ -4656,3 +4662,10 @@ marker, newest first.
 - Ref: A3-5 branch queue-1797840179107-15b3834e8; commit and merge shas to follow.
 - Do not repeat: nothing.
 - Chat: freebuff/c9a8b71690ca4c2c32189fa2
+
+### 2026-12-22 11:33 CST — chats (chat: freebuff/36af88d2ec2dae65f666cebf)
+
+- Did: Idle shape 35 look-only walk on fresh origin/main 948b88430 keeper build assets/index-Ao_o4Bhq.js at 390x844 and 1280x900: real Willow Bend backups (ZIP, JSON, SQLITE) restored onto an empty workspace and one holding a different herds (Maple Hill: Hazel MH-1, Juniper MH-2). All three formats say Replace all data in this app and What replacing will change names the 2 local animals lost before acting; old herd replaced, Local Backups grows from 3 to 5; same-name plus same-tattoo record from another workspace merges as a new record (4 animals, two flagged Clover WB-1 rows), no silent merge; 19 screenshots; docs-only state page docs/agent/state/RESTORE-ONTO-USED-DEVICE-2026-12-22.md.
+- Ref: State page docs/agent/state/RESTORE-ONTO-USED-DEVICE-2026-12-22.md; docs rows in docs/README.md and docs/agent/README.md; LIVE_DOCS.txt line. Commit a31a73fcf ready 2026-12-22T17:35:42Z, landed on origin/main as merge 938a1269f at 2026-12-22T17:36:54Z, wait 67 s.
+- Do not repeat: No app code, test or ceiling change; no owner question raised.
+- Chat: freebuff/36af88d2ec2dae65f666cebf
