@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Row:** `workorder-terms-seven-2026-12-21.yaml` rows W1–W7 in `AskKim/staging`, on `AskKim/A3-5` only. No other row, no `AskKim/Pedigree` change, no gate or ceiling raise.
 
-**Base:** work started on fresh `origin/main` `4522b57af` and merged forward to `origin/main` `5061ce57c` before landing because `c069158a0` (B2 import sweep) landed on overlapping files during the work. The W1–W6 commit is `6c9d7d365`; the merge commit is `4711558d5`; the final string trims and W7 docs are in the follow-up commit.
+**Base:** work started on fresh `origin/main` `4522b57af` and merged forward to `origin/main` `cf9dce0b8` before landing because B2/B3/B4/B5 sweep and admin viewer commits landed on overlapping files during the work. The W1–W6 commit is `6c9d7d365`; the W7/trim commit is `3aee0acbf`; final generated files are synced on the merged branch.
 
 ## PART 1 — FOR HUMANS
 
