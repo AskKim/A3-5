@@ -167,12 +167,17 @@ export function HubBackupPanel({
   const coldStorePhotoCount = coldStoreBundles.reduce((acc, b) => acc + (b.photoCount || 0), 0);
   const totalArchivePhotos = allPhotos.length + coldStorePhotoCount;
   const backupErrorRef = useRef<HTMLDivElement | null>(null);
-  // The ZIP buttons sit far below the start of the backup card; bring a new error into view so a
-  // phone keeper sees the full sentence and the named fallback button without scrolling back.
+  const backupFeedbackRef = useRef<HTMLDivElement | null>(null);
+  // The ZIP buttons sit far below the start of the backup card; bring a new error or saved
+  // confirmation into view so a phone keeper sees it beside the button pressed.
   useEffect(() => {
     if (!backupError) return;
     backupErrorRef.current?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
   }, [backupError]);
+  useEffect(() => {
+    if (!backupFeedback || backupError) return;
+    backupFeedbackRef.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [backupFeedback, backupError]);
   return (
     <>
 {/* SECTION 01 — SYSTEM BACKUP                                          */}
@@ -252,16 +257,6 @@ export function HubBackupPanel({
         className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)] font-medium"
       >
         {backupError}
-      </div>
-    )}
-
-    {backupFeedback && !backupError && (
-      <div
-        role="status"
-        aria-live="polite"
-        className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
-      >
-        {backupFeedback}
       </div>
     )}
 
@@ -516,6 +511,17 @@ export function HubBackupPanel({
           </button>
         )}
       </div>
+
+      {backupFeedback && !backupError && (
+        <div
+          ref={backupFeedbackRef}
+          role="status"
+          aria-live="polite"
+          className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
+        >
+          {backupFeedback}
+        </div>
+      )}
 
       <p className={HUB_MUTED_TEXT_CLASS}>
         Full .JSON and Complete .ZIP keep photos and archived records. Database Only keeps the

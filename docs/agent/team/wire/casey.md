@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 01:15 CST — casey
+
+- Did: Fresh-eyes, read-only read of docs/agent/team/DECISIONS.md done from the casey chat, on fresh origin/main 3727943ec: 51 claims (34 HOLD, 14 BREAK, 3 unproven); wrote docs/agent/findings/DECISIONS_FRESH_EYES_2026-12-22.md plus its three index rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; no page, source, test, gate, prompt or plan row changed. The entry was first landed under chats by mistake and moved here.
+- Ref: 14 BREAK: early-breeding setting absent; repair screen, guards and engine reuse absent; PEDIGREE_QR_GENERATIONS unused; rule 8 is now rule 9; live repo carries assistant files; calendar contract not built; rows with no reason. 3 unproven.
+- Do not repeat: The owner or the next fix row for the 14 broken DECISIONS rows.
+
 ### 2026-12-22 00:42 CST — casey
 
 - Did: FIRST-TEN-MINUTES fresh-eyes read 2f02353c2; POLL_LIST fresh-eyes read 9ae0651e3 and item 9 fix 3accc93d5; the copy-in rule landed 9260b9483 and was pulled (reverted) in aeaa87986.

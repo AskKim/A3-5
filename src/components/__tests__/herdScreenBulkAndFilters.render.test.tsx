@@ -305,7 +305,7 @@ describe('HerdScreen filter tabs and live counts', () => {
   it('searches the registration and grand-champion fields, and clears a no-match search', () => {
     renderHerd();
     const search = screen.getByLabelText(
-      'Search Rabbit by name, ID, registration, GC number, breed, variety'
+      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety'
     );
 
     fireEvent.change(search, { target: { value: 'REG-77' } });
@@ -371,6 +371,42 @@ describe('HerdScreen filter tabs and live counts', () => {
     expect(age.value).toBe('all');
     expect(screen.getByRole('button', { name: 'All breeds (6)' })).toBeTruthy();
     expect(rowNames()).toHaveLength(6);
+  });
+
+  it('resets the pressed filter chip along with the dropdowns when Reset Herd Filters is pressed', () => {
+    renderHerd();
+    fireEvent.click(screen.getByRole('button', { name: 'Conflicts (2)' }));
+    expect(rowNames()).toEqual(['Willow', 'Sage']);
+
+    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+    expect(screen.getByText(/No rabbit animals match this filter/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Herd Filters' }));
+
+    expect(screen.getByRole('button', { name: 'Conflicts (2)' }).getAttribute('aria-pressed')).toBe(
+      'false'
+    );
+    expect(screen.getByLabelText('Herd status')).toHaveProperty('value', 'Active');
+    expect(rowNames()).toHaveLength(5);
+  });
+
+  it('offers Reset Herd Filters beside Clear Search when a filter other than the search is active', () => {
+    renderHerd();
+    fireEvent.change(screen.getByLabelText('Age'), { target: { value: 'Kit' } });
+    fireEvent.change(
+      screen.getByLabelText('Search Rabbit by name, Ear Number, registration, GC number, breed, variety'),
+      { target: { value: 'zzz' } }
+    );
+
+    expect(screen.getByRole('button', { name: 'Clear Search “zzz”' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Herd Filters' }));
+
+    expect((screen.getByLabelText('Age') as HTMLSelectElement).value).toBe('all');
+    expect(
+      (screen.getByLabelText(
+        'Search Rabbit by name, Ear Number, registration, GC number, breed, variety'
+      ) as HTMLInputElement).value
+    ).toBe('');
+    expect(rowNames()).toHaveLength(5);
   });
 
   it('keeps the three dropdowns in one compact block and the age choices add up to Active', () => {
@@ -910,7 +946,7 @@ describe('HerdScreen first screen at phone width (C1)', () => {
     fireEvent.click(forSale);
     expect(rowNames()).toEqual(['Willow', 'Cedar', 'Sage']);
 
-    const search = screen.getByLabelText('Search Rabbit by name, ID, registration, GC number, breed, variety');
+    const search = screen.getByLabelText('Search Rabbit by name, Ear Number, registration, GC number, breed, variety');
     fireEvent.change(search, { target: { value: 'Willow' } });
     expect(rowNames()).toEqual(['Willow']);
     fireEvent.change(search, { target: { value: '' } });
@@ -948,6 +984,19 @@ describe('HERD-FIRST-ROW-FAR-1 first herd row at phone width', () => {
     expect(status.className).toContain('min-h-[44px]');
     expect(screen.getByLabelText('Sex').className).toContain('min-h-[44px]');
     expect(screen.getByLabelText('Age').className).toContain('min-h-[44px]');
+  });
+
+  it('keeps the filter bar before the sort row in desktop visual order so Tab does not jump back up', () => {
+    renderHerd();
+    const status = screen.getByLabelText('Herd status');
+    const facetBar = status.parentElement as HTMLElement;
+    const sortGroup = (screen.getByLabelText('Sort herd list').parentElement as HTMLElement)
+      .parentElement as HTMLElement;
+
+    // The desktop order classes used to show the filter bar under a search-and-sort row while the
+    // DOM put it first, so Tab went Search -> filters -> back up to Sort. Both now follow DOM order.
+    expect(facetBar.className).not.toContain('lg:order-');
+    expect(sortGroup.className).not.toContain('lg:order-');
   });
 });
 

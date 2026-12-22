@@ -44,7 +44,7 @@ export interface CalendarSyncSettings {
   googleCalendarOAuthClientId: string;
 }
 
-/** Calendar settings for a new workspace: offline ICS, 15-minute reminder. */
+/** Calendar settings for a new workspace: Google Calendar links with an offline ICS fallback, 15-minute reminder. */
 export const DEFAULT_CALENDAR_SYNC_SETTINGS: CalendarSyncSettings = {
   autoAddNewTasks: false,
   includeBreedingTasks: true,
@@ -55,7 +55,7 @@ export const DEFAULT_CALENDAR_SYNC_SETTINGS: CalendarSyncSettings = {
   alarmMinutesBeforeList: [15],
   includeAnimalPrefix: true,
   includeAnimalName: true,
-  deliveryMode: 'offline_ics',
+  deliveryMode: 'google_calendar',
   googleCalendarId: 'primary',
   googleCalendarName: 'Primary Google Calendar',
   googleCalendarOAuthClientId: '',
