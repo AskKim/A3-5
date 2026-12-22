@@ -221,7 +221,7 @@ export class CrashErrorBoundary extends React.Component<
       // Surfaced to user via CrashErrorBoundary state.
       this.setState({
         busy: false,
-        feedback: err instanceof Error ? err.message : 'Could not save the log file.',
+        feedback: err instanceof Error ? err.message : 'Could not save the log.',
       });
     }
   };
@@ -290,7 +290,7 @@ export class CrashErrorBoundary extends React.Component<
       // Surfaced to user via CrashErrorBoundary state.
       this.setState({
         busy: false,
-        feedback: err instanceof Error ? err.message : 'Could not make the bug report file.',
+        feedback: err instanceof Error ? err.message : 'Could not make the report file.',
       });
     }
   };
@@ -336,7 +336,7 @@ export class CrashErrorBoundary extends React.Component<
             </div>
             {memoryFault && (
               <p className={`text-[11px] ${CL1}`}>
-                Low memory. Photos stay off. Close other tabs, then reload the app.              </p>
+                Low memory. Photos stay off. Close other tabs.              </p>
             )}
             <button
               type="button"
@@ -409,7 +409,7 @@ export class CrashErrorBoundary extends React.Component<
             <div className={`text-xs ${CN2}`}>
               Crash Report            </div>
             <p className="text-[11px] opacity-80">
-              Your records and photos are added only if you tick below.
+              Records and photos are added only if you tick below.
             </p>
 
             <KeeperActionField />

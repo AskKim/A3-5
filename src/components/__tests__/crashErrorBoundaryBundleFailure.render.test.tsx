@@ -207,7 +207,7 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
     expect(screen.getByRole('button', { name: /Send Bug Report \(\.ZIP\)/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Send Bug Report \+ Data/ })).toBeNull();
     expect(screen.getByText(/optional, off by default/i)).toBeTruthy();
-    expect(screen.getByText(/Your records and photos are added only if you tick/i)).toBeTruthy();
+    expect(screen.getByText(/Records and photos are added only if you tick/i)).toBeTruthy();
 
     mocks.buildSupportBundleZipOffThread.mockResolvedValue({
       filename: 'pedigree-error-logs-test.zip',
