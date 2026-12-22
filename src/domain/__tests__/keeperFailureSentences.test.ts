@@ -63,7 +63,6 @@ const NOT_KEEPER_COPY: Record<string, string> = {
   'Backup Sync folder write failed': 'internal status string only',
   'TypeError: Failed to fetch dynamically imported module: …': 'error-shape detector, not keeper copy',
   // Shared fragments that are always joined with a next step or a button before display.
-  'Nothing in your records were changed.': 'shared tail of a refusal sentence that names the next try',
   'Nothing in your records was changed.': 'shared tail of a refusal sentence that names the next try',
   'Not saved.': 'sticky line next to the Open the warning button (A4)',
   // Keeper-facing info and success notes, not refusals.

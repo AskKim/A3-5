@@ -16,7 +16,7 @@
 /** The promise every backup refusal makes: nothing was touched, and here is the next try. */
 const NOTHING_CHANGED = 'Nothing in your records was changed. Try that file again, or pick another backup.';
 /** The same promise without the next step, shared so the refusal sentences stay one copy. */
-const NOTHING_CHANGED_TEXT = ' Nothing in your records were changed.';
+const NOTHING_CHANGED_TEXT = ' Nothing in your records was changed.';
 /** Older refusal sentences say "was changed"; keep that exact wording in one copy too. */
 const NOTHING_CHANGED_WAS = ' Nothing in your records was changed.';
 

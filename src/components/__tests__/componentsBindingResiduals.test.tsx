@@ -823,7 +823,7 @@ describe('useHubBackupActions — restore commit arms', () => {
     await result.current.handleConfirmPendingRestore();
 
     expect(params.setImportError).toHaveBeenCalledWith(
-      '"backup.zip" holds only animal photos, so it cannot replace your records. Use Merge (.JSON / .ZIP) to add its photos. Nothing in your records were changed.'
+      '"backup.zip" holds only animal photos, so it cannot replace your records. Use Merge (.JSON / .ZIP) to add its photos. Nothing in your records was changed.'
     );
   });
 

@@ -350,7 +350,7 @@ describe('HubImportsPanel', () => {
     expect(alert.textContent).toContain(
       '41-column Herd export this app writes in 01 · System Backup'
     );
-    expect(alert.textContent).toContain('Nothing in your records were changed.');
+    expect(alert.textContent).toContain('Nothing in your records was changed.');
     expect(parseExternalImportMock.fn).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: /Merge \d+ Animals/i })).toBeNull();
   });
