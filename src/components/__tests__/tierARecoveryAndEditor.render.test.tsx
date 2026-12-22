@@ -163,7 +163,7 @@ describe('WipedStorageRecoveryModal', () => {
     expect(screen.queryByText(/prior records/i)).toBeNull();
     expect(screen.queryByText(/Willow Warrening/)).toBeNull();
     expect(screen.queryByText(/20000/)).toBeNull();
-    expect(screen.getByRole('button', { name: /Upload Backup File/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Restore from backup file/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Start Over with an Empty App/i })).toBeTruthy();
   });
 

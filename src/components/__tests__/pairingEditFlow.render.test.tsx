@@ -5,7 +5,7 @@
  *
  * PAIRING-EDIT-1 — the hub pairing row is a door back into the pairing logger.
  *
- * The defect: tapping a row in Upcoming Kindlings & Active Pairings did nothing, so a wrong
+ * The defect: tapping a row in Upcoming Kindlings & Breeding Record did nothing, so a wrong
  * breeding date meant deleting the pairing and logging it again. This drives the real store, the
  * real hub and the real Breeding screen together: tap the row, land on the prefilled logger, save a
  * new date, and check the same breeding record is updated with its chores shifted, never doubled,
@@ -154,7 +154,7 @@ function Flow({ adapter }: { adapter: ReturnType<typeof createMemoryStorageAdapt
 }
 
 function hubSection(): HTMLElement {
-  const heading = screen.getByRole('heading', { name: /Upcoming Kindlings & Active Pairings/ });
+  const heading = screen.getByRole('heading', { name: /Upcoming Kindlings & Breeding Record/ });
   const section = heading.closest('section');
   if (!section) throw new Error('Pairings block missing');
   return section;

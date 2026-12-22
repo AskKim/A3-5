@@ -83,7 +83,7 @@ describe('IdentitySection', () => {
     });
 
     expect(screen.getByRole('heading', { level: 2, name: 'Farm & Breeder Identity' })).toBeTruthy();
-    expect(screen.getByText('My Workspace')).toBeTruthy();
+    expect(screen.getByText('e.g. Willow Creek Rabbitry')).toBeTruthy();
     expect(
       screen.getByText(
         'Farm name, breeder identity, printed pedigree logo, and local contact details'
@@ -132,7 +132,7 @@ describe('IdentitySection', () => {
     });
 
     expect(screen.getByAltText('Farm logo')).toBeTruthy();
-    expect(screen.getByText('My Workspace · Logo set')).toBeTruthy();
+    expect(screen.getByText('e.g. Willow Creek Rabbitry · Logo set')).toBeTruthy();
   });
 
   it('writes every identity and contact field to its own setter and names the privacy sentence', () => {

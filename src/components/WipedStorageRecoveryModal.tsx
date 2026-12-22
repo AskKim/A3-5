@@ -340,7 +340,7 @@ export function WipedStorageRecoveryModal({
           ) : (
             <div className={`text-[11px] ${CL1}`}>
               {context.opfsColdCount > 0
-                ? `Found offloaded animals in ${context.opfsColdCount} saved file${context.opfsColdCount === 1 ? '' : 's'}, or upload an exported backup file below.`
+                ? `Found offloaded animals in ${context.opfsColdCount} saved file${context.opfsColdCount === 1 ? '' : 's'}, or upload a backup file below.`
                 : 'No local backup or Backup Copy was found in this browser. Upload an exported .JSON, .ZIP, or .SQLITE backup file below, or explicitly choose Start Fresh.'}
             </div>
           )}
@@ -460,8 +460,8 @@ export function WipedStorageRecoveryModal({
           >
             <Upload className="w-4 h-4" aria-hidden="true" />
             {busyAction === 'upload'
-              ? 'Importing Backup File...'
-              : 'Upload Backup File (.JSON / .ZIP / .SQLITE)'}
+              ? 'Restoring backup...'
+              : 'Restore from backup file (.JSON, .ZIP or .SQLITE)'}
           </button>
 
           {confirmReset ? (

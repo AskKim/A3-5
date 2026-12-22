@@ -1698,7 +1698,7 @@ export function HerdScreen({
                   type="button"
                   onClick={() =>
                     setPreviewDoc({
-                      title: `Breeder Showcase — ${speciesProfile.name} For Sale (${forSaleCount})`,
+                      title: `For-Sale Catalog — ${speciesProfile.name} (${forSaleCount})`,
                       filename: buildBreederShowcaseFileName(
                         settings.workspaceName,
                         speciesProfile.name

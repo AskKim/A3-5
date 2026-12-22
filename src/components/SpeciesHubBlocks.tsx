@@ -398,7 +398,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
 
             const blockLabelMap: Record<SpeciesHubBlockId, string> = {
               tasks: `Tasks — ${speciesProfile.name}`,
-              breedings: `Upcoming ${speciesProfile.birthEventLabel}s & Active Pairings`,
+              breedings: `Upcoming ${speciesProfile.birthEventLabel}s & Breeding Record`,
               cages: `${speciesProfile.name} Cages & Pens`,
               feed: `${speciesProfile.name} Feed & Lot Ledger`,
               shows: 'Shows & Events',
