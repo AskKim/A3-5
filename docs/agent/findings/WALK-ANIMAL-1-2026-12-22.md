@@ -15,8 +15,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | # | Before (published `a42fcbef`) | After (local keeper build) |
 | --- | --- | --- |
-| 1 | ![390: record opens at the Weight and COI rows; the ear tattoo and name are above the screen](walk-animal-1-2026-12-22/before-390-open-from-herd.png) | ![390: record opens at the top with NZR-201, the name and the actions in view](walk-animal-1-2026-12-22/after-390-open-from-herd.png) |
-| 1 | ![390: tapping Sire opens Firestorm at the same old scroll offset; its name is off the top](walk-animal-1-2026-12-22/before-390-sire-landing.png) | ![390: tapping Sire opens Firestorm at the top with NZR-101 and the name in view](walk-animal-1-2026-12-22/after-390-sire-landing.png) |
+| 1 | ![390: record opens at the Weight and COI rows; the ear tattoo and name are above the screen](walk-animal-1-2026-12-22/before-390-open-from-herd.webp) | ![390: record opens at the top with NZR-201, the name and the actions in view](walk-animal-1-2026-12-22/after-390-open-from-herd.webp) |
+| 1 | ![390: tapping Sire opens Firestorm at the same old scroll offset; its name is off the top](walk-animal-1-2026-12-22/before-390-sire-landing.webp) | ![390: tapping Sire opens Firestorm at the top with NZR-101 and the name in view](walk-animal-1-2026-12-22/after-390-sire-landing.webp) |
 
 ## PART 1 — FOR HUMANS
 
@@ -24,7 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | # | Finding | 390 px y | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| 1 | **RECORD-OPEN-SCROLL** — Opening an animal record from a scrolled Herd list, or tapping a sire / dam / offspring link inside a record, kept the window's old scroll offset. From the Herd list (scrolled to y 827 to reach the row), tapping `Willow Bend Clover` opened the record at scrollY 461: the record line `NZR-201 · Rabbit · Active` (page y 406) sat 55 px above the viewport and the name `Willow Bend Clover` (page y 424) sat 37 px above it, so the keeper landed at the Weight / Wright COI rows and the top actions. Tapping `Willow Bend Firestorm (NZR-101)` from the record at scrollY 461 opened Firestorm at scrollY 476 with its name 52 px above the viewport. | Record line y 406; name y 424; landed scrollY 461 from herd scrollY 827; sire tap landed scrollY 476, name at viewport y −52 | Before `before-390-open-from-herd.png`, `before-390-sire-landing.png`, `before-390-record-top.png`, `before-1280-open-from-herd.png`; after `after-390-open-from-herd.png`, `after-390-sire-landing.png`, `after-390-record-top.png`, `after-1280-open-from-herd.png`, `after-1280-sire-landing.png` | **Fixed** in `0b57d4928`, landed in `ebf414f03`. Seen in local keeper-build browser at 390 and 1280. |
+| 1 | **RECORD-OPEN-SCROLL** — Opening an animal record from a scrolled Herd list, or tapping a sire / dam / offspring link inside a record, kept the window's old scroll offset. From the Herd list (scrolled to y 827 to reach the row), tapping `Willow Bend Clover` opened the record at scrollY 461: the record line `NZR-201 · Rabbit · Active` (page y 406) sat 55 px above the viewport and the name `Willow Bend Clover` (page y 424) sat 37 px above it, so the keeper landed at the Weight / Wright COI rows and the top actions. Tapping `Willow Bend Firestorm (NZR-101)` from the record at scrollY 461 opened Firestorm at scrollY 476 with its name 52 px above the viewport. | Record line y 406; name y 424; landed scrollY 461 from herd scrollY 827; sire tap landed scrollY 476, name at viewport y −52 | Before `before-390-open-from-herd.webp`, `before-390-sire-landing.webp`, `before-390-record-top.webp`, `before-1280-open-from-herd.webp`; after `after-390-open-from-herd.webp`, `after-390-sire-landing.webp`, `after-390-record-top.webp`, `after-1280-open-from-herd.webp`, `after-1280-sire-landing.webp` | **Fixed** in `0b57d4928`, landed in `ebf414f03`. Seen in local keeper-build browser at 390 and 1280. |
 
 ### What changed
 
@@ -34,10 +34,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Local keeper build, headless Chromium, same 20-animal workspace.
 
-- **390, open from Herd list:** scrolled the Herd list to the Clover row at scrollY 827 and tapped it. The record opened at **scrollY 0**, with `NZR-201 · Rabbit · Active` at y 406 and `Willow Bend Clover` at y 424 in view, plus the `Pedigree`, `Print or save PDF`, `Birth Certificate` and `Edit` actions in the first screen. `after-390-open-from-herd.png`.
-- **390, tap Sire inside a record:** scrolled the Clover record to y 704 and tapped `Willow Bend Firestorm (NZR-101)`. Firestorm opened at **scrollY 0** with `NZR-101 · Rabbit · Active` at y 406 and `Willow Bend Firestorm` at y 424 in view. `after-390-sire-landing.png`.
-- **1280, open from Herd list:** the 20-animal list opened the record at scrollY 0 (name at y 345, record line at y 325). From a window scrolled to y 500, tapping a visible row now also lands at **scrollY 0** with the name 345 px down and the record line 325 px down. `after-1280-open-from-herd.png`.
-- **1280, tap Sire inside a record:** from scrollY 8, Firestorm opened at **scrollY 0** with the name at y 345 in view. `after-1280-sire-landing.png`.
+- **390, open from Herd list:** scrolled the Herd list to the Clover row at scrollY 827 and tapped it. The record opened at **scrollY 0**, with `NZR-201 · Rabbit · Active` at y 406 and `Willow Bend Clover` at y 424 in view, plus the `Pedigree`, `Print or save PDF`, `Birth Certificate` and `Edit` actions in the first screen. `after-390-open-from-herd.webp`.
+- **390, tap Sire inside a record:** scrolled the Clover record to y 704 and tapped `Willow Bend Firestorm (NZR-101)`. Firestorm opened at **scrollY 0** with `NZR-101 · Rabbit · Active` at y 406 and `Willow Bend Firestorm` at y 424 in view. `after-390-sire-landing.webp`.
+- **1280, open from Herd list:** the 20-animal list opened the record at scrollY 0 (name at y 345, record line at y 325). From a window scrolled to y 500, tapping a visible row now also lands at **scrollY 0** with the name 345 px down and the record line 325 px down. `after-1280-open-from-herd.webp`.
+- **1280, tap Sire inside a record:** from scrollY 8, Firestorm opened at **scrollY 0** with the name at y 345 in view. `after-1280-sire-landing.webp`.
 - **Back to the herd:** the bottom-nav `Herd` button at 390 returned to `/herd/` at scrollY 0, no sideways scroll (page 390 / 390), and 0 console errors.
 
 ### Checked and clean at both sizes (no defect reported)
@@ -50,7 +50,7 @@ Local keeper build, headless Chromium, same 20-animal workspace.
 - **Way back to the herd:** the fixed bottom nav keeps `Herd` (active) at 390; the header nav keeps `Herd` at 1280; the `Back` button returns to the list. At the bottom of the 390 page the last line (`Memo Pad: …`) clears the bottom nav.
 - **Photo and pedigree actions:** `Pedigree` (y 694) opens `/pedigree/` with subject `Willow Bend Clover`; `+ Add Photos` (y 860) opens the file chooser; `Log weight or care` (y 1418) opens the date, weight, unit and note fields. All are reachable by scrolling.
 - **Empty sections give a next step:** `Parents and Offspring` with no parents says `No sire is recorded yet. One parent is missing — use Edit Details or Pedigree to add or link one.`; `Breeding` on a doe with none has `Start a breeding` and `No breeding recorded for … yet.`; `Weights & Care Journal (0 entries)` says `No care or weight entries yet. Use Log weight or care above to add the first entry.`; `Animal Photos (0)` offers `+ Add Photos` and the drop zone.
-- **Records with values:** Clover shows 5 dated weight checks with weights and 2 journal notes; Firestorm shows `Shows: 1 · Awards: BOB · 67% toward 3-leg GC` and the show result `1st · BOB · +1 leg`; Hazel shows the `Bred` pairing card with `Open breeding`; `Old Cedar` (Archived) shows the archived notice and `Move to Species` (`before-390-record-top.png` etc. are the clean top-of-page reference).
+- **Records with values:** Clover shows 5 dated weight checks with weights and 2 journal notes; Firestorm shows `Shows: 1 · Awards: BOB · 67% toward 3-leg GC` and the show result `1st · BOB · +1 leg`; Hazel shows the `Bred` pairing card with `Open breeding`; `Old Cedar` (Archived) shows the archived notice and `Move to Species` (`before-390-record-top.webp` etc. are the clean top-of-page reference).
 
 ### Not re-reported
 
@@ -82,8 +82,8 @@ On the fix landing tree:
 **Scope:** animal page only (`/herd/` with an animal open). No change to boot-locked files (`src/main.tsx`, `src/App.tsx`, `index.html`), prompts, deploy files, budgets or ceilings. One finding, one code landing through the Merge Train.
 
 **Reproduction of the before state (fresh Chromium context, published `a42fcbef`, 20-animal seed, 390 × 844 touch):**
-- Finding 1 from the Herd list: scroll the window until the `Willow Bend Clover` row is visible (`window.scrollY` 827), tap the row, wait for the record. Observed `window.scrollY` 461; `h2` `Willow Bend Clover` top −37, the record line `NZR-201 · Rabbit · Active` top −55 (visible false). Screenshot `before-390-open-from-herd.png`.
-- Finding 1 from a provider link: in the opened record scroll to the sire link (`window.scrollY` 461) and tap `Willow Bend Firestorm (NZR-101)`. Observed `window.scrollY` 476 and `h2` `Willow Bend Firestorm` top −52. Screenshot `before-390-sire-landing.png`.
+- Finding 1 from the Herd list: scroll the window until the `Willow Bend Clover` row is visible (`window.scrollY` 827), tap the row, wait for the record. Observed `window.scrollY` 461; `h2` `Willow Bend Clover` top −37, the record line `NZR-201 · Rabbit · Active` top −55 (visible false). Screenshot `before-390-open-from-herd.webp`.
+- Finding 1 from a provider link: in the opened record scroll to the sire link (`window.scrollY` 461) and tap `Willow Bend Firestorm (NZR-101)`. Observed `window.scrollY` 476 and `h2` `Willow Bend Firestorm` top −52. Screenshot `before-390-sire-landing.webp`.
 - At 1280 with the same 20-animal herd the list needs no window scroll, so the record opened at scrollY 0 with the name at 345 and record line at 325; a window scroll of 500 before a row tap kept a non-zero offset (clamped to 192 on the shorter record).
 
 **After state (local keeper build from the fix tree, base `/`, entry `assets/index-CZoxTjh6.js`, same seed and viewports):**

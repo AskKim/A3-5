@@ -51,14 +51,14 @@ All files are in `docs/agent/state/` with `-390` and `-1280` suffixes.
 
 | Screenshot | What it proves |
 | --- | --- |
-| `duplicate-row-conflict-01-one-file-review-390.png`, `-1280.png` | One file with two rows on `BC-1`: conflict card shows Breed `New Zealand` vs `Californian`, the merge button names 1 conflict choice. |
-| `duplicate-row-conflict-02-one-file-herd-390.png`, `-1280.png` | After choosing Incoming, Herd search `BC-1` shows `Doe · Californian · Active`. |
-| `duplicate-row-conflict-03-two-file-review-390.png`, `-1280.png` | Two files of one drop, `TF-1`: same conflict card and values. |
-| `duplicate-row-conflict-04-two-file-herd-390.png`, `-1280.png` | After choosing Incoming, Herd search `TF-1` shows `Doe · Californian · Active`. |
-| `duplicate-row-conflict-05-identical-review-390.png`, `-1280.png` | Identical rows: 1 animal, `1 duplicate row was dropped for ear tag SR-1.`, no conflict card. |
-| `duplicate-row-conflict-06-identical-herd-390.png`, `-1280.png` | Identical rows: one Herd row `Same Row · SR-1 · Doe · New Zealand · Active`. |
-| `duplicate-row-conflict-07-flag-review-390.png`, `-1280.png` | Flag-only difference: 1 animal, `1 duplicate row was dropped for ear tag FR-1.`, no conflict card. |
-| `duplicate-row-conflict-08-flag-herd-390.png`, `-1280.png` | Flag-only difference: one Herd row `Flag Row · FR-1 · Doe · New Zealand · Active`. |
+| `duplicate-row-conflict-01-one-file-review-390.webp`, `-1280.webp` | One file with two rows on `BC-1`: conflict card shows Breed `New Zealand` vs `Californian`, the merge button names 1 conflict choice. |
+| `duplicate-row-conflict-02-one-file-herd-390.webp`, `-1280.webp` | After choosing Incoming, Herd search `BC-1` shows `Doe · Californian · Active`. |
+| `duplicate-row-conflict-03-two-file-review-390.webp`, `-1280.webp` | Two files of one drop, `TF-1`: same conflict card and values. |
+| `duplicate-row-conflict-04-two-file-herd-390.webp`, `-1280.webp` | After choosing Incoming, Herd search `TF-1` shows `Doe · Californian · Active`. |
+| `duplicate-row-conflict-05-identical-review-390.webp`, `-1280.webp` | Identical rows: 1 animal, `1 duplicate row was dropped for ear tag SR-1.`, no conflict card. |
+| `duplicate-row-conflict-06-identical-herd-390.webp`, `-1280.webp` | Identical rows: one Herd row `Same Row · SR-1 · Doe · New Zealand · Active`. |
+| `duplicate-row-conflict-07-flag-review-390.webp`, `-1280.webp` | Flag-only difference: 1 animal, `1 duplicate row was dropped for ear tag FR-1.`, no conflict card. |
+| `duplicate-row-conflict-08-flag-herd-390.webp`, `-1280.webp` | Flag-only difference: one Herd row `Flag Row · FR-1 · Doe · New Zealand · Active`. |
 
 ### Scope notes
 

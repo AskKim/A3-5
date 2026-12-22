@@ -29,15 +29,15 @@ Method: keeper build (`npm run build`, base `/`), served from `dist/` on a local
 
 | Screen / control | Setting | Measured result | Screenshot |
 | --- | --- | --- | --- |
-| Add Rabbit, closed details | 100% [390] | 23 controls, 0 cut, 0 off page, 0 small, 0 unreachable; Name hint 227/298, ID hint 160/298, Sire selected 229/248, Dam 222/248 | `add-rabbit-100.png` |
-| Add Rabbit, closed details | 200% [195] | 23 controls, 0 cut; Name hint 96/135, ID 49/135, Variety 27/107, Weight 47/151, Sire selected 102/125, Dam 99/125 | `add-rabbit-200.png` |
-| Add Rabbit, closed details | 400% [98] | 23 controls, 0 cut; Name hint 46/78, ID 21/78, Variety 13/78, Weight 20/78, Herd Status selected 10/62, Sire selected 49/52, Dam 47/52; select text 3.2 px CSS, hints 3 px CSS | `add-rabbit-400.png`, `add-rabbit-400-fields.png`, `add-rabbit-400-parents.png` |
-| Add Rabbit, both More details open | 100% [390] | 33 controls, 0 cut, 0 off page, 0 small, 0 unreachable; Registration #/Breeder/Owner 290 × 44, Memo Pad 290 × 64, checkbox labels 145 × 44 or larger | `add-rabbit-100-details.png` |
-| Add Rabbit, both More details open | 200% [195] | 33 controls, 0 cut; Registration #/Breeder/Owner/Memo Pad 151 px wide, Include Archived label 145 × 44 | `add-rabbit-200-details.png` |
-| Add Rabbit, both More details open | 400% [98] | 33 controls, 0 cut; Registration #/Breeder/Owner 78 × 44, Memo Pad 78 × 49, Choose photos 88 × 63, Include Archived label 78 × 98 | `add-rabbit-400-details.png` |
-| Pedigree `Choose a rabbit` | 100% [390] | selected `Cinnamon Hollow Ember (NZR-104) — Doe` 322 px in 330 px content box, box 356 × 44, hit yes, helper 356 × 16 wraps full name, page width 390 | `pedigree-100.png` |
-| Pedigree `Choose a rabbit` | 200% [195] | selected 139 px in 151 px content box, box 177 × 44, 7 px text, hit yes, helper 177 × 32, page width 195 | `pedigree-200.png` |
-| Pedigree `Choose a rabbit` | 400% [98] | selected 59 px in 62 px content box, box 88 × 44, 2.8 px CSS text, hit yes, helper 88 × 64 shows full name, page width 98 | `pedigree-400.png` |
+| Add Rabbit, closed details | 100% [390] | 23 controls, 0 cut, 0 off page, 0 small, 0 unreachable; Name hint 227/298, ID hint 160/298, Sire selected 229/248, Dam 222/248 | `add-rabbit-100.webp` |
+| Add Rabbit, closed details | 200% [195] | 23 controls, 0 cut; Name hint 96/135, ID 49/135, Variety 27/107, Weight 47/151, Sire selected 102/125, Dam 99/125 | `add-rabbit-200.webp` |
+| Add Rabbit, closed details | 400% [98] | 23 controls, 0 cut; Name hint 46/78, ID 21/78, Variety 13/78, Weight 20/78, Herd Status selected 10/62, Sire selected 49/52, Dam 47/52; select text 3.2 px CSS, hints 3 px CSS | `add-rabbit-400.webp`, `add-rabbit-400-fields.webp`, `add-rabbit-400-parents.webp` |
+| Add Rabbit, both More details open | 100% [390] | 33 controls, 0 cut, 0 off page, 0 small, 0 unreachable; Registration #/Breeder/Owner 290 × 44, Memo Pad 290 × 64, checkbox labels 145 × 44 or larger | `add-rabbit-100-details.webp` |
+| Add Rabbit, both More details open | 200% [195] | 33 controls, 0 cut; Registration #/Breeder/Owner/Memo Pad 151 px wide, Include Archived label 145 × 44 | `add-rabbit-200-details.webp` |
+| Add Rabbit, both More details open | 400% [98] | 33 controls, 0 cut; Registration #/Breeder/Owner 78 × 44, Memo Pad 78 × 49, Choose photos 88 × 63, Include Archived label 78 × 98 | `add-rabbit-400-details.webp` |
+| Pedigree `Choose a rabbit` | 100% [390] | selected `Cinnamon Hollow Ember (NZR-104) — Doe` 322 px in 330 px content box, box 356 × 44, hit yes, helper 356 × 16 wraps full name, page width 390 | `pedigree-100.webp` |
+| Pedigree `Choose a rabbit` | 200% [195] | selected 139 px in 151 px content box, box 177 × 44, 7 px text, hit yes, helper 177 × 32, page width 195 | `pedigree-200.webp` |
+| Pedigree `Choose a rabbit` | 400% [98] | selected 59 px in 62 px content box, box 88 × 44, 2.8 px CSS text, hit yes, helper 88 × 64 shows full name, page width 98 | `pedigree-400.webp` |
 
 The dialog was also pressed closed by `Close modal` at every setting (dialogs open after press: 0). `document.documentElement.scrollWidth` equalled the viewport width at every setting on both screens (390, 195, 98).
 
@@ -66,7 +66,7 @@ The dialog was also pressed closed by `Close modal` at every setting (dialogs op
 | `src/components/pedigree/PedigreeControlsPanel.tsx` | Toolbar card gains layout class `ped-toolbar`. No handler, label, order or state change. |
 | `src/components/__tests__/animalEditor.render.test.tsx` | One red-first test `ZOOM-ADD-RABBIT-1`: dialog carries `aad-ov` and the CSS fits hints, selects and panel width at 390 px zoom. |
 | `src/components/__tests__/pedigreeExplorer.render.test.tsx` | One red-first test `ZOOM-PEDIGREE-SUBJECT-1`: the subject select sits in `.ped-toolbar` and the CSS widens the toolbar and select at 390 px zoom. |
-| `docs/agent/state/zoom-add-rabbit-pedigree-2026-12-21/*.png` | Eleven browser screenshots from keeper entry `assets/index-DROp3hcZ.js`. |
+| `docs/agent/state/zoom-add-rabbit-pedigree-2026-12-21/*.webp` | Eleven browser screenshots from keeper entry `assets/index-DROp3hcZ.js`. |
 
 **Keeper boot bytes (base `/`, keeper direction, `readBootClosure`, cap 1,242,112 B = 1213 KiB, unchanged).**
 

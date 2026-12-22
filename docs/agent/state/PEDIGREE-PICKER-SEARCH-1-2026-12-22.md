@@ -37,8 +37,8 @@ One per width, in `docs/agent/state/PEDIGREE-PICKER-SEARCH-1-2026-12-22/`:
 
 | File | Shows |
 | --- | --- |
-| `pedigree-picker-search-390.png` | 390 × 844 touch: search field with `SB-0205`, one matching option under `ACTIVE HERD`, summary chip `Stonebridge Rabbitry Alder Breezy (SB-0205)` and the 4-generation chart below. |
-| `pedigree-picker-search-1280.png` | 1280 × 900 desktop: search field with `SB-0205`, one matching option, summary chip and chart. |
+| `pedigree-picker-search-390.webp` | 390 × 844 touch: search field with `SB-0205`, one matching option under `ACTIVE HERD`, summary chip `Stonebridge Rabbitry Alder Breezy (SB-0205)` and the 4-generation chart below. |
+| `pedigree-picker-search-1280.webp` | 1280 × 900 desktop: search field with `SB-0205`, one matching option, summary chip and chart. |
 
 ## PART 2 — FOR AI / DEVELOPERS
 

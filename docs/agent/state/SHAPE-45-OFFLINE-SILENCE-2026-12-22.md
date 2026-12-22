@@ -185,7 +185,7 @@ Release entry: appended to `docs/agent/team/wire/chats.md` before landing; it na
 
 ### Screenshots
 
-All files are in `docs/agent/state/offline-silence-2026-12-22/`. Each numbered shot has a `-390.png` and a `-1280.png`.
+All files are in `docs/agent/state/offline-silence-2026-12-22/`. Each numbered shot has a `-390.webp` and a `-1280.webp`.
 
 | Shot | What it shows |
 | --- | --- |
@@ -210,14 +210,14 @@ All files are in `docs/agent/state/offline-silence-2026-12-22/`. Each numbered s
 
 Example images:
 
-![390 × 844: Connectivity Governor with the switch off and the full five-item note](./offline-silence-2026-12-22/01-390-switch-off-note.png)
+![390 × 844: Connectivity Governor with the switch off and the full five-item note](./offline-silence-2026-12-22/01-390-switch-off-note.webp)
 
-![1280 × 900: Connectivity Governor with the switch off and the full five-item note](./offline-silence-2026-12-22/01-1280-switch-off-note.png)
+![1280 × 900: Connectivity Governor with the switch off and the full five-item note](./offline-silence-2026-12-22/01-1280-switch-off-note.webp)
 
-![390 × 844: Manual Offline banner on Home](./offline-silence-2026-12-22/04-390-home.png)
+![390 × 844: Manual Offline banner on Home](./offline-silence-2026-12-22/04-390-home.webp)
 
-![1280 × 900: Manual Offline pill on Home](./offline-silence-2026-12-22/04-1280-home.png)
+![1280 × 900: Manual Offline pill on Home](./offline-silence-2026-12-22/04-1280-home.webp)
 
-![390 × 844: reload after newer build is published, still build A with offline banner](./offline-silence-2026-12-22/15-390-new-build-reload.png)
+![390 × 844: reload after newer build is published, still build A with offline banner](./offline-silence-2026-12-22/15-390-new-build-reload.webp)
 
-![1280 × 900: reload after newer build is published, still build A with offline pill](./offline-silence-2026-12-22/15-1280-new-build-reload.png)
+![1280 × 900: reload after newer build is published, still build A with offline pill](./offline-silence-2026-12-22/15-1280-new-build-reload.webp)

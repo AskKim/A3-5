@@ -91,71 +91,71 @@ The result card's `1 archived` is the Sold `Fire Drill Retired` counted as archi
 
 ### Screenshots — 390 × 844
 
-![390: seeded Herd with Fire Drill Buck, Doe and Kit active and 3 animals](./shape41-fire-drill-2026-12-22-01-seeded-herd-390.png)
+![390: seeded Herd with Fire Drill Buck, Doe and Kit active and 3 animals](./shape41-fire-drill-2026-12-22-01-seeded-herd-390.webp)
 
-![390: Offloaded animals modal with Fire Drill Retired (FD-004), 1 photo and 1 care log](./shape41-fire-drill-2026-12-22-02-offloaded-animal-modal-390.png)
+![390: Offloaded animals modal with Fire Drill Retired (FD-004), 1 photo and 1 care log](./shape41-fire-drill-2026-12-22-02-offloaded-animal-modal-390.webp)
 
-![390: Import/Export seeded counts with 4 animals, 1 breeding, 1 species, 3 tasks, 4 photos and 1 cold-store animal](./shape41-fire-drill-2026-12-22-03-seeded-counts-ie-390.png)
+![390: Import/Export seeded counts with 4 animals, 1 breeding, 1 species, 3 tasks, 4 photos and 1 cold-store animal](./shape41-fire-drill-2026-12-22-03-seeded-counts-ie-390.webp)
 
-![390: JSON backup saved confirmation naming 4 animals and 4 embedded photos](./shape41-fire-drill-2026-12-22-04-json-backup-saved-390.png)
+![390: JSON backup saved confirmation naming 4 animals and 4 embedded photos](./shape41-fire-drill-2026-12-22-04-json-backup-saved-390.webp)
 
-![390: ZIP backup saved confirmation naming 4 animals, 4 photo files and 223.8 KB](./shape41-fire-drill-2026-12-22-05-zip-backup-saved-390.png)
+![390: ZIP backup saved confirmation naming 4 animals, 4 photo files and 223.8 KB](./shape41-fire-drill-2026-12-22-05-zip-backup-saved-390.webp)
 
-![390: Settings wipe confirm panel with erase everything typed](./shape41-fire-drill-2026-12-22-06-wipe-confirm-390.png)
+![390: Settings wipe confirm panel with erase everything typed](./shape41-fire-drill-2026-12-22-06-wipe-confirm-390.webp)
 
-![390: Getting Started first-run screen after the wipe](./shape41-fire-drill-2026-12-22-07-after-wipe-first-run-390.png)
+![390: Getting Started first-run screen after the wipe](./shape41-fire-drill-2026-12-22-07-after-wipe-first-run-390.webp)
 
-![390: restore result card after ZIP restore — 4 animals (3 active, 1 archived) and 4 photos](./shape41-fire-drill-2026-12-22-08-restore-zip-warm-result-390.png)
+![390: restore result card after ZIP restore — 4 animals (3 active, 1 archived) and 4 photos](./shape41-fire-drill-2026-12-22-08-restore-zip-warm-result-390.webp)
 
-![390: Herd after ZIP restore — Active (3), Archived (1), Active hides 1 archived](./shape41-fire-drill-2026-12-22-09-after-restore-zip-warm-herd-390.png)
+![390: Herd after ZIP restore — Active (3), Archived (1), Active hides 1 archived](./shape41-fire-drill-2026-12-22-09-after-restore-zip-warm-herd-390.webp)
 
-![390: restore result card after JSON restore — 4 animals (3 active, 1 archived) and 4 photos](./shape41-fire-drill-2026-12-22-10-restore-json-warm-result-390.png)
+![390: restore result card after JSON restore — 4 animals (3 active, 1 archived) and 4 photos](./shape41-fire-drill-2026-12-22-10-restore-json-warm-result-390.webp)
 
-![390: Getting Started first-run screen after a cold start following the wipe, before ZIP restore](./shape41-fire-drill-2026-12-22-11-cold-start-after-wipe-zip-390.png)
+![390: Getting Started first-run screen after a cold start following the wipe, before ZIP restore](./shape41-fire-drill-2026-12-22-11-cold-start-after-wipe-zip-390.webp)
 
-![390: restore result card after the cold-start ZIP restore](./shape41-fire-drill-2026-12-22-12-restore-zip-cold-result-390.png)
+![390: restore result card after the cold-start ZIP restore](./shape41-fire-drill-2026-12-22-12-restore-zip-cold-result-390.webp)
 
-![390: Herd after the cold-start ZIP restore — Active (3), Archived (1)](./shape41-fire-drill-2026-12-22-13-after-restore-zip-cold-herd-390.png)
+![390: Herd after the cold-start ZIP restore — Active (3), Archived (1)](./shape41-fire-drill-2026-12-22-13-after-restore-zip-cold-herd-390.webp)
 
-![390: Getting Started first-run screen after a cold start following the wipe, before JSON restore](./shape41-fire-drill-2026-12-22-14-cold-start-after-wipe-json-390.png)
+![390: Getting Started first-run screen after a cold start following the wipe, before JSON restore](./shape41-fire-drill-2026-12-22-14-cold-start-after-wipe-json-390.webp)
 
-![390: restore result card after the cold-start JSON restore](./shape41-fire-drill-2026-12-22-15-restore-json-cold-result-390.png)
+![390: restore result card after the cold-start JSON restore](./shape41-fire-drill-2026-12-22-15-restore-json-cold-result-390.webp)
 
-![390: Herd after the cold-start JSON restore — Active (3), Archived (1)](./shape41-fire-drill-2026-12-22-16-after-restore-json-cold-herd-390.png)
+![390: Herd after the cold-start JSON restore — Active (3), Archived (1)](./shape41-fire-drill-2026-12-22-16-after-restore-json-cold-herd-390.webp)
 
 ### Screenshots — 1280 × 900
 
-![1280: seeded Herd with Fire Drill Buck, Doe and Kit active and 3 animals](./shape41-fire-drill-2026-12-22-01-seeded-herd-1280.png)
+![1280: seeded Herd with Fire Drill Buck, Doe and Kit active and 3 animals](./shape41-fire-drill-2026-12-22-01-seeded-herd-1280.webp)
 
-![1280: Offloaded animals modal with Fire Drill Retired (FD-004), 1 photo and 1 care log](./shape41-fire-drill-2026-12-22-02-offloaded-animal-modal-1280.png)
+![1280: Offloaded animals modal with Fire Drill Retired (FD-004), 1 photo and 1 care log](./shape41-fire-drill-2026-12-22-02-offloaded-animal-modal-1280.webp)
 
-![1280: Import/Export seeded counts with 4 animals, 1 breeding, 1 species, 3 tasks, 4 photos and 1 cold-store animal](./shape41-fire-drill-2026-12-22-03-seeded-counts-ie-1280.png)
+![1280: Import/Export seeded counts with 4 animals, 1 breeding, 1 species, 3 tasks, 4 photos and 1 cold-store animal](./shape41-fire-drill-2026-12-22-03-seeded-counts-ie-1280.webp)
 
-![1280: JSON backup saved confirmation naming 4 animals and 4 embedded photos](./shape41-fire-drill-2026-12-22-04-json-backup-saved-1280.png)
+![1280: JSON backup saved confirmation naming 4 animals and 4 embedded photos](./shape41-fire-drill-2026-12-22-04-json-backup-saved-1280.webp)
 
-![1280: ZIP backup saved confirmation naming 4 animals, 4 photo files and 112.7 KB](./shape41-fire-drill-2026-12-22-05-zip-backup-saved-1280.png)
+![1280: ZIP backup saved confirmation naming 4 animals, 4 photo files and 112.7 KB](./shape41-fire-drill-2026-12-22-05-zip-backup-saved-1280.webp)
 
-![1280: Settings wipe confirm panel with erase everything typed](./shape41-fire-drill-2026-12-22-06-wipe-confirm-1280.png)
+![1280: Settings wipe confirm panel with erase everything typed](./shape41-fire-drill-2026-12-22-06-wipe-confirm-1280.webp)
 
-![1280: Getting Started first-run screen after the wipe](./shape41-fire-drill-2026-12-22-07-after-wipe-first-run-1280.png)
+![1280: Getting Started first-run screen after the wipe](./shape41-fire-drill-2026-12-22-07-after-wipe-first-run-1280.webp)
 
-![1280: restore result card after ZIP restore — 4 animals (3 active, 1 archived) and 4 photos](./shape41-fire-drill-2026-12-22-08-restore-zip-warm-result-1280.png)
+![1280: restore result card after ZIP restore — 4 animals (3 active, 1 archived) and 4 photos](./shape41-fire-drill-2026-12-22-08-restore-zip-warm-result-1280.webp)
 
-![1280: Herd after ZIP restore — Active (3), Archived (1), Active hides 1 archived](./shape41-fire-drill-2026-12-22-09-after-restore-zip-warm-herd-1280.png)
+![1280: Herd after ZIP restore — Active (3), Archived (1), Active hides 1 archived](./shape41-fire-drill-2026-12-22-09-after-restore-zip-warm-herd-1280.webp)
 
-![1280: restore result card after JSON restore — 4 animals (3 active, 1 archived) and 4 photos](./shape41-fire-drill-2026-12-22-10-restore-json-warm-result-1280.png)
+![1280: restore result card after JSON restore — 4 animals (3 active, 1 archived) and 4 photos](./shape41-fire-drill-2026-12-22-10-restore-json-warm-result-1280.webp)
 
-![1280: Getting Started first-run screen after a cold start following the wipe, before ZIP restore](./shape41-fire-drill-2026-12-22-11-cold-start-after-wipe-zip-1280.png)
+![1280: Getting Started first-run screen after a cold start following the wipe, before ZIP restore](./shape41-fire-drill-2026-12-22-11-cold-start-after-wipe-zip-1280.webp)
 
-![1280: restore result card after the cold-start ZIP restore](./shape41-fire-drill-2026-12-22-12-restore-zip-cold-result-1280.png)
+![1280: restore result card after the cold-start ZIP restore](./shape41-fire-drill-2026-12-22-12-restore-zip-cold-result-1280.webp)
 
-![1280: Herd after the cold-start ZIP restore — Active (3), Archived (1)](./shape41-fire-drill-2026-12-22-13-after-restore-zip-cold-herd-1280.png)
+![1280: Herd after the cold-start ZIP restore — Active (3), Archived (1)](./shape41-fire-drill-2026-12-22-13-after-restore-zip-cold-herd-1280.webp)
 
-![1280: Getting Started first-run screen after a cold start following the wipe, before JSON restore](./shape41-fire-drill-2026-12-22-14-cold-start-after-wipe-json-1280.png)
+![1280: Getting Started first-run screen after a cold start following the wipe, before JSON restore](./shape41-fire-drill-2026-12-22-14-cold-start-after-wipe-json-1280.webp)
 
-![1280: restore result card after the cold-start JSON restore](./shape41-fire-drill-2026-12-22-15-restore-json-cold-result-1280.png)
+![1280: restore result card after the cold-start JSON restore](./shape41-fire-drill-2026-12-22-15-restore-json-cold-result-1280.webp)
 
-![1280: Herd after the cold-start JSON restore — Active (3), Archived (1)](./shape41-fire-drill-2026-12-22-16-after-restore-json-cold-herd-1280.png)
+![1280: Herd after the cold-start JSON restore — Active (3), Archived (1)](./shape41-fire-drill-2026-12-22-16-after-restore-json-cold-herd-1280.webp)
 
 **Next job:** make restore keep offloaded animals in the Offloaded animals store (or say on the restore card that they come back as Archived animals), so the offloaded count survives a backup and restore.
 

@@ -47,8 +47,8 @@ the banner showed `Unreachable or captive Wi-Fi — saving locally.` with `Try a
   above in one 390x844 viewport. `navigator.onLine` was `true` in both proofs.
 
 Screens:
-- `docs/agent/state/offline-save-not-sent-all-2026-12-21-bench-390.png` — Bench notice plus banner.
-- `docs/agent/state/offline-save-not-sent-all-2026-12-21-settings-390.png` — Settings notice plus banner.
+- `docs/agent/state/offline-save-not-sent-all-2026-12-21-bench-390.webp` — Bench notice plus banner.
+- `docs/agent/state/offline-save-not-sent-all-2026-12-21-settings-390.webp` — Settings notice plus banner.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

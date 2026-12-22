@@ -67,18 +67,18 @@ Damaged copies (byte-level edits, nothing else changed):
 
 | Width | File | Shown | Written | Counts / hash kept? | Screenshot |
 | --- | --- | --- | --- | --- | --- |
-| 1280 | `corrupt-onebyte.json` | alert `"corrupt-onebyte.json" is only half a backup…` (no preview) | nothing | 0 animals → 0; `5 Backup Copies` → `5`; CSV `3c44f684…` → same | `merge-empty-1280-corrupt-onebyte.json-refusal.png` |
-| 390 | `corrupt-onebyte.json` | same sentence | nothing | same | `merge-empty-390-corrupt-onebyte.json-refusal.png` |
-| 1280 | `corrupt-tail.json` | alert `"corrupt-tail.json" is only half a backup…` | nothing | same | `merge-empty-1280-corrupt-tail.json-refusal.png` |
-| 390 | `corrupt-tail.json` | same sentence | nothing | same | `merge-empty-390-corrupt-tail.json-refusal.png` |
-| 1280 | `corrupt-onebyte.zip` | alert `"corrupt-onebyte.zip" could not be opened as a backup archive…` | nothing | same | `merge-empty-1280-corrupt-onebyte.zip-refusal.png` |
-| 390 | `corrupt-onebyte.zip` | same sentence | nothing | same | `merge-empty-390-corrupt-onebyte.zip-refusal.png` |
-| 1280 | `corrupt-tail.zip` | alert `"corrupt-tail.zip" could not be opened as a backup archive…` | nothing | same | `merge-empty-1280-corrupt-tail.zip-refusal.png` |
-| 390 | `corrupt-tail.zip` | same sentence | nothing | same | `merge-empty-390-corrupt-tail.zip-refusal.png` |
-| 1280 | `corrupt-string.json` | preview `Backup check: corrupt-string.json` (293 animals, no warning), then `Confirm & Merge Into App Data` → `UUID/Timestamp sync complete: +293 added, 0 updated, 1 photos merged.` | 293 animals + 1 photo added; herd row `Copper Creek Ruby Ros NZR-301 …` | 0 → 293 animals; CSV `3c44f684…` (473 B) → `afbb323c…` (106473 B) | `merge-empty-1280-corrupt-string-preview.png`, `merge-empty-1280-corrupt-string-after.png` |
-| 390 | `corrupt-string.json` | same as 1280 | same | same | `merge-empty-390-corrupt-string-preview.png`, `merge-empty-390-corrupt-string-after.png` |
-| 1280 | `corrupt-string.json` (sample workspace, 293 animals present) | preview shown; `UUID/Timestamp sync complete: +0 added, 0 updated, 293 kept the copy already here, 0 photos merged.` | no animal change; row stays `Copper Creek Ruby Rose` | 293 → 293; CSV `82f4c163…` (106474 B) → same | `merge-sample-1280-corrupt-string-preview.png`, `merge-sample-1280-corrupt-string-after.png` |
-| 390 | same | same | same | same | `merge-sample-390-corrupt-string-preview.png`, `merge-sample-390-corrupt-string-after.png` |
+| 1280 | `corrupt-onebyte.json` | alert `"corrupt-onebyte.json" is only half a backup…` (no preview) | nothing | 0 animals → 0; `5 Backup Copies` → `5`; CSV `3c44f684…` → same | `merge-empty-1280-corrupt-onebyte.json-refusal.webp` |
+| 390 | `corrupt-onebyte.json` | same sentence | nothing | same | `merge-empty-390-corrupt-onebyte.json-refusal.webp` |
+| 1280 | `corrupt-tail.json` | alert `"corrupt-tail.json" is only half a backup…` | nothing | same | `merge-empty-1280-corrupt-tail.json-refusal.webp` |
+| 390 | `corrupt-tail.json` | same sentence | nothing | same | `merge-empty-390-corrupt-tail.json-refusal.webp` |
+| 1280 | `corrupt-onebyte.zip` | alert `"corrupt-onebyte.zip" could not be opened as a backup archive…` | nothing | same | `merge-empty-1280-corrupt-onebyte.zip-refusal.webp` |
+| 390 | `corrupt-onebyte.zip` | same sentence | nothing | same | `merge-empty-390-corrupt-onebyte.zip-refusal.webp` |
+| 1280 | `corrupt-tail.zip` | alert `"corrupt-tail.zip" could not be opened as a backup archive…` | nothing | same | `merge-empty-1280-corrupt-tail.zip-refusal.webp` |
+| 390 | `corrupt-tail.zip` | same sentence | nothing | same | `merge-empty-390-corrupt-tail.zip-refusal.webp` |
+| 1280 | `corrupt-string.json` | preview `Backup check: corrupt-string.json` (293 animals, no warning), then `Confirm & Merge Into App Data` → `UUID/Timestamp sync complete: +293 added, 0 updated, 1 photos merged.` | 293 animals + 1 photo added; herd row `Copper Creek Ruby Ros NZR-301 …` | 0 → 293 animals; CSV `3c44f684…` (473 B) → `afbb323c…` (106473 B) | `merge-empty-1280-corrupt-string-preview.webp`, `merge-empty-1280-corrupt-string-after.webp` |
+| 390 | `corrupt-string.json` | same as 1280 | same | same | `merge-empty-390-corrupt-string-preview.webp`, `merge-empty-390-corrupt-string-after.webp` |
+| 1280 | `corrupt-string.json` (sample workspace, 293 animals present) | preview shown; `UUID/Timestamp sync complete: +0 added, 0 updated, 293 kept the copy already here, 0 photos merged.` | no animal change; row stays `Copper Creek Ruby Rose` | 293 → 293; CSV `82f4c163…` (106474 B) → same | `merge-sample-1280-corrupt-string-preview.webp`, `merge-sample-1280-corrupt-string-after.webp` |
+| 390 | same | same | same | same | `merge-sample-390-corrupt-string-preview.webp`, `merge-sample-390-corrupt-string-after.webp` |
 
 No console error and no page error was recorded on any merge run.
 
@@ -88,27 +88,27 @@ Setup per run: onboard → `Add Rabbit` → `Remove 327 sample records, then add
 
 | Width | File | Shown | Written | Counts / hash kept? | Screenshot |
 | --- | --- | --- | --- | --- | --- |
-| 1280 | `corrupt-onebyte.json` | dialog stays; alert `"corrupt-onebyte.json" is only half a backup…`; page also raises `Could not import JSON backup. Nothing was saved; try again.` / `Not saved. Open the warning` | nothing | no stored SQLite before/after; sentinel identical (same `lastSeenIso`); 0 records | `recovery-1280-corrupt-onebyte.json-refusal.png` |
-| 390 | `corrupt-onebyte.json` | same | nothing | same | `recovery-390-corrupt-onebyte.json-refusal.png` |
-| 1280 | `corrupt-tail.json` | dialog stays; alert `"corrupt-tail.json" is only half a backup…` (+ same two page alerts) | nothing | same | `recovery-1280-corrupt-tail.json-refusal.png` |
-| 390 | `corrupt-tail.json` | same | nothing | same | `recovery-390-corrupt-tail.json-refusal.png` |
-| 1280 | `corrupt-onebyte.zip` | dialog stays; alert `"corrupt-onebyte.zip" could not be opened as a backup archive…` | nothing | same | `recovery-1280-corrupt-onebyte.zip-refusal.png` |
-| 390 | `corrupt-onebyte.zip` | same | nothing | same | `recovery-390-corrupt-onebyte.zip-refusal.png` |
-| 1280 | `corrupt-tail.zip` | dialog stays; alert `"corrupt-tail.zip" could not be opened as a backup archive…` | nothing | same | `recovery-1280-corrupt-tail.zip-refusal.png` |
-| 390 | `corrupt-tail.zip` | same | nothing | same | `recovery-390-corrupt-tail.zip-refusal.png` |
-| 1280 | `corrupt-string.json` | dialog closes; status `Restored 293 animals (11 active, 282 archived) & 1 photo from JSON backup.`; herd row `Copper Creek Ruby Ros NZR-301 …`; profile heading `Copper Creek Ruby Ros` | 293 animals + 1 photo restored; sentinel → `animalCount: 293, nonTestingCount: 0`; CSV `afbb323c…` (106473 B) | 0 → 293 animals; same altered hash as merge door | `recovery-1280-corrupt-string-after.png`, `recovery-1280-corrupt-string-profile.png` |
-| 390 | `corrupt-string.json` | same | same | same | `recovery-390-corrupt-string-after.png`, `recovery-390-corrupt-string-profile.png` |
+| 1280 | `corrupt-onebyte.json` | dialog stays; alert `"corrupt-onebyte.json" is only half a backup…`; page also raises `Could not import JSON backup. Nothing was saved; try again.` / `Not saved. Open the warning` | nothing | no stored SQLite before/after; sentinel identical (same `lastSeenIso`); 0 records | `recovery-1280-corrupt-onebyte.json-refusal.webp` |
+| 390 | `corrupt-onebyte.json` | same | nothing | same | `recovery-390-corrupt-onebyte.json-refusal.webp` |
+| 1280 | `corrupt-tail.json` | dialog stays; alert `"corrupt-tail.json" is only half a backup…` (+ same two page alerts) | nothing | same | `recovery-1280-corrupt-tail.json-refusal.webp` |
+| 390 | `corrupt-tail.json` | same | nothing | same | `recovery-390-corrupt-tail.json-refusal.webp` |
+| 1280 | `corrupt-onebyte.zip` | dialog stays; alert `"corrupt-onebyte.zip" could not be opened as a backup archive…` | nothing | same | `recovery-1280-corrupt-onebyte.zip-refusal.webp` |
+| 390 | `corrupt-onebyte.zip` | same | nothing | same | `recovery-390-corrupt-onebyte.zip-refusal.webp` |
+| 1280 | `corrupt-tail.zip` | dialog stays; alert `"corrupt-tail.zip" could not be opened as a backup archive…` | nothing | same | `recovery-1280-corrupt-tail.zip-refusal.webp` |
+| 390 | `corrupt-tail.zip` | same | nothing | same | `recovery-390-corrupt-tail.zip-refusal.webp` |
+| 1280 | `corrupt-string.json` | dialog closes; status `Restored 293 animals (11 active, 282 archived) & 1 photo from JSON backup.`; herd row `Copper Creek Ruby Ros NZR-301 …`; profile heading `Copper Creek Ruby Ros` | 293 animals + 1 photo restored; sentinel → `animalCount: 293, nonTestingCount: 0`; CSV `afbb323c…` (106473 B) | 0 → 293 animals; same altered hash as merge door | `recovery-1280-corrupt-string-after.webp`, `recovery-1280-corrupt-string-profile.webp` |
+| 390 | `corrupt-string.json` | same | same | same | `recovery-390-corrupt-string-after.webp`, `recovery-390-corrupt-string-profile.webp` |
 
-Base modal screenshots: `recovery-1280-base-modal.png`, `recovery-390-base-modal.png`. No console error and no page error was recorded on any recovery run.
+Base modal screenshots: `recovery-1280-base-modal.webp`, `recovery-390-base-modal.webp`. No console error and no page error was recorded on any recovery run.
 
 ### Screenshot files
 
 All 30 PNG files are in `docs/agent/state/corrupt-backup-other-doors-2026-12-22/` beside this page. Examples:
 
-![Merge refusal, corrupt-onebyte.json, 1280](./corrupt-backup-other-doors-2026-12-22/merge-empty-1280-corrupt-onebyte.json-refusal.png)
-![Merge preview, corrupt-string.json, 1280](./corrupt-backup-other-doors-2026-12-22/merge-empty-1280-corrupt-string-preview.png)
-![Recovery refusal, corrupt-onebyte.json, 390](./corrupt-backup-other-doors-2026-12-22/recovery-390-corrupt-onebyte.json-refusal.png)
-![Recovery accepted, corrupt-string.json, profile showing the altered name, 1280](./corrupt-backup-other-doors-2026-12-22/recovery-1280-corrupt-string-profile.png)
+![Merge refusal, corrupt-onebyte.json, 1280](./corrupt-backup-other-doors-2026-12-22/merge-empty-1280-corrupt-onebyte.json-refusal.webp)
+![Merge preview, corrupt-string.json, 1280](./corrupt-backup-other-doors-2026-12-22/merge-empty-1280-corrupt-string-preview.webp)
+![Recovery refusal, corrupt-onebyte.json, 390](./corrupt-backup-other-doors-2026-12-22/recovery-390-corrupt-onebyte.json-refusal.webp)
+![Recovery accepted, corrupt-string.json, profile showing the altered name, 1280](./corrupt-backup-other-doors-2026-12-22/recovery-1280-corrupt-string-profile.webp)
 
 ### Checks (work order done_when)
 

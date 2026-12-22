@@ -31,7 +31,7 @@ First-row time with 80 animals loaded: **0.18–0.32 s** from `domcontentloaded`
 
 ### Findings (not fixed)
 
-1. **Low — awkward, not broken — Herd list is a nested scroll box that sits mostly below the fold at 390.** The list region is `max-h-[72vh]` (608 px) and starts at y=694 while the page is at top; the bottom bar starts at 788, so only about 94 px of the list is clear of the bar until the keeper scrolls the page 578 px down. A wheel/touch drag over the visible row strip scrolls the inner list (`scrollTop` moved to 960) while the page stays at `scrollY 0`, so rows move under the bottom bar and the fold before the page moves. After the page is scrolled down, the last row and the card footer are fully reachable. A single scrolling list or a top-of-page cue would remove the double scroll; I did not redesign it. See `01-herd-top.png` and `02-herd-bottom.png`.
+1. **Low — awkward, not broken — Herd list is a nested scroll box that sits mostly below the fold at 390.** The list region is `max-h-[72vh]` (608 px) and starts at y=694 while the page is at top; the bottom bar starts at 788, so only about 94 px of the list is clear of the bar until the keeper scrolls the page 578 px down. A wheel/touch drag over the visible row strip scrolls the inner list (`scrollTop` moved to 960) while the page stays at `scrollY 0`, so rows move under the bottom bar and the fold before the page moves. After the page is scrolled down, the last row and the card footer are fully reachable. A single scrolling list or a top-of-page cue would remove the double scroll; I did not redesign it. See `01-herd-top.webp` and `02-herd-bottom.webp`.
 2. **Note, not a defect — virtual window count.** Herd shows `Active (43)` but only 14 row buttons exist in the DOM at the top and 18 near the bottom. All 43 are reachable by scrolling; the count is the total, not the rendered DOM. Footer wording is already plain (`43 records · scroll for more`).
 3. **Note — tight but pass.** The Tasks last row ends at 779 px against the bar at 788 px (9 px clear); it is reachable and tappable. The care journal `Show All` button reads muted gray but is enabled and works.
 
@@ -52,14 +52,14 @@ First-row time with 80 animals loaded: **0.18–0.32 s** from `domcontentloaded`
 
 | File | What it shows |
 | --- | --- |
-| [01-herd-top.png](./keeper-scale-lists-2026-12-21/01-herd-top.png) | Herd at page top: toolbar, `Active (43)`, first row at the bottom bar. |
-| [02-herd-bottom.png](./keeper-scale-lists-2026-12-21/02-herd-bottom.png) | Herd at list end: row 43, `43 records` footer, `Back to Top`, clear of the bar. |
-| [03-archived-bottom.png](./keeper-scale-lists-2026-12-21/03-archived-bottom.png) | Archived `7 records`, row 50 visible above the bar. |
-| [04-bench-bottom.png](./keeper-scale-lists-2026-12-21/04-bench-bottom.png) | Bench queue row 40 visible above the bar. |
-| [05-tasks-top.png](./keeper-scale-lists-2026-12-21/05-tasks-top.png) | Tasks header `40 open · 5 done` and first rows. |
-| [06-tasks-bottom.png](./keeper-scale-lists-2026-12-21/06-tasks-bottom.png) | Tasks last row (task 45) above the bar. |
-| [07-care-journal-start.png](./keeper-scale-lists-2026-12-21/07-care-journal-start.png) | Care journal start on `Willow Bend Rabbit 01`. |
-| [08-care-showing-30.png](./keeper-scale-lists-2026-12-21/08-care-showing-30.png) | `Showing 30 of 35 care logs` with `Show Next 30` / `Show All` above the bar. |
-| [09-care-all-35.png](./keeper-scale-lists-2026-12-21/09-care-all-35.png) | After `Show All`: entry 35 visible above the bar. |
-| [10-dashboard-top.png](./keeper-scale-lists-2026-12-21/10-dashboard-top.png) | Species dashboard tiles and task block with counts. |
-| [11-dashboard-bottom.png](./keeper-scale-lists-2026-12-21/11-dashboard-bottom.png) | Dashboard bottom: task list end and settings block reachable. |
+| [01-herd-top.webp](./keeper-scale-lists-2026-12-21/01-herd-top.webp) | Herd at page top: toolbar, `Active (43)`, first row at the bottom bar. |
+| [02-herd-bottom.webp](./keeper-scale-lists-2026-12-21/02-herd-bottom.webp) | Herd at list end: row 43, `43 records` footer, `Back to Top`, clear of the bar. |
+| [03-archived-bottom.webp](./keeper-scale-lists-2026-12-21/03-archived-bottom.webp) | Archived `7 records`, row 50 visible above the bar. |
+| [04-bench-bottom.webp](./keeper-scale-lists-2026-12-21/04-bench-bottom.webp) | Bench queue row 40 visible above the bar. |
+| [05-tasks-top.webp](./keeper-scale-lists-2026-12-21/05-tasks-top.webp) | Tasks header `40 open · 5 done` and first rows. |
+| [06-tasks-bottom.webp](./keeper-scale-lists-2026-12-21/06-tasks-bottom.webp) | Tasks last row (task 45) above the bar. |
+| [07-care-journal-start.webp](./keeper-scale-lists-2026-12-21/07-care-journal-start.webp) | Care journal start on `Willow Bend Rabbit 01`. |
+| [08-care-showing-30.webp](./keeper-scale-lists-2026-12-21/08-care-showing-30.webp) | `Showing 30 of 35 care logs` with `Show Next 30` / `Show All` above the bar. |
+| [09-care-all-35.webp](./keeper-scale-lists-2026-12-21/09-care-all-35.webp) | After `Show All`: entry 35 visible above the bar. |
+| [10-dashboard-top.webp](./keeper-scale-lists-2026-12-21/10-dashboard-top.webp) | Species dashboard tiles and task block with counts. |
+| [11-dashboard-bottom.webp](./keeper-scale-lists-2026-12-21/11-dashboard-bottom.webp) | Dashboard bottom: task list end and settings block reachable. |

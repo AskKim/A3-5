@@ -44,25 +44,25 @@ No. After all four files, a scan of IndexedDB (4 databases), OPFS (`db/pedigree_
 
 | File | Width | Shows |
 | --- | --- | --- |
-| `00-animal-before-390.png` / `00-animal-before-1280.png` | 390 × 844 / 1280 × 900 | Record with `Animal Photos (1)`, `Stored footprint: 2.2 KB`, good photo |
-| `01-text-jpg-390.png` / `01-text-jpg-1280.png` | 390 × 844 / 1280 × 900 | `notes.jpg` words; count still 1, good photo still there |
-| `02-pdf-jpg-390.png` / `02-pdf-jpg-1280.png` | 390 × 844 / 1280 × 900 | `report.jpg` words; count still 1, good photo still there |
-| `03-huge-png-390.png` / `03-huge-png-1280.png` | 390 × 844 / 1280 × 900 | `huge-51mb.png` words; count still 1, good photo still there |
-| `04-no-ext-390.png` / `04-no-ext-1280.png` | 390 × 844 / 1280 × 900 | `photo-no-extension` words; count still 1, good photo still there |
-| `05-animal-after-390.png` / `05-animal-after-1280.png` | 390 × 844 / 1280 × 900 | Record reopened after all four files; `Animal Photos (1)`, good photo |
-| `06-hub-390.png` / `06-hub-1280.png` | 390 × 844 / 1280 × 900 | Hub after all four files; `Stored Photos 1 photo · 2.2 KB` |
+| `00-animal-before-390.webp` / `00-animal-before-1280.webp` | 390 × 844 / 1280 × 900 | Record with `Animal Photos (1)`, `Stored footprint: 2.2 KB`, good photo |
+| `01-text-jpg-390.webp` / `01-text-jpg-1280.webp` | 390 × 844 / 1280 × 900 | `notes.jpg` words; count still 1, good photo still there |
+| `02-pdf-jpg-390.webp` / `02-pdf-jpg-1280.webp` | 390 × 844 / 1280 × 900 | `report.jpg` words; count still 1, good photo still there |
+| `03-huge-png-390.webp` / `03-huge-png-1280.webp` | 390 × 844 / 1280 × 900 | `huge-51mb.png` words; count still 1, good photo still there |
+| `04-no-ext-390.webp` / `04-no-ext-1280.webp` | 390 × 844 / 1280 × 900 | `photo-no-extension` words; count still 1, good photo still there |
+| `05-animal-after-390.webp` / `05-animal-after-1280.webp` | 390 × 844 / 1280 × 900 | Record reopened after all four files; `Animal Photos (1)`, good photo |
+| `06-hub-390.webp` / `06-hub-1280.webp` | 390 × 844 / 1280 × 900 | Hub after all four files; `Stored Photos 1 photo · 2.2 KB` |
 
 Key frames, embedded:
 
-![390 × 844: notes.jpg refused, count still 1 and good photo shown](bad-photo-shape40-2026-12-22/01-text-jpg-390.png)
+![390 × 844: notes.jpg refused, count still 1 and good photo shown](bad-photo-shape40-2026-12-22/01-text-jpg-390.webp)
 
-![390 × 844: huge-51mb.png refused, count still 1 and good photo shown](bad-photo-shape40-2026-12-22/03-huge-png-390.png)
+![390 × 844: huge-51mb.png refused, count still 1 and good photo shown](bad-photo-shape40-2026-12-22/03-huge-png-390.webp)
 
-![1280 × 900: photo-no-extension refused, count still 1 and good photo shown](bad-photo-shape40-2026-12-22/04-no-ext-1280.png)
+![1280 × 900: photo-no-extension refused, count still 1 and good photo shown](bad-photo-shape40-2026-12-22/04-no-ext-1280.webp)
 
-![390 × 844: record reopened after all four files](bad-photo-shape40-2026-12-22/05-animal-after-390.png)
+![390 × 844: record reopened after all four files](bad-photo-shape40-2026-12-22/05-animal-after-390.webp)
 
-![1280 × 900: hub after all four files shows 1 photo · 2.2 KB](bad-photo-shape40-2026-12-22/06-hub-1280.png)
+![1280 × 900: hub after all four files shows 1 photo · 2.2 KB](bad-photo-shape40-2026-12-22/06-hub-1280.webp)
 
 ### Next job this walk revealed
 

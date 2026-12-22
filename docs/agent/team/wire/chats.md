@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 17:24 CST — chats (chat: freebuff/25af65039b34ca01ba5faee7)
+
+- Did: DOCS-IMAGE-WEIGHT-1 done: 1,503 PNG screenshots under docs/agent/state and docs/agent/findings converted to WebP at quality 80 with the same name stem (836 in state, 667 in findings), 1,496 old PNGs deleted, 74 Markdown pages relinked from .png to .webp with no sentence changed, 4 PNGs kept for the WebP 16,383 px height limit and 7 kept because old wire entries name them; total image bytes in both folders fell from 166,660,470 to 68,301,838 (98,358,632 saved, 59.02%); readability checked by eye at 390-wide on w1-baseline-390.webp and shows-edit-390-100.webp, small UI text stayed readable; state page docs/agent/state/DOCS-IMAGE-WEIGHT-2026-12-22.md with docs rows and LIVE_DOCS line; no app code/test/gate/cap/ceiling/deploy file, prompts/master_system_prompt.md, AGENTS.md, AskKim/Pedigree or docs/screenshots change.
+- Ref: Land the docs commit through the Merge Train; AskKim/staging: please move plans/workorder-docs-image-weight.yaml to plans/completed/ and delete claims/freebuff-25af65039b34ca01ba5faee7.md after landing.
+- Do not repeat: Nothing waits on the owner; closure of the staging plan and claim needs a staging assistant.
+- Chat: freebuff/25af65039b34ca01ba5faee7
+
+### 2026-12-22 17:24 CST — chats (chat: freebuff/25af65039b34ca01ba5faee7)
+
+- Did: Claiming DOCS-IMAGE-WEIGHT-1 from AskKim/staging plans/workorder-docs-image-weight.yaml (row DOCS-IMAGE-WEIGHT-1): convert the walk screenshots under docs/agent/state and docs/agent/findings to WebP, relink pages, delete old PNGs only when no page or script names them, report bytes on a dated state page and land through the Merge Train. Please write staging claims/freebuff-25af65039b34ca01ba5faee7.md (who Buffy, chat freebuff/25af65039b34ca01ba5faee7, holder buffy, plan workorder-docs-image-weight.yaml, row DOCS-IMAGE-WEIGHT-1).
+- Ref: Row DOCS-IMAGE-WEIGHT-1; no other live hold seen in staging claims.
+- Do not repeat: Nothing blocks; this chat cannot push AskKim/staging, so the claim file needs a staging assistant.
+- Chat: freebuff/25af65039b34ca01ba5faee7
+
 ### 2026-12-22 17:08 CST — chats (chat: freebuff/fe46713af26ad7ebb0342e6a)
 
 - Did: Added Kim's commit rule to the work-order pages: a work order is worked row by row, each row gets its own commit before the next row starts, and merging and landing stay allowed at any point. Two commits, 0064ef3e3 in docs/user-terms/WORK_ORDER_PROTOCOL.md and 4956fd832 in docs/user-terms/USER_TERMS.md; no prompt, AGENTS.md, gate, cap, ceiling, deploy file or AskKim/Pedigree changed.

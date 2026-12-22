@@ -38,24 +38,24 @@ Before every attempt and after every attempt, at both widths:
 
 ### Screenshots
 
-All files are in `docs/agent/state/SHAPE-37-CORRUPT-BACKUP-2026-12-22/`; each broken file has a `-390.png` and a `-1280.png`.
+All files are in `docs/agent/state/SHAPE-37-CORRUPT-BACKUP-2026-12-22/`; each broken file has a `-390.webp` and a `-1280.webp`.
 
 | File(s) | Shows |
 | --- | --- |
-| `baseline-header-390.png`, `baseline-header-1280.png` | Used workspace before the attempts: `All Records 293 animals · 3 breedings`, `1 species · 8 tasks`, `Stored Photos 1 photo · 313 B`. |
-| `backups-saved-390.png` | Real Complete Backup (.ZIP) saved confirmation from the seeded herd. |
-| `zip-mid-byte-390.png`, `zip-mid-byte-1280.png` | Refusal for `broken-zip-mid-byte.zip`. |
-| `zip-tail-390.png`, `zip-tail-1280.png` | Refusal for `broken-zip-tail.zip`. |
-| `json-mid-byte-390.png`, `json-mid-byte-1280.png` | Refusal for `broken-json-mid-byte.json`. |
-| `json-tail-390.png`, `json-tail-1280.png` | Refusal for `broken-json-tail.json`. |
+| `baseline-header-390.webp`, `baseline-header-1280.webp` | Used workspace before the attempts: `All Records 293 animals · 3 breedings`, `1 species · 8 tasks`, `Stored Photos 1 photo · 313 B`. |
+| `backups-saved-390.webp` | Real Complete Backup (.ZIP) saved confirmation from the seeded herd. |
+| `zip-mid-byte-390.webp`, `zip-mid-byte-1280.webp` | Refusal for `broken-zip-mid-byte.zip`. |
+| `zip-tail-390.webp`, `zip-tail-1280.webp` | Refusal for `broken-zip-tail.zip`. |
+| `json-mid-byte-390.webp`, `json-mid-byte-1280.webp` | Refusal for `broken-json-mid-byte.json`. |
+| `json-tail-390.webp`, `json-tail-1280.webp` | Refusal for `broken-json-tail.json`. |
 
-![390 × 844: refused ZIP with one middle byte cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/zip-mid-byte-390.png)
+![390 × 844: refused ZIP with one middle byte cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/zip-mid-byte-390.webp)
 
-![1280 × 900: refused ZIP with the tail cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/zip-tail-1280.png)
+![1280 × 900: refused ZIP with the tail cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/zip-tail-1280.webp)
 
-![390 × 844: refused JSON with one middle byte cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/json-mid-byte-390.png)
+![390 × 844: refused JSON with one middle byte cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/json-mid-byte-390.webp)
 
-![1280 × 900: refused JSON with the tail cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/json-tail-1280.png)
+![1280 × 900: refused JSON with the tail cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/json-tail-1280.webp)
 
 ### Plain words for the owner
 
