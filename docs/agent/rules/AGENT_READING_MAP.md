@@ -11,11 +11,12 @@ generated logs to query instead of opening. It also says what you can safely ski
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-18
+**Last-Edited:** 2026-12-22
 
-The cheap route through this repository. Every file an assistant is *required* to read is listed in
-§1 with its measured cost, so "I did not read everything" stops being a reasonable shortcut. Nothing
-here replaces the rules it points at — it says which rule lives where, and what you may skip.
+The cheap route through this repository. Every file in this tree that an assistant is *required* to
+read is listed in §1 with its measured cost, and the two required pages outside this tree are named
+as unmeasured, so "I did not read everything" stops being a reasonable shortcut. Nothing here
+replaces the rules it points at — it says which rule lives where, and what you may skip.
 
 ## Reply shape — read the brief's first line
 
@@ -23,17 +24,17 @@ The full rule is [`ASSISTANT_ROUND.md`](./ASSISTANT_ROUND.md); if the two pages 
 
 - `AR:` brief → `ALIGNED` on line 1, the work order name, `complete`; the rest of the owner block is dropped.
 - `WO:` brief → the content report the brief asks for; the owner block is dropped.
-- any other brief → the full owner block (`ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`, `NOW:`, `Need from you:`).
-- **Self-check:** if the reply would drop `ALIGNED` from an `AR:` brief, or start with a closing block on a brief without a trigger, it is wrong.
+- any other brief → the full owner block (`ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`, `NOW:`, `Need from you:`), except a read-only Q&A round that codes nothing and saves nothing, which answers directly and drops the whole block.
+- **Self-check:** if the reply would drop `ALIGNED` from an `AR:` brief, or start with a closing block on a brief without a trigger that is not a read-only Q&A round, it is wrong.
 - **Vary briefs:** vary the shape of work each brief asks for — never every brief a findings page — or chats stop reading them. Full rule: [`ASSISTANT_ROUND.md` § *Vary what briefs ask for*](./ASSISTANT_ROUND.md#vary-what-briefs-ask-for).
 
 ## 1. Read these three, in this order
 
 1. `AGENTS.md` — canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex, Freebuff and Antigravity.
 2. `prompts/master_system_prompt.md` — binding on every platform: output protocol, execution and token rules, coding invariants.
-3. `GEMINI.md` — the Gemini delta: a pointer to `WORK_ORDER_PROTOCOL.md` plus the Gemini-only notes. A Freebuff session adds `FREEBUFF.md`, which `AGENTS.md` §1 points to.
+3. `GEMINI.md` — the Gemini delta: a pointer to `WORK_ORDER_PROTOCOL.md` plus the Gemini-only notes. A Freebuff session adds `FREEBUFF.md` (8,857 B), which `AGENTS.md` §1 points to.
 
-Also required are the two guidance pages in `AskKim/buffy`: `agent/work-chat-guidance.md` for how the team briefs and manages the A3-5 work chats, and `agent/chat-with-buffy-guidance.md` for how Bea, Bo and Casey talk with Kim in the Buffy chat.
+Also required are the two guidance pages in `AskKim/buffy`: `agent/work-chat-guidance.md` for how the team briefs and manages the A3-5 work chats, and `agent/chat-with-buffy-guidance.md` for how Bea, Bo and Casey talk with Kim in the Buffy chat. Neither page is in this tree, so its byte cost is not measured here.
 
 Run `npm run rules:load` once per session. It loads all three, prints the reply protocol they require,
 and writes the receipt `npm run verify:agent-config` compares against the files — a session that
@@ -45,9 +46,11 @@ three single-line fields — wire mark, next step, proof line. `npm run verify:w
 
 ## 2. Your platform loads one of these; the rest are generated
 
-Every carrier except `AGENTS.md` and the master prompt is written by `npm run regen:agent-config` from
-`docs/agent/rules/ENGINE_DIGEST.md` and `docs/agent/platforms/<name>.md` — edit those, never the carrier. The
-table is generated too, so its byte figures cannot drift.
+Every carrier except `AGENTS.md` and the master prompt is written by `npm run regen:agent-config` — edit
+`docs/agent/platforms/<name>.md`, never the carrier. The carriers that embed the engine digest also read
+`docs/agent/rules/ENGINE_DIGEST.md`; the three delta-only carriers (`GEMINI.md`, `FREEBUFF.md` and
+`.cursor/rules/project.mdc`) use only the platform page. The table is generated too, so its byte figures
+cannot drift.
 
 <!-- BEGIN:AGENT_SIZES -->
 | File | Read by | Bytes |
