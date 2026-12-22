@@ -124,7 +124,7 @@ describe('MESSY-IMPORT-1 — eight fixture files through the real readers', () =
         expect(preview.warnings).toContain(WEIGHT_SENTENCE);
         expect(preview.warnings).toContain(DUPLICATE_SENTENCE);
         expect(preview.warnings).toContain(
-          'In "herdboss-messy.csv", 1 birth date could not be read and was left blank, and 1 more could be day or month first and was read month first.'
+          'In "herdboss-messy.csv", 1 birth date could not be read and was left blank, and 1 more could be day or month first and was read month first. Check the birth dates in Edit.'
         );
         expect(
           preview.warnings.filter((w) => /The file had no name for 1 animal\(s\), so the ear tag was used/.test(w))

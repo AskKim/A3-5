@@ -224,6 +224,15 @@ describe('a keeper file that is not shaped like our sample file', () => {
     expect(clean.warnings.join(' ')).not.toMatch(/named no animal/);
   });
 
+  it('says one row named no animal in the singular, and says what to do about a bad date', () => {
+    const oneBlank = parseOne(
+      'herd.csv',
+      ['Name,Ear Tag,Birth Date', 'Bramble,BR-1,not-a-date', ',,'].join('\n')
+    );
+    expect(oneBlank.warnings.join(' ')).toMatch(/\b1 row named no animal and was skipped/);
+    expect(oneBlank.warnings.join(' ')).toMatch(/Check the birth dates in Edit/);
+  });
+
   it('refuses a row with one more cell than the header, and keeps the good rows (IMP-624, walk R8)', () => {
     const table = parseDelimitedTable(WALK_R8_FILE);
     expect(table.rows).toHaveLength(0);

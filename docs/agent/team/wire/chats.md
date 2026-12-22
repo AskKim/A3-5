@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 05:13 CST — chats (chat: IMPORT-WALK-1-2026-12-22)
+
+- Did: Did: IMPORT-WALK-1 on origin/main b70cf3da0 keeper build: messy-herd.csv (duplicate row, blank name, bad date, unknown breed Unicorn, two extra columns) through 2A refusal and 2B import at 390x844 and 1280x900; preview warnings, merge receipt (4 animals, 2 weights) and Herd (4 rows) checked; keeper-notes.pdf refused with a plain sentence and herd stayed at 4; fixed false duplicate-tag warning, added folded repeat-row receipt line, and made blank-row and bad-date warning copy plain with red-first tests. Wrote docs/agent/findings/IMPORT-WALK-1-2026-12-22.md with screenshots and inputs; raised no budget.
+- Ref: Claim: IMPORT-WALK-1 walk, three small fixes and findings page; owner questions on the page (unknown breed warning, bad-date row naming, 2A extra columns, repeat-row folding).
+- Do not repeat: Waits: Merge Train landing; then owner answers to the page questions.
+- Chat: IMPORT-WALK-1-2026-12-22
 ### 2026-12-22 05:14 CST — chats (chat: freebuff/3a5c53736859c9cfb7ad75c9 (WALK-DASHBOARD-1))
 
 - Did: WALK-DASHBOARD-1 keeper walk of the Dashboard hub at 390x844 and 1280x900 on fresh origin/main 9419d128 (local keeper build at base /) with the Rabbit sample workspace: at 1280 the summary strip reserved four columns for three tiles, so the Herd count 293 (11 active) overflowed its 127 px button and ran over the Kindlings label; fixed in 43ed61d1a (landed in merge bd03b27d4, auto-fit columns with a 10.5rem floor, red-first test). Compared Herd 293 (11 active), Kindlings 2 active and Open Tasks 5 with the doors they open (Herd Active 11 / Archived 282 / All 293, Breeding ledger 3 records, Tasks 5 open 2 done), followed each door and checked the return (counts unchanged, focus on Species Hub heading), checked the empty workspace Rabbit Hub is Ready at both sizes, clean console. Findings page docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md with screenshots and README rows; the 390 local headless font-weight-500 quirk was not an app defect.

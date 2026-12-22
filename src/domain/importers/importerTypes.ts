@@ -246,6 +246,8 @@ export interface PlatformImportPreview {
   deferredMediaSampleNames: string[];
   deferredManifestRowCount: number;
   animalsWithMultipleImagesCount: number;
+  /** Repeat rows the reader folded into an animal already read from the same file. */
+  duplicateRowsDropped?: number;
   warnings: string[];
   speciesDetected: string[];
   newSpeciesProfiles: SpeciesProfile[];

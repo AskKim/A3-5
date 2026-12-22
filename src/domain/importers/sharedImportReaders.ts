@@ -94,7 +94,7 @@ export function importDateWarning(file: string, blanked: number, guessed: number
   const d = (n: number) => `${n} birth date${n === 1 ? '' : 's'}`;
   const blank = `${d(blanked)} could not be read and ${w(blanked)} left blank`;
   const order = `${blanked > 0 ? `${guessed} more` : d(guessed)} could be day or month first and ${w(guessed)} read month first`;
-  return `In "${file}", ${blanked > 0 && guessed > 0 ? `${blank}, and ${order}` : blanked > 0 ? blank : order}.`;
+  return `In "${file}", ${blanked > 0 && guessed > 0 ? `${blank}, and ${order}` : blanked > 0 ? blank : order}. Check the birth dates in Edit.`;
 }
 
 export function importDuplicateRowWarning(tag: string): string {
