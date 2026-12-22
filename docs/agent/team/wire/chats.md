@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 10:48 CST — chats (chat: freebuff/bc08513e4639d5d10eda5d03)
+
+- Did: SHAPE-13-HANDOFF-1: two-device handoff walk on fresh origin/main 26ba4a3c, keeper build assets/index-B47DhEmj.js; wrote docs/agent/state/V4-SHAPE-13-HANDOFF-2026-12-22.md with 66 screenshots at 390x844 and 1280x900
+- Ref: state page V4-SHAPE-13-HANDOFF-2026-12-22.md; no app code, test, ceiling or plan change
+- Do not repeat: next job: Herd (.CSV) import receipt/review should name the photo, tasks, breeding and care log it leaves behind
+- Chat: freebuff/bc08513e4639d5d10eda5d03
+
 ### 2026-12-22 10:04 CST — chats (chat: freebuff/10f97147e744d71437bfa469)
 
 - Did: CALENDAR-LABEL-1: split the phone short label for a pre-kindling check from a real kindling in MonthGrid; Pre-Kindling Health & Bedding Check now reads Precheck, /kindl/i still gives Kindling; red-first test updated in monthGridLayout.render.test.tsx; checked on dev preview at 390 in December 2026 with Rabbit sample (Dec 20 cell reads Precheck, Dec 10 kindling event cell reads Birth with title Kindling...)
