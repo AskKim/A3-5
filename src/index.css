@@ -273,16 +273,24 @@ input[type='date']:focus-within:not(:focus-visible) {
  * boundary needs 3:1. Dividers, cards and panels keep the softer --workspace-border token.
  * `:not(:hover)` leaves hover styling in charge of its own border colour.
  * Unlayered on purpose: it must win over the Tailwind utility that set the old token.
+ * Tailwind v4 emits either spelling — `border-[var(--workspace-border)]` or the shorthand
+ * `border-(--workspace-border)` — so both class patterns must be matched here.
  */
 button[class*='var(--workspace-border)']:not(:hover),
+button[class*='border-(--workspace-border)']:not(:hover),
 a[class*='var(--workspace-border)']:not(:hover),
+a[class*='border-(--workspace-border)']:not(:hover),
 select[class*='var(--workspace-border)']:not(:hover),
+select[class*='border-(--workspace-border)']:not(:hover),
 textarea[class*='var(--workspace-border)']:not(:hover),
-[role='button'][class*='var(--workspace-border)']:not(:hover) {
+textarea[class*='border-(--workspace-border)']:not(:hover),
+[role='button'][class*='var(--workspace-border)']:not(:hover),
+[role='button'][class*='border-(--workspace-border)']:not(:hover) {
   border-color: var(--workspace-control-border);
 }
 
-input[class*='var(--workspace-border)']:not(:focus-visible) {
+input[class*='var(--workspace-border)']:not(:focus-visible),
+input[class*='border-(--workspace-border)']:not(:focus-visible) {
   border-color: var(--workspace-control-border);
 }
 
