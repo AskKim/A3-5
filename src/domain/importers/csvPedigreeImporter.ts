@@ -497,7 +497,9 @@ function importCsvPedigreeEntryPass1(
       resolution.headersByField.has('name') || resolution.headersByField.has('tattoo');
     if (rowsNamedNobody > 0 && (hasNameOrTagColumn || animalsRead > 0)) {
       warnings.push(
-        `In "${entry.baseName}", ${rowsNamedNobody} rows named no animal and were skipped.`
+        rowsNamedNobody === 1
+          ? `In "${entry.baseName}", 1 row named no animal and was skipped.`
+          : `In "${entry.baseName}", ${rowsNamedNobody} rows named no animal and were skipped.`
       );
     }
 
@@ -507,7 +509,7 @@ function importCsvPedigreeEntryPass1(
       const order = `${blankedDates > 0 ? `${guessedDates} more` : `${guessedDates} birth date${guessedDates === 1 ? '' : 's'}`} could be day or month first and ${was(guessedDates)} read month first`;
       const both = blankedDates > 0 && guessedDates > 0;
       warnings.push(
-        `In "${entry.baseName}", ${both ? `${blanked}, and ${order}` : blankedDates > 0 ? blanked : order}.`
+        `In "${entry.baseName}", ${both ? `${blanked}, and ${order}` : blankedDates > 0 ? blanked : order}. Check the birth dates in Edit.`
       );
     }
 
