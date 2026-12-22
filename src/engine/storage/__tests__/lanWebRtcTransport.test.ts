@@ -399,6 +399,62 @@ describe('createGenericLanWebRtcSession — messaging', () => {
     expect(session.received).toHaveLength(2);
   });
 
+  it('rejects fractional, negative and huge chunk indexes and totals', async () => {
+    const session = await connectedSession('ignored');
+    const badFrames = [
+      { index: 0.5, total: 2 },
+      { index: -1, total: 2 },
+      { index: 2, total: 2 },
+      { index: 0, total: 1.5 },
+      { index: 0, total: -2 },
+      { index: 0, total: Number.MAX_SAFE_INTEGER },
+    ];
+    for (const [i, bad] of badFrames.entries()) {
+      const raw = JSON.stringify({
+        kind: 'engine-lan-chunk-v1',
+        transferId: `bad-${i}`,
+        index: bad.index,
+        total: bad.total,
+        data: 'x',
+      });
+      session.channel?.emitMessage(raw);
+      expect(session.received.at(-1)).toBe(raw);
+    }
+  });
+
+  it('caps incomplete transfers and evicts stale ones so memory stays bounded', async () => {
+    vi.useFakeTimers();
+    try {
+      const session = await connectedSession('ignored');
+      const frame = (transferId: string, index: number, data: string) =>
+        JSON.stringify({ kind: 'engine-lan-chunk-v1', transferId, index, total: 2, data });
+
+      // One stale transfer is dropped after the TTL: its old first chunk never completes it.
+      session.channel?.emitMessage(frame('stale', 0, 'a'));
+      vi.advanceTimersByTime(61_000);
+      session.channel?.emitMessage(frame('stale', 1, 'b'));
+      expect(session.received).toEqual([]);
+
+      // A fresh transfer completes normally.
+      session.channel?.emitMessage(frame('fresh', 0, 'c'));
+      session.channel?.emitMessage(frame('fresh', 1, 'd'));
+      expect(session.received).toEqual(['cd']);
+
+      // More incomplete transfers than the cap: the oldest is evicted, never reassembled.
+      for (let i = 0; i < 20; i += 1) {
+        session.channel?.emitMessage(frame(`open-${i}`, 0, `p${i}`));
+      }
+      session.channel?.emitMessage(frame('open-0', 1, 'q'));
+      expect(session.received).toEqual(['cd']);
+
+      // The newest transfer still completes normally.
+      session.channel?.emitMessage(frame('open-19', 1, 'z'));
+      expect(session.received.at(-1)).toBe('p19z');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('reports channel open, close and transport errors', async () => {
     const session = await connectedSession('ignored');
     expect(session.states).toContain('connected');

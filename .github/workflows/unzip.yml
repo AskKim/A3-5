@@ -109,6 +109,17 @@ jobs:
             esac
           done <<< "$ENTRIES"
 
+          # Symlink guard: reject symbolic-link entries before extracting or copying anything.
+          python3 - "$ZIP_FILE" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as archive:
+              for info in archive.infolist():
+                  mode = (info.external_attr >> 16) & 0o170000
+                  if mode == 0o120000:
+                      print(f"::error::Refusing symlink entry '{info.filename}' in '{sys.argv[1]}'.")
+                      sys.exit(1)
+          PY
+
           echo "Archive: ${ZIP_FILE} (${ENTRY_COUNT} entries) -> ${TARGET_DIR}/"
           echo "target_dir=${TARGET_DIR}" >> "$GITHUB_OUTPUT"
           echo "zip_file=${ZIP_FILE}" >> "$GITHUB_OUTPUT"

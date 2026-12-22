@@ -62,11 +62,12 @@ Every origin the shipped app may contact. Anything not on this list is a finding
 | Origin | Why | Initiated by |
 | --- | --- | --- |
 | `www.googleapis.com`, `oauth2.googleapis.com` | Google Calendar sync and the Drive app-data folder, after OAuth | the owner, explicitly connected |
-| `graph.microsoft.com`, `outlook.live.com` | Outlook / Microsoft Graph calendar and mail links | the owner, explicitly connected |
+| `graph.microsoft.com`, `outlook.live.com`, `login.microsoftonline.com` | Outlook / Microsoft Graph calendar, mail links and Microsoft sign-in | the owner, explicitly connected |
 | `calendar.google.com` | "add to calendar" web links | the owner, clicking a link |
 | `geocoding-api.open-meteo.com`, `api.open-meteo.com` | local weather for the chore planner, after the owner enters a location | the owner, in the weather panel |
 | `www.fda.gov`, `www.aphis.usda.gov`, `www.merckvetmanual.com`, `rabbit.org`, manufacturer and retailer sites | reference links inside help and health content | the owner, clicking a title, then navigating |
 | `askkim.github.io` | the canonical project URL and source link | static metadata |
+| `api.github.com` | Admin → Installer builds reads public workflow runs and artifacts | the owner, opening the Admin installer pages, or a release check |
 
 **No font, script, style, image or analytics origin is allowed.** The brand faces are self-hosted
 (`public/fonts/`, IMP-376); a `fonts.googleapis.com` or `fonts.gstatic.com` reference anywhere in the

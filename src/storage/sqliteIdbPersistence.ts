@@ -50,6 +50,13 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
       clearTimeout(timer);
       cb();
     };
+    const closeLateConnection = (db: IDBDatabase) => {
+      try {
+        db.close();
+      } catch {
+        // Ignore close error on a connection that opened after the timeout.
+      }
+    };
     const timer = setTimeout(() => {
       finish(() => {
         logDiagnosticEvent({
@@ -87,7 +94,14 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
             'Corrective action: Primary IndexedDB connection blocked by another tab or worker',
         });
       };
-      req.onsuccess = () => finish(() => resolve(req.result));
+      req.onsuccess = () => {
+        if (settled) {
+          // The open timed out, but the browser completed it later: close the dangling connection.
+          closeLateConnection(req.result);
+          return;
+        }
+        finish(() => resolve(req.result));
+      };
       req.onerror = () => {
         const err = req.error || new Error('IndexedDB open failed.');
         if (isVersionError(err)) {

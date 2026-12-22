@@ -51,6 +51,8 @@
     },
     "allowImportingTsExtensions": true,
     "noEmit": true,
+    "strict": true,
+    "strictNullChecks": true,
     "alwaysStrict": true,
     "noImplicitAny": true,
     "noImplicitThis": true,

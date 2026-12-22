@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 21:09 CST — chats (chat: freebuff/78552d98357bfb2f0071c015)
+
+- Did: SCANNER-POSTTAG-1 rows 1-8 on fresh origin/main: closed late IndexedDB connections after timeout, locked logical-counter store mutations across tabs, added WebRTC chunk integer/cap/stale guards, kept Electron capability and scaffold/staging dirs documented, removed navigator.platform (left boot-locked index.html), enabled strict/strictNullChecks at 0 errors, refreshed workflow pin and dev lockfile, and hardened security docs/workflows/Gradle; tsc, 8 focused files/163 tests, verify:gates (53), verify:android (26), build, chunks and hidden-omission pass; state docs/agent/state/SCANNER-POSTTAG-1-2026-12-22.md
+- Ref: Claimed workorder-scanner-posttag.md (row *) on AskKim/staging claims/freebuff-78552d98357bfb2f0071c015.md; ask an assistant to delete plans/workorder-scanner-posttag.md once this lands
+- Do not repeat: Owner items left open: deploy-pages.yml (protected), index.html shortcut icon (boot-locked), repo action-pinning setting, CodeQL dismissals and Pedigree alert follow-up; verify:coverage is CI-owned
+- Chat: freebuff/78552d98357bfb2f0071c015
+
 ### 2026-12-21 20:36 CST — chats (chat: chat e94068b79023)
 
 - Did: OWNER-CALLS-ANSWERED-1 K3: repeat imports keep the keeper in the decision. Own-CSV/spreadsheet name matches no longer merge; the review shows each likely match with a reason line and a per-row Skip (default) or Import as a new animal choice, and only Import rows are added with their own id. Calendar rows matching a saved breeding by species, sire/dam id or name and bred date start on Skip and show a line; keeper can still choose herd/create to import again. Out-of-window and unknown-animal lists unchanged. Removed answered decision-repeat-import-duplicate-skip row, updated owner-call record, index rows and state page docs/agent/state/REPEAT-IMPORT-CHOICE-2026-12-21.md.
