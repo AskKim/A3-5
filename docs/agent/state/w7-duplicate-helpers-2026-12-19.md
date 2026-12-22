@@ -32,10 +32,11 @@ test files (the old audit scope); `-- --details` prints the bodies.
 No public export was renamed. No long function body from W1 was touched.
 
 `safeNonNegNumber` in `HerdScreen.tsx` and `WoolHarvestPanel.tsx` (one of the old audit's line-count
-examples) has the same normalized body in both files; only formatting and line count differ, so the
-new scanner does not list it and it is left unchanged. `getTouchMetrics` is listed below because its
-bodies differ: the pedigree hook uses raw client coordinates while `printPreviewGestures` converts
-through `toViewportCoords`.
+examples) had the same normalized body in both files; only formatting and line count differ, so the
+new scanner did not list it and W7 left it unchanged. A later SPAGHETTI-W8 landing merged it into
+`src/domain/models/helpers.ts`, and both screens now import it from `../domain/models`. `getTouchMetrics`
+is listed below because its bodies differ: the pedigree hook uses raw client coordinates while
+`printPreviewGestures` converts through `toViewportCoords`.
 
 ### Left apart (85 names, with reasons)
 

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 23:11 CST — chats (chat: freebuff/62ea9f373d75dcc6381c7e4f)
+
+- Did: SPAGHETTI-W8: parseDollarsToCents already has one shared home in src/domain/models/helpers.ts on main (W7 commit 04b7a9103), with JudgeNotebookScreen and MileageTaxPanel importing it, so no new Landing 1 change was needed; Landing 2 merged the two byte-identical safeNonNegNumber copies (HerdScreen.tsx and WoolHarvestPanel.tsx) into the existing src/domain/models/helpers.ts export, both components now import it from ../domain/models, behaviour and rounding/clamping unchanged. No pair was left alone; the two components already imported ../domain/models so no layer or chunk boundary broke. Updated the W7 state page paragraph for safeNonNegNumber. Focused tests 3 files / 55 tests, npx tsc --noEmit, npm run verify:gates, npm run build, npm run verify:chunks (keeper build base /, keeper direction: boot 21 chunks / 1184 KiB under the unchanged 1,242,112 B ceiling, precache 125 entries / 4623 KiB under the unchanged keeper ceiling) and git diff --check pass. Note: the requested bo.md chats-signed entry is written to chats.md instead because verify:wire refuses a chats entry inside bo.md.
+- Ref: Branch freebuff/62ea9f373d75dcc6381c7e4f; safeNonNegNumber code commit follows; parseDollarsToCents already landed on main at 04b7a9103; safeNonNegNumber lands through Merge Train from this branch if main stays green.
+- Do not repeat: No pair left alone; owner only to confirm the wire entry belongs in chats.md, since verify:wire rejects a chats-signed entry in bo.md.
+- Chat: freebuff/62ea9f373d75dcc6381c7e4f
+
 ### 2026-12-21 23:03 CST — chats (chat: freebuff/5a319ac279a4f896f0ea199a)
 
 - Did: Fix round for AGENT_READING_MAP_FRESH_EYES_2026-12-21 on fresh origin/main 83191f93d: fixed C04/C05 reply shape and self-check, C07 measured costs and unmeasured outside pages, C17 delta-only carriers in docs/agent/rules/AGENT_READING_MAP.md (hand-written prose only, generated block untouched); C14/C15 poll paragraph left unchanged for Kim after she declined the split; updated findings page and its index rows

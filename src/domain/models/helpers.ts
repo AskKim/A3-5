@@ -1640,6 +1640,18 @@ export function parseDollarsToCents(raw: string): number {
   return Math.round(num * 100);
 }
 
+/** Parses typed text as a non-negative number, capped at `max`; optional integer rounding, blank or invalid reads as zero. */
+export function safeNonNegNumber(
+  raw: string,
+  roundInt = false,
+  max = Number.MAX_SAFE_INTEGER
+): number {
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  const bounded = Math.min(max, num);
+  return roundInt ? Math.round(bounded) : bounded;
+}
+
 /** Horizontal plot position for point `idx`, centered when there is only one point. */
 export function chartXAt(count: number, idx: number, padLeft: number, plotWidth: number): number {
   return count === 1 ? padLeft + plotWidth / 2 : padLeft + (idx / (count - 1)) * plotWidth;
