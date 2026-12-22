@@ -21,7 +21,6 @@ This page lists the four groups. The lines to read each slot are the tables in `
 
 ### Day 1 morning — the core
 
-- `docs/agent/MEMORY_JOGGER.md`
 - `AskKim/buffy` `agent/START_FAST.md`
 - `AskKim/buffy` `agent/team/WT_POINTERS.md`
 
