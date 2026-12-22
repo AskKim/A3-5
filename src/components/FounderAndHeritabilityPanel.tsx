@@ -672,7 +672,7 @@ export function FounderAndHeritabilityPanel({
               <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
                 {founderLossReport.topBottleneckFounder
                   ? `${founderLossReport.topBottleneckFounder.meanActiveContributionPercent.toFixed(1)}% active pool share`
-                  : 'No active contributions'}
+                  : 'No active founder lines yet. Add an animal in Herd to add a founder.'}
               </div>
             </div>
           </div>

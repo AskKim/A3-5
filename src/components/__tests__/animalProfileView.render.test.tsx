@@ -29,6 +29,7 @@ import {
 } from '../../domain/genetics/alleleInference';
 
 import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
+import { getGeneticsSpecForSpecies } from '../../domain/geneticsEngine';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { CoiAnalysis } from '../../domain/pedigreeCalculator';
 import type { Animal, AnimalPhoto, BreedingRecord, ShowEvent } from '../../domain/models';
@@ -1208,6 +1209,17 @@ describe('AnimalProfileView — genetics and notes', () => {
     } else {
       expect(screen.queryByRole('button', { name: /Save Inferred Alleles/ })).toBeNull();
     }
+  });
+
+  it('says how to add loci when the animal has no genotype', () => {
+    renderView({
+      activeAnimal: { ...willow, genotypeRaw: '', genotype: [], rufusLevel: '' } as Animal,
+      speciesGeneticsSpec: getGeneticsSpecForSpecies('Rabbit'),
+    });
+
+    expect(
+      screen.getByText('No loci entered yet. Open Edit Details to add them.')
+    ).toBeTruthy();
   });
 
   it('hides the genetics panel while its module is hidden', () => {
