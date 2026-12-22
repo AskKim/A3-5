@@ -47,6 +47,7 @@ import { CoiAnalysis } from '../domain/pedigreeCalculator';
 import { SyncConflictEntry, SyncOperation } from '../domain/syncOutbox';
 import {
   allocateNextLogicalCounter,
+  runWithLogicalCounterLock,
   queueSyncOperations,
   BackupSyncStatus,
   clearAllSyncStateInIdb,
@@ -330,10 +331,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   } = useSyncOutbox({ syncOperationsRef, setSyncOperations });
 
   const enqueueStoreMutation = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
-    const run = async () => {
-      await syncStaleAndReload(adapterRef.current!, reloadFromAdapterSilentlyRef.current);
-      return task();
-    };
+    const run = async () =>
+      runWithLogicalCounterLock(async () => {
+        await syncStaleAndReload(adapterRef.current!, reloadFromAdapterSilentlyRef.current);
+        return task();
+      });
     const next = writeQueueRef.current.then(run, run);
     // Keep queue chain alive even if an individual write rejects
     writeQueueRef.current = next.then(

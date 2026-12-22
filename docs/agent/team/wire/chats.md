@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 21:09 CST — chats (chat: freebuff/78552d98357bfb2f0071c015)
+
+- Did: SCANNER-POSTTAG-1 rows 1-8 on fresh origin/main: closed late IndexedDB connections after timeout, locked logical-counter store mutations across tabs, added WebRTC chunk integer/cap/stale guards, kept Electron capability and scaffold/staging dirs documented, removed navigator.platform (left boot-locked index.html), enabled strict/strictNullChecks at 0 errors, refreshed workflow pin and dev lockfile, and hardened security docs/workflows/Gradle; tsc, 8 focused files/163 tests, verify:gates (53), verify:android (26), build, chunks and hidden-omission pass; state docs/agent/state/SCANNER-POSTTAG-1-2026-12-22.md
+- Ref: Claimed workorder-scanner-posttag.md (row *) on AskKim/staging claims/freebuff-78552d98357bfb2f0071c015.md; ask an assistant to delete plans/workorder-scanner-posttag.md once this lands
+- Do not repeat: Owner items left open: deploy-pages.yml (protected), index.html shortcut icon (boot-locked), repo action-pinning setting, CodeQL dismissals and Pedigree alert follow-up; verify:coverage is CI-owned
+- Chat: freebuff/78552d98357bfb2f0071c015
 ### 2026-12-21 21:11 CST — chats (chat: freebuff/f238032ba1fb9257ad8523c0)
 
 - Did: HUMAN-QUEUE-TIDY-1 row H1 on fresh origin/main c8f398eff: verified the Dec 21 H1/H2/H3/H4 landings and the three owner-call rows are already on main; removed the one remaining stale row, decision-master-prompt-plan-lifecycle-line, because commit 0fbf6ebf2 already put the rewritten Plan Lifecycle line on main and the failed branches carry no unique patch; queue is 55 open rows across 12 groups (11 hard, 44 soft); wrote state page docs/agent/state/HUMAN-QUEUE-TIDY-1-H1-2026-12-22.md listing the removed row with evidence and all 55 left rows with reasons; updated the count in ALPHA_3_RELEASE_READINESS.md and EXTRACTION_INVENTORY.md and indexed the page.

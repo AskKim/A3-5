@@ -18,7 +18,7 @@ container, never a second implementation.
 | `FileAndExportBridge.kt` | Saves and shares exported files through Android's own file picker. |
 | `IncomingFileBridge.kt` | Receives a file another app chose to open with Pedigree. |
 | `PrintBridge.kt` | Renders a printable page offscreen and sends it to Android's print service. |
-| `NativeBackupVault.kt` | Mirrors backup files into the app's own storage so a backup survives browser-data clearing. |
+| `NativeBackupVault.kt` | Mirrors backup files into the app's own storage so a backup survives browser-data clearing. Snapshots are stored **unencrypted** in the app-private sandbox (`filesDir/pedigree-vault/`); encryption or a clear in-app warning is proposed as follow-up work in `docs/agent/state/SCANNER-POSTTAG-1-2026-12-22.md`. |
 | `ReminderScheduleBridge.kt` | Takes the web app's reminder schedule and hands it to Android's scheduler. |
 | `ReminderWorker.kt` | Runs a scheduled reminder in the background and notifies when it is due. |
 | `ReminderNotifications.kt` | Creates the notification channel and shows reminder notifications. |

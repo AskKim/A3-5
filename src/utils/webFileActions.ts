@@ -89,7 +89,8 @@ function defaultIsIosBrowser(): boolean {
   if (typeof navigator === 'undefined') return false;
   const ua = navigator.userAgent || '';
   if (/iPhone|iPad|iPod/i.test(ua)) return true;
-  return navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1;
+  // iPadOS desktop-mode reports a Macintosh user agent; multi-touch separates it from a Mac.
+  return /Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1;
 }
 
 function defaultIsStandalonePwa(): boolean {
@@ -693,6 +694,8 @@ export async function copyTextWithFallback(
     }
   }
 
+  // Legacy fallback kept for browsers without the async Clipboard API (or a denied permission).
+  // There is no current non-deprecated synchronous replacement for this path yet.
   if (typeof document !== 'undefined' && typeof document.execCommand === 'function') {
     try {
       const textarea = document.createElement('textarea');

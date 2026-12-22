@@ -78,7 +78,7 @@ export type {
 const MAX_SYNC_CONFLICT_ENTRIES = 200;
 /** Review rows returned to a caller: the retention cap is also the read cap, so a legacy store cannot hand back an unbounded list. */
 const MAX_SYNC_CONFLICT_REVIEW_ROWS = MAX_SYNC_CONFLICT_ENTRIES;
-const LOGICAL_COUNTER_LOCK_NAME = 'pedigree_logical_counter_v1';
+export const LOGICAL_COUNTER_LOCK_NAME = 'pedigree_logical_counter_v1';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
 
 export { runTrackedTx };
@@ -133,6 +133,14 @@ export function subscribeCrossTabDbCommits(
  * counter far below the timestamp a delta has already recorded. This keeps the sequence monotonic.
  */
 let lastIssuedLogicalCounter = 0;
+
+/**
+ * Serialises a store mutation across tabs so every `allocateNextLogicalCounter()` call inside it
+ * reads and writes the shared counter under the logical-counter lock, never racing another tab.
+ */
+export function runWithLogicalCounterLock<T>(task: () => Promise<T>): Promise<T> {
+  return withCrossTabLock(LOGICAL_COUNTER_LOCK_NAME, task);
+}
 
 export function allocateNextLogicalCounter(): number {
   const ls = getSafeLocalStorage();
