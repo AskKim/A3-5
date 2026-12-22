@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 05:25 CST — chats (chat: REGISTER-CUES-2)
+
+- Did: Added four open owner rows from the 2026-12-22 WALK-DASHBOARD-1 Dashboard hub walk to src/domain/humanAttentionRegister.ts: Kindlings active count against the ledger, Dashboard task filter reset on return, Hide strip restore control, and Pedigree/Calendar doors on the hub, in a new Dashboard hub section; all seven 2026-12-15 Reports and Economics calls already had rows and none was duplicated; added a register test naming the four rows and a dated tracked note on the walk page. No screen, wording or test data changed.
+- Ref: Register gate, decisions gate, tsc and focused register test pass; landing through the Merge Train.
+- Do not repeat: Kim's answers on the four Dashboard calls; nothing else waits.
+- Chat: REGISTER-CUES-2
+
 ### 2026-12-22 05:14 CST — chats (chat: freebuff/3a5c53736859c9cfb7ad75c9 (WALK-DASHBOARD-1))
 
 - Did: WALK-DASHBOARD-1 keeper walk of the Dashboard hub at 390x844 and 1280x900 on fresh origin/main 9419d128 (local keeper build at base /) with the Rabbit sample workspace: at 1280 the summary strip reserved four columns for three tiles, so the Herd count 293 (11 active) overflowed its 127 px button and ran over the Kindlings label; fixed in 43ed61d1a (landed in merge bd03b27d4, auto-fit columns with a 10.5rem floor, red-first test). Compared Herd 293 (11 active), Kindlings 2 active and Open Tasks 5 with the doors they open (Herd Active 11 / Archived 282 / All 293, Breeding ledger 3 records, Tasks 5 open 2 done), followed each door and checked the return (counts unchanged, focus on Species Hub heading), checked the empty workspace Rabbit Hub is Ready at both sizes, clean console. Findings page docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md with screenshots and README rows; the 390 local headless font-weight-500 quirk was not an app defect.
