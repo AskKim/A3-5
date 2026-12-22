@@ -985,6 +985,19 @@ describe('HERD-FIRST-ROW-FAR-1 first herd row at phone width', () => {
     expect(screen.getByLabelText('Sex').className).toContain('min-h-[44px]');
     expect(screen.getByLabelText('Age').className).toContain('min-h-[44px]');
   });
+
+  it('keeps the filter bar before the sort row in desktop visual order so Tab does not jump back up', () => {
+    renderHerd();
+    const status = screen.getByLabelText('Herd status');
+    const facetBar = status.parentElement as HTMLElement;
+    const sortGroup = (screen.getByLabelText('Sort herd list').parentElement as HTMLElement)
+      .parentElement as HTMLElement;
+
+    // The desktop order classes used to show the filter bar under a search-and-sort row while the
+    // DOM put it first, so Tab went Search -> filters -> back up to Sort. Both now follow DOM order.
+    expect(facetBar.className).not.toContain('lg:order-');
+    expect(sortGroup.className).not.toContain('lg:order-');
+  });
 });
 
 describe('HERD-ADD-BELOW-LIST-1 Add Rabbit on a phone', () => {
