@@ -543,6 +543,8 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     // Normalize millisecond timestamps in case clock ticked between calls
     streamedParsed.exportedAtIsoUtc = monolithicParsed.exportedAtIsoUtc;
     streamedParsed.exportedAtLocal = monolithicParsed.exportedAtLocal;
+    // The seal hashes the timestamp above, so two exports a tick apart carry different hashes.
+    streamedParsed._backupSha256 = monolithicParsed._backupSha256;
     expect(streamedParsed).toEqual(monolithicParsed);
 
     const restored = parseWorkspaceBackupJson(streamedJoined, makeSettings());

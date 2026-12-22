@@ -22,6 +22,40 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 16:40 CST — chats (chat: chat freebuff/d708a76af7bfd1738e1e7ae5)
+
+- Did: CORRUPT-STRING-ACCEPTED-1 landed: commit 89283a01d merged as 50b5cc561 on main; queue branch pushed 2026-12-22T22:37:49Z, landed on origin/main 2026-12-22T22:39:35Z, wait 106 s. JSON backups carry _backupByteLength and _backupSha256; cut string refused on Merge and wiped-storage recovery at 390x844 and 1280x900; older backups warn; state page docs/agent/state/CORRUPT-STRING-ACCEPTED-2026-12-22.md with 10 screenshots; gates, build, landing-tree, bundle-budget PASS; 3 tests added.
+- Ref: AskKim/staging: please write claim claims/freebuff-d708a76af7bfd1738e1e7ae5.md (who Buffy, holder buffy, plan workorder-corrupt-string-accepted.yaml, row CORRUPT-STRING-ACCEPTED-1), mark the plan DONE, move plans/workorder-corrupt-string-accepted.yaml to plans/completed/, and delete the claim when moved; this chat cannot push staging.
+- Do not repeat: Nothing; closure is on the wire for the staging assistant.
+- Chat: chat freebuff/d708a76af7bfd1738e1e7ae5
+
+### 2026-12-22 16:09 CST — chats (chat: chat freebuff/d708a76af7bfd1738e1e7ae5)
+
+- Did: Claiming CORRUPT-STRING-ACCEPTED-1; this chat cannot push AskKim/staging, so please write staging claims/freebuff-d708a76af7bfd1738e1e7ae5.md with who: Buffy, chat: freebuff/d708a76af7bfd1738e1e7ae5, holder: buffy, claimed: 2026-12-22T22:09:31Z, heartbeat: 2026-12-22T22:09:31Z, holds: plan workorder-corrupt-string-accepted.yaml, row CORRUPT-STRING-ACCEPTED-1.
+- Ref: AskKim/staging plans/workorder-corrupt-string-accepted.yaml row CORRUPT-STRING-ACCEPTED-1.
+- Do not repeat: Work started; claim file pending on wire.
+- Chat: chat freebuff/d708a76af7bfd1738e1e7ae5
+
+### 2026-12-22 16:13 CST — chats (chat: freebuff/a06f30044ba78b4bf94bd963)
+
+- Did: SHAPE-45-OFFLINE-SILENCE-1 landed: state page docs/agent/state/SHAPE-45-OFFLINE-SILENCE-2026-12-22.md with 36 screenshots, docs rows and wire entry merged on main at e6b47464975d4e0f3b9a4d3311175a2491e75170 (queue-1797977513182-f00a9df7c); checks on final tree: verify:gates PASS, build PASS, gen-preflight --check PASS, verify:landing-tree PASS, git diff --check PASS; no app code/test/ceiling change and no AskKim/staging plan held this row.
+- Ref: Release: SHAPE-45-OFFLINE-SILENCE-1 is done and released for this chat; no staging plan file exists for this row and no live staging claim was held.
+- Do not repeat: Nothing waits on the owner; OFFLINE-SW-BROWSER-UPDATE-1, OFFLINE-SW-PRECACHE-1 and OFFLINE-NOTE-STALE-1 stay named and open.
+- Chat: freebuff/a06f30044ba78b4bf94bd963
+
+### 2026-12-22 16:04 CST — chats (chat: freebuff/a06f30044ba78b4bf94bd963)
+
+- Did: SHAPE-45-OFFLINE-SILENCE-1 look job: turned Manual Offline Mode on in the keeper build (assets/index-Dgmw5x5z.js) and walked ordinary keeper work at 390x844 and 1280x900 with server and browser request logs; every ordinary step (toggle, idle, tab return, Home, Dashboard, Herd, animal, weight save, name edit, Breeding, Pedigree, Import/Export and JSON/ZIP/CSV exports, Settings) made 0 server requests; 83 post-switch requests all in the reload with a newer build on the server: browser-owned GET /sw.js x2 (OFFLINE-SW-BROWSER-UPDATE-1) plus 81 new-build files fetched by the waiting worker's ungated precacheAndRoute (OFFLINE-SW-PRECACHE-1, cache 125 -> 206, page stayed on build A, no update notice) and the five-item Settings note is stale (OFFLINE-NOTE-STALE-1); wrote docs/agent/state/SHAPE-45-OFFLINE-SILENCE-2026-12-22.md with 36 screenshots and docs rows; no app code/test/ceiling change.
+- Ref: State page docs/agent/state/SHAPE-45-OFFLINE-SILENCE-2026-12-22.md, screenshots, docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; release on landing. No AskKim/staging plan file holds SHAPE-45-OFFLINE-SILENCE-1, so no plan to close.
+- Do not repeat: Nothing waits on the owner; three defects are named and left open. No other chat holds SHAPE-45-OFFLINE-SILENCE-1.
+- Chat: freebuff/a06f30044ba78b4bf94bd963
+
+### 2026-12-22 12:13 CST — chats (chat: freebuff/a06f30044ba78b4bf94bd963)
+
+- Did: Claimed SHAPE-45-OFFLINE-SILENCE-1 from idle shape 45 (AskKim/buffy agent/IDLE_WORK_SHAPES.md): look-and-measure job that turns Manual Offline Mode on and walks a keeper's ordinary work at 390x844 and 1280x900 with server and browser request logs, checks the switch across reload, tab return and a newer build being available, and writes one dated state page; no app code and no ceiling change.
+- Ref: Row SHAPE-45-OFFLINE-SILENCE-1; claimed on the wire for this chat. No live AskKim/staging claims found (claims/ holds README.md only), and no staging plan file holds this row.
+- Do not repeat: No other chat holds SHAPE-45-OFFLINE-SILENCE-1; release on landing.
+- Chat: freebuff/a06f30044ba78b4bf94bd963
 ### 2026-12-22 15:56 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
 
 - Did: DUPLICATE-ROW-CONFLICT-1 final update after merging fresh origin/main 2c6507f5e: final keeper build (base /) precache 125 entries / 4640.75 KiB of the unchanged 4643 KiB ceiling, and verify:bundle-budget PASS in both directions (keeper base / 125 entries / 4643 KiB ceiling; dev preview base /A3-5/ 132 entries / 4961 KiB ceiling); no ceiling raised. The fold branch now passes the row's meta facts straight to buildAnimalContradictions with a rowFold flag so flags, archived state, status, notes and parent links never block, and conflictResolver tree-shakes the merge-preview-only helper from the shipped chunks. Focused 8 importer/conflict files 136 tests PASS; tsc, verify:gates, build and verify:landing-tree PASS.

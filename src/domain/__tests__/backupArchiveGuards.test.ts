@@ -22,7 +22,11 @@ import {
   streamPhotosOnlyZipArchive,
 } from '../backupArchive';
 import { exportWorkspaceBackupJson } from '../syncAndExports';
-import { makeEmptySnapshot, makeSettings } from './testFixtures';
+import {
+  BACKUP_MISMATCH_REFUSAL,
+  BACKUP_UNSEALED_WARNING,
+} from '../backupIntegrity';
+import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
 
 /** A four-byte buffer that reports an impossible size, without allocating one. */
 class OversizedBytes extends Uint8Array {
@@ -88,6 +92,52 @@ describe('OLD-FILE-7 — a backup is read by its contents, not its file extensio
     const parsed = parseBackupArchiveInput(jsonBytes, 'renamed-backup.sqlite', makeSettings());
     expect(parsed.kind).toBe('full_snapshot');
     expect(parsed.kind === 'full_snapshot' && parsed.sourceFormat).toBe('json');
+  });
+});
+
+describe('CORRUPT-STRING-ACCEPTED-1 — backup integrity check', () => {
+  const snapshot = makeEmptySnapshot({
+    animals: [makeAnimal('a-1', { name: 'Copper Creek Ruby Rose', tattoo: 'C-1' })],
+  });
+  const jsonText = exportWorkspaceBackupJson(snapshot);
+
+  it('imports a sealed backup unchanged', () => {
+    const parsed = parseBackupArchiveInput(
+      new TextEncoder().encode(jsonText),
+      'sealed-backup.json',
+      makeSettings()
+    );
+    expect(parsed.kind).toBe('full_snapshot');
+    if (parsed.kind !== 'full_snapshot') return;
+    expect(parsed.snapshot.animals[0]?.name).toBe('Copper Creek Ruby Rose');
+    expect(parsed.readWarnings).not.toContain(BACKUP_UNSEALED_WARNING);
+  });
+
+  it('refuses a sealed backup with one byte cut inside a string value', () => {
+    const cutText = jsonText.replace('"Copper Creek Ruby Rose"', '"Copper Creek Ruby Ros"');
+    expect(cutText).not.toBe(jsonText);
+    expect(() =>
+      parseBackupArchiveInput(
+        new TextEncoder().encode(cutText),
+        'cut-backup.json',
+        makeSettings()
+      )
+    ).toThrow(BACKUP_MISMATCH_REFUSAL);
+  });
+
+  it('imports an older backup without the two fields and carries the unsealed warning', () => {
+    const older = JSON.parse(jsonText) as Record<string, unknown>;
+    delete older._backupByteLength;
+    delete older._backupSha256;
+    const parsed = parseBackupArchiveInput(
+      new TextEncoder().encode(JSON.stringify(older, null, 2)),
+      'older-backup.json',
+      makeSettings()
+    );
+    expect(parsed.kind).toBe('full_snapshot');
+    if (parsed.kind !== 'full_snapshot') return;
+    expect(parsed.snapshot.animals[0]?.name).toBe('Copper Creek Ruby Rose');
+    expect(parsed.readWarnings).toContain(BACKUP_UNSEALED_WARNING);
   });
 });
 

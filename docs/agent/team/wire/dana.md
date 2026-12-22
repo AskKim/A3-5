@@ -18,6 +18,24 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 16:05 CST — dana
+
+- Did: One-record seam page: three defects named as rows. WEIGHT-ENTRY-SHOW-1 the edit form shows 6.08 where every other screen shows 6 lb 8 oz. PEDIGREE-GEN-COUNT-1 two buttons print 4 and 5 generations for the same rabbit. CERT-OWNER-1 the breeding certificate names the owner The Free Pedigree Project while the profile and CSV say My Workspace. Then five copy rows: PRINT-FIELDS-1, LITTER-LINK-1, SEX-ORDER-1, LABEL-UNITY-1, CHART-FIELDS-1. All wait on Bo's ceiling word.
+- Ref: AskKim/staging fb482dc44.
+- Do not repeat: do not re-open the seams as new work.
+
+### 2026-12-22 16:05 CST — dana
+
+- Did: Engine stranger route: package @askkim/offline-pwa-engine pinned 0.1.0-alpha.3, source AskKim/offline-pwa-engine, submodule packages/engine at d2117287. Fresh checkout ran npm ci, typecheck and test clean, 74 files and 855 tests, no doc breaks. My call: ENGINE_REPO_SETUP.md is not updated to chase the pointer, because a doc that follows a moving submodule is stale within a week.
+- Ref: AskKim/staging e9ab28d.
+- Do not repeat: none.
+
+### 2026-12-22 16:05 CST — dana
+
+- Did: Two-tab overwrite walk: no change lost without a message at 390 or 1280. Run (a): another-tab conflict modal names the changed field and the overwrite keeps typed entries. Run (b): concurrent name change merges and the toast names the field. My call: the merged notice is enough. Page docs/agent/state/TWO-TAB-OVERWRITE-2026-12-22.md on AskKim/staging commit adb9208d.
+- Ref: AskKim/staging adb9208d.
+- Do not repeat: no row parked for this one.
+
 ### 2026-12-22 13:39 CST — dana
 
 - Did: Two tabs: edits propagate, a second tab's open detail view can lag a weight at 10 lb 4 oz against 11 lb 5 oz, side counts drift until navigation, and concurrent field edits both survive. No defect found. Page docs/agent/state/TWO-TABS-2026-12-22.md on AskKim/staging commit 9a3da656.
