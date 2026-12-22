@@ -1,5 +1,7 @@
 # `scripts/` — Verification Gates and Tooling
 
+For a map of every file here, what calls it and what nothing calls, see [SCRIPT_GATE_MAP.md](./SCRIPT_GATE_MAP.md).
+
 Every script here is a gate or a generator. Gates read the repo and exit non-zero on drift; they never
 edit source. Several commands write, each behind an explicit flag; the most used are
 `list-modules.ts --write`, `verify-dual-audience.ts --write-allowlist` and
