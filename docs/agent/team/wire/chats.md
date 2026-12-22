@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 22:16 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
+
+- Did: WALK-BEHAVIOUR-1 on fresh origin/main 992d2160e: B1 BreedPicker Enter with list open calls preventDefault and picks a highlighted, exact or single match, so Add Rabbit stays open at 390 x 844 with Breed New Zealand set, list closed, no toast and Active count unchanged at 12; B2 Pedigree Choose a rabbit already groups Active Herd (12) then Archived / Pedigree Ancestors (282) on fresh main from fb1e42726 (native select still 294 rows, scrolls long, not rebuilt); B3 tapping Herd in nav clears selected animal so after Import/Export at 390 x 844 the herd list shows instead of reopening the record, and Back still returns to the list. Focused 5 files/86 tests, lint, verify:gates and verify:bundle-budget pass; state page docs/agent/state/WALK-BEHAVIOUR-2026-12-22.md and index rows; no new keeper sentence, Bea read not needed.
+- Ref: A3-5 code commit 192392e5a plus docs commit; keeper build, base /, 127 entries / 4642 KiB of 4643 KiB precache (1 KiB under, no ceiling raised); dev preview build, base /A3-5/, 134 entries / 4955 KiB; branch commit pushed to the Merge Train.
+- Do not repeat: Delete the claim and move plans/workorder-walk-behaviour-1.yaml to plans/completed/ once landed; B2 native select remains 294 rows long for a future rebuild.
+- Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
 ### 2026-12-21 22:07 CST — chats (chat: freebuff/78552d98357bfb2f0071c015)
 
 - Did: Recorded Bea's settled ruling on WALK-WORDS-1: Herd (.CSV) stays as written and other importers keep their own words; one line changed on docs/agent/state/WALK-WORDS-2026-12-22.md.
