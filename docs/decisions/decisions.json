@@ -1792,6 +1792,42 @@
       "level": "rule",
       "status": "active",
       "where": "packages/engine/LICENSE"
+    },
+    {
+      "id": "2026-12-22-agents-md-freebuff-file-calls-only-freebuff-md",
+      "decidedOn": "2026-12-22",
+      "decision": "`AGENTS.md` carries no Freebuff file call except `FREEBUFF.md`. Any other Freebuff page is reached through `FREEBUFF.md`, never named directly in `AGENTS.md`.",
+      "why": "Kim set this rule on 2026-12-22: `AGENTS.md` is shared by every work chat platform, so a Freebuff-only page named directly there is a file call no non-Freebuff chat can use. The one allowed Freebuff call is `FREEBUFF.md` itself.",
+      "level": "rule",
+      "status": "active",
+      "where": "AGENTS.md"
+    },
+    {
+      "id": "2026-12-22-no-looping-file-calls-in-work-chat-reading-path",
+      "decidedOn": "2026-12-22",
+      "decision": "No file call in `AGENTS.md`, or in any reading-list page a work chat follows from it, loops. Following the calls never leads back to a page already read on that path. The stated possible exception is `GEMINI.md`, for its platform-specific issue.",
+      "why": "Kim set this rule on 2026-12-22: a work chat reads the file list once, and a path that returns to a page already read spends context twice for nothing. Kim named `GEMINI.md` as the possible exception because of its platform-specific issue.",
+      "level": "rule",
+      "status": "active",
+      "where": "AGENTS.md"
+    },
+    {
+      "id": "2026-12-22-no-duplicate-file-calls-in-work-chat-reading-lists",
+      "decidedOn": "2026-12-22",
+      "decision": "A work chat's file read list names each file once. A repeat stands only where a platform explicitly requires it, or where it is explicitly proven unavoidable.",
+      "why": "Kim set this rule on 2026-12-22: a file named twice in one reading list costs the chat a second read of the same page. She kept an exception for a repeat a platform requires and for one proven unavoidable.",
+      "level": "rule",
+      "status": "active",
+      "where": "AGENTS.md"
+    },
+    {
+      "id": "2026-12-22-no-buffy-terms-in-work-chat-reading-path",
+      "decidedOn": "2026-12-22",
+      "decision": "The file read pathway a work chat follows carries no Buffy-specific terms and no Buffy-only file calls.",
+      "why": "Kim set this rule on 2026-12-22: the reading pathway serves every work chat platform, so Buffy-specific terms and Buffy-only file calls do not belong in it.",
+      "level": "rule",
+      "status": "active",
+      "where": "AGENTS.md"
     }
   ]
 }

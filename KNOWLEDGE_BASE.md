@@ -123,7 +123,7 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 699 TypeScript/TSX/CSS files, 249,650 lines.
-- **Tests:** 833 test files, 251,434 lines, run by Vitest.
+- **Tests:** 833 test files, 251,448 lines, run by Vitest.
 - **Module split:** 699 non-test modules — 9 reusable framework modules (engine, features, reusable utils) and 690 content-specific modules.
 - **npm scripts:** 124 declared in `package.json`.
 
@@ -1573,10 +1573,14 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 125 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 129 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-22 | The file read pathway a work chat follows carries no Buffy-specific terms and no Buffy-only file calls. |
+| 2026-12-22 | A work chat's file read list names each file once. A repeat stands only where a platform explicitly requires it, or where it is explicitly proven unavoidable. |
+| 2026-12-22 | No file call in `AGENTS.md`, or in any reading-list page a work chat follows from it, loops. Following the calls never leads back to a page already read on that path. The stated possible exception is `GEMINI.md`, for its platform-specific issue. |
+| 2026-12-22 | `AGENTS.md` carries no Freebuff file call except `FREEBUFF.md`. Any other Freebuff page is reached through `FREEBUFF.md`, never named directly in `AGENTS.md`. |
 | 2026-12-22 | The standalone `offline-pwa-engine` and `offline-pwa-starter` repositories mirror Pedigree's licence: `AGPL-3.0-or-later` outbound with contributor-side dual licensing preserving the `Apache-2.0` option (`CONTRIBUTING.md`, `LICENSE-APACHE`, `DCO`, `NOTICE`). |
 | 2026-12-22 | The content-agnostic framework (`@engine/*`, `@features/*`, and reusable `@utils/*` / `@engine/react/*` hooks) lives in the standalone `AskKim/offline-pwa-engine` repository, consumed by Pedigree as a git submodule at `packages/engine` and by `AskKim/offline-pwa-starter` as a template. Pedigree keeps its three boot-locked entry files untouched via re-export shims (`src/hooks/useKeyboardInset.ts`, `src/utils/useAccessibleDialog.ts`, `src/utils/useAsyncSubmitLock.ts`) and retains app-local utilities (`es2018Shims.ts`, `lazyRoute.tsx`, `webFileActions.ts`, `webPdfActions.ts`). |
 | 2026-12-22 | A dropped duplicate row warning on the CSV, own CSV, JSON and HerdBoss doors names the ear tag: `1 duplicate row was dropped for ear tag BR-1.` The duplicate rule stays as landed; the CSV and own CSV counts stay rowCount 9 / animalsRead 8 for the external fixture and 8 / 7 for own CSV. |
@@ -1585,10 +1589,6 @@ usually a scar.
 | 2026-12-21 | The weight trend chart on an animal record belongs to the growth module (`GROWTH-CHART-DECISION`). While `growth` is hidden, the animal record draws no weight trend chart; the weight and care entries stay readable in the journal and `Log weight or care` stays for every keeper. |
 | 2026-12-21 | The NSIS installer adds one inbound firewall rule named `Free Pedigree Project Local Sync` for `pedigree-desktop.exe` on private and domain networks only, and removes it on uninstall. The Public profile is never allowed. |
 | 2026-12-21 | The Windows shell exposes removable-drive discovery through `bridge_usb_drives_list` (GetLogicalDrives + GetDriveTypeW DRIVE_REMOVABLE, with label and free/total bytes). The result is not wired into a backup picker yet. |
-| 2026-12-21 | The Windows shell exposes LAN discovery as an allowlisted UDP broadcast request/reply on port 45872 (`bridge_lan_discover_peers`) and answers discovery requests from other Pedigree shells. The result is not wired into the React local-sync screen yet. |
-| 2026-12-21 | The Windows shell does not offer a second full app window. The keeper keeps the herd list in the one main window and a print preview in the existing separate print window, which loads the static print page and never opens the database; both windows run against one database owner. |
-| 2026-12-20 | The V4 extractable engine exposes five standard host-to-engine surfaces before repo extraction: IDiagnosticSink, IEngineEventBus, ISchemaMigrator, IContentImporter/IContentExporter, and AppRouteDescriptor in @engine/*, with zero content-domain terms. |
-| 2026-12-19 | Documents the app itself reads live under `docs/app/`, and the admin ones live under `docs/app/admin/`. A page a reader needs stays while that reader needs it. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

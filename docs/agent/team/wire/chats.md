@@ -22,6 +22,38 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 10:52 CST — chats (chat: chat: freebuff/0fc0f89d0b8c404fe56108c6)
+
+- Did: SHAPE-22-SEARCH-ROUTES-1 look job: searched 1,500 animals (stonebridge-rabbitry-large fixture, 1,035 active / 465 archived) in the local keeper build (base /, entry assets/index-B47DhEmj.js, builtAt 2026-12-22T16:26:04.416Z, commit 26ba4a3c) at 390x844 touch and 1280x900; walked Herd search (name 3 taps + 12 keys, ID 3 taps + 7 keys, archived 5 taps + 7 keys via Archived filter), Pedigree picker (2 taps + 33 keys, 1,500-option native select, opens chart not record), Breeding default sire/dam selects (2 taps + 32/33 keys, active only, no record link) and Include Archived searchable pickers (4 taps + 7 keys, finds archived), Pedigree link-parent search (5 taps + 7 keys), Home (no search) and deep links/recent (none); captured exact no-result words for Herd, sire, dam and link-parent searches; wrote docs/agent/state/V4-SHAPE-22-SEARCH-2026-12-22.md with 22 screenshots and docs/README.md row; no app code, test or plan status changed; next job: make the Pedigree Choose a rabbit picker searchable.
+- Ref: Land this docs-only state page through the Merge Train.
+- Do not repeat: nothing.
+- Chat: chat: freebuff/0fc0f89d0b8c404fe56108c6
+### 2026-12-22 10:48 CST — chats (chat: freebuff/bc08513e4639d5d10eda5d03)
+
+- Did: SHAPE-13-HANDOFF-1: two-device handoff walk on fresh origin/main 26ba4a3c, keeper build assets/index-B47DhEmj.js; wrote docs/agent/state/V4-SHAPE-13-HANDOFF-2026-12-22.md with 66 screenshots at 390x844 and 1280x900
+- Ref: state page V4-SHAPE-13-HANDOFF-2026-12-22.md; no app code, test, ceiling or plan change
+- Do not repeat: next job: Herd (.CSV) import receipt/review should name the photo, tasks, breeding and care log it leaves behind
+- Chat: freebuff/bc08513e4639d5d10eda5d03
+### 2026-12-22 10:51 CST — chats (chat: freebuff/25c530b98598e5b1f69350ce)
+
+- Did: Completed NEW-KEEPER-COPY-WALK-1: walked the new-keeper copy at 390x844 and 1280x900 on fresh main a0c8166c2 (Add Animal, Edit Animal, Herd care journal, breeding, kindling, Import / Export hub; no clipped/cut labels, 0 console errors), added test 'pins all six restore hints to the exact words Settings -> Backup, Install & Shortcuts' (passes, 3 tests in keeperSettingsSectionNames), removed the KEEPER 7 / TEN_MINUTES R4 contradiction in WALK_FINDINGS.md (fixed by 5467b1eb8; no test pins absence), wrote state page docs/agent/state/NEW-KEEPER-COPY-WALK-2026-12-22.md with two screenshots; verify:gates, keeper build, base /, precache 125 entries 4638.49 KiB, focused test and verify:landing-tree pass; claim released — remove AskKim/staging claims/freebuff-25c530b98598e5b1f69350ce.md if it was created; landing through the Merge Train now.
+- Ref: State page docs/agent/state/NEW-KEEPER-COPY-WALK-2026-12-22.md; plan workorder-new-keeper-copy-walk.yaml done; claim released.
+- Do not repeat: Nothing.
+- Chat: freebuff/25c530b98598e5b1f69350ce
+
+### 2026-12-22 10:49 CST — chats (chat: freebuff/25c530b98598e5b1f69350ce)
+
+- Did: Claimed workorder-new-keeper-copy-walk.yaml (NEW-KEEPER-COPY-WALK-1): walking the new-keeper copy at 390 and 1280, adding one test that pins the six Settings restore hints, and removing the KEEPER 7 / TEN_MINUTES R4 contradiction in WALK_FINDINGS.md. Please write the staging claim file claims/freebuff-25c530b98598e5b1f69350ce.md.
+- Ref: Plan workorder-new-keeper-copy-walk.yaml, whole plan; claim requested in AskKim/staging claims/freebuff-25c530b98598e5b1f69350ce.md.
+- Do not repeat: Nothing; this chat holds the work.
+- Chat: freebuff/25c530b98598e5b1f69350ce
+### 2026-12-22 10:51 CST — chats (chat: freebuff/12ab9e0911d2ab8a723676d1)
+
+- Did: Read AskKim/staging plans/handoff-v4-personal-barn-must-haves.yaml at staging tip 3705072: all seven rows B1-B7 are [DONE]; the only wait is in the B3 row and next_action, W1-3 Google Calendar connect/fetch/review/confirm on Kim's VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID (human cues account-calendar-oauth-client-id and device-calendar-final-check). Owner Kim said on 2026-12-22 that she is the owner, is done with that handoff for the time being, and wants the row that waits on her marked done and the plan closed. This entry carries that owner decision; no A3-5 source, state page, rule or gate changed.
+- Ref: Plan edit and close for an assistant to apply in AskKim/staging plans/handoff-v4-personal-barn-must-haves.yaml: mark W1-3 (the owner wait named in row B3 and next_action) [DONE] by owner decision, note that Kim waived the Google OAuth client-ID wait for this handoff on 2026-12-22 and that connect, fetch, review every row and confirm rows into breedings were not walked and are not claimed working; set next_action to none, closed by owner 2026-12-22; then clear the plan file: Cleared: plans/handoff-v4-personal-barn-must-haves.yaml (move it to plans/completed/ or delete it per assistant practice). Keep the human-cue entries account-calendar-oauth-client-id and device-calendar-final-check in src/domain/humanAttentionRegister.ts unchanged, because the Connect Google Calendar button stays disabled until a client ID ships.
+- Do not repeat: An assistant to apply that staging plan edit and clear plans/handoff-v4-personal-barn-must-haves.yaml; after that this handoff needs no owner action.
+- Chat: freebuff/12ab9e0911d2ab8a723676d1
+
 ### 2026-12-22 10:04 CST — chats (chat: freebuff/10f97147e744d71437bfa469)
 
 - Did: CALENDAR-LABEL-1: split the phone short label for a pre-kindling check from a real kindling in MonthGrid; Pre-Kindling Health & Bedding Check now reads Precheck, /kindl/i still gives Kindling; red-first test updated in monthGridLayout.render.test.tsx; checked on dev preview at 390 in December 2026 with Rabbit sample (Dec 20 cell reads Precheck, Dec 10 kindling event cell reads Birth with title Kindling...)
