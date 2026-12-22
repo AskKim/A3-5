@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Land this wire entry commit through the Merge Train; AskKim/staging: please move plans/workorder-doc-claims-stale.yaml to plans/completed/ (no claim file exists for this chat).
 - Do not repeat: check:doc-claims already passes on main; nothing waits on the owner, and staging plan closure needs a staging assistant.
 - Chat: freebuff/65ecd9b78305526769c87592
+### 2026-12-22 17:38 CST — chats (chat: freebuff/a71ad28a6c32034e8db5d448)
+
+- Did: OFFLINE-SW-PRECACHE-1 landed: commit a10c3c0c6 merged as 95c6f2435 on main; src/sw.ts gates the precache install on isManualOffline() before any fetch; before fix 82 new-build files (1 index.html plus 81 /assets/*.js), cache 125 to 207, 83 requests with 1 /sw.js; after fix 0 new-build files and 1 /sw.js, cache stays 125 at 390x844 and 1280x900; switch off next check picks up build B with 82 files; all 10 visible screens open offline; state page docs/agent/state/OFFLINE-SW-PRECACHE-2026-12-22.md with 4 screenshots; verify:gates, build and landing-tree PASS.
+- Ref: Release: OFFLINE-SW-PRECACHE-1 is done; AskKim/staging workorder-offline-sw-precache.yaml closed into plans/completed/ and the claim released.
+- Do not repeat: Nothing waits on the owner; OFFLINE-SW-BROWSER-UPDATE-1 and OFFLINE-NOTE-STALE-1 stay named and open.
+- Chat: freebuff/a71ad28a6c32034e8db5d448
 
 ### 2026-12-22 17:24 CST — chats (chat: freebuff/25af65039b34ca01ba5faee7)
 
