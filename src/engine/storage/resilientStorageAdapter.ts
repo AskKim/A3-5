@@ -39,6 +39,10 @@ export interface StorageResolutionOptions {
   bridge?: IPlatformBridge;
   preferSqliteWasm?: boolean;
   allowMemoryFallback?: boolean;
+  /** Maximum ms to wait for OPFS SAH-pool VFS initialization before falling back to snapshot. */
+  poolInitTimeoutMs?: number;
+  /** Optional snapshot backing adapter for pre-pool verification and interchange. */
+  snapshotAdapter?: IStorageAdapter;
 }
 
 export interface PortableStorageEntry {
@@ -308,7 +312,10 @@ export async function createResilientStorageAdapter(
   const tryOpenPool = async (): Promise<IStorageAdapter | null> => {
     if (!caps.supportsOpfs) return null;
     const { createSqliteOpfsVfsAdapterOnProbe } = await import('./sqliteOpfsVfsLoader');
-    return createSqliteOpfsVfsAdapterOnProbe({ namespace });
+    return createSqliteOpfsVfsAdapterOnProbe({
+      namespace,
+      snapshotAdapter: options.snapshotAdapter,
+    });
   };
   let followerWrapper: FollowerStorageAdapter | null = null;
   const lease = await acquireWriterLease({
@@ -328,17 +335,51 @@ export async function createResilientStorageAdapter(
   // The writer holds the pool while the lease is held; a follower never calls the pool loader.
   // Without Web Locks the current tab is a writer on today's single-tab path (no pool attempt).
   if (lease.isWriter() && lease.webLocksAvailable) {
+    const poolInitTimeoutMs = options.poolInitTimeoutMs ?? 3000;
     try {
+      if (options.snapshotAdapter) {
+        await options.snapshotAdapter.initialize();
+        const snapshotKey = `${namespace}.sqlite`;
+        const existing = await options.snapshotAdapter.getItem(snapshotKey);
+        if (existing === null) {
+          const initialSnapshot = JSON.stringify({
+            kind: 'opfs-sahpool-snapshot',
+            namespace,
+            epoch: 0,
+            formatVersion: 1,
+            entries: [],
+          });
+          await options.snapshotAdapter.setItem(snapshotKey, initialSnapshot);
+          const verified = await options.snapshotAdapter.getItem(snapshotKey);
+          if (verified === null) {
+            throw new Error('Pre-pool snapshot verification failed');
+          }
+        }
+      }
       const pool = await tryOpenPool();
       if (pool && (await pool.isSupported())) {
-        await pool.initialize();
+        let timer: ReturnType<typeof setTimeout> | null = null;
+        try {
+          await Promise.race([
+            pool.initialize(),
+            new Promise<never>((_, reject) => {
+              timer = setTimeout(() => {
+                reject(new Error(`OPFS SAH-pool init timed out after ${poolInitTimeoutMs}ms`));
+              }, poolInitTimeoutMs);
+            }),
+          ]);
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
         return pool;
       }
     } catch (err) {
+      const reason = err instanceof Error ? err.message : 'init failed';
+      bridge.logDiagnostic('warn', 'OPFS_POOL_INIT_FAILED', reason);
       bridge.logDiagnostic(
         'warn',
         'STORAGE_ADAPTER_FALLBACK',
-        `Falling back from the OPFS SAH-pool VFS: ${err instanceof Error ? err.message : 'init failed'}`
+        `Falling back from the OPFS SAH-pool VFS: ${reason}`
       );
     }
   }

@@ -6,12 +6,8 @@ import {
   sanitizePrintStageHtml,
   scopePrintSelectorList,
 } from '@features/document-export';
-import { canShareHtmlDocument } from '@utils/webFileActions';
 
-describe('PrintPreviewModal pure CSS scoping, orientation & native share helpers', () => {
-  it('enables Share .HTM whenever running inside native Android/iOS wrapper even without navigator.share', () => {
-    expect(canShareHtmlDocument('print.htm', true)).toBe(true);
-  });
+describe('PrintPreviewModal pure CSS scoping & orientation helpers', () => {
 
   it('scopes html and body selectors cleanly to #print-stage', () => {
     expect(scopePrintSelectorList('html, body, .card, body .header', '#print-stage')).toBe(

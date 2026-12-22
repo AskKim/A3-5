@@ -24,6 +24,15 @@ import { probeOpfsSahPoolVfs } from './opfsSahPoolProbe';
 export interface SqliteOpfsVfsLoaderOptions {
   namespace?: string;
   initialCapacity?: number;
+  supportedFormatVersion?: number;
+  snapshotAdapter?: IStorageAdapter;
+  snapshotThrottleMs?: number;
+  onWriteSnapshot?: (info: {
+    namespace: string;
+    snapshotKey: string;
+    epoch: number;
+    formatVersion: number;
+  }) => Promise<void> | void;
   wasmUrl?: string;
   loadSqlite3?: () => Promise<import('./sqliteOpfsVfsAdapter').Sqlite3PoolModuleLike>;
 }
