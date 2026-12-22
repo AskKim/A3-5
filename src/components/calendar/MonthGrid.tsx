@@ -41,7 +41,8 @@ export function monthGridDayLabel(cell: BreedingCalendarDayCell): string {
   const date = new Date(`${cell.dateIso}T12:00:00`);
   const count = cell.events.length;
   const events = count === 0 ? 'no events' : `${count} ${count === 1 ? 'event' : 'events'}`;
-  return `${DAY_LABEL.format(date)}, ${events}`;
+  const holidays = cell.holidays.map((h) => h.name);
+  return [DAY_LABEL.format(date), ...holidays, events].join(', ');
 }
 
 /**
@@ -201,15 +202,24 @@ export function MonthGrid({
                   </div>
 
                   <div className="space-y-0.5 min-w-0">
-                    {cell.holidays.slice(0, 1).map((h) => (
-                      <div
-                        key={h.id}
-                        title={h.name}
-                        className="px-0 sm:px-1 py-0.5 rounded text-[8px] sm:text-[9px] font-medium leading-tight break-words sm:line-clamp-2 bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]"
-                      >
-                        {h.shortLabel}
-                      </div>
-                    ))}
+                    {cell.holidays.slice(0, 1).map((h) => {
+                      // A one-word holiday label stays on one line: it fits whole when the chip is
+                      // wide enough, and clips with an ellipsis instead of breaking mid-word when
+                      // it is not (the full name stays in `title` and the cell's accessible name).
+                      // Multi-word labels keep wrapping at their spaces.
+                      const oneWord = !/\s/.test(h.shortLabel);
+                      return (
+                        <div
+                          key={h.id}
+                          title={h.name}
+                          className={`px-0 sm:px-1 py-0.5 rounded text-[8px] sm:text-[9px] font-medium leading-tight break-words sm:line-clamp-2 bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)] ${
+                            oneWord ? 'whitespace-nowrap overflow-hidden text-ellipsis sm:whitespace-normal' : ''
+                          }`}
+                        >
+                          {h.shortLabel}
+                        </div>
+                      );
+                    })}
                     {cell.events.slice(0, 2).map((ev) => (
                       <div
                         key={ev.id}
