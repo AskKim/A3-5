@@ -60,7 +60,7 @@ env:
   # copied out before scripts/ is stripped and put back after, which keeps the tree lean.
   # install-git-hooks.mjs is here because package.json runs it from `prepare` on every npm ci;
   # without the file npm ci fails. The script exits at once when CI is set, so it does nothing here.
-  KEEP_SCRIPTS_FILES: "buildIdentity.ts,prerender.ts,siteIdentity.ts,vite-plugin-csp.ts,vite-plugin-omit-hidden-screens.ts,vite-plugin-omit-hidden-payloads.ts,hidden-omission-plan.ts,install-git-hooks.mjs"
+  KEEP_SCRIPTS_FILES: "assert-dev-pages-repo.ts,buildIdentity.ts,buildTargets.ts,hidden-omission-plan.ts,install-git-hooks.mjs,prerender.ts,siteIdentity.ts,vite-plugin-boot-map.ts,vite-plugin-csp.ts,vite-plugin-llms-alternate.ts,vite-plugin-minify-boot-assets.ts,vite-plugin-omit-hidden-payloads.ts,vite-plugin-omit-hidden-screens.ts,vite-plugin-prompts-prose.ts,vite-plugin-teamwork-docs.ts"
 
 permissions:
   contents: read
@@ -175,6 +175,7 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
+          submodules: recursive
 
       - name: Set up Node.js
         if: ${{ inputs.verify_build }}
@@ -183,6 +184,7 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Strip non-runtime files
+        id: strip
         shell: bash
         env:
           INCLUDE_RULES: ${{ inputs.include_rules }}
@@ -214,17 +216,27 @@ jobs:
             rm -rf prompts AGENTS.md GEMINI.md CLAUDE.md FREEBUFF.md .windsurfrules .clinerules .roorules
           fi
 
-          find src -type d -name '__tests__' -prune -exec rm -rf {} +
-          find src -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' \) -delete
+          # Vendor packages/engine into the lean snapshot (AI Studio imports a single repo without submodules)
+          # and strip its non-runtime docs, examples, skills, scripts, and tests.
+          if [ -d "packages/engine" ]; then
+            rm -rf packages/engine/.git packages/engine/examples packages/engine/skills packages/engine/public packages/engine/scripts packages/engine/vitest* packages/engine/*.md packages/engine/LICENSE* packages/engine/DCO packages/engine/NOTICE packages/engine/package-lock.json .gitmodules
+          fi
+
+          find src packages/engine/src -type d -name '__tests__' -prune -exec rm -rf {} + 2>/dev/null || true
+          find src packages/engine/src -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' \) -delete 2>/dev/null || true
 
           FILE_COUNT=$(find . -maxdepth 10 -not -path './.git/*' -not -path './.git' -not -type d | wc -l | tr -d ' ')
-          echo "Lean tree file count: ${FILE_COUNT} (limit < ${MAX_FILES})"
-          if [ "$FILE_COUNT" -ge "$MAX_FILES" ]; then
-            echo "::error::Lean tree still has ${FILE_COUNT} files (must be < ${MAX_FILES} for AI Studio)."
+          EXPECTED_SNAPSHOT_COUNT=$((FILE_COUNT + 1))
+          echo "lean_tree_files=${FILE_COUNT}" >> "$GITHUB_OUTPUT"
+          echo "expected_snapshot_files=${EXPECTED_SNAPSHOT_COUNT}" >> "$GITHUB_OUTPUT"
+          echo "Lean tree file count: ${FILE_COUNT}; expected snapshot file count (with .ai-studio-slim-meta.json): ${EXPECTED_SNAPSHOT_COUNT} (limit < ${MAX_FILES})"
+          if [ "$EXPECTED_SNAPSHOT_COUNT" -ge "$MAX_FILES" ]; then
+            echo "::error::Expected lean snapshot has ${EXPECTED_SNAPSHOT_COUNT} files (must be < ${MAX_FILES} for AI Studio)."
             exit 1
           fi
 
       - name: Verify TypeScript & Vite build on lean tree
+        id: build
         if: ${{ inputs.verify_build }}
         run: |
           set -euo pipefail
@@ -234,6 +246,7 @@ jobs:
           rm -rf node_modules dist
 
       - name: Commit orphan lean snapshot and force-push to reusable dev repo
+        id: snapshot
         shell: bash
         env:
           TARGET_REPO: ${{ steps.target.outputs.repo }}
@@ -260,14 +273,15 @@ jobs:
           git add -A
 
           FILE_COUNT=$(git ls-files | wc -l | tr -d ' ')
-          echo "Tracked git files in lean snapshot: ${FILE_COUNT}"
+          echo "tracked_files=${FILE_COUNT}" >> "$GITHUB_OUTPUT"
+          echo "Tracked git files in lean snapshot: ${FILE_COUNT} (limit < ${MAX_FILES})"
           if [ "$FILE_COUNT" -ge "$MAX_FILES" ]; then
             echo "::error::Tracked file count is ${FILE_COUNT} (>= ${MAX_FILES})."
             exit 1
           fi
 
           if [ "$DRY_RUN" = "true" ]; then
-            echo "DRY RUN ONLY — verified ${FILE_COUNT} tracked files; skipping push to ${TARGET_REPO}@${TARGET_BRANCH}."
+            echo "DRY RUN ONLY — verified ${FILE_COUNT} tracked files (limit < ${MAX_FILES}); skipping push to ${TARGET_REPO}@${TARGET_BRANCH}."
             exit 0
           fi
 
@@ -291,3 +305,42 @@ jobs:
             exit 1
           fi
           echo "Pushed ${FILE_COUNT} files to ${TARGET_REPO}@${TARGET_BRANCH}."
+
+      - name: Write GitHub results summary
+        if: always()
+        shell: bash
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          VERIFY_BUILD: ${{ inputs.verify_build }}
+          TARGET_REPO: ${{ steps.target.outputs.repo }}
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+          SOURCE_REPO: ${{ github.repository }}
+          SOURCE_REF: ${{ github.ref_name }}
+          SOURCE_SHA: ${{ github.sha }}
+          LEAN_TREE_FILES: ${{ steps.strip.outputs.lean_tree_files }}
+          EXPECTED_SNAPSHOT_FILES: ${{ steps.strip.outputs.expected_snapshot_files }}
+          TRACKED_FILES: ${{ steps.snapshot.outputs.tracked_files }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          SNAPSHOT_OUTCOME: ${{ steps.snapshot.outcome }}
+        run: |
+          set -euo pipefail
+          MODE_LABEL="Live Push"
+          if [ "$DRY_RUN" = "true" ]; then
+            MODE_LABEL="Dry Run (no push)"
+          fi
+          RESULT_COUNT="${TRACKED_FILES:-${EXPECTED_SNAPSHOT_FILES:-unknown}}"
+
+          {
+            echo "## AI Studio (1/2) — Lean Snapshot Results"
+            echo ""
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Mode | ${MODE_LABEL} |"
+            echo "| Source | \`${SOURCE_REPO}@${SOURCE_REF}\` (\`${SOURCE_SHA:0:7}\`) |"
+            echo "| Target | \`${TARGET_REPO:-unresolved}@${TARGET_BRANCH}\` |"
+            echo "| Resulting File Count | **${RESULT_COUNT} / ${MAX_FILES}** (lean tree: ${LEAN_TREE_FILES:-unknown}) |"
+            echo "| Build Verification (\`verify_build=${VERIFY_BUILD}\`) | ${BUILD_OUTCOME:-skipped} |"
+            echo "| Snapshot Step | ${SNAPSHOT_OUTCOME:-skipped} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "Summary: mode='${MODE_LABEL}', source='${SOURCE_REPO}@${SOURCE_REF}', target='${TARGET_REPO:-unresolved}@${TARGET_BRANCH}', resulting_file_count='${RESULT_COUNT}/${MAX_FILES}'."
