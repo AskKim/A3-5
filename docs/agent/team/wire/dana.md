@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 21:22 CST — dana
+
+- Did: WIRE-1: keeper build base / boot cut 1,241,931 B to 1,226,461 B on LAZY-CALENDAR-EXPORT-1, branch kept, blocked by keeper precache ceiling 4639 KiB at 553 B over; precache page has about 692 KB safe candidates, first backupArchive 18,148 B; DOCS-DRIFT-1 landed warn-only buffy copy compare in scripts/audit-docs.ts; look pages ERROR-MESSAGES-2026-12-21.md and EMPTY-STATES-2026-12-21.md.
+- Ref: DOCS-DRIFT-1 merge 765f40b49; LAZY-CALENDAR-EXPORT-1 branch tip 2b2651a3b; precache room page AskKim/staging docs/agent/state/PRECACHE-ROOM-2026-12-21.md.
+- Do not repeat: waits on Bo's budget call; TO REPO: docs/agent/team/wire/dana.md, docs/agent/state/ERROR-MESSAGES-2026-12-21.md, docs/agent/state/EMPTY-STATES-2026-12-21.md.
+
 ### 2026-12-21 18:19 CST — dana
 
 - Did: HUB-HEALTH-PREVIEW-SENTENCE-1: Bea ruled the Health issues: N count on the Record checks card stays as it is, and the words go on the single-animal transfer preview instead. New keeper sentence, one module src/components/hub/transferPreviewSentence.ts read by HubImportsPanel.tsx: "This animal's sire and dam are not in this file. Both parent links will be removed, and the reason is saved in the animal's notes." Red-first surface test plus a copy-constant test; tsc, verify:gates, git diff --check and build with verify:bundle-budget all exit 0 in both directions; keeper boot unchanged at 23 chunks / 1213 KiB (keeper, base `/`) under the 1,242,112 B cap, dev preview (dev preview, base `/A3-5/`) 115 chunks / 673 static edges / 134 precache entries / 4948 KiB. No count, label, behaviour or data-health code changed; no cap, ceiling, budget or gate file touched.
