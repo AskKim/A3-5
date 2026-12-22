@@ -11,7 +11,7 @@
  * caller moves; `pdfExporterByteIdentity` holds the bytes of the three printed shapes.
  */
 
-export type { PdfRasterImage } from './pdf/pdfPrimitives';
+export * from '@engine/render/pdfWriter';
 export {
   buildPedigreePdfBytes,
   pedigreeCellNameLineLimit,
