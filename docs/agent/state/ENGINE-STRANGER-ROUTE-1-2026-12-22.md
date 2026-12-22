@@ -70,7 +70,7 @@ Clone: `git clone --depth 1 https://github.com/AskKim/offline-pwa-engine` into `
 | 8 | `CONTRIBUTING.md:63` | Says "Publishing to npm is out of scope for the current extraction order; the owner runs releases and tags" | Contradicts the live package: `@askkim/offline-pwa-engine@0.1.0-alpha.3` is published on npm (A3-5 `package-lock.json:68`) and the repo carries a Publish npm workflow. |
 | 9 | `CONTRIBUTING.md:1-3` | Title and greeting say "The Free Pedigree Project" (copied from the app repo) | A stranger opening the engine repo is told they are contributing to the Pedigree app, not the standalone engine. |
 
-Checked and clean in the fresh checkout: README `LICENSE`, `LICENSE-APACHE`, `CONTRIBUTING.md`, `NOTICE` links all resolve; `scripts/README.md` link resolves; `skills/` and `examples/` paths checked by `verify-agent-entry.ts` pass; `DCO` and `CHANGELOG.md` links resolve; `android-wrapper/BRIDGE_CONTRACT.md` is named as living in `AskKim/Pedigree` (`skills/wire-android-bridge-action/SKILL.md:82`), so its absence here is not a break.
+Checked and clean in the fresh checkout: README `LICENSE`, `LICENSE-APACHE`, `CONTRIBUTING.md`, `NOTICE` links all resolve; `scripts/README.md` link resolves; `skills/` and `examples/` paths checked by `verify-agent-entry.ts` pass; `DCO` and `CHANGELOG.md` links resolve; `android-wrapper/BRIDGE_CONTRACT.md` is named as living in `AskKim/Pedigree` (`packages/engine/skills/wire-android-bridge-action/SKILL.md:10`), so its absence here is not a break.
 
 ### 4. Scope and open items
 
