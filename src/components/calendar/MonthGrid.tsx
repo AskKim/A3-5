@@ -65,11 +65,11 @@ const EVENT_SHORT_LABELS: Record<BreedingCalendarEvent['kind'], string> = {
  */
 const TASK_SHORT_LABELS: ReadonlyArray<readonly [RegExp, string]> = [
   [/nestbox/i, 'Nestbox'],
-  [/pre-?\s?kindl/i, 'Precheck'],
+  [/pre-k/i, 'Precheck'],
   [/kindl/i, 'Kindling'],
   [/wean/i, 'Wean'],
-  [/palpat/i, 'Palp'],
-  [/rebreed|breed/i, 'Breed'],
+  [/palp/i, 'Palp'],
+  [/breed/i, 'Breed'],
   [/health|check/i, 'Health'],
 ];
 
@@ -85,8 +85,7 @@ export function shortEventLabel(event: BreedingCalendarEvent): string {
     for (const [pattern, label] of TASK_SHORT_LABELS) {
       if (pattern.test(event.title)) return label;
     }
-    const head = event.title.split(/[\s:(]/)[0].trim();
-    if (head) return head;
+    return event.title.split(/[\s:(]/)[0] || EVENT_SHORT_LABELS.task;
   }
   return EVENT_SHORT_LABELS[event.kind];
 }
