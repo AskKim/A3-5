@@ -35,6 +35,13 @@ marker, newest first.
 - Ref: Counts match: 13 pens in 6 sections, 11 occupied pens = 11 active rabbits, 11/16 occupancy, 11 cards, 2 pages; single card PDF 1 page (4 in x 2.25 in), batch 2 Letter pages, print bytes unchanged. Owner notes: cages hidden in keeper build; archived NZR-101/NZR-102 still carry R-01/R-02 labels; duplicate cage label accepted; quick-assign placeholder clipped at 390; single preview opens at 36% zoom at 390; printed card has (genetics in dev); expanded title truncates at 390; list subtitle says Visual hutch-row board; Open Spots counts pens; empty pen removal has no confirm. Docs landing through Merge Train to follow.
 - Do not repeat: Nothing waits on another chat; docs landing and queue branch cleanup follow this entry.
 - Chat: freebuff/d9e8c8c42e505995e7ae2803
+### 2026-12-22 06:15 CST — chats (chat: ZOOM-NEW-1)
+
+- Did: Recorded ZOOM-NEW-1: Dashboard hub, Herd list, Import/Export hub and first-run setup at 390 px and 200%/400% zoom on fresh origin/main e0de835ac keeper build; fixed 8 clipped controls at 200% with three zoom-only CSS commits landed one per row (174590da1 merge cd01cf687, f2ce9a8e9 merge 16b971464, ab7d3be7b merge b238c57f3); before 8 clipped at 200% and 19 at 400%, after 0 at 200% and 19 at 400%, 0 overlaps, no sideways scroll.
+- Ref: Findings page docs/agent/findings/ZOOM-NEW-1-2026-12-22.md with screenshots, README rows, LIVE_DOCS line and owner notes; 400% on a 390 px phone stays a design finding for the owner.
+- Do not repeat: Nothing blocking; owner decision on 400% layout and tiny 200% option text.
+- Chat: ZOOM-NEW-1
+
 ### 2026-12-22 06:02 CST — chats (chat: SILENT-FAIL-1)
 
 - Did: Walked three keeper failure paths under a CDP full-storage cap at 390x844 and fixed one per landing: Tidy now reports a failed reminder save or delete instead of saying Tidy app data is in Tasks (commit 108f83c6f, merge 277a49a3c); Clear outdated and overdue tasks now reports a failed batch delete instead of Cleared N (commit da900e9ec, merge 2afdf9340); Settings now alerts Preferences were not saved instead of confirming success when updateSettings returns false (commit eb524833a, merge 99262390b). Added findings page docs/agent/findings/SILENT-FAIL-1-2026-12-22.md with README and LIVE_DOCS rows; dropped species export and backup-vault delete rows because the failure could not be made to happen on screen.

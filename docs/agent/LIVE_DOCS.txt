@@ -1,4 +1,5 @@
 # A3-5 docs pages that must stay
+docs/agent/findings/ZOOM-NEW-1-2026-12-22.md — live reader: dated ZOOM-NEW-1 zoom check of Dashboard hub, Herd list, Import/Export hub and first-run setup at 390 px and 200%/400% with before/after counts, three landed CSS fixes, screenshots and owner notes; indexed in docs/README.md and docs/agent/README.md
 # One line each: docs/<path>.md — <why it stays>.
 # Keep this list short. A page with no reader and no line here fails verify:live-docs.
 # Reasons: rule (a rule page tells an assistant to read it), check (a script/gate/workflow reads it),
