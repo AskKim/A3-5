@@ -225,14 +225,16 @@ describe('native bridge refusals and fallback names', () => {
     configureNativeBridge(async () => ({ ok: false }));
 
     await expect(downloadBlobDirect('herd.json', new Blob(['{}']))).rejects.toThrow(
-      'Native export failed for "herd.json".'
+      'Export did not finish. Try saving again.'
     );
     await expect(downloadTextFile('herd.csv', 'a,b', 'text/csv')).rejects.toThrow(
-      'Native export failed for "herd.csv".'
+      'Export did not finish. Try saving again.'
     );
 
     configureNativeBridge(async () => ({ ok: false, error: 'vault locked' }));
-    await expect(downloadTextFile('herd.csv', 'a,b', 'text/csv')).rejects.toThrow('vault locked');
+    await expect(downloadTextFile('herd.csv', 'a,b', 'text/csv')).rejects.toThrow(
+      'Export did not finish. Try saving again.'
+    );
   });
 
   it('uses the octet-stream mime for a native share with no mime and names a blank save refusal', async () => {
@@ -257,7 +259,7 @@ describe('native bridge refusals and fallback names', () => {
 
     await expect(
       shareTextFileOrDownload({ filename: 'herd.csv', content: 'a,b', mimeType: 'text/csv', title: 'Herd' })
-    ).rejects.toThrow('Native export failed for "herd.csv".');
+    ).rejects.toThrow('Export did not finish. Try saving again.');
 
     configureNativeBridge(async (req) => {
       if (req.mode === 'share') return { ok: false };
@@ -266,7 +268,7 @@ describe('native bridge refusals and fallback names', () => {
 
     await expect(
       shareTextFileOrDownload({ filename: 'herd.csv', content: 'a,b', mimeType: 'text/csv', title: 'Herd' })
-    ).rejects.toThrow('disk full');
+    ).rejects.toThrow('Export did not finish. Try saving again.');
   });
 });
 

@@ -116,6 +116,16 @@ function emitDiagnostic(entry: {
   activeWebFileRuntime.onDiagnosticEvent?.(entry);
 }
 
+function reportNativeExportFailure(filename: string, providerError?: string): never {
+  emitDiagnostic({
+    level: 'error',
+    category: 'storage',
+    message: `Native export failed for "${filename}"${providerError ? `: ${providerError}` : ''}.`,
+    error: providerError,
+  });
+  throw new Error('Export did not finish. Try saving again.');
+}
+
 /** What happened when a file was handed to the share sheet. */
 export type FileShareOutcome = 'shared' | 'downloaded' | 'cancelled';
 
@@ -313,7 +323,7 @@ async function dispatchBlobDownloadAndCleanup(
           bytes,
         });
         if (!res.ok) {
-          throw new Error(res.error || `Native export failed for "${filename}".`);
+          reportNativeExportFailure(filename, res.error);
         }
         return;
       } finally {
@@ -456,7 +466,7 @@ async function triggerBlobDownloadWithOpfsScratchpad(
       bytes,
     });
     if (!res.ok) {
-      throw new Error(res.error || `Native export failed for "${filename}".`);
+      reportNativeExportFailure(filename, res.error);
     }
     return;
   }
@@ -567,7 +577,7 @@ async function sharePayloadOrDownload(params: {
       bytes,
     });
     if (!saveRes.ok) {
-      throw new Error(saveRes.error || `Native export failed for "${filename}".`);
+      reportNativeExportFailure(filename, saveRes.error);
     }
     params.onFallbackDownload?.('failed');
     return 'downloaded';
