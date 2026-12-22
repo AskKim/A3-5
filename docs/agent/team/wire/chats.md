@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 01:18 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: HANDOFF-B-B5 closed the three quick-animal gaps from the V4 baseline walk. W3-1: rabbit identifier is Ear Number in the form, placeholder 'Ear Number, e.g. NZR-301' and Herd search 'Search Rabbit by name, Ear Number, registration, GC number, breed, variety' with placeholder 'Name, Ear Number, reg, breed…'; CSV header untouched for B6. W3-2: blank-breed second step removed, Name + Ear Number saves on one press. W3-3: fixed the [object Object] class bug so selected Doe and Owned show the active fill; Doe default kept. Added and updated targeted tests; walked Add Rabbit and Herd search in keeper build at 390x844 and 1280x900, 0 console errors; 12 screenshots under docs/agent/state/ plus dated state page.
+- Ref: Fresh origin/main 971606555 merged to b6c6a8b95; state page docs/agent/state/PERSONAL-BARN-B5-2026-12-22.md and index rows; lint PASS, gates PASS, bundle budget PASS both directions: keeper (base /) 106 chunks / 601 edges / 125 entries / 4624 KiB, dev preview (base /A3-5/) 114 chunks / 647 edges / 132 entries / 4939 KiB; no ceiling raised.
+- Do not repeat: Nothing waits; Bea can read the Ear Number wording and one-press save copy.
+- Chat: freebuff/34633767ad918e1ce28feee4
+
 ### 2026-12-22 00:50 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Fresh-eyes, read-only read of docs/agent/team/DECISIONS.md on fresh origin/main 3727943ec: 51 claims, 34 HOLD, 14 BREAK, 3 unproven; wrote docs/agent/findings/DECISIONS_FRESH_EYES_2026-12-22.md plus docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no page, source, test, gate, prompt or plan row changed.
