@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 01:13 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
+
+- Did: Closed Google Calendar import gaps W1-1, W1-2 and W1-4 from baseline walk: Calendar Destination Mode now defaults to google_calendar, the short no-client notice shows only inside the unconnected Google block when no client ID ships, and the Google connect/fetch card now precedes Calendar import — incoming with manual .ics upload and sample below Matching; added tests for default, notice condition and card order; walked keeper build at 390x844 and 1280x900.
+- Ref: A3-5 slice on base 971606555 with state page docs/agent/state/PERSONAL-BARN-B3-GOOGLE-CALENDAR-2026-12-22.md and 8 screenshots; focused 67/67, affected 411/411, tsc and verify:bundle-budget pass at keeper build base `/` 4625 KiB of 4643 KiB precache with no ceiling raised; W1-3 stays blocked on Kim's Google OAuth client ID and steps after connect were not walked.
+- Do not repeat: W1-3 waits on Kim's client ID in VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID; human-cue entries account-calendar-oauth-client-id and device-calendar-final-check stay; Nora records B3 [DONE] from the landed commit; claim removed when finished.
+- Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
+
 ### 2026-12-22 00:37 CST — chats (chat: chat 1c8aee87e19a8d633edf22b1)
 
 - Did: OWNER-ROW-CLOSE-1: closed settings-owner-created-repos (hard) by deleting it from the open-only register after confirming .gitmodules names AskKim/offline-pwa-engine and the submodule/plan record 84b4146 and 5d569e1 with all six C rows DONE.
