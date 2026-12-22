@@ -167,7 +167,7 @@ export function resolveThemeCssVariables(
   themeMode: 'light' | 'dark',
   custom?: CustomThemeColors
 ): Record<string, string> {
-  return resolveSemanticThemeCssVariables(
+  const vars = resolveSemanticThemeCssVariables(
     themeMode,
     custom
       ? {
@@ -199,4 +199,13 @@ export function resolveThemeCssVariables(
       tokenNames: WORKSPACE_CSS_TOKEN_NAMES,
     }
   );
+  if (themeMode === 'dark') {
+    // DARK-BORDER-1: 0.54 lifts the dark control boundary to 3.12:1 on the sage tint (2.43:1 at 0.45).
+    vars['--workspace-control-border'] = mixHexColor(
+      vars['--workspace-surface'],
+      vars['--workspace-ink'],
+      0.54
+    );
+  }
+  return vars;
 }
