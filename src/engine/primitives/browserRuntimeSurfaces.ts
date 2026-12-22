@@ -917,8 +917,8 @@ export function buildBrowserRuntimeReport(signals: BrowserRuntimeSignals): Brows
         ? 'IndexedDB JSON storage (WebAssembly SQLite unavailable)'
         : 'SQLite database in WebAssembly',
       signals.opfsSupported === false
-        ? 'Rolling snapshots inside IndexedDB'
-        : 'OPFS on-device vault snapshots',
+        ? 'Rolling Backup Copies inside IndexedDB'
+        : 'OPFS on-device Backup Copies',
       ...surface.strengths,
     ])
   ).slice(0, 4);

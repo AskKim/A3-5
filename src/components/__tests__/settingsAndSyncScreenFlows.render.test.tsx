@@ -506,7 +506,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
 
     const alert = screen.getByRole('alert', { name: 'External Backup Status Alert' });
     expect(alert.textContent).toContain('Changes since your last backup');
-    expect(alert.textContent).toContain('0 local backup snapshots');
+    expect(alert.textContent).toContain('0 local Backup Copies');
 
     fireEvent.click(within(alert).getByRole('button', { name: /Open Import\/Export/ }));
     expect(onOpenImportExportHub).toHaveBeenCalledWith('backup');

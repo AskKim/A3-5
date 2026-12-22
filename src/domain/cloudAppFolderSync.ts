@@ -65,7 +65,7 @@ export const CLOUD_SYNC_PROVIDER_DESCRIPTORS: Record<
     folderName: 'appDataFolder',
     scope: 'https://www.googleapis.com/auth/drive.appdata',
     shortNote:
-      'Stores deltas and rolling snapshots only inside this app’s hidden Google Drive AppFolder.',
+      'Stores deltas and rolling Backup Copies only inside this app’s hidden Google Drive AppFolder.',
   },
   onedrive: {
     id: 'onedrive',
@@ -73,7 +73,7 @@ export const CLOUD_SYNC_PROVIDER_DESCRIPTORS: Record<
     folderName: 'special/approot',
     scope: 'Files.ReadWrite.AppFolder',
     shortNote:
-      'Stores deltas and rolling snapshots only inside your isolated Apps/The Free Pedigree Project folder on OneDrive.',
+      'Stores deltas and rolling Backup Copies only inside your isolated Apps/The Free Pedigree Project folder on OneDrive.',
   },
 };
 

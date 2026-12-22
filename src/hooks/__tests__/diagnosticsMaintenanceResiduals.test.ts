@@ -271,7 +271,7 @@ describe('reoptimizing photos that overflow the preset', () => {
 
     expect(result).toEqual({ updatedCount: 1, oversizedFound: 1, reclaimedBytes: 59000 });
     expect(backups).toHaveLength(1);
-    expect(backups[0][1]).toBe('Pre-photo-reoptimization safety snapshot');
+    expect(backups[0][1]).toBe('Backup Copy before photo reoptimization');
     expect(photoBatches[0][0].dataUrl).toBe(smaller);
     expect(photoBatches[0][0]._rev).toBe(1);
     expect(reload).toHaveBeenCalledTimes(1);

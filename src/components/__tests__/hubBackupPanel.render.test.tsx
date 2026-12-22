@@ -27,7 +27,7 @@ describe('HubBackupPanel', () => {
     ).toBeNull();
     expect(button(/Timestamped Full Backup/)).toBeTruthy();
     expect(button(/Database Only/)).toBeTruthy();
-    expect(button(/Download Raw \.SQLITE DB/)).toBeTruthy();
+    expect(button(/Download Database/)).toBeTruthy();
     expect(screen.getByText(/Downloadable Backups/)).toBeTruthy();
     expect(screen.queryByText(/Downloadable System Archives/)).toBeNull();
     expect(screen.getByText(/goes to your browser's Downloads folder/i)).toBeTruthy();
@@ -91,7 +91,7 @@ describe('HubBackupPanel', () => {
     try {
       renderHub({ section: 'backup', props: { onExportSqliteBytes: vi.fn(async () => null) } });
 
-      fireEvent.click(button(/Download Raw \.SQLITE DB/));
+      fireEvent.click(button(/Download Database/));
       const alert = await screen.findByRole('alert');
       expect(alert.textContent).toBe(
         'Could not export the database file here. Use Timestamped Backup (.JSON) instead.'

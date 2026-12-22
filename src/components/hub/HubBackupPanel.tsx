@@ -192,7 +192,7 @@ export function HubBackupPanel({
           System Backup
         </h2>
         <p className={HUB_CLASS_4}>
-          Download backup files (.ZIP, .JSON, or raw .SQLITE) and manage redundant local snapshots
+          Download backup files (.ZIP, .JSON, or raw .SQLITE) and manage redundant local Backup Copies
           across this browser and connected backup folders. Only .JSON and .ZIP backups can be
           restored. For the whole workspace or a full copy, use Complete Backup (.ZIP) or
           Timestamped Full Backup (.JSON). Herd (.CSV) is the herd roster for a spreadsheet: it is
@@ -479,7 +479,7 @@ export function HubBackupPanel({
             <Download className={HUB_SHRINK_ICON_CLASS} aria-hidden="true" />
           )}
           <span>
-            {sqliteExportLock.isSubmitting ? 'Exporting .SQLITE...' : 'Download Raw .SQLITE DB'}
+            {sqliteExportLock.isSubmitting ? 'Preparing Database...' : 'Download Database'}
           </span>
         </button>
 

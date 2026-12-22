@@ -133,7 +133,7 @@ describe('HubHeader telemetry wording', () => {
     expect(valueLine).toBeTruthy();
     expect(valueLine?.className).toContain('break-words');
     expect(valueLine?.className ?? '').not.toContain('truncate');
-    expect(container.textContent ?? '').not.toMatch(/\b1 (animals|breedings|photos|snapshots|chores)\b/);
+    expect(container.textContent ?? '').not.toMatch(/\b1 (animals|breedings|photos|chores)\b|\b1 Backup Copies\b/);
   });
 
   it('counts cold-store animals and photos in the telemetry and says one animal, not 1 animals', () => {

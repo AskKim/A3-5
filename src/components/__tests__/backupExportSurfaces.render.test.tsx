@@ -457,7 +457,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
     expect(
       screen.getByRole('button', { name: /Database Only \(\.JSON, Skip Photos\)/i })
     ).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Download Raw \.SQLITE DB/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Download Database/i })).toBeTruthy();
     // With every format module off the hub still has its native workspaces and no exporter grid.
     expect(screen.getByRole('tab', { name: /01 · System Backup/i })).toBeTruthy();
     expect(screen.getByRole('tab', { name: /02 · Imports/i })).toBeTruthy();

@@ -1541,7 +1541,7 @@ export function HerdScreen({
             <div className="max-sm:contents lg:order-2 flex flex-wrap items-center gap-2 max-w-full">
               <div className="max-sm:order-3 flex flex-wrap items-center gap-2 sm:contents max-w-full">
               <label htmlFor="herd-sort-select" className="sr-only">
-                Sort Herd Records
+                Sort Herd Animals
               </label>
               <select
                 id="herd-sort-select"

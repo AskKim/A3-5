@@ -55,7 +55,7 @@ export interface HubHeaderProps {
  * A count with its noun, written the way the tile reads aloud: "1 breeding", "2 breedings".
  *
  * The strip used to print a bare number beside a fixed plural, so a workspace with one breeding read
- * "1 breedings" and one snapshot read "1 snapshots". The noun stays a word rather than an icon so a
+ * "1 breedings" and a wrong plural for a single Backup Copy. The noun stays a word rather than an icon so a
  * screen reader and a copy-paste both keep it, and a noun that is its own plural ("species") passes
  * the same form twice.
  */
@@ -177,7 +177,7 @@ export function HubHeader({
     <div className={HUB_CLASS_1}>
       <div className={HUB_MUTED_TEXT_CLASS}>Local Backups</div>
       <div className={HUB_CLASS_4}>
-        {countLabel(totalVaultEntries, 'snapshot')}
+        {countLabel(totalVaultEntries, 'Backup Copy', 'Backup Copies')}
       </div>
       <div className={HUB_CLASS_2}>
         {opfsSupported

@@ -124,7 +124,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
                       </div>
 
                       <p className="text-[11px] text-[var(--workspace-muted)]">
-                        Counts the app&apos;s own files, copies and snapshots. Your records alone are smaller.
+                        Counts the app&apos;s own files, copies and Backup Copies. Your records alone are smaller.
                       </p>
 
                       {storageStatus.quotaBytes > 0 && (

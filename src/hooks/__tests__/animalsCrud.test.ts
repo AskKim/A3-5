@@ -377,7 +377,7 @@ describe('deleteAnimalsBatchAction', () => {
     await deleteAnimalsBatchAction(deps, ['a1', 'a2']);
 
     expect(deps.notify).toHaveBeenCalledWith(
-      'Clover and Hazel moved to Deleted. Restore to Active Herd brings them back without their cleared details. Cleared with them: 2 weights. Linked to them: 1 breeding record. Kits keep a marker. Backups: Hub → System Backup.'
+      'Clover and Hazel moved to Deleted. Restore to Active brings them back without their cleared details. Cleared with them: 2 weights. Linked to them: 1 breeding record. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 
@@ -400,7 +400,7 @@ describe('deleteAnimalsBatchAction', () => {
     expect(deps.forgetPhoto).toHaveBeenCalledWith('p1');
     expect(deps.clearSelectedAnimal).toHaveBeenCalledTimes(1);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Doe moved to Deleted. Restore to Active Herd brings it back without its cleared details. Cleared with it: 1 photo. Linked to it: none. Kits keep a marker. Backups: Hub → System Backup.'
+      'Doe moved to Deleted. Restore to Active brings it back without its cleared details. Cleared with it: 1 photo. Linked to it: none. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 
@@ -416,7 +416,7 @@ describe('deleteAnimalsBatchAction', () => {
     );
 
     expect(deps.notify).toHaveBeenCalledWith(
-      'Willow, Clover, Ash and 2 more moved to Deleted. Restore to Active Herd brings them back without their cleared details. Cleared with them: 1 photo. Linked to them: none. Kits keep a marker. Backups: Hub → System Backup.'
+      'Willow, Clover, Ash and 2 more moved to Deleted. Restore to Active brings them back without their cleared details. Cleared with them: 1 photo. Linked to them: none. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 
@@ -438,7 +438,7 @@ describe('deleteAnimalsBatchAction', () => {
     await deleteAnimalsBatchAction(deps, ['a1']);
 
     expect(deps.notify).toHaveBeenCalledWith(
-      'Doe moved to Deleted. Restore to Active Herd brings it back without its cleared details. Cleared with it: 2 care logs. Linked to it: none. Kits keep a marker. Backups: Hub → System Backup.'
+      'Doe moved to Deleted. Restore to Active brings it back without its cleared details. Cleared with it: 2 care logs. Linked to it: none. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 

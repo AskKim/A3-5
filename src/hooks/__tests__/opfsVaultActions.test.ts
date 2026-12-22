@@ -147,12 +147,12 @@ describe('saveManualOpfsVaultBackupAction', () => {
     expect(meta?.key).toBe('vault-key-1');
     expect(port.saveOpfsVaultBackup).toHaveBeenCalledWith(deps.snapshot, {
       kind: 'manual',
-      note: 'Manual snapshot saved',
+      note: 'Manual Backup Copy saved',
     });
     expect(port.saveRollingSnapshotBackup).toHaveBeenCalledTimes(1);
     expect(deps.recordBackupExport).toHaveBeenCalledWith('json', 'pedigree-vault-2026-01-01.json');
     expect(deps.refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
-    expect(notify.mock.calls[0][0]).toContain('Saved backup snapshot (4 animals, 2 photos');
+    expect(notify.mock.calls[0][0]).toContain('Saved Backup Copy (4 animals, 2 photos');
   });
 
   it('trims a user note and keeps it verbatim otherwise', async () => {
@@ -186,7 +186,7 @@ describe('saveManualOpfsVaultBackupAction', () => {
     await saveManualOpfsVaultBackupAction(deps);
 
     expect(notify.mock.calls[0][0]).toBe(
-      'Saved backup snapshot to rolling browser storage and the Android app backup.'
+      'Saved Backup Copy to rolling browser storage and the Android app backup.'
     );
     expect(deps.refreshStorageStatus).toHaveBeenCalledTimes(1);
   });

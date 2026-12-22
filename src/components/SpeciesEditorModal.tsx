@@ -1301,7 +1301,7 @@ export function SpeciesEditorModal({
                 Recommend Backing Up Before Removing {initialProfile.name}
               </div>
               <p className="text-[var(--workspace-muted)]">
-                Save a timestamped backup first so prior snapshots are never overwritten if you ever
+                Save a timestamped backup first so prior Backup Copies are never overwritten if you ever
                 want {initialProfile.name} records or settings back.
               </p>
               <div className="flex flex-wrap items-center gap-2">

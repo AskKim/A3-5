@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Prints the Official Breeding Certificate.
+ * PART 1 — FOR HUMANS: Prints the Breeding Certificate.
  * PART 2 — FOR AI / DEVELOPERS: Split out of `pdfExporter.ts` with no change to what prints.
  */
 

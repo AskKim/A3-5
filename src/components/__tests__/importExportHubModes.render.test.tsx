@@ -649,7 +649,7 @@ describe('backup vault actions', () => {
     const onRestoreOpfsVaultBackup = vi.fn(async () => undefined);
     renderHub({ initialSection: 'backup' }, { opfsBackups: [opfsBackup('vault-1')], onRestoreOpfsVaultBackup });
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Restore Manual Backup from /i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Restore Manual Backup Copy from /i }));
     fireEvent.click(await screen.findByRole('button', { name: /Confirm Restore/i }));
 
     await waitFor(() =>
@@ -681,7 +681,7 @@ describe('backup vault actions', () => {
     );
 
     fireEvent.click(
-      await screen.findByRole('button', { name: /^Restore Rolling IndexedDB Snapshot \(Fallback\) from /i })
+      await screen.findByRole('button', { name: /^Restore Backup Copy \(Fallback\) from /i })
     );
     fireEvent.click(await screen.findByRole('button', { name: /Confirm Restore/i }));
 
@@ -998,7 +998,7 @@ describe('manual vault snapshot', () => {
       </SyncConflictSliceProvider>
     );
 
-    fireEvent.change(screen.getByLabelText(/Optional backup snapshot note/i), {
+    fireEvent.change(screen.getByLabelText(/Optional Backup Copy note/i), {
       target: { value: 'Pre-show weekend check' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/i }));

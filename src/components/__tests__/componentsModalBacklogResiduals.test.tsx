@@ -287,7 +287,7 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
 
   it('explains that no backup was found and shows the corrupt-sqlite reason', () => {
     renderWiped();
-    expect(screen.getByText(/No local backup or rolling snapshot was found/)).toBeTruthy();
+    expect(screen.getByText(/No local backup or Backup Copy was found/)).toBeTruthy();
 
     cleanup();
     renderWiped({
@@ -326,10 +326,10 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
       throw 'nope';
     });
     renderWiped({ rollingBackups: [rolling], onRestoreRollingBackup });
-    fireEvent.click(screen.getByRole('button', { name: /Restore Rolling Backup/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Restore Backup Copy/ }));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain(
-        'That rolling backup could not be restored.'
+        'That Backup Copy could not be restored.'
       )
     );
   });
@@ -440,8 +440,8 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     speciesCount: 1,
     byteSize: 1024,
   };
-  const opfsRestoreName = `Restore Manual Backup from ${new Date(opfs.createdAtIso).toLocaleString('en-US')}, ${formatByteSizePure(opfs.byteSize)}`;
-  const rollingRestoreName = `Restore Rolling IndexedDB Snapshot (Fallback) from ${new Date(rolling.savedAtIso).toLocaleString('en-US')}, ${formatByteSizePure(rolling.byteSize)}`;
+  const opfsRestoreName = `Restore Manual Backup Copy from ${new Date(opfs.createdAtIso).toLocaleString('en-US')}, ${formatByteSizePure(opfs.byteSize)}`;
+  const rollingRestoreName = `Restore Backup Copy (Fallback) from ${new Date(rolling.savedAtIso).toLocaleString('en-US')}, ${formatByteSizePure(rolling.byteSize)}`;
 
   function syncStatus(over: Partial<BackupSyncStatus> = {}): BackupSyncStatus {
     return {
@@ -486,9 +486,9 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     return handlers;
   }
 
-  it('saves a labelled snapshot and clears the note', async () => {
+  it('saves a labelled Backup Copy and clears the note', async () => {
     const handlers = renderVault();
-    const note = screen.getByLabelText('Optional backup snapshot note');
+    const note = screen.getByLabelText('Optional Backup Copy note');
     fireEvent.change(note, { target: { value: ' Pre-show check ' } });
     fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/ }));
     await waitFor(() => expect(handlers.onSaveManualVaultBackup).toHaveBeenCalledWith('Pre-show check'));
@@ -509,7 +509,7 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     await waitFor(() => expect(failingSave).toHaveBeenCalledTimes(1));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
-        'Could not save this backup snapshot. Try again.'
+        'Could not save this Backup Copy. Try again.'
       )
     );
     expect(screen.getByRole('alert').textContent).not.toContain('Disk full');
@@ -524,7 +524,7 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
       createdAtIso: '2026-12-03T11:30:00.000Z',
       byteSize: 8192,
     };
-    const monthlyRestoreName = `Restore Monthly Auto from ${new Date(monthly.createdAtIso).toLocaleString('en-US')}, ${formatByteSizePure(monthly.byteSize)}`;
+    const monthlyRestoreName = `Restore Monthly Backup Copy from ${new Date(monthly.createdAtIso).toLocaleString('en-US')}, ${formatByteSizePure(monthly.byteSize)}`;
     renderVault({ opfsBackups: [opfs, monthly], rollingBackups: [rolling] });
 
     const restores = screen.getAllByRole('button', { name: /^Restore / });
@@ -589,7 +589,7 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     await waitFor(() => expect(failingOpfsRestore).toHaveBeenCalledTimes(1));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
-        'Could not restore this backup snapshot. Try again, or pick another backup.'
+        'Could not restore this Backup Copy. Try again, or pick another backup.'
       )
     );
     fireEvent.click(screen.getByRole('button', { name: rollingRestoreName }));

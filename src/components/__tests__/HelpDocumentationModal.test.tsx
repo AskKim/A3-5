@@ -63,7 +63,7 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('Archived never competes with Retired as a status.');
   });
 
-  it('keeps the backups, restore and snapshots doc in the module data', () => {
+  it('keeps the backups, restore and Backup Copies doc in the module data', () => {
     const doc = KEEPER_HELP_DOCS.find(
       (entry) => entry.id === 'backups-restore-and-snapshots',
     );
@@ -79,16 +79,16 @@ describe('HelpDocumentationModal', () => {
       'tasks-and-master-task-list',
       'care-journal-entries',
     ]);
-    expect(doc.title).toBe('Backups, Restore and Snapshots');
+    expect(doc.title).toBe('Backups, Restore and Backup Copies');
     expect(doc.markdown.startsWith(`# ${doc.title}\n`)).toBe(true);
     expect(doc.markdown).toContain('A backup is a copy you keep.');
     expect(doc.markdown).toContain('the app never locks it');
-    expect(doc.markdown).toContain('Keepers do not manage it.');
-    expect(doc.markdown).toContain('A snapshot is no substitute for a backup.');
-    expect(doc.markdown).toContain('Do not rely on snapshots to get records back.');
+    expect(doc.markdown).toContain('A Backup Copy is a real backup file the app makes automatically for stability.');
+    expect(doc.markdown).toContain('A Backup Copy is a real backup file, but it is no substitute for a full backup export.');
+    expect(doc.markdown).toContain('Do not rely on Backup Copies alone to get records back.');
     expect(doc.markdown).toContain('A backup is a copy, not a promise.');
     expect(doc.markdown).toContain(
-      'A safety backup of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
+      'A Backup Copy of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
     );
     expect(doc.markdown).toContain('**Replace Workspace (.SQLITE)**');
     expect(doc.markdown).toContain('replaces everything on this device with the raw `.SQLITE` file. It cannot merge two herds.');

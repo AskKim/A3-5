@@ -119,7 +119,7 @@ export async function saveManualOpfsVaultBackupAction(
       storage.isOpfsSupported()
         ? storage.saveOpfsVaultBackup(hydrated, {
             kind: 'manual',
-            note: note?.trim() || 'Manual snapshot saved',
+            note: note?.trim() || 'Manual Backup Copy saved',
           })
         : Promise.resolve(null),
       deps.mirrorToNativeVault(hydrated),
@@ -133,15 +133,15 @@ export async function saveManualOpfsVaultBackupAction(
     if (meta) {
       await deps.recordBackupExport('json', meta.fileName);
       deps.notify(
-        `Saved backup snapshot (${meta.animalCount} animal${meta.animalCount === 1 ? '' : 's'}, ${meta.photoCount} photo${meta.photoCount === 1 ? '' : 's'} · ${formatByteSizePure(meta.byteSize)}).`
+        `Saved Backup Copy (${meta.animalCount} animal${meta.animalCount === 1 ? '' : 's'}, ${meta.photoCount} photo${meta.photoCount === 1 ? '' : 's'} · ${formatByteSizePure(meta.byteSize)}).`
       );
       return meta;
     }
     await deps.recordBackupExport('json', 'rolling-local-snapshot');
     deps.notify(
       mirroredNative
-        ? 'Saved backup snapshot to rolling browser storage and the Android app backup.'
-        : 'Saved backup snapshot to rolling browser storage (local file storage is unavailable in this browser).'
+        ? 'Saved Backup Copy to rolling browser storage and the Android app backup.'
+        : 'Saved Backup Copy to rolling browser storage (local file storage is unavailable in this browser).'
     );
     return null;
   } catch (err) {
@@ -175,7 +175,7 @@ export async function restoreOpfsVaultBackupUnqueued(
     {
       action: 'restore backup',
       missingMessage: 'Could not verify that backup file. Pick another backup.',
-      safetyNote: 'Safety snapshot before restore',
+      safetyNote: 'Backup Copy before restore',
       verifyRowCounts: true,
       verifyChecksum: true,
       afterReplace: (payload) =>

@@ -315,7 +315,7 @@ describe('HerdScreen filter tabs and live counts', () => {
     expect(rowNames()).toEqual(['Willow']);
 
     fireEvent.change(search, { target: { value: 'zzz' } });
-    expect(screen.getByText('No rabbit records match this filter.')).toBeTruthy();
+    expect(screen.getByText('No rabbit animals match this filter.')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear Search “zzz”' }));
     expect(rowNames()).toHaveLength(5);
@@ -361,7 +361,7 @@ describe('HerdScreen filter tabs and live counts', () => {
 
     expect(
       screen.getByText(
-        'No rabbit records match this filter. Change the Herd status, sex, age or breed filter above, or press Reset Herd Filters to see all rabbits.'
+        'No rabbit animals match this filter. Change the Herd status, sex, age or breed filter above, or press Reset Herd Filters to see all rabbits.'
       )
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reset Herd Filters' }));
@@ -509,8 +509,8 @@ describe('HerdScreen multi-select bulk actions', () => {
     // Hazel is archived, so she is listed under the Archived status, not the Active one.
     fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
     fireEvent.click(screen.getByLabelText('Select Hazel'));
-    expect(screen.queryByRole('button', { name: 'Restore to Active' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Restore to Active Herd' }));
+    expect(screen.getByRole('button', { name: 'Restore to Active' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Restore to Active' }));
 
     await waitFor(() => expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-arch'], false));
   });

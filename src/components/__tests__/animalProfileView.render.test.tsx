@@ -517,8 +517,8 @@ describe('AnimalProfileView — header, status and routing actions', () => {
 
     cleanup();
     const archived = renderView({ activeAnimal: { ...willow, status: 'Archived' } as Animal });
-    expect(screen.getByRole('button', { name: /Restore to Active Herd/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Restore to Active Herd/ }));
+    expect(screen.getByRole('button', { name: /Restore to Active/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Restore to Active/ }));
     expect(archived.store.archiveAnimals).toHaveBeenCalledWith([willow.id], false);
   });
 

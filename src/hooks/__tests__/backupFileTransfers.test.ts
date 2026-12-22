@@ -83,7 +83,7 @@ describe('importSqliteBytesAction', () => {
 
     expect(saveSafetyRollingBackup).toHaveBeenCalledWith(
       snapshot,
-      'Pre-SQLite-import safety snapshot'
+      'Backup Copy before SQLite import'
     );
     expect(saveSafetyRollingBackup.mock.invocationCallOrder[0]).toBeLessThan(
       importMock.mock.invocationCallOrder[0]

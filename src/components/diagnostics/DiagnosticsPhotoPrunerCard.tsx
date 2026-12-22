@@ -239,7 +239,7 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                   className="p-3 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-[11px]"
                 >
                   <p className="font-medium text-[var(--workspace-ink)]">
-                    A safety snapshot will be saved automatically first. Full-resolution image
+                    A Backup Copy will be saved automatically first. Full-resolution image
                     payloads will be replaced with their crisp thumbnails while keeping every animal
                     photo entry and caption intact (~
                     {formatByteSizePure(photoFootprint.estimatedReclaimableFullResBytes)}{' '}

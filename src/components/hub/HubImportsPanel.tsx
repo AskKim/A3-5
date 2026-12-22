@@ -544,7 +544,7 @@ export function HubImportsPanel({
         <p className={HUB_MUTED_TEXT_CLASS}>
           Merge adds new records and keeps what you already have; a matching record is replaced
           only when the file copy is newer. Restore replaces all records on this device with the
-          backup, and saves a safety backup first when there is something to save.
+          backup, and saves a Backup Copy first when there is something to save.
         </p>
 
         {restoreInspectBusy && (
@@ -819,7 +819,7 @@ export function HubImportsPanel({
                       </strong>
                     )}{' '}
                     {hasWorkspaceDataToProtect(snapshot) &&
-                      'A safety backup of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'}
+                      'A Backup Copy of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'}
                   </p>
                   {droppedRestCount > 0 && (
                     <button

@@ -482,11 +482,11 @@ export function CloudAppFolderSyncPanel({
                 }
                 className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
               >
-                <option value={1}>Keep newest 1 snapshot</option>
-                <option value={2}>Keep newest 2 snapshots</option>
-                <option value={3}>Keep newest 3 snapshots (Default)</option>
-                <option value={5}>Keep newest 5 snapshots</option>
-                <option value={10}>Keep newest 10 snapshots</option>
+                <option value={1}>Keep newest 1 Backup Copy</option>
+                <option value={2}>Keep newest 2 Backup Copies</option>
+                <option value={3}>Keep newest 3 Backup Copies (Default)</option>
+                <option value={5}>Keep newest 5 Backup Copies</option>
+                <option value={10}>Keep newest 10 Backup Copies</option>
               </select>
               <p className="text-[10px] text-[var(--workspace-muted)]">
                 Older rolling cloud backups are pruned automatically.
