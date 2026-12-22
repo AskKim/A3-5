@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 20:36 CST — chats (chat: chat e94068b79023)
+
+- Did: OWNER-CALLS-ANSWERED-1 K3: repeat imports keep the keeper in the decision. Own-CSV/spreadsheet name matches no longer merge; the review shows each likely match with a reason line and a per-row Skip (default) or Import as a new animal choice, and only Import rows are added with their own id. Calendar rows matching a saved breeding by species, sire/dam id or name and bred date start on Skip and show a line; keeper can still choose herd/create to import again. Out-of-window and unknown-animal lists unchanged. Removed answered decision-repeat-import-duplicate-skip row, updated owner-call record, index rows and state page docs/agent/state/REPEAT-IMPORT-CHOICE-2026-12-21.md.
+- Ref: K3 done: 10 focused test files / 145 tests pass, lint, verify:human-register and verify:gates PASS; bundle budget PASS both directions with no ceiling raised: dev preview (base /A3-5/) 134 entries / 4957 KiB of 4961 KiB, keeper (base /) 127 entries / 4643 KiB of 4643 KiB; net keeper assets -66 B vs base 16ee7c416 after size-compacting repeated UI/copy blocks; Bea wording read open for the new review and calendar lines.
+- Do not repeat: Bea read of the new keeper-visible words is open; no blockers for the landing.
+- Chat: chat e94068b79023
+
 ### 2026-12-21 20:02 CST — chats (chat: chat 2ebbed1c6a88)
 
 - Did: OWNER-CALLS-ANSWERED-1 K2 on fresh main 3454f19bf: removed truncate from button.ped-name and div.ped-id on the stacked phone non-compact card in PedigreeCanvas; kept truncate on the 1280 px canvas and compact path; state page PEDIGREE-WRAP-390-2026-12-21.md with before/after 390 x 844 screenshots, height cost +335.5 px, index rows and LIVE_DOCS line; K3 still waits for another chat.

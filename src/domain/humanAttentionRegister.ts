@@ -703,24 +703,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         ],
       },
       {
-        id: 'decision-repeat-import-duplicate-skip',
-        title: 'Decide the repeat-import duplicate-skip matching rule',
-        summary:
-          'Repeat imports in the calendar import currently skip only rows repeated inside the same import. Decide how a row matches an animal or breeding already saved: same species, sire and dam (name or ID) and bred date, and whether own-CSV rows with blank tattoo or birth date may match by exact name even when the name repeats (`ICS-RT-11`, `ICS-RT-12`).',
-        action:
-          "Write the matching rule in the register item's terms so both rows can be built.",
-        doneWhen:
-          "The rule is written in the register item's terms and the two rows can be built.",
-        tier: 'soft',
-        evidence: [
-          {
-            path: 'docs/agent/state/OWNER-CALLS-2026-12-21.md',
-            contains:
-              '### 1. Repeat imports: duplicate-skip matching (`ICS-RT-11`, `ICS-RT-12`)',
-          },
-        ],
-      },
-      {
         id: 'decision-engine-package-name',
         title: 'Say whether the engine package name stays `@askkim/pedigree-engine` before an npm release',
         summary:
@@ -1177,7 +1159,6 @@ const REGISTER_SECTION_DEFS: readonly {
     itemIds: [
       'decision-sweep-campaign-calls',
       'decision-import-show-fields',
-      'decision-repeat-import-duplicate-skip',
       'decision-offline-outbox-drain-or-stop',
       'decision-offline-switch-stops-updates',
     ],

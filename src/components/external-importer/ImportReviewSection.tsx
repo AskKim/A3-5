@@ -40,6 +40,8 @@ export type ImportReviewSectionProps = Pick<
   ExternalImporterBindings,
   | 'baseId'
   | 'conflictSelections'
+  | 'likelyMatchChoices'
+  | 'setLikelyMatchChoice'
   | 'expandedConflictIds'
   | 'setExpandedConflictIds'
   | 'archiveOverrides'
@@ -62,7 +64,7 @@ export type ImportReviewSectionProps = Pick<
   | 'setAllChoicesBulk'
 > & { replacingSampleData?: boolean };
 export function ImportReviewSection(props: ImportReviewSectionProps) {
-  const { baseId, conflictSelections, expandedConflictIds, setExpandedConflictIds, archiveOverrides, setArchiveOverrides, showImportLifecycleList, setShowImportLifecycleList, importAndOptimizePhotos, setImportAndOptimizePhotos, importPreset, setImportPreset, photoProgress, notePhotoFilenames, setNotePhotoFilenames, preview, rawStagedPhotoBytes, totalContradictingFieldsCount, updateCustomSpeciesField, setFieldChoice, setAllChoicesForAnimal, setAllChoicesBulk, replacingSampleData = false } = props;
+  const { baseId, conflictSelections, likelyMatchChoices, setLikelyMatchChoice, expandedConflictIds, setExpandedConflictIds, archiveOverrides, setArchiveOverrides, showImportLifecycleList, setShowImportLifecycleList, importAndOptimizePhotos, setImportAndOptimizePhotos, importPreset, setImportPreset, photoProgress, notePhotoFilenames, setNotePhotoFilenames, preview, rawStagedPhotoBytes, totalContradictingFieldsCount, updateCustomSpeciesField, setFieldChoice, setAllChoicesForAnimal, setAllChoicesBulk, replacingSampleData = false } = props;
 
   if (!preview) return null;
 
@@ -332,6 +334,47 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
             </div>
           )}
 
+          {/* Same-name rows: the keeper chooses Skip (the start choice) or Import as a new animal. */}
+          {preview.likelyMatches && preview.likelyMatches.length > 0 && (
+            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)]/60 space-y-2 text-xs">
+              <div className="font-semibold">
+                Likely matches already in your herd ({preview.likelyMatches.length} row{preview.likelyMatches.length === 1 ? '' : 's'})
+              </div>
+              <ul>
+                {preview.likelyMatches.map((m) => {
+                  const choice = likelyMatchChoices[m.animalId] ?? 'skip';
+                  return (
+                    <li
+                      key={m.animalId}
+                      className="rounded-lg border border-[var(--workspace-border)] p-2.5 mt-2"
+                    >
+                      <div className="text-[11px] text-[var(--workspace-muted)] break-words">
+                        {m.reason}
+                      </div>
+                      <div className="flex flex-wrap gap-3 mt-1.5">
+                        {(['skip', 'import'] as const).map((value) => (
+                          <label
+                            key={value}
+                            className="inline-flex items-center gap-1.5 text-[11px] text-[var(--workspace-ink)]"
+                          >
+                            <input
+                              type="radio"
+                              name={`likely-${m.animalId}`}
+                              checked={choice === value}
+                              onChange={() => setLikelyMatchChoice(m.animalId, value)}
+                              className="w-4 h-4 accent-[var(--workspace-sage)]"
+                            />
+                            {value === 'skip' ? 'Skip' : 'Import as a new animal'}
+                          </label>
+                        ))}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
           {/* One outcome only: sample replacement hides this, and an all-matched import shows
               only the nothing-new warning instead of claiming enrichment changes. */}
           {!replacingSampleData &&
@@ -378,20 +421,19 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5 max-w-full">
-                  <button
-                    type="button"
-                    onClick={() => setAllChoicesBulk('existing')}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
-                  >
-                    Keep All Current
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAllChoicesBulk('incoming')}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
-                  >
-                    Use All Incoming
-                  </button>
+                  {([
+                    ['existing', 'Keep All Current'],
+                    ['incoming', 'Use All Incoming'],
+                  ] as const).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setAllChoicesBulk(value)}
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
+                    >
+                      {label}
+                    </button>
+                  ))}
                 </div>
               </div>
 
@@ -438,20 +480,19 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                         </button>
 
                         <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => setAllChoicesForAnimal(conflict.animalId, 'existing')}
-                            className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[10px] font-medium hover:bg-[var(--workspace-subtle)]"
-                          >
-                            All Current
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setAllChoicesForAnimal(conflict.animalId, 'incoming')}
-                            className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[10px] font-medium hover:bg-[var(--workspace-subtle)]"
-                          >
-                            All Incoming
-                          </button>
+                          {([
+                            ['existing', 'All Current'],
+                            ['incoming', 'All Incoming'],
+                          ] as const).map(([value, label]) => (
+                            <button
+                              key={value}
+                              type="button"
+                              onClick={() => setAllChoicesForAnimal(conflict.animalId, value)}
+                              className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[10px] font-medium hover:bg-[var(--workspace-subtle)]"
+                            >
+                              {label}
+                            </button>
+                          ))}
                         </div>
                       </div>
 
@@ -482,100 +523,61 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                                     item.supportsCombine ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
                                   } gap-2`}
                                 >
-                                  {/* Choice 1: Keep Current Workspace Data */}
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setFieldChoice(conflict.animalId, item.field, 'existing')
-                                    }
-                                    className={`text-left p-2.5 rounded-lg border transition-colors flex items-start justify-between gap-2 ${
-                                      selected === 'existing'
-                                        ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
-                                        : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] hover:border-[var(--workspace-sage)]'
-                                    }`}
-                                  >
-                                    <div className="min-w-0">
-                                      <div
-                                        className={`text-[10px] uppercase tracking-wider font-semibold ${
-                                          selected === 'existing'
-                                            ? 'opacity-90'
-                                            : 'text-[var(--workspace-muted)]'
+                                  {([
+                                    {
+                                      choice: 'existing' as const,
+                                      label: 'Current in App',
+                                      text: item.existingDisplay,
+                                    },
+                                    {
+                                      choice: 'incoming' as const,
+                                      label: 'Incoming Import',
+                                      text: item.incomingDisplay,
+                                    },
+                                    ...(item.supportsCombine
+                                      ? [
+                                          {
+                                            choice: 'combine' as const,
+                                            label: 'Combine Both',
+                                            text: 'Keep both notes together',
+                                          },
+                                        ]
+                                      : []),
+                                  ]).map((opt) => {
+                                    const active = selected === opt.choice;
+                                    return (
+                                      <button
+                                        key={opt.choice}
+                                        type="button"
+                                        onClick={() =>
+                                          setFieldChoice(conflict.animalId, item.field, opt.choice)
+                                        }
+                                        className={`text-left p-2.5 rounded-lg border transition-colors flex items-start justify-between gap-2 ${
+                                          active
+                                            ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
+                                            : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] hover:border-[var(--workspace-sage)]'
                                         }`}
                                       >
-                                        Current in App
-                                      </div>
-                                      <div className="text-xs font-medium break-words mt-0.5">
-                                        {item.existingDisplay}
-                                      </div>
-                                    </div>
-                                    {selected === 'existing' && (
-                                      <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                                    )}
-                                  </button>
-
-                                  {/* Choice 2: Use Incoming Import Data */}
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setFieldChoice(conflict.animalId, item.field, 'incoming')
-                                    }
-                                    className={`text-left p-2.5 rounded-lg border transition-colors flex items-start justify-between gap-2 ${
-                                      selected === 'incoming'
-                                        ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
-                                        : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] hover:border-[var(--workspace-sage)]'
-                                    }`}
-                                  >
-                                    <div className="min-w-0">
-                                      <div
-                                        className={`text-[10px] uppercase tracking-wider font-semibold ${
-                                          selected === 'incoming'
-                                            ? 'opacity-90'
-                                            : 'text-[var(--workspace-muted)]'
-                                        }`}
-                                      >
-                                        Incoming Import
-                                      </div>
-                                      <div className="text-xs font-medium break-words mt-0.5">
-                                        {item.incomingDisplay}
-                                      </div>
-                                    </div>
-                                    {selected === 'incoming' && (
-                                      <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                                    )}
-                                  </button>
-
-                                  {/* Choice 3 (Notes): Combine Both */}
-                                  {item.supportsCombine && (
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        setFieldChoice(conflict.animalId, item.field, 'combine')
-                                      }
-                                      className={`text-left p-2.5 rounded-lg border transition-colors flex items-start justify-between gap-2 ${
-                                        selected === 'combine'
-                                          ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
-                                          : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] hover:border-[var(--workspace-sage)]'
-                                      }`}
-                                    >
-                                      <div className="min-w-0">
-                                        <div
-                                          className={`text-[10px] uppercase tracking-wider font-semibold ${
-                                            selected === 'combine'
-                                              ? 'opacity-90'
-                                              : 'text-[var(--workspace-muted)]'
-                                          }`}
-                                        >
-                                          Combine Both
+                                        <div className="min-w-0">
+                                          <div
+                                            className={`text-[10px] uppercase tracking-wider font-semibold ${
+                                              active
+                                                ? 'opacity-90'
+                                                : 'text-[var(--workspace-muted)]'
+                                            }`}
+                                          >
+                                            {opt.label}
+                                          </div>
+                                          <div className="text-xs font-medium break-words mt-0.5">
+                                            {opt.text}
+                                          </div>
                                         </div>
-                                        <div className="text-xs font-medium break-words mt-0.5">
-                                          Keep both notes together
-                                        </div>
-                                      </div>
-                                      {selected === 'combine' && (
-                                        <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                                      )}
-                                    </button>
-                                  )}
+                                        {active && (
+                                          <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                                        )}
+                                      </button>
+                                    );
+                                  })}
                                 </div>
                               </div>
                             );

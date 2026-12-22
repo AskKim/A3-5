@@ -18,6 +18,12 @@ import {
   resolveCsvColumnAssignments,
 } from '../importers/csvColumnMapper';
 import { UniversalPedigreeImporter } from '../importers/universalPedigreeImporter';
+import { resolveAnimalsWithConflictChoices } from '../importers/conflictResolver';
+
+const likelyMatchSkippedIds = (
+  matches: { animalId: string }[] | undefined,
+  choices: Record<string, string>
+) => new Set((matches ?? []).filter((m) => choices[m.animalId] !== 'import').map((m) => m.animalId));
 import { parseWeightInputToGrams } from '../models/weightInput';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
 
@@ -254,6 +260,73 @@ describe('a re-import of the same file', () => {
     );
     expect(second.matchedExistingAnimalsCount).toBe(1);
     expect(second.warnings.some((warning) => /No new animals will be added/.test(warning))).toBe(false);
+  });
+});
+
+describe('K3: a repeat import offers each same-name row as Skip (default) or Import as a new animal', () => {
+  it('starts every likely match on Skip and adds only the checked rows as new ids', () => {
+    const herd = [
+      makeAnimal('r1', { name: 'B478', species: 'Rabbit', sex: 'Female', tattoo: '', birthDateIso: '' }),
+      makeAnimal('r2', { name: 'B478', species: 'Rabbit', sex: 'Male', tattoo: '', birthDateIso: '' }),
+      makeAnimal('r3', { name: 'Daisy', species: 'Rabbit', sex: 'Female', tattoo: '', birthDateIso: '' }),
+    ];
+    const csv = exportAnimalsCsv(herd, [], makeSettings(), undefined, []);
+    const snapshot = makeEmptySnapshot({ animals: herd });
+    const preview = UniversalPedigreeImporter.parse(
+      [{ fileName: 'herd.csv', bytes: new TextEncoder().encode(csv) }],
+      snapshot,
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    expect(preview.likelyMatches).toHaveLength(3);
+    const existingIds = new Set(herd.map((a) => a.id));
+    for (const match of preview.likelyMatches!) {
+      expect(existingIds.has(match.animalId), 'a likely match never reuses the herd id').toBe(false);
+      expect(preview.animals.some((a) => a.id === match.animalId)).toBe(true);
+    }
+    expect(preview.likelyMatches!.filter((m) => m.reason.startsWith('B478 '))[0].reason).toContain(
+      '2 share this name'
+    );
+    expect(preview.conflicts).toEqual([]);
+
+    const skippedByDefault = likelyMatchSkippedIds(preview.likelyMatches, {});
+    expect(skippedByDefault.size).toBe(3);
+    const addedDefault = preview.animals.filter((a) => !skippedByDefault.has(a.id));
+    expect(addedDefault).toHaveLength(0);
+
+    const picked = preview.likelyMatches!.find((m) => m.reason.startsWith('Daisy '))!;
+    const skippedWithPick = likelyMatchSkippedIds(preview.likelyMatches, { [picked.animalId]: 'import' });
+    const addedWithPick = preview.animals.filter((a) => !skippedWithPick.has(a.id));
+    expect(addedWithPick).toHaveLength(1);
+    expect(addedWithPick[0].id).toBe(picked.animalId);
+    expect(addedWithPick[0].id).not.toBe('r3');
+    const resolved = resolveAnimalsWithConflictChoices(addedWithPick, snapshot, {});
+    expect(resolved.map((a) => a.id)).toEqual([picked.animalId]);
+  });
+
+  it('names the agreeing birth date in the likely-match line data', () => {
+    const existing = makeAnimal('r1', {
+      name: 'Daisy',
+      species: 'Rabbit',
+      sex: 'Female',
+      tattoo: '',
+      birthDateIso: '2024-01-01',
+    });
+    const preview = UniversalPedigreeImporter.parse(
+      [
+        {
+          fileName: 'herd.csv',
+          bytes: new TextEncoder().encode(
+            exportAnimalsCsv([existing], [], makeSettings(), undefined, [])
+          ),
+        },
+      ],
+      makeEmptySnapshot({ animals: [existing] }),
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    const match = preview.likelyMatches?.[0];
+    expect(match).toBeTruthy();
+    expect(match!.reason).toContain('matches Daisy');
+    expect(match!.reason).toContain('birth date agrees');
   });
 });
 
