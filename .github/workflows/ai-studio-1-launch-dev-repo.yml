@@ -228,14 +228,13 @@ jobs:
           rm -rf public/splash public/screenshots
           rm -f public/desktop-print.html public/desktop-print.js public/desktop-sandbox-chooser.html public/desktop-sandbox-chooser.js
 
-          # Vendor packages/engine into the lean snapshot (AI Studio imports a single repo without submodules)
-          # and strip its non-runtime docs, examples, skills, scripts, metadata, and tests.
-          if [ -d "packages/engine" ]; then
-            rm -rf packages/engine/.git packages/engine/.github packages/engine/.gitignore packages/engine/examples packages/engine/skills packages/engine/public packages/engine/scripts packages/engine/vitest* packages/engine/*.md packages/engine/LICENSE* packages/engine/DCO packages/engine/NOTICE packages/engine/package-lock.json packages/engine/package.json packages/engine/tsconfig.json packages/engine/showcase.json .gitmodules
-          fi
+          # Drop packages/engine and .gitmodules from the lean snapshot: the app resolves
+          # @askkim/offline-pwa-engine from node_modules via package.json (`npm ci`), keeping
+          # the lean snapshot well under AI Studio's 1,000-file cap.
+          rm -rf packages .gitmodules
 
-          find src packages/engine/src -type d -name '__tests__' -prune -exec rm -rf {} + 2>/dev/null || true
-          find src packages/engine/src -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' -o -name 'README.md' \) -delete 2>/dev/null || true
+          find src -type d -name '__tests__' -prune -exec rm -rf {} + 2>/dev/null || true
+          find src -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' -o -name 'README.md' \) -delete 2>/dev/null || true
 
           FILE_COUNT=$(find . -maxdepth 10 -not -path './.git/*' -not -path './.git' -not -type d | wc -l | tr -d ' ')
           EXPECTED_SNAPSHOT_COUNT=$((FILE_COUNT + 1))

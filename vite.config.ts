@@ -974,7 +974,7 @@ export default defineConfig(() => {
     },
     optimizeDeps: {
       entries: ['index.html'],
-      exclude: ['lucide-react'],
+      exclude: ['lucide-react', '@askkim/offline-pwa-engine'],
       include: [
         'react',
         'react-dom',
