@@ -24,6 +24,8 @@ issue lists each missing or stale row with its path and each missing rule-named 
 and line. A clean run updates the same issue with a clean report. The job never opens a pull
 request and never pushes to `main`.
 
+When you land a new state page, add your line to this index.
+
 When a report arrives, read it first. Add each missing row to the right table, fix or remove each
 stale row, and fix any rule line that names a page that moved or was deleted. Land the fix through
 the Merge Train. The issue is one rolling report, not a plan or a claim.
