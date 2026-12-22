@@ -652,7 +652,7 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Willow Two' } });
     fireEvent.click(screen.getByRole('button', { name: 'Buck' }));
-    fireEvent.change(screen.getByLabelText('ID'), {
+    fireEvent.change(screen.getByLabelText('Ear Number'), {
       target: { value: 'WILLOW' },
     });
     fillBreed();
@@ -678,7 +678,7 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Willow Two' } });
     fireEvent.click(screen.getByRole('button', { name: 'Buck' }));
-    fireEvent.change(screen.getByLabelText('ID'), {
+    fireEvent.change(screen.getByLabelText('Ear Number'), {
       target: { value: 'WILLOW' },
     });
     fillBreed();
@@ -749,7 +749,7 @@ describe('AnimalEditorModal sex lock, ear collision, cages and withdrawal hold',
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Atlas Two' } });
     fireEvent.click(screen.getByRole('button', { name: 'Buck' }));
-    fireEvent.change(screen.getByLabelText('ID'), {
+    fireEvent.change(screen.getByLabelText('Ear Number'), {
       target: { value: 'ATLAS' },
     });
     fillBreed();

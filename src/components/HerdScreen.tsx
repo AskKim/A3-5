@@ -1434,11 +1434,11 @@ export function HerdScreen({
                 <input
                   type="text"
                   // One clean phrase: each field the search covers is named once. The species'
-                  // identifier keeps its own first name ("Ear Tattoo", "Ear Tag", "ID") and the
+                  // identifier keeps its own first name (for a rabbit, "Ear Number") and the
                   // generic "ID" that used to lead the sentence is gone, because it said the
                   // same field twice. The visible hint is what a 356 px field holds.
                   aria-label={`Search ${speciesProfile.name} by name, ${identifierSearchTerm}, registration, GC number, breed, variety${isAppRouteEnabled('cages') ? ', or cage' : ''}`}
-                  placeholder="Name, ID, reg, breed…"
+                  placeholder={`Name, ${identifierSearchTerm}, reg, breed…`}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   className="w-full min-h-[42px] pl-9 pr-9 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
