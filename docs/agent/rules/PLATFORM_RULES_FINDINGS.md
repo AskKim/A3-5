@@ -68,7 +68,7 @@ marker and are rebuilt from the digest and their platform page:
 | --- | --- | --- |
 | `AGENTS.md` | 22,033 | Codex CLI, Freebuff, Devin/Windsurf, Cursor, Cline, Roo (setting), Copilot (cloud agent, CLI, VS Code Chat), Antigravity, Gemini CLI with `context.fileName` |
 | `GEMINI.md` | 3,891 | Gemini CLI, Antigravity, Copilot (cloud agent, CLI, VS Code Chat) — a delta on `AGENTS.md`, not a copy |
-| `FREEBUFF.md` | 8,657 | Freebuff, via the platform-file line in `AGENTS.md` §1 |
+| `FREEBUFF.md` | 8,657 | Freebuff, opened once via the platform-file line in `AGENTS.md` §1; not auto-loaded |
 | `CLAUDE.md` | 2,510 | Copilot surfaces that read agent files, Cursor, Devin CLI, Cline (version-dependent) |
 | `.github/copilot-instructions.md` | 2,745 | every Copilot surface |
 | `.roorules` | 2,429 | Roo Code, when `.roo/rules/` is empty |
@@ -253,10 +253,10 @@ answers, with the unobservable ones named:
 
 | Question | Answer |
 | --- | --- |
-| Which rule files load? | `AGENTS.md` automatically; the master prompt and the user-terms files are read and summarised by `npm run rules:load` (sizes, hashes, ten core rules and the protocol, not their text); `GEMINI.md` and `FREEBUFF.md` only when their platform-file pointer is followed. |
+| Which rule files load? | `AGENTS.md` automatically; the master prompt and the user-terms files are read and summarised by `npm run rules:load` (sizes, hashes, ten core rules and the protocol, not their text); `GEMINI.md` and `FREEBUFF.md` are not auto-loaded, and a chat opens one only when it follows its platform-file line in `AGENTS.md` §1. |
 | Truncation? | Not observable from inside. A full read returns all 22,033 bytes, so a session can quote any part of it — whether the injection carried it all cannot be seen, though at 22,033 B against a 32 KiB default it now should. |
 | Rules demoted to pointers? | No such mechanism observed. |
-| Double load with `.agents/AGENTS.md`? | Not applicable to Freebuff — no such directory, and it auto-loads only `AGENTS.md`. Measured elsewhere: Antigravity double-loads it as a third block, AI Studio never reads it. |
+| Double load with `.agents/AGENTS.md`? | Not applicable to Freebuff — no such directory, and in this chat the harness loaded `AGENTS.md` on its own (2026-12-22), not `FREEBUFF.md`. Measured elsewhere: Antigravity double-loads it as a third block, AI Studio never reads it. |
 | Global rules? | None documented and nothing outside the worktree is readable; the invisible layer is the harness prompt. |
 | What wins on disagreement? | Nothing mechanical — the model resolves it, which is how the dropped line happened. |
 | Canonical file? | `AGENTS.md`, stated as such by every primer: §1 calls the master prompt the *protected core prompt* instead of the canonical file, and `GEMINI.md` says of itself that it is wrong where the two disagree. |
