@@ -8,14 +8,14 @@
  */
 
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { createPedigreeBridge, type PedigreeBridge } from './pedigreeBridge';
+import { createPedigreeBridge, type PedigreeBridge } from '../pedigreeBridge';
 import {
   androidWindow,
   installDom,
   iosWindow,
   webWindow,
-} from './__tests__/pedigreeBridgeDomFixture';
-import { diagnosticCodes, diagnosticEvents } from './__tests__/pedigreeBridgeTestHelpers';
+} from './pedigreeBridgeDomFixture';
+import { diagnosticCodes, diagnosticEvents } from './pedigreeBridgeTestHelpers';
 
 const snapshot = {
   snapshotId: 'snap-1',
