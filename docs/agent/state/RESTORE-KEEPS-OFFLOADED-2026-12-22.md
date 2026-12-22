@@ -5,8 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `RESTORE-KEEPS-OFFLOADED-1`, from shape 41 (`SHAPE-41-FIRE-DRILL-2026-12-22.md`), work order `AskKim/staging` `plans/workorder-restore-keeps-offloaded.yaml`.
-**Base:** `AskKim/A3-5` `origin/main` `af27f8112`.
-**Build stamp (walk):** keeper build (`npm run build`, base `/`): entry `assets/index-Cu1WzHQJ.js`, `builtAt` `2026-12-22T1837:59.160Z`, `commit` `af27f811`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4642.86 KiB (under the unchanged 133 entries / 4643 KiB keeper ceiling).
+**Base:** `AskKim/A3-5` `origin/main` `af27f8112`, merged with `origin/main` `c954138d6`.
+**Build stamp (walk):** keeper build (`npm run build`, base `/`): entry `assets/index-CGwD_aQz.js`, `builtAt` `2026-12-22T19:30:54.489Z`, `commit` `28d27c59`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4639.75 KiB; `verify:chunks` measured 4642 KiB (under the unchanged 133 entries / 4643 KiB keeper ceiling).
 **Date of every reading below:** 2026-12-22.
 **Devices:** Playwright 1.65.2, headless Chromium **159.0.8154.6**, local keeper build served on loopback `http://127.0.0.1:3011/` (not a phone or installed PWA). At **390 × 844**: Android 14 Pixel 8 user agent, mobile and touch on, DPR 2. At **1280 × 900**: desktop viewport, DPR 1. Fresh persistent browser profile per width. App console errors and page errors: **0** at both widths.
 
@@ -38,7 +38,7 @@ Fresh empty Rabbit workspace, then:
 2. **3 care entries** (type Weight Check, one per animal): 2026-12-01 `Restore drill weight check` 9.6; 2026-12-02 `Restore drill weight check` 8.6; 2026-12-03 `Restore drill retired care` 8.1.
 3. **1 breeding**: `Restore Drill Buck × Restore Drill Doe`, 2026-12-01, notes `Restore drill breeding`, tasks not scheduled.
 4. **1 task**: `Restore drill task` due 2026-12-30 (open); the app added `Tidy app data` when Import / Export opened, so the backup held 2 tasks.
-5. **One offloaded animal with its photo and care log:** `Restore Drill Retired` was saved as Sold and `Offload photos and logs` was pressed. The Offloaded animals modal then read `Offloaded animals (1 · 1 animal)`, `Rabbit · 1 animal`, `Offloaded 12/22/2026, 6:38:47 PM · 1 photo · 1 care log · 15.4 KB` at 390 (6:41:22 PM · 9.3 KB at 1280), `Restore Drill Retired (RB-003) · Sold`.
+5. **One offloaded animal with its photo and care log:** `Restore Drill Retired` was saved as Sold and `Offload photos and logs` was pressed. The Offloaded animals modal then read `Offloaded animals (1 · 1 animal)`, `Rabbit · 1 animal`, `Offloaded 12/22/2026, 7:31:43 PM · 1 photo · 1 care log · 15.5 KB` at 390 (7:31:43 PM · 9.3 KB at 1280), `Restore Drill Retired (RB-003) · Sold`.
 
 ### Backups taken (both widths)
 
@@ -69,10 +69,10 @@ All eight restores (ZIP warm, JSON warm, ZIP cold, JSON cold at 390 × 844 and a
 | Offloaded modal | `Rabbit · 1 animal`, 1 photo, 1 care log, `Restore Drill Retired (RB-003) · Sold` | same | same |
 | Fresh backup JSON counts | 3 animals, 3 photos, 1 breeding, 2 tasks, 3 care logs, 1 species | same | same |
 | `RB-003` `needsFixLater` | `false` | `false` | `false` |
-| `RB-003` `offloadedColdKey` at 390 | `cold-20261222183847-rabbit-rb-003-edcbc0` | same | same |
-| `RB-003` `offloadedAtIso` at 390 | `2026-12-22T18:38:47.698Z` | same | same |
-| `RB-003` `offloadedColdKey` at 1280 | `cold-20261222184122-rabbit-rb-003-8d3421` | same | same |
-| `RB-003` `offloadedAtIso` at 1280 | `2026-12-22T18:41:22.325Z` | same | same |
+| `RB-003` `offloadedColdKey` at 390 | `cold-20261222193143-rabbit-rb-003-8a5f6d` | same | same |
+| `RB-003` `offloadedAtIso` at 390 | `2026-12-22T19:31:43.041Z` | same | same |
+| `RB-003` `offloadedColdKey` at 1280 | `cold-20261222193143-rabbit-rb-003-18a62c` | same | same |
+| `RB-003` `offloadedAtIso` at 1280 | `2026-12-22T19:31:43.103Z` | same | same |
 | Restore result card | — | `Restored archive "seeded.zip" — 3 animals (1 active, 1 archived, 1 offloaded) and 3 photos.` | `Restored JSON backup "seeded.json" — 3 animals (1 active, 1 archived, 1 offloaded) and 3 photos.` |
 
 Before the fix, shape 41 saw `Offloaded animals (1 · 1 animal)` become `Offloaded animals (0)` and Herd Archived `0` become `1`; this walk sees the same counts before and after on every round.
@@ -137,7 +137,7 @@ Before the fix, shape 41 saw `Offloaded animals (1 · 1 animal)` become `Offload
 
 - **Walk harness (scratch, not committed):** Playwright persistent Chromium profiles, local static server over a copy of `dist/` on `127.0.0.1:3011`, fresh profile per width, `LD_LIBRARY_PATH` and `FONTCONFIG_FILE` pointing at the rootless browser libraries. Every record was created through visible controls: Getting Started empty workspace, Herd `Add Rabbit` (Animal Name, Ear Number, sex button, Herd Status select, weight, photo file input), record `Log weight or care` → `Save Entry`, Breeding `Include Archived` checkbox, sire and dam pickers, breeding date and `Log Rabbit Breeding` with Schedule tasks unchecked, Tasks `Add Task`/`Save Task`, record `Edit` → Herd Status `Sold` → `Save Rabbit` → `Offload photos and logs`. No app state was injected.
 - **Backups:** Import/Export `Timestamped Full Backup (.JSON)` and `Complete Backup (.ZIP)`, downloaded with Playwright `download` events into `/tmp/walk/<width>/seeded.*`. Fresh post-restore JSON backups were downloaded after every round and compared field by field.
-- **Per-round truth check:** fresh JSON after each restore: `animals` 3, `animalPhotos` 3, `breedings` 1, `tasks` 2, `careLogs` 3, `speciesProfiles` 1; `Restore Drill Retired` carries `needsFixLater: false`, the original `offloadedColdKey` and the original `offloadedAtIso` (390: `cold-20261222183847-rabbit-rb-003-edcbc0` / `2026-12-22T18:38:47.698Z`; 1280: `cold-20261222184122-rabbit-rb-003-8d3421` / `2026-12-22T18:41:22.325Z`). App console and page errors: 0 in all rounds.
+- **Per-round truth check:** fresh JSON after each restore: `animals` 3, `animalPhotos` 3, `breedings` 1, `tasks` 2, `careLogs` 3, `speciesProfiles` 1; `Restore Drill Retired` carries `needsFixLater: false`, the original `offloadedColdKey` and the original `offloadedAtIso` (390: `cold-20261222193143-rabbit-rb-003-8a5f6d` / `2026-12-22T19:31:43.041Z`; 1280: `cold-20261222193143-rabbit-rb-003-18a62c` / `2026-12-22T19:31:43.103Z`). App console and page errors: 0 in all rounds.
 - **Rounds run:** 390 × 844 — ZIP warm, JSON warm, ZIP cold, JSON cold; 1280 × 900 — ZIP warm, JSON warm, ZIP cold, JSON cold. Cold rounds closed and relaunched the persistent context after the wipe and confirmed Getting Started before restore.
 - **Not touched:** no offloading semantics, no new control, no Herd dropdown change, no gate, cap, ceiling, chunk budget, boot lock or deploy file change. Scratch scripts and backups lived in `/tmp/walk` and were removed.
 
