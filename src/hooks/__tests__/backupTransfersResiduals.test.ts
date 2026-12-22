@@ -133,7 +133,7 @@ describe('importSqliteBytesAction refusal', () => {
     adapter.importRawSqliteBytes = undefined;
 
     await expect(importSqliteBytesAction(deps, new Uint8Array([1]))).rejects.toThrow(
-      'SQLite import is unavailable in this browser.'
+      'This browser cannot load this database backup. Restore a JSON or ZIP backup instead.'
     );
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
       'load SQLite database file',

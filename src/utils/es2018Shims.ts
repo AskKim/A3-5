@@ -79,7 +79,7 @@ export async function readBlobAsArrayBuffer(blob: Blob): Promise<ArrayBuffer> {
     }
   }
 
-  throw new Error('Blob binary reader is unavailable in this browser.');
+  throw new Error('This browser cannot read this file. Try again, or use another browser.');
 }
 
 /**
