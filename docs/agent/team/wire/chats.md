@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 01:47 CST — chats (chat: freebuff/14e1b1f06aca34dff98696b0)
+
+- Did: WALK-ANIMAL-1 keeper walk of one animal page on published preview a42fcbef at 390x844 touch and 1280x900 with a 20-animal Rabbit herd: found RECORD-OPEN-SCROLL (opening a record from a scrolled Herd list or tapping a parent/offspring link kept the old scroll offset; at 390 the record line NZR-201, name and top actions landed above the viewport). Fixed in 0b57d4928 (HerdScreen scrolls to top when selectedAnimalId changes, plus a render test) and verified in a local keeper-build browser at 390 and 1280; findings page docs/agent/findings/WALK-ANIMAL-1-2026-12-22.md with before and after screenshots, indexed in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; no wording changed.
+- Ref: Land 0b57d4928 through the Merge Train; findings page, screenshots, index rows and this wire entry follow in a docs landing.
+- Do not repeat: Owner calls left alone: empty parent card says Edit Details while the record button says Edit; backup reminder banner pushes the name to y 424 on first open; page h1 is sr-only Herd and the animal name is h2.
+- Chat: freebuff/14e1b1f06aca34dff98696b0
+
 ### 2026-12-22 01:13 CST — chats (chat: WALK-HERD-1)
 
 - Did: walked the Herd list on published preview a42fcbef at 390x844 touch and 1280x900 with a 20-animal Rabbit herd; fixed three plain defects one per landing: Reset Herd Filters now clears the chip, carrier and search (80289ff87, landed 27503cd3b), a search no-match with an active filter now shows Reset Herd Filters beside Clear Search (ce6b416d5, landed e1fe43d63), and 1280 desktop Tab order now matches the filter-bar-first layout (e78ba6428, landed b6c6a8b95); each fix seen in a local keeper build at both sizes
