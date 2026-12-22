@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 11:15 CST — chats (chat: freebuff/53b8a918b4226f21697d288d)
+
+- Did: CSV-RECEIPT-NAMES-1 landed: commit 6f8b7d09a merged to main as 69f2eb64f. Herd (.CSV) receipt adds one plain sentence naming photos, breedings, care journal and tasks not carried by CSV; review panel marks Photo_Count and Primary_Photo_File as not imported by a CSV file; existing pinned tests updated; state page docs/agent/state/CSV-RECEIPT-NAMES-2026-12-22.md with 390 and 1280 screenshots; verify:gates, build (keeper build base / precache 125 entries 4637.60 KiB, down from 4638.49 KiB) and verify:landing-tree PASS; claim released.
+- Ref: Plan workorder-csv-receipt-names.yaml done; claim released — remove AskKim/staging claims/freebuff-53b8a918b4226f21697d288d.md if it was created.
+- Do not repeat: Nothing.
+- Chat: freebuff/53b8a918b4226f21697d288d
+
 ### 2026-12-22 11:01 CST — chats (chat: freebuff/53b8a918b4226f21697d288d)
 
 - Did: Claimed workorder-csv-receipt-names.yaml (CSV-RECEIPT-NAMES-1): adding the Herd (.CSV) receipt sentence for photos, breedings, care journal and tasks, and marking the photo columns as not imported by a CSV file; updating existing pinned tests only. Please write the staging claim file claims/freebuff-53b8a918b4226f21697d288d.md.
