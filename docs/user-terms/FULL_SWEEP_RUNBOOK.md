@@ -119,11 +119,11 @@ dispatches the real `.github/workflows/build-android-apk.yml` build and reports 
 
 ### Phase 2 — Repo & Git environment
 
-Inventory, CI parity, dependencies, code size, hygiene markers and build output — the row-by-row table lives in [`SWEEP_RULED_OUT_AND_PHASES.md` § Phase 2](SWEEP_RULED_OUT_AND_PHASES.md#phase-2--repo--git-environment).
+Inventory, CI parity, dependencies, code size, hygiene markers and build output — the row-by-row table lives in [`SWEEP_RULED_OUT_AND_PHASES.md` § Phase 2](../agent/rules/SWEEP_RULED_OUT_AND_PHASES.md#phase-2--repo--git-environment).
 
 ### Phase 3 — Agent environment
 
-Serve the app, inspect the real render (not a screenshot), take the accessibility baseline from the live DOM, measure runtime depth, and publish the report artifact — numbered steps in [`SWEEP_RULED_OUT_AND_PHASES.md` § Phase 3](SWEEP_RULED_OUT_AND_PHASES.md#phase-3--agent-environment).
+Serve the app, inspect the real render (not a screenshot), take the accessibility baseline from the live DOM, measure runtime depth, and publish the report artifact — numbered steps in [`SWEEP_RULED_OUT_AND_PHASES.md` § Phase 3](../agent/rules/SWEEP_RULED_OUT_AND_PHASES.md#phase-3--agent-environment).
 
 ### Report contract
 
@@ -140,6 +140,6 @@ in this tree (`workflow_dispatch` and `workflow_call`), `workflow_dispatch` only
 copy, and the older push path still on the live `release` copy, an explicit request before any change,
 and owner-only tags — is
 [`LIVE_HOSTING_AND_TOPOLOGY.md` § *Live hosting is
-off-limits*](./LIVE_HOSTING_AND_TOPOLOGY.md#live-hosting-is-off-limits-unless-the-request-says-otherwise-owner-decision) plus [`AGENTS.md` §8](../../../AGENTS.md#8-turn-end-handoff-line-required). Sweep-specific: nothing there is live until the owner republishes
+off-limits*](../agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md#live-hosting-is-off-limits-unless-the-request-says-otherwise-owner-decision) plus [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required). Sweep-specific: nothing there is live until the owner republishes
 the live branch, so a sweep reports it **intentionally behind**, never as drift to repair — its
 topology table, sweep consequences and blocked-check remedy format included.

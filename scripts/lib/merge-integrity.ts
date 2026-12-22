@@ -16,7 +16,7 @@
  * simplification, and the next chat's real merge applies main's deletion because neither side
  * touched the path — which is how the dev HMR stub, the deep-link notice and
  * `docs/agent/rules/BROWSER_EVIDENCE.md` kept landing and then vanishing. Full account:
- * `docs/agent/rules/LANDING.md`.
+ * `docs/user-terms/LANDING.md`.
  *
  * Two legs, configured by `scripts/merge-integrity.json`:
  *   1. every path in `mustExist` is present in the tree. Cheap, history-free, and it turns main red

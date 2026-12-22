@@ -17,7 +17,7 @@
       "why": "The term was renamed to work order, but the write instructions and the plan tools still named handoff files, so a request for a work order produced a handoff-prefixed file.",
       "level": "gated",
       "status": "superseded",
-      "where": "docs/agent/rules/WORK_ORDER_PROTOCOL.md",
+      "where": "docs/user-terms/WORK_ORDER_PROTOCOL.md",
       "invariants": [
         {
           "filePath": "scripts/verify-plans.ts",
@@ -31,7 +31,7 @@
           ]
         },
         {
-          "filePath": "docs/agent/rules/WORK_ORDER_PROTOCOL.md",
+          "filePath": "docs/user-terms/WORK_ORDER_PROTOCOL.md",
           "requiredSubstrings": [
             "`verify:plans` fails any new `handoff-*` or `plan-*` file"
           ]
@@ -161,7 +161,7 @@
       "why": "The lock only means something if the check runs on the exact commit main is about to receive.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/rules/LANDING.md"
+      "where": "docs/user-terms/LANDING.md"
     },
     {
       "id": "2026-12-04-import-folder-read-only-isolation",
@@ -706,11 +706,11 @@
       "why": "verify:agent-config holds the shared invariants, so the remaining per-file wording had no gate and could be reworded or dropped with every check still green.",
       "level": "gated",
       "status": "active",
-      "where": "docs/agent/rules/WORK_ORDER_PROTOCOL.md",
+      "where": "docs/user-terms/WORK_ORDER_PROTOCOL.md",
       "gate": "verify:decisions",
       "invariants": [
         {
-          "filePath": "docs/agent/rules/WORK_ORDER_PROTOCOL.md",
+          "filePath": "docs/user-terms/WORK_ORDER_PROTOCOL.md",
           "requiredSubstrings": [
             "each half names the half it did not run",
             "real current Central USA date and time"
@@ -759,7 +759,7 @@
       "why": "Running all static gates serially in pre-push, handoff:sync, Merge Train, and queue-branch CI duplicated work 5x per commit and caused racy local rejections after Merge Train already serialized landings.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/rules/LANDING.md",
+      "where": "docs/user-terms/LANDING.md",
       "gate": "verify:gates"
     },
     {

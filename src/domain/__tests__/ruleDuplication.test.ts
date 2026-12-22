@@ -90,13 +90,13 @@ describe('findDuplicatedBlocks', () => {
     const findings = findDuplicatedBlocks([
       ...extractBlocks(RULE, AGENTS_PATH),
       ...extractBlocks(RULE, PINNED_CARRIERS[1] as string),
-      ...extractBlocks(RULE, 'docs/agent/rules/WORK_ORDER_PROTOCOL.md'),
+      ...extractBlocks(RULE, 'docs/user-terms/WORK_ORDER_PROTOCOL.md'),
     ]);
     expect(findings).toHaveLength(1);
     expect(findings[0]?.files).toEqual([
       'AGENTS.md',
       'docs/agent/rules/ENGINE_DIGEST.md',
-      'docs/agent/rules/WORK_ORDER_PROTOCOL.md',
+      'docs/user-terms/WORK_ORDER_PROTOCOL.md',
     ]);
   });
 
@@ -110,7 +110,7 @@ describe('the repository rules', () => {
   it('hold no rule block repeated word for word across AGENTS.md and the docs/agent pages', () => {
     const { sources, blocks } = collectBlocks(process.cwd());
     expect(sources).toContain('AGENTS.md');
-    expect(sources).toContain('docs/agent/rules/WORK_ORDER_PROTOCOL.md');
+    expect(sources).toContain('docs/user-terms/WORK_ORDER_PROTOCOL.md');
     expect(sources).toContain('docs/agent/platforms/gemini.md');
     expect(findDuplicatedBlocks(blocks)).toEqual([]);
   });

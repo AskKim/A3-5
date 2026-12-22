@@ -9,7 +9,7 @@ Gemini-family runners also read `AGENTS.md`. This page holds what only they need
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Read [`docs/agent/rules/WORK_ORDER_PROTOCOL.md`](../rules/WORK_ORDER_PROTOCOL.md) before any plan, work order, resume or clear request, and at the startup of a coding or work-order task — skip it, and `docs/agent/rules/AGENT_READING_MAP.md`, on a pure read-only Q&A round (it holds the `PLANS:` line, claim, sync and landing-window rules, the work-order YAML schema, and the decision-ledger milestone). Home repo, **development copy** and framework-split caveat: [`AGENTS.md` §1 *Canonical Repository Home*](../../../AGENTS.md#1-system-rules-directive--canonical-references).
+Read [`docs/user-terms/WORK_ORDER_PROTOCOL.md`](../../user-terms/WORK_ORDER_PROTOCOL.md) before any plan, work order, resume or clear request, and at the startup of a coding or work-order task — skip it, and `docs/agent/rules/AGENT_READING_MAP.md`, on a pure read-only Q&A round (it holds the `PLANS:` line, claim, sync and landing-window rules, the work-order YAML schema, and the decision-ledger milestone). Home repo, **development copy** and framework-split caveat: [`AGENTS.md` §1 *Canonical Repository Home*](../../../AGENTS.md#1-system-rules-directive--canonical-references).
 
 - **Status lines get their own line:** Put a blank line before each opener line (`ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`) and before each of `Verified:`, `Landed:`, and `Need from you:`, so each renders on its own line instead of wrapping into one paragraph.
 

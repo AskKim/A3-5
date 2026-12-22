@@ -12,18 +12,19 @@ when you need them, the pages you can skip, and where each rule lives.
 
 **Last-Edited:** 2026-12-22
 
-The runner loads `AGENTS.md`. Run `npm run rules:load` once per session: it prints `GEMINI.md`,
-`prompts/master_system_prompt.md` and the reply protocol. Do not open any of these files again.
+The runner loads `AGENTS.md` on its own. Run `npm run rules:load` once per session: it loads `GEMINI.md`,
+`prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md`,
+and prints the reply protocol. Do not open any of these files again.
 A Freebuff chat holds `FREEBUFF.md` for the Freebuff delta alone.
 
 ## 1. Read these pages only when they apply
 
-1. `docs/agent/rules/USER_TERMS.md` — the owner's words for work orders, landing and full sweep.
+1. `docs/user-terms/USER_TERMS.md` — the owner's words for work orders, landing and full sweep.
 2. `docs/agent/rules/ASSISTANT_ROUND.md` — reply shape, `AR:` and `WO:` rounds, brief variety.
-3. `docs/agent/rules/WORK_ORDER_PROTOCOL.md` — `PLANS:` line, plan claims, work-order files.
-4. `docs/agent/rules/LANDING.md` — the Merge Train, queue branches and landing checks.
-5. `docs/agent/rules/FULL_SWEEP_RUNBOOK.md` — full-sweep procedure; mirror `docs/FULL_SWEEP_SKILL.md`.
-6. `AskKim/buffy agent/HOUSEKEEPING.md` — branch cleanup and `failed-*` branches.
+3. `docs/user-terms/WORK_ORDER_PROTOCOL.md` — `PLANS:` line, plan claims, work-order files.
+4. `docs/user-terms/LANDING.md` — the Merge Train, queue branches and landing checks.
+5. `docs/user-terms/FULL_SWEEP_RUNBOOK.md` — full-sweep procedure; mirror `docs/FULL_SWEEP_SKILL.md`.
+6. `docs/user-terms/HOUSEKEEPING.md` — branch cleanup and `failed-*` branches.
 
 ## 2. Skip these, and use the cheap command instead
 

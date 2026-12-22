@@ -11,7 +11,7 @@
  *
  * Rule-duplication gate (one check in `npm run verify:docs`, `scripts/verify-rule-duplication.ts`).
  *
- * Scope: `AGENTS.md`, `docs/agent/*.md`, `docs/agent/rules/*.md` and `docs/agent/platforms/*.md` — the
+ * Scope: `AGENTS.md`, `docs/agent/*.md`, `docs/agent/rules/*.md`, `docs/agent/platforms/*.md` and `docs/user-terms/*.md` — the
  * hand-maintained rule sources, including the rules pages that moved into `docs/agent/rules/`. A generated primer is out of scope on purpose: `regen:agent-config` writes it from these
  * files, so text repeated there is the generator working, not a rule with two homes.
  *
@@ -39,6 +39,8 @@ export const DOCS_DIR = 'docs/agent';
 export const RULES_DIR = 'docs/agent/rules';
 /** Per-platform deltas, the sources the generated primers are built from. */
 export const PLATFORM_DIR = 'docs/agent/platforms';
+/** Owner-terms pages that hold rules, scanned one level deep. */
+export const USER_TERMS_DIR = 'docs/user-terms';
 /** Below this many normalised characters a block is a fact or a pointer, not a rule. */
 export const MIN_BLOCK_CHARS = 120;
 /**
@@ -123,6 +125,7 @@ export function discoverSources(root: string): string[] {
   for (const name of readDir(DOCS_DIR)) sources.push(`${DOCS_DIR}/${name}`);
   for (const name of readDir(RULES_DIR)) sources.push(`${RULES_DIR}/${name}`);
   for (const name of readDir(PLATFORM_DIR)) sources.push(`${PLATFORM_DIR}/${name}`);
+  for (const name of readDir(USER_TERMS_DIR)) sources.push(`${USER_TERMS_DIR}/${name}`);
   return sources;
 }
 

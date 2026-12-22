@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Changed 2026-12-20 at Kim's word.** Warm reading is now a pointer pass, not a full read. The harness may be holding less in memory, so a full page read warm does not stick and costs slots. Each slot a seat reads one group's pointer lines in `AskKim/buffy` `agent/team/WARM_POINTERS.md` (moved onto the warm shelf with this page's landing): one line per page, what it governs. The full page is opened only when a job touches it, or when the line is not enough. Do not read a warm page top to bottom just to keep it warm.
 
-**Group lists synced 2026-12-22.** The four group lists and the on-demand list below were synced with the tables in `AskKim/buffy` `agent/team/WARM_POINTERS.md` on 2026-12-22. `docs/agent/rules/USER_TERMS.md` was added to the Day 1 afternoon group on 2026-12-22.
+**Group lists synced 2026-12-22.** The four group lists and the on-demand list below were synced with the tables in `AskKim/buffy` `agent/team/WARM_POINTERS.md` on 2026-12-22. `docs/user-terms/USER_TERMS.md` was added to the Day 1 afternoon group on 2026-12-22.
 
 **Two pages are full reads (Kim, 2026-12-22).** `AskKim/buffy` `agent/chat-with-buffy-guidance.md` and `AskKim/buffy` `agent/work-chat-guidance.md` are short. When the Day 1 afternoon group comes up, read both in full, not only their pointer lines. A seat once went days without opening either. Every other page in the rotation is still a pointer pass.
 
@@ -35,12 +35,12 @@ This page lists the four groups. The lines to read each slot are the tables in `
 
 ### Day 1 afternoon — briefs, replies, landing, and WORK_ORDER_PROTOCOL.md is the Day 1 afternoon page
 
-- `docs/agent/rules/USER_TERMS.md`
+- `docs/user-terms/USER_TERMS.md`
 - `docs/agent/rules/AGENT_READING_MAP.md`
 - `docs/agent/rules/ASSISTANT_ROUND.md`
-- `docs/agent/rules/LANDING.md`
+- `docs/user-terms/LANDING.md`
 - `AskKim/buffy` `agent/MERGE_TRAIN.md`
-- `docs/agent/rules/WORK_ORDER_PROTOCOL.md`
+- `docs/user-terms/WORK_ORDER_PROTOCOL.md`
 - `AskKim/buffy` `agent/work-chat-guidance.md`
 - `AskKim/buffy` `agent/chat-with-buffy-guidance.md`
 
@@ -85,7 +85,7 @@ This page lists the four groups. The lines to read each slot are the tables in `
 These are rules, but each one is for a particular kind of job. They stay out of the cycle so it never becomes a pile of forced reading. Read one only when the task touches it.
 
 - `docs/agent/rules/PLAN_LIFECYCLE.md`
-- `AskKim/buffy` `agent/HOUSEKEEPING.md`
+- `docs/user-terms/HOUSEKEEPING.md`
 - `docs/agent/team/HANDS_OFF.md`
 - `AskKim/buffy` `agent/RECAP.md`
 - `AskKim/buffy` `agent/RECAP_TEMPLATE.md`

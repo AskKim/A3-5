@@ -35,7 +35,7 @@ These files live in the repo on purpose. An assistant's own notes are private to
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- `main` has one writer, the merge-train bot. The GitHub Merge button does not work here. Land with `npm run land`, one branch at a time; in a cloud chat, push the `queue-*` branch through the connected GitHub push and the train lands it ([`LANDING.md`](../rules/LANDING.md) Part 2).
+- `main` has one writer, the merge-train bot. The GitHub Merge button does not work here. Land with `npm run land`, one branch at a time; in a cloud chat, push the `queue-*` branch through the connected GitHub push and the train lands it ([`LANDING.md`](../../user-terms/LANDING.md) Part 2).
 
 - Judge a landing by ancestry and by the absence of a `failed-*` branch, never by your commit id matching.
 - A `failed-*` branch is kept until the cleanup workflow proves all its changes are already on current `origin/main` (an ancestor, a patch-equivalent or a merge-only branch whose `git cherry` shows no `+` line). Any branch with a `+` line, a fetch or ref error, the two named ones or a recent one stays. The cleanup workflow writes one rolling issue with the kept-unmerged list.

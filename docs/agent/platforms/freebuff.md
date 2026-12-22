@@ -9,26 +9,26 @@ Freebuff (Codebuff) runs each chat in a cloud sandbox with a five-minute shell a
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-## 2. The shell is one five-minute command, with no background mode
+## 1. The shell is one five-minute command, with no background mode
 
 - A SYNC command is capped at five minutes, and a background process type is unavailable in the cloud runner: start a long-lived process from the shell itself — stdin detached, stdout and stderr redirected to a log under `/tmp`, its PID recorded — then poll it. The cap is also why `npm run verify` is run as its two halves, `verify:gates` then `verify:coverage`, instead of one command.
 - Measure before sharding. `npm run verify:coverage` took 138-265 s wall on this runner on 2026-12-02, inside the cap, so "the suite is too slow" is a guess until a run is seen at or near it. When coverage is skipped it is reported as not run: a timeout is not a pass.
 - Stop a server by its recorded PID or its children, never by a name pattern — the agent's own command line can contain the same words.
 
-## 3. The worktree is a sandbox that drops what can be rebuilt
+## 2. The worktree is a sandbox that drops what can be rebuilt
 
 - Work only inside this chat's worktree. Dependencies are not installed on restore, and a checkpoint drops `node_modules/`, `dist/` and build caches, so reinstall from the lockfile with `npm ci` (`.npmrc` sets `legacy-peer-deps=true`) and never upgrade a dependency to make the tree build.
 - Scratch files, logs and throwaway scripts live in `/tmp`, never in the repo.
 - A restored tree needs `npm run rules:load` again, because the rules receipt sits outside the tree.
 - The base image ships Node 24 while `.nvmrc` names `22`; for CI-major parity, install Node `22.x` under `$HOME/.local` and prepend `$HOME/.local/bin` to `PATH` (never modify `/usr/local/bin`, which is shared across chats, and remove symlinks before writing wrapper scripts so you never overwrite a target binary).
 
-## 4. There is no local computer, and one Cloud browser
+## 3. There is no local computer, and one Cloud browser
 
 - Every tool runs inside the sandbox: never read the owner's machine, and never drive their browser. The Cloud browser panel is the only browser; a page is shown to the owner by starting a server bound to `0.0.0.0` and opening it through the chat's preview hostname.
 - A dev-server preview is not a deployment and does not prove Workers compatibility; publishing is a separate step that happens only when requested.
 - An interactive login that needs a browser cannot finish here. Never start one — report the blocker in the `Need from you:` line instead.
 
-### 4.1 Browser-testing the built `dist/` preview
+### 3.1 Browser-testing the built `dist/` preview
 
 The Cloud browser reaches one origin: the chat's own preview host — the `*.freebuff.site` name the
 Browser panel opens with its ticket, on the port the sandbox reports (read the port from the sandbox
@@ -62,7 +62,7 @@ info; 3004 on 2026-12-12, 3002 on older chats). It cannot open the built-preview
     analytics into the HTML; production HTML carries the app's own CSP meta and refuses it, while
     dev carries no CSP meta. Weakening the CSP to silence it is never the fix.
 
-## 5. Hosting, credentials and git
+## 4. Hosting, credentials and git
 
 - **One repo to push, public repos to read.** A work chat is connected to one repository, `AskKim/A3-5`, and `cloud_git` fetches and pushes that repository only. `AskKim/staging` and `AskKim/buffy` are public, so you read them with a plain https fetch and no token: `GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/AskKim/staging` returns the head with no credentials, and `https://raw.githubusercontent.com/AskKim/staging/main/<path>` answers 200. You cannot push to either repo: there is no token in the environment and no project secret that opens them, so do not hunt for one. A claim file or a plan edit goes on the wire, and an assistant writes it; your brief quotes the row you need, so you never have to guess one.
 - `npm run sites:stage` only stages the built `dist/` for a Freebuff Sites upload: one optional publish path, never the shipping route, and a deploy happens only when the current request asks for one ([live hosting](../../../AGENTS.md#8-turn-end-handoff-line-required)).

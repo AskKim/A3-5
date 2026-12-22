@@ -778,7 +778,7 @@ describe('merge-train FIFO queue drainer', () => {
   });
 
   it('skips build checks on strictly non-bundled docs diffs and runs them on src/ and prompts/ diffs', async () => {
-    expect(isNonBundlePath('docs/agent/rules/LANDING.md')).toBe(true);
+    expect(isNonBundlePath('docs/user-terms/LANDING.md')).toBe(true);
     expect(isNonBundlePath('./docs/guide.md')).toBe(true);
     expect(isNonBundlePath('docs\\agent\\README.md')).toBe(true);
     expect(isNonBundlePath('README.md')).toBe(true);
