@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 18:56 CST — chats (chat: TEAMWORK-VIEWER-V1)
+
+- Did: Built UNREACHABLE-SCREENS row V1 on fresh origin/main 5061ce57c: admin-owned Teamwork viewer in the Admin room shows the five team files from this repo's copies (docs/agent/team/README.md and DECISIONS.md read in place; AskKim/buffy STATE_OF_PLAY.md, OWNERSHIP.md and LANDED.md copied at d40b392 into src/app/adminDocs/team/); scripts/vite-plugin-teamwork-docs.ts emits plain Markdown assets under assets/teamwork/ only when admin is visible so the keeper build omits them and no precache/chunk ceiling moved; adminScreen render test updated to 12/12; audit look at 390x844 and 1280x900 loaded all five files with no sideways scroll and no page errors; lint, build, verify:chunks, verify:hidden-omission, build:audit and verify:bundle-budget pass.
+- Ref: docs/agent/state/TEAMWORK-VIEWER-2026-12-21.md; src/components/TeamworkViewerPage.tsx; scripts/vite-plugin-teamwork-docs.ts; src/app/adminDocs/team/; src/components/AdminScreen.tsx; src/components/__tests__/adminScreen.render.test.tsx; AskKim/staging plans/workorder-unreachable-screens.yaml row V1
+- Do not repeat: No new test file; Teamwork Markdown files are outside the service worker precache by design, so opening the viewer offline after Admin loads shows its fetch-failure alert. No budget raised.
+- Chat: TEAMWORK-VIEWER-V1
+
 ### 2026-12-21 18:31 CST — chats (chat: V4-B2)
 
 - Did: M2 row B2: swept all 374 relative ../utils/ imports and vi.mock/typeof import strings in 224 files across src/ (outside src/utils/) to @utils/*; rg '../utils/' under src/ is now 0 outside src/utils; fixed alias-path resolution in scripts/verify-boot-shims.ts so the locked shim src/hooks/useKeyboardInset.ts can re-export from @utils/useKeyboardInset; lint, verify:layers, verify:engine, verify:extraction, build, verify:chunks and verify:gates pass.
