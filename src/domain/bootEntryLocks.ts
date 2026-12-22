@@ -37,6 +37,8 @@ export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   // Re-pinned 2026-12-21 for `0f02ded32` (sanctioned HALF-WRITE boot trim): that commit moved the
   // half-write notice off the boot path into an existing lazy chunk and trimmed boot tokens. Only
   // the App.tsx pin moved; the same three files remain locked.
-  'src/App.tsx': '6b1115a6d10493910909311202f44d44d58a0c50007922b49e236733f594b473',
+  // Re-pinned 2026-12-22 for `192392e5a` (fix(behaviour): clear selected animal on Herd nav):
+  // that commit added one line in handlePrimaryNavClick; same three files remain locked.
+  'src/App.tsx': 'bb339909a886b601f59c177904298aca62795263ce3ce7fc1e15d765801862ed',
   'index.html': 'a05edcb972da94c16bd7fcf19fb46777ed28b37df269d22486e252f771dc351c',
 };

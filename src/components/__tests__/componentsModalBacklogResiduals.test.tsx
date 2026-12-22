@@ -486,6 +486,14 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     return handlers;
   }
 
+  it('W1: lets the Backup Copy metadata line wrap instead of cutting it with an ellipsis', () => {
+    renderVault();
+    const line = screen.getByText(/^Local backup · v/);
+    expect(line.className).not.toContain('truncate');
+    expect(line.textContent).toContain('2 photos');
+    expect(line.textContent).toContain('4.0 KB');
+  });
+
   it('saves a labelled Backup Copy and clears the note', async () => {
     const handlers = renderVault();
     const note = screen.getByLabelText('Optional Backup Copy note');

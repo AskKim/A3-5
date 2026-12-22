@@ -1060,6 +1060,15 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       return false;
     };
 
+    if (fs.existsSync(path.join(cwd, '.gitmodules'))) {
+      const subRes = git(cwd, ['submodule', 'update', '--init', '--recursive']);
+      if (subRes.status !== 0) {
+        return failBatchOrFallback(
+          `git submodule update failed: ${(subRes.stderr || subRes.stdout).trim()}`
+        );
+      }
+    }
+
     let ranPostMerge = false;
     if (fs.existsSync(path.join(cwd, 'scripts', 'post-git-merge.sh'))) {
       const postAuto = runCmd('sh', ['scripts/post-git-merge.sh'], cwd);
