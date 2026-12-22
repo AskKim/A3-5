@@ -355,7 +355,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                         {(['skip', 'import'] as const).map((value) => (
                           <label
                             key={value}
-                            className="inline-flex items-center gap-1.5 text-[11px] text-[var(--workspace-ink)]"
+                            className="min-h-[44px] inline-flex items-center gap-1.5 px-2 text-[11px] text-[var(--workspace-ink)]"
                           >
                             <input
                               type="radio"
