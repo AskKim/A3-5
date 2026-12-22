@@ -294,7 +294,7 @@ export function WipedStorageRecoveryModal({
                 </>
               ) : isMarkerOnly ? (
                 <>
-                  No herd records or backup were found in this browser. Upload an exported backup
+                  No herd records or backup were found in this browser. Upload a backup
                   file, or choose how to start below.
                 </>
               ) : (
@@ -341,7 +341,7 @@ export function WipedStorageRecoveryModal({
             <div className={`text-[11px] ${CL1}`}>
               {context.opfsColdCount > 0
                 ? `Found offloaded animals in ${context.opfsColdCount} saved file${context.opfsColdCount === 1 ? '' : 's'}, or upload a backup file below.`
-                : 'No local backup or Backup Copy was found in this browser. Upload an exported .JSON, .ZIP, or .SQLITE backup file below, or explicitly choose Start Fresh.'}
+                : 'No local backup or Backup Copy was found in this browser. Upload a .JSON, .ZIP, or .SQLITE backup file below, or explicitly choose Start Fresh.'}
             </div>
           )}
         </div>
@@ -398,7 +398,7 @@ export function WipedStorageRecoveryModal({
           {latest && (
             <p className={`text-[10px] leading-relaxed ${CL1}`}>
               This restores a local backup this build wrote. A backup from an earlier build is not
-              imported by design — restore its JSON or ZIP export below, or pick a Backup Copy.
+              imported by design — restore its JSON or ZIP backup file below, or pick a Backup Copy.
             </p>
           )}
 
