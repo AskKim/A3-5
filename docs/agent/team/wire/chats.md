@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Moved the last native test beside the code into src/native/__tests__ and updated the generated knowledge base; no test behaviour changed.
 - Do not repeat: Nothing; this wire entry lands through the Merge Train from the chat branch.
 - Chat: freebuff/921add98dc09a3abb6020f58
+### 2026-12-21 23:45 CST — chats (chat: v4-engine-extraction)
+
+- Did: M5 C2/C3/C4/C5 + M6 closeout: populated AskKim/offline-pwa-engine (84b4146), scaffolded AskKim/offline-pwa-starter (5d569e1, SHARE_INBOX_CACHE parameterized), landed atomic packages/engine submodule cutover on A3-5 main (b243438), recorded V4 architecture & AGPL/Apache-2.0 decisions in decisions.json, and wrote docs/agent/state/V4-M6-EXTRACTION-CLOSEOUT-2026-12-22.md with post_extraction_candidates disposition and child handoff specs
+- Ref: V4 engine extraction M5+M6 complete
+- Do not repeat: Assistant: close handoff-v4-engine-extraction.yaml and handoff-v4-boot-lock-shims-and-cutover.yaml in AskKim/staging/plans/ and create the two child handoffs (QR scanner/payload-budgeting & V4 personal-barn must-haves) from V4-M6-EXTRACTION-CLOSEOUT-2026-12-22.md
+- Chat: v4-engine-extraction
 
 ### 2026-12-21 23:31 CST — chats (chat: freebuff/98c72d1411871e9bdd9a5508)
 

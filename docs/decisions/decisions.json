@@ -1777,6 +1777,24 @@
       "level": "rule",
       "status": "active",
       "where": "src/domain/importers/sharedImportReaders.ts"
+    },
+    {
+      "id": "2026-12-22-v4-engine-extraction-architecture",
+      "decidedOn": "2026-12-22",
+      "decision": "The content-agnostic framework (`@engine/*`, `@features/*`, and reusable `@utils/*` / `@engine/react/*` hooks) lives in the standalone `AskKim/offline-pwa-engine` repository, consumed by Pedigree as a git submodule at `packages/engine` and by `AskKim/offline-pwa-starter` as a template. Pedigree keeps its three boot-locked entry files untouched via re-export shims (`src/hooks/useKeyboardInset.ts`, `src/utils/useAccessibleDialog.ts`, `src/utils/useAsyncSubmitLock.ts`) and retains app-local utilities (`es2018Shims.ts`, `lazyRoute.tsx`, `webFileActions.ts`, `webPdfActions.ts`).",
+      "why": "One single-package submodule preserves ES2018 compatibility, zero cross-feature imports, and single-maintainer velocity without breaking Pedigree's SHA-256 boot-entry lock or splitting `src/utils/` into a separate published library.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/state/V4-M6-EXTRACTION-CLOSEOUT-2026-12-22.md"
+    },
+    {
+      "id": "2026-12-22-v4-engine-licence-dual-grant",
+      "decidedOn": "2026-12-22",
+      "decision": "The standalone `offline-pwa-engine` and `offline-pwa-starter` repositories mirror Pedigree's licence: `AGPL-3.0-or-later` outbound with contributor-side dual licensing preserving the `Apache-2.0` option (`CONTRIBUTING.md`, `LICENSE-APACHE`, `DCO`, `NOTICE`).",
+      "why": "Confirmed by the owner on 2026-12-07 so public-interest interoperability (such as USDA-style tooling) requires no per-partner agreement while keeping outbound copyleft protection consistent with Pedigree.",
+      "level": "rule",
+      "status": "active",
+      "where": "packages/engine/LICENSE"
     }
   ]
 }
