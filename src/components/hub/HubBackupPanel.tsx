@@ -201,7 +201,8 @@ export function HubBackupPanel({
           across this browser and connected backup folders. Only .JSON and .ZIP backups can be
           restored. For the whole workspace or a full copy, use Complete Backup (.ZIP) or
           Timestamped Full Backup (.JSON). Herd (.CSV) is the herd roster for a spreadsheet: it is
-          not a backup and cannot be restored.
+          not a backup and cannot be restored. In the Herd (.CSV) file, Tattoo_ID is the Ear Number
+          for rabbits; the column names stay the same so saved spreadsheets keep working.
         </p>
         <p className={HUB_CLASS_4}>
           Species Memo Pad notes are automatically included whenever you create a backup in .ZIP,
@@ -221,7 +222,7 @@ export function HubBackupPanel({
         <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
         <span>
           Downloads can fail inside the dev preview frame. If no file arrives, open the app in a
-          real browser tab and try again.
+          real browser tab.
         </span>
       </div>
     )}
@@ -321,7 +322,7 @@ export function HubBackupPanel({
             </div>
             <p className={HUB_MUTED_TEXT_CLASS}>
               Write down this passphrase — it is never stored in browser memory or backups.
-              Leave unchecked for standard 1-click unencrypted exports.
+              Leave unchecked for unencrypted exports.
             </p>
           </div>
         )}
@@ -370,8 +371,8 @@ export function HubBackupPanel({
           onClick={() => void handleDownloadCompleteZip()}
           title={
             binderExportEnabled
-              ? 'Includes database JSON (with offloaded animals), records CSV, organized animal photos (with offloaded photos), and printable Binder .HTM per species'
-              : 'Includes database JSON (with offloaded animals), records CSV, and organized animal photos (with offloaded photos)'
+              ? 'Database JSON, records CSV, animal photos, and Binder .HTM per species'
+              : 'Database JSON, records CSV, and animal photos'
           }
           className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
         >
