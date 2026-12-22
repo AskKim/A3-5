@@ -28,6 +28,25 @@ marker, newest first.
 - Ref: Ref: Docs landing through the Merge Train for the findings page, screenshots, README rows and LIVE_DOCS line; no code fix commit or merge SHA for a row because 0 controls measured under 44 x 44.
 - Do not repeat: Do not repeat: Nothing; owner FYI only on pointer-fine 390 px controls using the desktop sizes (44 px floor is touch-only at src/index.css @media (hover: none)), left unchanged.
 - Chat: TAP-TARGETS-1
+### 2026-12-22 06:15 CST — chats (chat: freebuff/c5402ad07180b705a8e039d3)
+
+- Did: EMPTY-STATES-1: walked the empty list screens at 390x844 on the keeper build of current origin/main 16b971464 with a fresh empty workspace. Herd (Active and Archived), Tasks (Open/All and Done), Breeding (logger, ledger, calendar day) and Notes as the Memo Pad (Write and Formatted View) show 9 reachable empty states and all 9 pass. Cages, Shows and Reports are hidden modules in the keeper build; Litters, Photos and Weights are not standalone list screens (Breeding ledger or an animal record). No empty state failed so no code fix row ran. Findings page docs/agent/findings/EMPTY-STATES-1-2026-12-22.md, 16 screenshots, README rows and LIVE_DOCS line added.
+- Ref: Land the EMPTY-STATES-1 findings page and screenshots through the Merge Train.
+- Do not repeat: Nothing until the docs landing.
+- Chat: freebuff/c5402ad07180b705a8e039d3
+
+### 2026-12-22 06:13 CST — chats (chat: freebuff/d9e8c8c42e505995e7ae2803)
+
+- Did: WALK-CAGES-1: walked the Cages & Pens board, list, pen view and cage card print at 390x844 touch and 1280x900 on the Rabbit sample workspace (audit build with cages/cage-cards sandbox override because the keeper build hides the module; keeper build checked for hidden state). Fixed two defects red-first, one per landing: the batch cage-card preview title repeated the count (76b19ad25, landed in 6c463f5f5) and the batch sheet said 11 animals · 0 pages (7f928fb06, landed in cd01cf687, now 2 pages). Wrote docs/agent/findings/WALK-CAGES-1-2026-12-22.md with 36 screenshots, counts vs the herd list, owner notes and keeper hidden state; row added to docs/README.md and docs/agent/README.md, LIVE_DOCS.txt line added.
+- Ref: Counts match: 13 pens in 6 sections, 11 occupied pens = 11 active rabbits, 11/16 occupancy, 11 cards, 2 pages; single card PDF 1 page (4 in x 2.25 in), batch 2 Letter pages, print bytes unchanged. Owner notes: cages hidden in keeper build; archived NZR-101/NZR-102 still carry R-01/R-02 labels; duplicate cage label accepted; quick-assign placeholder clipped at 390; single preview opens at 36% zoom at 390; printed card has (genetics in dev); expanded title truncates at 390; list subtitle says Visual hutch-row board; Open Spots counts pens; empty pen removal has no confirm. Docs landing through Merge Train to follow.
+- Do not repeat: Nothing waits on another chat; docs landing and queue branch cleanup follow this entry.
+- Chat: freebuff/d9e8c8c42e505995e7ae2803
+### 2026-12-22 06:15 CST — chats (chat: ZOOM-NEW-1)
+
+- Did: Recorded ZOOM-NEW-1: Dashboard hub, Herd list, Import/Export hub and first-run setup at 390 px and 200%/400% zoom on fresh origin/main e0de835ac keeper build; fixed 8 clipped controls at 200% with three zoom-only CSS commits landed one per row (174590da1 merge cd01cf687, f2ce9a8e9 merge 16b971464, ab7d3be7b merge b238c57f3); before 8 clipped at 200% and 19 at 400%, after 0 at 200% and 19 at 400%, 0 overlaps, no sideways scroll.
+- Ref: Findings page docs/agent/findings/ZOOM-NEW-1-2026-12-22.md with screenshots, README rows, LIVE_DOCS line and owner notes; 400% on a 390 px phone stays a design finding for the owner.
+- Do not repeat: Nothing blocking; owner decision on 400% layout and tiny 200% option text.
+- Chat: ZOOM-NEW-1
 
 ### 2026-12-22 06:02 CST — chats (chat: SILENT-FAIL-1)
 

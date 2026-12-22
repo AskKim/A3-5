@@ -467,7 +467,7 @@ export function GettingStartedScreen({
               onChange={(event) => setWorkspaceName(event.target.value)}
               placeholder="e.g. Willow Creek Rabbitry"
               autoComplete="organization"
-              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+              className="gs-name-input w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
             />
             <p className="text-[11px] text-[var(--workspace-muted)]">
               Leave this blank to keep <span className="font-semibold">{DEFAULT_WORKSPACE_NAME}</span>.
