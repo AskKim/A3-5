@@ -35,6 +35,7 @@ import { findPushTagInstructions } from '../src/domain/releaseCopyAudit';
 const ROOT = process.cwd();
 const SKIP_DIRS = new Set([
   'node_modules',
+  'packages',
   '.git',
   'dist',
   'coverage',
@@ -80,6 +81,11 @@ function walk(dir: string, out: string[] = []): string[] {
 const files = walk(ROOT);
 const fileset = new Set(files);
 const baseNames = new Set(files.map((file) => path.basename(file)));
+if (fs.existsSync(path.join(ROOT, 'packages', 'engine', 'src'))) {
+  for (const engineFile of walk('packages/engine/src')) {
+    baseNames.add(path.basename(engineFile));
+  }
+}
 const readmes = files.filter((file) => /README\.md$/i.test(file));
 const readmeText = new Map(readmes.map((file) => [file, fs.readFileSync(path.join(ROOT, file), 'utf8')]));
 

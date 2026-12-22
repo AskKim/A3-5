@@ -452,9 +452,9 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/domain/importers/evans/README.md`](../src/domain/importers/evans/README.md) — the Evans XML reader: header, animals, links, counts, problems and the sparse import mapping.
 - [`../src/domain/exporters/README.md`](../src/domain/exporters/README.md) — export formats and their registry.
 - [`../src/domain/genetics/README.md`](../src/domain/genetics/README.md) — coat-colour genetics steps (species specs, parsing, inference, simulation).
-- [`../src/engine/README.md`](../src/engine/README.md) — content-agnostic engine rules and map.
-- [`../src/engine/storage/README.md`](../src/engine/storage/README.md) — storage contract, adapters, portable bundle interchange.
-- [`../src/features/README.md`](../src/features/README.md) — reusable feature modules.
+- [`../packages/engine/src/engine/README.md`](../packages/engine/src/engine/README.md) — content-agnostic engine rules and map.
+- [`../packages/engine/src/engine/storage/README.md`](../packages/engine/src/engine/storage/README.md) — storage contract, adapters, portable bundle interchange.
+- [`../packages/engine/src/features/README.md`](../packages/engine/src/features/README.md) — reusable feature modules.
 - [`../src/hooks/README.md`](../src/hooks/README.md) — the workspace store and its actions.
 - [`../src/hooks/workspaceStore/README.md`](../src/hooks/workspaceStore/README.md) — the workspace-store slices.
 - [`../src/native/README.md`](../src/native/README.md) — the bridge surface the Android shell calls.

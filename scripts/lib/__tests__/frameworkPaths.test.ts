@@ -40,22 +40,28 @@ describe('framework-paths', () => {
     }
   });
 
-  it('names the three layers in order and with the default in-repo directories', () => {
+  it('names the three layers in order and with the default submodule directories', () => {
     expect(FRAMEWORK_LAYERS).toEqual(['engine', 'features', 'utils']);
-    expect(ENGINE_DIR).toBe('src/engine');
-    expect(FEATURES_DIR).toBe('src/features');
-    expect(UTILS_DIR).toBe('src/utils');
-    expect(FRAMEWORK_DIRS).toEqual(['src/engine', 'src/features', 'src/utils']);
+    expect(ENGINE_DIR).toBe('packages/engine/src/engine');
+    expect(FEATURES_DIR).toBe('packages/engine/src/features');
+    expect(UTILS_DIR).toBe('packages/engine/src/utils');
+    expect(FRAMEWORK_DIRS).toEqual([
+      'packages/engine/src/engine',
+      'packages/engine/src/features',
+      'packages/engine/src/utils',
+    ]);
     expect(FRAMEWORK_ALIAS_DIRS).toEqual({
-      '@engine': 'src/engine',
-      '@features': 'src/features',
-      '@utils': 'src/utils',
+      '@engine': 'packages/engine/src/engine',
+      '@features': 'packages/engine/src/features',
+      '@utils': 'packages/engine/src/utils',
     });
   });
 
-  it('returns an empty root when FRAMEWORK_ROOT is unset, empty or blank', () => {
-    expect(frameworkRoot()).toBe('');
+  it('defaults to packages/engine/ when FRAMEWORK_ROOT is unset and returns empty for . or blank', () => {
+    expect(frameworkRoot()).toBe('packages/engine/');
     process.env.FRAMEWORK_ROOT = '   ';
+    expect(frameworkRoot()).toBe('');
+    process.env.FRAMEWORK_ROOT = '.';
     expect(frameworkRoot()).toBe('');
   });
 
@@ -78,20 +84,20 @@ describe('framework-paths', () => {
   });
 
   it('accepts paths inside the framework and rejects paths outside it', () => {
-    expect(isFrameworkPath('src/engine/index.ts')).toBe(true);
-    expect(isFrameworkPath('src/features/reminders/schedule.ts')).toBe(true);
-    expect(isFrameworkPath('src/utils/format.ts')).toBe(true);
+    expect(isFrameworkPath('packages/engine/src/engine/index.ts')).toBe(true);
+    expect(isFrameworkPath('packages/engine/src/features/reminders/schedule.ts')).toBe(true);
+    expect(isFrameworkPath('packages/engine/src/utils/format.ts')).toBe(true);
     expect(isFrameworkPath('src/domain/genetics.ts')).toBe(false);
     expect(isFrameworkPath('scripts/lib/framework-paths.ts')).toBe(false);
-    expect(isFrameworkPath('src/engineer/index.ts')).toBe(false);
+    expect(isFrameworkPath('packages/engine/src/engineer/index.ts')).toBe(false);
   });
 
   it('treats a framework directory root itself as inside and normalises backslashes', () => {
-    expect(isFrameworkPath('src/engine')).toBe(true);
-    expect(isFrameworkPath('src/features')).toBe(true);
-    expect(isFrameworkPath('src/utils')).toBe(true);
-    expect(isFrameworkPath('src/engine/')).toBe(true);
-    expect(isFrameworkPath('src\\engine\\index.ts')).toBe(true);
+    expect(isFrameworkPath('packages/engine/src/engine')).toBe(true);
+    expect(isFrameworkPath('packages/engine/src/features')).toBe(true);
+    expect(isFrameworkPath('packages/engine/src/utils')).toBe(true);
+    expect(isFrameworkPath('packages/engine/src/engine/')).toBe(true);
+    expect(isFrameworkPath('packages\\engine\\src\\engine\\index.ts')).toBe(true);
     expect(isFrameworkPath('src\\domain\\genetics.ts')).toBe(false);
   });
 });

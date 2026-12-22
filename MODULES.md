@@ -5,12 +5,12 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 786
-- **Reusable Framework (non-content-specific):** 98 (12.5%)
-  - Engine Foundation (`src/engine/`): 57
-  - Non-Content Features (`src/features/`): 25
-  - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 688 (87.5%)
+- **Total Non-Test Source Modules:** 697
+- **Reusable Framework (non-content-specific):** 9 (1.3%)
+  - Engine Foundation (`src/engine/`): 0
+  - Non-Content Features (`src/features/`): 0
+  - Reusable Utilities (`src/utils/`): 9
+- **Content-Specific Modules:** 688 (98.7%)
   - Domain Engines (`src/domain/`): 183
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
@@ -32,118 +32,19 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (98)
+## 1. Reusable Framework / Non-Content-Specific Modules (9)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (57)
-
-| Module Path | Purpose / Notes |
-| --- | --- |
-| `src/engine/binaryEncoding.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/bridge/desktopBridgeAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/bridge/desktopSandboxClient.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/bridge/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/bridge/nativeOAuth.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/bridge/platformBridge.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/bridge/platformBridge.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/codecs/archiveAndCsvUtils.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/codecs/contentCodec.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/codecs/csvCells.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/codecs/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/codecs/textFormats.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/importMetaEnv.d.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/appConfig.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/boundedCache.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/browserRuntimeSurfaces.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/canvasAreaClamp.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/crypto.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/deviceCapabilityProfile.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/deviceCapabilityTiers.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/diagnosticSink.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/engineEventBus.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/genericRegistries.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/genericSync.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/jsonStream.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/localDate.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/pdfDocumentExtractor.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/qrCodec.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/randomToken.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/sanitization.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/themeColor.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/weightUnits.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/render/htmlDocument.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/render/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/render/pdfWriter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/browserProbes.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/browserStorageAdapters.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/crossTabSync.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/lanWebRtcTransport.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/lifecycleCoordinator.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/nativeBridgeStorageAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/opfsSahPoolProbe.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/opfsStream.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/resilientStorageAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/schemaMigrator.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/sqliteOpfsVfsAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/sqliteOpfsVfsLoader.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/sqliteWasmStorageAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/storageAdapter.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/storageKeyFilter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/storageNamespace.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/storageWatch.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/storage/trackedTransaction.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/sync/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-
-### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (25)
+### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (9)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
-| `src/features/backup-vault/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/backup-vault/portableVault.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/csv-exporter/csvExporter.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/csv-exporter/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/csv-exporter/types.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/csv-importer/csvImporter.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/csv-importer/csvParser.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/csv-importer/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/csv-importer/types.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/document-export/htmlPrintPackage.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/document-export/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/document-export/printStagePresenters.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/featureModule.interface.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/google-calendar/googleCalendarTransport.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/google-calendar/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/ics-calendar/icsBuilder.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/ics-calendar/icsReader.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/ics-calendar/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/ocr-parser/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/ocr-parser/ocrTextPipeline.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/reminders/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/reminders/reminderSchedule.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/viewport/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/viewport/zoomFocalPoint.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-
-### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (16)
-
-| Module Path | Purpose / Notes |
-| --- | --- |
-| `src/utils/canvasUtils.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
-| `src/utils/comboboxListPlacement.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
-| `src/utils/comboboxNav.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/es2018Shims.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/freshShellReload.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/keeperActionField.tsx` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/lazyRoute.tsx` | Content-free browser/React helper or hook extractable alongside engine packages. |
-| `src/utils/perfTiming.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/staleShell.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useAccessibleDialog.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
-| `src/utils/useActionNotice.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useAsyncSubmitLock.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
-| `src/utils/useKeyboardInset.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
-| `src/utils/useVirtualWindow.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/webFileActions.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/webPdfActions.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 

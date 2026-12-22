@@ -35,63 +35,63 @@ The following startup/entry files are locked during the modularity pass to prese
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 57 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
-- `src/engine/binaryEncoding.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/bridge/desktopBridgeAdapter.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/bridge/desktopSandboxClient.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/bridge/index.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/bridge/nativeOAuth.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/bridge/platformBridge.interface.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/bridge/platformBridge.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/codecs/archiveAndCsvUtils.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/codecs/contentCodec.interface.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/codecs/csvCells.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/codecs/index.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/codecs/textFormats.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/importMetaEnv.d.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/index.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/appConfig.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/boundedCache.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/browserRuntimeSurfaces.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/canvasAreaClamp.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/crypto.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/deviceCapabilityProfile.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/deviceCapabilityTiers.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/diagnosticSink.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/engineEventBus.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/genericRegistries.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/genericSync.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/index.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/jsonStream.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/localDate.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/pdfDocumentExtractor.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/qrCodec.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/randomToken.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/sanitization.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/themeColor.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/primitives/weightUnits.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/render/htmlDocument.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/render/index.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/render/pdfWriter.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/browserProbes.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/browserStorageAdapters.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/crossTabSync.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/index.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/lanWebRtcTransport.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/lifecycleCoordinator.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/nativeBridgeStorageAdapter.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/opfsSahPoolProbe.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/opfsStream.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/resilientStorageAdapter.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/schemaMigrator.interface.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/sqliteOpfsVfsAdapter.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/sqliteOpfsVfsLoader.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/sqliteWasmStorageAdapter.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/storageAdapter.interface.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/storageKeyFilter.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/storageNamespace.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/storageWatch.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/storage/trackedTransaction.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-- `src/engine/sync/index.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
+- `src/engine/binaryEncoding.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/bridge/desktopBridgeAdapter.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/bridge/desktopSandboxClient.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/bridge/index.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/bridge/nativeOAuth.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/bridge/platformBridge.interface.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/bridge/platformBridge.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/codecs/archiveAndCsvUtils.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/codecs/contentCodec.interface.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/codecs/csvCells.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/codecs/index.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/codecs/textFormats.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/importMetaEnv.d.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/index.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/appConfig.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/boundedCache.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/browserRuntimeSurfaces.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/canvasAreaClamp.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/crypto.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/deviceCapabilityProfile.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/deviceCapabilityTiers.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/diagnosticSink.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/engineEventBus.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/genericRegistries.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/genericSync.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/index.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/jsonStream.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/localDate.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/pdfDocumentExtractor.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/qrCodec.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/randomToken.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/sanitization.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/themeColor.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/primitives/weightUnits.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/render/htmlDocument.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/render/index.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/render/pdfWriter.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/browserProbes.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/browserStorageAdapters.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/crossTabSync.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/index.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/lanWebRtcTransport.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/lifecycleCoordinator.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/nativeBridgeStorageAdapter.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/opfsSahPoolProbe.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/opfsStream.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/resilientStorageAdapter.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/schemaMigrator.interface.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/sqliteOpfsVfsAdapter.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/sqliteOpfsVfsLoader.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/sqliteWasmStorageAdapter.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/storageAdapter.interface.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/storageKeyFilter.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/storageNamespace.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/storageWatch.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/storage/trackedTransaction.ts` — `extractable-engine` — Content-agnostic engine module.
+- `src/engine/sync/index.ts` — `extractable-engine` — Content-agnostic engine module.
 ### 1.2 Alpha 2 Compatibility Facades in `src/domain/` (`pedigree-domain` — 21 files)
 
 - `src/domain/humanAttentionRegister.ts` — `pedigree-domain` — The owner's attention register: 55 rows across twelve sections, each anchored to the file and substring that make it true. Consumed by `HumanAttentionRegisterPage` and gated by `scripts/verify-human-register.ts`.
