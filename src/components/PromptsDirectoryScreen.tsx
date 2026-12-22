@@ -43,6 +43,7 @@ import {
   PromptsCatalogManifest,
 } from '../domain/promptsCatalog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { getDiagnosticsPort } from '../app/ports/diagnostics';
 
 import bundledPromptsGzip from 'virtual:prompts-prose';
 
@@ -106,7 +107,12 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
         });
 
         if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
+          getDiagnosticsPort().logDiagnosticEvent({
+            level: 'warn',
+            category: 'runtime',
+            message: `Prompts folder request failed (HTTP ${response.status}).`,
+          });
+          throw new Error('The prompts folder could not be found. Check the folder path.');
         }
 
         const parsed: unknown = await response.json();
@@ -140,14 +146,18 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
             message: `Refreshed ${PROMPTS_FOLDER_PATH} — ${parsed.entries.length} file(s) verified (${active.length} active, ${archived.length} archived). No new scripts found.`,
           });
         }
-      } catch {
+      } catch (err) {
         // Fallback: missing or unreadable live manifest uses bundled corpus.
         setManifest(bundled);
         setSourceOrigin('bundled');
         const { active, archived } = partitionPromptsByStatus(bundled.entries);
+        const caughtMessage = err instanceof Error ? err.message : '';
+        const folderMissing = caughtMessage.startsWith('The prompts folder');
         setRefreshStatus({
-          tone: 'info',
-          message: `Live folder endpoint unavailable (offline or static preview). Re-evaluated ${bundled.entries.length} bundled file(s) from ${PROMPTS_FOLDER_PATH} (${active.length} active, ${archived.length} archived).`,
+          tone: folderMissing ? 'warn' : 'info',
+          message: folderMissing
+            ? caughtMessage
+            : `Live folder endpoint unavailable (offline or static preview). Re-evaluated ${bundled.entries.length} bundled file(s) from ${PROMPTS_FOLDER_PATH} (${active.length} active, ${archived.length} archived).`,
         });
       }
     });

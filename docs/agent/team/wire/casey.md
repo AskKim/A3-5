@@ -23,6 +23,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Closed verify:merge-integrity on fresh main 15e180e2c: gate named merge 3ac09e861237 and 11 paths, not 12; all 11 are older duplicate HALF-WRITE-NOTICE-1 copies from d17d9ce43 superseded by main's newer commits when the merge kept main's tree; added one allowedDrops entry in scripts/merge-integrity.json for those 11 paths with superseding commit evidence; wrote docs/agent/findings/MERGE-INTEGRITY-2026-12-22.md and its three index rows.
 - Ref: verify:merge-integrity exits 0; check:doc-claims, verify:gates and tsc exit 0; only Markdown and the JSON changed; no Google Calendar path is in the gate finding.
 - Do not repeat: Nothing.
+### 2026-12-22 02:41 CST — casey
+
+- Did: Fixed five stale factual claims in AGENTS.md on fresh main 2efaedfef: Last-Edited date; release context (0.1.0-alpha.4 on main, v0.1.0-alpha.3 tagged and released 2026-12-21, engine already the packages/engine submodule); engine path packages/engine/src/engine/; features path packages/engine/src/features/; regenerated AGENT_READING_MAP.md and PLATFORM_RULES_FINDINGS.md; updated docs/agent/findings/AGENTS_MD_FRESH_EYES_2026-12-22.md and its three index rows; five rule conflicts left for Bea/Bo with rule pages named, rule text untouched.
+- Ref: All framework paths verified with git ls-tree on submodule 3f6290aaf. Five rule breaks left unchanged: PLANS order and NO PENDING WORK (WORK_ORDER_PROTOCOL.md); §7 omission list (WORK_ORDER_PROTOCOL.md, ASSISTANT_ROUND.md); Need from you last line (ASSISTANT_ROUND.md); landing authority heading (LANDING.md); line 180 omission (ASSISTANT_ROUND.md).
+- Do not repeat: Bea/Bo ruling on the five rule conflicts.
 
 ### 2026-12-22 02:27 CST — casey
 

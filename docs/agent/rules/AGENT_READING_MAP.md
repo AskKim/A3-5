@@ -55,7 +55,7 @@ cannot drift.
 <!-- BEGIN:AGENT_SIZES -->
 | File | Read by | Bytes |
 | --- | --- | --- |
-| [`AGENTS.md`](../../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 22,605 |
+| [`AGENTS.md`](../../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 22,663 |
 | [`prompts/master_system_prompt.md`](../../../prompts/master_system_prompt.md) | Binding on every platform | 12,672 |
 | [`GEMINI.md`](../../../GEMINI.md) | Generated delta: work-order-protocol pointer and Gemini notes | 3,893 |
 | `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 8,857 |
@@ -66,9 +66,9 @@ cannot drift.
 | `.clinerules` | Cline; generated digest + delta | 2,260 |
 | `.roorules` | Roo Code (older releases); generated digest + delta | 2,385 |
 | `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 2,385 |
-| Aider `read:` list | Both rule files together | 26,498 |
+| Aider `read:` list | Both rule files together | 26,556 |
 
-The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **39,170 B**; `AGENTS.md` alone must stay under 24,000 B.
+The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **39,228 B**; `AGENTS.md` alone must stay under 24,000 B.
 <!-- END:AGENT_SIZES -->
 
 Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree,
@@ -81,8 +81,8 @@ than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 143,503 | grep the file path you care about |
-| `MODULES.md` | 92,824 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 144,093 | grep the file path you care about |
+| `MODULES.md` | 92,949 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | 150,632 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,

@@ -190,6 +190,7 @@ These are re-exported from the module they came out of, so no call site moved.
 | `models/herdRecords.ts` | Animal, cage, breeding, task, care, show, photo, and feed record shapes. |
 | `models/ledgerAndModules.ts` | Ledger, processing, youth, wool, mileage, journal, judge, and `WorkspaceSnapshot` shapes. |
 | `models/speciesPresets.ts` | Predefined livestock species presets and starter care milestone templates. |
+| `models/speciesPack.interface.ts` | Species pack plugin contract and runtime pack registry (`ISpeciesPackPlugin`). |
 | `models/helpers.ts` | Pure domain helpers: IDs, dates, weights, species resolution, snapshots, and carrier traits. |
 | `models/weightInput.ts` | Weight entry helpers kept out of the boot chunk: box fill, unit examples, the ounces-15 inline message and `parseWeightInputToGrams`. |
 | `reportGenerators/reportTypes.ts` | The report, column and row shapes the generators and serialisers share. |

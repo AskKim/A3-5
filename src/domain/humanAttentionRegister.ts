@@ -1033,6 +1033,158 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           },
         ],
       },
+      {
+        id: 'decision-tasks-breeding-hidden',
+        title: 'Decide what Tasks shows when the breeding module is hidden',
+        summary:
+          'With the breeding module hidden, Home → Week Ahead hides tasks linked to a breeding, but the Tasks screen still lists them. The row stays usable, so the two screens disagree about the same task.',
+        action:
+          'Choose whether Tasks keeps breeding-linked tasks, hides them as Week Ahead does, or marks each row Breeding is hidden.',
+        doneWhen:
+          'Tasks and Home agree on whether a breeding-linked task shows while breeding is hidden, in the way you chose.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
+            contains: 'Home → Week Ahead hides breeding-linked tasks, but Tasks still lists them',
+          },
+          { path: 'src/components/HomeSpeciesScreen.tsx', contains: '!task.linkedBreedingId' },
+          {
+            path: 'src/components/TasksScreen.tsx',
+            contains: 'linkedBreedingId: editingTask.linkedBreedingId',
+          },
+        ],
+      },
+      {
+        id: 'decision-tasks-desktop-control-size',
+        title: 'Decide the control size on the Tasks screen with a mouse',
+        summary:
+          'The 44 px touch floor comes from the hover-none rule in src/index.css. With a mouse at 1280, the row tick, Edit and Delete controls are 32 × 32 px and the toolbar controls are 36 px high.',
+        action:
+          'Choose whether the desktop mouse size stays as is or rises to 44 px for touch laptops.',
+        doneWhen:
+          'The Tasks screen meets the control size you chose with a mouse, and the findings page records it.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
+            contains:
+              'With a mouse at 1280, the row tick / `Edit` / `Delete` controls are 32 × 32 px and the toolbar controls are 36 px high',
+          },
+          { path: 'src/index.css', contains: '@media (hover: none)' },
+          { path: 'src/components/TasksScreen.tsx', contains: 'min-h-[32px] min-w-[32px]' },
+        ],
+      },
+      {
+        id: 'decision-tasks-open-filter-empty-copy',
+        title: 'Decide the empty sentence when every task is done',
+        summary:
+          'The Open filter shows No tasks yet — press Add Task above to add one. even when tasks exist and are all ticked off under Done.',
+        action:
+          'Choose whether that sentence changes when the list is empty only because every task is done.',
+        doneWhen:
+          'The Open filter says why it is empty in wording you chose, or the findings page records that the sentence is accepted.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
+            contains:
+              '`No tasks yet — press Add Task above to add one.` even when done tasks exist',
+          },
+          {
+            path: 'src/components/TasksScreen.tsx',
+            contains: "'No tasks yet — press Add Task above to add one.'",
+          },
+        ],
+      },
+      {
+        id: 'decision-tasks-delete-notice',
+        title: 'Decide whether deleting a task shows a notice',
+        summary:
+          'After Yes, delete the row disappears and the header count drops, but there is no Deleted … notice. The row and count change is the only result.',
+        action:
+          'Choose whether to add a Deleted … notice after Yes, delete or leave the result as it is.',
+        doneWhen:
+          'The delete result shows the notice you chose, or the findings page records that no notice is wanted.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
+            contains:
+              'after `Yes, delete` the row disappears and the header count drops; there is no `Deleted …` notice',
+          },
+          { path: 'src/components/TasksScreen.tsx', contains: 'onDeleteTask(task.id);' },
+        ],
+      },
+      {
+        id: 'decision-animal-empty-parent-wording',
+        title: 'Choose the wording for an empty parent line',
+        summary:
+          'The empty parent line says use Edit Details or Pedigree, but the record’s own edit button reads Edit.',
+        action:
+          'Choose the words the empty parent line uses so it names the button the keeper can press.',
+        doneWhen: 'The empty parent line and the record button use wording you chose.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 animal page keeper walk (WALK-ANIMAL-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-ANIMAL-1-2026-12-22.md',
+            contains: 'the empty parent card tells the keeper to `use Edit Details or Pedigree`',
+          },
+          {
+            path: 'src/components/herd/AnimalProfileView.tsx',
+            contains: 'One parent is missing — use Edit Details or Pedigree to add or link one.',
+          },
+        ],
+      },
+      {
+        id: 'decision-animal-no-copy-banner',
+        title: 'Choose where the no-backup banner sits on an animal page',
+        summary:
+          'The No copy saved off this device yet banner above an animal record pushes the animal name down to y 424 at 390 wide when no backup copy is saved.',
+        action:
+          'Choose where the banner sits or how much room it takes so the animal name stays in the first screen.',
+        doneWhen:
+          'The animal page places the banner as you chose at 390 wide, or the findings page records that it stays.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 animal page keeper walk (WALK-ANIMAL-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-ANIMAL-1-2026-12-22.md',
+            contains:
+              'the `No copy saved off this device yet` banner above the record pushes the name to y 424 at 390',
+          },
+          { path: 'src/App.tsx', contains: '{store.backupStatus.headline}' },
+          { path: 'src/domain/backupStatus.ts', contains: 'No copy saved off this device yet' },
+        ],
+      },
+      {
+        id: 'decision-animal-h1-heading',
+        title: 'Choose the heading shape on an animal page',
+        summary:
+          'The page’s only h1 is the screen-reader-only route title Herd, while the animal’s name is an h2.',
+        action:
+          'Choose whether the animal name becomes the page h1 with Herd as a section heading, or the heading order stays as it is.',
+        doneWhen:
+          'The animal page heading order matches the shape you chose, and the findings page records it.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 animal page keeper walk (WALK-ANIMAL-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-ANIMAL-1-2026-12-22.md',
+            contains: 'sr-only route title `Herd`; the animal',
+          },
+          { path: 'src/components/RouteHeading.tsx', contains: 'className="sr-only"' },
+          {
+            path: 'src/components/herd/AnimalProfileView.tsx',
+            contains: '<h2 className="font-display text-2xl sm:text-3xl font-semibold">',
+          },
+        ],
+      },
 ]);
 
 const REGISTER_SECTION_DEFS: readonly {
@@ -1095,6 +1247,21 @@ const REGISTER_SECTION_DEFS: readonly {
       'decision-herd-search-copy',
       'decision-shows-gc-eligibility-and-copy',
       'decision-shows-identity-field-placement',
+      'decision-animal-empty-parent-wording',
+      'decision-animal-no-copy-banner',
+      'decision-animal-h1-heading',
+    ],
+  },
+  {
+    id: 'tasks-screen',
+    title: 'Tasks screen',
+    intro:
+      'Choices about which tasks show and how a task row behaves.',
+    itemIds: [
+      'decision-tasks-breeding-hidden',
+      'decision-tasks-desktop-control-size',
+      'decision-tasks-open-filter-empty-copy',
+      'decision-tasks-delete-notice',
     ],
   },
   {

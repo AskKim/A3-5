@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 02:47 CST — chats (chat: REGISTER-WALKS-1)
+
+- Did: Added seven open owner rows from the 2026-12-22 WALK-TASKS-1 and WALK-ANIMAL-1 keeper walks to src/domain/humanAttentionRegister.ts: tasks hidden-breeding list, desktop control size, Open-filter empty sentence, delete notice, animal empty-parent wording, no-copy banner placement and animal page heading shape. Added a red-first register test naming the seven rows, put the four tasks rows in a new Tasks screen section and the three animal rows in Herd and Shows, and updated the EXTRACTION_INVENTORY.md count to 61 rows across thirteen sections. No screen behaviour changed; no existing row covered any of the seven.
+- Ref: Branch freebuff/e3f2fc37d90147593587f0fb; register gate, focused register test, tsc and verify:inventory pass; landing through the Merge Train.
+- Do not repeat: Kim's answers on the seven rows; nothing else waits.
+- Chat: REGISTER-WALKS-1
+
 ### 2026-12-22 02:14 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
 
 - Did: QR-PIN-GATE-REPAIR-1 rows R1-R4 on fresh main c3124f0: repaired the QR engine pin gates. Engine commits b0cb285 and 3f6290a clear the browser adapter test tracks type and three example type errors; A3-5 imports the QR codec from @engine/primitives/qrCodec; on pin 3f6290a regenerated MODULES.md and EXTRACTION_INVENTORY.md with the repo generators, plus the two downstream generated pages KNOWLEDGE_BASE.md and AGENT_READING_MAP.md. All seven Q6 integration checks and verify:gates (54 gates) pass; coverage floor was not run because it is CI-owned.

@@ -21,6 +21,38 @@ import { HerdBossImporter } from './herdBossImporter';
 import { PlatformImporter } from './importerTypes';
 import { UniversalPedigreeImporter } from './csvPedigreeImporter';
 
+export interface ImporterPluginDescriptor {
+  readonly id: string;
+  readonly label: string;
+  readonly extensions: readonly string[];
+  readonly moduleId: string;
+  readonly load: () => Promise<PlatformImporter>;
+}
+
+export const IMPORTER_PLUGIN_DESCRIPTORS: readonly ImporterPluginDescriptor[] = [
+  {
+    id: 'herdboss',
+    label: 'HerdBoss',
+    extensions: ['.zip', '.csv', '.tsv', '.json'],
+    moduleId: 'herdboss',
+    load: async () => (await import('./herdBossImporter')).HerdBossImporter,
+  },
+  {
+    id: 'universal-pedigree',
+    label: 'Spreadsheet / JSON',
+    extensions: ['.csv', '.tsv', '.txt', '.json', '.zip'],
+    moduleId: 'csv-importer',
+    load: async () => (await import('./csvPedigreeImporter')).UniversalPedigreeImporter,
+  },
+  {
+    id: 'evans-xml',
+    label: 'Evans XML',
+    extensions: ['.xml'],
+    moduleId: 'evans',
+    load: async () => (await import('./evans/evansImporter')).EvansXmlImporter,
+  },
+];
+
 export const PLATFORM_IMPORTERS: PlatformImporter[] = [
   HerdBossImporter,
   // The spreadsheet/JSON reader stays first: the panel opens on the platform listed first, and most
@@ -36,6 +68,23 @@ export const PLATFORM_IMPORTERS: PlatformImporter[] = [
 // than throw while the worker or the hub is merely being loaded.
 const DEFAULT_IMPORTER_REGISTRY =
   PLATFORM_IMPORTERS.length > 0 ? createGenericImporterRegistry(PLATFORM_IMPORTERS) : null;
+
+export function getImporterPluginDescriptorById(
+  id: string
+): ImporterPluginDescriptor | undefined {
+  return IMPORTER_PLUGIN_DESCRIPTORS.find((entry) => entry.id === id);
+}
+
+export async function loadPlatformImporterById(id: string): Promise<PlatformImporter> {
+  const descriptor = getImporterPluginDescriptorById(id);
+  if (descriptor) {
+    const loaded = await descriptor.load();
+    if (loaded && typeof loaded.id === 'string') {
+      return loaded;
+    }
+  }
+  return getPlatformImporterById(id);
+}
 
 export function getPlatformImporterById(id: string): PlatformImporter {
   if (DEFAULT_IMPORTER_REGISTRY === null) {
