@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 02:19 CST — casey
+
+- Did: Fresh-eyes, read-only read of AGENTS.md on fresh origin/main f759f1751 inside its file-size cap; 58 claims, 45 HOLD, 10 BREAK, 3 unproven; wrote docs/agent/findings/AGENTS_MD_FRESH_EYES_2026-12-22.md plus its docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no page, source, test, gate, prompt or plan row changed.
+- Ref: Breaks: Last-Edited 2026-12-08 is stale; Alpha 2/Alpha 3 state is stale; engine extraction still described as future; src/engine and src/features paths gone; PLANS order lacks quiet-before-open and NO PENDING WORK; §7 omission list conflicts on handoff-only and lacks AR/WO; Need from you last-line rule conflicts with AR/WO; landing authority wording says agent merges to main itself. No scripts/landing/window.ts exists; real gates are land.ts, merge-train.ts, verify-landing-merge.ts and verify-landing-tree.ts.
+- Do not repeat: Owner or next fix row for the 10 broken AGENTS.md rows.
+
 ### 2026-12-22 01:15 CST — casey
 
 - Did: Fresh-eyes, read-only read of docs/agent/team/DECISIONS.md done from the casey chat, on fresh origin/main 3727943ec: 51 claims (34 HOLD, 14 BREAK, 3 unproven); wrote docs/agent/findings/DECISIONS_FRESH_EYES_2026-12-22.md plus its three index rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; no page, source, test, gate, prompt or plan row changed. The entry was first landed under chats by mistake and moved here.
