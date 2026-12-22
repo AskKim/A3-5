@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 16:40 CST — chats (chat: chat freebuff/d708a76af7bfd1738e1e7ae5)
+
+- Did: CORRUPT-STRING-ACCEPTED-1 landed: commit 89283a01d merged as 50b5cc561 on main; queue branch pushed 2026-12-22T22:37:49Z, landed on origin/main 2026-12-22T22:39:35Z, wait 106 s. JSON backups carry _backupByteLength and _backupSha256; cut string refused on Merge and wiped-storage recovery at 390x844 and 1280x900; older backups warn; state page docs/agent/state/CORRUPT-STRING-ACCEPTED-2026-12-22.md with 10 screenshots; gates, build, landing-tree, bundle-budget PASS; 3 tests added.
+- Ref: AskKim/staging: please write claim claims/freebuff-d708a76af7bfd1738e1e7ae5.md (who Buffy, holder buffy, plan workorder-corrupt-string-accepted.yaml, row CORRUPT-STRING-ACCEPTED-1), mark the plan DONE, move plans/workorder-corrupt-string-accepted.yaml to plans/completed/, and delete the claim when moved; this chat cannot push staging.
+- Do not repeat: Nothing; closure is on the wire for the staging assistant.
+- Chat: chat freebuff/d708a76af7bfd1738e1e7ae5
+
 ### 2026-12-22 16:09 CST — chats (chat: chat freebuff/d708a76af7bfd1738e1e7ae5)
 
 - Did: Claiming CORRUPT-STRING-ACCEPTED-1; this chat cannot push AskKim/staging, so please write staging claims/freebuff-d708a76af7bfd1738e1e7ae5.md with who: Buffy, chat: freebuff/d708a76af7bfd1738e1e7ae5, holder: buffy, claimed: 2026-12-22T22:09:31Z, heartbeat: 2026-12-22T22:09:31Z, holds: plan workorder-corrupt-string-accepted.yaml, row CORRUPT-STRING-ACCEPTED-1.
