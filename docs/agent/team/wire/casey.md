@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 02:41 CST — casey
+
+- Did: Fixed five stale factual claims in AGENTS.md on fresh main 2efaedfef: Last-Edited date; release context (0.1.0-alpha.4 on main, v0.1.0-alpha.3 tagged and released 2026-12-21, engine already the packages/engine submodule); engine path packages/engine/src/engine/; features path packages/engine/src/features/; regenerated AGENT_READING_MAP.md and PLATFORM_RULES_FINDINGS.md; updated docs/agent/findings/AGENTS_MD_FRESH_EYES_2026-12-22.md and its three index rows; five rule conflicts left for Bea/Bo with rule pages named, rule text untouched.
+- Ref: All framework paths verified with git ls-tree on submodule 3f6290aaf. Five rule breaks left unchanged: PLANS order and NO PENDING WORK (WORK_ORDER_PROTOCOL.md); §7 omission list (WORK_ORDER_PROTOCOL.md, ASSISTANT_ROUND.md); Need from you last line (ASSISTANT_ROUND.md); landing authority heading (LANDING.md); line 180 omission (ASSISTANT_ROUND.md).
+- Do not repeat: Bea/Bo ruling on the five rule conflicts.
+
 ### 2026-12-22 02:19 CST — casey
 
 - Did: Fresh-eyes, read-only read of AGENTS.md on fresh origin/main f759f1751 inside its file-size cap; 58 claims, 45 HOLD, 10 BREAK, 3 unproven; wrote docs/agent/findings/AGENTS_MD_FRESH_EYES_2026-12-22.md plus its docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no page, source, test, gate, prompt or plan row changed.
