@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 17:36 CST — chats (chat: freebuff/65ecd9b78305526769c87592)
+
+- Did: DOC-CLAIMS-STALE-1 on fresh origin/main 29c996d259: check:doc-claims already passes with 0 stale claims over 1199 sources, so no claim sentence changed; fix b4d91495d already cleared the stale claims; final wall time 3.3 s is over 2 s, so scripts/gates.json is left unchanged; no keeper-facing text, app code, test, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed; verify:gates and verify:landing-tree PASS.
+- Ref: Land this wire entry commit through the Merge Train; AskKim/staging: please move plans/workorder-doc-claims-stale.yaml to plans/completed/ (no claim file exists for this chat).
+- Do not repeat: check:doc-claims already passes on main; nothing waits on the owner, and staging plan closure needs a staging assistant.
+- Chat: freebuff/65ecd9b78305526769c87592
+
 ### 2026-12-22 17:24 CST — chats (chat: freebuff/25af65039b34ca01ba5faee7)
 
 - Did: DOCS-IMAGE-WEIGHT-1 done: 1,503 PNG screenshots under docs/agent/state and docs/agent/findings converted to WebP at quality 80 with the same name stem (836 in state, 667 in findings), 1,496 old PNGs deleted, 74 Markdown pages relinked from .png to .webp with no sentence changed, 4 PNGs kept for the WebP 16,383 px height limit and 7 kept because old wire entries name them; total image bytes in both folders fell from 166,660,470 to 68,301,838 (98,358,632 saved, 59.02%); readability checked by eye at 390-wide on w1-baseline-390.webp and shows-edit-390-100.webp, small UI text stayed readable; state page docs/agent/state/DOCS-IMAGE-WEIGHT-2026-12-22.md with docs rows and LIVE_DOCS line; no app code/test/gate/cap/ceiling/deploy file, prompts/master_system_prompt.md, AGENTS.md, AskKim/Pedigree or docs/screenshots change.
