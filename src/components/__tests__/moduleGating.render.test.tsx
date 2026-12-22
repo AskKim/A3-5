@@ -45,7 +45,13 @@ const { HIDDEN_MODULES, FORCED_ENABLED, mocks } = vi.hoisted(() => ({
    * `active` direction of a module the release now leaves out (the binder, for one).
    */
   FORCED_ENABLED: new Set<string>(),
-  mocks: { route: 'breeding', setRoute: vi.fn(), statusMessage: '', clearStatusMessage: vi.fn() },
+  mocks: {
+    route: 'breeding',
+    setRoute: vi.fn(),
+    statusMessage: '',
+    clearStatusMessage: vi.fn(),
+    setSelectedAnimalId: vi.fn(),
+  },
 }));
 
 const HIDDEN_MODULE_ID = 'breeding';
@@ -144,6 +150,7 @@ vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
       return mocks.route;
     },
     setRoute: mocks.setRoute,
+    setSelectedAnimalId: mocks.setSelectedAnimalId,
     pendingCalendarSync: null,
     wipedRecoveryContext: null,
     errorMessage: '',
@@ -289,6 +296,17 @@ describe('module gating in the shell', () => {
     expect(screen.getAllByTestId('route-stub')).toHaveLength(1);
     expect(mocks.setRoute).toHaveBeenCalledWith('home');
     expect(mocks.setRoute).not.toHaveBeenCalledWith(HIDDEN_MODULE_ID);
+  });
+
+  it('clears the open animal record when Herd is tapped in the nav (WALK-BEHAVIOUR-1)', () => {
+    mocks.route = 'pedigree';
+    render(<App />);
+
+    const bottomNav = screen.getByRole('navigation', { name: 'Mobile Bottom Navigation' });
+    fireEvent.click(within(bottomNav).getByRole('button', { name: 'Herd' }));
+
+    expect(mocks.setSelectedAnimalId).toHaveBeenCalledWith(null);
+    expect(mocks.setRoute).toHaveBeenCalledWith('herd');
   });
 
   it('names the status banner dismiss button for what it dismisses (SR-6)', () => {
