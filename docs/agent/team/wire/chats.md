@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 19:54 CST — chats (chat: freebuff/47a8f70492fdae6a08f616d1)
+
+- Did: V4 B7 completed the last row of handoff-v4-barrel-and-import-cleanup: tsconfig.engine.json sets types []; src/engine/importMetaEnv.d.ts declares the minimal ImportMeta.env shape; moved binaryEncoding.test.ts to src/engine/__tests__ and printPreviewHelpers.test.ts to src/features/document-export/__tests__ with the print fixtures scrubbed of domain words; widened storage-sqlite, storage-sync and domain-foundations chunk regexes to match @engine/* paths outside src/engine/; updated ci.yml schema-globs for the engine SQLite adapters; fixed coverage-surfaced drifts (engineExtractionReport google-calendar row, calendar export mock configure, moduleGating min-h-11 header token, sampleDataNudges scroll spy isolation).
+- Ref: Landed via merge train; plan handoff-v4-barrel-and-import-cleanup rows B1-B7 are complete, so the AskKim/staging plan file can be deleted; state page docs/agent/state/AR8-B7-ISOLATED-TYPECHECK-TESTS-CHUNKS-CI-2026-12-22.md.
+- Do not repeat: No B7 follow-up; B7 was the last row.
+- Chat: freebuff/47a8f70492fdae6a08f616d1
+
 ### 2026-12-21 19:49 CST — chats (chat: chat 2ebbed1c6a88)
 
 - Did: OWNER-CALLS-ANSWERED-1 K1 on fresh main 94e05e9c4: CSV weight conflict now starts on the current herd value (conflictResolver default and fallback existing); notes combine and archived flag unchanged; updated pinned test and removed answered decision row from owner register; state page CSV-CONFLICT-DEFAULT-2026-12-21.md with index rows and LIVE_DOCS line; K2 next, K3 waits for another chat.
