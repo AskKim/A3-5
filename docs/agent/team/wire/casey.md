@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 04:06 CST — casey
+
+- Did: V4 M1 re-baseline on fresh origin/main fcc0c93b2: four gates pass (layers 0/0, engine clean, extraction 74 files/854 tests, modules 106+690); recounted 796 non-test modules (106 framework: 60 engine, 30 features, 16 utils; 690 content) and 74 framework test files/854 tests with 0 stranded; confirmed persistDatabase() routes writes at 5 call sites; per-file verdicts for 9 root src/utils files (1 adopt a library, 8 keep-in-Pedigree, 0 fold-into-engine); engine and features stay react-free and lucide-react-free; no source or test edited, no file moved.
+- Ref: Window: baseline branch checked out 2026-12-22T09:42:57Z, wire entry written 2026-12-22T10:06Z, 23 min wait. Evidence: docs/agent/state/M1-ENGINE-REBASELINE-AND-UTILS-DISPOSITION-2026-12-22.md. Plan baseline 62 framework suites not reproduced (65 at d0986b154); today 74/0.
+- Do not repeat: Nothing waits on another author; M2 row should be re-checked against main because B6/B7 landed while it still says no B row ran.
+
 ### 2026-12-22 03:37 CST — casey
 
 - Did: MASTER-PROMPT-FRESH-EYES-1: fresh-eyes read of prompts/master_system_prompt.md on fresh origin/main 5b71acb7d (first read 3146bd834; prompt unchanged, 51 lines); 57 claims, 43 HOLD, 12 BREAK, 2 unproven; rule text untouched, only findings page, three index rows and this wire entry landed
