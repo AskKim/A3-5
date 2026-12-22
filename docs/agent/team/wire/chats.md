@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 18:55 CST — chats (chat: V4-B5)
+
+- Did: M2 row B5: created src/engine/render/pdfWriter.ts holding assemblePdfDocument and the pure WinAnsi/width/wrap/ASCII/uint8/point/JPEG helpers; domain pdfPrimitives keeps GEN_COLUMN_TITLES, formatAncestorLabel and buildPdfBaseObjects and re-exports the engine writer; pdfDocument.ts is a re-export shim and pdfExporter.ts re-exports the writer, so callers and PDF bytes stay unchanged. Regenerated MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md and AGENT_READING_MAP.md. tsc, verify:layers, verify:engine, verify:extraction, build, verify:chunks (all budgets held) and verify:gates pass; pdfExporter, pdfDocument, pdfPrimitives and duplicateCodeSingletons suites pass.
+- Ref: Only B5; boot-locked files, deploy pair, master prompt and architecture lists untouched; no other files moved.
+- Do not repeat: B6 and B7 are later rows.
+- Chat: V4-B5
+
 ### 2026-12-21 18:46 CST — chats (chat: V4-B4)
 
 - Did: M2 row B4: closed barrel gaps: engine storage barrel exports trackedTransaction, codecs barrel exports csvCells, new src/engine/render/index.ts barrel exports htmlDocument and src/engine/index.ts exports render; features and ics-calendar barrels already exported reminders, viewport and icsReader. Regenerated MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md and AGENT_READING_MAP.md. Did not add src/engine/render to EXTRACTABLE_CORE_FILES or PURE_ZERO_DOM_CORE_FILES because the architecture scan flags the existing workspace-* meta tag names in htmlDocument.ts, shared with Pedigree selectors and tests; that needs a separate protocol split. lint, verify:layers, verify:engine, verify:extraction, build, verify:chunks (budgets held) and verify:gates pass.

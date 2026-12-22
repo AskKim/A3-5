@@ -122,18 +122,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 782 TypeScript/TSX/CSS files, 267,164 lines.
+- **Source files:** 783 TypeScript/TSX/CSS files, 267,182 lines.
 - **Tests:** 891 test files, 267,076 lines, run by Vitest.
-- **Module split:** 782 non-test modules — 95 reusable framework modules (engine, features, reusable utils) and 687 content-specific modules.
+- **Module split:** 783 non-test modules — 96 reusable framework modules (engine, features, reusable utils) and 687 content-specific modules.
 - **npm scripts:** 124 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 316 | 111,936 |
-| `src/domain/` | 183 | 77,705 |
+| `src/domain/` | 183 | 77,447 |
 | `src/storage/` | 48 | 22,938 |
 | `src/hooks/` | 73 | 19,326 |
-| `src/engine/` | 55 | 14,392 |
+| `src/engine/` | 56 | 14,668 |
 | `src/app/` | 61 | 8,414 |
 | `src/utils/` | 17 | 4,874 |
 | `src/features/` | 23 | 2,502 |
@@ -150,7 +150,7 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 55 | 7.0% |
+| Engine foundation (`src/engine/`) | 56 | 7.2% |
 | Non-content features (`src/features/`) | 23 | 2.9% |
 | Reusable utilities (`src/utils/`) | 17 | 2.2% |
 | Domain engines (`src/domain/`) | 183 | 23.4% |
@@ -160,7 +160,7 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | State hooks (`src/hooks/`) | 73 | 9.3% |
 | UI screens (`src/components/`) | 316 | 40.4% |
 | Root entry & styles (`src/`) | 5 | 0.6% |
-| **Total** | 782 | 100% |
+| **Total** | 783 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
