@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 06:15 CST — chats (chat: freebuff/c5402ad07180b705a8e039d3)
+
+- Did: EMPTY-STATES-1: walked the empty list screens at 390x844 on the keeper build of current origin/main 16b971464 with a fresh empty workspace. Herd (Active and Archived), Tasks (Open/All and Done), Breeding (logger, ledger, calendar day) and Notes as the Memo Pad (Write and Formatted View) show 9 reachable empty states and all 9 pass. Cages, Shows and Reports are hidden modules in the keeper build; Litters, Photos and Weights are not standalone list screens (Breeding ledger or an animal record). No empty state failed so no code fix row ran. Findings page docs/agent/findings/EMPTY-STATES-1-2026-12-22.md, 16 screenshots, README rows and LIVE_DOCS line added.
+- Ref: Land the EMPTY-STATES-1 findings page and screenshots through the Merge Train.
+- Do not repeat: Nothing until the docs landing.
+- Chat: freebuff/c5402ad07180b705a8e039d3
+
 ### 2026-12-22 06:13 CST — chats (chat: freebuff/d9e8c8c42e505995e7ae2803)
 
 - Did: WALK-CAGES-1: walked the Cages & Pens board, list, pen view and cage card print at 390x844 touch and 1280x900 on the Rabbit sample workspace (audit build with cages/cage-cards sandbox override because the keeper build hides the module; keeper build checked for hidden state). Fixed two defects red-first, one per landing: the batch cage-card preview title repeated the count (76b19ad25, landed in 6c463f5f5) and the batch sheet said 11 animals · 0 pages (7f928fb06, landed in cd01cf687, now 2 pages). Wrote docs/agent/findings/WALK-CAGES-1-2026-12-22.md with 36 screenshots, counts vs the herd list, owner notes and keeper hidden state; row added to docs/README.md and docs/agent/README.md, LIVE_DOCS.txt line added.
