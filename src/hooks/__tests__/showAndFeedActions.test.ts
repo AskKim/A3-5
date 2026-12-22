@@ -653,6 +653,84 @@ describe('deleteFeedAllocationAction', () => {
     expect(h.notify).toHaveBeenCalledWith('Feed allocation removed and batch stock restored.');
   });
 
+  it('subtracts a cage allocation from the linked pen hopper and clears the lot link when it empties', async () => {
+    const h = createHarness({
+      snapshot: {
+        feedBatches: [
+          makeFeedBatch('batch-1', {
+            lotNumber: 'L-9',
+            remainingQuantity: 8.99,
+            totalQuantity: 20,
+            _rev: 3,
+          }),
+        ],
+        cages: [
+          makeCage('cage-1', {
+            feedLotName: 'Purina (Lot L-9)',
+            feedStockRemaining: 10.01,
+            feedStockUnit: 'lbs',
+            _rev: 1,
+          }),
+        ],
+        feedAllocations: [
+          makeAllocation('alloc-1', {
+            quantity: 10.01,
+            targetType: 'cage',
+            targetId: 'cage-1',
+            targetLabel: 'R-1',
+            _rev: 1,
+          }),
+        ],
+      },
+    });
+
+    await h.actions.deleteFeedAllocation('alloc-1');
+
+    expect(h.savedBatches[0]).toMatchObject({ id: 'batch-1', remainingQuantity: 19, _rev: 4 });
+    expect(h.savedCages[0]).toMatchObject({ id: 'cage-1', _rev: 2 });
+    expect(h.savedCages[0].feedStockRemaining ?? 0).toBe(0);
+    expect(h.savedCages[0].feedLotName).toBe('');
+    expect(new Set(h.recordedOps[0].map((op) => op.entity_type))).toEqual(
+      new Set(['feedAllocation', 'feedBatch', 'cage'])
+    );
+  });
+
+  it('does not touch a cage whose feed link belongs to another lot', async () => {
+    const h = createHarness({
+      snapshot: {
+        feedBatches: [
+          makeFeedBatch('batch-1', {
+            lotNumber: 'L-9',
+            remainingQuantity: 18,
+            totalQuantity: 20,
+            _rev: 3,
+          }),
+        ],
+        cages: [
+          makeCage('cage-1', {
+            feedLotName: 'Other Mill (Lot Z-1)',
+            feedStockRemaining: 10,
+            feedStockUnit: 'lbs',
+            _rev: 1,
+          }),
+        ],
+        feedAllocations: [
+          makeAllocation('alloc-1', {
+            quantity: 5,
+            targetType: 'cage',
+            targetId: 'cage-1',
+            targetLabel: 'R-1',
+            _rev: 1,
+          }),
+        ],
+      },
+    });
+
+    await h.actions.deleteFeedAllocation('alloc-1');
+
+    expect(h.savedCages).toHaveLength(0);
+  });
+
   it('leaves stock alone for a zero-quantity allocation', async () => {
     const h = createHarness({
       snapshot: {
