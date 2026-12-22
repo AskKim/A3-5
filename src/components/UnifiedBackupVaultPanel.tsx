@@ -37,9 +37,9 @@ import type { RollingBackupMeta } from '../app/ports/storageProtection';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import { ModuleBadge } from './ModuleBadgeInspector';
 
-const ROLLING_BACKUP_KIND_LABEL = 'Rolling IndexedDB Snapshot (Fallback)';
+const ROLLING_BACKUP_KIND_LABEL = 'Backup Copy (Fallback)';
 const RESTORE_REPLACES_NOTICE =
-  'Restoring replaces all records on this device with the backup. It does not merge. A safety copy of your current workspace is saved first in Local Backups.';
+  'Restoring replaces all records on this device with the backup. It does not merge. A Backup Copy of your current workspace is saved first in Local Backups.';
 
 function restoreBackupButtonName(kindLabel: string, timestampIso: string, byteSize: number): string {
   return `Restore ${kindLabel} from ${new Date(timestampIso).toLocaleString('en-US')}, ${formatByteSizePure(byteSize)}`;
@@ -107,7 +107,7 @@ export function UnifiedBackupVaultPanel({
       setNoteInput('');
     } catch (err: unknown) {
       // Surfaced to user via setVaultError.
-      setVaultError('Could not save this backup snapshot. Try again.');
+      setVaultError('Could not save this Backup Copy. Try again.');
     } finally {
       setSavingVault(false);
     }
@@ -121,7 +121,7 @@ export function UnifiedBackupVaultPanel({
       setConfirmRestoreKey(null);
     } catch (err: unknown) {
       // Surfaced to user via setVaultError.
-      setVaultError('Could not restore this backup snapshot. Try again, or pick another backup.');
+      setVaultError('Could not restore this Backup Copy. Try again, or pick another backup.');
     } finally {
       setBusyKey(null);
     }
@@ -153,8 +153,9 @@ export function UnifiedBackupVaultPanel({
           </h3>
           <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
             {opfsSupported
-              ? `Kept in this browser: up to ${tierPolicy.monthlyCap} monthly, ${tierPolicy.preUpgradeCap} before an upgrade and ${tierPolicy.manualCap} manual backups, plus ${tierPolicy.rollingIdbCap} rolling safety copies${tierPolicy.dehydrateMirrorPhotos ? ' without full photos' : ''}.`
-              : `This browser has no local file storage; up to ${tierPolicy.rollingIdbCap} IndexedDB fallback snapshot(s) are kept. Download a backup to keep a copy off this device.`}
+              ? `Kept in this browser: up to ${tierPolicy.monthlyCap} monthly, ${tierPolicy.preUpgradeCap} before an upgrade and ${tierPolicy.manualCap} manual Backup Copies, plus ${tierPolicy.rollingIdbCap} rolling Backup Copies${tierPolicy.dehydrateMirrorPhotos ? ' without full photos' : ''}.`
+              : `This browser has no local file storage; up to ${tierPolicy.rollingIdbCap} IndexedDB fallback Backup Copies are kept. Download a full backup export to keep a copy off this device.`}{' '}
+            Backup Copies are real backups. Keep a full backup export too.
           </p>
         </div>
 
@@ -344,8 +345,8 @@ export function UnifiedBackupVaultPanel({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         <input
           type="text"
-          aria-label="Optional backup snapshot note"
-          placeholder="Optional snapshot label (e.g. Pre-show weekend check)"
+          aria-label="Optional Backup Copy note"
+          placeholder="Optional Backup Copy label (e.g. Pre-show weekend check)"
           value={noteInput}
           maxLength={120}
           onChange={(e) => setNoteInput(e.target.value)}
@@ -374,8 +375,8 @@ export function UnifiedBackupVaultPanel({
 
       {totalEntries === 0 ? (
         <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
-          No local backups saved yet. Save a manual snapshot anytime or edit records to trigger
-          automatic rolling &amp; monthly snapshots.
+          No local backups saved yet. Save a manual Backup Copy anytime or edit records to trigger
+          automatic rolling &amp; monthly Backup Copies.
         </div>
       ) : (
         <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-hidden">
@@ -430,7 +431,7 @@ export function UnifiedBackupVaultPanel({
                     </>
                   ) : isConfirmDelete ? (
                     <ConfirmDeletePrompt
-                      message={`Delete the backup “${item.fileName}”? Your live workspace stays. This cannot be undone.`}
+                      message={`Delete the Backup Copy “${item.fileName}”? Your live workspace stays. This cannot be undone.`}
                       busy={isBusy}
                       onConfirm={() => {
                         setConfirmDeleteKey(null);
@@ -533,7 +534,7 @@ export function UnifiedBackupVaultPanel({
                     </>
                   ) : isConfirmDelete ? (
                     <ConfirmDeletePrompt
-                      message={`Delete the rolling backup from ${new Date(rb.savedAtIso).toLocaleString('en-US')}? Your live workspace stays. This cannot be undone.`}
+                      message={`Delete the Backup Copy from ${new Date(rb.savedAtIso).toLocaleString('en-US')}? Your live workspace stays. This cannot be undone.`}
                       busy={isBusy}
                       onConfirm={() => {
                         setConfirmDeleteKey(null);
@@ -565,7 +566,7 @@ export function UnifiedBackupVaultPanel({
                           setConfirmRestoreKey(null);
                           setConfirmDeleteKey(`idb:${rb.key}`);
                         }}
-                        aria-label={`Delete IndexedDB rolling backup ${rb.savedAtIso}`}
+                        aria-label={`Delete IndexedDB Backup Copy ${rb.savedAtIso}`}
                         className="min-h-[44px] min-w-[44px] sm:min-h-[40px] sm:min-w-[40px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />

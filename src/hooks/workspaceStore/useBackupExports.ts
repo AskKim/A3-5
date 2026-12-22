@@ -175,7 +175,7 @@ export async function saveSafetyRollingBackupAction(
     isOpfsSupported()
       ? saveOpfsVaultBackup(hydrated, {
           kind: 'pre_reset',
-          note: note || 'Automatic pre-destructive safety snapshot',
+          note: note || 'Automatic Backup Copy before delete',
         })
       : Promise.resolve(null),
     mirrorSnapshotToNativeVaultIfWrappedAction(deps, hydrated, 'pre_reset'),

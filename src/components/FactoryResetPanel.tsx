@@ -185,7 +185,7 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
             </p>
             <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
               This deletes the workspace database and its IndexedDB fallback, every photo,
-              offloaded animals, logs and diagnostics, rolling and internal backups, the browser
+              offloaded animals, logs and diagnostics, rolling and internal Backup Copies, the browser
               caches and the service worker&apos;s cached build. Your records and settings will be gone from this
               browser. <strong>This cannot be undone.</strong>
             </p>

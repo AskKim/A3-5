@@ -5,6 +5,7 @@
 # test (a test reads it), poll (a memory jogger or reading cycle reads it), live reader (the app,
 # another platform AI or a live reader uses it).
 docs/agent/state/M1-UTILS-PROTOCOL-VS-MEANING-2026-12-21.md — live reader: dated state page for V4 M1 re-baseline on f628e18bf with 781 module counts, 5 persistDatabase write call sites and all 17 src/utils per-file verdicts under 2026-12-07-split-by-protocol-not-by-read-write; indexed in docs/README.md and docs/agent/README.md
+docs/agent/state/TERMS-SEVEN-2026-12-21.md — live reader: dated state page for TERMS-SEVEN-1 rows W1 to W7 with every changed keeper sentence, 390x844 archived profile header check, focused tests, lint, gates and bundle budget numbers; indexed in docs/README.md and docs/agent/README.md
 
 docs/agent/state/CSV-DATE-READING-2026-12-21.md — live reader: dated state page for R8 row 16 CSV date reading with Bea's 2026-12-21 dot-date rule, importer calling the one engine implementation, table test and checks; indexed in docs/README.md and docs/agent/README.md
 docs/agent/state/PER-CHAT-CLAIMS-2026-12-21.md — live reader: dated state page for PER-CHAT-CLAIMS-1 with the per-chat claim file shape, both holds, and the check's passing and failing cases; indexed in docs/README.md and docs/agent/README.md

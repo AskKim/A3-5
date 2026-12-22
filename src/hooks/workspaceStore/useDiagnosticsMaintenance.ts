@@ -115,7 +115,7 @@ export async function pruneOrphanAnimalPhotosAction(
       deps.notify(PHOTO_CHECK_EMPTY_NOTICE);
       return { removedCount: 0, reclaimedBytes: 0 };
     }
-    await deps.saveSafetyRollingBackup(hydrated, 'Pre-orphan-photo-prune safety snapshot');
+    await deps.saveSafetyRollingBackup(hydrated, 'Backup Copy before orphan photo prune');
     await deps.adapterRef.current!.replaceSnapshot(res.nextSnapshot);
     for (const id of res.removedPhotoIds) {
       forgetPhoto(deps.photoCacheRef, id);
@@ -181,7 +181,7 @@ export async function reoptimizeOversizedAnimalPhotosAction(
       };
     }
 
-    await deps.saveSafetyRollingBackup(hydrated, 'Pre-photo-reoptimization safety snapshot');
+    await deps.saveSafetyRollingBackup(hydrated, 'Backup Copy before photo reoptimization');
     await deps.adapterRef.current!.saveAnimalPhotosBatch(updatedPhotos);
     for (const p of updatedPhotos) {
       rememberPhoto(deps.photoCacheRef, p.id, p.dataUrl);
@@ -219,7 +219,7 @@ async function pruneFullResPhotoPayloadsKeepingThumbnailsAction(
       deps.notify(PHOTO_FULLRES_NOOP_NOTICE);
       return { prunedCount: 0, reclaimedBytes: 0 };
     }
-    await deps.saveSafetyRollingBackup(hydrated, 'Pre-fullres-photo-prune safety snapshot');
+    await deps.saveSafetyRollingBackup(hydrated, 'Backup Copy before full-res photo prune');
     await deps.adapterRef.current!.saveAnimalPhotosBatch(res.updatedPhotos);
     for (const p of res.updatedPhotos) {
       forgetPhoto(deps.photoCacheRef, p.id);

@@ -159,7 +159,7 @@ export async function importSqliteBytesAction(
     try {
       invalidateSpeciesSelectorCache();
       if (currentSnapshot && hasWorkspaceDataToProtect(currentSnapshot)) {
-        await deps.saveSafetyRollingBackup(currentSnapshot, 'Pre-SQLite-import safety snapshot');
+        await deps.saveSafetyRollingBackup(currentSnapshot, 'Backup Copy before SQLite import');
       }
       clearPhotoCache(deps.photoCacheRef);
       const adapter = deps.adapterRef.current!;

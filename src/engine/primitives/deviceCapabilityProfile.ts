@@ -119,8 +119,8 @@ export const BROWSER_FEATURE_PROFILES: readonly BrowserFeatureProfile[] = [
     key: 'opfs',
     label: 'OPFS On-Device Vault',
     reason: 'Origin Private File System storage is unsupported in this browser version.',
-    fallback: 'Retaining rolling fallback snapshots inside IndexedDB instead.',
-    l: 'OPFS vault storage is unavailable, so rolling snapshots stay inside IndexedDB.',
+    fallback: 'Keeping rolling fallback Backup Copies in IndexedDB instead.',
+    l: 'OPFS unavailable, so rolling Backup Copies stay in IndexedDB.',
   },
   {
     key: 'directoryPicker',
