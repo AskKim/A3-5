@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 22:52 CST — chats (chat: freebuff/5a319ac279a4f896f0ea199a)
+
+- Did: Fresh-eyes read of docs/agent/rules/AGENT_READING_MAP.md on fresh origin/main 1cbd2bc49: 29 checkable claims, 21 HOLD, 6 BREAK, 2 unproven; wrote findings page docs/agent/findings/AGENT_READING_MAP_FRESH_EYES_2026-12-21.md plus docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no map, source, test, plan row or ceiling changed
+- Ref: read-only findings page only; no fix landed
+- Do not repeat: nothing
+- Chat: freebuff/5a319ac279a4f896f0ea199a
 ### 2026-12-21 22:50 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
 
 - Did: Did: MERGE-ONE-1 merged forward to origin/main e9e355683 (KEEPER-PRECACHE-TRIM-1) and rechecked the merged tree: npm run lint, focused 4 files/56 tests, npm run verify:gates and npm run verify:bundle-budget pass both directions with no ceiling raised. Merged tree numbers: keeper build base / 107 chunks / 627 static edges / 126 entries / 4624 KiB of 4643 KiB precache, boot 23 chunks / 1200 KiB; dev preview base /A3-5/ 115 chunks / 673 static edges / 133 entries / 4938 KiB precache, boot 23 chunks / 1203 KiB. State page docs/agent/state/MERGE-ONE-1-2026-12-22.md and both index rows updated with the merged numbers and base; earlier entry's 4642/4955 numbers were before merging e9e355683.
