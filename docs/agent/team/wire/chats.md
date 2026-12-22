@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 01:13 CST — chats (chat: WALK-HERD-1)
+
+- Did: walked the Herd list on published preview a42fcbef at 390x844 touch and 1280x900 with a 20-animal Rabbit herd; fixed three plain defects one per landing: Reset Herd Filters now clears the chip, carrier and search (80289ff87, landed 27503cd3b), a search no-match with an active filter now shows Reset Herd Filters beside Clear Search (ce6b416d5, landed e1fe43d63), and 1280 desktop Tab order now matches the filter-bar-first layout (e78ba6428, landed b6c6a8b95); each fix seen in a local keeper build at both sizes
+- Ref: docs/agent/findings/WALK-HERD-1-2026-12-22.md
+- Do not repeat: none; owner call on narrow wrapped breed menu at 390, wording unchanged
+- Chat: WALK-HERD-1
+
 ### 2026-12-22 00:50 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Fresh-eyes, read-only read of docs/agent/team/DECISIONS.md on fresh origin/main 3727943ec: 51 claims, 34 HOLD, 14 BREAK, 3 unproven; wrote docs/agent/findings/DECISIONS_FRESH_EYES_2026-12-22.md plus docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no page, source, test, gate, prompt or plan row changed.
