@@ -6,6 +6,7 @@ import {
   addCareLogAction,
   commitBenchEntryAction,
   deleteCareLogAction,
+  updateCareLogAction,
   type CareLogActionDeps,
   type CareLogAdapterPort,
 } from '../workspaceStore/useCareLogActions';
@@ -16,16 +17,21 @@ interface HarnessOptions {
   failSave?: boolean;
   failDelete?: boolean;
   birthDateIso?: string;
+  initialAnimalWeightGrams?: number;
+  initialLogs?: CareLog[];
 }
 
 function createHarness(options: HarnessOptions = {}) {
   const animal = makeAnimal('animal-1', {
-    weightGrams: 2000,
+    weightGrams: options.initialAnimalWeightGrams ?? 2000,
     legsCount: 1,
     _rev: 1,
     ...(options.birthDateIso ? { birthDateIso: options.birthDateIso } : {}),
   });
-  const snapshot = makeEmptySnapshot({ animals: [animal], careLogs: [] });
+  const snapshot = makeEmptySnapshot({
+    animals: [animal],
+    careLogs: options.initialLogs ?? [],
+  });
   const savedLogs: CareLog[] = [];
   const savedAnimals: Animal[] = [];
   const deleted: string[] = [];
@@ -284,5 +290,81 @@ describe('deleteCareLogAction', () => {
     );
     expect(h.recordOutboxOps).not.toHaveBeenCalled();
     expect(h.reloadFromAdapter).not.toHaveBeenCalled();
+  });
+});
+
+function makeWeighIn(id: string, dateIso: string, weightGrams: number, animalId = 'animal-1'): CareLog {
+  return {
+    id,
+    species: 'Rabbit',
+    animalId,
+    dateIso,
+    type: 'Weight Check',
+    title: 'Weight Check',
+    weightGrams,
+    showLegEarned: false,
+    notes: '',
+    _rev: 1,
+    createdAt: '2026-01-15T12:00:00.000Z',
+    updatedAt: '2026-01-15T12:00:00.000Z',
+  };
+}
+
+describe('WALK-GROWTH-1 — the animal Weight follows the weight list', () => {
+  it('moves the animal Weight to the corrected value when the latest weigh-in is edited', async () => {
+    const logA = makeWeighIn('log-a', '2026-11-01', 3629);
+    const logB = makeWeighIn('log-b', '2026-12-01', 4536);
+    const h = createHarness({
+      initialLogs: [logA, logB],
+      initialAnimalWeightGrams: 4536,
+    });
+
+    const ok = await updateCareLogAction(h.deps, { ...logB, weightGrams: 4649 });
+
+    expect(ok).toBe(true);
+    expect(h.savedAnimals.at(-1)).toMatchObject({ weightGrams: 4649, _rev: 2 });
+  });
+
+  it('restores the animal Weight to the latest remaining weigh-in when a weigh-in is deleted', async () => {
+    const logA = makeWeighIn('log-a', '2026-11-01', 3629);
+    const logB = makeWeighIn('log-b', '2026-12-01', 4536);
+    const h = createHarness({
+      initialLogs: [logA, logB],
+      initialAnimalWeightGrams: 4536,
+    });
+
+    await deleteCareLogAction(h.deps, 'log-b');
+
+    expect(h.deleted).toEqual(['log-b']);
+    expect(h.savedAnimals.at(-1)).toMatchObject({ weightGrams: 3629, _rev: 2 });
+  });
+
+  it('clears the animal Weight to unweighed when the only weigh-in is deleted', async () => {
+    const logA = makeWeighIn('log-a', '2026-11-01', 3629);
+    const h = createHarness({
+      initialLogs: [logA],
+      initialAnimalWeightGrams: 3629,
+    });
+
+    await deleteCareLogAction(h.deps, 'log-a');
+
+    expect(h.savedAnimals.at(-1)).toMatchObject({ weightGrams: 0, _rev: 2 });
+  });
+
+  it('keeps the animal Weight on the newer weigh-in when an older weigh-in is logged later', async () => {
+    const logB = makeWeighIn('log-b', '2026-12-01', 4536);
+    const h = createHarness({
+      initialLogs: [logB],
+      initialAnimalWeightGrams: 4536,
+    });
+
+    const ok = await addCareLogAction(h.deps, {
+      ...h.draft,
+      dateIso: '2026-11-01',
+      weightGrams: 3629,
+    });
+
+    expect(ok).toBe(true);
+    expect(h.savedAnimals.at(-1)).toMatchObject({ weightGrams: 4536 });
   });
 });
