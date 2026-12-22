@@ -79,6 +79,7 @@ async function fetchSource(pair: FilePair): Promise<SourceResult> {
     }
     return { pair, sourceBytes: new Uint8Array(await response.arrayBuffer()), error: null };
   } catch (error) {
+    // The fetch failure is returned as a named problem so the gate exits 1 with its URL and cause.
     return { pair, sourceBytes: null, error: `could not fetch ${url}: ${String(error)}` };
   }
 }
