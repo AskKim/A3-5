@@ -10,7 +10,7 @@ An agent runs `npm run land`, which puts its commit on a `queue-*` branch and wa
 `npm run land:batch -- <sha> <sha> [...]` pushes up to six commits to their own `queue-*` branches in one push, so one train run carries the batch.
 The train merges that branch, or the batch, rebuilds the generated files, runs the gates, and moves `main`.
 You do not push to `main`, and you do not wait for a pull request or a review.
-A branch that conflicts or fails the gates is parked as `failed-*` with its commits kept, and `main` is not touched; in a batch, the clean branches land and the failing branch is quarantined alone, and the run ends red.
+A branch that conflicts or fails the gates is parked as `failed-*` with its commits kept, and `main` is not touched; in a batch, the clean branches land and the failing branch is quarantined alone, and the run ends red. The train also quarantines a branch with conflict markers, a failed merge or commit, an `npm ci` failure after a lockfile change, a failed `post-git-merge.sh` rebuild, auto-claim commit or `rules:load` step, a README row conflict that is not complete added rows, or a rejected push to `main`. A branch whose `failed-*` ref would exceed GitHub's 255-byte ref limit is not quarantined: it stays queued as `unverified`, the run names it, and the next drain retries it until the branch is shortened or deleted.
 The cleanup workflow deletes a `failed-*` branch when all its changes are already on current `origin/main`, including one that landed in another form and shows no `+` line in `git cherry` (for example a merge-only branch whose content is on main); any branch with a `+` line, a fetch or ref error, the two named branches, or younger than the grace period stays.
 A quarantined `failed-*` branch is not dead: the chat compares its work with current `main`, resubmits any part still needed on a fresh `queue-*` branch, lands it, then deletes its own `failed-*` branch; the cleanup workflow still handles chats that vanish mid-failure.
 The fix is to repair that gate on your branch, commit, and land again.
@@ -20,7 +20,7 @@ It compares only the landing merge with its two parents and names what vanished,
 `npm run verify:merge-integrity` stays available as the deeper audit over all merges since `cutoff`.
 Never land with `git merge -s ours` or a whole-tree checkout: that shape is how files disappeared.
 Both readings of the train's checks are kept below, and the newer one says which it is and why.
-Batch small edits into one landing per finished slice, run `gen-preflight` and `verify:landing-tree` before queuing, and pass `--no-wait` when you do not need to sit polling.
+Batch small edits into one landing per finished slice, run `node prompts/preflight/uni/scripts/gen-preflight.mjs --check` and `npm run verify:landing-tree` before queuing, and pass `--no-wait` when you do not need to sit polling.
 The dated record and the repair steps for each drop are in the parts below.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -41,7 +41,7 @@ really runs, and the guard that catches a landing which dropped a file.
 three steps, run after each merged batch. `MERGE_TRAIN_FACTS.md`, dated 2026-12-12, called the list four
 steps and named `defaultRunChecks`; that function is gone. `scripts/merge-train.ts` now has
 `defaultRunFastChecks` for those three (`verify:gates` with `-- --skip-build`) and
-`defaultRunBuildChecks` for two more, run once per drain unless the changes are strictly non-bundled
+`defaultRunBuildChecks` for two more, run on each accepted batch, chunk and bisected sub-batch unless the changes are strictly non-bundled
 docs-only: `npm run verify:audit-budget -- --build` and `npm run verify:bundle-budget -- --reuse-keeper-dist`.
 A branch can pass the three fast steps and still be quarantined by either build step. The three-step
 wording is kept verbatim below because the same page also states the order and the `--no-ff` / rebuild /
@@ -108,14 +108,24 @@ The pieces:
   keeps `git checkout --ours` before regeneration, and a conflict confined to complete table rows
   added by both sides inside an existing Markdown table in `docs/README.md` or
   `docs/agent/README.md` keeps both rows. Any edit or deletion of an existing line, any non-row
-  text, any malformed row, or any conflict in another file quarantines the branch; there is no
-  blanket union. It lets the other renders merge through their `merge=<driver>` attribute and
-  rebuilds the renders through `scripts/post-git-merge.sh`, then runs `npm run verify:gates`
-  (parallel, from `scripts/gates.json`), `preflight:lint` and `gen-preflight.mjs` on each merged
-  batch, and `verify:audit-budget -- --build` plus `verify:bundle-budget -- --reuse-keeper-dist`
-  once per drain. Only then does it fast-forward `main` — never `--force`.
-  A real conflict or a red gate quarantines the branch to `refs/heads/failed-<id>` and sets the
-  `merge-train` status to `failure`, naming the paths or the gate.
+  text, any malformed row (including a duplicate row or a row outside a table), or any conflict in
+  another file quarantines the branch; there is no blanket union. It lets the other renders merge
+  through their `merge=<driver>` attribute and rebuilds the renders through
+  `scripts/post-git-merge.sh`, then runs `npm run verify:gates` (parallel, from
+  `scripts/gates.json`), `preflight:lint` and `gen-preflight.mjs` on each merged batch, and
+  `verify:audit-budget -- --build` plus `verify:bundle-budget -- --reuse-keeper-dist` on each
+  accepted batch, chunk and bisected sub-batch. Only then does it fast-forward `main` — never
+  `--force`.
+  A branch is quarantined to `refs/heads/failed-<id>` and the `merge-train` status is set to
+  `failure`, naming the paths, gate or failure, when it carries conflict markers, fails to merge or
+  commit, has a README row conflict that is not complete added rows, has remaining conflict markers,
+  fails `npm ci` after a lockfile change, fails the `post-git-merge.sh` rebuild, auto-claim commit or
+  `npm run rules:load`, fails a fast check or either build check, or when the push to `main` is
+  rejected. A branch deleted while the drain runs is skipped (`unverified`). A branch whose
+  `failed-*` ref would be over GitHub's 255-byte limit is not quarantined: its `queue-*` branch stays
+  in place, the run names it as `unverified`, and the next drain retries it (the same failure
+  repeats until the branch is deleted or renamed shorter). An empty merge with no proof the commit
+  is on `main` is also left queued as `unverified`.
 - **A clean tree is part of the landing, not a nicety.** `npm run land` pushes whatever the working
   tree holds and never goes through a pull request, so the repo guard's `**/*.zip` ban is not in that
   path. An ignored folder (`backups/`, `shots/`) protects nothing on its own. The rule is a gate now:
@@ -138,10 +148,10 @@ The pieces:
 ##### Fast-landing habits
 
 - **Batch small edits into one landing per finished slice** instead of queuing many tiny commits.
-- **Pre-flight before queuing:** run `node prompts/preflight/uni/scripts/gen-preflight.mjs` and `npm run verify:landing-tree` before pushing to `queue-*` so branches do not bounce to `failed-*`.
+- **Pre-flight before queuing:** run `node prompts/preflight/uni/scripts/gen-preflight.mjs --check` and `npm run verify:landing-tree` before pushing to `queue-*` so branches do not bounce to `failed-*`. Without `--check` the script prints `drifted: ...` on drift and still exits 0; only `--check` exits 1. The train's `preflight:lint` step still catches drift.
 - **Skip polling when you do not need to wait:** pass `npm run land -- --no-wait` to enqueue and return immediately.
 - **Queue a few branches together:** `npm run land:batch -- <sha> <sha> [...]` takes up to six commits; the train tries them in one combined check, bisects on failure, lands the clean ones and quarantines only the failing branch.
-- **Per-drain batching:** the train merges clean branches first, then runs `scripts/post-git-merge.sh`, fast gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`), and (unless strictly non-bundled docs-only) `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` once per drain pass (falling back one-by-one on failure). `REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and `wire/*.md` auto-resolve on merge.
+- **Batch checks:** the train merges clean branches first, then runs `scripts/post-git-merge.sh`, fast gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`), and (unless strictly non-bundled docs-only) `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` on each accepted batch, chunk and bisected sub-batch (falling back one-by-one on failure). `REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and `wire/*.md` auto-resolve on merge.
 
 ##### What was retired, and why
 
@@ -171,7 +181,9 @@ git rev-parse --short origin/main
 A quarantine prints the failing gate and `failed-<id>`; the automatic cleanup run keeps that branch
 until it proves all its changes are already on current `origin/main` (fresh fetch; `git cherry` shows no
 unlanded patch, so an ancestor, a patch-equivalent or a merge-only branch whose content is on main
-can go), so no unlanded change is lost, and the repair lands through the same queue.
+can go), so no unlanded change is lost, and the repair lands through the same queue. A failure that
+cannot become a `failed-*` ref (over 255 bytes) stays on its `queue-*` branch as `unverified` and is
+retried on the next drain; a branch deleted mid-drain is skipped.
 
 ## <a id="part-2-body"></a>Part 2 — `MERGE_TRAIN_FACTS.md`: what the merge train really requires, 2026-12-12
 
@@ -180,17 +192,17 @@ can go), so no unlanded change is lost, and the repair lands through the same qu
 #### PART 1 — FOR HUMANS
 
 A pushed branch does not land because a chat says its gates are green. The train merges the branch onto
-`main` itself and runs its fast checks there and two build checks once per drain. It never looks at GitHub check results. A green local run can
-still fail in the train for three reasons: the bundle budget is measured on a tree that carries other
-chats' bytes (and on a different `sitemap.xml` when `DEV_PAGES_REPO` is unset), and `gen-preflight` is
-not part of the local habit. Read this before a push that took an hour to prepare.
+`main` itself and runs its fast checks there and two build checks on each accepted batch, chunk and
+bisected sub-batch. It never looks at GitHub check results. A green local run can
+still fail in the train for two reasons: the bundle budget is measured on a tree that carries other
+chats' bytes, and `gen-preflight` is not part of the local habit. Read this before a push that took an hour to prepare.
 
 #### PART 2 — FOR AI / DEVELOPERS
 
 The train is `scripts/merge-train.ts`, started by `.github/workflows/land-queue.yml` on a `*/15 * * * *` cron.
 It drains `queue-*` branches onto `main` and quarantines a failure to `failed-<id>` without touching
 `main`. `defaultRunFastChecks` runs three steps on the **merged** tree after each batch, and
-`defaultRunBuildChecks` runs two more once per drain unless the diff is strictly non-bundled docs-only:
+`defaultRunBuildChecks` runs two more on each accepted batch, chunk and bisected sub-batch unless the diff is strictly non-bundled docs-only:
 
 1. `npm run verify:gates -- --skip-build`
 2. `npm run preflight:lint`
@@ -201,9 +213,10 @@ It drains `queue-*` branches onto `main` and quarantines a failure to `failed-<i
 - **GitHub check results are never consulted.** A red CI run does not stop the train and a green one does
   not admit it. CI's coverage step is `continue-on-error: true` and reports only, so coverage blocks
   nothing — never raise it as the reason a branch is stuck.
-- **`verify:bundle-budget` measures a different tree** when `DEV_PAGES_REPO` is unset: that variable
-  decides how much `sitemap.xml` carries, so a local number can be smaller than the train's. Set it
-  before trusting a precache figure, or expect the train's number to differ.
+- **`verify:bundle-budget` builds both directions itself.** It sets `DEV_PAGES_REPO` to the repository
+  for the dev-preview build and removes it for the keeper build, and takes the repository from
+  `GITHUB_REPOSITORY` or the git remote, so it reproduces the train and deploy tree whatever the outer
+  environment says. A number measured by hand with a different environment can still differ.
 - **The merged tree carries other chats' bytes.** Two branches that each fit can overflow together.
   Merge `origin/main` before you push and regenerate the rendered files. A render with a
   `merge=<driver>` line in `.gitattributes`, such as `MODULES.md` (`merge=ours`), does not open a textual
@@ -214,7 +227,8 @@ It drains `queue-*` branches onto `main` and quarantines a failure to `failed-<i
   deletion of an existing line, any non-row text, any malformed row, or any other file quarantines
   the branch with its named reason, as before.
 - **`gen-preflight` is step 3 and is not in `verify:fast` or `verify:gates`.** A stale
-  `prompts/preflight/uni/manifest/preflight.manifest.json` passes locally and fails in the train.
+  `prompts/preflight/uni/manifest/preflight.manifest.json` passes locally and fails in the train at
+  `preflight:lint` (step 2); the no-arg `gen-preflight.mjs` command exits 0 on drift, and only `--check` exits 1.
 
 A branch that sits unmerged for a while is a queue problem, not a code problem: push once, report the SHA,
 and do not re-push a second copy of the same work.
@@ -403,11 +417,12 @@ here, never a substitute for the runtime CI ships.
 above is closed by a commit on `main`.
 
 The plan store is another chat's ledger and it moves under every landing, so this page no longer keeps
-a copy of it: the live queue — each plan, its holder, its open rows and its acceptance — is
-[`REMAINING_WORK.md`](../state/REMAINING_WORK.md); plans live in `AskKim/staging` `plans/` and are
+a copy of it. [`REMAINING_WORK.md`](../state/REMAINING_WORK.md) is a hand-written pointer map, not the
+live queue: the plan files in `AskKim/staging` `plans/` own the row text, holders, `next_action` and
+acceptance checks, and open rows are their `[TODO]` rows. Plans live in `AskKim/staging` `plans/` and are
 read-only from A3-5, a chat claims one in its own file in `AskKim/staging` `claims/`, and a finished plan is deleted in the run that
 finishes it — see [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md).
-Read them at the tip, because the counts move under every landing and none of them is this campaign's.
+Read the plan files at the tip, because the counts move under every landing and none of them is this campaign's.
 
 The snapshot table that used to sit here named nine plans and 52 rows. Four of those nine have since
 been finished and deleted by their holders (`handoff-component-decomposition`,
