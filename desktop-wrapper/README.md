@@ -1,5 +1,7 @@
 # Desktop Wrapper Architecture (Windows, macOS & Linux)
 
+> **Status:** Separate desktop wrapper. The Windows shell is implemented under `desktop-wrapper/src-tauri/`; it is not part of `android-wrapper/`, and no engine or app file imports this folder's source.
+
 ## Plain-English Overview
 The Desktop Wrapper is an upcoming lightweight desktop application installer for Windows PCs, Apple Mac computers, and Linux desktops. It allows users to install the web application as a regular computer program that appears in their Start Menu or Applications folder, runs completely offline, and doesn't require an active internet connection or browser window.
 

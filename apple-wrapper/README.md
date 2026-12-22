@@ -1,5 +1,7 @@
 # Apple Wrapper Architecture (iOS & macOS `WKWebView`)
 
+> **Status:** Blueprint placeholder. No Swift host implementation exists in this repo yet; the contracts below are the planned target.
+
 ## Plain-English Overview
 The Apple Wrapper is an upcoming lightweight native shell (written in Swift) for iPhone, iPad, and Mac computers. It loads the exact same React, Vite, and TypeScript application that runs in the browser, packaging it as a native Apple app.
 

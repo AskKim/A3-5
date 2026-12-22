@@ -309,9 +309,9 @@ class ExternalNavigationBridge(
     companion object {
         private const val PURPOSE_EXTERNAL = "external"
         private const val PURPOSE_OAUTH = "oauth"
-        const val OAUTH_REDIRECT_SCHEME = "org.askkim.wrapper.oauth"
-        const val OAUTH_REDIRECT_PATH = "/oauth2redirect"
-        const val OAUTH_REDIRECT_URI = "org.askkim.wrapper.oauth:/oauth2redirect"
+        val OAUTH_REDIRECT_SCHEME = BuildConfig.OAUTH_REDIRECT_SCHEME
+        val OAUTH_REDIRECT_PATH = BuildConfig.OAUTH_REDIRECT_PATH
+        val OAUTH_REDIRECT_URI = BuildConfig.OAUTH_REDIRECT_URI
         private const val MAX_OAUTH_STATE_CHARS = 256
         private const val MAX_OAUTH_CODE_CHARS = 2048
         private const val MAX_OAUTH_ERROR_CHARS = 64
