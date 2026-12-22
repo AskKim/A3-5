@@ -122,17 +122,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 699 TypeScript/TSX/CSS files, 249,735 lines.
-- **Tests:** 833 test files, 251,473 lines, run by Vitest.
+- **Source files:** 699 TypeScript/TSX/CSS files, 249,715 lines.
+- **Tests:** 833 test files, 251,478 lines, run by Vitest.
 - **Module split:** 699 non-test modules — 9 reusable framework modules (engine, features, reusable utils) and 690 content-specific modules.
 - **npm scripts:** 124 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 317 | 112,654 |
-| `src/domain/` | 184 | 78,040 |
+| `src/components/` | 317 | 112,655 |
+| `src/domain/` | 184 | 78,021 |
 | `src/storage/` | 48 | 22,969 |
-| `src/hooks/` | 73 | 19,490 |
+| `src/hooks/` | 73 | 19,488 |
 | `src/app/` | 62 | 8,924 |
 | `src/utils/` | 9 | 2,349 |
 | `src/index.css/` | 1 | 1,687 |
@@ -1578,8 +1578,8 @@ usually a scar.
 
 | Date | Decision |
 | --- | --- |
-| 2026-12-22 | 1. `AGENTS.md` names no Freebuff file unless a read test proves `FREEBUFF.md` must be named. It names no other platform file either. 2. No call sends a chat back to a file it already holds. `GEMINI.md` may be named where its platform needs it. 3. A work chat's reading list names no page twice, unless the platform requires it or it is shown to be avoidable only by breaking a harder rule. 4. No Buffy-only term or file appears in the reading path a work chat follows. 5. `AGENTS.md` keeps the 1,000 B reserve clear under its 24,000 B cap (set in `scripts/verify-agent-config.ts` at lines 366 and 374), so a new rule replaces an old one or moves behind a pointer. |
-| 2026-12-22 | The file read pathway a work chat follows carries no Buffy-specific terms and no Buffy-only file calls. |
+| 2026-12-22 | 1. `AGENTS.md` names no Freebuff file unless a read test proves `FREEBUFF.md` must be named. It names no other platform file either. 2. No call sends a chat back to a file it already holds. `GEMINI.md` may be named where its platform needs it. 3. A work chat's reading list names no page twice, unless the platform requires it or it is shown to be avoidable only by breaking a harder rule. 4. No term or file of the owner's overseer assistant Buffy appears in the reading path a work chat follows (a platform's own delta file may still carry its platform's terms). 5. `AGENTS.md` keeps the 1,000 B reserve clear under its 24,000 B cap (set in `scripts/verify-agent-config.ts` at lines 366 and 374), so a new rule replaces an old one or moves behind a pointer. |
+| 2026-12-22 | The file read pathway a work chat follows carries no Buffy-specific terms and no Buffy-only file calls. Buffy is the owner's overseer assistant, not a work chat; the overseer has extra files and words a work chat does not need. A platform's own delta file, such as `FREEBUFF.md`, still carries its platform's terms. |
 | 2026-12-22 | A work chat's file read list names each file once. A repeat stands only where a platform explicitly requires it, or where it is explicitly proven unavoidable. |
 | 2026-12-22 | No file call in `AGENTS.md`, or in any reading-list page a work chat follows from it, loops. Following the calls never leads back to a page already read on that path. The stated possible exception is `GEMINI.md`, for its platform-specific issue. |
 | 2026-12-22 | `AGENTS.md` carries no Freebuff file call except `FREEBUFF.md`. Any other Freebuff page is reached through `FREEBUFF.md`, never named directly in `AGENTS.md`. |

@@ -41,6 +41,7 @@ import {
 
 import { useCallback, useMemo } from 'react';
 import { loadBackupVault, loadOffThreadWorkerClient, loadSyncAndExports } from './slicePorts';
+import { isOpfsSupported, saveOpfsColdBundle } from '../../storage/opfsStorage';
 
 export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
   const {
@@ -67,14 +68,11 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
   const restoreOffloadedColdBundles = useCallback(
     async (snapshot: import('../../domain/models').WorkspaceSnapshot) => {
       if (!snapshot.animals.some((a) => a.offloadedColdKey)) return snapshot;
-      const [{ rebuildColdStoreBundlesFromRestoredSnapshot }, opfs] = await Promise.all([
-        loadBackupVault(),
-        import('../../storage/opfsStorage'),
-      ]);
-      if (!opfs.isOpfsSupported()) return snapshot;
+      if (!isOpfsSupported()) return snapshot;
+      const { rebuildColdStoreBundlesFromRestoredSnapshot } = await loadBackupVault();
       const rebuilt = rebuildColdStoreBundlesFromRestoredSnapshot(snapshot);
       for (const bundle of rebuilt.bundles) {
-        await opfs.saveOpfsColdBundle(bundle.indexEntry, bundle.zipBytes);
+        await saveOpfsColdBundle(bundle.indexEntry, bundle.zipBytes);
       }
       if (rebuilt.bundles.length > 0) {
         await refreshVaultAndColdStore?.();
