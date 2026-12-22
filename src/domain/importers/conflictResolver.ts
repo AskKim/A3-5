@@ -79,6 +79,8 @@ export interface AnimalImportConflict {
   existingAnimal: Animal;
   incomingAnimal: Animal;
   contradictions: AnimalFieldContradiction[];
+  /** True when the conflict is between two records of this same import, not the saved herd. */
+  rowFold?: boolean;
 }
 
 /**
@@ -237,8 +239,9 @@ export function buildAnimalContradictions(
   options: {
     preferredUnit: WeightUnit;
     speciesProfiles: SpeciesProfile[];
-    allKnownAnimalsById: Map<string, Animal>;
-  }
+    allKnownAnimalsById?: Map<string, Animal>;
+  },
+  rowFold = false
 ): AnimalFieldContradiction[] {
   const contradictions: AnimalFieldContradiction[] = [];
   const sp = resolveSpeciesProfile(existing.species, options.speciesProfiles);
@@ -277,7 +280,7 @@ export function buildAnimalContradictions(
     });
   };
 
-  checkText('name', 'Name', existing.name, incoming.name);
+  checkText('name', 'Name', existing.name, incoming.name, rowFold);
   checkText('tattoo', 'Tag / Tattoo', existing.tattoo, incoming.tattoo, true);
 
   if (
@@ -295,26 +298,28 @@ export function buildAnimalContradictions(
     });
   }
 
-  if (existing.status && incoming.status && existing.status !== incoming.status) {
-    contradictions.push({
-      field: 'status',
-      label: 'Herd Status',
-      existingDisplay: existing.status,
-      incomingDisplay: incoming.status,
-      supportsCombine: false,
-      defaultChoice: 'existing',
-    });
-  }
+  if (!rowFold) {
+    if (existing.status && incoming.status && existing.status !== incoming.status) {
+      contradictions.push({
+        field: 'status',
+        label: 'Herd Status',
+        existingDisplay: existing.status,
+        incomingDisplay: incoming.status,
+        supportsCombine: false,
+        defaultChoice: 'existing',
+      });
+    }
 
-  if (Boolean(existing.archived) !== Boolean(incoming.archived)) {
-    contradictions.push({
-      field: 'archived',
-      label: 'Active vs. Archived',
-      existingDisplay: existing.archived ? 'Archived' : 'Active Herd',
-      incomingDisplay: incoming.archived ? 'Archived' : 'Active Herd',
-      supportsCombine: false,
-      defaultChoice: incoming.archived ? 'incoming' : 'existing',
-    });
+    if (Boolean(existing.archived) !== Boolean(incoming.archived)) {
+      contradictions.push({
+        field: 'archived',
+        label: 'Active vs. Archived',
+        existingDisplay: existing.archived ? 'Archived' : 'Active Herd',
+        incomingDisplay: incoming.archived ? 'Archived' : 'Active Herd',
+        supportsCombine: false,
+        defaultChoice: incoming.archived ? 'incoming' : 'existing',
+      });
+    }
   }
 
   if (
@@ -359,58 +364,90 @@ export function buildAnimalContradictions(
     incoming.registrationNumber,
     true
   );
-  checkText(
-    'grandChampionNumber',
-    'Grand Champion #',
-    existing.grandChampionNumber,
-    incoming.grandChampionNumber,
-    true
-  );
-  checkText('genotypeRaw', 'Genotype / DNA', existing.genotypeRaw, incoming.genotypeRaw);
-  checkText(
-    'rufusLevel',
-    'Rufus Intensity',
-    existing.rufusLevel || '',
-    incoming.rufusLevel || '',
-    true
-  );
-  checkText('cageLocation', 'Cage / Group Location', existing.cageLocation, incoming.cageLocation, true);
-  checkText('breederName', 'Breeder', existing.breederName, incoming.breederName, true);
-  checkText('ownerName', 'Owner', existing.ownerName, incoming.ownerName, true);
+  if (!rowFold) {
+    checkText(
+      'grandChampionNumber',
+      'Grand Champion #',
+      existing.grandChampionNumber,
+      incoming.grandChampionNumber,
+      true
+    );
+    checkText('genotypeRaw', 'Genotype / DNA', existing.genotypeRaw, incoming.genotypeRaw);
+    checkText(
+      'rufusLevel',
+      'Rufus Intensity',
+      existing.rufusLevel || '',
+      incoming.rufusLevel || '',
+      true
+    );
+    checkText('cageLocation', 'Cage / Group Location', existing.cageLocation, incoming.cageLocation, true);
+    checkText('breederName', 'Breeder', existing.breederName, incoming.breederName, true);
+    checkText('ownerName', 'Owner', existing.ownerName, incoming.ownerName, true);
 
-  if (
-    existing.sireId &&
-    incoming.sireId &&
-    !isSameParentAnimal(existing.sireId, incoming.sireId, options.allKnownAnimalsById)
-  ) {
-    contradictions.push({
-      field: 'sireId',
-      label: `${sp.maleLabel} / Sire`,
-      existingDisplay: formatParentLabel(existing.sireId, options.allKnownAnimalsById),
-      incomingDisplay: formatParentLabel(incoming.sireId, options.allKnownAnimalsById),
-      supportsCombine: false,
-      defaultChoice: 'existing',
-    });
+    if (
+      existing.sireId &&
+      incoming.sireId &&
+      !isSameParentAnimal(existing.sireId, incoming.sireId, options.allKnownAnimalsById!)
+    ) {
+      contradictions.push({
+        field: 'sireId',
+        label: `${sp.maleLabel} / Sire`,
+        existingDisplay: formatParentLabel(existing.sireId, options.allKnownAnimalsById!),
+        incomingDisplay: formatParentLabel(incoming.sireId, options.allKnownAnimalsById!),
+        supportsCombine: false,
+        defaultChoice: 'existing',
+      });
+    }
+
+    if (
+      existing.damId &&
+      incoming.damId &&
+      !isSameParentAnimal(existing.damId, incoming.damId, options.allKnownAnimalsById!)
+    ) {
+      contradictions.push({
+        field: 'damId',
+        label: `${sp.femaleLabel} / Dam`,
+        existingDisplay: formatParentLabel(existing.damId, options.allKnownAnimalsById!),
+        incomingDisplay: formatParentLabel(incoming.damId, options.allKnownAnimalsById!),
+        supportsCombine: false,
+        defaultChoice: 'existing',
+      });
+    }
+
+    checkText('notes', 'Notes', existing.notes, incoming.notes, false, true);
   }
-
-  if (
-    existing.damId &&
-    incoming.damId &&
-    !isSameParentAnimal(existing.damId, incoming.damId, options.allKnownAnimalsById)
-  ) {
-    contradictions.push({
-      field: 'damId',
-      label: `${sp.femaleLabel} / Dam`,
-      existingDisplay: formatParentLabel(existing.damId, options.allKnownAnimalsById),
-      incomingDisplay: formatParentLabel(incoming.damId, options.allKnownAnimalsById),
-      supportsCombine: false,
-      defaultChoice: 'existing',
-    });
-  }
-
-  checkText('notes', 'Notes', existing.notes, incoming.notes, false, true);
 
   return contradictions;
+}
+
+/**
+ * A row-to-row conflict for two records of one animal, or null when every real fact agrees.
+ * Callers pass an incoming animal that differs only in the blocking facts (name, tattoo, breed,
+ * variety, sex, birth date, weight, registration number), so flags and status never block a fold;
+ * a case-only name difference is the same name.
+ */
+export function rowFoldConflict(
+  existing: Animal,
+  incoming: Pick<
+    Animal,
+    'name' | 'tattoo' | 'sex' | 'birthDateIso' | 'breed' | 'variety' | 'weightGrams' | 'registrationNumber'
+  >,
+  matchedBy: AnimalImportConflict['matchedBy'],
+  options: { preferredUnit: WeightUnit; speciesProfiles: SpeciesProfile[] }
+): AnimalImportConflict | null {
+  const contradictions = buildAnimalContradictions(existing, incoming as Animal, options, true);
+  if (contradictions.length === 0) return null;
+  return {
+    animalId: existing.id,
+    species: existing.species,
+    displayName: existing.name || incoming.name,
+    displayTag: existing.tattoo || incoming.tattoo,
+    matchedBy,
+    existingAnimal: existing,
+    incomingAnimal: incoming as Animal,
+    contradictions,
+    rowFold: true,
+  };
 }
 
 /**
@@ -437,7 +474,8 @@ export function buildInitialConflictSelections(
 export function resolveAnimalsWithConflictChoices(
   importedAnimals: Animal[],
   existingSnapshot: WorkspaceSnapshot,
-  selections: ConflictSelectionMap
+  selections: ConflictSelectionMap,
+  previewConflicts: AnimalImportConflict[] = []
 ): Animal[] {
   const ts = nowIsoUtc();
   const existingById = new Map<string, Animal>();
@@ -466,7 +504,20 @@ export function resolveAnimalsWithConflictChoices(
     return choice === 'incoming' ? incClean : exClean;
   };
 
-  const resolvedList: Animal[] = importedAnimals.map((inc) => {
+  const resolvedList: Animal[] = importedAnimals.map((input) => {
+    let inc = input;
+    // A conflicting second row of the same import waits for the keeper's choice too. The survivor
+    // already holds the first row's values; an Incoming choice copies the second row's value in.
+    const rowFold = previewConflicts.find((c) => c.rowFold && c.animalId === input.id);
+    if (rowFold) {
+      inc = { ...input };
+      for (const item of rowFold.contradictions) {
+        if (selections[makeConflictSelectionKey(input.id, item.field)] === 'incoming') {
+          (inc as unknown as Record<string, unknown>)[item.field] =
+            (rowFold.incomingAnimal as unknown as Record<string, unknown>)[item.field];
+        }
+      }
+    }
     const ex = existingById.get(inc.id);
     if (!ex) {
       // The reader may carry the file's own stamp (the roster's Updated_At_UTC). Keep it for a new
