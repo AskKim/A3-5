@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 23:43 CST — chats (chat: freebuff/921add98dc09a3abb6020f58)
+
+- Did: Moved src/native/releaseSweepFreshness.test.ts into src/native/__tests__/ with no import changes needed and test names, test names and assertions unchanged; regenerated KNOWLEDGE_BASE.md; focused suite 8/8, tsc, verify:gates, build, verify:chunks and git diff --check pass; code commit 2aa744a20 landed on main at merge 9429015ac.
+- Ref: Moved the last native test beside the code into src/native/__tests__ and updated the generated knowledge base; no test behaviour changed.
+- Do not repeat: Nothing; this wire entry lands through the Merge Train from the chat branch.
+- Chat: freebuff/921add98dc09a3abb6020f58
+
 ### 2026-12-21 23:31 CST — chats (chat: freebuff/98c72d1411871e9bdd9a5508)
 
 - Did: Moved src/native/pedigreeBridge.test.ts and src/native/pedigreeBridgeDeadArms.test.ts into src/native/__tests__/, fixed only their relative imports, and left test file names, test names and assertions unchanged. Updated every live path name: src/native/README.md, scripts/verify-android.ts, apple-wrapper/BRIDGE_CONTRACT.md and ios-wrapper/BRIDGE_CONTRACT.md; regenerated KNOWLEDGE_BASE.md. Left dated historical records (prompts/preflight/uni/reports/security-audit-deep.md and docs/agent/state/HERD-BANNER-WORDS-2026-12-21.md) unchanged because they record past runs. Left scripts/report-failed-branches.test.ts in place because scripts has no __tests__ home for top-level scripts (only scripts/lib uses __tests__). Checks: two moved suites 35/35 pass, npx tsc --noEmit exit 0, npm run verify:gates PASS, npm run build PASS, npm run verify:chunks PASS (keeper build, base /: boot 21 chunks / 1184 KiB under 1,242,112 B, precache 125 entries / 4623 KiB under unchanged keeper ceiling), git diff --check clean. Code commit 88c88db3d landed on main at merge 12cc55d33.
