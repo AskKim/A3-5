@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 16:13 CST — chats (chat: freebuff/a06f30044ba78b4bf94bd963)
+
+- Did: SHAPE-45-OFFLINE-SILENCE-1 landed: state page docs/agent/state/SHAPE-45-OFFLINE-SILENCE-2026-12-22.md with 36 screenshots, docs rows and wire entry merged on main at e6b47464975d4e0f3b9a4d3311175a2491e75170 (queue-1797977513182-f00a9df7c); checks on final tree: verify:gates PASS, build PASS, gen-preflight --check PASS, verify:landing-tree PASS, git diff --check PASS; no app code/test/ceiling change and no AskKim/staging plan held this row.
+- Ref: Release: SHAPE-45-OFFLINE-SILENCE-1 is done and released for this chat; no staging plan file exists for this row and no live staging claim was held.
+- Do not repeat: Nothing waits on the owner; OFFLINE-SW-BROWSER-UPDATE-1, OFFLINE-SW-PRECACHE-1 and OFFLINE-NOTE-STALE-1 stay named and open.
+- Chat: freebuff/a06f30044ba78b4bf94bd963
+
 ### 2026-12-22 16:04 CST — chats (chat: freebuff/a06f30044ba78b4bf94bd963)
 
 - Did: SHAPE-45-OFFLINE-SILENCE-1 look job: turned Manual Offline Mode on in the keeper build (assets/index-Dgmw5x5z.js) and walked ordinary keeper work at 390x844 and 1280x900 with server and browser request logs; every ordinary step (toggle, idle, tab return, Home, Dashboard, Herd, animal, weight save, name edit, Breeding, Pedigree, Import/Export and JSON/ZIP/CSV exports, Settings) made 0 server requests; 83 post-switch requests all in the reload with a newer build on the server: browser-owned GET /sw.js x2 (OFFLINE-SW-BROWSER-UPDATE-1) plus 81 new-build files fetched by the waiting worker's ungated precacheAndRoute (OFFLINE-SW-PRECACHE-1, cache 125 -> 206, page stayed on build A, no update notice) and the five-item Settings note is stale (OFFLINE-NOTE-STALE-1); wrote docs/agent/state/SHAPE-45-OFFLINE-SILENCE-2026-12-22.md with 36 screenshots and docs rows; no app code/test/ceiling change.
