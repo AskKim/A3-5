@@ -156,9 +156,9 @@ function main(): void {
   const manifest = readManifest();
   const exportsMap = manifest.exports ?? {};
 
-  if (manifest.name !== '@askkim/pedigree-engine') {
+  if (manifest.name !== '@askkim/offline-pwa-engine') {
     failures.push(
-      `the manifest's name is "${manifest.name ?? '(none)'}" — the extraction package is @askkim/pedigree-engine.`
+      `the manifest's name is "${manifest.name ?? '(none)'}" — the extraction package is @askkim/offline-pwa-engine.`
     );
   }
   if (manifest.type !== 'module') failures.push('the manifest does not declare "type": "module".');
