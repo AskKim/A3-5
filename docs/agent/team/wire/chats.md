@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 21:57 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
+
+- Did: WALK-WORDS-1 on fresh origin/main aeaa87986: W1 Local Backups metadata line wraps at 390 with no ellipsis (line 284 x 29.31 px, row 126.31 to 140.97 px, page 380/380); W2 the app own roster CSV import toast, receipt and hub line say Herd (.CSV) while other importers keep their wording; W3 animal record line says No ID instead of UNMARKED and the save toast keeps (No ID). Focused 4 files/112 tests, lint, verify:gates and verify:bundle-budget pass; state page docs/agent/state/WALK-WORDS-2026-12-22.md and index rows.
+- Ref: A3-5 code commit 0012d9279 plus docs commit; keeper build, base /, 127 entries / 4642 KiB of 4643 KiB precache (1 KiB under; base aeaa87986 already measured 4642 KiB, no ceiling raised); dev preview build, base /A3-5/, 134 entries / 4955 KiB; branch commit pushed to the Merge Train.
+- Do not repeat: Bea's read of the changed own-roster import wording Herd (.CSV) is open; delete the claim and move plans/workorder-walk-words-1.yaml to plans/completed/ once landed.
+- Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
+
 ### 2026-12-21 21:09 CST — chats (chat: freebuff/78552d98357bfb2f0071c015)
 
 - Did: SCANNER-POSTTAG-1 rows 1-8 on fresh origin/main: closed late IndexedDB connections after timeout, locked logical-counter store mutations across tabs, added WebRTC chunk integer/cap/stale guards, kept Electron capability and scaffold/staging dirs documented, removed navigator.platform (left boot-locked index.html), enabled strict/strictNullChecks at 0 errors, refreshed workflow pin and dev lockfile, and hardened security docs/workflows/Gradle; tsc, 8 focused files/163 tests, verify:gates (53), verify:android (26), build, chunks and hidden-omission pass; state docs/agent/state/SCANNER-POSTTAG-1-2026-12-22.md
