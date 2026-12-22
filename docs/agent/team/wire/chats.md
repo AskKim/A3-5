@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 22:07 CST — chats (chat: freebuff/78552d98357bfb2f0071c015)
+
+- Did: Recorded Bea's settled ruling on WALK-WORDS-1: Herd (.CSV) stays as written and other importers keep their own words; one line changed on docs/agent/state/WALK-WORDS-2026-12-22.md.
+- Ref: Docs-only change, commit bc8f9aee8; no wording change. Commit ready/pushed 2026-12-22T04:06:03Z, landed as merge a9112f70e at 2026-12-22T04:07:14Z, wait 1 minute.
+- Do not repeat: Nothing; Bea's read is closed.
+- Chat: freebuff/78552d98357bfb2f0071c015
+
 ### 2026-12-21 21:57 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
 
 - Did: WALK-WORDS-1 on fresh origin/main aeaa87986: W1 Local Backups metadata line wraps at 390 with no ellipsis (line 284 x 29.31 px, row 126.31 to 140.97 px, page 380/380); W2 the app own roster CSV import toast, receipt and hub line say Herd (.CSV) while other importers keep their wording; W3 animal record line says No ID instead of UNMARKED and the save toast keeps (No ID). Focused 4 files/112 tests, lint, verify:gates and verify:bundle-budget pass; state page docs/agent/state/WALK-WORDS-2026-12-22.md and index rows.
