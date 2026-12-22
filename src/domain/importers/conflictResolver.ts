@@ -79,6 +79,8 @@ export interface AnimalImportConflict {
   existingAnimal: Animal;
   incomingAnimal: Animal;
   contradictions: AnimalFieldContradiction[];
+  /** True when the conflict is between two records of this same import, not the saved herd. */
+  rowFold?: boolean;
 }
 
 /**
@@ -238,7 +240,8 @@ export function buildAnimalContradictions(
     preferredUnit: WeightUnit;
     speciesProfiles: SpeciesProfile[];
     allKnownAnimalsById: Map<string, Animal>;
-  }
+  },
+  caseInsensitiveName = false
 ): AnimalFieldContradiction[] {
   const contradictions: AnimalFieldContradiction[] = [];
   const sp = resolveSpeciesProfile(existing.species, options.speciesProfiles);
@@ -277,7 +280,7 @@ export function buildAnimalContradictions(
     });
   };
 
-  checkText('name', 'Name', existing.name, incoming.name);
+  checkText('name', 'Name', existing.name, incoming.name, caseInsensitiveName);
   checkText('tattoo', 'Tag / Tattoo', existing.tattoo, incoming.tattoo, true);
 
   if (
@@ -414,6 +417,33 @@ export function buildAnimalContradictions(
 }
 
 /**
+ * A row-to-row conflict for two records of one animal, or null when every real fact agrees.
+ * Callers pass an incoming animal that differs only in the blocking facts (name, tattoo, breed,
+ * variety, sex, birth date, weight, registration number), so flags and status never block a fold;
+ * a case-only name difference is the same name.
+ */
+export function rowFoldConflict(
+  existing: Animal,
+  incoming: Animal,
+  matchedBy: AnimalImportConflict['matchedBy'],
+  options: { preferredUnit: WeightUnit; speciesProfiles: SpeciesProfile[]; allKnownAnimalsById: Map<string, Animal> }
+): AnimalImportConflict | null {
+  const contradictions = buildAnimalContradictions(existing, incoming, options, true);
+  if (contradictions.length === 0) return null;
+  return {
+    animalId: existing.id,
+    species: existing.species,
+    displayName: existing.name || incoming.name,
+    displayTag: existing.tattoo || incoming.tattoo,
+    matchedBy,
+    existingAnimal: existing,
+    incomingAnimal: incoming,
+    contradictions,
+    rowFold: true,
+  };
+}
+
+/**
  * Builds the default `ConflictSelectionMap` for a list of `AnimalImportConflict` items.
  */
 export function buildInitialConflictSelections(
@@ -437,7 +467,8 @@ export function buildInitialConflictSelections(
 export function resolveAnimalsWithConflictChoices(
   importedAnimals: Animal[],
   existingSnapshot: WorkspaceSnapshot,
-  selections: ConflictSelectionMap
+  selections: ConflictSelectionMap,
+  previewConflicts: AnimalImportConflict[] = []
 ): Animal[] {
   const ts = nowIsoUtc();
   const existingById = new Map<string, Animal>();
@@ -466,7 +497,20 @@ export function resolveAnimalsWithConflictChoices(
     return choice === 'incoming' ? incClean : exClean;
   };
 
-  const resolvedList: Animal[] = importedAnimals.map((inc) => {
+  const resolvedList: Animal[] = importedAnimals.map((input) => {
+    let inc = input;
+    // A conflicting second row of the same import waits for the keeper's choice too. The survivor
+    // already holds the first row's values; an Incoming choice copies the second row's value in.
+    const rowFold = previewConflicts.find((c) => c.rowFold && c.animalId === input.id);
+    if (rowFold) {
+      inc = { ...input };
+      for (const item of rowFold.contradictions) {
+        if (selections[makeConflictSelectionKey(input.id, item.field)] === 'incoming') {
+          (inc as unknown as Record<string, unknown>)[item.field] =
+            (rowFold.incomingAnimal as unknown as Record<string, unknown>)[item.field];
+        }
+      }
+    }
     const ex = existingById.get(inc.id);
     if (!ex) {
       // The reader may carry the file's own stamp (the roster's Updated_At_UTC). Keep it for a new
