@@ -390,6 +390,35 @@ export function HomeSpeciesScreen({
         </div>
       </section>
 
+      {/*
+        EMPTY-HOME-CTA-1: on an empty herd, raise the one action above the notices so the
+        "Register your first animal" button is visible without scrolling at 390 x 844.
+      */}
+      {snapshot.animals.length === 0 &&
+        snapshot.speciesProfiles.length > 0 &&
+        isAppRouteEnabled('herd') && (
+        <section
+          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-3 sm:p-4 space-y-2"
+        >
+          <h2 className="font-display text-lg font-semibold">Start your herd</h2>
+          <button
+            type="button"
+            onClick={() => {
+              const speciesName = snapshot.speciesProfiles[0].name;
+              try {
+                window.sessionStorage.setItem(FIRST_ANIMAL_DOOR_KEY, speciesName);
+              } catch {
+                // Blocked storage: the herd keeps its own Register button, so nothing is lost.
+              }
+              onOpenSpecies(speciesName, 'herd');
+            }}
+            className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
+          >
+            Register your first animal
+          </button>
+        </section>
+      )}
+
       <section aria-label="Home notices" className="flex flex-col gap-2">
         {showHomeBackupNotice && backupStatus && (
           <div
@@ -522,38 +551,6 @@ export function HomeSpeciesScreen({
         </section>
       )}
 
-      {/*
-        First-run front door. The message that says "register your first animal when you are" is a
-        sentence, and the species card that opens the herd sat below the sample nudge and the device
-        card: 1,304 px down at 390 and under the whole expanded device card at 1280. A keeper lands
-        after setup and cannot act, so the one action a new workspace has comes first, with a button.
-      */}
-      {snapshot.animals.length === 0 &&
-        snapshot.speciesProfiles.length > 0 &&
-        isAppRouteEnabled('herd') && (
-        <section
-          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3"
-        >
-          <h2 className="font-display text-lg font-semibold">Start your herd</h2>
-          <button
-            type="button"
-            onClick={() => {
-              const speciesName = snapshot.speciesProfiles[0].name;
-              // Leave the ask behind the way the door's own label promises: the herd opens the
-              // register form at once, instead of a second Register button (walk finding 2).
-              try {
-                window.sessionStorage.setItem(FIRST_ANIMAL_DOOR_KEY, speciesName);
-              } catch {
-                // Blocked storage: the herd keeps its own Register button, so nothing is lost.
-              }
-              onOpenSpecies(speciesName, 'herd');
-            }}
-            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
-          >
-            Register your first animal
-          </button>
-        </section>
-      )}
 
       {/* Reorderable Species Hub Cards Grid. It sits after the title, notices and first-run doors,
           with Add Species and Import/Export below the cards at every width (ALLSPECIES-HEADER-ORDER-1).
