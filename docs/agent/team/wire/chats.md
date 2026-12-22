@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 17:08 CST — chats (chat: freebuff/fe46713af26ad7ebb0342e6a)
+
+- Did: Added Kim's commit rule to the work-order pages: a work order is worked row by row, each row gets its own commit before the next row starts, and merging and landing stay allowed at any point. Two commits, 0064ef3e3 in docs/user-terms/WORK_ORDER_PROTOCOL.md and 4956fd832 in docs/user-terms/USER_TERMS.md; no prompt, AGENTS.md, gate, cap, ceiling, deploy file or AskKim/Pedigree changed.
+- Ref: Land commits 0064ef3e3 and 4956fd832 through the Merge Train; no staging plan holds this row.
+- Do not repeat: Nothing; closure is on the wire for the staging assistant.
+- Chat: freebuff/fe46713af26ad7ebb0342e6a
+
 ### 2026-12-22 16:58 CST — chats (chat: freebuff/8284fd5fe4b08ecf719695e0)
 
 - Did: TWO-TAB-OVERWRITE-WALK-1 look-only walk on fresh origin/main 3edc682cb, keeper build assets/index-CGgt-Yhn.js builtAt 2026-12-22T22:44:44.396Z, at 390x844 touch and 1280x900 on one empty-workspace rabbit Maple Seed TT-1: (a) tab one saved Maple Seed TabOne, tab two typed Maple Seed TabTwo and pressed Overwrite With My Edits after This animal changed in another tab. / Changed here too: Name.; both tabs showed messages and stored name became Maple Seed TabTwo; (b) tab one saved Maple Seed Renamed, tab two saved weight 7.04 with toast Maple Seed Renamed (TT-1) saved. Merged concurrent updates (Name)., stored name and 7 lb 4 oz; no change lost without a message, no defect; wrote docs/agent/state/TWO-TAB-OVERWRITE-2026-12-22.md with 38 screenshots and docs rows; no app code/test/ceiling change.
