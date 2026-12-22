@@ -129,7 +129,6 @@
     "verify:merge-integrity": "tsx scripts/verify-merge-integrity.ts",
     "verify:landing-merge": "tsx scripts/verify-landing-merge.ts",
     "verify:audit-budget": "tsx scripts/verify-audit-budget.ts",
-    "verify:import-copy": "vitest run src/domain/__tests__/pedigreeCellMeta.test.ts && vitest run src/components/__tests__/importRestorePlainSentences.test.tsx && vitest run src/domain/__tests__/csvNoNameColumnSentence.test.ts",
     "screens:walk": "node scripts/screens-walk.mjs",
     "verify:hidden-boot": "tsx scripts/verify-hidden-boot.ts"
   },
