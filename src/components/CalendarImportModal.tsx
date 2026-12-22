@@ -126,7 +126,7 @@ interface CalendarImportModalProps {
   /** Deletes one outdated task from the import review's clear button. */
   onDeleteTask?: (taskId: string) => Promise<void> | void;
   /** Deletes the outdated tasks in one store write; when absent the review deletes them one by one. */
-  onDeleteTasks?: (taskIds: string[]) => Promise<void> | void;
+  onDeleteTasks?: (taskIds: string[]) => Promise<boolean | void> | void;
   /**
    * A sentence to show at the top when there is nothing to review yet — the Settings sample in a
    * workspace that cannot match anything names the missing species code and where to set it.

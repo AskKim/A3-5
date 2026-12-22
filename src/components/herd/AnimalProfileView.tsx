@@ -687,7 +687,7 @@ export function AnimalProfileView({
                   token: (prev?.token ?? 0) + 1,
                 }))
               }
-              aria-label="Inspect photo full size"
+              aria-label="View photo full size"
               className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />

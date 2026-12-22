@@ -48,7 +48,7 @@ export interface TasksScreenProps {
   onToggleTaskCompleted: (task: WorkspaceTask) => Promise<boolean> | boolean | void;
   onDeleteTask: (taskId: string) => Promise<void> | void;
   /** Deletes many chores in one store write; when absent the screen deletes them one by one. */
-  onDeleteTasks?: (taskIds: string[]) => Promise<void> | void;
+  onDeleteTasks?: (taskIds: string[]) => Promise<boolean | void> | void;
 }
 
 const TIDY_REMINDER_TITLE = 'Tidy app data';
@@ -197,7 +197,8 @@ export function TasksScreen({
     const label = outdatedLabel;
     try {
       if (onDeleteTasks) {
-        await onDeleteTasks(outdatedTasks.map((task) => task.id));
+        const deleted = await onDeleteTasks(outdatedTasks.map((task) => task.id));
+        if (deleted === false) throw new Error('bulk delete failed');
       } else {
         // Hosts without the batch delete: wait for each delete before the next, because the store
         // reloads after each one.
