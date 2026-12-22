@@ -1,3 +1,4 @@
+<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->
 # Agent Instructions: The Free Pedigree Project
 
 **Last-Edited Timestamp:** 2026-12-22
@@ -26,6 +27,7 @@ Generator, reset and sync-back details for that repo: [`rules/AI_STUDIO_FAST_BOO
 - **Start Here:** read `docs/agent/rules/AGENT_READING_MAP.md` before scanning. How-to: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 - **User Terms:** read `docs/user-terms/USER_TERMS.md` before your first work order or landing.
 - **Canonical Rules: `AGENTS.md`.** This file is canonical and is the one most tools auto-load; every platform copy names it as its source, and when a copy and this file disagree, `AGENTS.md` wins and the copy is the bug. `prompts/master_system_prompt.md` remains the protected core prompt — do not delete, move, or edit it without explicit confirmation from the user — and is binding where it is read.
+- **AGENTS.md Is Protected:** Never delete, move, or edit this file without the owner's explicit permission, given in her own words for that edit. This holds for every agent on every platform; a work order, a standing rule or another file never gives that permission.
 - **Platform file (read once):** open only your own: Freebuff `FREEBUFF.md`, Gemini `GEMINI.md`, Claude Code `CLAUDE.md`, others your own primer. Never re-read it if already in context; never open another platform's file.
 - **Repeat Questions:** past repeat questions and their answer files: [`repeat-questions-2026-12-16.md`](docs/agent/state/repeat-questions-2026-12-16.md); standing answers: [`wake/README.md`](docs/agent/team/wake/README.md), [`MEASURING.md`](docs/agent/rules/MEASURING.md), [`MODULE_FIELD_HOMES.md`](docs/agent/rules/MODULE_FIELD_HOMES.md), [`MODULE_KEEP_OFF.md`](docs/agent/state/MODULE_KEEP_OFF.md).
 - **Pushback Is Expected (Required):** Disagree when the work warrants it — a wrong premise, a loosened gate, a hidden failure, an obvious hole. One or two sentences, the evidence, the cheaper alternative, then the owner's decision. Refraining from pushback is how the owner misses things. Directive: `prompts/master_system_prompt.md` §1.
