@@ -18,14 +18,14 @@ import {
   normalizeRufusLevel,
   todayDateIso,
 } from '../models';
-import {
-  normalizeFlexibleDateIso,
-} from '@engine/codecs/archiveAndCsvUtils';
 import { findPreexistingAnimalMatch } from './conflictResolver';
 import {
   appendImportReadWarnings,
   createImportReadCounts,
+  importDateWarning,
+  importDuplicateRowWarning,
   readImportAnimalName,
+  readImportBirthDate,
   readImportWeight,
 } from './sharedImportReaders';
 import { deterministicEntityId, parseHerdBossAnimalStatus, parseHerdBossSex, pickCell } from './herdBossNormalization';
@@ -75,6 +75,7 @@ export function importPrimaryTables(state: HerdBossImportRunState): void {
 for (const item of classifiedTables) {
       if (item.classification !== 'animals') continue;
       const { table, usedCols } = item;
+      const dateCounts = createImportReadCounts();
 
       table.rows.forEach((row, rowIdx) => {
         const rawSpecies = pickCell(row, table.normHeaderMap, usedCols, [
@@ -197,14 +198,15 @@ for (const item of classifiedTables) {
           activeFlag
         );
 
-        const birthDateIso = normalizeFlexibleDateIso(
+        const birthDateIso = readImportBirthDate(
           pickCell(row, table.normHeaderMap, usedCols, [
             'birthdate',
             'dob',
             'dateofbirth',
             'born',
             'borndate',
-          ])
+          ]),
+          dateCounts
         );
 
         const weightUnitCol = pickCell(row, table.normHeaderMap, usedCols, [
@@ -375,6 +377,9 @@ for (const item of classifiedTables) {
           updatedAt: ts,
         };
 
+        if (animalsById.has(animalId)) {
+          state.warnings.push(importDuplicateRowWarning(1));
+        }
         animalsById.set(animalId, animal);
 
         // Index every identifier so Sire/Dam, Breeding, Weight, Treatment, and Photo rows resolve cleanly
@@ -514,6 +519,9 @@ for (const item of classifiedTables) {
           });
         }
       });
+      if (dateCounts.blankedDates || dateCounts.guessedDates) {
+        state.warnings.push(importDateWarning(table.baseName, dateCounts.blankedDates, dateCounts.guessedDates));
+      }
     }
 // Also process standalone `pedigree_links` tables if HerdBoss exported one separately
     for (const item of classifiedTables) {

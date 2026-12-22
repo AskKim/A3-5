@@ -17,7 +17,8 @@
  * - `SUMMARY` is unescaped (`\\n`, `\\,`, `\\;` and `\\\\`), because a title is the only thing the
  *   importer reads and an escaped comma would otherwise break the names inside it.
  * - `DTSTART;VALUE=DATE:20261203` becomes an all-day `2026-12-03`; a date-time is kept as its ISO
- *   instant when it carries `Z`, otherwise as the local wall-clock string it states.
+ *   instant when it carries `Z`, otherwise as the local wall-clock string it states. A non-empty
+ *   date it cannot read is kept as written, so the import review marks it unreadable, not dateless.
  * - An event with no `SUMMARY` stays in `parseIcsEntries` as an `untitled` entry, so the review can
  *   count it and say why it was skipped; `parseIcsEvents` still returns only titled events.
  * - An event with no `END:VEVENT` is flushed at the next `BEGIN:VEVENT` or at the end of the file, so
@@ -58,7 +59,7 @@ function normalizeIcsDate(raw: string): { startIso: string; allDay: boolean } {
     const day = `${y}-${mo}-${d}`;
     return { startIso: z ? `${day}T${h}:${mi}:${s}Z` : `${day}T${h}:${mi}:${s}`, allDay: false };
   }
-  return { startIso: '', allDay: false };
+  return { startIso: value, allDay: false };
 }
 
 /** Splits a content line into its property name (without parameters) and its value. */
