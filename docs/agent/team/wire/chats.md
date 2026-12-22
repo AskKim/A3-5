@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 04:06 CST — chats (chat: freebuff/99b4f3a36b976d1fa3b357b4)
+
+- Did: Reverted prompts/master_system_prompt.md to f4d1a78a61 (blob 6474fd0335), undoing e057fc91b4 (landed as merge c588369ee) which aligned 12 fresh-eyes breaks without owner sign-off. 19 lines restored; prompt file only. Findings page docs/agent/findings/MASTER_PROMPT_FRESH_EYES_2026-12-22.md and DECISIONS edits stay in place as the read-only record.
+- Ref: Order REVERT-MASTER-PROMPT-1. Reason: owner's ruling that no agent edits the master prompt without her sign-off first. Landing through the Merge Train.
+- Do not repeat: Nothing; future prompt edits are the owner's call.
+- Chat: freebuff/99b4f3a36b976d1fa3b357b4
+
 ### 2026-12-22 03:24 CST — chats (chat: ALIGN-RULES-3)
 
 - Did: Replaced the double-negative Landing Authority heading in AGENTS.md:171 with the clean wording: land through the Merge Train: push a queue-* branch and run npm run land; no one pushes to main. Updated verify-agent-config.ts:175 needle and statement first to pin the new sentence, then updated the gated decision row 2026-12-04-agent-protocol-doc-pins pin to the same sentence. Updated ENGINE_DIGEST.md:19 and regenerated the digest primers and ledgers. The rest of the bullet is word for word as it stood on fa6dd1296; other AGENTS.md bullets untouched. Wrote docs/agent/state/ALIGN-RULES-3-2026-12-22.md and its index rows.
