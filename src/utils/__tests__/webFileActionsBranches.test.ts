@@ -165,7 +165,9 @@ describe('the anchor download', () => {
   it('raises the native bridge’s own error when a save is refused', async () => {
     createBridge({ exportOrShareBinary: vi.fn(async () => ({ ok: false, error: 'No vault.' })) });
 
-    await expect(downloadBlobDirect('herd.json', new Blob(['{}']))).rejects.toThrow('No vault.');
+    await expect(downloadBlobDirect('herd.json', new Blob(['{}']))).rejects.toThrow(
+      'Export did not finish. Try saving again.'
+    );
   });
 });
 
@@ -509,7 +511,7 @@ describe('sharing a file', () => {
 
     await expect(
       shareTextFileOrDownload({ filename: 'herd.csv', content: 'a,b', mimeType: 'text/csv', title: 'Herd' })
-    ).rejects.toThrow('vault locked');
+    ).rejects.toThrow('Export did not finish. Try saving again.');
   });
 
   it('shares through the native bridge without touching the browser APIs', async () => {

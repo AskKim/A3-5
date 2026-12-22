@@ -451,7 +451,10 @@ export function classifyCloudHttpResponse(params: {
     isQuotaBreakerTrigger: false,
     isAuthExpired: false,
     breakerStatusCode: null,
-    reason: `Cloud sync HTTP ${status} response.`,
+    reason:
+      status === 404
+        ? 'The cloud folder was not found, so sync did not finish. Try sync again.'
+        : 'Cloud sync did not finish. Try sync again.',
   };
 }
 

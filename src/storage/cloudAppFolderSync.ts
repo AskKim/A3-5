@@ -1354,7 +1354,9 @@ export async function runCloudAppFolderSync(
       logDiagnosticEvent({
         level: 'warn',
         category: 'runtime',
-        message: `Optional cloud app-folder sync warning (${activeProvider}): ${errorMessage}`,
+        message: `Optional cloud app-folder sync warning (${activeProvider}${
+          transportErr ? `, HTTP ${transportErr.classification.status}` : ''
+        }): ${errorMessage}`,
         error: err,
       });
 

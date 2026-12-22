@@ -1252,7 +1252,9 @@ describe('webFileActions', () => {
       isNativeWrapper: () => true,
       exportOrShareBinary: async () => ({ ok: false, error: 'disk full' }),
     });
-    await expect(downloadTextFile('a.txt', 'hello', 'text/plain')).rejects.toThrow('disk full');
+    await expect(downloadTextFile('a.txt', 'hello', 'text/plain')).rejects.toThrow(
+      'Export did not finish. Try saving again.'
+    );
   });
 
   it('downloads through an anchor and revokes the object URL after the cleanup delay', async () => {
@@ -1358,7 +1360,7 @@ describe('webFileActions', () => {
     });
     await expect(
       shareTextFileOrDownload({ filename: 'a.txt', content: 'x', mimeType: 'text/plain', title: 't' })
-    ).rejects.toThrow('no share');
+    ).rejects.toThrow('Export did not finish. Try saving again.');
   });
 
   it('downloads a staged OPFS export and cleans up a missing one', async () => {

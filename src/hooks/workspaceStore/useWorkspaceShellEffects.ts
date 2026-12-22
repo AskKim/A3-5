@@ -20,7 +20,7 @@ import { useEffect, type Dispatch, type MutableRefObject, type SetStateAction } 
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import { resolveThemeCssVariables } from '../../domain/themePalette';
-import { setCurrentDiagnosticRoute } from '../../storage/crashLogger';
+import { logDiagnosticEvent, setCurrentDiagnosticRoute } from '../../storage/crashLogger';
 import { syncThemeColorMeta } from '../../storage/themeColorSync';
 import {
   subscribeOAuthRedirect,
@@ -100,7 +100,8 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
           }
           if (result.error) {
             setGoogleAuthConnected(false);
-            setStatusMessage(result.error);
+            logDiagnosticEvent({ level: 'warn', category: 'runtime', message: result.error });
+            setStatusMessage('Google Calendar did not connect. Try connecting again.');
             return;
           }
           if (!result.user) return;

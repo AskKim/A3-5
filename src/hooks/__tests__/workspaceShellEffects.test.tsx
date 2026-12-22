@@ -146,7 +146,7 @@ describe('useWorkspaceShellEffects', () => {
 
     await waitFor(() => expect(consumeGoogleCalendarOAuthCallback).toHaveBeenCalledTimes(1));
     expect(deps.setGoogleAuthConnected).toHaveBeenCalledWith(false);
-    expect(deps.setStatusMessage).toHaveBeenCalledWith('Google refused the token exchange (400).');
+    expect(deps.setStatusMessage).toHaveBeenCalledWith('Google Calendar did not connect. Try connecting again.');
   });
 
   it('leaves the connection untouched when there is no sign-in callback', async () => {
