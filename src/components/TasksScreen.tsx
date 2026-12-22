@@ -197,7 +197,8 @@ export function TasksScreen({
     const label = outdatedLabel;
     try {
       if (onDeleteTasks) {
-        await onDeleteTasks(outdatedTasks.map((task) => task.id));
+        const deleted = await onDeleteTasks(outdatedTasks.map((task) => task.id));
+        if (deleted === false) throw new Error('bulk delete failed');
       } else {
         // Hosts without the batch delete: wait for each delete before the next, because the store
         // reloads after each one.
