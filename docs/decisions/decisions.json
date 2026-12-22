@@ -1888,6 +1888,15 @@
       "level": "rule",
       "status": "active",
       "where": "scripts/chunk-budget.json"
+    },
+    {
+      "id": "2026-12-22-line-moving-edits-check-inbound-pointers",
+      "decidedOn": "2026-12-22",
+      "decision": "An edit that adds or deletes lines in a document that other files cite by line number must check every inbound line-number pointer to that document. It must keep each number true or report each pointer that moved. When the citing file is `AGENTS.md`, the edit stops and asks the owner: a pointer that moved in `AGENTS.md` is hers to fix, and `AGENTS.md` is not edited without her explicit permission.",
+      "why": "On 2026-12-22 the WORKORDER-PROTOCOL-SMALL-MODELS-1 order added 7 lines at line 33 of `docs/user-terms/WORK_ORDER_PROTOCOL.md`. That moved the handoff-only `Saved:` plus `EXISTING INCOMPLETE:` text from lines 44-47 to 51-54 and broke the pointer at `AGENTS.md:143`. `AGENTS.md` already carried the do-not-remove marker and the rule against editing it without the owner's permission (landed 2026-12-22 19:59Z, before the branch was cut), but the order checked its own diff and not the inbound pointers, so the owner had to patch `AGENTS.md` herself. Pointers: `AGENTS.md:140` and `AGENTS.md:143`.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/user-terms/WORK_ORDER_PROTOCOL.md"
     }
   ]
 }
