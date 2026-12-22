@@ -124,7 +124,6 @@ All automated checks, builds, website deployments, Android APKs, and codebase ex
 - **Deploy to GitHub Pages (`deploy-pages.yml`)** *(Manual only)* — Builds and publishes with Bun after tests/layers/types pass. Publishing is a deliberate press: the automatic trigger is off because AI Studio codes on `main`, and `release` is deliberately kept behind while testing.
 - **Build Android APK (`build-android-apk.yml`)** *(Push/PR to `main` or manual)* — Verifies the PWA and packages it into downloadable Debug & Release `.apk` files.
 - **Export Codebase to Markdown (`export_repo_to_md.yml`)** *(Manual)* — Splits the repo into <= 100 KB parts, converts each to Markdown, and saves two flat ZIPs inside a dated folder under `export/`.
-- **Extract Android Wrapper (`unzip.yml`)** *(Manual)* — Unpacks a root `.zip` into `android-wrapper/` and cleans up the archive.
 - **Repo Guardrails & Workflow Validation (`guardrails.yml`)** *(Automatic on push/PR or manual)* — Validates all workflow files, keeps `import/`, `export/`, `upload/`, `old/`, and `master_system_prompt.md` safe, and blocks accidental `/import/` or `/old/` bundling.
 - **Repository Operations (`repo-ops.yml`)** *(Weekly on Sundays, or manual)* — Collects the repo health, hygiene and security-data digests into one report, so a weekly drift is read in one place.
 - **Security & Dependency Hygiene Audit (`security-audit.yml`)** *(Weekly / dependency edits / manual)* — Checks for leaked secrets/keystores, enforces Android minimal-dependency rules, and runs an advisory `npm audit`.

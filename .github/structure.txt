@@ -46,9 +46,6 @@ Pedigree/
 │   │   ├── report-failed-branches.yml     <-- Daily 08:47 UTC report of unmerged failed-* branches; comments on the rolling cleanup issue, never deletes
 │   │   ├── reusable-actionlint.yml
 │   │   ├── reusable-android-apk.yml
-│   │   ├── reusable-archive-snapshot.yml
-│   │   ├── reusable-branch-promote.yml
-│   │   ├── reusable-build-hygiene.yml
 │   │   ├── reusable-build.yml
 │   │   ├── reusable-community-ops.yml
 │   │   ├── reusable-dco.yml
@@ -62,7 +59,6 @@ Pedigree/
 │   │   ├── reusable-release.yml
 │   │   ├── reusable-repo-guard.yml
 │   │   ├── reusable-repo-health.yml       <-- Weekly digest; reads .github/repo-health.json
-│   │   ├── reusable-repo-transfer.yml
 │   │   ├── reusable-roundtrip-test.yml
 │   │   ├── reusable-schema-guard.yml
 │   │   ├── reusable-security-data.yml
@@ -71,7 +67,6 @@ Pedigree/
 │   │   ├── reusable-web-extras.yml
 │   │   ├── reusable-windows-installer.yml <-- Shared Windows installer/portable build called by both Windows callers
 │   │   ├── security-audit.yml
-│   │   ├── unzip.yml
 │   │   └── weekly-doc-sweep.yml           <-- Weekly Sunday 02:23 UTC full doc sweep; updates one rolling issue, never edits files or main
 │   ├── README.md
 │   ├── WORKFLOWS_GUIDE.md                 <-- Beginner-friendly guide to all GitHub Actions workflows
