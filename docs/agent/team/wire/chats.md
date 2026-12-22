@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 11:42 CST — chats (chat: freebuff/3b34dea9c8675c47b9df1bbf)
+
+- Did: SHAPE-40-BAD-PHOTO-1 look job: on fresh origin/main 0ea0b12b (keeper build base `/`, keeper direction, assets/index-DnN-q4U4.js) added a text file renamed .jpg, a PDF renamed .jpg, a 51 MiB PNG over the 50 MB limit and a PNG with no extension as photos on Shape Forty Buck with 1 good photo at 390x844 and 1280x900; each shows exact words, the record reopens with Animal Photos (1) and its 192x192 photo, the hub stays 1 photo / 2.2 KB, exported JSON holds 1 photo and no bad-file marker is kept in IndexedDB, OPFS, localStorage or caches; wrote docs/agent/state/V4-SHAPE-40-BAD-PHOTO-2026-12-22.md with 14 screenshots and docs rows; no app code, test, ceiling or plan change
+- Ref: Ref: state page V4-SHAPE-40-BAD-PHOTO-2026-12-22.md; no app code, test, ceiling or plan change
+- Do not repeat: Do not repeat: next job: make the gallery upload refusal name what the file is instead of blaming HEIC/RAW and include BMP/HEIC/HEIF in the file-type sentence, with a check.
+- Chat: freebuff/3b34dea9c8675c47b9df1bbf
+
 ### 2026-12-22 11:26 CST — chats (chat: freebuff/559c656c4b8658d56bf68e22)
 
 - Did: Landed PEDIGREE-PICKER-SEARCH-1: Pedigree Choose a rabbit picker is now a search field on the SearchableParentPicker pattern with Active Herd and Archived / Pedigree Ancestors groups; 1,500-animal herd finds Alder Breezy by SB-0205 in 3 taps + 7 keys at 390 x 844 touch and 2 taps + 8 keypresses at 1280 x 900 (was 2 taps + 33), archived animal found and same chart opens; one new test, verify:gates/build/verify:landing-tree PASS, keeper build (base `/`) precache 4640 KiB of unchanged 4643 and dev preview build (base `/A3-5/`) 4960 KiB of unchanged 4961. Code 24445160e, docs a40533fec, merge 4a5036f13, main tip e3951e7da.
