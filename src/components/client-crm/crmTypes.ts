@@ -28,7 +28,7 @@ import type {
 } from '../../domain/models';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 
-import type { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { evaluateAnimalActiveWithdrawal } from '../../domain/alerts';
 import { formatCentsToInput } from '../economics/ledgerDrafts';
 

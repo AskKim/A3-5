@@ -44,19 +44,19 @@ vi.mock('../../app/ports/diagnostics', () => ({
   getDiagnosticsPort: () => diagnostics,
 }));
 
-vi.mock('../../utils/webFileActions', () => ({
+vi.mock('@utils/webFileActions', () => ({
   downloadTextFile: vi.fn(async () => undefined),
 }));
 
 import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
-import { downloadTextFile } from '../../utils/webFileActions';
+import { downloadTextFile } from '@utils/webFileActions';
 import {
   RouteChunkError,
   RouteErrorBoundary,
   configureLazyRouteDefaults,
   resetFailedRouteChunksForTests,
   resetLazyRouteDefaults,
-} from '../../utils/lazyRoute';
+} from '@utils/lazyRoute';
 
 let shouldThrow = false;
 

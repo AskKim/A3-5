@@ -65,8 +65,8 @@ vi.mock('../../app/ports/p2pLanChannel', () => ({
   reconcileWithPickedSyncFolder: mocks.reconcile,
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+vi.mock('@utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/webFileActions')>()),
   copyTextWithFallback: mocks.copyText,
 }));
 

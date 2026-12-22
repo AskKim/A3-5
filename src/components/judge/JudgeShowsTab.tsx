@@ -9,7 +9,7 @@
  * every handler, submit lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards, formatting and copy.
  */
-import type { useAsyncKeyedLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';
 import { Building2, Calendar, Check, Edit3, MapPin, Plus, Printer, Receipt, Search, Trash2 } from 'lucide-react';
 import { evaluateJudgeAssignmentFinancials } from '../../domain/judgeNotebook';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';

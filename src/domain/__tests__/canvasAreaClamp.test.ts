@@ -11,7 +11,7 @@
  * constants as defaults.
  */
 import { describe, expect, it } from 'vitest';
-import { clampCanvasDimensions as clampInCanvasUtils } from '../../utils/canvasUtils';
+import { clampCanvasDimensions as clampInCanvasUtils } from '@utils/canvasUtils';
 import { clampCanvasDimensionsToAreaCeiling } from '../imageOptimizationSpec';
 
 const CASES = [

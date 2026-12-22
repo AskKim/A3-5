@@ -25,7 +25,7 @@ import { useMemo, useState } from 'react';
 import { ColdStoreIndexEntry } from '../domain/backupVault';
 import { formatBreedVariety } from '../domain/models';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import { DialogScrollBody, DialogShell } from './DialogShell';
 

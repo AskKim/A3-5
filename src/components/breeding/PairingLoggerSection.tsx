@@ -12,7 +12,7 @@
 import { useSyncExternalStore } from 'react';
 import { Loader2, Search, UserPlus } from 'lucide-react';
 import { ActionNotice } from '../ActionNotice';
-import { useActionNotice } from '../../utils/useActionNotice';
+import { useActionNotice } from '@utils/useActionNotice';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import {
   addDaysIso,

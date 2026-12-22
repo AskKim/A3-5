@@ -30,7 +30,7 @@ const files = vi.hoisted(() => ({
   downloadTextFile: vi.fn(async () => undefined),
 }));
 
-vi.mock('../../utils/webFileActions', () => files);
+vi.mock('@utils/webFileActions', () => files);
 
 import { WipedStorageRecoveryModal } from '../WipedStorageRecoveryModal';
 import '../CrashErrorBoundary';

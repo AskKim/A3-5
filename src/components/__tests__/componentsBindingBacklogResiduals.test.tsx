@@ -29,7 +29,7 @@ import { DEFAULT_CALENDAR_SYNC_SETTINGS } from '../../domain/models/settingsAndS
 import { useSettingsSyncBindings } from '../settings-sync/useSettingsSyncBindings';
 import type { SettingsAndSyncScreenProps } from '../settings-sync/settingsSyncTypes';
 import { useExternalImporterBindings } from '../external-importer/useExternalImporterBindings';
-import { copyTextWithFallback } from '../../utils/webFileActions';
+import { copyTextWithFallback } from '@utils/webFileActions';
 import type { ExternalImporterPanelProps } from '../external-importer/externalImporterTypes';
 import { describeUnreadableBackup, useHubBackupActions, type useHubBackupActionsParams } from '../hub/useHubBackupActions';
 import { useHubImportActions, type useHubImportActionsParams } from '../hub/useHubImportActions';
@@ -71,8 +71,8 @@ vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => {
 
 // Only the clipboard helper is replaced: a jsdom page has no clipboard, and the hook's manual
 // fallback is the branch under test here.
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return { ...actual, copyTextWithFallback: vi.fn(async () => 'unsupported' as const) };
 });
 

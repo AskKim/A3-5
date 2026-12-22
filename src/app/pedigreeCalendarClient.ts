@@ -44,7 +44,7 @@ import {
   type GoogleCalendarOption,
   type GoogleCalendarPushResult,
   type GoogleCalendarUser,
-} from '../utils/googleCalendarClient';
+} from '@utils/googleCalendarClient';
 
 export {
   consumeGoogleCalendarOAuthCallback,

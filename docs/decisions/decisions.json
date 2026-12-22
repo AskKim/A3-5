@@ -1768,6 +1768,15 @@
       "level": "rule",
       "status": "active",
       "where": "src/domain/importers/sharedImportReaders.ts"
+    },
+    {
+      "id": "2026-12-22-messy-import-duplicate-ear-tag-warning",
+      "decidedOn": "2026-12-22",
+      "decision": "A dropped duplicate row warning on the CSV, own CSV, JSON and HerdBoss doors names the ear tag: `1 duplicate row was dropped for ear tag BR-1.` The duplicate rule stays as landed; the CSV and own CSV counts stay rowCount 9 / animalsRead 8 for the external fixture and 8 / 7 for own CSV.",
+      "why": "Row M2 asks the warning to say a duplicate row was dropped and which ear tag it was. The landed warning named no ear tag, so a keeper could not tell which tag had the duplicate row.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/domain/importers/sharedImportReaders.ts"
     }
   ]
 }

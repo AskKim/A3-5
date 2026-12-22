@@ -123,8 +123,8 @@ import {
   getImageOptimizerPort,
   photoOffNoticeForAssessment,
 } from '../app/ports/imageOptimizer';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { DialogScrollBody, DialogShell } from './DialogShell';
 import {
   AnimalEditorRemoteUpdateBanner,

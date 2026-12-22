@@ -13,7 +13,7 @@
  * budget caught it (2026-12-11). Keep the route thin — id, label and the lazy handle.
  */
 
-import { lazyNamedRoute } from '../../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 import type { RouteRenderContext, RouteView } from './types';
 import type { DevelopmentRouteViewProps } from '../routeViews/DevelopmentRouteView';
 

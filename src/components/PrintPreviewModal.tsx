@@ -38,7 +38,7 @@ import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/
 import { attachPreviewPinchAndWheelListeners } from './printPreviewGestures';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { ModuleBadge } from './ModuleBadgeInspector';
 import {
@@ -46,7 +46,7 @@ import {
   downloadTextFile,
   SHARE_SHEET_MAX_FILE_BYTES,
   shareTextFileOrDownload,
-} from '../utils/webFileActions';
+} from '@utils/webFileActions';
 import { BinderOptionsPanel } from './print-preview/BinderOptionsPanel';
 import { BatchPrintPanel } from './print-preview/BatchPrintPanel';
 import { PedigreeStylePanel } from './print-preview/PedigreeStylePanel';

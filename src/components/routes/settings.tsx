@@ -14,7 +14,7 @@
  * owns the id, the label and the lazy handle, nothing else.
  */
 
-import { lazyNamedRoute } from '../../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 import type { RouteRenderContext, RouteView } from './types';
 import type { SettingsRouteViewProps } from '../routeViews/SettingsRouteView';
 

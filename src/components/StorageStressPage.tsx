@@ -79,7 +79,7 @@ import {
   getStorageStressAdapter,
   type StorageStressAdapterPort,
 } from '../app/ports/storageStress';
-import { downloadTextFile } from '../utils/webFileActions';
+import { downloadTextFile } from '@utils/webFileActions';
 import { FactoryResetPanel } from './FactoryResetPanel';
 // Plain content, edited by the owner: the outside storage tools this page only links to.
 import STORAGE_STRESS_SITES_RAW from '../app/adminDocs/storageStressSites.json?raw';

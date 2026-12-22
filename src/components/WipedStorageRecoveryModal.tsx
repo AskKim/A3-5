@@ -29,9 +29,9 @@ import {
 import { ColdStoreIndexEntry, VAULT_KIND_LABELS } from '../domain/backupVault';
 import type { WipedStorageRecoveryContext } from '../app/ports/opfsStorage';
 import type { RollingBackupMeta } from '../app/ports/storageProtection';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
-import { readBlobAsArrayBuffer, readBlobAsText } from '../utils/es2018Shims';
+import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
 import { describeUnreadableBackup } from './hub/backupSentences';
 
 const CN0 = 'hover:bg-[var(--workspace-subtle)]';

@@ -19,7 +19,7 @@ import { CheckCircle2, Copy, ListOrdered } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import type { BootLogEntry } from '@app/ports/diagnostics';
 import { getDiagnosticsPort } from '@app/ports/diagnostics';
-import { copyTextWithFallback } from '../utils/webFileActions';
+import { copyTextWithFallback } from '@utils/webFileActions';
 
 const CARD_CLASS =
   'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3';

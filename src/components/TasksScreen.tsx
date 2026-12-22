@@ -30,8 +30,8 @@ import { TasksPrintButton } from './tasks/TasksPrintButton';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { ActionNotice } from './ActionNotice';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
-import { useActionNotice } from '../utils/useActionNotice';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { useActionNotice } from '@utils/useActionNotice';
 import { localSaveNotice } from '../app/localSaveNotice';
 
 type TaskFilter = 'open' | 'done' | 'all';

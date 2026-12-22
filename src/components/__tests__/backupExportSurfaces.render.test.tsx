@@ -23,7 +23,7 @@ import { DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
 import { useHubBackupActions, type useHubBackupActionsParams } from '../hub/useHubBackupActions';
 import { getGenericTierStoragePolicy } from '../../engine/primitives/deviceCapabilityTiers';
-import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { PENDING_KEEPER_ACTION_STORAGE_KEY } from '../../hooks/workspaceStore/pendingKeeperAction';
 
 const downloadTextFileMock = vi.fn(
@@ -74,8 +74,8 @@ vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   };
 });
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextFile: (...args: Parameters<typeof actual.downloadTextFile>) =>

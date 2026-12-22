@@ -48,8 +48,8 @@ vi.mock('../../storage/opfsStorage', async (importOriginal) => {
 
 const files = vi.hoisted(() => ({ downloadBlob: vi.fn() }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadBlobDirect: (...args: unknown[]) => files.downloadBlob(...args),

@@ -32,7 +32,7 @@ import {
   IAGARB_JUDGING_POSITIONS,
   summarizeAnimalWoolHarvests,
 } from '../domain/woolFiber';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { WeightField } from './WeightUnitSelect';
 
 interface WoolHarvestPanelProps {

@@ -16,8 +16,8 @@
  */
 import React, { useCallback, useId, useMemo, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { isModulePanelOn } from '../app/moduleHiderIds';
 import { DialogScrollBody, DialogShell } from './DialogShell';
 import { PrintPreviewModal } from './PrintPreviewModal';

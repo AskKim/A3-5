@@ -43,8 +43,8 @@ import {
   SUGGESTIONS_BACKLOG_PATH,
 } from '../domain/suggestionsBacklog';
 import { formatTimestampedBackupSlug } from '../domain/syncAndExports';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
-import { copyTextWithFallback, downloadTextFile } from '../utils/webFileActions';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { copyTextWithFallback, downloadTextFile } from '@utils/webFileActions';
 
 const BUNDLED_BACKLOG_FILES = import.meta.glob('/docs/plans/suggestions-backlog.md', {
   query: '?raw',

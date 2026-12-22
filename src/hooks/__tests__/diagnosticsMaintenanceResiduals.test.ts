@@ -59,8 +59,8 @@ vi.mock('../../storage/offThreadWorkerClient', async (importOriginal) => {
 
 const downloadSpy = vi.fn(async (_name: string, _zip: string, _mime: string) => {});
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTempOpfsExport: (name: string, zip: string, mime: string) =>

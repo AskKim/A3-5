@@ -34,9 +34,9 @@ import {
 } from '../app/ports/storageProtection';
 import { createPedigreeDomainStorageAdapter } from '@app/pedigreeAppWiring';
 import { purgeStaleBrowserCaches } from '../app/ports/webSqliteMaintenance';
-import { runningShellBuildInfo } from '../utils/staleShell';
-import { downloadTextFile, shareBinaryFileOrDownload } from '../utils/webFileActions';
-import { KeeperActionField, readKeeperAction } from '../utils/keeperActionField';
+import { runningShellBuildInfo } from '@utils/staleShell';
+import { downloadTextFile, shareBinaryFileOrDownload } from '@utils/webFileActions';
+import { KeeperActionField, readKeeperAction } from '@utils/keeperActionField';
 
 const SHARE_CANCELLED_MESSAGE = 'Share sheet cancelled — no file was saved.';
 const CN0 = 'bg-(--workspace-canvas,#f2e9da)';

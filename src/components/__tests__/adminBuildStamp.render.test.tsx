@@ -18,7 +18,7 @@ import {
   reloadFromNetwork,
   runningBuildEntry,
 } from '../AdminBuildStamp';
-import { compareShellBuild } from '../../utils/staleShell';
+import { compareShellBuild } from '@utils/staleShell';
 
 const adminEnabled = vi.fn((): boolean => true);
 

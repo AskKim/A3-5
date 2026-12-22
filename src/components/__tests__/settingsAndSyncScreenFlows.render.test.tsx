@@ -123,8 +123,8 @@ vi.mock('@app/pedigreeCalendarClient', async (importOriginal) => ({
   fetchAllGoogleCalendarData: googleState.fetchAllData,
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+vi.mock('@utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/webFileActions')>()),
   shareTextFileOrDownload: googleState.shareFile,
 }));
 

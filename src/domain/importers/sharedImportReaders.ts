@@ -97,8 +97,8 @@ export function importDateWarning(file: string, blanked: number, guessed: number
   return `In "${file}", ${blanked > 0 && guessed > 0 ? `${blank}, and ${order}` : blanked > 0 ? blank : order}.`;
 }
 
-export function importDuplicateRowWarning(count: number): string {
-  return `${count} duplicate row${count === 1 ? ' was' : 's were'} dropped.`;
+export function importDuplicateRowWarning(tag: string): string {
+  return `1 duplicate row was dropped for ear tag ${tag}.`;
 }
 
 /** Adds the shared weight and name warnings once each when their counts are above zero. */

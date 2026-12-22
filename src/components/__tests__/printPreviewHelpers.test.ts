@@ -6,7 +6,7 @@ import {
   sanitizePrintStageHtml,
   scopePrintSelectorList,
 } from '@features/document-export';
-import { canShareHtmlDocument } from '../../utils/webFileActions';
+import { canShareHtmlDocument } from '@utils/webFileActions';
 
 describe('PrintPreviewModal pure CSS scoping, orientation & native share helpers', () => {
   it('enables Share .HTM whenever running inside native Android/iOS wrapper even without navigator.share', () => {

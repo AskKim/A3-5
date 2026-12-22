@@ -14,7 +14,7 @@ import { Check } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import { HOUSING_UNIT_TYPES, HousingUnitType } from '../../domain/models';
 import type { CageLocation, FeedBatch } from '../../domain/models';
-import type { useAsyncKeyedLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 
 export interface CageEditDraft {

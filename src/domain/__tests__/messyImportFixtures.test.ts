@@ -41,7 +41,7 @@ const brief = (animals: Array<{ name: string; tattoo: string; birthDateIso: stri
     weightGrams: a.weightGrams,
   }));
 const WEIGHT_SENTENCE = '2 weight value(s) were not numbers and were set to 0.';
-const DUPLICATE_SENTENCE = '1 duplicate row was dropped.';
+const DUPLICATE_SENTENCE = '1 duplicate row was dropped for ear tag BR-1.';
 const BACKUP_WARNINGS = [
   '1 record id(s) appeared more than once in the file; the last copy of each was kept. Check them after restore.',
   '2 birth date(s) could not be read and were left blank. Fill them in later.',

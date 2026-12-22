@@ -16,8 +16,8 @@
 import { Check, Search, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Animal, doesAnimalNeedAttention, isAnimalArchived } from '../domain/models';
-import { clampComboboxIndex, stepEnabledComboboxIndex } from '../utils/comboboxNav';
-import { useVirtualWindow } from '../utils/useVirtualWindow';
+import { clampComboboxIndex, stepEnabledComboboxIndex } from '@utils/comboboxNav';
+import { useVirtualWindow } from '@utils/useVirtualWindow';
 
 const OPTION_ROW_ESTIMATE_PX = 36;
 const LISTBOX_MAX_HEIGHT_PX = 208; // max-h-52

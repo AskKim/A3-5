@@ -5,7 +5,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Animal } from '../../domain/models';
-import { computeVirtualWindow } from '../../utils/useVirtualWindow';
+import { computeVirtualWindow } from '@utils/useVirtualWindow';
 
 const reactHarness = vi.hoisted(() => {
   interface HookState {

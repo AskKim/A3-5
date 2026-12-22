@@ -37,7 +37,7 @@ import {
 } from '../../app/ports/offThreadWorkerClient';
 import { decryptBytesWithPassphrase, decryptTextWithPassphrase, encryptBytesWithPassphrase, encryptTextWithPassphrase } from '../../app/ports/passphraseCrypto';
 import { stripPhotoDataUrlsFromSnapshot } from '../../app/ports/photoHydration';
-import { readBlobAsArrayBuffer, readBlobAsText } from '../../utils/es2018Shims';
+import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
 import { describeFailedRestore, describeUnreadableBackup } from './backupSentences';
 import { buildCompleteArchiveSavedLine } from './backupSavedSentence';
 import { mergeColdStoreBundlesIntoExportSnapshot } from '../../domain/backupVaultMerge';
@@ -48,9 +48,9 @@ import {
   downloadTempOpfsExport,
   downloadTextChunks,
   downloadTextFile,
-} from '../../utils/webFileActions';
+} from '@utils/webFileActions';
 import type { Dispatch, SetStateAction } from 'react';
-import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { PendingLargeRestore, PendingRestoreInspection, PendingRestorePassphrasePrompt } from './HubImportsPanel';
 import type { HeavyZipExportGate, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
 import type { DeviceCapabilityTierNumber } from '../../engine/primitives/deviceCapabilityProfile';

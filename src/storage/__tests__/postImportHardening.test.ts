@@ -22,12 +22,12 @@ import {
   dataUrlToBinary,
   utf8StringToBytes,
 } from '@engine/binaryEncoding';
-import { getOpenDialogCount, subscribeOpenDialogCount } from '../../utils/useAccessibleDialog';
+import { getOpenDialogCount, subscribeOpenDialogCount } from '@utils/useAccessibleDialog';
 import {
   OPFS_SCRATCHPAD_THRESHOLD_BYTES,
   shareTextFileOrDownload,
   shouldBypassOpfsForIosGesture,
-} from '../../utils/webFileActions';
+} from '@utils/webFileActions';
 import {
   applySchemaMigrations,
   readSqliteUserVersion,

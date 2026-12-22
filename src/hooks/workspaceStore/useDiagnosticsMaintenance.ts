@@ -29,7 +29,7 @@ import {
 import type { HealthRepairResult, HealthReport } from '../../domain/dataHealthCheck';
 import { isMemoryLikeError, logDiagnosticEvent } from '../../storage/crashLogger';
 import { purgeStaleBrowserCaches } from '../../storage/webSqliteAdapter';
-import { downloadTempOpfsExport } from '../../utils/webFileActions';
+import { downloadTempOpfsExport } from '@utils/webFileActions';
 import { clearPhotoCache, forgetPhoto, rememberPhoto } from './usePhotoCache';
 import {
   loadDataHealthCheck,

@@ -22,6 +22,26 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 18:31 CST — chats (chat: V4-B2)
+
+- Did: M2 row B2: swept all 374 relative ../utils/ imports and vi.mock/typeof import strings in 224 files across src/ (outside src/utils/) to @utils/*; rg '../utils/' under src/ is now 0 outside src/utils; fixed alias-path resolution in scripts/verify-boot-shims.ts so the locked shim src/hooks/useKeyboardInset.ts can re-export from @utils/useKeyboardInset; lint, verify:layers, verify:engine, verify:extraction, build, verify:chunks and verify:gates pass.
+- Ref: Only B2; boot-locked src/main.tsx and src/App.tsx, index.html, release and deploy-pages.yml untouched; no files moved.
+- Do not repeat: Nothing waits; B3 and later B rows are later runs.
+- Chat: V4-B2
+
+### 2026-12-21 18:24 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: M2 check fix: row M2 of workorder-messy-import-1 was already landed in 408ae58df but its duplicate-row warning said only '1 duplicate row was dropped.' without the ear tag the row's Do line asks for. The shared warning now says '1 duplicate row was dropped for ear tag BR-1.' on CSV, own CSV, JSON and HerdBoss, with the same duplicate rule and CSV counts (rowCount 9 / animalsRead 8; own 8 / 7). Tightened the existing M6 table test first: 4 failed / 4 passed, then 8/8 passed after the fix.
+- Ref: Row M2 check job; fresh origin/main 4522b57af; commit and merge to follow.
+- Do not repeat: Nothing; M3-M6 checked HOLDS and were not changed.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-21 18:26 CST — chats (chat: V4-M1)
+
+- Did: M1 re-baseline and utils protocol-vs-meaning disposition: on fresh origin/main f628e18bf recounted 781 non-test modules (94 framework: 54 engine, 23 features, 17 utils; 687 content), confirmed sqliteWasmStorageAdapter.ts routes writes via 5 persistDatabase() call sites, and recorded all 17 src/utils per-file verdicts under 2026-12-07-split-by-protocol-not-by-read-write (5 fold-into-engine, 2 adopt lib, 10 keep-in-Pedigree; lazyRoute, es2018Shims, webFileActions, webPdfActions kept in Pedigree/Starter); verify:layers, engine, extraction, modules and gates pass; no file moved, no boot-locked file edited.
+- Ref: Records only in docs/agent/state/M1-UTILS-PROTOCOL-VS-MEANING-2026-12-21.md, docs indexes, LIVE_DOCS.txt and wire; M2/M4/M5/M6 not started.
+- Do not repeat: Nothing waits; landing through the Merge Train.
+- Chat: V4-M1
+
 ### 2026-12-21 18:13 CST — chats (chat: MESSY-IMPORT-1)
 
 - Did: Landed rows M2-M6 of MESSY-IMPORT-1 on top of M1 6e7a2d22d: duplicate-row dropped warning and matched CSV/own-CSV counts plus HerdBoss duplicate ID warning; HerdBoss blank and month-first date sentence; JSON human-style keys and refusal ending Use keys like name and earTag.; .ics US date marked unreadable; one table-driven fixture test (6/8 red then 8/8 pass), partial M1 test folded in.

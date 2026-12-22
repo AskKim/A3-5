@@ -21,12 +21,12 @@ import { ReportsScreen } from '../ReportsScreen';
 import { JournalScreen } from '../JournalScreen';
 import { BenchScreen } from '../BenchScreen';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import { downloadTextFile } from '../../utils/webFileActions';
+import { downloadTextFile } from '@utils/webFileActions';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+vi.mock('@utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/webFileActions')>()),
   downloadTextFile: vi.fn(async () => undefined),
 }));
 

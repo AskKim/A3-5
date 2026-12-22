@@ -22,7 +22,7 @@ import { BookOpen, X } from 'lucide-react';
 
 import { localSaveNoticeStates } from '../app/localSaveNotice';
 import { getSpeciesParentLabels, type SpeciesProfile } from '../domain/models';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 
 interface HelpDocumentationModalProps {

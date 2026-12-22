@@ -72,9 +72,9 @@ import {
   toggleMemoChecklistLine,
 } from '../domain/speciesMemo';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
-import { downloadTextFile } from '../utils/webFileActions';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { downloadTextFile } from '@utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { DialogShell } from './DialogShell';
 import { SampleDataModuleNote } from './SampleDataModuleNote';

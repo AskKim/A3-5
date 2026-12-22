@@ -44,7 +44,7 @@ import {
   PedigreeScanSessionResult,
   scanPedigreeDocumentFile,
 } from '../app/ports/pedigreeOcrScanner';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { ModuleBadge } from './ModuleBadgeInspector';
 
 interface PedigreeOcrScannerPanelProps {

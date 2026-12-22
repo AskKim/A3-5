@@ -10,7 +10,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ActionNotice } from '../ActionNotice';
-import { ACTION_NOTICE_MIN_MS, useActionNotice } from '../../utils/useActionNotice';
+import { ACTION_NOTICE_MIN_MS, useActionNotice } from '@utils/useActionNotice';
 
 function Probe({ paused = false }: { paused?: boolean }) {
   const { notice, showSuccess, showError, dismiss } = useActionNotice({ paused });
