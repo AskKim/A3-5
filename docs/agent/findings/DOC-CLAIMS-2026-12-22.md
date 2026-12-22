@@ -31,7 +31,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md:85` | `src/utils/googleCalendarClient.ts` | no file named `src/utils/googleCalendarClient.ts` is in the tree | **Claim was stale.** V4 B6 moved the transport to `packages/engine/src/features/google-calendar/googleCalendarTransport.ts` and added the app binding `src/app/pedigreeCalendarClient.ts`. Rewrote §2.4 as a dated measurement and named the real current places, including `src/hooks/useSpeciesReset.ts`; kept the other historical claims unchanged. |
 
 **After submodule sync:** 2 claims remained (`TWO-RED-TESTS-FIXED-2026-12-21.md:17` and `V4_ENGINE_SHAPE_SURVEY.md:85`).
-**After fixes:** `npm run check:doc-claims` — exit 0, PASS, 1136 source(s) read.
+**After fixes:** `npm run check:doc-claims` — exit 0, PASS, 1137 source(s) read after merging fresh main `2efaedfef`.
 **Not testable by the checker:** the survey's measured counts and the 2026-12-12 snapshot are historical facts; the checker cannot test them, so they were left as dated claims.
+**Also fixed for `npm test`:** fresh main commit `e630c9750` added the `@features/featurePluginHost` and `@features/qr-scanner` packages without rows in `src/app/engineExtractionReport.ts`; added those two rows so the extraction report drift guard passes.
 
 **Checks:** focused `docClaims.test.ts` — 17/17 pass; `npm test` — full suite green; `npx tsc --noEmit` — exit 0; `npm run verify:gates` — exit 0; `verify:wire`, `verify:wire-index`, docs checks — exit 0.
