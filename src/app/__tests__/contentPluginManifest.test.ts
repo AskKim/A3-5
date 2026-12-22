@@ -54,5 +54,10 @@ describe('contentPluginManifest (P5a)', () => {
     );
     expect(new Set(deepLinkContentIds)).toEqual(new Set(domainContentDeepLinks));
     expect(listContentPlugins('route')).toHaveLength(18);
+
+    const deepLinkSet = new Set<string>(DEEP_LINKABLE_ROUTE_NAMES);
+    for (const entry of CONTENT_PLUGIN_MANIFEST) {
+      expect(entry.deepLinkable).toBe(entry.kind === 'route' && deepLinkSet.has(entry.id));
+    }
   });
 });

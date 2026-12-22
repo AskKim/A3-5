@@ -1,9 +1,15 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   PREDEFINED_SPECIES_PRESETS,
   getSpeciesPack,
   listSpeciesPacks,
   registerSpeciesPack,
+  unregisterSpeciesPack,
 } from '../speciesPresets';
 import type { ISpeciesPackPlugin } from '../speciesPack.interface';
 import { getSpeciesVarietyPresets } from '../../genetics/speciesSpecs';
@@ -22,7 +28,7 @@ describe('P4 species pack plugin contract', () => {
     expect(alpacaByName?.optionalModuleIds).toContain('wool');
   });
 
-  it('supports registering a custom species pack and resolving its variety presets', () => {
+  it('supports registering and unregistering a custom species pack and rejects empty ids', () => {
     const llamaPack: ISpeciesPackPlugin = {
       id: 'species-llama',
       preset: {
@@ -49,9 +55,17 @@ describe('P4 species pack plugin contract', () => {
       ],
     };
 
+    expect(() => registerSpeciesPack({ ...llamaPack, id: '   ' })).toThrow(/non-empty id/i);
+
     registerSpeciesPack(llamaPack);
-    expect(getSpeciesPack('species-llama')?.preset.birthEventLabel).toBe('Unpacking');
-    const varieties = getSpeciesVarietyPresets('Llama');
-    expect(varieties.some((v) => v.variety === 'Appaloosa')).toBe(true);
+    try {
+      expect(getSpeciesPack('species-llama')?.preset.birthEventLabel).toBe('Unpacking');
+      const varieties = getSpeciesVarietyPresets('Llama');
+      expect(varieties.some((v) => v.variety === 'Appaloosa')).toBe(true);
+    } finally {
+      expect(unregisterSpeciesPack('species-llama')).toBe(true);
+      expect(unregisterSpeciesPack('species-llama')).toBe(false);
+      expect(getSpeciesPack('species-llama')).toBeUndefined();
+    }
   });
 });
