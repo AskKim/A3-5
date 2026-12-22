@@ -96,6 +96,28 @@ describe('theme contrast pins', () => {
     expect(override).toContain("input[class*='border-(--workspace-border)']");
   });
 
+  it('DARK-BORDER-1 keeps the dark Details control boundary at 3:1 on the sage tint and leaves light unchanged', () => {
+    const light = resolveThemeCssVariables('light');
+    const dark = resolveThemeCssVariables('dark');
+    expect(light['--workspace-control-border']).toBe('#81796F');
+    expect(light['--workspace-sage-tint']).toBe('#D9DDCF');
+    expect(dark['--workspace-control-border']).toBe('#8C8F87');
+    expect(contrastRatio(dark['--workspace-control-border'], dark['--workspace-sage-tint'])).toBeGreaterThanOrEqual(3);
+    for (const bg of [
+      '--workspace-canvas',
+      '--workspace-surface',
+      '--workspace-subtle',
+      '--workspace-sage-tint',
+      '--workspace-terracotta-tint',
+      '--workspace-slate-tint',
+    ]) {
+      expect(contrastRatio(dark['--workspace-control-border'], dark[bg])).toBeGreaterThanOrEqual(3);
+    }
+    const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
+    const darkBlock = css.slice(css.indexOf('.dark {'), css.indexOf('}', css.indexOf('.dark {')));
+    expect(darkBlock).toContain('--workspace-control-border: #8c8f87;');
+  });
+
   it('routes the named buttons and default placeholders through the pinned tokens', () => {
     const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
     expect(css).toMatch(/input::placeholder,[\s\S]*?color:\s*var\(--workspace-placeholder\)/);

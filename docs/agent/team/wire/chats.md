@@ -24,7 +24,7 @@ marker, newest first.
 
 ### 2026-12-22 10:51 CST — chats (chat: freebuff/25c530b98598e5b1f69350ce)
 
-- Did: Completed NEW-KEEPER-COPY-WALK-1: walked the new-keeper copy at 390x844 and 1280x900 on fresh main a0c8166c2 (Add Animal, Edit Animal, Herd care journal, breeding, kindling, Import / Export hub; no clipped/cut labels, 0 console errors), added test 'pins all six restore hints to the exact words Settings -> Backup, Install & Shortcuts' (passes, 3 tests in keeperSettingsSectionNames), removed the KEEPER 7 / TEN_MINUTES R4 contradiction in WALK_FINDINGS.md (fixed by 5467b1eb8; no test pins absence), wrote state page docs/agent/state/NEW-KEEPER-COPY-WALK-2026-12-22.md with two screenshots; verify:gates, build (125 entries 4638.49 KiB), focused test and verify:landing-tree pass; claim released — remove AskKim/staging claims/freebuff-25c530b98598e5b1f69350ce.md if it was created; landing through the Merge Train now.
+- Did: Completed NEW-KEEPER-COPY-WALK-1: walked the new-keeper copy at 390x844 and 1280x900 on fresh main a0c8166c2 (Add Animal, Edit Animal, Herd care journal, breeding, kindling, Import / Export hub; no clipped/cut labels, 0 console errors), added test 'pins all six restore hints to the exact words Settings -> Backup, Install & Shortcuts' (passes, 3 tests in keeperSettingsSectionNames), removed the KEEPER 7 / TEN_MINUTES R4 contradiction in WALK_FINDINGS.md (fixed by 5467b1eb8; no test pins absence), wrote state page docs/agent/state/NEW-KEEPER-COPY-WALK-2026-12-22.md with two screenshots; verify:gates, keeper build, base /, precache 125 entries 4638.49 KiB, focused test and verify:landing-tree pass; claim released — remove AskKim/staging claims/freebuff-25c530b98598e5b1f69350ce.md if it was created; landing through the Merge Train now.
 - Ref: State page docs/agent/state/NEW-KEEPER-COPY-WALK-2026-12-22.md; plan workorder-new-keeper-copy-walk.yaml done; claim released.
 - Do not repeat: Nothing.
 - Chat: freebuff/25c530b98598e5b1f69350ce
@@ -35,6 +35,12 @@ marker, newest first.
 - Ref: Plan workorder-new-keeper-copy-walk.yaml, whole plan; claim requested in AskKim/staging claims/freebuff-25c530b98598e5b1f69350ce.md.
 - Do not repeat: Nothing; this chat holds the work.
 - Chat: freebuff/25c530b98598e5b1f69350ce
+### 2026-12-22 10:51 CST — chats (chat: freebuff/12ab9e0911d2ab8a723676d1)
+
+- Did: Read AskKim/staging plans/handoff-v4-personal-barn-must-haves.yaml at staging tip 3705072: all seven rows B1-B7 are [DONE]; the only wait is in the B3 row and next_action, W1-3 Google Calendar connect/fetch/review/confirm on Kim's VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID (human cues account-calendar-oauth-client-id and device-calendar-final-check). Owner Kim said on 2026-12-22 that she is the owner, is done with that handoff for the time being, and wants the row that waits on her marked done and the plan closed. This entry carries that owner decision; no A3-5 source, state page, rule or gate changed.
+- Ref: Plan edit and close for an assistant to apply in AskKim/staging plans/handoff-v4-personal-barn-must-haves.yaml: mark W1-3 (the owner wait named in row B3 and next_action) [DONE] by owner decision, note that Kim waived the Google OAuth client-ID wait for this handoff on 2026-12-22 and that connect, fetch, review every row and confirm rows into breedings were not walked and are not claimed working; set next_action to none, closed by owner 2026-12-22; then clear the plan file: Cleared: plans/handoff-v4-personal-barn-must-haves.yaml (move it to plans/completed/ or delete it per assistant practice). Keep the human-cue entries account-calendar-oauth-client-id and device-calendar-final-check in src/domain/humanAttentionRegister.ts unchanged, because the Connect Google Calendar button stays disabled until a client ID ships.
+- Do not repeat: An assistant to apply that staging plan edit and clear plans/handoff-v4-personal-barn-must-haves.yaml; after that this handoff needs no owner action.
+- Chat: freebuff/12ab9e0911d2ab8a723676d1
 
 ### 2026-12-22 10:04 CST — chats (chat: freebuff/10f97147e744d71437bfa469)
 
