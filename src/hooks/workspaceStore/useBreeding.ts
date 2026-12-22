@@ -34,6 +34,7 @@ import {
   type LitterOffspringDraft,
 } from '../../domain/animalConflicts';
 import {
+  formatReadableDate,
   normalizeLitterWeightMilestones,
   normalizePalpationResult,
   normalizeServiceFeeDirection,
@@ -412,7 +413,7 @@ export async function updateBreedingOutcomeAction(
       }
       if (shiftedTaskCount > 0) {
         extraNotes.push(
-          `shifted ${shiftedTaskCount} post-birth task${shiftedTaskCount === 1 ? '' : 's'} to ${patch.actualBirthDateIso}`
+          `shifted ${shiftedTaskCount} post-birth task${shiftedTaskCount === 1 ? '' : 's'} to ${formatReadableDate(patch.actualBirthDateIso)}`
         );
       }
       const kitWord = sp.offspringLabel.toLowerCase();

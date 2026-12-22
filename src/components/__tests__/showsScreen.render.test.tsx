@@ -757,6 +757,55 @@ describe('ShowsScreen deleting a show', () => {
     expect(onDeleteShow).toHaveBeenCalledWith('show-delete-empty');
     expect(screen.queryByRole('alert')).toBeNull();
   });
+
+  it('moves focus to Add Show after a show is removed', () => {
+    const storedShow = showFixture({ id: 'show-delete-focus', name: 'County Fair Empty' });
+    const { onDeleteShow } = renderShows({ shows: [storedShow] });
+
+    const removeButton = screen.getByRole('button', { name: 'Remove County Fair Empty' });
+    removeButton.focus();
+    fireEvent.click(removeButton);
+
+    expect(onDeleteShow).toHaveBeenCalledWith('show-delete-focus');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add Show' }));
+  });
+});
+
+describe('ShowsScreen document preview over the show editor', () => {
+  it('paints the entry form preview above the show editor and closes only the preview on Escape', async () => {
+    const animal = animalFixture('animal-preview-layer', 'Rosie');
+    renderShows({ animals: [animal] });
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const editor = screen.getByRole('dialog', { name: 'Add Show & Results' });
+    fireEvent.change(within(editor).getByLabelText('Show Name *'), {
+      target: { value: 'Layer Classic' },
+    });
+    fireEvent.change(within(editor).getByLabelText('Location / Fairgrounds *'), {
+      target: { value: 'Springfield, IL' },
+    });
+    tickAnimalCheckbox('Rosie');
+    fireEvent.click(within(editor).getByRole('button', { name: 'Entry Form' }));
+    const preview = await screen.findByRole('dialog', { name: /Show Entry Form — Layer Classic/ });
+
+    expect(editor.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(preview.closest('[inert]')).toBeNull();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /Show Entry Form/ })).toBeNull());
+    expect(screen.getByRole('dialog', { name: 'Add Show & Results' })).toBeTruthy();
+  });
+});
+
+describe('ShowsScreen preview field widths', () => {
+  it('keeps the Secretary Email and Fee / Animal placeholders inside their fields', async () => {
+    renderShows({ shows: baseData.shows });
+    fireEvent.click(screen.getAllByRole('button', { name: /Entry Form/ })[0]);
+
+    const secretary = (await screen.findByLabelText('Secretary Email')) as HTMLInputElement;
+    const fee = screen.getByLabelText('Fee / Animal ($)') as HTMLInputElement;
+    expect(secretary.className).toContain('w-44');
+    expect(fee.className).toContain('w-24');
+  });
 });
 
 describe('ShowsScreen future show dates', () => {

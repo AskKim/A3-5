@@ -14,7 +14,7 @@
  * the withdrawal guard on the show date, the entry-form/remark-card preview and the E-Leg vault. The
  * screen takes records and store callbacks as props and owns nothing outside this component.
  */
-import React, { useCallback, useId, useMemo, useState } from 'react';
+import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
@@ -112,6 +112,7 @@ export function ShowsScreen({
       ),
     [animals, shows, careLogs]
   );
+  const addShowButtonRef = useRef<HTMLButtonElement>(null);
   const [showEditorOpen, setShowEditorOpen] = useState(false);
   const [editingShowId, setEditingShowId] = useState<string | null>(null);
   const showSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
@@ -153,6 +154,14 @@ export function ShowsScreen({
     remarkLayout: RemarkCardLayoutMode;
     includeFurWool: boolean;
   } | null>(null);
+
+  const handleDeleteShow = useCallback(
+    (showId: string) => {
+      onDeleteShow(showId);
+      addShowButtonRef.current?.focus();
+    },
+    [onDeleteShow]
+  );
 
   const closeShowEditor = useCallback(() => {
     setPendingShowWithdrawalWarning(null);
@@ -524,165 +533,20 @@ export function ShowsScreen({
           showEditorOpen={showEditorOpen}
           onAddShow={openNewShowEditor}
           reorderControls={null}
+          addButtonRef={addShowButtonRef}
         />
 
         <SpeciesShowsList
           shows={shows}
           onEditShow={openEditShowEditor}
           onOpenShowDocumentPreview={openShowDocumentPreview}
-          onDeleteShow={onDeleteShow}
+          onDeleteShow={handleDeleteShow}
           herdById={herdById}
           careLogs={careLogs}
           onOpenELegLightbox={setELegLightbox}
           onOpenAnimal={onOpenAnimal}
         />
       </section>
-
-      {/* Show Entry Form & Remark Cards Print / Email Preview */}
-      {showDocPreview && renderedShowDocument && (
-        <PrintPreviewModal
-          title={renderedShowDocument.title}
-          filename={renderedShowDocument.filename}
-          htmlContent={renderedShowDocument.html}
-          mailtoUrl={renderedShowDocument.mailtoUrl}
-          plainTextSummary={renderedShowDocument.plainTextSummary}
-          onClose={() => setShowDocPreview(null)}
-          extraToolbarContent={
-            <div className="w-full flex flex-wrap items-end gap-2 pt-2 border-t border-[var(--workspace-border)] text-xs">
-              <label className="flex flex-col gap-0.5">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
-                  Document
-                </span>
-                <select
-                  value={showDocPreview.kind}
-                  onChange={(e) =>
-                    setShowDocPreview((prev) =>
-                      prev
-                        ? {
-                            ...prev,
-                            kind: e.target.value === 'remark_cards' ? 'remark_cards' : 'entry_form',
-                          }
-                        : prev
-                    )
-                  }
-                  className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
-                >
-                  <option value="entry_form">Show Entry Form</option>
-                  <option value="remark_cards">Show Remark Cards</option>
-                </select>
-              </label>
-
-              <label className="flex flex-col gap-0.5">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
-                  Division
-                </span>
-                <select
-                  value={showDocPreview.division}
-                  onChange={(e) =>
-                    setShowDocPreview((prev) =>
-                      prev
-                        ? { ...prev, division: e.target.value === 'Youth' ? 'Youth' : 'Open' }
-                        : prev
-                    )
-                  }
-                  className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
-                >
-                  <option value="Open">Open</option>
-                  <option value="Youth">Youth</option>
-                </select>
-              </label>
-
-              <label className="flex flex-col gap-0.5">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
-                  Exhibitor
-                </span>
-                <input
-                  type="text"
-                  value={showDocPreview.exhibitorName}
-                  onChange={(e) =>
-                    setShowDocPreview((prev) =>
-                      prev ? { ...prev, exhibitorName: e.target.value } : prev
-                    )
-                  }
-                  placeholder="Exhibitor Name"
-                  className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-36"
-                />
-              </label>
-
-              {showDocPreview.kind === 'entry_form' ? (
-                <>
-                  <label className="flex flex-col gap-0.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
-                      Secretary Email
-                    </span>
-                    <input
-                      type="email"
-                      value={showDocPreview.secretaryEmail}
-                      onChange={(e) =>
-                        setShowDocPreview((prev) =>
-                          prev ? { ...prev, secretaryEmail: e.target.value } : prev
-                        )
-                      }
-                      placeholder="secretary@club.org"
-                      className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-40"
-                    />
-                  </label>
-                  <label className="flex flex-col gap-0.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
-                      Fee / Animal ($)
-                    </span>
-                    <input
-                      type="text"
-                      value={showDocPreview.entryFeePerAnimal}
-                      onChange={(e) =>
-                        setShowDocPreview((prev) =>
-                          prev ? { ...prev, entryFeePerAnimal: e.target.value } : prev
-                        )
-                      }
-                      placeholder="e.g. 5.00"
-                      className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-20"
-                    />
-                  </label>
-                  {woolModuleVisible && (
-                    <label className="inline-flex items-center gap-1.5 min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={showDocPreview.includeFurWool}
-                        onChange={(e) =>
-                          setShowDocPreview((prev) =>
-                            prev ? { ...prev, includeFurWool: e.target.checked } : prev
-                          )
-                        }
-                      />
-                      <span>Enter Fur / Wool</span>
-                    </label>
-                  )}
-                </>
-              ) : (
-                <label className="flex flex-col gap-0.5">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
-                    Card Layout
-                  </span>
-                  <select
-                    value={showDocPreview.remarkLayout}
-                    onChange={(e) =>
-                      setShowDocPreview((prev) =>
-                        prev
-                          ? { ...prev, remarkLayout: e.target.value === '1up' ? '1up' : '4up' }
-                          : prev
-                      )
-                    }
-                    className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
-                  >
-                    <option value="4up">4-Up Letter Sheet</option>
-                    <option value="1up">1-Up (4x6 Index / Thermal)</option>
-                  </select>
-                </label>
-              )}
-          </div>
-          }
-        />
-      )}
 
       {/* Structured Show, Placements, Awards, Judge Notes & E-Leg Vault Editor Modal */}
       {showEditorOpen && (
@@ -786,6 +650,153 @@ export function ShowsScreen({
             />
           </form>
         </DialogShell>
+      )}
+
+      {/* Show Entry Form & Remark Cards Print / Email Preview — rendered after the editor so it
+          paints above the dialog when opened from the editor footer and takes Escape first. */}
+      {showDocPreview && renderedShowDocument && (
+        <PrintPreviewModal
+          title={renderedShowDocument.title}
+          filename={renderedShowDocument.filename}
+          htmlContent={renderedShowDocument.html}
+          mailtoUrl={renderedShowDocument.mailtoUrl}
+          plainTextSummary={renderedShowDocument.plainTextSummary}
+          onClose={() => setShowDocPreview(null)}
+          extraToolbarContent={
+            <div className="w-full flex flex-wrap items-end gap-2 pt-2 border-t border-[var(--workspace-border)] text-xs">
+              <label className="flex flex-col gap-0.5">
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+                  Document
+                </span>
+                <select
+                  value={showDocPreview.kind}
+                  onChange={(e) =>
+                    setShowDocPreview((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            kind: e.target.value === 'remark_cards' ? 'remark_cards' : 'entry_form',
+                          }
+                        : prev
+                    )
+                  }
+                  className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                >
+                  <option value="entry_form">Show Entry Form</option>
+                  <option value="remark_cards">Show Remark Cards</option>
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-0.5">
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+                  Division
+                </span>
+                <select
+                  value={showDocPreview.division}
+                  onChange={(e) =>
+                    setShowDocPreview((prev) =>
+                      prev
+                        ? { ...prev, division: e.target.value === 'Youth' ? 'Youth' : 'Open' }
+                        : prev
+                    )
+                  }
+                  className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                >
+                  <option value="Open">Open</option>
+                  <option value="Youth">Youth</option>
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-0.5">
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+                  Exhibitor
+                </span>
+                <input
+                  type="text"
+                  value={showDocPreview.exhibitorName}
+                  onChange={(e) =>
+                    setShowDocPreview((prev) =>
+                      prev ? { ...prev, exhibitorName: e.target.value } : prev
+                    )
+                  }
+                  placeholder="Exhibitor Name"
+                  className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-36"
+                />
+              </label>
+
+              {showDocPreview.kind === 'entry_form' ? (
+                <>
+                  <label className="flex flex-col gap-0.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+                      Secretary Email
+                    </span>
+                    <input
+                      type="email"
+                      value={showDocPreview.secretaryEmail}
+                      onChange={(e) =>
+                        setShowDocPreview((prev) =>
+                          prev ? { ...prev, secretaryEmail: e.target.value } : prev
+                        )
+                      }
+                      placeholder="secretary@club.org"
+                      className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-44"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-0.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+                      Fee / Animal ($)
+                    </span>
+                    <input
+                      type="text"
+                      value={showDocPreview.entryFeePerAnimal}
+                      onChange={(e) =>
+                        setShowDocPreview((prev) =>
+                          prev ? { ...prev, entryFeePerAnimal: e.target.value } : prev
+                        )
+                      }
+                      placeholder="e.g. 5.00"
+                      className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-24"
+                    />
+                  </label>
+                  {woolModuleVisible && (
+                    <label className="inline-flex items-center gap-1.5 min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={showDocPreview.includeFurWool}
+                        onChange={(e) =>
+                          setShowDocPreview((prev) =>
+                            prev ? { ...prev, includeFurWool: e.target.checked } : prev
+                          )
+                        }
+                      />
+                      <span>Enter Fur / Wool</span>
+                    </label>
+                  )}
+                </>
+              ) : (
+                <label className="flex flex-col gap-0.5">
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+                    Card Layout
+                  </span>
+                  <select
+                    value={showDocPreview.remarkLayout}
+                    onChange={(e) =>
+                      setShowDocPreview((prev) =>
+                        prev
+                          ? { ...prev, remarkLayout: e.target.value === '1up' ? '1up' : '4up' }
+                          : prev
+                      )
+                    }
+                    className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                  >
+                    <option value="4up">4-Up Letter Sheet</option>
+                    <option value="1up">1-Up (4x6 Index / Thermal)</option>
+                  </select>
+                </label>
+              )}
+          </div>
+          }
+        />
       )}
 
       {eLegLightbox && (

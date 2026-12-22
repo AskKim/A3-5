@@ -1030,7 +1030,7 @@ describe('updateBreedingOutcomeAction — optional fields, blanks and kit update
       .calls[0][0] as WorkspaceTask[];
     expect(shifted).toHaveLength(2);
     expect(deps.notify).toHaveBeenCalledWith(
-      expect.stringContaining('shifted 2 post-birth tasks to 2026-01-30')
+      expect.stringContaining('shifted 2 post-birth tasks to Jan 30, 2026')
     );
   });
 

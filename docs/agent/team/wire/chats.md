@@ -28,6 +28,24 @@ marker, newest first.
 - Ref: Land this docs commit through the Merge Train; branch freebuff/7359cb8b2eef49a268e19712.
 - Do not repeat: Owner note on the page: Settings headings and body type at 390 px 400% (98 CSS px) still wrap heavily though every control fits; bigger layout/type choice left open.
 - Chat: freebuff/7359cb8b2eef49a268e19712
+### 2026-12-22 04:28 CST — chats (chat: chat 1445eeea126bff9ce0bcb4d3)
+
+- Did: PROMPT-CLAIMS-CHECK-1 on fresh origin/main 3325dc8d1: settled the two unproven master-prompt claims without editing the prompt. C28 Landing Authority owner-policy date 2026-12-01 is supported by commit 45ae99f50 dated 2026-12-01 (body Owner policy 2026-12-01; imp-383 decidedOn 2026-12-01). C50 quota write cache purge is BREAK: no QuotaExceededError write handler purges non-essential caches before retry; src/storage/sqliteIdbPersistence.ts executeIdbWriteWithQuotaRecovery:149-177 and idbSetAtomic:210-246 purge only OPFS /tmp via onPurgeTemp, webSqliteAdapter.ts purgePrimaryQuotaCaches:174-176 calls purgeOpfsTmp only, capturedIdeasStore.ts withQuotaRetry:294-307 calls purgeOpfsTmp only; caches.delete is only in purgeStaleBrowserCaches (sqliteIdbPersistence.ts:274-307) and pwaUpdateManager.ts purgePrecacheCaches:606-614. Wrote docs/agent/state/PROMPT_CLAIMS_CHECK_2026-12-22.md, added findings pointer in MASTER_PROMPT_FRESH_EYES_2026-12-22.md, three index rows and this wire entry.
+- Ref: Docs only; prompt byte-identical to origin/main 3325dc8d1; no rule page, memory ceiling, deploy file, source or test changed; verify:gates run next.
+- Do not repeat: Owner approval of the one-sentence prompt correction for C50: replace (purge /tmp and non-essential caches before retry) with (purge /tmp before retry), or ask to add cache purge to the write path; C28 needs no edit.
+- Chat: chat 1445eeea126bff9ce0bcb4d3
+### 2026-12-22 04:41 CST — chats (chat: freebuff/c7756ad546cea700676114ca)
+
+- Did: WALK-BREEDING-1 keeper walk of the Breeding screen on fresh origin/main 8eb991b6 (local keeper build at base /) at 390x844 touch and 1280x900 with the Rabbit sample workspace: fixed BREEDING-FORM-RESET in 7462286da (after a saved pairing the sire, dam, date and status stayed filled and Log stayed enabled, so a second tap could log a duplicate; now cleared, red-first test) and BREEDING-OUTCOME-DATE-FORMAT in 0bf9567e6 (litter outcome save notice printed raw ISO 2026-12-22; now Dec 22, 2026, red-first test). Left BREEDING-LITTER-LIVE-COUNT as owner row decision-breeding-litter-live-count: Born 5, Stillborn 2 creates 3 kits but ledger/calendar show 5 live, and growth analytics reads liveCount as live-born. Findings page docs/agent/findings/WALK-BREEDING-1-2026-12-22.md with before/after shots, README rows, LIVE_DOCS and register row; outcome edit and delete, date validation, focus trap and calendar Bred/Due checked clean at both widths.
+- Ref: Commits 7462286da and 0bf9567e6 plus docs/register landing through the Merge Train; no prompt, rule page, ceiling or deploy file touched.
+- Do not repeat: Merge Train landing of the docs and owner register row; owner decision on what Born vs live means for saved litters.
+- Chat: freebuff/c7756ad546cea700676114ca
+### 2026-12-22 04:48 CST — chats (chat: freebuff/449be8bb537d1626d9a3e8cb (WALK-SHOWS-1))
+
+- Did: WALK-SHOWS-1 keeper walk of Shows at 390x844 and 1280x900 on current main; keeper build 8eb991b6 hides shows so the screen was walked on the audit build with the shows sandbox override. Fixed the entry form preview opening under the show editor and Escape closing the editor behind it (6b7baf40c, 84b5f5b59; merged 89a1ba4b9, 07a6cd27f), focus moving to Add Show after a show delete (97b3a2d2c; merged ee28c6ffc), and clipped Secretary Email / Fee placeholders at 390 (a91427627; merged 30aaa76e7). Findings page docs/agent/findings/WALK-SHOWS-1-2026-12-22.md, including what a keeper sees when Shows is hidden and the 22 screenshots.
+- Ref: Owner decisions on the findings page: Shows is hidden in the keeper build, a show stores no entry fee (preview-only field), Remove refuses a show holding only a show note, and the editor opens focused on Close.
+- Do not repeat: Nothing; the docs landing carries the findings page, screenshots, README rows and this entry.
+- Chat: freebuff/449be8bb537d1626d9a3e8cb (WALK-SHOWS-1)
 
 ### 2026-12-22 04:06 CST — chats (chat: freebuff/99b4f3a36b976d1fa3b357b4)
 
