@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 01:47 CST — chats (chat: freebuff/14e1b1f06aca34dff98696b0)
+
+- Did: WALK-ANIMAL-1 keeper walk of one animal page on published preview a42fcbef at 390x844 touch and 1280x900 with a 20-animal Rabbit herd: found RECORD-OPEN-SCROLL (opening a record from a scrolled Herd list or tapping a parent/offspring link kept the old scroll offset; at 390 the record line NZR-201, name and top actions landed above the viewport). Fixed in 0b57d4928 (HerdScreen scrolls to top when selectedAnimalId changes, plus a render test) and verified in a local keeper-build browser at 390 and 1280; findings page docs/agent/findings/WALK-ANIMAL-1-2026-12-22.md with before and after screenshots, indexed in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; no wording changed.
+- Ref: Land 0b57d4928 through the Merge Train; findings page, screenshots, index rows and this wire entry follow in a docs landing.
+- Do not repeat: Owner calls left alone: empty parent card says Edit Details while the record button says Edit; backup reminder banner pushes the name to y 424 on first open; page h1 is sr-only Herd and the animal name is h2.
+- Chat: freebuff/14e1b1f06aca34dff98696b0
+
 ### 2026-12-22 01:47 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
 
 - Did: HANDOFF-B-B7 final goal walk and closeout on fresh origin/main c735b5384: workflows 2 (Do Tasks opens /tasks/; log breeding schedules 6 dated chores with Place Nestbox Jan 19 three days before Expected Kindling Jan 22; complete survives reload; Done row reads Due Jan 19, 2027), 3 (Add Rabbit with Name + Ear Number saves in one press and Herd search finds it) and 4 (full backup of 294 animals with 1 embedded photo, CSV of 294 animal rows, saved confirmations in view, restore result in view) pass at 390 x 844 and 1280 x 900. Workflow 1 passes up to the disabled Connect Google Calendar button: Google Calendar mode is first, short client-ID notice shows, Google card precedes incoming and manual .ics; connect, fetch, review and confirm were not walked and are not claimed. Wrote docs/agent/state/V4-B7-GOAL-WALK-CLOSEOUT-2026-12-22.md with 30 v4-b7 screenshots. No source changed; keeper build (base /) precache 125 entries / 4622.81 KiB of 4643 KiB (no ceiling raised).
