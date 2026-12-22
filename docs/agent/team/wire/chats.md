@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: ref: Fix cdb94a8e9 plus findings page, screenshots, README rows and this wire entry land through the Merge Train; no prompt, rule page, ceiling or deploy file touched.
 - Do not repeat: do not repeat: Merge Train landing of cdb94a8e9 and the docs landing; no owner question raised.
 - Chat: chat bb7ae537b1f68489a18e8ee8
+### 2026-12-22 04:52 CST — chats (chat: freebuff/7359cb8b2eef49a268e19712)
+
+- Did: ZOOM-SETTINGS-1 zoom reflow check of Settings at 390 px and 1280 px at 200% and 400% on local keeper build of fresh origin/main 8eb991b61 with Rabbit sample workspace: 9 clipped controls at 390/200 (five contact hints, Google OAuth hint, Pinned Startup, Image Optimization Profile and Pairing order selects) and 21 at 390/400 (nine identity/contact fields, six selects, Google OAuth hint, four theme preset buttons, Storage Close device capability notice off-right 99>98), 0 at 1280/200 and 1280/400, 0 overlaps, no sideways page scroll. Fixed with zoom-only CSS: ce8aa3b28 (merged f6cef338f), 16790fe7b (merged 02606927b), b4ab5ef27 (merged 9d1f28702); after walk on rebuilt keeper entry assets/index-Cf-djZlu.js 0 clipped, 0 overlaps at all four settings. Findings page docs/agent/findings/ZOOM-SETTINGS-1-2026-12-22.md with 30 before screenshots and 9 after screenshots, indexed in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; no wording, prompt, rule page, ceiling, budget or deploy file changed.
+- Ref: Land this docs commit through the Merge Train; branch freebuff/7359cb8b2eef49a268e19712.
+- Do not repeat: Owner note on the page: Settings headings and body type at 390 px 400% (98 CSS px) still wrap heavily though every control fits; bigger layout/type choice left open.
+- Chat: freebuff/7359cb8b2eef49a268e19712
+### 2026-12-22 04:54 CST — chats (chat: chat: WALK-CALENDAR-1 (dd1896676ede))
+
+- Did: WALK-CALENDAR-1: walk of the Calendar screen on main ee1965293 at 390x844 touch and 1280x900 in the Rabbit sample workspace, keeper build record and audit-build walk with screenshots; fixed month navigation leaving the Selected date panel on a day no cell pressed (a97413e54, landed in a06b36e65); findings page docs/agent/findings/WALK-CALENDAR-1-2026-12-22.md and README rows added; long holiday wrap, short labels, count pills and empty-month wording left as owner calls.
+- Ref: Calendar stays hidden in the keeper build by owner decision and has no door (MODULE_KEEP_OFF); fix a97413e54 landed on main in merge a06b36e65; docs landing queued.
+- Do not repeat: Nothing to repeat; owner decisions on bringing Calendar back, phone short labels, long holiday labels, count pills and empty-month wording wait on Kim.
+- Chat: chat: WALK-CALENDAR-1 (dd1896676ede)
 
 ### 2026-12-22 04:28 CST — chats (chat: chat 1445eeea126bff9ce0bcb4d3)
 
@@ -41,6 +53,12 @@ marker, newest first.
 - Ref: Commits 7462286da and 0bf9567e6 plus docs/register landing through the Merge Train; no prompt, rule page, ceiling or deploy file touched.
 - Do not repeat: Merge Train landing of the docs and owner register row; owner decision on what Born vs live means for saved litters.
 - Chat: freebuff/c7756ad546cea700676114ca
+### 2026-12-22 04:48 CST — chats (chat: freebuff/449be8bb537d1626d9a3e8cb (WALK-SHOWS-1))
+
+- Did: WALK-SHOWS-1 keeper walk of Shows at 390x844 and 1280x900 on current main; keeper build 8eb991b6 hides shows so the screen was walked on the audit build with the shows sandbox override. Fixed the entry form preview opening under the show editor and Escape closing the editor behind it (6b7baf40c, 84b5f5b59; merged 89a1ba4b9, 07a6cd27f), focus moving to Add Show after a show delete (97b3a2d2c; merged ee28c6ffc), and clipped Secretary Email / Fee placeholders at 390 (a91427627; merged 30aaa76e7). Findings page docs/agent/findings/WALK-SHOWS-1-2026-12-22.md, including what a keeper sees when Shows is hidden and the 22 screenshots.
+- Ref: Owner decisions on the findings page: Shows is hidden in the keeper build, a show stores no entry fee (preview-only field), Remove refuses a show holding only a show note, and the editor opens focused on Close.
+- Do not repeat: Nothing; the docs landing carries the findings page, screenshots, README rows and this entry.
+- Chat: freebuff/449be8bb537d1626d9a3e8cb (WALK-SHOWS-1)
 
 ### 2026-12-22 04:06 CST — chats (chat: freebuff/99b4f3a36b976d1fa3b357b4)
 
