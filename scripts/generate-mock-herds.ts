@@ -2,13 +2,14 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Builds two invented rabbitry backups, one small and one large, for speed testing.
+ * PART 1 — FOR HUMANS: Builds three invented rabbitry backups, one small, one big-herd and one large, for speed testing.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Deterministic mock-herd generator (`scripts/generate-mock-herds.ts`).
  *
- * Writes two compact full-workspace JSON backups under `docs/fixtures/mock-herds/`:
+ * Writes three compact full-workspace JSON backups under `docs/fixtures/mock-herds/`:
  *   - `meadowbrook-rabbitry-small.json` (150 rabbits, Meadowbrook Rabbitry)
+ *   - `willow-bend-rabbitry-200.json` (200 rabbits, Willow Bend Rabbitry)
  *   - `stonebridge-rabbitry-large.json` (1,500 rabbits, Stonebridge Rabbitry)
  *
  * Every record is invented. No real keeper data, real addresses, emails, phone numbers or real
@@ -175,7 +176,7 @@ const NOTE_TEMPLATES = [
 ];
 
 interface HerdSpec {
-  key: 'small' | 'large';
+  key: 'small' | 'big-herd' | 'large';
   fileName: string;
   workspaceName: string;
   rabbitry: string;
@@ -191,6 +192,14 @@ export const MOCK_HERD_SPECS: readonly HerdSpec[] = [
     rabbitry: 'Meadowbrook Rabbitry',
     tagPrefix: 'MB',
     expectedAnimals: 150,
+  },
+  {
+    key: 'big-herd',
+    fileName: 'willow-bend-rabbitry-200.json',
+    workspaceName: 'Willow Bend Rabbitry',
+    rabbitry: 'Willow Bend Rabbitry',
+    tagPrefix: 'WB',
+    expectedAnimals: 200,
   },
   {
     key: 'large',
@@ -228,6 +237,18 @@ const HERD_CONFIGS: HerdConfig[] = [
   },
   {
     ...MOCK_HERD_SPECS[1],
+    seed: 0x57425231,
+    breedCount: 8,
+    generationCounts: [40, 45, 50, 45, 20],
+    activeBreedingCount: 12,
+    generalTaskCount: 20,
+    themeMode: 'light',
+    memoText:
+      'Barn notes: keep the grow-out pens dry, check water bottles daily, and confirm show entries two weeks before the deadline.',
+    photoCount: 5,
+  },
+  {
+    ...MOCK_HERD_SPECS[2],
     seed: 0x53425231,
     breedCount: 12,
     generationCounts: [150, 225, 300, 375, 450],
