@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 07:15 CST — chats (chat: freebuff/63f9c84fc721751031e4bfaa)
+
+- Did: BIG-HERD-1: added the 200-animal dev fixture willow-bend-rabbitry-200.json through the existing mock-herd generator and fixture test (no boot weight), walked Herd, animal, Tasks, Breeding ledger and Reports at 390x844 touch on the local keeper build, and fixed two blockers red-first: Tasks now renders 16 rows at a time instead of all 43/259/216 (All page 60,814 -> 26,017 px), and Herd search now matches animal notes (weaned 0 -> 109 rows in 3 ms, accessible label names notes). Wrote docs/agent/findings/BIG-HERD-1-2026-12-22.md with 9 screenshots, load/remove steps and owner notes.
+- Ref: Branch agent/big-herd-1; keeper build entry assets/index-D3Txn8uB.js; Reports hidden in keeper and measured on build:audit only; focused tests 33 and 106 pass, tsc/build/gates/preflight checks run before landing.
+- Do not repeat: Owner calls: Reports hidden for keepers, full-snapshot save about 124 ms on 200 vs 92 ms on 20, no Tasks search box, Herd search not matching owner/breeder names, 15-pass facet counts at 1,000+; merge sha to follow from the train.
+- Chat: freebuff/63f9c84fc721751031e4bfaa
+
 ### 2026-12-22 06:15 CST — chats (chat: freebuff/c5402ad07180b705a8e039d3)
 
 - Did: EMPTY-STATES-1: walked the empty list screens at 390x844 on the keeper build of current origin/main 16b971464 with a fresh empty workspace. Herd (Active and Archived), Tasks (Open/All and Done), Breeding (logger, ledger, calendar day) and Notes as the Memo Pad (Write and Formatted View) show 9 reachable empty states and all 9 pass. Cages, Shows and Reports are hidden modules in the keeper build; Litters, Photos and Weights are not standalone list screens (Breeding ledger or an animal record). No empty state failed so no code fix row ran. Findings page docs/agent/findings/EMPTY-STATES-1-2026-12-22.md, 16 screenshots, README rows and LIVE_DOCS line added.
