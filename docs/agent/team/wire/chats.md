@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 08:28 CST — chats (chat: freebuff/4724b5d2baadfb85470fd10b)
+
+- Did: MAINT-ONE-1: fixed two Cages and Pens defects on the audit build with the browser-local cages/cage-cards override at 390x844 touch and 1280x900: pressing Log Done again on Hutch R-06 added a second [Hutch R-06] Sanitize & clean pan task (open tasks 5 to 6 to 7; Tasks row twice) and the notice read only Task saved. Rule: one open maintenance task per pen. Fix 396796f8f plus trim d69540c3d landed in merge 7d5300eee; Log Done now says Task [Hutch R-06] Sanitize & clean pan saved. Next due 2026-12-29. and open tasks stay 6 with one Tasks row; red-first component test; 24 before/after screenshots; findings page docs/agent/findings/MAINT-ONE-1-2026-12-22.md with README rows and LIVE_DOCS line.
+- Ref: A3-5 merge 7d5300eee (fix commits 396796f8f and d69540c3d), findings docs/agent/findings/MAINT-ONE-1-2026-12-22.md
+- Do not repeat: Nothing blocking; WALK-FEED-1 owner notes 3 and 4 are closed. No chunk-budget ceiling, prompts file or AskKim/Pedigree change.
+- Chat: freebuff/4724b5d2baadfb85470fd10b
+
 ### 2026-12-22 07:34 CST — chats (chat: chat 09112475612d3f0024b9ea8a)
 
 - Did: KEYBOARD-1: keyboard-only keeper walk of 9 main screens (Home, Herd list, one animal page, Tasks, Breeding, Notes/Memo Pad, Bench, Settings, Import hub) at 390x844 and 1440x900 on a local loopback keeper build. All 18 screen runs pass: every tabbable control reached in reading order, 0 invisible stops, 0 missing rings, 0 clipped rings, 0 hidden tabbable, 0 pointer-only; Enter/Space on buttons/links/toggles, dialogs trap Tab + Escape + focus return, closed Breeding details skips Tab. Fixed 7 blockers with red-first tests: Bench Quick Add modal focus/trap/Escape/restore; Settings Erase confirm focus/Escape/restore; Memo Clear Pad confirm focus/Escape/restore + footer line-clamp clip; Breeding row Delete focus return; lazy Shortcuts help dialog focus/trap/Escape; Import species listbox ring clip (p-1.5 + inside ring); ring clipping in Bench queue/Herd region/Breeding rows/bottom nav. Findings page docs/agent/findings/KEYBOARD-1-2026-12-22.md with 28 screenshots, README rows and LIVE_DOCS line. Owner calls: phone Shortcuts help button hidden at 390 (only ? opens it), inside vs outside focus ring placement, Bench queue card inner padding.
