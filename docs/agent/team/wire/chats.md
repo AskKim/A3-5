@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 05:36 CST — chats (chat: freebuff/87f09d69483517e328443b82)
+
+- Did: FIRST-RUN-WALK-1 landing note: fix 10257b55c landed on main in merge 4137ccfd2 (queue-1797938010000-10257b55c); the findings page, screenshots, README rows and wire entry land next in a docs landing.
+- Ref: Docs landing queued through the Merge Train.
+- Do not repeat: Nothing blocks; owner calls stay on the findings page.
+- Chat: freebuff/87f09d69483517e328443b82
+
+### 2026-12-22 05:19 CST — chats (chat: freebuff/87f09d69483517e328443b82)
+
+- Did: FIRST-RUN-WALK-1 keeper walk of first run on fresh origin/main 437348fce (local keeper build base /, entry assets/index-o4dFj3n3.js) at 390x844 touch and 1280x900: wizard name, Rabbit, sample herd landed on Home, close-tab-reopen remembered the keeper at both sizes, 390 install prompt read as Menu → Install app with the honest tap note that the browser can still clear storage. Fixed FIRST-RUN-FOCUS-RING (welcome title focused on first paint drew the global sage outline box) in 10257b55c, red-first test in gettingStarted.render.test.tsx; after rebuild entry assets/index-gqp9TaMQ.js verified at 390 and 1280. Findings page docs/agent/findings/FIRST-RUN-WALK-1-2026-12-22.md with 18 screenshots, README rows and LIVE_DOCS entry; no wording, prompt, rule page, ceiling, budget or deploy file changed.
+- Ref: Fix 10257b55c landed through the Merge Train; findings page, screenshots, README rows and this wire entry follow in a docs landing.
+- Do not repeat: Owner calls on the page: desktop Device Setup Check card shows internal owner-row wording in first run (expand or collapse?), clipped Name placeholder at 390, install prompt honest wording confirmed; nothing blocks.
+- Chat: freebuff/87f09d69483517e328443b82
+
 ### 2026-12-22 05:13 CST — chats (chat: IMPORT-WALK-1-2026-12-22)
 
 - Did: Did: IMPORT-WALK-1 on origin/main b70cf3da0 keeper build: messy-herd.csv (duplicate row, blank name, bad date, unknown breed Unicorn, two extra columns) through 2A refusal and 2B import at 390x844 and 1280x900; preview warnings, merge receipt (4 animals, 2 weights) and Herd (4 rows) checked; keeper-notes.pdf refused with a plain sentence and herd stayed at 4; fixed false duplicate-tag warning, added folded repeat-row receipt line, and made blank-row and bad-date warning copy plain with red-first tests. Wrote docs/agent/findings/IMPORT-WALK-1-2026-12-22.md with screenshots and inputs; raised no budget.
