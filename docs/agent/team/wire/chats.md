@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 00:37 CST — chats (chat: chat 1c8aee87e19a8d633edf22b1)
+
+- Did: OWNER-ROW-CLOSE-1: closed settings-owner-created-repos (hard) by deleting it from the open-only register after confirming .gitmodules names AskKim/offline-pwa-engine and the submodule/plan record 84b4146 and 5d569e1 with all six C rows DONE.
+- Ref: Rewrote docs/agent/rules/ENGINE_REPO_SETUP.md to name both existing repositories and explain how to change them instead of creating them; updated both README rows and regenerated KNOWNLEDGE_BASE.md; register now 54 open rows (10 hard, 44 soft).
+- Do not repeat: Nothing waits on the owner; no ceiling, budget, prompt or deploy file changed.
+- Chat: chat 1c8aee87e19a8d633edf22b1
+
 ### 2026-12-22 00:30 CST — chats (chat: chat 1c8aee87e19a8d633edf22b1)
 
 - Did: RE-VIEW-1 browser pass on the six WALK-HOME-HIDER-1 fixes: published preview a42fcbef checked at 390x844 touch and 1280x900; five fixes verified in browser, finding 2 still showed breeding-linked Week Ahead tasks.
