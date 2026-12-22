@@ -1287,5 +1287,22 @@ describe('AnimalProfileView — the doe breeding door', () => {
     });
     expect(screen.getByText(/Kindled/)).toBeTruthy();
     expect(screen.getByText(/Kindling: Apr 2, 2026/)).toBeTruthy();
+    expect(screen.getByText(/4 live \/ 0 stillborn \/ 0 weaned/)).toBeTruthy();
+  });
+
+  it('shows the saved live and stillborn counts on her record', () => {
+    renderView({
+      breedings: [
+        {
+          ...breedingRecord,
+          status: 'Born',
+          actualBirthDateIso: '2026-04-02',
+          liveCount: 5,
+          stillbornCount: 2,
+        } as BreedingRecord,
+      ],
+      onStartBreedingForAnimal: vi.fn(),
+    });
+    expect(screen.getByText(/5 live \/ 2 stillborn \/ 0 weaned/)).toBeTruthy();
   });
 });

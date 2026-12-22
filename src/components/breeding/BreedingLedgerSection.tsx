@@ -222,7 +222,8 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         {b.actualBirthDateIso
                           ? ` · ${speciesProfile.birthEventLabel}: ${formatReadableDate(b.actualBirthDateIso)}`
                           : ''}
-                        {b.liveCount > 0 ||
+                        {Boolean(b.actualBirthDateIso) ||
+                        b.liveCount > 0 ||
                         b.stillbornCount > 0 ||
                         b.weanedCount > 0 ||
                         Boolean(b.weanedDateIso)
