@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 22:46 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
+
+- Did: Did: MERGE-ONE-1 on fresh origin/main 44b967569 merged forward to ceb852273: fixed the import review merge button to say Merge 1 Animal Into This App for one staged animal and keep today's wording for any other count (Merge 2 Animals Into This App shown); the own-roster review sentence that names the button matches. Only the counted word changed in ImportCommitSection.tsx and ImportMappingSection.tsx; checked all button builders (one shared component) and updated four render test files. Focused 4 files/56 tests, npm run lint, npm run verify:gates and npm run verify:bundle-budget pass both directions with no ceiling raised: keeper build base / 107 chunks / 627 edges / 127 entries / 4642 KiB of 4643 KiB precache (1 KiB under, boot 23 chunks / 1200 KiB), dev preview base /A3-5/ 134 entries / 4955 KiB (boot 23 chunks / 1203 KiB). Browser checks at 390 x 844 touch on: one animal button 316 x 44 px, text 159 px one line (was 165), page 390/390 no sideways scroll; two animals 316 x 44 px, text 167 px one line, page 390/390. State page docs/agent/state/MERGE-ONE-1-2026-12-22.md and index rows; Bea asked for a read of Merge 1 Animal Into This App, read open.
+- Ref: Ref: A3-5 code commit 52f3957f0 plus docs commit; branch pushed to the Merge Train; plan plans/workorder-merge-one-1.yaml and chat claim.
+- Do not repeat: Do not repeat: Ask Bea to read Merge 1 Animal Into This App (read open on the state page); delete this chat claim and move plans/workorder-merge-one-1.yaml to plans/completed/ once landed.
+- Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
+
 ### 2026-12-21 22:16 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
 
 - Did: WALK-BEHAVIOUR-1 on fresh origin/main 992d2160e: B1 BreedPicker Enter with list open calls preventDefault and picks a highlighted, exact or single match, so Add Rabbit stays open at 390 x 844 with Breed New Zealand set, list closed, no toast and Active count unchanged at 12; B2 Pedigree Choose a rabbit already groups Active Herd (12) then Archived / Pedigree Ancestors (282) on fresh main from fb1e42726 (native select still 294 rows, scrolls long, not rebuilt); B3 tapping Herd in nav clears selected animal so after Import/Export at 390 x 844 the herd list shows instead of reopening the record, and Back still returns to the list. Focused 5 files/86 tests, lint, verify:gates and verify:bundle-budget pass; state page docs/agent/state/WALK-BEHAVIOUR-2026-12-22.md and index rows; no new keeper sentence, Bea read not needed.
