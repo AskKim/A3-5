@@ -10,7 +10,7 @@ A coding agent gets one work order in one chat. It claims its plan file before i
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- Kim owns: licence, budget, tag, live deploy, and the decisions the record names as hers — the owner register (`AskKim/A3-5` `src/domain/humanAttentionRegister.ts`) and `AskKim/A3-5` `docs/agent/team/DECISIONS.md`. Bea has final authority on taste-call disagreements after the three-step order (`AskKim/A3-5` `docs/agent/team/README.md` §How a taste call ends); a fix is not an owner row.
+- Kim owns: licence, budget, tag, live deploy, and the decisions the record names as hers — the owner register (`AskKim/A3-5` `src/domain/humanAttentionRegister.ts`) and `AskKim/A3-5` `docs/decisions/decisions.json`. Bea has final authority on taste-call disagreements after the three-step order (`AskKim/A3-5` `docs/agent/team/README.md` §How a taste call ends); a fix is not an owner row.
 
 - The assistants, Bea and Bo, run the work-order loop; the plan queue is `AskKim/A3-5` `docs/agent/state/REMAINING_WORK.md`, the owner queue is `AskKim/A3-5` `src/domain/humanAttentionRegister.ts`, and landings follow the Merge Train order in `AskKim/A3-5` `docs/agent/rules/LANDING.md`.
 

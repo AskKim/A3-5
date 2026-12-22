@@ -17,8 +17,8 @@ The jogger page `docs/agent/MEMORY_JOGGER.md` is deleted from A3-5. It lives in 
 | --- | --- | --- |
 | Files that name the jogger | 44 | 35 |
 | Lines that name the jogger | 228 | 182 |
-| Files that name `docs/agent/MEMORY_JOGGER.md` | 34 | 21 |
-| Lines that name `docs/agent/MEMORY_JOGGER.md` | 123 | 99 |
+| Files that name `docs/agent/MEMORY_JOGGER.md` (moved to `AskKim/buffy`) | 34 | 21 |
+| Lines that name `docs/agent/MEMORY_JOGGER.md` (moved to `AskKim/buffy`) | 123 | 99 |
 
 The after counts include this findings page, its README rows, its `LIVE_DOCS.txt` line and the new `chats` wire entry. The remaining files that name the jogger are history: dated findings pages, dated state pages, the wire, the ask files, the archived lessons page, the dated docs-move inventory, the historical decision ledger and team rulings, the pinned `LANDED.md` copy, and the old staging folder name `jogger-lines-2026-12-15` in the owner register. They are not work-chat read lists and were not rewritten.
 
@@ -85,7 +85,7 @@ The after counts include this findings page, its README rows, its `LIVE_DOCS.txt
 - `docs/agent/LIVE_DOCS.txt`
 - `docs/agent/README.md`
 - `docs/agent/findings/AGENT_READING_MAP_FRESH_EYES_2026-12-21.md`
-- `docs/agent/findings/DECISIONS_FRESH_EYES_2026-12-22.md`
+- `docs/agent/findings/DECISIONS_FRESH_EYES_2026-12-22.md` (removed from A3-5 on 2026-12-22)
 - `docs/agent/findings/JOGGER-MOVE-1-2026-12-22.md`
 - `docs/agent/findings/MEMORY_JOGGER_FRESH_EYES_2026-12-21.md`
 - `docs/agent/findings/MEMORY_MAP_FRESH_EYES_2026-12-21.md`
@@ -96,7 +96,7 @@ The after counts include this findings page, its README rows, its `LIVE_DOCS.txt
 - `docs/agent/state/DOC-REACHABILITY-2026-12-20.md`
 - `docs/agent/state/POLL-LIST-GATE-GAP-2026-12-20.md`
 - `docs/agent/state/repeat-questions-2026-12-16.md`
-- `docs/agent/team/DECISIONS.md`
+- `docs/agent/team/DECISIONS.md` (removed from A3-5 on 2026-12-22)
 - `docs/agent/team/ask/INDEX.md`
 - `docs/agent/team/ask/bea.md`
 - `docs/agent/team/ask/bo.md`
