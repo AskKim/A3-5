@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 06:21 CST — chats (chat: TAP-TARGETS-1)
+
+- Did: Did: Measured every interactive control on the nine keeper phone screens at 390 x 844 touch on fresh origin/main cd01cf687 (local keeper build base /, entry assets/index-CvJ7EjPi.js, Rabbit sample workspace): Home 29 controls, Herd list 41, one animal page 23, Tasks 38 (Add and Edit forms 45 each), Breeding 32, Notes/Memo Pad 39 in both scopes, Bench 53, Settings 30 closed and 98 with all six sections open, plus 20 extra open dialogs and forms; all measured at least 44 x 44 CSS px, so 0 controls under 44 before and 0 after, no sidebar scroll, 0 console errors. Wrote docs/agent/findings/TAP-TARGETS-1-2026-12-22.md with the per-screen counts table, the empty under-44 table, method and 9 screenshots; added README rows and a LIVE_DOCS line. No CSS, source, test, prompt, budget, ceiling, deploy, AskKim/Pedigree or register file changed; no fix row was opened because none was under 44.
+- Ref: Ref: Docs landing through the Merge Train for the findings page, screenshots, README rows and LIVE_DOCS line; no code fix commit or merge SHA for a row because 0 controls measured under 44 x 44.
+- Do not repeat: Do not repeat: Nothing; owner FYI only on pointer-fine 390 px controls using the desktop sizes (44 px floor is touch-only at src/index.css @media (hover: none)), left unchanged.
+- Chat: TAP-TARGETS-1
+
 ### 2026-12-22 06:02 CST — chats (chat: SILENT-FAIL-1)
 
 - Did: Walked three keeper failure paths under a CDP full-storage cap at 390x844 and fixed one per landing: Tidy now reports a failed reminder save or delete instead of saying Tidy app data is in Tasks (commit 108f83c6f, merge 277a49a3c); Clear outdated and overdue tasks now reports a failed batch delete instead of Cleared N (commit da900e9ec, merge 2afdf9340); Settings now alerts Preferences were not saved instead of confirming success when updateSettings returns false (commit eb524833a, merge 99262390b). Added findings page docs/agent/findings/SILENT-FAIL-1-2026-12-22.md with README and LIVE_DOCS rows; dropped species export and backup-vault delete rows because the failure could not be made to happen on screen.
