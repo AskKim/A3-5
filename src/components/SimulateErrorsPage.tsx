@@ -121,7 +121,7 @@ const FAULT_TILES: readonly FaultTile[] = [
     happens:
       'The real CrashErrorBoundary catches a simulated boot panic and shows its recovery screen instead of a blank page.',
     recovery:
-      'The crash screen shows Reload App, Try Recovering Screen, Purge Caches & Safe Reset and Logs Only.',
+      'The crash screen shows Reload App, Try Recovering Screen, Clear Cache and Reset and Download Logs Only (.TXT).',
     actions: [],
   },
   {

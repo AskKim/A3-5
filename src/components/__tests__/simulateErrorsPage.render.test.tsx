@@ -226,7 +226,7 @@ describe('Simulate errors page', () => {
     expect(await screen.findByRole('heading', { name: /Something interrupted this screen/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Reload App/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Try Recovering Screen/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Purge Caches/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Clear Cache and Reset/i })).toBeTruthy();
     expect(crashMessages.some((message) => /SIMULATED/.test(message))).toBe(true);
     expect(screen.getAllByText(/SIMULATED/i).length).toBeGreaterThan(0);
   });

@@ -41,8 +41,8 @@ loader resolves the four app hooks (`onDiagnosticEvent`, `onServerDateHeader`, `
 ### Checks
 
 - `npm run build` PASS
-- `npm run verify:bundle-budget` PASS both directions: keeper boot 23 chunks / 1,199 KiB against
-  1,213 KiB; dev preview boot 23 chunks / 1,202 KiB against 1,217 KiB (1213 + 4 KiB allowance).
+- `npm run verify:bundle-budget` PASS both directions: keeper boot 23 chunks / 1,200 KiB against
+  1,213 KiB; dev preview boot 23 chunks / 1,203 KiB against 1,217 KiB (1213 + 4 KiB allowance).
   Keeper build: 107 chunks, 627 static edges, 127 precache entries / 4,641 KiB. Dev preview build:
   115 chunks, 673 static edges, 134 precache entries / 4,956 KiB.
 - `npm run verify:chunks` PASS

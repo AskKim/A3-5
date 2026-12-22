@@ -122,20 +122,20 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 786 TypeScript/TSX/CSS files, 267,496 lines.
+- **Source files:** 786 TypeScript/TSX/CSS files, 267,495 lines.
 - **Tests:** 892 test files, 267,265 lines, run by Vitest.
 - **Module split:** 786 non-test modules — 98 reusable framework modules (engine, features, reusable utils) and 688 content-specific modules.
 - **npm scripts:** 124 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 317 | 112,114 |
-| `src/domain/` | 183 | 77,429 |
+| `src/components/` | 317 | 112,123 |
+| `src/domain/` | 183 | 77,412 |
 | `src/storage/` | 48 | 22,938 |
 | `src/hooks/` | 73 | 19,326 |
 | `src/engine/` | 57 | 14,695 |
 | `src/app/` | 61 | 8,637 |
-| `src/utils/` | 16 | 3,899 |
+| `src/utils/` | 16 | 3,906 |
 | `src/features/` | 25 | 3,381 |
 | `src/App.tsx/` | 1 | 1,615 |
 | `src/index.css/` | 1 | 1,456 |
@@ -992,7 +992,7 @@ the cap and chunk count never moved. A screen that runs a Punnett simulation fet
 first use and nothing before the first paint. On 2026-12-22 B6 briefly raised the keeper ceiling to
 1218 KiB for the Google Calendar app binding; AR-9 rejected that raise ("a row does not raise a
 ceiling"), restored the 1213 KiB ceiling and took the binding out of boot with an on-demand hooks
-loader. Keeper boot now measures 23 chunks / 1,199 KiB, with 127 precache entries / 4,641 KiB
+loader. Keeper boot now measures 23 chunks / 1,200 KiB, with 127 precache entries / 4,641 KiB
 (unchanged ceiling 4,643 KiB).
 
 #### PWA and the service worker

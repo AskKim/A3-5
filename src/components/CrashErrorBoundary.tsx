@@ -47,6 +47,9 @@ const CN3 = 'items-center';
 const CL0 = 'border-(--workspace-border,#cfc0a8)';
 const CL1 = 'text-(--workspace-muted,#63584a)';
 const CB0 = `min-h-10 px-3.5 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 ${CN1}`;
+const SAGE = 'bg-(--workspace-sage,#2d5e3f) text-(--workspace-on-sage,#fff8f0)';
+const BTN42 = 'min-h-[42px] px-4 py-2 rounded-xl';
+const ICON35 = 'w-3.5 h-3.5';
 
 interface CrashErrorBoundaryProps {
   children: React.ReactNode;
@@ -131,28 +134,28 @@ export async function loadBestAvailableSnapshotForSupport(
     failure = adapterError;
   }
 
-  let omissionReason = 'the workspace storage adapter could not be opened';
+  let omissionReason = 'the app could not open its saved records';
   try {
     const rolling = await listRollingSnapshotBackups();
     if (rolling.length === 0) {
-      omissionReason = 'no rolling backup was found';
+      omissionReason = 'there is no Backup Copy to add';
     } else {
       const snapshot = await loadRollingSnapshotBackup(rolling[0].key);
       if (snapshot) {
         return { snapshot, omissionReason: null };
       }
-      omissionReason = 'the newest rolling backup could not be read';
+      omissionReason = 'the newest Backup Copy could not be read';
     }
   } catch (fallbackError) {
     // Recorded in omissionReason and failure for crash rescue UI.
-    omissionReason = 'the rolling backup fallback failed';
+    omissionReason = 'the Backup Copy could not be read';
     failure = fallbackError;
   }
 
   getDiagnosticsPort().logDiagnosticEvent({
     level: 'error',
     category: 'storage',
-    message: 'Support snapshot unavailable',
+    message: 'No Backup Copy for the report',
     error: failure,
     details: omissionReason,
   });
@@ -212,13 +215,13 @@ export class CrashErrorBoundary extends React.Component<
       );
       this.setState({
         busy: false,
-        feedback: `Downloaded ${filename} (${entryCount} log entries + current app state).`,
+        feedback: `Saved ${filename} (${entryCount} log entries and app details).`,
       });
     } catch (err) {
       // Surfaced to user via CrashErrorBoundary state.
       this.setState({
         busy: false,
-        feedback: err instanceof Error ? err.message : 'Export failed.',
+        feedback: err instanceof Error ? err.message : 'Could not save the log.',
       });
     }
   };
@@ -256,49 +259,38 @@ export class CrashErrorBoundary extends React.Component<
         snapshotOmissionReason: supportSnapshot.omissionReason,
       };
 
-      if (sendViaShare) {
-        const mode = await shareBinaryFileOrDownload({
-          filename: built.filename,
-          bytes: built.bytes,
-          mimeType: 'application/zip',
-          title: 'Bug Report',
-          text: `${
-            built.includedData ? 'Bug report logs & data bundle' : 'Bug report logs'
-          }${recipient ? ` for ${recipient}` : ''}`,
-        });
-        this.setState({
-          busy: false,
-          lastBuiltMailMeta,
-          feedback:
-            mode === 'cancelled'
-              ? SHARE_CANCELLED_MESSAGE
-              : mode === 'shared'
+      const mode = await shareBinaryFileOrDownload({
+        filename: built.filename,
+        bytes: built.bytes,
+        mimeType: 'application/zip',
+        title: 'Bug Report',
+        ...(sendViaShare
+          ? {
+              text: `${
+                built.includedData ? 'Bug report logs and herd data' : 'Bug report logs'
+              }${recipient ? ` for ${recipient}` : ''}`,
+            }
+          : {}),
+      });
+      this.setState({
+        busy: false,
+        lastBuiltMailMeta,
+        feedback:
+          mode === 'cancelled'
+            ? SHARE_CANCELLED_MESSAGE
+            : sendViaShare
+              ? mode === 'shared'
                 ? `Opened share sheet with ${built.filename}.${recipient ? ` You can send the bug report directly to ${recipient}.` : ''}`
-                : `Saved ${built.filename}. Tap "Open Email Draft" below and attach the downloaded .ZIP${recipient ? ` to send to ${recipient}` : ''}.`,
-        });
-      } else {
-        const mode = await shareBinaryFileOrDownload({
-          filename: built.filename,
-          bytes: built.bytes,
-          mimeType: 'application/zip',
-          title: 'Bug Report',
-        });
-        this.setState({
-          busy: false,
-          lastBuiltMailMeta,
-          feedback:
-            mode === 'cancelled'
-              ? SHARE_CANCELLED_MESSAGE
-              : `Exported ${built.filename} (${built.logCount} logs${
+                : `Saved ${built.filename}. Tap "Open Email Draft" below and attach the downloaded .ZIP${recipient ? ` to send to ${recipient}` : ''}.`
+              : `Saved ${built.filename} (${built.logCount} log entries${
                   built.includedData ? `, ${built.animalCount} animals` : ''
                 }).`,
-        });
-      }
+      });
     } catch (err) {
       // Surfaced to user via CrashErrorBoundary state.
       this.setState({
         busy: false,
-        feedback: err instanceof Error ? err.message : 'Bundle export failed.',
+        feedback: err instanceof Error ? err.message : 'Could not make the report file.',
       });
     }
   };
@@ -344,7 +336,7 @@ export class CrashErrorBoundary extends React.Component<
             </div>
             {memoryFault && (
               <p className={`text-[11px] ${CL1}`}>
-                Memory pressure detected — photos stay off.              </p>
+                Low memory. Photos stay off. Close other tabs.              </p>
             )}
             <button
               type="button"
@@ -353,7 +345,7 @@ export class CrashErrorBoundary extends React.Component<
               onClick={() => this.setState((s) => ({ showDetails: !s.showDetails }))}
               className={`min-h-11 sm:min-h-7 py-1 underline text-[11px] ${CL1} inline-flex ${CN3}`}
             >
-              {showDetails ? 'Hide technical details' : 'Show stack trace & component details'}
+              {showDetails ? 'Hide technical details' : 'Show technical details'}
             </button>
             {showDetails && (
               <pre
@@ -379,7 +371,7 @@ export class CrashErrorBoundary extends React.Component<
                   feedback: null,
                 })
               }
-              className={`min-h-[42px] px-4 py-2 rounded-xl bg-(--workspace-sage,#2d5e3f) text-(--workspace-on-sage,#fff8f0) text-xs ${CN2} inline-flex ${CN3} gap-1.5`}
+              className={`${BTN42} ${SAGE} text-xs ${CN2} inline-flex ${CN3} gap-1.5`}
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               Try Recovering Screen
@@ -390,7 +382,7 @@ export class CrashErrorBoundary extends React.Component<
                 getDiagnosticsPort().markCleanSessionExit();
                 window.location.reload();
               }}
-              className={`min-h-[42px] px-4 py-2 rounded-xl border ${CL0} text-xs ${CN2} inline-flex ${CN3} gap-1.5`}
+              className={`${BTN42} border ${CL0} text-xs ${CN2} inline-flex ${CN3} gap-1.5`}
             >
               <RefreshCw className="w-4 h-4" aria-hidden="true" />
               Reload App
@@ -409,15 +401,15 @@ export class CrashErrorBoundary extends React.Component<
               }}
               className={`min-h-[42px] px-3.5 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 ${CN1}`}
             >
-              Purge Caches &amp; Safe Reset
+              Clear Cache and Reset
             </button>
           </div>
 
           <div className={`border-t ${CL0} pt-4 space-y-3`}>
             <div className={`text-xs ${CN2}`}>
-              Crash Logs            </div>
+              Crash Report            </div>
             <p className="text-[11px] opacity-80">
-              Workspace data and photos are attached only if you tick below.
+              Records and photos are added only if you tick below.
             </p>
 
             <KeeperActionField />
@@ -476,9 +468,9 @@ export class CrashErrorBoundary extends React.Component<
                 type="button"
                 disabled={busy}
                 onClick={() => void this.handleExportOrSendBundle(true)}
-                className={`min-h-10 px-3.5 py-2 rounded-xl bg-(--workspace-sage,#2d5e3f) text-(--workspace-on-sage,#fff8f0) text-xs ${CN2} inline-flex ${CN3} gap-1.5 ${CN1}`}
+                className={`min-h-10 px-3.5 py-2 rounded-xl ${SAGE} text-xs ${CN2} inline-flex ${CN3} gap-1.5 ${CN1}`}
               >
-                <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <Share2 className={ICON35} aria-hidden="true" />
                 {includeData ? 'Send Bug Report + Data (.ZIP)' : 'Send Bug Report (.ZIP)'}
               </button>
 
@@ -488,8 +480,8 @@ export class CrashErrorBoundary extends React.Component<
                 onClick={() => void this.handleExportOrSendBundle(false)}
                 className={CB0}
               >
-                <Archive className="w-3.5 h-3.5" aria-hidden="true" />
-                Download .ZIP
+                <Archive className={ICON35} aria-hidden="true" />
+                Download Report (.ZIP)
               </button>
 
               <button
@@ -498,8 +490,8 @@ export class CrashErrorBoundary extends React.Component<
                 onClick={() => void this.handleDownloadLogsTxt()}
                 className={CB0}
               >
-                <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                Logs Only (.TXT)
+                <Download className={ICON35} aria-hidden="true" />
+                Download Logs Only (.TXT)
               </button>
             </div>
 
@@ -515,7 +507,7 @@ export class CrashErrorBoundary extends React.Component<
                     href={mailtoHref}
                     className={`inline-flex ${CN3} gap-1.5 ${CN2} underline text-(--workspace-sage,#2d5e3f)`}
                   >
-                    <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Mail className={ICON35} aria-hidden="true" />
                     {recipientEmail.trim()
                       ? `Open Email Draft to ${recipientEmail.trim()}`
                       : 'Open Email Draft'}
