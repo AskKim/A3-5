@@ -42,6 +42,12 @@ marker, newest first.
 - Ref: Ref: state page V4-SHAPE-40-BAD-PHOTO-2026-12-22.md; no app code, test, ceiling or plan change
 - Do not repeat: Do not repeat: next job: make the gallery upload refusal name what the file is instead of blaming HEIC/RAW and include BMP/HEIC/HEIF in the file-type sentence, with a check.
 - Chat: freebuff/3b34dea9c8675c47b9df1bbf
+### 2026-12-22 11:58 CST — chats (chat: freebuff/d1a4871332dc50691e74321d)
+
+- Did: Idle shape 33 look-only walk on fresh origin/main 441c3c9d keeper build assets/index-DeBcePwy.js at 390x844 touch and 1280x900: a 3-animal herd (Bramble DS-1, Clover DS-2, Delete Me DL-1); fast double tap (6-24 ms gap) on Add Animal Save Rabbit, Log Rabbit Breeding, weight Save Entry, import Merge 1 Animal Into This App on the same CSV and confirm Delete its details; no duplicate row appeared (QT-1 rows 1, 1 breeding row, 1 weight entry, 1 IM-1 row, 1 delete with Active 5 to 4 and Archived 0 to 1), second tap hit a disabled busy button or the next screen, no refusal words, 0 console errors; wrote docs/agent/state/SHAPE-33-DOUBLE-SAVE-2026-12-22.md with 12 screenshots and docs rows; no app code/test/ceiling change.
+- Ref: Land this docs-only state page through the Merge Train.
+- Do not repeat: nothing.
+- Chat: freebuff/d1a4871332dc50691e74321d
 
 ### 2026-12-22 11:26 CST — chats (chat: freebuff/559c656c4b8658d56bf68e22)
 
