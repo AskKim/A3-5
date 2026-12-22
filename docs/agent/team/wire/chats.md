@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 07:45 CST — chats (chat: freebuff-litter-1)
+
+- Did: LITTER-1 landed: fix 1 3502ff017, fix 2 11dccdf6d, findings/docs commit f1d574803 merged as 94e784ce2; main tip 58865b40d. Findings page docs/agent/findings/LITTER-1-2026-12-22.md with before/after shots at 390 x 844 touch and 1280 x 900, owner rows decision-breeding-second-open-pairing and decision-breeding-delete-litter-kits.
+- Ref: Nothing.
+- Do not repeat: Nothing.
+- Chat: freebuff-litter-1
+
 ### 2026-12-22 07:35 CST — chats (chat: freebuff-litter-1)
 
 - Did: LITTER-1 breeding and litter read-back walk at 390 x 844 touch and 1280 x 900 on the local keeper build: fixed the doe's Breeding card showing no litter counts (3502ff017) and the ledger hiding 0 live / 0 stillborn counts (11dccdf6d), both red-first; added owner rows decision-breeding-second-open-pairing and decision-breeding-delete-litter-kits; findings page docs/agent/findings/LITTER-1-2026-12-22.md with screenshots, README rows and LIVE_DOCS line.
