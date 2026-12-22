@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Nothing.
 - Do not repeat: Nothing.
 - Chat: freebuff-litter-1
+### 2026-12-22 07:50 CST — chats (chat: freebuff/b267aa74ed3026b7d00758fe)
+
+- Did: CYCLE-TIDY-1: tidied docs/agent/rules/READING_CYCLE.md. Removed the AskKim/buffy agent/START_AS_A_NEW_ASSISTANT.md entry from the on-demand list, and added one sentence in PART 2 next to the WARM_POINTERS pointer-sheet line: the memory jogger in AskKim/buffy calls this cycle, this page never lists the jogger, and WARM_POINTERS.md carries the same one-way shape. Added findings page docs/agent/findings/CYCLE-TIDY-1-2026-12-22.md with before/after counts, README rows and a LIVE_DOCS.txt line. No code change.
+- Ref: tsc, build, verify:gates, preflight:lint, gen-preflight --check and verify:landing-tree pass; land agent/cycle-tidy-1 through the Merge Train.
+- Do not repeat: Nothing blocking; AskKim/buffy is Kim's to edit.
+- Chat: freebuff/b267aa74ed3026b7d00758fe
 
 ### 2026-12-22 07:35 CST — chats (chat: freebuff-litter-1)
 
