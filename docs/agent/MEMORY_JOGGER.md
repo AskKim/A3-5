@@ -21,7 +21,7 @@ Read this first on every poll, then `AskKim/buffy` `agent/START_AS_A_NEW_ASSISTA
 - Nightly upkeep and weekly doc sweep report by GitHub issues; what to do: `docs/agent/rules/NIGHTLY_UPKEEP.md` and `docs/agent/rules/WEEKLY_DOC_SWEEP.md`.
 - Before changing code, read `docs/agent/rules/AGENT_READING_MAP.md`.
 - You can read everything, including the running front end, with your own browser: `docs/agent/rules/BROWSER_EVIDENCE.md`.
-- You can write anywhere that is not protected; the GitHub tools write `AskKim/staging` and `AskKim/buffy`. `AskKim/buffy` `agent/team/MISC_BRIDGE.md`
+- Assistants with their own GitHub tools can write anywhere that is not protected, including `AskKim/staging` and `AskKim/buffy`. A Freebuff work chat reaches only `AskKim/A3-5`: read `docs/agent/platforms/freebuff.md` §5 before you look for another repo. `AskKim/buffy` `agent/team/MISC_BRIDGE.md`
 - Every poll reads the wire index `docs/agent/team/wire/INDEX.md` and your own wire file `docs/agent/team/wire/<author>.md` from your marker down (never whole), the ask index `docs/agent/team/ask/INDEX.md`, and the newest `AskKim/buffy` `agent/team/RULINGS_*.md`.
 - The team's work-chat rules are in `AskKim/buffy` `agent/work-chat-guidance.md` (slots, the three-prompt cap) and `agent/task-list-guidance.md` (personal tasks).
 - The priority order (Kim, 2026-12-18): red servers and anything blocking the whole team; rescuing a teammate, including one gone quiet; your own task-list work; ordinary work orders. `AskKim/buffy` `agent/work-chat-guidance.md`
