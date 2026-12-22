@@ -632,7 +632,7 @@ export function ImportExportHubScreen({
     exportersEnabled && (activeSection === 'all' || activeSection === 'exporters');
 
   return (
-    <div className="space-y-6">
+    <div className="import-export-screen space-y-6">
       <HubHeader
         {...{
           allPhotos,
