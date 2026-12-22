@@ -2,13 +2,14 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Four rule files are loaded by this command — `GEMINI.md`,
+ * PART 1 — FOR HUMANS: Three rule files are loaded by this command —
  * `prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md` and
- * `docs/user-terms/HOUSEKEEPING.md` — while the runner loads `AGENTS.md` on its own, and every one
+ * `docs/user-terms/HOUSEKEEPING.md` — while the runner loads `AGENTS.md` on its own and a Gemini
+ * session opens `GEMINI.md` directly from the platform-file line in `AGENTS.md` §1, and every one
  * of them says to read the others before touching code. That instruction was prose, so a session could honour one file for hundreds of tool
  * calls while never opening the master prompt, and no gate could tell the difference: the repository
  * verifies what an agent produced, never whether it loaded the rules. This command is the missing
- * step zero. It loads all four, prints the output protocol they require, and leaves a receipt of
+ * step zero. It loads all three, prints the output protocol they require, and leaves a receipt of
  * their digests for `npm run verify:agent-config` to compare — so a session that skipped the load,
  * or one still quoting a version the files no longer hold, is caught instead of trusted.
  * PART 2 — FOR AI / DEVELOPERS:
@@ -16,7 +17,7 @@
  * `npm run rules:load` — load the binding rules and record that they were loaded.
  *
  * Modes:
- *   `--load`  read the four rule files, print each one's size and digest, print the required
+ *   `--load`  read the three rule files, print each one's size and digest, print the required
  *             output protocol, and write the session receipt outside the tree.
  *   `--check` (default) compare an existing receipt against the files on disk and fail when a
  *             digest is stale. No receipt is not a failure: a fresh checkout (CI) never ran a
@@ -47,7 +48,6 @@ const RECEIPT_PATH = rulesReceiptPath();
 
 /** The binding documents, in the order the master prompt names them. */
 export const RULES: readonly { path: string; role: string }[] = [
-  { path: 'GEMINI.md', role: 'platform rules — Gemini / AI Studio' },
   { path: 'prompts/master_system_prompt.md', role: 'canonical rules — binds every platform' },
   { path: 'docs/user-terms/USER_TERMS.md', role: 'owner terms — read before the first work order or landing' },
   { path: 'docs/user-terms/HOUSEKEEPING.md', role: 'cleanup rules — during the work and after it' },
@@ -71,7 +71,7 @@ const PROTOCOL: readonly string[] = [
  * that are actually enforced, with the files named, is the cheap path that removes the excuse.
  */
 const CORE: readonly string[] = [
-  '`AGENTS.md` wins; `GEMINI.md` and the protected `prompts/master_system_prompt.md` (never edit unasked) bind too.',
+  '`AGENTS.md` wins; the protected `prompts/master_system_prompt.md` (never edit unasked) binds too.',
   'React + Vite + TypeScript — never convert; `android-wrapper/` stays a WebView shell.',
   '`@engine` (no domain terms) → `@features` (no siblings) → `@domain` (no DOM) → `@app` composes.',
   'No `as any` / `@ts-ignore` / `@ts-expect-error`; fix the root type.',
