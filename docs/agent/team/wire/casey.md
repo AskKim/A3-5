@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 02:48 CST — casey
+
+- Did: Closed verify:merge-integrity on fresh main 15e180e2c: gate named merge 3ac09e861237 and 11 paths, not 12; all 11 are older duplicate HALF-WRITE-NOTICE-1 copies from d17d9ce43 superseded by main's newer commits when the merge kept main's tree; added one allowedDrops entry in scripts/merge-integrity.json for those 11 paths with superseding commit evidence; wrote docs/agent/findings/MERGE-INTEGRITY-2026-12-22.md and its three index rows.
+- Ref: verify:merge-integrity exits 0; check:doc-claims, verify:gates and tsc exit 0; only Markdown and the JSON changed; no Google Calendar path is in the gate finding.
+- Do not repeat: Nothing.
+
 ### 2026-12-22 02:27 CST — casey
 
 - Did: Fixed check:doc-claims on fresh main 8aa1dc428: first run showed 13 path findings while the packages/engine submodule was stale; syncing to pinned 3f6290a cleared 11, leaving 2 real findings. Fixed the checker absence cue to recognise "there is no" and added a docClaims test; corrected the V4 engine-shape survey 2.4 to name the moved Google Calendar transport in packages/engine/src/features/google-calendar/googleCalendarTransport.ts, the app binding src/app/pedigreeCalendarClient.ts and src/hooks/useSpeciesReset.ts; check:doc-claims passes with 1135 sources read. Wrote docs/agent/findings/DOC-CLAIMS-2026-12-22.md and its three index rows.
