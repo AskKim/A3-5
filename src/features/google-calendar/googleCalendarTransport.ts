@@ -434,6 +434,7 @@ export function createGoogleCalendarTransport(options: GoogleCalendarTransportOp
     try {
       options.assertOnline?.();
     } catch (error) {
+      // The offline refusal is returned to the caller as the callback result.
       return {
         handled: true,
         error: error instanceof Error ? error.message : String(error),
