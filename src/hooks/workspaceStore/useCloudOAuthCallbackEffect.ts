@@ -20,6 +20,7 @@ import {
   type NativeOAuthRedirectResult,
 } from '../../app/ports/oauthRedirect';
 import { cloudSyncProviderLabel } from './useCloudSyncActions';
+import { logDiagnosticEvent } from '../../storage/crashLogger';
 
 export interface CloudOAuthCallbackDeps {
   notify: (message: string) => void;
@@ -39,7 +40,8 @@ export function useCloudOAuthCallbackEffect(deps: CloudOAuthCallbackDeps): void 
           if (!res.handled) return;
           setCloudSyncState(getCloudSyncClientState());
           if (res.error) {
-            setErrorMessage(res.error);
+            logDiagnosticEvent({ level: 'warn', category: 'runtime', message: res.error });
+            setErrorMessage('Cloud sign-in did not finish. Try signing in again.');
           } else if (res.provider) {
             notify(`Connected ${cloudSyncProviderLabel(res.provider)} (memory-only OAuth token).`);
           }

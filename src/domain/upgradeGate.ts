@@ -148,7 +148,7 @@ export function evaluateUpgradeGate(params: {
       schemaDelta,
       targetAppVersion,
       targetSchemaVersion,
-      headline: 'App Updates Temporarily Paused',
+      headline: 'Updates are paused right now. Try again later.',
       detail:
         remoteStatus.advisoryMessage ||
         'Remote release status currently pauses app-shell upgrades. Your local workspace database continues working normally.',
@@ -169,7 +169,7 @@ export function evaluateUpgradeGate(params: {
         targetAppVersion,
         targetSchemaVersion,
         headline: targetRevoked
-          ? `Blocked Revoked Release (${targetAppVersion})`
+          ? 'This update was stopped for safety. Wait for the next update.'
           : `Installed Version Flagged (${currentAppVersion})`,
         detail:
           remoteStatus.advisoryMessage ||
@@ -218,7 +218,7 @@ export function evaluateUpgradeGate(params: {
       schemaDelta,
       targetAppVersion,
       targetSchemaVersion,
-      headline: `Verified Pre-Upgrade Backup Required (Schema +${schemaDelta})`,
+      headline: 'This update needs a backup first. Make a backup, then update the app.',
       detail: `Upgrading from schema v${currentSchemaVersion} to v${targetSchemaVersion} spans ${schemaDelta} schema versions. Create and SHA-256 verify a Pre-Upgrade Safety Backup before activating this update.`,
     };
   }

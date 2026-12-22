@@ -332,7 +332,7 @@ export class CrashErrorBoundary extends React.Component<
 
           <div className={`p-3.5 rounded-xl ${CN0} border ${CL0} space-y-2 text-xs`}>
             <div className={`font-mono ${CN2} text-(--workspace-danger,#b5382b) break-words`}>
-              {error ? `${error.name}: ${error.message}` : 'Unexpected application error'}
+              {error ? 'This screen stopped. Reload the page to continue.' : 'Unexpected application error'}
             </div>
             {memoryFault && (
               <p className={`text-[11px] ${CL1}`}>

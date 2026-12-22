@@ -152,7 +152,7 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
     const boundary = renderBoundary(<OneShotThrower />);
 
     expect(screen.getByText('Something interrupted this screen')).toBeTruthy();
-    expect(screen.getByText('Error: render blew up')).toBeTruthy();
+    expect(screen.getByText('This screen stopped. Reload the page to continue.')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Reload App/ })).toBeTruthy();
 
     fireEvent.click(
