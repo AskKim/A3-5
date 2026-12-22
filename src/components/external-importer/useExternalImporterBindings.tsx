@@ -160,6 +160,7 @@ export interface ExternalImportReceipt {
   rowsSkipped: number;
   rowsLeftOutByDateWindow: number;
   sampleRemovedNote: string;
+  ownHerdCsv: boolean;
 }
 
 function animalTablesReadByRow(preview: PlatformImportPreview) {
@@ -885,6 +886,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         rowsSkipped: countSkippedImportRows(preview),
         rowsLeftOutByDateWindow: preview.csvDateWindowLeftOutCount ?? 0,
         sampleRemovedNote: applied?.sampleRemovedNote?.trim() ?? '',
+        ownHerdCsv: ownHerdExport,
       });
       setStagedArchives([]);
       setCsvColumnMapping({});

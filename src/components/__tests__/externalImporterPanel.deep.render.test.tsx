@@ -709,7 +709,7 @@ describe('ExternalImporterPanel spreadsheet review', () => {
                 isUserOverride: false,
                 sampleValues: ['0'],
                 rebuiltByApp:
-                  'Rebuilt from the photos, which travel outside the CSV.',
+                  'Not imported by a CSV file — photo records travel in a .ZIP or .JSON backup, so this count is rebuilt from your photos.',
               },
             ],
           },
@@ -726,9 +726,11 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     ).toBeTruthy();
     expect(within(region).getByText('Rebuilt by the app')).toBeTruthy();
     expect(
-      within(region).getByText('Rebuilt from the photos, which travel outside the CSV.')
+      within(region).getByText(
+        'Not imported by a CSV file — photo records travel in a .ZIP or .JSON backup, so this count is rebuilt from your photos.'
+      )
     ).toBeTruthy();
-    expect(within(region).queryByText(/Not imported/i)).toBeNull();
+    expect(within(region).queryByText(/^Not imported: /)).toBeNull();
     expect(within(region).queryByText('Not mapped yet')).toBeNull();
   });
 

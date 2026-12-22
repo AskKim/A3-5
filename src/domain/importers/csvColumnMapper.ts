@@ -42,9 +42,9 @@ export const CSV_REBUILT_COLUMN_REASONS: Readonly<Record<string, string>> = {
   lineagepotentialcarriers:
     'Computed from the pedigree, not stored — rebuilt from the parents in this file.',
   photocount:
-    'Read from the photo records, which travel outside the CSV — rebuilt from your photos.',
+    'Not imported by a CSV file — photo records travel in a .ZIP or .JSON backup, so this count is rebuilt from your photos.',
   primaryphotofile:
-    'Names a photo record, not animal data — rebuilt from your photos.',
+    'Not imported by a CSV file — a photo file travels in a .ZIP or .JSON backup, so this name is rebuilt from your photos.',
 };
 
 export const CSV_TARGET_FIELD_OPTIONS: readonly CsvTargetFieldOption[] = [

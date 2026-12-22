@@ -28,6 +28,13 @@ marker, newest first.
 - Ref: Land this docs-only state page through the Merge Train.
 - Do not repeat: nothing.
 - Chat: chat: freebuff/0fc0f89d0b8c404fe56108c6
+### 2026-12-22 11:01 CST — chats (chat: freebuff/53b8a918b4226f21697d288d)
+
+- Did: Claimed workorder-csv-receipt-names.yaml (CSV-RECEIPT-NAMES-1): adding the Herd (.CSV) receipt sentence for photos, breedings, care journal and tasks, and marking the photo columns as not imported by a CSV file; updating existing pinned tests only. Please write the staging claim file claims/freebuff-53b8a918b4226f21697d288d.md.
+- Ref: Plan workorder-csv-receipt-names.yaml, whole plan; claim requested in AskKim/staging claims/freebuff-53b8a918b4226f21697d288d.md.
+- Do not repeat: Nothing; this chat holds the work.
+- Chat: freebuff/53b8a918b4226f21697d288d
+
 ### 2026-12-22 10:48 CST — chats (chat: freebuff/bc08513e4639d5d10eda5d03)
 
 - Did: SHAPE-13-HANDOFF-1: two-device handoff walk on fresh origin/main 26ba4a3c, keeper build assets/index-B47DhEmj.js; wrote docs/agent/state/V4-SHAPE-13-HANDOFF-2026-12-22.md with 66 screenshots at 390x844 and 1280x900
