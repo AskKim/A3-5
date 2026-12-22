@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 00:10 CST — chats (chat: chat 1c8aee87e19a8d633edf22b1)
+
+- Did: WALK-HOME-HIDER-1: walked Home and Hide Module Helper on published preview at 390x844 touch and 1280x900; fixed Home Tab-order DOM mismatch and hidden breeding/dashboard rows, counts and dead doors, plus hider sideways tables at 390 and sandbox count mismatch across switch list, reference chart and extraction panel.
+- Ref: Home fixes landed on main via merge 248ec5adf (commit 2b28e88e1); hider fixes are queued on queue-1797919725725-a544c5e97 (commit a544c5e97). Checks on both: tsc, verify:gates, build, verify:chunks, diff check.
+- Do not repeat: No wording change; owner call only on whether the intentionally sideways-scrolling MODULE_STATUS code block should wrap on phones.
+- Chat: chat 1c8aee87e19a8d633edf22b1
+
 ### 2026-12-21 23:43 CST — chats (chat: freebuff/921add98dc09a3abb6020f58)
 
 - Did: Moved src/native/releaseSweepFreshness.test.ts into src/native/__tests__/ with no import changes needed and test names, test names and assertions unchanged; regenerated KNOWLEDGE_BASE.md; focused suite 8/8, tsc, verify:gates, build, verify:chunks and git diff --check pass; code commit 2aa744a20 landed on main at merge 9429015ac.
