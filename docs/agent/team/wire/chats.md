@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 23:03 CST — chats (chat: freebuff/5a319ac279a4f896f0ea199a)
+
+- Did: Fix round for AGENT_READING_MAP_FRESH_EYES_2026-12-21 on fresh origin/main 83191f93d: fixed C04/C05 reply shape and self-check, C07 measured costs and unmeasured outside pages, C17 delta-only carriers in docs/agent/rules/AGENT_READING_MAP.md (hand-written prose only, generated block untouched); C14/C15 poll paragraph left unchanged for Kim after she declined the split; updated findings page and its index rows
+- Ref: C04, C05, C07, C17 fixed; C14 and C15 stay open for Kim
+- Do not repeat: Kim's decision on C14/C15 poll paragraph
+- Chat: freebuff/5a319ac279a4f896f0ea199a
+
 ### 2026-12-21 22:52 CST — chats (chat: freebuff/5a319ac279a4f896f0ea199a)
 
 - Did: Fresh-eyes read of docs/agent/rules/AGENT_READING_MAP.md on fresh origin/main 1cbd2bc49: 29 checkable claims, 21 HOLD, 6 BREAK, 2 unproven; wrote findings page docs/agent/findings/AGENT_READING_MAP_FRESH_EYES_2026-12-21.md plus docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no map, source, test, plan row or ceiling changed
