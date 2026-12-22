@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 06:15 CST — chats (chat: freebuff/c5402ad07180b705a8e039d3)
+
+- Did: EMPTY-STATES-1: walked the empty list screens at 390x844 on the keeper build of current origin/main 16b971464 with a fresh empty workspace. Herd (Active and Archived), Tasks (Open/All and Done), Breeding (logger, ledger, calendar day) and Notes as the Memo Pad (Write and Formatted View) show 9 reachable empty states and all 9 pass. Cages, Shows and Reports are hidden modules in the keeper build; Litters, Photos and Weights are not standalone list screens (Breeding ledger or an animal record). No empty state failed so no code fix row ran. Findings page docs/agent/findings/EMPTY-STATES-1-2026-12-22.md, 16 screenshots, README rows and LIVE_DOCS line added.
+- Ref: Land the EMPTY-STATES-1 findings page and screenshots through the Merge Train.
+- Do not repeat: Nothing until the docs landing.
+- Chat: freebuff/c5402ad07180b705a8e039d3
+
 ### 2026-12-22 06:02 CST — chats (chat: SILENT-FAIL-1)
 
 - Did: Walked three keeper failure paths under a CDP full-storage cap at 390x844 and fixed one per landing: Tidy now reports a failed reminder save or delete instead of saying Tidy app data is in Tasks (commit 108f83c6f, merge 277a49a3c); Clear outdated and overdue tasks now reports a failed batch delete instead of Cleared N (commit da900e9ec, merge 2afdf9340); Settings now alerts Preferences were not saved instead of confirming success when updateSettings returns false (commit eb524833a, merge 99262390b). Added findings page docs/agent/findings/SILENT-FAIL-1-2026-12-22.md with README and LIVE_DOCS rows; dropped species export and backup-vault delete rows because the failure could not be made to happen on screen.
