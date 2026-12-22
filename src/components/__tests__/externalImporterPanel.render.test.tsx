@@ -208,6 +208,38 @@ describe('ExternalImporterPanel', () => {
     expect(screen.queryByRole('status', { name: /Import receipt/i })).toBeNull();
   });
 
+  it('names the repeat row that joined an earlier row, so the receipt counts add up', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const duplicateBody = [
+      'Name,Tattoo,Sex,Notes',
+      'Mixed Bramble,MB-1,Doe,first copy',
+      'Mixed Bramble,MB-1,Doe,repeat row',
+    ].join('\n');
+    const preview = UniversalPedigreeImporter.parse(
+      [{ fileName: 'repeat.csv', bytes: new TextEncoder().encode(duplicateBody) }],
+      snapshot,
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    expect(preview.animals).toHaveLength(1);
+    parseExternalImportMock.mockResolvedValue(preview);
+    const { container, onCommitImport } = renderPanel({ snapshot });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File([duplicateBody], 'repeat.csv', { type: 'text/csv' })],
+      },
+    });
+    await waitForParseSettled(callsBefore, preview);
+    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animals/i }));
+    await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+
+    const receipt = screen.getByRole('status', { name: /Import receipt/i });
+    const text = receipt.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(text).toContain('Came in: 2 animal rows from a 2-row file.');
+    expect(text).toContain('Repeat row joined to an animal: 1.');
+  });
+
   it('reads in keeper order: came in, matched, new, left out, then starter records removed', async () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
     const incomingA: Animal = {

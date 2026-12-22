@@ -143,6 +143,7 @@ export interface ExternalImportReceipt {
   rowsRefused: number;
   rowsAdded: number;
   rowsMatched: number;
+  rowsRepeated: number;
   rowsSkipped: number;
   rowsLeftOutByDateWindow: number;
   sampleRemovedNote: string;
@@ -826,6 +827,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
           applied?.animalCount ??
           Math.max(0, preview.animals.length - preview.matchedExistingAnimalsCount),
         rowsMatched: preview.matchedExistingAnimalsCount,
+        rowsRepeated: Math.max(0, countImportRowsRead(preview) - preview.animals.length),
         rowsSkipped: countSkippedImportRows(preview),
         rowsLeftOutByDateWindow: preview.csvDateWindowLeftOutCount ?? 0,
         sampleRemovedNote: applied?.sampleRemovedNote?.trim() ?? '',

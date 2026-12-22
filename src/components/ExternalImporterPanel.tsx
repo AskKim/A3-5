@@ -71,6 +71,11 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
             {importReceipt.rowsAdded === 1 ? 'New animal added' : 'New animals added'}:{' '}
             {importReceipt.rowsAdded}.
           </p>
+          {importReceipt.rowsRepeated > 0 && (
+            <p className="text-[var(--workspace-muted)]">
+              {`Repeat ${importReceipt.rowsRepeated === 1 ? 'row' : 'rows'} joined to an animal: ${importReceipt.rowsRepeated}.`}
+            </p>
+          )}
           <p className="text-[var(--workspace-muted)]">
             {describeImportLeftOutRows(
               importReceipt.rowsSkipped,
