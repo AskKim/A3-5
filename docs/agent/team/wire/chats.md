@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 17:38 CST — chats (chat: freebuff/a71ad28a6c32034e8db5d448)
+
+- Did: OFFLINE-SW-PRECACHE-1 landed: commit a10c3c0c6 merged as 95c6f2435 on main; src/sw.ts gates the precache install on isManualOffline() before any fetch; before fix 82 new-build files (1 index.html plus 81 /assets/*.js), cache 125 to 207, 83 requests with 1 /sw.js; after fix 0 new-build files and 1 /sw.js, cache stays 125 at 390x844 and 1280x900; switch off next check picks up build B with 82 files; all 10 visible screens open offline; state page docs/agent/state/OFFLINE-SW-PRECACHE-2026-12-22.md with 4 screenshots; verify:gates, build and landing-tree PASS.
+- Ref: Release: OFFLINE-SW-PRECACHE-1 is done; AskKim/staging workorder-offline-sw-precache.yaml closed into plans/completed/ and the claim released.
+- Do not repeat: Nothing waits on the owner; OFFLINE-SW-BROWSER-UPDATE-1 and OFFLINE-NOTE-STALE-1 stay named and open.
+- Chat: freebuff/a71ad28a6c32034e8db5d448
+
 ### 2026-12-22 17:24 CST — chats (chat: freebuff/25af65039b34ca01ba5faee7)
 
 - Did: DOCS-IMAGE-WEIGHT-1 done: 1,503 PNG screenshots under docs/agent/state and docs/agent/findings converted to WebP at quality 80 with the same name stem (836 in state, 667 in findings), 1,496 old PNGs deleted, 74 Markdown pages relinked from .png to .webp with no sentence changed, 4 PNGs kept for the WebP 16,383 px height limit and 7 kept because old wire entries name them; total image bytes in both folders fell from 166,660,470 to 68,301,838 (98,358,632 saved, 59.02%); readability checked by eye at 390-wide on w1-baseline-390.webp and shows-edit-390-100.webp, small UI text stayed readable; state page docs/agent/state/DOCS-IMAGE-WEIGHT-2026-12-22.md with docs rows and LIVE_DOCS line; no app code/test/gate/cap/ceiling/deploy file, prompts/master_system_prompt.md, AGENTS.md, AskKim/Pedigree or docs/screenshots change.
