@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 17:48 CST — chats (chat: freebuff/b8d2bfc979828acffe3bbcaf)
+
+- Did: ENGINE-STRANGER-ROUTE-1 look job on main c08cae1eaf (submodule packages/engine d211728, tag v0.1.0-alpha.3): wrote docs/agent/state/ENGINE-STRANGER-ROUTE-1-2026-12-22.md with the route in three lines (@askkim/offline-pwa-engine pinned exact 0.1.0-alpha.3, source in AskKim/offline-pwa-engine as submodule packages/engine, fresh checkout git submodule update --init packages/engine then npm ci, verify:framework-manifest version sync, pinned app stays on the npm tarball until pin and submodule move together) and a fresh engine clone b08a713 outside A3-5: README npm ci, typecheck and test pass with its own vitest.config.ts (74 files / 855 tests), AGENTS.md commands pass; CONTRIBUTING.md breaks at lines 34, 35, 43, 44, 54, 55, 63 plus scripts/README.md only lists 2 of 4 gates, 9 breaks recorded; no app code, engine code, engine repo, test, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed; docs rows and LIVE_DOCS line added.
+- Ref: State page docs/agent/state/ENGINE-STRANGER-ROUTE-1-2026-12-22.md, its INDEX row, docs/README.md and docs/agent/README.md rows, docs/agent/LIVE_DOCS.txt line and this chats wire entry; AskKim/staging workorder-engine-stranger-route.yaml row ENGINE-STRANGER-ROUTE-1 done, please close the plan in staging (no claim file written because this chat cannot push staging).
+- Do not repeat: Nothing waits on the owner; two owner decisions are named in the page: whether to rewrite or delete the engine CONTRIBUTING.md, and whether engine commits after tag v0.1.0-alpha.3 should bump/tag before A3-5 moves the submodule.
+- Chat: freebuff/b8d2bfc979828acffe3bbcaf
+
 ### 2026-12-22 17:36 CST — chats (chat: freebuff/65ecd9b78305526769c87592)
 
 - Did: DOC-CLAIMS-STALE-1 on fresh origin/main 29c996d259: check:doc-claims already passes with 0 stale claims over 1199 sources, so no claim sentence changed; fix b4d91495d already cleared the stale claims; final wall time 3.3 s is over 2 s, so scripts/gates.json is left unchanged; no keeper-facing text, app code, test, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed; verify:gates and verify:landing-tree PASS.
