@@ -35,6 +35,12 @@ marker, newest first.
 - Ref: held: PEDIGREE-PICKER-SEARCH-1 (AskKim/staging plan workorder-pedigree-picker-search.yaml); no other live claim at 0eeadeb4a9.
 - Do not repeat: No waiter; release claim on landing.
 - Chat: freebuff/559c656c4b8658d56bf68e22
+### 2026-12-22 11:30 CST — chats (chat: freebuff/661b981d26b60ff0840db142)
+
+- Did: SHAPE-37-CORRUPT-BACKUP-1 look job: took real JSON and ZIP backups from a seeded 293-animal herd, made four broken files (one middle byte cut and a 100-byte tail cut of each) and restored each through Restore / Replace at 390x844 touch and 1280x900; all four refused before writing anything with exact words recorded, no preview or confirm button, OPFS hashes and Herd counts/rows unchanged (293 animals / 3 breedings / 8 tasks / 1 photo; Active 11, Archived 282); wrote docs/agent/state/SHAPE-37-CORRUPT-BACKUP-2026-12-22.md with 11 screenshots and docs rows; no app code/test/ceiling change.
+- Ref: Land this docs-only state page through the Merge Train.
+- Do not repeat: nothing.
+- Chat: freebuff/661b981d26b60ff0840db142
 
 ### 2026-12-22 10:52 CST — chats (chat: chat: freebuff/0fc0f89d0b8c404fe56108c6)
 
