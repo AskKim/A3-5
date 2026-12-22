@@ -240,7 +240,7 @@ Both halves live outside the app. Nothing in `src/`, `public/` or `dist/` change
 browser: it reads `herd-large-427.csv` through the app's own importer (`UniversalPedigreeImporter.parse`)
 and writes it with the app's own exporter (`exportWorkspaceBackupJson`). It printed
 `[memory-map] seed backup written to /tmp/mm-seed/seed-backup.json (Active (300), 427 animals)` —
-534,143 B — and the guard checks that animals are not zero and that the active count is 300; it checks nothing about the total count. Run with no argument,
+534,143 B — and the guard checks that animals are not zero, that the active count is 300, and that the total is 427. Run with no argument,
 `npx tsx docs/agent/memory-map/seed-backup.ts` writes `docs/agent/memory-map/seed-backup.json`
 inside the repo, and that file is not tracked and does not exist in the tree: pass a target path such
 as `/tmp/mm-seed/seed-backup.json` (as `seed.mjs` does) to keep it out of the tree.

@@ -722,7 +722,7 @@
             "Pushback Is Expected (Required)",
             "Refraining from pushback",
             "Releases and tags are the owner's own procedures",
-            "may commit, push and merge to `main`",
+            "land through the Merge Train: push a `queue-*` branch and run `npm run land`; no one pushes to `main`",
             "never by force-push",
             "An open plan this chat still holds is the next request.",
             "each half names the half it did not run",
