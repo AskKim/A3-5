@@ -93,7 +93,7 @@ export interface HumanRegisterSection {
  * Day the register was last reconciled with the repo, shown to the reader as a stamp. Nothing gates
  * on it — the evidence anchors, not a calendar, are what keep the page honest.
  */
-export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-21';
+export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-22';
 
 const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
       {
@@ -846,23 +846,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         evidence: [{ path: 'docs/THREAT_MODEL.md', contains: 'Pedigree **3 open**' }],
       },
       {
-        id: 'settings-owner-created-repos',
-        title: 'Create the standalone `engine` and `starter` repositories',
-        summary:
-          'The V4 extraction writes into two repositories that do not exist yet: `engine` and `starter`. The plan stops at C2/C5 until you create them and give their URLs.',
-        action:
-          'Create an empty `engine` repository and an empty `starter` repository under your account, then write both URLs into `AskKim/staging/plans/handoff-v4-boot-lock-shims-and-cutover.yaml`.',
-        doneWhen: 'Both repositories exist with their URLs recorded in the plan.',
-        tier: 'hard',
-        note: 'Absorbs the C2 and C5 owner gates in `handoff-v4-boot-lock-shims-and-cutover`.',
-        evidence: [
-          {
-            path: 'docs/agent/rules/ENGINE_REPO_SETUP.md',
-            contains: 'Create both empty repositories now',
-          },
-        ],
-      },
-      {
         id: 'device-real-device-smoke',
         title: 'Real-device smoke, offline reload and print',
         summary:
@@ -1183,7 +1166,6 @@ const REGISTER_SECTION_DEFS: readonly {
       'settings-privacy-sweep',
       'settings-rotate-leaked-key',
       'settings-pedigree-advisories',
-      'settings-owner-created-repos',
     ],
   },
   {
