@@ -1906,8 +1906,10 @@ export function AnimalEditorModal({
                         This animal changed in another tab.
                       </div>
                       <p className="text-[var(--workspace-ink)] leading-relaxed">
-                        Reload to see the newer version, then make your change again. Your typed
-                        entries are kept.
+                        Reload This Animal throws away what you typed and loads the saved copy.
+                      </p>
+                      <p className="text-[var(--workspace-ink)] leading-relaxed">
+                        Overwrite With My Edits saves what you typed. Your typed entries are kept.
                       </p>
                       <p className="text-[var(--workspace-muted)] leading-relaxed">
                         Changed here too:{' '}

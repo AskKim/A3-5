@@ -15,7 +15,7 @@ import {
   mergeColdStoreBundlesIntoExportSnapshot,
   unpackColdStoreBundle,
 } from '../backupVault';
-import { releaseRestoredColdStoreFlags } from '../backupStatus';
+import { rebuildColdStoreBundlesFromRestoredSnapshot } from '../backupVaultMerge';
 import { exportWorkspaceBackupJson, parseWorkspaceBackupJsonWithStamp } from '../syncAndExports';
 import type { AnimalPhoto, CareLog } from '../models';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
@@ -133,7 +133,7 @@ describe('exports while an animal sits in the cold store', () => {
     expect(jsonSnap.animalPhotos[0].dataUrl).toContain('data:image/png;base64,');
   });
 
-  it('lands a restored cold-store animal in the active herd with the same id and ARBA number', () => {
+  it('puts a restored cold-store animal back into a cold-store bundle with its original key, time and ARBA number', () => {
     const original = makeFlintSnapshot();
     const built = buildColdStoreBundle(original, ['flint-id']);
     const merged = mergeColdStoreBundlesIntoExportSnapshot(built.nextActiveSnapshot, [
@@ -146,18 +146,29 @@ describe('exports while an animal sits in the cold store', () => {
     );
     if (parsedZip.kind !== 'full_snapshot') throw new Error('expected a full snapshot');
 
-    // The export file holds the cold-store flag; a restore cannot assume the bundle exists on
-    // this device, so the animal lands in the herd with the same id and ARBA number.
-    const restored = releaseRestoredColdStoreFlags(parsedZip.snapshot);
-    const flint = restored.animals.find((a) => a.id === 'flint-id');
+    // The export file holds the cold-store flag; a restore rebuilds its bundle and keeps the
+    // animal out of the active herd, so it returns under Offloaded animals, not Archived.
+    const rebuilt = rebuildColdStoreBundlesFromRestoredSnapshot(parsedZip.snapshot);
+    expect(rebuilt.animalCount).toBe(1);
+    expect(rebuilt.bundles).toHaveLength(1);
+    expect(rebuilt.snapshot.animals.some((a) => a.id === 'flint-id')).toBe(false);
+    expect(rebuilt.snapshot.animalPhotos.map((p) => p.id)).not.toContain('photo-flint');
+    expect(rebuilt.snapshot.careLogs.map((l) => l.id)).not.toContain('log-flint');
+
+    const bundle = rebuilt.bundles[0];
+    expect(bundle.indexEntry.coldKey).toBe(built.coldKey);
+    expect(bundle.indexEntry.createdAtIso).toBe(built.indexEntry.createdAtIso);
+    expect(bundle.indexEntry.animals[0].status).toBe('Sold');
+    expect(bundle.indexEntry.photoCount).toBe(1);
+    expect(bundle.indexEntry.careLogCount).toBe(1);
+
+    const unpacked = unpackColdStoreBundle(bundle.zipBytes, original.settings);
+    const flint = unpacked.animals.find((a) => a.id === 'flint-id');
     expect(flint).toBeTruthy();
     expect(flint!.name).toBe('Flint');
     expect(flint!.tattoo).toBe('NZR-501');
     expect(flint!.registrationNumber).toBe('ARBA-501');
-    expect(flint!.status).toBe('Sold');
-    expect(flint!.offloadedColdKey).toBeUndefined();
-    expect(flint!.offloadedAtIso).toBeUndefined();
-    expect(restored.animalPhotos.map((p) => p.id)).toEqual(['photo-flint']);
-    expect(restored.careLogs.map((l) => l.id)).toEqual(['log-flint']);
+    expect(unpacked.animalPhotos.map((p) => p.id)).toEqual(['photo-flint']);
+    expect(unpacked.careLogs.map((l) => l.id)).toEqual(['log-flint']);
   });
 });

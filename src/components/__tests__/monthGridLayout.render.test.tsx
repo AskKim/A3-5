@@ -108,6 +108,14 @@ describe('day cell names', () => {
     expect(monthGridDayLabel(dayCell(11, [event({}), event({ id: 'ev-2' })]))).toContain('2 events');
   });
 
+  it('keeps the full holiday name in the cell accessible name', () => {
+    const christmas = dayCell(25, []);
+    christmas.holidays = [
+      { id: 'christmas-2026', dateIso: '2026-12-25', name: 'Christmas Day', shortLabel: 'Christmas', category: 'holiday' },
+    ];
+    expect(monthGridDayLabel(christmas)).toBe('Fri, 25 December 2026, Christmas Day, no events');
+  });
+
   it('gives every rendered cell that full-date label', () => {
     renderWeek([event({})]);
     const cells = [...document.querySelectorAll('button[aria-description]')];
@@ -144,5 +152,33 @@ describe('phone month grid', () => {
 
     const pill = fullTitle.parentElement;
     expect(pill?.getAttribute('title')).toBe(`${due.title} — ${due.subtitle}`);
+  });
+
+  it('keeps a one-word holiday label on one line and lets a multi-word label wrap at spaces', () => {
+    const christmas = dayCell(25, []);
+    christmas.holidays = [
+      { id: 'christmas-2026', dateIso: '2026-12-25', name: 'Christmas Day', shortLabel: 'Christmas', category: 'holiday' },
+    ];
+    const solstice = dayCell(21, []);
+    solstice.holidays = [
+      { id: 'winter-2026', dateIso: '2026-12-21', name: 'Winter Solstice', shortLabel: 'Winter Solstice', category: 'seasonal' },
+    ];
+    render(
+      <MonthGrid
+        weeks={[[christmas, solstice]]}
+        selectedDateIso="2026-12-25"
+        onSelectDate={() => {}}
+        showMoonPhases
+        temperatureUnit="F"
+      />
+    );
+    const oneWordChip = screen.getByText('Christmas');
+    expect(oneWordChip.className).toContain('whitespace-nowrap');
+    expect(oneWordChip.className).toContain('text-ellipsis');
+    expect(oneWordChip.getAttribute('title')).toBe('Christmas Day');
+    const cell = oneWordChip.closest('button');
+    expect(cell?.getAttribute('aria-label')).toBe('Fri, 25 December 2026, Christmas Day, no events');
+    const multiWordChip = screen.getByText('Winter Solstice');
+    expect(multiWordChip.className).not.toContain('whitespace-nowrap');
   });
 });

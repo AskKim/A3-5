@@ -10,7 +10,7 @@ A coding agent gets one work order in one chat. It claims its plan file before i
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- Kim owns: licence, budget, tag, live deploy, and the decisions the record names as hers — the owner register (`AskKim/A3-5` `src/domain/humanAttentionRegister.ts`) and `AskKim/A3-5` `docs/agent/team/DECISIONS.md`. Bea has final authority on taste-call disagreements after the three-step order (`AskKim/A3-5` `docs/agent/team/README.md` §How a taste call ends); a fix is not an owner row.
+- Kim owns: licence, budget, tag, live deploy, and the decisions the record names as hers — the owner register (`AskKim/A3-5` `src/domain/humanAttentionRegister.ts`) and `AskKim/A3-5` `docs/decisions/decisions.json`. Bea has final authority on taste-call disagreements after the three-step order (`AskKim/A3-5` `docs/agent/team/README.md` §How a taste call ends); a fix is not an owner row.
 
 - The assistants, Bea and Bo, run the work-order loop; the plan queue is `AskKim/A3-5` `docs/agent/state/REMAINING_WORK.md`, the owner queue is `AskKim/A3-5` `src/domain/humanAttentionRegister.ts`, and landings follow the Merge Train order in `AskKim/A3-5` `docs/agent/rules/LANDING.md`.
 
@@ -18,7 +18,7 @@ A coding agent gets one work order in one chat. It claims its plan file before i
 
 - An agent never merges another agent's branch, never pushes to `AskKim/Pedigree`, and never edits `AskKim/A3-5` `prompts/master_system_prompt.md` without explicit confirmation from the user (`AskKim/A3-5` `AGENTS.md` §1).
 
-- Housekeeping is part of the order: the during-work and after-work rules, Kim's "Good Housekeeping" trigger and the removed/kept/why report live in [`agent/HOUSEKEEPING.md`](../HOUSEKEEPING.md).
+- Housekeeping is part of the order: the during-work and after-work rules, Kim's "Good Housekeeping" trigger and the removed/kept/why report live in [`docs/user-terms/HOUSEKEEPING.md`](https://github.com/AskKim/A3-5/blob/main/docs/user-terms/HOUSEKEEPING.md).
 
 - Never touch a file Kim asked to keep, and never touch the live repo.
 
