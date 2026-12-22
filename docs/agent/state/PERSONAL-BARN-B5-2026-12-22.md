@@ -5,8 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `HANDOFF-B-B5` — close the three quick-animal gaps from the V4 baseline walk so a keeper can add and find a rabbit with only Name + Ear Number in one press, at 390 × 844 and 1280 × 900.
-**Base:** fresh `AskKim/A3-5` `origin/main` `971606555`, merged forward to `origin/main` `b6c6a8b95` before landing.
-**Build walked:** keeper build (base `/`), entry `assets/index-dY7Y0AGw.js`. Console errors: 0 at both widths.
+**Base:** fresh `AskKim/A3-5` `origin/main` `971606555`, merged forward to `origin/main` `550e4ff47` before landing.
+**Build walked:** keeper build (base `/`), entry `assets/index-DmcD4UCs.js`. Console errors: 0 at both widths.
 **Outcome:** all three B5 gaps closed: **W3-1**, **W3-2**, **W3-3**. No ceiling, budget, dependency, master-prompt, scorecard, deploy or protected boot-entry file changed. `src/domain/csvExport.ts` and its CSV header part of W3-1 stay untouched for B6.
 
 ## PART 1 — FOR HUMANS
@@ -69,7 +69,7 @@ The active sex and ownership buttons had no `[object Object]` in their class att
 
 ### Run and evidence
 
-- Fresh `AskKim/A3-5` `origin/main` `971606555`, merged forward to `b6c6a8b95`. Keeper build (`npm run build`, PASS), served from `dist/` on `http://127.0.0.1:3010`; Chromium headless, fresh browser contexts per width.
+- Fresh `AskKim/A3-5` `origin/main` `971606555`, merged forward to `550e4ff47`. Keeper build (`npm run build`, PASS), served from `dist/` on `http://127.0.0.1:3010`; Chromium headless, fresh browser contexts per width.
 - Onboarding steps 1–3 were finished with `Finish with sample herd` at each width. Walk: Herd → Add Rabbit → `Keep both` on the sample-data gate → check labels and computed styles → fill only `Animal Name` and `Ear Number` → press `Save Rabbit` once → check no warning and the saved toast → Herd search by the ear number.
 - Targeted tests updated and added:
   - `src/domain/__tests__/modelsHelpers.test.ts`: rabbit label/short/placeholder `Ear Number`; goat stays `ID`.
@@ -81,7 +81,7 @@ The active sex and ownership buttons had no `[object Object]` in their class att
   - `herdRegistry.render.test.tsx`, `herdPanels.render.test.tsx`, `herdScreenBulkAndFilters.render.test.tsx`, `cagesHiddenModule.render.test.tsx`: rabbit search label and placeholder updated to `Ear Number`.
 - Targeted suite: 12 files / 288 tests. After the merge, the one stale herd search label assertion in `herdScreenBulkAndFilters.render.test.tsx` was updated and rerun (42/42 pass); the other 11 files passed in the same run.
 - `npm run lint` PASS; `npm run verify:gates` PASS (54 gates); `npm run verify:bundle-budget` PASS both directions:
-  - dev preview (base `/A3-5/`): 114 chunks, 647 static edges, 132 precache entries / 4939 KiB, largest code 369 KiB `index-CWMYXnlo.js`, boot 21 chunks / 1187 KiB.
-  - keeper (base `/`): 106 chunks, 601 static edges, 125 precache entries / 4624 KiB, largest code 368 KiB `index-dY7Y0AGw.js`, boot 21 chunks / 1184 KiB.
+  - dev preview (base `/A3-5/`): 114 chunks, 647 static edges, 132 precache entries / 4940 KiB, largest code 369 KiB `index-BxwVIv1k.js`, boot 21 chunks / 1187 KiB.
+  - keeper (base `/`): 106 chunks, 601 static edges, 125 precache entries / 4624 KiB, largest code 368 KiB `index-DmcD4UCs.js`, boot 21 chunks / 1184 KiB.
   - No ceiling was raised; keeper precache stayed under its unchanged ceiling.
 - Protected and off-limits files untouched: `src/main.tsx`, `src/App.tsx`, `index.html`, `prompts/master_system_prompt.md`, `release`, deploy workflows, `AskKim/Pedigree`, `AskKim/A3-6`, scorecard, chunk ceilings, `src/domain/csvExport.ts`, and the staging plan status/`next_action`.
