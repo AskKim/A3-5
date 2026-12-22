@@ -1063,23 +1063,32 @@ export interface ExporterPluginDescriptor {
   readonly load: () => Promise<ExternalExporterDescriptor>;
 }
 
-const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = {
-  'binder-htm': 'binder',
+const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = Object.freeze({
+  'clean-csv': 'csv-exporter',
+  'registry-worksheet-csv': 'csv-exporter',
+  'kindling-records-csv': 'csv-exporter',
+  'tasks-csv': 'csv-exporter',
+  'handover-pack': 'csv-exporter',
+  'single-animal-transfer-file': 'csv-exporter',
   'herdboss-transfer-bundle': 'herdboss',
   'evans-xml': 'evans',
+  'formal-pedigree-htm': 'pedigree-print',
+  'shareable-pedigree-card': 'pedigree-cards',
+  'breeder-showcase-html': 'pedigree-cards',
+  'binder-htm': 'binder-export',
+  'pdf-report-dto-json': 'report-dto',
   'calendar-ics': 'ics-calendar',
-};
+});
 
 export const EXPORTER_PLUGIN_DESCRIPTORS: readonly ExporterPluginDescriptor[] =
   BUILTIN_NON_NATIVE_EXPORTERS.map((entry) => ({
     id: entry.id,
     label: entry.name,
     extensions: [entry.formatExtension],
-    moduleId: EXPORTER_MODULE_IDS[entry.id] ?? 'core',
+    moduleId: EXPORTER_MODULE_IDS[entry.id] ?? 'importExport',
     category: entry.category,
     load: async () => {
-      const mod = await import('./registry');
-      const resolved = mod.getExternalExporterById(entry.id);
+      const resolved = getExternalExporterById(entry.id);
       if (!resolved) {
         throw new Error(`Exporter plugin "${entry.id}" is unavailable. Pick another export format.`);
       }

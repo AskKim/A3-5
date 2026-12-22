@@ -1,3 +1,8 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
 import { describe, expect, it } from 'vitest';
 import {
   IMPORTER_PLUGIN_DESCRIPTORS,
@@ -38,8 +43,18 @@ describe('P3 lazy importer & exporter plugin descriptors', () => {
     expect(loadedHerdboss.id).toBe('herdboss');
   });
 
-  it('exposes exporter plugin descriptors with metadata, moduleId, and async execution', async () => {
+  it('exposes exporter plugin descriptors with real moduleIds and async execution', async () => {
     expect(EXPORTER_PLUGIN_DESCRIPTORS.length).toBeGreaterThanOrEqual(10);
+
+    for (const desc of EXPORTER_PLUGIN_DESCRIPTORS) {
+      expect(desc.moduleId).not.toBe('core');
+    }
+
+    expect(getExporterPluginDescriptorById('clean-csv')?.moduleId).toBe('csv-exporter');
+    expect(getExporterPluginDescriptorById('binder-htm')?.moduleId).toBe('binder-export');
+    expect(getExporterPluginDescriptorById('formal-pedigree-htm')?.moduleId).toBe('pedigree-print');
+    expect(getExporterPluginDescriptorById('shareable-pedigree-card')?.moduleId).toBe('pedigree-cards');
+    expect(getExporterPluginDescriptorById('pdf-report-dto-json')?.moduleId).toBe('report-dto');
 
     const evansDesc = getExporterPluginDescriptorById('evans-xml');
     expect(evansDesc?.moduleId).toBe('evans');

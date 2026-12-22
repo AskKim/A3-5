@@ -14,6 +14,7 @@ import {
   getSpeciesPack,
   listSpeciesPacks,
   registerSpeciesPack,
+  unregisterSpeciesPack,
 } from './speciesPack.interface';
 
 
@@ -457,4 +458,5 @@ export {
   getSpeciesPack,
   listSpeciesPacks,
   registerSpeciesPack,
+  unregisterSpeciesPack,
 };
