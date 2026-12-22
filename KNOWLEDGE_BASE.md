@@ -125,7 +125,7 @@ claim to be current.
 - **Source files:** 699 TypeScript/TSX/CSS files, 249,725 lines.
 - **Tests:** 833 test files, 251,514 lines, run by Vitest.
 - **Module split:** 699 non-test modules — 9 reusable framework modules (engine, features, reusable utils) and 690 content-specific modules.
-- **npm scripts:** 124 declared in `package.json`.
+- **npm scripts:** 125 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1203,7 +1203,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-124 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+125 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1318,10 +1318,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run indexnow` | `node scripts/indexnow.mjs` |
 | `npm run owner:queue` | `tsx scripts/print-owner-queue.ts` |
 
-**Coverage shards (7)**
+**Coverage shards (8)**
 
 | Script | Command |
 | --- | --- |
+| `npm run coverage:area` | `node scripts/coverage-area.mjs` |
 | `npm run coverage:domain` | `COVERAGE_AREA=domain vitest run src/domain --coverage && node -e "console.log('[coverage:domain] the domain shard is green: its tests pass and its coverage is in coverage/shards/domain/ — reported, not enforced, because ` |
 | `npm run coverage:components` | `COVERAGE_AREA=components vitest run src/components --coverage && node -e "console.log('[coverage:components] the components shard is green: its tests pass and its coverage is in coverage/shards/components/ — reported, no` |
 | `npm run coverage:storage` | `COVERAGE_AREA=storage vitest run src/storage --coverage && node -e "console.log('[coverage:storage] the storage shard is green: its tests pass and its coverage is in coverage/shards/storage/ — reported, not enforced, bec` |
