@@ -36,7 +36,7 @@ import { fileURLToPath } from 'node:url';
 import {
   BROWSER_WARNING_FLOORS,
   type BrowserWarningEngine,
-} from '../src/engine/primitives/deviceCapabilityProfile';
+} from '@engine/primitives/deviceCapabilityProfile';
 import { BUILD_CSS_TARGETS, BUILD_SYNTAX_TARGETS } from './buildTargets';
 
 /** Floor 1 — the recorded syntax floor. Compared with the build's own `BUILD_SYNTAX_TARGETS`. */

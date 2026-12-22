@@ -475,7 +475,9 @@ describe('SpeciesDashboardScreen chore list', () => {
     fireEvent.click(
       within(palpationRow).getByRole('button', { name: /to system calendar$/ })
     );
-    expect(handlers.exportTasksToCalendar).toHaveBeenCalledWith([palpationTask], expect.any(String));
+    await waitFor(() =>
+      expect(handlers.exportTasksToCalendar).toHaveBeenCalledWith([palpationTask], expect.any(String))
+    );
     fireEvent.click(within(palpationRow).getByRole('button', { name: /^Copy app link for / }));
     expect(handlers.copyTaskAppLink).toHaveBeenCalledWith(palpationTask);
 

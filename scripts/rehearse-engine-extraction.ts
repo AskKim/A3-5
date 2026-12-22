@@ -130,6 +130,9 @@ try {
   for (const relFile of FILES_TO_COPY) {
     fs.copyFileSync(path.join(ROOT, relFile), path.join(tempRoot, relFile));
   }
+  if (ENGINE_DIR.startsWith('packages/engine/') && !fs.existsSync(path.join(tempRoot, 'src'))) {
+    fs.symlinkSync(path.join(tempRoot, 'packages', 'engine', 'src'), path.join(tempRoot, 'src'), 'dir');
+  }
 
   const nodeModulesSrc = path.join(ROOT, 'node_modules');
   const nodeModulesDest = path.join(tempRoot, 'node_modules');

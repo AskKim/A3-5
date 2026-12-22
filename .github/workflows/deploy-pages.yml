@@ -83,6 +83,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           persist-credentials: false
 
       - name: Set up Bun
@@ -144,6 +145,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       # CI runs on every push to main and covers the full unit suite with coverage, versions,
       # decisions, layers/engine/extraction and lint. Deploy reuses that result for this exact

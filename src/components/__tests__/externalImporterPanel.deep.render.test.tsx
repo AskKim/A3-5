@@ -385,7 +385,7 @@ describe('ExternalImporterPanel staging guards', () => {
       )
     ).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(screen.getByRole('button', { name: /Merge 1 Animals/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Merge 1 Animal/i })).toBeTruthy();
     const call = parseExternalImportMock.mock.calls.at(-1);
     const archives = call?.[1] ?? [];
     expect(archives).toHaveLength(1);
@@ -468,7 +468,7 @@ describe('ExternalImporterPanel staging guards', () => {
       await expect(parseResult).resolves.toBe(preview);
     });
 
-    expect(screen.getByRole('button', { name: /Merge 1 Animals/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Merge 1 Animal/ })).toBeTruthy();
     expect(screen.queryByText(/Unpacking and scanning archive/i)).toBeNull();
   });
 });
@@ -792,17 +792,17 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     expect(screen.queryByText(/Other platforms · CSV · JSON/i)).toBeNull();
     expect(screen.queryByText(/Imports other programs’ spreadsheets/i)).toBeNull();
     expect(screen.getByText(/This file is the app's own herd roster export/i)).toBeTruthy();
-    expect(screen.getByText(/Use Merge 1 Animals Into This App below/i)).toBeTruthy();
+    expect(screen.getByText(/Use Merge 1 Animal Into This App below/i)).toBeTruthy();
     expect(screen.queryByText(/one press/i)).toBeNull();
     expect(screen.queryByRole('button', { name: /From This Export/i })).toBeNull();
-    expect(screen.getAllByRole('button', { name: /Merge 1 Animals/i })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /Merge 1 Animal/i })).toHaveLength(1);
     expect(screen.queryAllByText('Samples: Bramble')).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: /View 41 columns/i }));
     expect(
       screen.getByText('1 row · 41 columns: 38 mapped, 3 rebuilt by the app')
     ).toBeTruthy();
     expect(screen.getAllByText('Samples: Bramble')).toHaveLength(41);
-    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animals Into This App/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal Into This App/i }));
 
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
   });
@@ -848,7 +848,7 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     expect(screen.queryByText(/one press/i)).toBeNull();
     expect(
       screen.getAllByRole('button', {
-        name: /Merge 1 Animals \(1 Conflict Choices Applied\) Into This App/i,
+        name: /Merge 1 Animal \(1 Conflict Choices Applied\) Into This App/i,
       })
     ).toHaveLength(1);
   });
@@ -1007,7 +1007,7 @@ describe('ExternalImporterPanel conflict resolver', () => {
     fireEvent.click(collapseToggle);
     expect(screen.getAllByText('Current in App').length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animals/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal/ }));
 
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
     expect(onCommitImport.mock.calls[0][2]).toEqual({
@@ -1029,7 +1029,7 @@ describe('ExternalImporterPanel conflict resolver', () => {
     const incomingFieldLabel = screen.getAllByText('Incoming Import')[0];
     fireEvent.click(incomingFieldLabel);
 
-    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animals/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal/ }));
 
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
     expect(onCommitImport.mock.calls[0][2]).toEqual({
@@ -1133,7 +1133,7 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
     fireEvent.change(screen.getByLabelText(/Importer photo compression preset/i), {
       target: { value: 'compact' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animals/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal/ }));
 
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
     expect(optimizeBatchMock).toHaveBeenCalledTimes(1);
@@ -1152,7 +1152,7 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
     fireEvent.click(screen.getByLabelText(/Optimize & import matched animal photos/i));
     expect(screen.queryByLabelText(/Importer photo compression preset/i)).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animals/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal/ }));
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
     expect(optimizeBatchMock).not.toHaveBeenCalled();
     expect(onCommitImport.mock.calls[0][1]).toEqual([]);
@@ -1163,7 +1163,7 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
     );
     fireEvent.click(screen.getByLabelText(/Optimize & import matched animal photos/i));
     optimizeBatchMock.mockRejectedValueOnce(new Error('Canvas exploded'));
-    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animals/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal/ }));
     // The optimizer is the write that rejected; its recorded call comes before the message.
     await waitFor(() => expect(optimizeBatchMock).toHaveBeenCalledTimes(1));
     await waitFor(() =>
@@ -1181,7 +1181,7 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
     onCommitImport.mockRejectedValueOnce(new Error('SQLite write failed'));
     await stageAndPreview(container, buildPreview({ animals: [incomingAnimal()] }));
 
-    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animals/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal/ }));
 
     // The merge port rejected, so wait on the rejected call itself, then read the alert.
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
@@ -1193,7 +1193,7 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
       ).toBeTruthy()
     );
     expect(screen.getByText(/Staged Export Archives \(1\)/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Merge 1 Animals/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Merge 1 Animal/ })).toBeTruthy();
   });
 
   it('copies the QA schema report and falls back to a selectable box when the clipboard is blocked', async () => {
@@ -1251,7 +1251,7 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
 
     expect(screen.getByText(/Staged from Paper \/ PDF OCR Scanner/i)).toBeTruthy();
     expect(screen.getByText(/1 animal\(s\) ready in review queue below/i)).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Merge 1 Animals/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Merge 1 Animal/ })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Clear Staged OCR Scan/ }));
 

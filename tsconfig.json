@@ -18,17 +18,20 @@
       "@/*": [
         "./*"
       ],
+      "@engine/react/*": [
+        "./packages/engine/src/utils/*"
+      ],
       "@engine/*": [
-        "./src/engine/*"
+        "./packages/engine/src/engine/*"
       ],
       "@engine": [
-        "./src/engine"
+        "./packages/engine/src/engine"
       ],
       "@features/*": [
-        "./src/features/*"
+        "./packages/engine/src/features/*"
       ],
       "@features": [
-        "./src/features"
+        "./packages/engine/src/features"
       ],
       "@domain/*": [
         "./src/domain/*"
@@ -43,10 +46,12 @@
         "./src/app/index.ts"
       ],
       "@utils/*": [
-        "./src/utils/*"
+        "./src/utils/*",
+        "./packages/engine/src/utils/*"
       ],
       "@utils": [
-        "./src/utils"
+        "./src/utils",
+        "./packages/engine/src/utils"
       ]
     },
     "allowImportingTsExtensions": true,

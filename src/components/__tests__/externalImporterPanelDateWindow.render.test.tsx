@@ -284,7 +284,7 @@ describe('ExternalImporterPanel CSV date window', () => {
     chooseSpreadsheetImporter();
     fireEvent.change(screen.getByLabelText('Date window'), { target: { value: 'recent' } });
     stageCsv(container);
-    const merge = await screen.findByRole('button', { name: /^Merge 1 Animals/ });
+    const merge = await screen.findByRole('button', { name: /^Merge 1 Animal/ });
     fireEvent.click(merge);
 
     expect(
