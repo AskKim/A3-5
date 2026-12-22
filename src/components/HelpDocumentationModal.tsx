@@ -385,7 +385,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'When the app does that, it adds a line to the kit\'s Memo Pad: `[<date>] Became Junior automatically (past the 6-month junior age).`',
       '',
-      'The Edit form also has `Delete Animal`. The app asks first and offers `Archive it (recommended)` before `Delete anyway`. Its breeding history stays linked to a marker that keeps its name, ID and registration number. Read the ask before you choose.',
+      'The Edit form also has `Delete Animal`. The app asks first and offers `Archive it (recommended)` before `Delete its details`. Its breeding history stays linked to a marker that keeps its name, ID and registration number. Read the ask before you choose.',
       '',
       '## Weaning',
       '',
