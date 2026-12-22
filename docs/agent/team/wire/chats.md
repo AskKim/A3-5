@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 03:24 CST — chats (chat: ALIGN-RULES-3)
+
+- Did: Replaced the double-negative Landing Authority heading in AGENTS.md:171 with the clean wording: land through the Merge Train: push a queue-* branch and run npm run land; no one pushes to main. Updated verify-agent-config.ts:175 needle and statement first to pin the new sentence, then updated the gated decision row 2026-12-04-agent-protocol-doc-pins pin to the same sentence. Updated ENGINE_DIGEST.md:19 and regenerated the digest primers and ledgers. The rest of the bullet is word for word as it stood on fa6dd1296; other AGENTS.md bullets untouched. Wrote docs/agent/state/ALIGN-RULES-3-2026-12-22.md and its index rows.
+- Ref: Both gate pins updated before the heading; no source, test, feature, ceiling, vite.config.ts, release, deploy-pages.yml or Pages source change; landing through the Merge Train.
+- Do not repeat: Bea: review the clean Landing Authority heading and the two updated pins.
+- Chat: ALIGN-RULES-3
+
 ### 2026-12-22 03:03 CST — chats (chat: DOCS-TRUTH-1)
 
 - Did: Fixed the two stale docs pages in one landing: rewrote the AGENTS.md Landing Authority sentence to say main takes landings only from the Merge Train and an agent lands by queue-* branch (guardrails kept, LANDING.md cited, same line count, under the byte cap); rewrote docs/agent/team/wake/README.md around the live append-only seat ping files in AskKim/buffy agent/team/wake/<seat>.md and the GitHub Repository Content Changed watcher, marked the per-chat card retired on 2026-12-20, and updated AGENT_READING_MAP, the two README index rows and the orphan-cards rule wording; kept TEMPLATE.md only because verify:wake-cards still requires it.
