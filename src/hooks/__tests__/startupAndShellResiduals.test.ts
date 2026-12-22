@@ -33,7 +33,7 @@ import {
   restoreRememberedRouteFor,
   shouldRestoreRememberedRoute,
 } from '../useLastRouteMemory';
-import { useKeyboardInset } from '../../utils/useKeyboardInset';
+import { useKeyboardInset } from '@utils/useKeyboardInset';
 import { routeDocumentTitle, useRouteChrome } from '../useRouteChrome';
 import { normalizeRouteBase } from '../../domain/routePaths';
 import { updateSettingsInternalAction, type SettingsActionDeps } from '../workspaceStore/useSettingsActions';

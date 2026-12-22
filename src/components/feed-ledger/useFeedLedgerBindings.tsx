@@ -43,10 +43,10 @@ import {
   captureFeedTagWithPreCompressionOcr,
   FeedTagCaptureResult,
 } from '../../app/ports/feedTagOcr';
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useSpeciesReset } from '../../hooks/useSpeciesReset';
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
-import { copyTextWithFallback, downloadTextFile } from '../../utils/webFileActions';
+import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { copyTextWithFallback, downloadTextFile } from '@utils/webFileActions';
 
 import type { BatchFilter, BatchFormDraft, FeedLedgerScreenProps, FeedLedgerTab } from './feedLedgerTypes';
 import { batchToFormDraft, makeEmptyBatchDraft } from './feedLedgerTypes';

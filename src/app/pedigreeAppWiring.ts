@@ -80,9 +80,9 @@ import {
 } from '../storage/storageProtection';
 import { WebSqliteAdapter } from '../storage/webSqliteAdapter';
 import { scopeStorageKey } from '../storage/storageNamespace';
-import { configureGoogleCalendarClient } from '../utils/googleCalendarClient';
+import { configureGoogleCalendarClient } from '@utils/googleCalendarClient';
 import { resolveOAuthRedirectUri } from '@engine/bridge/nativeOAuth';
-import { configureLazyRouteDefaults } from '../utils/lazyRoute';
+import { configureLazyRouteDefaults } from '@utils/lazyRoute';
 import {
   applyPwaUpdateNow,
   checkForPwaUpdateNow,
@@ -93,7 +93,7 @@ import {
   configureWebFileBridge,
   configureWebFileRuntime,
   shareTextFileOrDownload,
-} from '../utils/webFileActions';
+} from '@utils/webFileActions';
 
 export { shareTextFileOrDownload };
 

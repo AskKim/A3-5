@@ -43,7 +43,7 @@ import {
   configureCapturedIdeasBackingStore,
   isQuotaExceededError,
 } from './storageProtection';
-import { readBlobAsText } from '../utils/es2018Shims';
+import { readBlobAsText } from '@utils/es2018Shims';
 import { scopeStorageKey } from './storageNamespace';
 
 const IDEAS_IDB_NAME = scopeStorageKey('pedigree_ideas_v1');

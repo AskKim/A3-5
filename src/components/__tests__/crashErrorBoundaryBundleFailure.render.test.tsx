@@ -38,7 +38,7 @@ const mocks = vi.hoisted(() => ({
   adapterInitialize: vi.fn(),
 }));
 
-vi.mock('../../utils/webFileActions', () => ({
+vi.mock('@utils/webFileActions', () => ({
   downloadTextFile: mocks.downloadTextFile,
   shareBinaryFileOrDownload: mocks.shareBinaryFileOrDownload,
 }));

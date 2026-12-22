@@ -55,8 +55,8 @@ import {
   REPORT_AUDIENCE_FILTERS,
   ReportAudienceFilter,
 } from '../domain/reportGenerators';
-import { useVirtualWindow } from '../utils/useVirtualWindow';
-import { downloadTextFile } from '../utils/webFileActions';
+import { useVirtualWindow } from '@utils/useVirtualWindow';
+import { downloadTextFile } from '@utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
 
 const REPORT_ICON_MAP: Record<ReportIconKey, LucideIcon> = {

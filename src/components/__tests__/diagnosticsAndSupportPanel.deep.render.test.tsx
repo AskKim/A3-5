@@ -208,8 +208,8 @@ vi.mock('@app/PlatformBridgeContext', () => ({
   usePlatformBridge: () => mocks.bridge,
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextFile: (...args: Parameters<typeof actual.downloadTextFile>) =>

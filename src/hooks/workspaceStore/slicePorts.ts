@@ -33,7 +33,7 @@ import {
 } from '../../domain/taskMaster';
 import { buildSpeciesHerdMap, calculatePairingCoi } from '../../domain/pedigreeCalculator';
 import { buildIcsCalendarForTasks } from '../../domain/calendarExport';
-import { downloadTextFile } from '../../utils/webFileActions';
+import { downloadTextFile } from '@utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import type { SnapshotWritePatch } from './snapshotWritePatch';

@@ -34,18 +34,18 @@ import {
   runCsvImport,
 } from '../../features/csv-importer/csvImporter';
 import type { CsvFieldDefinition, CsvSchemaConfig } from '../../features/csv-importer/types';
-import { ensureEs2018Globals } from '../../utils/es2018Shims';
+import { ensureEs2018Globals } from '@utils/es2018Shims';
 import {
   getOpenDialogCount,
   subscribeOpenDialogCount,
   useAccessibleDialog,
-} from '../../utils/useAccessibleDialog';
+} from '@utils/useAccessibleDialog';
 import {
   attemptOneTimeChunkReload,
   isRecoverableChunkError,
   loadWithSingleRetry,
   resetLazyRouteDefaults,
-} from '../../utils/lazyRoute';
+} from '@utils/lazyRoute';
 import {
   OPFS_SCRATCHPAD_THRESHOLD_BYTES,
   configureWebFileRuntime,
@@ -53,7 +53,7 @@ import {
   isInstalledIosPwa,
   resetWebFileConfiguration,
   shouldBypassOpfsForIosGesture,
-} from '../../utils/webFileActions';
+} from '@utils/webFileActions';
 
 afterEach(() => {
   cleanup();

@@ -28,10 +28,10 @@ import {
 import React, { ComponentProps, useEffect, useId, useMemo, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 
-import { lazyNamedRoute } from '../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
 
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import {
   AnimalWithdrawalEvaluation,
   CageAssignmentCapacityWarning,

@@ -95,8 +95,8 @@ vi.mock('../../storage/storageProtection', async (importOriginal) => {
   };
 });
 
-vi.mock('../../utils/lazyRoute', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/lazyRoute')>();
+vi.mock('@utils/lazyRoute', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/lazyRoute')>();
   return {
     ...actual,
     configureLazyRouteDefaults: (options: Record<string, unknown>) => {
@@ -105,8 +105,8 @@ vi.mock('../../utils/lazyRoute', async (importOriginal) => {
   };
 });
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     configureWebFileBridge: (options: Record<string, unknown>) => {
@@ -119,8 +119,8 @@ vi.mock('../../utils/webFileActions', async (importOriginal) => {
   };
 });
 
-vi.mock('../../utils/googleCalendarClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/googleCalendarClient')>();
+vi.mock('@utils/googleCalendarClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/googleCalendarClient')>();
   return {
     ...actual,
     configureGoogleCalendarClient: (options: Record<string, unknown>) => {

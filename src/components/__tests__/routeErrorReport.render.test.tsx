@@ -29,9 +29,9 @@ const files = vi.hoisted(() => ({
   downloadTextFile: vi.fn(async () => undefined),
 }));
 
-vi.mock('../../utils/webFileActions', () => files);
+vi.mock('@utils/webFileActions', () => files);
 
-import { RouteChunkError, RouteErrorBoundary } from '../../utils/lazyRoute';
+import { RouteChunkError, RouteErrorBoundary } from '@utils/lazyRoute';
 import '../CrashErrorBoundary';
 const ENTRY: DiagnosticLogEntry = {
   id: 'entry-1',

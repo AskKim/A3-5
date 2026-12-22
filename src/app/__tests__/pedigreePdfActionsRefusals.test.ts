@@ -13,7 +13,7 @@ const downloadBinaryFile = vi.hoisted(() =>
   vi.fn(async (_filename: string, _bytes: Uint8Array, _mimeType?: string) => undefined)
 );
 
-vi.mock('../../utils/webFileActions', () => ({ downloadBinaryFile }));
+vi.mock('@utils/webFileActions', () => ({ downloadBinaryFile }));
 
 vi.mock('../../domain/pdfExporter', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../domain/pdfExporter')>();

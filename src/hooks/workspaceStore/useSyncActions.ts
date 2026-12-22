@@ -56,7 +56,7 @@ import {
 import {
   downloadBlobDirect,
   downloadTextFile,
-} from '../../utils/webFileActions';
+} from '@utils/webFileActions';
 import {
   invalidateSpeciesSelectorCache,
 } from './speciesSelectors';

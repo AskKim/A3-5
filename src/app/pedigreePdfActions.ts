@@ -22,7 +22,7 @@ import {
   PetBirthCertificatePdfOptions,
   PetBirthCertificatePdfParams,
 } from '../domain/pdfExporter';
-import { buildAndDownloadPdfDocument, rasterDataUrlToPdfJpeg } from '../utils/webPdfActions';
+import { buildAndDownloadPdfDocument, rasterDataUrlToPdfJpeg } from '@utils/webPdfActions';
 import {
   collectCertificatePrintIssues,
   collectPedigreePrintIssues,

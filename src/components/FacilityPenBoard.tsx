@@ -34,8 +34,8 @@ import {
   SpeciesProfile,
   todayDateIso,
 } from '../domain/models';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
-import { useAsyncKeyedLock } from '../utils/useAsyncSubmitLock';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import { DialogShell } from './DialogShell';
 import { FacilityPenCard } from './facility/FacilityPenCard';

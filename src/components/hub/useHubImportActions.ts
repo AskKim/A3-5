@@ -9,7 +9,7 @@
  * owns the state; this hook receives the bindings it reads and returns the same handlers it did,
  * unchanged in body, order, guards, thresholds and messages.
  */
-import type { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useRef } from 'react';
 import type { ExternalExporterDescriptor } from '../../domain/exporters/exporterTypes';
 import { PedigreeGenerationDepth } from '../../domain/models';
@@ -27,8 +27,8 @@ import { getDiagnosticsPort } from '../../app/ports/diagnostics';
 import { EncryptedSyncPassphraseError, parseDeltaFileTextAsync, reauthorizeBackupSyncFolder, resumePersistedDirectorySyncIfGranted, syncWithPickedDirectory } from '../../app/ports/localSyncChannels';
 import { stripPhotoDataUrlsFromSnapshot } from '../../app/ports/photoHydration';
 import { getAdjustedNowMs } from '../../app/ports/storageProtection';
-import { readBlobAsText } from '../../utils/es2018Shims';
-import { downloadBinaryFile, downloadTextFile, shareTextFileOrDownload } from '../../utils/webFileActions';
+import { readBlobAsText } from '@utils/es2018Shims';
+import { downloadBinaryFile, downloadTextFile, shareTextFileOrDownload } from '@utils/webFileActions';
 import type { Dispatch, SetStateAction } from 'react';
 import type { DeviceCapabilityTierNumber } from '../../engine/primitives/deviceCapabilityProfile';
 

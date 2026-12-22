@@ -44,7 +44,7 @@ import {
   downloadBinaryFile,
   downloadTempOpfsExport,
   downloadTextChunks,
-} from '../../utils/webFileActions';
+} from '@utils/webFileActions';
 import { encryptTextWithPassphrase } from '../../storage/passphraseCrypto';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
 
@@ -73,8 +73,8 @@ const downloaded: {
   temp: [],
 };
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextFile: async (

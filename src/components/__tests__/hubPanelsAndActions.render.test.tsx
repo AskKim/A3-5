@@ -51,8 +51,8 @@ const downloaded: { text: unknown[]; textChunks: unknown[]; binary: unknown[]; t
   temp: [],
 };
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextFile: async (...args: unknown[]) => {

@@ -24,10 +24,10 @@ import type { SyncConflictEntry, SyncOperation } from '../../domain/syncOutbox';
 import type { P2pReconciliationSummary } from '../../domain/p2pSyncProtocol';
 import { createP2pDeltaWireMessage } from '../../domain/p2pSyncProtocol';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import { copyTextWithFallback } from '../../utils/webFileActions';
+import { copyTextWithFallback } from '@utils/webFileActions';
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+vi.mock('@utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/webFileActions')>()),
   copyTextWithFallback: vi.fn(async () => true),
 }));
 

@@ -28,12 +28,12 @@ import {
   type Dispatch,
   type SetStateAction,
 } from 'react';
-import { clampComboboxIndex, stepEnabledComboboxIndex } from '../utils/comboboxNav';
+import { clampComboboxIndex, stepEnabledComboboxIndex } from '@utils/comboboxNav';
 import {
   COMBOBOX_LIST_MAX_HEIGHT_PX,
   chooseComboboxListPlacement,
   type ComboboxListPlacement,
-} from '../utils/comboboxListPlacement';
+} from '@utils/comboboxListPlacement';
 
 export interface BreedPickerProps {
   baseId: string;

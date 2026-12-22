@@ -13,7 +13,7 @@ import { buildImportExportHubStoreProps } from '../importExportHubStoreProps';
 import { SyncConflictSliceProvider } from '../../hooks/workspaceStore/syncConflictSlice';
 import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlice';
 import { VaultSliceProvider } from '../../hooks/workspaceStore/vaultSlice';
-import { lazyNamedRoute } from '../../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 import type { RouteRenderContext, RouteView } from './types';
 
 const ImportExportHubScreen = lazyNamedRoute<

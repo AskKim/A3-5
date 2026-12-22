@@ -65,8 +65,8 @@ import {
 
 const downloadMock = vi.hoisted(() => ({ download: vi.fn(async (..._args: unknown[]) => undefined) }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+vi.mock('@utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/webFileActions')>()),
   downloadTextFile: (...args: [string, string, string]) => downloadMock.download(...args),
 }));
 

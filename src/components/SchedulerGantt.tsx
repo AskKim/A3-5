@@ -63,7 +63,7 @@ import {
   reconcileWithPickedSyncFolder,
   supportsLanWebRtcP2p,
 } from '../app/ports/p2pLanChannel';
-import { copyTextWithFallback } from '../utils/webFileActions';
+import { copyTextWithFallback } from '@utils/webFileActions';
 
 interface SchedulerGanttProps {
   speciesProfile: SpeciesProfile;

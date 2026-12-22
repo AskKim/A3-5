@@ -45,8 +45,8 @@ import {
   PHOTO_OFF_DEVICE_SENTENCE,
   photoOffNoticeForAssessment,
 } from '../app/ports/imageOptimizer';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { DialogShell } from './DialogShell';
 import { SaveFailureNotice } from './SaveFailureNotice';
 

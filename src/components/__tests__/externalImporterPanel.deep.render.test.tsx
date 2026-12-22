@@ -46,8 +46,8 @@ const downloadTextFileMock = vi.fn(
 );
 const copyTextMock = vi.fn(async (_text: string): Promise<'clipboard' | 'execCommand' | 'unsupported'> => 'clipboard');
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextFile: (...args: Parameters<typeof actual.downloadTextFile>) =>

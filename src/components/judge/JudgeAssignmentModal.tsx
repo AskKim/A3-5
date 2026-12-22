@@ -15,7 +15,7 @@ import { JUDGE_BID_STATUSES, JUDGE_CONTRACT_STATUSES, JudgeBidStatus, JudgeClubC
 import { DialogShell } from '../DialogShell';
 import type { AssignmentFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { MileageLog } from '../../domain/models';
 
 export interface JudgeAssignmentModalProps {

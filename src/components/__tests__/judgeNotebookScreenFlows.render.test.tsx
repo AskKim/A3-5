@@ -31,8 +31,8 @@ const mocks = vi.hoisted(() => ({
   download: vi.fn(async (..._args: unknown[]) => undefined),
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   // The print preview wires the file bridge from this module, so only the download is replaced.
   return { ...actual, downloadTextFile: mocks.download };
 });

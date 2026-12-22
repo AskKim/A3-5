@@ -69,8 +69,8 @@ const shareTextFileOrDownload = vi.fn(
   async (): Promise<'shared' | 'downloaded' | 'cancelled'> => 'downloaded'
 );
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+vi.mock('@utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/webFileActions')>()),
   downloadTextFile: (...args: Parameters<typeof downloadTextFile>) => downloadTextFile(...args),
   shareTextFileOrDownload: (...args: Parameters<typeof shareTextFileOrDownload>) =>
     shareTextFileOrDownload(...args),

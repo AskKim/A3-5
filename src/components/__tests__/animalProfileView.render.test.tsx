@@ -22,7 +22,7 @@ import { AnimalProfileView, type AnimalProfileViewProps } from '../herd/AnimalPr
 import type { ComponentProps } from 'react';
 import { buildHerdStoreStub } from './support/herdStoreStub';
 import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
-import { lazyNamedRoute } from '../../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 import { computeAnimalShowSummary } from '../../domain/showResults';
 import {
   inferHiddenAlleles,

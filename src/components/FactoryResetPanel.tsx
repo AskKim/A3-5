@@ -31,7 +31,7 @@ import {
 import { exportWorkspaceBackupJson } from '../domain/syncAndExports';
 import type { WorkspaceSnapshot } from '../domain/models';
 import { reloadToFirstRun, wipeEverythingInThisBrowser } from '../app/ports/factoryWipe';
-import { downloadTextFile } from '../utils/webFileActions';
+import { downloadTextFile } from '@utils/webFileActions';
 
 /** How long the reset sentence stays on screen before the page reloads to the first-run screen. */
 const RESET_HOLD_MS = 1500;

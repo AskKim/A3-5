@@ -74,7 +74,7 @@ export type RenderedShowDocument = {
 
 type DialogRef = RefObject<HTMLDivElement | null>;
 type SubmitLock = ReturnType<
-  typeof import('../../utils/useAsyncSubmitLock').useAsyncSubmitLock
+  typeof import('@utils/useAsyncSubmitLock').useAsyncSubmitLock
 >;
 
 /** Every value the extracted settings section and overlays read from the screen. */

@@ -9,7 +9,7 @@
  */
 
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
-import type { ActionNoticeState } from '../utils/useActionNotice';
+import type { ActionNoticeState } from '@utils/useActionNotice';
 
 export interface ActionNoticeProps {
   notice: ActionNoticeState | null;

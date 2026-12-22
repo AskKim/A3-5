@@ -34,9 +34,9 @@ import {
   parseWeightInputToGrams,
 } from '../../domain/models/weightInput';
 import { WeightField } from '../WeightUnitSelect';
-import { useActionNotice } from '../../utils/useActionNotice';
+import { useActionNotice } from '@utils/useActionNotice';
 import { localSaveNotice } from '../../app/localSaveNotice';
-import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { WeightTrendSvg } from './WeightTrendSvg';
 import {
   formatBodyConditionScore,

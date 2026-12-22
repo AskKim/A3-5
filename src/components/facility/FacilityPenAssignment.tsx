@@ -14,7 +14,7 @@ import { AlertTriangle, UserPlus } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { CageAssignmentCapacityWarning } from '../../domain/alerts';
 import type { Animal, CageLocation, SpeciesProfile } from '../../domain/models';
-import type { useAsyncKeyedLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';
 
 export interface PendingCageAssignConfirm {
   cageId: string;

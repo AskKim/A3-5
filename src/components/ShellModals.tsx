@@ -14,7 +14,7 @@
 
 import { type ComponentProps } from 'react';
 
-import { lazyNamedRoute } from '../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 import { StorageWarningBanner } from './StorageWarningBanner';
 
 export const CalendarSyncConfirmModal = lazyNamedRoute<
@@ -49,7 +49,7 @@ import type {
   WorkspaceStore,
   WorkspaceStoreShellOverlayFacade,
 } from '../hooks/workspaceStore/storeFacades';
-import { RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
+import { RouteErrorBoundary, RouteLoadingFallback } from '@utils/lazyRoute';
 
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ArrowRight, X } from 'lucide-react';
