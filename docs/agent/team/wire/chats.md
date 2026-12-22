@@ -4659,6 +4659,6 @@ marker, newest first.
 ### 2026-12-22 11:33 CST — chats (chat: freebuff/36af88d2ec2dae65f666cebf)
 
 - Did: Idle shape 35 look-only walk on fresh origin/main 948b88430 keeper build assets/index-Ao_o4Bhq.js at 390x844 and 1280x900: real Willow Bend backups (ZIP, JSON, SQLITE) restored onto an empty workspace and one holding a different herds (Maple Hill: Hazel MH-1, Juniper MH-2). All three formats say Replace all data in this app and What replacing will change names the 2 local animals lost before acting; old herd replaced, Local Backups grows from 3 to 5; same-name plus same-tattoo record from another workspace merges as a new record (4 animals, two flagged Clover WB-1 rows), no silent merge; 19 screenshots; docs-only state page docs/agent/state/RESTORE-ONTO-USED-DEVICE-2026-12-22.md.
-- Ref: State page docs/agent/state/RESTORE-ONTO-USED-DEVICE-2026-12-22.md; docs rows in docs/README.md and docs/agent/README.md; LIVE_DOCS.txt line.
+- Ref: State page docs/agent/state/RESTORE-ONTO-USED-DEVICE-2026-12-22.md; docs rows in docs/README.md and docs/agent/README.md; LIVE_DOCS.txt line. Commit a31a73fcf ready 2026-12-22T17:35:42Z, landed on origin/main as merge 938a1269f at 2026-12-22T17:36:54Z, wait 67 s.
 - Do not repeat: No app code, test or ceiling change; no owner question raised.
 - Chat: freebuff/36af88d2ec2dae65f666cebf
