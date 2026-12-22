@@ -76,7 +76,7 @@ Measured in the dev app at 390 × 844 with the same saved Local Backup Copy. The
 - W2: `Herd (.CSV) import complete: …` in the import toast; `Import receipt — Herd (.CSV)` on the receipt; `Import worked: … added from Herd (.CSV).` in the hub line. Wording of other importers is unchanged.
 - W3: record line shows `No ID` in place of `UNMARKED`; the save toast keeps `(No ID)`.
 
-Bea's read of the changed own-roster import wording (`Herd (.CSV)`) is open.
+Bea's read is closed: `Herd (.CSV)` stays as written, and the other importers keep their own words; nothing changes.
 
 ### Checks and commit
 
