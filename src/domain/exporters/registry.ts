@@ -858,6 +858,18 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         if (a.id) animalById.set(a.id, a);
       }
 
+      // Worksheet weight is a live read of the newest remaining dated weigh-in for each animal,
+      // never the stored animal field, so deleting a weigh-in cannot leave a stale number.
+      const latestWeighInByAnimalId = new Map<string, { dateIso: string; weightGrams: number }>();
+      for (const log of snapshot.careLogs ?? []) {
+        if (!log.animalId || !(log.weightGrams > 0)) continue;
+        const dateIso = log.dateIso || '';
+        const prev = latestWeighInByAnimalId.get(log.animalId);
+        if (!prev || dateIso >= prev.dateIso) {
+          latestWeighInByAnimalId.set(log.animalId, { dateIso, weightGrams: log.weightGrams });
+        }
+      }
+
       const scopedAnimals = snapshot.animals
         .filter((a) => isSameSpecies(a.species, targetSpecies))
         .slice()
@@ -931,6 +943,8 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
           .filter(Boolean)
           .join(' — ');
 
+        const worksheetWeightGrams = latestWeighInByAnimalId.get(a.id)?.weightGrams ?? 0;
+
         return [
           a.species,
           a.tattoo,
@@ -939,7 +953,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
           a.variety,
           formatSexForSpecies(a.sex, sp),
           a.birthDateIso,
-          formatWeight(a.weightGrams, unit),
+          worksheetWeightGrams > 0 ? formatWeight(worksheetWeightGrams, unit) : '',
           a.registrationNumber,
           formatGrandChampionNumber(a.grandChampionNumber),
           a.legsCount,
