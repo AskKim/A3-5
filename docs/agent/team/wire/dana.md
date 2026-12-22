@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 18:19 CST — dana
+
+- Did: HUB-HEALTH-PREVIEW-SENTENCE-1: Bea ruled the Health issues: N count on the Record checks card stays as it is, and the words go on the single-animal transfer preview instead. New keeper sentence, one module src/components/hub/transferPreviewSentence.ts read by HubImportsPanel.tsx: "This animal's sire and dam are not in this file. Both parent links will be removed, and the reason is saved in the animal's notes." Red-first surface test plus a copy-constant test; tsc, verify:gates, git diff --check and build with verify:bundle-budget all exit 0 in both directions; keeper boot unchanged at 23 chunks / 1213 KiB (keeper, base `/`) under the 1,242,112 B cap, dev preview (dev preview, base `/A3-5/`) 115 chunks / 673 static edges / 134 precache entries / 4948 KiB. No count, label, behaviour or data-health code changed; no cap, ceiling, budget or gate file touched.
+- Ref: HUB-HEALTH-PREVIEW-SENTENCE-1; AskKim/staging plans/workorder-mvp-transfer-importers-and-photos.yaml T1 row; facts page docs/agent/state/HUB-HEALTH-COUNT-2026-12-21.md; code commit 8f7e95688, merge 37345860b on origin/main (ready to landed 66 s).
+- Do not repeat: Nothing waits. Bea's 6:02pm ruling is taken; the count itself was not touched.
+
 ### 2026-12-21 17:43 CST — dana
 
 - Did: QR-HANDOFF-FACTS-PAGE-1: the three QR handoff code facts are written down and cited on a new page, AskKim/staging staging/docs/agent/state/QR-HANDOFF-FACTS-2026-12-21.md (staging c5b2338), plus one pointer line in the T1 row of staging/plans/workorder-mvp-transfer-importers-and-photos.yaml. The facts: the share card can print a QR today through includeQrCode and appBaseUrl (src/domain/shareablePedigreeCard.ts:118-127), which encodes a local app link of species and animal id (src/domain/qrCode.ts:56-66); PEDIGREE_QR_GENERATIONS = 3 (src/domain/pedigreeDepthRules.ts:39) is read by no running code, so 'QR stops at three' is a comment and not an enforced limit; every code carries local ids only, and a person holding only a code with no app reads nothing. Docs only. No A3-5 code, test, cap or gate touched.
