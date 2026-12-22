@@ -1,6 +1,6 @@
 # Agent Instructions: The Free Pedigree Project
 
-**Last-Edited Timestamp:** 2026-12-08
+**Last-Edited Timestamp:** 2026-12-22
 
 <SYSTEM_RULES_DIRECTIVE>
 Before reading code, answering questions, or proposing edits, load all three binding rule sets — this file, `GEMINI.md` and `prompts/master_system_prompt.md` — with `npm run rules:load`, then follow every rule, token-spend limit and coding invariant in them.
@@ -35,7 +35,7 @@ Generator, reset and sync-back details for that repo: [`rules/AI_STUDIO_FAST_BOO
   open questions when you start a turn; `verify:ask` and `verify:ask-index` gate it.
 - **Repeat Questions:** past repeat questions and their answer files: [`repeat-questions-2026-12-16.md`](docs/agent/state/repeat-questions-2026-12-16.md); standing answers: [`wake/README.md`](docs/agent/team/wake/README.md), `AskKim/buffy` `agent/team/WIRE_HOWTO.md`, [`MEASURING.md`](docs/agent/rules/MEASURING.md), [`MODULE_FIELD_HOMES.md`](docs/agent/rules/MODULE_FIELD_HOMES.md), [`MODULE_KEEP_OFF.md`](docs/agent/state/MODULE_KEEP_OFF.md).
 - **Pushback Is Expected (Required):** Disagree when the work warrants it — a wrong premise, a loosened gate, a hidden failure, an obvious hole. One or two sentences, the evidence, the cheaper alternative, then the owner's decision. Refraining from pushback is how the owner misses things. Directive: `prompts/master_system_prompt.md` §1.
-- **Release & Branch Context:** Alpha 2 is released; Alpha 3 modularity is the active line inside `AskKim/Pedigree`. Shared `@engine/*` and `@features/*` code moves into a standalone `engine` only after full modularity; unrelated apps live in separate repositories.
+- **Release & Branch Context:** `main` is `0.1.0-alpha.4`; `v0.1.0-alpha.3` was tagged and released on 2026-12-21. The standalone engine is now the submodule `packages/engine` (`AskKim/offline-pwa-engine`), holding `@engine/*` and `@features/*`; unrelated apps live in separate repositories.
 - **Repo Home, Live Copy, Dev Copy:** `https://github.com/AskKim/Pedigree` is the permanent home and the **live** repo; its Pages site (`https://askkim.github.io/Pedigree/`) serves off `release`, is **behind on purpose**, and agents have **no write rights** there — never open a pull request, push, dispatch a workflow or change a setting on it, and never "fix" the live site. Any other repo, fork, AI Studio import, sandbox, export, foreign branch or the copy you are in (check `git remote -v`; `AskKim/A3-5` at this writing, with its own `/A3-5/` Pages preview to fall back on when a built-in preview fails) is a **development copy**: its branch name, workflow failures and missing Pages site are not facts about the home repo. The `@engine/*`, `@features/*` split does not change that: this app's home stays `AskKim/Pedigree`.
 - **Boot-Entry Lock Guardrail:** Boot and entry initialization files (`src/main.tsx`, `src/App.tsx`, `index.html`) are protected by SHA-256 `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/bootEntryLocks.ts`. Do NOT alter active boot/entry initialization unless explicitly requested and safe.
 - **Architecture & Recovery Reference:** `ARCHITECTURE.md`, `android-wrapper/README.md`, `ROADMAP.md`, `docs/decisions/decisions.json` — consult only for code-editing tasks.
@@ -63,13 +63,13 @@ Generator, reset and sync-back details for that repo: [`rules/AI_STUDIO_FAST_BOO
 To ensure long-term modularity, clean extraction, and test isolation, the codebase adheres to a strict three-layer boundary:
 
 ### 3.1 Content-Agnostic Engine Layer
-- **Location & Alias:** `src/engine/` (`@engine/*`); the word "core" is avoided in code and layer names.
+- **Location & Alias:** `packages/engine/src/engine/` (`@engine/*`); the word "core" is avoided in code and layer names.
 - **Domain Independence:** **zero livestock or pedigree terms** (animals, breeds, litters, herds, ear tags, barn chores).
 - **Responsibilities:** Storage adapters, bridge contracts, capability detection, codecs, hashing/encryption, P2P/LAN sync, helpers.
 - **Portability:** Extractable into standalone libraries with no dependency on `/pedigree`.
 
 ### 3.2 Reusable Feature Modules Layer
-- **Location & Alias:** `src/features/` (`@features/*`) — self-contained business units.
+- **Location & Alias:** `packages/engine/src/features/` (`@features/*`) — self-contained business units.
 - **Strict Prohibition on Cross-Feature Imports:** a feature must **never import directly from a sibling feature** (`@features/feature-a` -> `@features/feature-b` is forbidden).
 - **Communication:** cross-feature work goes only through `@engine/*` contracts or composition in `@app/*`.
 

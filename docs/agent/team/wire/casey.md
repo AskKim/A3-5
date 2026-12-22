@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 02:41 CST — casey
+
+- Did: Fixed five stale factual claims in AGENTS.md on fresh main 2efaedfef: Last-Edited date; release context (0.1.0-alpha.4 on main, v0.1.0-alpha.3 tagged and released 2026-12-21, engine already the packages/engine submodule); engine path packages/engine/src/engine/; features path packages/engine/src/features/; regenerated AGENT_READING_MAP.md and PLATFORM_RULES_FINDINGS.md; updated docs/agent/findings/AGENTS_MD_FRESH_EYES_2026-12-22.md and its three index rows; five rule conflicts left for Bea/Bo with rule pages named, rule text untouched.
+- Ref: All framework paths verified with git ls-tree on submodule 3f6290aaf. Five rule breaks left unchanged: PLANS order and NO PENDING WORK (WORK_ORDER_PROTOCOL.md); §7 omission list (WORK_ORDER_PROTOCOL.md, ASSISTANT_ROUND.md); Need from you last line (ASSISTANT_ROUND.md); landing authority heading (LANDING.md); line 180 omission (ASSISTANT_ROUND.md).
+- Do not repeat: Bea/Bo ruling on the five rule conflicts.
+
 ### 2026-12-22 02:27 CST — casey
 
 - Did: Fixed check:doc-claims on fresh main 8aa1dc428: first run showed 13 path findings while the packages/engine submodule was stale; syncing to pinned 3f6290a cleared 11, leaving 2 real findings. Fixed the checker absence cue to recognise "there is no" and added a docClaims test; corrected the V4 engine-shape survey 2.4 to name the moved Google Calendar transport in packages/engine/src/features/google-calendar/googleCalendarTransport.ts, the app binding src/app/pedigreeCalendarClient.ts and src/hooks/useSpeciesReset.ts; check:doc-claims passes with 1135 sources read. Wrote docs/agent/findings/DOC-CLAIMS-2026-12-22.md and its three index rows.
