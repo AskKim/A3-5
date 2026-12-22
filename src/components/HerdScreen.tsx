@@ -303,10 +303,24 @@ export function HerdScreen({
 
   const resetHerdFilters = () => {
     setStatusFilter('Active');
+    setFilterKey('all');
     setBreedFilter('');
     setSexFilter('all');
     setAgeFilter('all');
+    setCarrierFilterMode('all');
+    setCarrierTraitQuery('');
+    setQuery('');
+    setBreedMenuOpen(false);
   };
+
+  const hasActiveHerdFilters =
+    statusFilter !== 'Active' ||
+    filterKey !== 'all' ||
+    breedFilter !== '' ||
+    sexFilter !== 'all' ||
+    ageFilter !== 'all' ||
+    carrierFilterMode !== 'all' ||
+    carrierTraitQuery.trim().length > 0;
 
   useEffect(() => {
     if (speciesSampleRecordCount === 0 && filterKey === 'Sample') setFilterKey('all');
@@ -1783,6 +1797,7 @@ export function HerdScreen({
             conflictsByAnimalId,
             effectiveWeightUnit,
             filteredAnimals,
+            hasActiveHerdFilters,
             herdVirtual,
             photosByAnimalId,
             primaryPhotoByAnimalId,

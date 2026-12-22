@@ -373,6 +373,42 @@ describe('HerdScreen filter tabs and live counts', () => {
     expect(rowNames()).toHaveLength(6);
   });
 
+  it('resets the pressed filter chip along with the dropdowns when Reset Herd Filters is pressed', () => {
+    renderHerd();
+    fireEvent.click(screen.getByRole('button', { name: 'Conflicts (2)' }));
+    expect(rowNames()).toEqual(['Willow', 'Sage']);
+
+    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+    expect(screen.getByText(/No rabbit animals match this filter/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Herd Filters' }));
+
+    expect(screen.getByRole('button', { name: 'Conflicts (2)' }).getAttribute('aria-pressed')).toBe(
+      'false'
+    );
+    expect(screen.getByLabelText('Herd status')).toHaveProperty('value', 'Active');
+    expect(rowNames()).toHaveLength(5);
+  });
+
+  it('offers Reset Herd Filters beside Clear Search when a filter other than the search is active', () => {
+    renderHerd();
+    fireEvent.change(screen.getByLabelText('Age'), { target: { value: 'Kit' } });
+    fireEvent.change(
+      screen.getByLabelText('Search Rabbit by name, ID, registration, GC number, breed, variety'),
+      { target: { value: 'zzz' } }
+    );
+
+    expect(screen.getByRole('button', { name: 'Clear Search “zzz”' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Herd Filters' }));
+
+    expect((screen.getByLabelText('Age') as HTMLSelectElement).value).toBe('all');
+    expect(
+      (screen.getByLabelText(
+        'Search Rabbit by name, ID, registration, GC number, breed, variety'
+      ) as HTMLInputElement).value
+    ).toBe('');
+    expect(rowNames()).toHaveLength(5);
+  });
+
   it('keeps the three dropdowns in one compact block and the age choices add up to Active', () => {
     renderHerd();
 
