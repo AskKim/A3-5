@@ -43,6 +43,7 @@ import {
   PreexistingAnimalMatch,
 } from './conflictResolver';
 import type { CsvTableColumnResolution } from './csvColumnMapper';
+import { importDuplicateRowWarning } from './sharedImportReaders';
 import { createMissingSpeciesProfile } from './herdBossNormalization';
 import type {
   CsvTableMappingSummary,
@@ -425,6 +426,8 @@ export function createPedigreeImportState(
      * keeper reads one sentence about the tag and not a line for every row that carried it.
      */
     const tagCollisions = new Map<string, { tag: string; count: number }>();
+    /** Rows that merged into an animal this import already created, so one row was dropped. */
+    let duplicateRowCount = 0;
 
     const pendingCsvParentRows: PendingCsvParentRow[] = [];
 
@@ -519,9 +522,11 @@ export function createPedigreeImportState(
       },
       seedHint: string,
       defaultBreed = '',
-      markAsRealSubject = false
+      markAsRealSubject = false,
+      countDuplicateRows = false
     ): Animal => {
       const spLower = species.trim().toLowerCase();
+      let collisionTagKey = '';
       const lookupCandidates = [meta.tattoo, meta.registrationNumber, meta.name]
         .map((t) => (t || '').trim().toLowerCase())
         .filter((t) => t.length > 0 && t !== 'imported ancestor');
@@ -570,8 +575,15 @@ export function createPedigreeImportState(
               const key = `${spLower}::${tag.toLowerCase()}`;
               const seen = tagCollisions.get(key);
               tagCollisions.set(key, { tag, count: (seen?.count ?? 1) + 1 });
+              collisionTagKey = key;
               continue;
             }
+            if (collisionTagKey) {
+              const c = tagCollisions.get(collisionTagKey);
+              if (c) c.count > 2 ? (c.count -= 1) : tagCollisions.delete(collisionTagKey);
+              collisionTagKey = '';
+            }
+            if (countDuplicateRows) duplicateRowCount += 1;
             if (!existing.tattoo && meta.tattoo) existing.tattoo = meta.tattoo;
             if (!existing.notes && meta.notes) existing.notes = meta.notes;
             if (!existing.variety && meta.variety) existing.variety = meta.variety;
@@ -736,6 +748,7 @@ export function createPedigreeImportState(
     matchedExistingByAnimalId,
     animalLookup,
     tagCollisions,
+    get duplicateRowCount() { return duplicateRowCount; },
     resolvedRealAnimalIds,
     registerToken,
     csvTables,
@@ -811,6 +824,7 @@ export function buildPedigreeImportPreview(
 ): PlatformImportPreview {
       const {
     binaryUnsupportedNames, warnings, animalsById, matchedExistingByAnimalId, tagCollisions,
+    duplicateRowCount,
     workingSpeciesProfiles, diagnostics, parentLinksResolved,
     speciesDetectedSet, newSpeciesProfiles, placeholderAncestorsCreated,
     csvTables, unresolvedParentLinks, showHintsByAnimalId, ocrScannerEnabled,
@@ -872,6 +886,7 @@ export function buildPedigreeImportPreview(
           : `${count} animals have the ear tag ${tag}, so all were kept — check which one you meant.`
       );
     }
+    if (duplicateRowCount > 0) warnings.push(importDuplicateRowWarning(duplicateRowCount));
 
     const allKnownAnimalsById = new Map<string, Animal>();
     for (const ex of existingSnapshot.animals) allKnownAnimalsById.set(ex.id, ex);

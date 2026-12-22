@@ -141,7 +141,7 @@ describe('UniversalPedigreeImporter — JSON trees and deeper generations', () =
 
     expect(preview.animals).toHaveLength(0);
     expect(preview.warnings).toContain(
-      'JSON file "settings.json" contained no recognizable animal or pedigree objects.'
+      'JSON file "settings.json" contained no recognizable animal or pedigree objects. Use keys like name and earTag.'
     );
   });
 

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 18:13 CST — chats (chat: MESSY-IMPORT-1)
+
+- Did: Landed rows M2-M6 of MESSY-IMPORT-1 on top of M1 6e7a2d22d: duplicate-row dropped warning and matched CSV/own-CSV counts plus HerdBoss duplicate ID warning; HerdBoss blank and month-first date sentence; JSON human-style keys and refusal ending Use keys like name and earTag.; .ics US date marked unreadable; one table-driven fixture test (6/8 red then 8/8 pass), partial M1 test folded in.
+- Ref: docs/agent/state/MESSY-IMPORT-FIX-2026-12-21.md; src/domain/importers/sharedImportReaders.ts; src/domain/__tests__/messyImportFixtures.test.ts
+- Do not repeat: Do not add a second partial M1 test or a separate weight/name reader module; sharedImportReaders.ts is the one reader; keeper build (base `/`) precache is at its 4639 KiB ceiling with 276 B headroom, so any new keeper bytes need matching cuts.
+- Chat: MESSY-IMPORT-1
+
 ### 2026-12-21 17:49 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Landed row M1 only of workorder-messy-import-1: one shared weight and name reader in src/domain/importers/sharedImportReaders.ts now serves the CSV, own CSV, JSON and HerdBoss doors. A date or text in Weight is set to 0 and counted with the plain sentence 'N weight value(s) were not numbers and were set to 0.'; a blank name still uses the ear tag and the preview warns 'The file had no name for N animal(s), so the ear tag was used.' Red-first fixture test messyImportWeightAndName.test.ts failed 5/5 on fresh origin/main 1c996e69e before the source change and passed 5/5 after. Native backup readers untouched; rows M2-M6 not touched.
