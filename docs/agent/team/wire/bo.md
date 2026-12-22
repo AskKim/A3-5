@@ -18,6 +18,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 22:49 CST — bo (chat: chats)
+
+- Did: Recorded the measured dev preview precache: 133 entries, not 134. Lowered devPreview.precacheEntries 134 to 133 in scripts/chunk-budget.json with a one-line reason: assets/backupArchive-*.js left the precache on merge e9e355683 (KEEPER-PRECACHE-TRIM-1, globIgnores in vite.config.ts). Keeper precache ceiling, keeper boot ceiling and every other budget field are untouched.
+- Ref: Measured on fresh origin/main e9e355683: dev preview build (base /A3-5/, npm run verify:bundle-budget) 115 chunks, 673 static edges, 133 precache entries / 4938 KiB, boot 23 chunks / 1203 KiB; keeper build (npm run build && npm run verify:chunks) 107 chunks, 627 edges, 126 entries / 4624 KiB. Landed through the Merge Train on 2026-12-22 on main b24343839.
+- Do not repeat: No other document, ceiling, gate threshold or source file changed; next reader quotes the build command, not this number alone.
+- Chat: chats
+
 ### 2026-12-21 22:38 CST — bo (chat: chats)
 
 - Did: KEEPER-PRECACHE-TRIM-1 landed: removed assets/backupArchive-*.js (18,148 B) from the keeper precache by adding it to vite.config.ts globIgnores, with a test in rescuePrecache.test.ts and KNOWLEDGE_BASE.md refreshed; no budget, ceiling, boot closure, sql-wasm or DevelopmentRouteView changed. Keeper build base / direction keeper precache before 127 entries / 4,639.12 KiB build (verify:chunks 127 / 4,642 KiB); after 126 entries / 4,621.39 KiB build (verify:chunks 126 / 4,624 KiB) against the unchanged ceiling; boot stays 23 chunks / 1,200 KiB under maxKiB 1,213. Browser cloud Chromium at 390x844 and 1280x900: Timestamped Full Backup (.JSON) and Complete Backup (.ZIP) downloaded; the precached worker carries the ZIP code so the standalone chunk was not requested, and offline before first use Complete Backup still succeeded at 390x844. Checks tsc, focused test 6/6, verify:gates, build, verify:chunks, git diff --check pass.
