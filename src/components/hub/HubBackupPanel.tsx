@@ -25,7 +25,7 @@ import { UnifiedBackupVaultPanel } from '../UnifiedBackupVaultPanel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { HUB_MUTED_TEXT_CLASS, HUB_SAGE_ICON_CLASS, HUB_SHRINK_ICON_CLASS } from './HubHeader';
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
-import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { DeviceCapabilityTierNumber, HeavyZipExportGate } from '../../engine/primitives/deviceCapabilityProfile';
 
 const HUB_CLASS_1 =

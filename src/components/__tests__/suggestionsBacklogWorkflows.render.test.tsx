@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
   copy: vi.fn(async (..._args: unknown[]) => 'clipboard' as 'clipboard' | 'unavailable'),
 }));
 
-vi.mock('../../utils/webFileActions', () => ({
+vi.mock('@utils/webFileActions', () => ({
   downloadTextFile: (...args: unknown[]) => mocks.download(...args),
   copyTextWithFallback: (...args: unknown[]) => mocks.copy(...args),
 }));

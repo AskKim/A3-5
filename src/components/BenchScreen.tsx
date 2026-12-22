@@ -75,8 +75,8 @@ import {
 } from '../domain/models/weightInput';
 import { WeightField } from './WeightUnitSelect';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
-import { useActionNotice } from '../utils/useActionNotice';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { useActionNotice } from '@utils/useActionNotice';
 import { localSaveNotice } from '../app/localSaveNotice';
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import { ActionNotice } from './ActionNotice';

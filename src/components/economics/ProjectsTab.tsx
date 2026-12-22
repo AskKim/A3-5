@@ -9,7 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
-import type { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import {

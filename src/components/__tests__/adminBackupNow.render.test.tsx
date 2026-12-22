@@ -21,8 +21,8 @@ const mocks = vi.hoisted(() => ({
   loadColdStoreBundles: vi.fn(),
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextChunks: (...args: Parameters<typeof actual.downloadTextChunks>) =>

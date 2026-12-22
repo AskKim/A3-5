@@ -10,4 +10,4 @@
  * `src/App.tsx` is SHA-256 locked in `BOOT_ENTRY_LOCK_CHECKSUMS` and imports `./hooks/useKeyboardInset`,
  * so this shim remains until a sanctioned boot-file update.
  */
-export * from '../utils/useKeyboardInset';
+export * from '@utils/useKeyboardInset';

@@ -30,8 +30,8 @@ import {
 } from '../domain/inputSanitization';
 import { generateUuid } from '../domain/models';
 import { DeltaExportFile, SyncOperation } from '../domain/syncOutbox';
-import { FileShareOutcome, shareTextFileOrDownload } from '../utils/webFileActions';
-import { readBlobAsText } from '../utils/es2018Shims';
+import { FileShareOutcome, shareTextFileOrDownload } from '@utils/webFileActions';
+import { readBlobAsText } from '@utils/es2018Shims';
 import { BackgroundPausedError, isDocumentHidden } from './backgroundFreezeCoordinator';
 import { emitAsyncErrorToast, logDiagnosticEvent } from './crashLogger';
 import { safeAwaitOpfsClose, safeAwaitOpfsFlush } from '@engine/storage/opfsStream';

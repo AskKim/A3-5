@@ -15,10 +15,10 @@
 import { AlertTriangle, Download, Home, RefreshCw, Settings, ShieldAlert } from 'lucide-react';
 import React from 'react';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
-import { RouteChunkError } from '../utils/lazyRoute';
-import { runningShellBuildInfo } from '../utils/staleShell';
-import { downloadTextFile } from '../utils/webFileActions';
-import { KeeperActionField, readKeeperAction } from '../utils/keeperActionField';
+import { RouteChunkError } from '@utils/lazyRoute';
+import { runningShellBuildInfo } from '@utils/staleShell';
+import { downloadTextFile } from '@utils/webFileActions';
+import { KeeperActionField, readKeeperAction } from '@utils/keeperActionField';
 
 const CB1 = 'min-h-11 sm:min-h-[38px] px-4 py-2 rounded-xl border border-(--workspace-border) ';
 const CB0 = `${CB1}bg-(--workspace-canvas) hover:bg-(--workspace-subtle) text-xs font-semibold inline-flex items-center gap-1.5`;

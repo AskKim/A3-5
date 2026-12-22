@@ -33,8 +33,8 @@ const { mocks } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../../utils/lazyRoute', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/lazyRoute')>();
+vi.mock('@utils/lazyRoute', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/lazyRoute')>();
   return {
     ...actual,
     // One stub per screen, labelled with the route it stands for, so a case reads which screen the

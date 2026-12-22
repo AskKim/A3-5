@@ -36,7 +36,7 @@ import {
   PedigreeGenerationDepth,
   WorkspaceSnapshot,
 } from '../../domain/models';
-import type { useAsyncKeyedLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';
 
 function getExporterCategoryIcon(category: ExporterCategory) {
   switch (category) {

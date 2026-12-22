@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CalendarSyncSettings, WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
 import { DEFAULT_CALENDAR_SYNC_SETTINGS } from '../../domain/models';
 import { makeEmptySnapshot, makeSettings } from '../../domain/__tests__/testFixtures';
-import { downloadTextFile } from '../../utils/webFileActions';
+import { downloadTextFile } from '@utils/webFileActions';
 import type { EntityCrudPorts } from '../workspaceStore/entityCrudController';
 import {
   downloadOfflineIcsForTasksAction,
@@ -10,8 +10,8 @@ import {
   type BreedingAndTasksDeps,
 } from '../workspaceStore/useBreedingAndTasks';
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return { ...actual, downloadTextFile: vi.fn(async () => {}) };
 });
 

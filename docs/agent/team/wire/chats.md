@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 18:31 CST — chats (chat: V4-B2)
+
+- Did: M2 row B2: swept all 374 relative ../utils/ imports and vi.mock/typeof import strings in 224 files across src/ (outside src/utils/) to @utils/*; rg '../utils/' under src/ is now 0 outside src/utils; fixed alias-path resolution in scripts/verify-boot-shims.ts so the locked shim src/hooks/useKeyboardInset.ts can re-export from @utils/useKeyboardInset; lint, verify:layers, verify:engine, verify:extraction, build, verify:chunks and verify:gates pass.
+- Ref: Only B2; boot-locked src/main.tsx and src/App.tsx, index.html, release and deploy-pages.yml untouched; no files moved.
+- Do not repeat: Nothing waits; B3 and later B rows are later runs.
+- Chat: V4-B2
+
 ### 2026-12-21 18:24 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: M2 check fix: row M2 of workorder-messy-import-1 was already landed in 408ae58df but its duplicate-row warning said only '1 duplicate row was dropped.' without the ear tag the row's Do line asks for. The shared warning now says '1 duplicate row was dropped for ear tag BR-1.' on CSV, own CSV, JSON and HerdBoss, with the same duplicate rule and CSV counts (rowCount 9 / animalsRead 8; own 8 / 7). Tightened the existing M6 table test first: 4 failed / 4 passed, then 8/8 passed after the fix.

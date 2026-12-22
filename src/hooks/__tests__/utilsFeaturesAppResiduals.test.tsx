@@ -38,7 +38,7 @@ import {
   isFileReaderSupported,
   readBlobAsArrayBuffer,
   readBlobAsText,
-} from '../../utils/es2018Shims';
+} from '@utils/es2018Shims';
 import {
   configureGoogleCalendarClient,
   consumeGoogleCalendarOAuthCallback,
@@ -58,7 +58,7 @@ import {
   signInGoogleCalendar,
   signOutGoogleCalendar,
   startGoogleCalendarOAuthRedirect,
-} from '../../utils/googleCalendarClient';
+} from '@utils/googleCalendarClient';
 import { normalizeColumnKey } from '@engine/codecs/archiveAndCsvUtils';
 import {
   decodeCsvInput,
@@ -92,7 +92,7 @@ import {
   shareBinaryFileOrDownload,
   shareTextFileOrDownload,
   shouldBypassOpfsForIosGesture,
-} from '../../utils/webFileActions';
+} from '@utils/webFileActions';
 import { renderHook } from '@testing-library/react';
 import {
   getRecordedClockSkewMs,
@@ -108,7 +108,7 @@ import {
   useLastRouteMemory,
 } from '../../hooks/useLastRouteMemory';
 import { routeDocumentTitle, useRouteChrome } from '../../hooks/useRouteChrome';
-import { keyboardInsetFor, useKeyboardInset } from '../../utils/useKeyboardInset';
+import { keyboardInsetFor, useKeyboardInset } from '@utils/useKeyboardInset';
 import {
   clearSandboxModuleOverrides,
   getEffectiveModuleStatus,

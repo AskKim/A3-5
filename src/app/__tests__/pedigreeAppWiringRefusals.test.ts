@@ -28,7 +28,7 @@ import {
   recordReactCrash,
 } from '../../storage/crashLogger';
 import { capturedIdeasBackingStore } from '../../storage/storageProtection';
-import { resetWebFileConfiguration, downloadBlobDirect } from '../../utils/webFileActions';
+import { resetWebFileConfiguration, downloadBlobDirect } from '@utils/webFileActions';
 import {
   buildPedigreeRecordDeepLink,
   createAnimalProfileRepository,
@@ -86,8 +86,8 @@ vi.mock('../../storage/pwaUpdateManager', async (importOriginal) => {
   };
 });
 
-vi.mock('../../utils/lazyRoute', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/lazyRoute')>();
+vi.mock('@utils/lazyRoute', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/lazyRoute')>();
   return {
     ...actual,
     configureLazyRouteDefaults: (
@@ -99,8 +99,8 @@ vi.mock('../../utils/lazyRoute', async (importOriginal) => {
   };
 });
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     configureWebFileBridge: (options: Parameters<typeof actual.configureWebFileBridge>[0]) => {
@@ -114,8 +114,8 @@ vi.mock('../../utils/webFileActions', async (importOriginal) => {
   };
 });
 
-vi.mock('../../utils/googleCalendarClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/googleCalendarClient')>();
+vi.mock('@utils/googleCalendarClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/googleCalendarClient')>();
   return {
     ...actual,
     configureGoogleCalendarClient: (

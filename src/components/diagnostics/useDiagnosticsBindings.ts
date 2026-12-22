@@ -49,14 +49,14 @@ import {
   useConnectivityStatus,
   verifyStorageQuotaForDiagnosticAction,
 } from '../../app/ports/storageProtection';
-import { runningShellBuildInfo } from '../../utils/staleShell';
-import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import { runningShellBuildInfo } from '@utils/staleShell';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import {
   copyTextWithFallback,
   downloadBinaryFile,
   downloadTextFile,
   shareBinaryFileOrDownload,
-} from '../../utils/webFileActions';
+} from '@utils/webFileActions';
 
 import type { DiagnosticsAndSupportPanelProps } from './diagnosticsTypes';
 import type { LogFilterTab } from './diagnosticsTypes';

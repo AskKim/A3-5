@@ -40,9 +40,9 @@ import {
 } from '../domain/models';
 import { describeMilestoneOffset } from '../domain/taskMaster';
 import { listEarNumberClashGroups } from '../domain/animalConflicts';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogScrollBody, DialogShell } from './DialogShell';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 
 /**
  * The spoken name for a milestone's delete button.

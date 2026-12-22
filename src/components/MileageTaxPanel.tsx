@@ -46,10 +46,10 @@ import {
   todayDateIso,
 } from '../domain/models';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
-import { downloadTextFile } from '../utils/webFileActions';
+import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { downloadTextFile } from '@utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
 
 interface MileageTaxPanelProps {

@@ -32,7 +32,7 @@ import { runDestructiveRestore } from './restoreOrchestrator';
 import type { SliceRestorePorts } from './slicePorts';
 import { runMutation } from './slicePorts';
 import { saveRollingSnapshotBackup } from '../../storage/storageProtection';
-import { downloadBlobDirect } from '../../utils/webFileActions';
+import { downloadBlobDirect } from '@utils/webFileActions';
 
 /** The OPFS vault + download primitives this slice calls. */
 export interface OpfsVaultStoragePort {

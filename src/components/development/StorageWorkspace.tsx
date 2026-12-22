@@ -20,7 +20,7 @@ import { usePwaUpdateStatus } from '../../app/ports/pwaUpdateManager';
 import { DiagnosticQuotaPreflightResult } from '../../app/ports/storageProtection';
 import { DeveloperConsoleSubunitId, computeSnapshotCollectionFootprint } from '../../domain/developmentGuardrails';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
-import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { ChevronDown, ChevronUp, Database, FolderSearch, HardDrive, Lock, RefreshCw, ShieldCheck, Zap } from 'lucide-react';
 
 export interface StorageWorkspaceProps extends Pick<DevelopmentScreenProps, 'snapshot' | 'storageStatus' | 'opfsSupported' | 'opfsVaultBackups' | 'rollingBackups' | 'onRefreshStorageStatus' | 'onRequestPersistentStorage' | 'onSaveManualOpfsVaultBackup' | 'onCreateVerifiedPreUpgradeBackup'> {

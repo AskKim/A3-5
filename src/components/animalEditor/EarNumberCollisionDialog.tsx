@@ -16,7 +16,7 @@ import { AlertTriangle, X } from 'lucide-react';
 import { useId } from 'react';
 import type { Animal, EarNumberUniquenessLevel } from '../../domain/models';
 import { EAR_NUMBER_UNIQUENESS_EXAMPLES } from '../../domain/models';
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogScrollBody, DialogShell } from '../DialogShell';
 
 export interface EarNumberCollisionDialogProps {

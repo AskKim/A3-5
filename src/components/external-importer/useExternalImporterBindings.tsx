@@ -15,7 +15,7 @@ import {
 } from 'react';
 import {
   readBlobAsArrayBuffer,
-} from '../../utils/es2018Shims';
+} from '@utils/es2018Shims';
 import { loadPendingKeeperAction } from '../../hooks/workspaceStore/pendingKeeperActionLazy';
 import {
   analyzeWorkspaceAnimalConflicts,
@@ -78,10 +78,10 @@ import {
 import {
   copyTextWithFallback,
   downloadTextFile,
-} from '../../utils/webFileActions';
+} from '@utils/webFileActions';
 import {
   clampComboboxIndex,
-} from '../../utils/comboboxNav';
+} from '@utils/comboboxNav';
 import type {
   ExternalImporterPanelProps,
 } from './externalImporterTypes';

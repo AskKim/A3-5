@@ -77,8 +77,8 @@ const ports = vi.hoisted(() => ({
   parseExternalImportOffThread: vi.fn(),
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+vi.mock('@utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/webFileActions')>()),
   downloadTextFile: ports.downloadTextFile,
   downloadTextChunks: ports.downloadTextChunks,
   downloadBinaryFile: ports.downloadBinaryFile,
@@ -105,8 +105,8 @@ vi.mock('../../app/ports/passphraseCrypto', async (importOriginal) => ({
   decryptBytesWithPassphrase: ports.decryptBytesWithPassphrase,
 }));
 
-vi.mock('../../utils/es2018Shims', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/es2018Shims')>()),
+vi.mock('@utils/es2018Shims', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/es2018Shims')>()),
   readBlobAsText: ports.readBlobAsText,
   readBlobAsArrayBuffer: ports.readBlobAsArrayBuffer,
 }));

@@ -22,8 +22,8 @@
  */
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Award, Loader2, Plus, Upload } from 'lucide-react';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { getImageOptimizerPort } from '@app/ports/imageOptimizer';
 import { randomHexToken } from '@engine/primitives/randomToken';

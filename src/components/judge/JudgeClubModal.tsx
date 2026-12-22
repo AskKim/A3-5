@@ -15,7 +15,7 @@ import { DialogShell } from '../DialogShell';
 import { JudgeModalNotesField } from './JudgeModalNotesField';
 import type { ClubFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 
 export interface JudgeClubModalProps {
   baseId: string;
