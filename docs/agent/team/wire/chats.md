@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 16:04 CST — chats (chat: freebuff/a06f30044ba78b4bf94bd963)
+
+- Did: SHAPE-45-OFFLINE-SILENCE-1 look job: turned Manual Offline Mode on in the keeper build (assets/index-Dgmw5x5z.js) and walked ordinary keeper work at 390x844 and 1280x900 with server and browser request logs; every ordinary step (toggle, idle, tab return, Home, Dashboard, Herd, animal, weight save, name edit, Breeding, Pedigree, Import/Export and JSON/ZIP/CSV exports, Settings) made 0 server requests; 83 post-switch requests all in the reload with a newer build on the server: browser-owned GET /sw.js x2 (OFFLINE-SW-BROWSER-UPDATE-1) plus 81 new-build files fetched by the waiting worker's ungated precacheAndRoute (OFFLINE-SW-PRECACHE-1, cache 125 -> 206, page stayed on build A, no update notice) and the five-item Settings note is stale (OFFLINE-NOTE-STALE-1); wrote docs/agent/state/SHAPE-45-OFFLINE-SILENCE-2026-12-22.md with 36 screenshots and docs rows; no app code/test/ceiling change.
+- Ref: State page docs/agent/state/SHAPE-45-OFFLINE-SILENCE-2026-12-22.md, screenshots, docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; release on landing. No AskKim/staging plan file holds SHAPE-45-OFFLINE-SILENCE-1, so no plan to close.
+- Do not repeat: Nothing waits on the owner; three defects are named and left open. No other chat holds SHAPE-45-OFFLINE-SILENCE-1.
+- Chat: freebuff/a06f30044ba78b4bf94bd963
+
+### 2026-12-22 12:13 CST — chats (chat: freebuff/a06f30044ba78b4bf94bd963)
+
+- Did: Claimed SHAPE-45-OFFLINE-SILENCE-1 from idle shape 45 (AskKim/buffy agent/IDLE_WORK_SHAPES.md): look-and-measure job that turns Manual Offline Mode on and walks a keeper's ordinary work at 390x844 and 1280x900 with server and browser request logs, checks the switch across reload, tab return and a newer build being available, and writes one dated state page; no app code and no ceiling change.
+- Ref: Row SHAPE-45-OFFLINE-SILENCE-1; claimed on the wire for this chat. No live AskKim/staging claims found (claims/ holds README.md only), and no staging plan file holds this row.
+- Do not repeat: No other chat holds SHAPE-45-OFFLINE-SILENCE-1; release on landing.
+- Chat: freebuff/a06f30044ba78b4bf94bd963
+
 ### 2026-12-22 11:57 CST — chats (chat: freebuff/79a9a85283ad607780ed2348)
 
 - Did: SHAPE-32-TWO-TABS-1 look job on fresh origin/main 938a1269f keeper build assets/index-DeBcePwy.js at 390x844 touch and 1280x900: two real tabs on one My Workspace at /herd/ (Getting Started empty); (a) adding Maple Seed TT-1 in tab one appeared in tab two with toast Another tab changed the data.; (b) both tabs edited Animal Name, tab one saved Maple Seed One, tab two saved Maple Seed Two last and was stopped with This animal changed in another tab. / Your typed entries are kept. / Changed here too: Name. and Reload This Animal / Overwrite With My Edits, stored name stayed Maple Seed One, and pressing Reload This Animal changed the field to Maple Seed One despite the kept-words line; (c) tab one logged Weight Check 5.4 -> 5 lb 4 oz while tab two had the same animal open with Journal Note Care Note B typed; tab two showed Another tab changed the data., then saved the note and both entries survived (Weights & Care Journal (2 entries), weight 5 lb 4 oz, both tabs after reload); no silent win and no silent data loss in any run; wrote docs/agent/state/SHAPE-32-TWO-TABS-2026-12-22.md with 32 screenshots and docs rows; no app code/test/ceiling change.
