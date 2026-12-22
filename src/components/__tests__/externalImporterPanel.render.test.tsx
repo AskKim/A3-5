@@ -218,6 +218,7 @@ describe('ExternalImporterPanel', () => {
     expect(receiptText).toContain('Already in your herd: 0 matched existing animals.');
     expect(receiptText).toContain('New animal added: 1.');
     expect(receiptText).toContain('Left out: 0 rows — every row had an animal name or ear tag.');
+    expect(receiptText).not.toContain('A CSV file does not carry photos, breedings, the care journal or tasks');
     fireEvent.click(screen.getByRole('button', { name: /Close receipt/i }));
     expect(screen.queryByRole('status', { name: /Import receipt/i })).toBeNull();
   });
@@ -619,6 +620,9 @@ describe('ExternalImporterPanel', () => {
     expect(preview.platformName).toBe('Spreadsheet or backup file');
     const receipt = screen.getByRole('status', { name: /Import receipt/i });
     expect(receipt.textContent).toContain('Import receipt — Herd (.CSV)');
+    expect(receipt.textContent).toContain(
+      'A CSV file does not carry photos, breedings, the care journal or tasks — use a .JSON or .ZIP backup to bring those too.'
+    );
   });
 
   it('counts the weights the preview carries under Weights and care, not a care-log zero', async () => {

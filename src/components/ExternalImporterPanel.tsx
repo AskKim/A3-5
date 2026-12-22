@@ -90,6 +90,11 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
           {importReceipt.sampleRemovedNote && (
             <p className="text-[var(--workspace-muted)]">{importReceipt.sampleRemovedNote}</p>
           )}
+          {importReceipt.ownHerdCsv && (
+            <p className="text-[var(--workspace-muted)]">
+              A CSV file does not carry photos, breedings, the care journal or tasks — use a .JSON or .ZIP backup to bring those too.
+            </p>
+          )}
           <button
             type="button"
             onClick={dismissImportReceipt}
