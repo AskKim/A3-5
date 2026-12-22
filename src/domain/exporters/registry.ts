@@ -1054,6 +1054,69 @@ export function getExternalExporterById(
   ).getById(id);
 }
 
+export interface ExporterPluginDescriptor {
+  readonly id: string;
+  readonly label: string;
+  readonly extensions: readonly string[];
+  readonly moduleId: string;
+  readonly category: ExternalExporterDescriptor['category'];
+  readonly load: () => Promise<ExternalExporterDescriptor>;
+}
+
+const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = {
+  'binder-htm': 'binder',
+  'herdboss-transfer-bundle': 'herdboss',
+  'evans-xml': 'evans',
+  'calendar-ics': 'ics-calendar',
+};
+
+export const EXPORTER_PLUGIN_DESCRIPTORS: readonly ExporterPluginDescriptor[] =
+  BUILTIN_NON_NATIVE_EXPORTERS.map((entry) => ({
+    id: entry.id,
+    label: entry.name,
+    extensions: [entry.formatExtension],
+    moduleId: EXPORTER_MODULE_IDS[entry.id] ?? 'core',
+    category: entry.category,
+    load: async () => {
+      const mod = await import('./registry');
+      const resolved = mod.getExternalExporterById(entry.id);
+      if (!resolved) {
+        throw new Error(`Exporter plugin "${entry.id}" is unavailable.`);
+      }
+      return resolved;
+    },
+  }));
+
+export function getExporterPluginDescriptorById(
+  id: string
+): ExporterPluginDescriptor | undefined {
+  return EXPORTER_PLUGIN_DESCRIPTORS.find((entry) => entry.id === id);
+}
+
+export async function loadExternalExporterById(
+  id: string
+): Promise<ExternalExporterDescriptor | undefined> {
+  const descriptor = getExporterPluginDescriptorById(id);
+  if (descriptor) {
+    return descriptor.load();
+  }
+  return getExternalExporterById(id);
+}
+
+export async function runExternalExporterAsync(
+  id: string,
+  context: ExporterExecutionContext,
+  catalog: readonly ExternalExporterDescriptor[] = EXTERNAL_EXPORTERS
+): Promise<ExportedArtifactPayload> {
+  if (catalog === EXTERNAL_EXPORTERS) {
+    const loaded = await loadExternalExporterById(id);
+    if (loaded?.exportPayload) {
+      return loaded.exportPayload(context);
+    }
+  }
+  return runExternalExporter(id, context, catalog);
+}
+
 export function runExternalExporter(
   id: string,
   context: ExporterExecutionContext,

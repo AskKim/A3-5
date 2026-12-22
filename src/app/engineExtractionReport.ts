@@ -155,6 +155,11 @@ export const EXTRACTION_SURFACES: readonly ExtractionSurface[] = Object.freeze([
     provenBy: 'npm run verify:extraction',
   },
   {
+    path: '@features/featurePluginHost',
+    owns: 'The capability-gated host that registers isolated feature modules.',
+    provenBy: 'npm run verify:extraction',
+  },
+  {
     path: '@features/google-calendar',
     owns: 'Stateless Google Calendar PKCE and Calendar v3 REST transport; the app supplies client ID, session and keeper mapping.',
     provenBy: 'npm run verify:extraction',
@@ -167,6 +172,11 @@ export const EXTRACTION_SURFACES: readonly ExtractionSurface[] = Object.freeze([
   {
     path: '@features/ocr-parser',
     owns: 'Text extraction from scans and photos, no domain fields.',
+    provenBy: 'npm run verify:extraction',
+  },
+  {
+    path: '@features/qr-scanner',
+    owns: 'The reusable QR scanner contracts and browser adapter, with no pedigree fields.',
     provenBy: 'npm run verify:extraction',
   },
   {

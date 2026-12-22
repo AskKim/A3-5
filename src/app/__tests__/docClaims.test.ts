@@ -109,6 +109,7 @@ describe('doc claims: the correction is not the lie', () => {
     expect(line('That file does not exist; it lives in an unmerged pull request.')).toEqual([]);
     expect(line('The page was removed in the cold-store rename.')).toEqual([]);
     expect(line('The `scripts/verify-gone.ts` script is gone from the tree.')).toEqual([]);
+    expect(line('Note: there is no `src/domain/openTaskRule.ts` file.')).toEqual([]);
   });
 
   it('reads the correction from the paragraph around the line', () => {

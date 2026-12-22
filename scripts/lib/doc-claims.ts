@@ -104,6 +104,8 @@ const ABSENCE = new RegExp(
     String.raw`\b(?:gone|retired|dropped)\b`,
     // A sentence about what used to be true is history, not a promise about today.
     String.raw`\b(?:was|were|had been|has been)\b`,
+    // A sentence that says there is no such thing is also a correction.
+    String.raw`\bthere (?:is|are) no\b`,
     // A refused link lands on the first screen; that is a true remark about a screen that stays shut.
     String.raw`\blands? on\b`,
     // The same shape offered to another repository, or work a person has not written yet.
