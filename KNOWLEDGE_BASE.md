@@ -2,6 +2,8 @@
 
 <!-- GENERATED FILE: do not edit by hand. The prose lives in docs/knowledge/*.md and the facts are read from the tree. Regenerate with `npm run knowledge:write`; `npm run verify:knowledge-base` fails when this file is stale. -->
 
+This file is the written map of the whole project. It holds what the product is, how each layer works, which dependencies and SQLite tables it uses, how the app is built and shipped, which gates protect it and which past bugs taught each lesson. It is organised as ten chapters in reading order; each chapter opens with a plain half for a person, then a technical half for an assistant. The contents list sits below, and the facts that change on their own — routes, dependencies, tables, scripts, gates, module split and recent decisions — are generated from the living tree. Open Chapter 01, The system at a glance, first; then read top to bottom once, and later use the contents and the generated tables as an index. The binding rules stay in `AGENTS.md`, and file-by-file detail is in `MODULES.md`.
+
 This is the single map of the repository at version `0.1.0-alpha.4`: what the product is, how every layer works, which dependencies it carries, how the offline build and the native shells are produced, which invariants the gates defend, and which bugs taught those lessons. It is written for two readers at once — a person new to the project and an assistant about to change it — and every chapter therefore opens with a plain-English half before the technical half.
 
 Read it top to bottom once; afterwards use the table of contents and the generated tables as the index. Nothing here replaces the binding rule files (`AGENTS.md`, `prompts/master_system_prompt.md`, `GEMINI.md`), the folder READMEs, `MODULES.md` (every source file, classified) or `docs/decisions/decisions.json` (every settled decision). It is the explanation those documents assume you already have.
@@ -122,17 +124,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 699 TypeScript/TSX/CSS files, 249,668 lines.
-- **Tests:** 833 test files, 251,462 lines, run by Vitest.
+- **Source files:** 699 TypeScript/TSX/CSS files, 249,850 lines.
+- **Tests:** 833 test files, 251,618 lines, run by Vitest.
 - **Module split:** 699 non-test modules — 9 reusable framework modules (engine, features, reusable utils) and 690 content-specific modules.
-- **npm scripts:** 124 declared in `package.json`.
+- **npm scripts:** 125 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 317 | 112,652 |
-| `src/domain/` | 184 | 78,005 |
+| `src/components/` | 317 | 112,673 |
+| `src/domain/` | 184 | 78,137 |
 | `src/storage/` | 48 | 22,969 |
-| `src/hooks/` | 73 | 19,460 |
+| `src/hooks/` | 73 | 19,489 |
 | `src/app/` | 62 | 8,924 |
 | `src/utils/` | 9 | 2,349 |
 | `src/index.css/` | 1 | 1,687 |
@@ -1203,7 +1205,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-124 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+125 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1318,10 +1320,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run indexnow` | `node scripts/indexnow.mjs` |
 | `npm run owner:queue` | `tsx scripts/print-owner-queue.ts` |
 
-**Coverage shards (7)**
+**Coverage shards (8)**
 
 | Script | Command |
 | --- | --- |
+| `npm run coverage:area` | `node scripts/coverage-area.mjs` |
 | `npm run coverage:domain` | `COVERAGE_AREA=domain vitest run src/domain --coverage && node -e "console.log('[coverage:domain] the domain shard is green: its tests pass and its coverage is in coverage/shards/domain/ — reported, not enforced, because ` |
 | `npm run coverage:components` | `COVERAGE_AREA=components vitest run src/components --coverage && node -e "console.log('[coverage:components] the components shard is green: its tests pass and its coverage is in coverage/shards/components/ — reported, no` |
 | `npm run coverage:storage` | `COVERAGE_AREA=storage vitest run src/storage --coverage && node -e "console.log('[coverage:storage] the storage shard is green: its tests pass and its coverage is in coverage/shards/storage/ — reported, not enforced, bec` |
@@ -1574,12 +1577,15 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 130 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 134 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
-| 2026-12-22 | 1. `AGENTS.md` names no Freebuff file unless a read test proves `FREEBUFF.md` must be named. It names no other platform file either. 2. No call sends a chat back to a file it already holds. `GEMINI.md` may be named where its platform needs it. 3. A work chat's reading list names no page twice, unless the platform requires it or it is shown to be avoidable only by breaking a harder rule. 4. No Buffy-only term or file appears in the reading path a work chat follows. 5. `AGENTS.md` keeps the 1,000 B reserve clear under its 24,000 B cap (set in `scripts/verify-agent-config.ts` at lines 366 and 374), so a new rule replaces an old one or moves behind a pointer. |
-| 2026-12-22 | The file read pathway a work chat follows carries no Buffy-specific terms and no Buffy-only file calls. |
+| 2026-12-22 | An edit that adds or deletes lines in a document that other files cite by line number must check every inbound line-number pointer to that document. It must keep each number true or report each pointer that moved. When the citing file is `AGENTS.md`, the edit stops and asks the owner: a pointer that moved in `AGENTS.md` is hers to fix, and `AGENTS.md` is not edited without her explicit permission. |
+| 2026-12-22 | Both precache ceilings in scripts/chunk-budget.json rise by the same 12 KiB, keeper 4643 to 4655 and dev preview 4961 to 4973; boot, chunk count, entries and edges do not move. |
+| 2026-12-22 | `prompts/master_system_prompt.md` tells a session to read `/AGENTS.md` and to open only the one platform file that `AGENTS.md` §1 names for its platform. It never tells every session to read `/GEMINI.md` at the start. |
+| 2026-12-22 | 1. `AGENTS.md` names no Freebuff file unless a read test proves `FREEBUFF.md` must be named. It names no other platform file either. 2. No call sends a chat back to a file it already holds. `GEMINI.md` may be named where its platform needs it. 3. A work chat's reading list names no page twice, unless the platform requires it or it is shown to be avoidable only by breaking a harder rule. 4. No term or file of the owner's overseer assistant Buffy appears in the reading path a work chat follows (a platform's own delta file may still carry its platform's terms). 5. `AGENTS.md` keeps the 1,000 B reserve clear under its 24,000 B cap (set in `scripts/verify-agent-config.ts` at lines 366 and 374), so a new rule replaces an old one or moves behind a pointer. |
+| 2026-12-22 | The file read pathway a work chat follows carries no Buffy-specific terms and no Buffy-only file calls. Buffy is the owner's overseer assistant, not a work chat; the overseer has extra files and words a work chat does not need. A platform's own delta file, such as `FREEBUFF.md`, still carries its platform's terms. |
 | 2026-12-22 | A work chat's file read list names each file once. A repeat stands only where a platform explicitly requires it, or where it is explicitly proven unavoidable. |
 | 2026-12-22 | No file call in `AGENTS.md`, or in any reading-list page a work chat follows from it, loops. Following the calls never leads back to a page already read on that path. The stated possible exception is `GEMINI.md`, for its platform-specific issue. |
 | 2026-12-22 | `AGENTS.md` carries no Freebuff file call except `FREEBUFF.md`. Any other Freebuff page is reached through `FREEBUFF.md`, never named directly in `AGENTS.md`. |
@@ -1587,9 +1593,6 @@ usually a scar.
 | 2026-12-22 | The content-agnostic framework (`@engine/*`, `@features/*`, and reusable `@utils/*` / `@engine/react/*` hooks) lives in the standalone `AskKim/offline-pwa-engine` repository, consumed by Pedigree as a git submodule at `packages/engine` and by `AskKim/offline-pwa-starter` as a template. Pedigree keeps its three boot-locked entry files untouched via re-export shims (`src/hooks/useKeyboardInset.ts`, `src/utils/useAccessibleDialog.ts`, `src/utils/useAsyncSubmitLock.ts`) and retains app-local utilities (`es2018Shims.ts`, `lazyRoute.tsx`, `webFileActions.ts`, `webPdfActions.ts`). |
 | 2026-12-22 | A dropped duplicate row warning on the CSV, own CSV, JSON and HerdBoss doors names the ear tag: `1 duplicate row was dropped for ear tag BR-1.` The duplicate rule stays as landed; the CSV and own CSV counts stay rowCount 9 / animalsRead 8 for the external fixture and 8 / 7 for own CSV. |
 | 2026-12-21 | The CSV, own CSV, JSON and HerdBoss import doors use one shared weight and name reader. A weight that is not a plain number is set to 0 and counted with `N weight value(s) were not numbers and were set to 0.`; a row with no name keeps the ear tag as its name and is counted with `The file had no name for N animal(s), so the ear tag was used.` |
-| 2026-12-21 | A dot date with both parts 12 or under is left blank and counted as a date the file does not settle, never guessed; one part over 12 makes the other the day; slashed dates keep the US reading; every other unreadable date keeps `Unrecognized birth date format`. |
-| 2026-12-21 | The weight trend chart on an animal record belongs to the growth module (`GROWTH-CHART-DECISION`). While `growth` is hidden, the animal record draws no weight trend chart; the weight and care entries stay readable in the journal and `Log weight or care` stays for every keeper. |
-| 2026-12-21 | The NSIS installer adds one inbound firewall rule named `Free Pedigree Project Local Sync` for `pedigree-desktop.exe` on private and domain networks only, and removes it on uninstall. The Public profile is never allowed. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

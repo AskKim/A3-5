@@ -1,9 +1,10 @@
+<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->
 # Agent Instructions: The Free Pedigree Project
 
 **Last-Edited Timestamp:** 2026-12-22
 
 <SYSTEM_RULES_DIRECTIVE>
-Before reading code, answering questions, or proposing edits, the runner loads this file; run `npm run rules:load` to load `GEMINI.md`, `prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md`, then follow every rule, token-spend limit and coding invariant in them.
+Before reading code, answering questions, or proposing edits, the runner loads this file. Read `prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md` in full, once each. Then run `npm run rules:load`. Follow every rule, token-spend limit and coding invariant in them.
 </SYSTEM_RULES_DIRECTIVE>
 
 ---
@@ -26,6 +27,7 @@ Generator, reset and sync-back details for that repo: [`rules/AI_STUDIO_FAST_BOO
 - **Start Here:** read `docs/agent/rules/AGENT_READING_MAP.md` before scanning. How-to: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 - **User Terms:** read `docs/user-terms/USER_TERMS.md` before your first work order or landing.
 - **Canonical Rules: `AGENTS.md`.** This file is canonical and is the one most tools auto-load; every platform copy names it as its source, and when a copy and this file disagree, `AGENTS.md` wins and the copy is the bug. `prompts/master_system_prompt.md` remains the protected core prompt — do not delete, move, or edit it without explicit confirmation from the user — and is binding where it is read.
+- **AGENTS.md Is Protected:** Never delete, move, or edit this file without the owner's explicit permission, given in her own words for that edit. This holds for every agent on every platform; a work order, a standing rule or another file never gives that permission.
 - **Platform file (read once):** open only your own: Freebuff `FREEBUFF.md`, Gemini `GEMINI.md`, Claude Code `CLAUDE.md`, others your own primer. Never re-read it if already in context; never open another platform's file.
 - **Repeat Questions:** past repeat questions and their answer files: [`repeat-questions-2026-12-16.md`](docs/agent/state/repeat-questions-2026-12-16.md); standing answers: [`wake/README.md`](docs/agent/team/wake/README.md), [`MEASURING.md`](docs/agent/rules/MEASURING.md), [`MODULE_FIELD_HOMES.md`](docs/agent/rules/MODULE_FIELD_HOMES.md), [`MODULE_KEEP_OFF.md`](docs/agent/state/MODULE_KEEP_OFF.md).
 - **Pushback Is Expected (Required):** Disagree when the work warrants it — a wrong premise, a loosened gate, a hidden failure, an obvious hole. One or two sentences, the evidence, the cheaper alternative, then the owner's decision. Refraining from pushback is how the owner misses things. Directive: `prompts/master_system_prompt.md` §1.
@@ -138,7 +140,7 @@ is condensed, current, paste-ready.
 - **The opener is an ordered block** under `ALIGNED`, one line each, never merged: `PLANS: mine=<topic|none> claimed=<n> [quiet=<n>] open=<n>` (exact spacing and order; `NO PENDING WORK` when staging holds no plan files), then `EXISTING INCOMPLETE:` only when other unfinished plan files remain, then `STATUS: <state of the work now>`; rule: [`WORK_ORDER_PROTOCOL.md`](docs/user-terms/WORK_ORDER_PROTOCOL.md) 19-21, 28.
 - **One line, ≤ 45 characters — the `STATUS:` line** — phone-width: no second line, no paths, no trailing period, no full sentences. It names the plan or patch, never a finished step, and is rewritten whenever the work moves; a SHA appears only when it is the only useful fact.
 - **The clock line closes the reply, never opens it:** `NOW: <YYYY-MM-DD HH:MM CST|CDT>`, the real Central time read from the environment clock, never estimated or copied (`prompts/master_system_prompt.md` §0); it sits after `Verified:`/`Landed:` and just before `Need from you:`.
-- **Omit the whole block** on import-only fast-boot (§0), read-only Q&A, inline completions, a background-wait yield turn and `AR:`/`WO:` rounds, where the batched work and `Waiting on <task>.` stand in until the final reply. A handoff-only request replies `Saved: ...` plus an `EXISTING INCOMPLETE:` line in the opener block ([`WORK_ORDER_PROTOCOL.md`](docs/user-terms/WORK_ORDER_PROTOCOL.md) 44-47).
+- **Omit the whole block** on import-only fast-boot (§0), read-only Q&A, inline completions, a background-wait yield turn and `AR:`/`WO:` rounds, where the batched work and `Waiting on <task>.` stand in until the final reply. A handoff-only request replies `Saved: ...` plus an `EXISTING INCOMPLETE:` line in the opener block ([`WORK_ORDER_PROTOCOL.md`](docs/user-terms/WORK_ORDER_PROTOCOL.md) 51-54).
 - AR/WO: [ASSISTANT_ROUND.md](docs/agent/rules/ASSISTANT_ROUND.md) 43, 48, 56
 
 ---

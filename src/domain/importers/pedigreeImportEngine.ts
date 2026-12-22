@@ -32,6 +32,7 @@ import {
   nowIsoUtc,
   PREDEFINED_SPECIES_PRESETS,
   SpeciesProfile,
+  WeightUnit,
 } from '../models';
 import {
   normalizeFlexibleDateIso,
@@ -43,6 +44,7 @@ import {
   buildAnimalContradictions,
   findPreexistingAnimalMatch,
   PreexistingAnimalMatch,
+  rowFoldConflict,
 } from './conflictResolver';
 import type { CsvTableColumnResolution } from './csvColumnMapper';
 import { importDuplicateRowWarning } from './sharedImportReaders';
@@ -462,6 +464,8 @@ export function createPedigreeImportState(
     const tagCollisions = new Map<string, { tag: string; count: number }>();
     /** Rows that merged into an animal this import already created, so one row was dropped. */
     let duplicateRowCount = 0;
+    /** Real-fact disagreements between two rows of this import, shown with the herd conflicts. */
+    const foldConflicts = new Map<string, AnimalImportConflict>();
 
     const pendingCsvParentRows: PendingCsvParentRow[] = [];
 
@@ -574,18 +578,17 @@ export function createPedigreeImportState(
       /**
        * Whether this row is a second sighting of `existing` and not a different animal that happens
        * to share its tag. A tag is not proof of identity: the editor's "Add anyway" path and the
-       * pre-restore inspector's duplicate count both keep duplicate tags on purpose, so a name, notes
-       * or birth date that disagrees means two animals. A blank on either side is filled, never a
+       * pre-restore inspector's duplicate count both keep duplicate tags on purpose, so a name or
+       * notes that disagrees means two animals. A blank on either side is filled, never a
        * disagreement, and a merge must never drop a name or notes it cannot see on one side.
+       * A differing real fact (birth date, breed, variety, sex, weight, registration number, tattoo)
+       * is not two animals: it goes to the keeper with both values shown.
        */
       const isSameAnimalSighting = (existing: Animal): boolean => {
         const sameText = (a: string | undefined, b: string | undefined) =>
           (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase();
         if (meta.name && existing.name && !sameText(meta.name, existing.name)) return false;
         if (meta.notes && existing.notes && !sameText(meta.notes, existing.notes)) return false;
-        if (meta.birthDateIso && existing.birthDateIso && meta.birthDateIso !== existing.birthDateIso) {
-          return false;
-        }
         return true;
       };
 
@@ -618,10 +621,34 @@ export function createPedigreeImportState(
               collisionTagKey = '';
             }
             if (countDuplicateRows) {
-              duplicateRowCount += 1;
-              warnings.push(
-                importDuplicateRowWarning(meta.tattoo || meta.registrationNumber || meta.name)
+              // A real fact differs: the keeper picks between the two rows in the review.
+              const contradictions = buildAnimalContradictions(
+                existing,
+                meta as unknown as Animal,
+                {
+                  preferredUnit: existingSnapshot.settings.preferredUnit,
+                  speciesProfiles: workingSpeciesProfiles,
+                },
+                true
               );
+              if (contradictions.length > 0) {
+                foldConflicts.set(existing.id, {
+                  animalId: existing.id,
+                  species: existing.species,
+                  displayName: existing.name || meta.name,
+                  displayTag: existing.tattoo || meta.tattoo,
+                  matchedBy: meta.tattoo ? 'Tag / Tattoo' : 'Name',
+                  existingAnimal: existing,
+                  incomingAnimal: meta as unknown as Animal,
+                  contradictions,
+                  rowFold: true,
+                });
+              } else {
+                warnings.push(
+                  importDuplicateRowWarning(meta.tattoo || meta.registrationNumber || meta.name)
+                );
+              }
+              duplicateRowCount += 1;
             }
             const copyIfBlank = [
               'tattoo', 'notes', 'variety', 'birthDateIso', 'weightGrams',
@@ -805,6 +832,7 @@ export function createPedigreeImportState(
     likelyMatches,
     animalLookup,
     tagCollisions,
+    foldConflicts,
     get duplicateRowCount() { return duplicateRowCount; },
     resolvedRealAnimalIds,
     registerToken,
@@ -881,6 +909,7 @@ export function buildPedigreeImportPreview(
 ): PlatformImportPreview {
       const {
     binaryUnsupportedNames, warnings, animalsById, matchedExistingByAnimalId, likelyMatches, tagCollisions,
+    foldConflicts,
     workingSpeciesProfiles, diagnostics, parentLinksResolved,
     speciesDetectedSet, newSpeciesProfiles, placeholderAncestorsCreated,
     csvTables, unresolvedParentLinks, showHintsByAnimalId, ocrScannerEnabled,
@@ -983,6 +1012,9 @@ export function buildPedigreeImportPreview(
         });
       }
     }
+    // A row-to-row disagreement joins the same review list. One card per animal, as the panel
+    // keys its rows by animal id.
+    for (const rowConflict of foldConflicts.values()) conflicts.push(rowConflict);
 
     const reportLines: string[] = [
       `Importer: ${descriptor.name}`,
@@ -1053,12 +1085,23 @@ export function buildPedigreeImportPreview(
  */
 export function mergePedigreeImportPreviews(
   base: PlatformImportPreview,
-  extra: PlatformImportPreview
+  extra: PlatformImportPreview,
+  context?: {
+    preferredUnit: WeightUnit;
+    speciesProfiles: SpeciesProfile[];
+    allKnownAnimalsById: Map<string, Animal>;
+  }
 ): PlatformImportPreview {
   const mergedById = <T extends { id: string }>(left: T[], right: T[]): T[] => {
     const seen = new Set(left.map((row) => row.id));
     return [...left, ...right.filter((row) => !seen.has(row.id))];
   };
+  const mergeContext = {
+    preferredUnit: context?.preferredUnit ?? ('lbs_oz' as WeightUnit),
+    speciesProfiles: context?.speciesProfiles ?? [],
+    allKnownAnimalsById: context?.allKnownAnimalsById ?? new Map<string, Animal>(),
+  };
+  const foldConflicts: AnimalImportConflict[] = [];
   /**
    * The same animal can arrive from two files of one drop that share a tattoo, and both derive the
    * same id. Dropping the second copy would also drop any field only the second file carries, so the
@@ -1098,6 +1141,19 @@ export function mergePedigreeImportPreviews(
         byId.set(animal.id, animal);
         order.push(animal.id);
       } else {
+        // A real fact both files set differently goes to the keeper; a flag or blank fills quietly.
+        const facts = {
+          name: animal.name,
+          tattoo: animal.tattoo,
+          breed: animal.breed,
+          variety: animal.variety,
+          sex: animal.sex,
+          birthDateIso: animal.birthDateIso,
+          weightGrams: animal.weightGrams,
+          registrationNumber: animal.registrationNumber,
+        } as Animal;
+        const conflict = rowFoldConflict(existing, facts, 'ID', mergeContext);
+        if (conflict) foldConflicts.push(conflict);
         byId.set(animal.id, mergeSameAnimal(existing, animal));
       }
     }
@@ -1107,10 +1163,17 @@ export function mergePedigreeImportPreviews(
     const seen = new Set(left.map((profile) => profile.name.trim().toLowerCase()));
     return [...left, ...right.filter((p) => !seen.has(p.name.trim().toLowerCase()))];
   };
+  // Merge the animals first: that pass records the real facts the two halves disagree on.
+  const mergedAnimalsList = mergedAnimals(base.animals, extra.animals);
   const conflictsByAnimal = new Map(base.conflicts.map((conflict) => [conflict.animalId, conflict]));
   for (const conflict of extra.conflicts) {
     if (!conflictsByAnimal.has(conflict.animalId)) {
       conflictsByAnimal.set(conflict.animalId, conflict);
+    }
+  }
+  for (const rowConflict of foldConflicts) {
+    if (!conflictsByAnimal.has(rowConflict.animalId)) {
+      conflictsByAnimal.set(rowConflict.animalId, rowConflict);
     }
   }
   const likelyMatches = [...(base.likelyMatches ?? []), ...(extra.likelyMatches ?? [])];
@@ -1136,7 +1199,7 @@ export function mergePedigreeImportPreviews(
     warnings: [...base.warnings, ...extra.warnings],
     speciesDetected: Array.from(new Set([...base.speciesDetected, ...extra.speciesDetected])),
     newSpeciesProfiles: profilesByName(base.newSpeciesProfiles, extra.newSpeciesProfiles),
-    animals: mergedAnimals(base.animals, extra.animals),
+    animals: mergedAnimalsList,
     matchedExistingAnimalsCount:
       base.matchedExistingAnimalsCount + extra.matchedExistingAnimalsCount,
     ...(likelyMatches.length > 0 ? { likelyMatches } : {}),

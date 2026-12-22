@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # State — after-tag tidy archive batch (2026-12-21)
 
 **Last-Edited Timestamp:** 2026-12-21
-**Job:** `workorder-after-tag-tidy` PHASE A rows `docs/agent/state`, `docs/agent/findings` and `docs/agent/MEMORY_JOGGER.md`. The owner waived the V3 tag start gate for this run.
+**Job:** `workorder-after-tag-tidy` PHASE A rows `docs/agent/state`, `docs/agent/findings` and `docs/agent/MEMORY_JOGGER.md` (since moved to `AskKim/buffy`). The owner waived the V3 tag start gate for this run.
 **Base:** `AskKim/A3-5` branch `freebuff/407605bc7c013502b8314011` on fresh `origin/main` `b1400e276`.
 
 ## PART 1 — FOR HUMANS
@@ -44,7 +44,7 @@ What stayed in A3-5 and why:
   live findings pages `HERD_KEEPER_WALK_2026-12-19.md` and `CODE_REVIEW_IMAGES_2026-12-20.md` link
   their own image folders. Moving images needs the buffy links updated in the same batch.
 
-`docs/agent/MEMORY_JOGGER.md` gained one line that names the archive home (`AskKim/staging`
+`docs/agent/MEMORY_JOGGER.md` (since moved to `AskKim/buffy`) gained one line that names the archive home (`AskKim/staging`
 `agent-archive/`), what stays in A3-5, and that nothing in staging lands by itself.
 
 ## PART 2 — FOR AI / DEVELOPERS

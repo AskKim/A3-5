@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { UniversalPedigreeImporter } from '../importers/universalPedigreeImporter';
+import { resolveAnimalsWithConflictChoices } from '../importers/conflictResolver';
 import { makeAnimal, makeEmptySnapshot } from './testFixtures';
 
 function encodeUtf8(str: string): Uint8Array {
@@ -252,5 +253,79 @@ describe('UniversalPedigreeImporter — duplicate rows in one file', () => {
     expect(animal.birthDateIso).toContain('2023-02-02');
     expect(animal.weightGrams).toBeGreaterThan(0);
     expect(animal.genotypeRaw).not.toBe('');
+  });
+
+  it('asks the keeper when two rows of one tag disagree on breed, and keeps the chosen value', () => {
+    const csv = [
+      'Name,Ear_Tag,Sex,Breed',
+      'Ruby,RB-9,Doe,New Zealand',
+      'Ruby,RB-9,Doe,Californian',
+    ].join('\n');
+
+    const preview = UniversalPedigreeImporter.parse([file('herd.csv', csv)], makeEmptySnapshot(), {
+      fallbackSpeciesName: 'Rabbit',
+    });
+
+    expect(preview.animals).toHaveLength(1);
+    expect(preview.warnings.some((w) => w.includes('duplicate row was dropped'))).toBe(false);
+    expect(preview.conflicts).toHaveLength(1);
+    const conflict = preview.conflicts[0];
+    expect(conflict.rowFold).toBe(true);
+    expect(conflict.animalId).toBe(preview.animals[0].id);
+    expect(conflict.contradictions.map((item) => item.field)).toEqual(['breed']);
+    expect(conflict.contradictions[0]).toMatchObject({
+      existingDisplay: 'New Zealand',
+      incomingDisplay: 'Californian',
+    });
+
+    const keptFirst = resolveAnimalsWithConflictChoices(
+      preview.animals,
+      makeEmptySnapshot(),
+      {},
+      preview.conflicts
+    );
+    expect(keptFirst[0].breed).toBe('New Zealand');
+
+    const pickedSecond = resolveAnimalsWithConflictChoices(
+      preview.animals,
+      makeEmptySnapshot(),
+      { [`${conflict.animalId}::breed`]: 'incoming' },
+      preview.conflicts
+    );
+    expect(pickedSecond[0].breed).toBe('Californian');
+    expect(pickedSecond).toHaveLength(1);
+  });
+
+  it('folds two rows that differ only in a flag quietly with today’s warning', () => {
+    const csv = [
+      'Name,Ear_Tag,Sex,Breed,Archived',
+      'Ruby,RB-9,Doe,New Zealand,no',
+      'Ruby,RB-9,Doe,New Zealand,yes',
+    ].join('\n');
+
+    const preview = UniversalPedigreeImporter.parse([file('herd.csv', csv)], makeEmptySnapshot(), {
+      fallbackSpeciesName: 'Rabbit',
+    });
+
+    expect(preview.animals).toHaveLength(1);
+    expect(preview.conflicts).toEqual([]);
+    expect(preview.warnings).toContain('1 duplicate row was dropped for ear tag RB-9.');
+  });
+
+  it('asks the keeper when the same two rows arrive in two files of one drop', () => {
+    const header = 'Name,Ear_Tag,Sex,Breed';
+    const first = [header, 'Ruby,RB-9,Doe,New Zealand'].join('\n');
+    const second = [header, 'Ruby,RB-9,Doe,Californian'].join('\n');
+
+    const preview = UniversalPedigreeImporter.parse(
+      [file('first.csv', first), file('second.csv', second)],
+      makeEmptySnapshot(),
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+
+    expect(preview.animals).toHaveLength(1);
+    expect(preview.conflicts).toHaveLength(1);
+    expect(preview.conflicts[0].rowFold).toBe(true);
+    expect(preview.conflicts[0].contradictions.map((item) => item.field)).toEqual(['breed']);
   });
 });

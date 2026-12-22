@@ -66,23 +66,6 @@ export function stripRestoredBackupBookkeeping(
   };
 }
 
-/**
- * Releases cold-store flags on a snapshot read from a backup file.
- *
- * The exported file keeps each animal's cold-store flag. A restore cannot assume the matching
- * cold-store bundle exists on this device, so the animal lands in the herd with the same id, ARBA
- * registration number, status, photos and care logs instead of an offloaded stub that cannot load.
- */
-export function releaseRestoredColdStoreFlags(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
-  if (!snapshot.animals.some((a) => a.offloadedColdKey)) return snapshot;
-  return {
-    ...snapshot,
-    animals: snapshot.animals.map((a) =>
-      a.offloadedColdKey ? { ...a, offloadedColdKey: undefined, offloadedAtIso: undefined } : a
-    ),
-  };
-}
-
 type BackupHealthLevel =
   | 'up_to_date'
   | 'changes_pending'

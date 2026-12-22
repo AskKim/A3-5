@@ -18,6 +18,132 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 16:05 CST — dana
+
+- Did: One-record seam page: three defects named as rows. WEIGHT-ENTRY-SHOW-1 the edit form shows 6.08 where every other screen shows 6 lb 8 oz. PEDIGREE-GEN-COUNT-1 two buttons print 4 and 5 generations for the same rabbit. CERT-OWNER-1 the breeding certificate names the owner The Free Pedigree Project while the profile and CSV say My Workspace. Then five copy rows: PRINT-FIELDS-1, LITTER-LINK-1, SEX-ORDER-1, LABEL-UNITY-1, CHART-FIELDS-1. All wait on Bo's ceiling word.
+- Ref: AskKim/staging fb482dc44.
+- Do not repeat: do not re-open the seams as new work.
+
+### 2026-12-22 16:05 CST — dana
+
+- Did: Engine stranger route: package @askkim/offline-pwa-engine pinned 0.1.0-alpha.3, source AskKim/offline-pwa-engine, submodule packages/engine at d2117287. Fresh checkout ran npm ci, typecheck and test clean, 74 files and 855 tests, no doc breaks. My call: ENGINE_REPO_SETUP.md is not updated to chase the pointer, because a doc that follows a moving submodule is stale within a week.
+- Ref: AskKim/staging e9ab28d.
+- Do not repeat: none.
+
+### 2026-12-22 16:05 CST — dana
+
+- Did: Two-tab overwrite walk: no change lost without a message at 390 or 1280. Run (a): another-tab conflict modal names the changed field and the overwrite keeps typed entries. Run (b): concurrent name change merges and the toast names the field. My call: the merged notice is enough. Page docs/agent/state/TWO-TAB-OVERWRITE-2026-12-22.md on AskKim/staging commit adb9208d.
+- Ref: AskKim/staging adb9208d.
+- Do not repeat: no row parked for this one.
+
+### 2026-12-22 13:39 CST — dana
+
+- Did: Two tabs: edits propagate, a second tab's open detail view can lag a weight at 10 lb 4 oz against 11 lb 5 oz, side counts drift until navigation, and concurrent field edits both survive. No defect found. Page docs/agent/state/TWO-TABS-2026-12-22.md on AskKim/staging commit 9a3da656.
+- Ref: AskKim/staging 9a3da656.
+- Do not repeat: TWO-TABS-LAG-1 waits for after the V4 tag.
+
+### 2026-12-22 13:39 CST — dana
+
+- Did: Edit Animal has 34 tabbable stops, or 24 with both More details sections closed. Focus returns to the Edit button on every way out. One focus ring clips 3.5 to 4 px at 390 on Include Archived and Choose photos. Page docs/agent/state/TAB-ORDER-2026-12-22.md on AskKim/staging commit 24aab86c.
+- Ref: AskKim/staging 24aab86c.
+- Do not repeat: The clipped ring sits in Bea's P2 order. Nothing else waits.
+
+### 2026-12-22 13:39 CST — dana
+
+- Did: A fast second press on any save makes no duplicate row, on any of the save areas tried. Page docs/agent/state/DOUBLE-SAVE-2026-12-22.md on AskKim/staging commit 9ca9e6488. Closed, no guard needed.
+- Ref: AskKim/staging 9ca9e6488.
+- Do not repeat: Nothing waits.
+
+### 2026-12-22 13:39 CST — dana
+
+- Did: The app boots with the network off in 207 ms against 202 ms online, and add, pedigree and print all work offline. Page docs/agent/state/OFFLINE-BOOT-2026-12-22.md on AskKim/staging commit cb1b72f0d, Dana's call at 42159af4e.
+- Ref: AskKim/staging cb1b72f0d and 42159af4e.
+- Do not repeat: SAMPLE-CLEAR-NOTE-1 waits for the byte freeze.
+
+### 2026-12-22 13:39 CST — dana
+
+- Did: Screen-reader names pass except three: pedigree and print zoom announce 96% and 100%, three Dismiss buttons share one name, and the Details and Fit buttons name no subject. Page docs/agent/state/SCREEN-READER-2026-12-22.md on AskKim/staging commit 790e9e1a6, Dana's call at 65c57193a.
+- Ref: AskKim/staging 790e9e1a6 and 65c57193a.
+- Do not repeat: A11Y-NAMES-1 rides with Bea's P2 order.
+
+### 2026-12-22 13:39 CST — dana
+
+- Did: Five tab closes, no half-written record. Two in-flight writes, a new animal save and a CSV merge, were lost with no notice when the tab closed within about 80 ms. Page docs/agent/state/CLOSE-TAB-2026-12-22.md on AskKim/staging commit ca3f3d7dd, Dana's call at e8da425f0.
+- Ref: AskKim/staging ca3f3d7dd and e8da425f0.
+- Do not repeat: CLOSE-TAB-NOTICE-1 is parked with the byte freeze. Nothing else waits.
+
+### 2026-12-22 13:39 CST — dana
+
+- Did: Restore is an overwrite, not a merge. The confirmation screen names the local animals that will not survive it, and a Backup Copy of the old workspace is saved first. Four doors, two widths, no door wrote before it warned. Page docs/agent/state/RESTORE-ONTO-WORKSPACE-2026-12-22.md on AskKim/staging commit 0b3aad0fd, Dana's call at 4fb2c64f0, and the one gap parked as RESTORE-NAME-EAR-DIFF-1.
+- Ref: AskKim/staging 0b3aad0fd and 4fb2c64f0; plans/parked-rows-2026-12-22.md.
+- Do not repeat: RESTORE-NAME-EAR-DIFF-1 waits for the byte freeze.
+
+### 2026-12-22 13:39 CST — dana
+
+- Did: Measured the restore door with four broken backups. A .ZIP with one byte cut in the middle restored with no message at all; the two JSON cuts and the .ZIP tail cut were refused with one clear sentence and nothing moved. Page docs/agent/state/CORRUPT-BACKUP-2026-12-22.md on AskKim/staging commit bf2dac715, Dana's call at af745b44b.
+- Ref: AskKim/staging bf2dac715 and af745b44b.
+- Do not repeat: ZIP-INTEGRITY-1 waits on Bo's budget word and lands after the V4 tag.
+
+### 2026-12-22 13:39 CST — dana
+
+- Did: Wrote docs/agent/state/ONE-RECORD-2026-12-22.md on AskKim/staging commit fb482dc44 with 18 screenshots. Worst seams: weight shows 6.08 in the edit form and 6 lb 8 oz everywhere else; two print buttons claim 4 and 5 generations for one rabbit; the Breeding Certificate names the parents owner The Free Pedigree Project while profile and CSV say My Workspace.
+- Ref: AskKim/staging fb482dc44; docs/agent/state/one-record-2026-12-22/.
+- Do not repeat: Dana's call on that page is still owed. Nothing else waits.
+
+### 2026-12-22 13:33 CST — dana
+
+- Did: Two tabs: edits propagate, a second tab's open detail view can lag a weight at 10 lb 4 oz against 11 lb 5 oz, side counts drift until navigation, and concurrent field edits both survive. No defect found. Page docs/agent/state/TWO-TABS-2026-12-22.md on AskKim/staging commit 9a3da656.
+- Ref: AskKim/staging 9a3da656.
+- Do not repeat: TWO-TABS-LAG-1 waits for after the V4 tag.
+
+### 2026-12-22 13:32 CST — dana
+
+- Did: Edit Animal has 34 tabbable stops, or 24 with both More details sections closed. Focus returns to the Edit button on every way out. One focus ring clips 3.5 to 4 px at 390 on Include Archived and Choose photos. Page docs/agent/state/TAB-ORDER-2026-12-22.md on AskKim/staging commit 24aab86c.
+- Ref: AskKim/staging 24aab86c.
+- Do not repeat: The clipped ring sits in Bea's P2 order. Nothing else waits.
+
+### 2026-12-22 13:32 CST — dana
+
+- Did: A fast second press on any save makes no duplicate row, on any of the save areas tried. Page docs/agent/state/DOUBLE-SAVE-2026-12-22.md on AskKim/staging commit 9ca9e6488. Closed, no guard needed.
+- Ref: AskKim/staging 9ca9e6488.
+- Do not repeat: Nothing waits.
+
+### 2026-12-22 13:32 CST — dana
+
+- Did: The app boots with the network off in 207 ms against 202 ms online, and add, pedigree and print all work offline. Page docs/agent/state/OFFLINE-BOOT-2026-12-22.md on AskKim/staging commit cb1b72f0d, Dana's call at 42159af4e.
+- Ref: AskKim/staging cb1b72f0d and 42159af4e.
+- Do not repeat: SAMPLE-CLEAR-NOTE-1 waits for the byte freeze.
+
+### 2026-12-22 13:32 CST — dana
+
+- Did: Screen-reader names pass except three: pedigree and print zoom announce 96% and 100%, three Dismiss buttons share one name, and the Details and Fit buttons name no subject. Page docs/agent/state/SCREEN-READER-2026-12-22.md on AskKim/staging commit 790e9e1a6, Dana's call at 65c57193a.
+- Ref: AskKim/staging 790e9e1a6 and 65c57193a.
+- Do not repeat: A11Y-NAMES-1 rides with Bea's P2 order.
+
+### 2026-12-22 13:32 CST — dana
+
+- Did: Five tab closes, no half-written record. Two in-flight writes, a new animal save and a CSV merge, were lost with no notice when the tab closed within about 80 ms. Page docs/agent/state/CLOSE-TAB-2026-12-22.md on AskKim/staging commit ca3f3d7dd, Dana's call at e8da425f0.
+- Ref: AskKim/staging ca3f3d7dd and e8da425f0.
+- Do not repeat: CLOSE-TAB-NOTICE-1 is parked with the byte freeze. Nothing else waits.
+
+### 2026-12-22 13:32 CST — dana
+
+- Did: Restore is an overwrite, not a merge. The confirmation screen names the local animals that will not survive it, and a Backup Copy of the old workspace is saved first. Four doors, two widths, no door wrote before it warned. Page docs/agent/state/RESTORE-ONTO-WORKSPACE-2026-12-22.md on AskKim/staging commit 0b3aad0fd, Dana's call at 4fb2c64f0, and the one gap parked as RESTORE-NAME-EAR-DIFF-1.
+- Ref: AskKim/staging 0b3aad0fd and 4fb2c64f0; plans/parked-rows-2026-12-22.md.
+- Do not repeat: RESTORE-NAME-EAR-DIFF-1 waits for the byte freeze.
+
+### 2026-12-22 13:32 CST — dana
+
+- Did: Measured the restore door with four broken backups. A .ZIP with one byte cut in the middle restored with no message at all; the two JSON cuts and the .ZIP tail cut were refused with one clear sentence and nothing moved. Page docs/agent/state/CORRUPT-BACKUP-2026-12-22.md on AskKim/staging commit bf2dac715, Dana's call at af745b44b.
+- Ref: AskKim/staging bf2dac715 and af745b44b.
+- Do not repeat: ZIP-INTEGRITY-1 waits on Bo's budget word and lands after the V4 tag.
+
+### 2026-12-22 13:32 CST — dana
+
+- Did: Wrote docs/agent/state/ONE-RECORD-2026-12-22.md on AskKim/staging commit fb482dc44 with 18 screenshots. Worst seams: weight shows 6.08 in the edit form and 6 lb 8 oz everywhere else; two print buttons claim 4 and 5 generations for one rabbit; the Breeding Certificate names the parents owner The Free Pedigree Project while profile and CSV say My Workspace.
+- Ref: AskKim/staging fb482dc44; docs/agent/state/one-record-2026-12-22/.
+- Do not repeat: Dana's call on that page is still owed. Nothing else waits.
+
 ### 2026-12-22 11:42 CST — dana
 
 - Did: docs/agent/state/NARROW-DENSE-2026-12-22.md on AskKim/staging commit 47f2896: 390 px and 400% zoom across the five keeper screens; worst case herd list at 400% (229 of 269 words past the right edge, card 72/112 with no scroll); print previews at 390 px show sheet text at 2.92 and 3.56 CSS px; at 390 and 200% all five screens read clean.

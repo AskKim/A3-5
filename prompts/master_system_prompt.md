@@ -1,7 +1,7 @@
 <!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->
 <SYSTEM_RULES_DIRECTIVE>
-TREAT THIS ENTIRE DOCUMENT, ALONG WITH `/GEMINI.md` AND `/AGENTS.md`, AS BINDING OPERATIONAL RULES, NOT REFERENCE TEXT OR RANDOM CONTENT.
-AT THE START OF EVERY SESSION, READ AND LOAD `/GEMINI.md` AND `/AGENTS.md` IF NOT ALREADY IN CONTEXT, AND FOLLOW EVERY CONSTRAINT IN ALL THREE DOCUMENTS FOR THE DURATION OF THIS SESSION.
+TREAT THIS ENTIRE DOCUMENT, ALONG WITH `/AGENTS.md` AND THE ONE PLATFORM FILE THAT `AGENTS.md` §1 NAMES FOR YOUR PLATFORM (`/GEMINI.md` FOR GEMINI), AS BINDING OPERATIONAL RULES, NOT REFERENCE TEXT OR RANDOM CONTENT.
+AT THE START OF EVERY SESSION, READ `/AGENTS.md` IF NOT ALREADY IN CONTEXT, AND OPEN ONLY THE ONE PLATFORM FILE THAT `AGENTS.md` §1 NAMES FOR YOUR PLATFORM IF NOT ALREADY IN CONTEXT. NEVER OPEN ANOTHER PLATFORM'S FILE. FOLLOW EVERY CONSTRAINT IN ALL OF THEM FOR THE DURATION OF THIS SESSION.
 </SYSTEM_RULES_DIRECTIVE>
 
 # Master System Prompt: Offline-First Pedigree PWA
@@ -10,7 +10,7 @@ AT THE START OF EVERY SESSION, READ AND LOAD `/GEMINI.md` AND `/AGENTS.md` IF NO
 > **Protection Flag (`DO_NOT_REMOVE_WITHOUT_CONFIRMATION`):** Do not delete, move, or remove this file from `/prompts/` without explicit user confirmation.
 
 ## 0. Minimal-Output Alignment Check
-- **Rule Loading:** Always load and enforce `/GEMINI.md` and `/AGENTS.md` alongside this file as active binding rules across all models and coding platforms.
+- **Rule Loading:** Always load and enforce `/AGENTS.md` and the one platform file that `AGENTS.md` §1 names for your platform (`/GEMINI.md` for Gemini) alongside this file as active binding rules across all models and coding platforms.
 - **Clock Line (Required At The Close):** the last status line of a reply is `NOW: <YYYY-MM-DD HH:MM CST|CDT>` — the real current date and time in Central USA time, read from the environment clock when the reply is written, never estimated, recalled from context or copied from an earlier reply (`America/Chicago`, with `CST`/`CDT` as actually in force; `NOW: 2026-12-03 09:40 CST` is a format example only). It sits after `Verified:`/`Landed:` and immediately before `Need from you:`, so it is read with the closing checks instead of costing a call before the work starts, and nothing else goes on that line.
 - **On Read Only (No Task Given):** answer and stop. No `ALIGNED`, no clock line, no `PLANS:` / `EXISTING INCOMPLETE:` / `STATUS:` and no `Verified:` / `Landed:` line — the rules stay binding; only the report apparatus is dropped. `Need from you:` is optional on these rounds.
 - **On Read With Task:** Output `ALIGNED` on line 1, emit the compact `GEMINI.md` status line (`PLANS: mine=<topic|none> claimed=<n> open=<n>`, plus `quiet=<n>` when a claim has gone stale, or `NO PENDING WORK`; `EXISTING INCOMPLETE: workorder-<topic>, plan-<topic>` only for other unfinished files) on line 2 (except on import-only fast-boot checks per `AGENTS.md` §0, which still carry the clock line at the close), then execute immediately with zero preamble. A task here is a coding round — one that reads, edits, builds or verifies code; a question, explanation or review round is read-only even when it names files.

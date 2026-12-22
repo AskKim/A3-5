@@ -12,10 +12,11 @@ when you need them, the pages you can skip, and where each rule lives.
 
 **Last-Edited:** 2026-12-22
 
-The runner loads `AGENTS.md` on its own. Run `npm run rules:load` once per session: it loads `GEMINI.md`,
-`prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md`,
-and prints the reply protocol. Do not open any of these files again.
-A Freebuff chat holds `FREEBUFF.md` for the Freebuff delta alone.
+The runner loads `AGENTS.md` on its own. Read `prompts/master_system_prompt.md`,
+`docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md` in full, once each, then run
+`npm run rules:load` once per session: it checks the three and writes a receipt. Do not open any of
+these files again.
+A Gemini session opens `GEMINI.md` directly. Freebuff does not load `FREEBUFF.md` on its own: a Freebuff chat opens it once when it follows the platform-file line in `AGENTS.md` §1, and holds it for the Freebuff delta alone.
 
 ## 1. Read these pages only when they apply
 
@@ -34,8 +35,8 @@ than every source file in the project:
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 144,369 | grep the file path you care about |
-| `MODULES.md` | 93,069 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 150,698 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `MODULES.md` | 93,784 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | 151,913 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the
@@ -55,6 +56,6 @@ bundle.
 | Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
 | Team folder: what each team page is for | [`docs/agent/team/README.md`](../team/README.md) |
 | Ask line: questions and answers, one file per author | [`docs/agent/team/ASK.md`](../team/ASK.md), `npm run verify:ask` |
-| Decisions already settled, with their reasons | [`docs/agent/team/DECISIONS.md`](../team/DECISIONS.md) |
+| Decisions already settled, with their reasons | [`docs/decisions/decisions.json`](../../decisions/decisions.json), `npm run verify:decisions` |
 | Files a chat holds before opening a gate, chunk budget, merge train or plan | [`docs/agent/team/HANDS_OFF.md`](../team/HANDS_OFF.md) |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |

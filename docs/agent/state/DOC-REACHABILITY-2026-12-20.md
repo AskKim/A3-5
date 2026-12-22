@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Before the edits, on fresh `origin/main` `21ef5a174`, `npx tsx scripts/orphan-docs-retired-cards.ts --dry-run` scanned **169** tracked `docs/**/*.md` pages and found **1** orphan:
 
-- `docs/archive/agent/PR_REVIEW_27_AND_31.md` — no inbound link from any tracked Markdown page and no mention in `docs/README.md`, `docs/agent/README.md` or `docs/agent/MEMORY_JOGGER.md`.
+- `docs/archive/agent/PR_REVIEW_27_AND_31.md` — no inbound link from any tracked Markdown page and no mention in `docs/README.md`, `docs/agent/README.md` or `docs/agent/MEMORY_JOGGER.md` (the jogger page has since moved to `AskKim/buffy`).
 
 The script's rule matches `AskKim/buffy` `agent/archive/findings/DOC_REACHABILITY_2026-12-16.md`: a page is reachable when another tracked Markdown page links to it or one of the three standing index pages names it. The logic looked correct, so the row did not stop.
 

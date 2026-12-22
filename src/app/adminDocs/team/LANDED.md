@@ -10,6 +10,9 @@ Two things got fixed on the way that mattered more than they look: a restore use
 
 Newest first. A landing is proven by ancestry and by no `failed-*` branch, never by the commit id matching, because the train adds commits.
 
+### 2026-12-22
+- **this landing** — docs only: added four rows to `AskKim/A3-5` `docs/agent/rules/AGENT_READING_MAP.md` §4 for `docs/agent/team/README.md`, `ASK.md`, `DECISIONS.md` and `HANDS_OFF.md`, each saying what the page is for in one line, with a `chats` wire entry. Checked: `verify:agent-index`, `verify:agent-doc-links`, `audit:docs -- --check`, `verify:agent-config`, `verify:wire`, `verify:wire-index`, `verify:landing-tree`, `gen-preflight --check` and `regen:agent-config --check` PASS. Branch `agent/map-team-1`, lands through the Merge Train.
+
 ### 2026-12-19
 - **this landing** — docs only: added the safe-work interruption rule to `AskKim/buffy` `agent/SAFE_WORK.md` and its row to `agent/TIMINGS.md`, with a `bo` wire entry. Checked: `git diff --check` PASS. Commit on `AskKim/buffy` `main`.
 - **this landing** — docs only: added the prompt-files rule and sharpened the claim line in `AskKim/buffy` `agent/START_AS_A_NEW_ASSISTANT.md` and `agent/START_FAST.md`, with a `bo` wire entry. Checked: `git diff --check` PASS. Commit on `AskKim/buffy` `main`.

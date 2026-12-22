@@ -253,7 +253,7 @@ describe('GettingStartedScreen', () => {
     expect(rabbit.checked).toBe(true);
   });
 
-  // Kim's ruling, recorded in `docs/agent/team/DECISIONS.md` under 2026-12-14: encourage the starter
+  // Kim's ruling, recorded in `docs/decisions/decisions.json`: encourage the starter
   // herd. This test is named after the rule, not the widget, and it fails if the default choice or the
   // recommended card moves off the sample again.
   it('encourages the starter herd: it opens selected and is the card marked Recommended', async () => {
@@ -599,7 +599,7 @@ describe('GettingStartedScreen', () => {
 describe('GettingStartedScreen zoom reflow at 390 px', () => {
   it('ZOOM-NEW-1: keeps the farm name hint readable at 390 px and 200%', () => {
     renderScreen();
-    const input = screen.getByPlaceholderText(/Copper Creek Rabbitry/);
+    const input = screen.getByPlaceholderText(/Willow Creek Rabbitry/);
     expect(input.className).toContain('gs-name-input');
     const css = fs.readFileSync('src/index.css', 'utf8');
     expect(css).toMatch(/@media \(max-width: 15rem\)\s*\{[\s\S]*?\.gs-name-input::placeholder\s*\{[^}]*font-size:\s*4\.5px/);

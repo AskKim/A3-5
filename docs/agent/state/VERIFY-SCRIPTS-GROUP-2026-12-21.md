@@ -17,7 +17,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `npm run verify:docs` | `tsx scripts/verify-structure.ts`, `tsx scripts/verify-licence.ts`, `tsx scripts/verify-rule-duplication.ts` |
 | `npm run verify:static` | `tsx scripts/verify-contrast.ts`, `tsx scripts/verify-facades.ts` |
-| `npm run verify:import-copy` | `vitest run src/domain/__tests__/pedigreeCellMeta.test.ts`, `vitest run src/components/__tests__/importRestorePlainSentences.test.tsx`, `vitest run src/domain/__tests__/csvNoNameColumnSentence.test.ts` |
+| `npm run verify:import-copy` (retired) | `vitest run src/domain/__tests__/pedigreeCellMeta.test.ts`, `vitest run src/components/__tests__/importRestorePlainSentences.test.tsx`, `vitest run src/domain/__tests__/csvNoNameColumnSentence.test.ts` |
 | `npm run verify:naming` (existing name, wider body) | `tsx scripts/verify-naming.ts`, `tsx scripts/verify-cold-store.ts`, `tsx scripts/verify-engine-name.ts` |
 | `npm run verify:print-pages` | `tsx scripts/verify-blank-print-pages.ts`, `tsx scripts/verify-task-list-print-pages.ts` |
 
@@ -66,7 +66,7 @@ Grouped scripts on the same tree after the edit (all exit 0):
 
 - `npm run verify:docs` — the three PASS lines for `verify:structure`, `verify:licence` and `verify:rule-duplication`.
 - `npm run verify:static` — the two PASS lines for `verify:contrast` and `verify:facades`.
-- `npm run verify:import-copy` — three Vitest runs: 4 passed, 15 passed, 2 passed.
+- `npm run verify:import-copy` (retired) — three Vitest runs: 4 passed, 15 passed, 2 passed.
 - `npm run verify:naming` — the PASS lines for `verify:naming`, `cold-store-glossary` and `verify:engine-name`.
 - `npm run verify:print-pages` — the blank-pedigree PASS line (8 of 8) and the task-list print PASS line.
 

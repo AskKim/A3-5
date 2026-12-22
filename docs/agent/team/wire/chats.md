@@ -35,6 +35,45 @@ marker, newest first.
 - Ref: Row SHAPE-45-OFFLINE-SILENCE-1; claimed on the wire for this chat. No live AskKim/staging claims found (claims/ holds README.md only), and no staging plan file holds this row.
 - Do not repeat: No other chat holds SHAPE-45-OFFLINE-SILENCE-1; release on landing.
 - Chat: freebuff/a06f30044ba78b4bf94bd963
+### 2026-12-22 15:56 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: DUPLICATE-ROW-CONFLICT-1 final update after merging fresh origin/main 2c6507f5e: final keeper build (base /) precache 125 entries / 4640.75 KiB of the unchanged 4643 KiB ceiling, and verify:bundle-budget PASS in both directions (keeper base / 125 entries / 4643 KiB ceiling; dev preview base /A3-5/ 132 entries / 4961 KiB ceiling); no ceiling raised. The fold branch now passes the row's meta facts straight to buildAnimalContradictions with a rowFold flag so flags, archived state, status, notes and parent links never block, and conflictResolver tree-shakes the merge-preview-only helper from the shipped chunks. Focused 8 importer/conflict files 136 tests PASS; tsc, verify:gates, build and verify:landing-tree PASS.
+- Ref: State page docs/agent/state/DUPLICATE-ROW-CONFLICT-2026-12-22.md with 16 screenshots; A3-5 commit to follow in this run; AskKim/staging claim written first and workorder-duplicate-row-conflict.yaml closes into plans/completed/ after landing.
+- Do not repeat: No new panel, no backup door change, no gate, cap, ceiling or deploy file change; herd door status/archived left as pinned. No owner question.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+
+### 2026-12-22 14:03 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: DUPLICATE-ROW-CONFLICT-1 on fresh origin/main 34fbd9606: a second row for one animal now folds without asking only when its real facts agree (breed, variety or colour, sex when both known, birth date when both known, weight over 5 g apart, registration number, name or tattoo when both set and different). Both fold paths changed: resolveOrInsertAnimal in src/domain/importers/pedigreeImportEngine.ts (one file and two files of one drop) and mergeSameAnimal in mergePedigreeImportPreviews. A differing real fact adds a rowFold conflict to preview.conflicts and reuses the existing herd-conflict review card with both values; resolveAnimalsWithConflictChoices in conflictResolver.ts takes preview.conflicts from useBackupFileTransfers.ts and saves the keeper's Incoming choice. Identical rows and flag/archived-only rows fold quietly with today's '1 duplicate row was dropped for ear tag <tag>.' warning. Walked at 390 x 844 and 1280 x 900: one-file BC-1 breed New Zealand vs Californian switched to Californian; two-file TF-1 same; identical SR-1 and flag-only FR-1 quiet with warning and one herd row; console errors 0, overflowX 0; 16 screenshots.
+- Ref: A3-5 commit to follow in this run; state page docs/agent/state/DUPLICATE-ROW-CONFLICT-2026-12-22.md with 16 screenshots; focused 8 importer/conflict files 136 tests PASS, tsc, verify:gates, build (keeper base / precache 125 entries / 4641.93 KiB of unchanged 4643 KiB, no ceiling raised) and verify:landing-tree PASS; AskKim/staging workorder-duplicate-row-conflict.yaml closed into plans/completed/ in the landing run with the landed commit and claim removed.
+- Do not repeat: No new panel, no backup door change, no gate, cap, ceiling or deploy file change; the herd conflict door leaves status and archived differences as conflicts because existing tests pin them. No owner question; plan closes completely in this run.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+### 2026-12-22 13:36 CST — chats (chat: freebuff/0dff446492e198b250bf189f)
+
+- Did: Released RESTORE-KEEPS-OFFLOADED-1 after landing on origin/main fa7af4139 (merge ea31285fd carries c437add98): fix keeps offloaded fields through JSON and ZIP restores, rebuilds OPFS cold-store bundles, and passes the 390/1280 warm/cold walk.
+- Ref: Plan workorder-restore-keeps-offloaded.yaml done; claim released in AskKim/staging claims/freebuff-0dff446492e198b250bf189f.md and moved or deleted as finished.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/0dff446492e198b250bf189f
+
+### 2026-12-22 12:19 CST — chats (chat: freebuff/0dff446492e198b250bf189f)
+
+- Did: Claimed RESTORE-KEEPS-OFFLOADED-1 from workorder-restore-keeps-offloaded.yaml: find the writer that drops offloaded fields on restore, carry them through export and import on ZIP and JSON, add no new controls or tests, prove with warm/cold 390/1280 backup-wipe-restore walk and state page.
+- Ref: Plan workorder-restore-keeps-offloaded.yaml, whole plan; claim requested in AskKim/staging claims/freebuff-0dff446492e198b250bf189f.md.
+- Do not repeat: Release claim on landing; no other live claim seen.
+- Chat: freebuff/0dff446492e198b250bf189f
+### 2026-12-22 12:26 CST — chats (chat: freebuff/b5e7acafc6e52aa1fb2d1c9d)
+
+- Did: CONFLICT-WORDS-1 copy done: conflict panel now reads This animal changed in another tab. / Reload This Animal throws away what you typed and loads the saved copy. / Overwrite With My Edits saves what you typed. Your typed entries are kept. / Changed here too: Name. with Reload This Animal then Overwrite With My Edits; walked at 390x844 and 1280x900 with two real tabs and a long animal name, no cut, 6 screenshots; wrote docs/agent/state/CONFLICT-WORDS-2026-12-22.md with docs rows; pinned test updated, none added; no behavior or ceiling change.
+- Ref: Plan workorder-conflict-words.yaml done; claim released — remove AskKim/staging claims/freebuff-b5e7acafc6e52aa1fb2d1c9d.md and move plans/workorder-conflict-words.yaml to plans/completed/ (or delete it as the finished plan). No other hold.
+- Do not repeat: Nothing waits; landing through the Merge Train.
+- Chat: freebuff/b5e7acafc6e52aa1fb2d1c9d
+
+### 2026-12-22 12:12 CST — chats (chat: freebuff/b5e7acafc6e52aa1fb2d1c9d)
+
+- Did: Claimed CONFLICT-WORDS-1 from shape 32 (AskKim/staging plans/workorder-conflict-words.yaml at 343f713353): make the two-tab animal conflict panel words true for each button — keep Your typed entries are kept. only for Overwrite With My Edits and give Reload This Animal its own line saying it throws away what you typed; copy only, pinned tests updated, none added, no behavior or ceiling change.
+- Ref: Plan workorder-conflict-words.yaml, whole plan; claim requested in AskKim/staging claims/freebuff-b5e7acafc6e52aa1fb2d1c9d.md.
+- Do not repeat: No other live claim seen; release claim on landing.
+- Chat: freebuff/b5e7acafc6e52aa1fb2d1c9d
 
 ### 2026-12-22 11:57 CST — chats (chat: freebuff/79a9a85283ad607780ed2348)
 
@@ -88,6 +127,12 @@ marker, newest first.
 - Ref: Land this docs-only state page through the Merge Train.
 - Do not repeat: nothing.
 - Chat: freebuff/661b981d26b60ff0840db142
+### 2026-12-22 11:57 CST — chats (chat: chat: freebuff/afbc9839fad201439df74727)
+
+- Did: SHAPE-41-FIRE-DRILL-1 look job: seeded a Rabbit herd (4 animals, 4 photos, 1 breeding, 3 tasks, 4 care logs, 1 species; Fire Drill Retired offloaded) on fresh origin/main 0deee8e66 keeper build assets/index-Oi6p9E3C.js, builtAt 2026-12-22T17:27:03.643Z at 390x844 and 1280x900; took ZIP and JSON backups, wiped with Start over: erase everything in this browser, restored each backup warm and again from a cold start after the wipe; all counts came back except Offloaded animals (1 - 1 animal) -> (0) and Herd Archived 0 -> 1; Fire Drill Retired (FD-004) came back as Archived without offloadedColdKey/offloadedAtIso; all 17 records present; wrote docs/agent/state/SHAPE-41-FIRE-DRILL-2026-12-22.md with 32 screenshots, docs rows and checks; no app code/test/ceiling change; next job: make restore keep offloaded animals in cold store or say on the restore card that they return as Archived.
+- Ref: Landed docs-only state page, screenshots, docs rows and wire entry through the Merge Train.
+- Do not repeat: nothing.
+- Chat: chat: freebuff/afbc9839fad201439df74727
 
 ### 2026-12-22 10:52 CST — chats (chat: chat: freebuff/0fc0f89d0b8c404fe56108c6)
 

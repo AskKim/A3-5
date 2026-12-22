@@ -46,7 +46,7 @@ This page lists the four groups. The lines to read each slot are the tables in `
 
 ### Day 2 morning — proof, decisions, who decides
 
-- `docs/agent/team/DECISIONS.md`
+- `docs/decisions/decisions.json`
 - `docs/agent/rules/MEASURING.md`
 - `docs/agent/rules/BROWSER_EVIDENCE.md`
 - `AskKim/buffy` `agent/MEMORY_AND_JUDGEMENT.md`
