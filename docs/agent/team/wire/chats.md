@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 16:58 CST — chats (chat: freebuff/8284fd5fe4b08ecf719695e0)
+
+- Did: TWO-TAB-OVERWRITE-WALK-1 look-only walk on fresh origin/main 3edc682cb, keeper build assets/index-CGgt-Yhn.js builtAt 2026-12-22T22:44:44.396Z, at 390x844 touch and 1280x900 on one empty-workspace rabbit Maple Seed TT-1: (a) tab one saved Maple Seed TabOne, tab two typed Maple Seed TabTwo and pressed Overwrite With My Edits after This animal changed in another tab. / Changed here too: Name.; both tabs showed messages and stored name became Maple Seed TabTwo; (b) tab one saved Maple Seed Renamed, tab two saved weight 7.04 with toast Maple Seed Renamed (TT-1) saved. Merged concurrent updates (Name)., stored name and 7 lb 4 oz; no change lost without a message, no defect; wrote docs/agent/state/TWO-TAB-OVERWRITE-2026-12-22.md with 38 screenshots and docs rows; no app code/test/ceiling change.
+- Ref: Land this docs-only state page through the Merge Train; AskKim/staging claim written and plan moves to plans/completed/ after landing.
+- Do not repeat: nothing.
+- Chat: freebuff/8284fd5fe4b08ecf719695e0
+
 ### 2026-12-22 16:40 CST — chats (chat: chat freebuff/d708a76af7bfd1738e1e7ae5)
 
 - Did: CORRUPT-STRING-ACCEPTED-1 landed: commit 89283a01d merged as 50b5cc561 on main; queue branch pushed 2026-12-22T22:37:49Z, landed on origin/main 2026-12-22T22:39:35Z, wait 106 s. JSON backups carry _backupByteLength and _backupSha256; cut string refused on Merge and wiped-storage recovery at 390x844 and 1280x900; older backups warn; state page docs/agent/state/CORRUPT-STRING-ACCEPTED-2026-12-22.md with 10 screenshots; gates, build, landing-tree, bundle-budget PASS; 3 tests added.
