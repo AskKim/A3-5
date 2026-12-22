@@ -1338,7 +1338,7 @@
       "why": "Backfilled from a decision Kim made well before this log existed, on her instruction of 2026-12-13, kept here even though a new decision will supersede it soon. The tiers were built for devices, not browsers. Kim let photos in early as a compromise, to show Herd Boss to a friend who had paid for it. The estimate that an eight-generation pedigree with 25 percent images fits a low tier was never properly tested, and every photo-era trouble traces back to photos. The date above is the day this was written down, not the day it was decided.",
       "level": "rule",
       "status": "active",
-      "where": "src/engine/primitives/deviceCapabilityTiers.ts"
+      "where": "packages/engine/src/engine/primitives/deviceCapabilityTiers.ts"
     },
     {
       "id": "2026-12-13-dev-preview-two-build-split",
@@ -1689,19 +1689,19 @@
       "why": "Defining and testing all host/engine contracts inside one repo before the V4 split prevents cross-repo version-bump churn and ships @engine v0.1.0 with a stable public API.",
       "level": "gated",
       "status": "active",
-      "where": "src/engine/index.ts",
+      "where": "packages/engine/src/engine/index.ts",
       "gate": "verify:engine",
       "invariants": [
         {
-          "filePath": "src/engine/primitives/index.ts",
+          "filePath": "packages/engine/src/engine/primitives/index.ts",
           "requiredSubstrings": ["diagnosticSink", "engineEventBus", "appConfig"]
         },
         {
-          "filePath": "src/engine/storage/index.ts",
+          "filePath": "packages/engine/src/engine/storage/index.ts",
           "requiredSubstrings": ["schemaMigrator.interface"]
         },
         {
-          "filePath": "src/engine/codecs/index.ts",
+          "filePath": "packages/engine/src/engine/codecs/index.ts",
           "requiredSubstrings": ["contentCodec.interface"]
         }
       ]
@@ -1758,7 +1758,7 @@
       "why": "A wrong date looks right forever and a blank one the keeper can fix, and the importer and the engine read the same file two ways.",
       "level": "rule",
       "status": "active",
-      "where": "src/engine/codecs/archiveAndCsvUtils.ts"
+      "where": "packages/engine/src/engine/codecs/archiveAndCsvUtils.ts"
     },
     {
       "id": "2026-12-21-messy-import-weight-name-reader",

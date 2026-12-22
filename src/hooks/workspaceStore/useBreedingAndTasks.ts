@@ -21,7 +21,6 @@
  * so they run without a React renderer.
  */
 import { useCallback, useMemo, type MutableRefObject } from 'react';
-import { buildIcsCalendarForTasks, formatSystemTaskTitle } from '../../domain/calendarExport';
 import {
   type WorkspaceSnapshot,
   type WorkspaceTask,
@@ -30,7 +29,7 @@ import {
 import { downloadTextFile, shareTextFileOrDownload } from '@utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { saveEntityRecord, type EntityCrudPorts } from './entityCrudController';
-import type { SliceCorePorts } from './slicePorts';
+import { loadCalendarExport, type SliceCorePorts } from './slicePorts';
 import {
   useBreeding,
   type Breeding,
@@ -106,6 +105,7 @@ export async function saveTaskAction(
           isOnline &&
           isAppRouteEnabled('ics-calendar')
         ) {
+          const { formatSystemTaskTitle } = await loadCalendarExport();
           deps.setPendingCalendarSync({
             tasks: [task],
             filenameHint: formatSystemTaskTitle(task, calConfig, currentSnapshot ?? undefined),
@@ -116,6 +116,7 @@ export async function saveTaskAction(
           typeof window !== 'undefined'
             ? `${window.location.origin}${window.location.pathname}`
             : '';
+        const { buildIcsCalendarForTasks } = await loadCalendarExport();
         const ics = buildIcsCalendarForTasks(
           [task],
           calConfig,
@@ -145,17 +146,18 @@ export async function saveTaskAction(
 }
 
 /** Export chores to `.ICS` (download, or the external share sheet), returning the event count. */
-export function downloadOfflineIcsForTasksAction(
+export async function downloadOfflineIcsForTasksAction(
   deps: Pick<BreedingAndTasksDeps, 'snapshot' | 'notify' | 'reportPersistenceFailure'>,
   tasksToExport: WorkspaceTask[],
   filenameHint?: string,
   options?: TaskCalendarExportOptions
-): number {
+): Promise<number> {
   const { snapshot, notify, reportPersistenceFailure } = deps;
   if (!snapshot) return 0;
   const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
   const appBaseUrl =
     typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
+  const { buildIcsCalendarForTasks } = await loadCalendarExport();
   const ics = buildIcsCalendarForTasks(
     tasksToExport,
     calConfig,
@@ -226,7 +228,7 @@ export interface BreedingAndTasks extends Breeding {
     tasksToExport: WorkspaceTask[],
     filenameHint?: string,
     options?: TaskCalendarExportOptions
-  ) => number;
+  ) => Promise<number>;
 }
 
 export function useBreedingAndTasks(deps: BreedingAndTasksDeps): BreedingAndTasks {

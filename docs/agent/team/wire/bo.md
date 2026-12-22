@@ -18,6 +18,20 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 22:49 CST — bo (chat: chats)
+
+- Did: Recorded the measured dev preview precache: 133 entries, not 134. Lowered devPreview.precacheEntries 134 to 133 in scripts/chunk-budget.json with a one-line reason: assets/backupArchive-*.js left the precache on merge e9e355683 (KEEPER-PRECACHE-TRIM-1, globIgnores in vite.config.ts). Keeper precache ceiling, keeper boot ceiling and every other budget field are untouched.
+- Ref: Measured on fresh origin/main e9e355683: dev preview build (base /A3-5/, npm run verify:bundle-budget) 115 chunks, 673 static edges, 133 precache entries / 4938 KiB, boot 23 chunks / 1203 KiB; keeper build (npm run build && npm run verify:chunks) 107 chunks, 627 edges, 126 entries / 4624 KiB. Landed through the Merge Train on 2026-12-22 on main b24343839.
+- Do not repeat: No other document, ceiling, gate threshold or source file changed; next reader quotes the build command, not this number alone.
+- Chat: chats
+
+### 2026-12-21 22:38 CST — bo (chat: chats)
+
+- Did: KEEPER-PRECACHE-TRIM-1 landed: removed assets/backupArchive-*.js (18,148 B) from the keeper precache by adding it to vite.config.ts globIgnores, with a test in rescuePrecache.test.ts and KNOWLEDGE_BASE.md refreshed; no budget, ceiling, boot closure, sql-wasm or DevelopmentRouteView changed. Keeper build base / direction keeper precache before 127 entries / 4,639.12 KiB build (verify:chunks 127 / 4,642 KiB); after 126 entries / 4,621.39 KiB build (verify:chunks 126 / 4,624 KiB) against the unchanged ceiling; boot stays 23 chunks / 1,200 KiB under maxKiB 1,213. Browser cloud Chromium at 390x844 and 1280x900: Timestamped Full Backup (.JSON) and Complete Backup (.ZIP) downloaded; the precached worker carries the ZIP code so the standalone chunk was not requested, and offline before first use Complete Backup still succeeded at 390x844. Checks tsc, focused test 6/6, verify:gates, build, verify:chunks, git diff --check pass.
+- Ref: Ref: docs/agent/state/KEEPER-PRECACHE-TRIM-1-2026-12-22.md; owner budget call quoted there (the ceiling stays 4,639 KiB; any raise goes to the owner). This call answers the calendar-export size question: the 18,148 B backupArchive chunk is out of the keeper precache, freeing room without a ceiling raise.
+- Do not repeat: Do not repeat: Nothing from the owner unless the Merge Train refuses; main red or landing result is reported in the final message.
+- Chat: chats
+
 ### 2026-12-21 15:42 CST — bo
 
 - Did: Fixed the last two zoom rows on origin/main 8abbac3f3: Home device capability card Details and Close device capability notice, and Tasks Back to Rabbit Hub and the Last filter select (35/60 days), at 390px/100,200,400%. DeviceCapabilityCard collapsed row gains dc-row/dc-details/dc-close; a max-width 8rem block in src/index.css stacks Details and Close at 64x44 px, wraps the shared [data-back-control] label in 74x71.4 px, and gives the Last filter its own row with a 64x44 px select so 35 days (26.1 in 40) and 60 days (26.7 in 40) fit. BackControl markup unchanged (attribute selector) so no boot JS changed. Red-first ZOOM-HOME-DEVICE-CARD-1 and ZOOM-TASKS-CONTROLS-1 failed on origin/main source then passed; focused DeviceCapabilityCard and tasksScreen 39/39, tsc, build, chunk graph 107 chunks/23 boot, verify:gates (after knowledge:write), preflight:lint, gen-preflight, verify:landing-tree and git diff --check pass. Keeper boot (base /, keeper direction) 1,241,883 B before and after (0 B added, cap 1,242,112 B unchanged). 390x844 walk on keeper build assets/index-6rF3e7hE.js (sha256 prefix 1646c2d9e7ad): Details 58.7x44/58.7x44/64x44, Close 44x44/44x44/64x44, Back 180.3x44/152.8x44/74x71.4, Last select 82x44/47x44/64x44; all on page, centre hit, no text cut; Details, Close, select 35->60 and Back presses verified; 10 screenshots, 0 app console errors.

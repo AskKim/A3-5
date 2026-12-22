@@ -35,7 +35,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { ENGINE_DIR, FEATURES_DIR, UTILS_DIR } from './lib/framework-paths';
+import { ENGINE_DIR, FEATURES_DIR, frameworkRoot, UTILS_DIR } from './lib/framework-paths';
 import { readManifest } from './hidden-payload-manifest.ts';
 import { MODULE_STATUS } from '../src/app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
@@ -628,7 +628,13 @@ function auditCitedPaths(text: string): void {
   for (const match of text.matchAll(CITED_PATH_PATTERN)) {
     const cited = match[1].replace(/\/+$/, '');
     if (cited.includes('*') || cited.includes('\u2026') || cited in CITED_PATH_EXCEPTIONS) continue;
-    if (!CITED_PATH_EXTENSIONS.some((extension) => fs.existsSync(path.join(ROOT, cited) + extension))) {
+    const fwBase = frameworkRoot();
+    const existsHere = CITED_PATH_EXTENSIONS.some(
+      (extension) =>
+        fs.existsSync(path.join(ROOT, cited) + extension) ||
+        (fwBase !== '' && fs.existsSync(path.join(ROOT, fwBase, cited) + extension))
+    );
+    if (!existsHere) {
       missing.add(cited);
     }
   }

@@ -694,6 +694,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   };
 
   const handlePrimaryNavClick = (target: WorkspaceRoute) => {
+    if (target === ROUTES.herd) store.setSelectedAnimalId(null);
     if (target === ROUTES.herd && route === ROUTES.home) {
       // One species needs no picker: the herd link opens that herd directly.
       if (snapshot.speciesProfiles.length === 1) {

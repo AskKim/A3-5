@@ -47,6 +47,7 @@ const SCAN_ROOTS = [
   FEATURES_DIR,
   'src/hooks',
   UTILS_DIR,
+  ...(UTILS_DIR !== 'src/utils' ? ['src/utils'] : []),
 ];
 
 const problems: string[] = [];

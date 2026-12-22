@@ -21,19 +21,19 @@ import {
   extractStructuredFieldsFromOcr,
   groupWordBoxesIntoLines,
   type OcrWordToken,
-} from '../../features/ocr-parser/ocrTextPipeline';
-import { buildGenericIcsCalendar, createIcsCalendarFeatureModule } from '../../features/ics-calendar/icsBuilder';
+} from '@features/ocr-parser/ocrTextPipeline';
+import { buildGenericIcsCalendar, createIcsCalendarFeatureModule } from '@features/ics-calendar/icsBuilder';
 import {
   addReminderDaysIso,
   buildReminderSchedule,
   parseReminderYmd,
-} from '../../features/reminders/reminderSchedule';
+} from '@features/reminders/reminderSchedule';
 import {
   parseAndValidateCsv,
   resolveColumnMappings,
   runCsvImport,
-} from '../../features/csv-importer/csvImporter';
-import type { CsvFieldDefinition, CsvSchemaConfig } from '../../features/csv-importer/types';
+} from '@features/csv-importer/csvImporter';
+import type { CsvFieldDefinition, CsvSchemaConfig } from '@features/csv-importer/types';
 import { ensureEs2018Globals } from '@utils/es2018Shims';
 import {
   getOpenDialogCount,

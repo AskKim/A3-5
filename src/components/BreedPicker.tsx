@@ -388,6 +388,11 @@ export function BreedPicker({
               if (highlighted) {
                 e.preventDefault();
                 chooseBreed(highlighted);
+              } else if (query) {
+                const exact = filtered.find((option) => option.toLowerCase() === query);
+                const match = exact ?? (filtered.length === 1 ? filtered[0] : undefined);
+                e.preventDefault();
+                if (match) chooseBreed(match);
               }
             }
           }}

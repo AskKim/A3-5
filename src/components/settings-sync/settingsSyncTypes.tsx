@@ -212,7 +212,7 @@ export interface SettingsAndSyncScreenProps {
   onSaveSpecies: (profile: SpeciesProfile) => Promise<boolean | void> | void;
   onDeleteSpecies: (profile: SpeciesProfile) => void;
   onDownloadTimestampedSpeciesBackup: (speciesName: string) => Promise<void> | void;
-  onExportTasksToCalendar?: (tasks: WorkspaceTask[], filenameHint?: string) => number;
+  onExportTasksToCalendar?: (tasks: WorkspaceTask[], filenameHint?: string) => number | Promise<number>;
   /**
    * The store's own breeding cascade writer, passed straight through. The calendar review maps its
    * confirmed rows onto it (in `useSettingsSyncBindings`), so the due date stays the species

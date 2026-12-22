@@ -5,17 +5,16 @@
     "types": []
   },
   "include": [
-    "src/engine/index.ts",
-    "src/engine/**/*.ts",
-    "src/features/**/*.ts",
-    "src/utils/*.ts",
-    "src/utils/*.tsx"
+    "packages/engine/src/engine/index.ts",
+    "packages/engine/src/engine/**/*.ts",
+    "packages/engine/src/features/**/*.ts",
+    "packages/engine/src/utils/*.ts"
   ],
   "exclude": [
     "dist",
     "import",
-    "src/**/__tests__/**",
-    "src/**/*.test.ts",
-    "src/**/*.test.tsx"
+    "packages/engine/src/**/__tests__/**",
+    "packages/engine/src/**/*.test.ts",
+    "packages/engine/src/**/*.test.tsx"
   ]
 }

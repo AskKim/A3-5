@@ -195,9 +195,9 @@ describe('ExternalImporterPanel', () => {
     expect(parseExternalImportMock).toHaveBeenCalledTimes(1);
     expect(screen.getByText(/Staged Export Archives \(1\)/i)).toBeTruthy();
 
-    const mergeButton = screen.getByRole('button', { name: /Merge 1 Animals/i });
+    const mergeButton = screen.getByRole('button', { name: /Merge 1 Animal/i });
     // The file brings no breedings and no care rows, so there is no records clause to print.
-    expect(mergeButton.textContent).toBe('Merge 1 Animals Into This App');
+    expect(mergeButton.textContent).toBe('Merge 1 Animal Into This App');
 
     fireEvent.click(mergeButton);
 
@@ -369,7 +369,7 @@ describe('ExternalImporterPanel', () => {
       expect(label?.className).toContain('px-2');
     }
     fireEvent.click(importRadio);
-    const merge = screen.getByRole('button', { name: /Merge 1 Animals/i });
+    const merge = screen.getByRole('button', { name: /Merge 1 Animal/i });
     expect(merge.hasAttribute('disabled')).toBe(false);
     fireEvent.click(merge);
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
@@ -528,7 +528,7 @@ describe('ExternalImporterPanel', () => {
     await waitForParseSettled(0, preview);
     expect(parseExternalImportMock).toHaveBeenCalledTimes(1);
     expect(parseExternalImportMock.mock.calls[0][0]).toBe('universal-pedigree');
-    expect(screen.getByRole('button', { name: /Merge 1 Animals/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Merge 1 Animal/i })).toBeTruthy();
   });
 
   it('W2: names the app’s own roster CSV Herd (.CSV) in the commit and receipt', async () => {
@@ -578,7 +578,7 @@ describe('ExternalImporterPanel', () => {
     await waitForParseSettled(callsBefore, preview);
     expect(screen.getByRole('heading', { name: 'Herd Review' })).toBeTruthy();
     expect(screen.getByText("This app's own CSV")).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animals/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal/i }));
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
 
     const committed = onCommitImport.mock.calls[0]?.[0] as PlatformImportPreview;
@@ -635,6 +635,6 @@ describe('ExternalImporterPanel', () => {
       'Could not read "broken.csv" as a spreadsheet: no readable table or JSON pedigree was found.'
     );
     expect(screen.getByRole('alert').textContent).not.toContain('Unreadable spreadsheet table');
-    expect(screen.queryByRole('button', { name: /Merge 1 Animals/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Merge 1 Animal/i })).toBeNull();
   });
 });

@@ -36,6 +36,7 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
 
   // Breedings and care rows in the file. A weight is not one of them, so they only get a clause
   // when the file brings at least one: a zero here reads as if nothing is coming.
+  const animalWord = preview.animals.length === 1 ? 'Animal' : 'Animals';
   const fileRecordCount = preview.breedings.length + preview.careLogs.length;
   const tableCount = preview.diagnostics.length;
 
@@ -126,7 +127,7 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
               ? photoProgress
                 ? `Optimizing Photos (${photoProgress.completed}/${photoProgress.total}) & Merging...`
                 : 'Merging Into Local SQLite...'
-              : `Merge ${preview.animals.length} Animals${
+              : `Merge ${preview.animals.length} ${animalWord}${
                   preview.conflicts.length > 0
                     ? ` (${preview.conflicts.length} Conflict Choices Applied)`
                     : ''

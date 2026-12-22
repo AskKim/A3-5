@@ -505,17 +505,17 @@ describe('chore save and calendar export residuals', () => {
     expect(h.notify).toHaveBeenCalledWith('Task saved.');
   });
 
-  it('returns zero from the offline export when the snapshot is gone', () => {
+  it('returns zero from the offline export when the snapshot is gone', async () => {
     const h = breedingHarness({ snapshot: null });
 
-    expect(downloadOfflineIcsForTasksAction(h.deps, [taskRow()])).toBe(0);
+    expect(await downloadOfflineIcsForTasksAction(h.deps, [taskRow()])).toBe(0);
     expect(h.notify).not.toHaveBeenCalled();
   });
 
-  it('explains that a chore without a due date cannot be exported', () => {
+  it('explains that a chore without a due date cannot be exported', async () => {
     const h = breedingHarness({ snapshot: makeEmptySnapshot() });
 
-    expect(downloadOfflineIcsForTasksAction(h.deps, [taskRow({ dueDateIso: '' })])).toBe(0);
+    expect(await downloadOfflineIcsForTasksAction(h.deps, [taskRow({ dueDateIso: '' })])).toBe(0);
     expect(h.notify).toHaveBeenCalledWith(
       'Selected task(s) have no due date. Add a due date first.'
     );
@@ -528,13 +528,13 @@ describe('chore save and calendar export residuals', () => {
 
     shareTextFileOrDownload.mockResolvedValueOnce('cancelled');
     expect(
-      downloadOfflineIcsForTasksAction(h.deps, [taskRow()], undefined, { useExternalShare: true })
+      await downloadOfflineIcsForTasksAction(h.deps, [taskRow()], undefined, { useExternalShare: true })
     ).toBe(1);
     await vi.waitFor(() => expect(h.notify).toHaveBeenCalledWith('Calendar share cancelled.'));
 
     shareTextFileOrDownload.mockRejectedValueOnce(new Error('no share target'));
     expect(
-      downloadOfflineIcsForTasksAction(h.deps, [taskRow()], undefined, { useExternalShare: true })
+      await downloadOfflineIcsForTasksAction(h.deps, [taskRow()], undefined, { useExternalShare: true })
     ).toBe(1);
     await vi.waitFor(() =>
       expect(h.reportPersistenceFailure).toHaveBeenCalledWith(
@@ -549,7 +549,7 @@ describe('chore save and calendar export residuals', () => {
     downloadTextFile.mockRejectedValueOnce(new Error('download blocked'));
 
     expect(
-      downloadOfflineIcsForTasksAction(h.deps, [taskRow()], undefined, {
+      await downloadOfflineIcsForTasksAction(h.deps, [taskRow()], undefined, {
         fallbackPrefix: 'Chores',
       })
     ).toBe(1);
@@ -701,7 +701,7 @@ describe('chore save and calendar export residuals', () => {
     const { result } = renderHook(() => useBreedingAndTasks(h.deps));
 
     await expect(result.current.saveTask(taskDraft())).resolves.toBe(true);
-    expect(result.current.downloadOfflineIcsForTasks([taskRow()])).toBe(1);
+    expect(await result.current.downloadOfflineIcsForTasks([taskRow()])).toBe(1);
   });
 });
 

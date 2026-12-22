@@ -24,11 +24,44 @@ marker, newest first.
 
 ### 2026-12-21 23:11 CST — chats (chat: freebuff/62ea9f373d75dcc6381c7e4f)
 
-- Did: SPAGHETTI-W8: parseDollarsToCents already has one shared home in src/domain/models/helpers.ts on main (W7 commit 04b7a9103), with JudgeNotebookScreen and MileageTaxPanel importing it, so no new Landing 1 change was needed; Landing 2 merged the two byte-identical safeNonNegNumber copies (HerdScreen.tsx and WoolHarvestPanel.tsx) into the existing src/domain/models/helpers.ts export, both components now import it from ../domain/models, behaviour and rounding/clamping unchanged. No pair was left alone; the two components already imported ../domain/models so no layer or chunk boundary broke. Updated the W7 state page paragraph for safeNonNegNumber. Focused tests 3 files / 55 tests, npx tsc --noEmit, npm run verify:gates, npm run build, npm run verify:chunks (keeper build base /, keeper direction: boot 23 chunks / 1200 KiB under the unchanged 1,242,112 B ceiling, precache 127 entries / 4642 KiB under the unchanged keeper ceiling) and git diff --check pass. Note: the requested bo.md chats-signed entry is written to chats.md instead because verify:wire refuses a chats entry inside bo.md.
+- Did: SPAGHETTI-W8: parseDollarsToCents already has one shared home in src/domain/models/helpers.ts on main (W7 commit 04b7a9103), with JudgeNotebookScreen and MileageTaxPanel importing it, so no new Landing 1 change was needed; Landing 2 merged the two byte-identical safeNonNegNumber copies (HerdScreen.tsx and WoolHarvestPanel.tsx) into the existing src/domain/models/helpers.ts export, both components now import it from ../domain/models, behaviour and rounding/clamping unchanged. No pair was left alone; the two components already imported ../domain/models so no layer or chunk boundary broke. Updated the W7 state page paragraph for safeNonNegNumber. Focused tests 3 files / 55 tests, npx tsc --noEmit, npm run verify:gates, npm run build, npm run verify:chunks (keeper build base /, keeper direction: boot 21 chunks / 1184 KiB under the unchanged 1,242,112 B ceiling, precache 125 entries / 4623 KiB under the unchanged keeper ceiling) and git diff --check pass. Note: the requested bo.md chats-signed entry is written to chats.md instead because verify:wire refuses a chats entry inside bo.md.
 - Ref: Branch freebuff/62ea9f373d75dcc6381c7e4f; safeNonNegNumber code commit follows; parseDollarsToCents already landed on main at 04b7a9103; safeNonNegNumber lands through Merge Train from this branch if main stays green.
 - Do not repeat: No pair left alone; owner only to confirm the wire entry belongs in chats.md, since verify:wire rejects a chats-signed entry in bo.md.
 - Chat: freebuff/62ea9f373d75dcc6381c7e4f
 
+### 2026-12-21 23:03 CST — chats (chat: freebuff/5a319ac279a4f896f0ea199a)
+
+- Did: Fix round for AGENT_READING_MAP_FRESH_EYES_2026-12-21 on fresh origin/main 83191f93d: fixed C04/C05 reply shape and self-check, C07 measured costs and unmeasured outside pages, C17 delta-only carriers in docs/agent/rules/AGENT_READING_MAP.md (hand-written prose only, generated block untouched); C14/C15 poll paragraph left unchanged for Kim after she declined the split; updated findings page and its index rows
+- Ref: C04, C05, C07, C17 fixed; C14 and C15 stay open for Kim
+- Do not repeat: Kim's decision on C14/C15 poll paragraph
+- Chat: freebuff/5a319ac279a4f896f0ea199a
+
+### 2026-12-21 22:52 CST — chats (chat: freebuff/5a319ac279a4f896f0ea199a)
+
+- Did: Fresh-eyes read of docs/agent/rules/AGENT_READING_MAP.md on fresh origin/main 1cbd2bc49: 29 checkable claims, 21 HOLD, 6 BREAK, 2 unproven; wrote findings page docs/agent/findings/AGENT_READING_MAP_FRESH_EYES_2026-12-21.md plus docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no map, source, test, plan row or ceiling changed
+- Ref: read-only findings page only; no fix landed
+- Do not repeat: nothing
+- Chat: freebuff/5a319ac279a4f896f0ea199a
+### 2026-12-21 22:50 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
+
+- Did: Did: MERGE-ONE-1 merged forward to origin/main e9e355683 (KEEPER-PRECACHE-TRIM-1) and rechecked the merged tree: npm run lint, focused 4 files/56 tests, npm run verify:gates and npm run verify:bundle-budget pass both directions with no ceiling raised. Merged tree numbers: keeper build base / 107 chunks / 627 static edges / 126 entries / 4624 KiB of 4643 KiB precache, boot 23 chunks / 1200 KiB; dev preview base /A3-5/ 115 chunks / 673 static edges / 133 entries / 4938 KiB precache, boot 23 chunks / 1203 KiB. State page docs/agent/state/MERGE-ONE-1-2026-12-22.md and both index rows updated with the merged numbers and base; earlier entry's 4642/4955 numbers were before merging e9e355683.
+- Ref: Ref: A3-5 code commit 52f3957f0, docs and merge commit on branch; plan plans/workorder-merge-one-1.yaml and chat claim.
+- Do not repeat: Do not repeat: Nothing; Bea's read of Merge 1 Animal Into This App stays open on the state page.
+- Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
+
+### 2026-12-21 22:46 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
+
+- Did: Did: MERGE-ONE-1 on fresh origin/main 44b967569 merged forward to ceb852273: fixed the import review merge button to say Merge 1 Animal Into This App for one staged animal and keep today's wording for any other count (Merge 2 Animals Into This App shown); the own-roster review sentence that names the button matches. Only the counted word changed in ImportCommitSection.tsx and ImportMappingSection.tsx; checked all button builders (one shared component) and updated four render test files. Focused 4 files/56 tests, npm run lint, npm run verify:gates and npm run verify:bundle-budget pass both directions with no ceiling raised: keeper build base / 107 chunks / 627 edges / 127 entries / 4642 KiB of 4643 KiB precache (1 KiB under, boot 23 chunks / 1200 KiB), dev preview base /A3-5/ 134 entries / 4955 KiB (boot 23 chunks / 1203 KiB). Browser checks at 390 x 844 touch on: one animal button 316 x 44 px, text 159 px one line (was 165), page 390/390 no sideways scroll; two animals 316 x 44 px, text 167 px one line, page 390/390. State page docs/agent/state/MERGE-ONE-1-2026-12-22.md and index rows; Bea asked for a read of Merge 1 Animal Into This App, read open.
+- Ref: Ref: A3-5 code commit 52f3957f0 plus docs commit; branch pushed to the Merge Train; plan plans/workorder-merge-one-1.yaml and chat claim.
+- Do not repeat: Do not repeat: Ask Bea to read Merge 1 Animal Into This App (read open on the state page); delete this chat claim and move plans/workorder-merge-one-1.yaml to plans/completed/ once landed.
+- Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
+
+### 2026-12-21 22:16 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
+
+- Did: WALK-BEHAVIOUR-1 on fresh origin/main 992d2160e: B1 BreedPicker Enter with list open calls preventDefault and picks a highlighted, exact or single match, so Add Rabbit stays open at 390 x 844 with Breed New Zealand set, list closed, no toast and Active count unchanged at 12; B2 Pedigree Choose a rabbit already groups Active Herd (12) then Archived / Pedigree Ancestors (282) on fresh main from fb1e42726 (native select still 294 rows, scrolls long, not rebuilt); B3 tapping Herd in nav clears selected animal so after Import/Export at 390 x 844 the herd list shows instead of reopening the record, and Back still returns to the list. Focused 5 files/86 tests, lint, verify:gates and verify:bundle-budget pass; state page docs/agent/state/WALK-BEHAVIOUR-2026-12-22.md and index rows; no new keeper sentence, Bea read not needed.
+- Ref: A3-5 code commit 192392e5a plus docs commit; keeper build, base /, 127 entries / 4642 KiB of 4643 KiB precache (1 KiB under, no ceiling raised); dev preview build, base /A3-5/, 134 entries / 4955 KiB; branch commit pushed to the Merge Train.
+- Do not repeat: Delete the claim and move plans/workorder-walk-behaviour-1.yaml to plans/completed/ once landed; B2 native select remains 294 rows long for a future rebuild.
+- Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
 ### 2026-12-21 22:07 CST — chats (chat: freebuff/78552d98357bfb2f0071c015)
 
 - Did: Recorded Bea's settled ruling on WALK-WORDS-1: Herd (.CSV) stays as written and other importers keep their own words; one line changed on docs/agent/state/WALK-WORDS-2026-12-22.md.

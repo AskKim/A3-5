@@ -32,8 +32,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { frameworkRoot, UTILS_DIR } from './lib/framework-paths.ts';
+
 const ROOT_DIR = process.cwd();
-const MANIFEST_PATH = path.join(ROOT_DIR, 'src', 'engine', 'package.framework.json');
+const FRAMEWORK_BASE = frameworkRoot();
+const MANIFEST_PATH = FRAMEWORK_BASE
+  ? path.join(ROOT_DIR, FRAMEWORK_BASE, 'package.json')
+  : path.join(ROOT_DIR, 'src', 'engine', 'package.framework.json');
 const SOURCE_DIR = 'src';
 const REACT_IMPORT_RE =
   /(?:from\s*['"]|require\(\s*['"]|import\(\s*['"])(react(?:-dom)?|lucide-react)(?:['"/])/;
@@ -87,7 +92,7 @@ function walkTsFiles(relDir: string): string[] {
 
 /** A map target may name a file, a folder, or neither suffix; the build tries these in order. */
 function resolveTargetFile(target: string): string | null {
-  const rel = target.replace(/^\.\//, '');
+  const rel = path.posix.join(FRAMEWORK_BASE, target.replace(/^\.\//, ''));
   const candidates = [rel, `${rel}.ts`, `${rel}.tsx`, `${rel}/index.ts`, `${rel}/index.tsx`];
   for (const candidate of candidates) {
     const abs = path.join(ROOT_DIR, candidate);
@@ -102,6 +107,19 @@ function resolveSpecifier(
   exportsMap: Record<string, string | { types?: string; import?: string }>
 ): { subpath: string; file: string } | { subpath: string; error: string } {
   const [scope, ...rest] = specifier.split('/');
+  if (scope === '@engine' && rest[0] === 'react' && rest.length >= 2) {
+    const subpath = `./react/${rest.slice(1).join('/')}`;
+    const entry = exportsMap[subpath];
+    if (!entry) {
+      return { subpath, error: `no export entry for "${specifier}" (looked for "${subpath}")` };
+    }
+    const target = (typeof entry === 'string' ? entry : (entry.types ?? entry.import)) ?? '';
+    const file = resolveTargetFile(target);
+    if (!file) {
+      return { subpath, error: `"${specifier}" maps to ${target}, which is not a file in this tree` };
+    }
+    return { subpath, file };
+  }
   const family = scope === '@engine' ? 'engine' : 'features';
   const tail = rest.join('/');
   const subpath = tail ? `./${family}/${tail}` : `./${family}`;
@@ -181,7 +199,7 @@ function main(): void {
     );
   }
 
-  for (const file of walkTsFiles('src/utils')) {
+  for (const file of walkTsFiles(UTILS_DIR)) {
     const content = fs.readFileSync(path.join(ROOT_DIR, file), 'utf8');
     if (!REACT_IMPORT_RE.test(content)) continue;
     const listed = [...reactEntries].includes(file) || exportSubpathFor(file, manifest)?.startsWith('./react');
