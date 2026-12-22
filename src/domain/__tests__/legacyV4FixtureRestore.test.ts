@@ -36,12 +36,12 @@ describe('a legacy v4 backup file from an older build', () => {
     expect(parsed.sourceFormat).toBe('json');
     expect(parsed.declaredSchemaVersion).toBe(4);
     expect(parsed.readWarnings ?? []).toContain(
-      'This backup was made before the app could check that a backup is complete, so it cannot tell whether this file was cut short. Look at the preview before you restore it.'
+      'This backup was made before the app could check that a backup is complete, so it cannot tell whether this file was cut short. Check what it brings back before you rely on it.'
     );
 
     const inspection = inspectParsedArchiveBeforeRestorePure(parsed, null);
     expect(inspection.fileWarnings).toContain(
-      'This backup was made before the app could check that a backup is complete, so it cannot tell whether this file was cut short. Look at the preview before you restore it.'
+      'This backup was made before the app could check that a backup is complete, so it cannot tell whether this file was cut short. Check what it brings back before you rely on it.'
     );
     expect(inspection.schemaVersion).toBe(4);
     expect(inspection.workspaceName).toBe('Edge Legacy Rabbitry');

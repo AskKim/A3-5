@@ -142,7 +142,7 @@ describe('MESSY-IMPORT-1 — eight fixture files through the real readers', () =
         expect(snapshot.animals.some((a) => a.weightGrams === 907185)).toBe(false);
         expect(snapshot.animals.find((a) => a.tattoo === 'BLANK-1')?.name).toBe('');
         expect(readWarnings).toEqual([
-          'This backup was made before the app could check that a backup is complete, so it cannot tell whether this file was cut short. Look at the preview before you restore it.',
+          'This backup was made before the app could check that a backup is complete, so it cannot tell whether this file was cut short. Check what it brings back before you rely on it.',
           ...BACKUP_WARNINGS,
         ]);
       },
@@ -160,7 +160,7 @@ describe('MESSY-IMPORT-1 — eight fixture files through the real readers', () =
         expect(parsed.snapshot.animals).toHaveLength(9);
         expect(parsed.snapshot.animals.some((a) => a.weightGrams === 907185)).toBe(false);
         expect(parsed.readWarnings).toEqual([
-          'This backup was made before the app could check that a backup is complete, so it cannot tell whether this file was cut short. Look at the preview before you restore it.',
+          'This backup was made before the app could check that a backup is complete, so it cannot tell whether this file was cut short. Check what it brings back before you rely on it.',
           ...BACKUP_WARNINGS,
         ]);
         expect(parsed.sourceFormat).toBe('zip');

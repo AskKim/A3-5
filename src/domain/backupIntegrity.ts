@@ -20,7 +20,7 @@ export const BACKUP_MISMATCH_REFUSAL =
 
 /** Exact keeper warning for a backup written before the check existed. */
 export const BACKUP_UNSEALED_WARNING =
-  'This backup was made before the app could check that a backup is complete, so it cannot tell whether this file was cut short. Look at the preview before you restore it.';
+  'This backup was made before the app could check that a backup is complete, so it cannot tell whether this file was cut short. Check what it brings back before you rely on it.';
 
 export type BackupIntegrityState = 'sealed' | 'unsealed' | 'mismatch';
 
