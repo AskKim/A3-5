@@ -139,12 +139,12 @@ const config = defineConfig({
   resolve: {
     alias: [
       { find: '@', replacement: path.resolve(import.meta.dirname, '.') },
-      { find: '@engine/react', replacement: path.resolve(import.meta.dirname, 'packages/engine/src/utils') },
-      { find: '@engine', replacement: path.resolve(import.meta.dirname, 'packages/engine/src/engine') },
-      { find: '@features', replacement: path.resolve(import.meta.dirname, 'packages/engine/src/features') },
+      { find: '@engine/react', replacement: path.resolve(import.meta.dirname, 'node_modules/@askkim/offline-pwa-engine/src/utils') },
+      { find: '@engine', replacement: path.resolve(import.meta.dirname, 'node_modules/@askkim/offline-pwa-engine/src/engine') },
+      { find: '@features', replacement: path.resolve(import.meta.dirname, 'node_modules/@askkim/offline-pwa-engine/src/features') },
       {
         find: /^@utils\/(canvasUtils|comboboxListPlacement|comboboxNav|perfTiming|useAccessibleDialog|useActionNotice|useAsyncSubmitLock|useKeyboardInset|useVirtualWindow)$/,
-        replacement: `${path.resolve(import.meta.dirname, 'packages/engine/src/utils')}/$1`,
+        replacement: `${path.resolve(import.meta.dirname, 'node_modules/@askkim/offline-pwa-engine/src/utils')}/$1`,
       },
       { find: '@utils', replacement: path.resolve(import.meta.dirname, 'src/utils') },
       // Explicit file: on Windows `src/app` + `.tsx` resolves to `src/App.tsx` through the

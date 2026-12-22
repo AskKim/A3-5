@@ -2,7 +2,17 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": true,
-    "types": []
+    "types": [],
+    "paths": {
+      "@/*": ["./*"],
+      "@engine/react/*": ["./packages/engine/src/utils/*"],
+      "@engine/*": ["./packages/engine/src/engine/*"],
+      "@engine": ["./packages/engine/src/engine"],
+      "@features/*": ["./packages/engine/src/features/*"],
+      "@features": ["./packages/engine/src/features"],
+      "@utils/*": ["./packages/engine/src/utils/*"],
+      "@utils": ["./packages/engine/src/utils"]
+    }
   },
   "include": [
     "packages/engine/src/engine/index.ts",

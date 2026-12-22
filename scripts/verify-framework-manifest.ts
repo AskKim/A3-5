@@ -227,6 +227,43 @@ function main(): void {
     }
   }
 
+  // 5. Root package.json consumes the published npm engine package and stays in sync with the submodule.
+  const rootPkgPath = path.join(ROOT_DIR, 'package.json');
+  const rootPkg = JSON.parse(fs.readFileSync(rootPkgPath, 'utf8')) as {
+    dependencies?: Record<string, string>;
+  };
+  const declaredEngine = rootPkg.dependencies?.['@askkim/offline-pwa-engine'];
+  if (!declaredEngine) {
+    failures.push(
+      'root package.json does not declare "@askkim/offline-pwa-engine" in dependencies.'
+    );
+  } else {
+    const installedPkgPath = path.join(
+      ROOT_DIR,
+      'node_modules',
+      '@askkim',
+      'offline-pwa-engine',
+      'package.json'
+    );
+    if (fs.existsSync(installedPkgPath)) {
+      const installedPkg = JSON.parse(fs.readFileSync(installedPkgPath, 'utf8')) as {
+        name?: string;
+        version?: string;
+      };
+      if (installedPkg.name !== '@askkim/offline-pwa-engine') {
+        failures.push(
+          `installed engine package name is "${installedPkg.name ?? '(none)'}", expected "@askkim/offline-pwa-engine".`
+        );
+      }
+      const manifestVersion = (manifest as { version?: string }).version;
+      if (manifestVersion && installedPkg.version && installedPkg.version !== manifestVersion) {
+        failures.push(
+          `npm package @askkim/offline-pwa-engine@${installedPkg.version} does not match ${FRAMEWORK_BASE}package.json@${manifestVersion} — bump both together.`
+        );
+      }
+    }
+  }
+
   const summary =
     `[verify:framework-manifest] ${specs.size} specifier(s) across ${SOURCE_DIR}/, ` +
     `${resolvedFiles.size} file(s) mapped, ${reactEntries.size} React entry/entries behind ./react, ` +
