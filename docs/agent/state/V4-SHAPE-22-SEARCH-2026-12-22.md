@@ -62,7 +62,7 @@ All files are in `docs/agent/state/V4-SHAPE-22-SEARCH-2026-12-22/`; each has a `
 | `herd-noresult-active-390.png`, `herd-noresult-active-1280.png` | Herd no-result sentence `No rabbit animals match this filter.`, `Clear Search “zzzznotarabbit”`, and `Active hides 465 archived.` |
 | `herd-noresult-archived-390.png`, `herd-noresult-archived-1280.png` | Herd Archived-scope no-result with `Reset Herd Filters`. |
 | `herd-archived-result-390.png`, `herd-archived-result-1280.png` | Archived-scope Herd search (5 taps) returning Alder Cinder `SB-0099`. |
-| `pedigree-archived-selected-390.png`, `pedigree-archived-selected-1280.png` | Pedigree picker after typing the archived animal's name (33 keys) showing `SB-0099` in the chart, not the record. |
+| `pedigree-picker-archived-selected-390.png`, `pedigree-picker-archived-selected-1280.png` | Pedigree picker after typing the archived animal's name (33 keys) showing `SB-0099` in the chart, not the record. |
 | `breeding-sire-archived-selected-390.png`, `breeding-sire-archived-selected-1280.png` | Breeding Sire picker with `Include Archived (465)` (4 taps) showing Alder Cinder `SB-0099` with the `Archived` chip. |
 | `breeding-dam-archived-selected-390.png`, `breeding-dam-archived-selected-1280.png` | Breeding Dam picker with `Include Archived (465)` showing Alder Satin `SB-1192` with the `Archived` chip. |
 | `breeding-sire-noresult-390.png`, `breeding-sire-noresult-1280.png` | Exact no-result sentence for Sire search. |
