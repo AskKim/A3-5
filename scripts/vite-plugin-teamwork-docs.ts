@@ -12,7 +12,7 @@
  *
  * Sources: `docs/agent/team/README.md` and `docs/agent/team/DECISIONS.md` are this repo's copies;
  * `src/app/adminDocs/team/` holds the copies of `AskKim/buffy` `agent/team/STATE_OF_PLAY.md`,
- * `OWNERSHIP.md` and `LANDED.md` (AskKim/buffy `main` `d40b392`) because the viewer is built and
+ * `OWNERSHIP.md` and `LANDED.md` (AskKim/buffy `main` `2f9b6e3a4`) because the viewer is built and
  * served from this repo.
  *
  * The files are emitted as `assets/teamwork/<name>.md`, not bundled into the Admin chunk: the text

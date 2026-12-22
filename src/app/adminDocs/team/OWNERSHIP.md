@@ -18,7 +18,7 @@ A coding agent gets one work order in one chat. It claims its plan file before i
 
 - An agent never merges another agent's branch, never pushes to `AskKim/Pedigree`, and never edits `AskKim/A3-5` `prompts/master_system_prompt.md` without explicit confirmation from the user (`AskKim/A3-5` `AGENTS.md` §1).
 
-- Housekeeping is part of the order: the during-work and after-work rules, Kim's "Good Housekeeping" trigger and the removed/kept/why report live in [`agent/HOUSEKEEPING.md`](../HOUSEKEEPING.md).
+- Housekeeping is part of the order: the during-work and after-work rules, Kim's "Good Housekeeping" trigger and the removed/kept/why report live in [`docs/user-terms/HOUSEKEEPING.md`](https://github.com/AskKim/A3-5/blob/main/docs/user-terms/HOUSEKEEPING.md).
 
 - Never touch a file Kim asked to keep, and never touch the live repo.
 
