@@ -597,8 +597,13 @@ describe('AnimalEditorModal cross-tab edits', () => {
 
     expect(await screen.findByText('This animal changed in another tab.')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toContain('Tattoo / Ear Tag');
-    // The one plain sentence says what happened and what comes next, and the typing is still there.
-    expect(screen.getByRole('alert').textContent).toContain('Reload to see the newer version');
+    // Each button has its own line, and the typing is still there before reload.
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Reload This Animal throws away what you typed and loads the saved copy.'
+    );
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Overwrite With My Edits saves what you typed. Your typed entries are kept.'
+    );
     expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe(
       'My Typed Name'
     );

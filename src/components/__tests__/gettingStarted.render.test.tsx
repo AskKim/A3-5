@@ -253,7 +253,7 @@ describe('GettingStartedScreen', () => {
     expect(rabbit.checked).toBe(true);
   });
 
-  // Kim's ruling, recorded in `docs/agent/team/DECISIONS.md` under 2026-12-14: encourage the starter
+  // Kim's ruling, recorded in `docs/decisions/decisions.json`: encourage the starter
   // herd. This test is named after the rule, not the widget, and it fails if the default choice or the
   // recommended card moves off the sample again.
   it('encourages the starter herd: it opens selected and is the card marked Recommended', async () => {
