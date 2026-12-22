@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: Nothing until the docs landing.
 - Chat: freebuff/c5402ad07180b705a8e039d3
 
+### 2026-12-22 06:13 CST — chats (chat: freebuff/d9e8c8c42e505995e7ae2803)
+
+- Did: WALK-CAGES-1: walked the Cages & Pens board, list, pen view and cage card print at 390x844 touch and 1280x900 on the Rabbit sample workspace (audit build with cages/cage-cards sandbox override because the keeper build hides the module; keeper build checked for hidden state). Fixed two defects red-first, one per landing: the batch cage-card preview title repeated the count (76b19ad25, landed in 6c463f5f5) and the batch sheet said 11 animals · 0 pages (7f928fb06, landed in cd01cf687, now 2 pages). Wrote docs/agent/findings/WALK-CAGES-1-2026-12-22.md with 36 screenshots, counts vs the herd list, owner notes and keeper hidden state; row added to docs/README.md and docs/agent/README.md, LIVE_DOCS.txt line added.
+- Ref: Counts match: 13 pens in 6 sections, 11 occupied pens = 11 active rabbits, 11/16 occupancy, 11 cards, 2 pages; single card PDF 1 page (4 in x 2.25 in), batch 2 Letter pages, print bytes unchanged. Owner notes: cages hidden in keeper build; archived NZR-101/NZR-102 still carry R-01/R-02 labels; duplicate cage label accepted; quick-assign placeholder clipped at 390; single preview opens at 36% zoom at 390; printed card has (genetics in dev); expanded title truncates at 390; list subtitle says Visual hutch-row board; Open Spots counts pens; empty pen removal has no confirm. Docs landing through Merge Train to follow.
+- Do not repeat: Nothing waits on another chat; docs landing and queue branch cleanup follow this entry.
+- Chat: freebuff/d9e8c8c42e505995e7ae2803
 ### 2026-12-22 06:02 CST — chats (chat: SILENT-FAIL-1)
 
 - Did: Walked three keeper failure paths under a CDP full-storage cap at 390x844 and fixed one per landing: Tidy now reports a failed reminder save or delete instead of saying Tidy app data is in Tasks (commit 108f83c6f, merge 277a49a3c); Clear outdated and overdue tasks now reports a failed batch delete instead of Cleared N (commit da900e9ec, merge 2afdf9340); Settings now alerts Preferences were not saved instead of confirming success when updateSettings returns false (commit eb524833a, merge 99262390b). Added findings page docs/agent/findings/SILENT-FAIL-1-2026-12-22.md with README and LIVE_DOCS rows; dropped species export and backup-vault delete rows because the failure could not be made to happen on screen.

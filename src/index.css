@@ -1445,6 +1445,19 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* First-run setup at 390 px and 200% zoom (195 px page): trim the farm name field padding and
+   shrink its hint so the full example fits inside the input. */
+@media (max-width: 15rem) {
+  .gs-name-input {
+    padding-inline: 0.2rem;
+    font-size: 4.5px !important;
+  }
+
+  .gs-name-input::placeholder {
+    font-size: 4.5px !important;
+  }
+}
+
 /* Reduce GPU compositing & VRAM pressure on older/low-RAM devices and reduced-transparency preferences */
 html.pedigree-low-power [class*='backdrop-blur'] {
   -webkit-backdrop-filter: none !important;
