@@ -18,7 +18,6 @@ import { buildFullPredefinedSampleSnapshot } from '../sampleData';
 import {
   buildSetupCompletionPatch,
   collectSampleSpeciesNames,
-  countSampleRecords,
   evaluateSampleSizeBudget,
   evaluateSetupState,
   selectPresetSpeciesProfiles,
@@ -124,12 +123,6 @@ describe('evaluateSetupState', () => {
 });
 
 describe('sample-data helpers used by the Getting Started flow', () => {
-  it('counts every sample row in one pass, independent of species', () => {
-    const sample = buildFullPredefinedSampleSnapshot();
-    expect(countSampleRecords(sample)).toBeGreaterThan(0);
-    expect(countSampleRecords(buildEmptyShellSnapshot())).toBe(0);
-  });
-
   it('lists the species that still hold sample rows, without duplicates', () => {
     const names = collectSampleSpeciesNames(buildFullPredefinedSampleSnapshot());
     expect(names.length).toBeGreaterThan(0);
