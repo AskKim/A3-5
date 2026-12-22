@@ -429,6 +429,7 @@ assistant embeds. Edit the page, never the primer.
   — the old names are retired outright: no compatibility readers, no copy migration.
 - [`decisions/0004-defer-history-rewrite.md`](./decisions/0004-defer-history-rewrite.md) — the
   historical spelling stays in git history; deferred indefinitely, for stated reasons.
+- [`decisions/INDEX.md`](./decisions/INDEX.md) — short index of the decision ledger, one line per row.
 - [`decisions/decisions.json`](./decisions/decisions.json) — the decision ledger: every settled
   cross-cutting choice as a `soft`, `rule` or `gated` row, seeded from the four ADRs above plus the
   repo-wide boundaries. `gated` rows name the npm gate that fails when the decision is undone, and
