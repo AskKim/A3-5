@@ -251,11 +251,12 @@ export function FacilityPenBoard({
       const nextTask = scheduleNextTaskOnMaint
         ? buildCageMaintenanceTaskDraft(cage, today)
         : null;
-      const hasOpenMaintenanceTask = nextTask
-        ? (boardModel.byCageId.get(cage.id)?.openLinkedTasks ?? []).some(
-            (task) => !task.completed && task.title === nextTask.title
-          )
-        : false;
+      const hasOpenMaintenanceTask = Boolean(
+        nextTask &&
+          boardModel.byCageId
+            .get(cage.id)
+            ?.openLinkedTasks.some((task) => task.title === nextTask.title)
+      );
       if (cage.lastMaintenanceDateIso === today && hasOpenMaintenanceTask) return;
       const saved = await onSaveCage({
         ...cage,

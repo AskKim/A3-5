@@ -93,9 +93,11 @@ export async function saveTaskAction(
       build: (task, base) => ({ ...task, ...base, title: task.title.trim() }),
       persist: (task) => deps.adapterRef.current!.saveTask(task),
       describe: (task) =>
-        task.dueDateIso && YMD_DATE.test(task.dueDateIso)
-          ? `Task ${task.title} saved. Next due ${task.dueDateIso}.`
-          : `Task ${task.title} saved.`,
+        `Task ${task.title} saved.${
+          task.dueDateIso && YMD_DATE.test(task.dueDateIso)
+            ? ` Next due ${task.dueDateIso}.`
+            : ''
+        }`,
       failureLabel: () => 'save task',
       afterSave: async ({ row: task, prev, snapshot: currentSnapshot }) => {
         if (prev || !task.dueDateIso) return undefined;
