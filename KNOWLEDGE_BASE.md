@@ -125,7 +125,7 @@ claim to be current.
 - **Source files:** 699 TypeScript/TSX/CSS files, 248,960 lines.
 - **Tests:** 831 test files, 250,265 lines, run by Vitest.
 - **Module split:** 699 non-test modules — 9 reusable framework modules (engine, features, reusable utils) and 690 content-specific modules.
-- **npm scripts:** 125 declared in `package.json`.
+- **npm scripts:** 124 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1143,7 +1143,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 54 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 53 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1197,18 +1197,17 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:sweep-hygiene`
 - `npm run verify:pages-publication`
 - `npm run verify:decisions`
-- `npm run verify:import-copy`
 - `npm run verify:audit-budget`
 
 Build-dependent gates deliberately sit outside that chain because they read `dist/`: `npm run build`, `verify:chunks`, `verify:hidden-omission`, `verify:reflow-browser`, `verify:indexability` and the subpath `verify:site-identity` run. CI runs the same list as separate steps; `verify:sweep-parity` fails when the local chain, CI and the full-sweep table disagree.
 
 **All npm scripts (generated).**
 
-125 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+124 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (72)**
+**Verification gates (71)**
 
 | Script | Command |
 | --- | --- |
@@ -1282,7 +1281,6 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
 | `npm run verify:landing-merge` | `tsx scripts/verify-landing-merge.ts` |
 | `npm run verify:audit-budget` | `tsx scripts/verify-audit-budget.ts` |
-| `npm run verify:import-copy` | `vitest run src/domain/__tests__/pedigreeCellMeta.test.ts && vitest run src/components/__tests__/importRestorePlainSentences.test.tsx && vitest run src/domain/__tests__/csvNoNameColumnSentence.test.ts` |
 | `npm run verify:hidden-boot` | `tsx scripts/verify-hidden-boot.ts` |
 
 **Generators and registries (5)**

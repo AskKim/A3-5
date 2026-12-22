@@ -51,6 +51,5 @@
   "verify:sweep-hygiene",
   "verify:pages-publication",
   "verify:decisions",
-  "verify:import-copy",
   "verify:audit-budget -- --build"
 ]
