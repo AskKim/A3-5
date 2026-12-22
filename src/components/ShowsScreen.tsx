@@ -174,7 +174,7 @@ export function ShowsScreen({
   const showEditorDialogRef = useAccessibleDialog({
     isOpen: showEditorOpen,
     onClose: closeShowEditor,
-    closeOnEscape: !eLegLightbox && !showDocPreview,
+    closeOnEscape: !eLegLightbox,
   });
 
   const closeELegLightbox = useCallback(() => setELegLightbox(null), []);

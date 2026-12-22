@@ -788,6 +788,7 @@ describe('ShowsScreen document preview over the show editor', () => {
     const preview = await screen.findByRole('dialog', { name: /Show Entry Form — Layer Classic/ });
 
     expect(editor.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(preview.closest('[inert]')).toBeNull();
 
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog', { name: /Show Entry Form/ })).toBeNull());
