@@ -1254,7 +1254,7 @@ export function AnimalProfileView({
               fallbackText={
                 activeAnimal.genotypeRaw ||
                 formatGenotypeArray(activeAnimal.genotype) ||
-                'No loci entered yet'
+                'No loci entered yet. Open Edit Details to add them.'
               }
               showLegend
             />
