@@ -461,7 +461,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '- `Task priority`, which starts on `Normal`. The list shows `High Priority`, `Normal Priority` and `Low Priority`.',
       '- `Linked animal`, which starts on `No linked animal`. The list holds the active animals of this species, shown as `<name> (<tattoo>)`.',
       '',
-      'Press `Save Task` (it shows `Saving...` while it works). The app says `Task saved.` and the form closes. The title clears, the linked animal goes back to `No linked animal`, and the due date goes back to today. The category and priority stay as you left them. If the save is refused, the form stays open with your title.',
+      'Press `Save Task` (it shows `Saving...` while it works). The app says `Task <title> saved.` (with `Next due <date>.` when the task has a due date) and the form closes. The title clears, the linked animal goes back to `No linked animal`, and the due date goes back to today. The category and priority stay as you left them. If the save is refused, the form stays open with your title.',
       '',
       'To delete one task on `Tasks — Rabbit`, press its trash icon. The app asks `Delete “<title>”? This cannot be undone.` Press `Yes, delete` or `Keep`. Escape also cancels. On the hub `Rabbit Master Task List`, the trash icon deletes the task at once, with no question.',
       '',

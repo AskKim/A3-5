@@ -502,7 +502,29 @@ describe('chore save and calendar export residuals', () => {
     ).resolves.toBe(true);
 
     expect(downloadTextFile).not.toHaveBeenCalled();
-    expect(h.notify).toHaveBeenCalledWith('Task saved.');
+    expect(h.notify).toHaveBeenCalledWith('Task Clean nestbox saved.');
+  });
+
+  it('names the pen and next due date in the notice for a maintenance task', async () => {
+    const h = breedingHarness({
+      snapshot: withCalendar(makeEmptySnapshot({ tasks: [taskRow()] }), {
+        autoAddNewTasks: false,
+      }),
+    });
+
+    await expect(
+      saveTaskAction(
+        h.deps,
+        taskDraft({
+          title: '[Hutch R-06] Sanitize & clean pan',
+          dueDateIso: '2026-12-29',
+        })
+      )
+    ).resolves.toBe(true);
+
+    expect(h.notify).toHaveBeenCalledWith(
+      'Task [Hutch R-06] Sanitize & clean pan saved. Next due 2026-12-29.'
+    );
   });
 
   it('returns zero from the offline export when the snapshot is gone', async () => {
