@@ -107,4 +107,4 @@ Checks: `npx tsc --noEmit` exit 0; focused notice suite 7 files / 100 tests exit
 
 Not tested in this run: import mid-merge cut, encrypted Complete Backup (.ZIP), phone/installed PWA, other browsers. `App.tsx` was not edited. The plan file in `AskKim/staging` is already in `plans/completed/` and no claim file remains; a work chat cannot push to `AskKim/staging`, so the wire entry carries the closure note.
 
-**Landed (this run):** queued via Merge Train; merged commit SHA follows in the wire entry.
+**Landed (this run):** proof commit `b640cab0a` landed on `origin/main` as merge `9b4fb2d78fa2381337c31f72070a965bab2d08d9` (queue `queue-1797911088041-b640cab`, preflight `--skip-build --docs-only`); the wire entry for author `chats` names this merge.
