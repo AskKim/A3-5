@@ -133,6 +133,9 @@ export function SpeciesMemoScreen({
   const activeTargetIdRef = useRef<string>(targetId);
   const draftRef = useRef<string>(draft);
   const lastSavedRef = useRef<string>(persistedMemo);
+  const clearPadRef = useRef<HTMLButtonElement | null>(null);
+  const cancelClearRef = useRef<HTMLButtonElement | null>(null);
+  const wasConfirmClearRef = useRef(false);
   const onSaveTargetRef = useRef<
     (id: string, text: string, options?: { silent?: boolean }) => Promise<unknown> | void
   >(() => {});
@@ -247,6 +250,16 @@ export function SpeciesMemoScreen({
     lastSavedRef.current = next;
     void onSaveTargetRef.current(targetId, next, { silent: true });
   };
+
+  useEffect(() => {
+    if (confirmClear) {
+      wasConfirmClearRef.current = true;
+      cancelClearRef.current?.focus();
+    } else if (wasConfirmClearRef.current) {
+      wasConfirmClearRef.current = false;
+      clearPadRef.current?.focus();
+    }
+  }, [confirmClear]);
 
   const handleClearMemo = () => {
     setDraft('');
@@ -466,6 +479,7 @@ export function SpeciesMemoScreen({
 
             {draft.length > 0 && !confirmClear && (
               <button
+                ref={clearPadRef}
                 type="button"
                 onClick={() => setConfirmClear(true)}
                 className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
@@ -500,7 +514,15 @@ export function SpeciesMemoScreen({
           )}
 
           {confirmClear && (
-            <div className="p-2.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-danger)]/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div
+              onKeyDown={(event) => {
+                if (event.key !== 'Escape') return;
+                event.preventDefault();
+                event.stopPropagation();
+                setConfirmClear(false);
+              }}
+              className="p-2.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-danger)]/60 flex flex-wrap items-center justify-between gap-2 text-xs"
+            >
               <span className="text-[var(--workspace-ink)] font-medium">
                 Clear all entries in the {targetName} Memo Pad?
               </span>
@@ -513,6 +535,7 @@ export function SpeciesMemoScreen({
                   Confirm Clear
                 </button>
                 <button
+                  ref={cancelClearRef}
                   type="button"
                   onClick={() => setConfirmClear(false)}
                   className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)]"
@@ -625,7 +648,7 @@ export function SpeciesMemoScreen({
 
       <aside className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)]/70 px-4 py-2.5 flex items-start gap-2.5 text-xs text-[var(--workspace-muted)]">
         <Info className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-muted)]" aria-hidden="true" />
-        <p className="leading-relaxed line-clamp-2">
+        <p className="leading-relaxed">
                       Memo Pad entries are saved on this device. Keep your own backup copy
           {onOpenBackupHub ? (
             <>

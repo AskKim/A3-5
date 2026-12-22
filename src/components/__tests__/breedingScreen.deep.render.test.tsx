@@ -674,6 +674,25 @@ describe('BreedingScreen ledger', () => {
     expect(onDeleteBreeding).not.toHaveBeenCalled();
   });
 
+  it('returns focus to the row Delete button after the prompt is kept or closed with Escape', () => {
+    const onDeleteBreeding = vi.fn();
+    renderScreen({ onDeleteBreeding });
+    const firstDelete = () => screen.getAllByRole('button', { name: 'Delete breeding record' })[0];
+
+    firstDelete().focus();
+    fireEvent.click(firstDelete());
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
+    expect(document.activeElement).toBe(firstDelete());
+
+    firstDelete().focus();
+    fireEvent.click(firstDelete());
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Keep' }), { key: 'Escape' });
+    expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
+    expect(document.activeElement).toBe(firstDelete());
+  });
+
   it('only the row whose prompt is open can confirm its own delete', () => {
     const onDeleteBreeding = vi.fn();
     renderScreen({ onDeleteBreeding });

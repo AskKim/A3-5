@@ -23,7 +23,7 @@
  */
 
 import { AlertTriangle, CheckCircle2, Download, ShieldAlert, Trash2 } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   DESTRUCTIVE_CONFIRM_PHRASES,
   isDestructiveActionConfirmationValid,
@@ -55,8 +55,27 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
   const [error, setError] = useState<string | null>(null);
   const [backupSaved, setBackupSaved] = useState(false);
   const [resetDone, setResetDone] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const cancelRef = useRef<HTMLButtonElement | null>(null);
+  const wasConfirmingRef = useRef(false);
 
   const canErase = isDestructiveActionConfirmationValid(RESET_PHRASE_ACTION, phrase) && !busy;
+
+  useEffect(() => {
+    if (confirming) {
+      wasConfirmingRef.current = true;
+      cancelRef.current?.focus();
+    } else if (wasConfirmingRef.current) {
+      wasConfirmingRef.current = false;
+      if (!resetDone) triggerRef.current?.focus();
+    }
+  }, [confirming, resetDone]);
+
+  const cancelConfirm = () => {
+    setConfirming(false);
+    setPhrase('');
+    setError(null);
+  };
 
   const handleDownloadBackup = async () => {
     if (!snapshot || backupBusy) return;
@@ -159,6 +178,7 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
 
       {!confirming && !resetDone && (
         <button
+          ref={triggerRef}
           type="button"
           onClick={() => {
             setConfirming(true);
@@ -177,6 +197,12 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
         <div
           role="alertdialog"
           aria-label="Erase every trace of this app in this browser?"
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape' || busy) return;
+            event.preventDefault();
+            event.stopPropagation();
+            cancelConfirm();
+          }}
           className="space-y-3 rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3"
         >
           <div className="space-y-1">
@@ -243,13 +269,10 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
               {busy ? 'Erasing...' : 'Erase everything, permanently'}
             </button>
             <button
+              ref={cancelRef}
               type="button"
               disabled={busy}
-              onClick={() => {
-                setConfirming(false);
-                setPhrase('');
-                setError(null);
-              }}
+              onClick={cancelConfirm}
               className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold disabled:opacity-50"
             >
               Cancel
