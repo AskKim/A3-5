@@ -172,8 +172,8 @@ const INVARIANTS: readonly Invariant[] = [
     // Owner policy 2026-12-01: landing is the agent's move, not a permission request.
     id: 'landing',
     label: 'Landing authority',
-    needles: ['Landing Authority', 'commit, push and merge to `main`'],
-    statement: /(?:may|can) commit, push and merge/i,
+    needles: ['Landing Authority', 'land through the Merge Train: push a `queue-*` branch and run `npm run land`; no one pushes to `main`'],
+    statement: /no one pushes to `main`/i,
   },
   {
     // Owner policy 2026-12-01: an owner-only tag rule must not become an owner-only push again, so
