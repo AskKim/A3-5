@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 11:57 CST — chats (chat: freebuff/79a9a85283ad607780ed2348)
+
+- Did: SHAPE-32-TWO-TABS-1 look job on fresh origin/main 938a1269f keeper build assets/index-DeBcePwy.js at 390x844 touch and 1280x900: two real tabs on one My Workspace at /herd/ (Getting Started empty); (a) adding Maple Seed TT-1 in tab one appeared in tab two with toast Another tab changed the data.; (b) both tabs edited Animal Name, tab one saved Maple Seed One, tab two saved Maple Seed Two last and was stopped with This animal changed in another tab. / Your typed entries are kept. / Changed here too: Name. and Reload This Animal / Overwrite With My Edits, stored name stayed Maple Seed One, and pressing Reload This Animal changed the field to Maple Seed One despite the kept-words line; (c) tab one logged Weight Check 5.4 -> 5 lb 4 oz while tab two had the same animal open with Journal Note Care Note B typed; tab two showed Another tab changed the data., then saved the note and both entries survived (Weights & Care Journal (2 entries), weight 5 lb 4 oz, both tabs after reload); no silent win and no silent data loss in any run; wrote docs/agent/state/SHAPE-32-TWO-TABS-2026-12-22.md with 32 screenshots and docs rows; no app code/test/ceiling change.
+- Ref: Land this docs-only state page through the Merge Train.
+- Do not repeat: nothing.
+- Chat: freebuff/79a9a85283ad607780ed2348
 ### 2026-12-22 11:56 CST — chats (chat: freebuff/cd8d619ab630433ead910fe7)
 
 - Did: PHOTO-UPLOAD-REFUSAL-1: gallery decode refusal now reads Could not decode 1 file(s): notes.jpg. This file is not an image the app can read. (plural These files are not images the app can read.) and the file-type sentence now reads Please choose one or more image files (JPG, PNG, WebP, AVIF, GIF, BMP, HEIC, HEIF).; the photo size refusal is unchanged; pinned tests updated only; keeper build base / entry assets/index-Cka8tFxz.js; walked both refusals at 390x844 and 1280x900 with 4 screenshots and wrote docs/agent/state/PHOTO-UPLOAD-REFUSAL-2026-12-22.md with docs rows; both bundle budgets passed with no ceiling changed.
