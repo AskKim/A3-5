@@ -55,6 +55,17 @@ const EXPECTED_COUNTS: Record<
     bytes: 439630,
     breeds: 6,
   },
+  'willow-bend-rabbitry-200.json': {
+    animals: 200,
+    breedings: 62,
+    tasks: 259,
+    careLogs: 495,
+    cages: 190,
+    shows: 4,
+    photos: 5,
+    bytes: 537363,
+    breeds: 8,
+  },
   'stonebridge-rabbitry-large.json': {
     animals: 1500,
     breedings: 408,

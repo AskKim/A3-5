@@ -674,6 +674,25 @@ describe('BreedingScreen ledger', () => {
     expect(onDeleteBreeding).not.toHaveBeenCalled();
   });
 
+  it('returns focus to the row Delete button after the prompt is kept or closed with Escape', () => {
+    const onDeleteBreeding = vi.fn();
+    renderScreen({ onDeleteBreeding });
+    const firstDelete = () => screen.getAllByRole('button', { name: 'Delete breeding record' })[0];
+
+    firstDelete().focus();
+    fireEvent.click(firstDelete());
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
+    expect(document.activeElement).toBe(firstDelete());
+
+    firstDelete().focus();
+    fireEvent.click(firstDelete());
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Keep' }), { key: 'Escape' });
+    expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
+    expect(document.activeElement).toBe(firstDelete());
+  });
+
   it('only the row whose prompt is open can confirm its own delete', () => {
     const onDeleteBreeding = vi.fn();
     renderScreen({ onDeleteBreeding });
@@ -687,6 +706,21 @@ describe('BreedingScreen ledger', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     expect(onDeleteBreeding).toHaveBeenCalledTimes(1);
     expect(onDeleteBreeding).toHaveBeenCalledWith(bornRecord.id);
+  });
+
+  it('shows 0 live and 0 stillborn on a recorded empty litter row', () => {
+    const emptyLitter = makeBreeding({
+      id: 'br-empty',
+      status: 'Born',
+      actualBirthDateIso: '2026-04-02',
+      liveCount: 0,
+      stillbornCount: 0,
+      weanedCount: 0,
+    });
+    renderScreen({ activeData: makeActiveData({ breedings: [emptyLitter] }) });
+
+    expect(screen.getByText(/Kindling: Apr 2, 2026/)).toBeTruthy();
+    expect(screen.getByText(/0 live \/ 0 stillborn \/ 0 weaned/)).toBeTruthy();
   });
 
   it('shows the saved weaned count and weaning date on the breeding row', () => {

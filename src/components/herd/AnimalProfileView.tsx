@@ -1027,6 +1027,16 @@ export function AnimalProfileView({
                     ? formatReadableDate(breed.actualBirthDateIso)
                     : 'not yet'}
                 </div>
+                {(Boolean(breed.actualBirthDateIso) ||
+                  breed.liveCount > 0 ||
+                  breed.stillbornCount > 0 ||
+                  breed.weanedCount > 0 ||
+                  Boolean(breed.weanedDateIso)) && (
+                  <div className="font-mono tabular-nums text-[var(--workspace-muted)]">
+                    {breed.liveCount} live / {breed.stillbornCount} stillborn /{' '}
+                    {breed.weanedCount} weaned
+                  </div>
+                )}
                 {isAppRouteEnabled('breeding') && onStartBreedingForAnimal && (
                   <button
                     type="button"

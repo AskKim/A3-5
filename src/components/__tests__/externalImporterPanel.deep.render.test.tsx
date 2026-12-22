@@ -496,6 +496,13 @@ describe('ExternalImporterPanel species and template controls', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
+  it('pads the species listbox so a focused option ring is not clipped by its scroll box', () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Open species list' }));
+    const listbox = screen.getByRole('listbox', { name: 'Default species options' });
+    expect(listbox.className).toMatch(/\bp-1\.5\b/);
+  });
+
   it('closes the species dropdown on Escape and on an outside pointer press', () => {
     renderPanel();
     const input = screen.getByRole('combobox', { name: /Default Species/i });

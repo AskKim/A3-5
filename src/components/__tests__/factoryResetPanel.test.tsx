@@ -139,6 +139,26 @@ describe('the factory reset panel', () => {
   });
 });
 
+describe('factory reset confirm keyboard', () => {
+  it('focuses Cancel on the confirm step, closes on Escape, and returns focus to the Erase button', async () => {
+    renderPanel();
+    const trigger = screen.getByRole('button', { name: /Erase everything in this browser/ });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const dialog = screen.getByRole('alertdialog');
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    expect(document.activeElement).toBe(cancel);
+
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', { name: /Erase everything in this browser/ })
+      )
+    );
+  });
+});
+
 describe('one action, two entry points', () => {
   it('is rendered by the Settings page and the Storage Stress page', () => {
     const settings = readFileSync(

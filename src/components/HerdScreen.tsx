@@ -1445,7 +1445,7 @@ export function HerdScreen({
                   // identifier keeps its own first name (for a rabbit, "Ear Number") and the
                   // generic "ID" that used to lead the sentence is gone, because it said the
                   // same field twice. The visible hint is what a 356 px field holds.
-                  aria-label={`Search ${speciesProfile.name} by name, ${identifierSearchTerm}, registration, GC number, breed, variety${isAppRouteEnabled('cages') ? ', or cage' : ''}`}
+                  aria-label={`Search ${speciesProfile.name} by name, ${identifierSearchTerm}, registration, GC number, breed, variety, notes${isAppRouteEnabled('cages') ? ', or cage' : ''}`}
                   placeholder={`Name, ${identifierSearchTerm}, reg, breed…`}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}

@@ -180,6 +180,19 @@ describe('SpeciesMemoScreen editor', () => {
     expect(onSaveMemo).toHaveBeenCalledWith(species.id, '', { silent: false });
     expect((screen.getByLabelText('Rabbit Memo Pad') as HTMLTextAreaElement).value).toBe('');
   });
+
+  it('moves focus to the clear confirmation, closes on Escape, and returns focus to Clear Pad', () => {
+    renderMemo({ speciesProfile: { ...species, memoText: 'Old note' } });
+    const clear = screen.getByRole('button', { name: 'Clear Pad' });
+    clear.focus();
+    fireEvent.click(clear);
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    expect(document.activeElement).toBe(cancel);
+
+    fireEvent.keyDown(cancel, { key: 'Escape' });
+    expect(screen.queryByText(/Clear all entries in the Rabbit Memo Pad\?/)).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Clear Pad' }));
+  });
 });
 
 describe('SpeciesMemoScreen scope dropdown and All species pad', () => {
@@ -339,7 +352,7 @@ describe('SpeciesMemoScreen navigation and preview', () => {
     expect(editorSection!.compareDocumentPosition(aside!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(notes.compareDocumentPosition(aside!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const note = aside!.querySelector('p');
-    expect(note?.className).toContain('line-clamp-2');
+    expect(note?.className).not.toMatch(/line-clamp|overflow-hidden/);
     const copy = aside!.textContent?.replace(/\s+/g, ' ').trim() ?? '';
     expect(copy.length).toBeLessThanOrEqual(90);
     expect(copy).toContain('Memo Pad entries are saved on this device.');

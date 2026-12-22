@@ -5,9 +5,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Every poll follows the shared read order in [`POLL_LIST.md`](../../rules/POLL_LIST.md). First the
-standing memory, [`MEMORY_JOGGER.md`](../../MEMORY_JOGGER.md), which is the same for every chat, then
-the four per-assistant files in your own folder, then your own wake file.
+Every poll follows the shared read order in [`POLL_LIST.md`](../../rules/POLL_LIST.md). Read the
+four per-assistant files in your own folder, then your own wake file. Work chats read no jogger,
+because the jogger is the Buffy team's page.
 
 The live wake route is one append-only ping file per seat in `AskKim/buffy`
 `agent/team/wake/<seat>.md`: `bea`, `bo`, `casey`, `dana` and `nora`. A line written there wakes
@@ -27,8 +27,8 @@ account `AskKim`, `repo` `buffy`, `path` `agent/team/wake/<your seat>.md`, `ref`
 `Wake file: <your seat>`. The event arrives within about two minutes. Your own edit to your own file
 also wakes you. The full setup is in `AskKim/buffy` `agent/team/wake/README.md`.
 
-The check is `npm run verify:wake-cards`. It still checks the retired card shape, `TEMPLATE.md` and
-the one pointer line in `MEMORY_JOGGER.md`; it passes with no cards in this folder.
+The check is `npm run verify:wake-cards`. It still checks the retired card shape and `TEMPLATE.md`;
+it passes with no cards in this folder.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -45,5 +45,5 @@ file is. This folder holds no cards. `TEMPLATE.md` is kept only because `npm run
 still requires it; do not use it for a new wake.
 
 **Gate.** `npm run verify:wake-cards` (wired into `npm run verify:gates`) checks `README.md`,
-`TEMPLATE.md`, any card still placed here and the `MEMORY_JOGGER.md` pointer line. The jogger keeps
-one pointer line to `team/wake/` and no per-chat state.
+`TEMPLATE.md` and any card still placed here. The jogger now lives in `AskKim/buffy`; this gate no
+longer reads it.

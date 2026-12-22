@@ -9,6 +9,7 @@
  * stays in the screen's bindings hook, and this panel takes a `Pick<BreedingBindings, …>` slice.
  */
 
+import { useRef } from 'react';
 import { FileText, Loader2, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { ModuleOwned } from '../ModuleOwned';
@@ -72,6 +73,7 @@ export type BreedingLedgerSectionProps = Pick<
 
 export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
   const { addWeanedKitsToHerd, animals, bredDateIso, breedingVirtual, breedings, filteredBreedings, kindlingKitsResultByBreedingId, ledgerQuery, ledgerStatusFilter, notes, onDeleteBreeding, onGoToHerd, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, serviceFeeDirection, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, status, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
+  const returnFocusBreedingIdRef = useRef<string | null>(null);
   return (
     <>
     {/* Species Breeding & Litter History Ledger */}
@@ -210,7 +212,8 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         {b.actualBirthDateIso
                           ? ` · ${speciesProfile.birthEventLabel}: ${formatReadableDate(b.actualBirthDateIso)}`
                           : ''}
-                        {b.liveCount > 0 ||
+                        {Boolean(b.actualBirthDateIso) ||
+                        b.liveCount > 0 ||
                         b.stillbornCount > 0 ||
                         b.weanedCount > 0 ||
                         Boolean(b.weanedDateIso)
@@ -350,14 +353,24 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                           message={`Delete the pairing of ${b.damName} and ${b.sireName} bred ${formatReadableDate(b.bredDateIso)}? Its linked post-birth tasks are removed too. This cannot be undone.`}
                           onConfirm={() => {
                             if (pendingDeleteBreedingId !== b.id) return;
+                            returnFocusBreedingIdRef.current = null;
                             setPendingDeleteBreedingId(null);
                             onDeleteBreeding(b.id);
                           }}
-                          onCancel={() => setPendingDeleteBreedingId(null)}
+                          onCancel={() => {
+                            returnFocusBreedingIdRef.current = b.id;
+                            setPendingDeleteBreedingId(null);
+                          }}
                         />
                       ) : (
                         <button
+                          autoFocus={returnFocusBreedingIdRef.current === b.id}
                           type="button"
+                          onFocus={() => {
+                            if (returnFocusBreedingIdRef.current === b.id) {
+                              returnFocusBreedingIdRef.current = null;
+                            }
+                          }}
                           onClick={() => setPendingDeleteBreedingId(b.id)}
                           aria-label="Delete breeding record"
                           title="Delete breeding record"

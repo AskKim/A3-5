@@ -590,7 +590,7 @@ describe('HerdScreen registry list', () => {
     setSandboxModuleOverride('cages', 'active');
     renderHerd();
     const search = screen.getByLabelText(
-      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety, or cage'
+      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety, notes, or cage'
     );
 
     expect((screen.getByLabelText('Herd status') as HTMLSelectElement).value).toBe('Active');
@@ -620,7 +620,7 @@ describe('HerdScreen registry list', () => {
   it('shows the empty state with a clear-search affordance', () => {
     renderHerd();
     fireEvent.change(
-      screen.getByLabelText('Search Rabbit by name, Ear Number, registration, GC number, breed, variety'),
+      screen.getByLabelText('Search Rabbit by name, Ear Number, registration, GC number, breed, variety, notes'),
       {
       target: { value: 'nobody' },
     });
@@ -1253,7 +1253,7 @@ describe('HerdScreen sample data', () => {
     const search = screen.getByPlaceholderText('Name, Ear Number, reg, breed…') as HTMLInputElement;
     expect(search.placeholder).toBe('Name, Ear Number, reg, breed…');
     expect(search.getAttribute('aria-label')).toBe(
-      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety'
+      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety, notes'
     );
   });
 

@@ -591,4 +591,17 @@ describe('Tasks screen', () => {
     expect(screen.getByLabelText('Task title')).toBeTruthy();
     expect((screen.getByLabelText('Task title') as HTMLInputElement).value).toBe('Weigh the litter');
   });
+
+  it('BIG-HERD-1: renders only a window of rows for a 300-task list, not all 300 at once', () => {
+    const many = Array.from({ length: 300 }, (_, index) =>
+      task({ id: `bulk-${index + 1}`, title: `Care task ${index + 1}` })
+    );
+    renderScreen({ tasks: many });
+
+    const completeButtons = screen.queryAllByRole('button', { name: /^Complete Care task / });
+    expect(completeButtons.length).toBeGreaterThan(0);
+    expect(completeButtons.length).toBeLessThanOrEqual(40);
+    expect(screen.getByText('Care task 1')).toBeTruthy();
+    expect(screen.queryByText('Care task 300')).toBeNull();
+  });
 });

@@ -40,7 +40,7 @@ Run `npm run rules:load` once per session. It loads all three, prints the reply 
 and writes the receipt `npm run verify:agent-config` compares against the files — a session that
 skipped the load is the one shortcut nothing else can see.
 
-On every poll, read [`MEMORY_JOGGER.md`](../MEMORY_JOGGER.md) first, then all four per-assistant files in your own `AskKim/buffy` `agent/per-assistant/<your name>/` folder — `memory.md`, `tasks.md`, `scratch.md` and `self.md` — then your own wake file in `AskKim/buffy` `agent/team/wake/<your seat>.md`, one append-only ping file per seat: newest line at the bottom, `date time — who — what`, never rewrite an old line, no work in it. A line there wakes that seat through a GitHub `Repository Content Changed` watcher on that path. The per-chat wake card under [`docs/agent/team/wake/`](../team/wake/README.md) was retired on 2026-12-20; that folder holds no cards. `npm run verify:wake-cards` still gates the retired card shape and the jogger pointer line.
+On every poll, read all four per-assistant files in your own `AskKim/buffy` `agent/per-assistant/<your name>/` folder — `memory.md`, `tasks.md`, `scratch.md` and `self.md` — then your own wake file in `AskKim/buffy` `agent/team/wake/<your seat>.md`, one append-only ping file per seat: newest line at the bottom, `date time — who — what`, never rewrite an old line, no work in it. A line there wakes that seat through a GitHub `Repository Content Changed` watcher on that path. The per-chat wake card under [`docs/agent/team/wake/`](../team/wake/README.md) was retired on 2026-12-20; that folder holds no cards. `npm run verify:wake-cards` still gates the retired card shape. Work chats read no jogger, because the jogger is the Buffy team's page.
 
 ## 2. Your platform loads one of these; the rest are generated
 
@@ -107,6 +107,10 @@ bundle.
 | A3-5 work chats: briefs, round forms, replies, keeping chats full | `AskKim/buffy` `agent/work-chat-guidance.md` |
 | Talking with Kim in the Buffy chat | `AskKim/buffy` `agent/chat-with-buffy-guidance.md` |
 | UI work: look at the changed screen before landing | [`AGENTS.md` §5.3](../../../AGENTS.md#53-strict-typescript-verification-and-drift-invariants) |
+| Team folder: what each team page is for | [`docs/agent/team/README.md`](../team/README.md) |
+| Ask line: questions and answers, one file per author | [`docs/agent/team/ASK.md`](../team/ASK.md), `npm run verify:ask` |
+| Decisions already settled, with their reasons | [`docs/agent/team/DECISIONS.md`](../team/DECISIONS.md) |
+| Files a chat holds before opening a gate, chunk budget, merge train or plan | [`docs/agent/team/HANDS_OFF.md`](../team/HANDS_OFF.md) |
 | Seat wake files; retired per-chat card | [`docs/agent/team/wake/README.md`](../team/wake/README.md), `AskKim/buffy` `agent/team/wake/<seat>.md`, `npm run verify:wake-cards` |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |
 
