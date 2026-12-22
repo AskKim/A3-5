@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-**Short answer: the page has 41 checkable claims. 37 HOLD, 1 BREAK and 3 are unproven. The BREAK is one number: the page says the dev preview build is `134 precache entries / 4,956 KiB`, but `npm run verify:bundle-budget` measures `134 entries / 4,955 KiB` on the tip. Keeper boot, keeper precache, keeper and dev chunk counts, static edges, ceilings, code claims, tests and gates hold. The page is not edited and no fix was made.**
+**Short answer: the page has 41 checkable claims. 37 HOLD, 1 FIXED break and 3 are unproven. The break was one number: the page said the dev preview build is `134 precache entries / 4,956 KiB`, but `npm run verify:bundle-budget` measured `134 entries / 4,955 KiB` on the tip. Keeper boot, keeper precache, keeper and dev chunk counts, static edges, ceilings, code claims, tests and gates hold. Fixed after this read in commit `5f0288f63e0cde6739f5cb1207a1cca1a324662a` (merge `d3ea6cebae6771b79b0b647211a28bf0982c7337`), which changes only page line 47 to `4,955 KiB`.**
 
 The real checks ran on `6c4628500`: `npm run build` exit 0, `npm run verify:chunks` exit 0, `npm run verify:bundle-budget` exit 0 and `npm run verify:gates` exit 0. The five named focused test files pass: 5 files / 65 tests, exit 0.
 
@@ -19,9 +19,9 @@ The real checks ran on `6c4628500`: `npm run build` exit 0, `npm run verify:chun
 - The walk's live values `isOnline()` true and the unchanged web redirect URI: these are runtime observations, not rerun here.
 - The `AskKim/staging` plan status `handoff-v4-barrel-and-import-cleanup`: that plan file is not in the A3-5 tree.
 
-### BREAK to decide
+### BREAK — FIXED
 
-- **B1 — dev preview precache KiB.** Page line 47 says `134 precache entries / 4,956 KiB`. `npm run verify:bundle-budget` prints `precache 134 entries / 4955 KiB` and `[verify:chunks] budget — 115 chunks, 673 static edges ... precache 134 entries / 4955 KiB`. The other three values on that line (115 chunks, 673 static edges, 134 entries) match. Do not fix in this read.
+- **B1 — dev preview precache KiB.** Page line 47 said `134 precache entries / 4,956 KiB`. `npm run verify:bundle-budget` prints `precache 134 entries / 4955 KiB` and `[verify:chunks] budget — 115 chunks, 673 static edges ... precache 134 entries / 4955 KiB`. The other three values on that line (115 chunks, 673 static edges, 134 entries) match. Fixed after this read in commit `5f0288f63e0cde6739f5cb1207a1cca1a324662a` (merge `d3ea6cebae6771b79b0b647211a28bf0982c7337`): page line 47 now says `134 precache entries / 4,955 KiB`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -62,7 +62,7 @@ The real checks ran on `6c4628500`: `npm run build` exit 0, `npm run verify:chun
 | `C31` | 44–45 | Keeper boot is 23 chunks / 1,200 KiB against 1,213 KiB. | HOLD | `verify:chunks` prints `107 chunks, 627 static edges ... boot 23 chunks / 1200 KiB`; `maxKiB` is 1213. |
 | `C32` | 45 | Dev preview boot is 23 chunks / 1,203 KiB against 1,217 KiB (1213 + 4 KiB allowance). | HOLD | `verify:bundle-budget` prints dev `boot 23 chunks / 1203 KiB`; dev ceiling text is `1213 KiB + 4 KiB allowance`. |
 | `C33` | 46 | Keeper build is 107 chunks, 627 static edges, 127 precache entries / 4,641 KiB. | HOLD | `verify:chunks` prints `107 chunks, 627 static edges ... precache 127 entries / 4641 KiB`; `verify:bundle-budget` keeper line matches. |
-| `C34` | 46–47 | Dev preview build is 115 chunks, 673 static edges, 134 precache entries / 4,956 KiB. | **BREAK** | `verify:bundle-budget` prints `115 chunks, 673 static edges ... precache 134 entries / 4955 KiB`; the KiB value is off by 1 (4,956 claimed vs 4,955 measured). |
+| `C34` | 46–47 | Dev preview build is 115 chunks, 673 static edges, 134 precache entries / 4,956 KiB. | **FIXED** | `verify:bundle-budget` prints `115 chunks, 673 static edges ... precache 134 entries / 4955 KiB`; the KiB value was off by 1 (4,956 claimed vs 4,955 measured). Page line 47 corrected to `4,955 KiB` in commit `5f0288f63e0cde6739f5cb1207a1cca1a324662a`, merge `d3ea6cebae6771b79b0b647211a28bf0982c7337`. |
 | `C35` | 48 | `npm run verify:chunks` PASS. | HOLD | Ran `npm run verify:chunks` on `6c4628500`: exit 0; `PASS — no new circular chunk imports, every bundle budget held.` |
 | `C36` | 49 | `npm run verify:gates` PASS. | HOLD | Ran `npm run verify:gates` on `6c4628500`: exit 0; `PASS — every gate in this half is green.` |
 | `C37` | 50–51 | Focused tests are 5 files / 65 tests PASS (`pedigreeAppWiringHooks`, `pedigreeAppWiringRefusals`, `lazyGoogleCalendarClient`, `googleCalendarOAuth`, `googleCalendarOffline`). | HOLD | Ran the five files under `src/app/__tests__/`: `5 passed (5)`, `65 passed (65)`, exit 0 (`3 + 22 + 3 + 30 + 7 = 65`). |
@@ -75,7 +75,7 @@ The real checks ran on `6c4628500`: `npm run build` exit 0, `npm run verify:chun
 
 - Total claims: **41**
 - HOLD: **37**
-- BREAK: **1** (`C34`)
+- FIXED: **1** (`C34`)
 - unproven: **3** (`C38`, `C40`, `C41`)
 
 ### Commands run on `6c4628500`
