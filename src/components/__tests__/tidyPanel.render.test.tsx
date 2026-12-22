@@ -49,7 +49,7 @@ function snapshotWithTasks(): WorkspaceSnapshot {
 describe('the Tidy step on the System Backup screen', () => {
   it('shows the plain-words explanation and waits for agreement before deleting', async () => {
     const snapshot = snapshotWithTasks();
-    const deleteTasks = vi.fn(async () => undefined);
+    const deleteTasks = vi.fn(async () => true);
     const saveTask = vi.fn(async () => true);
     const onUpdateSettings = vi.fn();
 
@@ -92,7 +92,7 @@ describe('the Tidy step on the System Backup screen', () => {
 
   it('keeps every chore when the keeper cancels', async () => {
     const snapshot = snapshotWithTasks();
-    const deleteTasks = vi.fn(async () => undefined);
+    const deleteTasks = vi.fn(async () => true);
     const saveTask = vi.fn(async () => true);
 
     renderHub({
@@ -114,7 +114,7 @@ describe('the Tidy step on the System Backup screen', () => {
     const snapshot = makeEmptySnapshot({
       tasks: [task({ id: 'recent-done', title: 'Recent finished chore', completed: true, dueDateIso: '2026-11-01' })],
     });
-    const deleteTasks = vi.fn(async () => undefined);
+    const deleteTasks = vi.fn(async () => true);
     const saveTask = vi.fn(async () => true);
 
     renderHub({
@@ -133,5 +133,44 @@ describe('the Tidy step on the System Backup screen', () => {
     expect(screen.getByRole('status').textContent).toMatch(/Tidy app data/i);
     expect(deleteTasks).not.toHaveBeenCalled();
     expect(saveTask).toHaveBeenCalledWith(expect.objectContaining({ title: 'Tidy app data' }));
+  });
+
+  it('does not claim the Tidy reminder is in Tasks when the reminder save fails', async () => {
+    const snapshot = makeEmptySnapshot({
+      tasks: [task({ id: 'recent-done', title: 'Recent finished chore', completed: true, dueDateIso: '2026-11-01' })],
+    });
+    const deleteTasks = vi.fn(async () => true);
+    const saveTask = vi.fn(async () => false);
+
+    renderHub({
+      section: 'backup',
+      props: { snapshot, deleteTasks, saveTask },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tidy' }));
+    fireEvent.click(screen.getByRole('button', { name: /^tidy now$/i }));
+
+    await screen.findByText(/Could not add the Tidy app data reminder/i);
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByText(/is in Tasks/)).toBeNull();
+    expect(screen.queryByText(/is due/)).toBeNull();
+  });
+
+  it('does not claim old chores were removed when the delete fails', async () => {
+    const snapshot = snapshotWithTasks();
+    const deleteTasks = vi.fn(async () => false);
+    const saveTask = vi.fn(async () => true);
+
+    renderHub({
+      section: 'backup',
+      props: { snapshot, deleteTasks, saveTask },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tidy' }));
+    fireEvent.click(screen.getByRole('button', { name: /^tidy now$/i }));
+
+    await screen.findByText(/Could not remove old finished chores/i);
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByText(/Removed 1 old finished chore/)).toBeNull();
   });
 });

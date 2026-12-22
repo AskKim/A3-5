@@ -24,13 +24,13 @@ export interface TidyPanelProps {
   snapshot: WorkspaceSnapshot;
   activeSpeciesName: string;
   todayIso: string;
-  onDeleteTasks?: ((taskIds: string[]) => Promise<void> | void) | undefined;
+  onDeleteTasks?: ((taskIds: string[]) => Promise<boolean | void> | void) | undefined;
   onSaveTask?:
     | ((
         draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
       ) => Promise<boolean> | void)
     | undefined;
-  onUpdateSettings?: ((patch: Partial<WorkspaceSettings>) => void) | undefined;
+  onUpdateSettings?: ((patch: Partial<WorkspaceSettings>) => Promise<boolean> | void) | undefined;
 }
 
 function formatDay(iso: string): string {
@@ -83,17 +83,29 @@ export function TidyPanel({
     try {
       if (plan.removeTaskIds.length > 0) {
         if (!onDeleteTasks) throw new Error('Tidy is not connected to the task list.');
-        await onDeleteTasks(plan.removeTaskIds);
+        const deleted = await onDeleteTasks(plan.removeTaskIds);
+        if (deleted === false) {
+          throw new Error('Could not remove old finished chores. Free some space, then try again.');
+        }
       }
       if (plan.ignoredTaskIdsChanged && onUpdateSettings) {
-        onUpdateSettings({ ignoredTaskIds: plan.nextIgnoredTaskIds });
+        const settingsSaved = await onUpdateSettings({ ignoredTaskIds: plan.nextIgnoredTaskIds });
+        if (settingsSaved === false) {
+          throw new Error('Could not save the Tidy settings change. Free some space, then try again.');
+        }
       }
       let scheduledDue = '';
       const reminder =
         nextTidyTaskDraftIfMissing(snapshot.tasks ?? [], activeSpeciesName, todayIso) ??
         buildTidyTaskDraft(activeSpeciesName, todayIso);
-      if (nextReminder && onSaveTask) {
-        await onSaveTask(reminder);
+      if (nextReminder) {
+        if (!onSaveTask) throw new Error('Tidy is not connected to the task list.');
+        const saved = await onSaveTask(reminder);
+        if (saved === false) {
+          throw new Error(
+            'Could not add the Tidy app data reminder to Tasks. Free some space, then try again.'
+          );
+        }
         scheduledDue = reminder.dueDateIso;
       }
       const removedLine =
@@ -102,9 +114,7 @@ export function TidyPanel({
           : `Removed ${plan.removedCount} old finished ${plan.removedCount === 1 ? 'chore' : 'chores'}.`;
       const reminderLine = scheduledDue
         ? ` ${TIDY_TASK_TITLE} is in Tasks, due ${formatDay(scheduledDue)}.`
-        : nextReminder
-          ? ` ${TIDY_TASK_TITLE} is due ${formatDay(nextReminder.dueDateIso)}.`
-          : ` ${TIDY_TASK_TITLE} is already in Tasks.`;
+        : ` ${TIDY_TASK_TITLE} is already in Tasks.`;
       setFeedback(`${removedLine}${reminderLine}`);
       setConfirmOpen(false);
     } catch (err: unknown) {
