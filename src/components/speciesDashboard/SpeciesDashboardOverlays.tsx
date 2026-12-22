@@ -424,7 +424,7 @@ export function SpeciesDashboardSettingsSection({
         <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-danger)]/60 space-y-3 text-xs">
           <div className="font-semibold text-[var(--workspace-ink)]">
             {hubDeleteConfirm === 'testing'
-              ? `Delete ${testingBreakdownLabel} of sample data in ${speciesProfile.name}?`
+              ? `Remove ${testingBreakdownLabel} of sample data in ${speciesProfile.name}?`
               : hubDeleteConfirm === 'non-testing'
               ? `Recommend Backing Up Before Clearing Non-Testing Data (${nonTestingBreakdownLabel})`
               : hubDeleteConfirm === 'remove-species'

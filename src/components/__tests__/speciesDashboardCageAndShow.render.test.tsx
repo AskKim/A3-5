@@ -632,7 +632,7 @@ describe('SpeciesDashboardScreen species settings section', () => {
       species.name
     );
     const buttonName = `Remove sample data (${testingLabel})`;
-    const panelTitle = `Delete ${testingLabel} of sample data in ${species.name}?`;
+    const panelTitle = `Remove ${testingLabel} of sample data in ${species.name}?`;
 
     fireEvent.click(screen.getByRole('button', { name: buttonName }));
     let panel = screen.getByText(panelTitle).parentElement;

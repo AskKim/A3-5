@@ -165,7 +165,7 @@ export function ClientsTab({ bindings }: { bindings: Pick<
                                   : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]'
                               }`}
                             >
-                              {pendingDeleteKey === deleteKey ? 'Confirm' : <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />}
+                              {pendingDeleteKey === deleteKey ? 'Confirm Delete' : <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />}
                             </button>
                           </div>
                         </div>
