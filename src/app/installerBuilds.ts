@@ -528,7 +528,7 @@ async function getPublicJson(
         ok: false,
         kind: 'bad-response',
         message: 'GitHub returned an answer this page could not read.',
-        detail: `HTTP ${response.status}`,
+        detail: null,
         status: response.status,
         rateLimitResetMs: null,
       },

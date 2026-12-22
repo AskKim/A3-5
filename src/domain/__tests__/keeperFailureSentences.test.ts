@@ -54,7 +54,6 @@ const NOT_KEEPER_COPY: Record<string, string> = {
   'Vault backup checksum verification failed — the file may be truncated or corrupted.':
     'internal throw, mapped to a plain restore sentence',
   'Archive import failed for "{N}" ({N} bytes, mode={N})': 'diagnostic log line only',
-  'SQLite inspection is unavailable in this browser.': 'internal throw, mapped by the restore door',
   'Selected file is not a valid Pedigree delta log.': 'hidden sync panel error',
   'Passphrase required to unlock encrypted Pedigree file.': 'internal throw, callers use their own sentence',
   'IndexedDB is unavailable in this browser context.': 'internal storage error, mapped',
