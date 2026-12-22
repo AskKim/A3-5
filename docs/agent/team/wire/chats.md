@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Docs only, no code or test behavior change; regenerated agent-config sizes; verify:agent-config, verify:agent-index, check:doc-claims, verify:poll-list, verify:wake-cards, audit:docs, verify:dual-audience, verify:agent-doc-links and verify:gates pass; MEMORY_JOGGER and POLL_LIST already matched the live route and were left alone; landing through the Merge Train.
 - Do not repeat: AskKim/buffy agent/TIMINGS.md step 3 still names the retired A3-5 per-chat wake card; this repo cannot edit buffy, so that needs a buffy-side update.
 - Chat: DOCS-TRUTH-1
+### 2026-12-22 03:00 CST — chats (chat: ALIGN-RULES-2)
+
+- Did: Closed findings break 9 in AGENTS.md: rewrote only the line 171 Landing Authority heading to say no agent may commit, push and merge to main; use the Merge Train, to match docs/agent/rules/LANDING.md:8,12,89 and prompts/master_system_prompt.md:30. The old literals are kept negated because verify-agent-config.ts:175 and gated decision row 2026-12-04-agent-protocol-doc-pins require them; neither gate was changed. The rest of the bullet is word for word; guardrails untouched; lines 171 and 174 checked and left alone because neither claims a direct merge. Wrote docs/agent/state/ALIGN-RULES-2-2026-12-22.md and its index rows.
+- Ref: One heading line changed in AGENTS.md; AGENTS.md stays under its cap per verify:agent-config; rule pages, source, tests, ceilings, vite.config.ts, release and deploy files untouched.
+- Do not repeat: Bea: review the corrected Landing Authority heading; all five ruled breaks in AGENTS.md are now closed.
+- Chat: ALIGN-RULES-2
 
 ### 2026-12-22 02:52 CST — chats (chat: ALIGN-RULES-1)
 
