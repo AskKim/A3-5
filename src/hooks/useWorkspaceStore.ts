@@ -1148,6 +1148,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     snapshot,
     photoCacheRef,
     saveSafetyRollingBackup,
+    refreshVaultAndColdStore,
     activeSpeciesNameRef,
     clearLocalSyncAndBackupReminderState,
     setWipedRecoveryContext,

@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 12:19 CST — chats (chat: freebuff/0dff446492e198b250bf189f)
+
+- Did: Claimed RESTORE-KEEPS-OFFLOADED-1 from workorder-restore-keeps-offloaded.yaml: find the writer that drops offloaded fields on restore, carry them through export and import on ZIP and JSON, add no new controls or tests, prove with warm/cold 390/1280 backup-wipe-restore walk and state page.
+- Ref: Plan workorder-restore-keeps-offloaded.yaml, whole plan; claim requested in AskKim/staging claims/freebuff-0dff446492e198b250bf189f.md.
+- Do not repeat: Release claim on landing; no other live claim seen.
+- Chat: freebuff/0dff446492e198b250bf189f
 ### 2026-12-22 12:26 CST — chats (chat: freebuff/b5e7acafc6e52aa1fb2d1c9d)
 
 - Did: CONFLICT-WORDS-1 copy done: conflict panel now reads This animal changed in another tab. / Reload This Animal throws away what you typed and loads the saved copy. / Overwrite With My Edits saves what you typed. Your typed entries are kept. / Changed here too: Name. with Reload This Animal then Overwrite With My Edits; walked at 390x844 and 1280x900 with two real tabs and a long animal name, no cut, 6 screenshots; wrote docs/agent/state/CONFLICT-WORDS-2026-12-22.md with docs rows; pinned test updated, none added; no behavior or ceiling change.
