@@ -122,9 +122,9 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 785 TypeScript/TSX/CSS files, 267,460 lines.
-- **Tests:** 892 test files, 267,275 lines, run by Vitest.
-- **Module split:** 785 non-test modules — 97 reusable framework modules (engine, features, reusable utils) and 688 content-specific modules.
+- **Source files:** 786 TypeScript/TSX/CSS files, 267,492 lines.
+- **Tests:** 892 test files, 267,280 lines, run by Vitest.
+- **Module split:** 786 non-test modules — 98 reusable framework modules (engine, features, reusable utils) and 688 content-specific modules.
 - **npm scripts:** 124 declared in `package.json`.
 
 | Layer | Files | Lines |
@@ -133,8 +133,8 @@ claim to be current.
 | `src/domain/` | 183 | 77,447 |
 | `src/storage/` | 48 | 22,938 |
 | `src/hooks/` | 73 | 19,326 |
-| `src/engine/` | 56 | 14,668 |
-| `src/app/` | 61 | 8,610 |
+| `src/engine/` | 57 | 14,695 |
+| `src/app/` | 61 | 8,615 |
 | `src/utils/` | 16 | 3,899 |
 | `src/features/` | 25 | 3,381 |
 | `src/App.tsx/` | 1 | 1,615 |
@@ -150,7 +150,7 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 56 | 7.1% |
+| Engine foundation (`src/engine/`) | 57 | 7.3% |
 | Non-content features (`src/features/`) | 25 | 3.2% |
 | Reusable utilities (`src/utils/`) | 16 | 2.0% |
 | Domain engines (`src/domain/`) | 183 | 23.3% |
@@ -158,9 +158,9 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Storage adapters (`src/storage/`) | 48 | 6.1% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 73 | 9.3% |
-| UI screens (`src/components/`) | 317 | 40.4% |
+| UI screens (`src/components/`) | 317 | 40.3% |
 | Root entry & styles (`src/`) | 5 | 0.6% |
-| **Total** | 785 | 100% |
+| **Total** | 786 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -975,11 +975,12 @@ records the cycle or boot-chunk regression it prevents; `verify:chunks` ratchets
 largest chunk, precache size and the data-chunk ceilings derived from source size. The budget file is
 `scripts/chunk-budget.json`; the cycle ratchet is `scripts/chunk-cycle-allowlist.json` (currently empty).
 Three groups — `storage-sqlite` (`storageAdapter.interface.ts`), `storage-sync` (`crossTabSync.ts`) and
-`domain-foundations` (`htmlDocument.ts`, `appConfig.ts`) — match `/[\\/]src[\\/]engine[\\/]/` paths
-directly (and `.github/workflows/ci.yml`'s `reusable-schema-guard.yml` names
-`src/engine/storage/sqliteWasmStorageAdapter.ts`), so extracting `@engine/*` into a submodule or package
-requires widening those group regexes in the same change to prevent `crossTabSync` from rebuilding a
-four-chunk storage cycle or hoisting extra boot chunks.
+`domain-foundations` (`htmlDocument.ts`, `appConfig.ts`) — match both their physical
+paths under `src/engine/` and `@engine/*` paths outside `src/engine/` (widened in V4 B7), and
+`.github/workflows/ci.yml`'s `reusable-schema-guard.yml` names
+`src/engine/storage/sqliteWasmStorageAdapter.ts` and `src/engine/storage/sqliteOpfsVfsAdapter.ts`,
+so extracting `@engine/*` into a submodule or package keeps the storage chunk cycle and boot chunks
+under control.
 
 **Where boot stands (2026-12-13).** The deploy build (`vite build --base /A3-5/`) measures a boot
 closure of **1,198 KiB against the 1,213 KiB cap** — about 15 KiB of room. That came from
@@ -1430,10 +1431,10 @@ real components with only ports mocked. For the V4 framework split, note five ga
 `tsconfig.engine.json` currently inherits `"types": ["vite/client", "vite-plugin-pwa/client"]` and
 `"jsx": "react-jsx"` from `tsconfig.json` while `rehearse-engine-extraction.ts` symlinks root
 `node_modules` and skips `__tests__`, so standalone `@engine/*` + `@features/*` compilation must tighten
-to `"types": []`; (2) pure framework tests still sit in content folders
-(`src/domain/__tests__/binaryEncoding.test.ts`, `src/components/__tests__/printPreviewHelpers.test.ts`)
-and `vitest.config.ts`'s `'src/engine/**'` floor (85/75/90/88) relies on indirect coverage from
-`src/domain/__tests__/` and `src/storage/__tests__/`; (3) `vitest.config.ts` pairs per-layer globs with a repo-wide global average floor (`87/75/82/89`) that only passes because `engine`/`domain`/`storage` (`90–93%` functions) pull up `src/components/**` (`41.6%` of repo lines, `84.0%` statements / `77.1%` functions / `85.7%` lines), so `M4` must replace the repo-wide global average with explicit targeted per-layer thresholds (`domain`, `storage`, `hooks`, `app`, `components`, plus standalone `vitest.engine.config.ts` thresholds for `engine` and `features`) before `M5` extracts framework folders; (4) thirteen scripts plus `decisions.json`
+to `"types": []`; (2) the pure framework tests that sat in content folders moved in V4 B7 to
+`src/engine/__tests__/binaryEncoding.test.ts` and
+`src/features/document-export/__tests__/printPreviewHelpers.test.ts`, so the standalone suite runs
+them directly alongside `src/engine` and `src/features`; (3) `vitest.config.ts` pairs per-layer globs with a repo-wide global average floor (`87/75/82/89`) that only passes because `engine`/`domain`/`storage` (`90–93%` functions) pull up `src/components/**` (`41.6%` of repo lines, `84.0%` statements / `77.1%` functions / `85.7%` lines), so `M4` must replace the repo-wide global average with explicit targeted per-layer thresholds (`domain`, `storage`, `hooks`, `app`, `components`, plus standalone `vitest.engine.config.ts` thresholds for `engine` and `features`) before `M5` extracts framework folders; (4) thirteen scripts plus `decisions.json`
 `invariants[].filePath` hardcode `src/{engine,features,utils}` paths (`audit-layers.ts`,
 `rehearse-engine-extraction.ts`, `list-modules.ts`, `verify-inventory.ts`, `verify-readmes.ts`,
 `verify-contrast.ts`, `verify-memory-budget.ts`, `verify-browser-floor.ts` — which regex-reads warning
