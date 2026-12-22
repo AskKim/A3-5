@@ -81,11 +81,13 @@ such symbol today; the codec lives in its own `src/engine/codecs/csvCells.ts`.
 would carry an app-build assumption it cannot resolve alone; `2026-12-07-split-by-protocol-not-by-read-write`
 is the decision that says app-specific environment stays in Pedigree.
 
-**2.4 The prep sets have not run.** `src/hooks/useKeyboardInset.ts` and
-`src/utils/useSpeciesReset.ts` still sit in their pre-V4 places, `src/utils/googleCalendarClient.ts`
-still holds the Google Calendar transport, and no `src/features/google-calendar/` folder exists yet.
-The two halves of each row (`M0` prep sets 1–5, `M2` `B6`) are therefore both still waiting, not
-half-done.
+**2.4 The prep sets (measured 2026-12-12).** At that date `src/hooks/useKeyboardInset.ts` and
+`src/utils/useSpeciesReset.ts` still sat in their pre-V4 places, `src/utils/googleCalendarClient.ts`
+still held the Google Calendar transport, and no `src/features/google-calendar/` folder existed yet.
+V4 B6 has since moved the transport to
+`packages/engine/src/features/google-calendar/googleCalendarTransport.ts` and added the app binding
+`src/app/pedigreeCalendarClient.ts`; `src/hooks/useSpeciesReset.ts` is now the app hook. The two
+halves of each row (`M0` prep sets 1–5, `M2` `B6`) have since moved out of those pre-V4 places.
 
 **2.5 Fixed lists one new screen must edit (E7).** Counted on 2026-12-21 against the tree on
 `origin/main` tip `1377d7f7d`; 14 named lists, plus one new file in `src/components/routes/`.
