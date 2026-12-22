@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 01:20 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: HANDOFF-B-B5 merged forward to origin/main 550e4ff47 before landing; the final walked keeper build ships entry assets/index-DmcD4UCs.js and the same 12 screenshots at 390x844 and 1280x900 with 0 console errors.
+- Ref: Final measured budgets on the merged tree: keeper (base /) 106 chunks / 601 edges / 125 precache entries / 4624 KiB, dev preview (base /A3-5/) 114 chunks / 647 edges / 132 precache entries / 4940 KiB; no ceiling raised; state page base line updated to 550e4ff47.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/34633767ad918e1ce28feee4
+
 ### 2026-12-22 01:18 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
 - Did: HANDOFF-B-B5 closed the three quick-animal gaps from the V4 baseline walk. W3-1: rabbit identifier is Ear Number in the form, placeholder 'Ear Number, e.g. NZR-301' and Herd search 'Search Rabbit by name, Ear Number, registration, GC number, breed, variety' with placeholder 'Name, Ear Number, reg, breed…'; CSV header untouched for B6. W3-2: blank-breed second step removed, Name + Ear Number saves on one press. W3-3: fixed the [object Object] class bug so selected Doe and Owned show the active fill; Doe default kept. Added and updated targeted tests; walked Add Rabbit and Herd search in keeper build at 390x844 and 1280x900, 0 console errors; 12 screenshots under docs/agent/state/ plus dated state page.
