@@ -86,6 +86,10 @@ import {
 import type {
   ExternalImporterPanelProps,
 } from './externalImporterTypes';
+import {
+  isOwnHerdRosterExportPreview,
+  OWN_HERD_CSV_PLATFORM_NAME,
+} from './ownHerdRosterExport';
 
 /**
  * The one refusals this app writes for a file it could not read. A keeper may read these: each names
@@ -841,20 +845,28 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         optimizedPhotos = batchResult.photos;
       }
 
+      const ownHerdExport = isOwnHerdRosterExportPreview(preview, csvColumnMapping);
+      const commitPlatformName = ownHerdExport ? OWN_HERD_CSV_PLATFORM_NAME : preview.platformName;
+      const hasArchiveOverrides = Object.keys(archiveOverrides).length > 0;
       const previewToCommit: PlatformImportPreview =
-        Object.keys(archiveOverrides).length > 0
+        ownHerdExport || hasArchiveOverrides
           ? {
               ...preview,
-              animals: preview.animals.map((a) =>
-                a.id in archiveOverrides ? { ...a, archived: archiveOverrides[a.id] } : a
-              ),
+              ...(ownHerdExport ? { platformName: OWN_HERD_CSV_PLATFORM_NAME } : {}),
+              ...(hasArchiveOverrides
+                ? {
+                    animals: preview.animals.map((a) =>
+                      a.id in archiveOverrides ? { ...a, archived: archiveOverrides[a.id] } : a
+                    ),
+                  }
+                : {}),
             }
           : preview;
 
       const summary = await onCommitImport(previewToCommit, optimizedPhotos, conflictSelections);
       const applied = summary ?? null;
       setImportReceipt({
-        platformName: applied?.platformName?.trim() || preview.platformName,
+        platformName: applied?.platformName?.trim() || commitPlatformName,
         fileRows: countImportFileRows(preview),
         rowsRead: countImportRowsRead(preview),
         rowsRefused: preview.diagnostics.reduce(

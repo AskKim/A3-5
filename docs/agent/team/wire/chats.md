@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 21:57 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
+
+- Did: WALK-WORDS-1 on fresh origin/main aeaa87986: W1 Local Backups metadata line wraps at 390 with no ellipsis (line 284 x 29.31 px, row 126.31 to 140.97 px, page 380/380); W2 the app own roster CSV import toast, receipt and hub line say Herd (.CSV) while other importers keep their wording; W3 animal record line says No ID instead of UNMARKED and the save toast keeps (No ID). Focused 4 files/112 tests, lint, verify:gates and verify:bundle-budget pass; state page docs/agent/state/WALK-WORDS-2026-12-22.md and index rows.
+- Ref: A3-5 code commit 0012d9279 plus docs commit; keeper build, base /, 127 entries / 4642 KiB of 4643 KiB precache (1 KiB under; base aeaa87986 already measured 4642 KiB, no ceiling raised); dev preview build, base /A3-5/, 134 entries / 4955 KiB; branch commit pushed to the Merge Train.
+- Do not repeat: Bea's read of the changed own-roster import wording Herd (.CSV) is open; delete the claim and move plans/workorder-walk-words-1.yaml to plans/completed/ once landed.
+- Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
 ### 2026-12-21 21:47 CST — chats (chat: freebuff/140bfbc879618f690bd358f7)
 
 - Did: HALF-WRITE-NOTICE-1 second-run proof: re-built the row from a red test on fresh origin/main 7053daabc, then found origin/main aeaa87986 already carried the landed feature (06ceb4c5d, trim 0f02ded32). Merged fresh main into branch 3ac09e861, verified merged tree: tsc 0, focused notice suite 7 files / 100 tests pass, verify:gates 0, build 0 (entry index-Bkwfo8se.js, appVersion 0.1.0-alpha.4, keeper build base `/` 127 precache entries / 4639.35 KiB), verify:chunks 0 (23 boot chunks, keeper boot 1,227,963 B, 14,149 B slack under unchanged 1,242,112 B cap). Browser at 390x844 cloud Chromium: cut save, import review and Complete Backup (.ZIP); each reopened old state showed its exact line once, removed the pending key, stayed past 5.5 s and across Home/Herd, Dismiss cleared it, next reload quiet, and a completed save after a leftover mark showed nothing. Proof updated on docs/agent/state/HALF-WRITE-NOTICE-2026-12-21.md.

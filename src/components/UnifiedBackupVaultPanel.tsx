@@ -398,7 +398,7 @@ export function UnifiedBackupVaultPanel({
                       {new Date(item.createdAtIso).toLocaleString('en-US')}
                     </span>
                   </div>
-                  <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)] truncate">
+                  <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
                     Local backup · v{item.schemaVersion} · {item.animalCount} animal
                     {item.animalCount === 1 ? '' : 's'} ·{' '}
                     {item.photoCount} photo{item.photoCount === 1 ? '' : 's'} ·{' '}

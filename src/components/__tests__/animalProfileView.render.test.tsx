@@ -450,6 +450,13 @@ describe('AnimalProfileView — header, status and routing actions', () => {
     expect(screen.queryByRole('button', { name: /Finish hard cull/ })).toBeNull();
   });
 
+  it('W3: names an animal with no ID as No ID on its record line', () => {
+    renderView({ activeAnimal: { ...willow, tattoo: '' } as Animal });
+
+    expect(screen.getByText(/No ID · Rabbit · Active/)).toBeTruthy();
+    expect(screen.queryByText(/UNMARKED/)).toBeNull();
+  });
+
   it('finishes a hard cull in two presses and archives the animal', () => {
     const props = renderView({
       activeAnimal: { ...willow, culled: true, cullKind: 'Hard' } as Animal,
