@@ -40,7 +40,8 @@ import {
 } from './usePhotoCache';
 
 import { useCallback, useMemo } from 'react';
-import { loadOffThreadWorkerClient, loadSyncAndExports } from './slicePorts';
+import { loadBackupVault, loadOffThreadWorkerClient, loadSyncAndExports } from './slicePorts';
+import { isOpfsSupported, saveOpfsColdBundle } from '../../storage/opfsStorage';
 
 export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
   const {
@@ -56,7 +57,30 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
     setWipedRecoveryContext,
     setImportConflictAlert,
     photoCacheRef,
+    refreshVaultAndColdStore,
   } = deps;
+
+  /**
+   * Puts restored offloaded animals back into the Offloaded animals store: one cold-store bundle
+   * per original cold key, with the original key and offload time, so the Hub count and Herd
+   * counts match the workspace before the backup.
+   */
+  const restoreOffloadedColdBundles = useCallback(
+    async (snapshot: import('../../domain/models').WorkspaceSnapshot) => {
+      if (!snapshot.animals.some((a) => a.offloadedColdKey)) return snapshot;
+      if (!isOpfsSupported()) return snapshot;
+      const { rebuildColdStoreBundlesFromRestoredSnapshot } = await loadBackupVault();
+      const rebuilt = rebuildColdStoreBundlesFromRestoredSnapshot(snapshot);
+      for (const bundle of rebuilt.bundles) {
+        await saveOpfsColdBundle(bundle.indexEntry, bundle.zipBytes);
+      }
+      if (rebuilt.bundles.length > 0) {
+        await refreshVaultAndColdStore?.();
+      }
+      return rebuilt.snapshot;
+    },
+    [refreshVaultAndColdStore]
+  );
 
   const backupImportPorts = useMemo<BackupImportPorts>(
     () => ({
@@ -88,7 +112,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
             jsonText,
             mode === 'replace' ? buildEmptyFallbackSettings() : currentSnapshot.settings
           );
-          const incoming = parsed.snapshot;
+          const incoming = await restoreOffloadedColdBundles(parsed.snapshot);
           const installed = await installImportedSnapshot(backupImportPorts, {
             mode,
             incoming,
@@ -118,7 +142,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
         }
       });
     },
-    [enqueueStoreMutation, backupImportPorts, notify, reportPersistenceFailure]
+    [enqueueStoreMutation, backupImportPorts, notify, reportPersistenceFailure, restoreOffloadedColdBundles]
   );
 
   const importBackupArchiveBytes = useCallback(
@@ -171,7 +195,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
 
           const installed = await installImportedSnapshot(backupImportPorts, {
             mode,
-            incoming: parsed.snapshot,
+            incoming: await restoreOffloadedColdBundles(parsed.snapshot),
             safetyNote: 'Backup Copy before archive replace',
             restore: { fileName, format: parsed.sourceFormat },
             warnings: parsed.readWarnings,
@@ -219,7 +243,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
         }
       });
     },
-    [enqueueStoreMutation, backupImportPorts, notify]
+    [enqueueStoreMutation, backupImportPorts, notify, restoreOffloadedColdBundles]
   );
 
   return {

@@ -1837,6 +1837,31 @@
       "level": "rule",
       "status": "active",
       "where": "AGENTS.md"
+    },
+    {
+      "id": "2026-12-22-master-prompt-opens-only-own-platform-file",
+      "decidedOn": "2026-12-22",
+      "decision": "`prompts/master_system_prompt.md` tells a session to read `/AGENTS.md` and to open only the one platform file that `AGENTS.md` §1 names for its platform. It never tells every session to read `/GEMINI.md` at the start.",
+      "why": "AGENTS.md §1 says never open another platform's file, while the master prompt's opening directive said to read `/GEMINI.md` at the start of every session. The decision rows on the reading path had no gate, and `verify:agent-config` required only the substring `/GEMINI.md`, so no check compared the two.",
+      "level": "gated",
+      "status": "active",
+      "where": "prompts/master_system_prompt.md",
+      "gate": "verify:decisions",
+      "invariants": [
+        {
+          "filePath": "prompts/master_system_prompt.md",
+          "requiredSubstrings": [
+            "READ `/AGENTS.md`",
+            "the one platform file that `AGENTS.md` §1 names for your platform",
+            "NEVER OPEN ANOTHER PLATFORM'S FILE",
+            "(`/GEMINI.md` for Gemini)"
+          ],
+          "forbiddenSubstrings": [
+            "READ AND LOAD `/GEMINI.md` AND `/AGENTS.md`",
+            "Always load and enforce `/GEMINI.md` and `/AGENTS.md` alongside this file"
+          ]
+        }
+      ]
     }
   ]
 }

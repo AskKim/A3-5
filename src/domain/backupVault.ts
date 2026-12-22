@@ -149,10 +149,12 @@ export {
   unpackColdStoreBundle,
   mergeRestoredBundleIntoSnapshot,
   mergeColdStoreBundlesIntoExportSnapshot,
+  rebuildColdStoreBundlesFromRestoredSnapshot,
 } from './backupVaultMerge';
 export type {
   ColdStoreIndexEntry,
   UnpackedColdStoreBundle,
+  RebuiltColdStoreBundle,
 } from './backupVaultMerge';
 
 function buildVaultEnvelopeHeaderFields(

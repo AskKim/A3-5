@@ -257,7 +257,8 @@ export function computePedigreeReferencedIds(
 export function buildColdStoreBundle(
   snapshot: WorkspaceSnapshot,
   targetAnimalIds: string[],
-  createdAtIso: string = nowIsoUtc()
+  createdAtIso: string = nowIsoUtc(),
+  options: { coldKey?: string } = {}
 ): BuiltColdBundleResult {
   const requestedSet = new Set(targetAnimalIds);
   const targets = snapshot.animals.filter((a) => requestedSet.has(a.id));
@@ -274,7 +275,7 @@ export function buildColdStoreBundle(
     targets.length === 1
       ? sanitizeArchiveSegment(`${firstAnimal.species}-${firstAnimal.tattoo || firstAnimal.name}`, 'animal')
       : sanitizeArchiveSegment(`${firstAnimal.species}-cohort-${targets.length}`, 'cohort');
-  const coldKey = `cold-${stamp}-${baseSlug}-${generateUuid().slice(0, 6)}`;
+  const coldKey = options.coldKey || `cold-${stamp}-${baseSlug}-${generateUuid().slice(0, 6)}`;
   const fileName = `${coldKey}.cold.zip`;
 
   const offloadedPhotos = (snapshot.animalPhotos ?? []).filter((p) => targetIdSet.has(p.animalId));
@@ -898,6 +899,50 @@ export function mergeRestoredBundleIntoSnapshot(
     skippedConflictCount: skippedAnimalCount + skippedPhotoCount + skippedCareLogCount,
     refusedPhotoNote,
   };
+}
+
+/** One cold-store bundle rebuilt from offloaded records a backup file carried. */
+export interface RebuiltColdStoreBundle {
+  indexEntry: ColdStoreIndexEntry;
+  zipBytes: Uint8Array;
+}
+
+/**
+ * Rebuilds cold-store bundles for the offloaded animals a restored backup carries.
+ *
+ * A backup file holds each offloaded animal as a full record with its cold-store flag, its photos
+ * and its care logs. Writing that record straight into the active workspace turned it into an
+ * ordinary Archived animal and left the Offloaded animals store empty. This rebuilds one bundle per
+ * original `offloadedColdKey`, keeping the original key and offload time, and returns the workspace
+ * with those records back in the cold store and its photos and care logs removed from the herd.
+ * Animals another animal's pedigree still points at stay behind as lightweight pedigree stubs, the
+ * same way an offload leaves them.
+ */
+export function rebuildColdStoreBundlesFromRestoredSnapshot(
+  snapshot: WorkspaceSnapshot
+): { snapshot: WorkspaceSnapshot; bundles: RebuiltColdStoreBundle[]; animalCount: number } {
+  const idsByKey = new Map<string, string[]>();
+  for (const animal of snapshot.animals) {
+    const key = animal.offloadedColdKey;
+    if (!key) continue;
+    const ids = idsByKey.get(key);
+    if (ids) ids.push(animal.id);
+    else idsByKey.set(key, [animal.id]);
+  }
+  if (idsByKey.size === 0) return { snapshot, bundles: [], animalCount: 0 };
+
+  let current = snapshot;
+  const bundles: RebuiltColdStoreBundle[] = [];
+  let animalCount = 0;
+  for (const [coldKey, ids] of idsByKey) {
+    const first = snapshot.animals.find((a) => a.id === ids[0]);
+    const createdAtIso = first?.offloadedAtIso || nowIsoUtc();
+    const built = buildColdStoreBundle(current, ids, createdAtIso, { coldKey });
+    current = built.nextActiveSnapshot;
+    bundles.push({ indexEntry: built.indexEntry, zipBytes: built.zipBytes });
+    animalCount += built.indexEntry.animalCount;
+  }
+  return { snapshot: current, bundles, animalCount };
 }
 
 export interface ColdStoreExportMergeResult {

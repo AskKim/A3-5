@@ -25,7 +25,6 @@ import {
 import {
   buildRestoreMeta,
   hasWorkspaceDataToProtect,
-  releaseRestoredColdStoreFlags,
   stripRestoredBackupBookkeeping,
 } from '../../domain/backupStatus';
 import { resolveSpeciesProfile } from '../../domain/models/helpers';
@@ -95,7 +94,9 @@ export async function installImportedSnapshot(
 ): Promise<ImportedSnapshotResult | null> {
   const currentSnapshot = ports.snapshotRef.current;
   if (!currentSnapshot) return null;
-  const restoredIncoming = releaseRestoredColdStoreFlags(params.incoming);
+  // The offloaded fields travel with the animal; callers rebuild its cold-store bundle before
+  // this install so the animal returns under Offloaded animals, not as an ordinary Archived one.
+  const restoredIncoming = params.incoming;
 
   // A new file must never inherit the previous file's sentence: the card describes one import, and
   // the keeper reads it as the warning about the file they just chose.
