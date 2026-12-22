@@ -91,7 +91,7 @@ Checked as a seeded archived animal profile at 390×844 in headless Chromium aga
 - Focused modified test suites on the merged tree: 28 files / 660 tests pass. After the final string trims, the 5 affected files rerun 89/89 pass.
 - `npm run lint` (tsc --noEmit) PASS.
 - `npm run verify:gates` PASS (53 gates; after the W7 state page and index rows were written).
-- `npm run verify:bundle-budget` PASS in both directions, no ceiling or budget raised: dev preview 115 chunks / 673 static edges / 134 precache entries / 4950 KiB (largest code chunk 369 KiB, `assets/index-BpsbbuBM.js`), boot 23 chunks / 1216 KiB; keeper 107 chunks / 627 static edges / 0 cycles / 127 precache entries / 4639 KiB (4,750,327 B, 9 B under the unchanged 4,750,336 B / 4639 KiB ceiling), largest code chunk 368 KiB (`assets/index-BJfQtRPI.js`), boot 23 chunks / 1213 KiB.
+- `npm run verify:bundle-budget` PASS in both directions, no ceiling or budget raised: dev preview 115 chunks / 673 static edges / 134 precache entries / 4950 KiB (largest code chunk 369 KiB, `assets/index-BpsbbuBM.js`), boot 23 chunks / 1216 KiB; keeper 107 chunks / 627 static edges / 0 cycles / 127 precache entries / 4639 KiB (4,750,327 B, 9 B under the unchanged 4,750,336 B / 4639 KiB ceiling), largest code chunk 368 KiB (`assets/index-CQuW4C3E.js`), boot 23 chunks / 1213 KiB.
 - `npm run preflight:gen`, `npm run verify:landing-tree` and `git diff --check` pass before queueing.
 
 ### What was not tested / still open
