@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 12:26 CST — chats (chat: freebuff/b5e7acafc6e52aa1fb2d1c9d)
+
+- Did: CONFLICT-WORDS-1 copy done: conflict panel now reads This animal changed in another tab. / Reload This Animal throws away what you typed and loads the saved copy. / Overwrite With My Edits saves what you typed. Your typed entries are kept. / Changed here too: Name. with Reload This Animal then Overwrite With My Edits; walked at 390x844 and 1280x900 with two real tabs and a long animal name, no cut, 6 screenshots; wrote docs/agent/state/CONFLICT-WORDS-2026-12-22.md with docs rows; pinned test updated, none added; no behavior or ceiling change.
+- Ref: Plan workorder-conflict-words.yaml done; claim released — remove AskKim/staging claims/freebuff-b5e7acafc6e52aa1fb2d1c9d.md and move plans/workorder-conflict-words.yaml to plans/completed/ (or delete it as the finished plan). No other hold.
+- Do not repeat: Nothing waits; landing through the Merge Train.
+- Chat: freebuff/b5e7acafc6e52aa1fb2d1c9d
+
+### 2026-12-22 12:12 CST — chats (chat: freebuff/b5e7acafc6e52aa1fb2d1c9d)
+
+- Did: Claimed CONFLICT-WORDS-1 from shape 32 (AskKim/staging plans/workorder-conflict-words.yaml at 343f713353): make the two-tab animal conflict panel words true for each button — keep Your typed entries are kept. only for Overwrite With My Edits and give Reload This Animal its own line saying it throws away what you typed; copy only, pinned tests updated, none added, no behavior or ceiling change.
+- Ref: Plan workorder-conflict-words.yaml, whole plan; claim requested in AskKim/staging claims/freebuff-b5e7acafc6e52aa1fb2d1c9d.md.
+- Do not repeat: No other live claim seen; release claim on landing.
+- Chat: freebuff/b5e7acafc6e52aa1fb2d1c9d
+
 ### 2026-12-22 11:57 CST — chats (chat: freebuff/79a9a85283ad607780ed2348)
 
 - Did: SHAPE-32-TWO-TABS-1 look job on fresh origin/main 938a1269f keeper build assets/index-DeBcePwy.js at 390x844 touch and 1280x900: two real tabs on one My Workspace at /herd/ (Getting Started empty); (a) adding Maple Seed TT-1 in tab one appeared in tab two with toast Another tab changed the data.; (b) both tabs edited Animal Name, tab one saved Maple Seed One, tab two saved Maple Seed Two last and was stopped with This animal changed in another tab. / Your typed entries are kept. / Changed here too: Name. and Reload This Animal / Overwrite With My Edits, stored name stayed Maple Seed One, and pressing Reload This Animal changed the field to Maple Seed One despite the kept-words line; (c) tab one logged Weight Check 5.4 -> 5 lb 4 oz while tab two had the same animal open with Journal Note Care Note B typed; tab two showed Another tab changed the data., then saved the note and both entries survived (Weights & Care Journal (2 entries), weight 5 lb 4 oz, both tabs after reload); no silent win and no silent data loss in any run; wrote docs/agent/state/SHAPE-32-TWO-TABS-2026-12-22.md with 32 screenshots and docs rows; no app code/test/ceiling change.
