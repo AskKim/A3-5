@@ -378,7 +378,7 @@ for (const item of classifiedTables) {
         };
 
         if (animalsById.has(animalId)) {
-          state.warnings.push(importDuplicateRowWarning(1));
+          state.warnings.push(importDuplicateRowWarning(combinedTattoo || extId));
         }
         animalsById.set(animalId, animal);
 

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 18:24 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: M2 check fix: row M2 of workorder-messy-import-1 was already landed in 408ae58df but its duplicate-row warning said only '1 duplicate row was dropped.' without the ear tag the row's Do line asks for. The shared warning now says '1 duplicate row was dropped for ear tag BR-1.' on CSV, own CSV, JSON and HerdBoss, with the same duplicate rule and CSV counts (rowCount 9 / animalsRead 8; own 8 / 7). Tightened the existing M6 table test first: 4 failed / 4 passed, then 8/8 passed after the fix.
+- Ref: Row M2 check job; fresh origin/main 4522b57af; commit and merge to follow.
+- Do not repeat: Nothing; M3-M6 checked HOLDS and were not changed.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-21 18:13 CST — chats (chat: MESSY-IMPORT-1)
 
 - Did: Landed rows M2-M6 of MESSY-IMPORT-1 on top of M1 6e7a2d22d: duplicate-row dropped warning and matched CSV/own-CSV counts plus HerdBoss duplicate ID warning; HerdBoss blank and month-first date sentence; JSON human-style keys and refusal ending Use keys like name and earTag.; .ics US date marked unreadable; one table-driven fixture test (6/8 red then 8/8 pass), partial M1 test folded in.

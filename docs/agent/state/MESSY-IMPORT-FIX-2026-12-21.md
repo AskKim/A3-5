@@ -18,8 +18,9 @@ M1 test into the one table-driven test of row M6.
 - **M2**: `pedigreeImportEngine.ts` counts rows that merge into an animal this import already made
   and exposes `duplicateRowCount`; `csvPedigreeImporter.ts` subtracts that from `animalsRead` for
   CSV and own CSV so diagnostics match the review list, and the preview prints
-  `N duplicate row(s) was/were dropped.` `herdBossTables.ts` warns before overwriting a duplicate
-  animal ID row, with the same sentence. The false "both were kept" sentence is gone for duplicates.
+  `1 duplicate row was dropped for ear tag <tag>.` `herdBossTables.ts` warns before overwriting a
+  duplicate animal ID row, with the same sentence naming the ear tag. The false "both were kept"
+  sentence is gone for duplicates.
 - **M3**: HerdBoss now reads birth dates through the shared helper and prints the same blank-date
   and month-first sentence the CSV door prints, once per animals table:
   `In "<file>", N birth date(s) could not be read and was left blank[, and M more could be day or
@@ -72,7 +73,7 @@ JSON, Title Case JSON, HerdBoss and the calendar `.ics`; then M2 to M5 made all 
 
 - `N weight value(s) were not numbers and were set to 0.` (M1, already on main)
 - `The file had no name for N animal(s), so the ear tag was used.` (M1, already on main)
-- `1 duplicate row was dropped.` / `N duplicate rows were dropped.` (M2, new)
+- `1 duplicate row was dropped for ear tag <tag>.` (M2, new; names the ear tag)
 - `In "<file>", N birth date(s) could not be read and was left blank[, and M more could be day or
   month first and was/were read month first].` (M3, HerdBoss now uses the CSV sentence)
 - `JSON file "<file>" contained no recognizable animal or pedigree objects. Use keys like name and
