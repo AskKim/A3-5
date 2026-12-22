@@ -188,7 +188,7 @@ describe('HubImportsPanel', () => {
     expect(within(importer).getByRole('button', { name: /Download Starter CSV Template/i })).toBeTruthy();
   });
 
-  it('puts the starter template download beside Import Herd (.CSV) in 2A and downloads the same CSV', async () => {
+  it('offers the starter template download only in 2B and downloads the same CSV', async () => {
     renderHub({ section: 'imports' });
     downloadTextFileMock.mockClear();
     const heading = screen.getByRole('heading', { name: /2A · Native Restore & Herd CSV/i });
@@ -196,15 +196,19 @@ describe('HubImportsPanel', () => {
     expect(block).toBeTruthy();
     expect(block.textContent).toContain('Kintracs, ZooEasy, Hutch');
     expect(block.textContent).toContain(
-      '15-column Download Starter CSV Template file goes in 2B below, not here.'
+      '15-column starter template downloads in 2B below.'
     );
-    const importHerd = within(block).getByRole('button', { name: /Import Herd \(\.CSV\)/i });
-    const templateButton = within(block).getByRole('button', {
+    expect(
+      within(block).queryByRole('button', { name: /Download Starter CSV Template/i })
+    ).toBeNull();
+    const templateButtons = screen.getAllByRole('button', {
       name: /Download Starter CSV Template/i,
     });
-    expect(templateButton.parentElement).toBe(importHerd.parentElement);
+    expect(templateButtons).toHaveLength(1);
+    const importer = document.getElementById('external-platform-importer') as HTMLElement;
+    expect(importer.contains(templateButtons[0])).toBe(true);
 
-    fireEvent.click(templateButton);
+    fireEvent.click(templateButtons[0]);
 
     await waitFor(() => expect(downloadTextFileMock).toHaveBeenCalledTimes(1));
     const snapshot = makeCompactSampleSnapshot();
@@ -215,7 +219,7 @@ describe('HubImportsPanel', () => {
       'text/csv;charset=utf-8',
     ]);
     await waitFor(() => {
-      const notice = within(block).getByRole('status').textContent ?? '';
+      const notice = importer.textContent ?? '';
       expect(notice).toContain('with all 15 columns and 3 example animals.');
       expect(notice).toContain('The example animals are real records; delete them before you import.');
       expect(notice).not.toMatch(/Universal Pedigree|standard columns|Ear_ID/i);
