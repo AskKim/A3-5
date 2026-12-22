@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 10:51 CST — chats (chat: freebuff/25c530b98598e5b1f69350ce)
+
+- Did: Completed NEW-KEEPER-COPY-WALK-1: walked the new-keeper copy at 390x844 and 1280x900 on fresh main a0c8166c2 (Add Animal, Edit Animal, Herd care journal, breeding, kindling, Import / Export hub; no clipped/cut labels, 0 console errors), added test 'pins all six restore hints to the exact words Settings -> Backup, Install & Shortcuts' (passes, 3 tests in keeperSettingsSectionNames), removed the KEEPER 7 / TEN_MINUTES R4 contradiction in WALK_FINDINGS.md (fixed by 5467b1eb8; no test pins absence), wrote state page docs/agent/state/NEW-KEEPER-COPY-WALK-2026-12-22.md with two screenshots; verify:gates, build (125 entries 4638.49 KiB), focused test and verify:landing-tree pass; claim released — remove AskKim/staging claims/freebuff-25c530b98598e5b1f69350ce.md if it was created; landing through the Merge Train now.
+- Ref: State page docs/agent/state/NEW-KEEPER-COPY-WALK-2026-12-22.md; plan workorder-new-keeper-copy-walk.yaml done; claim released.
+- Do not repeat: Nothing.
+- Chat: freebuff/25c530b98598e5b1f69350ce
+
+### 2026-12-22 10:49 CST — chats (chat: freebuff/25c530b98598e5b1f69350ce)
+
+- Did: Claimed workorder-new-keeper-copy-walk.yaml (NEW-KEEPER-COPY-WALK-1): walking the new-keeper copy at 390 and 1280, adding one test that pins the six Settings restore hints, and removing the KEEPER 7 / TEN_MINUTES R4 contradiction in WALK_FINDINGS.md. Please write the staging claim file claims/freebuff-25c530b98598e5b1f69350ce.md.
+- Ref: Plan workorder-new-keeper-copy-walk.yaml, whole plan; claim requested in AskKim/staging claims/freebuff-25c530b98598e5b1f69350ce.md.
+- Do not repeat: Nothing; this chat holds the work.
+- Chat: freebuff/25c530b98598e5b1f69350ce
+
 ### 2026-12-22 10:04 CST — chats (chat: freebuff/10f97147e744d71437bfa469)
 
 - Did: CALENDAR-LABEL-1: split the phone short label for a pre-kindling check from a real kindling in MonthGrid; Pre-Kindling Health & Bedding Check now reads Precheck, /kindl/i still gives Kindling; red-first test updated in monthGridLayout.render.test.tsx; checked on dev preview at 390 in December 2026 with Rabbit sample (Dec 20 cell reads Precheck, Dec 10 kindling event cell reads Birth with title Kindling...)
