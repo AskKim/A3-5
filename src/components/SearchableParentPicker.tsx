@@ -25,8 +25,10 @@ const LISTBOX_MAX_HEIGHT_PX = 208; // max-h-52
 interface SearchableParentPickerProps {
   id?: string;
   label: string;
+  inputAriaLabel?: string;
   value: string;
   candidates: Animal[];
+  groups?: Array<{ label: string; candidates: Animal[] }>;
   unknownLabel?: string;
   placeholder?: string;
   isConstrained?: boolean;
@@ -137,8 +139,10 @@ export function ParentPicker({
 export function SearchableParentPicker({
   id,
   label,
+  inputAriaLabel,
   value,
   candidates,
+  groups,
   unknownLabel,
   placeholder,
   isConstrained = false,
@@ -158,23 +162,49 @@ export function SearchableParentPicker({
 
   const filteredCandidates = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return candidates;
-    return candidates.filter((c) => matchesParentCandidateQuery(c, q));
-  }, [candidates, query]);
+    const filterList = (list: Animal[]) =>
+      q ? list.filter((c) => matchesParentCandidateQuery(c, q)) : list;
+    if (groups) return groups.flatMap((group) => filterList(group.candidates));
+    return filterList(candidates);
+  }, [candidates, groups, query]);
+
+  const filteredGroups = useMemo(() => {
+    if (!groups) return null;
+    const q = query.trim().toLowerCase();
+    return groups
+      .map((group) => ({
+        label: group.label,
+        candidates: q
+          ? group.candidates.filter((c) => matchesParentCandidateQuery(c, q))
+          : group.candidates,
+      }))
+      .filter((group) => group.candidates.length > 0);
+  }, [groups, query]);
 
   const selectableOptions = useMemo(() => {
     const items: Array<
+      | { kind: 'group'; id: ''; label: string }
       | { kind: 'unknown'; id: ''; label: string }
       | { kind: 'animal'; id: string; candidate: Animal }
     > = [];
     if (unknownLabel) {
       items.push({ kind: 'unknown', id: '', label: unknownLabel });
     }
-    for (const cand of filteredCandidates) {
-      items.push({ kind: 'animal', id: cand.id, candidate: cand });
+    if (filteredGroups) {
+      for (const group of filteredGroups) {
+        items.push({ kind: 'group', id: '', label: group.label });
+        for (const cand of group.candidates) {
+          items.push({ kind: 'animal', id: cand.id, candidate: cand });
+        }
+      }
+    } else {
+      for (const cand of filteredCandidates) {
+        items.push({ kind: 'animal', id: cand.id, candidate: cand });
+      }
     }
     return items;
-  }, [unknownLabel, filteredCandidates]);
+  }, [unknownLabel, filteredCandidates, filteredGroups]);
+  const isGroupRow = (index: number) => selectableOptions[index]?.kind === 'group';
 
   const virtualWindow = useVirtualWindow({
     itemCount: isOpen ? selectableOptions.length : 0,
@@ -215,7 +245,7 @@ export function SearchableParentPicker({
   };
 
   const activeOptionId =
-    isOpen && activeIndex >= 0 && selectableOptions[activeIndex]
+    isOpen && activeIndex >= 0 && selectableOptions[activeIndex] && !isGroupRow(activeIndex)
       ? `${listboxId}-opt-${activeIndex}`
       : undefined;
 
@@ -263,7 +293,7 @@ export function SearchableParentPicker({
           aria-controls={isOpen ? listboxId : undefined}
           aria-activedescendant={activeOptionId}
           aria-autocomplete="list"
-          aria-label={`Search ${label}`}
+          aria-label={inputAriaLabel || `Search ${label}`}
           placeholder={placeholder || `Search ${label} by name, ID, or breed...`}
           value={query}
           onFocus={() => setIsOpen(true)}
@@ -283,16 +313,19 @@ export function SearchableParentPicker({
               const next = stepEnabledComboboxIndex(
                 isOpen ? activeIndex : -1,
                 selectableOptions.length,
-                e.key
+                e.key,
+                isGroupRow
               );
               if (!isOpen) setIsOpen(true);
               setActiveIndex(next);
             } else if ((e.key === 'Home' || e.key === 'End') && isOpen && selectableOptions.length > 0) {
               e.preventDefault();
-              setActiveIndex(stepEnabledComboboxIndex(activeIndex, selectableOptions.length, e.key));
+              setActiveIndex(
+                stepEnabledComboboxIndex(activeIndex, selectableOptions.length, e.key, isGroupRow)
+              );
             } else if ((e.key === 'Enter' || e.key === ' ') && isOpen) {
               const highlighted = activeIndex >= 0 ? selectableOptions[activeIndex] : undefined;
-              if (highlighted) {
+              if (highlighted && highlighted.kind !== 'group') {
                 e.preventDefault();
                 handleSelect(highlighted.id);
               } else if (filteredCandidates.length === 1) {
@@ -385,6 +418,19 @@ export function SearchableParentPicker({
           {visibleOptions.map(({ index: idx, item }) => {
             const optionId = `${listboxId}-opt-${idx}`;
             const isHighlighted = idx === activeIndex;
+
+            if (item.kind === 'group') {
+              return (
+                <div
+                  key={`group-${idx}`}
+                  id={optionId}
+                  role="presentation"
+                  className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)] bg-[var(--workspace-subtle)] border-b border-[var(--workspace-border)]"
+                >
+                  {item.label}
+                </div>
+              );
+            }
 
             if (item.kind === 'unknown') {
               return (
