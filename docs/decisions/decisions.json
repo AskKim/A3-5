@@ -1750,6 +1750,33 @@
       "level": "rule",
       "status": "active",
       "where": "docs/agent/state/GROWTH-CHART-DECISION-2026-12-21.md"
+    },
+    {
+      "id": "2026-12-21-csv-dot-date-reading",
+      "decidedOn": "2026-12-21",
+      "decision": "A dot date with both parts 12 or under is left blank and counted as a date the file does not settle, never guessed; one part over 12 makes the other the day; slashed dates keep the US reading; every other unreadable date keeps `Unrecognized birth date format`.",
+      "why": "A wrong date looks right forever and a blank one the keeper can fix, and the importer and the engine read the same file two ways.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/engine/codecs/archiveAndCsvUtils.ts"
+    },
+    {
+      "id": "2026-12-21-messy-import-weight-name-reader",
+      "decidedOn": "2026-12-21",
+      "decision": "The CSV, own CSV, JSON and HerdBoss import doors use one shared weight and name reader. A weight that is not a plain number is set to 0 and counted with `N weight value(s) were not numbers and were set to 0.`; a row with no name keeps the ear tag as its name and is counted with `The file had no name for N animal(s), so the ear tag was used.`",
+      "why": "The same date-as-weight, text-as-weight and silent ear-tag-as-name defects appeared on all four doors. One shared reader gives every door the same clean result and the same plain warning, while keeping the ear tag so the animal stays findable.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/domain/importers/sharedImportReaders.ts"
+    },
+    {
+      "id": "2026-12-22-messy-import-duplicate-ear-tag-warning",
+      "decidedOn": "2026-12-22",
+      "decision": "A dropped duplicate row warning on the CSV, own CSV, JSON and HerdBoss doors names the ear tag: `1 duplicate row was dropped for ear tag BR-1.` The duplicate rule stays as landed; the CSV and own CSV counts stay rowCount 9 / animalsRead 8 for the external fixture and 8 / 7 for own CSV.",
+      "why": "Row M2 asks the warning to say a duplicate row was dropped and which ear tag it was. The landed warning named no ear tag, so a keeper could not tell which tag had the duplicate row.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/domain/importers/sharedImportReaders.ts"
     }
   ]
 }

@@ -46,12 +46,12 @@ import {
   sliceVisibleHerdAnimals,
 } from './herd/herdSelectors';
 import { isAppRouteEnabled } from '../app/ModuleHider';
-import { lazyNamedRoute } from '../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import { bindHerdScreenActions } from './herdScreenStoreProps';
 import type { HerdScreenStore } from './herdScreenStoreProps';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { AnimalProfileView } from './herd/AnimalProfileView';
 import type { ShowLegRecordResult } from './herd/HerdCareJournal';
 import { LegEntryButton } from './herd/LegEntryButton';
@@ -63,8 +63,8 @@ import { HerdListCard } from './herd/HerdListCard';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { HerdOverlays } from './herd/HerdOverlays';
 
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
-import { useVirtualWindow } from '../utils/useVirtualWindow';
+import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { useVirtualWindow } from '@utils/useVirtualWindow';
 import { evaluateSetupState } from '../domain/onboarding';
 import { NEW_BODY_CONDITION_SCALE } from '../domain/bodyConditionScale';
 
@@ -1541,7 +1541,7 @@ export function HerdScreen({
             <div className="max-sm:contents lg:order-2 flex flex-wrap items-center gap-2 max-w-full">
               <div className="max-sm:order-3 flex flex-wrap items-center gap-2 sm:contents max-w-full">
               <label htmlFor="herd-sort-select" className="sr-only">
-                Sort Herd Records
+                Sort Herd Animals
               </label>
               <select
                 id="herd-sort-select"

@@ -47,19 +47,19 @@
 import { AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
-import { isDesktopTauriShell } from '../engine/bridge/desktopBridgeAdapter';
+import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 import {
   CLOCK_DRIFT_WARNING_THRESHOLD_MS,
   getEffectiveOnlineStatus,
   recordAcceptedResponseDateSkew,
 } from '../app/ports/storageProtection';
-import { withFreshReloadMarker } from '../utils/freshShellReload';
+import { withFreshReloadMarker } from '@utils/freshShellReload';
 import {
   baseName,
   compareShellBuild,
   runningShellCommit,
   runningShellEntry,
-} from '../utils/staleShell';
+} from '@utils/staleShell';
 
 type BuildState = 'checking' | 'current' | 'outdated' | 'could-not-check' | 'offline' | 'dev' | 'shell';
 

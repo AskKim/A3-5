@@ -27,7 +27,7 @@ import type {
 import { diffSnapshotsToSyncOperations, type SyncOperation } from '../../domain/syncOutbox';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { localSaveNotice } from '../../app/localSaveNotice';
-import { downloadTempOpfsExport } from '../../utils/webFileActions';
+import { downloadTempOpfsExport } from '@utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { nextPaint } from './paintBeforeWrite';
 import {

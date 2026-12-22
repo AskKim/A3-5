@@ -60,7 +60,7 @@ const SyncConflictHarnessPanel = lazy(() =>
 import { supportsDirectoryPicker } from '../app/ports/localSyncChannels';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import { supportsPassphraseCrypto } from '../app/ports/passphraseCrypto';
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { ExportersSection } from './importExport/ExportersSection';
 import { useSyncConflictSlice } from '../hooks/workspaceStore/syncConflictSlice';
 import { useSyncStateSlice } from '../hooks/workspaceStore/syncStateSlice';
@@ -79,7 +79,7 @@ import { buildCalendarImportBreedingWriter } from './calendarImportWrite';
 import type { WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import { normalizeCalendarImportSettings } from '../domain/calendarImportSettings';
 import { isHerdRosterCsvText } from '../domain/csvExport';
-import { readBlobAsText } from '../utils/es2018Shims';
+import { readBlobAsText } from '@utils/es2018Shims';
 import { SampleDataNudges } from './SampleDataNudges';
 
 /** Shared lock key for the bulk conflict-resolve buttons (never a real conflict id). */
@@ -393,18 +393,10 @@ export function ImportExportHubScreen({
   const activeBrowserCompat =
     deviceCapability?.browserCompatibility ??
     detectCurrentBrowserCompatibility(deviceCapability?.assessment);
-  const heavyZipGate = deviceCapability
-    ? getHeavyZipExportGate(deviceCapability.assessment, activeBrowserCompat)
-    : {
-        requiresConfirmation:
-          activeDeviceTier === 1 || activeBrowserCompat.shouldConfirmHeavyZipExport,
-        title: 'Memory Caution for Older or Lower-Memory Device',
-        body:
-          activeBrowserCompat.heavyZipCautionReason ||
-          'Your device or browser may have limited memory for compressed .ZIP archives.',
-        advice:
-          'You can still try creating the .ZIP archive below. If it fails or reloads the page, please use Timestamped Backup (.JSON) instead — it safely backs up your herd using much less memory because of your older device or browser.',
-      };
+  const heavyZipGate = getHeavyZipExportGate(
+    deviceCapability?.assessment ?? { tier: activeDeviceTier },
+    activeBrowserCompat
+  );
 
   const cryptoSupported = supportsPassphraseCrypto();
   const isSqliteUnavailable =
@@ -896,6 +888,7 @@ export function ImportExportHubScreen({
         settings={normalizeCalendarImportSettings(snapshot.settings.calendarImport)}
         onCreateBreedings={createCalendarBreedings}
         tasks={snapshot.tasks}
+        breedings={snapshot.breedings}
         onDeleteTask={deleteCalendarTask}
         onDeleteTasks={deleteCalendarTasks}
       />

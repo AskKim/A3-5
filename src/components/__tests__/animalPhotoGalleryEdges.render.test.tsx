@@ -26,6 +26,7 @@ import {
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import type { AnimalPhoto } from '../../domain/models';
 import { AnimalPhotoGallery, MAX_DECODED_GALLERY_PHOTOS } from '../AnimalPhotoGallery';
+import { PHOTO_OFF_DEVICE_SENTENCE } from '../../app/ports/imageOptimizer';
 
 const snapshot = buildFullPredefinedSampleSnapshot();
 const animal = snapshot.animals[0];
@@ -639,6 +640,15 @@ describe('AnimalPhotoGallery — the payload is released when the profile is lef
     await waitFor(() => expect(onLoadFullPhoto).toHaveBeenCalledTimes(2));
     const shown = screen.getAllByAltText('The one photo')[0];
     await waitFor(() => expect(shown.getAttribute('src')).toBe('blob:from-storage-p1'));
+  });
+
+  it('shows the photo-off sentence and offers no add control on a low-tier phone', () => {
+    const view = renderGallery({ photos: [], photosOff: true });
+
+    expect(screen.getByText(PHOTO_OFF_DEVICE_SENTENCE)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Add Photos/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Add 1 or multiple photos/i })).toBeNull();
+    expect(view.container.querySelector('input[type="file"]')).toBeNull();
   });
 
   it('releases the photo it left when the animal changes inside the profile', async () => {

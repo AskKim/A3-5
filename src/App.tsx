@@ -104,17 +104,20 @@ const APP_ALERT_BODY =
 const APP_TERRACOTTA_STACK_BANNER =
   "w-full bg-(--workspace-terracotta-tint) border border-(--workspace-terracotta) text-(--workspace-ink) rounded-xl px-4 py-3 text-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3";
 const APP_ALERT_BUTTON =
-  "min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-surface) text-[11px] font-medium hover:bg-(--workspace-subtle) whitespace-nowrap";
+  "min-h-11 sm:min-h-8 px-2.5 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-surface) text-[11px] font-medium hover:bg-(--workspace-subtle) whitespace-nowrap";
 const APP_TERRACOTTA_ROW_BANNER =
   "bg-(--workspace-terracotta-tint) border border-(--workspace-terracotta) text-(--workspace-ink) rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3";
 const APP_LINK_BUTTON =
-  "min-h-[44px] sm:min-h-[32px] px-2 text-[11px] underline";
+  "min-h-11 sm:min-h-8 px-2 text-[11px] underline";
 const APP_FOOTER_LINK =
   "inline-flex items-center gap-1 min-h-6 hover:text-(--workspace-ink) underline underline-offset-2";
 const APP_MUTED_NOTE =
   "text-[11px] text-(--workspace-muted) break-words";
 const APP_ALERT_TEXT_BLOCK =
   "min-w-0 space-y-0.5";
+const APP_SMALL_MUTED = "text-[11px] text-(--workspace-muted)";
+const APP_CENTER_SHELL = "min-h-dvh bg-(--workspace-canvas) text-(--workspace-ink) flex items-center justify-center p-6";
+const APP_FLEX_ACTION_ROW = "flex flex-wrap items-center gap-2 w-full md:w-auto md:shrink-0";
 
 export interface AppProps {
   bridge?: IPlatformBridge;
@@ -561,7 +564,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
   if (store.isLoading) {
     return (
-      <main className="min-h-dvh bg-(--workspace-canvas) text-(--workspace-ink) flex items-center justify-center p-6">
+      <main className={APP_CENTER_SHELL}>
         <div className="max-w-md w-full bg-(--workspace-surface) border border-(--workspace-border) rounded-2xl p-6 space-y-3">
           <div className="h-5 w-44 rounded bg-(--workspace-subtle)" />
           <div className="h-4 w-64 rounded bg-(--workspace-subtle)" />
@@ -575,7 +578,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
   if (!store.snapshot || !store.activeSpeciesData) {
     return (
-      <main className="min-h-dvh bg-(--workspace-canvas) text-(--workspace-ink) flex items-center justify-center p-6">
+      <main className={APP_CENTER_SHELL}>
         <div className="max-w-md w-full bg-(--workspace-surface) border border-(--workspace-border) rounded-2xl p-6 space-y-4">
           <h1 className="font-display text-lg font-semibold">
             Local Database Recovery Needed
@@ -594,7 +597,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   store.resetDatabaseConnection(),
                 )
               }
-              className="min-h-[40px] px-4 py-2 rounded-xl bg-(--workspace-sage) text-(--workspace-on-sage) text-xs font-semibold disabled:opacity-60"
+              className="min-h-10 px-4 py-2 rounded-xl bg-(--workspace-sage) text-(--workspace-on-sage) text-xs font-semibold disabled:opacity-60"
             >
               {reconnectDbLock.isSubmitting
                 ? "Reconnecting..."
@@ -606,7 +609,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 markCleanSessionExit();
                 window.location.reload();
               }}
-              className="min-h-[40px] px-4 py-2 rounded-xl border border-(--workspace-border) text-xs font-medium"
+              className="min-h-10 px-4 py-2 rounded-xl border border-(--workspace-border) text-xs font-medium"
             >
               Reload App
             </button>
@@ -839,7 +842,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 }}
                 title="Reload app preview (stays in full screen)"
                 aria-label="Reload app preview"
-                className="hidden sm:flex min-h-[44px] min-w-[44px] rounded-xl border border-(--workspace-border) hover:bg-(--workspace-subtle) items-center justify-center transition-colors text-(--workspace-muted) hover:text-(--workspace-ink)"
+                className="hidden sm:flex min-h-11 min-w-11 rounded-xl border border-(--workspace-border) hover:bg-(--workspace-subtle) items-center justify-center transition-colors text-(--workspace-muted) hover:text-(--workspace-ink)"
               >
                 <RefreshCw className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -869,7 +872,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               aria-keyshortcuts="s"
               title="Settings (Shortcut: S)"
               aria-label="Settings"
-              className="min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border border-(--workspace-border) hover:bg-(--workspace-subtle)"
+              className="min-h-11 sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border border-(--workspace-border) hover:bg-(--workspace-subtle)"
             >
               <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               Settings
@@ -903,7 +906,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <button
                     type="button"
                     onClick={() => openImportExportHub("backup")}
-                    className="min-h-[44px] sm:min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
+                    className="min-h-11 sm:min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
                   >
                     Open Recovery &amp; Backups
                   </button>
@@ -996,7 +999,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         <div className="font-semibold">
                           {pwaUpdate.gateDecision.headline}
                         </div>
-                        <div className="text-[11px] text-(--workspace-muted)">
+                        <div className={APP_SMALL_MUTED}>
                           {pwaUpdate.gateDecision.detail}
                         </div>
                       </div>
@@ -1096,7 +1099,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         <div className="font-semibold">
                           App Update Ready Offline
                         </div>
-                        <div className="text-[11px] text-(--workspace-muted)">
+                        <div className={APP_SMALL_MUTED}>
                           {hasOpenModal
                             ? "Update deferred while a dialog or editor is open. Save and close your open window before applying so unsaved edits are protected."
                             : pwaUpdate.applyError ||
@@ -1114,7 +1117,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                             ? "Close the active editor dialog first to protect unsaved changes"
                             : "Activate waiting update and reload cleanly"
                         }
-                        className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="min-h-11 sm:min-h-8 max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {pwaUpdate.applying
                           ? "Applying Update..."
@@ -1166,7 +1169,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       <button
                         type="button"
                         onClick={() => openImportExportHub("backup")}
-                        className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
+                        className="min-h-11 sm:min-h-8 max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
                       >
                         Open Backups
                       </button>
@@ -1218,7 +1221,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         <button
                           type="button"
                           onClick={() => openImportExportHub("sync")}
-                          className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-(--workspace-terracotta-button) text-white text-[11px] font-semibold"
+                          className="min-h-11 sm:min-h-8 max-w-full px-3 py-1 rounded-lg bg-(--workspace-terracotta-button) text-white text-[11px] font-semibold"
                         >
                           Review Cloud Sync
                         </button>
@@ -1251,7 +1254,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         {store.backupStatus.detail}
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 w-full md:w-auto md:shrink-0">
+                    <div className={APP_FLEX_ACTION_ROW}>
                       {store.opfsSupported && (
                         <button
                           type="button"
@@ -1264,7 +1267,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                               ),
                             )
                           }
-                          className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
+                          className="min-h-11 sm:min-h-8 px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
                         >
                           {vaultBannerLock.isSubmitting
                             ? "Saving..."
@@ -1274,7 +1277,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       <button
                         type="button"
                         onClick={() => openImportExportHub("backup")}
-                        className={`min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap ${
+                        className={`min-h-11 sm:min-h-8 px-3 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap ${
                           store.opfsSupported
                             ? "border border-(--workspace-border) bg-(--workspace-surface) hover:bg-(--workspace-subtle)"
                             : "bg-(--workspace-sage) text-(--workspace-on-sage)"
@@ -1308,7 +1311,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         {vetDocsReminder.detail}
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 w-full md:w-auto md:shrink-0">
+                    <div className={APP_FLEX_ACTION_ROW}>
                       <button
                         type="button"
                         onClick={() => {
@@ -1316,14 +1319,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                             mod.markVetDocsBackedUpNow();
                           });
                         }}
-                        className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold whitespace-nowrap"
+                        className="min-h-11 sm:min-h-8 px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold whitespace-nowrap"
                       >
                         Mark Backed Up Today
                       </button>
                       <button
                         type="button"
                         onClick={() => setHealthReferenceSection("pdfs")}
-                        className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-surface) hover:bg-(--workspace-subtle) text-[11px] font-semibold whitespace-nowrap"
+                        className="min-h-11 sm:min-h-8 px-3 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-surface) hover:bg-(--workspace-subtle) text-[11px] font-semibold whitespace-nowrap"
                       >
                         Open Vet PDF Folder
                       </button>
@@ -1358,7 +1361,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         {`This device's clock is about ` +
                           formatClockSkewHuman(connectivity.clockSkewMs)}
                       </div>
-                      <div className="text-[11px] text-(--workspace-muted)">
+                      <div className={APP_SMALL_MUTED}>
                         Your edits are still saved in the right order. Set this
                         device&apos;s date and time to automatic so due-date
                         alerts ring on time.
@@ -1368,7 +1371,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <button
                     type="button"
                     onClick={() => setDismissedClockDriftBanner(true)}
-                    className="min-h-[44px] sm:min-h-[32px] px-2.5 text-[11px] underline whitespace-nowrap shrink-0"
+                    className="min-h-11 sm:min-h-8 px-2.5 text-[11px] underline whitespace-nowrap shrink-0"
                   >
                     Dismiss
                   </button>
@@ -1397,7 +1400,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                             ? "Compatibility Storage Mode Active (IndexedDB JSON)"
                             : "Older Browser Compatibility Mode Active"}
                         </div>
-                        <div className="text-[11px] text-(--workspace-muted)">
+                        <div className={APP_SMALL_MUTED}>
                           {deviceCapability.browserCompatibility
                             .wasmFallbackActive ||
                           /json fallback/i.test(store.engineName)
@@ -1411,7 +1414,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         <button
                           type="button"
                           onClick={() => openImportExportHub("backup")}
-                          className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-canvas) text-[11px] font-semibold hover:bg-(--workspace-subtle)"
+                          className="min-h-11 sm:min-h-8 max-w-full px-3 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-canvas) text-[11px] font-semibold hover:bg-(--workspace-subtle)"
                         >
                           Open Backups &amp; Compatibility
                         </button>
@@ -1483,14 +1486,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         store.locateConflictsInHerd(targetSpecies);
                         store.dismissImportConflictAlert();
                       }}
-                      className="min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
+                      className="min-h-8 max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
                     >
                       Locate Conflicted Animals
                     </button>
                     <button
                       type="button"
                       onClick={store.dismissImportConflictAlert}
-                      className="min-h-[32px] px-2 text-[11px] underline"
+                      className="min-h-8 px-2 text-[11px] underline"
                     >
                       Dismiss
                     </button>

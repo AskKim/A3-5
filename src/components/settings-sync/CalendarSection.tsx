@@ -348,6 +348,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                       initialEvents={calendarImportEvents}
                       onCreateBreedings={onCreateCalendarBreedings}
                       tasks={snapshot.tasks}
+                      breedings={snapshot.breedings}
                       onDeleteTask={deleteCalendarTask}
                       onDeleteTasks={deleteCalendarTasks}
                     />

@@ -15,7 +15,7 @@ import {
 } from '../../domain/models';
 import {
   stepEnabledComboboxIndex,
-} from '../../utils/comboboxNav';
+} from '@utils/comboboxNav';
 import type {
   ExternalImporterBindings,
 } from './useExternalImporterBindings';

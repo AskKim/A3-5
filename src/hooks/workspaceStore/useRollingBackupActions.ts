@@ -70,12 +70,12 @@ async function restoreRollingBackupUnqueued(
     },
     {
       action: 'restore rolling snapshot',
-      missingMessage: 'Could not load that rolling backup snapshot. Try again.',
-      safetyNote: 'Pre-rolling-restore safety snapshot',
+      missingMessage: 'Could not load that Backup Copy. Try again.',
+      safetyNote: 'Backup Copy before restore',
       verifyRowCounts: true,
       verifyChecksum: true,
       successMessage: ({ snapshot }) =>
-        `Restored rolling snapshot: ${formatAnimalCountsByHerd(snapshot.animals)}.`,
+        `Restored Backup Copy: ${formatAnimalCountsByHerd(snapshot.animals)}.`,
     },
     async () => {
       const snap = await resolveStorage(deps).loadRollingSnapshotBackup(key);
@@ -96,7 +96,7 @@ export async function deleteRollingBackupAction(
 ): Promise<void> {
   await resolveStorage(deps).deleteRollingSnapshotBackup(key);
   await deps.refreshVaultAndColdStore();
-  deps.notify('Removed local IndexedDB rolling snapshot.');
+  deps.notify('Removed local Backup Copy.');
 }
 
 interface RollingBackupActions {

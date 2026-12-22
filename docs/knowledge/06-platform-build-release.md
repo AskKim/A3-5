@@ -66,11 +66,12 @@ records the cycle or boot-chunk regression it prevents; `verify:chunks` ratchets
 largest chunk, precache size and the data-chunk ceilings derived from source size. The budget file is
 `scripts/chunk-budget.json`; the cycle ratchet is `scripts/chunk-cycle-allowlist.json` (currently empty).
 Three groups — `storage-sqlite` (`storageAdapter.interface.ts`), `storage-sync` (`crossTabSync.ts`) and
-`domain-foundations` (`htmlDocument.ts`, `appConfig.ts`) — match `/[\\/]src[\\/]engine[\\/]/` paths
-directly (and `.github/workflows/ci.yml`'s `reusable-schema-guard.yml` names
-`src/engine/storage/sqliteWasmStorageAdapter.ts`), so extracting `@engine/*` into a submodule or package
-requires widening those group regexes in the same change to prevent `crossTabSync` from rebuilding a
-four-chunk storage cycle or hoisting extra boot chunks.
+`domain-foundations` (`htmlDocument.ts`, `appConfig.ts`) — match both their physical
+paths under `src/engine/` and `@engine/*` paths outside `src/engine/` (widened in V4 B7), and
+`.github/workflows/ci.yml`'s `reusable-schema-guard.yml` names
+`src/engine/storage/sqliteWasmStorageAdapter.ts` and `src/engine/storage/sqliteOpfsVfsAdapter.ts`,
+so extracting `@engine/*` into a submodule or package keeps the storage chunk cycle and boot chunks
+under control.
 
 **Where boot stands (2026-12-13).** The deploy build (`vite build --base /A3-5/`) measures a boot
 closure of **1,198 KiB against the 1,213 KiB cap** — about 15 KiB of room. That came from
@@ -78,7 +79,11 @@ closure of **1,198 KiB against the 1,213 KiB cap** — about 15 KiB of room. Tha
 boot list in `chunk-budget.json` now names `genotypeParsing` where it named `pairingSimulation`, and
 the cap and chunk count never moved. A screen that runs a Punnett simulation fetches
 **`alleleInference` at 15,334 bytes with the Breeding screen**, so the simulator costs one fetch on
-first use and nothing before the first paint.
+first use and nothing before the first paint. On 2026-12-22 B6 briefly raised the keeper ceiling to
+1218 KiB for the Google Calendar app binding; AR-9 rejected that raise ("a row does not raise a
+ceiling"), restored the 1213 KiB ceiling and took the binding out of boot with an on-demand hooks
+loader. Keeper boot now measures 23 chunks / 1,200 KiB, with 127 precache entries / 4,641 KiB
+(unchanged ceiling 4,643 KiB).
 
 #### PWA and the service worker
 

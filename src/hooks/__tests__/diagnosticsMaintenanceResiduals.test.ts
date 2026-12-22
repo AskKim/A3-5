@@ -59,8 +59,8 @@ vi.mock('../../storage/offThreadWorkerClient', async (importOriginal) => {
 
 const downloadSpy = vi.fn(async (_name: string, _zip: string, _mime: string) => {});
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTempOpfsExport: (name: string, zip: string, mime: string) =>
@@ -271,7 +271,7 @@ describe('reoptimizing photos that overflow the preset', () => {
 
     expect(result).toEqual({ updatedCount: 1, oversizedFound: 1, reclaimedBytes: 59000 });
     expect(backups).toHaveLength(1);
-    expect(backups[0][1]).toBe('Pre-photo-reoptimization safety snapshot');
+    expect(backups[0][1]).toBe('Backup Copy before photo reoptimization');
     expect(photoBatches[0][0].dataUrl).toBe(smaller);
     expect(photoBatches[0][0]._rev).toBe(1);
     expect(reload).toHaveBeenCalledTimes(1);

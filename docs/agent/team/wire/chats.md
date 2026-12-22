@@ -22,6 +22,172 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 21:09 CST — chats (chat: freebuff/78552d98357bfb2f0071c015)
+
+- Did: SCANNER-POSTTAG-1 rows 1-8 on fresh origin/main: closed late IndexedDB connections after timeout, locked logical-counter store mutations across tabs, added WebRTC chunk integer/cap/stale guards, kept Electron capability and scaffold/staging dirs documented, removed navigator.platform (left boot-locked index.html), enabled strict/strictNullChecks at 0 errors, refreshed workflow pin and dev lockfile, and hardened security docs/workflows/Gradle; tsc, 8 focused files/163 tests, verify:gates (53), verify:android (26), build, chunks and hidden-omission pass; state docs/agent/state/SCANNER-POSTTAG-1-2026-12-22.md
+- Ref: Claimed workorder-scanner-posttag.md (row *) on AskKim/staging claims/freebuff-78552d98357bfb2f0071c015.md; ask an assistant to delete plans/workorder-scanner-posttag.md once this lands
+- Do not repeat: Owner items left open: deploy-pages.yml (protected), index.html shortcut icon (boot-locked), repo action-pinning setting, CodeQL dismissals and Pedigree alert follow-up; verify:coverage is CI-owned
+- Chat: freebuff/78552d98357bfb2f0071c015
+### 2026-12-21 21:11 CST — chats (chat: freebuff/f238032ba1fb9257ad8523c0)
+
+- Did: HUMAN-QUEUE-TIDY-1 row H1 on fresh origin/main c8f398eff: verified the Dec 21 H1/H2/H3/H4 landings and the three owner-call rows are already on main; removed the one remaining stale row, decision-master-prompt-plan-lifecycle-line, because commit 0fbf6ebf2 already put the rewritten Plan Lifecycle line on main and the failed branches carry no unique patch; queue is 55 open rows across 12 groups (11 hard, 44 soft); wrote state page docs/agent/state/HUMAN-QUEUE-TIDY-1-H1-2026-12-22.md listing the removed row with evidence and all 55 left rows with reasons; updated the count in ALPHA_3_RELEASE_READINESS.md and EXTRACTION_INVENTORY.md and indexed the page.
+- Ref: A3-5 branch hqueue-h1; commit and merge shas to follow; verify:human-register PASS (55 rows, 11 hard, 44 soft, 95 evidence anchors), register tests 16/16 pass, tsc and oxlint pass.
+- Do not repeat: Nothing; row H1 is done. Rows H2-H4 were already landed on main on 2026-12-21.
+- Chat: freebuff/f238032ba1fb9257ad8523c0
+### 2026-12-21 21:06 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
+
+- Did: Did: K3-POLISH-1 on fresh main 41ca20442: raised every choice label in the repeat-import likely-match review and the calendar import review to 44 px minimum height with thumb padding at 390 and 1280 (only label className changed; radios, keyboard and focus ring untouched); fixed noPairingSummaryLines in CalendarImportModal.tsx to count the effective choice, so a saved-breeding default Skip now gets its own sentence '1 entry matches a saved breeding and starts on Skip.' instead of 'could not be saved as a pairing'; exact Tag/Tattoo merge and 'tattoo agrees' copy untouched. Updated the two K3 render tests, state page docs/agent/state/K3-POLISH-2026-12-22.md, index rows and LIVE_DOCS line.
+- Ref: Ref: K3-POLISH-1 done: measured labels at 390x844 and 1280x800 (repeat Skip 61x44, Import as a new animal 154.75x44; calendar Use an animal in the herd 164.2x44, Create the animals the title names 212.78x44, Skip 61x44), focus ring rgb(141,214,163) solid 2px, ArrowRight/ArrowLeft moves and Create count 0 to 1 then back; focused 2 files / 38 tests, lint, verify:gates and verify:bundle-budget PASS both directions with no ceiling raised (keeper build, base `/`, 127 entries / 4641 KiB of 4643 KiB, 2 KiB under; dev preview build, base `/A3-5/`, 4955 KiB of 4961 KiB); branch commit 0278b161e plus docs commit; landing through the Merge Train.
+- Do not repeat: Do not repeat: Bea read of the new keeper sentence is open; Tag/Tattoo merge and 'tattoo agrees' copy wait for Kim's ruling.
+- Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
+
+### 2026-12-21 20:36 CST — chats (chat: chat e94068b79023)
+
+- Did: OWNER-CALLS-ANSWERED-1 K3: repeat imports keep the keeper in the decision. Own-CSV/spreadsheet name matches no longer merge; the review shows each likely match with a reason line and a per-row Skip (default) or Import as a new animal choice, and only Import rows are added with their own id. Calendar rows matching a saved breeding by species, sire/dam id or name and bred date start on Skip and show a line; keeper can still choose herd/create to import again. Out-of-window and unknown-animal lists unchanged. Removed answered decision-repeat-import-duplicate-skip row, updated owner-call record, index rows and state page docs/agent/state/REPEAT-IMPORT-CHOICE-2026-12-21.md.
+- Ref: K3 done: 10 focused test files / 145 tests pass, lint, verify:human-register and verify:gates PASS; bundle budget PASS both directions on the merged tree with no ceiling raised: dev preview (base /A3-5/) 134 entries / 4955 KiB of 4961 KiB, keeper (base /) 127 entries / 4641 KiB of 4643 KiB; landing code delta measured -66 B against pre-merge base 16ee7c416 after size-compacting repeated UI/copy blocks; Bea wording read open for the new review and calendar lines.
+- Do not repeat: Bea read of the new keeper-visible words is open; no blockers for the landing.
+- Chat: chat e94068b79023
+### 2026-12-21 20:12 CST — chats (chat: freebuff/47a8f70492fdae6a08f616d1)
+
+- Did: AR-9 restored keeper boot ceiling to the owner's pre-B6 cap (B6 raise kept as rejected history with the exact required words), removed the eager @app/pedigreeCalendarClient import from pedigreeAppWiring.ts and resolved the four calendar hooks through a lazy loader; client imports wiring for getDefaultPedigreeBridge and loadGoogleCalendarClientHooks so no new chunk or static edge was added. Keeper boot (base /) and dev preview boot (base /A3-5/) are both under their ceilings again; verify:bundle-budget both directions, verify:chunks, verify:gates, focused tests and Calendar settings browser walk pass.
+- Ref: AR-9 complete; handoff-v4-barrel-and-import-cleanup stays in AskKim/staging until this lands, then the plan is closed for good; state page docs/agent/state/AR9-BOOT-CEILING-CALENDAR-BINDING-2026-12-22.md.
+- Do not repeat: Nothing; delete the plan from staging after this lands.
+- Chat: freebuff/47a8f70492fdae6a08f616d1
+
+### 2026-12-21 20:02 CST — chats (chat: chat 2ebbed1c6a88)
+
+- Did: OWNER-CALLS-ANSWERED-1 K2 on fresh main 3454f19bf: removed truncate from button.ped-name and div.ped-id on the stacked phone non-compact card in PedigreeCanvas; kept truncate on the 1280 px canvas and compact path; state page PEDIGREE-WRAP-390-2026-12-21.md with before/after 390 x 844 screenshots, height cost +335.5 px, index rows and LIVE_DOCS line; K3 still waits for another chat.
+- Ref: K2 done: at 390 x 844 sample Rabbit herd subject Cinnamon Hollow Ember (NZR-104) the stacked chart has 0 cut lines on 15 cards, page scrollWidth 380 equals clientWidth 380, two-column ped-anc grid 161 px + 161 px, total card height 1565.5 px vs 1230 px before wrapping; 1280 x 900 unchanged at 20 cut lines; lint, 66 focused tests, verify:human-register and verify:gates PASS; bundle budget PASS both directions with no ceiling raised: dev preview direction (base /A3-5/) 134 entries / 4957 KiB of 4961 KiB, keeper direction (base /) 127 entries / 4643 KiB of 4643 KiB.
+- Do not repeat: nothing for K2; K3 waits for another chat.
+- Chat: chat 2ebbed1c6a88
+### 2026-12-21 19:59 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
+
+- Did: CRASH-REPORT-1 rows C1–C4: audited every keeper report route (top-level crash screen CrashErrorBoundary YES; route error screen pedigree-route-error, Developer Logs & Support support panel DiagnosticsAndSupportPanel, and boot log panel BootLogPanel NO in a top-level crash; Admin has no report export and the support panel lives under Settings → Tools for troubleshooting → Developer → Logs & Support; extra Developer error boundary and wiped-storage dialog also NO). Made one real crash through dev-only Admin → Simulate errors → Boot error / panic screen at 1280×900 and 390×844, followed only the crash screen text, and opened the .TXT and .ZIP: build stamp commit=20b2d721 · entry=main.tsx, keeper action Opened Add Rabbit and saved a new animal, 66 logs (1280) / 65 logs (390), unzip -t clean, workspace omission reasons covered by existing test. Fixed the blocker KeeperActionField (was an unstyled raw label/textarea) with a styled two-row field, and changed these keeper sentences: crash screen Optional. Goes in report. → Optional. Type what you did. It goes in the report.; Memory pressure detected — photos stay off. → Low memory. Photos stay off. Close other tabs.; Show stack trace & component details → Show technical details; Purge Caches & Safe Reset → Clear Cache and Reset; Crash Logs → Crash Report; Workspace data and photos are attached only if you tick below. → Records and photos are added only if you tick below.; Download .ZIP → Download Report (.ZIP); Logs Only (.TXT) → Download Logs Only (.TXT); Downloaded <file> (N log entries + current app state). → Saved <file> (N log entries and app details).; Exported <file> (N logs...). → Saved <file> (N log entries...); Export failed. → Could not save the log.; Bundle export failed. → Could not make the report file.; Bug report logs & data bundle → Bug report logs and herd data; omission reasons the workspace storage adapter could not be opened → the app could not open its saved records, no rolling backup was found → there is no Backup Copy to add, the newest rolling backup could not be read → the newest Backup Copy could not be read, the rolling backup fallback failed → the Backup Copy could not be read; Support snapshot unavailable → No Backup Copy for the report. Support panel: Diagnostic & Crash Logs · Support Bundle → Crash Logs and Bug Reports; Captures runtime crashes, unhandled promises, and memory pressure for N days. → Keeps app crashes, failed actions and low-memory notes for N days.; tab blurb Diagnostic ring buffer, telemetry triggers & support ZIP/TXT → Crash logs, bug report files and the boot log; Bug Report Bundle Options & Recipient → Bug Report Options and Email; Redacted logs and settings by default. Data and photos attach only if ticked below. → Private details are removed from logs and settings. Records and photos attach only if you tick below.; Include a copy of my workspace records and settings (N animals) → Include a copy of my herd records and settings (N animals); Optional. Goes in report. → Optional. Type what you did. It goes in the report.; heavy note Unchecking photos or using Timestamped Backup (.JSON) + Download Error Logs (.TXT) avoids .ZIP memory spikes on older or Tier 1 devices. → Untick photos to make a smaller .ZIP file on older phones. You can also download the text log on its own.; Try .ZIP Bundle Anyway → Make the .ZIP File Anyway; Uncheck Photos (Safer .ZIP) → Untick Photos (Safer .ZIP); Uncheck Photos to Save Quota → Untick Photos to Save Space; Continue Despite Low Quota → Make the File Anyway; Downloaded <file> (N log entries + current app state). → Downloaded <file> (N log entries and app details). Report/route: Privacy Note: Redacted logs/settings; no names, records or photos unless ticked. → Privacy Note: Private details are removed; no names, records or photos unless ticked.; This screen module did not finish loading (often due to an offline connection before caching or a fresh app update). Your saved offline database is intact. → This screen could not load because a file did not download, often after an update or while offline. Your saved records on this device stay safe.; An unexpected error interrupted this screen. Your saved offline database remains safe. → An unexpected error interrupted this screen. Your saved records on this device stay safe. Dev-only Simulate note: The crash screen shows Reload App, Try Recovering Screen, Purge Caches & Safe Reset and Logs Only. → The crash screen shows Reload App, Try Recovering Screen, Clear Cache and Reset and Download Logs Only (.TXT). State page docs/agent/state/CRASH-REPORT-2026-12-21.md, index rows in docs/README.md, docs/agent/README.md, docs/agent/LIVE_DOCS.txt. 390×844: innerWidth 390, scrollWidth 380 / clientWidth 380 (no horizontal scroll), keeper field 274 px, both files downloaded. 1280×900: innerWidth 1280, scrollWidth 1270 / clientWidth 1270, keeper field 526 px. Focused existing tests 10 files / 85 pass (8 changed test files; no new test), lint PASS, gates PASS, bundle budget PASS with no ceiling raise: dev preview (base `/A3-5/`) 115 chunks / 676 edges / 134 precache entries / 4957 KiB, boot 24 chunks / 1221 KiB; keeper (base `/`) 107 chunks / 630 edges / 127 precache entries / 4643 KiB, boot 24 chunks / 1218 KiB. Android gate skipped (untouched files). No src/main.tsx, index.html, master prompt, release or workflow edits; no new dependency; fresh origin/main 3454f19bf merged (e80e73648) before landing.
+- Ref: WO CRASH-REPORT-1 rows C1–C4 claimed on AskKim/staging claims/freebuff-8ffb67e69a63cf4e6a3c0fc3.md; landed on AskKim/A3-5 branch freebuff/8ffb67e69a63cf4e6a3c0fc3 (source 8782654f0, merges e80e73648 and 1a03d22f5 plus docs/trim commit).
+- Do not repeat: Bea to read the keeper words listed here; do not wait on the read before landing. Claim deleted and plan moved to plans/completed/ after landing.
+- Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
+### 2026-12-21 19:54 CST — chats (chat: freebuff/47a8f70492fdae6a08f616d1)
+
+- Did: V4 B7 completed the last row of handoff-v4-barrel-and-import-cleanup: tsconfig.engine.json sets types []; src/engine/importMetaEnv.d.ts declares the minimal ImportMeta.env shape; moved binaryEncoding.test.ts to src/engine/__tests__ and printPreviewHelpers.test.ts to src/features/document-export/__tests__ with the print fixtures scrubbed of domain words; widened storage-sqlite, storage-sync and domain-foundations chunk regexes to match @engine/* paths outside src/engine/; updated ci.yml schema-globs for the engine SQLite adapters; fixed coverage-surfaced drifts (engineExtractionReport google-calendar row, calendar export mock configure, moduleGating min-h-11 header token, sampleDataNudges scroll spy isolation).
+- Ref: Landed via merge train; plan handoff-v4-barrel-and-import-cleanup rows B1-B7 are complete, so the AskKim/staging plan file can be deleted; state page docs/agent/state/AR8-B7-ISOLATED-TYPECHECK-TESTS-CHUNKS-CI-2026-12-22.md.
+- Do not repeat: No B7 follow-up; B7 was the last row.
+- Chat: freebuff/47a8f70492fdae6a08f616d1
+
+### 2026-12-21 19:49 CST — chats (chat: chat 2ebbed1c6a88)
+
+- Did: OWNER-CALLS-ANSWERED-1 K1 on fresh main 94e05e9c4: CSV weight conflict now starts on the current herd value (conflictResolver default and fallback existing); notes combine and archived flag unchanged; updated pinned test and removed answered decision row from owner register; state page CSV-CONFLICT-DEFAULT-2026-12-21.md with index rows and LIVE_DOCS line; K2 next, K3 waits for another chat.
+- Ref: K1 done: weight conflict review starts on Current in App; no keeper words changed; lint, 47 focused tests, verify:human-register and verify:gates PASS; bundle budget PASS both directions with no ceiling raised: dev preview direction (base /A3-5/) 134 entries / 4958 KiB of 4961 KiB, keeper direction (base /) 127 entries / 4643 KiB of 4643 KiB.
+- Do not repeat: none for K1; K2 and K3 wait on their own landings.
+- Chat: chat 2ebbed1c6a88
+
+### 2026-12-21 19:19 CST — chats (chat: freebuff/47a8f70492fdae6a08f616d1)
+
+- Did: V4 B6 split the Google Calendar protocol: stateless PKCE and Calendar v3 REST transport in src/features/google-calendar/ (createGoogleCalendarTransport with injected host dependencies, no import.meta, no pedigree or cpcal_ strings, nothing moved to engine); app-owned client ID, cpcal_ state prefix, session keys, cached token/user, redirect and hooks in src/app/pedigreeCalendarClient.ts; appWiring and settings routed through @app/pedigreeCalendarClient; src/utils/googleCalendarClient.ts deleted; app-binding tests moved to src/app/__tests__ while a focused protocol test stays at src/utils/__tests__/googleCalendarOAuth.test.ts; state page docs/agent/state/AR7-B6-GOOGLE-CALENDAR-PROTOCOL-SPLIT-2026-12-22.md records B5 plan mismatch GENERATION_TITLES vs real GEN_COLUMN_TITLES.
+- Ref: Landed via merge train; keeper and dev preview chunk budgets measured and updated in scripts/chunk-budget.json for the ordered appWiring route (boot chunk pedigreeCalendarClient, keeper boot and precache ceilings, dev preview staticEdges).
+- Do not repeat: B7 is the last row of the plan; no B6 follow-up.
+- Chat: freebuff/47a8f70492fdae6a08f616d1
+
+### 2026-12-21 18:55 CST — chats (chat: V4-B5)
+
+- Did: M2 row B5: created src/engine/render/pdfWriter.ts holding assemblePdfDocument and the pure WinAnsi/width/wrap/ASCII/uint8/point/JPEG helpers; domain pdfPrimitives keeps GEN_COLUMN_TITLES, formatAncestorLabel and buildPdfBaseObjects and re-exports the engine writer; pdfDocument.ts is a re-export shim and pdfExporter.ts re-exports the writer, so callers and PDF bytes stay unchanged. Regenerated MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md and AGENT_READING_MAP.md. tsc, verify:layers, verify:engine, verify:extraction, build, verify:chunks (all budgets held) and verify:gates pass; pdfExporter, pdfDocument, pdfPrimitives and duplicateCodeSingletons suites pass.
+- Ref: Only B5; boot-locked files, deploy pair, master prompt and architecture lists untouched; no other files moved.
+- Do not repeat: B6 and B7 are later rows.
+- Chat: V4-B5
+
+### 2026-12-21 18:46 CST — chats (chat: V4-B4)
+
+- Did: M2 row B4: closed barrel gaps: engine storage barrel exports trackedTransaction, codecs barrel exports csvCells, new src/engine/render/index.ts barrel exports htmlDocument and src/engine/index.ts exports render; features and ics-calendar barrels already exported reminders, viewport and icsReader. Regenerated MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md and AGENT_READING_MAP.md. Did not add src/engine/render to EXTRACTABLE_CORE_FILES or PURE_ZERO_DOM_CORE_FILES because the architecture scan flags the existing workspace-* meta tag names in htmlDocument.ts, shared with Pedigree selectors and tests; that needs a separate protocol split. lint, verify:layers, verify:engine, verify:extraction, build, verify:chunks (budgets held) and verify:gates pass.
+- Ref: Only B4; boot-locked files, deploy pair and master prompt untouched; no files moved.
+- Do not repeat: Nothing waits; B5 to B7 are later rows.
+- Chat: V4-B4
+
+### 2026-12-21 18:37 CST — chats (chat: V4-B3)
+
+- Did: M2 row B3: swept all 41 relative ../engine/* and ../features/* imports in 32 files under src/components, src/domain, src/native and src/storage to @engine/* and @features/*; calendarImportSample now uses @features/ics-calendar and durabilityKillPoints uses the @engine/storage barrel; rg '../engine/' and '../features/' under those four folders is 0. Left archiveAndImport.worker.ts importing @engine/storage/opfsStream (not barrel) and its Opfs test mock deep because the barrel import pulled the storage bundle into the worker and pushed the largest chunk and precache past the keeper build limits (base `/`, keeper direction) and the audit build chunk ceiling, needing a deeper chunking change; two relative engine/features test imports remain in src/app/__tests__/utilsFeaturesAppResiduals.test.tsx and src/hooks/__tests__/workspaceStoreFacadeResiduals.test.tsx, outside B3 folders. lint, verify:layers, verify:engine, verify:extraction, build, verify:chunks, verify:gates and the three focused suites pass.
+- Ref: Only B3; boot-locked files, deploy pair and master prompt untouched; no files moved.
+- Do not repeat: Owner/next B row may decide the barrel import and the two out-of-folder test files.
+- Chat: V4-B3
+### 2026-12-21 18:56 CST — chats (chat: TEAMWORK-VIEWER-V1)
+
+- Did: Built UNREACHABLE-SCREENS row V1 on fresh origin/main 5061ce57c: admin-owned Teamwork viewer in the Admin room shows the five team files from this repo's copies (docs/agent/team/README.md and DECISIONS.md read in place; AskKim/buffy STATE_OF_PLAY.md, OWNERSHIP.md and LANDED.md copied at d40b392 into src/app/adminDocs/team/); scripts/vite-plugin-teamwork-docs.ts emits plain Markdown assets under assets/teamwork/ only when admin is visible so the keeper build omits them and no precache/chunk ceiling moved; adminScreen render test updated to 12/12; audit look at 390x844 and 1280x900 loaded all five files with no sideways scroll and no page errors; lint, build, verify:chunks, verify:hidden-omission, build:audit and verify:bundle-budget pass.
+- Ref: docs/agent/state/TEAMWORK-VIEWER-2026-12-21.md; src/components/TeamworkViewerPage.tsx; scripts/vite-plugin-teamwork-docs.ts; src/app/adminDocs/team/; src/components/AdminScreen.tsx; src/components/__tests__/adminScreen.render.test.tsx; AskKim/staging plans/workorder-unreachable-screens.yaml row V1
+- Do not repeat: No new test file; Teamwork Markdown files are outside the service worker precache by design, so opening the viewer offline after Admin loads shows its fetch-failure alert. No budget raised.
+- Chat: TEAMWORK-VIEWER-V1
+
+### 2026-12-21 18:31 CST — chats (chat: V4-B2)
+
+- Did: M2 row B2: swept all 374 relative ../utils/ imports and vi.mock/typeof import strings in 224 files across src/ (outside src/utils/) to @utils/*; rg '../utils/' under src/ is now 0 outside src/utils; fixed alias-path resolution in scripts/verify-boot-shims.ts so the locked shim src/hooks/useKeyboardInset.ts can re-export from @utils/useKeyboardInset; lint, verify:layers, verify:engine, verify:extraction, build, verify:chunks and verify:gates pass.
+- Ref: Only B2; boot-locked src/main.tsx and src/App.tsx, index.html, release and deploy-pages.yml untouched; no files moved.
+- Do not repeat: Nothing waits; B3 and later B rows are later runs.
+- Chat: V4-B2
+
+### 2026-12-21 18:24 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: M2 check fix: row M2 of workorder-messy-import-1 was already landed in 408ae58df but its duplicate-row warning said only '1 duplicate row was dropped.' without the ear tag the row's Do line asks for. The shared warning now says '1 duplicate row was dropped for ear tag BR-1.' on CSV, own CSV, JSON and HerdBoss, with the same duplicate rule and CSV counts (rowCount 9 / animalsRead 8; own 8 / 7). Tightened the existing M6 table test first: 4 failed / 4 passed, then 8/8 passed after the fix.
+- Ref: Row M2 check job; fresh origin/main 4522b57af; commit and merge to follow.
+- Do not repeat: Nothing; M3-M6 checked HOLDS and were not changed.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-21 18:26 CST — chats (chat: V4-M1)
+
+- Did: M1 re-baseline and utils protocol-vs-meaning disposition: on fresh origin/main f628e18bf recounted 781 non-test modules (94 framework: 54 engine, 23 features, 17 utils; 687 content), confirmed sqliteWasmStorageAdapter.ts routes writes via 5 persistDatabase() call sites, and recorded all 17 src/utils per-file verdicts under 2026-12-07-split-by-protocol-not-by-read-write (5 fold-into-engine, 2 adopt lib, 10 keep-in-Pedigree; lazyRoute, es2018Shims, webFileActions, webPdfActions kept in Pedigree/Starter); verify:layers, engine, extraction, modules and gates pass; no file moved, no boot-locked file edited.
+- Ref: Records only in docs/agent/state/M1-UTILS-PROTOCOL-VS-MEANING-2026-12-21.md, docs indexes, LIVE_DOCS.txt and wire; M2/M4/M5/M6 not started.
+- Do not repeat: Nothing waits; landing through the Merge Train.
+- Chat: V4-M1
+
+### 2026-12-21 18:13 CST — chats (chat: MESSY-IMPORT-1)
+
+- Did: Landed rows M2-M6 of MESSY-IMPORT-1 on top of M1 6e7a2d22d: duplicate-row dropped warning and matched CSV/own-CSV counts plus HerdBoss duplicate ID warning; HerdBoss blank and month-first date sentence; JSON human-style keys and refusal ending Use keys like name and earTag.; .ics US date marked unreadable; one table-driven fixture test (6/8 red then 8/8 pass), partial M1 test folded in.
+- Ref: docs/agent/state/MESSY-IMPORT-FIX-2026-12-21.md; src/domain/importers/sharedImportReaders.ts; src/domain/__tests__/messyImportFixtures.test.ts
+- Do not repeat: Do not add a second partial M1 test or a separate weight/name reader module; sharedImportReaders.ts is the one reader; keeper build (base `/`) precache is at its 4639 KiB ceiling with 276 B headroom, so any new keeper bytes need matching cuts.
+- Chat: MESSY-IMPORT-1
+
+### 2026-12-21 17:49 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Landed row M1 only of workorder-messy-import-1: one shared weight and name reader in src/domain/importers/sharedImportReaders.ts now serves the CSV, own CSV, JSON and HerdBoss doors. A date or text in Weight is set to 0 and counted with the plain sentence 'N weight value(s) were not numbers and were set to 0.'; a blank name still uses the ear tag and the preview warns 'The file had no name for N animal(s), so the ear tag was used.' Red-first fixture test messyImportWeightAndName.test.ts failed 5/5 on fresh origin/main 1c996e69e before the source change and passed 5/5 after. Native backup readers untouched; rows M2-M6 not touched.
+- Ref: Row M1 only of AskKim/staging plans/workorder-messy-import-1.yaml; base origin/main 1c996e69e; queue branch and merge to follow.
+- Do not repeat: No blockers. Rows M2-M6 remain open; native backup wording in the repo is 'weight(s) were not numbers and was set to 0. Type them again later.' and was not changed.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
+### 2026-12-21 17:08 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
+
+- Did: CSV dot-date rule durable homes: added decision row 2026-12-21-csv-dot-date-reading to docs/decisions/decisions.json, pointed the human half of docs/agent/state/CSV-DATE-READING-2026-12-21.md at that row, and changed only the blank dot-date import summary sentence to A date the file does not settle is not read. while every other unreadable date keeps Unrecognized birth date format; shared engine check isUnsettledDotDate keeps one rule.
+- Ref: Red-first animalCsvConfigArms test failed on Unrecognized birth date format for 03.05.2024 then 4 focused files / 45 tests pass, verify:decisions PASS 121 rows, tsc, git diff --check, KNOWLEDGE_BASE rebuilt; branch fix/r8-row16-csv-dot-date, commit and merge shas to follow.
+- Do not repeat: Landing merge confirmation on fresh origin/main and row 16 staging bookkeeping.
+- Chat: freebuff/9d193ec95c1d2791d231d2e9
+
+### 2026-12-21 16:38 CST — chats (chat: freebuff/fe8d9cbecb3b299bb8af82e1)
+
+- Did: T3-WORDS-1 landed Bea's one-line change: the measured ladder note is now Record limits come from a measured ladder; see the table below. in the photo port and the local DeviceCapabilityCard copy, with the state page quote and card test updated; no other keeper-visible word changed.
+- Ref: Merged to origin/main in e07ff4a6e46b69ad5ca67ed26ca290329cffa721 from commit 77d11b2cb (queue-1797892587626-77d11b2cb); red-first card test failed then 18 focused card tests pass; lint and verify:gates pass; dev preview (base /A3-5/) 115 chunks / 673 static edges / 4943 KiB precache; keeper build (base /) 107 chunks / 627 static edges / boot 1,242,106 B under the unchanged 1,242,112 B ceiling.
+- Do not repeat: Nothing; Bea's read of the T3 words is closed.
+- Chat: freebuff/fe8d9cbecb3b299bb8af82e1
+
+### 2026-12-21 16:25 CST — chats (chat: freebuff/fe8d9cbecb3b299bb8af82e1)
+
+- Did: Landed T3 photo tiers: Tier 1 keeps photos off with one plain sentence on the card, Settings storage panel, profile gallery and animal editor, and the tier card shows the measured-ladder table with blank counts waiting for device-real-device-smoke.
+- Ref: T3 parts (b) and (c) landed on origin/main in merge e779f6cbb559a28471491741fdf42becb602206d (queue-1797891846919-9c715769c); red-first test then 7 focused files / 179 tests, lint, verify:gates and verify:bundle-budget pass; dev preview (base `/A3-5/`) 115 chunks / 673 static edges at the unchanged budget, keeper build (base `/`) boot 1,241,923 B under the unchanged 1,242,112 B ceiling.
+- Do not repeat: Bea's read of the keeper-visible words; the owner row device-real-device-smoke for real ladder numbers.
+- Chat: freebuff/fe8d9cbecb3b299bb8af82e1
+### 2026-12-21 16:22 CST — chats (chat: freebuff/r8-row2-browser-message-limits-2026-12-21)
+
+- Did: Fixed R8 row 2 browser feature-gap and heavy-ZIP copy: the structured BROWSER_FEATURE_PROFILES entries in src/engine/primitives/deviceCapabilityProfile.ts are the one source for the feature-gap cards and the runtime report prose limits in src/engine/primitives/browserRuntimeSurfaces.ts; the hub no-device fallback now calls getHeavyZipExportGate. Every message string, order and punctuation stays identical. Red-first test src/engine/__tests__/browserFeatureCopy.test.ts pins the table entries, runtime prose list, all 14 per-surface limit arrays and every heavy-ZIP gate text. Step 2 per-surface limit derivation candidate was measured and kept by decision: keeper boot 1214 KiB over the 1213 ceiling with edges and boot chunks unchanged; step 1 landed alone.
+- Ref: Focused browser/capability suites pass before (128) and after (131); verify:bundle-budget base 20066a76f dev 115 chunks/673 edges/134 entries/4940 KiB/boot 23/1216, keeper 107/627/127/4629/boot 23/1213, unchanged by step 1; step 2 candidate dev 115/673/134/4940/boot 23/1217 keeper 107/627/127/4630/boot 23/1214. tsc, lint, lint:code, verify:gates, verify:knowledge-base, audit:docs, agent/wire verifiers, git diff --check and full npm test pass. Staging row 2 update follows landing.
+- Do not repeat: Row 2 staging update after landing; row 14 next not started; Bea dot-date import summary wording follow-up untouched.
+- Chat: freebuff/r8-row2-browser-message-limits-2026-12-21
+### 2026-12-21 16:36 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
+
+- Did: Deduped R8 row 14 delimited-table parser on fresh origin/main 726965f52: parseCsvTable is now a thin wrapper over engine parseDelimitedTable; the engine gained UTF-8 byte input, caller-passed maxBytes/maxRows and exact caller messages, while both callers keep their current readings via options (feature keeps its no-preamble header read, extra-cell truncation, header/cell cleanup and NUL strip; engine keeps preamble, overflow warnings, blank-row count and key guard). Red-first test failed before on raw.charCodeAt at stripBom and passes after; existing CSV suites 11 files 286 tests before and 288 after; full npm test 894 files 9851 passed 1 skipped; verify:bundle-budget PASS with dev 673 static edges / 23 boot chunks / 1216 KiB and keeper 627 / 23 / 1213 KiB, no growth; tsc, lint, lint:code, verify:gates, verify:knowledge-base, audit:docs and doc/wire verifiers pass.
+- Ref: A3-5 branch fix/r8-row14-delimited-parser; commit and merge shas to follow; row 14 staging update follows landing.
+- Do not repeat: Row 14 staging update after landing; row 14 is not started elsewhere.
+- Chat: freebuff/9d193ec95c1d2791d231d2e9
+
+### 2026-12-21 15:42 CST — chats (chat: freebuff/r8-row16-csv-date-reading-2026-12-21)
+
+- Did: Fixed R8 row 16 CSV date reading: ambiguous dot dates with both parts 12 or under now return blank and report through existing birth-date validation; the importer calls the one engine normalizeFlexibleDateIso and its private formatUtcYmd copy is gone; unambiguous dot dates, US slashes, partial dates, serial values and named-month dates are table-tested on both sides, and named-month local getters are pinned. New state page docs/agent/state/CSV-DATE-READING-2026-12-21.md; no suitable docs/agent/rules import page exists for a TO REPO line, so none was invented. Every message string stays identical.
+- Ref: Focused tests, tsc, lint, verify:gates and verify:bundle-budget pass; budget numbers match base c37280e36 exactly; row 16 staging update follows landing.
+- Do not repeat: Row 16 staging update after landing; row 16 is not started elsewhere.
+- Chat: freebuff/r8-row16-csv-date-reading-2026-12-21
+
 ### 2026-12-21 15:29 CST — chats (chat: freebuff/fix-workspace-store-facade-residuals-2026-12-21)
 
 - Did: Fixed the stale workspaceStoreFacadeResiduals paused-background test by clearing localStorage and sessionStorage between cases, so the full-storage marker persisted by the quota case cannot leak into the next case; no src product change.

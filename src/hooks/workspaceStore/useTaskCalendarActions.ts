@@ -37,7 +37,7 @@ import {
   getEffectiveOnlineStatus,
   GOOGLE_CALENDAR_OFFLINE_MESSAGE,
 } from '../../storage/storageProtection';
-import { copyTextWithFallback } from '../../utils/webFileActions';
+import { copyTextWithFallback } from '@utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { GoogleCalendarOption } from '../../app/pedigreeCalendarClient';
 import { deleteEntityRecord, type EntityCrudPorts } from './entityCrudController';

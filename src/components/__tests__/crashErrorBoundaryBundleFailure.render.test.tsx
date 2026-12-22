@@ -38,7 +38,7 @@ const mocks = vi.hoisted(() => ({
   adapterInitialize: vi.fn(),
 }));
 
-vi.mock('../../utils/webFileActions', () => ({
+vi.mock('@utils/webFileActions', () => ({
   downloadTextFile: mocks.downloadTextFile,
   shareBinaryFileOrDownload: mocks.shareBinaryFileOrDownload,
 }));
@@ -135,7 +135,7 @@ describe('CrashErrorBoundary — bug report packaging failure', () => {
     if (includeData.checked) fireEvent.click(includeData);
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Download \.ZIP/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Download Report \(\.ZIP\)/ }));
     });
 
     await waitFor(() => expect(mocks.buildSupportBundleZipOffThread).toHaveBeenCalled());
@@ -156,7 +156,7 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
     expect(screen.getByRole('button', { name: /Reload App/ })).toBeTruthy();
 
     fireEvent.click(
-      screen.getByRole('button', { name: /Show stack trace & component details/ })
+      screen.getByRole('button', { name: /Show technical details/ })
     );
     const details = screen.getByRole('region', { name: 'Technical crash details' });
     expect(details.textContent).toContain('render blew up');
@@ -189,7 +189,7 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
     );
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Purge Caches & Safe Reset/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Clear Cache and Reset/ }));
     });
 
     await waitFor(() => expect(mocks.purgeStaleBrowserCaches).toHaveBeenCalledTimes(1));
@@ -207,7 +207,7 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
     expect(screen.getByRole('button', { name: /Send Bug Report \(\.ZIP\)/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Send Bug Report \+ Data/ })).toBeNull();
     expect(screen.getByText(/optional, off by default/i)).toBeTruthy();
-    expect(screen.getByText(/Workspace data and photos are attached only if you tick/i)).toBeTruthy();
+    expect(screen.getByText(/Records and photos are added only if you tick/i)).toBeTruthy();
 
     mocks.buildSupportBundleZipOffThread.mockResolvedValue({
       filename: 'pedigree-error-logs-test.zip',
@@ -218,7 +218,7 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
       includedPhotos: false,
     });
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Download \.ZIP/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Download Report \(\.ZIP\)/ }));
     });
 
     await waitFor(() => expect(mocks.buildSupportBundleZipOffThread).toHaveBeenCalled());
@@ -227,7 +227,7 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
     );
     await waitFor(() =>
       expect(boundary.current?.state.feedback).toBe(
-        'Exported pedigree-error-logs-test.zip (2 logs).'
+        'Saved pedigree-error-logs-test.zip (2 log entries).'
       )
     );
   });
@@ -241,7 +241,7 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
       </CrashErrorBoundary>
     );
 
-    expect(screen.getByText(/Memory pressure detected/)).toBeTruthy();
+    expect(screen.getByText(/Low memory/)).toBeTruthy();
     const dataBox = screen.getByRole('checkbox', {
       name: /Include a copy of my offline herd/i,
     }) as HTMLInputElement;
@@ -277,13 +277,13 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
     });
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Download \.ZIP/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Download Report \(\.ZIP\)/ }));
     });
 
     await waitFor(() =>
-      expect(boundary.current?.state.feedback).toBe('Exported pedigree-error-logs-test.zip (2 logs).')
+      expect(boundary.current?.state.feedback).toBe('Saved pedigree-error-logs-test.zip (2 log entries).')
     );
-    expect(screen.getByText('Exported pedigree-error-logs-test.zip (2 logs).')).toBeTruthy();
+    expect(screen.getByText('Saved pedigree-error-logs-test.zip (2 log entries).')).toBeTruthy();
     expect(mocks.shareBinaryFileOrDownload).toHaveBeenCalledWith(
       expect.objectContaining({
         filename: 'pedigree-error-logs-test.zip',
@@ -332,7 +332,7 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
     ).toBeTruthy();
     expect(mocks.shareBinaryFileOrDownload).toHaveBeenCalledWith(
       expect.objectContaining({
-        text: 'Bug report logs & data bundle for owner@example.test',
+        text: 'Bug report logs and herd data for owner@example.test',
       })
     );
   });
@@ -355,7 +355,7 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
     if (includeData.checked) fireEvent.click(includeData);
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Download \.ZIP/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Download Report \(\.ZIP\)/ }));
     });
 
     await waitFor(() =>
@@ -393,11 +393,11 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
     );
     await waitFor(() =>
       expect(boundary.current?.state.feedback).toMatch(
-        new RegExp(`^Downloaded ${filename.replace(/\./g, '\\.')}`)
+        new RegExp(`^Saved ${filename.replace(/\./g, '\\.')}`)
       )
     );
     expect(
-      screen.getByText(new RegExp(`Downloaded ${filename.replace(/\./g, '\\.')}`))
+      screen.getByText(new RegExp(`Saved ${filename.replace(/\./g, '\\.')}`))
     ).toBeTruthy();
   });
 
@@ -413,7 +413,7 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
     });
 
     const actionBox = await screen.findByLabelText(/What were you doing\?/i);
-    expect(screen.getByText(/Optional\. Goes in report\./)).toBeTruthy();
+    expect(screen.getByText(/Optional\. Type what you did\. It goes in the report\./)).toBeTruthy();
     fireEvent.change(actionBox, {
       target: { value: 'I tapped Save animal when the screen went blank.' },
     });
@@ -426,7 +426,7 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
     expect(txt).toContain('What you were doing: I tapped Save animal when the screen went blank.');
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Download \.ZIP/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Download Report \(\.ZIP\)/ }));
     });
     await waitFor(() => expect(mocks.buildSupportBundleZipOffThread).toHaveBeenCalled());
     expect(mocks.buildSupportBundleZipOffThread).toHaveBeenCalledWith(

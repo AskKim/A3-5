@@ -122,22 +122,22 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 779 TypeScript/TSX/CSS files, 266,826 lines.
-- **Tests:** 887 test files, 266,403 lines, run by Vitest.
-- **Module split:** 779 non-test modules — 94 reusable framework modules (engine, features, reusable utils) and 685 content-specific modules.
+- **Source files:** 786 TypeScript/TSX/CSS files, 267,621 lines.
+- **Tests:** 894 test files, 267,677 lines, run by Vitest.
+- **Module split:** 786 non-test modules — 98 reusable framework modules (engine, features, reusable utils) and 688 content-specific modules.
 - **npm scripts:** 124 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 315 | 111,795 |
-| `src/domain/` | 182 | 77,548 |
-| `src/storage/` | 48 | 22,933 |
-| `src/hooks/` | 73 | 19,327 |
-| `src/engine/` | 54 | 14,262 |
-| `src/app/` | 61 | 8,362 |
-| `src/utils/` | 17 | 4,874 |
-| `src/features/` | 23 | 2,651 |
-| `src/App.tsx/` | 1 | 1,612 |
+| `src/components/` | 317 | 112,156 |
+| `src/domain/` | 183 | 77,457 |
+| `src/storage/` | 48 | 22,958 |
+| `src/hooks/` | 73 | 19,328 |
+| `src/engine/` | 57 | 14,718 |
+| `src/app/` | 61 | 8,637 |
+| `src/utils/` | 16 | 3,909 |
+| `src/features/` | 25 | 3,381 |
+| `src/App.tsx/` | 1 | 1,615 |
 | `src/index.css/` | 1 | 1,456 |
 | `src/native/` | 1 | 1,399 |
 | `src/sw.ts/` | 1 | 481 |
@@ -150,17 +150,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 54 | 6.9% |
-| Non-content features (`src/features/`) | 23 | 3.0% |
-| Reusable utilities (`src/utils/`) | 17 | 2.2% |
-| Domain engines (`src/domain/`) | 182 | 23.4% |
+| Engine foundation (`src/engine/`) | 57 | 7.3% |
+| Non-content features (`src/features/`) | 25 | 3.2% |
+| Reusable utilities (`src/utils/`) | 16 | 2.0% |
+| Domain engines (`src/domain/`) | 183 | 23.3% |
 | App composition (`src/app/`) | 61 | 7.8% |
-| Storage adapters (`src/storage/`) | 48 | 6.2% |
+| Storage adapters (`src/storage/`) | 48 | 6.1% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 73 | 9.4% |
-| UI screens (`src/components/`) | 315 | 40.4% |
+| State hooks (`src/hooks/`) | 73 | 9.3% |
+| UI screens (`src/components/`) | 317 | 40.3% |
 | Root entry & styles (`src/`) | 5 | 0.6% |
-| **Total** | 779 | 100% |
+| **Total** | 786 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -818,8 +818,11 @@ Other app modules: `appConfig.interface.ts` (the app configuration contract), `m
 visibility check), `moduleSharedCode.ts` (route-less modules whose code is genuinely shared),
 `adminModuleReference.ts` (human copy for the Admin chart, keyed by `AppModuleId` so a registry change
 fails the typecheck), `animalCsvConfig.ts`, `animalProfileSchema.ts`,
-`pedigreeCalendarClient.ts` (the Google Calendar transport re-exported for the app, with each task's
-event payload supplied by `calendarExport.ts`), `pedigreePdfActions.ts` (document
+`pedigreeCalendarClient.ts` (the app's Google Calendar binding: it owns the build client-ID variable,
+the OAuth state prefix, session keys, redirect URI, online check and in-memory token, delegates the
+   PKCE and REST protocol to `@features/google-calendar`, and supplies each task's event payload from
+   `calendarExport.ts`; app wiring registers a hooks loader it resolves on demand, so the binding
+   chunk stays out of the boot closure), `pedigreePdfActions.ts` (document
 export bound to pedigree/cage-card jobs) and `PlatformBridgeContext.tsx` (the React context that lets a
 screen reach the bridge without importing it).
 
@@ -844,15 +847,14 @@ build that a hidden screen's chunk, precache entry, prerendered page and sitemap
 
 Permitted import direction: `utils: ['engine']`. Files: `canvasUtils` (offscreen canvas teardown and
 safe-area clamping), `comboboxNav` (WAI-ARIA index maths), `es2018Shims` (zero-dependency runtime
-patches), `googleCalendarClient` (optional API helpers with an offline fallback and no SDK),
-`lazyRoute.tsx` (route splitting, retry, chunk reload recovery, route error boundary), `perfTiming`
+patches), `lazyRoute.tsx` (route splitting, retry, chunk reload recovery, route error boundary), `perfTiming`
 (duration ring that runs in every build), `useAccessibleDialog`, `useAsyncSubmitLock`, `useSpeciesReset`,
 `useVirtualWindow`, `webFileActions` and `webPdfActions`.
 
 `src/utils/` is the layer a native port reviews first: files and PDF output are deliberately
 concentrated in `webFileActions.ts` and `webPdfActions.ts`, so a shell swaps those two for native
 sharing/printing. Other files here also touch browser APIs (`lazyRoute`, `staleShell`, `canvasUtils`,
-the browser hooks, `googleCalendarClient`, `es2018Shims`) and need a native check.
+the browser hooks, `es2018Shims`) and need a native check.
 
 #### Layer verification
 
@@ -889,15 +891,13 @@ names its modules) and `npm run verify:dual-audience` (every module header has b
   gone.
 - **Protocol versus meaning (`2026-12-07-split-by-protocol-not-by-read-write`):** Stateless format
   writers and protocol transports belong in the framework even when they write. The dependency-free PDF
-  1.4 writer (`src/domain/pdf/pdfDocument.ts` plus the pure ASCII/width/wrap/byte/JPEG helpers in
-  `src/domain/pdf/pdfPrimitives.ts`, leaving `GENERATION_TITLES` and `formatAncestorLabel` in `@domain`)
-  pairs with `@engine/primitives/pdfDocumentExtractor.ts` inside `@engine/render/`. Likewise,
-  `src/utils/googleCalendarClient.ts` mixes a generic browser OAuth2 PKCE + Google Calendar v3 REST
-  transport with `import.meta.env.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` (the sole `import.meta` Vite
-  coupling in `src/{engine,features,utils}`), a `'cpcal_'` state prefix and module-level session state;
-  splitting the stateless PKCE/Calendar transport into `@features/google-calendar` and keeping Pedigree
-  client-id/settings/payload wiring in `@app/pedigreeCalendarClient.ts` leaves the extracted framework
-  Vite-free.
+  1.4 writer (`src/engine/render/pdfWriter.ts`, re-exported by the `@domain` shims, with the generation
+  column titles `GEN_COLUMN_TITLES` and `formatAncestorLabel` staying in `src/domain/pdf/pdfPrimitives.ts`)
+  pairs with `@engine/primitives/pdfDocumentExtractor.ts` inside `@engine/render/`. Likewise, the
+  stateless PKCE + Google Calendar v3 REST transport lives in `@features/google-calendar`, while the
+  build-time `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` variable, the `'cpcal_'` state prefix, session keys,
+  redirect URI, online check and in-memory token stay in `@app/pedigreeCalendarClient.ts`. The
+  extracted framework stays free of Vite build globals and app session state.
 - **Host-to-engine contract alignment:** `FeatureLifecycleContext` (`src/features/featureModule.interface.ts`)
   needs optional `diagnostics?: IDiagnosticSink` and `eventBus?: IEngineEventBus` slots;
   `AppModuleRegistration` / `AppRouteDescriptor` in `@engine/primitives/appConfig.ts` must model
@@ -976,11 +976,12 @@ records the cycle or boot-chunk regression it prevents; `verify:chunks` ratchets
 largest chunk, precache size and the data-chunk ceilings derived from source size. The budget file is
 `scripts/chunk-budget.json`; the cycle ratchet is `scripts/chunk-cycle-allowlist.json` (currently empty).
 Three groups — `storage-sqlite` (`storageAdapter.interface.ts`), `storage-sync` (`crossTabSync.ts`) and
-`domain-foundations` (`htmlDocument.ts`, `appConfig.ts`) — match `/[\\/]src[\\/]engine[\\/]/` paths
-directly (and `.github/workflows/ci.yml`'s `reusable-schema-guard.yml` names
-`src/engine/storage/sqliteWasmStorageAdapter.ts`), so extracting `@engine/*` into a submodule or package
-requires widening those group regexes in the same change to prevent `crossTabSync` from rebuilding a
-four-chunk storage cycle or hoisting extra boot chunks.
+`domain-foundations` (`htmlDocument.ts`, `appConfig.ts`) — match both their physical
+paths under `src/engine/` and `@engine/*` paths outside `src/engine/` (widened in V4 B7), and
+`.github/workflows/ci.yml`'s `reusable-schema-guard.yml` names
+`src/engine/storage/sqliteWasmStorageAdapter.ts` and `src/engine/storage/sqliteOpfsVfsAdapter.ts`,
+so extracting `@engine/*` into a submodule or package keeps the storage chunk cycle and boot chunks
+under control.
 
 **Where boot stands (2026-12-13).** The deploy build (`vite build --base /A3-5/`) measures a boot
 closure of **1,198 KiB against the 1,213 KiB cap** — about 15 KiB of room. That came from
@@ -988,7 +989,11 @@ closure of **1,198 KiB against the 1,213 KiB cap** — about 15 KiB of room. Tha
 boot list in `chunk-budget.json` now names `genotypeParsing` where it named `pairingSimulation`, and
 the cap and chunk count never moved. A screen that runs a Punnett simulation fetches
 **`alleleInference` at 15,334 bytes with the Breeding screen**, so the simulator costs one fetch on
-first use and nothing before the first paint.
+first use and nothing before the first paint. On 2026-12-22 B6 briefly raised the keeper ceiling to
+1218 KiB for the Google Calendar app binding; AR-9 rejected that raise ("a row does not raise a
+ceiling"), restored the 1213 KiB ceiling and took the binding out of boot with an on-demand hooks
+loader. Keeper boot now measures 23 chunks / 1,200 KiB, with 127 precache entries / 4,641 KiB
+(unchanged ceiling 4,643 KiB).
 
 #### PWA and the service worker
 
@@ -1368,8 +1373,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | --- | --- | --- | --- |
 | `@sqlite.org/sqlite-wasm` | `^3.55.0-build1` | 3 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `^0.8.4` | 14 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 199 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 273 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.89.0` | 200 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 274 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1397,7 +1402,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 5 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 1 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.2` | 12 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.2` | 13 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 9 | The test runner for the suite under `src/**/__tests__`. |
 
@@ -1431,10 +1436,10 @@ real components with only ports mocked. For the V4 framework split, note five ga
 `tsconfig.engine.json` currently inherits `"types": ["vite/client", "vite-plugin-pwa/client"]` and
 `"jsx": "react-jsx"` from `tsconfig.json` while `rehearse-engine-extraction.ts` symlinks root
 `node_modules` and skips `__tests__`, so standalone `@engine/*` + `@features/*` compilation must tighten
-to `"types": []`; (2) pure framework tests still sit in content folders
-(`src/domain/__tests__/binaryEncoding.test.ts`, `src/components/__tests__/printPreviewHelpers.test.ts`)
-and `vitest.config.ts`'s `'src/engine/**'` floor (85/75/90/88) relies on indirect coverage from
-`src/domain/__tests__/` and `src/storage/__tests__/`; (3) `vitest.config.ts` pairs per-layer globs with a repo-wide global average floor (`87/75/82/89`) that only passes because `engine`/`domain`/`storage` (`90–93%` functions) pull up `src/components/**` (`41.6%` of repo lines, `84.0%` statements / `77.1%` functions / `85.7%` lines), so `M4` must replace the repo-wide global average with explicit targeted per-layer thresholds (`domain`, `storage`, `hooks`, `app`, `components`, plus standalone `vitest.engine.config.ts` thresholds for `engine` and `features`) before `M5` extracts framework folders; (4) thirteen scripts plus `decisions.json`
+to `"types": []`; (2) the pure framework tests that sat in content folders moved in V4 B7 to
+`src/engine/__tests__/binaryEncoding.test.ts` and
+`src/features/document-export/__tests__/printPreviewHelpers.test.ts`, so the standalone suite runs
+them directly alongside `src/engine` and `src/features`; (3) `vitest.config.ts` pairs per-layer globs with a repo-wide global average floor (`87/75/82/89`) that only passes because `engine`/`domain`/`storage` (`90–93%` functions) pull up `src/components/**` (`41.6%` of repo lines, `84.0%` statements / `77.1%` functions / `85.7%` lines), so `M4` must replace the repo-wide global average with explicit targeted per-layer thresholds (`domain`, `storage`, `hooks`, `app`, `components`, plus standalone `vitest.engine.config.ts` thresholds for `engine` and `features`) before `M5` extracts framework folders; (4) thirteen scripts plus `decisions.json`
 `invariants[].filePath` hardcode `src/{engine,features,utils}` paths (`audit-layers.ts`,
 `rehearse-engine-extraction.ts`, `list-modules.ts`, `verify-inventory.ts`, `verify-readmes.ts`,
 `verify-contrast.ts`, `verify-memory-budget.ts`, `verify-browser-floor.ts` — which regex-reads warning
@@ -1570,10 +1575,13 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 120 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 123 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-22 | A dropped duplicate row warning on the CSV, own CSV, JSON and HerdBoss doors names the ear tag: `1 duplicate row was dropped for ear tag BR-1.` The duplicate rule stays as landed; the CSV and own CSV counts stay rowCount 9 / animalsRead 8 for the external fixture and 8 / 7 for own CSV. |
+| 2026-12-21 | The CSV, own CSV, JSON and HerdBoss import doors use one shared weight and name reader. A weight that is not a plain number is set to 0 and counted with `N weight value(s) were not numbers and were set to 0.`; a row with no name keeps the ear tag as its name and is counted with `The file had no name for N animal(s), so the ear tag was used.` |
+| 2026-12-21 | A dot date with both parts 12 or under is left blank and counted as a date the file does not settle, never guessed; one part over 12 makes the other the day; slashed dates keep the US reading; every other unreadable date keeps `Unrecognized birth date format`. |
 | 2026-12-21 | The weight trend chart on an animal record belongs to the growth module (`GROWTH-CHART-DECISION`). While `growth` is hidden, the animal record draws no weight trend chart; the weight and care entries stay readable in the journal and `Log weight or care` stays for every keeper. |
 | 2026-12-21 | The NSIS installer adds one inbound firewall rule named `Free Pedigree Project Local Sync` for `pedigree-desktop.exe` on private and domain networks only, and removes it on uninstall. The Public profile is never allowed. |
 | 2026-12-21 | The Windows shell exposes removable-drive discovery through `bridge_usb_drives_list` (GetLogicalDrives + GetDriveTypeW DRIVE_REMOVABLE, with label and free/total bytes). The result is not wired into a backup picker yet. |
@@ -1583,9 +1591,6 @@ usually a scar.
 | 2026-12-19 | Documents the app itself reads live under `docs/app/`, and the admin ones live under `docs/app/admin/`. A page a reader needs stays while that reader needs it. |
 | 2026-12-19 | The work-order plan queue left `AskKim/A3-5`: the plan tools, the queue page's render, the Admin Run plan counts and the plans-check workflow were removed, and the plans are kept in `AskKim/staging` as plain history docs. The ideas backlog stays at `docs/plans/suggestions-backlog.md` because the app shows it. |
 | 2026-12-19 | Any file another AI platform loading the code (AI Studio, Claude) does not need does not belong in AskKim/A3-5. A file stays in AskKim/A3-5 only if an AI platform loading the code needs it, plus what the build, a check or a poll reads there. |
-| 2026-12-18 | The Merge Train batches `scripts/post-git-merge.sh`, `verify:gates -- --skip-build`, and 3-build `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` once per drain pass (with one-by-one quarantine fallback on failure), and `.gitattributes` + `scripts/merge-integrity.json` auto-resolve `docs/agent/state/REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and append-only `wire/*.md`. |
-| 2026-12-17 | The Merge Train runs fast static gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`) per branch, defers both build-heavy gates (`verify:audit-budget -- --build` and `verify:bundle-budget`) to once per drain pass with a one-by-one quarantine fallback on combined failure, and skips both build gates only when every changed path in `origin/main..HEAD` matches `isNonBundlePath` (strictly non-bundled docs/primers; never `src/` or `prompts/`). |
-| 2026-12-16 | ARBA registration number and Grand Champion number are core identity for a rabbit, on the same level as the name. The registration number is a recovery key: with it ARBA can find a lost pedigree months later, and a Grand Champion number can sometimes be found from it. Neither field may belong to a module a keeper can hide, and neither may be dropped by backup, export, restore or migration. Hiding one removes only the row on screen, never the stored value. Any future change that moves either field needs a proof that every one of those paths still carries it. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

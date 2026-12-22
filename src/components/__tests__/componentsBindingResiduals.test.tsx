@@ -18,7 +18,7 @@ import { act, fireEvent, render, renderHook, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PREDEFINED_SPECIES_PRESETS } from '../../domain/models';
 import { MAX_ZIP_ARCHIVE_BYTES } from '../../domain/inputSanitization';
-import { GENERIC_TIER_STORAGE_POLICIES } from '../../engine/primitives/deviceCapabilityTiers';
+import { GENERIC_TIER_STORAGE_POLICIES } from '@engine/primitives/deviceCapabilityTiers';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import {
   makeAnimal,
@@ -77,8 +77,8 @@ const ports = vi.hoisted(() => ({
   parseExternalImportOffThread: vi.fn(),
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+vi.mock('@utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/webFileActions')>()),
   downloadTextFile: ports.downloadTextFile,
   downloadTextChunks: ports.downloadTextChunks,
   downloadBinaryFile: ports.downloadBinaryFile,
@@ -105,8 +105,8 @@ vi.mock('../../app/ports/passphraseCrypto', async (importOriginal) => ({
   decryptBytesWithPassphrase: ports.decryptBytesWithPassphrase,
 }));
 
-vi.mock('../../utils/es2018Shims', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/es2018Shims')>()),
+vi.mock('@utils/es2018Shims', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/es2018Shims')>()),
   readBlobAsText: ports.readBlobAsText,
   readBlobAsArrayBuffer: ports.readBlobAsArrayBuffer,
 }));

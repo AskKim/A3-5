@@ -22,7 +22,7 @@ import {
   hasWorkspaceDataToProtect,
   stripRestoredBackupBookkeeping,
 } from '../../domain/backupStatus';
-import { appPerfTimings } from '../../utils/perfTiming';
+import { appPerfTimings } from '@utils/perfTiming';
 import { clearStorageFullKnown } from '../../storage/storageProtection';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { nextPaint } from './paintBeforeWrite';

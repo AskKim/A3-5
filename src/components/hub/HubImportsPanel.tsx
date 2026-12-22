@@ -31,10 +31,11 @@ import {
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { PedigreeOcrScannerPanel } from '../PedigreeOcrScannerPanel';
 import { countLabel, HUB_MUTED_TEXT_CLASS, HUB_SAGE_ICON_CLASS, HUB_SHRINK_ICON_CLASS } from './HubHeader';
+import { TRANSFER_PREVIEW_PARENTS_SENTENCE } from './transferPreviewSentence';
 import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
-import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
-import type { DeviceCapabilityTierNumber, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
+import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import type { DeviceCapabilityTierNumber, TierStoragePolicy } from '@engine/primitives/deviceCapabilityProfile';
 
 export type PendingLargeRestore =
   | { file: File; kind: "archive" | "sqlite"; mode?: "merge" | "replace" | undefined; }
@@ -543,7 +544,7 @@ export function HubImportsPanel({
         <p className={HUB_MUTED_TEXT_CLASS}>
           Merge adds new records and keeps what you already have; a matching record is replaced
           only when the file copy is newer. Restore replaces all records on this device with the
-          backup, and saves a safety backup first when there is something to save.
+          backup, and saves a Backup Copy first when there is something to save.
         </p>
 
         {restoreInspectBusy && (
@@ -654,9 +655,14 @@ export function HubImportsPanel({
                     : ''}
                 </p>
                 {restoreInspection.transferShape === 'single-animal' && (
-                  <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                    Animal Transfer File: one animal with its photos, tasks and care log, not a full backup; parents not in the file are not linked.
-                  </p>
+                  <>
+                    <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                      Animal Transfer File: one animal with its photos, tasks and care log, not a full backup; parents not in the file are not linked.
+                    </p>
+                    <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                      {TRANSFER_PREVIEW_PARENTS_SENTENCE}
+                    </p>
+                  </>
                 )}
               </div>
             </div>
@@ -813,7 +819,7 @@ export function HubImportsPanel({
                       </strong>
                     )}{' '}
                     {hasWorkspaceDataToProtect(snapshot) &&
-                      'A safety backup of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'}
+                      'A Backup Copy of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'}
                   </p>
                   {droppedRestCount > 0 && (
                     <button

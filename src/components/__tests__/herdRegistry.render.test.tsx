@@ -597,7 +597,7 @@ describe('HerdScreen registry list', () => {
 
     fireEvent.change(search, { target: { value: 'ced' } });
     expect(rowNames()).toEqual(['Cedar']);
-    expect(screen.getByText('1 record')).toBeTruthy();
+    expect(screen.getByText('1 animal')).toBeTruthy();
 
     fireEvent.change(search, { target: { value: 'a-9' } });
     expect(rowNames()).toEqual(['Willow']);
@@ -624,7 +624,7 @@ describe('HerdScreen registry list', () => {
       target: { value: 'nobody' },
     });
 
-    expect(screen.getByText(/No rabbit records match this filter/)).toBeTruthy();
+    expect(screen.getByText(/No rabbit animals match this filter/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Clear Search “nobody”/ }));
     expect(rowNames()).toHaveLength(3);
   });
@@ -1206,7 +1206,7 @@ describe('HerdScreen animal page care log', () => {
 
   it('restores an archived animal and resolves a needs-attention flag', async () => {
     const archived = renderHerd({ selectedAnimalId: 'a-arch' });
-    fireEvent.click(screen.getByRole('button', { name: /Restore to Active Herd/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Restore to Active/ }));
     await waitForWrite<undefined>(archived.onArchiveAnimals);
     expect(archived.onArchiveAnimals).toHaveBeenCalledWith(['a-arch'], false);
     cleanup();

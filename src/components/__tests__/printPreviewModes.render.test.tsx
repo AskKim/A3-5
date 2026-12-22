@@ -55,7 +55,7 @@ const LOGO_URL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==';
 
 type ShareTextFileParams = Parameters<
-  (typeof import('../../utils/webFileActions'))['shareTextFileOrDownload']
+  (typeof import('@utils/webFileActions'))['shareTextFileOrDownload']
 >[0];
 
 const mocks = vi.hoisted(() => {
@@ -122,8 +122,8 @@ vi.mock('@app/PlatformBridgeContext', () => ({
   usePlatformBridge: () => mocks.bridge,
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     canShareHtmlDocument: mocks.canShareHtmlDocument,
@@ -509,8 +509,8 @@ describe('PrintPreviewModal share sheet', () => {
     });
     Object.defineProperty(URL, 'revokeObjectURL', { value: vi.fn(), configurable: true });
     try {
-      const actual = await vi.importActual<typeof import('../../utils/webFileActions')>(
-        '../../utils/webFileActions'
+      const actual = await vi.importActual<typeof import('@utils/webFileActions')>(
+        '@utils/webFileActions'
       );
       mocks.canShareHtmlDocument.mockReturnValue(true);
       mocks.shareTextFileOrDownload.mockImplementationOnce(async (params) => {

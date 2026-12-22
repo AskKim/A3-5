@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { APP_MODULES, PEDIGREE_APP_CONFIG } from '../../app/ModuleHider';
-import { isModuleEnabled } from '../../engine/primitives/appConfig';
+import { isModuleEnabled } from '@engine/primitives/appConfig';
 import {
   DEEP_LINKABLE_ROUTE_NAMES,
   resolveDeepLinkableRouteName,
@@ -62,8 +62,8 @@ vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   };
 });
 
-vi.mock('../../utils/lazyRoute', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/lazyRoute')>();
+vi.mock('@utils/lazyRoute', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/lazyRoute')>();
   return {
     ...actual,
         lazyNamedRoute: (
@@ -346,7 +346,7 @@ describe('module gating in the shell', () => {
             'rounded-xl',
             'border border-(--workspace-border)',
             'hover:bg-(--workspace-subtle)',
-            'min-h-[44px]',
+            'min-h-11',
             'sm:min-h-[38px]',
           ]) {
             expect(settings.className).toContain(token);

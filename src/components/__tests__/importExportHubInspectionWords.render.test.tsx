@@ -139,4 +139,36 @@ describe('Import / Export hub — restore inspection card words', () => {
       'Animal Transfer File: one animal with its photos, tasks and care log, not a full backup; parents not in the file are not linked.'
     );
   });
+
+  it('states that the sire and dam are not in the file and the reason is saved in notes', async () => {
+    inspectMock.fn.mockResolvedValue({
+      inspection: {
+        ...inspection,
+        fileName: 'willow-farm-mk-003-transfer-2026-12-21.json',
+        animalCount: 1,
+        activeAnimalCount: 1,
+        archivedAnimalCount: 0,
+        transferShape: 'single-animal',
+      },
+    });
+    renderHub({ section: 'imports' });
+    const mergeInput = fileInputs().find(
+      (input) => input.accept === '.json,.zip,application/json,application/zip'
+    );
+    if (!mergeInput) throw new Error('merge backup file input is missing');
+    fireEvent.change(mergeInput, {
+      target: {
+        files: [
+          new File(['{"schemaVersion":3}'], 'willow-farm-mk-003-transfer-2026-12-21.json', {
+            type: 'application/json',
+          }),
+        ],
+      },
+    });
+
+    const region = await screen.findByRole('region', { name: /Backup check/i });
+    expect(region.textContent ?? '').toContain(
+      "This animal's sire and dam are not in this file. Both parent links will be removed, and the reason is saved in the animal's notes."
+    );
+  });
 });

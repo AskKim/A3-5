@@ -26,8 +26,8 @@ import { activeDataFrom } from './activeSpeciesDataFixture';
 
 const downloadTextFile = vi.fn(async (_filename: string, _content: string, _mime: string) => {});
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+vi.mock('@utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/webFileActions')>()),
   downloadTextFile: (...args: [string, string, string]) => downloadTextFile(...args),
 }));
 

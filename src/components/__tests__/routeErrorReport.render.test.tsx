@@ -29,9 +29,9 @@ const files = vi.hoisted(() => ({
   downloadTextFile: vi.fn(async () => undefined),
 }));
 
-vi.mock('../../utils/webFileActions', () => files);
+vi.mock('@utils/webFileActions', () => files);
 
-import { RouteChunkError, RouteErrorBoundary } from '../../utils/lazyRoute';
+import { RouteChunkError, RouteErrorBoundary } from '@utils/lazyRoute';
 import '../CrashErrorBoundary';
 const ENTRY: DiagnosticLogEntry = {
   id: 'entry-1',
@@ -154,7 +154,7 @@ describe('RouteErrorBoundary report actions', () => {
     );
 
     const actionBox = await screen.findByLabelText(/What were you doing\?/i);
-    expect(screen.getByText(/Optional\. Goes in report\./)).toBeTruthy();
+    expect(screen.getByText(/Optional\. Type what you did\. It goes in the report\./)).toBeTruthy();
     fireEvent.change(actionBox, { target: { value: 'I opened the herd screen.' } });
     fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.TXT\)/ }));
     await waitFor(() => expect(files.downloadTextFile).toHaveBeenCalledTimes(1));

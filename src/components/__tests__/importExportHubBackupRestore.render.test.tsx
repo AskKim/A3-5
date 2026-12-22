@@ -44,7 +44,7 @@ import {
   downloadBinaryFile,
   downloadTempOpfsExport,
   downloadTextChunks,
-} from '../../utils/webFileActions';
+} from '@utils/webFileActions';
 import { encryptTextWithPassphrase } from '../../storage/passphraseCrypto';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
 
@@ -73,8 +73,8 @@ const downloaded: {
   temp: [],
 };
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextFile: async (
@@ -426,7 +426,7 @@ describe('backup downloads', () => {
   it('reports the raw SQLite export as unavailable when the engine cannot render bytes', async () => {
     renderHub({ onExportSqliteBytes: vi.fn(async () => null) });
 
-    fireEvent.click(screen.getByRole('button', { name: /Download Raw \.SQLITE DB/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Download Database/i }));
 
     expect((await screen.findByRole('alert')).textContent).toBe(
       'Could not export the database file here. Use Timestamped Backup (.JSON) instead.'
@@ -437,7 +437,7 @@ describe('backup downloads', () => {
   it('downloads the raw SQLite bytes when the engine can produce them', async () => {
     renderHub({ onExportSqliteBytes: vi.fn(async () => new Uint8Array([9, 9, 9])) });
 
-    fireEvent.click(screen.getByRole('button', { name: /Download Raw \.SQLITE DB/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Download Database/i }));
 
     await waitFor(() => expect(downloaded.binary).toHaveLength(1));
     const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
@@ -506,7 +506,7 @@ describe('restore preview and commit', () => {
     expect(region.textContent).not.toMatch(/\b1 (animals|photos)\b/);
   });
 
-  it('names the local animals a replace would drop, and the safety backup, before it acts', async () => {
+  it('names the local animals a replace would drop, and the Backup Copy, before it acts', async () => {
     const onImportJson = vi.fn(async () => undefined);
     inspectionOverride = {
       ...inspection,
@@ -535,7 +535,7 @@ describe('restore preview and commit', () => {
     expect(region.textContent).not.toContain('net -');
     expect(region.textContent).toMatch(/6\s+existing local animals are not in this backup/);
     expect(region.textContent).toMatch(
-      /A safety backup of your current workspace is saved first in Local Backups, under Section 01\. Restore it from there\./
+      /A Backup Copy of your current workspace is saved first in Local Backups, under Section 01\. Restore it from there\./
     );
     // Nothing is written before the keeper presses the confirm button.
     expect(onImportJson).not.toHaveBeenCalled();
@@ -620,7 +620,7 @@ describe('restore preview and commit', () => {
     expect(region.textContent).not.toContain('Dropped Animal 4');
     expect(region.textContent).toMatch(/3437 more/);
     expect(region.textContent).toContain(
-      'A safety backup of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
+      'A Backup Copy of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
     );
     const confirm = within(region).getByRole('button', { name: /Confirm & Replace App Data/i });
     expect(confirm).toBeTruthy();
@@ -636,12 +636,12 @@ describe('restore preview and commit', () => {
     expect(within(region).getByRole('button', { name: /Show fewer names/i }).getAttribute('aria-expanded')).toBe('true');
     expect(region.textContent).toContain('Dropped Animal 3440');
     expect(region.textContent).toContain(
-      'A safety backup of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
+      'A Backup Copy of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
     );
     expect(onImportJson).not.toHaveBeenCalled();
   });
 
-  it('does not promise a safety backup when the workspace is empty', async () => {
+  it('does not promise a Backup Copy when the workspace is empty', async () => {
     const onImportJson = vi.fn(async () => undefined);
     inspectionOverride = {
       ...inspection,
@@ -666,7 +666,7 @@ describe('restore preview and commit', () => {
 
     const region = await screen.findByRole('region', { name: /Backup check/i });
     expect(region.textContent).toMatch(/Replace all data in this app/);
-    expect(region.textContent).not.toMatch(/A safety backup of your current workspace is saved first/);
+    expect(region.textContent).not.toMatch(/A Backup Copy of your current workspace is saved first/);
     expect(onImportJson).not.toHaveBeenCalled();
   });
 

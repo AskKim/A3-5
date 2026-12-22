@@ -10,7 +10,7 @@
  * handler, lock and piece of state; this module renders the same element tree in the same order, and
  * keeps the same guards, thresholds and formatting.
  */
-import type { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import React, { Suspense, useState } from 'react';
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
 import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Maximize2, Plus, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
@@ -312,7 +312,7 @@ export function AnimalProfileView({
         {isAnimalArchived(activeAnimal) ? (
           <>
             <ArchiveRestore className="w-3.5 h-3.5" aria-hidden="true" />
-            Restore to Active Herd
+            Restore to Active
           </>
         ) : (
           <>
@@ -327,8 +327,8 @@ export function AnimalProfileView({
           {cullKind === 'Hard'
             ? 'This animal is archived after a hard cull. It is finished and cannot return to breeding.'
             : cullKind === 'Soft'
-            ? 'This animal is archived after a soft cull. It was marked for sale, so Restore to Active Herd moves it back to the Active herd.'
-            : 'This animal is archived. Restore to Active Herd moves it back to the Active herd. A deleted animal comes back without its cleared details.'}
+            ? 'This animal is archived after a soft cull. It was marked for sale, so Restore to Active moves it back to the Active herd.'
+            : 'This animal is archived. Restore to Active moves it back to the Active herd. A deleted animal comes back without its cleared details.'}
         </p>
       )}
 
@@ -607,7 +607,7 @@ export function AnimalProfileView({
             ? ` · ${normalizeOwnershipType(activeAnimal.ownershipType)}`
             : ''}
           {cullKind ? ` · ${cullKind === 'Hard' ? 'Hard cull (terminal)' : 'Soft cull (to sell)'}` : ''}
-          {isAnimalArchived(activeAnimal) ? ' · Archived (records box)' : ''}
+          {isAnimalArchived(activeAnimal) ? ' · Archived (storage box for records)' : ''}
           {isAppRouteEnabled('cages') && activeAnimal.cageLocation
             ? ` · ${activeAnimal.cageLocation}`
             : ''}

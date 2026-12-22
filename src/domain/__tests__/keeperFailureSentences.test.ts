@@ -67,7 +67,7 @@ const NOT_KEEPER_COPY: Record<string, string> = {
   'Nothing in your records was changed.': 'shared tail of a refusal sentence that names the next try',
   'Not saved.': 'sticky line next to the Open the warning button (A4)',
   // Keeper-facing info and success notes, not refusals.
-  'Saved backup snapshot to rolling browser storage (local file storage is unavailable in this browser).':
+  'Saved Backup Copy to rolling browser storage (local file storage is unavailable in this browser).':
     'success notice with a note',
   'Could not reach Google Calendar —': 'prefix joined with a next step by the caller',
   'Google session unavailable —': 'prefix joined with a next step by the caller',
@@ -80,9 +80,11 @@ const NOT_KEEPER_COPY: Record<string, string> = {
   'Installing from outside the store requires allowing unknown sources':
     'capability description, not an error',
   'Some features may be unavailable without warning': 'capability description, not an error',
+  'Direct folder access (showDirectoryPicker) is unsupported in this browser.':
+    'capability description, not an error',
   'WebAssembly is blocked, so the database runs in the slower IndexedDB JSON mode.':
     'capability description, not an error',
-  'OPFS vault storage is unavailable, so rolling snapshots stay inside IndexedDB.':
+  'OPFS unavailable, so rolling Backup Copies stay in IndexedDB.':
     'capability description, not an error',
 };
 

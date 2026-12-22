@@ -102,8 +102,11 @@ Other app modules: `appConfig.interface.ts` (the app configuration contract), `m
 visibility check), `moduleSharedCode.ts` (route-less modules whose code is genuinely shared),
 `adminModuleReference.ts` (human copy for the Admin chart, keyed by `AppModuleId` so a registry change
 fails the typecheck), `animalCsvConfig.ts`, `animalProfileSchema.ts`,
-`pedigreeCalendarClient.ts` (the Google Calendar transport re-exported for the app, with each task's
-event payload supplied by `calendarExport.ts`), `pedigreePdfActions.ts` (document
+`pedigreeCalendarClient.ts` (the app's Google Calendar binding: it owns the build client-ID variable,
+the OAuth state prefix, session keys, redirect URI, online check and in-memory token, delegates the
+   PKCE and REST protocol to `@features/google-calendar`, and supplies each task's event payload from
+   `calendarExport.ts`; app wiring registers a hooks loader it resolves on demand, so the binding
+   chunk stays out of the boot closure), `pedigreePdfActions.ts` (document
 export bound to pedigree/cage-card jobs) and `PlatformBridgeContext.tsx` (the React context that lets a
 screen reach the bridge without importing it).
 
@@ -128,15 +131,14 @@ build that a hidden screen's chunk, precache entry, prerendered page and sitemap
 
 Permitted import direction: `utils: ['engine']`. Files: `canvasUtils` (offscreen canvas teardown and
 safe-area clamping), `comboboxNav` (WAI-ARIA index maths), `es2018Shims` (zero-dependency runtime
-patches), `googleCalendarClient` (optional API helpers with an offline fallback and no SDK),
-`lazyRoute.tsx` (route splitting, retry, chunk reload recovery, route error boundary), `perfTiming`
+patches), `lazyRoute.tsx` (route splitting, retry, chunk reload recovery, route error boundary), `perfTiming`
 (duration ring that runs in every build), `useAccessibleDialog`, `useAsyncSubmitLock`, `useSpeciesReset`,
 `useVirtualWindow`, `webFileActions` and `webPdfActions`.
 
 `src/utils/` is the layer a native port reviews first: files and PDF output are deliberately
 concentrated in `webFileActions.ts` and `webPdfActions.ts`, so a shell swaps those two for native
 sharing/printing. Other files here also touch browser APIs (`lazyRoute`, `staleShell`, `canvasUtils`,
-the browser hooks, `googleCalendarClient`, `es2018Shims`) and need a native check.
+the browser hooks, `es2018Shims`) and need a native check.
 
 #### Layer verification
 
@@ -173,15 +175,13 @@ names its modules) and `npm run verify:dual-audience` (every module header has b
   gone.
 - **Protocol versus meaning (`2026-12-07-split-by-protocol-not-by-read-write`):** Stateless format
   writers and protocol transports belong in the framework even when they write. The dependency-free PDF
-  1.4 writer (`src/domain/pdf/pdfDocument.ts` plus the pure ASCII/width/wrap/byte/JPEG helpers in
-  `src/domain/pdf/pdfPrimitives.ts`, leaving `GENERATION_TITLES` and `formatAncestorLabel` in `@domain`)
-  pairs with `@engine/primitives/pdfDocumentExtractor.ts` inside `@engine/render/`. Likewise,
-  `src/utils/googleCalendarClient.ts` mixes a generic browser OAuth2 PKCE + Google Calendar v3 REST
-  transport with `import.meta.env.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` (the sole `import.meta` Vite
-  coupling in `src/{engine,features,utils}`), a `'cpcal_'` state prefix and module-level session state;
-  splitting the stateless PKCE/Calendar transport into `@features/google-calendar` and keeping Pedigree
-  client-id/settings/payload wiring in `@app/pedigreeCalendarClient.ts` leaves the extracted framework
-  Vite-free.
+  1.4 writer (`src/engine/render/pdfWriter.ts`, re-exported by the `@domain` shims, with the generation
+  column titles `GEN_COLUMN_TITLES` and `formatAncestorLabel` staying in `src/domain/pdf/pdfPrimitives.ts`)
+  pairs with `@engine/primitives/pdfDocumentExtractor.ts` inside `@engine/render/`. Likewise, the
+  stateless PKCE + Google Calendar v3 REST transport lives in `@features/google-calendar`, while the
+  build-time `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` variable, the `'cpcal_'` state prefix, session keys,
+  redirect URI, online check and in-memory token stay in `@app/pedigreeCalendarClient.ts`. The
+  extracted framework stays free of Vite build globals and app session state.
 - **Host-to-engine contract alignment:** `FeatureLifecycleContext` (`src/features/featureModule.interface.ts`)
   needs optional `diagnostics?: IDiagnosticSink` and `eventBus?: IEngineEventBus` slots;
   `AppModuleRegistration` / `AppRouteDescriptor` in `@engine/primitives/appConfig.ts` must model

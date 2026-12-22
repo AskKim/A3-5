@@ -29,6 +29,7 @@ import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payl
 import { minifyBootAssetsPlugin } from './scripts/vite-plugin-minify-boot-assets.ts';
 import { bootMapPlugin } from './scripts/vite-plugin-boot-map.ts';
 import { promptsProsePlugin } from './scripts/vite-plugin-prompts-prose.ts';
+import { teamworkDocsPlugin } from './scripts/vite-plugin-teamwork-docs.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 import { DEEP_LINKABLE_ROUTE_NAMES } from './src/domain/deepLinkRoutes.ts';
@@ -732,6 +733,7 @@ export default defineConfig(() => {
       // The prompt corpus ships as one gzip payload instead of 712 KiB of inlined markdown: the
       // Prompts Directory inflates it when it opens. Data, not code — see `dataChunks` below.
       promptsProsePlugin(),
+      teamworkDocsPlugin({ devPreview }),
       VitePWA({
         registerType: 'prompt',
         // A `share_target` with `method: POST` cannot be answered by a generated Workbox worker, so
@@ -1072,7 +1074,9 @@ export default defineConfig(() => {
                 // built a `databaseStore <-> storage-sqlite` cycle and one more chunk. `databaseChange`
                 // is its one-event half; grouping both keeps the event in the chunk the store already
                 // lives in and keeps the boot chunk count unchanged.
-                test: /[\\/]src[\\/]storage[\\/](databaseStore|databaseChange|writeAccounting|webSqliteAdapter|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|[\\/]src[\\/]engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
+                // The engine part matches both its physical path and `@engine/*` outside `src/engine/`,
+                // so an extracted framework package stays in this chunk (V4 B7).
+                test: /[\\/]src[\\/]storage[\\/](databaseStore|databaseChange|writeAccounting|webSqliteAdapter|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },
@@ -1082,7 +1086,9 @@ export default defineConfig(() => {
                 // rebuilt a crossTabSync <-> offThreadWorkerClient <-> storage-sqlite <-> storage-sync
                 // cycle that the frozen ratchet refuses as new.
                 name: 'storage-sync',
-                test: /[\\/]src[\\/](?:storage[\\/](?:localSyncChannels|localSyncFolderHandles|cloudAppFolderSync|passphraseCrypto)|engine[\\/]storage[\\/]crossTabSync)\.ts$/,
+                // The engine cross-tab lock matches its physical path and `@engine/*` outside `src/engine/`
+                // (V4 B7), so extraction cannot rebuild the storage chunk cycle.
+                test: /[\\/]src[\\/]storage[\\/](?:localSyncChannels|localSyncFolderHandles|cloudAppFolderSync|passphraseCrypto)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]crossTabSync\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },
@@ -1218,7 +1224,9 @@ export default defineConfig(() => {
                 // `domain/grandChampionLabel` joins the same group: leaving it to the automatic
                 // chunker made it a standalone 278 B chunk imported by 17 chunks, adding 12 static
                 // edges and one boot chunk after SEAM-11-2 routed every GC display through it.
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync|grandChampionLabel)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
+                // The engine modules match both their physical path and `@engine/*` outside `src/engine/`
+                // (V4 B7), so extraction cannot hoist extra boot chunks.
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync|grandChampionLabel)\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },

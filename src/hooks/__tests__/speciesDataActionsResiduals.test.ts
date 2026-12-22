@@ -34,13 +34,13 @@ vi.mock('../../storage/offThreadWorkerClient', async (importOriginal) => {
   };
 });
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return { ...actual, downloadTempOpfsExport: vi.fn(async () => undefined) };
 });
 
 import { buildCompleteBackupZipToOpfsTmpOffThread } from '../../storage/offThreadWorkerClient';
-import { downloadTempOpfsExport } from '../../utils/webFileActions';
+import { downloadTempOpfsExport } from '@utils/webFileActions';
 import { createBudgetedPhotoCache } from '../workspaceStore/usePhotoCache';
 import {
   addSampleDataForSpeciesAction,

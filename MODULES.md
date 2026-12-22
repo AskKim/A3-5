@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 779
-- **Reusable Framework (non-content-specific):** 94 (12.1%)
-  - Engine Foundation (`src/engine/`): 54
-  - Non-Content Features (`src/features/`): 23
-  - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 685 (87.9%)
-  - Domain Engines (`src/domain/`): 182
+- **Total Non-Test Source Modules:** 786
+- **Reusable Framework (non-content-specific):** 98 (12.5%)
+  - Engine Foundation (`src/engine/`): 57
+  - Non-Content Features (`src/features/`): 25
+  - Reusable Utilities (`src/utils/`): 16
+- **Content-Specific Modules:** 688 (87.5%)
+  - Domain Engines (`src/domain/`): 183
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 73
-  - UI Screens & Modals (`src/components/`): 315
+  - UI Screens & Modals (`src/components/`): 317
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -32,9 +32,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (94)
+## 1. Reusable Framework / Non-Content-Specific Modules (98)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (54)
+### Engine Foundation (`src/engine/`, `@engine/*`) (57)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -50,6 +50,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/codecs/csvCells.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/codecs/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/codecs/textFormats.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/importMetaEnv.d.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/appConfig.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/boundedCache.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
@@ -72,6 +73,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/primitives/themeColor.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/weightUnits.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/render/htmlDocument.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/render/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/render/pdfWriter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/browserProbes.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/browserStorageAdapters.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/crossTabSync.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
@@ -93,7 +96,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/storage/trackedTransaction.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/sync/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 
-### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (23)
+### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (25)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -110,6 +113,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/document-export/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/document-export/printStagePresenters.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/featureModule.interface.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
+| `src/features/google-calendar/googleCalendarTransport.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
+| `src/features/google-calendar/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/ics-calendar/icsBuilder.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/ics-calendar/icsReader.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/ics-calendar/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
@@ -121,7 +126,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/viewport/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/viewport/zoomFocalPoint.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 
-### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (17)
+### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (16)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -130,7 +135,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/utils/comboboxNav.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/es2018Shims.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/freshShellReload.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
-| `src/utils/googleCalendarClient.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/keeperActionField.tsx` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/lazyRoute.tsx` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/perfTiming.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
@@ -145,9 +149,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (685)
+## 2. Content-Specific Modules (688)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (182)
+### Domain Engines & Compatibility Facades (`src/domain/`) (183)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -234,6 +238,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/importers/pedigreeOcrLayoutAndPreview.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pedigreeOcrParser.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/registry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/sharedImportReaders.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/universalPedigreeImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/inputSanitization.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/interruptedActionNotice.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -537,7 +542,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (315)
+### Content-Specific UI Screens & Modals (`src/components/`) (317)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -703,6 +708,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/hub/PrintableReportsButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/RestoreResultCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/TidyPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/transferPreviewSentence.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/useHubBackupActions.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/useHubImportActions.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/HumanAttentionRegisterPage.tsx` | Content-specific React screen, panel, or modal component. |
@@ -850,6 +856,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/SyncConflictHarnessPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasks/TasksPrintButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/TasksScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/TeamworkViewerPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UiItemSwitchesSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UnifiedBackupVaultPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WeightUnitSelect.tsx` | Content-specific React screen, panel, or modal component. |

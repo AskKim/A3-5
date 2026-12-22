@@ -79,11 +79,11 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 
 import { useSpeciesReset } from '../../hooks/useSpeciesReset';
 
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 
-import { useVirtualWindow } from '../../utils/useVirtualWindow';
+import { useVirtualWindow } from '@utils/useVirtualWindow';
 
 export interface BreedingPairingSubmitParams {
   sire?: Animal;

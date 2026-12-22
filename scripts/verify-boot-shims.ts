@@ -98,8 +98,9 @@ function candidates(specifier: string, fromFile: string): readonly string[] {
   const alias = ALIASES.find((entry) => specifier.startsWith(entry.prefix));
   if (!alias) return [];
   const rest = specifier.slice(alias.prefix.length);
+  const tail = rest ? `/${rest.replace(/^\/+/, '')}` : '';
   return alias.targets.flatMap((target) =>
-    EXTENSIONS.map((extension) => `${target}${rest}${extension}`)
+    EXTENSIONS.map((extension) => `${target}${tail}${extension}`)
   );
 }
 

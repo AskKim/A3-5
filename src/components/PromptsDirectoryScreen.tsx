@@ -42,7 +42,7 @@ import {
   PromptCatalogEntry,
   PromptsCatalogManifest,
 } from '../domain/promptsCatalog';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 
 import bundledPromptsGzip from 'virtual:prompts-prose';
 

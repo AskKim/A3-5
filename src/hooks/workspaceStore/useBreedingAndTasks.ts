@@ -27,7 +27,7 @@ import {
   type WorkspaceTask,
   normalizeCalendarSyncSettings,
 } from '../../domain/models';
-import { downloadTextFile, shareTextFileOrDownload } from '../../utils/webFileActions';
+import { downloadTextFile, shareTextFileOrDownload } from '@utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { saveEntityRecord, type EntityCrudPorts } from './entityCrudController';
 import type { SliceCorePorts } from './slicePorts';

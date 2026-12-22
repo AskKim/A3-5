@@ -11,7 +11,7 @@
 
 import type { ComponentProps } from 'react';
 import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
-import { lazyNamedRoute } from '../../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 import type { RouteRenderContext, RouteView } from './types';
 
 const AdminWorkflowsScreen = lazyNamedRoute<

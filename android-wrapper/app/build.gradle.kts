@@ -141,7 +141,10 @@ android {
                 // No CI keystore is configured, so sign with the local debug key rather than
                 // leave the APK unsigned. Android refuses to install an unsigned package, so
                 // the old `app-release-unsigned.apk` artifact could never be side-loaded.
+                // Mark the package as debug-signed so it cannot ship as the release identity.
                 signingConfig = signingConfigs.getByName("debug")
+                applicationIdSuffix = ".debugsigned"
+                versionNameSuffix = "-debug-signed"
             }
         }
     }

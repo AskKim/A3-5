@@ -228,7 +228,7 @@ describe('Encoding decoder, delimited parser, flexible date & weight normalizati
     // 45123 -> 2023-07-16 in Excel serial epoch (1899-12-30)
     expect(normalizeFlexibleDateIso('45123')).toBe('2023-07-16');
     expect(normalizeFlexibleDateIso('14.02.2025')).toBe('2025-02-14');
-    expect(normalizeFlexibleDateIso('05.11.2024')).toBe('2024-11-05');
+    expect(normalizeFlexibleDateIso('05.11.2024')).toBe('');
     expect(normalizeFlexibleDateIso('1895-05-01')).toBe('1895-05-01');
     expect(normalizeFlexibleDateIso('2025-02-30')).toBe('');
     expect(normalizeFlexibleDateIso('2025-13-01')).toBe('');

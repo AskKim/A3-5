@@ -4,7 +4,7 @@ import {
   isFileReaderSupported,
   readBlobAsArrayBuffer,
   readBlobAsText,
-} from '../../utils/es2018Shims';
+} from '@utils/es2018Shims';
 import {
   applyPwaUpdateNow,
   attachControllerChangeReloadGuard,

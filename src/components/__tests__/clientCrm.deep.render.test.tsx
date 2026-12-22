@@ -22,8 +22,8 @@ const mocks = vi.hoisted(() => ({
   downloadTextFile: vi.fn(async (): Promise<void> => undefined),
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return { ...actual, downloadTextFile: mocks.downloadTextFile };
 });
 

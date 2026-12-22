@@ -79,8 +79,7 @@ function setNavigatorUserAgent(userAgent: string): void {
   });
 }
 
-function setNavigatorPlatform(platform: string, maxTouchPoints = 0): void {
-  Object.defineProperty(window.navigator, 'platform', { configurable: true, get: () => platform });
+function setNavigatorMacTouchPoints(maxTouchPoints = 0): void {
   Object.defineProperty(window.navigator, 'maxTouchPoints', {
     configurable: true,
     get: () => maxTouchPoints,
@@ -397,10 +396,11 @@ describe('install state detection', () => {
     delete (window as unknown as { MSStream?: unknown }).MSStream;
   });
 
-  it('detects iPadOS reporting a Mac platform with touch points', () => {
-    setNavigatorPlatform('MacIntel', 5);
+  it('detects iPadOS reporting a Macintosh desktop user agent with touch points', () => {
+    setNavigatorUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15');
+    setNavigatorMacTouchPoints(5);
     expect(isIosBrowser()).toBe(true);
-    setNavigatorPlatform('MacIntel', 0);
+    setNavigatorMacTouchPoints(0);
     expect(isIosBrowser()).toBe(false);
   });
 

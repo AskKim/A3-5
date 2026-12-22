@@ -33,8 +33,8 @@ import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlic
 import { VaultSliceProvider } from '../../hooks/workspaceStore/vaultSlice';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextFile: vi.fn(async () => undefined),

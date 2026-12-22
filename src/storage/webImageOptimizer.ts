@@ -37,8 +37,8 @@ import { StagedImportedPhoto } from '../domain/importers/importerTypes';
 import {
   decodeBlobToCanvasSource,
   releaseCanvas,
-} from '../utils/canvasUtils';
-import { isFileReaderSupported, readBlobAsArrayBuffer } from '../utils/es2018Shims';
+} from '@utils/canvasUtils';
+import { isFileReaderSupported, readBlobAsArrayBuffer } from '@utils/es2018Shims';
 import {
   isSvgImageInput,
   MAX_IMAGE_PIXEL_DIMENSION,
@@ -53,7 +53,7 @@ import {
   probeWebpEncodeSupport,
 } from './deviceCapabilityDetector';
 
-export { releaseCanvas, type ReleasableCanvas } from '../utils/canvasUtils';
+export { releaseCanvas, type ReleasableCanvas } from '@utils/canvasUtils';
 
 /**
  * Verifies both `OffscreenCanvas` global presence and a live 2D context before worker canvas usage.
@@ -73,6 +73,11 @@ export function probeOffscreenCanvas2dSupport(): boolean {
   } finally {
     releaseCanvas(probe);
   }
+}
+
+/** The detected device tier, so the photo surfaces can apply the photo-off policy. */
+export function detectCurrentDeviceTier(): ReturnType<typeof detectCurrentDeviceCapability>['tier'] {
+  return detectCurrentDeviceCapability().tier;
 }
 
 /** True when the device is on a constrained canvas tier. */

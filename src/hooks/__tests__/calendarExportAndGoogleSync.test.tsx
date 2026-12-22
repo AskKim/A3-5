@@ -55,6 +55,7 @@ const google = vi.hoisted(() => ({
 }));
 
 vi.mock('../../app/pedigreeCalendarClient', () => ({
+  configureGoogleCalendarClient: () => {},
   startGoogleCalendarOAuthRedirect: (clientId: string, options?: unknown) =>
     google.startRedirect(clientId, options),
   resolveGoogleCalendarClientId: (value?: string) => google.resolveClientId(value),
@@ -73,8 +74,8 @@ const files = vi.hoisted(() => ({
   share: vi.fn(),
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextFile: (...args: unknown[]) => files.download(...args),

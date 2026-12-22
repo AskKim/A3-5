@@ -16,7 +16,7 @@ import {
   downloadBinaryFile,
   isInstalledIosPwa,
   resetWebFileConfiguration,
-} from '../../utils/webFileActions';
+} from '@utils/webFileActions';
 
 describe('PrintPreviewModal .HTM download & share error surfacing', () => {
   beforeEach(() => {

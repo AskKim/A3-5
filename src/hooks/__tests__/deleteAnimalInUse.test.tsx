@@ -264,7 +264,7 @@ describe('DEF-DEL-INUSE check: delete-animal-backup', () => {
 
     expect(state.animals.some((a) => a.id === 's1')).toBe(true);
     expect(deps.adapter.deleteAnimalsBatch).not.toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenCalledWith('The safety copy failed, so nothing was deleted. Export a backup first.');
+    expect(deps.notify).toHaveBeenCalledWith('The Backup Copy failed, so nothing was deleted. Export a backup first.');
   });
 });
 
@@ -418,7 +418,7 @@ describe('DEF-DEL-INUSE check: delete-counts', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
     expect(screen.getByRole('alert').textContent).toContain(
-      "Delete clears Bramble's details: its photos, care logs and wool harvests are removed; its weights, notes, cage, breeder, owner, genotype and legs are cleared. A deleted marker stays in Archived with the name, ID, tattoo, birth date, registration number, GC number, breed, colour, sex and parent links, so offspring and breeding rows still link to it. Restore to Active Herd brings the marker back without the cleared details. Open tasks stay in Tasks, marked Archived."
+      "Delete clears Bramble's details: its photos, care logs and wool harvests are removed; its weights, notes, cage, breeder, owner, genotype and legs are cleared. A deleted marker stays in Archived with the name, ID, tattoo, birth date, registration number, GC number, breed, colour, sex and parent links, so offspring and breeding rows still link to it. Restore to Active brings the marker back without the cleared details. Open tasks stay in Tasks, marked Archived."
     );
   });
 
@@ -595,7 +595,7 @@ describe('DEF-DEL-INUSE check: delete-confirm-copy', () => {
     expect(confirm).not.toMatch(/permanent/i);
     expect(confirm).toContain("clears Bramble's details");
     expect(confirm).toContain('A deleted marker stays in Archived');
-    expect(confirm).toContain('Restore to Active Herd brings the marker back without the cleared details');
+    expect(confirm).toContain('Restore to Active brings the marker back without the cleared details');
   });
 
   it('names what the marker keeps and what the delete loses', () => {

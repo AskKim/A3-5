@@ -35,7 +35,7 @@ import type { SpeciesMigrationOptions, SpeciesMigrationResult } from '../../doma
 import { diffSnapshotsToSyncOperations } from '../../domain/syncOutbox';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
-import { downloadTempOpfsExport } from '../../utils/webFileActions';
+import { downloadTempOpfsExport } from '@utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { BackupExportFormat } from './useBackupReminderActions';
 import {

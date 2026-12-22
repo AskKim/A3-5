@@ -302,14 +302,14 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         id: 'decision-install-budget-room',
         title: 'Say what room a new feature gets in the install budget',
         summary:
-          'Kim ruled on 2026-12-17 that Admin and Developer must stay reachable offline and after an update, so their six rescue chunks are now precached under measured raised ceilings (keeper 4,639 KiB / 133 entries, dev preview 4,935 KiB / 137 entries). The wider question stays: the install budget had no slack and the import summary queued as W3 needs 2,947 B for its own chunk, so say what room a new feature gets.',
+          'Kim ruled on 2026-12-17 that Admin and Developer must stay reachable offline and after an update, so their six rescue chunks are now precached under measured raised ceilings (keeper 4,639 KiB / 133 entries, dev preview 4,935 KiB / 137 entries; the keeper precache ceiling was later raised to 4,643 KiB on 2026-12-22 for V4 B6). The wider question stays: the install budget had no slack and the import summary queued as W3 needs 2,947 B for its own chunk, so say what room a new feature gets.',
         action:
           'Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.',
         doneWhen:
           'The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.',
         tier: 'hard',
         evidence: [
-          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4639' },
+          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4643' },
           { path: 'docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
         ],
       },
@@ -404,7 +404,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         id: 'decision-herd-search-copy',
         title: 'Settle the Herd search hint, field list and no-match sentence',
         summary:
-          'The search box shows “Name, ID, breed…”, its accessible name is “Search Rabbit by name, Ear Tattoo, breed, variety, or cage”, and it also matches registration number, Grand Champion number and the internal record id. A search with no match says “No rabbit records match this filter.”, and Clear Search clears the text only, so a pressed chip can keep the list empty after it.',
+          'The search box shows “Name, ID, breed…”, its accessible name is “Search Rabbit by name, Ear Tattoo, breed, variety, or cage”, and it also matches registration number, Grand Champion number and the internal record id. A search with no match says “No rabbit animals match this filter.”, and Clear Search clears the text only, so a pressed chip can keep the list empty after it.',
         action:
           'Decide the visible and accessible wording for the search, whether the extra matched fields are named, and whether the no-match sentence and clear control cover chips too.',
         doneWhen:
@@ -643,28 +643,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         ],
       },
       {
-        id: 'decision-master-prompt-plan-lifecycle-line',
-        title: 'Sign or drop the held Plan Lifecycle line for the master prompt',
-        summary:
-          'A rewritten Plan Lifecycle line for prompts/master_system_prompt.md was proposed on 2026-12-20 as MASTER-PROMPT-LINE-32-1. It edits the master system prompt, so it is held off main until you sign it. Three old failed-* branches still carry the same edit; the cleanup job cannot delete them because their patch is not on main. Nothing in the master prompt changes until you answer.',
-        action:
-          'Read the proposed line in prompts/master_system_prompt.md on the branch failed-!0-fc94ce18e (same edit as on failed-!0-0458d0f22 and failed-!0-4fb8be2a1; quote the branch names in the shell) and say yes to land it or no to drop it.',
-        doneWhen:
-          'You said yes or no; the line is landed with your sign-off, or the old failed branches may be cleaned up.',
-        tier: 'soft',
-        note: 'Moved from Bo\'s task list 2026-12-21, found while triaging the failed-branch pile.',
-        evidence: [
-          {
-            path: 'prompts/master_system_prompt.md',
-            contains: '**Plan Lifecycle (Delete on Wrap-Up):**',
-          },
-          {
-            path: 'docs/agent/team/wire/bo.md',
-            contains: 'Moved two owner calls from Bo\'s task list into the human queue',
-          },
-        ],
-      },
-      {
         id: 'decision-pedigree-branch-listing-workflow',
         title: 'Say yes or no to a read-only Pedigree branch listing workflow',
         summary:
@@ -699,58 +677,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           {
             path: 'docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
             contains: 'OFFLINE-STALE-FRESH-RELOAD-ON-1',
-          },
-        ],
-      },
-      {
-        id: 'decision-repeat-import-duplicate-skip',
-        title: 'Decide the repeat-import duplicate-skip matching rule',
-        summary:
-          'Repeat imports in the calendar import currently skip only rows repeated inside the same import. Decide how a row matches an animal or breeding already saved: same species, sire and dam (name or ID) and bred date, and whether own-CSV rows with blank tattoo or birth date may match by exact name even when the name repeats (`ICS-RT-11`, `ICS-RT-12`).',
-        action:
-          "Write the matching rule in the register item's terms so both rows can be built.",
-        doneWhen:
-          "The rule is written in the register item's terms and the two rows can be built.",
-        tier: 'soft',
-        evidence: [
-          {
-            path: 'docs/agent/state/OWNER-CALLS-2026-12-21.md',
-            contains:
-              '### 1. Repeat imports: duplicate-skip matching (`ICS-RT-11`, `ICS-RT-12`)',
-          },
-        ],
-      },
-      {
-        id: 'decision-csv-conflict-default',
-        title: 'Decide the CSV conflict default: current herd value or incoming value',
-        summary:
-          'When an imported CSV row matches an animal already in the herd, choose whether each conflicting field starts on the current herd value or the incoming file value. Weight and notes keep their own current defaults unless Kim says otherwise (`CSV-IMPORT-CLICKS-1`).',
-        action:
-          'Set the starting default for each conflicting CSV field and record it so the conflict controls can say which value they start on.',
-        doneWhen:
-          'The default is recorded and the CSV conflict controls say which value they start on.',
-        tier: 'soft',
-        evidence: [
-          {
-            path: 'docs/agent/state/OWNER-CALLS-2026-12-21.md',
-            contains: '### 2. CSV conflict default (`CSV-IMPORT-CLICKS-1`)',
-          },
-        ],
-      },
-      {
-        id: 'decision-pedigree-card-text',
-        title: 'Decide the Pedigree card layout at 390 and 1280',
-        summary:
-          "At 390 px, Pedigree cards cut 21 lines on 14 of 15 cards. Choose either wrapping long names and details in the current two-column cards (taller cards) or one full-width card per row on the phone; the 1280 desktop layout is also Kim's call (`PEDIGREE-CARD-TEXT-1`). No code changes until she picks.",
-        action:
-          'Choose wrapping or one full-width card per row at 390 px, and the 1280 desktop layout. No code changes until you pick.',
-        doneWhen:
-          'The card layout choice is recorded and the layout work can start.',
-        tier: 'soft',
-        evidence: [
-          {
-            path: 'docs/agent/state/PEDIGREE-CARD-TEXT-2026-12-21.md',
-            contains: "A taller card or a longer phone list is Kim's call.",
           },
         ],
       },
@@ -837,7 +763,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
             path: 'android-wrapper/README.md',
             contains: 'org.askkim.wrapper.oauth:/oauth2redirect',
           },
-          { path: 'src/utils/googleCalendarClient.ts', contains: 'redirect_uri' },
+          { path: 'src/features/google-calendar/googleCalendarTransport.ts', contains: 'redirect_uri' },
           {
             path: 'src/domain/__tests__/windowsShellSignInLoopback.test.ts',
             contains: 'http://127.0.0.1:45871/oauth/callback',
@@ -1211,8 +1137,6 @@ const REGISTER_SECTION_DEFS: readonly {
     itemIds: [
       'decision-sweep-campaign-calls',
       'decision-import-show-fields',
-      'decision-repeat-import-duplicate-skip',
-      'decision-csv-conflict-default',
       'decision-offline-outbox-drain-or-stop',
       'decision-offline-switch-stops-updates',
     ],
@@ -1221,7 +1145,7 @@ const REGISTER_SECTION_DEFS: readonly {
     id: 'pedigree-printing',
     title: 'Pedigree and printing',
     intro: 'Layout and depth choices for pedigree cards and blank print sheets.',
-    itemIds: ['decision-pedigree-card-text', 'decision-blank-print-six-generations'],
+    itemIds: ['decision-blank-print-six-generations'],
   },
   {
     id: 'repo-gates-housekeeping',
@@ -1232,7 +1156,6 @@ const REGISTER_SECTION_DEFS: readonly {
       'decision-soft-404-gate-direction',
       'decision-personal-branch',
       'decision-backup-branches-and-screenshot-rule',
-      'decision-master-prompt-plan-lifecycle-line',
       'decision-pedigree-branch-listing-workflow',
     ],
   },

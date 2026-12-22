@@ -25,8 +25,8 @@ import { UnifiedBackupVaultPanel } from '../UnifiedBackupVaultPanel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { HUB_MUTED_TEXT_CLASS, HUB_SAGE_ICON_CLASS, HUB_SHRINK_ICON_CLASS } from './HubHeader';
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
-import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
-import type { DeviceCapabilityTierNumber, HeavyZipExportGate } from '../../engine/primitives/deviceCapabilityProfile';
+import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import type { DeviceCapabilityTierNumber, HeavyZipExportGate } from '@engine/primitives/deviceCapabilityProfile';
 
 const HUB_CLASS_1 =
   'min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-60 inline-flex items-center justify-center gap-1.5';
@@ -192,7 +192,7 @@ export function HubBackupPanel({
           System Backup
         </h2>
         <p className={HUB_CLASS_4}>
-          Download backup files (.ZIP, .JSON, or raw .SQLITE) and manage redundant local snapshots
+          Download backup files (.ZIP, .JSON, or raw .SQLITE) and manage redundant local Backup Copies
           across this browser and connected backup folders. Only .JSON and .ZIP backups can be
           restored. For the whole workspace or a full copy, use Complete Backup (.ZIP) or
           Timestamped Full Backup (.JSON). Herd (.CSV) is the herd roster for a spreadsheet: it is
@@ -479,7 +479,7 @@ export function HubBackupPanel({
             <Download className={HUB_SHRINK_ICON_CLASS} aria-hidden="true" />
           )}
           <span>
-            {sqliteExportLock.isSubmitting ? 'Exporting .SQLITE...' : 'Download Raw .SQLITE DB'}
+            {sqliteExportLock.isSubmitting ? 'Preparing Database...' : 'Download Database'}
           </span>
         </button>
 

@@ -105,9 +105,14 @@ vi.mock('../../app/ports/storageProtection', async (importOriginal) => ({
   }),
 }));
 
-vi.mock('../../app/ports/imageOptimizer', () => ({
-  getImageOptimizerPort: () => ({ optimizeImageFile: optimizerState.optimizeImageFile }),
-}));
+vi.mock('../../app/ports/imageOptimizer', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ports/imageOptimizer')>();
+  return {
+    ...actual,
+    detectCurrentDeviceTier: () => 5,
+    getImageOptimizerPort: () => ({ optimizeImageFile: optimizerState.optimizeImageFile }),
+  };
+});
 
 vi.mock('@app/pedigreeCalendarClient', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@app/pedigreeCalendarClient')>()),
@@ -118,8 +123,8 @@ vi.mock('@app/pedigreeCalendarClient', async (importOriginal) => ({
   fetchAllGoogleCalendarData: googleState.fetchAllData,
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+vi.mock('@utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/webFileActions')>()),
   shareTextFileOrDownload: googleState.shareFile,
 }));
 
@@ -501,7 +506,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
 
     const alert = screen.getByRole('alert', { name: 'External Backup Status Alert' });
     expect(alert.textContent).toContain('Changes since your last backup');
-    expect(alert.textContent).toContain('0 local backup snapshots');
+    expect(alert.textContent).toContain('0 local Backup Copies');
 
     fireEvent.click(within(alert).getByRole('button', { name: /Open Import\/Export/ }));
     expect(onOpenImportExportHub).toHaveBeenCalledWith('backup');

@@ -71,7 +71,7 @@ describe('restoreRollingBackupAction', () => {
       'clearWiped',
     ]);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Restored rolling snapshot: 5 animals (5 active, 0 archived).'
+      'Restored Backup Copy: 5 animals (5 active, 0 archived).'
     );
   });
 
@@ -97,7 +97,7 @@ describe('restoreRollingBackupAction', () => {
 
     await restoreRollingBackupAction(deps, 'k');
 
-    expect(deps.notify).toHaveBeenCalledWith('Could not load that rolling backup snapshot. Try again.');
+    expect(deps.notify).toHaveBeenCalledWith('Could not load that Backup Copy. Try again.');
     expect(deps.replaceSnapshot).not.toHaveBeenCalled();
   });
 
@@ -119,6 +119,6 @@ describe('deleteRollingBackupAction', () => {
 
     expect(port.deleteRollingSnapshotBackup).toHaveBeenCalledWith('rolling-1');
     expect(deps.refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
-    expect(deps.notify).toHaveBeenCalledWith('Removed local IndexedDB rolling snapshot.');
+    expect(deps.notify).toHaveBeenCalledWith('Removed local Backup Copy.');
   });
 });

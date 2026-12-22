@@ -19,8 +19,8 @@ import {
   resetGoogleCalendarClientConfiguration,
   setGoogleCalendarAccessToken,
   startGoogleCalendarOAuthRedirect,
-} from '../googleCalendarClient';
-import { jsonResponse } from './jsonResponse';
+} from '../pedigreeCalendarClient';
+import { jsonResponse } from '../../utils/__tests__/jsonResponse';
 
 beforeEach(() => {
   resetGoogleCalendarClientConfiguration();

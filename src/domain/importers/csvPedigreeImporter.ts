@@ -31,13 +31,20 @@ import {
 } from '../models';
 import {
   extractVirtualEntries,
-  isAmbiguousDayMonthDate,
+  normalizeColumnKey,
   normalizeFlexibleDateIso,
   parseBooleanCell,
   parseCurrencyToCents,
   parseDelimitedTable,
-  parseFlexibleWeightToGrams,
 } from '@engine/codecs/archiveAndCsvUtils';
+import {
+  appendImportReadWarnings,
+  createImportReadCounts,
+  importDateWarning,
+  readImportAnimalName,
+  readImportBirthDate,
+  readImportWeight,
+} from './sharedImportReaders';
 import { resolveCsvColumnAssignments } from './csvColumnMapper';
 import { isCsvBirthDateInWindow } from './csvDateWindow';
 import type {
@@ -99,25 +106,9 @@ function importJsonPedigreeEntry(
     const parsed = JSON.parse(trimmed);
     const sp = ensureSpecies(undefined, trimmed, entry.baseName);
 
-      // The two sentences the native restore printed for a value it could not read. This reader
-      // used to reset the same value in silence, so one door explained the loss and this one did not.
-      let badWeights = 0;
+      // One shared reader keeps the weight and blank-name rules the same on every import door.
+      const readCounts = createImportReadCounts();
       let badDates = 0;
-      const readWeightGrams = (obj: Record<string, unknown>): number => {
-        const raw = obj.weightGrams ?? obj.weight;
-        const text = raw === undefined || raw === null ? '' : String(raw).trim();
-        if (text && !/\d/.test(text)) badWeights++;
-        return parseFlexibleWeightToGrams(
-          text || undefined,
-          typeof obj.weightUnit === 'string' ? obj.weightUnit : undefined
-        );
-      };
-      const readBirthDate = (obj: Record<string, unknown>): string => {
-        const text = String(obj.birthDateIso ?? obj.birthDate ?? obj.dob ?? '').trim();
-        const iso = normalizeFlexibleDateIso(text);
-        if (text && !iso) badDates++;
-        return iso;
-      };
 
       const ingestTreeNode = (
         node: unknown,
@@ -127,54 +118,64 @@ function importJsonPedigreeEntry(
       ): Animal | null => {
         if (depth > 8 || !node || typeof node !== 'object' || Array.isArray(node)) return null;
         const obj = node as Record<string, unknown>;
+        const f: Record<string, unknown> = {};
+        for (const key in obj) {
+          const norm = normalizeColumnKey(key);
+          if (norm) f[norm] = obj[key];
+        }
+        const t = (v: unknown) => (v == null ? '' : String(v));
         const rawName = sanitizeSingleLineText(
-          obj.name ?? obj.animalName ?? obj.registeredName ?? obj.callName ?? '',
+          t(f.name ?? f.animalname ?? f.registeredname ?? f.callname),
           140
         );
-        const rawTag = sanitizeSingleLineText(
-          obj.tattoo ?? obj.earTag ?? obj.tag ?? obj.id ?? '',
-          60
-        );
+        const rawTag = sanitizeSingleLineText(t(f.tattoo ?? f.eartag ?? f.tag ?? f.id), 60);
         if (!rawName && !rawTag) return null;
         const nodeSpecies = ensureSpecies(
-          typeof obj.species === 'string' ? obj.species : undefined,
+          typeof f.species === 'string' ? f.species : undefined,
           rawName,
           entry.baseName
         ).name;
+        const birthRaw = t(f.birthdateiso ?? f.birthdate ?? f.dob).trim();
+        const birthDateIso = normalizeFlexibleDateIso(birthRaw);
+        if (birthRaw && !birthDateIso) badDates++;
         const animal = resolveOrInsertAnimal(
           nodeSpecies,
           {
-            name: rawName || rawTag,
+            name: readImportAnimalName(rawName, rawTag, readCounts),
             tattoo: rawTag,
-            variety: sanitizeSingleLineText(obj.variety ?? obj.color ?? '', 100),
-            breed: sanitizeSingleLineText(obj.breed ?? '', 100),
-            weightGrams: readWeightGrams(obj),
-            birthDateIso: readBirthDate(obj),
+            variety: sanitizeSingleLineText(t(f.variety ?? f.color), 100),
+            breed: sanitizeSingleLineText(t(f.breed), 100),
+            weightGrams: readImportWeight(
+              f.weightgrams ?? f.weight,
+              typeof f.weightunit === 'string' ? f.weightunit : undefined,
+              readCounts
+            ),
+            birthDateIso,
             registrationNumber: sanitizeSingleLineText(
-              obj.registrationNumber ?? obj.regNumber ?? obj.reg ?? '',
+              t(f.registrationnumber ?? f.regnumber ?? f.reg),
               60
             ),
-            grandChampionNumber: sanitizeSingleLineText(obj.grandChampionNumber ?? obj.gc ?? '', 60),
-            legsCount: Math.max(0, Number(obj.legsCount ?? obj.legs) || 0),
-            genotypeRaw: sanitizeSingleLineText(obj.genotypeRaw ?? obj.genotype ?? '', 120),
-            sex: normalizeSexLoose(
-              typeof obj.sex === 'string' ? obj.sex : typeof obj.gender === 'string' ? obj.gender : '',
-              fallbackSex
-            ),
-            notes: sanitizePlainText(obj.notes ?? '', 10_000),
+            grandChampionNumber: sanitizeSingleLineText(t(f.grandchampionnumber ?? f.gc), 60),
+            legsCount: Math.max(0, Number(f.legscount ?? f.legs) || 0),
+            genotypeRaw: sanitizeSingleLineText(t(f.genotyperaw ?? f.genotype), 120),
+            sex: normalizeSexLoose(t(f.sex ?? f.gender), fallbackSex),
+            notes: sanitizePlainText(t(f.notes), 10_000),
             showName: '',
             showAward: '',
             isUnknown: false,
           },
-          seed
+          seed,
+          '',
+          false,
+          true
         );
 
-        if (obj.sire && typeof obj.sire === 'object') {
-          const sireNode = ingestTreeNode(obj.sire, 'Male', depth + 1, `${seed}-s`);
+        if (f.sire && typeof f.sire === 'object') {
+          const sireNode = ingestTreeNode(f.sire, 'Male', depth + 1, `${seed}-s`);
           if (sireNode) linkParentSafe(animal, 'sire', sireNode);
         }
-        if (obj.dam && typeof obj.dam === 'object') {
-          const damNode = ingestTreeNode(obj.dam, 'Female', depth + 1, `${seed}-d`);
+        if (f.dam && typeof f.dam === 'object') {
+          const damNode = ingestTreeNode(f.dam, 'Female', depth + 1, `${seed}-d`);
           if (damNode) linkParentSafe(animal, 'dam', damNode);
         }
         return animal;
@@ -203,12 +204,10 @@ function importJsonPedigreeEntry(
       });
       if (jsonCount === 0) {
         warnings.push(
-          `JSON file "${entry.baseName}" contained no recognizable animal or pedigree objects.`
+          `JSON file "${entry.baseName}" contained no recognizable animal or pedigree objects. Use keys like name and earTag.`
         );
       }
-      if (badWeights > 0) {
-        warnings.push(`${badWeights} weight(s) were not numbers and were set to 0. Type them again later.`);
-      }
+      appendImportReadWarnings(warnings, readCounts);
       if (badDates > 0) {
         warnings.push(
           `${badDates} birth date(s) could not be read and were left blank. Fill them in later.`
@@ -339,12 +338,12 @@ function importCsvPedigreeEntryPass1(
     // A birth date the reader cannot take as written used to land as no date with nothing said, and
     // a cut one used to be completed into the first of the month. Both are counted here, and the two
     // counts become one sentence per file naming the file.
-    let blankedDates = 0;
-    let guessedDates = 0;
     // A date window set on the CSV reader leaves out rows outside the window, and rows with no
     // readable birth date, before they can become animals or parent links. The count is reported
     // in the review and the receipt.
     const dateWindow = options.csvDateWindow ?? null;
+    // One shared reader keeps the weight and blank-name rules the same on every import door.
+    const readCounts = createImportReadCounts();
     // A non-empty Sex cell the reader cannot match is kept as Unknown (like a bad weight or date),
     // but the keeper is told in one sentence per file so it is never a silent guess.
     let unreadableSexValues = 0;
@@ -353,6 +352,7 @@ function importCsvPedigreeEntryPass1(
     /** Rows that named nobody and were left behind, so the counts are not short by stealth. A
      *  comma-only line never reaches the row loop, so the reader's own blank-row count seeds it. */
     let rowsNamedNobody = blankRowCount;
+    const duplicatesBefore = state.duplicateRowCount;
 
     rows.forEach((row, rIdx) => {
       const spRaw = pickField(row, 'species');
@@ -372,6 +372,12 @@ function importCsvPedigreeEntryPass1(
         return;
       }
       animalsRead++;
+      const animalName = readImportAnimalName(
+        name,
+        tattoo,
+        readCounts,
+        resolution.headersByField.has('name')
+      );
 
       const breed = pickField(row, 'breed');
       const variety = pickField(row, 'variety');
@@ -380,8 +386,7 @@ function importCsvPedigreeEntryPass1(
       if (sexCell && sex === 'Unknown' && sexCell.toLowerCase() !== 'unknown') {
         unreadableSexValues++;
       }
-      if (dobCell && !birthDateIso) blankedDates++;
-      else if (isAmbiguousDayMonthDate(dobCell)) guessedDates++;
+      readImportBirthDate(dobCell, readCounts);
       // A unit column wins when one is mapped; otherwise the weight header's own unit decides, so a
       // `Weight (kg)` column is converted instead of being read as pounds.
       const wtUnit = pickField(row, 'weightUnit') || resolution.weightUnitHint;
@@ -389,9 +394,11 @@ function importCsvPedigreeEntryPass1(
       // `Weight_Grams` the record stores; reading the rounded display text back would move the
       // weight by a gram or two on every round trip, so the exact column wins when it is there.
       const gramsCell = pickField(row, 'weightGrams');
-      const weightGrams = gramsCell
-        ? parseFlexibleWeightToGrams(gramsCell, 'g')
-        : parseFlexibleWeightToGrams(pickField(row, 'weight'), wtUnit);
+      const weightGrams = readImportWeight(
+        gramsCell || pickField(row, 'weight'),
+        gramsCell ? 'g' : wtUnit,
+        readCounts
+      );
       const regNum = pickField(row, 'registrationNumber');
       const gcNum = pickField(row, 'grandChampionNumber');
       const legs = Math.max(0, Number(pickField(row, 'legsCount')) || 0);
@@ -426,7 +433,7 @@ function importCsvPedigreeEntryPass1(
       const subject = resolveOrInsertAnimal(
         sp.name,
         {
-          name: name || tattoo,
+          name: animalName,
           tattoo,
           variety,
           breed,
@@ -464,6 +471,7 @@ function importCsvPedigreeEntryPass1(
         },
         `${entry.entryPath}-r${rIdx}`,
         '',
+        true,
         true
       );
 
@@ -478,6 +486,7 @@ function importCsvPedigreeEntryPass1(
       });
     });
 
+    animalsRead -= state.duplicateRowCount - duplicatesBefore;
     diagnostics.push({
       archiveName: entry.archiveName,
       entryPath: entry.entryPath,
@@ -501,14 +510,8 @@ function importCsvPedigreeEntryPass1(
       );
     }
 
-    if (blankedDates > 0 || guessedDates > 0) {
-      const was = (n: number) => (n === 1 ? 'was' : 'were');
-      const blanked = `${blankedDates} birth date${blankedDates === 1 ? '' : 's'} could not be read and ${was(blankedDates)} left blank`;
-      const order = `${blankedDates > 0 ? `${guessedDates} more` : `${guessedDates} birth date${guessedDates === 1 ? '' : 's'}`} could be day or month first and ${was(guessedDates)} read month first`;
-      const both = blankedDates > 0 && guessedDates > 0;
-      warnings.push(
-        `In "${entry.baseName}", ${both ? `${blanked}, and ${order}` : blankedDates > 0 ? blanked : order}.`
-      );
+    if (readCounts.blankedDates || readCounts.guessedDates) {
+      warnings.push(importDateWarning(entry.baseName, readCounts.blankedDates, readCounts.guessedDates));
     }
 
     if (unreadableSexValues > 0) {
@@ -517,6 +520,8 @@ function importCsvPedigreeEntryPass1(
         `In "${entry.baseName}", ${unreadableSexValues} sex value${unreadableSexValues === 1 ? '' : 's'} could not be read and ${was} saved as Unknown. Set sex in Edit.`
       );
     }
+
+    appendImportReadWarnings(warnings, readCounts);
   } catch {
     // Reported via warnings array for malformed table import entry. The sentence is ours, so no
     // parser message, stack or code reaches a keeper.

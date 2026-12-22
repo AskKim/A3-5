@@ -40,9 +40,9 @@ import {
 } from '../domain/models';
 import { describeMilestoneOffset } from '../domain/taskMaster';
 import { listEarNumberClashGroups } from '../domain/animalConflicts';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogScrollBody, DialogShell } from './DialogShell';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 
 /**
  * The spoken name for a milestone's delete button.
@@ -1301,7 +1301,7 @@ export function SpeciesEditorModal({
                 Recommend Backing Up Before Removing {initialProfile.name}
               </div>
               <p className="text-[var(--workspace-muted)]">
-                Save a timestamped backup first so prior snapshots are never overwritten if you ever
+                Save a timestamped backup first so prior Backup Copies are never overwritten if you ever
                 want {initialProfile.name} records or settings back.
               </p>
               <div className="flex flex-wrap items-center gap-2">

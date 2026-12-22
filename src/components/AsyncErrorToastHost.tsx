@@ -100,7 +100,7 @@ export function AsyncErrorToastHost({
                     setResumingJobId(null);
                   });
                 }}
-                className="min-h-11 sm:min-h-8.5 px-3.5 py-1.5 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+                className="min-h-11 sm:min-h-[34px] px-3.5 py-1.5 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${resumingJobId === job.taskId ? 'animate-spin' : ''}`}

@@ -61,7 +61,7 @@ export function DiagnosticsAndSupportPanel(props: DiagnosticsAndSupportPanelProp
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-display text-lg font-semibold text-[var(--workspace-ink)]">
                 {showLogsSections
-                  ? 'Diagnostic & Crash Logs · Support Bundle'
+                  ? 'Crash Logs and Bug Reports'
                   : 'Database Health, Photo Pruner & Cache Recovery'}
               </h2>
               <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
@@ -72,7 +72,7 @@ export function DiagnosticsAndSupportPanel(props: DiagnosticsAndSupportPanelProp
             </div>
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
               {showLogsSections
-                ? `Captures runtime crashes, unhandled promises, and memory pressure for ${config.retentionDays} days.`
+                ? `Keeps app crashes, failed actions and low-memory notes for ${config.retentionDays} days.`
                 : 'Audit photo byte usage, scan structural integrity, reset connections, or purge stale browser caches safely.'}
             </p>
           </div>
@@ -90,12 +90,12 @@ export function DiagnosticsAndSupportPanel(props: DiagnosticsAndSupportPanelProp
           <div>
             <h2 className="font-display text-lg font-semibold text-[var(--workspace-ink)]">
               {showLogsSections
-                ? 'Diagnostic & Crash Logs · Support Bundle'
+                ? 'Crash Logs and Bug Reports'
                 : 'Database Health, Photo Pruner & Cache Recovery'}
             </h2>
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
               {showLogsSections
-                ? `Captures runtime crashes, unhandled promises, and memory pressure for ${config.retentionDays} days.`
+                ? `Keeps app crashes, failed actions and low-memory notes for ${config.retentionDays} days.`
                 : 'Audit photo byte usage, scan structural integrity, reset connections, or purge stale browser caches safely.'}
             </p>
           </div>

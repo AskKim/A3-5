@@ -28,6 +28,7 @@
  * table, so the check follows the repo's own conventions rather than demanding a README per folder.
  */
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { findPushTagInstructions } from '../src/domain/releaseCopyAudit';
 
@@ -237,6 +238,38 @@ sections.push({
   title: `rendered copy telling a reader to push a tag (${renderedFiles.length} files)`,
   findings: [...new Set(pushTag)].sort(),
 });
+
+/**
+ * Buffy copy drift (warn-only): the three team pages under src/app/adminDocs/team/ are copied
+ * from AskKim/buffy. They are fetched from buffy's main branch and compared by sha256. A mismatch
+ * is reported but never fails the run, because buffy moves most days and a hard stop would block
+ * every landing. Buffy source: https://raw.githubusercontent.com/AskKim/buffy/main/<path>; chosen
+ * because audit-docs.ts has no existing git/network helper, and fetch + raw URL needs no dependency.
+ */
+const BUFFY_COPIES = [
+  { copy: 'src/app/adminDocs/team/STATE_OF_PLAY.md', buffy: 'agent/team/STATE_OF_PLAY.md' },
+  { copy: 'src/app/adminDocs/team/OWNERSHIP.md', buffy: 'agent/team/OWNERSHIP.md' },
+  { copy: 'src/app/adminDocs/team/LANDED.md', buffy: 'agent/team/LANDED.md' },
+];
+const buffyDrift = [];
+try {
+  for (const item of BUFFY_COPIES) {
+    const response = await fetch('https://raw.githubusercontent.com/AskKim/buffy/main/' + item.buffy, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const buffyText = await response.text();
+    const copyHash = createHash('sha256').update(fs.readFileSync(path.join(ROOT, item.copy))).digest('hex');
+    const buffyHash = createHash('sha256').update(buffyText).digest('hex');
+    if (copyHash !== buffyHash) {
+      buffyDrift.push(item.copy + ' ' + copyHash.slice(0, 8) + ' vs ' + buffyHash.slice(0, 8) + ' copy differs from buffy, re-copy before release');
+    }
+  }
+} catch {
+  console.log('[audit:docs] WARN — buffy copy compare skipped (network unreachable)');
+}
+if (buffyDrift.length > 0) {
+  console.log('[audit:docs] ' + buffyDrift.length + ' — buffy copy drift (warn-only):');
+  for (const line of buffyDrift) console.log('  - ' + line);
+}
 
 /** 6. Documentation pages carrying both halves, with Part 1 first. */
 const PART1_DOC = /^#{2,3} PART 1 — FOR HUMANS\b/m;

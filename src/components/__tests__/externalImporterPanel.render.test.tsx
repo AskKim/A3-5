@@ -33,8 +33,8 @@ const downloadTextFileMock = vi.fn(
   async (_fileName: string, _content: string, _mimeType?: string) => undefined
 );
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextFile: (...args: Parameters<typeof actual.downloadTextFile>) =>
@@ -270,6 +270,7 @@ describe('ExternalImporterPanel', () => {
     await waitForParseSettled(callsBefore, preview);
     fireEvent.click(screen.getByRole('button', { name: /Merge 2 Animals/i }));
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+    await waitFor(() => screen.getByRole('status', { name: /Import receipt/i }));
 
     const receipt = screen.getByRole('status', { name: /Import receipt/i });
     const text = receipt.textContent?.replace(/\s+/g, ' ') ?? '';
@@ -317,6 +318,7 @@ describe('ExternalImporterPanel', () => {
     await waitForParseSettled(callsBefore, preview);
     fireEvent.click(screen.getByRole('button', { name: /Merge 5 Animals/i }));
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+    await waitFor(() => screen.getByRole('status', { name: /Import receipt/i }));
 
     const receipt = screen.getByRole('status', { name: /Import receipt/i });
     const text = receipt.textContent?.replace(/\s+/g, ' ') ?? '';
@@ -325,6 +327,52 @@ describe('ExternalImporterPanel', () => {
     expect(text).toContain(
       'Not imported: 1 row — not in the 6-row file total above (named in the preview warning).'
     );
+  });
+
+  it('K3: shows a same-name likely match on Skip and imports only the row the keeper picks', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const incoming = {
+      ...snapshot.animals[0],
+      id: 'new-b478',
+      name: 'B478',
+      tattoo: '',
+      birthDateIso: '',
+    };
+    const preview: PlatformImportPreview = {
+      ...buildPreview([incoming]),
+      likelyMatches: [
+        {
+          animalId: 'new-b478',
+          reason: 'B478 matches B478. Same name · 2 share this name.',
+        },
+      ],
+    };
+    parseExternalImportMock.mockResolvedValue(preview);
+    const { container, onCommitImport } = renderPanel({ snapshot });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [new File(['B478'], 'herd.csv', { type: 'text/csv' })] },
+    });
+    await waitForParseSettled(callsBefore, preview);
+    const text = document.body.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(text).toContain('Likely matches already in your herd (1 row)');
+    expect(text).toContain('Same name · 2 share this name');
+    expect(screen.getByRole('button', { name: /Merge 0 Animals/i }).hasAttribute('disabled')).toBe(true);
+
+    const importRadio = screen.getByRole('radio', { name: 'Import as a new animal' });
+    expect((screen.getByRole('radio', { name: 'Skip' }) as HTMLInputElement).checked).toBe(true);
+    for (const name of ['Skip', 'Import as a new animal']) {
+      const label = screen.getByRole('radio', { name }).closest('label');
+      expect(label?.className).toContain('min-h-[44px]');
+      expect(label?.className).toContain('px-2');
+    }
+    fireEvent.click(importRadio);
+    const merge = screen.getByRole('button', { name: /Merge 1 Animals/i });
+    expect(merge.hasAttribute('disabled')).toBe(false);
+    fireEvent.click(merge);
+    await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+    const committed = onCommitImport.mock.calls[0]?.[0] as PlatformImportPreview;
+    expect(committed.animals.map((a) => a.id)).toEqual(['new-b478']);
   });
 
   it('names an app .SQLITE backup at the CSV reader and points to the Replace Workspace door', async () => {

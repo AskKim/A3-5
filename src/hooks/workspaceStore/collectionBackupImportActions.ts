@@ -92,7 +92,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
           const installed = await installImportedSnapshot(backupImportPorts, {
             mode,
             incoming,
-            safetyNote: 'Pre-JSON-replace safety snapshot',
+            safetyNote: 'Backup Copy before JSON replace',
             restore: { format: 'json' },
             warnings: parsed.readWarnings,
           });
@@ -172,7 +172,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
           const installed = await installImportedSnapshot(backupImportPorts, {
             mode,
             incoming: parsed.snapshot,
-            safetyNote: 'Pre-archive-replace safety snapshot',
+            safetyNote: 'Backup Copy before archive replace',
             restore: { fileName, format: parsed.sourceFormat },
             warnings: parsed.readWarnings,
           });

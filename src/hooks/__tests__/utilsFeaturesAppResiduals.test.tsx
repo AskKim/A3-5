@@ -25,20 +25,36 @@ import { reconcileReloadSelections } from '../../hooks/workspaceStore/useSnapsho
 import type { WorkspaceRoute } from '../../hooks/workspaceStore/workspaceRoutes';
 
 const calendarMock = vi.hoisted(() => ({
+  storeMode: false,
   callback: { handled: false } as { handled: boolean; user?: { email?: string; displayName?: string } },
 }));
 
-vi.mock('../../app/pedigreeCalendarClient', () => ({
-  getGoogleCalendarAccessToken: () => 'test-token',
-  listWritableGoogleCalendars: async () => [{ id: 'cal-1', summary: 'Farm' }],
-  consumeGoogleCalendarOAuthCallback: async () => calendarMock.callback,
-}));
+vi.mock('../../app/pedigreeCalendarClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/pedigreeCalendarClient')>();
+  return {
+    ...actual,
+    getGoogleCalendarAccessToken: () =>
+      calendarMock.storeMode ? 'test-token' : actual.getGoogleCalendarAccessToken(),
+    listWritableGoogleCalendars: async (...args: Parameters<typeof actual.listWritableGoogleCalendars>) =>
+      calendarMock.storeMode
+        ? ([{ id: 'cal-1', summary: 'Farm' }] as unknown as Awaited<
+            ReturnType<typeof actual.listWritableGoogleCalendars>
+          >)
+        : actual.listWritableGoogleCalendars(...args),
+    consumeGoogleCalendarOAuthCallback: async (
+      ...args: Parameters<typeof actual.consumeGoogleCalendarOAuthCallback>
+    ) =>
+      calendarMock.storeMode
+        ? calendarMock.callback
+        : actual.consumeGoogleCalendarOAuthCallback(...args),
+  };
+});
 import {
   ensureEs2018Globals,
   isFileReaderSupported,
   readBlobAsArrayBuffer,
   readBlobAsText,
-} from '../../utils/es2018Shims';
+} from '@utils/es2018Shims';
 import {
   configureGoogleCalendarClient,
   consumeGoogleCalendarOAuthCallback,
@@ -58,7 +74,7 @@ import {
   signInGoogleCalendar,
   signOutGoogleCalendar,
   startGoogleCalendarOAuthRedirect,
-} from '../../utils/googleCalendarClient';
+} from '@app/pedigreeCalendarClient';
 import { normalizeColumnKey } from '@engine/codecs/archiveAndCsvUtils';
 import {
   decodeCsvInput,
@@ -92,7 +108,7 @@ import {
   shareBinaryFileOrDownload,
   shareTextFileOrDownload,
   shouldBypassOpfsForIosGesture,
-} from '../../utils/webFileActions';
+} from '@utils/webFileActions';
 import { renderHook } from '@testing-library/react';
 import {
   getRecordedClockSkewMs,
@@ -108,7 +124,7 @@ import {
   useLastRouteMemory,
 } from '../../hooks/useLastRouteMemory';
 import { routeDocumentTitle, useRouteChrome } from '../../hooks/useRouteChrome';
-import { keyboardInsetFor, useKeyboardInset } from '../../utils/useKeyboardInset';
+import { keyboardInsetFor, useKeyboardInset } from '@utils/useKeyboardInset';
 import {
   clearSandboxModuleOverrides,
   getEffectiveModuleStatus,
@@ -1860,7 +1876,12 @@ describe('reload selection residual arms', () => {
 });
 
 describe('store residual arms', () => {
+  beforeEach(() => {
+    calendarMock.storeMode = true;
+  });
+
   afterEach(() => {
+    calendarMock.storeMode = false;
     cleanup();
     vi.useRealTimers();
   });

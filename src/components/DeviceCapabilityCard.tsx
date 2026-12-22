@@ -38,6 +38,12 @@ import {
 import { WorkspaceSettings } from '../domain/models';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { describeDatabaseLaneForDevice } from '../app/ports/databaseLane';
+const PHOTO_OFF_DEVICE_SENTENCE =
+  'Photos are off on this device because it has very little memory, and photos can make the app slow or close.';
+const PHOTO_MEASURED_LADDER_NOTE =
+  'Record limits come from a measured ladder; see the table below.';
+const PHOTO_LADDER_WAITING_TEXT =
+  'Waiting for the owner row device-real-device-smoke';
 
 interface InstallCardAction {
   label: string;
@@ -184,6 +190,7 @@ export function DeviceCapabilityCard({
   const workload = evaluateWorkloadForTier(totalWorkspaceRecords, assessment);
   const lowMemPatch = buildLowMemorySettingsPatch(settings, assessment);
   const tierPolicy = getTierStoragePolicy(tier);
+  const photoOffNotice = tier === 1 ? PHOTO_OFF_DEVICE_SENTENCE : null;
 
   const cardSurfaceClass =
     definition.severity === 'danger'
@@ -350,6 +357,12 @@ export function DeviceCapabilityCard({
       {/* Main Caution / Capability Message */}
       <p className="text-xs leading-relaxed text-[var(--workspace-ink)]">{definition.cautionNotice}</p>
 
+      {photoOffNotice && (
+        <p className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)]/85 px-3 py-2 text-xs font-medium leading-relaxed text-[var(--workspace-ink)]">
+          {photoOffNotice}
+        </p>
+      )}
+
       {/* Practical Browser & Pedigree Capacity Summary */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
         <div className="p-3 rounded-xl bg-[var(--workspace-surface)]/85 border border-[var(--workspace-border)] space-y-1">
@@ -359,6 +372,11 @@ export function DeviceCapabilityCard({
           <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
             {definition.workloadProfile}
           </p>
+          {!definition.workloadProfile.includes('Measured limits:') && (
+            <p className="text-[10px] text-[var(--workspace-muted)] leading-snug">
+              {PHOTO_MEASURED_LADDER_NOTE}
+            </p>
+          )}
           <p className="text-[10px] text-[var(--workspace-muted)] leading-snug">
             {`Backups kept for you: ${tierPolicy.monthlyCap} monthly copies, ${tierPolicy.manualCap} copies you save yourself and ${tierPolicy.rollingIdbCap} recent automatic ${tierPolicy.rollingIdbCap === 1 ? 'copy' : 'copies'} in this browser${tierPolicy.dehydrateMirrorPhotos ? ' (photos kept small)' : ''}.`}
           </p>
@@ -382,6 +400,38 @@ export function DeviceCapabilityCard({
           <p className="text-[10px] font-mono text-[var(--workspace-muted)]">
             {measuredLine}
           </p>
+        </div>
+      </div>
+
+      <div className="p-3 rounded-xl bg-[var(--workspace-surface)]/90 border border-[var(--workspace-border)] space-y-2 text-[11px]">
+        <div className="font-semibold text-[var(--workspace-ink)]">Measured ladder</div>
+        <p className="text-[10px] text-[var(--workspace-muted)] leading-snug">
+          The numbers stay blank until one photo-heavy workspace is run on the oldest device and
+          more animals are added until the app cracks.
+        </p>
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Measured ladder table">
+          <table aria-label="Measured ladder" className="w-full text-left border-collapse text-[10px]">
+            <thead>
+              <tr className="text-[var(--workspace-muted)]">
+                <th scope="col" className="py-1 pr-2 font-semibold">Device tier</th>
+                <th scope="col" className="py-1 pr-2 font-semibold">Animals</th>
+                <th scope="col" className="py-1 pr-2 font-semibold">Photos</th>
+                <th scope="col" className="py-1 font-semibold">Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DEVICE_CAPABILITY_TIER_LIST.map((item) => (
+                <tr key={item.tier} className="border-t border-[var(--workspace-border)] align-top">
+                  <th scope="row" className="py-1 pr-2 font-medium text-[var(--workspace-ink)]">
+                    {item.shortLabel}
+                  </th>
+                  <td className="py-1 pr-2 text-[var(--workspace-muted)]">—</td>
+                  <td className="py-1 pr-2 text-[var(--workspace-muted)]">—</td>
+                  <td className="py-1 text-[var(--workspace-muted)]">{PHOTO_LADDER_WAITING_TEXT}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -591,7 +641,9 @@ export function DeviceCapabilityCard({
           {assessment.shouldApplyLowMemoryHandling && !lowMemPatch && (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/60 text-[11px] font-semibold text-[var(--workspace-ink)]">
               <CheckCircle2 className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              Low-memory protection active (Compact photos · 3-Gen default)
+              {photoOffNotice
+                ? 'Low-memory protection active (Photos off · 3-Gen default)'
+                : 'Low-memory protection active (Compact photos · 3-Gen default)'}
             </span>
           )}
 

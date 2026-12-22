@@ -14,7 +14,7 @@
 
 import { type ComponentProps } from 'react';
 
-import { lazyNamedRoute } from '../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 import { StorageWarningBanner } from './StorageWarningBanner';
 
 export const CalendarSyncConfirmModal = lazyNamedRoute<
@@ -49,7 +49,7 @@ import type {
   WorkspaceStore,
   WorkspaceStoreShellOverlayFacade,
 } from '../hooks/workspaceStore/storeFacades';
-import { RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
+import { RouteErrorBoundary, RouteLoadingFallback } from '@utils/lazyRoute';
 
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ArrowRight, X } from 'lucide-react';
@@ -271,7 +271,7 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
                 type="button"
                 onClick={() => setShowHerdSpeciesPicker(false)}
                 aria-label="Close species picker"
-                className="min-h-9.5 min-w-9.5 rounded-lg hover:bg-(--workspace-subtle) flex items-center justify-center"
+                className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-(--workspace-subtle) flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
               </button>

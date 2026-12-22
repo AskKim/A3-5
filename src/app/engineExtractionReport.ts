@@ -150,6 +150,11 @@ export const EXTRACTION_SURFACES: readonly ExtractionSurface[] = Object.freeze([
     provenBy: 'npm run verify:extraction',
   },
   {
+    path: '@features/google-calendar',
+    owns: 'Stateless Google Calendar PKCE and Calendar v3 REST transport; the app supplies client ID, session and keeper mapping.',
+    provenBy: 'npm run verify:extraction',
+  },
+  {
     path: '@features/ics-calendar',
     owns: 'The iCalendar builder and parser, fed by the app.',
     provenBy: 'npm run verify:extraction',

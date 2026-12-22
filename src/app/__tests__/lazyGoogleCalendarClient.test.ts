@@ -11,7 +11,7 @@ describe('googleCalendarClient Firebase-free offline behavior', () => {
   });
 
   it('starts disconnected with no user or access token and cleanly detaches auth listener', async () => {
-    const client = await import('../googleCalendarClient');
+    const client = await import('../pedigreeCalendarClient');
     const onSuccess = vi.fn();
     const onFailure = vi.fn();
 
@@ -28,7 +28,7 @@ describe('googleCalendarClient Firebase-free offline behavior', () => {
   });
 
   it('rejects direct signInGoogleCalendar cleanly and directs users to offline .ICS export', async () => {
-    const client = await import('../googleCalendarClient');
+    const client = await import('../pedigreeCalendarClient');
 
     await expect(client.signInGoogleCalendar()).rejects.toThrow(/Firebase removed/i);
     expect(client.getGoogleCalendarAccessToken()).toBeNull();
@@ -36,7 +36,7 @@ describe('googleCalendarClient Firebase-free offline behavior', () => {
   });
 
   it('resets configured diagnostic hooks cleanly via resetGoogleCalendarClientConfiguration', async () => {
-    const client = await import('../googleCalendarClient');
+    const client = await import('../pedigreeCalendarClient');
     const onDiag = vi.fn();
     client.configureGoogleCalendarClient({ onDiagnosticEvent: onDiag });
 

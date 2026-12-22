@@ -16,7 +16,7 @@ import {
   listGoogleCalendars,
   listWritableGoogleCalendars,
   resetGoogleCalendarClientConfiguration,
-} from '../googleCalendarClient';
+} from '../pedigreeCalendarClient';
 
 const PENDING_KEY = 'app.calendarPkcePending.v1';
 const ORIGIN = 'https://app.example.test';

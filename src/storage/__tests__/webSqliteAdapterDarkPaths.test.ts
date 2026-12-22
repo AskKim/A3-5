@@ -22,7 +22,7 @@ vi.mock('sql.js', () => ({
   default: () => Promise.reject(new Error('sql.js refused to initialise in this session')),
 }));
 
-import type { IStorageAdapter } from '../../engine/storage/storageAdapter.interface';
+import type { IStorageAdapter } from '@engine/storage/storageAdapter.interface';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from '../../domain/__tests__/testFixtures';
 import { WebSqliteAdapter } from '../webSqliteAdapter';
 import {

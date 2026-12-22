@@ -13,7 +13,7 @@
 import type React from 'react';
 import { AlertTriangle, Search, ShieldAlert, Tag } from 'lucide-react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
-import { useVirtualWindow } from '../../utils/useVirtualWindow';
+import { useVirtualWindow } from '@utils/useVirtualWindow';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, WorkspaceSnapshot } from '../../domain/models';
 import {
@@ -105,8 +105,8 @@ export function HerdListCard({
             : animals.length === 0
             ? `No ${speciesName} in your herd yet. Add the first one to start.`
             : query.trim()
-            ? `No ${speciesName} records match this filter.`
-            : `No ${speciesName} records match this filter. Change the Herd status, sex, age or breed filter above, or press Reset Herd Filters to see all ${speciesName}s.`}
+            ? `No ${speciesName} animals match this filter.`
+            : `No ${speciesName} animals match this filter. Change the Herd status, sex, age or breed filter above, or press Reset Herd Filters to see all ${speciesName}s.`}
         </p>
         {animals.length > 0 && query.trim() && (
           <button
@@ -408,7 +408,7 @@ export function HerdListCard({
 
         <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex items-center justify-between gap-3 text-xs">
           <span className="text-[var(--workspace-muted)] font-mono tabular-nums">
-            {filteredAnimals.length} {filteredAnimals.length === 1 ? 'record' : 'records'}
+            {filteredAnimals.length} {filteredAnimals.length === 1 ? 'animal' : 'animals'}
             {filteredAnimals.length > herdVirtual.windowRange.endIndex + 1 ? ' · scroll for more' : ''}
           </span>
           {herdVirtual.windowRange.startIndex > 0 && (

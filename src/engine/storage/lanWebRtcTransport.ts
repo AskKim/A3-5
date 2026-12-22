@@ -63,6 +63,11 @@ interface ChunkFrame {
   data: string;
 }
 
+/** Incomplete transfers kept at once; the oldest is evicted when a new one arrives. */
+const MAX_INCOMPLETE_CHUNK_TRANSFERS = 16;
+/** Incomplete transfers older than this are dropped before a new frame is accepted. */
+const INCOMPLETE_CHUNK_TTL_MS = 60_000;
+
 export function supportsLanWebRtcP2p(): boolean {
   return typeof RTCPeerConnection !== 'undefined';
 }
@@ -122,7 +127,10 @@ export function createGenericLanWebRtcSession<TMessage = unknown>(
   let pc: RTCPeerConnection | null = null;
   let dc: RTCDataChannel | null = null;
   let closed = false;
-  const incomingChunkMap = new Map<string, { parts: string[]; received: number; total: number }>();
+  const incomingChunkMap = new Map<
+    string,
+    { parts: string[]; received: number; total: number; updatedAt: number }
+  >();
 
   const setState = (next: GenericLanP2pSessionState, detail?: string) => {
     if (closed && next !== 'closed') return;
@@ -162,20 +170,35 @@ export function createGenericLanWebRtcSession<TMessage = unknown>(
             typeof frame.index === 'number' &&
             typeof frame.total === 'number' &&
             typeof frame.data === 'string' &&
+            Number.isInteger(frame.index) &&
+            Number.isInteger(frame.total) &&
             frame.total > 0 &&
             frame.total <= 2048 &&
             frame.index >= 0 &&
             frame.index < frame.total
           ) {
+            const now = Date.now();
+            for (const [id, existing] of incomingChunkMap) {
+              if (now - existing.updatedAt >= INCOMPLETE_CHUNK_TTL_MS) {
+                incomingChunkMap.delete(id);
+              }
+            }
             let bucket = incomingChunkMap.get(frame.transferId);
             if (!bucket) {
+              while (incomingChunkMap.size >= MAX_INCOMPLETE_CHUNK_TRANSFERS) {
+                const oldest = incomingChunkMap.keys().next().value;
+                if (oldest === undefined) break;
+                incomingChunkMap.delete(oldest);
+              }
               bucket = {
                 parts: new Array<string>(frame.total),
                 received: 0,
                 total: frame.total,
+                updatedAt: now,
               };
               incomingChunkMap.set(frame.transferId, bucket);
             }
+            bucket.updatedAt = now;
             if (bucket.parts[frame.index] === undefined) {
               bucket.parts[frame.index] = frame.data;
               bucket.received += 1;
