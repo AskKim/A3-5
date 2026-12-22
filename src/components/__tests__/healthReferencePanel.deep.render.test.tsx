@@ -524,7 +524,7 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     mocks.state.supported = false;
     renderPanel();
     expect(
-      await screen.findByText(/Disabled: Persistent folder pointers \(showDirectoryPicker\)/)
+      await screen.findByText(/This browser cannot keep a folder link for vet PDFs/)
     ).toBeTruthy();
     const connect = screen.getByRole('button', {
       name: 'Connect Vet PDF Folder',
