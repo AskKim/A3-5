@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 04:06 CST — casey
+
+- Did: V4 M1 re-baseline on fresh origin/main fcc0c93b2: four gates pass (layers 0/0, engine clean, extraction 74 files/854 tests, modules 106+690); recounted 796 non-test modules (106 framework: 60 engine, 30 features, 16 utils; 690 content) and 74 framework test files/854 tests with 0 stranded; confirmed persistDatabase() routes writes at 5 call sites; per-file verdicts for 9 root src/utils files (1 adopt a library, 8 keep-in-Pedigree, 0 fold-into-engine); engine and features stay react-free and lucide-react-free; no source or test edited, no file moved.
+- Ref: Window: baseline branch checked out 2026-12-22T09:42:57Z, wire entry written 2026-12-22T10:06Z, 23 min wait. Evidence: docs/agent/state/M1-ENGINE-REBASELINE-AND-UTILS-DISPOSITION-2026-12-22.md. Plan baseline 62 framework suites not reproduced (65 at d0986b154); today 74/0.
+- Do not repeat: Nothing waits on another author; M2 row should be re-checked against main because B6/B7 landed while it still says no B row ran.
 ### 2026-12-22 03:58 CST — casey
 
 - Did: Fixed the 12 BREAK items from docs/agent/findings/MASTER_PROMPT_FRESH_EYES_2026-12-22.md in prompts/master_system_prompt.md only: Last-Edited date 2026-12-22; read-only Q&A codes and saves nothing and still closes Need from you; PLANS template with quiet before open, NO PENDING WORK only when staging holds no plan file, and EXISTING INCOMPLETE exclusions; one verdict line with half naming and verify:coverage status; close-out exceptions, Landed before NOW, Saved and AR/WO shapes; Merge Train landing only; wire-only plan deletion; explicit ES2018 syntax floor; real engine and features paths; docs-only CI skip behavior; pedigree drawing depth floor 3 target 8 preview 4. Prompt kept at its existing size so the generated reading-map row stays exact; owning rule pages and findings page untouched. Commit e057fc91b pushed 2026-12-22T09:56:06Z; merge c588369ee landed 2026-12-22T09:57:00Z; wait 0.9 minutes (54 seconds).
