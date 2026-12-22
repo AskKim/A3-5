@@ -99,7 +99,7 @@ const structuredCopy = [
 
 const runtimeLimitProse = [
   'WebAssembly is blocked, so the database runs in the slower IndexedDB JSON mode.',
-  'OPFS storage is unavailable, so rolling Backup Copies stay in IndexedDB.',
+  'OPFS unavailable, so rolling Backup Copies stay in IndexedDB.',
   'No direct folder picker, so a Backup Sync Folder cannot be connected here.',
   'No native file share sheet; exports download as files instead.',
   'Persistent-storage locking is not offered, so the browser may clear data under pressure.',

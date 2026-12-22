@@ -155,7 +155,7 @@ export function UnifiedBackupVaultPanel({
             {opfsSupported
               ? `Kept in this browser: up to ${tierPolicy.monthlyCap} monthly, ${tierPolicy.preUpgradeCap} before an upgrade and ${tierPolicy.manualCap} manual Backup Copies, plus ${tierPolicy.rollingIdbCap} rolling Backup Copies${tierPolicy.dehydrateMirrorPhotos ? ' without full photos' : ''}.`
               : `This browser has no local file storage; up to ${tierPolicy.rollingIdbCap} IndexedDB fallback Backup Copies are kept. Download a full backup export to keep a copy off this device.`}{' '}
-            Backup Copies are real backup files. Keep a full backup export too.
+            Backup Copies are real backups. Keep a full backup export too.
           </p>
         </div>
 

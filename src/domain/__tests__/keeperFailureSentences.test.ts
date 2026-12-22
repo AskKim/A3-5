@@ -84,7 +84,7 @@ const NOT_KEEPER_COPY: Record<string, string> = {
     'capability description, not an error',
   'WebAssembly is blocked, so the database runs in the slower IndexedDB JSON mode.':
     'capability description, not an error',
-  'OPFS storage is unavailable, so rolling Backup Copies stay in IndexedDB.':
+  'OPFS unavailable, so rolling Backup Copies stay in IndexedDB.':
     'capability description, not an error',
 };
 
