@@ -15,6 +15,9 @@ import type { ColdStoreIndexEntry, VaultBackupMetadata } from '../../domain/back
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { exportWorkspaceBackupJson } from '../../domain/syncAndExports';
+import { BACKUP_UNSEALED_WARNING } from '../../domain/backupIntegrity';
+import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import type { RollingBackupMeta } from '../../storage/storageProtection';
 import { ColdStoreModal } from '../ColdStoreModal';
 import { UnifiedBackupVaultPanel } from '../UnifiedBackupVaultPanel';
@@ -90,6 +93,17 @@ function makeColdStoreEntry(overrides: Partial<ColdStoreIndexEntry> = {}): ColdS
 }
 
 describe('WipedStorageRecoveryModal', () => {
+  const sealedBackupText = exportWorkspaceBackupJson(
+    makeEmptySnapshot({
+      animals: [makeAnimal('a-1', { name: 'Copper Creek Ruby Rose', tattoo: 'C-1' })],
+    })
+  );
+  const olderBackupText = (() => {
+    const older = JSON.parse(sealedBackupText) as Record<string, unknown>;
+    delete older._backupByteLength;
+    delete older._backupSha256;
+    return JSON.stringify(older, null, 2);
+  })();
   const baseProps = {
     onRestoreLatestOpfs: vi.fn(async () => undefined),
     onImportJsonReplace: vi.fn(async () => undefined),
@@ -387,8 +401,73 @@ describe('WipedStorageRecoveryModal', () => {
     });
 
     await waitFor(() =>
+      expect(screen.getByText(BACKUP_UNSEALED_WARNING)).toBeTruthy()
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Restore from backup file/i }));
+    await waitFor(() =>
       expect(onImportJsonReplace).toHaveBeenCalledWith('{"speciesProfiles":[]}')
     );
+  });
+
+  it('shows the older-backup warning in the dialog before the restore button is pressed', async () => {
+    const onImportJsonReplace = vi.fn(async () => undefined);
+    render(
+      <WipedStorageRecoveryModal
+        context={{
+          detected: true,
+          reason: 'sentinel',
+          sentinel: null,
+          latestOpfsBackup: null,
+          opfsBackupsCount: 0,
+          opfsColdCount: 0,
+          rollingBackupsCount: 0,
+        }}
+        {...baseProps}
+        onImportJsonReplace={onImportJsonReplace}
+      />
+    );
+
+    const file = new File([olderBackupText], 'older-backup.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(screen.getByLabelText('Choose a backup file to recover from'), {
+      target: { files: [file] },
+    });
+
+    await waitFor(() => expect(screen.getByText(BACKUP_UNSEALED_WARNING)).toBeTruthy());
+    expect(onImportJsonReplace).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Restore from backup file/i }));
+    await waitFor(() => expect(onImportJsonReplace).toHaveBeenCalledWith(olderBackupText));
+  });
+
+  it('shows no warning for a sealed backup file', async () => {
+    const onImportJsonReplace = vi.fn(async () => undefined);
+    render(
+      <WipedStorageRecoveryModal
+        context={{
+          detected: true,
+          reason: 'sentinel',
+          sentinel: null,
+          latestOpfsBackup: null,
+          opfsBackupsCount: 0,
+          opfsColdCount: 0,
+          rollingBackupsCount: 0,
+        }}
+        {...baseProps}
+        onImportJsonReplace={onImportJsonReplace}
+      />
+    );
+
+    const file = new File([sealedBackupText], 'sealed-backup.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(screen.getByLabelText('Choose a backup file to recover from'), {
+      target: { files: [file] },
+    });
+
+    await waitFor(() => expect(onImportJsonReplace).toHaveBeenCalledWith(sealedBackupText));
+    expect(screen.queryByText(BACKUP_UNSEALED_WARNING)).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('refuses a file it cannot import and names the kinds it takes', async () => {
