@@ -76,7 +76,7 @@ The JavaScript half of this contract is executable, not prose:
   out of order by id, a reply that arrives after the timeout being dropped instead of settling
   twice, binary payloads sent as base64 with `dataEncoding`, a reply nested under `payload`, and
   `destroy()` rejecting a pending request.
-- `src/native/pedigreeBridge.test.ts` pins the receiving side: the asset origin and the opaque
+- `src/native/__tests__/pedigreeBridge.test.ts` pins the receiving side: the asset origin and the opaque
   `"null"` origin are accepted, and a frame from any other origin never runs a handler.
 
 `npm run verify:android` fails if the conformance spec is deleted or stops asserting these frames,

@@ -404,11 +404,11 @@ check('Bridge conformance spec pins the wire protocol and the origin guard', () 
   ];
   const missingFrame = requiredFrames.find((needle) => !spec.includes(needle));
   if (missingFrame) return `${BRIDGE_CONFORMANCE_SPEC} no longer asserts "${missingFrame}"`;
-  const shimSuite = read('src/native/pedigreeBridge.test.ts');
-  if (shimSuite === null) return 'missing src/native/pedigreeBridge.test.ts';
+  const shimSuite = read('src/native/__tests__/pedigreeBridge.test.ts');
+  if (shimSuite === null) return 'missing src/native/__tests__/pedigreeBridge.test.ts';
   return shimSuite.includes('REJECTED_UNTRUSTED_ORIGIN')
     ? null
-    : 'src/native/pedigreeBridge.test.ts must assert REJECTED_UNTRUSTED_ORIGIN';
+    : 'src/native/__tests__/pedigreeBridge.test.ts must assert REJECTED_UNTRUSTED_ORIGIN';
 });
 
 check('OAuth redirect filter uses one custom scheme and no https app link', () => {

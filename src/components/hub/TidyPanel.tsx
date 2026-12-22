@@ -98,7 +98,7 @@ export function TidyPanel({
       }
       const removedLine =
         plan.removedCount === 0
-          ? 'Nothing to remove.'
+          ? 'Cleanup ran and found nothing to remove.'
           : `Removed ${plan.removedCount} old finished ${plan.removedCount === 1 ? 'chore' : 'chores'}.`;
       const reminderLine = scheduledDue
         ? ` ${TIDY_TASK_TITLE} is in Tasks, due ${formatDay(scheduledDue)}.`

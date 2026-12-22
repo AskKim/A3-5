@@ -126,8 +126,11 @@ describe('the Tidy step on the System Backup screen', () => {
     fireEvent.click(screen.getByRole('button', { name: /^tidy now$/i }));
 
     await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(/Tidy app data/i)
+      expect(screen.getByRole('status').textContent).toMatch(
+        /Cleanup ran and found nothing to remove\./
+      )
     );
+    expect(screen.getByRole('status').textContent).toMatch(/Tidy app data/i);
     expect(deleteTasks).not.toHaveBeenCalled();
     expect(saveTask).toHaveBeenCalledWith(expect.objectContaining({ title: 'Tidy app data' }));
   });

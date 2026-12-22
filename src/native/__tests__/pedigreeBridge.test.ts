@@ -10,9 +10,9 @@ import {
   createPedigreeBridge,
   isIncomingBase64WithinLimit,
   PedigreeBridge,
-} from './pedigreeBridge';
+} from '../pedigreeBridge';
 import { MAX_JSON_BACKUP_BYTES } from '@engine/primitives/sanitization';
-import { installDom, webWindow } from './__tests__/pedigreeBridgeDomFixture';
+import { installDom, webWindow } from './pedigreeBridgeDomFixture';
 
 describe('PedigreeBridge', () => {
   let bridge: PedigreeBridge;

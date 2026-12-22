@@ -16,6 +16,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   formatReadableDate,
   IagarbScorecard,
+  safeNonNegNumber,
   SpeciesProfile,
   todayDateIso,
   WOOL_HARVEST_METHODS,
@@ -43,17 +44,6 @@ interface WoolHarvestPanelProps {
     draft: Omit<WoolHarvest, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
   ) => Promise<string | null> | void;
   onDeleteWoolHarvest?: (id: string) => Promise<void> | void;
-}
-
-function safeNonNegNumber(
-  raw: string,
-  roundInt = false,
-  max = Number.MAX_SAFE_INTEGER
-): number {
-  const num = Number(raw);
-  if (!Number.isFinite(num) || num <= 0) return 0;
-  const bounded = Math.min(max, num);
-  return roundInt ? Math.round(bounded) : bounded;
 }
 
 function makeEmptyIagarbScorecard(): IagarbScorecard {

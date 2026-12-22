@@ -100,6 +100,7 @@ import {
   isAnimalAvailableForSale,
   resolveSpeciesHerdView,
   resolveSpeciesWeightUnit,
+  safeNonNegNumber,
   SpeciesHerdViewMode,
   todayDateIso,
   UltrasoundResult,
@@ -1107,13 +1108,6 @@ export function HerdScreen({
       (log.ultrasoundFetalCount ?? 0) > 0 ? String(log.ultrasoundFetalCount) : ''
     );
     setShowLogForm(true);
-  };
-
-  const safeNonNegNumber = (raw: string, roundInt = false, max = Number.MAX_SAFE_INTEGER): number => {
-    const num = Number(raw);
-    if (!Number.isFinite(num) || num <= 0) return 0;
-    const bounded = Math.min(max, num);
-    return roundInt ? Math.round(bounded) : bounded;
   };
 
   const submitCareLog = async (e: React.FormEvent) => {
