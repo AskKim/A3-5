@@ -122,7 +122,7 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 699 TypeScript/TSX/CSS files, 249,698 lines.
+- **Source files:** 699 TypeScript/TSX/CSS files, 249,668 lines.
 - **Tests:** 833 test files, 251,462 lines, run by Vitest.
 - **Module split:** 699 non-test modules — 9 reusable framework modules (engine, features, reusable utils) and 690 content-specific modules.
 - **npm scripts:** 124 declared in `package.json`.
@@ -133,7 +133,7 @@ claim to be current.
 | `src/domain/` | 184 | 78,005 |
 | `src/storage/` | 48 | 22,969 |
 | `src/hooks/` | 73 | 19,460 |
-| `src/app/` | 62 | 8,954 |
+| `src/app/` | 62 | 8,924 |
 | `src/utils/` | 9 | 2,349 |
 | `src/index.css/` | 1 | 1,687 |
 | `src/App.tsx/` | 1 | 1,616 |
@@ -1085,7 +1085,7 @@ both wrappers and their contract pages, then running `verify:android`.
 build and the dist-reading gates), `preflight.yml`, `guardrails.yml`, `security-audit.yml`,
 `repo-ops.yml`, `deploy-pages.yml` (Bun-only, deliberately untouched; manual in this repo, while its
 live `release` copy also starts on a push — [what publishes what](docs/DEPLOY_WHAT_PUBLISHES_WHAT.md)), `release.yml` (manual
-dispatch only — never a tag push), `build-android-apk.yml`, `export_repo_to_md.yml`, `unzip.yml`, plus a
+dispatch only — never a tag push), `build-android-apk.yml`, `export_repo_to_md.yml`, plus a
 family of `reusable-*.yml` called by those. `verify:sweep-parity` compares the local `verify` chain, CI's
 steps, the full-sweep table in `AGENTS.md` and the shipping workflows, so a new gate cannot exist in one
 place only. `release.yml` and `build-android-apk.yml` must run `npm run verify:gates`; they may not pick
