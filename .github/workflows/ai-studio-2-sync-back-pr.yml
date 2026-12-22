@@ -352,6 +352,10 @@ jobs:
             fi
 
             target_path="${new_path:-$path}"
+            if [[ "$target_path" == packages/engine/* ]]; then
+              echo "::warning::Skipping dev-repo change to '${target_path}' — packages/engine is a submodule in this repo; port engine edits to AskKim/offline-pwa-engine instead."
+              continue
+            fi
             if is_excluded "$target_path" || ! is_runtime_path "$target_path"; then
               continue
             fi
