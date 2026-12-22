@@ -46,6 +46,12 @@
  * an inspection path, not a second release path.
  */
 
+import {
+  CONTENT_PLUGIN_DEFAULT_STATUS,
+  ROUTE_CONTENT_PLUGIN_IDS,
+  ROUTELESS_CONTENT_PLUGIN_IDS,
+} from './contentPluginManifest';
+
 /**
  * Plumbing the shell ships: importers, exporters, sync transports and the export hub.
  *
@@ -81,33 +87,8 @@ export const FRAMEWORK_MODULE_IDS = [
 
 /** Screens and feature packs the owner can switch off; each screen id matches its route id. */
 export const CONTENT_MODULE_IDS = [
-  'dashboard',
-  'herd',
-  'bench',
-  'breeding',
-  'growth',
-  'pedigree',
-  'feed',
-  'economics',
-  'crm',
-  'reports',
-  'memo',
-  'journal',
-  'judge',
-  'genetics',
-  'tasks',
-  'shows',
-  'e-legs',
-  'calendar',
-  'healthReference',
-  'binder',
-  'qr-codes',
-  'youth-4h-books',
-  'youth-ffa-books',
-  'wool',
-  // Kim, 2026-12-15: HIDE-CAGES-1 — the Cages module (hub block, animal cage field, Bench cage
-  // walkthrough) is a route-less content module that ships hidden for V3.
-  'cages',
+  ...ROUTE_CONTENT_PLUGIN_IDS,
+  ...ROUTELESS_CONTENT_PLUGIN_IDS,
 ] as const;
 
 /**
@@ -142,6 +123,7 @@ const HIDDEN: AppModuleStatus = 'hidden';
 const ACTIVE: AppModuleStatus = 'active';
 
 export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Object.freeze({
+  ...CONTENT_PLUGIN_DEFAULT_STATUS,
   herdboss: HIDDEN,
   // Bea, 2026-12-21 10:28 CST (EVANS-READER-1 part 2 ruling): the Evans XML import and export ship
   // hidden until a real Evans XML export has been imported and proves the reader, under Kim's
@@ -175,49 +157,15 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   workflows: ACTIVE,
   development: ACTIVE,
   documentation: HIDDEN,
+  // Active content modules kept explicit so scripts/hidden-build-flip.ts can flip them per scenario;
+  // hidden content modules (including the 7 route-less panels) inherit from CONTENT_PLUGIN_DEFAULT_STATUS.
   dashboard: ACTIVE,
   herd: ACTIVE,
   bench: ACTIVE,
   breeding: ACTIVE,
-  // Kim, 2026-12-15 10:27 CST: HIDE-GROWTH-1 — "I believe growth and survival lab is already in a
-  // module and it needs hidden." Growth ships hidden with economics, reports, crm and feed; its
-  // doors leave the staying screens, the outcome dialog stops collecting milestone data for it,
-  // and stored weights, target curves and milestones stay readable through backups and imports.
-  growth: HIDDEN,
   pedigree: ACTIVE,
-  feed: HIDDEN,
-  economics: HIDDEN,
-  crm: HIDDEN,
-  reports: HIDDEN,
   memo: ACTIVE,
-  // Off by choice for the lean V3 release (owner, 2026-12-12). Turning it on later means flipping
-  // this word to `active` and giving the screen a real door in the same change.
-  journal: HIDDEN,
-  judge: HIDDEN,
-  genetics: HIDDEN,
   tasks: ACTIVE,
-  // Kim, 2026-12-13: Shows goes out of sight now and comes back later with legs and judges. Its
-  // hub card carries show content too, so the card goes with it.
-  shows: HIDDEN,
-  // Kim, 2026-12-13: E-Legs is hidden with the module hider, and the legs an animal earned stay on
-  // the animal's record. Tasks is the other half of her ruling: it stays visible, as a real module
-  // with a page, so it is in `DEEP_LINKABLE_ROUTE_NAMES` and the build writes `/tasks/`.
-  // `e-legs` owns both the E-Legs screen and the E-Legs button on the Herd screen.
-  'e-legs': HIDDEN,
-  calendar: HIDDEN,
-  healthReference: HIDDEN,
-  binder: HIDDEN,
-  'qr-codes': HIDDEN,
-  'youth-4h-books': HIDDEN,
-  'youth-ffa-books': HIDDEN,
-  // Kim, 2026-12-15: WOOL-HIDE-1 — the Wool & Fiber panel showed on every animal profile
-  // because it was mounted unconditionally. Wool ships hidden until the module is proved right;
-  // stored harvests, backups and restores stay untouched.
-  wool: HIDDEN,
-  // Kim, 2026-12-15 (10:37 and 10:46 CST): HIDE-CAGES-1 — the Cages module goes into a module
-  // and is hidden for V3. Cage blocks, cage fields and the Bench cage walkthrough leave the app;
-  // stored cage assignments, backups, CSV import/export and restores stay untouched.
-  cages: HIDDEN,
 });
 
 /** Every module the keeper build hides; what the build plugin reads to drop a screen. */

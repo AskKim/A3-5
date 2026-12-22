@@ -16,8 +16,12 @@
  * route registration, and Node build scripts can read it without layer violations or circular imports.
  */
 
+import { DEEP_LINKABLE_ROUTE_NAMES } from '../domain/deepLinkRoutes';
+
 export type ContentPluginKind = 'route' | 'panel';
 export type ContentPluginStatus = 'active' | 'hidden';
+
+const DEEP_LINKABLE_ROUTE_SET: ReadonlySet<string> = new Set(DEEP_LINKABLE_ROUTE_NAMES);
 
 export const ROUTELESS_CONTENT_PLUGIN_IDS = [
   'healthReference',
@@ -330,6 +334,6 @@ export function listRoutelessContentPlugins(): readonly ContentPluginDescriptor[
 export function listDeepLinkableContentPluginIds(): readonly RouteContentPluginId[] {
   return CONTENT_PLUGIN_MANIFEST.filter(
     (entry): entry is ContentPluginDescriptor & { id: RouteContentPluginId } =>
-      entry.kind === 'route' && entry.deepLinkable
+      entry.kind === 'route' && DEEP_LINKABLE_ROUTE_SET.has(entry.id)
   ).map((entry) => entry.id);
 }
