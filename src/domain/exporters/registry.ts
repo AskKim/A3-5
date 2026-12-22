@@ -1081,7 +1081,7 @@ export const EXPORTER_PLUGIN_DESCRIPTORS: readonly ExporterPluginDescriptor[] =
       const mod = await import('./registry');
       const resolved = mod.getExternalExporterById(entry.id);
       if (!resolved) {
-        throw new Error(`Exporter plugin "${entry.id}" is unavailable.`);
+        throw new Error(`Exporter plugin "${entry.id}" is unavailable. Pick another export format.`);
       }
       return resolved;
     },
