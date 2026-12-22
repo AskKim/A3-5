@@ -208,7 +208,8 @@ describe('BreedingScreen pairing logger', () => {
     fireEvent.change(screen.getByLabelText('Breeding notes'), {
       target: { value: '2 fall-offs at 7:15 AM' },
     });
-    fireEvent.click(screen.getByRole('button', { name: `Log ${profile.name} Breeding` }));
+    const logButton = screen.getByRole('button', { name: `Log ${profile.name} Breeding` });
+    fireEvent.click(logButton);
 
     await waitFor(() => expect(onLogBreeding).toHaveBeenCalledTimes(1));
     const payload = onLogBreeding.mock.calls[0][0];
@@ -240,6 +241,18 @@ describe('BreedingScreen pairing logger', () => {
     expect(
       (screen.getByLabelText('Stud or service fee direction') as HTMLSelectElement).value
     ).toBe('none');
+    // The saved pair and date clear too, so a second tap cannot log the same pairing again.
+    expect(
+      (screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLSelectElement).value
+    ).toBe('');
+    expect(
+      (screen.getByLabelText(`Dam (${profile.femaleLabel})`) as HTMLSelectElement).value
+    ).toBe('');
+    expect((screen.getByLabelText('Breeding Date') as HTMLInputElement).value).not.toBe(
+      '2026-05-01'
+    );
+    expect((screen.getByLabelText('Initial Status') as HTMLSelectElement).value).toBe('Bred');
+    expect((logButton as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('confirms a logged pairing beside the log button in the success colour', async () => {
