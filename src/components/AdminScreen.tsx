@@ -27,9 +27,10 @@
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
  */
 
-import { Activity, AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, Download, FileCode2, FileText, HelpCircle, Layers, LayoutGrid, Lightbulb, ShieldCheck, X } from 'lucide-react';
-import React, { Suspense, useState } from 'react';
+import { Activity, AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, Download, FileCode2, FileText, HelpCircle, Layers, LayoutGrid, Lightbulb, ShieldCheck, Upload, X } from 'lucide-react';
+import React, { Suspense, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
+import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
 // The operator pages under `src/app/adminDocs/` and the owner register rows ride the compressed
 // `virtual:admin-data` payload (`@app/adminData`): prose and data cost far less in the precache
 // gzipped than as plain strings in this chunk.
@@ -65,9 +66,14 @@ interface AdminScreenProps {
   onOpenWorkflows: () => void;
   /** The live workspace, so a Lost & Found demo draws real counts. Absent only in a bare test. */
   snapshot?: WorkspaceSnapshot;
-  /** The store handle the Storage Stress page and Back Up Now write through. Absent only in a bare test. */
+  /** The store handle the Storage Stress page and Back Up / Restore Now write through. Absent only in a bare test. */
   store?: StorageStressStorePort &
-    Partial<Pick<WorkspaceStore, 'hydrateSnapshotForExport' | 'recordBackupExport'>>;
+    Partial<
+      Pick<
+        WorkspaceStore,
+        'hydrateSnapshotForExport' | 'recordBackupExport' | 'importJsonBackup' | 'importBackupArchiveBytes'
+      >
+    >;
   /** Opens one of the routes a Lost & Found row links to. */
   onOpenRoute?: (route: string) => void;
   /** Diagnostics hook the Admin route passes in for the Simulate errors page. */
@@ -191,12 +197,14 @@ export function AdminScreen({
   const [showInstallerBuilds, setShowInstallerBuilds] = useState(false);
   const [showTeamworkViewer, setShowTeamworkViewer] = useState(false);
   const [backupBusy, setBackupBusy] = useState(false);
+  const [restoreBusy, setRestoreBusy] = useState(false);
   const [backupFeedback, setBackupFeedback] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
+  const restoreFileInputRef = useRef<HTMLInputElement | null>(null);
   const openDocContent = OPERATOR_DOCS.find((doc) => doc.id === openDoc) ?? null;
 
   const handleBackupNow = async () => {
-    if (backupBusy) return;
+    if (backupBusy || restoreBusy) return;
     setBackupBusy(true);
     setBackupError(null);
     setBackupFeedback(null);
@@ -225,6 +233,42 @@ export function AdminScreen({
       setBackupError(err instanceof Error ? err.message : 'Could not save a workspace backup.');
     } finally {
       setBackupBusy(false);
+    }
+  };
+
+  const handleRestoreFilePick = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || backupBusy || restoreBusy) return;
+    setRestoreBusy(true);
+    setBackupError(null);
+    setBackupFeedback(null);
+    try {
+      const lower = file.name.toLowerCase();
+      if (lower.endsWith('.zip') || lower.endsWith('.pedigree')) {
+        if (!store?.importBackupArchiveBytes) {
+          throw new Error('The workspace is not ready to restore an archive yet.');
+        }
+        const buf = await readBlobAsArrayBuffer(file);
+        const summary = await store.importBackupArchiveBytes(new Uint8Array(buf), file.name, 'replace');
+        setBackupFeedback(
+          `Restored ${file.name}${summary?.length ? ` (${summary[0]})` : ''}.`
+        );
+      } else {
+        if (!store?.importJsonBackup) {
+          throw new Error('The workspace is not ready to restore a backup yet.');
+        }
+        const text = await readBlobAsText(file);
+        const summary = await store.importJsonBackup(text, 'replace');
+        setBackupFeedback(
+          `Restored ${file.name}${summary?.length ? ` (${summary[0]})` : ''}.`
+        );
+      }
+    } catch (err: unknown) {
+      // The rescue card shows this failure in its alert line; no restore was applied.
+      setBackupError(err instanceof Error ? err.message : 'Could not restore that backup file.');
+    } finally {
+      setRestoreBusy(false);
     }
   };
 
@@ -314,9 +358,8 @@ export function AdminScreen({
       </header>
 
       {/*
-        Back Up Now: the one durable rescue action before the V3 tag (Bea's ruling, 2026-12-17
-        18:04, on Kim's tag bar line). It sits in the always-cached Admin rescue screen and calls
-        the existing full-backup builder through the local file save, with no network.
+        Back Up Now & Restore Backup (D1/D2): the durable rescue actions in the always-cached Admin
+        screen. Both use the existing full-backup builder/importer with no network.
       */}
       <section className={CARD_CLASS} aria-labelledby="admin-backup-now-title">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -338,16 +381,36 @@ export function AdminScreen({
               using the local file save. It works offline and never uses the network.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => void handleBackupNow()}
-            disabled={backupBusy}
-            aria-busy={backupBusy}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
-          >
-            <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{backupBusy ? 'Backing Up…' : 'Back Up Now'}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleBackupNow()}
+              disabled={backupBusy || restoreBusy}
+              aria-busy={backupBusy}
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+            >
+              <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{backupBusy ? 'Backing Up…' : 'Back Up Now'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => restoreFileInputRef.current?.click()}
+              disabled={backupBusy || restoreBusy}
+              aria-busy={restoreBusy}
+              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-ink)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+            >
+              <Upload className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{restoreBusy ? 'Restoring…' : 'Restore Backup'}</span>
+            </button>
+            <input
+              ref={restoreFileInputRef}
+              type="file"
+              accept=".json,.zip,.pedigree,application/json,application/zip"
+              aria-label="Restore backup file"
+              className="hidden"
+              onChange={(event) => void handleRestoreFilePick(event)}
+            />
+          </div>
         </div>
         {backupFeedback && (
           <p
