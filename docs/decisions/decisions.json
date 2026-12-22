@@ -1823,8 +1823,8 @@
     {
       "id": "2026-12-22-no-buffy-terms-in-work-chat-reading-path",
       "decidedOn": "2026-12-22",
-      "decision": "The file read pathway a work chat follows carries no Buffy-specific terms and no Buffy-only file calls.",
-      "why": "Kim set this rule on 2026-12-22: the reading pathway serves every work chat platform, so Buffy-specific terms and Buffy-only file calls do not belong in it.",
+      "decision": "The file read pathway a work chat follows carries no Buffy-specific terms and no Buffy-only file calls. Buffy is the owner's overseer assistant, not a work chat; the overseer has extra files and words a work chat does not need. A platform's own delta file, such as `FREEBUFF.md`, still carries its platform's terms.",
+      "why": "Kim set this rule on 2026-12-22: the reading pathway serves every work chat platform, and the overseer assistant Buffy has extra files and terms that work chats do not need; those stay out of it.",
       "level": "rule",
       "status": "active",
       "where": "AGENTS.md"
@@ -1832,7 +1832,7 @@
     {
       "id": "2026-12-22-read-chain-row-1",
       "decidedOn": "2026-12-22",
-      "decision": "1. `AGENTS.md` names no Freebuff file unless a read test proves `FREEBUFF.md` must be named. It names no other platform file either. 2. No call sends a chat back to a file it already holds. `GEMINI.md` may be named where its platform needs it. 3. A work chat's reading list names no page twice, unless the platform requires it or it is shown to be avoidable only by breaking a harder rule. 4. No Buffy-only term or file appears in the reading path a work chat follows. 5. `AGENTS.md` keeps the 1,000 B reserve clear under its 24,000 B cap (set in `scripts/verify-agent-config.ts` at lines 366 and 374), so a new rule replaces an old one or moves behind a pointer.",
+      "decision": "1. `AGENTS.md` names no Freebuff file unless a read test proves `FREEBUFF.md` must be named. It names no other platform file either. 2. No call sends a chat back to a file it already holds. `GEMINI.md` may be named where its platform needs it. 3. A work chat's reading list names no page twice, unless the platform requires it or it is shown to be avoidable only by breaking a harder rule. 4. No term or file of the owner's overseer assistant Buffy appears in the reading path a work chat follows (a platform's own delta file may still carry its platform's terms). 5. `AGENTS.md` keeps the 1,000 B reserve clear under its 24,000 B cap (set in `scripts/verify-agent-config.ts` at lines 366 and 374), so a new rule replaces an old one or moves behind a pointer.",
       "why": "Kim's ruling of 2026-12-22: the chain of rule files a work chat reads had loops and repeats, carried files only one platform needs, and carried team-only pages.",
       "level": "rule",
       "status": "active",
