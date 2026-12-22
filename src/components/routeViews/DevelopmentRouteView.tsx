@@ -4,6 +4,10 @@
  *
  * PART 1 — FOR HUMANS: The developer console screen, its error boundary and the props it needs,
  * fetched together when that screen is opened instead of at startup.
+ *
+ * This screen is precached on purpose so it stays reachable offline and after a failed update
+ * (owner ruling 2026-12-17); that ruling is why this file carries so much bundle weight, and it
+ * must not be split out or trimmed for size.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * The lazy half of `src/components/routes/development.tsx`, for the same reason as
