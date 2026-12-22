@@ -225,9 +225,6 @@ export function findReaders(root: string, pages: Set<string>): Map<string, strin
   for (const file of ['AGENTS.md', 'GEMINI.md', 'FREEBUFF.md', 'CLAUDE.md', 'prompts/master_system_prompt.md']) {
     if (fs.existsSync(path.join(root, file))) ruleSources.push({ file, kind: 'rule' });
   }
-  if (fs.existsSync(path.join(root, 'docs/agent/MEMORY_JOGGER.md'))) {
-    ruleSources.push({ file: 'docs/agent/MEMORY_JOGGER.md', kind: 'poll' });
-  }
   for (const file of walkFiles(root, 'docs/agent/rules', ['.md'])) {
     ruleSources.push({
       file,

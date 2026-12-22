@@ -28,6 +28,19 @@ marker, newest first.
 - Ref: Commits plus docs in this job land through the Merge Train; no change to prompts/master_system_prompt.md, scripts/chunk-budget.json, or Pedigree; 170/170 focused tests, tsc, build, verify:gates, preflight:lint, gen-preflight --check and verify:landing-tree pass.
 - Do not repeat: Merge Train landing of this branch and check of origin/main ancestry; owner decisions on the three owner calls.
 - Chat: chat 09112475612d3f0024b9ea8a
+### 2026-12-22 07:45 CST — chats (chat: freebuff-litter-1)
+
+- Did: LITTER-1 landed: fix 1 3502ff017, fix 2 11dccdf6d, findings/docs commit f1d574803 merged as 94e784ce2; main tip 58865b40d. Findings page docs/agent/findings/LITTER-1-2026-12-22.md with before/after shots at 390 x 844 touch and 1280 x 900, owner rows decision-breeding-second-open-pairing and decision-breeding-delete-litter-kits.
+- Ref: Nothing.
+- Do not repeat: Nothing.
+- Chat: freebuff-litter-1
+### 2026-12-22 07:50 CST — chats (chat: freebuff/b267aa74ed3026b7d00758fe)
+
+- Did: CYCLE-TIDY-1: tidied docs/agent/rules/READING_CYCLE.md. Removed the AskKim/buffy agent/START_AS_A_NEW_ASSISTANT.md entry from the on-demand list, and added one sentence in PART 2 next to the WARM_POINTERS pointer-sheet line: the memory jogger in AskKim/buffy calls this cycle, this page never lists the jogger, and WARM_POINTERS.md carries the same one-way shape. Added findings page docs/agent/findings/CYCLE-TIDY-1-2026-12-22.md with before/after counts, README rows and a LIVE_DOCS.txt line. No code change.
+- Ref: tsc, build, verify:gates, preflight:lint, gen-preflight --check and verify:landing-tree pass; land agent/cycle-tidy-1 through the Merge Train.
+- Do not repeat: Nothing blocking; AskKim/buffy is Kim's to edit.
+- Chat: freebuff/b267aa74ed3026b7d00758fe
+
 ### 2026-12-22 07:35 CST — chats (chat: freebuff-litter-1)
 
 - Did: LITTER-1 breeding and litter read-back walk at 390 x 844 touch and 1280 x 900 on the local keeper build: fixed the doe's Breeding card showing no litter counts (3502ff017) and the ledger hiding 0 live / 0 stillborn counts (11dccdf6d), both red-first; added owner rows decision-breeding-second-open-pairing and decision-breeding-delete-litter-kits; findings page docs/agent/findings/LITTER-1-2026-12-22.md with screenshots, README rows and LIVE_DOCS line.
@@ -41,6 +54,13 @@ marker, newest first.
 - Ref: Fixed GROWTH-WEIGHT-STALE-AFTER-EDIT: the animal Weight card now follows the latest dated weigh-in after add, edit and delete, and becomes Unweighed when no weighed entry remains. Commit ab77b8dd7 landed in merge bbcfd79bb. Findings page docs/agent/findings/WALK-GROWTH-1-2026-12-22.md with 38 screenshots and owner notes; docs rows in this landing.
 - Do not repeat: Nothing blocking; owner decisions listed in the findings page (growth stays hidden, deleting the last weigh-in clears worksheet weight, 480d/481d ticks, 7-day cohort bucketing).
 - Chat: WALK-GROWTH-1
+### 2026-12-22 07:39 CST — chats (chat: freebuff/8dfbb9be870bfc3944c4eda0)
+
+- Did: JOGGER-MOVE-1: moved the memory jogger out of A3-5 and out of every work-chat read list. Deleted docs/agent/MEMORY_JOGGER.md; POLL_LIST.md now starts at the wire and ask pages; dropped the jogger pointer check and --jogger flag from verify:poll-list and verify:wake-cards; removed the jogger reads and wake-card sentence from AGENT_READING_MAP, READING_CYCLE, docs/agent/README.md, docs/README.md and LIVE_DOCS.txt; updated the other live pointers, scripts and workflow step name. Added findings page docs/agent/findings/JOGGER-MOVE-1-2026-12-22.md with before/after counts and the full list of files that named the jogger.
+- Ref: verify:poll-list, verify:wake-cards, focused tests, tsc, build, verify:gates, preflight:lint, gen-preflight --check and verify:landing-tree pass; land through the Merge Train.
+- Do not repeat: Nothing blocking; AskKim/buffy is Kim's to edit.
+- Chat: freebuff/8dfbb9be870bfc3944c4eda0
+
 ### 2026-12-22 06:58 CST — chats (chat: freebuff/af95d19f1b7da9fba8edbb79)
 
 - Did: WALK-FEED-1: walked the Feed Ledger and cage upkeep at 390x844 touch and 1280x900 on current main (local keeper build 57436660 hides feed/cages, so the screens were walked on the audit build 57436660 with the browser-local feed/cages/cage-cards sandbox override; keeper hidden state checked at both widths). Logged an animal feed entry (5.01 lbs), removed and re-logged it (4.76 lbs) and removed it; compared ledger totals and tabs to the batch and herd; logged a cage allocation on Hutch R-08 and Log Done maintenance on Hutch R-06 from the board and the expanded board. Three rows fixed, red-first, browser re-checked at both widths, each landed through the Merge Train on green origin/main: Row 1 FEED-ALLOC-QTY-STEP (Quantity placeholder e.g. 25 was rejected by step=0.25 with no app word; step=any) d87aaabf7 landed merge c932d12ba; Row 2 FEED-LOW-STOCK-FILTER-DEPLETED (KPI counted 0 low lots while Low Stock filter listed the depleted lot; filter now excludes remaining<=0) 07ac3a98e landed merge e7ad95a61; Row 3 FEED-ALLOC-DELETE-LEAVES-PEN-STOCK (removing a cage allocation restored the batch but left 10.01 lbs and the lot link on the pen and rollup) d468bbbb8 landed merge 25d87d13e. Wrote docs/agent/findings/WALK-FEED-1-2026-12-22.md with 70 screenshots, counts compared, keeper hidden state and owner notes; added README rows and LIVE_DOCS line.

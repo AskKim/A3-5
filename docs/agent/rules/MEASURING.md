@@ -224,7 +224,7 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:rule-duplication` | Reads `AGENTS.md` and `docs/agent/**` rule text | not a shipped fact | Docs only. |
 | `verify:agent-doc-links` | Reads doc Markdown links and anchors | not a shipped fact | Docs only. |
 | `verify:live-docs` | Reads `LIVE_DOCS.txt` and docs text | not a shipped fact | Docs policy. |
-| `verify:poll-list` | Reads `POLL_LIST.md` and `MEMORY_JOGGER.md` | not a shipped fact | Agent process docs. |
+| `verify:poll-list` | Reads `POLL_LIST.md` | not a shipped fact | Agent process docs. |
 | `verify:silent-catches` | Scans tracked `src/` and `scripts/` `.ts(x)` for silent catches without a written reason, plus a JSON baseline | text-with-a-reason | The catch body and its comment are the rule. |
 | `verify:landing-merge` | `JSON.parse` of `merge-integrity.json` plus git merge history | not a shipped fact | Process and history. |
 | `verify:memory` | Imports policy modules, runs a real vitest adapter suite, `JSON.parse` of the budget; scans `sqliteSnapshotReaders.ts` for SQL markers | config-loaded + build-derived + text-with-a-reason | Step 5 checks the SQL projection text; step 6 proves the same cap by running the adapter. |
@@ -234,7 +234,7 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:ask-index` | Regenerates and compares the ask `INDEX.md` | not a shipped fact | Generated docs index. |
 | `verify:agent-index` | Reads state/findings pages, README tables and rule pages | not a shipped fact | Documentation index. |
 | `verify:workflows-catalog` | Parses workflow YAML comment paragraphs and compares generated `src/app/adminWorkflows.ts` | text-with-a-reason | The workflow YAML comments are the source of the shipped Admin catalog text; there is no build-derived source for the prose. |
-| `verify:wake-cards` | Parses wake card fields and `MEMORY_JOGGER.md` | not a shipped fact | Agent process docs. |
+| `verify:wake-cards` | Parses wake card fields | not a shipped fact | Agent process docs. |
 | `verify:field-owners` | Brace-scans `AnimalEditorModal.tsx` save payload and regex-scans component `.tsx` field reads | text-with-a-reason | The shipped screens are the artefact; a destructured, spread or aliased save payload can read as a finding. |
 | `verify:landing-tree` | `git status` / `git diff` path rules | not a shipped fact | Landing hygiene. |
 | `verify:sweep-parity` | `JSON.parse` of `package.json` and `gates.json`; parses workflow YAML and the sweep runbook table | not a shipped fact | Gate and CI plumbing. |

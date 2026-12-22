@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Reading cycle — pointer passes over four groups in two days
 
-**Last-Edited Timestamp:** 2026-12-21
+**Last-Edited Timestamp:** 2026-12-22
 
 ## PART 1 — FOR HUMANS
 
@@ -17,11 +17,10 @@ The awareness check is a short daily pass, not a read. On-demand pages are read 
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-This page lists the four groups. The lines to read each slot are the tables in `AskKim/buffy` `agent/team/WARM_POINTERS.md`; this page and that sheet change together. Paths without a repository name are in `AskKim/A3-5`; pages marked `AskKim/buffy` are read in `AskKim/buffy`. A moved or renamed page must be updated here and on the pointer sheet in the same change.
+This page lists the four groups. The lines to read each slot are the tables in `AskKim/buffy` `agent/team/WARM_POINTERS.md`; this page and that sheet change together. The memory jogger in `AskKim/buffy` calls this cycle, this page never lists the jogger, and `WARM_POINTERS.md` carries the same one-way shape. Paths without a repository name are in `AskKim/A3-5`; pages marked `AskKim/buffy` are read in `AskKim/buffy`. A moved or renamed page must be updated here and on the pointer sheet in the same change.
 
 ### Day 1 morning — the core
 
-- `docs/agent/MEMORY_JOGGER.md`
 - `AskKim/buffy` `agent/START_FAST.md`
 - `AskKim/buffy` `agent/team/WT_POINTERS.md`
 
@@ -55,7 +54,6 @@ This page lists the four groups. The lines to read each slot are the tables in `
 
 These are rules, but each one is for a particular kind of job. They stay out of the cycle so it never becomes a pile of forced reading. Read one only when the task touches it.
 
-- `AskKim/buffy` `agent/START_AS_A_NEW_ASSISTANT.md`
 - `docs/agent/rules/PLAN_LIFECYCLE.md`
 - `AskKim/buffy` `agent/HOUSEKEEPING.md`
 - `docs/agent/team/HANDS_OFF.md`

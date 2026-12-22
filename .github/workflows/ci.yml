@@ -242,7 +242,7 @@ jobs:
       - name: Verify the ask line carries questions the other assistant can answer
         run: npm run verify:ask
 
-      - name: Verify every per-chat wake card holds only its three fields and the jogger stays standing memory
+      - name: Verify every per-chat wake card holds only its three fields
         run: npm run verify:wake-cards
 
       - name: Verify every field an editor saves is read by a screen or declared

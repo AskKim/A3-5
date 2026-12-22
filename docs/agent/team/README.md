@@ -48,7 +48,7 @@ These files live in the repo on purpose. An assistant's own notes are private to
   `AskKim/staging` `staging/<job>/`; per-assistant `memory.md`, `tasks.md`, `scratch.md` (a general
   pad for open one-off tasks and jottings, cleared as done) and `self.md` (a note each assistant
   writes to a future self after a cold reset) live in `AskKim/buffy` `agent/per-assistant/<name>/`
-  (read all four on the poll after the jogger, own folder only, working notes not the record, layout
+  (read all four on every poll, own folder only, working notes not the record, layout
   in `AskKim/buffy` `agent/per-assistant/README.md`; the staging `todo/<assistant>.md` files are
   pointers only now) and recovery-only logs
   are `AskKim/staging` `logs/<assistant>/`; neither belongs in A3-5's load-bearing docs. Kim's own records, real herd files and keeper-supplied backups go to
