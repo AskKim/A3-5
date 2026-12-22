@@ -286,7 +286,7 @@ export function AnimalEditorSexAndStatusFields({
                       }}
                       className={`min-h-[36px] px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                         sex === val
-                          ? {EDITOR_ACTIVE_FILL_CLASS}
+                          ? EDITOR_ACTIVE_FILL_CLASS
                           : lockedOut
                           ? 'opacity-40 cursor-not-allowed'
                           : 'hover:bg-[var(--workspace-subtle)]'
@@ -387,7 +387,7 @@ export function AnimalEditorOwnershipFields({
                     onClick={() => setOwnershipType(opt.value)}
                     className={`min-h-[36px] px-2 py-1 rounded-md text-xs font-medium transition-colors truncate ${
                       ownershipType === opt.value
-                        ? {EDITOR_ACTIVE_FILL_CLASS}
+                        ? EDITOR_ACTIVE_FILL_CLASS
                         : 'hover:bg-[var(--workspace-subtle)]'
                     }`}
                   >

@@ -132,13 +132,9 @@ afterEach(() => {
   optimizer.optimizeImageFile.mockReset();
 });
 
-/** A blank-breed Add/Edit asks first; Save Anyway then saves the blanks unchanged. */
-async function saveWithBlankBreedWarning(onSave: ReturnType<typeof renderEditor>['onSave']) {
+/** A blank breed and variety/color save in one press, with the blanks unchanged. */
+async function saveSkeleton(onSave: ReturnType<typeof renderEditor>['onSave']) {
   fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
-  expect(screen.getByText(/No breed or variety\/color/i)).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Go Back' })).toBeTruthy();
-  expect(onSave).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Save Anyway' }));
   await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
   expect(onSave.mock.calls[0]?.[0]).toMatchObject({ breed: '', variety: '' });
 }
@@ -269,6 +265,24 @@ describe('AnimalEditorModal accessible names (SR-1 to SR-4)', () => {
     expect(submit.textContent).toContain('Save Rabbit');
   });
 
+  it('labels the rabbit identifier Ear Number with an Ear Number placeholder', () => {
+    renderEditor();
+    const earNumber = screen.getByLabelText('Ear Number') as HTMLInputElement;
+    expect(earNumber.placeholder).toBe('Ear Number, e.g. NZR-301');
+  });
+
+  it('shows the chosen sex and ownership buttons with the active fill class', () => {
+    renderEditor();
+    const doe = screen.getByRole('button', { name: 'Doe' });
+    expect(doe.getAttribute('aria-pressed')).toBe('true');
+    expect(doe.className).toContain('bg-[var(--workspace-accent-fill)]');
+    expect(doe.className).not.toContain('[object Object]');
+    const owned = screen.getByRole('button', { name: 'Owned' });
+    expect(owned.getAttribute('aria-pressed')).toBe('true');
+    expect(owned.className).toContain('bg-[var(--workspace-accent-fill)]');
+    expect(owned.className).not.toContain('[object Object]');
+  });
+
   it('names the weight field in plain words for both pound-ounce units (SR-4)', () => {
     for (const preferredUnit of ['lbs_oz_hash', 'lbs_oz'] as const) {
       renderEditor({ preferredUnit });
@@ -290,7 +304,7 @@ describe('AnimalEditorModal weight unit', () => {
 
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Hash Doe' } });
     fireEvent.change(input, { target: { value: '10#8' } });
-    await saveWithBlankBreedWarning(onSave);
+    await saveSkeleton(onSave);
     expect(onSave.mock.calls[0][0].weightGrams).toBe(4763);
   });
 
@@ -301,7 +315,7 @@ describe('AnimalEditorModal weight unit', () => {
     fireEvent.change(screen.getByLabelText('Weight'), {
       target: { value: '10.5' },
     });
-    await saveWithBlankBreedWarning(onSave);
+    await saveSkeleton(onSave);
     expect(onSave.mock.calls[0][0].weightGrams).toBe(4678);
     cleanup();
 
@@ -311,7 +325,7 @@ describe('AnimalEditorModal weight unit', () => {
     expect(hashInput.placeholder).not.toContain('/');
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Hash Dot Doe' } });
     fireEvent.change(hashInput, { target: { value: '10.5' } });
-    await saveWithBlankBreedWarning(second.onSave);
+    await saveSkeleton(second.onSave);
     expect(second.onSave.mock.calls[0][0].weightGrams).toBe(4678);
   });
 
@@ -319,7 +333,7 @@ describe('AnimalEditorModal weight unit', () => {
     const { onSave } = renderEditor({ preferredUnit: 'lbs_oz' });
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Compound Doe' } });
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '4 lb 8 oz' } });
-    await saveWithBlankBreedWarning(onSave);
+    await saveSkeleton(onSave);
     expect(onSave.mock.calls[0][0].weightGrams).toBe(2041);
   });
 
@@ -330,7 +344,7 @@ describe('AnimalEditorModal weight unit', () => {
     expect(input.placeholder).toMatch(/450/);
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Gram Doe' } });
     fireEvent.change(input, { target: { value: '450' } });
-    await saveWithBlankBreedWarning(onSave);
+    await saveSkeleton(onSave);
     expect(onSave.mock.calls[0][0].weightGrams).toBe(450);
   });
 
@@ -374,7 +388,7 @@ describe('AnimalEditorModal weight unit', () => {
     // The unit is chosen before the number, so the typed 2 is two kilograms, not two pounds.
     fireEvent.change(screen.getByLabelText('Weight unit'), { target: { value: 'kg' } });
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2' } });
-    await saveWithBlankBreedWarning(onSave);
+    await saveSkeleton(onSave);
     expect(onSave.mock.calls[0][0].weightGrams).toBe(2000);
   });
 
@@ -385,7 +399,7 @@ describe('AnimalEditorModal weight unit', () => {
       target: { value: '2' },
     });
     fireEvent.change(screen.getByLabelText('Weight unit'), { target: { value: 'kg' } });
-    await saveWithBlankBreedWarning(onSave);
+    await saveSkeleton(onSave);
     // Two pounds is about 907 g, and the field now reads it in kilograms.
     expect(onSave.mock.calls[0][0].weightGrams).toBeGreaterThan(900);
     expect(onSave.mock.calls[0][0].weightGrams).toBeLessThan(915);
@@ -396,7 +410,7 @@ describe('AnimalEditorModal weight unit', () => {
     const { onSave } = renderEditor({ onRememberWeightUnit });
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Unit Doe' } });
     fireEvent.change(screen.getByLabelText('Weight unit'), { target: { value: 'kg' } });
-    await saveWithBlankBreedWarning(onSave);
+    await saveSkeleton(onSave);
     await waitFor(() => expect(onRememberWeightUnit).toHaveBeenCalledWith('kg'));
   });
 
@@ -404,7 +418,7 @@ describe('AnimalEditorModal weight unit', () => {
     const onRememberWeightUnit = vi.fn();
     const { onSave } = renderEditor({ onRememberWeightUnit });
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Unit Doe' } });
-    await saveWithBlankBreedWarning(onSave);
+    await saveSkeleton(onSave);
     expect(onRememberWeightUnit).not.toHaveBeenCalled();
   });
 });
@@ -450,7 +464,7 @@ describe('AnimalEditorModal photos', () => {
     chooseLiveFiles(photoInput(view), [fileOf('sparse-a.jpg', 400_000), fileOf('sparse-b.jpg', 400_000)]);
 
     await screen.findByText(/Staged 2 photos/, {}, { timeout: 5_000 });
-    await saveWithBlankBreedWarning(onSave);
+    await saveSkeleton(onSave);
     expect(onSave.mock.calls[0][0].species).toBe('Rabbit');
     expect(onSave.mock.calls[0][1] as OptimizedImagePayload[]).toHaveLength(2);
   });
@@ -525,7 +539,7 @@ describe('AnimalEditorModal save failures', () => {
     });
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Willow II' } });
-    await saveWithBlankBreedWarning(onSave);
+    await saveSkeleton(onSave);
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe(
@@ -566,7 +580,7 @@ describe('AnimalEditorModal save failures', () => {
     fireEvent.change(screen.getByLabelText('Animal Name *'), {
       target: { value: 'Willow III' },
     });
-    await saveWithBlankBreedWarning(onSave);
+    await saveSkeleton(onSave);
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could not save record to browser storage');
@@ -589,7 +603,7 @@ describe('AnimalEditorModal save failures', () => {
       fireEvent.change(screen.getByLabelText('Animal Name *'), {
         target: { value: 'Willow IV' },
       });
-      await saveWithBlankBreedWarning(onSave);
+      await saveSkeleton(onSave);
 
       const alert = await screen.findByRole('alert');
       expect(alert.textContent).toContain('Could not save record to browser storage');

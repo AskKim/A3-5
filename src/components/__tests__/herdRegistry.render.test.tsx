@@ -589,7 +589,7 @@ describe('HerdScreen registry list', () => {
     setSandboxModuleOverride('cages', 'active');
     renderHerd();
     const search = screen.getByLabelText(
-      'Search Rabbit by name, ID, registration, GC number, breed, variety, or cage'
+      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety, or cage'
     );
 
     expect((screen.getByLabelText('Herd status') as HTMLSelectElement).value).toBe('Active');
@@ -619,7 +619,7 @@ describe('HerdScreen registry list', () => {
   it('shows the empty state with a clear-search affordance', () => {
     renderHerd();
     fireEvent.change(
-      screen.getByLabelText('Search Rabbit by name, ID, registration, GC number, breed, variety'),
+      screen.getByLabelText('Search Rabbit by name, Ear Number, registration, GC number, breed, variety'),
       {
       target: { value: 'nobody' },
     });
@@ -1249,10 +1249,10 @@ describe('HerdScreen sample data', () => {
     // The visible hint is short enough for a 356 px phone field; the full sentence stays on the
     // input's aria-label. The species' identifier appears once, as its first name — the old
     // sentence led with a generic "ID" and then repeated the same field as "Ear Tattoo / ID".
-    const search = screen.getByPlaceholderText('Name, ID, reg, breed…') as HTMLInputElement;
-    expect(search.placeholder).toBe('Name, ID, reg, breed…');
+    const search = screen.getByPlaceholderText('Name, Ear Number, reg, breed…') as HTMLInputElement;
+    expect(search.placeholder).toBe('Name, Ear Number, reg, breed…');
     expect(search.getAttribute('aria-label')).toBe(
-      'Search Rabbit by name, ID, registration, GC number, breed, variety'
+      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety'
     );
   });
 
