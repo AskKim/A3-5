@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 06:13 CST — chats (chat: freebuff/d9e8c8c42e505995e7ae2803)
+
+- Did: WALK-CAGES-1: walked the Cages & Pens board, list, pen view and cage card print at 390x844 touch and 1280x900 on the Rabbit sample workspace (audit build with cages/cage-cards sandbox override because the keeper build hides the module; keeper build checked for hidden state). Fixed two defects red-first, one per landing: the batch cage-card preview title repeated the count (76b19ad25, landed in 6c463f5f5) and the batch sheet said 11 animals · 0 pages (7f928fb06, landed in cd01cf687, now 2 pages). Wrote docs/agent/findings/WALK-CAGES-1-2026-12-22.md with 36 screenshots, counts vs the herd list, owner notes and keeper hidden state; row added to docs/README.md and docs/agent/README.md, LIVE_DOCS.txt line added.
+- Ref: Counts match: 13 pens in 6 sections, 11 occupied pens = 11 active rabbits, 11/16 occupancy, 11 cards, 2 pages; single card PDF 1 page (4 in x 2.25 in), batch 2 Letter pages, print bytes unchanged. Owner notes: cages hidden in keeper build; archived NZR-101/NZR-102 still carry R-01/R-02 labels; duplicate cage label accepted; quick-assign placeholder clipped at 390; single preview opens at 36% zoom at 390; printed card has (genetics in dev); expanded title truncates at 390; list subtitle says Visual hutch-row board; Open Spots counts pens; empty pen removal has no confirm. Docs landing through Merge Train to follow.
+- Do not repeat: Nothing waits on another chat; docs landing and queue branch cleanup follow this entry.
+- Chat: freebuff/d9e8c8c42e505995e7ae2803
+
 ### 2026-12-22 05:36 CST — chats (chat: freebuff/87f09d69483517e328443b82)
 
 - Did: FIRST-RUN-WALK-1 landing note: fix 10257b55c landed on main in merge 4137ccfd2 (queue-1797938010000-10257b55c); the findings page, screenshots, README rows and wire entry land next in a docs landing.
