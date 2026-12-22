@@ -148,16 +148,20 @@ export function SpeciesMemoScreen({
     return onSaveMemo(id, text, options);
   };
 
-  // Reset local editor cleanly when switching species or between a species pad and All species
+  // Reset local editor cleanly when switching species or between a species pad and All species.
+  // The store echoes our own save back as the persisted memo; when that echo equals the draft we
+  // already saved, keep the newer draft (a toolbar tap made during the save) instead of resetting.
   useEffect(() => {
     const prevId = activeTargetIdRef.current;
-    if (prevId !== targetId && draftRef.current !== lastSavedRef.current) {
+    const targetChanged = prevId !== targetId;
+    if (targetChanged && draftRef.current !== lastSavedRef.current) {
       void onSaveTargetRef.current(prevId, sanitizeSpeciesMemo(draftRef.current), { silent: true });
     }
     activeTargetIdRef.current = targetId;
     const clean = sanitizeSpeciesMemo(
       isAllSpecies ? allSpeciesMemoText ?? '' : speciesProfile.memoText ?? ''
     );
+    if (!targetChanged && clean === lastSavedRef.current) return;
     lastSavedRef.current = clean;
     setDraft(clean);
     setConfirmClear(false);
