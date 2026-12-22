@@ -607,8 +607,8 @@ export function AnimalEditorVisibilityToggles({
                 </strong>
                 <span className={EDITOR_MUTED_HINT_CLASS}>
                   Moves this animal's records to the Archived storage box and out of the working
-                  herd while keeping its lineage available when linking pedigrees. Retired is a
-                  separate flag on an active animal; Archived never competes with Retired.
+                  herd while keeping its lineage available when linking pedigrees. Archived is the
+                  storage box; Retired stays only as a flag on an active animal.
                 </span>
               </span>
             </label>

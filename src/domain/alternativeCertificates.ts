@@ -222,11 +222,11 @@ export function generatePetBirthCertificateHtml(
 
       <div class="parents-row">
         <div class="parent-box sire">
-          <div class="field-label">${escapeSafeHtml(parentLabels.father)}</div>
+          <div class="field-label">${escapeSafeHtml(parentLabels.sire)}</div>
           <div class="field-value">${escapeSafeHtml(sire ? `${sire.name}${sire.variety ? ` (${sire.variety})` : ''}` : 'Not Listed')}</div>
         </div>
         <div class="parent-box dam">
-          <div class="field-label">${escapeSafeHtml(parentLabels.mother)}</div>
+          <div class="field-label">${escapeSafeHtml(parentLabels.dam)}</div>
           <div class="field-value">${escapeSafeHtml(dam ? `${dam.name}${dam.variety ? ` (${dam.variety})` : ''}` : 'Not Listed')}</div>
         </div>
       </div>
