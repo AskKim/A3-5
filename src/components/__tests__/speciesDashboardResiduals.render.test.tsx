@@ -57,6 +57,7 @@ const previewProbe = vi.hoisted(() => ({
     htmlContent?: string;
     includeCageCardQr?: boolean;
     batchAnimalCount?: number;
+    batchPageCount?: number;
     batchPrintOptions?: { layout?: string; includeQrCodes?: boolean };
     headerNotice?: ReactNode;
     onClose?: () => void;
@@ -232,6 +233,16 @@ describe('species dashboard residual cage cards', () => {
     expect(previewProbe.lastProps?.filename).toBe('animal-solo-doe-qr-cage-card.html');
     expect(previewProbe.lastProps?.includeCageCardQr).toBe(true);
     expect(screen.getByText('QR Cage Card — Solo Doe')).toBeTruthy();
+  });
+
+  it('prints the plain all-cage-cards sheet with its count once in the title (WALK-CAGES-1)', async () => {
+    renderHub({ activeData: housedData() });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Print All Cage Cards' }));
+
+    await waitFor(() => expect(previewProbe.lastProps).not.toBeNull());
+    expect(previewProbe.lastProps?.title).toBe('Cage Cards — Rabbit Facility (3)');
+    expect(previewProbe.lastProps?.batchAnimalCount).toBe(3);
   });
 
   it('keeps the QR sheet available on the batch preview and closes it again', async () => {

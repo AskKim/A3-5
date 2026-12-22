@@ -166,7 +166,7 @@ export function FacilityPenCard({
                 onClick={() =>
                   onPrintCageCardsForAnimals(
                     occupancy.occupants,
-                    `${cage.label} (${occupancy.occupants.length})`,
+                    cage.label,
                     { qr: false }
                   )
                 }
@@ -183,7 +183,7 @@ export function FacilityPenCard({
                 onClick={() =>
                   onPrintCageCardsForAnimals(
                     occupancy.occupants,
-                    `${cage.label} (${occupancy.occupants.length})`
+                    cage.label
                   )
                 }
                 aria-label={`Print QR cage cards for ${cage.label}`}
