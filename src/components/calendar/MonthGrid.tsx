@@ -60,15 +60,16 @@ const EVENT_SHORT_LABELS: Record<BreedingCalendarEvent['kind'], string> = {
 
 /**
  * The word a chore is known by on a phone, found in its title. Ordered: `Place Nestbox` names the
- * box, `Pre-Kindling Health & Behavior Check` names the kindling window, and only a title with none
- * of these falls back to its first word.
+ * box, `Pre-Kindling Health & Bedding Check` is a check before the birth and gets `Precheck`, a real
+ * kindling keeps `Kindling`, and only a title with none of these falls back to its first word.
  */
 const TASK_SHORT_LABELS: ReadonlyArray<readonly [RegExp, string]> = [
   [/nestbox/i, 'Nestbox'],
+  [/pre-k/i, 'Precheck'],
   [/kindl/i, 'Kindling'],
   [/wean/i, 'Wean'],
-  [/palpat/i, 'Palp'],
-  [/rebreed|breed/i, 'Breed'],
+  [/palp/i, 'Palp'],
+  [/breed/i, 'Breed'],
   [/health|check/i, 'Health'],
 ];
 
@@ -84,8 +85,7 @@ export function shortEventLabel(event: BreedingCalendarEvent): string {
     for (const [pattern, label] of TASK_SHORT_LABELS) {
       if (pattern.test(event.title)) return label;
     }
-    const head = event.title.split(/[\s:(]/)[0].trim();
-    if (head) return head;
+    return event.title.split(/[\s:(]/)[0] || EVENT_SHORT_LABELS.task;
   }
   return EVENT_SHORT_LABELS[event.kind];
 }

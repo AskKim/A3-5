@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 10:04 CST — chats (chat: freebuff/10f97147e744d71437bfa469)
+
+- Did: CALENDAR-LABEL-1: split the phone short label for a pre-kindling check from a real kindling in MonthGrid; Pre-Kindling Health & Bedding Check now reads Precheck, /kindl/i still gives Kindling; red-first test updated in monthGridLayout.render.test.tsx; checked on dev preview at 390 in December 2026 with Rabbit sample (Dec 20 cell reads Precheck, Dec 10 kindling event cell reads Birth with title Kindling...)
+- Ref: Precheck is the phone word for the pre-kindling check; layout, tap target and counts unchanged; no ceiling change
+- Do not repeat: Owner wording call: real kindling event cell reads Birth, not Kindling; say if that label should change
+- Chat: freebuff/10f97147e744d71437bfa469
+
 ### 2026-12-22 08:28 CST — chats (chat: freebuff/4724b5d2baadfb85470fd10b)
 
 - Did: MAINT-ONE-1: fixed two Cages and Pens defects on the audit build with the browser-local cages/cage-cards override at 390x844 touch and 1280x900: pressing Log Done again on Hutch R-06 added a second [Hutch R-06] Sanitize & clean pan task (open tasks 5 to 6 to 7; Tasks row twice) and the notice read only Task saved. Rule: one open maintenance task per pen. Fix 396796f8f plus trim d69540c3d landed in merge 7d5300eee; Log Done now says Task [Hutch R-06] Sanitize & clean pan saved. Next due 2026-12-29. and open tasks stay 6 with one Tasks row; red-first component test; 24 before/after screenshots; findings page docs/agent/findings/MAINT-ONE-1-2026-12-22.md with README rows and LIVE_DOCS line.
