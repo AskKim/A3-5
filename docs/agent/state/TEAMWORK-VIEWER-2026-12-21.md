@@ -13,6 +13,7 @@ The five files are:
 - Landed: `AskKim/buffy` `agent/team/LANDED.md`
 
 The first two A3-5 files are read straight from `docs/agent/team/`. The three `AskKim/buffy` pages are copied into `src/app/adminDocs/team/` at `AskKim/buffy` `main` `d40b392` so the build can serve them; the state page names where the copies came from.
+The source ref for the three copies is `AskKim/buffy` `main` `d40b392`; `npm run verify:team-copy-drift` fails when they drift.
 
 The viewer stays in the Admin room and has no route of its own. Admin is hidden in a keeper build, so no keeper route names the viewer. The team files are written to the build as plain Markdown under `assets/teamwork/` only when Admin is in the build (dev preview and audit build); a keeper build writes none of them. The files are not JavaScript and are not precached, so no bundle or precache ceiling moved.
 
