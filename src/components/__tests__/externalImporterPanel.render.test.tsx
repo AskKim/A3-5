@@ -361,6 +361,11 @@ describe('ExternalImporterPanel', () => {
 
     const importRadio = screen.getByRole('radio', { name: 'Import as a new animal' });
     expect((screen.getByRole('radio', { name: 'Skip' }) as HTMLInputElement).checked).toBe(true);
+    for (const name of ['Skip', 'Import as a new animal']) {
+      const label = screen.getByRole('radio', { name }).closest('label');
+      expect(label?.className).toContain('min-h-[44px]');
+      expect(label?.className).toContain('px-2');
+    }
     fireEvent.click(importRadio);
     const merge = screen.getByRole('button', { name: /Merge 1 Animals/i });
     expect(merge.hasAttribute('disabled')).toBe(false);

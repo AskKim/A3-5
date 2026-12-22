@@ -77,7 +77,7 @@ the write in `upsertSpeciesRow` (`src/storage/sqliteRowWriters.ts`), the read in
 Also still open, and still yours: the two OAuth device proofs (`account-oauth-two-device-proofs`) — a real
 account pushing a delta from one device and reading it on another — and the leaked Google API key row
 (`settings-rotate-leaked-key`), deferred to its 2027-01-09 recheck. The full open list is the owner
-register (`src/domain/humanAttentionRegister.ts`): **59 open items, 11 hard**; the release section has 7
+register (`src/domain/humanAttentionRegister.ts`): **55 open items, 11 hard**; the release section has 7
 rows (`release-human-testing`, `release-post-merge-smoke`, `release-offline-reload`,
 `release-recovery-accepted`, `release-final-go-no-go`, `release-dispatch`, `release-branch`), and other
 hard rows include `account-android-signing` and `account-verification-strings`.

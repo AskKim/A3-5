@@ -643,28 +643,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         ],
       },
       {
-        id: 'decision-master-prompt-plan-lifecycle-line',
-        title: 'Sign or drop the held Plan Lifecycle line for the master prompt',
-        summary:
-          'A rewritten Plan Lifecycle line for prompts/master_system_prompt.md was proposed on 2026-12-20 as MASTER-PROMPT-LINE-32-1. It edits the master system prompt, so it is held off main until you sign it. Three old failed-* branches still carry the same edit; the cleanup job cannot delete them because their patch is not on main. Nothing in the master prompt changes until you answer.',
-        action:
-          'Read the proposed line in prompts/master_system_prompt.md on the branch failed-!0-fc94ce18e (same edit as on failed-!0-0458d0f22 and failed-!0-4fb8be2a1; quote the branch names in the shell) and say yes to land it or no to drop it.',
-        doneWhen:
-          'You said yes or no; the line is landed with your sign-off, or the old failed branches may be cleaned up.',
-        tier: 'soft',
-        note: 'Moved from Bo\'s task list 2026-12-21, found while triaging the failed-branch pile.',
-        evidence: [
-          {
-            path: 'prompts/master_system_prompt.md',
-            contains: '**Plan Lifecycle (Delete on Wrap-Up):**',
-          },
-          {
-            path: 'docs/agent/team/wire/bo.md',
-            contains: 'Moved two owner calls from Bo\'s task list into the human queue',
-          },
-        ],
-      },
-      {
         id: 'decision-pedigree-branch-listing-workflow',
         title: 'Say yes or no to a read-only Pedigree branch listing workflow',
         summary:
@@ -1178,7 +1156,6 @@ const REGISTER_SECTION_DEFS: readonly {
       'decision-soft-404-gate-direction',
       'decision-personal-branch',
       'decision-backup-branches-and-screenshot-rule',
-      'decision-master-prompt-plan-lifecycle-line',
       'decision-pedigree-branch-listing-workflow',
     ],
   },

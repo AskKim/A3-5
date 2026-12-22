@@ -230,6 +230,15 @@ describe('CalendarImportModal', () => {
     expect(bodyText()).toContain(
       'Already saved as a breeding for 2026-12-03.'
     );
+    expect(bodyText()).toContain('1 entry matches a saved breeding and starts on Skip.');
+    expect(bodyText()).not.toContain('could not be saved as a pairing');
+    for (const text of ['Use an animal in the herd', 'Create the animals the title names', 'Skip']) {
+      const label = Array.from(container.querySelectorAll('label')).find(
+        (item) => item.textContent?.trim() === text
+      );
+      expect(label?.className).toContain('min-h-[44px]');
+      expect(label?.className).toContain('px-2');
+    }
     expect(bodyText()).toContain('Read 3 entries in Sample calendar — no breeding pairings ready.');
     const zero = screen.getByRole('button', { name: 'Create 0 pairings' });
     expect(zero.hasAttribute('disabled')).toBe(true);
