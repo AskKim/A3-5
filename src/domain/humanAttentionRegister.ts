@@ -699,29 +699,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         ],
       },
       {
-        id: 'decision-engine-package-name',
-        title: 'Say whether the engine package name stays `@askkim/pedigree-engine` before an npm release',
-        summary:
-          'The draft engine manifest carries `@askkim/pedigree-engine`, and `scripts/verify-framework-manifest.ts` fails on any other name. The repository names are part of creating the engine and starter repositories; the package name inside the engine repository is separate, and an npm `@askkim/...` release stays deferred and is the owner’s choice. Repo creation is covered by `settings-owner-created-repos`.',
-        action:
-          'Say whether the engine package keeps the name `@askkim/pedigree-engine`, or name the package you want. The draft manifest and the manifest gate follow your answer before any npm release.',
-        doneWhen:
-          'The engine package name is confirmed or changed in the draft manifest, and any npm release can use it.',
-        tier: 'soft',
-        note:
-          'Raised by Casey’s task list in `AskKim/buffy` `agent/per-assistant/casey/tasks.md` via Kim. `docs/agent/rules/ENGINE_REPO_SETUP.md` names the repo names as the owner’s choice and an npm release as deferred.',
-        evidence: [
-          {
-            path: 'docs/agent/rules/ENGINE_REPO_SETUP.md',
-            contains: "an npm `@askkim/...` release stays deferred and is the owner's choice.",
-          },
-          {
-            path: 'packages/engine/package.json',
-            contains: '"name": "@askkim/pedigree-engine"',
-          },
-        ],
-      },
-      {
         id: 'account-android-signing',
         title: 'Add the four Android signing secrets',
         summary:
@@ -1396,7 +1373,6 @@ const REGISTER_SECTION_DEFS: readonly {
       'decision-v4-start',
       'decision-v5-extras',
       'decision-qr-module-scope',
-      'decision-engine-package-name',
     ],
   },
   {

@@ -9,6 +9,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Changed 2026-12-20 at Kim's word.** Warm reading is now a pointer pass, not a full read. The harness may be holding less in memory, so a full page read warm does not stick and costs slots. Each slot a seat reads one group's pointer lines in `AskKim/buffy` `agent/team/WARM_POINTERS.md` (moved onto the warm shelf with this page's landing): one line per page, what it governs. The full page is opened only when a job touches it, or when the line is not enough. Do not read a warm page top to bottom just to keep it warm.
 
+**Group lists synced 2026-12-22.** The four group lists and the on-demand list below were synced with the tables in `AskKim/buffy` `agent/team/WARM_POINTERS.md` on 2026-12-22.
+
+**Two pages are full reads (Kim, 2026-12-22).** `AskKim/buffy` `agent/chat-with-buffy-guidance.md` and `AskKim/buffy` `agent/work-chat-guidance.md` are short. When the Day 1 afternoon group comes up, read both in full, not only their pointer lines. A seat once went days without opening either. Every other page in the rotation is still a pointer pass.
+
 Each day has two slots: the morning slot right after the 07:00 start-page recheck, and the afternoon slot right after the 13:00 poll (Central time). A slot is a queue position, not a calendar alarm. If a chat is deep in work, or Kim is away for a whole day, the next free slot takes the oldest unread group. Nothing is skipped and nothing jumps ahead. Two slots a day is the target, not a cap that forces a read in a bad moment, and evening work hours carry no reading block.
 
 A fresh assistant starts at Day 1 morning. A new warm page joins the group that fits its topic, and its pointer line goes into that group on the day it lands. A chat working only one order still takes its group's pointer pass, because the rules cover every kind of chat.
@@ -22,13 +26,19 @@ This page lists the four groups. The lines to read each slot are the tables in `
 ### Day 1 morning — the core
 
 - `AskKim/buffy` `agent/START_FAST.md`
+- `AskKim/buffy` `agent/WORKING_TOGETHER.md`
+- `AskKim/buffy` `agent/TIMINGS.md`
 - `AskKim/buffy` `agent/team/WT_POINTERS.md`
+- `AskKim/buffy` `agent/team/WHO_ARE_YOU.md`
+- `AskKim/buffy` `agent/team/WHO_IS_WHO.md`
+- `AskKim/buffy` `agent/team/CHAT.md`
 
 ### Day 1 afternoon — briefs, replies, landing, and WORK_ORDER_PROTOCOL.md is the Day 1 afternoon page
 
 - `docs/agent/rules/AGENT_READING_MAP.md`
 - `docs/agent/rules/ASSISTANT_ROUND.md`
 - `docs/agent/rules/LANDING.md`
+- `AskKim/buffy` `agent/MERGE_TRAIN.md`
 - `docs/agent/rules/WORK_ORDER_PROTOCOL.md`
 - `AskKim/buffy` `agent/work-chat-guidance.md`
 - `AskKim/buffy` `agent/chat-with-buffy-guidance.md`
@@ -37,15 +47,34 @@ This page lists the four groups. The lines to read each slot are the tables in `
 
 - `docs/agent/team/DECISIONS.md`
 - `docs/agent/rules/MEASURING.md`
+- `docs/agent/rules/BROWSER_EVIDENCE.md`
 - `AskKim/buffy` `agent/MEMORY_AND_JUDGEMENT.md`
 - `AskKim/buffy` `agent/team/OWNERSHIP.md`
 - `AskKim/buffy` `agent/team/STATE_OF_PLAY.md`
+- `AskKim/buffy` `agent/team/CHECK_BEFORE_YOU_SPEAK.md`
+- `AskKim/buffy` `agent/FRIEND_READY_FLOOR.md`
+- `AskKim/buffy` `agent/STATE_PAGES.md`
+- `AskKim/buffy` `agent/CROSS_TALK_FINDINGS.md`
 
 ### Day 2 afternoon — channels, work shapes and upkeep
 
+- `AskKim/buffy` `agent/STANDARD_WORK.md`
+- `AskKim/buffy` `agent/SAFE_WORK.md`
+- `AskKim/buffy` `agent/team/SAFE_TO_LIVE_HANDOVER.md`
+- `AskKim/buffy` `agent/task-list-guidance.md`
+- `AskKim/buffy` `agent/GITHUB_TOKEN_PERMISSIONS.md`
 - `AskKim/buffy` `agent/team/CHANNEL.md`
+- `AskKim/buffy` `agent/team/wake/README.md`
+- `AskKim/buffy` `agent/team/EMAIL_WAKE.md`
 - `AskKim/buffy` `agent/team/WIRE_HOWTO.md`
+- `AskKim/buffy` `agent/team/WIRE.md`
 - `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`
+- `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`
+- `AskKim/buffy` `agent/team/ONE_OFF_PROJECTS.md`
+- `AskKim/buffy` `agent/team/MODEL_GUIDANCE.md`
+- `AskKim/buffy` `agent/team/BEAM_WINDOW.md`
+- `AskKim/buffy` `agent/team/FREEBUFF_APP_ANDROID_VS_IPHONE.md`
+- `AskKim/buffy` `agent/slush/CHAT.md`
 - `docs/agent/rules/NIGHTLY_UPKEEP.md`
 - `docs/agent/rules/WEEKLY_DOC_SWEEP.md`
 - `docs/agent/rules/OWNER_REGISTER_DIGEST.md`
@@ -58,6 +87,8 @@ These are rules, but each one is for a particular kind of job. They stay out of 
 - `AskKim/buffy` `agent/HOUSEKEEPING.md`
 - `docs/agent/team/HANDS_OFF.md`
 - `AskKim/buffy` `agent/RECAP.md`
+- `AskKim/buffy` `agent/RECAP_TEMPLATE.md`
+- `AskKim/buffy` `agent/email-wake-shortcut.md`
 - older `AskKim/buffy` `agent/team/RULINGS_*.md` pages
 - `docs/agent/rules/DOC_CLAIMS.md`
 - `docs/agent/rules/DOC_INDEX_ROWS.md`

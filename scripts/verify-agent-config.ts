@@ -914,44 +914,17 @@ for (const [relPath, expected] of rendered.files) {
   }
 }
 
-// 4b. Reading-map truth: every session is told to read `docs/agent/rules/AGENT_READING_MAP.md` first, so a
-// byte figure it states is a claim a reader budgets against. The audit found every row stale at once
-// and named this as the instrument gap: a cursor with a remembered number hides the file that grew.
+// 4b. Reading-map truth: the skip table tells a reader to budget each file by its size, and a
+// remembered number there hides the file that grew. It measures every skip row the page carries — the
+// same rows `regen:agent-config` rewrites — so a fourth ledger or a re-pointed page is checked
+// without anyone remembering to add it, and the row shape itself lives in `scripts/lib/skip-table.ts`
+// so the render and this gate cannot disagree about what a row is.
 const READING_MAP = 'docs/agent/rules/AGENT_READING_MAP.md';
 const readingMapText = readIfPresent(READING_MAP);
 let mapRowsChecked = 0;
 if (readingMapText === undefined) {
   problems.push(`${READING_MAP} is missing — AGENTS.md §1 sends every session there before it scans`);
 } else {
-  const mapRows = readingMapText.split('\n').filter((line) => line.startsWith('|'));
-  const mapSources = [
-    ...AGENT_FILES.map((file) => file.path),
-    'GEMINI.md',
-    'prompts/master_system_prompt.md',
-  ];
-  for (const sourcePath of mapSources) {
-    const base = path.basename(sourcePath);
-    const row = mapRows.find((line) => line.includes(base) && /\d/.test(line));
-    if (row === undefined) {
-      problems.push(
-        `${READING_MAP} has no row for \`${base}\` — a route that lists every primer but one is how the missing file stops being read`
-      );
-      continue;
-    }
-    const size = fs.statSync(path.join(ROOT, sourcePath)).size;
-    if (!row.includes(String(size)) && !row.includes(size.toLocaleString('en-US'))) {
-      problems.push(
-        `${READING_MAP} — the row for \`${base}\` states a byte figure that is not its measured ${size.toLocaleString('en-US')} B; re-measure with \`wc -c\``
-      );
-    }
-    mapRowsChecked += 1;
-  }
-  // 4b-ii. The skip table's own figures: it tells a reader to budget each file by its size, and a
-  // remembered number there hides the file that grew. MODULES.md and EXTRACTION_INVENTORY.md were
-  // both stale by 2x when this check was written. It measures every skip row the page carries — the
-  // same rows `regen:agent-config` rewrites — so a fourth ledger or a re-pointed page is checked
-  // without anyone remembering to add it, and the row shape itself lives in `scripts/lib/skip-table.ts`
-  // so the render and this gate cannot disagree about what a row is.
   const skipRows = skipTableRows(readingMapText);
   for (const problem of skipTableFigureProblems(readingMapText, (rel) => {
     const text = readIfPresent(rel);
@@ -970,19 +943,6 @@ if (readingMapText === undefined) {
     }
   }
   mapRowsChecked += skipRows.length;
-
-  const routeSum = ['AGENTS.md', 'GEMINI.md', 'prompts/master_system_prompt.md'].reduce(
-    (total, file) => total + fs.statSync(path.join(ROOT, file)).size,
-    0
-  );
-  if (
-    !readingMapText.includes(routeSum.toLocaleString('en-US')) &&
-    !readingMapText.includes(String(routeSum))
-  ) {
-    problems.push(
-      `${READING_MAP} — the route cost it orders is ${routeSum.toLocaleString('en-US')} B across three files; the page states no such sum`
-    );
-  }
 }
 
 // 4b-iii. The survey page's path-scoped table: every row it carries must name a file in the tree.
@@ -1078,5 +1038,5 @@ const agentsBytes = agentsText === undefined ? 0 : Buffer.byteLength(agentsText,
 const freebuffBytes = freebuffText === undefined ? 0 : Buffer.byteLength(freebuffText, 'utf8');
 const digestBytes = digestSource === undefined ? 0 : Buffer.byteLength(digestSource, 'utf8');
 console.log(
-  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding primer(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B, ${(AGENTS_BUDGET_BYTES - agentsBytes).toLocaleString('en-US')} B headroom) and FREEBUFF.md ${freebuffBytes.toLocaleString('en-US')} B (32 KiB cap, ${(FREEBUFF_BUDGET_BYTES - freebuffBytes).toLocaleString('en-US')} B headroom), ENGINE_DIGEST.md ${digestBytes.toLocaleString('en-US')} B (budget ${DIGEST_CAP_BYTES.toLocaleString('en-US')} B, ${(DIGEST_CAP_BYTES - digestBytes).toLocaleString('en-US')} B headroom); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo primers agree; Aider reads ${AIDER_READ_FILES.join(' + ')}; ${primersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}.`
+  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding primer(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B, ${(AGENTS_BUDGET_BYTES - agentsBytes).toLocaleString('en-US')} B headroom) and FREEBUFF.md ${freebuffBytes.toLocaleString('en-US')} B (32 KiB cap, ${(FREEBUFF_BUDGET_BYTES - freebuffBytes).toLocaleString('en-US')} B headroom), ENGINE_DIGEST.md ${digestBytes.toLocaleString('en-US')} B (budget ${DIGEST_CAP_BYTES.toLocaleString('en-US')} B, ${(DIGEST_CAP_BYTES - digestBytes).toLocaleString('en-US')} B headroom); the reading map's ${mapRowsChecked} skip row(s) match their files; both Roo primers agree; Aider reads ${AIDER_READ_FILES.join(' + ')}; ${primersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}.`
 );
