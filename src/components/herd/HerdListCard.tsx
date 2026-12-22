@@ -41,6 +41,7 @@ export interface HerdListCardProps {
   conflictsByAnimalId: ActiveSpeciesData['conflictsByAnimalId'];
   effectiveWeightUnit: ReturnType<typeof import('../../domain/models').resolveSpeciesWeightUnit>;
   filteredAnimals: Animal[];
+  hasActiveHerdFilters: boolean;
   herdVirtual: ReturnType<typeof useVirtualWindow>;
   photosByAnimalId: ActiveSpeciesData['photosByAnimalId'];
   primaryPhotoByAnimalId: ActiveSpeciesData['primaryPhotoByAnimalId'];
@@ -69,6 +70,7 @@ export function HerdListCard({
   conflictsByAnimalId,
   effectiveWeightUnit,
   filteredAnimals,
+  hasActiveHerdFilters,
   herdVirtual,
   photosByAnimalId,
   primaryPhotoByAnimalId,
@@ -115,6 +117,15 @@ export function HerdListCard({
             className="min-h-[38px] px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
           >
             Clear Search &ldquo;{query.trim()}&rdquo;
+          </button>
+        )}
+        {animals.length > 0 && query.trim() && hasActiveHerdFilters && (
+          <button
+            type="button"
+            onClick={onResetHerdFilters}
+            className="min-h-[38px] px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
+          >
+            Reset Herd Filters
           </button>
         )}
         {animals.length > 0 && !query.trim() && !nothingArchived && (
