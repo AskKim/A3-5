@@ -9,6 +9,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Changed 2026-12-20 at Kim's word.** Warm reading is now a pointer pass, not a full read. The harness may be holding less in memory, so a full page read warm does not stick and costs slots. Each slot a seat reads one group's pointer lines in `AskKim/buffy` `agent/team/WARM_POINTERS.md` (moved onto the warm shelf with this page's landing): one line per page, what it governs. The full page is opened only when a job touches it, or when the line is not enough. Do not read a warm page top to bottom just to keep it warm.
 
+**Two pages are full reads (Kim, 2026-12-22).** `AskKim/buffy` `agent/chat-with-buffy-guidance.md` and `AskKim/buffy` `agent/work-chat-guidance.md` are short. When the Day 1 afternoon group comes up, read both in full, not only their pointer lines. A seat once went days without opening either. Every other page in the rotation is still a pointer pass.
+
 Each day has two slots: the morning slot right after the 07:00 start-page recheck, and the afternoon slot right after the 13:00 poll (Central time). A slot is a queue position, not a calendar alarm. If a chat is deep in work, or Kim is away for a whole day, the next free slot takes the oldest unread group. Nothing is skipped and nothing jumps ahead. Two slots a day is the target, not a cap that forces a read in a bad moment, and evening work hours carry no reading block.
 
 A fresh assistant starts at Day 1 morning. A new warm page joins the group that fits its topic, and its pointer line goes into that group on the day it lands. A chat working only one order still takes its group's pointer pass, because the rules cover every kind of chat.
