@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 10:48 CST — chats (chat: freebuff/bc08513e4639d5d10eda5d03)
+
+- Did: SHAPE-13-HANDOFF-1: two-device handoff walk on fresh origin/main 26ba4a3c, keeper build assets/index-B47DhEmj.js; wrote docs/agent/state/V4-SHAPE-13-HANDOFF-2026-12-22.md with 66 screenshots at 390x844 and 1280x900
+- Ref: state page V4-SHAPE-13-HANDOFF-2026-12-22.md; no app code, test, ceiling or plan change
+- Do not repeat: next job: Herd (.CSV) import receipt/review should name the photo, tasks, breeding and care log it leaves behind
+- Chat: freebuff/bc08513e4639d5d10eda5d03
 ### 2026-12-22 10:51 CST — chats (chat: freebuff/12ab9e0911d2ab8a723676d1)
 
 - Did: Read AskKim/staging plans/handoff-v4-personal-barn-must-haves.yaml at staging tip 3705072: all seven rows B1-B7 are [DONE]; the only wait is in the B3 row and next_action, W1-3 Google Calendar connect/fetch/review/confirm on Kim's VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID (human cues account-calendar-oauth-client-id and device-calendar-final-check). Owner Kim said on 2026-12-22 that she is the owner, is done with that handoff for the time being, and wants the row that waits on her marked done and the plan closed. This entry carries that owner decision; no A3-5 source, state page, rule or gate changed.
