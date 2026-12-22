@@ -1354,6 +1354,57 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Settings screen at 390 px and 400% zoom (98 px page): the section and inner box padding shrink
+   so every field, select and button fits the page; field text drops to tiny CSS px (9-12 physical
+   px at 400%); theme preset cards wrap their swatches and full description; the Storage card Close
+   button keeps its label on one line. */
+@media (max-width: 8rem) {
+  .settings-screen section {
+    padding: 0.15rem;
+  }
+
+  .settings-screen .p-4,
+  .settings-screen .p-3\.5,
+  .settings-screen .p-3,
+  .settings-screen .p-2\.5 {
+    padding: 0.12rem 0.18rem;
+  }
+
+  .settings-screen input:not([type='checkbox']):not([type='radio']):not([type='color']),
+  .settings-screen select {
+    padding-inline: 0.08rem;
+    font-size: 2.9px !important;
+  }
+
+  .settings-screen select {
+    font-size: 2.25px !important;
+  }
+
+  .settings-screen input::placeholder {
+    font-size: 2.5px !important;
+  }
+
+  .settings-screen .line-clamp-1 {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+  }
+
+  .settings-screen .settings-theme-preset > div:first-child {
+    flex-wrap: wrap;
+    gap: 0.1rem;
+  }
+
+  .settings-screen .settings-theme-preset > div:first-child > span:last-child {
+    flex-wrap: wrap;
+  }
+
+  .settings-screen .settings-dc-close {
+    font-size: 3px !important;
+    padding-inline: 0.2rem;
+  }
+}
+
 /* Reduce GPU compositing & VRAM pressure on older/low-RAM devices and reduced-transparency preferences */
 html.pedigree-low-power [class*='backdrop-blur'] {
   -webkit-backdrop-filter: none !important;

@@ -1247,3 +1247,16 @@ describe('SettingsAndSyncScreen zoom reflow at 390 px', () => {
     expect(css).toMatch(/\.settings-screen input::placeholder\s*\{[^}]*font-size:\s*4\.5px/);
   });
 });
+
+describe('SettingsAndSyncScreen zoom reflow at 390 px and 400%', () => {
+  it('ZOOM-SETTINGS-1: keeps Settings fields, theme presets and Storage Close on the page', () => {
+    renderScreen();
+    fireEvent.click(screen.getByRole('button', { name: /Appearance & Custom Color Studio/ }));
+    const preset = screen.getByRole('button', { name: /Original Woodland & Copper/ });
+    expect(preset.className).toContain('settings-theme-preset');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/@media \(max-width: 8rem\)\s*\{[\s\S]*?\.settings-screen section\s*\{[^}]*padding:\s*0\.15rem/);
+    expect(css).toMatch(/\.settings-screen \.settings-theme-preset/);
+    expect(css).toMatch(/\.settings-screen \.settings-dc-close/);
+  });
+});
