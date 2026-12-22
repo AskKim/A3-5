@@ -185,6 +185,9 @@ jobs:
       - name: Verify dual-audience headers on src modules
         run: npm run verify:dual-audience
 
+      - name: Verify the three admin team doc copies match the pinned AskKim/buffy source
+        run: npm run verify:team-copy-drift
+
       - name: Verify folder READMEs name their modules
         run: npm run verify:readmes
 
