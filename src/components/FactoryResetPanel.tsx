@@ -23,7 +23,7 @@
  */
 
 import { AlertTriangle, CheckCircle2, Download, ShieldAlert, Trash2 } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import {
   DESTRUCTIVE_CONFIRM_PHRASES,
   isDestructiveActionConfirmationValid,
@@ -55,21 +55,9 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
   const [error, setError] = useState<string | null>(null);
   const [backupSaved, setBackupSaved] = useState(false);
   const [resetDone, setResetDone] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const cancelRef = useRef<HTMLButtonElement | null>(null);
   const wasConfirmingRef = useRef(false);
 
   const canErase = isDestructiveActionConfirmationValid(RESET_PHRASE_ACTION, phrase) && !busy;
-
-  useEffect(() => {
-    if (confirming) {
-      wasConfirmingRef.current = true;
-      cancelRef.current?.focus();
-    } else if (wasConfirmingRef.current) {
-      wasConfirmingRef.current = false;
-      if (!resetDone) triggerRef.current?.focus();
-    }
-  }, [confirming, resetDone]);
 
   const cancelConfirm = () => {
     setConfirming(false);
@@ -178,9 +166,10 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
 
       {!confirming && !resetDone && (
         <button
-          ref={triggerRef}
+          autoFocus={wasConfirmingRef.current}
           type="button"
           onClick={() => {
+            wasConfirmingRef.current = true;
             setConfirming(true);
             setPhrase('');
             setError(null);
@@ -269,7 +258,7 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
               {busy ? 'Erasing...' : 'Erase everything, permanently'}
             </button>
             <button
-              ref={cancelRef}
+              autoFocus
               type="button"
               disabled={busy}
               onClick={cancelConfirm}

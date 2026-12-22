@@ -9,7 +9,7 @@
  * stays in the screen's bindings hook, and this panel takes a `Pick<BreedingBindings, …>` slice.
  */
 
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { FileText, Loader2, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { ModuleOwned } from '../ModuleOwned';
@@ -73,17 +73,7 @@ export type BreedingLedgerSectionProps = Pick<
 
 export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
   const { addWeanedKitsToHerd, animals, bredDateIso, breedingVirtual, breedings, filteredBreedings, kindlingKitsResultByBreedingId, ledgerQuery, ledgerStatusFilter, notes, onDeleteBreeding, onGoToHerd, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, serviceFeeDirection, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, status, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
-  const deleteTriggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const returnFocusBreedingIdRef = useRef<string | null>(null);
-  // Deleting swaps the row's Delete button for its inline prompt: put focus on Keep while it is open,
-  // and return it to that row's Delete button when the keeper backs out.
-  useEffect(() => {
-    if (pendingDeleteBreedingId) return;
-    const returnId = returnFocusBreedingIdRef.current;
-    if (!returnId) return;
-    returnFocusBreedingIdRef.current = null;
-    deleteTriggerRefs.current.get(returnId)?.focus();
-  }, [pendingDeleteBreedingId]);
   return (
     <>
     {/* Species Breeding & Litter History Ledger */}
@@ -374,15 +364,14 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         />
                       ) : (
                         <button
-                          ref={(el) => {
-                            if (el) deleteTriggerRefs.current.set(b.id, el);
-                            else deleteTriggerRefs.current.delete(b.id);
-                          }}
+                          autoFocus={returnFocusBreedingIdRef.current === b.id}
                           type="button"
-                          onClick={() => {
-                            returnFocusBreedingIdRef.current = b.id;
-                            setPendingDeleteBreedingId(b.id);
+                          onFocus={() => {
+                            if (returnFocusBreedingIdRef.current === b.id) {
+                              returnFocusBreedingIdRef.current = null;
+                            }
                           }}
+                          onClick={() => setPendingDeleteBreedingId(b.id)}
                           aria-label="Delete breeding record"
                           title="Delete breeding record"
                           className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] px-2 rounded-lg flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)]"

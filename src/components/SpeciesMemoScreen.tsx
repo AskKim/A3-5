@@ -133,8 +133,6 @@ export function SpeciesMemoScreen({
   const activeTargetIdRef = useRef<string>(targetId);
   const draftRef = useRef<string>(draft);
   const lastSavedRef = useRef<string>(persistedMemo);
-  const clearPadRef = useRef<HTMLButtonElement | null>(null);
-  const cancelClearRef = useRef<HTMLButtonElement | null>(null);
   const wasConfirmClearRef = useRef(false);
   const onSaveTargetRef = useRef<
     (id: string, text: string, options?: { silent?: boolean }) => Promise<unknown> | void
@@ -254,16 +252,6 @@ export function SpeciesMemoScreen({
     lastSavedRef.current = next;
     void onSaveTargetRef.current(targetId, next, { silent: true });
   };
-
-  useEffect(() => {
-    if (confirmClear) {
-      wasConfirmClearRef.current = true;
-      cancelClearRef.current?.focus();
-    } else if (wasConfirmClearRef.current) {
-      wasConfirmClearRef.current = false;
-      clearPadRef.current?.focus();
-    }
-  }, [confirmClear]);
 
   const handleClearMemo = () => {
     setDraft('');
@@ -483,9 +471,15 @@ export function SpeciesMemoScreen({
 
             {draft.length > 0 && !confirmClear && (
               <button
-                ref={clearPadRef}
+                autoFocus={wasConfirmClearRef.current}
                 type="button"
-                onClick={() => setConfirmClear(true)}
+                onFocus={() => {
+                  if (wasConfirmClearRef.current) wasConfirmClearRef.current = false;
+                }}
+                onClick={() => {
+                  wasConfirmClearRef.current = true;
+                  setConfirmClear(true);
+                }}
                 className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -539,7 +533,7 @@ export function SpeciesMemoScreen({
                   Confirm Clear
                 </button>
                 <button
-                  ref={cancelClearRef}
+                  autoFocus
                   type="button"
                   onClick={() => setConfirmClear(false)}
                   className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)]"
