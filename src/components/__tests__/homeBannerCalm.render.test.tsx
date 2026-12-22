@@ -213,8 +213,8 @@ describe('HOME-BANNER-CALM-1 home notices', () => {
       />,
     );
 
-    expect(screen.getByText('Device Setup Check')).toBeTruthy();
-    expect(screen.getByText(controller.assessment.definition.title)).toBeTruthy();
+    expect(screen.queryByText('Device Setup Check')).toBeNull();
+    expect(screen.queryByText(controller.assessment.definition.title)).toBeNull();
     expect(screen.getByRole('button', { name: 'Details' })).toBeTruthy();
   });
 });

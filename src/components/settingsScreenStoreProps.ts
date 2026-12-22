@@ -93,9 +93,7 @@ export function buildSettingsScreenProps(
     openAddSpeciesOnMount: store.openAddSpeciesInSettings,
     onConsumedOpenAddSpecies: () => store.setOpenAddSpeciesInSettings(false),
     recordBackupExport: store.recordBackupExport,
-    onUpdateSettings: (patch, options) => {
-      void store.updateSettings(patch, options);
-    },
+    onUpdateSettings: (patch, options) => store.updateSettings(patch, options),
     onSaveSpecies: (profile) => store.saveSpeciesProfile(profile),
     onDeleteSpecies: (profile) => {
       void store.deleteSpeciesProfile(profile);

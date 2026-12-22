@@ -32,7 +32,7 @@ function renderScreen(
     tasks?: WorkspaceTask[];
     snapshot?: WorkspaceSnapshot;
     onDeleteTask?: (taskId: string) => Promise<void> | void;
-    onDeleteTasks?: (taskIds: string[]) => Promise<void> | void;
+    onDeleteTasks?: (taskIds: string[]) => Promise<boolean | void> | void;
     onSaveTask?: (draft: unknown) => Promise<boolean>;
     onToggleTaskCompleted?: (task: WorkspaceTask) => Promise<boolean> | boolean;
   } = {}
@@ -423,6 +423,20 @@ describe('Tasks screen', () => {
     await screen.findByText('Could not clear all overdue tasks. Try again.');
     expect(failed).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/Cleared/)).toBeNull();
+  });
+
+  it('reports a failed bulk clear when the delete action resolves false', async () => {
+    const overdueA = task({ id: 'overdue-a', title: 'Order feed', dueDateIso: '2020-01-01' });
+    const onDeleteTasks = vi.fn(async () => false);
+    renderScreen({ tasks: [overdueA], onDeleteTasks });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear outdated and overdue tasks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear 1 task' }));
+
+    await screen.findByText('Could not clear all overdue tasks. Try again.');
+    expect(onDeleteTasks).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/Cleared/)).toBeNull();
+    expect(screen.getByText('Order feed')).toBeTruthy();
   });
 
   it('disables the overdue clear when nothing is overdue', () => {

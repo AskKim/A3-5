@@ -140,7 +140,7 @@ export function CloudAppFolderSyncPanel({
           'Cloud quota circuit breaker tripped. Automated cloud sync paused; local IndexedDB writes are unaffected.'
       );
     } else if (res.skipReason || res.error) {
-      setLocalError(res.skipReason || res.error || 'Cloud sync could not run.');
+      setLocalError('Cloud sync did not run. Check your sign-in and connection, then try sync again.');
     }
   };
 
@@ -153,7 +153,7 @@ export function CloudAppFolderSyncPanel({
         `Quota circuit breaker reset. Synced ${res.uploadedOpsCount} op(s) cleanly.`
       );
     } else if (res.error || res.skipReason) {
-      setLocalError(res.error || res.skipReason || 'Retry halted.');
+      setLocalError('Retry did not finish. Check your sign-in and connection, then try again.');
     }
   };
 

@@ -132,14 +132,15 @@ describe('DeviceCapabilityCard', () => {
       screen.getByLabelText('Device Capability & Memory Profile'),
     ).toBeTruthy();
     expect(
-      screen.getByText(controller.assessment.definition.title),
-    ).toBeTruthy();
-    expect(screen.getByText('Device Setup Check')).toBeTruthy();
+      screen.queryByText(controller.assessment.definition.title),
+    ).toBeNull();
+    expect(screen.queryByText('Device Setup Check')).toBeNull();
     // Tier 1 can never be dismissed, so the card shows no close affordance.
     expect(
       screen.queryByLabelText('Close device capability notice'),
     ).toBeNull();
 
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
     fireEvent.click(screen.getByText('Apply Recommended Low-Memory Settings'));
     expect(onApplyLowMemorySettings).toHaveBeenCalledWith({
       imageOptimizationPreset: 'compact',

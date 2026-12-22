@@ -92,13 +92,13 @@ export interface HubBackupPanelProps {
   onDownloadOpfsVaultBackup?: (key: string) => Promise<void>;
   snapshot?: WorkspaceSnapshot;
   activeSpeciesName?: string;
-  onDeleteTidyTasks?: ((taskIds: string[]) => Promise<void> | void) | undefined;
+  onDeleteTidyTasks?: ((taskIds: string[]) => Promise<boolean | void> | void) | undefined;
   onSaveTidyTask?:
     | ((
         draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
       ) => Promise<boolean> | void)
     | undefined;
-  onUpdateTidySettings?: ((patch: Partial<WorkspaceSettings>) => void) | undefined;
+  onUpdateTidySettings?: ((patch: Partial<WorkspaceSettings>) => Promise<boolean> | void) | undefined;
 }
 
 export function HubBackupPanel({

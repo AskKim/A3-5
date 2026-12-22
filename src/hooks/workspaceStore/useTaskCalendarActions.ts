@@ -441,9 +441,9 @@ async function deleteTaskAction(
 async function deleteTasksAction(
   deps: TaskCalendarActionsDeps,
   ids: string[]
-): Promise<void> {
+): Promise<boolean> {
   const uniqueIds = [...new Set(ids)];
-  if (uniqueIds.length === 0) return;
+  if (uniqueIds.length === 0) return true;
   const ports = deps.entityCrudPorts;
   return ports.enqueueStoreMutation(async () => {
     const ts = ports.nowIsoUtc();
@@ -465,8 +465,11 @@ async function deleteTasksAction(
       });
       await ports.recordOutboxOps(ops);
       await ports.reloadFromAdapter();
+      return true;
     } catch (err) {
+      // The banner names the failed delete; the false result lets the caller avoid a success line.
       ports.reportPersistenceFailure('delete tasks', err);
+      return false;
     }
   });
 }
@@ -492,7 +495,8 @@ interface TaskCalendarActions {
   ) => Promise<boolean>;
   applySmartTaskEscalations: (tasks?: WorkspaceTask[]) => Promise<number>;
   deleteTask: (id: string) => Promise<void>;
-  deleteTasks: (ids: string[]) => Promise<void>;
+  /** True when the batch write finished; false when it failed and the banner reported it. */
+  deleteTasks: (ids: string[]) => Promise<boolean>;
 }
 
 export function useTaskCalendarActions(deps: TaskCalendarActionsDeps): TaskCalendarActions {

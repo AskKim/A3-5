@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 06:02 CST — chats (chat: SILENT-FAIL-1)
+
+- Did: Walked three keeper failure paths under a CDP full-storage cap at 390x844 and fixed one per landing: Tidy now reports a failed reminder save or delete instead of saying Tidy app data is in Tasks (commit 108f83c6f, merge 277a49a3c); Clear outdated and overdue tasks now reports a failed batch delete instead of Cleared N (commit da900e9ec, merge 2afdf9340); Settings now alerts Preferences were not saved instead of confirming success when updateSettings returns false (commit eb524833a, merge 99262390b). Added findings page docs/agent/findings/SILENT-FAIL-1-2026-12-22.md with README and LIVE_DOCS rows; dropped species export and backup-vault delete rows because the failure could not be made to happen on screen.
+- Ref: All three landed on origin/main; docs landing queued separately.
+- Do not repeat: No repeat; owner notes in the findings page cover the Tidy reminder auto-add, partial-failure wording and duplicate failure notices.
+- Chat: SILENT-FAIL-1
+
 ### 2026-12-22 05:36 CST — chats (chat: freebuff/87f09d69483517e328443b82)
 
 - Did: FIRST-RUN-WALK-1 landing note: fix 10257b55c landed on main in merge 4137ccfd2 (queue-1797938010000-10257b55c); the findings page, screenshots, README rows and wire entry land next in a docs landing.
@@ -48,6 +55,12 @@ marker, newest first.
 - Ref: Register gate, decisions gate, tsc and focused register test pass; landing through the Merge Train.
 - Do not repeat: Kim's answers on the four Dashboard calls; nothing else waits.
 - Chat: REGISTER-CUES-2
+### 2026-12-22 05:56 CST — chats (chat: freebuff/1a4aee2e2746ee9634f82253)
+
+- Did: Did WALK-SPARE-1: keeper walk of Memo pad, Bench mode and the animal photo viewer on fresh origin/main at 390x844 touch and 1280x900 (local keeper build; preview host returns 401). Landed three red-first fixes one landing per surface: Memo pad keeps a toolbar insert made during the blur save (1828b6157, merge e9f6ea488); Bench focused-mode link names 3 entry fields when Cages is hidden, 4 when on (7cd845972, merge 38facd423); animal header View photo door aria-label is now View photo full size (7a72e8ed3, merge cc2ef19ab). Findings page docs/agent/findings/WALK-SPARE-1-2026-12-22.md with 29 screenshots, count comparisons and owner notes; tsc, build, verify:gates, gen-preflight --check and verify:landing-tree green on the final tree.
+- Ref: Docs landing for WALK-SPARE-1 findings page, README rows, LIVE_DOCS line and wire entry; no code left open.
+- Do not repeat: Nothing; coverage floor is CI-owned and owner notes wait for Kim's calls.
+- Chat: freebuff/1a4aee2e2746ee9634f82253
 
 ### 2026-12-22 05:14 CST — chats (chat: freebuff/3a5c53736859c9cfb7ad75c9 (WALK-DASHBOARD-1))
 

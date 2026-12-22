@@ -458,7 +458,10 @@ describe('fetchInstallerBuilds', () => {
       isOffline: () => false,
     });
     expect(bad.ok).toBe(false);
-    if (!bad.ok) expect(bad.kind).toBe('bad-response');
+    if (!bad.ok) {
+      expect(bad.kind).toBe('bad-response');
+      expect(bad.detail).toBeNull();
+    }
   });
 });
 

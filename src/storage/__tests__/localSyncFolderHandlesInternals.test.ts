@@ -278,7 +278,9 @@ describe('a sync database that will not open', () => {
 
       expect(result.ok).toBe(false);
       if (!result.ok) {
-        expect(result.error.message).toBe('Sync IndexedDB is unavailable in this browser context.');
+        expect(result.error.message).toBe(
+          'This browser cannot keep sync data here. Try another browser, or keep exporting backups.'
+        );
       }
     } finally {
       Reflect.deleteProperty(globalThis, 'indexedDB');
