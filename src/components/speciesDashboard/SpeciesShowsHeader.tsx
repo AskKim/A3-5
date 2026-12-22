@@ -8,7 +8,7 @@
  * open state, `openNewShowEditor` and `renderReorderControls()` stay in the screen.
  */
 
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { GripVertical, Plus } from 'lucide-react';
 
 export interface SpeciesShowsHeaderProps {
@@ -17,6 +17,7 @@ export interface SpeciesShowsHeaderProps {
   showEditorOpen: boolean;
   onAddShow: () => void;
   reorderControls: ReactNode;
+  addButtonRef?: RefObject<HTMLButtonElement | null>;
 }
 
 export function SpeciesShowsHeader({
@@ -25,6 +26,7 @@ export function SpeciesShowsHeader({
   showEditorOpen,
   onAddShow,
   reorderControls,
+  addButtonRef,
 }: SpeciesShowsHeaderProps) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-2">
@@ -52,6 +54,7 @@ export function SpeciesShowsHeader({
       <div className="flex flex-wrap items-center gap-2 max-w-full">
         {reorderControls}
         <button
+          ref={addButtonRef}
           type="button"
           aria-expanded={showEditorOpen}
           onClick={onAddShow}

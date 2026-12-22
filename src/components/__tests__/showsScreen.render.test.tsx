@@ -757,6 +757,18 @@ describe('ShowsScreen deleting a show', () => {
     expect(onDeleteShow).toHaveBeenCalledWith('show-delete-empty');
     expect(screen.queryByRole('alert')).toBeNull();
   });
+
+  it('moves focus to Add Show after a show is removed', () => {
+    const storedShow = showFixture({ id: 'show-delete-focus', name: 'County Fair Empty' });
+    const { onDeleteShow } = renderShows({ shows: [storedShow] });
+
+    const removeButton = screen.getByRole('button', { name: 'Remove County Fair Empty' });
+    removeButton.focus();
+    fireEvent.click(removeButton);
+
+    expect(onDeleteShow).toHaveBeenCalledWith('show-delete-focus');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add Show' }));
+  });
 });
 
 describe('ShowsScreen document preview over the show editor', () => {
