@@ -151,7 +151,6 @@ export function CalendarSection(props: CalendarSectionProps) {
                   id={`${baseId}-panel-calendar`}
                   className="space-y-5 pt-4 border-t border-[var(--workspace-border)]"
                 >
-                  <GoogleSignInNotice />
                   {/* Delivery Modes */}
                   <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
                     <div className="font-semibold text-[var(--workspace-ink)]">
@@ -206,155 +205,11 @@ export function CalendarSection(props: CalendarSectionProps) {
                     </div>
                   </div>
 
-                  {/* Reading a calendar back in is its own job, with its own heading: the card above
-                      only sends chores out, and a keeper looking for the import found it there. */}
-                  <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
-                    <div className="font-semibold text-[var(--workspace-ink)]">
-                      Calendar import &mdash; incoming
-                    </div>
-                    <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-                      Reads pairings from a calendar file into your herd. Titles like{' '}
-                      <code>RAB - bred Buck x Dam</code>, <code>Bred - Buck x Dam</code> or{' '}
-                      <code>Due - Buck x Dam</code> become breeding records; other dated titles, such as
-                      tasks and vet visits, stay unread.
-                    </p>
-                    <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-                      To get a file out of Google Calendar: open Google Calendar settings → Export and
-                      download the .ics zip. Google Tasks are not in that zip.
-                    </p>
-                    <div className="space-y-2">
-                      <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
-                        Matching
-                      </div>
-                      <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-                        Each species code is set on its species page, beside the name. It only matches
-                        an entry once a code has identified the species.
-                      </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <label className="text-[11px] text-[var(--workspace-muted)]">
-                          Entries name animals by
-                          <select
-                            value={calendarImport.identifierField}
-                            onChange={(e) =>
-                              updateCalendarImport({
-                                identifierField: e.target
-                                  .value as CalendarImportSettings['identifierField'],
-                              })
-                            }
-                            className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
-                          >
-                            <option value="name">Animal name</option>
-                            <option value="tattoo">Number / tattoo</option>
-                            <option value="full">Full name and number</option>
-                          </select>
-                        </label>
-                        <label className="text-[11px] text-[var(--workspace-muted)]">
-                          Pairing order
-                          <select
-                            value={calendarImport.pairOrder}
-                            onChange={(e) =>
-                              updateCalendarImport({
-                                pairOrder: e.target.value as CalendarImportSettings['pairOrder'],
-                              })
-                            }
-                            className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
-                          >
-                            <option value="either">Either — read the sexes</option>
-                            <option value="sire-first">Sire first</option>
-                            <option value="dam-first">Dam first</option>
-                          </select>
-                        </label>
-                        <label className="flex items-start gap-2 text-[11px] text-[var(--workspace-ink)] sm:col-span-2">
-                          <input
-                            type="checkbox"
-                            checked={calendarImport.titlesHaveNoSpeciesCode}
-                            onChange={(e) =>
-                              updateCalendarImport({ titlesHaveNoSpeciesCode: e.target.checked })
-                            }
-                            className="w-4 h-4 mt-0.5 accent-[var(--workspace-sage)] shrink-0"
-                          />
-                          <span>
-                            <span className="font-semibold block">
-                              My calendar titles have no species code
-                            </span>
-                            <span className="text-[var(--workspace-muted)] block mt-0.5 leading-relaxed">
-                              Entries like <code>Bred - Daisy x Buck</code> or{' '}
-                              <code>Due - Daisy x Buck</code>. The species is settled from both animals
-                              when both are in your herd; the species you pick here is used when a name
-                              is missing.
-                            </span>
-                          </span>
-                        </label>
-                        {calendarImport.titlesHaveNoSpeciesCode && (
-                          <label className="text-[11px] text-[var(--workspace-muted)] sm:col-span-2">
-                            Species for titles without a code
-                            <select
-                              value={calendarImportFallbackSpecies(calendarImport, speciesChoices)}
-                              onChange={(e) =>
-                                updateCalendarImport({ defaultSpeciesName: e.target.value })
-                              }
-                              className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
-                            >
-                              <option value="">Choose a species…</option>
-                              {speciesChoices.map((name) => (
-                                <option key={name} value={name}>
-                                  {name}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => openCalendarImport()}
-                        className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold"
-                      >
-                        Review a calendar file (.ics)…
-                      </button>
-
-                      <div className="mt-1.5 rounded-lg border border-dashed border-[var(--workspace-border)] p-2.5 space-y-1.5">
-                        <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
-                          Test the import
-                        </div>
-                        <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-                          Loads a small sample calendar from your herd — one match, one misspelt name,
-                          one unknown code and one non-pairing — so you can walk the whole review
-                          without a file. Nothing is saved. It needs an animal in the herd and a
-                          species code, so it can match.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={startSampleCalendarImport}
-                          className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-semibold"
-                        >
-                          Load the sample calendar
-                        </button>
-                      </div>
-                    </div>
-
-                    <CalendarImportModal
-                      open={calendarImportOpen}
-                      onClose={() => {
-                        setCalendarImportOpen(false);
-                        setCalendarImportSample(undefined);
-                        setCalendarImportEvents(undefined);
-                      }}
-                      notice={calendarImportNotice}
-                      speciesProfiles={speciesProfiles}
-                      animals={snapshot.animals}
-                      settings={calendarImport}
-                      initialIcsText={calendarImportSample}
-                      initialEvents={calendarImportEvents}
-                      onCreateBreedings={onCreateCalendarBreedings}
-                      tasks={snapshot.tasks}
-                      breedings={snapshot.breedings}
-                      onDeleteTask={deleteCalendarTask}
-                      onDeleteTasks={deleteCalendarTasks}
-                    />
-
                     {calendarSync.deliveryMode === 'google_calendar' && (
-                      <div className="mt-2 p-3.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-3">
+                      <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs">
+                        <div className="font-semibold text-[var(--workspace-ink)]">
+                          Google Calendar — connect and fetch
+                        </div>
                         {!googleAuthConnected ? (
                           <div className="space-y-2.5">
                             <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
@@ -366,6 +221,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                               reminders and your calendar list. Consent is yours; the token stays in this
                               tab, and signing out forgets it.
                             </p>
+                            {!shippedGoogleClientId && <GoogleSignInNotice />}
                             {shippedGoogleClientId ? (
                               <p className="text-[11px] font-semibold text-[var(--workspace-ink)]">
                                 This build ships its own Google client — press Connect.
@@ -596,6 +452,159 @@ export function CalendarSection(props: CalendarSectionProps) {
                         )}
                       </div>
                     )}
+
+                  {/* Reading a calendar back in is its own job, with its own heading: the card above
+                      only sends chores out, and a keeper looking for the import found it there. */}
+                  <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
+                    <div className="font-semibold text-[var(--workspace-ink)]">
+                      Calendar import &mdash; incoming
+                    </div>
+                    <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                      Reads pairings from Google Calendar or a calendar file into your herd. Titles like{' '}
+                      <code>RAB - bred Buck x Dam</code>, <code>Bred - Buck x Dam</code> or{' '}
+                      <code>Due - Buck x Dam</code> become breeding records; other dated titles, such as
+                      tasks and vet visits, stay unread.
+                    </p>
+                    <div className="space-y-2">
+                      <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+                        Matching
+                      </div>
+                      <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                        Each species code is set on its species page, beside the name. It only matches
+                        an entry once a code has identified the species.
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <label className="text-[11px] text-[var(--workspace-muted)]">
+                          Entries name animals by
+                          <select
+                            value={calendarImport.identifierField}
+                            onChange={(e) =>
+                              updateCalendarImport({
+                                identifierField: e.target
+                                  .value as CalendarImportSettings['identifierField'],
+                              })
+                            }
+                            className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                          >
+                            <option value="name">Animal name</option>
+                            <option value="tattoo">Number / tattoo</option>
+                            <option value="full">Full name and number</option>
+                          </select>
+                        </label>
+                        <label className="text-[11px] text-[var(--workspace-muted)]">
+                          Pairing order
+                          <select
+                            value={calendarImport.pairOrder}
+                            onChange={(e) =>
+                              updateCalendarImport({
+                                pairOrder: e.target.value as CalendarImportSettings['pairOrder'],
+                              })
+                            }
+                            className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                          >
+                            <option value="either">Either — read the sexes</option>
+                            <option value="sire-first">Sire first</option>
+                            <option value="dam-first">Dam first</option>
+                          </select>
+                        </label>
+                        <label className="flex items-start gap-2 text-[11px] text-[var(--workspace-ink)] sm:col-span-2">
+                          <input
+                            type="checkbox"
+                            checked={calendarImport.titlesHaveNoSpeciesCode}
+                            onChange={(e) =>
+                              updateCalendarImport({ titlesHaveNoSpeciesCode: e.target.checked })
+                            }
+                            className="w-4 h-4 mt-0.5 accent-[var(--workspace-sage)] shrink-0"
+                          />
+                          <span>
+                            <span className="font-semibold block">
+                              My calendar titles have no species code
+                            </span>
+                            <span className="text-[var(--workspace-muted)] block mt-0.5 leading-relaxed">
+                              Entries like <code>Bred - Daisy x Buck</code> or{' '}
+                              <code>Due - Daisy x Buck</code>. The species is settled from both animals
+                              when both are in your herd; the species you pick here is used when a name
+                              is missing.
+                            </span>
+                          </span>
+                        </label>
+                        {calendarImport.titlesHaveNoSpeciesCode && (
+                          <label className="text-[11px] text-[var(--workspace-muted)] sm:col-span-2">
+                            Species for titles without a code
+                            <select
+                              value={calendarImportFallbackSpecies(calendarImport, speciesChoices)}
+                              onChange={(e) =>
+                                updateCalendarImport({ defaultSpeciesName: e.target.value })
+                              }
+                              className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                            >
+                              <option value="">Choose a species…</option>
+                              {speciesChoices.map((name) => (
+                                <option key={name} value={name}>
+                                  {name}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
+                      </div>
+                      <div className="pt-1 space-y-1.5">
+                        <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+                          Use a calendar file (.ics)
+                        </div>
+                        <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                          To get a file out of Google Calendar: open Google Calendar settings → Export and
+                          download the .ics zip. Google Tasks are not in that zip.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => openCalendarImport()}
+                        className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold"
+                      >
+                        Review a calendar file (.ics)…
+                      </button>
+
+                      <div className="mt-1.5 rounded-lg border border-dashed border-[var(--workspace-border)] p-2.5 space-y-1.5">
+                        <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+                          Test the import
+                        </div>
+                        <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                          Loads a small sample calendar from your herd — one match, one misspelt name,
+                          one unknown code and one non-pairing — so you can walk the whole review
+                          without a file. Nothing is saved. It needs an animal in the herd and a
+                          species code, so it can match.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={startSampleCalendarImport}
+                          className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-semibold"
+                        >
+                          Load the sample calendar
+                        </button>
+                      </div>
+                    </div>
+
+                    <CalendarImportModal
+                      open={calendarImportOpen}
+                      onClose={() => {
+                        setCalendarImportOpen(false);
+                        setCalendarImportSample(undefined);
+                        setCalendarImportEvents(undefined);
+                      }}
+                      notice={calendarImportNotice}
+                      speciesProfiles={speciesProfiles}
+                      animals={snapshot.animals}
+                      settings={calendarImport}
+                      initialIcsText={calendarImportSample}
+                      initialEvents={calendarImportEvents}
+                      onCreateBreedings={onCreateCalendarBreedings}
+                      tasks={snapshot.tasks}
+                      breedings={snapshot.breedings}
+                      onDeleteTask={deleteCalendarTask}
+                      onDeleteTasks={deleteCalendarTasks}
+                    />
+
                   </div>
 
                   {/* Automatic Task Dispatch Toggles (task records belong to the tasks module) */}

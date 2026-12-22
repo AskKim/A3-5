@@ -139,6 +139,12 @@ describe('calendarExport (.ics + VALARM)', () => {
     expect(formatIcsAlarmTrigger(2880)).toBe('-P2D');
   });
 
+  it('defaults a new workspace to the Google Calendar path while keeping an explicit offline choice', () => {
+    expect(DEFAULT_CALENDAR_SYNC_SETTINGS.deliveryMode).toBe('google_calendar');
+    expect(normalizeCalendarSyncSettings({}).deliveryMode).toBe('google_calendar');
+    expect(normalizeCalendarSyncSettings({ deliveryMode: 'offline_ics' }).deliveryMode).toBe('offline_ics');
+  });
+
   it('normalizes invalid calendar sync settings safely', () => {
     const norm = normalizeCalendarSyncSettings({
       autoAddNewTasks: true,

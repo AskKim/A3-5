@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `HANDOFF-B-B6` — reliable export, closing the three backup / restore / CSV gaps W4-1, W4-2 and W4-3 from the V4 baseline walk (`PERSONAL-BARN-BASELINE-2026-12-22.md`), workflow 4.
-**Base:** fresh `AskKim/A3-5` `origin/main` `971606555246217c4d558c2fa65adf12b7150982`. Branch `freebuff/2ebbed1c6a883a3b4b9f5e06`.
+**Base:** fresh `AskKim/A3-5` `origin/main` `971606555246217c4d558c2fa65adf12b7150982`; fresh `origin/main` `550e4ff4786bb4c235a03fafde8deeafecfbc494` merged before landing. Branch `freebuff/2ebbed1c6a883a3b4b9f5e06`.
 **Outcome:** the keeper now sees the saved confirmation beside the backup buttons at 390 and 1280; the restore result card comes into view after confirm and names the counts plainly; and the backup confirmation reads `1 embedded photo` for one photo and `embedded photos` for many. The CSV header `Tattoo_ID` / `Sire_Tattoo_ID` / `Dam_Tattoo_ID` is unchanged and left for Kim's decision.
 
 ## PART 1 — FOR HUMANS
@@ -65,6 +65,6 @@ The roster CSV still writes `Tattoo_ID`, `Sire_Tattoo_ID` and `Dam_Tattoo_ID` wh
 - **Focused tests:** `npx vitest run src/components/__tests__/importExportHubBackupRestore.render.test.tsx src/components/__tests__/componentsBindingResiduals.test.tsx src/components/__tests__/hubBackupPanel.render.test.tsx` — 3 files, 137 tests pass.
 - **Lint:** `npm run lint` (`tsc --noEmit`) — PASS.
 - **Gates:** `npm run verify:gates` — PASS after `npm run knowledge:write` and `npm run rules:load` (the coverage floor is not run by that half-gate command).
-- **Budget:** `npm run verify:bundle-budget` — PASS both directions with no ceiling raised. Dev preview (base `/A3-5/`): 115 chunks / 676 edges / 133 precache entries / 4940 KiB, boot 21 chunks / 1187 KiB. Keeper (base `/`): 106 chunks / 601 edges / 125 precache entries / 4625 KiB, boot 21 chunks / 1184 KiB. The keeper precache stays under the 4643 KiB ceiling and the boot under 1218 KiB; the keeper build's PWA precache printed 125 entries / 4622.75 KiB.
+- **Budget:** `npm run verify:bundle-budget` — PASS both directions with no ceiling raised, on the merged tree (`550e4ff47` merged in). Dev preview (base `/A3-5/`): 115 chunks / 676 edges / 133 precache entries / 4941 KiB, boot 21 chunks / 1187 KiB. Keeper (base `/`): 106 chunks / 601 edges / 125 precache entries / 4626 KiB, boot 21 chunks / 1184 KiB. The keeper precache stays under the 4643 KiB ceiling and the boot under 1218 KiB.
 - **Browser checks:** 390 × 844 and 1280 × 900 walks described above; downloaded backup JSON and CSV row counts checked from the saved files; six screenshots kept under `docs/agent/state/` with the `handoff-b6-2026-12-22-` prefix.
 - **Checks not run:** full test suite and `verify:coverage` (CI-owned outer gate).

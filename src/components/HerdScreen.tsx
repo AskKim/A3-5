@@ -303,10 +303,24 @@ export function HerdScreen({
 
   const resetHerdFilters = () => {
     setStatusFilter('Active');
+    setFilterKey('all');
     setBreedFilter('');
     setSexFilter('all');
     setAgeFilter('all');
+    setCarrierFilterMode('all');
+    setCarrierTraitQuery('');
+    setQuery('');
+    setBreedMenuOpen(false);
   };
+
+  const hasActiveHerdFilters =
+    statusFilter !== 'Active' ||
+    filterKey !== 'all' ||
+    breedFilter !== '' ||
+    sexFilter !== 'all' ||
+    ageFilter !== 'all' ||
+    carrierFilterMode !== 'all' ||
+    carrierTraitQuery.trim().length > 0;
 
   useEffect(() => {
     if (speciesSampleRecordCount === 0 && filterKey === 'Sample') setFilterKey('all');
@@ -1442,7 +1456,7 @@ export function HerdScreen({
               </div>
             </div>
 
-            <div className="max-sm:order-2 max-sm:gap-2 max-sm:p-0 w-full lg:order-3 flex flex-wrap items-center gap-2 p-0.5 sm:p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+            <div className="max-sm:order-2 max-sm:gap-2 max-sm:p-0 w-full lg:w-auto flex flex-wrap items-center gap-2 p-0.5 sm:p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
                 <label htmlFor="herd-status-select" className="sr-only">
                   Herd status
                 </label>
@@ -1532,7 +1546,7 @@ export function HerdScreen({
 
             {/* Phone: sort/view controls sit above the list (order 3) alongside Add so keepers
                 do not scroll past the whole herd to sort or group by breed. */}
-            <div className="max-sm:contents lg:order-2 flex flex-wrap items-center gap-2 max-w-full">
+            <div className="max-sm:contents flex flex-wrap items-center gap-2 max-w-full">
               <div className="max-sm:order-3 flex flex-wrap items-center gap-2 sm:contents max-w-full">
               <label htmlFor="herd-sort-select" className="sr-only">
                 Sort Herd Animals
@@ -1783,6 +1797,7 @@ export function HerdScreen({
             conflictsByAnimalId,
             effectiveWeightUnit,
             filteredAnimals,
+            hasActiveHerdFilters,
             herdVirtual,
             photosByAnimalId,
             primaryPhotoByAnimalId,
