@@ -531,6 +531,42 @@ describe('HomeSpeciesScreen — card alerts', () => {
     expect(within(card).queryByRole('button', { name: 'View Breeding Record' })).toBeNull();
   });
 
+  it('drops breeding rows and counts from Week Ahead when breeding is hidden', () => {
+    const shown = renderHome();
+    const weekAhead = screen.getByRole('button', { name: /Week Ahead/ });
+    expect(weekAhead.textContent).toContain('2 today · 1 upcoming');
+    fireEvent.click(weekAhead);
+    expect(screen.getByText(/Expected Kindling: Copper Creek Clover/)).toBeTruthy();
+    shown.unmount();
+
+    HIDDEN_MODULES.add('breeding');
+    renderHome();
+    const hiddenWeekAhead = screen.getByRole('button', { name: /Week Ahead/ });
+    expect(hiddenWeekAhead.textContent).toContain('2 today · 0 upcoming');
+    fireEvent.click(hiddenWeekAhead);
+    expect(screen.queryByText(/Expected Kindling/)).toBeNull();
+  });
+
+  it('hides dashboard doors and routes chore doors to Tasks when dashboard is hidden', () => {
+    HIDDEN_MODULES.add('dashboard');
+    const { handlers } = renderHome();
+    const card = screen.getByRole('heading', { name: 'Rabbit' }).closest('article') as HTMLElement;
+    expect(within(card).queryByRole('button', { name: 'Open Rabbit hub' })).toBeNull();
+    expect(within(card).queryByRole('button', { name: 'Open Hub' })).toBeNull();
+    expect(within(card).getByText('Rabbit')).toBeTruthy();
+
+    fireEvent.click(within(card).getByRole('button', { name: 'Do Tasks' }));
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'tasks');
+    handlers.onOpenSpecies.mockClear();
+
+    fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
+    const agendaRow = screen
+      .getByRole('button', { name: 'Complete task Feed the herd' })
+      .closest('li') as HTMLElement;
+    fireEvent.click(within(agendaRow).getByRole('button', { name: 'Open Rabbit' }));
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'tasks');
+  });
+
   it('hides the herd doors on species alerts when herd is hidden', () => {
     HIDDEN_MODULES.add('herd');
     renderHome();
@@ -759,6 +795,31 @@ describe('HomeSpeciesScreen — All Species header order (ALLSPECIES-HEADER-ORDE
       ).toBeTruthy();
     });
   }
+
+  it('keeps DOM order aligned with visual order so Tab does not jump around Home', () => {
+    renderHome();
+    const titleSection = screen
+      .getByRole('heading', { name: 'Meadowbrook' })
+      .closest('section') as HTMLElement;
+    const root = titleSection.parentElement as HTMLElement;
+    const notices = screen.getByRole('region', { name: 'Home notices' });
+    const livestock = screen
+      .getByRole('heading', { name: 'Species (3)' })
+      .closest('section') as HTMLElement;
+    const weekAhead = screen.getByRole('region', { name: 'Week Ahead — Next 7 Days' });
+    const intro = screen
+      .getByRole('button', { name: 'Open All species Memo Pad' })
+      .closest('section') as HTMLElement;
+
+    const children = Array.from(root.children);
+    expect(children.indexOf(titleSection)).toBeLessThan(children.indexOf(notices));
+    expect(children.indexOf(notices)).toBeLessThan(children.indexOf(livestock));
+    expect(children.indexOf(livestock)).toBeLessThan(children.indexOf(weekAhead));
+    expect(children.indexOf(weekAhead)).toBeLessThan(children.indexOf(intro));
+    for (const child of children) {
+      expect((child as HTMLElement).style.order).toBe('');
+    }
+  });
 
   it('keeps the empty livestock area before Add Species when no species exist', () => {
     renderHome({
