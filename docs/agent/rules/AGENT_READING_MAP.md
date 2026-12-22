@@ -56,7 +56,7 @@ cannot drift.
 | [`AGENTS.md`](../../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 22,951 |
 | [`prompts/master_system_prompt.md`](../../../prompts/master_system_prompt.md) | Binding on every platform | 12,672 |
 | [`GEMINI.md`](../../../GEMINI.md) | Generated delta: work-order-protocol pointer and Gemini notes | 3,893 |
-| `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 8,857 |
+| `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 8,221 |
 | `.cursor/rules/project.mdc` | Cursor; generated delta only | 932 |
 | `CLAUDE.md` | Claude Code; generated digest + delta | 2,510 |
 | `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 2,745 |

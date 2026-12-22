@@ -175,11 +175,22 @@ export interface PrimerSpec {
   frontmatter?: string;
   /** Platforms that load this file on their own. */
   loadedBy: string;
+  /** Opening paragraph a delta primer uses instead of the shared load-and-follow line. */
+  opener?: string;
 }
 
 export const AGENT_PRIMERS: readonly PrimerSpec[] = [
   { path: 'GEMINI.md', platform: 'Gemini / AI Studio / Antigravity', source: 'gemini', shape: 'delta', title: 'Project & Work Order Rules', loadedBy: 'Gemini / AI Studio / Antigravity' },
-  { path: 'FREEBUFF.md', platform: 'Freebuff', source: 'freebuff', shape: 'delta', title: 'Freebuff runner rules', loadedBy: 'Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded)' },
+  {
+    path: 'FREEBUFF.md',
+    platform: 'Freebuff',
+    source: 'freebuff',
+    shape: 'delta',
+    title: 'Freebuff runner rules',
+    loadedBy: 'Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded)',
+    opener:
+      '**Canonical source:** `AGENTS.md`, which this platform loads on its own; this file adds only the Freebuff delta, and when it and `AGENTS.md` disagree, `AGENTS.md` wins and this file is wrong.',
+  },
   {
     path: '.cursor/rules/project.mdc',
     platform: 'Cursor',
@@ -238,7 +249,8 @@ export function renderPrimer(spec: PrimerSpec, digest: string, delta: string): s
   if (spec.title !== undefined) parts.push(`# ${spec.title}`);
   if (spec.shape === 'delta') {
     parts.push(
-      `Before reading code, answering questions, or proposing edits, run \`npm run rules:load\` and follow all binding rules in \`AGENTS.md\`, \`GEMINI.md\` and \`prompts/master_system_prompt.md\`. **Canonical source:** \`AGENTS.md\`, which this platform loads on its own; this file adds only the ${spec.platform} delta, and when it and \`AGENTS.md\` disagree, \`AGENTS.md\` wins and this file is wrong.`,
+      spec.opener ??
+        `Before reading code, answering questions, or proposing edits, run \`npm run rules:load\` and follow all binding rules in \`AGENTS.md\`, \`GEMINI.md\` and \`prompts/master_system_prompt.md\`. **Canonical source:** \`AGENTS.md\`, which this platform loads on its own; this file adds only the ${spec.platform} delta, and when it and \`AGENTS.md\` disagree, \`AGENTS.md\` wins and this file is wrong.`,
       delta
     );
   } else {

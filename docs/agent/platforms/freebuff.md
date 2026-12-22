@@ -9,10 +9,6 @@ Freebuff (Codebuff) runs each chat in a cloud sandbox with a five-minute shell a
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-## 1. Verification is one verdict line, never a gate list
-
-The report is `Verified: PASS` or `Verified: FAIL — <the one check that failed>`, never a gate list. `npm run verify` is two commands here, so each half names the half it did not run, and a green `verify:gates` is reported as exactly that half. The full rule is `prompts/master_system_prompt.md` §1 and [`AGENTS.md` §5.3](../../../AGENTS.md#53-strict-typescript-verification-and-drift-invariants).
-
 ## 2. The shell is one five-minute command, with no background mode
 
 - A SYNC command is capped at five minutes, and a background process type is unavailable in the cloud runner: start a long-lived process from the shell itself — stdin detached, stdout and stderr redirected to a log under `/tmp`, its PID recorded — then poll it. The cap is also why `npm run verify` is run as its two halves, `verify:gates` then `verify:coverage`, instead of one command.
