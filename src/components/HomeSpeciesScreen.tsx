@@ -938,9 +938,7 @@ export function HomeSpeciesScreen({
                       <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() =>
-                            onOpenSpecies(sp.name, dashboardEnabled ? 'dashboard' : 'tasks')
-                          }
+                          onClick={() => onOpenSpecies(sp.name, 'tasks')}
                           className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap"
                         >
                           Do Tasks

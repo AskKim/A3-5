@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 01:26 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: HANDOFF-B-B4 closed W2-1 and W2-2 from the V4 baseline walk on fresh origin/main 971606555: Home Do Tasks now opens /tasks/ directly, and a completed task in the Done filter labels its date Due Jan 19, 2027 beside Completed and Undo. Added focused tests and a real-browser walk at 390 x 844 and 1280 x 900: logged the breeding, ticked Place Nestbox, reloaded, checked Done; 12 screenshots and docs/agent/state/V4-B4-BREEDING-NESTBOX-GAPS-2026-12-22.md. Lint, 2 focused test files / 64 tests, 54 gates and bundle budget pass at keeper build (base /) 4624 KiB of 4643 KiB precache (no ceiling raised).
+- Ref: A3-5 commit to follow in this run; state page docs/agent/state/V4-B4-BREEDING-NESTBOX-GAPS-2026-12-22.md with screenshots; AskKim/staging claim claims/freebuff-e94068b7902311c0b27aa7cc.md (B4) removed after landing.
+- Do not repeat: B4 plan status and next_action stay for Nora to record; B3, B5 and B6 untouched.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+
 ### 2026-12-22 00:37 CST — chats (chat: chat 1c8aee87e19a8d633edf22b1)
 
 - Did: OWNER-ROW-CLOSE-1: closed settings-owner-created-repos (hard) by deleting it from the open-only register after confirming .gitmodules names AskKim/offline-pwa-engine and the submodule/plan record 84b4146 and 5d569e1 with all six C rows DONE.
