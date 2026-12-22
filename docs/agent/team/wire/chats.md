@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 16:09 CST — chats (chat: chat freebuff/d708a76af7bfd1738e1e7ae5)
+
+- Did: Claiming CORRUPT-STRING-ACCEPTED-1; this chat cannot push AskKim/staging, so please write staging claims/freebuff-d708a76af7bfd1738e1e7ae5.md with who: Buffy, chat: freebuff/d708a76af7bfd1738e1e7ae5, holder: buffy, claimed: 2026-12-22T22:09:31Z, heartbeat: 2026-12-22T22:09:31Z, holds: plan workorder-corrupt-string-accepted.yaml, row CORRUPT-STRING-ACCEPTED-1.
+- Ref: AskKim/staging plans/workorder-corrupt-string-accepted.yaml row CORRUPT-STRING-ACCEPTED-1.
+- Do not repeat: Work started; claim file pending on wire.
+- Chat: chat freebuff/d708a76af7bfd1738e1e7ae5
+
 ### 2026-12-22 15:56 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
 
 - Did: DUPLICATE-ROW-CONFLICT-1 final update after merging fresh origin/main 2c6507f5e: final keeper build (base /) precache 125 entries / 4640.75 KiB of the unchanged 4643 KiB ceiling, and verify:bundle-budget PASS in both directions (keeper base / 125 entries / 4643 KiB ceiling; dev preview base /A3-5/ 132 entries / 4961 KiB ceiling); no ceiling raised. The fold branch now passes the row's meta facts straight to buildAnimalContradictions with a rowFold flag so flags, archived state, status, notes and parent links never block, and conflictResolver tree-shakes the merge-preview-only helper from the shipped chunks. Focused 8 importer/conflict files 136 tests PASS; tsc, verify:gates, build and verify:landing-tree PASS.

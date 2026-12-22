@@ -41,6 +41,7 @@ docs/agent/state/PER-CHAT-CLAIMS-2026-12-21.md — live reader: dated state page
 docs/agent/state/TRAIN-BATCH-QUEUE-2026-12-21.md — live reader: dated state page for TRAIN-BATCH-QUEUE-1 with the land:batch command, limit 6 and why, how a batch handles one bad branch, integrity guard and gates kept, and real-run proof; indexed in docs/README.md and docs/agent/README.md
 docs/agent/state/VERIFY-SCRIPTS-GROUP-2026-12-21.md — live reader: dated state page for VERIFY-SCRIPTS-GROUP-1 with the 12 small verify scripts grouped under verify:docs, verify:static, verify:import-copy, verify:print-pages and verify:naming, before/after script and gate counts, every check still run, proof outputs and checks; indexed in docs/README.md and docs/agent/README.md
 docs/agent/state/CORRUPT-BACKUP-OTHER-DOORS-2026-12-22.md — live reader: dated state page for CORRUPT-BACKUP-OTHER-DOORS-1 damaged backups through the Merge and recovery doors, one defect CORRUPT-STRING-ACCEPTED-1, refusal checks, 30 screenshots; indexed in docs/README.md and docs/agent/README.md
+docs/agent/state/CORRUPT-STRING-ACCEPTED-2026-12-22.md — live reader: dated state page for CORRUPT-STRING-ACCEPTED-1 sealed backups, mismatch refusal and older-file warning on both doors, 10 screenshots; indexed in docs/README.md and docs/agent/README.md
 docs/repo/README.md — live reader: signpost for the load-bearing repo-admin pages and where docs pages sit
 docs/AGENT_RULES_GENERATED_FILES.md — rule: AGENTS.md §6 names it
 docs/DEPLOY_WHAT_PUBLISHES_WHAT.md — rule: AGENTS.md §8 names it

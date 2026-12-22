@@ -665,6 +665,17 @@ export function HubImportsPanel({
               </div>
             </div>
 
+            {restoreInspection.fileWarnings && restoreInspection.fileWarnings.length > 0 && (
+              <div
+                role="status"
+                className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] text-[var(--workspace-ink)] space-y-1"
+              >
+                {restoreInspection.fileWarnings.map((warning, idx) => (
+                  <p key={`${idx}-${warning}`}>{warning}</p>
+                ))}
+              </div>
+            )}
+
             {restoreInspection.preBirthDateWarnings.length > 0 && (
               <div className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] space-y-1">
                 <div className={HUB_CLASS_6}>

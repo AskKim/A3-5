@@ -39,6 +39,12 @@ import { sanitizeSpeciesMemo } from './speciesMemo';
 import {
   slugifySegment,
 } from './inputSanitization';
+import {
+  checkedBackupPayload,
+  sealBackupPayload,
+  BACKUP_MISMATCH_REFUSAL,
+  BACKUP_UNSEALED_WARNING,
+} from './backupIntegrity';
 
 /**
  * Deterministic UUID + ISO-8601 `updatedAt` record merge helper.
@@ -800,7 +806,7 @@ export function exportWorkspaceBackupJson(
     judgeAssignments: source.judgeAssignments ?? [],
     judgeExpenses: source.judgeExpenses ?? [],
   };
-  return JSON.stringify(payload, null, 2);
+  return JSON.stringify(sealBackupPayload(payload), null, 2);
 }
 
 /**
@@ -821,9 +827,6 @@ export function* generateWorkspaceBackupJsonChunks(
   const source = extraMeta?.includeSampleData === false ? stripSampleDataFromSnapshot(snapshot) : snapshot;
   const { headerPayload, exportedSpeciesProfiles, sortedAnimals } =
     buildWorkspaceBackupEnvelopeContext(source, extraMeta);
-
-  const headerJson = JSON.stringify(headerPayload, null, 2);
-  let buffer = headerJson.slice(0, -1).trimEnd() + ',\n';
 
   const sections: ReadonlyArray<{ key: string; items: readonly unknown[] }> = [
     { key: 'speciesProfiles', items: exportedSpeciesProfiles },
@@ -849,6 +852,40 @@ export function* generateWorkspaceBackupJsonChunks(
     { key: 'judgeAssignments', items: source.judgeAssignments ?? [] },
     { key: 'judgeExpenses', items: source.judgeExpenses ?? [] },
   ];
+
+  const sealable = {
+    ...headerPayload,
+    speciesProfiles: exportedSpeciesProfiles,
+    animals: sortedAnimals,
+    animalPhotos: source.animalPhotos ?? [],
+    cages: source.cages,
+    breedings: source.breedings,
+    tasks: source.tasks,
+    careLogs: source.careLogs,
+    shows: source.shows,
+    feedBatches: source.feedBatches ?? [],
+    feedAllocations: source.feedAllocations ?? [],
+    ledgerEntries: source.ledgerEntries ?? [],
+    processingLogs: source.processingLogs ?? [],
+    youthProjectBooks: source.youthProjectBooks ?? [],
+    clientContacts: source.clientContacts ?? [],
+    waitlistEntries: source.waitlistEntries ?? [],
+    animalReservations: source.animalReservations ?? [],
+    woolHarvests: source.woolHarvests ?? [],
+    mileageLogs: source.mileageLogs ?? [],
+    journalEntries: source.journalEntries ?? [],
+    judgeClubs: source.judgeClubs ?? [],
+    judgeAssignments: source.judgeAssignments ?? [],
+    judgeExpenses: source.judgeExpenses ?? [],
+  };
+  const sealed = sealBackupPayload(sealable);
+  const headerWithSeal = {
+    ...headerPayload,
+    _backupByteLength: sealed._backupByteLength,
+    _backupSha256: sealed._backupSha256,
+  };
+  const headerJson = JSON.stringify(headerWithSeal, null, 2);
+  let buffer = headerJson.slice(0, -1).trimEnd() + ',\n';
 
   for (let sIdx = 0; sIdx < sections.length; sIdx++) {
     const { key, items } = sections[sIdx];
@@ -928,11 +965,16 @@ export function parseWorkspaceBackupJsonWithStamp(
   // A backup re-saved by a Windows editor starts with a UTF-8 BOM, which `JSON.parse` rejects: the
   // user only sees "not valid JSON" for a file that is otherwise perfectly intact.
   const { raw, declaredSchemaVersion } = parseWorkspaceBackupHeader(jsonText);
+  const integrity = checkedBackupPayload(raw);
+  if (integrity === 'mismatch') {
+    throw new Error(BACKUP_MISMATCH_REFUSAL);
+  }
   const ts = nowIsoUtc();
 
   const settings = parseWorkspaceBackupSettings(raw, fallbackSettings, ts);
   const speciesProfiles = parseWorkspaceBackupSpeciesProfiles(raw, ts);
   const readWarnings: string[] = [];
+  if (integrity === 'unsealed') readWarnings.push(BACKUP_UNSEALED_WARNING);
   const animals = parseWorkspaceBackupAnimals(raw, ts, readWarnings);
   const animalById = new Map(animals.map((a) => [a.id, a]));
 
