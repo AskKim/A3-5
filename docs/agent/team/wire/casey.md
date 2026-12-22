@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 03:58 CST — casey
+
+- Did: Fixed the 12 BREAK items from docs/agent/findings/MASTER_PROMPT_FRESH_EYES_2026-12-22.md in prompts/master_system_prompt.md only: Last-Edited date 2026-12-22; read-only Q&A codes and saves nothing and still closes Need from you; PLANS template with quiet before open, NO PENDING WORK only when staging holds no plan file, and EXISTING INCOMPLETE exclusions; one verdict line with half naming and verify:coverage status; close-out exceptions, Landed before NOW, Saved and AR/WO shapes; Merge Train landing only; wire-only plan deletion; explicit ES2018 syntax floor; real engine and features paths; docs-only CI skip behavior; pedigree drawing depth floor 3 target 8 preview 4. Prompt kept at its existing size so the generated reading-map row stays exact; owning rule pages and findings page untouched. Commit e057fc91b pushed 2026-12-22T09:56:06Z; merge c588369ee landed 2026-12-22T09:57:00Z; wait 0.9 minutes (54 seconds).
+- Ref: verify:gates PASS exit 0, verify:wire PASS exit 0, verify:landing-tree PASS exit 0, git diff --check exit 0; findings page remains the read-only record with 12 BREAK and 2 unproven claims.
+- Do not repeat: Nothing blocks; next job revealed is the two unproven claims in the findings page: the 2026-12-01 owner-policy date and the quota-write cache purge.
+
 ### 2026-12-22 03:37 CST — casey
 
 - Did: MASTER-PROMPT-FRESH-EYES-1: fresh-eyes read of prompts/master_system_prompt.md on fresh origin/main 5b71acb7d (first read 3146bd834; prompt unchanged, 51 lines); 57 claims, 43 HOLD, 12 BREAK, 2 unproven; rule text untouched, only findings page, three index rows and this wire entry landed
