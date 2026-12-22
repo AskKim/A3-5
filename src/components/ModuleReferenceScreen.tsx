@@ -40,6 +40,7 @@ import {
 import { MODULE_OWNERS } from '../app/ModuleHider';
 import { MODULE_TALKS_TO } from '../app/moduleCrosstalk';
 import type { AppModuleId } from '../app/moduleHiderIds';
+import { useSandboxModuleOverrides } from './ModuleBadgeInspector';
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
@@ -155,9 +156,9 @@ function ModuleTable({ caption, rows }: { caption: string; rows: readonly AdminM
       role="region"
       tabIndex={0}
       aria-label={`${caption} table`}
-      className="overflow-x-auto rounded-2xl border border-[var(--workspace-border)]"
+      className="hider-table-wrap overflow-x-auto rounded-2xl border border-[var(--workspace-border)]"
     >
-      <table className="w-full min-w-[900px] border-collapse text-left align-top">
+      <table className="hider-ref-table w-full border-collapse text-left align-top">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="bg-[var(--workspace-canvas)] text-[10px] uppercase tracking-wider text-[var(--workspace-muted)]">
@@ -192,11 +193,11 @@ function ModuleTable({ caption, rows }: { caption: string; rows: readonly AdminM
                 row.status === 'hidden' ? 'bg-[var(--workspace-terracotta-tint)]/40' : ''
               }`}
             >
-              <th scope="row" className="px-3 py-3 font-normal">
+              <th scope="row" data-label="Module" className="px-3 py-3 font-normal">
                 <div className="font-semibold text-[var(--workspace-ink)] text-xs">{row.title}</div>
                 <div className="font-mono text-[10px] text-[var(--workspace-muted)]">{row.id}</div>
               </th>
-              <td className="px-3 py-3">
+              <td data-label="What it does" className="px-3 py-3">
                 <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)] max-w-md">
                   {row.summary}
                 </p>
@@ -204,13 +205,13 @@ function ModuleTable({ caption, rows }: { caption: string; rows: readonly AdminM
                   {row.hideNote}
                 </p>
               </td>
-              <td className="px-3 py-3">
+              <td data-label="Hiding it" className="px-3 py-3">
                 <HideEffectBadge row={row} />
               </td>
-              <td className="px-3 py-3">
+              <td data-label="Talks to" className="px-3 py-3">
                 <TalksToCell id={row.id} />
               </td>
-              <td className="px-3 py-3">
+              <td data-label="Tests" className="px-3 py-3">
                 <EvidenceBadge row={row} />
                 {row.suite && (
                   <div className="mt-1 font-mono text-[10px] text-[var(--workspace-muted)] break-all max-w-[14rem]">
@@ -218,10 +219,10 @@ function ModuleTable({ caption, rows }: { caption: string; rows: readonly AdminM
                   </div>
                 )}
               </td>
-              <td className="px-3 py-3">
+              <td data-label="Checked by" className="px-3 py-3">
                 <CheckCell row={row} />
               </td>
-              <td className="px-3 py-3">
+              <td data-label="State" className="px-3 py-3">
                 <StateBadge row={row} />
               </td>
             </tr>
@@ -233,7 +234,15 @@ function ModuleTable({ caption, rows }: { caption: string; rows: readonly AdminM
 }
 
 export function ModuleReferenceScreen() {
-  const rows = useMemo(() => buildAdminModuleChart(), []);
+  const sandboxOverrides = useSandboxModuleOverrides();
+  const rows = useMemo(
+    () =>
+      buildAdminModuleChart().map((row) => ({
+        ...row,
+        status: sandboxOverrides[row.id] ?? row.status,
+      })),
+    [sandboxOverrides]
+  );
   const summary = useMemo(() => summarizeAdminModuleChart(rows), [rows]);
   // Admin's own screens are framework modules, but they are not plumbing the shell ships: they
   // travel with the Admin switch (`MODULE_OWNERS`), so they are charted under the framework table
