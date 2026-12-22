@@ -20,7 +20,7 @@ import type { Animal, ShowEvent } from '../../domain/models';
 import { countSpeciesRecordBreakdown } from '../../domain/models';
 import { formatSpeciesRecordBreakdown } from '../../domain/speciesRecordBreakdown';
 
-import type { BatchPrintOptions } from '../../domain/batchPrint';
+import { computeBatchPrintPageCount, type BatchPrintOptions } from '../../domain/batchPrint';
 import type { BinderOptions } from '../../domain/syncAndExports';
 import type { RemarkCardLayoutMode, ShowEntryDivision } from '../../domain/showDocuments';
 import type { WorkspaceSnapshot } from '../../domain/models';
@@ -666,6 +666,14 @@ export function SpeciesDashboardOverlays({ deps }: { deps: SpeciesDashboardOverl
           }
           batchAnimalCount={
             cageCardPreviewDoc.mode === 'batch' ? cageCardPrintState?.animals.length : undefined
+          }
+          batchPageCount={
+            cageCardPreviewDoc.mode === 'batch'
+              ? computeBatchPrintPageCount(
+                  cageCardPrintState?.animals.length ?? 0,
+                  cageBatchPrintOptions
+                )
+              : undefined
           }
           headerNotice={
             cageCardPreviewDoc.withQr ? (
