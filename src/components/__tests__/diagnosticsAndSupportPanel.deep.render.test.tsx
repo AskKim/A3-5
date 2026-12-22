@@ -583,7 +583,7 @@ describe('DiagnosticsAndSupportPanel log tools', () => {
     );
     await settleRefresh(listCallsBefore, summaryCallsBefore);
     expect(screen.getByRole('button', { name: '3 Days' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByText(/memory pressure for 3 days/i)).toBeTruthy();
+    expect(screen.getByText(/low-memory notes for 3 days/i)).toBeTruthy();
   });
 
   it('records a manual test log and clears the log store only after confirmation', async () => {
@@ -731,7 +731,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/Downloaded .*\.json/i));
 
     const dataBox = screen.getByLabelText(
-      /Include a copy of my workspace records and settings/i
+      /Include a copy of my herd records and settings/i
     );
     fireEvent.click(dataBox);
     fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
@@ -755,7 +755,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     const { onHydrateSnapshotForExport } = renderPanel();
 
     const dataBox = screen.getByLabelText(
-      /Include a copy of my workspace records and settings/i
+      /Include a copy of my herd records and settings/i
     ) as HTMLInputElement;
     expect(dataBox.checked).toBe(false);
     expect(screen.queryByLabelText(/Include photos/i)).toBeNull();
@@ -798,7 +798,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     const { onHydrateSnapshotForExport, snapshot } = renderPanel();
 
     fireEvent.click(
-      screen.getByLabelText(/Include a copy of my workspace records and settings/i)
+      screen.getByLabelText(/Include a copy of my herd records and settings/i)
     );
     fireEvent.click(screen.getByLabelText(/Include photos/i));
     fireEvent.change(screen.getByLabelText(/Recipient Email/i), {
@@ -829,7 +829,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     ).toBeTruthy();
 
     fireEvent.click(
-      screen.getByLabelText(/Include a copy of my workspace records and settings/i)
+      screen.getByLabelText(/Include a copy of my herd records and settings/i)
     );
     expect(screen.getByRole('button', { name: /Send Bug Report \(\.ZIP\)/i })).toBeTruthy();
     expect(screen.queryByLabelText(/Include photos/i)).toBeNull();
@@ -856,7 +856,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     expect(mocks.downloadBinaryFile).not.toHaveBeenCalled();
 
     fireEvent.click(
-      screen.getByLabelText(/Include a copy of my workspace records and settings/i)
+      screen.getByLabelText(/Include a copy of my herd records and settings/i)
     );
     mocks.state.shareMode = 'cancelled';
     const cancelledAnswer = deferred<typeof mocks.state.shareMode>();
@@ -876,14 +876,14 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     renderPanel({ deviceCapability: tierOneController() });
 
     fireEvent.click(
-      screen.getByLabelText(/Include a copy of my workspace records and settings/i)
+      screen.getByLabelText(/Include a copy of my herd records and settings/i)
     );
     fireEvent.click(screen.getByLabelText(/Include photos/i));
     fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
     await waitFor(() => expect(screen.getByText(/Memory Caution for Older or Lower-Memory Device/i)).toBeTruthy());
     expect(mocks.buildBundle).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: /Uncheck Photos \(Safer \.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Untick Photos \(Safer \.ZIP\)/i }));
     expect(
       (screen.getByLabelText(/Include photos/i) as HTMLInputElement).checked
     ).toBe(false);
@@ -900,7 +900,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     renderPanel();
 
     fireEvent.click(
-      screen.getByLabelText(/Include a copy of my workspace records and settings/i)
+      screen.getByLabelText(/Include a copy of my herd records and settings/i)
     );
     fireEvent.click(screen.getByLabelText(/Include photos/i));
     const firstQuota = deferred<DiagnosticQuotaPreflightResult>();
@@ -928,7 +928,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
       await secondQuota.promise;
     });
     expect(screen.getByText(/Storage is nearly full/i)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Uncheck Photos to Save Quota/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Untick Photos to Save Space/i }));
     expect(
       (screen.getByLabelText(/Include photos/i) as HTMLInputElement).checked
     ).toBe(false);
@@ -948,7 +948,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     mocks.downloadBinaryFile.mockReturnValueOnce(downloadAnswer.promise);
     const fourthQuota = deferred<DiagnosticQuotaPreflightResult>();
     mocks.verifyQuota.mockReturnValueOnce(fourthQuota.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Continue Despite Low Quota/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Make the File Anyway/i }));
     await waitFor(() => expect(mocks.verifyQuota).toHaveBeenCalledTimes(4));
     expect(mocks.verifyQuota.mock.results[3]?.value).toBe(fourthQuota.promise);
     await act(async () => {
