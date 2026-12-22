@@ -16,7 +16,6 @@
     <string name="shortcut_herd_long">Open the herd roster</string>
     <string name="shortcut_files_short">Files</string>
     <string name="shortcut_files_long">Import or export a backup</string>
-    <string name="shortcut_action_open_route">org.askkim.pedigree.wrapper.OPEN_ROUTE</string>
     <string name="shortcut_diagnostics_short">Diagnostics</string>
     <string name="shortcut_diagnostics_long">Open Diagnostics &amp; Vault</string>
     <string name="dev_panel_title">Developer &amp; Diagnostics Panel</string>

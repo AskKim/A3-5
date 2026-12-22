@@ -946,7 +946,7 @@ class MainActivity : AppCompatActivity() {
         private const val KEY_DEBUG_TARGET_URL = "debug_target_url"
         private val BRIDGE_OBJECT_NAME = BuildConfig.BRIDGE_OBJECT_NAME
         private val ACTION_OPEN_DIAGNOSTICS = BuildConfig.ACTION_OPEN_DIAGNOSTICS
-        private const val ACTION_OPEN_ROUTE = "org.askkim.pedigree.wrapper.OPEN_ROUTE"
+        private val ACTION_OPEN_ROUTE = BuildConfig.OPEN_ROUTE_ACTION
         private const val KEY_OAUTH_REDIRECT_HANDLED = "oauth_redirect_handled"
 
         /** Mirrors `DEEP_LINKABLE_ROUTE_NAMES` in `src/domain/deepLinkRoutes.ts`; keep the two lists in step. */

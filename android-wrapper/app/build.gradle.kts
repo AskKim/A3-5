@@ -14,6 +14,7 @@
  */
 
 import java.io.File
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -21,8 +22,16 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-fun wrapperProp(name: String, defaultValue: String): String {
-    return (project.findProperty(name) as String?)?.trim()?.takeIf { it.isNotEmpty() } ?: defaultValue
+val wrapperPropertiesFile = rootProject.file("wrapper.properties")
+require(wrapperPropertiesFile.isFile) { "Missing android-wrapper/wrapper.properties" }
+val wrapperProperties = Properties().apply {
+    wrapperPropertiesFile.inputStream().use { load(it) }
+}
+
+fun wrapperProp(name: String): String {
+    return (project.findProperty(name) as String?)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: wrapperProperties.getProperty(name)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: throw GradleException("Missing $name in android-wrapper/wrapper.properties")
 }
 
 fun escapeBuildConfigString(value: String): String {
@@ -30,40 +39,62 @@ fun escapeBuildConfigString(value: String): String {
     return "\"$escaped\""
 }
 
-val wrapperApplicationId = wrapperProp("pedigree.wrapper.applicationId", "org.askkim.pedigree.wrapper")
-val wrapperVersionCode = wrapperProp("pedigree.wrapper.versionCode", "3").toIntOrNull() ?: 1
-val wrapperVersionNameOverride = (project.findProperty("pedigree.wrapper.versionName") as String?)
-    ?.trim()
-    ?.takeIf { it.isNotEmpty() }
-val wrapperAssetHost = wrapperProp("pedigree.wrapper.assetHost", "appassets.androidplatform.net")
-val wrapperBridgeObjectName = wrapperProp("pedigree.wrapper.bridgeObjectName", "pedigreeNative")
-val wrapperDebugPagesHost = wrapperProp("pedigree.wrapper.debugPagesHost", "askkim.github.io")
-val wrapperDebugPagesPathPrefix = wrapperProp("pedigree.wrapper.debugPagesPathPrefix", "/Pedigree")
-val wrapperVaultDirName = wrapperProp("pedigree.wrapper.vaultDirName", "pedigree-vault")
-val wrapperPrintDocumentName = wrapperProp("pedigree.wrapper.printDocumentName", "Pedigree")
-val wrapperAppName = wrapperProp("pedigree.wrapper.appName", "Free Pedigree Project")
-val wrapperDebugAppName = wrapperProp("pedigree.wrapper.debugAppName", "$wrapperAppName (Debug)")
-val wrapperDebugPrefsName = wrapperProp("pedigree.wrapper.debugPrefsName", "pedigree_wrapper_debug_prefs")
-val wrapperDiagnosticsClipLabel = wrapperProp("pedigree.wrapper.diagnosticsClipLabel", "$wrapperAppName Diagnostics")
-val wrapperDefaultExportFilename = wrapperProp("pedigree.wrapper.defaultExportFilename", "pedigree-export.bin")
+val wrapperAppName = wrapperProp("pedigree.wrapper.appName")
+val wrapperDebugAppName = "$wrapperAppName (Debug)"
+val wrapperApplicationId = wrapperProp("pedigree.wrapper.applicationId")
+val wrapperNamespace = wrapperProp("pedigree.wrapper.namespace")
+val wrapperVersionCode = wrapperProp("pedigree.wrapper.versionCode").toIntOrNull()
+    ?: throw GradleException("pedigree.wrapper.versionCode must be an integer")
+val wrapperVersionName = wrapperProp("pedigree.wrapper.versionName")
+val wrapperMinSdk = wrapperProp("pedigree.wrapper.minSdk").toIntOrNull()
+    ?: throw GradleException("pedigree.wrapper.minSdk must be an integer")
+val wrapperCompileSdk = wrapperProp("pedigree.wrapper.compileSdk").toIntOrNull()
+    ?: throw GradleException("pedigree.wrapper.compileSdk must be an integer")
+val wrapperTargetSdk = wrapperProp("pedigree.wrapper.targetSdk").toIntOrNull()
+    ?: throw GradleException("pedigree.wrapper.targetSdk must be an integer")
+val wrapperAssetHost = wrapperProp("pedigree.wrapper.assetHost")
+val wrapperBridgeObjectName = wrapperProp("pedigree.wrapper.bridgeObjectName")
+val wrapperDeepLinkScheme = wrapperProp("pedigree.wrapper.deepLinkScheme")
+val wrapperOAuthRedirectScheme = wrapperProp("pedigree.wrapper.oauthRedirectScheme")
+val wrapperOAuthRedirectPath = wrapperProp("pedigree.wrapper.oauthRedirectPath")
+val wrapperOAuthRedirectUri = wrapperProp("pedigree.wrapper.oauthRedirectUri")
+val wrapperOpenRouteAction = wrapperProp("pedigree.wrapper.openRouteAction")
+val wrapperThemeStyleName = wrapperProp("pedigree.wrapper.themeStyleName")
+val wrapperDebugPagesHost = wrapperProp("pedigree.wrapper.debugPagesHost")
+val wrapperDebugPagesPathPrefix = wrapperProp("pedigree.wrapper.debugPagesPathPrefix")
+val wrapperVaultDirName = wrapperProp("pedigree.wrapper.vaultDirName")
+val wrapperPrintDocumentName = wrapperProp("pedigree.wrapper.printDocumentName")
+val wrapperDebugPrefsName = wrapperProp("pedigree.wrapper.debugPrefsName")
+val wrapperDiagnosticsClipLabel = "$wrapperAppName Diagnostics"
+val wrapperDefaultExportFilename = wrapperProp("pedigree.wrapper.defaultExportFilename")
+
+require(wrapperOAuthRedirectUri == "$wrapperOAuthRedirectScheme:$wrapperOAuthRedirectPath") {
+    "pedigree.wrapper.oauthRedirectUri must equal oauthRedirectScheme + ':' + oauthRedirectPath in android-wrapper/wrapper.properties"
+}
 
 android {
-    namespace = "org.askkim.pedigree.wrapper"
-    compileSdk = 36
+    namespace = wrapperNamespace
+    compileSdk = wrapperCompileSdk
 
     defaultConfig {
         applicationId = wrapperApplicationId
         // Android 8.0+ (API 26) supports WebViewAssetLoader, Safe Browsing, and modern WebMessageCompat.
-        minSdk = 26
-        targetSdk = 36
+        minSdk = wrapperMinSdk
+        targetSdk = wrapperTargetSdk
         versionCode = wrapperVersionCode
-        versionName = "0.1.0-alpha.4"
-        if (wrapperVersionNameOverride != null) {
-            versionName = wrapperVersionNameOverride
-        }
+        versionName = wrapperVersionName
+
+        manifestPlaceholders["wrapperOAuthRedirectScheme"] = wrapperOAuthRedirectScheme
+        manifestPlaceholders["wrapperOAuthRedirectPath"] = wrapperOAuthRedirectPath
+        manifestPlaceholders["wrapperThemeStyleName"] = wrapperThemeStyleName
 
         buildConfigField("String", "ASSET_HOST", escapeBuildConfigString(wrapperAssetHost))
         buildConfigField("String", "BRIDGE_OBJECT_NAME", escapeBuildConfigString(wrapperBridgeObjectName))
+        buildConfigField("String", "DEEP_LINK_SCHEME", escapeBuildConfigString(wrapperDeepLinkScheme))
+        buildConfigField("String", "OAUTH_REDIRECT_SCHEME", escapeBuildConfigString(wrapperOAuthRedirectScheme))
+        buildConfigField("String", "OAUTH_REDIRECT_PATH", escapeBuildConfigString(wrapperOAuthRedirectPath))
+        buildConfigField("String", "OAUTH_REDIRECT_URI", escapeBuildConfigString(wrapperOAuthRedirectUri))
+        buildConfigField("String", "OPEN_ROUTE_ACTION", escapeBuildConfigString(wrapperOpenRouteAction))
         buildConfigField("String", "DEBUG_PAGES_HOST", escapeBuildConfigString(wrapperDebugPagesHost))
         buildConfigField("String", "DEBUG_PAGES_PATH_PREFIX", escapeBuildConfigString(wrapperDebugPagesPathPrefix))
         buildConfigField("String", "VAULT_DIR_NAME", escapeBuildConfigString(wrapperVaultDirName))
@@ -83,9 +114,13 @@ android {
             "dev_panel_debug_url_invalid",
             "Debug URL must use https://$wrapperDebugPagesHost$wrapperDebugPagesPathPrefix/"
         )
+        resValue("string", "shortcut_action_open_route", wrapperOpenRouteAction)
         resValue("string", "shortcut_action_open_diagnostics", "$wrapperApplicationId.action.OPEN_DIAGNOSTICS")
         resValue("string", "shortcut_target_package", wrapperApplicationId)
-        resValue("string", "shortcut_target_class", "org.askkim.pedigree.wrapper.MainActivity")
+        resValue("string", "shortcut_target_class", "$wrapperNamespace.MainActivity")
+        resValue("string", "shortcut_uri_open_dashboard", "$wrapperDeepLinkScheme://open?route=dashboard")
+        resValue("string", "shortcut_uri_open_herd", "$wrapperDeepLinkScheme://open?route=herd")
+        resValue("string", "shortcut_uri_open_import_export", "$wrapperDeepLinkScheme://open?route=importExport")
     }
 
     buildFeatures {

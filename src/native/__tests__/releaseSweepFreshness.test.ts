@@ -25,7 +25,7 @@ const ROOT = process.cwd();
 const RELEASE_CHECK_REL = 'prompts/preflight/uni/run/release-check.md';
 const SWEEP_SCRIPT_REL = 'prompts/preflight/uni/scripts/preflight-state.mjs';
 const PHASE_SCRIPT_REL = 'prompts/preflight/uni/scripts/preflight-run-context.mjs';
-const GRADLE_PROPERTIES_REL = 'android-wrapper/gradle.properties';
+const GRADLE_PROPERTIES_REL = 'android-wrapper/wrapper.properties';
 const APP_GRADLE_REL = 'android-wrapper/app/build.gradle.kts';
 
 /**
@@ -148,7 +148,8 @@ describe('release runner — the native version the freshness check is run for',
       `${GRADLE_PROPERTIES_REL} has no pedigree.wrapper.versionName`
     ).toBeDefined();
     expect(versionName).toBe(packageVersion);
-    expect(appGradle).toContain(`versionName = "${packageVersion}"`);
+    expect(appGradle).toContain('wrapperProp("pedigree.wrapper.versionName")');
+    expect(appGradle).toMatch(/versionName\s*=\s*wrapperVersionName\b/);
   });
 
   it('keeps a positive versionCode, so the APK the sweep gates can ship', () => {

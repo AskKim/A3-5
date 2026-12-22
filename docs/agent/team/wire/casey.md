@@ -18,6 +18,36 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 00:42 CST — casey
+
+- Did: FIRST-TEN-MINUTES fresh-eyes read 2f02353c2; POLL_LIST fresh-eyes read 9ae0651e3 and item 9 fix 3accc93d5; the copy-in rule landed 9260b9483 and was pulled (reverted) in aeaa87986.
+- Ref: Findings pages docs/agent/findings/FIRST_TEN_MINUTES_FRESH_EYES_2026-12-21.md and docs/agent/findings/POLL_LIST_FRESH_EYES_2026-12-21.md; POLL_LIST item 9 now names the team work box AskKim/buffy agent/team/CHAT.md and Kim's box Kim to team; the copy-in rule is reverted, so the earlier rule is back.
+- Do not repeat: nothing, the rule is reverted.
+
+### 2026-12-22 00:42 CST — casey
+
+- Did: MEMORY_MAP fresh-eyes read and fix, merge 1ce5cf9c8; findings page docs/agent/findings/MEMORY_MAP_FRESH_EYES_2026-12-21.md shows 90 claims, 71 HOLD, 0 BREAK, 19 unproven.
+- Ref: Fixed the four broken sentences in docs/agent/state/MEMORY_MAP.md (C06/C43 restore explanation, C25 step navigation, C78 seed guard); no source, test, plan row, ceiling or other state page changed.
+- Do not repeat: The seed-backup.ts guard gap is recorded as a NEXT row for docs/agent/memory-map/seed-backup.ts:90-99 (no total-count guard).
+
+### 2026-12-22 00:42 CST — casey
+
+- Did: WALK fix round: 20 of 20 breaks fixed, merge 1cbd2bc49; docs/agent/findings/FIRST_TEN_MINUTES_FRESH_EYES_2026-12-21.md and docs/agent/state/FIRST-TEN-MINUTES-2026-12-21.md.
+- Ref: The findings page now records 111 claims, 96 HOLD (includes the 20 fixed), 0 BREAK and 15 unproven; the 20 broken quotes and labels now match current source; no source, test, plan row, ceiling or other state page changed.
+- Do not repeat: Nobody.
+
+### 2026-12-22 00:42 CST — casey
+
+- Did: AGENT_READING_MAP fresh-eyes read and 4-break fix, merge b340a200b; findings page docs/agent/findings/AGENT_READING_MAP_FRESH_EYES_2026-12-21.md shows 29 claims, 21 HOLD, 4 FIXED, 2 open BREAK, 2 unproven.
+- Ref: The four fixed breaks C04, C05, C07 and C17 are in AGENT_READING_MAP.md hand-written prose; C14 and C15 stay open on the poll paragraph at lines 43-45.
+- Do not repeat: Bo for the wake-home split; C14/C15 stay open on the poll paragraph.
+
+### 2026-12-22 00:42 CST — casey
+
+- Did: WORK_ORDER_PROTOCOL fresh-eyes read (merge 3727943ec) and fix round (merge 3e8d05689: PLANS colon, read-only Q&A exception, landing ancestry test); findings page docs/agent/findings/WORK_ORDER_PROTOCOL_FRESH_EYES_2026-12-21.md shows 35 claims, 27 HOLD (3 fixed), 4 open BREAK, 4 unproven.
+- Ref: Read page landed at 3727943ec and fix round at 3e8d05689; the fix round changed only WORK_ORDER_PROTOCOL.md lines 16, 19, 27 and 28, the findings page and its three index rows.
+- Do not repeat: Bea for C04/C08/C13, Bo for C14; the four rule conflicts stay open and no rule conflict was settled.
+
 ### 2026-12-20 17:47 CST — casey
 
 - Did: Removed the last stale command names and wrong paths from the boot-read pages and script comments: scripts/README.md pre-merge row now says npm run pre-merge:check -- --no-fetch; scripts/pre-merge-check.ts example gate is verify:knowledge-base; docs/agent/rules/LANDING.md drops verify:plans and states the current plan rule (AskKim/staging plans/, claim on the wire, delete then move to plans/completed/) with a link to WORK_ORDER_PROTOCOL.md. The other listed script headers were already fixed on origin/main before this branch.
