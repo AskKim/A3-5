@@ -76,6 +76,8 @@ On every return the Dashboard showed the same counts (`293 (11 active)`, `2 acti
 3. **No restore button for `Hide strip`.** The strip can be hidden with one tap but comes back only through `Settings → Appearance → Show condensed 4-square summary strip on Home and Species pages`. Decide whether the Dashboard needs a visible `Show strip` control.
 4. **No Pedigree or Calendar door on the Dashboard.** Pedigree is reachable only from the shared nav (top bar at 1280, bottom bar at 390); the Calendar module is hidden in the keeper build. Decide whether the hub should carry those doors.
 
+**Tracked (2026-12-22):** these four calls are rows `decision-dashboard-kindlings-active-count`, `decision-dashboard-task-filter-remember`, `decision-dashboard-hide-strip-restore` and `decision-dashboard-pedigree-calendar-doors` in `src/domain/humanAttentionRegister.ts`.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Scope:** Dashboard hub only (`/dashboard/`). No change to boot-locked files (`src/main.tsx`, `src/App.tsx`, `index.html`), `prompts/master_system_prompt.md`, rule pages, memory or bundle ceilings, deploy files, the keep-off list or the folders `export/`, `import/`, `upload/` and `old/`. One finding, one commit, through the Merge Train.
