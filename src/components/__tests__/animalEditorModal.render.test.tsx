@@ -205,8 +205,8 @@ describe('AnimalEditorModal permanent delete', () => {
 
   async function tapDeleteTwice() {
     fireEvent.click(screen.getByRole('button', { name: 'Delete Animal' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete its details' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete its details' }));
   }
 
   it('names the animal, what changed with it and where the backup is', async () => {

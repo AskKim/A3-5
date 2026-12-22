@@ -254,11 +254,11 @@ afterEach(() => {
 });
 
 describe('SpeciesDashboardScreen module blocks', () => {
-  it('puts Upcoming Kindlings & Active Pairings at the top of the default block order', () => {
+  it('puts Upcoming Kindlings & Breeding Record at the top of the default block order', () => {
     renderHub();
 
     expect(reorderLabels()).toEqual([
-      `Reorder Upcoming ${species.birthEventLabel}s & Active Pairings block`,
+      `Reorder Upcoming ${species.birthEventLabel}s & Breeding Record block`,
       `Reorder Tasks — ${species.name} block`,
       `Reorder ${species.name} Cages & Pens block`,
       `Reorder ${species.name} Feed & Lot Ledger block`,
@@ -313,7 +313,7 @@ describe('SpeciesDashboardScreen module blocks', () => {
       `Reorder ${species.name} Feed & Lot Ledger block`,
       'Reorder Shows & Events block',
       `Reorder Tasks — ${species.name} block`,
-      `Reorder Upcoming ${species.birthEventLabel}s & Active Pairings block`,
+      `Reorder Upcoming ${species.birthEventLabel}s & Breeding Record block`,
       `Reorder ${species.name} Cages & Pens block`,
     ]);
 
@@ -691,7 +691,7 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
     });
     handlers.completeBreedingTaskWithOutcome.mockResolvedValue(true);
 
-    const breedingsSection = blockSection(/Upcoming .* & Active Pairings/);
+    const breedingsSection = blockSection(/Upcoming .* & Breeding Record/);
     expect(breedingsSection.textContent).toContain('Probably pregnant');
     expect(breedingsSection.textContent).toContain(formatReadableDate('2026-12-10'));
 

@@ -528,11 +528,11 @@ describe('AnimalEditorModal guards', () => {
     expect(screen.getByText('Breeding records: 0')).toBeTruthy();
     // The keeper is still reading the uses: nothing is deleted.
     expect(spies.onDelete).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete its details' }));
     // The second screen asks again; still nothing is deleted.
     expect(screen.getByText(/^Delete Clover\?/)).toBeTruthy();
     expect(spies.onDelete).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete its details' }));
 
     await waitFor(() => expect(spies.onDelete).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'a-kit' })

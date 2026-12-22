@@ -358,8 +358,8 @@ describe('AnimalEditorModal refusals', () => {
 describe('AnimalEditorModal delete message and unreadable-photo edges', () => {
   async function tapDeleteTwice() {
     fireEvent.click(screen.getByRole('button', { name: 'Delete Animal' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete its details' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete its details' }));
   }
 
   it('names plural usage counts and descendants, then closes from the header after a delete', async () => {

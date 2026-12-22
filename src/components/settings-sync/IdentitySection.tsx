@@ -82,7 +82,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                       <span>Farm &amp; Breeder Identity</span>
                     </h2>
                     <span className="font-mono text-[11px] text-[var(--workspace-muted)] truncate">
-                      {workspaceName || 'My Workspace'}
+                      {workspaceName || 'e.g. Willow Creek Rabbitry'}
                       {breederName ? ` · ${breederName}` : ''}
                       {breederLogoDataUrl ? ' · Logo set' : ''}
                     </span>

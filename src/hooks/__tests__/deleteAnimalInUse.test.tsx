@@ -290,7 +290,7 @@ describe('DEF-DEL-INUSE check: archive-animal-intact', () => {
 });
 
 describe('DEF-DEL-INUSE check: delete-counts', () => {
-  it('shows the exact use counts, with Keep first and Delete anyway small and last', () => {
+  it('shows the exact use counts, with Keep first and Delete its details small and last', () => {
     const snapshot = usedSireSnapshot();
     const usage = countAnimalUsage(snapshot, 's1');
 
@@ -309,7 +309,7 @@ describe('DEF-DEL-INUSE check: delete-counts', () => {
     expect(screen.getByText('Photos: 1')).toBeTruthy();
     expect(screen.getAllByRole('button')[0].textContent).toContain('Keep it');
     const buttons = screen.getAllByRole('button');
-    expect(buttons[buttons.length - 1].textContent).toContain('Delete anyway');
+    expect(buttons[buttons.length - 1].textContent).toContain('Delete its details');
   });
 
   it('counts only the money entries that name this animal, and hides the row when none do', () => {
@@ -391,7 +391,7 @@ describe('DEF-DEL-INUSE check: delete-counts', () => {
     expect(screen.getByText('Open tasks: 1')).toBeTruthy();
     expect(screen.getByText(/open tasks stay in Tasks, marked Archived/i)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete its details' }));
     expect(screen.getByRole('alert').textContent).toMatch(
       /open tasks stay in Tasks, marked Archived/i
     );
@@ -416,7 +416,7 @@ describe('DEF-DEL-INUSE check: delete-counts', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete its details' }));
     expect(screen.getByRole('alert').textContent).toContain(
       "Delete clears Bramble's details: its photos, care logs and wool harvests are removed; its weights, notes, cage, breeder, owner, genotype and legs are cleared. A deleted marker stays in Archived with the name, ID, tattoo, birth date, registration number, GC number, breed, colour, sex and parent links, so offspring and breeding rows still link to it. Restore to Active brings the marker back without the cleared details. Open tasks stay in Tasks, marked Archived."
     );
@@ -454,7 +454,7 @@ describe('DEF-DEL-INUSE check: delete-counts', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete its details' }));
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep it' }));
   });
 });
