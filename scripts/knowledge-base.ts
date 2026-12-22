@@ -64,6 +64,7 @@ const CHAPTERS = [
  * down, not something the lockfile carried in.
  */
 const DEPENDENCY_PURPOSE: Readonly<Record<string, string>> = {
+  '@askkim/offline-pwa-engine': 'Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm.',
   '@tailwindcss/vite': 'Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain.',
   '@vitejs/plugin-react': 'JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform.',
   oxlint: 'Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API.',

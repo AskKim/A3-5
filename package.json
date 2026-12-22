@@ -133,6 +133,7 @@
     "verify:hidden-boot": "tsx scripts/verify-hidden-boot.ts"
   },
   "dependencies": {
+    "@askkim/offline-pwa-engine": "0.1.0-alpha.3",
     "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
     "fflate": "^0.8.4",
     "lucide-react": "^1.89.0",
