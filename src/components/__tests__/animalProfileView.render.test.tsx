@@ -556,7 +556,7 @@ describe('AnimalProfileView — header, status and routing actions', () => {
       screen.getByRole('button', { name: 'Print or save PDF' }),
       screen.getByRole('button', { name: /Birth Certificate/ }),
       screen.getByRole('button', { name: /^Edit$/ }),
-      screen.getByRole('button', { name: 'Inspect photo full size' }),
+      screen.getByRole('button', { name: 'View photo full size' }),
     ]) {
       expect(button.className).toContain('min-h-[44px]');
     }
@@ -763,7 +763,9 @@ describe('AnimalProfileView — print and edit actions', () => {
   it('offers a named photo door in the header that opens the photo full size', () => {
     renderView();
 
-    const door = screen.getByRole('button', { name: 'Inspect photo full size' });
+    const door = screen.getByRole('button', { name: 'View photo full size' });
+    // Label in Name: the accessible name starts with the visible label, so "View photo" is callable.
+    expect(door.textContent?.trim()).toBe('View photo');
     fireEvent.click(door);
 
     expect(screen.getByRole('dialog', { name: 'Willow photo viewer' })).toBeTruthy();
@@ -772,7 +774,7 @@ describe('AnimalProfileView — print and edit actions', () => {
   it('offers no photo door when the animal has no photo', () => {
     renderView({ photosByAnimalId: new Map(), primaryPhotoByAnimalId: new Map() });
 
-    expect(screen.queryByRole('button', { name: 'Inspect photo full size' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /View photo/ })).toBeNull();
   });
 });
 

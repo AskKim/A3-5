@@ -9,6 +9,7 @@
  * page. The lazy modals are never opened here; the assertions stay on the herd contract.
  */
 
+import fs from 'node:fs';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
@@ -1435,5 +1436,15 @@ describe('HerdScreen pedigree-cards gate', () => {
     } finally {
       FORCED_MODULES.add('pedigree-cards');
     }
+  });
+});
+
+describe('HerdScreen zoom reflow at 390 px', () => {
+  it('ZOOM-NEW-1: keeps the herd search inside the 195 px page at 390 px and 200%', () => {
+    const { container } = renderHerd();
+    const search = container.querySelector('input[aria-label^="Search Rabbit"]');
+    expect(search?.closest('.herd-search')).not.toBeNull();
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/@media \(max-width: 15rem\)\s*\{[\s\S]*?\.herd-search,\s*\.herd-search > div\s*\{[^}]*min-width:\s*0/);
   });
 });
