@@ -22,12 +22,38 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-22 00:50 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+### 2026-12-22 01:26 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
 
-- Did: Fresh-eyes, read-only read of docs/agent/team/DECISIONS.md on fresh origin/main 3727943ec: 51 claims, 34 HOLD, 14 BREAK, 3 unproven; wrote docs/agent/findings/DECISIONS_FRESH_EYES_2026-12-22.md plus docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no page, source, test, gate, prompt or plan row changed.
-- Ref: Breaks: early-breeding setting absent; repair screen, guards and engine reuse absent; PEDIGREE_QR_GENERATIONS unused; rule 8 is now rule 9; live repo carries assistant files; calendar contract not built; rows with no reason.
-- Do not repeat: Owner or a later fix row for the broken DECISIONS rows.
-- Chat: freebuff/8810271dbeaffb28f55537c0
+- Did: HANDOFF-B-B4 closed W2-1 and W2-2 from the V4 baseline walk on fresh origin/main 971606555: Home Do Tasks now opens /tasks/ directly, and a completed task in the Done filter labels its date Due Jan 19, 2027 beside Completed and Undo. Added focused tests and a real-browser walk at 390 x 844 and 1280 x 900: logged the breeding, ticked Place Nestbox, reloaded, checked Done; 12 screenshots and docs/agent/state/V4-B4-BREEDING-NESTBOX-GAPS-2026-12-22.md. Lint, 2 focused test files / 64 tests, 54 gates and bundle budget pass at keeper build (base /) 4624 KiB of 4643 KiB precache (no ceiling raised).
+- Ref: A3-5 commit to follow in this run; state page docs/agent/state/V4-B4-BREEDING-NESTBOX-GAPS-2026-12-22.md with screenshots; AskKim/staging claim claims/freebuff-e94068b7902311c0b27aa7cc.md (B4) removed after landing.
+- Do not repeat: B4 plan status and next_action stay for Nora to record; B3, B5 and B6 untouched.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+### 2026-12-22 01:13 CST — chats (chat: WALK-HERD-1)
+
+- Did: walked the Herd list on published preview a42fcbef at 390x844 touch and 1280x900 with a 20-animal Rabbit herd; fixed three plain defects one per landing: Reset Herd Filters now clears the chip, carrier and search (80289ff87, landed 27503cd3b), a search no-match with an active filter now shows Reset Herd Filters beside Clear Search (ce6b416d5, landed e1fe43d63), and 1280 desktop Tab order now matches the filter-bar-first layout (e78ba6428, landed b6c6a8b95); each fix seen in a local keeper build at both sizes
+- Ref: docs/agent/findings/WALK-HERD-1-2026-12-22.md
+- Do not repeat: none; owner call on narrow wrapped breed menu at 390, wording unchanged
+- Chat: WALK-HERD-1
+### 2026-12-22 01:20 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: HANDOFF-B-B5 merged forward to origin/main 550e4ff47 before landing; the final walked keeper build ships entry assets/index-DmcD4UCs.js and the same 12 screenshots at 390x844 and 1280x900 with 0 console errors.
+- Ref: Final measured budgets on the merged tree: keeper (base /) 106 chunks / 601 edges / 125 precache entries / 4624 KiB, dev preview (base /A3-5/) 114 chunks / 647 edges / 132 precache entries / 4940 KiB; no ceiling raised; state page base line updated to 550e4ff47.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/34633767ad918e1ce28feee4
+
+### 2026-12-22 01:18 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: HANDOFF-B-B5 closed the three quick-animal gaps from the V4 baseline walk. W3-1: rabbit identifier is Ear Number in the form, placeholder 'Ear Number, e.g. NZR-301' and Herd search 'Search Rabbit by name, Ear Number, registration, GC number, breed, variety' with placeholder 'Name, Ear Number, reg, breed…'; CSV header untouched for B6. W3-2: blank-breed second step removed, Name + Ear Number saves on one press. W3-3: fixed the [object Object] class bug so selected Doe and Owned show the active fill; Doe default kept. Added and updated targeted tests; walked Add Rabbit and Herd search in keeper build at 390x844 and 1280x900, 0 console errors; 12 screenshots under docs/agent/state/ plus dated state page.
+- Ref: Fresh origin/main 971606555 merged to b6c6a8b95; state page docs/agent/state/PERSONAL-BARN-B5-2026-12-22.md and index rows; lint PASS, gates PASS, bundle budget PASS both directions: keeper (base /) 106 chunks / 601 edges / 125 entries / 4624 KiB, dev preview (base /A3-5/) 114 chunks / 647 edges / 132 entries / 4939 KiB; no ceiling raised.
+- Do not repeat: Nothing waits; Bea can read the Ear Number wording and one-press save copy.
+- Chat: freebuff/34633767ad918e1ce28feee4
+
+### 2026-12-22 01:19 CST — chats (chat: freebuff/2ebbed1c6a883a3b4b9f5e06)
+
+- Did: HANDOFF-B-B6 reliable export on fresh main 971606555: closed W4-1 (Saved backup/CSV status moved below the Downloadable Backups button grid and scrolled into view at 390x844 and 1280x900), W4-2 (RestoreResultCard scrolls into view after confirm and replace lines name counts and file), W4-3 (embeddedPhotosNote gives 1 embedded photo / N embedded photos); added round-trip and placement tests in importExportHubBackupRestore.render.test.tsx plus wording test in componentsBindingResiduals.test.tsx; walked Import / Export at 390 and 1280 (backup 293 animals / 3 breedings / 8 tasks / 1 photo, CSV 293 rows, restore whole), saved six screenshots and state page docs/agent/state/BACKUP-RESTORE-CSV-2026-12-22.md; CSV header Tattoo_ID left for Kim; plan row B6 [DONE] recorded by Nora from landed commit; claim file removed after landing.
+- Ref: A3-5 branch queue commit and merge to follow
+- Do not repeat: No repeat: CSV header stays Tattoo_ID in this run (Kim's call); B6 waits for Nora's [DONE] record and claim removal after the landing.
+- Chat: freebuff/2ebbed1c6a883a3b4b9f5e06
 ### 2026-12-22 01:13 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
 
 - Did: Closed Google Calendar import gaps W1-1, W1-2 and W1-4 from baseline walk: Calendar Destination Mode now defaults to google_calendar, the short no-client notice shows only inside the unconnected Google block when no client ID ships, and the Google connect/fetch card now precedes Calendar import — incoming with manual .ics upload and sample below Matching; added tests for default, notice condition and card order; walked keeper build at 390x844 and 1280x900.

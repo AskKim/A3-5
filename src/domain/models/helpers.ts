@@ -956,9 +956,9 @@ export function getSpeciesIdentifierLabels(speciesName?: string): {
   }
   if (key === 'rabbit') {
     return {
-      fieldLabel: 'ID',
-      shortLabel: 'ID',
-      placeholder: 'ID, e.g. NZR-301',
+      fieldLabel: 'Ear Number',
+      shortLabel: 'Ear Number',
+      placeholder: 'Ear Number, e.g. NZR-301',
     };
   }
   return {

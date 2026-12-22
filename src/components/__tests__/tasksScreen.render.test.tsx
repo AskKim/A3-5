@@ -282,6 +282,10 @@ describe('Tasks screen', () => {
       within(rowOf('Feed Briar')).getByText(`Today: ${formatReadableDate(today)}`)
     ).toBeTruthy();
     expect(within(rowOf('Groom Briar')).getByText('Completed')).toBeTruthy();
+    expect(
+      within(rowOf('Groom Briar')).getByText(`Due ${formatReadableDate(overdueDate)}`)
+    ).toBeTruthy();
+    expect(within(rowOf('Groom Briar')).queryByText(formatReadableDate(overdueDate))).toBeNull();
     expect(within(rowOf('Check first aid kit')).getByText('No due date')).toBeTruthy();
 
     expect(

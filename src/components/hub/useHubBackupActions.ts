@@ -107,6 +107,27 @@ export interface useHubBackupActionsParams {
  * Names skipped photos in an export message instead of leaving only a smaller count — an archive
  * that quietly omits an unreadable image still looks complete to the keeper.
  */
+function embeddedPhotosNote(count: number): string {
+  return `${count} embedded photo${count === 1 ? '' : 's'}`;
+}
+
+/** Names what a replace restore put back, so the result card says the counts plainly. */
+function restoredBackupLine(
+  kind: string,
+  fileName: string,
+  inspection: PreRestoreArchiveInspection
+): string {
+  const animalCount = inspection.animalCount ?? 0;
+  const activeCount = inspection.activeAnimalCount ?? 0;
+  const archivedCount = inspection.archivedAnimalCount ?? 0;
+  const photoCount = inspection.photoCount ?? 0;
+  const animals = `${animalCount.toLocaleString()} animal${animalCount === 1 ? '' : 's'}`;
+  const active = `${activeCount.toLocaleString()} active`;
+  const archived = `${archivedCount.toLocaleString()} archived`;
+  const photos = `${photoCount.toLocaleString()} photo${photoCount === 1 ? '' : 's'}`;
+  return `Restored ${kind} "${fileName}" — ${animals} (${active}, ${archived}) and ${photos}.`;
+}
+
 function skippedPhotoNote(count: number | undefined): string {
   const skipped = count ?? 0;
   if (skipped <= 0) return '';
@@ -240,7 +261,7 @@ export function useHubBackupActions({
           await downloadTextFile(filename, outputJson, 'application/json');
           void recordBackupExport('json', filename);
           setBackupFeedback(
-            `Saved encrypted ${filename} to your browser's Downloads folder (${exportSnapshot.animals.length} animals, ${(exportSnapshot.animalPhotos ?? []).length} embedded photos${unreadableColdStoreNote(unreadableColdCount)}).`
+            `Saved encrypted ${filename} to your browser's Downloads folder (${exportSnapshot.animals.length} animals, ${embeddedPhotosNote((exportSnapshot.animalPhotos ?? []).length)}${unreadableColdStoreNote(unreadableColdCount)}).`
           );
         } else {
           await downloadTextChunks(
@@ -250,7 +271,7 @@ export function useHubBackupActions({
           );
           void recordBackupExport('json', baseFilename);
           setBackupFeedback(
-            `Saved ${baseFilename} to your browser's Downloads folder (${exportSnapshot.animals.length} animals, ${(exportSnapshot.animalPhotos ?? []).length} embedded photos${unreadableColdStoreNote(unreadableColdCount)}).`
+            `Saved ${baseFilename} to your browser's Downloads folder (${exportSnapshot.animals.length} animals, ${embeddedPhotosNote((exportSnapshot.animalPhotos ?? []).length)}${unreadableColdStoreNote(unreadableColdCount)}).`
           );
         }
       } catch (err: unknown) {
@@ -695,13 +716,17 @@ export function useHubBackupActions({
       try {
         if (pending.sqliteBytes) {
           await onImportSqliteBytes(pending.sqliteBytes);
-          publishRestoreSummary([`Restored SQLite database "${pending.inspection.fileName}".`]);
+          publishRestoreSummary([restoredBackupLine('SQLite database', pending.inspection.fileName, pending.inspection)]);
         } else if (pending.jsonText !== undefined) {
           const summaryLines = await onImportJson(pending.jsonText, pending.mode);
           publishRestoreSummary(
             summaryLines && summaryLines.length > 0
               ? summaryLines
-              : [`${pending.mode === 'replace' ? 'Restored' : 'Merged'} JSON backup "${pending.inspection.fileName}".`]
+              : [
+                  pending.mode === 'replace'
+                    ? restoredBackupLine('JSON backup', pending.inspection.fileName, pending.inspection)
+                    : `Merged JSON backup "${pending.inspection.fileName}".`,
+                ]
           );
         } else if (pending.archiveBytes) {
           const summaryLines = await onImportBackupArchive(
@@ -712,7 +737,11 @@ export function useHubBackupActions({
           publishRestoreSummary(
             summaryLines && summaryLines.length > 0
               ? summaryLines
-              : [`${pending.mode === 'replace' ? 'Restored' : 'Merged'} archive "${pending.inspection.fileName}".`]
+              : [
+                  pending.mode === 'replace'
+                    ? restoredBackupLine('archive', pending.inspection.fileName, pending.inspection)
+                    : `Merged archive "${pending.inspection.fileName}".`,
+                ]
           );
         }
         setPendingRestoreInspection(null);

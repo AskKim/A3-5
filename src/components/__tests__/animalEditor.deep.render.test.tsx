@@ -444,20 +444,17 @@ describe('AnimalEditorModal guards', () => {
     const spies = renderEditor();
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Atlas Two' } });
-    fireEvent.change(screen.getByLabelText('ID'), { target: { value: 'ATLAS' } });
+    fireEvent.change(screen.getByLabelText('Ear Number'), { target: { value: 'ATLAS' } });
     fireEvent.click(screen.getByRole('button', { name: speciesProfile.maleLabel }));
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
-    // Blank breed and variety/color: the first save asks, then Save Anyway reaches the ear-number check.
-    expect(screen.getByText(/No breed or variety\/color/i)).toBeTruthy();
-    expect(spies.onSave).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Save Anyway' }));
-
+    // A blank breed is not a warning step: Save Rabbit goes straight to the ear-number check.
+    expect(screen.queryByText(/No breed or variety\/color/i)).toBeNull();
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Add anyway' })).toBeTruthy()
     );
     expect(spies.onSave).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Edit ID' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Edit Ear Number' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Add anyway' }));
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
@@ -469,18 +466,16 @@ describe('AnimalEditorModal guards', () => {
     const spies = renderEditor();
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Atlas Two' } });
-    fireEvent.change(screen.getByLabelText('ID'), { target: { value: 'ATLAS' } });
+    fireEvent.change(screen.getByLabelText('Ear Number'), { target: { value: 'ATLAS' } });
     fireEvent.click(screen.getByRole('button', { name: speciesProfile.maleLabel }));
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
-    // Blank breed and variety/color: Save Anyway reaches the ear-number check without saving.
-    expect(screen.getByText(/No breed or variety\/color/i)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Save Anyway' }));
-
+    // A blank breed is not a warning step: Save Rabbit goes straight to the ear-number check.
+    expect(screen.queryByText(/No breed or variety\/color/i)).toBeNull();
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Edit ID' })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Edit Ear Number' })).toBeTruthy()
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Edit ID' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Ear Number' }));
 
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Add anyway' })).toBeNull());
     expect(spies.onSave).not.toHaveBeenCalled();

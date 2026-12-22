@@ -305,7 +305,7 @@ describe('HerdScreen filter tabs and live counts', () => {
   it('searches the registration and grand-champion fields, and clears a no-match search', () => {
     renderHerd();
     const search = screen.getByLabelText(
-      'Search Rabbit by name, ID, registration, GC number, breed, variety'
+      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety'
     );
 
     fireEvent.change(search, { target: { value: 'REG-77' } });
@@ -393,7 +393,7 @@ describe('HerdScreen filter tabs and live counts', () => {
     renderHerd();
     fireEvent.change(screen.getByLabelText('Age'), { target: { value: 'Kit' } });
     fireEvent.change(
-      screen.getByLabelText('Search Rabbit by name, ID, registration, GC number, breed, variety'),
+      screen.getByLabelText('Search Rabbit by name, Ear Number, registration, GC number, breed, variety'),
       { target: { value: 'zzz' } }
     );
 
@@ -403,7 +403,7 @@ describe('HerdScreen filter tabs and live counts', () => {
     expect((screen.getByLabelText('Age') as HTMLSelectElement).value).toBe('all');
     expect(
       (screen.getByLabelText(
-        'Search Rabbit by name, ID, registration, GC number, breed, variety'
+        'Search Rabbit by name, Ear Number, registration, GC number, breed, variety'
       ) as HTMLInputElement).value
     ).toBe('');
     expect(rowNames()).toHaveLength(5);
@@ -946,7 +946,7 @@ describe('HerdScreen first screen at phone width (C1)', () => {
     fireEvent.click(forSale);
     expect(rowNames()).toEqual(['Willow', 'Cedar', 'Sage']);
 
-    const search = screen.getByLabelText('Search Rabbit by name, ID, registration, GC number, breed, variety');
+    const search = screen.getByLabelText('Search Rabbit by name, Ear Number, registration, GC number, breed, variety');
     fireEvent.change(search, { target: { value: 'Willow' } });
     expect(rowNames()).toEqual(['Willow']);
     fireEvent.change(search, { target: { value: '' } });

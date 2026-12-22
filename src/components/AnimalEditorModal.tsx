@@ -457,10 +457,8 @@ export function AnimalEditorModal({
   const [grandChampionFieldError, setGrandChampionFieldError] = useState<string | null>(null);
   const [legsFieldError, setLegsFieldError] = useState<string | null>(null);
   const [pendingDuplicateTattoo, setPendingDuplicateTattoo] = useState<string | null>(null);
-  const [pendingBlankBreedWarning, setPendingBlankBreedWarning] = useState(false);
   const duplicateTattooAlertRef = useRef<HTMLDivElement | null>(null);
   const duplicateTattooSaveAnywayRef = useRef<HTMLButtonElement | null>(null);
-  const blankBreedGoBackRef = useRef<HTMLButtonElement | null>(null);
   // The duplicate ear-number warning shows near the top of the form, away from Save Rabbit;
   // bring it into view and put focus on its Save anyway choice when it appears.
   useEffect(() => {
@@ -468,11 +466,6 @@ export function AnimalEditorModal({
     duplicateTattooAlertRef.current?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
     duplicateTattooSaveAnywayRef.current?.focus({ preventScroll: true });
   }, [pendingDuplicateTattoo]);
-  // The blank-breed warning asks for a choice before saving; start on the safe Go Back choice.
-  useEffect(() => {
-    if (!pendingBlankBreedWarning) return;
-    blankBreedGoBackRef.current?.focus();
-  }, [pendingBlankBreedWarning]);
   const ageWarning = speciesAgeWarning(birthDateIso, speciesProfile.name, archived ? undefined : status, todayDateIso());
 
   const openedAnimalBaseRef = useRef<Animal | null>(initialAnimal);
@@ -982,7 +975,6 @@ export function AnimalEditorModal({
     setConcurrentConflict(null);
     setPendingWithdrawalWarning(null);
     setPendingCapacityWarning(null);
-    setPendingBlankBreedWarning(false);
     await submitLock.runLocked(async () => {
       const reconciled = reconcileCarrierTraitLists(
         suspectedCarrierOf,
@@ -1134,7 +1126,7 @@ export function AnimalEditorModal({
     await executeSave();
   };
 
-  const submitAnimalForm = async (allowBlankBreed: boolean) => {
+  const submitAnimalForm = async () => {
     const identityError = missingIdentityMessage(name, tattoo);
     setNameFieldError(identityError);
     if (identityError) {
@@ -1153,8 +1145,7 @@ export function AnimalEditorModal({
     const parentOrderError = parentBirthOrderMessage(birthDateIso, speciesAnimals, sireId, damId);
     if (parentOrderError) {
       setSubmitGuardError(parentOrderError);
-      setPendingBlankBreedWarning(false);
-      setPendingDuplicateTattoo(null);
+        setPendingDuplicateTattoo(null);
       return;
     }
     const baseAnimal = openedAnimalBaseRef.current;
@@ -1174,14 +1165,6 @@ export function AnimalEditorModal({
       document
         .getElementById(`${baseId}-${gcError ? 'gc' : 'legs'}`)
         ?.focus();
-      return;
-    }
-    // A blank breed and variety/color is allowed (imports and unknown animals need it), but the
-    // keeper is told what it costs before the save: no breed group in herd viewing and no breed
-    // pedigree. Nothing is filled in for them; they choose Go Back or Save Anyway.
-    if (!allowBlankBreed && !breed.trim() && !variety.trim()) {
-      setSubmitGuardError(null);
-      setPendingBlankBreedWarning(true);
       return;
     }
     // A reused number is a warning, never a wall: Save asks and focuses the warning, and the
@@ -1215,7 +1198,7 @@ export function AnimalEditorModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await submitAnimalForm(false);
+    await submitAnimalForm();
   };
 
   return (
@@ -2103,36 +2086,6 @@ export function AnimalEditorModal({
               </button>
             </div>
             </div>
-            {pendingBlankBreedWarning && (
-              // Drawn after the action row in DOM order so forward Tab from Save Rabbit reaches
-              // Go Back and Save Anyway, while flex order keeps the warning above the row.
-              <EditorWarning
-                icon={AlertTriangle}
-                className="mb-3"
-                style={{ order: 2 }}
-                headline="No breed or variety/color — save without a breed?"
-                detail="This animal will not show under a breed in herd viewing and will be left out of breed pedigrees. Go Back to add one, or Save Anyway. Your entries are unchanged."
-                disabled={submitLock.isSubmitting}
-                actions={[
-                  {
-                    label: 'Go Back',
-                    buttonRef: blankBreedGoBackRef,
-                    onClick: () => {
-                      setPendingBlankBreedWarning(false);
-                      document.getElementById(`${baseId}-breed`)?.focus();
-                    },
-                  },
-                  {
-                    label: 'Save Anyway',
-                    onClick: () => {
-                      setPendingBlankBreedWarning(false);
-                      void submitAnimalForm(true);
-                    },
-                    primary: true,
-                  },
-                ]}
-              />
-            )}
           </div>
         </form>
         )}

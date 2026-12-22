@@ -7,7 +7,7 @@
  * the Breed list.
  */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorModal } from '../AnimalEditorModal';
 import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
@@ -60,7 +60,7 @@ describe('FOCUS-ADD-RABBIT-1 duplicate ear-number warning', () => {
       const { onSave } = renderEditor([peer]);
       fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'New Kit' } });
       fireEvent.click(screen.getByRole('button', { name: 'Buck' }));
-      fireEvent.change(screen.getByLabelText('ID'), { target: { value: 'NZR-302' } });
+      fireEvent.change(screen.getByLabelText('Ear Number'), { target: { value: 'NZR-302' } });
       fireEvent.change(screen.getByLabelText('Breed'), { target: { value: 'New Zealand' } });
       const save = screen.getByRole('button', { name: 'Save Rabbit' });
       save.focus();
@@ -85,21 +85,15 @@ describe('FOCUS-ADD-RABBIT-1 duplicate ear-number warning', () => {
   });
 });
 
-describe('FOCUS-ADD-RABBIT-4 blank-breed warning', () => {
-  it('focuses Go Back and puts both choices after Save Rabbit in tab order', () => {
-    renderEditor();
+describe('FOCUS-ADD-RABBIT-4 blank-breed skeleton save', () => {
+  it('saves a blank-breed skeleton in one press without a Go Back choice', async () => {
+    const { onSave } = renderEditor();
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Blank Kit' } });
-    const save = screen.getByRole('button', { name: 'Save Rabbit' });
-    save.focus();
-    fireEvent.click(save);
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
-    const goBack = screen.getByRole('button', { name: 'Go Back' });
-    const saveAnyway = screen.getByRole('button', { name: 'Save Anyway' });
-    expect(document.activeElement).toBe(goBack);
-    expect(save.compareDocumentPosition(goBack) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(
-      goBack.compareDocumentPosition(saveAnyway) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole('button', { name: 'Go Back' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Save Anyway' })).toBeNull();
   });
 });
 
