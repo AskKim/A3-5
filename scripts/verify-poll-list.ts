@@ -78,7 +78,7 @@ const REQUIRED_READS: readonly RequiredRead[] = [
   { name: 'the newest rulings page (RULINGS_*.md)', tokens: ['RULINGS_'] },
   {
     name: 'the Dev chat box artifact for lines newer than the watermark',
-    tokens: ['Dev chat box artifact', 'watermark'],
+    tokens: ['agent/team/CHAT.md', 'marker'],
   },
   {
     name: 'the remaining-work page (docs/agent/state/REMAINING_WORK.md)',
