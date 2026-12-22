@@ -284,6 +284,18 @@ const CONTRADICTIONS: readonly { pattern: RegExp; why: string }[] = [
 ];
 
 /**
+ * The owner's user-terms glossary: one row per term, each linking to the page that owns the detail,
+ * and a pointer to it from `AGENTS.md` so a chat reads the words before its first work order or
+ * landing.
+ */
+const USER_TERMS_PATH = 'docs/agent/rules/USER_TERMS.md';
+const REQUIRED_USER_TERMS: readonly { term: string; target: string }[] = [
+  { term: 'Work order', target: 'docs/agent/rules/WORK_ORDER_PROTOCOL.md' },
+  { term: 'Full sweep', target: 'docs/agent/rules/FULL_SWEEP_RUNBOOK.md' },
+  { term: 'Merge Train', target: 'docs/agent/rules/LANDING.md' },
+];
+
+/**
  * The three binding documents and the pointer each one must keep. Nothing else in the repository can
  * tell an agent that never opened one of them from one that read all three: on 2026-12-01 a session
  * followed `AGENTS.md` for a few hundred tool calls, landed commits, and never opened
@@ -664,6 +676,35 @@ for (const [filePath, text] of [...files, ...closeout, ...scopedRules, ...bindin
     const at = lines.findIndex((line) => contradiction.pattern.test(line));
     if (at === -1) continue;
     problems.push(`${filePath}:${at + 1} — ${contradiction.why}`);
+  }
+}
+
+// 1h. Owner user terms: `AGENTS.md` must point at the glossary, the glossary must exist, each
+// required row must name its term and link the page that owns the detail, and every target page
+// must still be in the tree.
+if (files.get('AGENTS.md') !== undefined && !files.get('AGENTS.md')!.includes(USER_TERMS_PATH)) {
+  problems.push(
+    `AGENTS.md no longer points at ${USER_TERMS_PATH} — a chat is never sent to the owner's words before its first work order or landing`
+  );
+}
+const userTermsText = readIfPresent(USER_TERMS_PATH);
+if (userTermsText === undefined) {
+  problems.push(`${USER_TERMS_PATH} is missing — the owner's user-terms glossary is gone`);
+}
+for (const { term, target } of REQUIRED_USER_TERMS) {
+  if (!fs.existsSync(path.join(ROOT, target))) {
+    problems.push(`${target} is missing — the **${term}** term row has no page to point at`);
+  }
+  if (userTermsText === undefined) continue;
+  const row = userTermsText
+    .split('\n')
+    .find((line) => /^\s*\|/.test(line) && line.includes(`**${term}**`));
+  if (row === undefined) {
+    problems.push(`${USER_TERMS_PATH} — required term row **${term}** is missing`);
+    continue;
+  }
+  if (!row.includes(target) && !row.includes(path.posix.basename(target))) {
+    problems.push(`${USER_TERMS_PATH} — the **${term}** row no longer links to ${target}`);
   }
 }
 

@@ -108,6 +108,7 @@ docs/agent/rules/SHAPES_AND_WORDS.md — poll: docs/agent/rules/READING_CYCLE.md
 docs/agent/rules/SILENT_CATCH_REASONS.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/START_HERE.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/USER_TERMS.md — rule: AGENTS.md first work-order pointer and verify:agent-config (required rows and links)
 docs/agent/rules/WEEKLY_DOC_SWEEP.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/WORKER_UPDATE.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/WORK_ORDER_PROTOCOL.md — poll: docs/agent/rules/READING_CYCLE.md names it

@@ -3,6 +3,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Landing on `main`: the queue, the train, and the integrity guard
 
+This page defines the Merge Train and explains how to land through it.
+
 ## PART 1 — FOR HUMANS
 
 `main` takes landings from one process only: the Merge Train.

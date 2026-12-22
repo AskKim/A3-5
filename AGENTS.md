@@ -23,7 +23,8 @@ Generator, reset and sync-back details for that repo: [`rules/AI_STUDIO_FAST_BOO
 ## 1. System Rules Directive & Canonical References
 
 - **Owner:** coding novice; Android phone, voice-to-text and swipe typing, small screen, weak eyes. Explain syntax and names where they decide the outcome, name the thing described, do file/git/build steps yourself, ask in a word or a choice; `Maine`/`main`, `sink`/`sync`, etc. are speech artifacts, never a rename, branch or feature.
-- **Start Here (Read Cheap, Read Once):** `docs/agent/rules/AGENT_READING_MAP.md` is the one-screen reading map — read it before scanning this repository. The one-page how-to for picking up work is **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+- **Start Here:** read `docs/agent/rules/AGENT_READING_MAP.md` before scanning. How-to: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+- **User Terms:** read `docs/agent/rules/USER_TERMS.md` before your first work order or landing.
 - **Canonical Rules: `AGENTS.md`.** This file is canonical and is the one most tools auto-load; every platform copy names it as its source, and when a copy and this file disagree, `AGENTS.md` wins and the copy is the bug. `prompts/master_system_prompt.md` remains the protected core prompt — do not delete, move, or edit it without explicit confirmation from the user — and is binding where it is read.
 - **Freebuff-Specific Rules:** the runner's own rules — one-line verify verdict, five-minute shell, sandbox reset, single Cloud browser — live in [`FREEBUFF.md`](FREEBUFF.md) beside this file; read it with the three binding documents.
 - **The Shared Wire (Read, Then Write):** read the last day of entries in

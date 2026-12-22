@@ -354,6 +354,7 @@ one deletes a rule's explanation.
 - [`SILENT_CATCH_REASONS.md`](./agent/rules/SILENT_CATCH_REASONS.md) — the durable classification of silent `catch` clauses.
 - [`START_HERE.md`](./agent/rules/START_HERE.md) — pointer to `AGENT_READING_MAP.md` §1 with the first three reading steps.
 - [`SWEEP_RULED_OUT_AND_PHASES.md`](./agent/rules/SWEEP_RULED_OUT_AND_PHASES.md) — the merged sweep page: every landed fix and ruled-out surface with its evidence, plus the Phase 2 repo-inventory and Phase 3 live-environment tables.
+- [`USER_TERMS.md`](./agent/rules/USER_TERMS.md) — the owner's words for how work runs here: Work order, Full sweep and Merge Train, each with one plain sentence and a link to the page that owns the detail.
 - [`WORKER_UPDATE.md`](./agent/rules/WORKER_UPDATE.md) — `npm run check:worker-update`: builds two versions, serves the first, then the second at the same address, and says whether a reload picks the new build up, whether the old one stays in the cache, which build opens the deep links offline, and what a first visit does when the worker cannot install. Not in the gates, and why.
 - [`WORK_ORDER_PROTOCOL.md`](./agent/rules/WORK_ORDER_PROTOCOL.md) — The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules.
 - [`ASSISTANT_ROUND.md`](./agent/rules/ASSISTANT_ROUND.md) — The brief rule that briefs vary what shape of work they ask for, then the `AR:` and `WO:` assistant-round reply shapes: when the owner-facing block is dropped and how a `WO:` round replies.
