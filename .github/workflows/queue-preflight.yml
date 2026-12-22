@@ -111,7 +111,7 @@ jobs:
           FLAGS="--skip-build"
           if [ -n "$CHANGED" ] && ! echo "$CHANGED" | grep -Evq '^(docs/|\.cursor/|\.roo/|\.windsurfrules$|\.clinerules$|\.roorules$|\.github/copilot-instructions\.md$|[^/]+\.md$)'; then
             FLAGS="--skip-build --docs-only"
-          elif [ -n "$CHANGED" ] && ! echo "$CHANGED" | grep -Eq '^(src/engine/|src/features/|src/utils/|package\.json$|package-lock\.json$|tsconfig.*\.json$|vitest.*\.config\.|scripts/rehearse-engine-extraction\.ts$)'; then
+          elif [ -n "$CHANGED" ] && ! echo "$CHANGED" | grep -Eq '^(packages/engine$|packages/engine/src/|src/utils/|package\.json$|package-lock\.json$|tsconfig.*\.json$|vitest.*\.config\.|scripts/rehearse-engine-extraction\.ts$)'; then
             FLAGS="--skip-build --skip-extraction"
           fi
 
