@@ -22,12 +22,6 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-22 00:50 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
-
-- Did: Fresh-eyes, read-only read of docs/agent/team/DECISIONS.md on fresh origin/main 3727943ec: 51 claims, 34 HOLD, 14 BREAK, 3 unproven; wrote docs/agent/findings/DECISIONS_FRESH_EYES_2026-12-22.md plus docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no page, source, test, gate, prompt or plan row changed.
-- Ref: Breaks: early-breeding setting absent; repair screen, guards and engine reuse absent; PEDIGREE_QR_GENERATIONS unused; rule 8 is now rule 9; live repo carries assistant files; calendar contract not built; rows with no reason.
-- Do not repeat: Owner or a later fix row for the broken DECISIONS rows.
-- Chat: freebuff/8810271dbeaffb28f55537c0
 ### 2026-12-22 01:13 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
 
 - Did: Closed Google Calendar import gaps W1-1, W1-2 and W1-4 from baseline walk: Calendar Destination Mode now defaults to google_calendar, the short no-client notice shows only inside the unconnected Google block when no client ID ships, and the Google connect/fetch card now precedes Calendar import — incoming with manual .ics upload and sample below Matching; added tests for default, notice condition and card order; walked keeper build at 390x844 and 1280x900.
