@@ -393,7 +393,7 @@ export function FacilityPenBoard({
               onClick={() =>
                 onPrintCageCardsForAnimals(
                   allOccupiedAnimals,
-                  `${speciesProfile.name} Facility (${allOccupiedAnimals.length})`,
+                  `${speciesProfile.name} Facility`,
                   { qr: false }
                 )
               }
@@ -411,7 +411,7 @@ export function FacilityPenBoard({
               onClick={() =>
                 onPrintCageCardsForAnimals(
                   allOccupiedAnimals,
-                  `${speciesProfile.name} Facility (${allOccupiedAnimals.length})`
+                  `${speciesProfile.name} Facility`
                 )
               }
               className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
@@ -581,7 +581,7 @@ export function FacilityPenBoard({
                     onClick={() =>
                       onPrintCageCardsForAnimals(
                         sec.occupantAnimals,
-                        `${sec.sectionName} (${sec.occupantAnimals.length})`,
+                        sec.sectionName,
                         { qr: false }
                       )
                     }
@@ -598,7 +598,7 @@ export function FacilityPenBoard({
                     onClick={() =>
                       onPrintCageCardsForAnimals(
                         sec.occupantAnimals,
-                        `${sec.sectionName} (${sec.occupantAnimals.length})`
+                        sec.sectionName
                       )
                     }
                     className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"

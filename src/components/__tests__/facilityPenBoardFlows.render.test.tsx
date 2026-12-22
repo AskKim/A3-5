@@ -198,14 +198,14 @@ describe('FacilityPenBoard — filters and grouping', () => {
         expect.objectContaining({ name: 'Juniper' }),
         expect.objectContaining({ name: 'Maple' }),
       ]),
-      'Rabbit Facility (3)'
+      'Rabbit Facility'
     );
 
     const rowA = screen.getByRole('region', { name: 'Facility section Row A' });
     fireEvent.click(within(rowA).getByRole('button', { name: /Print Row QR Cards \(3\)/ }));
     expect(props.onPrintCageCardsForAnimals).toHaveBeenLastCalledWith(
       expect.arrayContaining([expect.objectContaining({ name: 'Maple' })]),
-      'Row A (3)'
+      'Row A'
     );
   });
 
@@ -217,7 +217,7 @@ describe('FacilityPenBoard — filters and grouping', () => {
     fireEvent.click(screen.getByRole('button', { name: /Print All Cage Cards/ }));
     expect(props.onPrintCageCardsForAnimals).toHaveBeenCalledWith(
       expect.arrayContaining([expect.objectContaining({ name: 'Willow' })]),
-      'Rabbit Facility (3)',
+      'Rabbit Facility',
       { qr: false }
     );
 
@@ -225,14 +225,14 @@ describe('FacilityPenBoard — filters and grouping', () => {
     fireEvent.click(within(rowA).getByRole('button', { name: /Print Row Cards \(3\)/ }));
     expect(props.onPrintCageCardsForAnimals).toHaveBeenLastCalledWith(
       expect.arrayContaining([expect.objectContaining({ name: 'Maple' })]),
-      'Row A (3)',
+      'Row A',
       { qr: false }
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Print cage cards for R-1' }));
     expect(props.onPrintCageCardsForAnimals).toHaveBeenLastCalledWith(
       expect.arrayContaining([expect.objectContaining({ name: 'Willow' })]),
-      'R-1 (2)',
+      'R-1',
       { qr: false }
     );
 
