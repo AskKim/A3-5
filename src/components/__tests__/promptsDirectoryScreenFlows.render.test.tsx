@@ -265,8 +265,7 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
 
     const status = await screen.findByRole('status');
-    expect(status.textContent).toContain('Live folder endpoint unavailable');
-    expect(status.textContent).toContain('/prompts');
+    expect(status.textContent).toContain('The prompts folder could not be found. Check the folder path.');
     expect(screen.getByText(/Bundled snapshot/)).toBeTruthy();
     expect(screen.getByText('Master System Prompt (Active)')).toBeTruthy();
   });
