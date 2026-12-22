@@ -735,8 +735,7 @@
         {
           "filePath": "FREEBUFF.md",
           "requiredSubstrings": [
-            "Verified: PASS",
-            "prompts/master_system_prompt.md",
+            "this file adds only the Freebuff delta",
             "background process type is unavailable",
             "never by a name pattern",
             "Cloud browser panel is the only browser",

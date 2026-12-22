@@ -2,11 +2,7 @@
 
 # Freebuff runner rules
 
-Before reading code, answering questions, or proposing edits, run `npm run rules:load` and follow all binding rules in `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`. **Canonical source:** `AGENTS.md`, which this platform loads on its own; this file adds only the Freebuff delta, and when it and `AGENTS.md` disagree, `AGENTS.md` wins and this file is wrong.
-
-## 1. Verification is one verdict line, never a gate list
-
-The report is `Verified: PASS` or `Verified: FAIL — <the one check that failed>`, never a gate list. `npm run verify` is two commands here, so each half names the half it did not run, and a green `verify:gates` is reported as exactly that half. The full rule is `prompts/master_system_prompt.md` §1 and [`AGENTS.md` §5.3](AGENTS.md#53-strict-typescript-verification-and-drift-invariants).
+**Canonical source:** `AGENTS.md`, which this platform loads on its own; this file adds only the Freebuff delta, and when it and `AGENTS.md` disagree, `AGENTS.md` wins and this file is wrong.
 
 ## 2. The shell is one five-minute command, with no background mode
 
