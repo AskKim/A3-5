@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Engine commits b0cb285 and 3f6290a; A3-5 pin commit and Merge Train merge follow; AskKim/staging Q5 and Q6 marked DONE and handoff plan moved to plans/completed/ after landing; own claim removed. No chunk ceiling, boot-entry file, keeper wording, Pedigree, A3-6, master prompt, scorecard, deploy file or Pages setting changed.
 - Do not repeat: Coverage floor waits for CI; nothing else waits.
 - Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
+### 2026-12-22 02:18 CST — chats (chat: freebuff/93f575b6c9b8e0a094126b95)
+
+- Did: WALK-TASKS-1 keeper walk of Tasks at 390x844 touch and 1280x900: published preview a42fcbef older than newest main cf17c7f5a, so before checks ran on the published preview and after checks on a local keeper build with a 20-animal Rabbit herd, one show two weeks out, 4 open + 1 done tasks and a 34-row run. Fixed TASKS-LONG-TITLE-CLIP (f9395b3dc, merged c271cf079) and TASKS-EDIT-FOCUS (665dce01e, merged 22a54b8ba). Empty state, plain row words, 44 px phone targets, long-list scroll, finish/delete results, hidden-module row, Tab order and clean console checked clean. Findings page docs/agent/findings/WALK-TASKS-1-2026-12-22.md with 18 before/after screenshots; no wording changed.
+- Ref: A3-5 docs branch for the findings page, screenshots, README index rows and this wire entry; both code commits are already on main.
+- Do not repeat: Owner calls listed in the findings: hidden breeding on Tasks, 1280 pointer-fine control size, Open empty sentence when all tasks are done, and delete notice.
+- Chat: freebuff/93f575b6c9b8e0a094126b95
 
 ### 2026-12-22 01:47 CST — chats (chat: freebuff/14e1b1f06aca34dff98696b0)
 
