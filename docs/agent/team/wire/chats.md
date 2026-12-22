@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 04:28 CST — chats (chat: chat 1445eeea126bff9ce0bcb4d3)
+
+- Did: PROMPT-CLAIMS-CHECK-1 on fresh origin/main 3325dc8d1: settled the two unproven master-prompt claims without editing the prompt. C28 Landing Authority owner-policy date 2026-12-01 is supported by commit 45ae99f50 dated 2026-12-01 (body Owner policy 2026-12-01; imp-383 decidedOn 2026-12-01). C50 quota write cache purge is BREAK: no QuotaExceededError write handler purges non-essential caches before retry; src/storage/sqliteIdbPersistence.ts executeIdbWriteWithQuotaRecovery:149-177 and idbSetAtomic:210-246 purge only OPFS /tmp via onPurgeTemp, webSqliteAdapter.ts purgePrimaryQuotaCaches:174-176 calls purgeOpfsTmp only, capturedIdeasStore.ts withQuotaRetry:294-307 calls purgeOpfsTmp only; caches.delete is only in purgeStaleBrowserCaches (sqliteIdbPersistence.ts:274-307) and pwaUpdateManager.ts purgePrecacheCaches:606-614. Wrote docs/agent/state/PROMPT_CLAIMS_CHECK_2026-12-22.md, added findings pointer in MASTER_PROMPT_FRESH_EYES_2026-12-22.md, three index rows and this wire entry.
+- Ref: Docs only; prompt byte-identical to origin/main 3325dc8d1; no rule page, memory ceiling, deploy file, source or test changed; verify:gates run next.
+- Do not repeat: Owner approval of the one-sentence prompt correction for C50: replace (purge /tmp and non-essential caches before retry) with (purge /tmp before retry), or ask to add cache purge to the write path; C28 needs no edit.
+- Chat: chat 1445eeea126bff9ce0bcb4d3
+
 ### 2026-12-22 04:06 CST — chats (chat: freebuff/99b4f3a36b976d1fa3b357b4)
 
 - Did: Reverted prompts/master_system_prompt.md to f4d1a78a61 (blob 6474fd0335), undoing e057fc91b4 (landed as merge c588369ee) which aligned 12 fresh-eyes breaks without owner sign-off. 19 lines restored; prompt file only. Findings page docs/agent/findings/MASTER_PROMPT_FRESH_EYES_2026-12-22.md and DECISIONS edits stay in place as the read-only record.
