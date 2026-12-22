@@ -298,6 +298,14 @@ export function ImportExportHubScreen({
   // The restore's own summary. It lives here, not in the import panel, so the panel can unmount
   // without taking the keeper's words with it.
   const [restoreResultLines, setRestoreResultLines] = useState<string[] | null>(null);
+  const restoreResultRef = useRef<HTMLDivElement | null>(null);
+  // The result card sits above the panels; after a restore confirm, bring it into view so the
+  // keeper sees what was restored without scrolling back up.
+  useEffect(() => {
+    if (restoreResultLines && restoreResultLines.length > 0) {
+      restoreResultRef.current?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+    }
+  }, [restoreResultLines]);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
   // Neutral, non-error status: dismissing a directory picker is a normal choice, not a failure.
@@ -646,7 +654,9 @@ export function ImportExportHubScreen({
           snapshot,
         }}
       />
-      <RestoreResultCard lines={restoreResultLines} />
+      <div ref={restoreResultRef}>
+        <RestoreResultCard lines={restoreResultLines} />
+      </div>
       {!excludeSampleDataFromBackups && (
         <SampleDataNudges
           snapshot={snapshot}

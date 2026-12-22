@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 01:19 CST — chats (chat: freebuff/2ebbed1c6a883a3b4b9f5e06)
+
+- Did: HANDOFF-B-B6 reliable export on fresh main 971606555: closed W4-1 (Saved backup/CSV status moved below the Downloadable Backups button grid and scrolled into view at 390x844 and 1280x900), W4-2 (RestoreResultCard scrolls into view after confirm and replace lines name counts and file), W4-3 (embeddedPhotosNote gives 1 embedded photo / N embedded photos); added round-trip and placement tests in importExportHubBackupRestore.render.test.tsx plus wording test in componentsBindingResiduals.test.tsx; walked Import / Export at 390 and 1280 (backup 293 animals / 3 breedings / 8 tasks / 1 photo, CSV 293 rows, restore whole), saved six screenshots and state page docs/agent/state/BACKUP-RESTORE-CSV-2026-12-22.md; CSV header Tattoo_ID left for Kim; plan row B6 [DONE] recorded by Nora from landed commit; claim file removed after landing.
+- Ref: A3-5 branch queue commit and merge to follow
+- Do not repeat: No repeat: CSV header stays Tattoo_ID in this run (Kim's call); B6 waits for Nora's [DONE] record and claim removal after the landing.
+- Chat: freebuff/2ebbed1c6a883a3b4b9f5e06
+
 ### 2026-12-22 00:37 CST — chats (chat: chat 1c8aee87e19a8d633edf22b1)
 
 - Did: OWNER-ROW-CLOSE-1: closed settings-owner-created-repos (hard) by deleting it from the open-only register after confirming .gitmodules names AskKim/offline-pwa-engine and the submodule/plan record 84b4146 and 5d569e1 with all six C rows DONE.
