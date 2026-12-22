@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 11:09 CST — chats (chat: freebuff/559c656c4b8658d56bf68e22)
+
+- Did: Claimed PEDIGREE-PICKER-SEARCH-1 from shape 22 (AskKim/staging workorder-pedigree-picker-search.yaml at 0eeadeb4a9): give the Pedigree Choose a rabbit picker a search field, keep Active/Archived groups and the chart path. Read work order and state page; claim to be written as AskKim/staging claims/freebuff-559c656c4b8658d56bf68e22.md.
+- Ref: held: PEDIGREE-PICKER-SEARCH-1 (AskKim/staging plan workorder-pedigree-picker-search.yaml); no other live claim at 0eeadeb4a9.
+- Do not repeat: No waiter; release claim on landing.
+- Chat: freebuff/559c656c4b8658d56bf68e22
+
 ### 2026-12-22 10:52 CST — chats (chat: chat: freebuff/0fc0f89d0b8c404fe56108c6)
 
 - Did: SHAPE-22-SEARCH-ROUTES-1 look job: searched 1,500 animals (stonebridge-rabbitry-large fixture, 1,035 active / 465 archived) in the local keeper build (base /, entry assets/index-B47DhEmj.js, builtAt 2026-12-22T16:26:04.416Z, commit 26ba4a3c) at 390x844 touch and 1280x900; walked Herd search (name 3 taps + 12 keys, ID 3 taps + 7 keys, archived 5 taps + 7 keys via Archived filter), Pedigree picker (2 taps + 33 keys, 1,500-option native select, opens chart not record), Breeding default sire/dam selects (2 taps + 32/33 keys, active only, no record link) and Include Archived searchable pickers (4 taps + 7 keys, finds archived), Pedigree link-parent search (5 taps + 7 keys), Home (no search) and deep links/recent (none); captured exact no-result words for Herd, sire, dam and link-parent searches; wrote docs/agent/state/V4-SHAPE-22-SEARCH-2026-12-22.md with 22 screenshots and docs/README.md row; no app code, test or plan status changed; next job: make the Pedigree Choose a rabbit picker searchable.
