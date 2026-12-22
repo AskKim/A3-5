@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 05:56 CST — chats (chat: freebuff/1a4aee2e2746ee9634f82253)
+
+- Did: Did WALK-SPARE-1: keeper walk of Memo pad, Bench mode and the animal photo viewer on fresh origin/main at 390x844 touch and 1280x900 (local keeper build; preview host returns 401). Landed three red-first fixes one landing per surface: Memo pad keeps a toolbar insert made during the blur save (1828b6157, merge e9f6ea488); Bench focused-mode link names 3 entry fields when Cages is hidden, 4 when on (7cd845972, merge 38facd423); animal header View photo door aria-label is now View photo full size (7a72e8ed3, merge cc2ef19ab). Findings page docs/agent/findings/WALK-SPARE-1-2026-12-22.md with 29 screenshots, count comparisons and owner notes; tsc, build, verify:gates, gen-preflight --check and verify:landing-tree green on the final tree.
+- Ref: Docs landing for WALK-SPARE-1 findings page, README rows, LIVE_DOCS line and wire entry; no code left open.
+- Do not repeat: Nothing; coverage floor is CI-owned and owner notes wait for Kim's calls.
+- Chat: freebuff/1a4aee2e2746ee9634f82253
+
 ### 2026-12-22 05:14 CST — chats (chat: freebuff/3a5c53736859c9cfb7ad75c9 (WALK-DASHBOARD-1))
 
 - Did: WALK-DASHBOARD-1 keeper walk of the Dashboard hub at 390x844 and 1280x900 on fresh origin/main 9419d128 (local keeper build at base /) with the Rabbit sample workspace: at 1280 the summary strip reserved four columns for three tiles, so the Herd count 293 (11 active) overflowed its 127 px button and ran over the Kindlings label; fixed in 43ed61d1a (landed in merge bd03b27d4, auto-fit columns with a 10.5rem floor, red-first test). Compared Herd 293 (11 active), Kindlings 2 active and Open Tasks 5 with the doors they open (Herd Active 11 / Archived 282 / All 293, Breeding ledger 3 records, Tasks 5 open 2 done), followed each door and checked the return (counts unchanged, focus on Species Hub heading), checked the empty workspace Rabbit Hub is Ready at both sizes, clean console. Findings page docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md with screenshots and README rows; the 390 local headless font-weight-500 quirk was not an app defect.
