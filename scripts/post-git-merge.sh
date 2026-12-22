@@ -19,8 +19,8 @@ set -u
 
 cd "$(git rev-parse --show-toplevel)" || exit 0
 
-# The last step reloads the binding rules: a merge that changes AGENTS.md, GEMINI.md or
-# prompts/master_system_prompt.md leaves every session's rules receipt stale, and `verify:agent-config`
+# The last step reloads the binding rules: a merge that changes prompts/master_system_prompt.md
+# or the user-terms files leaves every session's rules receipt stale, and `verify:agent-config`
 # then fails on work that did nothing wrong (2026-12-10, a landing merge). Reloading here makes the
 # receipt match the merged tree, so the gate only fails a session that really skipped the load.
 RENDERED="MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, the generated agent primers, the rules receipt"

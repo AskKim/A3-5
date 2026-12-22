@@ -6,7 +6,7 @@ larger ones, so a directory listing by size points at the wrong file.
 
 ## Binding — the rules
 
-Load all three with `npm run rules:load`.
+The runner loads `../AGENTS.md` and a Gemini session opens `../GEMINI.md`; `npm run rules:load` loads `master_system_prompt.md` and the user-terms files.
 
 | File | What it is |
 | --- | --- |
