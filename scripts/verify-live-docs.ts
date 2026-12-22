@@ -232,7 +232,7 @@ export function findReaders(root: string, pages: Set<string>): Map<string, strin
     });
   }
   for (const file of walkFiles(root, 'docs/agent/platforms', ['.md'])) ruleSources.push({ file, kind: 'rule' });
-  for (const name of ['README.md', 'ASK.md', 'HANDS_OFF.md', 'DECISIONS.md']) {
+  for (const name of ['README.md', 'ASK.md', 'HANDS_OFF.md']) {
     const file = `docs/agent/team/${name}`;
     if (fs.existsSync(path.join(root, ...file.split('/')))) ruleSources.push({ file, kind: 'rule' });
   }

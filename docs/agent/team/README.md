@@ -8,8 +8,6 @@ This folder holds the team files so a teammate can pick up the work without read
 
 - `AskKim/buffy` `agent/team/OWNERSHIP.md` — who decides what, and what an agent may do without asking.
 
-- `DECISIONS.md` — the rulings already made, with the reason kept.
-
 - `AskKim/buffy` `agent/team/LANDED.md` — what landed, when, and at which commit.
 
 - `AskKim/buffy` `agent/team/WIRE.md` — the wire's signpost: it points at `wire/`, one append-only file per author, and at `wire/INDEX.md`, the generated index. `AskKim/buffy` `agent/team/WIRE_HOWTO.md` says it in plain words.
@@ -58,7 +56,7 @@ These files live in the repo on purpose. An assistant's own notes are private to
 
 - Docs pages need both halves and an entry in `docs/README.md`, or `audit:docs` fails the landing.
 
-- Whoever lands something adds a line to `AskKim/buffy` `agent/team/LANDED.md`, and whoever settles a decision adds a line to `DECISIONS.md`, in the same change where it makes sense.
+- Whoever lands something adds a line to `AskKim/buffy` `agent/team/LANDED.md`, and whoever settles a decision logs it in `docs/decisions/decisions.json`, in the same change where it makes sense.
 
 ### The ladder
 

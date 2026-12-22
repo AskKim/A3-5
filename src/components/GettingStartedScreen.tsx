@@ -109,7 +109,7 @@ export function GettingStartedScreen({
   const [selected, setSelected] = useState<string[]>(() =>
     defaultSpeciesNames(snapshot.speciesProfiles)
   );
-  // Kim's ruling of 2026-12-14 (`docs/agent/team/DECISIONS.md`): encourage the starter herd, because a
+  // Kim's ruling of 2026-12-14 (`docs/decisions/decisions.json`): encourage the starter herd, because a
   // keeper must test with the sample before their own animals go in. So the sample is the card that
   // opens selected and the card marked Recommended. A device that cannot hold the sample falls back
   // to the empty workspace below, and that fallback is the only thing that may move this default.

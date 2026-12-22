@@ -11,7 +11,7 @@
  * Rendered by `AdminScreen` in place, the way `RunPage` is, so it inherits the admin module's
  * visibility and never becomes a route or a module id of its own. The files are plain Markdown
  * assets the build writes under `assets/teamwork/` (`scripts/vite-plugin-teamwork-docs.ts`), read
- * from this repo's own copies: `docs/agent/team/README.md`, `docs/agent/team/DECISIONS.md` and the
+ * from this repo's own copy of `docs/agent/team/README.md` and the
  * vendored copies of `AskKim/buffy` `agent/team/STATE_OF_PLAY.md`, `OWNERSHIP.md` and `LANDED.md`
  * under `src/app/adminDocs/team/`. Nothing here writes.
  */
@@ -30,7 +30,7 @@ interface TeamworkDoc {
   readonly source: string;
 }
 
-/** The five team files, in display order; ids match `TEAMWORK_DOC_FILES` in the build plugin. */
+/** The four team files, in display order; ids match `TEAMWORK_DOC_FILES` in the build plugin. */
 export const TEAMWORK_DOCS: readonly TeamworkDoc[] = [
   { id: 'README', label: 'Team README', source: 'docs/agent/team/README.md' },
   {
@@ -39,7 +39,6 @@ export const TEAMWORK_DOCS: readonly TeamworkDoc[] = [
     source: 'AskKim/buffy agent/team/STATE_OF_PLAY.md',
   },
   { id: 'OWNERSHIP', label: 'Ownership', source: 'AskKim/buffy agent/team/OWNERSHIP.md' },
-  { id: 'DECISIONS', label: 'Decisions', source: 'docs/agent/team/DECISIONS.md' },
   { id: 'LANDED', label: 'Landed', source: 'AskKim/buffy agent/team/LANDED.md' },
 ];
 
