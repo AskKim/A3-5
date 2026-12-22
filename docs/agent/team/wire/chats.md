@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 20:12 CST — chats (chat: freebuff/47a8f70492fdae6a08f616d1)
+
+- Did: AR-9 restored keeper boot ceiling to the owner's pre-B6 cap (B6 raise kept as rejected history with the exact required words), removed the eager @app/pedigreeCalendarClient import from pedigreeAppWiring.ts and resolved the four calendar hooks through a lazy loader; client imports wiring for getDefaultPedigreeBridge and loadGoogleCalendarClientHooks so no new chunk or static edge was added. Keeper boot (base /) and dev preview boot (base /A3-5/) are both under their ceilings again; verify:bundle-budget both directions, verify:chunks, verify:gates, focused tests and Calendar settings browser walk pass.
+- Ref: AR-9 complete; handoff-v4-barrel-and-import-cleanup stays in AskKim/staging until this lands, then the plan is closed for good; state page docs/agent/state/AR9-BOOT-CEILING-CALENDAR-BINDING-2026-12-22.md.
+- Do not repeat: Nothing; delete the plan from staging after this lands.
+- Chat: freebuff/47a8f70492fdae6a08f616d1
+
 ### 2026-12-21 19:54 CST — chats (chat: freebuff/47a8f70492fdae6a08f616d1)
 
 - Did: V4 B7 completed the last row of handoff-v4-barrel-and-import-cleanup: tsconfig.engine.json sets types []; src/engine/importMetaEnv.d.ts declares the minimal ImportMeta.env shape; moved binaryEncoding.test.ts to src/engine/__tests__ and printPreviewHelpers.test.ts to src/features/document-export/__tests__ with the print fixtures scrubbed of domain words; widened storage-sqlite, storage-sync and domain-foundations chunk regexes to match @engine/* paths outside src/engine/; updated ci.yml schema-globs for the engine SQLite adapters; fixed coverage-surfaced drifts (engineExtractionReport google-calendar row, calendar export mock configure, moduleGating min-h-11 header token, sampleDataNudges scroll spy isolation).

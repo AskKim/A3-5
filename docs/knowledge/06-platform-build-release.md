@@ -79,7 +79,11 @@ closure of **1,198 KiB against the 1,213 KiB cap** — about 15 KiB of room. Tha
 boot list in `chunk-budget.json` now names `genotypeParsing` where it named `pairingSimulation`, and
 the cap and chunk count never moved. A screen that runs a Punnett simulation fetches
 **`alleleInference` at 15,334 bytes with the Breeding screen**, so the simulator costs one fetch on
-first use and nothing before the first paint.
+first use and nothing before the first paint. On 2026-12-22 B6 briefly raised the keeper ceiling to
+1218 KiB for the Google Calendar app binding; AR-9 rejected that raise ("a row does not raise a
+ceiling"), restored the 1213 KiB ceiling and took the binding out of boot with an on-demand hooks
+loader. Keeper boot now measures 23 chunks / 1,199 KiB, with 127 precache entries / 4,641 KiB
+(unchanged ceiling 4,643 KiB).
 
 #### PWA and the service worker
 

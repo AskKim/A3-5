@@ -104,8 +104,9 @@ visibility check), `moduleSharedCode.ts` (route-less modules whose code is genui
 fails the typecheck), `animalCsvConfig.ts`, `animalProfileSchema.ts`,
 `pedigreeCalendarClient.ts` (the app's Google Calendar binding: it owns the build client-ID variable,
 the OAuth state prefix, session keys, redirect URI, online check and in-memory token, delegates the
-PKCE and REST protocol to `@features/google-calendar`, and supplies each task's event payload from
-`calendarExport.ts`), `pedigreePdfActions.ts` (document
+   PKCE and REST protocol to `@features/google-calendar`, and supplies each task's event payload from
+   `calendarExport.ts`; app wiring registers a hooks loader it resolves on demand, so the binding
+   chunk stays out of the boot closure), `pedigreePdfActions.ts` (document
 export bound to pedigree/cage-card jobs) and `PlatformBridgeContext.tsx` (the React context that lets a
 screen reach the bridge without importing it).
 

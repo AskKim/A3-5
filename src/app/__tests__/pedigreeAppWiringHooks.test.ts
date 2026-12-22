@@ -22,7 +22,6 @@ const mocks = vi.hoisted(() => ({
   lazy: null as null | Record<string, unknown>,
   webFileBridge: null as null | Record<string, unknown>,
   webFileRuntime: null as null | Record<string, unknown>,
-  calendar: null as null | Record<string, unknown>,
   crash: { log: vi.fn(), markClean: vi.fn(), recordCrash: vi.fn() },
   pwa: {
     check: vi.fn(async () => undefined),
@@ -119,22 +118,13 @@ vi.mock('@utils/webFileActions', async (importOriginal) => {
   };
 });
 
-vi.mock('@app/pedigreeCalendarClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@app/pedigreeCalendarClient')>();
-  return {
-    ...actual,
-    configureGoogleCalendarClient: (options: Record<string, unknown>) => {
-      mocks.calendar = options;
-    },
-  };
-});
-
-import { initializePedigreeRuntimeDefaults } from '../pedigreeAppWiring';
+import { initializePedigreeRuntimeDefaults, loadGoogleCalendarClientHooks } from '../pedigreeAppWiring';
 
 type Hook = (...args: unknown[]) => unknown;
 
-function hook(record: Record<string, unknown> | null, name: string): Hook {
-  const value = record?.[name];
+function hook(record: unknown, name: string): Hook {
+  const value =
+    record && typeof record === 'object' ? (record as Record<string, unknown>)[name] : undefined;
   if (typeof value !== 'function') throw new Error(`expected ${name} to be a function`);
   return value as Hook;
 }
@@ -239,13 +229,14 @@ describe('pedigree runtime defaults wiring', () => {
     const bridge = makeBridge();
     initializePedigreeRuntimeDefaults(bridge);
 
-    hook(mocks.calendar, 'onDiagnosticEvent')({ level: 'info', message: 'calendar' });
+    const calendarHooks = loadGoogleCalendarClientHooks();
+    hook(calendarHooks, 'onDiagnosticEvent')({ level: 'info', message: 'calendar' });
     expect(mocks.crash.log).toHaveBeenCalledWith({ level: 'info', message: 'calendar' });
 
-    hook(mocks.calendar, 'onServerDateHeader')('Thu, 01 Jan 2026');
+    hook(calendarHooks, 'onServerDateHeader')('Thu, 01 Jan 2026');
     expect(mocks.protection.recordServerDateHeaderSkew).toHaveBeenCalledWith('Thu, 01 Jan 2026');
 
-    expect(typeof hook(mocks.calendar, 'resolveOAuthRedirectUri')('https://app.test/callback')).toBe(
+    expect(typeof hook(calendarHooks, 'resolveOAuthRedirectUri')('https://app.test/callback')).toBe(
       'string'
     );
     expect(mocks.protection.configureStorageProtectionBridge).toHaveBeenCalledWith(bridge);
