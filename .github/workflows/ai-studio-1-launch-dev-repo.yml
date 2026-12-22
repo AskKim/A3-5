@@ -55,7 +55,7 @@ env:
   PROTECTED_BRANCHES: release,gh-pages,live
   MAX_FILES: "1000"
   KEEP_RULE_PROMPT: prompts/master_system_prompt.md
-  STRIP_DIRS: ".cursor .githooks .github .roo android-wrapper apple-wrapper artifacts desktop-wrapper docs export fastlane import ios-wrapper old scripts sites upload"
+  STRIP_DIRS: ".cursor .githooks .github .roo android-wrapper apple-wrapper artifacts desktop-wrapper docs export fastlane import ios-wrapper old proof scripts sites upload"
   # vite.config.ts imports these from scripts/, so the build cannot run without them. They are
   # copied out before scripts/ is stripped and put back after, which keeps the tree lean.
   # install-git-hooks.mjs is here because package.json runs it from `prepare` on every npm ci;
@@ -213,17 +213,29 @@ jobs:
             find prompts -mindepth 1 ! -path "$KEEP_RULE_PROMPT" -delete 2>/dev/null || true
             find prompts -type d -empty -delete 2>/dev/null || true
           else
-            rm -rf prompts AGENTS.md GEMINI.md CLAUDE.md FREEBUFF.md .windsurfrules .clinerules .roorules
+            rm -rf prompts AGENTS.md GEMINI.md
           fi
 
+          # Strip non-AI-Studio root docs, legal/contributor files, linters, vitest configs, and foreign agent rules.
+          rm -f \
+            .aider.conf.yml .clinerules .freebuffignore .nojekyll .oxlintrc.json .roorules .windsurfrules \
+            ARCHITECTURE.md CHANGELOG.md CLAUDE.md CONTRIBUTING.md DCO EXTRACTION_INVENTORY.md \
+            FREEBUFF.md KNOWLEDGE_BASE.md LICENSE LICENSE-APACHE MODULES.md NOTICE README.md ROADMAP.md \
+            SECURITY.md THIRD_PARTY_NOTICES.md tsconfig.engine.json vitest.config.ts vitest.engine.config.ts \
+            vitest.setup.jsdom.ts
+
+          # Strip desktop-wrapper public assets, PWA store screenshots, and iOS splash PNGs (Workbox-ignored).
+          rm -rf public/splash public/screenshots
+          rm -f public/desktop-print.html public/desktop-print.js public/desktop-sandbox-chooser.html public/desktop-sandbox-chooser.js
+
           # Vendor packages/engine into the lean snapshot (AI Studio imports a single repo without submodules)
-          # and strip its non-runtime docs, examples, skills, scripts, and tests.
+          # and strip its non-runtime docs, examples, skills, scripts, metadata, and tests.
           if [ -d "packages/engine" ]; then
-            rm -rf packages/engine/.git packages/engine/examples packages/engine/skills packages/engine/public packages/engine/scripts packages/engine/vitest* packages/engine/*.md packages/engine/LICENSE* packages/engine/DCO packages/engine/NOTICE packages/engine/package-lock.json .gitmodules
+            rm -rf packages/engine/.git packages/engine/.github packages/engine/.gitignore packages/engine/examples packages/engine/skills packages/engine/public packages/engine/scripts packages/engine/vitest* packages/engine/*.md packages/engine/LICENSE* packages/engine/DCO packages/engine/NOTICE packages/engine/package-lock.json packages/engine/package.json packages/engine/tsconfig.json packages/engine/showcase.json .gitmodules
           fi
 
           find src packages/engine/src -type d -name '__tests__' -prune -exec rm -rf {} + 2>/dev/null || true
-          find src packages/engine/src -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' \) -delete 2>/dev/null || true
+          find src packages/engine/src -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' -o -name 'README.md' \) -delete 2>/dev/null || true
 
           FILE_COUNT=$(find . -maxdepth 10 -not -path './.git/*' -not -path './.git' -not -type d | wc -l | tr -d ' ')
           EXPECTED_SNAPSHOT_COUNT=$((FILE_COUNT + 1))

@@ -29,6 +29,19 @@ marker, newest first.
 - Do not repeat: Owner calls left alone: empty parent card says Edit Details while the record button says Edit; backup reminder banner pushes the name to y 424 on first open; page h1 is sr-only Herd and the animal name is h2.
 - Chat: freebuff/14e1b1f06aca34dff98696b0
 
+### 2026-12-22 01:47 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: HANDOFF-B-B7 final goal walk and closeout on fresh origin/main c735b5384: workflows 2 (Do Tasks opens /tasks/; log breeding schedules 6 dated chores with Place Nestbox Jan 19 three days before Expected Kindling Jan 22; complete survives reload; Done row reads Due Jan 19, 2027), 3 (Add Rabbit with Name + Ear Number saves in one press and Herd search finds it) and 4 (full backup of 294 animals with 1 embedded photo, CSV of 294 animal rows, saved confirmations in view, restore result in view) pass at 390 x 844 and 1280 x 900. Workflow 1 passes up to the disabled Connect Google Calendar button: Google Calendar mode is first, short client-ID notice shows, Google card precedes incoming and manual .ics; connect, fetch, review and confirm were not walked and are not claimed. Wrote docs/agent/state/V4-B7-GOAL-WALK-CLOSEOUT-2026-12-22.md with 30 v4-b7 screenshots. No source changed; keeper build (base /) precache 125 entries / 4622.81 KiB of 4643 KiB (no ceiling raised).
+- Ref: A3-5 docs commit to follow in this run; state page docs/agent/state/V4-B7-GOAL-WALK-CLOSEOUT-2026-12-22.md with screenshots; AskKim/staging plan B4 marked DONE with commit 77a995ff2 merge c735b5384, B7 marked with the walk result, next_action set to Kim's Google OAuth client ID and plan left in plans/ because W1-3 is open; B7 claim removed after landing.
+- Do not repeat: W1-3 Google Calendar connect, fetch, review and confirm stays on human cues account-calendar-oauth-client-id and device-calendar-final-check until Kim supplies VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID; CSV header wording Tattoo_ID remains Kim's call.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+
+### 2026-12-22 01:26 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: HANDOFF-B-B4 closed W2-1 and W2-2 from the V4 baseline walk on fresh origin/main 971606555: Home Do Tasks now opens /tasks/ directly, and a completed task in the Done filter labels its date Due Jan 19, 2027 beside Completed and Undo. Added focused tests and a real-browser walk at 390 x 844 and 1280 x 900: logged the breeding, ticked Place Nestbox, reloaded, checked Done; 12 screenshots and docs/agent/state/V4-B4-BREEDING-NESTBOX-GAPS-2026-12-22.md. Lint, 2 focused test files / 64 tests, 54 gates and bundle budget pass at keeper build (base /) 4624 KiB of 4643 KiB precache (no ceiling raised).
+- Ref: A3-5 commit to follow in this run; state page docs/agent/state/V4-B4-BREEDING-NESTBOX-GAPS-2026-12-22.md with screenshots; AskKim/staging claim claims/freebuff-e94068b7902311c0b27aa7cc.md (B4) removed after landing.
+- Do not repeat: B4 plan status and next_action stay for Nora to record; B3, B5 and B6 untouched.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
 ### 2026-12-22 01:13 CST — chats (chat: WALK-HERD-1)
 
 - Did: walked the Herd list on published preview a42fcbef at 390x844 touch and 1280x900 with a 20-animal Rabbit herd; fixed three plain defects one per landing: Reset Herd Filters now clears the chip, carrier and search (80289ff87, landed 27503cd3b), a search no-match with an active filter now shows Reset Herd Filters beside Clear Search (ce6b416d5, landed e1fe43d63), and 1280 desktop Tab order now matches the filter-bar-first layout (e78ba6428, landed b6c6a8b95); each fix seen in a local keeper build at both sizes
@@ -55,12 +68,6 @@ marker, newest first.
 - Ref: A3-5 branch queue commit and merge to follow
 - Do not repeat: No repeat: CSV header stays Tattoo_ID in this run (Kim's call); B6 waits for Nora's [DONE] record and claim removal after the landing.
 - Chat: freebuff/2ebbed1c6a883a3b4b9f5e06
-### 2026-12-22 00:50 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
-
-- Did: Fresh-eyes, read-only read of docs/agent/team/DECISIONS.md on fresh origin/main 3727943ec: 51 claims, 34 HOLD, 14 BREAK, 3 unproven; wrote docs/agent/findings/DECISIONS_FRESH_EYES_2026-12-22.md plus docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no page, source, test, gate, prompt or plan row changed.
-- Ref: Breaks: early-breeding setting absent; repair screen, guards and engine reuse absent; PEDIGREE_QR_GENERATIONS unused; rule 8 is now rule 9; live repo carries assistant files; calendar contract not built; rows with no reason.
-- Do not repeat: Owner or a later fix row for the broken DECISIONS rows.
-- Chat: freebuff/8810271dbeaffb28f55537c0
 ### 2026-12-22 01:13 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
 
 - Did: Closed Google Calendar import gaps W1-1, W1-2 and W1-4 from baseline walk: Calendar Destination Mode now defaults to google_calendar, the short no-client notice shows only inside the unconnected Google block when no client ID ships, and the Google connect/fetch card now precedes Calendar import — incoming with manual .ics upload and sample below Matching; added tests for default, notice condition and card order; walked keeper build at 390x844 and 1280x900.

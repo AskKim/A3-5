@@ -90,7 +90,7 @@ function dueTone(task: WorkspaceTask, todayIso: string): string {
 function dueLabel(task: WorkspaceTask, todayIso: string): string {
   if (!task.dueDateIso) return 'No due date';
   const date = formatReadableDate(task.dueDateIso);
-  if (task.completed) return date;
+  if (task.completed) return `Due ${date}`;
   if (task.dueDateIso < todayIso) return `Overdue: ${date}`;
   if (task.dueDateIso === todayIso) return `Today: ${date}`;
   return `Due ${date}`;

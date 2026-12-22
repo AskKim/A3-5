@@ -600,7 +600,7 @@ describe('HomeSpeciesScreen — card alerts', () => {
     const card = cardFor('Rabbit');
     expect(within(card).getByText('1 Due / Overdue Task')).toBeTruthy();
     fireEvent.click(within(card).getByRole('button', { name: 'Do Tasks' }));
-    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'dashboard');
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'tasks');
     fireEvent.click(within(card).getByRole('button', { name: 'Clear Alert' }));
     expect(handlers.onClearTaskAlertGroup).toHaveBeenCalledWith('Rabbit', expect.any(String));
     fireEvent.click(within(card).getByRole('button', { name: 'Ignore Permanently' }));
