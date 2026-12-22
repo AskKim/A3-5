@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: A3-5 code commit 192392e5a plus docs commit; keeper build, base /, 127 entries / 4642 KiB of 4643 KiB precache (1 KiB under, no ceiling raised); dev preview build, base /A3-5/, 134 entries / 4955 KiB; branch commit pushed to the Merge Train.
 - Do not repeat: Delete the claim and move plans/workorder-walk-behaviour-1.yaml to plans/completed/ once landed; B2 native select remains 294 rows long for a future rebuild.
 - Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
+### 2026-12-21 22:07 CST — chats (chat: freebuff/78552d98357bfb2f0071c015)
+
+- Did: Recorded Bea's settled ruling on WALK-WORDS-1: Herd (.CSV) stays as written and other importers keep their own words; one line changed on docs/agent/state/WALK-WORDS-2026-12-22.md.
+- Ref: Docs-only change, commit bc8f9aee8; no wording change. Commit ready/pushed 2026-12-22T04:06:03Z, landed as merge a9112f70e at 2026-12-22T04:07:14Z, wait 1 minute.
+- Do not repeat: Nothing; Bea's read is closed.
+- Chat: freebuff/78552d98357bfb2f0071c015
 
 ### 2026-12-21 21:57 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
 
