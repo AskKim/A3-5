@@ -637,8 +637,8 @@ export class RouteErrorBoundary extends React.Component<
             </h2>
             <p className={`text-xs ${CN0}`}>
               {looksLikeChunkFailure
-                ? 'This screen module did not finish loading (often due to an offline connection before caching or a fresh app update). Your saved offline database is intact.'
-                : 'An unexpected error interrupted this screen. Your saved offline database remains safe.'}
+                ? 'This screen could not load because a file did not download, often after an update or while offline. Your saved records on this device stay safe.'
+                : 'An unexpected error interrupted this screen. Your saved records on this device stay safe.'}
             </p>
             <p className="text-[11px] font-mono text-(--ui-danger) break-words pt-1">
               {message}

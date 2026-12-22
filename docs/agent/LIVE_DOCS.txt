@@ -4,6 +4,7 @@
 # Reasons: rule (a rule page tells an assistant to read it), check (a script/gate/workflow reads it),
 # test (a test reads it), poll (a memory jogger or reading cycle reads it), live reader (the app,
 # another platform AI or a live reader uses it).
+docs/agent/state/CRASH-REPORT-2026-12-21.md — live reader: dated state page for CRASH-REPORT-1 rows C1 to C4 with the keeper report route table, click path, .TXT and .ZIP contents, every changed keeper sentence, 390x844 and 1280x900 results, focused tests, lint, gates and bundle budget numbers; indexed in docs/README.md and docs/agent/README.md
 docs/agent/state/AR8-B7-ISOLATED-TYPECHECK-TESTS-CHUNKS-CI-2026-12-22.md — live reader: dated state page for V4 B7 isolated engine typecheck, relocated framework tests, widened chunk regexes and CI schema paths; indexed in docs/README.md and docs/agent/README.md
 docs/agent/state/AR7-B6-GOOGLE-CALENDAR-PROTOCOL-SPLIT-2026-12-22.md — live reader: dated state page for V4 B6 Google Calendar protocol split into feature transport and app binding, tests and budget record, plus the B5 plan correction GENERATION_TITLES to GEN_COLUMN_TITLES; indexed in docs/README.md and docs/agent/README.md
 docs/agent/state/M1-UTILS-PROTOCOL-VS-MEANING-2026-12-21.md — live reader: dated state page for V4 M1 re-baseline on f628e18bf with 781 module counts, 5 persistDatabase write call sites and all 17 src/utils per-file verdicts under 2026-12-07-split-by-protocol-not-by-read-write; indexed in docs/README.md and docs/agent/README.md
