@@ -1399,8 +1399,13 @@ body:has([data-g]) [aria-label='Settings'] {
     flex-wrap: wrap;
   }
 
+  .settings-screen .settings-theme-preset span,
+  .settings-screen .settings-theme-preset p {
+    font-size: 5px !important;
+  }
+
   .settings-screen .settings-dc-close {
-    font-size: 3px !important;
+    font-size: 5px !important;
     padding-inline: 0.2rem;
   }
 }
