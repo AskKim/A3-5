@@ -1,5 +1,7 @@
 # iOS WKWebView Native SQLite Storage Bridge Contract
 
+> **Status:** Placeholder and superseded draft. This folder has no iOS host implementation; use `apple-wrapper/BRIDGE_CONTRACT.md` and `apple-wrapper/WKWebViewSQLiteContract.md`.
+
 ## Why Native Storage Routing Is Mandatory on iOS
 
 Under Apple WebKit / WKWebView, browser-managed client storage (`IndexedDB`, `localStorage`, and OPFS inside transient containers) is vulnerable to **7-day Intelligent Tracking Prevention (ITP) eviction** and aggressive OS memory/disk reclamation.

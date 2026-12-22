@@ -1,5 +1,7 @@
 # Desktop Wrapper IPC & Preload Bridge Contract (Electron / Tauri)
 
+> **Status:** Separate desktop wrapper contract stub. The reference desktop host lives in `desktop-wrapper/src-tauri/`; this file documents its IPC surface and is not part of the Android wrapper or imported by the engine or app.
+
 Content-agnostic IPC contract implemented by `@engine/bridge/desktopBridgeAdapter.ts` and `@engine/bridge/platformBridge.ts` with zero `electron` or `@tauri-apps/*` dependencies in the core web bundle.
 
 ## 1. Electron Preload Surface (`window.electronAPI`)

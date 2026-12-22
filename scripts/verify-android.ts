@@ -12,11 +12,11 @@
  * wrapper, a drifting version or an unstageable asset tree fails on any machine and in
  * `npm run verify`:
  *   - Gradle wrapper completeness and version pinning (wrapper files + CI agreement)
- *   - Release version alignment across package.json, version.json, gradle.properties and app/build.gradle.kts
+ *   - Release version alignment across package.json, version.json, wrapper.properties and app/build.gradle.kts
  *   - Manifest security flags (cleartext off, backup off, exported launcher, scoped FileProvider)
  *   - WebView asset staging guards (assets/www/.gitkeep, syncWebAssets, preBuild hook)
  *   - Minimal dependency policy (no Firebase/GMS/Capacitor/analytics SDKs)
- *   - Native bridge name agreement between gradle.properties and src/native/pedigreeBridge.ts
+ *   - Native bridge name agreement between wrapper.properties and src/native/pedigreeBridge.ts
  *   - Bridge conformance spec still pins the frame protocol, storage round-trips and origin guard
  */
 
@@ -71,7 +71,7 @@ function containsIn(relPath: string, needle: string, expectation: string): strin
   return content.includes(needle) ? null : `${relPath} must contain ${expectation}`;
 }
 
-const GRADLE_PROPERTIES = 'android-wrapper/gradle.properties';
+const WRAPPER_PROPERTIES = 'android-wrapper/wrapper.properties';
 const APP_GRADLE = 'android-wrapper/app/build.gradle.kts';
 const MANIFEST = 'android-wrapper/app/src/main/AndroidManifest.xml';
 
@@ -114,19 +114,21 @@ check('CI pins the same Gradle version', () =>
 check('Release version is aligned across manifests', () => {
   const pkgText = read('package.json');
   const versionJsonText = read('public/version.json');
-  const gradlePropsText = read(GRADLE_PROPERTIES);
+  const wrapperPropsText = read(WRAPPER_PROPERTIES);
   const appGradleText = read(APP_GRADLE);
-  if (!pkgText || !versionJsonText || !gradlePropsText || !appGradleText) {
-    return 'one of package.json, public/version.json, gradle.properties, app/build.gradle.kts is unreadable';
+  if (!pkgText || !versionJsonText || !wrapperPropsText || !appGradleText) {
+    return 'one of package.json, public/version.json, wrapper.properties, app/build.gradle.kts is unreadable';
   }
   const pkgVersion = (JSON.parse(pkgText) as { version?: string }).version;
   const versionJson = (JSON.parse(versionJsonText) as { appVersion?: string }).appVersion;
-  const propsVersion = gradlePropsText.match(/^pedigree\.wrapper\.versionName=(.+)$/m)?.[1]?.trim();
-  const gradleVersion = appGradleText.match(/versionName = "([^"]+)"/)?.[1];
-  const versions = { pkgVersion, versionJson, propsVersion, gradleVersion };
+  const propsVersion = wrapperPropsText.match(/^pedigree\.wrapper\.versionName=(.+)$/m)?.[1]?.trim();
+  const versions = { pkgVersion, versionJson, propsVersion };
   const unique = new Set(Object.values(versions).filter((value) => typeof value === 'string' && value.length > 0));
   if (unique.size !== 1) return `mismatched versions ${JSON.stringify(versions)}`;
-  return null;
+  const gradleWiresVersion =
+    appGradleText.includes('wrapperProp("pedigree.wrapper.versionName")') &&
+    /versionName\s*=\s*wrapperVersionName\b/.test(appGradleText);
+  return gradleWiresVersion ? null : 'app/build.gradle.kts must take versionName from pedigree.wrapper.versionName';
 });
 
 check('Google Play listing art matches the sizes Play accepts', () => {
@@ -207,9 +209,16 @@ check('Manifest requests only the documented permissions', () => {
 
 check('SDK levels are pinned', () => {
   const gradle = read(APP_GRADLE);
+  const props = read(WRAPPER_PROPERTIES);
   if (gradle === null) return `missing ${APP_GRADLE}`;
-  for (const needle of ['compileSdk = 36', 'minSdk = 26', 'targetSdk = 36']) {
-    if (!gradle.includes(needle)) return `${APP_GRADLE} must contain ${needle}`;
+  if (props === null) return `missing ${WRAPPER_PROPERTIES}`;
+  for (const key of ['compileSdk', 'minSdk', 'targetSdk']) {
+    const value = props.match(new RegExp(`^pedigree\\.wrapper\\.${key}=(.+)$`, 'm'))?.[1]?.trim();
+    if (!value || !/^\d+$/.test(value)) return `pedigree.wrapper.${key} must be a number in ${WRAPPER_PROPERTIES}`;
+    const wrapperName = `wrapper${key[0].toUpperCase()}${key.slice(1)}`;
+    if (!gradle.includes('wrapperProp("pedigree.wrapper.' + key + '")') || !new RegExp(`${key}\\s*=\\s*${wrapperName}\\b`).test(gradle)) {
+      return `${APP_GRADLE} must take ${key} from pedigree.wrapper.${key}`;
+    }
   }
   return null;
 });
@@ -279,8 +288,8 @@ check('Dependency policy stays minimal', () => {
 });
 
 check('Native bridge name matches the TypeScript contract', () => {
-  const props = read(GRADLE_PROPERTIES);
-  if (props === null) return `missing ${GRADLE_PROPERTIES}`;
+  const props = read(WRAPPER_PROPERTIES);
+  if (props === null) return `missing ${WRAPPER_PROPERTIES}`;
   const bridgeName = props.match(/^pedigree\.wrapper\.bridgeObjectName=(.+)$/m)?.[1]?.trim();
   if (!bridgeName) return 'pedigree.wrapper.bridgeObjectName is not set';
   const bridgeTs = read('src/native/pedigreeBridge.ts');
@@ -413,19 +422,31 @@ check('Bridge conformance spec pins the wire protocol and the origin guard', () 
 
 check('OAuth redirect filter uses one custom scheme and no https app link', () => {
   const manifest = read(MANIFEST);
+  const props = read(WRAPPER_PROPERTIES);
   if (manifest === null) return `missing ${MANIFEST}`;
+  if (props === null) return `missing ${WRAPPER_PROPERTIES}`;
+  const oauthScheme = props.match(/^pedigree\.wrapper\.oauthRedirectScheme=(.+)$/m)?.[1]?.trim();
+  const oauthPath = props.match(/^pedigree\.wrapper\.oauthRedirectPath=(.+)$/m)?.[1]?.trim();
+  const oauthUri = props.match(/^pedigree\.wrapper\.oauthRedirectUri=(.+)$/m)?.[1]?.trim();
+  if (!oauthScheme || !oauthPath || !oauthUri) {
+    return `${WRAPPER_PROPERTIES} must set oauthRedirectScheme, oauthRedirectPath and oauthRedirectUri`;
+  }
+  if (/^https?:/i.test(oauthScheme) || oauthUri !== `${oauthScheme}:${oauthPath}`) {
+    return 'OAuth redirect must be one custom scheme whose URI equals scheme + ":" + path';
+  }
   const filters = manifest
     .split('<intent-filter>')
     .slice(1)
     .map((block) => block.split('</intent-filter>')[0]);
-  const oauthFilter = filters.find((block) => block.includes('android:path="/oauth2redirect"'));
-  if (!oauthFilter) return 'AndroidManifest.xml must declare the OAuth redirect intent filter';
+  const oauthFilter = filters.find(
+    (block) =>
+      block.includes('android:scheme="${wrapperOAuthRedirectScheme}"') &&
+      block.includes('android:path="${wrapperOAuthRedirectPath}"')
+  );
+  if (!oauthFilter) return 'AndroidManifest.xml must declare the OAuth redirect intent filter from wrapper.properties placeholders';
   if (!oauthFilter.includes('android.intent.action.VIEW')) return 'OAuth filter must use ACTION_VIEW';
   if (!oauthFilter.includes('android.intent.category.DEFAULT')) return 'OAuth filter must include DEFAULT';
   if (!oauthFilter.includes('android.intent.category.BROWSABLE')) return 'OAuth filter must include BROWSABLE';
-  if (!oauthFilter.includes('android:scheme="org.askkim.wrapper.oauth"')) {
-    return 'OAuth filter must use the custom scheme org.askkim.wrapper.oauth';
-  }
   if (oauthFilter.includes('https') || oauthFilter.includes('autoVerify')) {
     return 'OAuth filter must stay a custom scheme, not an https app link';
   }
@@ -471,18 +492,28 @@ check('README documents the OAuth redirect URI, message shape and console step',
 
 check('TypeScript native OAuth constant agrees with the Kotlin redirect URI', () => {
   const engine = read(`${ENGINE_DIR}/bridge/nativeOAuth.ts`);
+  const props = read(WRAPPER_PROPERTIES);
   if (engine === null) return `missing ${ENGINE_DIR}/bridge/nativeOAuth.ts`;
+  if (props === null) return `missing ${WRAPPER_PROPERTIES}`;
+  const oauthScheme = props.match(/^pedigree\.wrapper\.oauthRedirectScheme=(.+)$/m)?.[1]?.trim();
+  const oauthPath = props.match(/^pedigree\.wrapper\.oauthRedirectPath=(.+)$/m)?.[1]?.trim();
+  const oauthUri = props.match(/^pedigree\.wrapper\.oauthRedirectUri=(.+)$/m)?.[1]?.trim();
+  if (!oauthScheme || !oauthPath || !oauthUri) {
+    return `${WRAPPER_PROPERTIES} must set oauthRedirectScheme, oauthRedirectPath and oauthRedirectUri`;
+  }
   const bridge = read('android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt');
   if (bridge === null) return 'missing ExternalNavigationBridge.kt';
-  if (!engine.includes("org.askkim.wrapper.oauth")) return 'nativeOAuth.ts must name the custom OAuth scheme';
-  if (!engine.includes("/oauth2redirect")) return 'nativeOAuth.ts must name /oauth2redirect';
-  if (!bridge.includes('"org.askkim.wrapper.oauth:/oauth2redirect"')) {
-    return 'ExternalNavigationBridge.kt must declare the same redirect URI';
+  if (!engine.includes(`'${oauthScheme}'`)) return `nativeOAuth.ts must name the custom OAuth scheme "${oauthScheme}"`;
+  if (!engine.includes(`'${oauthPath}'`)) return `nativeOAuth.ts must name the OAuth redirect path "${oauthPath}"`;
+  for (const constant of ['OAUTH_REDIRECT_SCHEME', 'OAUTH_REDIRECT_PATH', 'OAUTH_REDIRECT_URI']) {
+    if (!bridge.includes(`BuildConfig.${constant}`)) {
+      return `ExternalNavigationBridge.kt must read ${constant} from BuildConfig`;
+    }
   }
   const storage = read('src/storage/cloudAppFolderSync.ts');
   if (storage === null) return 'missing src/storage/cloudAppFolderSync.ts';
-  if (!storage.includes("'org.askkim.wrapper.oauth:/oauth2redirect'")) {
-    return 'src/storage/cloudAppFolderSync.ts must carry the same redirect URI as the wrapper';
+  if (!storage.includes(`'${oauthUri}'`)) {
+    return `src/storage/cloudAppFolderSync.ts must carry the same redirect URI as ${WRAPPER_PROPERTIES} ("${oauthUri}")`;
   }
   return null;
 });

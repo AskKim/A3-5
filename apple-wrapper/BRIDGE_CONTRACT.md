@@ -1,5 +1,7 @@
 # Apple Wrapper Bridge Contract (iOS & macOS `WKWebView`)
 
+> **Status:** Placeholder/blueprint contract. No Apple host implementation exists in this repo yet; this document is the planned Swift `WKWebView` contract and is not imported by the engine or app.
+
 Content-agnostic IPC contract between the React/TypeScript PWA (`@engine/bridge/platformBridge.ts`, `@engine/storage/nativeBridgeStorageAdapter.ts`) and a native Swift `WKWebView` host container.
 
 ## 1. Script Message Handler Registration
