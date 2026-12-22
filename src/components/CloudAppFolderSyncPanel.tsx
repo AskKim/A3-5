@@ -500,7 +500,7 @@ export function CloudAppFolderSyncPanel({
               <div>
                 {status.lastSuccessfulSyncAtIso
                   ? `Last synced: ${status.lastSuccessfulSyncAtIso} · ${status.lastUploadedOpsCount} up / ${status.lastPulledOpsCount} down (${status.lastChunkStrategy === 'tight_storage_incremental' ? 'tight incremental' : 'normal'} chunks)`
-                  : 'No cloud sync yet this session.'}
+                  : 'No cloud sync has run yet this session. Press Sync Cloud App-Folder Now to start one.'}
               </div>
               {status.lastError && !circuitBreaker.tripped && (
                 <div className="text-[var(--workspace-terracotta)] flex items-center gap-1">

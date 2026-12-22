@@ -749,7 +749,9 @@ describe('ShowsScreen deleting a show', () => {
     const storedShow = showFixture({ id: 'show-delete-empty', name: 'County Fair Empty' });
     const { onDeleteShow } = renderShows({ shows: [storedShow] });
 
-    expect(screen.getByText('No animals entered in this show.')).toBeTruthy();
+    expect(
+      screen.getByText('No animals are entered in this show yet. Press Results to add them.')
+    ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Remove County Fair Empty' }));
 
     expect(onDeleteShow).toHaveBeenCalledWith('show-delete-empty');
