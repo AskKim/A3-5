@@ -302,14 +302,14 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         id: 'decision-install-budget-room',
         title: 'Say what room a new feature gets in the install budget',
         summary:
-          'Kim ruled on 2026-12-17 that Admin and Developer must stay reachable offline and after an update, so their six rescue chunks are now precached under measured raised ceilings (keeper 4,639 KiB / 133 entries, dev preview 4,935 KiB / 137 entries). The wider question stays: the install budget had no slack and the import summary queued as W3 needs 2,947 B for its own chunk, so say what room a new feature gets.',
+          'Kim ruled on 2026-12-17 that Admin and Developer must stay reachable offline and after an update, so their six rescue chunks are now precached under measured raised ceilings (keeper 4,639 KiB / 133 entries, dev preview 4,935 KiB / 137 entries; the keeper precache ceiling was later raised to 4,643 KiB on 2026-12-22 for V4 B6). The wider question stays: the install budget had no slack and the import summary queued as W3 needs 2,947 B for its own chunk, so say what room a new feature gets.',
         action:
           'Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.',
         doneWhen:
           'The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.',
         tier: 'hard',
         evidence: [
-          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4639' },
+          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4643' },
           { path: 'docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
         ],
       },
@@ -837,7 +837,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
             path: 'android-wrapper/README.md',
             contains: 'org.askkim.wrapper.oauth:/oauth2redirect',
           },
-          { path: 'src/utils/googleCalendarClient.ts', contains: 'redirect_uri' },
+          { path: 'src/features/google-calendar/googleCalendarTransport.ts', contains: 'redirect_uri' },
           {
             path: 'src/domain/__tests__/windowsShellSignInLoopback.test.ts',
             contains: 'http://127.0.0.1:45871/oauth/callback',

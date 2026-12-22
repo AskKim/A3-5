@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 19:19 CST — chats (chat: freebuff/47a8f70492fdae6a08f616d1)
+
+- Did: V4 B6 split the Google Calendar protocol: stateless PKCE and Calendar v3 REST transport in src/features/google-calendar/ (createGoogleCalendarTransport with injected host dependencies, no import.meta, no pedigree or cpcal_ strings, nothing moved to engine); app-owned client ID, cpcal_ state prefix, session keys, cached token/user, redirect and hooks in src/app/pedigreeCalendarClient.ts; appWiring and settings routed through @app/pedigreeCalendarClient; src/utils/googleCalendarClient.ts deleted; app-binding tests moved to src/app/__tests__ while a focused protocol test stays at src/utils/__tests__/googleCalendarOAuth.test.ts; state page docs/agent/state/AR7-B6-GOOGLE-CALENDAR-PROTOCOL-SPLIT-2026-12-22.md records B5 plan mismatch GENERATION_TITLES vs real GEN_COLUMN_TITLES.
+- Ref: Landed via merge train; keeper and dev preview chunk budgets measured and updated in scripts/chunk-budget.json for the ordered appWiring route (boot chunk pedigreeCalendarClient, keeper boot and precache ceilings, dev preview staticEdges).
+- Do not repeat: B7 is the last row of the plan; no B6 follow-up.
+- Chat: freebuff/47a8f70492fdae6a08f616d1
+
 ### 2026-12-21 18:55 CST — chats (chat: V4-B5)
 
 - Did: M2 row B5: created src/engine/render/pdfWriter.ts holding assemblePdfDocument and the pure WinAnsi/width/wrap/ASCII/uint8/point/JPEG helpers; domain pdfPrimitives keeps GEN_COLUMN_TITLES, formatAncestorLabel and buildPdfBaseObjects and re-exports the engine writer; pdfDocument.ts is a re-export shim and pdfExporter.ts re-exports the writer, so callers and PDF bytes stay unchanged. Regenerated MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md and AGENT_READING_MAP.md. tsc, verify:layers, verify:engine, verify:extraction, build, verify:chunks (all budgets held) and verify:gates pass; pdfExporter, pdfDocument, pdfPrimitives and duplicateCodeSingletons suites pass.
