@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 07:00 CST — chats (chat: WALK-GROWTH-1)
+
+- Did: Walked the weight and growth records on current main at 390x844 touch and 1280x900 on the Rabbit sample workspace: the keeper build hides growth, so the Growth & Survival Lab was walked on an audit build with the browser-local growth override; added two weigh-ins for Cinnamon Hollow Ember, corrected one, deleted them, and compared every growth number by hand against the weight list.
+- Ref: Fixed GROWTH-WEIGHT-STALE-AFTER-EDIT: the animal Weight card now follows the latest dated weigh-in after add, edit and delete, and becomes Unweighed when no weighed entry remains. Commit ab77b8dd7 landed in merge bbcfd79bb. Findings page docs/agent/findings/WALK-GROWTH-1-2026-12-22.md with 38 screenshots and owner notes; docs rows in this landing.
+- Do not repeat: Nothing blocking; owner decisions listed in the findings page (growth stays hidden, deleting the last weigh-in clears worksheet weight, 480d/481d ticks, 7-day cohort bucketing).
+- Chat: WALK-GROWTH-1
 ### 2026-12-22 06:58 CST — chats (chat: freebuff/af95d19f1b7da9fba8edbb79)
 
 - Did: WALK-FEED-1: walked the Feed Ledger and cage upkeep at 390x844 touch and 1280x900 on current main (local keeper build 57436660 hides feed/cages, so the screens were walked on the audit build 57436660 with the browser-local feed/cages/cage-cards sandbox override; keeper hidden state checked at both widths). Logged an animal feed entry (5.01 lbs), removed and re-logged it (4.76 lbs) and removed it; compared ledger totals and tabs to the batch and herd; logged a cage allocation on Hutch R-08 and Log Done maintenance on Hutch R-06 from the board and the expanded board. Three rows fixed, red-first, browser re-checked at both widths, each landed through the Merge Train on green origin/main: Row 1 FEED-ALLOC-QTY-STEP (Quantity placeholder e.g. 25 was rejected by step=0.25 with no app word; step=any) d87aaabf7 landed merge c932d12ba; Row 2 FEED-LOW-STOCK-FILTER-DEPLETED (KPI counted 0 low lots while Low Stock filter listed the depleted lot; filter now excludes remaining<=0) 07ac3a98e landed merge e7ad95a61; Row 3 FEED-ALLOC-DELETE-LEAVES-PEN-STOCK (removing a cage allocation restored the batch but left 10.01 lbs and the lot link on the pen and rollup) d468bbbb8 landed merge 25d87d13e. Wrote docs/agent/findings/WALK-FEED-1-2026-12-22.md with 70 screenshots, counts compared, keeper hidden state and owner notes; added README rows and LIVE_DOCS line.
