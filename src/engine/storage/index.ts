@@ -20,3 +20,4 @@ export * from './sqliteWasmStorageAdapter';
 export * from './nativeBridgeStorageAdapter';
 export * from './resilientStorageAdapter';
 export * from './schemaMigrator.interface';
+export * from './trackedTransaction';
