@@ -8,6 +8,7 @@
  * without importing the driver when the probe fails and only reaches the driver through its branch.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MemoryStorageAdapter } from '../browserStorageAdapters';
 import { probeOpfsSahPoolVfs } from '../opfsSahPoolProbe';
 import {
   SqliteOpfsVfsAdapter,
@@ -25,9 +26,27 @@ function stubPresentSurface(): void {
   });
 }
 
-function createFakePool(): { pool: SahPoolUtilLike; closed: { value: boolean } } {
-  const rows = new Map<string, { value: Uint8Array; encoding: string }>();
+function createFakePool(options: {
+  integrityResult?: string;
+  initialMeta?: Record<string, string>;
+  initialRows?: Record<string, { value: Uint8Array; encoding: string }>;
+} = {}): {
+  pool: SahPoolUtilLike & {
+    pauseVfs: ReturnType<typeof vi.fn>;
+    unpauseVfs: ReturnType<typeof vi.fn>;
+    removeVfs: ReturnType<typeof vi.fn>;
+  };
+  closed: { value: boolean };
+  meta: Map<string, string>;
+  rows: Map<string, { value: Uint8Array; encoding: string }>;
+} {
+  const rows = new Map<string, { value: Uint8Array; encoding: string }>(
+    Object.entries(options.initialRows ?? {})
+  );
+  const meta = new Map<string, string>(Object.entries(options.initialMeta ?? {}));
   const closed = { value: false };
+  const integrityResult = options.integrityResult ?? 'ok';
+
   class FakeDb implements SahPoolDatabaseLike {
     public exec(opts: {
       sql: string;
@@ -37,10 +56,29 @@ function createFakePool(): { pool: SahPoolUtilLike; closed: { value: boolean } }
     }): unknown {
       if (closed.value) throw new Error('database is closed');
       const { sql, bind = [], callback } = opts;
+      if (sql === 'PRAGMA integrity_check') {
+        callback?.([integrityResult]);
+        return undefined;
+      }
       if (sql.startsWith('CREATE TABLE')) return undefined;
+      if (sql === 'SELECT COUNT(*) FROM kv_store') {
+        callback?.([rows.size]);
+        return undefined;
+      }
+      if (sql === 'SELECT key, value FROM pool_meta') {
+        for (const [k, v] of meta) callback?.([k, v]);
+        return undefined;
+      }
+      if (sql.startsWith('INSERT INTO pool_meta')) {
+        meta.set(String(bind[0]), String(bind[1]));
+        return undefined;
+      }
       if (sql.startsWith('INSERT INTO kv_store')) {
         const key = String(bind[0]);
-        const value = bind[1] instanceof Uint8Array ? bind[1] : new Uint8Array(bind[1] as ArrayLike<number>);
+        const value =
+          bind[1] instanceof Uint8Array
+            ? bind[1]
+            : new Uint8Array(bind[1] as ArrayLike<number>);
         rows.set(key, { value, encoding: String(bind[2]) });
         return undefined;
       }
@@ -55,6 +93,13 @@ function createFakePool(): { pool: SahPoolUtilLike; closed: { value: boolean } }
       if (sql.startsWith('SELECT encoding, value')) {
         const row = rows.get(String(bind[0]));
         if (row && callback) callback([row.encoding, row.value]);
+        return undefined;
+      }
+      if (sql === 'SELECT key, encoding, value FROM kv_store ORDER BY key') {
+        for (const key of [...rows.keys()].sort()) {
+          const row = rows.get(key)!;
+          callback?.([key, row.encoding, row.value]);
+        }
         return undefined;
       }
       if (sql.startsWith('SELECT key FROM kv_store')) {
@@ -78,7 +123,16 @@ function createFakePool(): { pool: SahPoolUtilLike; closed: { value: boolean } }
       closed.value = true;
     }
   }
-  return { pool: { OpfsSAHPoolDb: FakeDb }, closed };
+
+  const pauseVfs = vi.fn();
+  const unpauseVfs = vi.fn();
+  const removeVfs = vi.fn();
+  return {
+    pool: { OpfsSAHPoolDb: FakeDb, pauseVfs, unpauseVfs, removeVfs },
+    closed,
+    meta,
+    rows,
+  };
 }
 
 afterEach(() => {
@@ -184,5 +238,110 @@ describe('createSqliteOpfsVfsAdapterOnProbe', () => {
     await adapter?.initialize();
     await adapter?.setItem('k', 'v');
     expect(await adapter?.getItem('k')).toBe('v');
+  });
+});
+
+describe('SqliteOpfsVfsAdapter S3 snapshot interchange & format refusal', () => {
+  it('writes ${namespace}.sqlite on pause/close/hidden with pauseVfs/unpauseVfs and bumps epoch', async () => {
+    stubPresentSurface();
+    const { pool } = createFakePool();
+    const snapshotAdapter = new MemoryStorageAdapter();
+    await snapshotAdapter.initialize();
+
+    const adapter = new SqliteOpfsVfsAdapter({
+      namespace: 's3_sync',
+      snapshotAdapter,
+      loadSqlite3: async () => ({ installOpfsSAHPoolVfs: async () => pool }),
+    });
+    await adapter.initialize();
+    await adapter.setItem('herd', 'goat-1');
+    const metaAfterWrite = await adapter.getPoolMeta();
+    expect(metaAfterWrite.epoch).toBe(1);
+    expect(metaAfterWrite.formatVersion).toBe(1);
+
+    await adapter.handleVisibilityHidden();
+    expect(pool.pauseVfs).toHaveBeenCalledTimes(1);
+    expect(pool.unpauseVfs).toHaveBeenCalledTimes(1);
+    const snapRaw = await snapshotAdapter.getItem('s3_sync.sqlite');
+    expect(typeof snapRaw).toBe('string');
+    const snap = JSON.parse(snapRaw as string);
+    expect(snap.epoch).toBe(1);
+    expect(snap.formatVersion).toBe(1);
+    expect(snap.entries).toEqual([{ key: 'herd', encoding: 'utf8', value: 'goat-1' }]);
+
+    await adapter.setItem('herd', 'goat-2');
+    await adapter.close();
+    expect(pool.pauseVfs).toHaveBeenCalledTimes(2);
+    expect(pool.unpauseVfs).toHaveBeenCalledTimes(2);
+    expect(pool.removeVfs).not.toHaveBeenCalled();
+    const snapAfterClose = JSON.parse((await snapshotAdapter.getItem('s3_sync.sqlite')) as string);
+    expect(snapAfterClose.epoch).toBe(2);
+    expect(snapAfterClose.entries).toEqual([{ key: 'herd', encoding: 'utf8', value: 'goat-2' }]);
+  });
+
+  it('imports a newer snapshot on open instead of serving stale pool data', async () => {
+    stubPresentSurface();
+    const { pool } = createFakePool({
+      initialMeta: { epoch: '1', format_version: '1' },
+      initialRows: { k: { encoding: 'utf8', value: new TextEncoder().encode('stale') } },
+    });
+    const snapshotAdapter = new MemoryStorageAdapter();
+    await snapshotAdapter.initialize();
+    await snapshotAdapter.setItem(
+      's3_import.sqlite',
+      JSON.stringify({
+        kind: 'opfs-sahpool-snapshot',
+        namespace: 's3_import',
+        epoch: 4,
+        formatVersion: 1,
+        entries: [{ key: 'k', encoding: 'utf8', value: 'fresh-from-snapshot' }],
+      })
+    );
+
+    const adapter = new SqliteOpfsVfsAdapter({
+      namespace: 's3_import',
+      snapshotAdapter,
+      loadSqlite3: async () => ({ installOpfsSAHPoolVfs: async () => pool }),
+    });
+    await adapter.initialize();
+    expect(await adapter.getItem('k')).toBe('fresh-from-snapshot');
+    expect((await adapter.getPoolMeta()).epoch).toBe(4);
+    expect(pool.pauseVfs).toHaveBeenCalledTimes(1);
+    expect(pool.unpauseVfs).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a pool stamped with a newer formatVersion and leaves it untouched', async () => {
+    stubPresentSurface();
+    const { pool, closed, rows } = createFakePool({
+      initialMeta: { epoch: '2', format_version: '99' },
+      initialRows: { k: { encoding: 'utf8', value: new TextEncoder().encode('keep-me') } },
+    });
+
+    const adapter = new SqliteOpfsVfsAdapter({
+      namespace: 's3_newer',
+      supportedFormatVersion: 1,
+      loadSqlite3: async () => ({ installOpfsSAHPoolVfs: async () => pool }),
+    });
+
+    await expect(adapter.initialize()).rejects.toThrow(/newer format version 99/i);
+    expect(closed.value).toBe(true);
+    expect(pool.removeVfs).not.toHaveBeenCalled();
+    expect(rows.has('k')).toBe(true);
+  });
+});
+
+describe('SqliteOpfsVfsAdapter S4 integrity check', () => {
+  it('rejects a pool that fails PRAGMA integrity_check without deleting the pool directory', async () => {
+    stubPresentSurface();
+    const { pool, closed } = createFakePool({ integrityResult: 'malformed database' });
+
+    const adapter = new SqliteOpfsVfsAdapter({
+      namespace: 's4_bad_integrity',
+      loadSqlite3: async () => ({ installOpfsSAHPoolVfs: async () => pool }),
+    });
+
+    await expect(adapter.initialize()).rejects.toThrow(/PRAGMA integrity_check/i);
+    expect(closed.value).toBe(true);
+    expect(pool.removeVfs).not.toHaveBeenCalled();
   });
 });
