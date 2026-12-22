@@ -39,14 +39,14 @@ import { downloadTextFile, shareBinaryFileOrDownload } from '../utils/webFileAct
 import { KeeperActionField, readKeeperAction } from '../utils/keeperActionField';
 
 const SHARE_CANCELLED_MESSAGE = 'Share sheet cancelled — no file was saved.';
-const CN0 = 'bg-[var(--workspace-canvas,#f2e9da)]';
+const CN0 = 'bg-(--workspace-canvas,#f2e9da)';
 const CN1 = 'disabled:opacity-50';
 const CN2 = 'font-semibold';
 const CN3 = 'items-center';
 
-const CL0 = 'border-[var(--workspace-border,#cfc0a8)]';
-const CL1 = 'text-[var(--workspace-muted,#63584a)]';
-const CB0 = `min-h-[40px] px-3.5 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 ${CN1}`;
+const CL0 = 'border-(--workspace-border,#cfc0a8)';
+const CL1 = 'text-(--workspace-muted,#63584a)';
+const CB0 = `min-h-10 px-3.5 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 ${CN1}`;
 
 interface CrashErrorBoundaryProps {
   children: React.ReactNode;
@@ -320,12 +320,12 @@ export class CrashErrorBoundary extends React.Component<
     const memoryFault = error ? getDiagnosticsPort().isMemoryLikeError(error) : false;
 
     return (
-      <main className={`min-h-screen ${CN0} text-[var(--workspace-ink,#241e18)] flex ${CN3} justify-center p-4 sm:p-6`}>
-        <div className={`max-w-xl w-full bg-[var(--workspace-surface,#faf5eb)] border ${CL0} rounded-2xl p-6 space-y-5 shadow-sm`}>
+      <main className={`min-h-screen ${CN0} text-(--workspace-ink,#241e18) flex ${CN3} justify-center p-4 sm:p-6`}>
+        <div className={`max-w-xl w-full bg-(--workspace-surface,#faf5eb) border ${CL0} rounded-2xl p-6 space-y-5 shadow-sm`}>
           <div className="flex items-start gap-3">
-            <div className={`w-10 h-10 rounded-xl bg-[var(--workspace-terracotta-tint,#f5e1d5)] border border-[var(--workspace-terracotta,#a64826)] flex ${CN3} justify-center shrink-0`}>
+            <div className={`w-10 h-10 rounded-xl bg-(--workspace-terracotta-tint,#f5e1d5) border border-(--workspace-terracotta,#a64826) flex ${CN3} justify-center shrink-0`}>
               <AlertTriangle
-                className="w-5 h-5 text-[var(--workspace-terracotta,#a64826)]"
+                className="w-5 h-5 text-(--workspace-terracotta,#a64826)"
                 aria-hidden="true"
               />
             </div>
@@ -339,7 +339,7 @@ export class CrashErrorBoundary extends React.Component<
           </div>
 
           <div className={`p-3.5 rounded-xl ${CN0} border ${CL0} space-y-2 text-xs`}>
-            <div className={`font-mono ${CN2} text-[var(--workspace-danger,#b5382b)] break-words`}>
+            <div className={`font-mono ${CN2} text-(--workspace-danger,#b5382b) break-words`}>
               {error ? `${error.name}: ${error.message}` : 'Unexpected application error'}
             </div>
             {memoryFault && (
@@ -351,7 +351,7 @@ export class CrashErrorBoundary extends React.Component<
               aria-expanded={showDetails}
               aria-controls="crash-technical-details"
               onClick={() => this.setState((s) => ({ showDetails: !s.showDetails }))}
-              className={`min-h-[44px] sm:min-h-[28px] py-1 underline text-[11px] ${CL1} inline-flex ${CN3}`}
+              className={`min-h-11 sm:min-h-7 py-1 underline text-[11px] ${CL1} inline-flex ${CN3}`}
             >
               {showDetails ? 'Hide technical details' : 'Show stack trace & component details'}
             </button>
@@ -379,7 +379,7 @@ export class CrashErrorBoundary extends React.Component<
                   feedback: null,
                 })
               }
-              className={`min-h-[42px] px-4 py-2 rounded-xl bg-[var(--workspace-sage,#2d5e3f)] text-[var(--workspace-on-sage,#fff8f0)] text-xs ${CN2} inline-flex ${CN3} gap-1.5`}
+              className={`min-h-10.5 px-4 py-2 rounded-xl bg-(--workspace-sage,#2d5e3f) text-(--workspace-on-sage,#fff8f0) text-xs ${CN2} inline-flex ${CN3} gap-1.5`}
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               Try Recovering Screen
@@ -390,7 +390,7 @@ export class CrashErrorBoundary extends React.Component<
                 getDiagnosticsPort().markCleanSessionExit();
                 window.location.reload();
               }}
-              className={`min-h-[42px] px-4 py-2 rounded-xl border ${CL0} text-xs ${CN2} inline-flex ${CN3} gap-1.5`}
+              className={`min-h-10.5 px-4 py-2 rounded-xl border ${CL0} text-xs ${CN2} inline-flex ${CN3} gap-1.5`}
             >
               <RefreshCw className="w-4 h-4" aria-hidden="true" />
               Reload App
@@ -407,7 +407,7 @@ export class CrashErrorBoundary extends React.Component<
                   window.location.href = `${window.location.pathname}?emergency_reset=true`;
                 }
               }}
-              className={`min-h-[42px] px-3.5 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 ${CN1}`}
+              className={`min-h-10.5 px-3.5 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 ${CN1}`}
             >
               Purge Caches &amp; Safe Reset
             </button>
@@ -437,7 +437,7 @@ export class CrashErrorBoundary extends React.Component<
                   this.setState({ recipientEmail: e.target.value });
                 }}
                 placeholder="Optional"
-                className={`flex-1 min-w-0 min-h-[38px] px-3 py-1.5 rounded-lg ${CN0} border ${CL0} font-mono text-xs`}              />
+                className={`flex-1 min-w-0 min-h-9.5 px-3 py-1.5 rounded-lg ${CN0} border ${CL0} font-mono text-xs`}              />
             </div>
 
             <div className="space-y-1.5 text-xs">
@@ -476,7 +476,7 @@ export class CrashErrorBoundary extends React.Component<
                 type="button"
                 disabled={busy}
                 onClick={() => void this.handleExportOrSendBundle(true)}
-                className={`min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage,#2d5e3f)] text-[var(--workspace-on-sage,#fff8f0)] text-xs ${CN2} inline-flex ${CN3} gap-1.5 ${CN1}`}
+                className={`min-h-10 px-3.5 py-2 rounded-xl bg-(--workspace-sage,#2d5e3f) text-(--workspace-on-sage,#fff8f0) text-xs ${CN2} inline-flex ${CN3} gap-1.5 ${CN1}`}
               >
                 <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
                 {includeData ? 'Send Bug Report + Data (.ZIP)' : 'Send Bug Report (.ZIP)'}
@@ -507,13 +507,13 @@ export class CrashErrorBoundary extends React.Component<
               <div
                 role="status"
                 aria-live="polite"
-                className="p-2.5 rounded-xl bg-[var(--workspace-sage-tint,#dcebd9)] border border-[var(--workspace-sage,#2d5e3f)] text-xs space-y-2"
+                className="p-2.5 rounded-xl bg-(--workspace-sage-tint,#dcebd9) border border-(--workspace-sage,#2d5e3f) text-xs space-y-2"
               >
                 <div>{feedback}</div>
                 {mailtoHref && (
                   <a
                     href={mailtoHref}
-                    className={`inline-flex ${CN3} gap-1.5 ${CN2} underline text-[var(--workspace-sage,#2d5e3f)]`}
+                    className={`inline-flex ${CN3} gap-1.5 ${CN2} underline text-(--workspace-sage,#2d5e3f)`}
                   >
                     <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                     {recipientEmail.trim()

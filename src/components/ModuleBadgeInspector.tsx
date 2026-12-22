@@ -344,7 +344,7 @@ export function ModuleOwnershipPointerPill({ fallbackRouteId }: ModuleOwnershipP
       data-pinned={pinned ? 'true' : 'false'}
       aria-hidden="true"
       style={{ left: `${x + 12}px`, top: `${y + 12}px` }}
-      className={`pointer-events-none fixed z-50 max-w-[320px] truncate rounded-full border px-2.5 py-1 font-mono text-[10px] font-semibold shadow-md ${colourClass}`}
+      className={`pointer-events-none fixed z-50 max-w-80 truncate rounded-full border px-2.5 py-1 font-mono text-[10px] font-semibold shadow-md ${colourClass}`}
     >
       <span>{info.elementLabel}</span>
       {info.panelLabel ? <span>{` › ${info.panelLabel}`}</span> : null}

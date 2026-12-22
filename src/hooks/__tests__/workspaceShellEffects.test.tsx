@@ -2,6 +2,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeEmptySnapshot, makeSettings } from '../../domain/__tests__/testFixtures';
+import { INTERRUPTED_ACTION_NOTICES } from '../../domain/interruptedActionNotice';
 import { DEFAULT_CALENDAR_SYNC_SETTINGS, type WorkspaceSnapshot } from '../../domain/models';
 import { consumeGoogleCalendarOAuthCallback } from '../../app/pedigreeCalendarClient';
 import type { NativeOAuthRedirectResult } from '../../app/ports/oauthRedirect';
@@ -204,6 +205,23 @@ describe('useWorkspaceShellEffects', () => {
       });
 
       expect(deps.setStatusMessage).toHaveBeenCalledWith(null);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps each interrupted action line until Dismiss, past five seconds', () => {
+    vi.useFakeTimers();
+    try {
+      for (const message of Object.values(INTERRUPTED_ACTION_NOTICES)) {
+        const deps = makeDeps({ statusMessage: message });
+        const { unmount } = renderHook(() => useWorkspaceShellEffects(deps));
+        act(() => {
+          vi.advanceTimersByTime(5000);
+        });
+        expect(deps.setStatusMessage).not.toHaveBeenCalledWith(null);
+        unmount();
+      }
     } finally {
       vi.useRealTimers();
     }

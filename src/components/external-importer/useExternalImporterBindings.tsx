@@ -16,6 +16,7 @@ import {
 import {
   readBlobAsArrayBuffer,
 } from '../../utils/es2018Shims';
+import { loadPendingKeeperAction } from '../../hooks/workspaceStore/pendingKeeperActionLazy';
 import {
   analyzeWorkspaceAnimalConflicts,
 } from '../../domain/animalConflicts';
@@ -600,6 +601,17 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
 
   const preview = stagedArchives.length > 0 ? archivePreview : externalOcrPreview?.preview ?? null;
   const effectiveParseError = parseError || previewParseError;
+
+  // An open review, photo optimisation or merge can be cut off by a tab close. The mark is cleared
+  // on cancel, preview replace, unmount, or a successful commit that clears the preview.
+  const hasPreview = preview !== null;
+  useEffect(() => {
+    if (!hasPreview) return;
+    void loadPendingKeeperAction().then((m) => m.b('import', snapshot));
+    return () => {
+      void loadPendingKeeperAction().then((m) => m.c());
+    };
+  }, [hasPreview, snapshot]);
 
   // Seed default choices for any newly detected preexisting animal contradictions without clobbering user picks
   useEffect(() => {

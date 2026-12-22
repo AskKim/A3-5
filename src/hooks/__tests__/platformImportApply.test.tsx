@@ -31,6 +31,7 @@ import { UniversalPedigreeImporter } from '../../domain/importers/csvPedigreeImp
 import { parseDelimitedTable } from '@engine/codecs/archiveAndCsvUtils';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { useWorkspaceStore } from '../useWorkspaceStore';
+import { PENDING_KEEPER_ACTION_STORAGE_KEY } from '../workspaceStore/pendingKeeperAction';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 
 const TS = '2026-01-15T12:00:00.000Z';
@@ -134,6 +135,7 @@ afterEach(async () => {
   await act(async () => {
     for (const view of mountedViews.splice(0)) view.unmount();
   });
+  window.localStorage.clear();
 });
 
 async function bootStore(snapshotOverrides = {}) {
@@ -322,6 +324,66 @@ describe('Applying a platform import preview', () => {
     expect(view.result.current.errorMessage).toBe('Could not import HerdBoss data. Nothing was saved; try again.');
     expect(view.result.current.statusMessage).toBeNull();
     expect(view.result.current.snapshot?.animals.map((a) => a.id)).toEqual(['existing-1']);
+  });
+
+  it('HALF-WRITE-NOTICE-1: marks the import before replaceSnapshot and clears it after success', async () => {
+    window.localStorage.clear();
+    const { view, adapter } = await bootStore({ animals: [makeAnimal('existing-1')] });
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const original = adapter.replaceSnapshot.bind(adapter);
+    const spy = vi.spyOn(adapter, 'replaceSnapshot').mockImplementation(async (snapshot) => {
+      await gate;
+      await original(snapshot);
+    });
+
+    let run!: Promise<unknown>;
+    act(() => {
+      run = view.result.current.applyPlatformImportPreview(
+        makePreview({ animals: [makeAnimal('import-1')] })
+      );
+    });
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+    const raw = window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY) ?? '';
+    expect(JSON.parse(raw)).toMatchObject({ v: 1, action: 'import' });
+
+    await act(async () => {
+      release();
+      await run;
+    });
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+  });
+
+  it('HALF-WRITE-NOTICE-1: writes the import mark and clears it when replaceSnapshot rejects', async () => {
+    window.localStorage.clear();
+    const { view, adapter } = await bootStore({ animals: [makeAnimal('existing-1')] });
+    let reject!: (err: Error) => void;
+    const gate = new Promise<void>((_resolve, rej) => {
+      reject = rej;
+    });
+    const spy = vi.spyOn(adapter, 'replaceSnapshot').mockImplementation(async () => {
+      await gate;
+    });
+
+    let run!: Promise<unknown>;
+    act(() => {
+      run = view.result.current
+        .applyPlatformImportPreview(makePreview({ animals: [makeAnimal('import-1')] }))
+        .catch(() => undefined);
+    });
+    await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toContain('"action":"import"');
+
+    await act(async () => {
+      reject(new Error('disk full'));
+      await run;
+    });
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+    expect(view.result.current.errorMessage).toBe(
+      'Could not import HerdBoss data. Nothing was saved; try again.'
+    );
   });
 
   it('opens the imported species profile when it is the only one the import created', async () => {
