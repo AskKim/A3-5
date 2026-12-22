@@ -42,6 +42,13 @@ marker, newest first.
 - Ref: Fixed GROWTH-WEIGHT-STALE-AFTER-EDIT: the animal Weight card now follows the latest dated weigh-in after add, edit and delete, and becomes Unweighed when no weighed entry remains. Commit ab77b8dd7 landed in merge bbcfd79bb. Findings page docs/agent/findings/WALK-GROWTH-1-2026-12-22.md with 38 screenshots and owner notes; docs rows in this landing.
 - Do not repeat: Nothing blocking; owner decisions listed in the findings page (growth stays hidden, deleting the last weigh-in clears worksheet weight, 480d/481d ticks, 7-day cohort bucketing).
 - Chat: WALK-GROWTH-1
+### 2026-12-22 07:39 CST — chats (chat: freebuff/8dfbb9be870bfc3944c4eda0)
+
+- Did: JOGGER-MOVE-1: moved the memory jogger out of A3-5 and out of every work-chat read list. Deleted docs/agent/MEMORY_JOGGER.md; POLL_LIST.md now starts at the wire and ask pages; dropped the jogger pointer check and --jogger flag from verify:poll-list and verify:wake-cards; removed the jogger reads and wake-card sentence from AGENT_READING_MAP, READING_CYCLE, docs/agent/README.md, docs/README.md and LIVE_DOCS.txt; updated the other live pointers, scripts and workflow step name. Added findings page docs/agent/findings/JOGGER-MOVE-1-2026-12-22.md with before/after counts and the full list of files that named the jogger.
+- Ref: verify:poll-list, verify:wake-cards, focused tests, tsc, build, verify:gates, preflight:lint, gen-preflight --check and verify:landing-tree pass; land through the Merge Train.
+- Do not repeat: Nothing blocking; AskKim/buffy is Kim's to edit.
+- Chat: freebuff/8dfbb9be870bfc3944c4eda0
+
 ### 2026-12-22 06:58 CST — chats (chat: freebuff/af95d19f1b7da9fba8edbb79)
 
 - Did: WALK-FEED-1: walked the Feed Ledger and cage upkeep at 390x844 touch and 1280x900 on current main (local keeper build 57436660 hides feed/cages, so the screens were walked on the audit build 57436660 with the browser-local feed/cages/cage-cards sandbox override; keeper hidden state checked at both widths). Logged an animal feed entry (5.01 lbs), removed and re-logged it (4.76 lbs) and removed it; compared ledger totals and tabs to the batch and herd; logged a cage allocation on Hutch R-08 and Log Done maintenance on Hutch R-06 from the board and the expanded board. Three rows fixed, red-first, browser re-checked at both widths, each landed through the Merge Train on green origin/main: Row 1 FEED-ALLOC-QTY-STEP (Quantity placeholder e.g. 25 was rejected by step=0.25 with no app word; step=any) d87aaabf7 landed merge c932d12ba; Row 2 FEED-LOW-STOCK-FILTER-DEPLETED (KPI counted 0 low lots while Low Stock filter listed the depleted lot; filter now excludes remaining<=0) 07ac3a98e landed merge e7ad95a61; Row 3 FEED-ALLOC-DELETE-LEAVES-PEN-STOCK (removing a cage allocation restored the batch but left 10.01 lbs and the lot link on the pen and rollup) d468bbbb8 landed merge 25d87d13e. Wrote docs/agent/findings/WALK-FEED-1-2026-12-22.md with 70 screenshots, counts compared, keeper hidden state and owner notes; added README rows and LIVE_DOCS line.
@@ -62,6 +69,13 @@ marker, newest first.
 - Ref: Ref: Docs landing through the Merge Train for the findings page, screenshots, README rows and LIVE_DOCS line; no code fix commit or merge SHA for a row because 0 controls measured under 44 x 44.
 - Do not repeat: Do not repeat: Nothing; owner FYI only on pointer-fine 390 px controls using the desktop sizes (44 px floor is touch-only at src/index.css @media (hover: none)), left unchanged.
 - Chat: TAP-TARGETS-1
+### 2026-12-22 07:15 CST — chats (chat: freebuff/63f9c84fc721751031e4bfaa)
+
+- Did: BIG-HERD-1: added the 200-animal dev fixture willow-bend-rabbitry-200.json through the existing mock-herd generator and fixture test (no boot weight), walked Herd, animal, Tasks, Breeding ledger and Reports at 390x844 touch on the local keeper build, and fixed two blockers red-first: Tasks now renders 16 rows at a time instead of all 43/259/216 (All page 60,814 -> 26,017 px), and Herd search now matches animal notes (weaned 0 -> 109 rows in 3 ms, accessible label names notes). Wrote docs/agent/findings/BIG-HERD-1-2026-12-22.md with 9 screenshots, load/remove steps and owner notes.
+- Ref: Branch agent/big-herd-1; keeper build entry assets/index-D3Txn8uB.js; Reports hidden in keeper and measured on build:audit only; focused tests 33 and 106 pass, tsc/build/gates/preflight checks run before landing.
+- Do not repeat: Owner calls: Reports hidden for keepers, full-snapshot save about 124 ms on 200 vs 92 ms on 20, no Tasks search box, Herd search not matching owner/breeder names, 15-pass facet counts at 1,000+; merge sha to follow from the train.
+- Chat: freebuff/63f9c84fc721751031e4bfaa
+
 ### 2026-12-22 06:15 CST — chats (chat: freebuff/c5402ad07180b705a8e039d3)
 
 - Did: EMPTY-STATES-1: walked the empty list screens at 390x844 on the keeper build of current origin/main 16b971464 with a fresh empty workspace. Herd (Active and Archived), Tasks (Open/All and Done), Breeding (logger, ledger, calendar day) and Notes as the Memo Pad (Write and Formatted View) show 9 reachable empty states and all 9 pass. Cages, Shows and Reports are hidden modules in the keeper build; Litters, Photos and Weights are not standalone list screens (Breeding ledger or an animal record). No empty state failed so no code fix row ran. Findings page docs/agent/findings/EMPTY-STATES-1-2026-12-22.md, 16 screenshots, README rows and LIVE_DOCS line added.

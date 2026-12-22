@@ -409,6 +409,7 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
       a.grandChampionNumber.toLowerCase().includes(q) ||
       a.breed.toLowerCase().includes(q) ||
       a.variety.toLowerCase().includes(q) ||
+      (a.notes || '').toLowerCase().includes(q) ||
       (isAppRouteEnabled('cages') && a.cageLocation.toLowerCase().includes(q))
     );
   });

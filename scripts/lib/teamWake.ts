@@ -2,19 +2,17 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A wake card is the small per-chat file a polling assistant reads after the
- * memory jogger. It holds exactly three single-line fields — the wire mark it last saw, the one next
- * step, and the proof line that closes that step — and nothing else. This module reads the cards
- * and the jogger and reports every card that breaks that shape or every per-chat fact the jogger
- * picked up.
+ * PART 1 — FOR HUMANS: A wake card is the small per-chat file a polling assistant reads. It holds
+ * exactly three single-line fields — the wire mark it last saw, the one next step, and the proof
+ * line that closes that step — and nothing else. This module reads the cards and reports every card
+ * that breaks that shape. The jogger now lives in `AskKim/buffy`; this module does not read it.
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Wake-card shape and gate helpers (`scripts/lib/teamWake.ts`).
  *
- * Bea's ruling of 2026-12-15 03:55 CST (docs/agent/team/ask/bea.md): MEMORY_JOGGER.md stays the
- * standing memory every chat reads and must not grow per-chat state; the three per-chat things go
- * in one wake card per chat under `docs/agent/team/wake/`; the jogger keeps one pointer line to it.
+ * Bea's ruling of 2026-12-15 03:55 CST (docs/agent/team/ask/bea.md): the three per-chat things go
+ * in one wake card per chat under `docs/agent/team/wake/`. The jogger now lives in `AskKim/buffy`.
  *
  * A card is `docs/agent/team/wake/<chat-label>.md`, with:
  *   - heading `# Wake card — <chat label>`, where the label equals the file stem, is a lowercase
@@ -26,9 +24,7 @@
  * missing heading or a mismatched label is a problem. `TEMPLATE.md` is checked for the same three
  * fields with placeholder values; `README.md` is the card home page and is a normal docs page.
  *
- * The jogger check fails when the pointer line is missing or repeated, when the jogger carries a
- * card field (`Wire mark:`, `Next step:`, `Proof line:`), a main tip mark, a branch or chat label,
- * or a card's chat label, so per-chat state cannot move back into the standing memory.
+ * The jogger now lives in `AskKim/buffy`, so the pointer check is gone and only the cards remain.
  *
  * This module reads with `node:fs` and takes every path as an argument; `scripts/verify-wake-cards.ts`
  * is the CLI that prints the problems and exits.
@@ -44,8 +40,6 @@ export const WAKE_DIR = 'docs/agent/team/wake';
 export const WAKE_README = 'README.md';
 /** The card template; same three fields with placeholder values. */
 export const WAKE_TEMPLATE = 'TEMPLATE.md';
-/** The standing memory page, repo-relative and posix. */
-export const JOGGER_PATH = 'docs/agent/MEMORY_JOGGER.md';
 /** The three fields a card may carry, in the one order the shape reads. */
 export const CARD_FIELDS = ['Wire mark', 'Next step', 'Proof line'] as const;
 type CardField = (typeof CARD_FIELDS)[number];
@@ -65,10 +59,6 @@ export interface WakeCheckOptions {
   wakeDir: string;
   /** Label printed for the folder in messages (the `--dir` argument or the repo-relative path). */
   wakeLabel: string;
-  /** Absolute path to MEMORY_JOGGER.md (or the scratch copy). */
-  joggerFile: string;
-  /** Label printed for the jogger in messages. */
-  joggerLabel: string;
 }
 
 export interface WakeCheckResult {
@@ -80,10 +70,6 @@ export interface WakeCheckResult {
 interface ParsedCard {
   problems: string[];
   card: WakeCard | null;
-}
-
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /** Check one card's text; `isTemplate` relaxes the label match and the real-tip rule only. */
@@ -201,11 +187,11 @@ export function cardProblems(file: string, text: string, isTemplate: boolean): P
   return { problems, card };
 }
 
-/** Check the whole card home and the jogger. Pure with respect to the paths it is given. */
+/** Check the whole card home. Pure with respect to the paths it is given. */
 export function checkWakeCards(options: WakeCheckOptions): WakeCheckResult {
   const problems: string[] = [];
   const cards: WakeCard[] = [];
-  const { wakeDir, wakeLabel, joggerFile, joggerLabel } = options;
+  const { wakeDir, wakeLabel } = options;
 
   if (!fs.existsSync(wakeDir) || !fs.statSync(wakeDir).isDirectory()) {
     problems.push(
@@ -251,64 +237,8 @@ export function checkWakeCards(options: WakeCheckOptions): WakeCheckResult {
     }
   }
 
-  if (!fs.existsSync(joggerFile)) {
-    problems.push(`${joggerLabel} is missing — every poll reads it before its own wake card`);
-  } else {
-    const bytes = fs.readFileSync(joggerFile);
-    const text = bytes.toString('utf8');
-    problems.push(...plainTextProblems(bytes, text, joggerLabel));
-    const lines = text.replace(/\r\n/g, '\n').split('\n');
-    const wakeLines = lines
-      .map((line, index) => ({ line, number: index + 1 }))
-      .filter(({ line }) => /\bwake\b/i.test(line));
-    if (wakeLines.length === 0) {
-      problems.push(
-        `${joggerLabel} has no pointer line to the wake cards — add one line naming ${WAKE_DIR}/`
-      );
-    } else if (wakeLines.length > 1) {
-      problems.push(
-        `${joggerLabel} mentions the wake cards on ${wakeLines.length} lines (${wakeLines
-          .map((entry) => entry.number)
-          .join(', ')}) — it keeps one pointer line and no per-chat state`
-      );
-    } else if (!wakeLines[0].line.includes('team/wake/')) {
-      problems.push(
-        `${joggerLabel}:${wakeLines[0].number} is the wake pointer line and it must name docs/agent/team/wake/`
-      );
-    }
-
-    const labels = cards.map((card) => card.label).filter((label) => label !== '');
-    for (const { line, number } of lines.map((value, index) => ({ line: value, number: index + 1 }))) {
-      const at = `${joggerLabel}:${number}`;
-      if (/^\s*[-*]\s*(wire mark|next step|proof line)\s*:/i.test(line)) {
-        problems.push(
-          `${at} carries a per-chat wake-card field — that belongs in the chat's own card, not the standing jogger`
-        );
-      }
-      if (/\bmain\b[^\n]*\b[0-9a-f]{7,40}\b/i.test(line)) {
-        problems.push(
-          `${at} carries a main tip mark — a wire mark is per-chat state and belongs in the chat's wake card`
-        );
-      }
-      if (/\(\s*chat\s*:/i.test(line) || /\bfreebuff\//i.test(line)) {
-        problems.push(
-          `${at} names a chat or branch — per-chat state belongs in the chat's wake card, never in the standing jogger`
-        );
-      }
-      for (const label of labels) {
-        if (label.length < 4) continue;
-        const token = new RegExp(`(^|[^a-zA-Z0-9-])${escapeRegExp(label)}([^a-zA-Z0-9-]|$)`, 'i');
-        if (token.test(line)) {
-          problems.push(
-            `${at} names the chat "${label}" — per-chat state belongs in that chat's wake card, never in the standing jogger`
-          );
-        }
-      }
-    }
-  }
-
   const summary =
     `[verify:wake-cards] PASS — ${cards.length} wake card(s) in ${wakeLabel}/, each exactly three single-line fields ` +
-    `with a matching chat label; ${joggerLabel} keeps one pointer line and no per-chat state.`;
+    `with a matching chat label.`;
   return { problems, cards, summary };
 }

@@ -60,7 +60,6 @@ function simulatedScan(): OrphanDocsScan {
       'README.md',
       'docs/README.md',
       'docs/agent/README.md',
-      'docs/agent/MEMORY_JOGGER.md',
       'docs/agent/rules/INDEXED.md',
       'docs/agent/state/linked.md',
       'docs/agent/team/wire/chats.md',
@@ -82,9 +81,8 @@ function simulatedScan(): OrphanDocsScan {
         '| [`agent/state/linked.md`](./agent/state/linked.md) | Linked state page. |',
         '| [`INDEXED.md`](./agent/rules/INDEXED.md) | Named rule. |',
       ].join('\n'),
-      'docs/agent/README.md': '# Agent docs\n',
-      'docs/agent/MEMORY_JOGGER.md': [
-        '# Memory jogger',
+      'docs/agent/README.md': [
+        '# Agent docs',
         '',
         'Read `docs/agent/rules/INDEXED.md` and [the wake card home](./team/wake/README.md).',
       ].join('\n'),
@@ -135,7 +133,7 @@ describe('orphan-docs-retired-cards scan', () => {
     expect(orphanPaths).not.toContain('docs/agent/team/wake/README.md');
     const orphan = result.orphans.find((entry) => entry.path === 'docs/orphan.md');
     expect(orphan?.reason).toContain('no inbound link from any tracked Markdown page');
-    expect(orphan?.reason).toContain('docs/agent/MEMORY_JOGGER.md');
+    expect(orphan?.reason).toContain('docs/agent/README.md');
   });
 
   it('lists a wake card whose chat label is not live and keeps live labels from the wire chats file only', () => {

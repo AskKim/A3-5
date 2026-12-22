@@ -334,7 +334,6 @@ export function detectProtectedPages(a3Root: string, candidatePaths: string[]): 
     'FREEBUFF.md',
     'CLAUDE.md',
     '.github/copilot-instructions.md',
-    'docs/agent/MEMORY_JOGGER.md',
   ]);
   for (const dir of ['docs/agent/rules', 'docs/agent/platforms']) {
     for (const file of walkFiles(a3Root, { relativeDir: dir, extensions: ['.md'] })) {
@@ -350,9 +349,7 @@ export function detectProtectedPages(a3Root: string, candidatePaths: string[]): 
     if (!fs.existsSync(absolute)) continue;
     const paths = markdownPaths(fs.readFileSync(absolute, 'utf8'), rel, candidates);
     const reason =
-      rel === 'docs/agent/MEMORY_JOGGER.md' || rel === 'docs/agent/rules/READING_CYCLE.md'
-        ? `read by poll ${rel}`
-        : `read by rule ${rel}`;
+      rel === 'docs/agent/rules/READING_CYCLE.md' ? `read by poll ${rel}` : `read by rule ${rel}`;
     for (const page of paths) add(page, reason);
   }
 
