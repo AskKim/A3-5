@@ -1431,7 +1431,7 @@ export function HerdScreen({
         /* Species-Isolated Herd List View with Multi-Select */
         <>
           <div className="max-sm:contents flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-2 lg:gap-3">
-            <div className="max-sm:order-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-[220px]">
+            <div className="herd-search max-sm:order-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-[220px]">
               {/* The desktop row has free space beside this field, so it grows there; the
                   placeholder itself stays short enough for the 356 px phone field. */}
               <div className="relative flex-1 min-w-[220px] max-w-md lg:max-w-lg">
