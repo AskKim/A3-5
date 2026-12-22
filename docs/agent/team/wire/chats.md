@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 23:45 CST — chats (chat: v4-engine-extraction)
+
+- Did: M5 C2/C3/C4/C5 + M6 closeout: populated AskKim/offline-pwa-engine (84b4146), scaffolded AskKim/offline-pwa-starter (5d569e1, SHARE_INBOX_CACHE parameterized), landed atomic packages/engine submodule cutover on A3-5 main (b243438), recorded V4 architecture & AGPL/Apache-2.0 decisions in decisions.json, and wrote docs/agent/state/V4-M6-EXTRACTION-CLOSEOUT-2026-12-22.md with post_extraction_candidates disposition and child handoff specs
+- Ref: V4 engine extraction M5+M6 complete
+- Do not repeat: Assistant: close handoff-v4-engine-extraction.yaml and handoff-v4-boot-lock-shims-and-cutover.yaml in AskKim/staging/plans/ and create the two child handoffs (QR scanner/payload-budgeting & V4 personal-barn must-haves) from V4-M6-EXTRACTION-CLOSEOUT-2026-12-22.md
+- Chat: v4-engine-extraction
+
 ### 2026-12-21 23:31 CST — chats (chat: freebuff/98c72d1411871e9bdd9a5508)
 
 - Did: Moved src/native/pedigreeBridge.test.ts and src/native/pedigreeBridgeDeadArms.test.ts into src/native/__tests__/, fixed only their relative imports, and left test file names, test names and assertions unchanged. Updated every live path name: src/native/README.md, scripts/verify-android.ts, apple-wrapper/BRIDGE_CONTRACT.md and ios-wrapper/BRIDGE_CONTRACT.md; regenerated KNOWLEDGE_BASE.md. Left dated historical records (prompts/preflight/uni/reports/security-audit-deep.md and docs/agent/state/HERD-BANNER-WORDS-2026-12-21.md) unchanged because they record past runs. Left scripts/report-failed-branches.test.ts in place because scripts has no __tests__ home for top-level scripts (only scripts/lib uses __tests__). Checks: two moved suites 35/35 pass, npx tsc --noEmit exit 0, npm run verify:gates PASS, npm run build PASS, npm run verify:chunks PASS (keeper build, base /: boot 21 chunks / 1184 KiB under 1,242,112 B, precache 125 entries / 4623 KiB under unchanged keeper ceiling), git diff --check clean. Code commit 88c88db3d landed on main at merge 12cc55d33.
