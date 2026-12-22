@@ -343,7 +343,7 @@ export function formatSupportReportText(
     bar,
     'Pedigree — Crash & Diagnostic Support Report',
     bar,
-    'Privacy Note: Redacted logs/settings; no names, records or photos unless ticked.',
+    'Privacy Note: Private details are removed; no names, records or photos unless ticked.',
     `Generated: ${nowIsoUtc()}`,
     `App Version:        ${build.appVersion}`,
     `Build Stamp:        commit=${build.commit} · entry=${build.entry}`,

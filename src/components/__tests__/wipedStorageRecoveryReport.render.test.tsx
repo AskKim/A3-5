@@ -180,7 +180,7 @@ describe('WipedStorageRecoveryModal report actions', () => {
     renderWiped();
 
     const actionBox = await screen.findByLabelText(/What were you doing\?/i);
-    expect(screen.getByText(/Optional\. Goes in report\./)).toBeTruthy();
+    expect(screen.getByText(/Optional\. Type what you did\. It goes in the report\./)).toBeTruthy();
     fireEvent.change(actionBox, { target: { value: 'I opened the app and my herd was gone.' } });
     fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.TXT\)/ }));
 

@@ -286,7 +286,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
         'text/plain'
       );
       setLastBuiltMailMeta(null);
-      setFeedback(`Downloaded ${filename} (${list.length} log entries + current app state).`);
+      setFeedback(`Downloaded ${filename} (${list.length} log entries and app details).`);
     });
   };
 
@@ -301,7 +301,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
         'application/json'
       );
       setLastBuiltMailMeta(null);
-      setFeedback(`Downloaded ${filename} (${list.length} log entries + current app state).`);
+      setFeedback(`Downloaded ${filename} (${list.length} log entries and app details).`);
     });
   };
 

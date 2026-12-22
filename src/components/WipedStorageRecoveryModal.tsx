@@ -34,6 +34,18 @@ import { DialogShell } from './DialogShell';
 import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
 import { describeUnreadableBackup } from './hub/backupSentences';
 
+const readKeeperAction = () =>
+  (document.getElementById('keeper-action') as HTMLTextAreaElement).value;
+function KeeperActionField() {
+  return (
+    <label>
+      What were you doing?
+      <textarea id="keeper-action" />
+      Optional. Type what you did. It goes in the report.
+    </label>
+  );
+}
+
 const CN0 = 'hover:bg-[var(--workspace-subtle)]';
 const CN1 = 'text-[var(--workspace-on-sage)]';
 const CN2 = 'bg-[var(--workspace-surface)]';
@@ -46,20 +58,9 @@ const CN7 = 'items-center';
 const CL0 = 'border-[var(--workspace-border)]';
 const CL1 = 'text-[var(--workspace-muted)]';
 const CL2 = 'text-[var(--workspace-ink)]';
-const readKeeperAction = () =>
-  (document.getElementById('keeper-action') as HTMLTextAreaElement).value;
 /** One paint before a heavy write: a phone must see the busy note, not a frozen dialog. */
 const afterPaint = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-function KeeperActionField() {
-  return (
-    <label>
-      What were you doing?
-      <textarea id="keeper-action" />
-      Optional. Goes in report.
-    </label>
-  );
-}
 const RESTORE_NOTE =
   'Restoring this device\u2019s backup. This can take a few seconds on a phone \u2014 keep this screen open.';
 
