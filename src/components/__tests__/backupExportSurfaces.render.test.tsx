@@ -22,7 +22,7 @@ import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlic
 import { DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
 import { useHubBackupActions, type useHubBackupActionsParams } from '../hub/useHubBackupActions';
-import { getGenericTierStoragePolicy } from '../../engine/primitives/deviceCapabilityTiers';
+import { getGenericTierStoragePolicy } from '@engine/primitives/deviceCapabilityTiers';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { PENDING_KEEPER_ACTION_STORAGE_KEY } from '../../hooks/workspaceStore/pendingKeeperAction';
 

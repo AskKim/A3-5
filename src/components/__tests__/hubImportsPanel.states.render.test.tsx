@@ -18,7 +18,7 @@ import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { ENCRYPTED_ENVELOPE_FORMAT, type EncryptedPayloadEnvelope } from '../../domain/encryptedExport';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
-import { getGenericTierStoragePolicy, type DeviceCapabilityTierNumber } from '../../engine/primitives/deviceCapabilityTiers';
+import { getGenericTierStoragePolicy, type DeviceCapabilityTierNumber } from '@engine/primitives/deviceCapabilityTiers';
 import { describeImportApplied, HubImportsPanel, type HubImportsPanelProps } from '../hub/HubImportsPanel';
 
 const ocrPreview = vi.hoisted(() => ({ value: null as PlatformImportPreview | null }));

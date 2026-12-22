@@ -26,7 +26,7 @@ import { SaveFailureNotice } from '../SaveFailureNotice';
 import { HUB_MUTED_TEXT_CLASS, HUB_SAGE_ICON_CLASS, HUB_SHRINK_ICON_CLASS } from './HubHeader';
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import type { DeviceCapabilityTierNumber, HeavyZipExportGate } from '../../engine/primitives/deviceCapabilityProfile';
+import type { DeviceCapabilityTierNumber, HeavyZipExportGate } from '@engine/primitives/deviceCapabilityProfile';
 
 const HUB_CLASS_1 =
   'min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-60 inline-flex items-center justify-center gap-1.5';

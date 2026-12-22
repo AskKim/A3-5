@@ -22,6 +22,33 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 18:55 CST — chats (chat: V4-B5)
+
+- Did: M2 row B5: created src/engine/render/pdfWriter.ts holding assemblePdfDocument and the pure WinAnsi/width/wrap/ASCII/uint8/point/JPEG helpers; domain pdfPrimitives keeps GEN_COLUMN_TITLES, formatAncestorLabel and buildPdfBaseObjects and re-exports the engine writer; pdfDocument.ts is a re-export shim and pdfExporter.ts re-exports the writer, so callers and PDF bytes stay unchanged. Regenerated MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md and AGENT_READING_MAP.md. tsc, verify:layers, verify:engine, verify:extraction, build, verify:chunks (all budgets held) and verify:gates pass; pdfExporter, pdfDocument, pdfPrimitives and duplicateCodeSingletons suites pass.
+- Ref: Only B5; boot-locked files, deploy pair, master prompt and architecture lists untouched; no other files moved.
+- Do not repeat: B6 and B7 are later rows.
+- Chat: V4-B5
+
+### 2026-12-21 18:46 CST — chats (chat: V4-B4)
+
+- Did: M2 row B4: closed barrel gaps: engine storage barrel exports trackedTransaction, codecs barrel exports csvCells, new src/engine/render/index.ts barrel exports htmlDocument and src/engine/index.ts exports render; features and ics-calendar barrels already exported reminders, viewport and icsReader. Regenerated MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md and AGENT_READING_MAP.md. Did not add src/engine/render to EXTRACTABLE_CORE_FILES or PURE_ZERO_DOM_CORE_FILES because the architecture scan flags the existing workspace-* meta tag names in htmlDocument.ts, shared with Pedigree selectors and tests; that needs a separate protocol split. lint, verify:layers, verify:engine, verify:extraction, build, verify:chunks (budgets held) and verify:gates pass.
+- Ref: Only B4; boot-locked files, deploy pair and master prompt untouched; no files moved.
+- Do not repeat: Nothing waits; B5 to B7 are later rows.
+- Chat: V4-B4
+
+### 2026-12-21 18:37 CST — chats (chat: V4-B3)
+
+- Did: M2 row B3: swept all 41 relative ../engine/* and ../features/* imports in 32 files under src/components, src/domain, src/native and src/storage to @engine/* and @features/*; calendarImportSample now uses @features/ics-calendar and durabilityKillPoints uses the @engine/storage barrel; rg '../engine/' and '../features/' under those four folders is 0. Left archiveAndImport.worker.ts importing @engine/storage/opfsStream (not barrel) and its Opfs test mock deep because the barrel import pulled the storage bundle into the worker and pushed the largest chunk and precache past the keeper build limits (base `/`, keeper direction) and the audit build chunk ceiling, needing a deeper chunking change; two relative engine/features test imports remain in src/app/__tests__/utilsFeaturesAppResiduals.test.tsx and src/hooks/__tests__/workspaceStoreFacadeResiduals.test.tsx, outside B3 folders. lint, verify:layers, verify:engine, verify:extraction, build, verify:chunks, verify:gates and the three focused suites pass.
+- Ref: Only B3; boot-locked files, deploy pair and master prompt untouched; no files moved.
+- Do not repeat: Owner/next B row may decide the barrel import and the two out-of-folder test files.
+- Chat: V4-B3
+### 2026-12-21 18:56 CST — chats (chat: TEAMWORK-VIEWER-V1)
+
+- Did: Built UNREACHABLE-SCREENS row V1 on fresh origin/main 5061ce57c: admin-owned Teamwork viewer in the Admin room shows the five team files from this repo's copies (docs/agent/team/README.md and DECISIONS.md read in place; AskKim/buffy STATE_OF_PLAY.md, OWNERSHIP.md and LANDED.md copied at d40b392 into src/app/adminDocs/team/); scripts/vite-plugin-teamwork-docs.ts emits plain Markdown assets under assets/teamwork/ only when admin is visible so the keeper build omits them and no precache/chunk ceiling moved; adminScreen render test updated to 12/12; audit look at 390x844 and 1280x900 loaded all five files with no sideways scroll and no page errors; lint, build, verify:chunks, verify:hidden-omission, build:audit and verify:bundle-budget pass.
+- Ref: docs/agent/state/TEAMWORK-VIEWER-2026-12-21.md; src/components/TeamworkViewerPage.tsx; scripts/vite-plugin-teamwork-docs.ts; src/app/adminDocs/team/; src/components/AdminScreen.tsx; src/components/__tests__/adminScreen.render.test.tsx; AskKim/staging plans/workorder-unreachable-screens.yaml row V1
+- Do not repeat: No new test file; Teamwork Markdown files are outside the service worker precache by design, so opening the viewer offline after Admin loads shows its fetch-failure alert. No budget raised.
+- Chat: TEAMWORK-VIEWER-V1
+
 ### 2026-12-21 18:31 CST — chats (chat: V4-B2)
 
 - Did: M2 row B2: swept all 374 relative ../utils/ imports and vi.mock/typeof import strings in 224 files across src/ (outside src/utils/) to @utils/*; rg '../utils/' under src/ is now 0 outside src/utils; fixed alias-path resolution in scripts/verify-boot-shims.ts so the locked shim src/hooks/useKeyboardInset.ts can re-export from @utils/useKeyboardInset; lint, verify:layers, verify:engine, verify:extraction, build, verify:chunks and verify:gates pass.

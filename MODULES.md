@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 781
-- **Reusable Framework (non-content-specific):** 94 (12.0%)
-  - Engine Foundation (`src/engine/`): 54
+- **Total Non-Test Source Modules:** 784
+- **Reusable Framework (non-content-specific):** 96 (12.2%)
+  - Engine Foundation (`src/engine/`): 56
   - Non-Content Features (`src/features/`): 23
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 687 (88.0%)
+- **Content-Specific Modules:** 688 (87.8%)
   - Domain Engines (`src/domain/`): 183
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 73
-  - UI Screens & Modals (`src/components/`): 316
+  - UI Screens & Modals (`src/components/`): 317
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -32,9 +32,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (94)
+## 1. Reusable Framework / Non-Content-Specific Modules (96)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (54)
+### Engine Foundation (`src/engine/`, `@engine/*`) (56)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -72,6 +72,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/primitives/themeColor.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/weightUnits.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/render/htmlDocument.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/render/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/render/pdfWriter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/browserProbes.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/browserStorageAdapters.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/crossTabSync.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
@@ -145,7 +147,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (687)
+## 2. Content-Specific Modules (688)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (183)
 
@@ -538,7 +540,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (316)
+### Content-Specific UI Screens & Modals (`src/components/`) (317)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -852,6 +854,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/SyncConflictHarnessPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasks/TasksPrintButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/TasksScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/TeamworkViewerPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UiItemSwitchesSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UnifiedBackupVaultPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WeightUnitSelect.tsx` | Content-specific React screen, panel, or modal component. |

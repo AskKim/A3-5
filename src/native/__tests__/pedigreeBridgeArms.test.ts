@@ -8,7 +8,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { IPlatformBridge, PlatformCapabilities } from '../../engine/bridge';
+import type { IPlatformBridge, PlatformCapabilities } from '@engine/bridge';
 import {
   createPedigreeBridge,
   createPedigreeBridgePlatformAdapter,

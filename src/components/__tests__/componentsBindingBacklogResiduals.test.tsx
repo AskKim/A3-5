@@ -39,7 +39,7 @@ import { usePedigreeScreenBindings } from '../pedigree/usePedigreeScreenBindings
 import { LitterOutcomeModal } from '../breeding/LitterOutcomeModal';
 import { MAX_SQLITE_DB_BYTES } from '../../domain/inputSanitization';
 import type { PedigreeScreenProps } from '../pedigree/pedigreeTypes';
-import { GENERIC_TIER_STORAGE_POLICIES } from '../../engine/primitives/deviceCapabilityTiers';
+import { GENERIC_TIER_STORAGE_POLICIES } from '@engine/primitives/deviceCapabilityTiers';
 import { resumePersistedDirectorySyncIfGranted, syncWithPickedDirectory } from '../../app/ports/localSyncChannels';
 import { BackgroundPausedError } from '../../app/ports/backgroundFreezeCoordinator';
 import { simulatePairingGenetics } from '../../domain/genetics/pairingSimulation';

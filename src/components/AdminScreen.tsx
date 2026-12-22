@@ -54,6 +54,7 @@ import { LostAndFoundPage } from './LostAndFoundPage';
 // An owner tool with a full-page view inside this screen, like Lost & Found: it costs no module id
 // and no route, and it leaves the build whole when this Admin route is stubbed.
 import { StorageStressPage, type StorageStressStorePort } from './StorageStressPage';
+import { TeamworkViewerPage } from './TeamworkViewerPage';
 import type { SimulateErrorsPageProps } from './SimulateErrorsPage';
 
 interface AdminScreenProps {
@@ -188,6 +189,7 @@ export function AdminScreen({
   const [showSimulateErrors, setShowSimulateErrors] = useState(false);
   const [showRunPage, setShowRunPage] = useState(false);
   const [showInstallerBuilds, setShowInstallerBuilds] = useState(false);
+  const [showTeamworkViewer, setShowTeamworkViewer] = useState(false);
   const [backupBusy, setBackupBusy] = useState(false);
   const [backupFeedback, setBackupFeedback] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
@@ -232,6 +234,10 @@ export function AdminScreen({
 
   if (showRunPage) {
     return <RunPage onBackToAdmin={() => setShowRunPage(false)} />;
+  }
+
+  if (showTeamworkViewer) {
+    return <TeamworkViewerPage onBackToAdmin={() => setShowTeamworkViewer(false)} />;
   }
 
   if (showStorageStress) {
@@ -475,6 +481,12 @@ export function AdminScreen({
             blurb="Where the plan counts and the plan list went when the plans moved to staging, with the owner register beside it."
             icon={ClipboardList}
             onClick={() => setShowRunPage(true)}
+          />
+          <AdminToolCard
+            label="Teamwork viewer"
+            blurb="The team files — README, state of play, ownership, decisions and landed — shown from this repo's own copies."
+            icon={FileText}
+            onClick={() => setShowTeamworkViewer(true)}
           />
         </div>
       </section>

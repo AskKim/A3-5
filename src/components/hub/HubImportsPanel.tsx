@@ -35,7 +35,7 @@ import { TRANSFER_PREVIEW_PARENTS_SENTENCE } from './transferPreviewSentence';
 import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import type { DeviceCapabilityTierNumber, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
+import type { DeviceCapabilityTierNumber, TierStoragePolicy } from '@engine/primitives/deviceCapabilityProfile';
 
 export type PendingLargeRestore =
   | { file: File; kind: "archive" | "sqlite"; mode?: "merge" | "replace" | undefined; }

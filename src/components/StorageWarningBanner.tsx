@@ -15,7 +15,7 @@ import {
   reportStorageWarning,
   subscribeStorageWarning,
   type StorageWarningKind,
-} from '../engine/storage/storageWatch';
+} from '@engine/storage/storageWatch';
 
 if (import.meta.env.DEV && typeof window !== 'undefined') {
   // Dev only: `window.pedDemoStorageWarning('write-refused')` shows the strip. Folded out of a release build.
