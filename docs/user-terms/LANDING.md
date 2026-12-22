@@ -8,7 +8,8 @@ This page defines the Merge Train and explains how to land through it.
 ## PART 1 — FOR HUMANS
 
 `main` takes landings from one process only: the Merge Train.
-An agent runs `npm run land`, which puts its commit on a `queue-*` branch and waits; in a cloud chat the shell has no GitHub credentials, so the chat pushes the `queue-*` branch through the connected GitHub push and checks `origin/main` by hand.
+**Merge Train** means this landing path, not a pull request or a review wait: an agent runs `npm run land`, which puts its commit on a `queue-*` branch, and the train merges that branch onto `main` after the gates pass.
+An agent runs `npm run land`, which puts its commit on a `queue-*` branch and waits.
 `npm run land:batch -- <sha> <sha> [...]` pushes up to six commits to their own `queue-*` branches in one push, so one train run carries the batch.
 The train merges that branch, or the batch, rebuilds the generated files, runs the gates, and moves `main`.
 You do not push to `main`, and you do not wait for a pull request or a review.
@@ -64,7 +65,7 @@ an opt-in diagnostic and the hook never invokes it.
 
 Each part below comes from the archived source page under `AskKim/buffy` `archive/agent/`, with its headings
 demoted two levels so the page keeps one outline. Later edits are kept here rather than in the
-archive: the cleanup and quarantine sentences in Part 1, the cloud-chat path, the strict additive
+archive: the cleanup and quarantine sentences in Part 1, the strict additive
 README row resolution in Part 2, and the current `docs/agent/rules/BROWSER_EVIDENCE.md` path in Part 3. Commands, gate names, defect ids and merge
 shas are otherwise as the source wrote them, and each source's own PART 1 / PART 2 split is kept
 inside its part.
@@ -76,9 +77,7 @@ inside its part.
 #### PART 1 — FOR HUMANS
 
 `main` takes landings only from one process: the Merge Train. An agent runs `npm run land`, which puts
-its commit on a `queue-*` branch and waits; in a cloud chat the shell has no GitHub credentials, so
-the chat pushes the `queue-*` branch through the connected GitHub push and checks `origin/main` by
-hand. The train merges that branch onto `main`, rebuilds the
+its commit on a `queue-*` branch and waits. The train merges that branch onto `main`, rebuilds the
 generated files, runs the gates, and moves `main` forward itself. A branch that conflicts or fails the
 gates is parked as `failed-*` with its commits intact, and `main` is not touched.
 
@@ -88,12 +87,12 @@ to repair that gate on your branch, commit, and land again.
 
 #### PART 2 — FOR AI / DEVELOPERS
 
-The ruleset `Main` blocks direct pushes, so the only writer of `main` is `askkim-merge-train[bot]`. In a cloud chat the shell has no GitHub credentials, so `npm run land` cannot push its branch and the train never sees it: push the branch with the connected GitHub tools (`cloud_git push` to `refs/heads/queue-<unix_ms>-<shortsha>`) and the merge train lands it; then check `git fetch origin main` and `git merge-base --is-ancestor <your-commit> origin/main` by hand, because the local poll cannot run.
+The ruleset `Main` blocks direct pushes, so the only writer of `main` is `askkim-merge-train[bot]`. If the shell has no push credentials, your platform file gives the push method.
 The pieces:
 
 - **`npm run land`** (`scripts/land.ts`) refuses a dirty tree and a tree carrying `<<<<<<<` markers,
   then pushes `HEAD` to `refs/heads/queue-<unix_ms>-<shortsha>`. It needs GitHub push credentials in
-  its shell, which a cloud chat does not have (use the connected GitHub push instead). It polls
+  its shell (your platform file holds the method when the shell has none). It polls
   until `origin/main` contains that commit, or until the `failed-<id>` branch or the `merge-train`
   commit status reports a quarantine. `--dry-run` prints the plan, changes nothing and needs no
   credentials; `--no-wait` enqueues and returns.
@@ -134,8 +133,7 @@ The pieces:
   `npm run verify:landing-tree` (`scripts/verify-landing-tree.ts`) refuses a stray download, a demo
   archive, a screenshot a harness wrote, a browser recording or an exported backup that sits in the tree
   or was added by this branch, and names the path. `npm run land` runs it before it queues, CI runs it
-  on every push CI reads, and in a cloud chat run `npm run verify:landing-tree` yourself before the
-  connected GitHub push; a folder a workflow legitimately fills carries an exemption with a reason
+  on every push CI reads; a folder a workflow legitimately fills carries an exemption with a reason
   inside the script.
 - **`.githooks/pre-push`** is a fast local guard, not a gate run: it blocks a direct push to
   `refs/heads/main` unless `MERGE_TRAIN=1`, and blocks a push whose tracked files still carry
