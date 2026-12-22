@@ -1187,6 +1187,56 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         ],
       },
       {
+        id: 'decision-breeding-second-open-pairing',
+        title: 'Decide whether a doe already in an open pairing gets a warning',
+        summary:
+          'A second pairing for a doe that already has an open Bred pairing saves with no warning. Ivy × Firestorm (bred Dec 2, 2026) and Ivy × Regent (bred Dec 22, 2026) both saved as open Bred pairings with no warning.',
+        action:
+          'Choose whether a second open pairing for the same doe warns, blocks, or stays allowed as a back-to-back breeding.',
+        doneWhen:
+          'A second open pairing for the same doe behaves the way you chose, and the findings page records it.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 breeding and litter read-back walk (LITTER-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/LITTER-1-2026-12-22.md',
+            contains:
+              'Ivy × Firestorm (bred Dec 2, 2026) and Ivy × Regent (bred Dec 22, 2026) both saved as open Bred pairings with no warning',
+          },
+          {
+            path: 'src/hooks/workspaceStore/logBreedingActionLazy.ts',
+            contains: 'saveBreedingWithTasks',
+          },
+        ],
+      },
+      {
+        id: 'decision-breeding-delete-litter-kits',
+        title: 'Decide what happens to kit animal records when a litter is deleted',
+        summary:
+          'Deleting a pairing with a recorded litter removes the breeding record and its linked tasks, while the 3 kit animal records stay in the herd. The delete prompt says Its linked post-birth tasks are removed too and does not mention the 3 kit animal records, which stay in the herd.',
+        action:
+          'Choose whether deleting a litter keeps the kit animal records, removes them, or says in the prompt that they stay.',
+        doneWhen:
+          'Deleting a litter with kit records does what you chose and the prompt says it, or the findings page records that the prompt stays as it is.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 breeding and litter read-back walk (LITTER-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/LITTER-1-2026-12-22.md',
+            contains:
+              'The delete prompt says Its linked post-birth tasks are removed too and does not mention the 3 kit animal records, which stay in the herd',
+          },
+          {
+            path: 'src/components/breeding/BreedingLedgerSection.tsx',
+            contains: 'Its linked post-birth tasks are removed too.',
+          },
+          {
+            path: 'src/hooks/workspaceStore/useBreeding.ts',
+            contains: 'await deps.adapter.deleteBreeding(id);',
+          },
+        ],
+      },
+      {
         id: 'decision-animal-no-copy-banner',
         title: 'Choose where the no-backup banner sits on an animal page',
         summary:
@@ -1380,6 +1430,8 @@ const REGISTER_SECTION_DEFS: readonly {
       'decision-animal-no-copy-banner',
       'decision-animal-h1-heading',
       'decision-breeding-litter-live-count',
+      'decision-breeding-second-open-pairing',
+      'decision-breeding-delete-litter-kits',
     ],
   },
   {

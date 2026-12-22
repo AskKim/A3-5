@@ -689,6 +689,21 @@ describe('BreedingScreen ledger', () => {
     expect(onDeleteBreeding).toHaveBeenCalledWith(bornRecord.id);
   });
 
+  it('shows 0 live and 0 stillborn on a recorded empty litter row', () => {
+    const emptyLitter = makeBreeding({
+      id: 'br-empty',
+      status: 'Born',
+      actualBirthDateIso: '2026-04-02',
+      liveCount: 0,
+      stillbornCount: 0,
+      weanedCount: 0,
+    });
+    renderScreen({ activeData: makeActiveData({ breedings: [emptyLitter] }) });
+
+    expect(screen.getByText(/Kindling: Apr 2, 2026/)).toBeTruthy();
+    expect(screen.getByText(/0 live \/ 0 stillborn \/ 0 weaned/)).toBeTruthy();
+  });
+
   it('shows the saved weaned count and weaning date on the breeding row', () => {
     const weanedRecord = makeBreeding({
       id: 'br-weaned',
