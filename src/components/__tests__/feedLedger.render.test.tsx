@@ -290,6 +290,9 @@ describe('FeedLedgerScreen inventory', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Low Stock' }));
     expect(screen.getByText('Nutrena · Layer Pellet')).toBeTruthy();
     expect(screen.queryByText('Purina · Show Hutch 17%')).toBeNull();
+    // The KPI counts 1 low-stock lot; the depleted lot is badged Depleted, so the filter must not list it.
+    expect(screen.getByText('1 batch low stock')).toBeTruthy();
+    expect(screen.queryByText('Kent · Grower Crumble')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Recall Flagged' }));
     expect(screen.getByText('Nutrena · Layer Pellet')).toBeTruthy();
