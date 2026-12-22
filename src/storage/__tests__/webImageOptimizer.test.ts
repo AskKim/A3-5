@@ -241,7 +241,9 @@ describe('optimizeImageBlob guards', () => {
 
   it('rejects dimensions past the safe pixel limit', async () => {
     decodedAs(25_000, 4);
-    await expect(optimizeImageBlob(blob(), 'huge.jpg')).rejects.toThrow(/safe pixel resolution limit/);
+    await expect(optimizeImageBlob(blob(), 'huge.jpg')).rejects.toThrow(
+      'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
+    );
   });
 });
 

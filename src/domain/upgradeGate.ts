@@ -204,8 +204,8 @@ export function evaluateUpgradeGate(params: {
       schemaDelta,
       targetAppVersion,
       targetSchemaVersion,
-      headline: 'Safe-Harbor Archive & Re-Import Required',
-      detail: `Your local database schema (v${currentSchemaVersion}) is behind the minimum direct upgrade floor (v${remoteVersion.minDirectUpgradeSchema}) for ${targetAppVersion}. Download a verified JSON/ZIP backup, clear cached app shells, and re-import.`,
+      headline: 'This update needs a fresh start. Make a backup, then update the app.',
+      detail: '',
     };
   }
 

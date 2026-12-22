@@ -388,7 +388,7 @@ export function AnimalPhotoGallery({
             } catch (err) {
               const reason = err instanceof Error ? err.message : '';
               // A pixel-limit refusal already names the dimension problem; everything else is a decode failure.
-              if (reason.includes('safe pixel resolution')) {
+              if (reason.includes('too large to add')) {
                 failedReasons.push(reason);
               } else {
                 failedNames.push(files[i].name);

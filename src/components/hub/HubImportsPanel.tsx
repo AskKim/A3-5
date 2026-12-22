@@ -359,10 +359,8 @@ export function HubImportsPanel({
               Large Restore Warning ({formatByteSizePure(pendingLargeRestore.file.size)})
             </div>
             <p className={HUB_MUTED_TEXT_CLASS}>
-              &ldquo;{pendingLargeRestore.file.name}&rdquo; exceeds this Tier{' '}
-              {activeDeviceTier} device&rsquo;s{' '}
-              {formatByteSizePure(activeTierPolicy.maxSafeImportBytesHint)} comfort ceiling.
-              Close other browser tabs first, or proceed anyway?
+              &ldquo;{pendingLargeRestore.file.name}&rdquo; is large for this device.
+              Close other browser tabs first, or continue anyway.
             </p>
             <div className={HUB_CLASS_9}>
               <button

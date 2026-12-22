@@ -317,7 +317,7 @@ export async function optimizeImageBlob(
       decoded.width * decoded.height > MAX_IMAGE_TOTAL_PIXELS
     ) {
       throw new Error(
-        `Image "${originalFileName || 'photo'}" (${decoded.width}x${decoded.height} px) exceeds the safe pixel resolution limit (${MAX_IMAGE_PIXEL_DIMENSION.toLocaleString('en-US')}px / 100 MP).`
+        'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
       );
     }
     const isConstrained = isConstrainedCanvasTier();
