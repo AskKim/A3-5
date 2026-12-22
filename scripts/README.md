@@ -35,6 +35,10 @@ still does. For the
 fast local inner loop, `npm run verify:fast` runs `tsc --noEmit`, `vitest run --changed --passWithNoTests`,
 and `npm run verify:gates` without full-suite coverage.
 
+`npm run coverage:area -- <area>` runs one named area's coverage shard and reports it without
+enforcing a floor. The area must be one of `domain`, `components`, `storage`, `hooks`, `engine`,
+`native` or `scripts`; any other name fails with one line and runs no tests.
+
 `npm run verify:gates` is `run-gates.ts`, which reads the ordered gate list in `gates.json` (one
 command per entry, so `audit:docs -- --check` keeps its flag) and runs it in two waves: `lint`,
 `verify:engine` and `verify:landing-merge` first, then everything else through four workers. Adding
