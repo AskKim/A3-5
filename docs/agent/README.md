@@ -93,6 +93,7 @@ rewritten; a newer report is a new page.
 | [`PHONE-WIDTH-PEDIGREE-2026-12-21.md`](./state/PHONE-WIDTH-PEDIGREE-2026-12-21.md) | Phone-width Pedigree: toolbar controls at 44 px tall and the phone subject picker helper; fit-on-open preview default held for Kim. |
 | [`PEDIGREE-CARD-TEXT-2026-12-21.md`](./state/PEDIGREE-CARD-TEXT-2026-12-21.md) | Pedigree card text cut-line counts at 390/1280; stopped for Kim's choice. |
 | [`CSV-CONFLICT-DEFAULT-2026-12-21.md`](./state/CSV-CONFLICT-DEFAULT-2026-12-21.md) | `OWNER-CALLS-ANSWERED-1` K1: CSV conflict weight starts on the current herd value; checks and budget numbers. |
+| [`PEDIGREE-WRAP-390-2026-12-21.md`](./state/PEDIGREE-WRAP-390-2026-12-21.md) | `OWNER-CALLS-ANSWERED-1` K2: Pedigree stacked cards wrap at 390; before/after measurements, screenshots, checks and budget numbers. |
 | [`OWNER-CALLS-2026-12-21.md`](./state/OWNER-CALLS-2026-12-21.md) | Three owner calls that hold the most rows: repeat-import duplicate skip, CSV conflict default, and Pedigree card text at 390; source-checked choices and waits, no decision made. |
 | [`UNLANDED-BRANCHES-2026-12-21.md`](./state/UNLANDED-BRANCHES-2026-12-21.md) | Unlanded remote branches report: all 439 remote branches other than main read by ancestry; full tables for 18 source, 9 docs/other, 190 abandoned-looking and 1 merge-only branch. |
 | [`TWO-NAMES-2026-12-21.md`](./state/TWO-NAMES-2026-12-21.md) | One thing, two names: 31 keeper-facing word pairs with exact words, screens, word to keep and why; list for Kim, no code or copy changed. |

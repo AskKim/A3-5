@@ -225,7 +225,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                       inline: 'nearest',
                     })
                   }
-                  className={`ped-name font-semibold text-left truncate hover:underline rounded inline-flex items-center min-h-[24px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] ${
+                  className={`ped-name font-semibold text-left ${stacked ? '' : 'truncate '}hover:underline rounded inline-flex items-center min-h-[24px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] ${
                     compact ? 'text-[10.5px] leading-tight' : 'text-xs'
                   }`}
                   title={
@@ -275,7 +275,11 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
 
               {!compact ? (
                 <>
-                  <div className="ped-id text-[11px] text-[var(--workspace-muted)] font-mono truncate">
+                  <div
+                    className={`ped-id text-[11px] text-[var(--workspace-muted)] font-mono ${
+                      stacked ? '' : 'truncate'
+                    }`}
+                  >
                     {a.tattoo || 'No ID'} · {a.variety || a.breed || 'No variety'}
                     {a.weightGrams > 0
                       ? ` · ${formatWeight(a.weightGrams, resolveSpeciesWeightUnit(speciesProfile, settings))}`

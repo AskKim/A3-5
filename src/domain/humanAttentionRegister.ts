@@ -721,23 +721,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         ],
       },
       {
-        id: 'decision-pedigree-card-text',
-        title: 'Decide the Pedigree card layout at 390 and 1280',
-        summary:
-          "At 390 px, Pedigree cards cut 21 lines on 14 of 15 cards. Choose either wrapping long names and details in the current two-column cards (taller cards) or one full-width card per row on the phone; the 1280 desktop layout is also Kim's call (`PEDIGREE-CARD-TEXT-1`). No code changes until she picks.",
-        action:
-          'Choose wrapping or one full-width card per row at 390 px, and the 1280 desktop layout. No code changes until you pick.',
-        doneWhen:
-          'The card layout choice is recorded and the layout work can start.',
-        tier: 'soft',
-        evidence: [
-          {
-            path: 'docs/agent/state/PEDIGREE-CARD-TEXT-2026-12-21.md',
-            contains: "A taller card or a longer phone list is Kim's call.",
-          },
-        ],
-      },
-      {
         id: 'decision-engine-package-name',
         title: 'Say whether the engine package name stays `@askkim/pedigree-engine` before an npm release',
         summary:
@@ -1203,7 +1186,7 @@ const REGISTER_SECTION_DEFS: readonly {
     id: 'pedigree-printing',
     title: 'Pedigree and printing',
     intro: 'Layout and depth choices for pedigree cards and blank print sheets.',
-    itemIds: ['decision-pedigree-card-text', 'decision-blank-print-six-generations'],
+    itemIds: ['decision-blank-print-six-generations'],
   },
   {
     id: 'repo-gates-housekeeping',

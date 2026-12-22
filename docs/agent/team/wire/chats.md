@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 20:02 CST — chats (chat: chat 2ebbed1c6a88)
+
+- Did: OWNER-CALLS-ANSWERED-1 K2 on fresh main 3454f19bf: removed truncate from button.ped-name and div.ped-id on the stacked phone non-compact card in PedigreeCanvas; kept truncate on the 1280 px canvas and compact path; state page PEDIGREE-WRAP-390-2026-12-21.md with before/after 390 x 844 screenshots, height cost +335.5 px, index rows and LIVE_DOCS line; K3 still waits for another chat.
+- Ref: K2 done: at 390 x 844 sample Rabbit herd subject Cinnamon Hollow Ember (NZR-104) the stacked chart has 0 cut lines on 15 cards, page scrollWidth 380 equals clientWidth 380, two-column ped-anc grid 161 px + 161 px, total card height 1565.5 px vs 1230 px before wrapping; 1280 x 900 unchanged at 20 cut lines; lint, 66 focused tests, verify:human-register and verify:gates PASS; bundle budget PASS both directions with no ceiling raised: dev preview direction (base /A3-5/) 134 entries / 4957 KiB of 4961 KiB, keeper direction (base /) 127 entries / 4643 KiB of 4643 KiB.
+- Do not repeat: nothing for K2; K3 waits for another chat.
+- Chat: chat 2ebbed1c6a88
 ### 2026-12-21 19:54 CST — chats (chat: freebuff/47a8f70492fdae6a08f616d1)
 
 - Did: V4 B7 completed the last row of handoff-v4-barrel-and-import-cleanup: tsconfig.engine.json sets types []; src/engine/importMetaEnv.d.ts declares the minimal ImportMeta.env shape; moved binaryEncoding.test.ts to src/engine/__tests__ and printPreviewHelpers.test.ts to src/features/document-export/__tests__ with the print fixtures scrubbed of domain words; widened storage-sqlite, storage-sync and domain-foundations chunk regexes to match @engine/* paths outside src/engine/; updated ci.yml schema-globs for the engine SQLite adapters; fixed coverage-surfaced drifts (engineExtractionReport google-calendar row, calendar export mock configure, moduleGating min-h-11 header token, sampleDataNudges scroll spy isolation).
