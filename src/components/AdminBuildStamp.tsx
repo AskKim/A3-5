@@ -47,7 +47,7 @@
 import { AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
-import { isDesktopTauriShell } from '../engine/bridge/desktopBridgeAdapter';
+import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 import {
   CLOCK_DRIFT_WARNING_THRESHOLD_MS,
   getEffectiveOnlineStatus,

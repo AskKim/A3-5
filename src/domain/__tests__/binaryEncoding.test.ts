@@ -11,7 +11,7 @@ import {
   bytesToUtf8String,
   dataUrlToBinary,
   utf8StringToBytes,
-} from '../../engine/binaryEncoding';
+} from '@engine/binaryEncoding';
 
 describe('binaryEncoding — pure RFC 3629 UTF-8 & base64 helpers', () => {
   const sampleStrings = [

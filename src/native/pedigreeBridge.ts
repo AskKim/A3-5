@@ -9,15 +9,15 @@
  * Wiring: docs/WIRING_GUIDE.md § 3 — wrapped by the app layer, published through PlatformBridgeContext.
  */
 
-import { toUint8Array, bytesToBase64Pure } from '../engine/binaryEncoding';
-import { randomHexToken } from '../engine/primitives/randomToken';
-import { MAX_JSON_BACKUP_BYTES } from '../engine/primitives/sanitization';
+import { toUint8Array, bytesToBase64Pure } from '@engine/binaryEncoding';
+import { randomHexToken } from '@engine/primitives/randomToken';
+import { MAX_JSON_BACKUP_BYTES } from '@engine/primitives/sanitization';
 import type {
   NativeOAuthOutcome,
   NativeOAuthRedirectResult,
-} from '../engine/bridge/nativeOAuth';
+} from '@engine/bridge/nativeOAuth';
 
-export type { NativeOAuthRedirectResult } from '../engine/bridge/nativeOAuth';
+export type { NativeOAuthRedirectResult } from '@engine/bridge/nativeOAuth';
 
 type NativePlatform = 'android' | 'ios' | 'web';
 

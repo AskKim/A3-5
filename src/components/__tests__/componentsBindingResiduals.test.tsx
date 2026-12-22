@@ -18,7 +18,7 @@ import { act, fireEvent, render, renderHook, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PREDEFINED_SPECIES_PRESETS } from '../../domain/models';
 import { MAX_ZIP_ARCHIVE_BYTES } from '../../domain/inputSanitization';
-import { GENERIC_TIER_STORAGE_POLICIES } from '../../engine/primitives/deviceCapabilityTiers';
+import { GENERIC_TIER_STORAGE_POLICIES } from '@engine/primitives/deviceCapabilityTiers';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import {
   makeAnimal,

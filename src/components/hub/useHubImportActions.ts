@@ -30,7 +30,7 @@ import { getAdjustedNowMs } from '../../app/ports/storageProtection';
 import { readBlobAsText } from '@utils/es2018Shims';
 import { downloadBinaryFile, downloadTextFile, shareTextFileOrDownload } from '@utils/webFileActions';
 import type { Dispatch, SetStateAction } from 'react';
-import type { DeviceCapabilityTierNumber } from '../../engine/primitives/deviceCapabilityProfile';
+import type { DeviceCapabilityTierNumber } from '@engine/primitives/deviceCapabilityProfile';
 
 export interface useHubImportActionsParams {
   activeDeviceTier: DeviceCapabilityTierNumber;
