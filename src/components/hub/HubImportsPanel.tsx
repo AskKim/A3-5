@@ -325,7 +325,7 @@ export function HubImportsPanel({
       <div className="space-y-4">
         <div className="space-y-0.5">
           <h3 className={HUB_CLASS_11}>
-            2A · Native Restore, Merge &amp; Herd CSV
+            2A · Native Restore &amp; Herd CSV
           </h3>
           <p className="text-xs text-[var(--workspace-muted)]">
             Inspect and restore native <span className="font-mono">.JSON</span>,{' '}

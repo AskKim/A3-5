@@ -191,7 +191,7 @@ describe('HubImportsPanel', () => {
   it('puts the starter template download beside Import Herd (.CSV) in 2A and downloads the same CSV', async () => {
     renderHub({ section: 'imports' });
     downloadTextFileMock.mockClear();
-    const heading = screen.getByRole('heading', { name: /2A · Native Restore, Merge & Herd CSV/i });
+    const heading = screen.getByRole('heading', { name: /2A · Native Restore & Herd CSV/i });
     const block = heading.closest('div.space-y-4') as HTMLElement;
     expect(block).toBeTruthy();
     expect(block.textContent).toContain('Kintracs, ZooEasy, Hutch');

@@ -253,6 +253,24 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         evidence: [{ path: 'docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md', contains: 'Personal/test branch' }],
       },
       {
+        id: 'decision-reasons-on-decision-rows',
+        title: 'Decide whether eight DECISIONS.md rows need reasons or the page rule changes',
+        summary:
+          '`docs/agent/team/DECISIONS.md` says each line keeps its reason, and eight rows state none: lines 90, 96, 98, 102, 104, 110, 115 and 117 (licence and audience; main protected and CI; higher-tier model; fix names defect; guessing; early breeding; legs and foundation; offline). The questions are whether the reasons should be written into those rows or whether the page rule should change. Nothing blocks a release.',
+        action:
+          'Answer two questions: should reasons be written for the eight rows, and if so what should each reason say; or should the page rule "Each line keeps its reason" change? No row has been changed and no reason invented; this waits on your answer.',
+        doneWhen:
+          'The eight rows carry your reasons or the page rule is changed as you chose, and the page matches your answer.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 DECISIONS.md fresh-eyes read (row C50, owner question); no ruling was rewritten.',
+        evidence: [
+          {
+            path: 'docs/agent/team/DECISIONS.md',
+            contains: 'Each line keeps its reason',
+          },
+        ],
+      },
+      {
         id: 'decision-ios-home',
         title: 'Decide what an iPhone or iPad keeper is told',
         summary:
@@ -1305,6 +1323,7 @@ const REGISTER_SECTION_DEFS: readonly {
     itemIds: [
       'decision-soft-404-gate-direction',
       'decision-personal-branch',
+      'decision-reasons-on-decision-rows',
       'decision-backup-branches-and-screenshot-rule',
       'decision-pedigree-branch-listing-workflow',
     ],

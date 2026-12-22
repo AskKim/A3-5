@@ -23,6 +23,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: MASTER-PROMPT-FRESH-EYES-1: fresh-eyes read of prompts/master_system_prompt.md on fresh origin/main 5b71acb7d (first read 3146bd834; prompt unchanged, 51 lines); 57 claims, 43 HOLD, 12 BREAK, 2 unproven; rule text untouched, only findings page, three index rows and this wire entry landed
 - Ref: Findings page docs/agent/findings/MASTER_PROMPT_FRESH_EYES_2026-12-22.md names 12 breaks for Bea/Bo/owner: stale Last-Edited date; read-only Q&A Need; PLANS order/NO PENDING WORK; coding vs Q&A definition; one-line verdict vs per-half naming; closing exceptions/last-line SHA; landing authority vs AGENTS:171/LANDING; direct staging plan delete; browserslist >0.5%; engine/features paths; docs-only CI full-suite claim; 2-3 generation cap; 2 unproven: 2026-12-01 policy date and quota cache purge
 - Do not repeat: Nothing.
+### 2026-12-22 03:33 CST — casey
+
+- Did: Added one soft owner row decision-reasons-on-decision-rows in src/domain/humanAttentionRegister.ts under repo-gates-housekeeping after decision-personal-branch: docs/agent/team/DECISIONS.md says each line keeps its reason and eight rows at current lines 90, 96, 98, 102, 104, 110, 115 and 117 state none; asks whether reasons should be written or the page rule changed; nothing blocks a release; evidence contains 'Each line keeps its reason'; regenerated KNOWLEDGE_BASE.md; no other row changed; rebuilt wire index.
+- Ref: owner:queue prints the row under Repo, gates and housekeeping; verify:human-register PASS 62 open rows (10 hard, 52 soft); npm test 839 files and 9141 tests, tsc clean, verify:gates green. DECISIONS.md rules left for owner; QR question already covered by decision-qr-module-scope.
+- Do not repeat: Owner answer on reasons for the eight rows or changing the page rule.
 
 ### 2026-12-22 03:17 CST — casey
 
