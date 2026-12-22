@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 02:27 CST — casey
+
+- Did: Fixed check:doc-claims on fresh main 8aa1dc428: first run showed 13 path findings while the packages/engine submodule was stale; syncing to pinned 3f6290a cleared 11, leaving 2 real findings. Fixed the checker absence cue to recognise "there is no" and added a docClaims test; corrected the V4 engine-shape survey 2.4 to name the moved Google Calendar transport in packages/engine/src/features/google-calendar/googleCalendarTransport.ts, the app binding src/app/pedigreeCalendarClient.ts and src/hooks/useSpeciesReset.ts; check:doc-claims passes with 1135 sources read. Wrote docs/agent/findings/DOC-CLAIMS-2026-12-22.md and its three index rows.
+- Ref: check:doc-claims exit 0; focused docClaims.test.ts 17/17 pass; npm test, tsc, verify:gates and docs checks exit 0; no suppression list or allowlist added.
+- Do not repeat: Do not trust a stale packages/engine submodule checkout when judging path claims; sync it to the commit pinned by main first. The generated MODULES.md and EXTRACTION_INVENTORY.md keep their normalised src/engine and src/features catalog paths.
+
 ### 2026-12-22 01:15 CST — casey
 
 - Did: Fresh-eyes, read-only read of docs/agent/team/DECISIONS.md done from the casey chat, on fresh origin/main 3727943ec: 51 claims (34 HOLD, 14 BREAK, 3 unproven); wrote docs/agent/findings/DECISIONS_FRESH_EYES_2026-12-22.md plus its three index rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; no page, source, test, gate, prompt or plan row changed. The entry was first landed under chats by mistake and moved here.
