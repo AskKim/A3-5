@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 05:36 CST — chats (chat: freebuff/87f09d69483517e328443b82)
+
+- Did: FIRST-RUN-WALK-1 landing note: fix 10257b55c landed on main in merge 4137ccfd2 (queue-1797938010000-10257b55c); the findings page, screenshots, README rows and wire entry land next in a docs landing.
+- Ref: Docs landing queued through the Merge Train.
+- Do not repeat: Nothing blocks; owner calls stay on the findings page.
+- Chat: freebuff/87f09d69483517e328443b82
+
+### 2026-12-22 05:19 CST — chats (chat: freebuff/87f09d69483517e328443b82)
+
+- Did: FIRST-RUN-WALK-1 keeper walk of first run on fresh origin/main 437348fce (local keeper build base /, entry assets/index-o4dFj3n3.js) at 390x844 touch and 1280x900: wizard name, Rabbit, sample herd landed on Home, close-tab-reopen remembered the keeper at both sizes, 390 install prompt read as Menu → Install app with the honest tap note that the browser can still clear storage. Fixed FIRST-RUN-FOCUS-RING (welcome title focused on first paint drew the global sage outline box) in 10257b55c, red-first test in gettingStarted.render.test.tsx; after rebuild entry assets/index-gqp9TaMQ.js verified at 390 and 1280. Findings page docs/agent/findings/FIRST-RUN-WALK-1-2026-12-22.md with 18 screenshots, README rows and LIVE_DOCS entry; no wording, prompt, rule page, ceiling, budget or deploy file changed.
+- Ref: Fix 10257b55c landed through the Merge Train; findings page, screenshots, README rows and this wire entry follow in a docs landing.
+- Do not repeat: Owner calls on the page: desktop Device Setup Check card shows internal owner-row wording in first run (expand or collapse?), clipped Name placeholder at 390, install prompt honest wording confirmed; nothing blocks.
+- Chat: freebuff/87f09d69483517e328443b82
+
 ### 2026-12-22 04:52 CST — chats (chat: freebuff/7359cb8b2eef49a268e19712)
 
 - Did: ZOOM-SETTINGS-1 zoom reflow check of Settings at 390 px and 1280 px at 200% and 400% on local keeper build of fresh origin/main 8eb991b61 with Rabbit sample workspace: 9 clipped controls at 390/200 (five contact hints, Google OAuth hint, Pinned Startup, Image Optimization Profile and Pairing order selects) and 21 at 390/400 (nine identity/contact fields, six selects, Google OAuth hint, four theme preset buttons, Storage Close device capability notice off-right 99>98), 0 at 1280/200 and 1280/400, 0 overlaps, no sideways page scroll. Fixed with zoom-only CSS: ce8aa3b28 (merged f6cef338f), 16790fe7b (merged 02606927b), b4ab5ef27 (merged 9d1f28702); after walk on rebuilt keeper entry assets/index-Cf-djZlu.js 0 clipped, 0 overlaps at all four settings. Findings page docs/agent/findings/ZOOM-SETTINGS-1-2026-12-22.md with 30 before screenshots and 9 after screenshots, indexed in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; no wording, prompt, rule page, ceiling, budget or deploy file changed.
