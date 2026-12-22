@@ -160,7 +160,7 @@ function fixture(
 ): string {
   const dir = mkdtempSync(join(tmpdir(), 'sweep-parity-'));
   mkdirSync(join(dir, '.github/workflows'), { recursive: true });
-  mkdirSync(join(dir, 'docs/agent/rules'), { recursive: true });
+  mkdirSync(join(dir, 'docs/user-terms'), { recursive: true });
   writeFileSync(join(dir, 'package.json'), JSON.stringify(pkg, null, 2));
   if (gates !== null) {
     mkdirSync(join(dir, 'scripts'), { recursive: true });
@@ -170,7 +170,7 @@ function fixture(
   if (release !== null) writeFileSync(join(dir, '.github/workflows/release.yml'), release);
   if (android !== null) writeFileSync(join(dir, '.github/workflows/build-android-apk.yml'), android);
   writeFileSync(
-    join(dir, 'docs/agent/rules/FULL_SWEEP_RUNBOOK.md'),
+    join(dir, 'docs/user-terms/FULL_SWEEP_RUNBOOK.md'),
     `# Rules\n\n## Full sweep\n\n### Phase 1 — The repo's own gates\n\n${table}\n\n### Phase 2 — Environment\n\nReport.\n`
   );
   return dir;

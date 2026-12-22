@@ -6,7 +6,7 @@ How work is picked up in this repository, and what any agent working here is hel
 
 `docs/agent/state/REMAINING_WORK.md` is the queue. Open work is `[TODO]` rows in YAML plans under `AskKim/staging` `plans/`; this page lists each plan's next action, files and what done means. Plan and claim counts are not kept here.
 
-Open work is `[TODO]` rows in YAML plans under `AskKim/staging` `plans/`; a row is taken by writing a claim file in that repo's `claims/`. The retired `npm run plans:index -- --write` and `npm run verify:remaining-work` have no replacement. Queue: `docs/agent/state/REMAINING_WORK.md`. Claim and land: `docs/agent/rules/LANDING.md`. Plan file wins on disagreement.
+Open work is `[TODO]` rows in YAML plans under `AskKim/staging` `plans/`; a row is taken by writing a claim file in that repo's `claims/`. The retired `npm run plans:index -- --write` and `npm run verify:remaining-work` have no replacement. Queue: `docs/agent/state/REMAINING_WORK.md`. Claim and land: `docs/user-terms/LANDING.md`. Plan file wins on disagreement.
 
 ## 2. How to pick up an order
 
@@ -19,7 +19,7 @@ Open work is `[TODO]` rows in YAML plans under `AskKim/staging` `plans/`; a row 
 
 | Command | What it does |
 | --- | --- |
-| `npm run rules:load` | Loads the three binding rule files and prints the reply shape. Run it before reading code. |
+| `npm run rules:load` | Loads the four binding rule files and prints the reply shape. Run it before reading code. |
 | Claim an order (no command) | Write a claim file in `AskKim/staging` `claims/`. Retired `npm run plans:claim ...` is gone. |
 | `npm run verify` | Runs both gate halves. Add `npm run build` when the change touches UI, routes or the bundle. |
 | `npm run land` | Puts the commit on a `queue-*` branch. The Merge Train merges it to `main` and runs the gates again. |

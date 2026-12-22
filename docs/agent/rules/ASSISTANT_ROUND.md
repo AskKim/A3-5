@@ -58,6 +58,6 @@ The owner-facing block is `ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`
 ### Any other brief
 
 - A brief with neither trigger, including every brief from Kim herself, usually keeps the full block exactly as now.
-- The usual case has one exception: a round that codes nothing and saves nothing is a Q&A round. The chat answers directly and drops the whole status block (`ALIGNED`, the `NOW:` clock line, `PLANS:`, `EXISTING INCOMPLETE:` and `STATUS:`), as `AGENTS.md` §7 and `docs/agent/rules/WORK_ORDER_PROTOCOL.md` say.
+- The usual case has one exception: a round that codes nothing and saves nothing is a Q&A round. The chat answers directly and drops the whole status block (`ALIGNED`, the `NOW:` clock line, `PLANS:`, `EXISTING INCOMPLETE:` and `STATUS:`), as `AGENTS.md` §7 and `docs/user-terms/WORK_ORDER_PROTOCOL.md` say.
 - A Q&A round does not skip reading the rules it needs. If the round turns out to need a save, stop and say so; do not drop the block on a round that saves.
 - Agents never drop the block on their own initiative.

@@ -37,9 +37,9 @@ This page lists the four groups. The lines to read each slot are the tables in `
 
 - `docs/agent/rules/AGENT_READING_MAP.md`
 - `docs/agent/rules/ASSISTANT_ROUND.md`
-- `docs/agent/rules/LANDING.md`
+- `docs/user-terms/LANDING.md`
 - `AskKim/buffy` `agent/MERGE_TRAIN.md`
-- `docs/agent/rules/WORK_ORDER_PROTOCOL.md`
+- `docs/user-terms/WORK_ORDER_PROTOCOL.md`
 - `AskKim/buffy` `agent/work-chat-guidance.md`
 - `AskKim/buffy` `agent/chat-with-buffy-guidance.md`
 
@@ -84,7 +84,7 @@ This page lists the four groups. The lines to read each slot are the tables in `
 These are rules, but each one is for a particular kind of job. They stay out of the cycle so it never becomes a pile of forced reading. Read one only when the task touches it.
 
 - `docs/agent/rules/PLAN_LIFECYCLE.md`
-- `AskKim/buffy` `agent/HOUSEKEEPING.md`
+- `docs/user-terms/HOUSEKEEPING.md`
 - `docs/agent/team/HANDS_OFF.md`
 - `AskKim/buffy` `agent/RECAP.md`
 - `AskKim/buffy` `agent/RECAP_TEMPLATE.md`

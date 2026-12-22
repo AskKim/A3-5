@@ -70,12 +70,12 @@ schema already exist; the page points at them.
 
 ##### What this page adds, and what to read instead
 
-- Gates, guardrails, launcher steps and the report contract: [`FULL_SWEEP_RUNBOOK.md`](./FULL_SWEEP_RUNBOOK.md). Run them; do not restate them.
+- Gates, guardrails, launcher steps and the report contract: [`FULL_SWEEP_RUNBOOK.md`](../../user-terms/FULL_SWEEP_RUNBOOK.md). Run them; do not restate them.
 - Read order for any coding task: [`AGENT_READING_MAP.md`](./AGENT_READING_MAP.md). The layers: [`../../../ARCHITECTURE.md`](../../../ARCHITECTURE.md) and [`../../knowledge/05-engine-features-app.md`](../../knowledge/05-engine-features-app.md).
 - What past sweeps already ruled out: [`SWEEP_RULED_OUT_AND_PHASES.md`](SWEEP_RULED_OUT_AND_PHASES.md). Read it before reporting, so a round does not re-solve a settled one.
 - Settled choices: [`../../decisions/decisions.json`](../../decisions/decisions.json). A finding that contradicts a live row is a finding against the row, and the row wins until the owner changes it.
 - What each screen reads and writes: [`SITE_FIELD_GUIDE.md`](../state/SITE_FIELD_GUIDE.md), a dated snapshot — re-check it.
-- Plan file, claim and row schema: [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md), [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md).
+- Plan file, claim and row schema: [`WORK_ORDER_PROTOCOL.md`](../../user-terms/WORK_ORDER_PROTOCOL.md), [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md).
 
 This page adds the layer order, the finding bar, the record shape, the proof and the round close.
 
@@ -109,13 +109,13 @@ line; and no decision row or ruled-out entry already settles it.
 
 - A style or naming preference with no behaviour behind it.
 - A feature the roadmap or a decision row defers on purpose ([`../../../ROADMAP.md`](../../../ROADMAP.md)).
-- A console error already named as tunnel or CSP noise in [`../platforms/freebuff.md`](../platforms/freebuff.md) §4.1.
+- A console error already named as tunnel or CSP noise in [`../platforms/freebuff.md`](../platforms/freebuff.md) §3.1.
 - Anything listed in [`SWEEP_RULED_OUT_AND_PHASES.md`](SWEEP_RULED_OUT_AND_PHASES.md) or closed in [`COVERAGE.md`](COVERAGE.md): link the entry, do not re-litigate it.
 
 ##### 3. How to record a finding
 
 One block per finding, in the plan file that fixes it — one row per finding, schema in
-[`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md). Four lines, in this order:
+[`WORK_ORDER_PROTOCOL.md`](../../user-terms/WORK_ORDER_PROTOCOL.md). Four lines, in this order:
 
 ```
 Symptom:  what a person sees, or what a gate reports.
@@ -142,7 +142,7 @@ A green gate alone is not the proof, and a screenshot with no console check is h
 
 ##### 5. How to close a round
 
-1. Land the round's fixes in one landing (`AGENTS.md` §8, [`LANDING.md`](LANDING.md)). Unlanded findings are invisible to the next chat.
+1. Land the round's fixes in one landing (`AGENTS.md` §8, [`LANDING.md`](../../user-terms/LANDING.md)). Unlanded findings are invisible to the next chat.
 2. Delete every plan file the round finished and release its claim ([`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md)).
 3. Write the next round's start as at most five lines: `layer — symptom — file — next check`. Anything not taken moves to [`../../plans/suggestions-backlog.md`](../../plans/suggestions-backlog.md) or is dropped.
 4. Close with: the layer covered, findings in and out (counts only), what was fixed and proved, and those five lines.

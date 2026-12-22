@@ -419,7 +419,7 @@ here, never a substitute for the runtime CI ships.
 above is closed by a commit on `main`.
 
 The plan store is another chat's ledger and it moves under every landing, so this page no longer keeps
-a copy of it. [`REMAINING_WORK.md`](../state/REMAINING_WORK.md) is a hand-written pointer map, not the
+a copy of it. [`REMAINING_WORK.md`](../agent/state/REMAINING_WORK.md) is a hand-written pointer map, not the
 live queue: the plan files in `AskKim/staging` `plans/` own the row text, holders, `next_action` and
 acceptance checks, and open rows are their `[TODO]` rows. Plans live in `AskKim/staging` `plans/` and are
 read-only from A3-5, a chat claims one in its own file in `AskKim/staging` `claims/`, and a finished plan is deleted in the run that

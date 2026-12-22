@@ -12,6 +12,7 @@ These are the owner's words for how work runs here. Read this page before your f
 | **Work order** | A written task with steps to complete, kept in the staging plans. | [WORK_ORDER_PROTOCOL.md](./WORK_ORDER_PROTOCOL.md) |
 | **Full sweep** | A full check of the repo and a report, with no source changes. | [FULL_SWEEP_RUNBOOK.md](./FULL_SWEEP_RUNBOOK.md) |
 | **Merge Train** | The service that lands a finished branch on `main`. | [LANDING.md](./LANDING.md) |
+| **Housekeeping** | What an assistant keeps clean during the work and after it. | [HOUSEKEEPING.md](./HOUSEKEEPING.md) |
 
 ## PART 2 — FOR AI / DEVELOPERS
 

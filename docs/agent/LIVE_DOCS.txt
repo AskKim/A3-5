@@ -83,10 +83,10 @@ docs/agent/rules/DOC_INDEX_ROWS.md — poll: docs/agent/rules/READING_CYCLE.md n
 docs/agent/rules/ENGINE_DIGEST.md — check: verify:agent-config compares its generated primer; AGENTS.md §1 names it
 docs/agent/rules/ENGINE_REPO_SETUP.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/FRIEND_TEST_KIT.md — poll: docs/agent/rules/READING_CYCLE.md names it
-docs/agent/rules/FULL_SWEEP_RUNBOOK.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/user-terms/FULL_SWEEP_RUNBOOK.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/HIDE_MODULE.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/IOS_STORAGE_ROUTING.md — poll: docs/agent/rules/READING_CYCLE.md names it
-docs/agent/rules/LANDING.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/user-terms/LANDING.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/MEASURING.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/MODULES_AND_OVERLAPS.md — poll: docs/agent/rules/READING_CYCLE.md names it
@@ -108,10 +108,11 @@ docs/agent/rules/SHAPES_AND_WORDS.md — poll: docs/agent/rules/READING_CYCLE.md
 docs/agent/rules/SILENT_CATCH_REASONS.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/START_HERE.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md — poll: docs/agent/rules/READING_CYCLE.md names it
-docs/agent/rules/USER_TERMS.md — rule: AGENTS.md first work-order pointer and verify:agent-config (required rows and links)
+docs/user-terms/USER_TERMS.md — rule: AGENTS.md first work-order pointer and rules:load (owner terms)
+docs/user-terms/HOUSEKEEPING.md — rule: rules:load (housekeeping) and docs/user-terms/USER_TERMS.md row
 docs/agent/rules/WEEKLY_DOC_SWEEP.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/WORKER_UPDATE.md — poll: docs/agent/rules/READING_CYCLE.md names it
-docs/agent/rules/WORK_ORDER_PROTOCOL.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/user-terms/WORK_ORDER_PROTOCOL.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/state/ARCHIVE.md — live reader: archive signpost named by the no-reader-docs plan Tier 2; tells readers where moved pages went
 docs/agent/state/MEMORY_MAP.md — rule: docs/agent/rules/MEASURING.md names it
 docs/agent/state/MODULE_KEEP_OFF.md — check: verify:keep-off-modules and src/app/moduleHiderIds.ts read it
