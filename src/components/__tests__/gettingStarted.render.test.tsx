@@ -595,3 +595,13 @@ describe('GettingStartedScreen', () => {
     ).toBeTruthy();
   });
 });
+
+describe('GettingStartedScreen zoom reflow at 390 px', () => {
+  it('ZOOM-NEW-1: keeps the farm name hint readable at 390 px and 200%', () => {
+    renderScreen();
+    const input = screen.getByPlaceholderText(/Copper Creek Rabbitry/);
+    expect(input.className).toContain('gs-name-input');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/@media \(max-width: 15rem\)\s*\{[\s\S]*?\.gs-name-input::placeholder\s*\{[^}]*font-size:\s*4\.5px/);
+  });
+});
