@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 18:46 CST — chats (chat: V4-B4)
+
+- Did: M2 row B4: closed barrel gaps: engine storage barrel exports trackedTransaction, codecs barrel exports csvCells, new src/engine/render/index.ts barrel exports htmlDocument and src/engine/index.ts exports render; features and ics-calendar barrels already exported reminders, viewport and icsReader. Regenerated MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md and AGENT_READING_MAP.md. Did not add src/engine/render to EXTRACTABLE_CORE_FILES or PURE_ZERO_DOM_CORE_FILES because the architecture scan flags the existing workspace-* meta tag names in htmlDocument.ts, shared with Pedigree selectors and tests; that needs a separate protocol split. lint, verify:layers, verify:engine, verify:extraction, build, verify:chunks (budgets held) and verify:gates pass.
+- Ref: Only B4; boot-locked files, deploy pair and master prompt untouched; no files moved.
+- Do not repeat: Nothing waits; B5 to B7 are later rows.
+- Chat: V4-B4
+
 ### 2026-12-21 18:37 CST — chats (chat: V4-B3)
 
 - Did: M2 row B3: swept all 41 relative ../engine/* and ../features/* imports in 32 files under src/components, src/domain, src/native and src/storage to @engine/* and @features/*; calendarImportSample now uses @features/ics-calendar and durabilityKillPoints uses the @engine/storage barrel; rg '../engine/' and '../features/' under those four folders is 0. Left archiveAndImport.worker.ts importing @engine/storage/opfsStream (not barrel) and its Opfs test mock deep because the barrel import pulled the storage bundle into the worker and pushed the largest chunk and precache past the keeper build limits (base `/`, keeper direction) and the audit build chunk ceiling, needing a deeper chunking change; two relative engine/features test imports remain in src/app/__tests__/utilsFeaturesAppResiduals.test.tsx and src/hooks/__tests__/workspaceStoreFacadeResiduals.test.tsx, outside B3 folders. lint, verify:layers, verify:engine, verify:extraction, build, verify:chunks, verify:gates and the three focused suites pass.

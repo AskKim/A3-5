@@ -18,7 +18,7 @@ Called "engine" on purpose; "core" is not used as a layer name anywhere.
 | `storage/` | The storage contract and its adapters: `storageAdapter.interface`, `browserStorageAdapters` (memory/IndexedDB/OPFS), `storageKeyFilter`, `sqliteWasmStorageAdapter`, `nativeBridgeStorageAdapter`, `resilientStorageAdapter`, `storageWatch`, `opfsStream`, `storageNamespace`, `browserProbes`, `crossTabSync`, `lifecycleCoordinator`, `lanWebRtcTransport`, `trackedTransaction`, `schemaMigrator.interface.ts` (`ISchemaMigrator` contract and `runSafeSchemaMigration` safety-snapshot/rollback runner). |
 | `bridge/` | `platformBridge.interface` (`IPlatformBridge`), `platformBridge` (capability detection, back-handler stack, correlated native storage replies), `desktopBridgeAdapter` (Electron/Tauri), `desktopSandboxClient` (Tauri sandbox commands, kept out of boot closure) and `nativeOAuth` (the custom-scheme Android OAuth return constant and result shape). |
 | `sync/` | Sync/integrity barrel re-exporting `genericSync` and `crypto`. |
-| `index.ts` | The `@engine` entry surface. |
+| `index.ts` | The `@engine` entry surface, including the `render` barrel. |
 
 ## Rules
 
@@ -44,7 +44,7 @@ All three run inside `npm run verify`.
 
 ## Adding a module
 
-1. Place it under the narrowest folder that fits (`primitives`, `codecs`, `storage`, `bridge`, `sync`).
+1. Place it under the narrowest folder that fits (`primitives`, `codecs`, `render`, `storage`, `bridge`, `sync`).
 2. Give the file a `@license` header explaining what it is and the invariant it upholds.
 3. Export it through the folder's `index.ts`, and through `src/engine/index.ts` only when it belongs
    in the top-level surface.
