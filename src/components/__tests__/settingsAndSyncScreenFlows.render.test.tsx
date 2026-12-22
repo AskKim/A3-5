@@ -16,6 +16,7 @@
  * `onUpdateSettings` patch a breeder's click produced — never a private helper or component state.
  */
 
+import fs from 'node:fs';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -198,7 +199,7 @@ function renderScreen(overrides: Partial<Props> = {}) {
   const onConsumedOpenAddSpecies = vi.fn();
   const onSaveSpecies = vi.fn();
   const snapshot = overrides.snapshot ?? snapshotWith();
-  render(
+  const { container } = render(
     <SettingsAndSyncScreen
       snapshot={snapshot}
       activeSpeciesName={snapshot.speciesProfiles[0]?.name ?? 'Rabbit'}
@@ -213,7 +214,7 @@ function renderScreen(overrides: Partial<Props> = {}) {
       {...overrides}
     />
   );
-  return { onUpdateSettings, onConsumedOpenAddSpecies, onSaveSpecies };
+  return { container, onUpdateSettings, onConsumedOpenAddSpecies, onSaveSpecies };
 }
 
 function openSection(name: string) {
@@ -1232,5 +1233,17 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     fireEvent.click(screen.getByRole('button', { name: 'About' }));
 
     expect(screen.getByRole('dialog', { name: 'The Free Pedigree Project' })).toBeTruthy();
+  });
+});
+
+
+describe('SettingsAndSyncScreen zoom reflow at 390 px', () => {
+  it('ZOOM-SETTINGS-1: keeps Settings hints and selects readable at 390 px and 200%', () => {
+    const { container } = renderScreen();
+    expect(container.firstElementChild?.className).toContain('settings-screen');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/@media \(max-width: 15rem\)\s*\{[\s\S]*?\.settings-screen section\s*\{[^}]*padding:/);
+    expect(css).toMatch(/\.settings-screen select\s*\{[^}]*font-size:\s*5px/);
+    expect(css).toMatch(/\.settings-screen input::placeholder\s*\{[^}]*font-size:\s*4\.5px/);
   });
 });
