@@ -53,6 +53,7 @@ import {
 import {
   CALENDAR_IMPORT_DUPLICATE_REASON,
   defaultCalendarImportChoice,
+  findExistingBreeding,
   resolveCalendarImportPlan,
   type CalendarImportRowAnswer,
   type CalendarImportRowChoice,
@@ -118,6 +119,8 @@ interface CalendarImportModalProps {
    * skipped by the write, so an import never doubles one the keeper already has.
    */
   tasks?: WorkspaceTask[];
+  /** Saved breedings, so a repeat import shows a likely match and starts that row on Skip. */
+  breedings?: BreedingRecord[];
   /** The calendar day used for the default window and the outdated-task count; tests pin it. */
   todayIso?: string;
   /** Deletes one outdated task from the import review's clear button. */
@@ -158,6 +161,7 @@ export function CalendarImportModal({
   initialEvents,
   onCreateBreedings,
   tasks = [],
+  breedings = [],
   todayIso,
   onDeleteTask,
   onDeleteTasks,
@@ -370,30 +374,34 @@ export function CalendarImportModal({
   };
 
   // The keeper's three answers become pairings and a named skip list. A row with no species, no date,
-  // or an answer whose animals do not resolve is reported rather than silently left out.
-  const plan = useMemo(
-    () =>
-      resolveCalendarImportPlan({
-        rows,
-        answers: Object.fromEntries(
-          Object.entries(choices).map(([eventId, choice]): [string, CalendarImportRowAnswer] => {
-            const pick = picks[eventId];
-            return [
-              eventId,
-              {
-                choice,
-                ...(pick?.sireId ? { sireId: pick.sireId } : {}),
-                ...(pick?.damId ? { damId: pick.damId } : {}),
-              },
-            ];
-          })
-        ),
-        animals,
-        speciesProfiles,
-        dateWindow,
-      }),
-    [rows, choices, picks, animals, speciesProfiles, dateWindow]
-  );
+  // or an answer whose animals do not resolve is reported rather than silently left out. A row
+  // whose pairing and bred date match a saved breeding starts on Skip unless the keeper chooses to
+  // import it again (K3, repeat import keeps the keeper in the decision).
+  const { plan, savedMatchByEvent } = useMemo(() => {
+    const answers: Record<string, CalendarImportRowAnswer> = {};
+    for (const [eventId, choice] of Object.entries(choices)) {
+      const pick = picks[eventId];
+      answers[eventId] = {
+        choice,
+        ...(pick?.sireId ? { sireId: pick.sireId } : {}),
+        ...(pick?.damId ? { damId: pick.damId } : {}),
+      };
+    }
+    const build = (a: Record<string, CalendarImportRowAnswer>) =>
+      resolveCalendarImportPlan({ rows, answers: a, animals, speciesProfiles, dateWindow });
+    const first = build(answers);
+    const savedMatchByEvent = new Map<string, string>();
+    for (const pairing of first.pairings) {
+      const found = breedings.length ? findExistingBreeding(breedings, pairing) : undefined;
+      if (found) savedMatchByEvent.set(pairing.eventId, found.bredDateIso);
+    }
+    if (savedMatchByEvent.size === 0) return { plan: first, savedMatchByEvent };
+    const skipSaved: Record<string, CalendarImportRowAnswer> = { ...answers };
+    for (const eventId of savedMatchByEvent.keys()) {
+      if (!choices[eventId]) skipSaved[eventId] = { ...skipSaved[eventId], choice: 'skip' };
+    }
+    return { plan: build(skipSaved), savedMatchByEvent };
+  }, [rows, choices, picks, animals, speciesProfiles, dateWindow, breedings]);
 
   // What a write would create: each pairing, with a herd animal where the keeper chose one and the
   // title's own name where the animal has to be created first.
@@ -681,52 +689,37 @@ export function CalendarImportModal({
             </p>
           </div>
           <div role="group" aria-label="Date window presets" className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              aria-pressed={
-                dateWindow.fromIso === recentWindow.fromIso &&
-                dateWindow.toIso === recentWindow.toIso
-              }
-              onClick={() => setDateWindow(recentWindow)}
-              className="min-h-[36px] px-3 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)]"
-            >
-              Recent: 4 months back, 3 months ahead
-            </button>
-            <button
-              type="button"
-              aria-pressed={
-                dateWindow.fromIso === widerWindow.fromIso &&
-                dateWindow.toIso === widerWindow.toIso
-              }
-              onClick={() => setDateWindow(widerWindow)}
-              className="min-h-[36px] px-3 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)]"
-            >
-              Wider: 12 months back, 3 months ahead
-            </button>
+            {[
+              { preset: recentWindow, label: 'Recent: 4 months back, 3 months ahead' },
+              { preset: widerWindow, label: 'Wider: 12 months back, 3 months ahead' },
+            ].map(({ preset, label }) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={
+                  dateWindow.fromIso === preset.fromIso && dateWindow.toIso === preset.toIso
+                }
+                onClick={() => setDateWindow(preset)}
+                className="min-h-[36px] px-3 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)]"
+              >
+                {label}
+              </button>
+            ))}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label className="text-[11px] font-semibold text-[var(--workspace-muted)]">
-              From date
-              <input
-                type="date"
-                value={dateWindow.fromIso}
-                onChange={(event) =>
-                  setDateWindow((current) => ({ ...current, fromIso: event.target.value }))
-                }
-                className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs text-[var(--workspace-ink)]"
-              />
-            </label>
-            <label className="text-[11px] font-semibold text-[var(--workspace-muted)]">
-              To date
-              <input
-                type="date"
-                value={dateWindow.toIso}
-                onChange={(event) =>
-                  setDateWindow((current) => ({ ...current, toIso: event.target.value }))
-                }
-                className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs text-[var(--workspace-ink)]"
-              />
-            </label>
+            {(['fromIso', 'toIso'] as const).map((key) => (
+              <label key={key} className="text-[11px] font-semibold text-[var(--workspace-muted)]">
+                {key === 'fromIso' ? 'From date' : 'To date'}
+                <input
+                  type="date"
+                  value={dateWindow[key]}
+                  onChange={(event) =>
+                    setDateWindow((current) => ({ ...current, [key]: event.target.value }))
+                  }
+                  className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs text-[var(--workspace-ink)]"
+                />
+              </label>
+            ))}
           </div>
           {sourceEvents.length > 0 && (
             <p className="text-[11px] font-semibold text-[var(--workspace-ink)]">{leftOutMessage}</p>
@@ -907,7 +900,8 @@ export function CalendarImportModal({
                   (animal) => animal.species === row.speciesName && !animal.archived
                 );
                 const matched = rowMatched(row);
-                const choice = rowChoice(row);
+                const savedDate = savedMatchByEvent.get(row.eventId);
+                const choice = savedDate && !choices[row.eventId] ? 'skip' : rowChoice(row);
                 const taskPlan = taskPlans.get(row.eventId);
                 return (
                   <li
@@ -934,6 +928,12 @@ export function CalendarImportModal({
                       <p className="text-[11px] text-[var(--workspace-muted)]">
                         Due date entry — the bred date is worked back from the species&rsquo;
                         gestation.
+                      </p>
+                    )}
+                    {savedDate && (
+                      <p className="text-[11px] text-[var(--workspace-terracotta)]">
+                        Already saved as a breeding for {savedDate}. Starts on Skip; choose Use an
+                        animal in the herd or Create the animals the title names to import it again.
                       </p>
                     )}
                     <div
@@ -1009,36 +1009,26 @@ export function CalendarImportModal({
                         </p>
                       ) : row.speciesName ? (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <label className="text-[11px] text-[var(--workspace-muted)]">
-                              Sire
-                              <select
-                                value={rowSire(row)}
-                                onChange={(event) => setPick(row, 'sireId', event.target.value)}
-                                className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                            {(['sireId', 'damId'] as const).map((side) => (
+                              <label
+                                key={side}
+                                className="text-[11px] text-[var(--workspace-muted)]"
                               >
-                                <option value="">Choose an animal…</option>
-                                {speciesAnimals.map((animal) => (
-                                  <option key={animal.id} value={animal.id}>
-                                    {animalLabel(animal)}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
-                            <label className="text-[11px] text-[var(--workspace-muted)]">
-                              Dam
-                              <select
-                                value={rowDam(row)}
-                                onChange={(event) => setPick(row, 'damId', event.target.value)}
-                                className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
-                              >
-                                <option value="">Choose an animal…</option>
-                                {speciesAnimals.map((animal) => (
-                                  <option key={animal.id} value={animal.id}>
-                                    {animalLabel(animal)}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
+                                {side === 'sireId' ? 'Sire' : 'Dam'}
+                                <select
+                                  value={side === 'sireId' ? rowSire(row) : rowDam(row)}
+                                  onChange={(event) => setPick(row, side, event.target.value)}
+                                  className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                                >
+                                  <option value="">Choose an animal…</option>
+                                  {speciesAnimals.map((animal) => (
+                                    <option key={animal.id} value={animal.id}>
+                                      {animalLabel(animal)}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            ))}
                           </div>
                         ) : null)}
                   </li>

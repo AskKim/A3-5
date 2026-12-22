@@ -28,6 +28,7 @@ import {
   buildInitialConflictSelections,
   ConflictSelectionMap,
   FieldResolutionChoice,
+  LikelyMatchChoice,
   makeConflictSelectionKey,
 } from '../../domain/importers/conflictResolver';
 import {
@@ -100,6 +101,12 @@ const READER_OWNED_REFUSALS: readonly RegExp[] = [
 ];
 
 /** Where the failure happened, so the sentence can say what to do next. */
+/** Ids of likely-match rows the keeper left on Skip (the starting choice). */
+const likelyMatchSkippedIds = (
+  matches: { animalId: string }[] | undefined,
+  choices: Record<string, LikelyMatchChoice>
+) => new Set((matches ?? []).filter((m) => choices[m.animalId] !== 'import').map((m) => m.animalId));
+
 export type ExternalImportFailureStage = 'stage' | 'parse' | 'template' | 'commit';
 
 /**
@@ -250,6 +257,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     Record<string, CustomSpeciesImportOverride>
   >({});
   const [conflictSelections, setConflictSelections] = useState<ConflictSelectionMap>({});
+  const [likelyMatchChoices, setLikelyMatchChoices] = useState<Record<string, LikelyMatchChoice>>({});
   const [expandedConflictIds, setExpandedConflictIds] = useState<Record<string, boolean>>({});
   const [archiveOverrides, setArchiveOverrides] = useState<Record<string, boolean>>({});
   const [showImportLifecycleList, setShowImportLifecycleList] = useState<boolean>(false);
@@ -419,6 +427,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     if (!fileList || fileList.length === 0) return;
     setParseError(null);
     setEmptyFilesNotice(null);
+    setLikelyMatchChoices({});
     // A file picked for this importer is a new attempt: the restore door's refusal, if one is on
     // screen, belongs to the attempt that raised it and goes now.
     props.onImportAttempted?.();
@@ -511,6 +520,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setSelectedPlatformId('universal-pedigree');
     setCsvColumnMapping({});
     setConflictSelections({});
+    setLikelyMatchChoices({});
     setArchiveOverrides({});
     const file = nativeCsvSeed.file;
     const list = { 0: file, length: 1, item: () => file } as unknown as FileList;
@@ -530,6 +540,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       setStagedArchives([]);
       setCsvColumnMapping({});
       setConflictSelections({});
+      setLikelyMatchChoices({});
       setArchiveOverrides({});
       setParseError(null);
     }
@@ -599,7 +610,17 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     csvDateWindow,
   ]);
 
-  const preview = stagedArchives.length > 0 ? archivePreview : externalOcrPreview?.preview ?? null;
+  const rawPreview = stagedArchives.length > 0 ? archivePreview : externalOcrPreview?.preview ?? null;
+  // A likely-match row starts on Skip, so it leaves the commit list until the keeper chooses Import.
+  const preview = useMemo(() => {
+    const skipped = likelyMatchSkippedIds(rawPreview?.likelyMatches, likelyMatchChoices);
+    if (!rawPreview || skipped.size === 0) return rawPreview;
+    return {
+      ...rawPreview,
+      animals: rawPreview.animals.filter((a) => !skipped.has(a.id)),
+      stagedPhotos: rawPreview.stagedPhotos.filter((p) => !skipped.has(p.animalId)),
+    };
+  }, [rawPreview, likelyMatchChoices]);
   const effectiveParseError = parseError || previewParseError;
 
   // An open review, photo optimisation or merge can be cut off by a tab close. The mark is cleared
@@ -711,6 +732,10 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       }
       return next;
     });
+  };
+
+  const setLikelyMatchChoice = (animalId: string, choice: LikelyMatchChoice) => {
+    setLikelyMatchChoices((prev) => ({ ...prev, [animalId]: choice }));
   };
 
   const setAllChoicesBulk = (target: 'existing' | 'incoming') => {
@@ -847,6 +872,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       setStagedArchives([]);
       setCsvColumnMapping({});
       setConflictSelections({});
+      setLikelyMatchChoices({});
       setArchiveOverrides({});
       setShowImportLifecycleList(false);
       setShowDiagnostics(false);
@@ -901,6 +927,8 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setCustomSpeciesOverrides,
     conflictSelections,
     setConflictSelections,
+    likelyMatchChoices,
+    setLikelyMatchChoice,
     expandedConflictIds,
     setExpandedConflictIds,
     archiveOverrides,

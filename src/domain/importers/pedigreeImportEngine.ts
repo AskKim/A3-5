@@ -27,6 +27,7 @@ import {
   ClearedCarrierRecord,
   isAnimalArchived,
   isSampleRecordAnimal,
+  isSampleTestingId,
   isSameSpecies,
   nowIsoUtc,
   PREDEFINED_SPECIES_PRESETS,
@@ -38,6 +39,7 @@ import {
 } from '@engine/codecs/archiveAndCsvUtils';
 import {
   AnimalImportConflict,
+  AnimalImportLikelyMatch,
   buildAnimalContradictions,
   findPreexistingAnimalMatch,
   PreexistingAnimalMatch,
@@ -52,6 +54,37 @@ import type {
   PlatformImportPreview,
   UnresolvedParentLink,
 } from './importerTypes';
+
+/**
+ * Finds a herd animal with the same name in the same species and writes the keeper line that says
+ * why it looks like a match: same name, plus agreeing tattoo or birth date. It never merges a row.
+ */
+function findLikelyNameMatch(
+  existingAnimals: Animal[],
+  params: { species: string; name?: string; tattoo?: string; birthDateIso?: string }
+): string | null {
+  const norm = (val: string | undefined | null) => (val || '').trim().toLowerCase();
+  const nameNorm = norm(params.name);
+  if (!nameNorm) return null;
+  const tattooNorm = norm(params.tattoo);
+  const dobNorm = norm(params.birthDateIso);
+  const sameName = existingAnimals.filter(
+    (a) =>
+      isSameSpecies(a.species, params.species) &&
+      !isSampleTestingId(a.id) &&
+      norm(a.name) === nameNorm
+  );
+  if (sameName.length === 0) return null;
+  const best =
+    sameName.find(
+      (a) =>
+        (tattooNorm && norm(a.tattoo) === tattooNorm) ||
+        (dobNorm && norm(a.birthDateIso) === dobNorm)
+    ) ?? sameName[0];
+  const sameTattoo = !!(tattooNorm && norm(best.tattoo) === tattooNorm);
+  const sameBirthDate = !!(dobNorm && norm(best.birthDateIso) === dobNorm);
+  return `${params.name} matches ${best.name}. Same name${sameTattoo ? ' · tattoo agrees' : ''}${sameBirthDate ? ' · birth date agrees' : ''}${sameName.length > 1 ? ` · ${sameName.length} share this name` : ''}.`;
+}
 
 export function deterministicEntityId(prefix: string, species: string, seed: string): string {
   const sSlug = slugifySegment(species, 'item');
@@ -414,6 +447,7 @@ export function createPedigreeImportState(
 
     const animalsById = new Map<string, Animal>();
     const matchedExistingByAnimalId = new Map<string, PreexistingAnimalMatch>();
+    const likelyMatches = new Map<string, AnimalImportLikelyMatch>();
     const animalLookup = new Map<string, string>();
     const resolvedRealAnimalIds = new Set<string>();
     const csvTables: CsvTableMappingSummary[] = [];
@@ -589,30 +623,19 @@ export function createPedigreeImportState(
                 importDuplicateRowWarning(meta.tattoo || meta.registrationNumber || meta.name)
               );
             }
-            if (!existing.tattoo && meta.tattoo) existing.tattoo = meta.tattoo;
-            if (!existing.notes && meta.notes) existing.notes = meta.notes;
-            if (!existing.variety && meta.variety) existing.variety = meta.variety;
+            const copyIfBlank = [
+              'tattoo', 'notes', 'variety', 'birthDateIso', 'weightGrams',
+              'registrationNumber', 'grandChampionNumber', 'rufusLevel', 'ownershipType',
+              'cullDateIso', 'cullReason', 'soldDateIso', 'salePriceCents', 'buyerName',
+              'deceasedDateIso', 'deathCause', 'legsCount', 'cageLocation', 'breederName', 'ownerName',
+            ] as const;
+            for (const key of copyIfBlank) {
+              if (!existing[key] && meta[key]) (existing as unknown as Record<string, unknown>)[key] = meta[key];
+            }
             if (!existing.breed && (meta.breed || defaultBreed)) existing.breed = meta.breed || defaultBreed;
-            if (!existing.birthDateIso && meta.birthDateIso) existing.birthDateIso = meta.birthDateIso;
-            if (!existing.weightGrams && meta.weightGrams) existing.weightGrams = meta.weightGrams;
-            if (!existing.registrationNumber && meta.registrationNumber) existing.registrationNumber = meta.registrationNumber;
-            if (!existing.grandChampionNumber && meta.grandChampionNumber) existing.grandChampionNumber = meta.grandChampionNumber;
-            if (!existing.rufusLevel && meta.rufusLevel) existing.rufusLevel = meta.rufusLevel;
-            if (!existing.ownershipType && meta.ownershipType) existing.ownershipType = meta.ownershipType;
             if (existing.archived === undefined && meta.archived !== undefined) existing.archived = meta.archived;
             if (existing.needsAttention === undefined && meta.needsAttention !== undefined) existing.needsAttention = meta.needsAttention;
             if (existing.culled === undefined && meta.culled !== undefined) existing.culled = meta.culled;
-            if (!existing.cullDateIso && meta.cullDateIso) existing.cullDateIso = meta.cullDateIso;
-            if (!existing.cullReason && meta.cullReason) existing.cullReason = meta.cullReason;
-            if (!existing.soldDateIso && meta.soldDateIso) existing.soldDateIso = meta.soldDateIso;
-            if (!existing.salePriceCents && meta.salePriceCents) existing.salePriceCents = meta.salePriceCents;
-            if (!existing.buyerName && meta.buyerName) existing.buyerName = meta.buyerName;
-            if (!existing.deceasedDateIso && meta.deceasedDateIso) existing.deceasedDateIso = meta.deceasedDateIso;
-            if (!existing.deathCause && meta.deathCause) existing.deathCause = meta.deathCause;
-            if (!existing.legsCount && meta.legsCount) existing.legsCount = meta.legsCount;
-            if (!existing.cageLocation && meta.cageLocation) existing.cageLocation = meta.cageLocation;
-            if (!existing.breederName && meta.breederName) existing.breederName = meta.breederName;
-            if (!existing.ownerName && meta.ownerName) existing.ownerName = meta.ownerName;
             if (!existing.genotypeRaw && meta.genotypeRaw) {
               existing.genotypeRaw = meta.genotypeRaw;
               existing.genotype = parseGenotypeString(meta.genotypeRaw, species);
@@ -647,17 +670,45 @@ export function createPedigreeImportState(
         birthDateIso: meta.birthDateIso,
       });
 
+      // K3: a name that matches the herd never merges a row. A name-only hit (or a deterministic
+      // ID built from a row with no tag) is offered in the review as Skip or Import as a new animal.
+      const noTag = !(meta.tattoo || '').trim() && !(meta.registrationNumber || '').trim();
+      if (
+        preexisting &&
+        (preexisting.matchedBy === 'Name' ||
+          preexisting.matchedBy === 'Name & Birth Date' ||
+          (noTag && preexisting.matchedBy === 'ID'))
+      ) {
+        preexisting = null;
+      }
+      const likelyReason = preexisting
+        ? null
+        : findLikelyNameMatch(existingSnapshot.animals, {
+            species,
+            name: meta.name,
+            tattoo: meta.tattoo,
+            birthDateIso: meta.birthDateIso,
+          });
+
       // The id is built from the tag, so a second animal on a tag this import already holds would
       // take the first animal's id and replace it — the defect a keeper saw as a lost animal. That
-      // row becomes its own record, keyed by the row seed, so both animals survive the import.
-      if (animalsById.has(preexisting ? preexisting.animal.id : detId)) {
-        detId = deterministicEntityId('univ', species, `${seedBase}::${seedHint}`);
+      // row becomes its own record, keyed by the row seed, so both animals survive the import. A
+      // likely match also never reuses an id already in the herd.
+      let n = 0;
+      while (
+        animalsById.has(preexisting ? preexisting.animal.id : detId) ||
+        (likelyReason && existingSnapshot.animals.some((a) => a.id === detId))
+      ) {
         preexisting = null;
+        detId = deterministicEntityId('univ', species, `${seedBase}::${seedHint}${n++ ? `::${n}` : ''}`);
       }
 
       const finalId = preexisting ? preexisting.animal.id : detId;
       if (preexisting && !matchedExistingByAnimalId.has(finalId)) {
         matchedExistingByAnimalId.set(finalId, preexisting);
+      }
+      if (likelyReason && !likelyMatches.has(finalId)) {
+        likelyMatches.set(finalId, { animalId: finalId, reason: likelyReason });
       }
 
       const resolvedStatus = meta.status ?? 'Active';
@@ -751,6 +802,7 @@ export function createPedigreeImportState(
     animalsById,
     existingWorkspaceById,
     matchedExistingByAnimalId,
+    likelyMatches,
     animalLookup,
     tagCollisions,
     get duplicateRowCount() { return duplicateRowCount; },
@@ -828,7 +880,7 @@ export function buildPedigreeImportPreview(
   archiveNames: string[]
 ): PlatformImportPreview {
       const {
-    binaryUnsupportedNames, warnings, animalsById, matchedExistingByAnimalId, tagCollisions,
+    binaryUnsupportedNames, warnings, animalsById, matchedExistingByAnimalId, likelyMatches, tagCollisions,
     workingSpeciesProfiles, diagnostics, parentLinksResolved,
     speciesDetectedSet, newSpeciesProfiles, placeholderAncestorsCreated,
     csvTables, unresolvedParentLinks, showHintsByAnimalId, ocrScannerEnabled,
@@ -961,6 +1013,7 @@ export function buildPedigreeImportPreview(
       newSpeciesProfiles,
       animals: Array.from(animalsById.values()),
       matchedExistingAnimalsCount: matchedExistingByAnimalId.size,
+      likelyMatches: Array.from(likelyMatches.values()),
       conflicts,
       parentLinksResolved,
       placeholderAncestorsCreated,
@@ -1047,6 +1100,7 @@ export function mergePedigreeImportPreviews(
       conflictsByAnimal.set(conflict.animalId, conflict);
     }
   }
+  const likelyMatches = [...(base.likelyMatches ?? []), ...(extra.likelyMatches ?? [])];
 
   return {
     platformId: base.platformId,
@@ -1070,6 +1124,7 @@ export function mergePedigreeImportPreviews(
     animals: mergedAnimals(base.animals, extra.animals),
     matchedExistingAnimalsCount:
       base.matchedExistingAnimalsCount + extra.matchedExistingAnimalsCount,
+    ...(likelyMatches.length > 0 ? { likelyMatches } : {}),
     conflicts: Array.from(conflictsByAnimal.values()),
     parentLinksResolved: base.parentLinksResolved + extra.parentLinksResolved,
     placeholderAncestorsCreated:

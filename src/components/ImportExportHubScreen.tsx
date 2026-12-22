@@ -888,6 +888,7 @@ export function ImportExportHubScreen({
         settings={normalizeCalendarImportSettings(snapshot.settings.calendarImport)}
         onCreateBreedings={createCalendarBreedings}
         tasks={snapshot.tasks}
+        breedings={snapshot.breedings}
         onDeleteTask={deleteCalendarTask}
         onDeleteTasks={deleteCalendarTasks}
       />

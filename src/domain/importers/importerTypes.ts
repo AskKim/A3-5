@@ -23,7 +23,7 @@ import {
   ShowEvent,
   SpeciesProfile,
 } from '../models';
-import type { AnimalImportConflict } from './conflictResolver';
+import type { AnimalImportConflict, AnimalImportLikelyMatch } from './conflictResolver';
 import type { CsvDateWindow } from './csvDateWindow';
 import type {
   GenericPlatformImporter,
@@ -251,6 +251,8 @@ export interface PlatformImportPreview {
   newSpeciesProfiles: SpeciesProfile[];
   animals: Animal[];
   matchedExistingAnimalsCount: number;
+  /** Same-name rows the review offers as Skip or Import as a new animal. */
+  likelyMatches?: AnimalImportLikelyMatch[];
   conflicts: AnimalImportConflict[];
   parentLinksResolved: number;
   placeholderAncestorsCreated: number;

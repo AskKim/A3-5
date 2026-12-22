@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 20:36 CST — chats (chat: chat e94068b79023)
+
+- Did: OWNER-CALLS-ANSWERED-1 K3: repeat imports keep the keeper in the decision. Own-CSV/spreadsheet name matches no longer merge; the review shows each likely match with a reason line and a per-row Skip (default) or Import as a new animal choice, and only Import rows are added with their own id. Calendar rows matching a saved breeding by species, sire/dam id or name and bred date start on Skip and show a line; keeper can still choose herd/create to import again. Out-of-window and unknown-animal lists unchanged. Removed answered decision-repeat-import-duplicate-skip row, updated owner-call record, index rows and state page docs/agent/state/REPEAT-IMPORT-CHOICE-2026-12-21.md.
+- Ref: K3 done: 10 focused test files / 145 tests pass, lint, verify:human-register and verify:gates PASS; bundle budget PASS both directions on the merged tree with no ceiling raised: dev preview (base /A3-5/) 134 entries / 4955 KiB of 4961 KiB, keeper (base /) 127 entries / 4641 KiB of 4643 KiB; landing code delta measured -66 B against pre-merge base 16ee7c416 after size-compacting repeated UI/copy blocks; Bea wording read open for the new review and calendar lines.
+- Do not repeat: Bea read of the new keeper-visible words is open; no blockers for the landing.
+- Chat: chat e94068b79023
 ### 2026-12-21 20:12 CST — chats (chat: freebuff/47a8f70492fdae6a08f616d1)
 
 - Did: AR-9 restored keeper boot ceiling to the owner's pre-B6 cap (B6 raise kept as rejected history with the exact required words), removed the eager @app/pedigreeCalendarClient import from pedigreeAppWiring.ts and resolved the four calendar hooks through a lazy loader; client imports wiring for getDefaultPedigreeBridge and loadGoogleCalendarClientHooks so no new chunk or static edge was added. Keeper boot (base /) and dev preview boot (base /A3-5/) are both under their ceilings again; verify:bundle-budget both directions, verify:chunks, verify:gates, focused tests and Calendar settings browser walk pass.

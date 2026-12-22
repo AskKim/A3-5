@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CalendarImportModal, type CalendarImportApplyRow } from '../CalendarImportModal';
-import { createEmptyAnimal, type SpeciesProfile, type WorkspaceTask } from '../../domain/models';
+import { createEmptyAnimal, type BreedingRecord, type SpeciesProfile, type WorkspaceTask } from '../../domain/models';
 import { makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
 const profiles: SpeciesProfile[] = [makeSpeciesProfile('Rabbit')];
@@ -190,6 +190,63 @@ describe('CalendarImportModal', () => {
     expect(document.body.textContent).toContain('1 matched');
     expect(document.body.textContent).toContain('Copper Creek Buck');
     expect(document.body.textContent).toContain('Google Calendar');
+  });
+
+  it('K3: a repeat import shows the saved breeding match, starts on Skip, and lets the keeper import it again', async () => {
+    const saved: BreedingRecord = {
+      id: 'b-1',
+      species: 'Rabbit',
+      sireId: 'a-buck',
+      damId: 'a-doe',
+      sireName: 'Copper Creek Buck',
+      damName: 'Daisy',
+      bredDateIso: '2026-12-03',
+      expectedDueDateIso: '2027-01-03',
+      actualBirthDateIso: '',
+      projectedCoiPercent: 0,
+      liveCount: 0,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      offspringCreated: false,
+      status: 'Bred',
+      notes: '',
+      createdAt: '',
+      updatedAt: '',
+    };
+    const onCreateBreedings = vi.fn(async (_rows: CalendarImportApplyRow[]) => 1);
+    const { container } = render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={settings}
+        breedings={[saved]}
+        initialIcsText={ICS}
+        onCreateBreedings={onCreateBreedings}
+      />
+    );
+    expect(bodyText()).toContain(
+      'Already saved as a breeding for 2026-12-03.'
+    );
+    expect(bodyText()).toContain('Read 3 entries in Sample calendar — no breeding pairings ready.');
+    const zero = screen.getByRole('button', { name: 'Create 0 pairings' });
+    expect(zero.hasAttribute('disabled')).toBe(true);
+
+    const herdRadio = Array.from(container.querySelectorAll('label')).find(
+      (label) => label.textContent?.trim() === 'Use an animal in the herd'
+    )?.querySelector('input[type="radio"]');
+    expect(herdRadio).toBeTruthy();
+    fireEvent.click(herdRadio!);
+    const create = screen.getByRole('button', { name: 'Create 1 pairing' });
+    expect(create.hasAttribute('disabled')).toBe(false);
+    fireEvent.click(create);
+    await waitFor(() => expect(onCreateBreedings).toHaveBeenCalledTimes(1));
+    expect(onCreateBreedings.mock.calls[0]?.[0]?.[0]).toMatchObject({
+      eventId: 'e-1',
+      bredDateIso: '2026-12-03',
+    });
   });
 
   it('hands only confirmed rows to the host write path, with the event date', async () => {
