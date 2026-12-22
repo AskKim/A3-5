@@ -187,7 +187,7 @@ export const AGENT_PRIMERS: readonly PrimerSpec[] = [
     source: 'freebuff',
     shape: 'delta',
     title: 'Freebuff runner rules',
-    loadedBy: 'Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded)',
+    loadedBy: 'Freebuff (routed by the platform-file line in `AGENTS.md` §1)',
     opener:
       '**Canonical source:** `AGENTS.md`, which this platform loads on its own; this file adds only the Freebuff delta, and when it and `AGENTS.md` disagree, `AGENTS.md` wins and this file is wrong.',
   },

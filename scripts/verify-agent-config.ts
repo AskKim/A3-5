@@ -386,8 +386,9 @@ const AGENTS_BUDGET_BYTES = 24_000;
 const AGENTS_HEADROOM_BYTES = 1_000;
 
 /**
- * `FREEBUFF.md` is the Freebuff delta: `AGENTS.md` points at it, and every Freebuff session reads the
- * whole file, so it is held to the 32 KiB a read returns before the platform cuts it off in silence.
+ * `FREEBUFF.md` is the Freebuff delta: the platform-file line in `AGENTS.md` routes a Freebuff
+ * session to it, and it reads the whole file, so it is held to the 32 KiB a read returns before the
+ * platform cuts it off in silence.
  * This is the gate the `AGENTS.md` budget above cannot give it — the built-preview section alone added
  * 1,723 B to this file in one commit (2026-12-08), so the reserve is one measured rule edit rather
  * than a fixed 1,000 B: a 1 KB reserve would already have been spent before the gate spoke.
@@ -877,9 +878,9 @@ if (agentsText !== undefined) {
   }
 }
 
-// 4d. The Freebuff read cap on the delta file. `FREEBUFF.md` is not auto-loaded, so the budget check
-// above never measured it, and a rule that pushed it past 32 KiB would be truncated for every read
-// with nothing failing first. Same shape as 4: fail over the cap, and fail inside the reserve so the
+// 4d. The Freebuff read cap on the delta file. `FREEBUFF.md` is routed from `AGENTS.md`, not
+// auto-loaded, so the budget check above never measured it, and a rule that pushed it past 32 KiB
+// would be truncated for every read with nothing failing first. Same shape as 4: fail over the cap, and fail inside the reserve so the
 // file can still be trimmed.
 const freebuffText = files.get('FREEBUFF.md');
 if (freebuffText !== undefined) {

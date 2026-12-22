@@ -9,6 +9,6 @@ Run `npm run start:here` for the state of this checkout. For what to read, see
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Start with [`AGENT_READING_MAP.md` §1](./AGENT_READING_MAP.md#1-read-these-three-in-this-order):
-read `AGENTS.md`, then `prompts/master_system_prompt.md`, then `GEMINI.md` (a Freebuff session
-also reads `FREEBUFF.md`), and run `npm run rules:load` once per session.
+Start with `AGENTS.md`: open only the platform file its platform-file line names, once per
+session, then run `npm run rules:load` once per session. The reading order and byte map are in
+[`AGENT_READING_MAP.md` §1](./AGENT_READING_MAP.md#1-read-these-three-in-this-order).
