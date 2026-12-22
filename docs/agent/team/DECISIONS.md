@@ -28,6 +28,20 @@ The short version of what is already settled, so it is not argued twice.
 
 Newest first. Each line keeps its reason.
 
+### 2026-12-22
+
+- No file call for a Freebuff page sits in `AGENTS.md` except `FREEBUFF.md`. Reason: `AGENTS.md` is shared by every work-chat platform, so a Freebuff-only page named there directly is a call no other platform can use; reach it through `FREEBUFF.md`. Recorded as `2026-12-22-agents-md-freebuff-file-calls-only-freebuff-md`.
+
+- No file call in `AGENTS.md`, or in a reading-list page a work chat follows from it, loops. Reason: a work chat reads the list once, and a path that returns to a page it already holds spends context twice for nothing. `GEMINI.md` may prove to be the one exception, for its platform-specific issue. Recorded as `2026-12-22-no-looping-file-calls-in-work-chat-reading-path`.
+
+- A work chat's file read list names each file once. Reason: a file named twice costs a second read; a repeat stands only when a platform explicitly requires it, or when it is explicitly proven unavoidable. Recorded as `2026-12-22-no-duplicate-file-calls-in-work-chat-reading-lists`.
+
+- A work chat's reading path carries no Buffy-specific terms and no Buffy-only file calls. Reason: Buffy is the owner's overseer assistant, not a work chat; the overseer has extra files and words that a work chat does not need, so those files and words stay out of that path while a platform's own delta, such as `FREEBUFF.md`, keeps its platform terms. Recorded as `2026-12-22-no-buffy-terms-in-work-chat-reading-path`.
+
+- `AGENTS.md` never sits inside the last 1,000 B of its 24,000 B budget. Reason: the file is auto-loaded and cut off around 24 KB, so the reserve trips `verify:agent-config` while a rule edit can still be trimmed or moved behind a pointer. Recorded as `2026-12-08-agents-md-headroom-gate`.
+
+The five rules are also one ruling: `2026-12-22-read-chain-row-1`.
+
 ### 2026-12-19
 
 - App-read documents live under `docs/app/`, and the admin ones live under `docs/app/admin/`. A page a reader needs stays while that reader needs it. The 13 state and findings pages that `src/domain/humanAttentionRegister.ts` names as evidence moved to `docs/app/admin/`; they are app requirements, so they do not leave AskKim/A3-5.
