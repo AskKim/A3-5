@@ -114,6 +114,16 @@ describe('CloudAppFolderSyncPanel', () => {
     expect(onUpdateSettings).toHaveBeenCalledWith({ enabled: true });
   });
 
+  it('says no cloud sync has run yet and names the sync button', () => {
+    renderPanel(enabledState());
+
+    expect(
+      screen.getByText(
+        'No cloud sync has run yet this session. Press Sync Cloud App-Folder Now to start one.'
+      )
+    ).toBeTruthy();
+  });
+
   it('refuses a token that is too short and keeps the field open', () => {
     const { onConnectToken } = renderPanel(enabledState());
 

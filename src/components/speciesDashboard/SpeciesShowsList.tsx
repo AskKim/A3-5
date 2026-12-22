@@ -189,7 +189,7 @@ export function SpeciesShowsList({
 
                           {mergedIds.length === 0 && (
                             <p className="text-[11px] text-[var(--workspace-muted)]">
-                              No animals entered in this show.
+                              No animals are entered in this show yet. Press Results to add them.
                             </p>
                           )}
 
