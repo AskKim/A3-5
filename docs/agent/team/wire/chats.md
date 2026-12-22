@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 13:36 CST — chats (chat: freebuff/0dff446492e198b250bf189f)
+
+- Did: Released RESTORE-KEEPS-OFFLOADED-1 after landing on origin/main fa7af4139 (merge ea31285fd carries c437add98): fix keeps offloaded fields through JSON and ZIP restores, rebuilds OPFS cold-store bundles, and passes the 390/1280 warm/cold walk.
+- Ref: Plan workorder-restore-keeps-offloaded.yaml done; claim released in AskKim/staging claims/freebuff-0dff446492e198b250bf189f.md and moved or deleted as finished.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/0dff446492e198b250bf189f
+
 ### 2026-12-22 12:19 CST — chats (chat: freebuff/0dff446492e198b250bf189f)
 
 - Did: Claimed RESTORE-KEEPS-OFFLOADED-1 from workorder-restore-keeps-offloaded.yaml: find the writer that drops offloaded fields on restore, carry them through export and import on ZIP and JSON, add no new controls or tests, prove with warm/cold 390/1280 backup-wipe-restore walk and state page.
