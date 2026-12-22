@@ -307,6 +307,22 @@ describe('HIDE-CAGES-1: cage fields on the animal profile and editor while hidde
     unmountActive();
   });
 
+  it('moves focus into the shortcuts dialog and closes it on Escape even with an empty shell ref', async () => {
+    const onClose = vi.fn();
+    render(
+      <ShortcutsHelpDialog
+        dialogRef={{ current: null }}
+        onClose={onClose}
+        onOpenHelpDocs={vi.fn()}
+        isRouteEnabled={() => true}
+      />
+    );
+    const dialog = screen.getByRole('dialog');
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('hides cage words from the herd list card and its search field while hidden', () => {
     render(
       <HerdScreen

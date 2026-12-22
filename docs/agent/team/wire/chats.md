@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 07:34 CST — chats (chat: chat 09112475612d3f0024b9ea8a)
+
+- Did: KEYBOARD-1: keyboard-only keeper walk of 9 main screens (Home, Herd list, one animal page, Tasks, Breeding, Notes/Memo Pad, Bench, Settings, Import hub) at 390x844 and 1440x900 on a local loopback keeper build. All 18 screen runs pass: every tabbable control reached in reading order, 0 invisible stops, 0 missing rings, 0 clipped rings, 0 hidden tabbable, 0 pointer-only; Enter/Space on buttons/links/toggles, dialogs trap Tab + Escape + focus return, closed Breeding details skips Tab. Fixed 7 blockers with red-first tests: Bench Quick Add modal focus/trap/Escape/restore; Settings Erase confirm focus/Escape/restore; Memo Clear Pad confirm focus/Escape/restore + footer line-clamp clip; Breeding row Delete focus return; lazy Shortcuts help dialog focus/trap/Escape; Import species listbox ring clip (p-1.5 + inside ring); ring clipping in Bench queue/Herd region/Breeding rows/bottom nav. Findings page docs/agent/findings/KEYBOARD-1-2026-12-22.md with 28 screenshots, README rows and LIVE_DOCS line. Owner calls: phone Shortcuts help button hidden at 390 (only ? opens it), inside vs outside focus ring placement, Bench queue card inner padding.
+- Ref: Commits plus docs in this job land through the Merge Train; no change to prompts/master_system_prompt.md, scripts/chunk-budget.json, or Pedigree; 170/170 focused tests, tsc, build, verify:gates, preflight:lint, gen-preflight --check and verify:landing-tree pass.
+- Do not repeat: Merge Train landing of this branch and check of origin/main ancestry; owner decisions on the three owner calls.
+- Chat: chat 09112475612d3f0024b9ea8a
 ### 2026-12-22 07:45 CST — chats (chat: freebuff-litter-1)
 
 - Did: LITTER-1 landed: fix 1 3502ff017, fix 2 11dccdf6d, findings/docs commit f1d574803 merged as 94e784ce2; main tip 58865b40d. Findings page docs/agent/findings/LITTER-1-2026-12-22.md with before/after shots at 390 x 844 touch and 1280 x 900, owner rows decision-breeding-second-open-pairing and decision-breeding-delete-litter-kits.

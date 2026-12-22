@@ -20,6 +20,7 @@
 
 import { ArrowRight, BookOpen, X } from 'lucide-react';
 import React from 'react';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 
 /** The sixteen rows the dialog prints; a route row is dropped while that screen is hidden. */
 const SHORTCUT_HELP_ENTRIES: ReadonlyArray<{
@@ -47,16 +48,18 @@ const SHORTCUT_HELP_ENTRIES: ReadonlyArray<{
 ];
 
 export function ShortcutsHelpDialog({
-  dialogRef,
   onClose,
   onOpenHelpDocs,
   isRouteEnabled,
 }: {
-  dialogRef: React.RefObject<HTMLDivElement | null>;
+  /** Kept for callers that still hold a shell ref; the dialog owns its focus trap now. */
+  dialogRef?: React.RefObject<HTMLDivElement | null>;
   onClose: () => void;
   onOpenHelpDocs: () => void;
   isRouteEnabled: (route: string) => boolean;
 }) {
+  // This dialog loads as a lazy chunk, so the hook runs when the dialog mounts and its ref exists.
+  const dialogRef = useAccessibleDialog<HTMLDivElement>({ isOpen: true, onClose });
   const entries = SHORTCUT_HELP_ENTRIES.filter(
     (entry) => entry.route === undefined || isRouteEnabled(entry.route)
   ).map((entry) =>

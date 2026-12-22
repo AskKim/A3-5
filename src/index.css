@@ -198,6 +198,17 @@ body {
 }
 
 /*
+ * Controls inside scrolling lists, rounded cards and the screen-edge bottom nav would have their
+ * outside ring clipped by the overflow box. Draw the same sage ring just inside the control so
+ * all four sides stay visible.
+ */
+.overflow-y-auto button:focus-visible,
+[role='region']:focus-visible,
+.safe-area-nav button:focus-visible {
+  outline-offset: -2px;
+}
+
+/*
  * Native date fields: the fourth Tab stop is the browser's calendar-picker button inside
  * the input's shadow DOM, so the host stops matching :focus-visible. Draw the same sage
  * ring on the host while focus is inside it; the first three stops are unchanged.

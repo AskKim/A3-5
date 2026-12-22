@@ -23,7 +23,7 @@
  */
 
 import { AlertTriangle, CheckCircle2, Download, ShieldAlert, Trash2 } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import {
   DESTRUCTIVE_CONFIRM_PHRASES,
   isDestructiveActionConfirmationValid,
@@ -55,8 +55,15 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
   const [error, setError] = useState<string | null>(null);
   const [backupSaved, setBackupSaved] = useState(false);
   const [resetDone, setResetDone] = useState(false);
+  const wasConfirmingRef = useRef(false);
 
   const canErase = isDestructiveActionConfirmationValid(RESET_PHRASE_ACTION, phrase) && !busy;
+
+  const cancelConfirm = () => {
+    setConfirming(false);
+    setPhrase('');
+    setError(null);
+  };
 
   const handleDownloadBackup = async () => {
     if (!snapshot || backupBusy) return;
@@ -159,8 +166,10 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
 
       {!confirming && !resetDone && (
         <button
+          autoFocus={wasConfirmingRef.current}
           type="button"
           onClick={() => {
+            wasConfirmingRef.current = true;
             setConfirming(true);
             setPhrase('');
             setError(null);
@@ -177,6 +186,12 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
         <div
           role="alertdialog"
           aria-label="Erase every trace of this app in this browser?"
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape' || busy) return;
+            event.preventDefault();
+            event.stopPropagation();
+            cancelConfirm();
+          }}
           className="space-y-3 rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3"
         >
           <div className="space-y-1">
@@ -243,13 +258,10 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
               {busy ? 'Erasing...' : 'Erase everything, permanently'}
             </button>
             <button
+              autoFocus
               type="button"
               disabled={busy}
-              onClick={() => {
-                setConfirming(false);
-                setPhrase('');
-                setError(null);
-              }}
+              onClick={cancelConfirm}
               className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold disabled:opacity-50"
             >
               Cancel

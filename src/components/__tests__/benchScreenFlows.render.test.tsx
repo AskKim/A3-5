@@ -700,4 +700,13 @@ describe('BenchScreen placed save notice (BENCH-SAVE-NEXT-1)', () => {
     const nextSaveButton = await screen.findByRole('button', { name: /Save & Next Cage/ });
     expect(notice.parentElement).toBe(nextSaveButton.parentElement);
   });
+
+  it('pads the walkthrough queue so a row focus ring is not clipped by the card', () => {
+    renderBench();
+    const heading = screen.getByText(/Walkthrough Queue \(/);
+    const section = heading.closest('section');
+    expect(section).toBeTruthy();
+    const row = within(section!).getAllByRole('button')[0];
+    expect(row.parentElement?.className).toMatch(/\bp-1\.5\b/);
+  });
 });
