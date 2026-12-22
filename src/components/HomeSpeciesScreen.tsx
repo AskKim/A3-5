@@ -312,13 +312,21 @@ export function HomeSpeciesScreen({
     ]
   );
 
+  const agendaTasks = useMemo(
+    () =>
+      breedingEnabled
+        ? snapshot.tasks
+        : snapshot.tasks.filter((task) => !task.linkedBreedingId),
+    [snapshot.tasks, breedingEnabled]
+  );
+
   const agenda = useMemo(
     () =>
       buildMultiSpeciesAgenda({
-        tasks: snapshot.tasks,
+        tasks: agendaTasks,
         animals: snapshot.animals,
-        // Breeding items and their counts belong to the breeding module; with it hidden the
-        // agenda must not advertise a due date or a door into the hidden screen.
+        // Breeding items, breeding-linked tasks and their counts belong to the breeding module;
+        // with it hidden the agenda must not advertise a due date or a door into the hidden screen.
         breedings: breedingEnabled ? snapshot.breedings : [],
         speciesProfiles: snapshot.speciesProfiles,
         calendarSync: snapshot.settings.calendarSync,
@@ -327,7 +335,7 @@ export function HomeSpeciesScreen({
         speciesFilter: agendaSpeciesFilter || undefined,
       }),
     [
-      snapshot.tasks,
+      agendaTasks,
       snapshot.animals,
       snapshot.breedings,
       snapshot.speciesProfiles,
