@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 11:58 CST — chats (chat: freebuff/d1a4871332dc50691e74321d)
+
+- Did: Idle shape 33 look-only walk on fresh origin/main 441c3c9d keeper build assets/index-DeBcePwy.js at 390x844 touch and 1280x900: a 3-animal herd (Bramble DS-1, Clover DS-2, Delete Me DL-1); fast double tap (6-24 ms gap) on Add Animal Save Rabbit, Log Rabbit Breeding, weight Save Entry, import Merge 1 Animal Into This App on the same CSV and confirm Delete its details; no duplicate row appeared (QT-1 rows 1, 1 breeding row, 1 weight entry, 1 IM-1 row, 1 delete with Active 5 to 4 and Archived 0 to 1), second tap hit a disabled busy button or the next screen, no refusal words, 0 console errors; wrote docs/agent/state/SHAPE-33-DOUBLE-SAVE-2026-12-22.md with 12 screenshots and docs rows; no app code/test/ceiling change.
+- Ref: Land this docs-only state page through the Merge Train.
+- Do not repeat: nothing.
+- Chat: freebuff/d1a4871332dc50691e74321d
+
 ### 2026-12-22 11:26 CST — chats (chat: freebuff/559c656c4b8658d56bf68e22)
 
 - Did: Landed PEDIGREE-PICKER-SEARCH-1: Pedigree Choose a rabbit picker is now a search field on the SearchableParentPicker pattern with Active Herd and Archived / Pedigree Ancestors groups; 1,500-animal herd finds Alder Breezy by SB-0205 in 3 taps + 7 keys at 390 x 844 touch and 2 taps + 8 keypresses at 1280 x 900 (was 2 taps + 33), archived animal found and same chart opens; one new test, verify:gates/build/verify:landing-tree PASS, keeper build (base `/`) precache 4640 KiB of unchanged 4643 and dev preview build (base `/A3-5/`) 4960 KiB of unchanged 4961. Code 24445160e, docs a40533fec, merge 4a5036f13, main tip e3951e7da.
