@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 22:52 CST — chats (chat: freebuff/5a319ac279a4f896f0ea199a)
+
+- Did: Fresh-eyes read of docs/agent/rules/AGENT_READING_MAP.md on fresh origin/main 1cbd2bc49: 29 checkable claims, 21 HOLD, 6 BREAK, 2 unproven; wrote findings page docs/agent/findings/AGENT_READING_MAP_FRESH_EYES_2026-12-21.md plus docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no map, source, test, plan row or ceiling changed
+- Ref: read-only findings page only; no fix landed
+- Do not repeat: nothing
+- Chat: freebuff/5a319ac279a4f896f0ea199a
+
 ### 2026-12-21 22:16 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
 
 - Did: WALK-BEHAVIOUR-1 on fresh origin/main 992d2160e: B1 BreedPicker Enter with list open calls preventDefault and picks a highlighted, exact or single match, so Add Rabbit stays open at 390 x 844 with Breed New Zealand set, list closed, no toast and Active count unchanged at 12; B2 Pedigree Choose a rabbit already groups Active Herd (12) then Archived / Pedigree Ancestors (282) on fresh main from fb1e42726 (native select still 294 rows, scrolls long, not rebuilt); B3 tapping Herd in nav clears selected animal so after Import/Export at 390 x 844 the herd list shows instead of reopening the record, and Back still returns to the list. Focused 5 files/86 tests, lint, verify:gates and verify:bundle-budget pass; state page docs/agent/state/WALK-BEHAVIOUR-2026-12-22.md and index rows; no new keeper sentence, Bea read not needed.
