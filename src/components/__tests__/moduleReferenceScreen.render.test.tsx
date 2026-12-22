@@ -19,8 +19,17 @@ import {
   MODULE_HIDE_EFFECT_LABELS,
 } from '../../app/adminModuleReference';
 import { MODULE_TALKS_TO } from '../../app/moduleCrosstalk';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
+});
 
 function renderReference() {
   render(<ModuleReferenceScreen />);
@@ -169,6 +178,19 @@ describe('ModuleReferenceScreen', () => {
 
     Element.prototype.scrollIntoView =
       typeof original === 'function' ? original : () => {};
+  });
+
+  it('shows a sandbox-hidden module and counts it in the summary, matching the switch list', () => {
+    setSandboxModuleOverride('memo', 'hidden');
+    const baseHidden = APP_MODULES.filter((module) => module.status === 'hidden').length;
+    renderReference();
+
+    const contentTable = screen.getByRole('table', {
+      name: /Content modules: screens and feature packs/i,
+    });
+    expect(within(rowFor(contentTable, 'memo')).getByText('Hidden')).toBeTruthy();
+    const summary = screen.getByText(/framework ·/i);
+    expect(summary.textContent).toContain(`${baseHidden + 1} hidden`);
   });
 
   it('maps every registered module and only registered neighbours', () => {

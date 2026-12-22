@@ -1338,6 +1338,92 @@ html.pedigree-low-power [class*='backdrop-blur'] {
   backdrop-filter: none !important;
 }
 
+/* Keep the Hide Module Helper tables readable on phones: every column stacks under its label
+   instead of hiding Status, Follows and Sandbox behind a sideways scroll. */
+.hider-maint-table {
+  min-width: 620px;
+}
+
+.hider-ref-table {
+  min-width: 900px;
+}
+
+@media (max-width: 48rem) {
+  .hider-table-wrap {
+    overflow-x: visible;
+  }
+
+  .hider-maint-table,
+  .hider-ref-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .hider-maint-table thead,
+  .hider-ref-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .hider-maint-table tbody,
+  .hider-ref-table tbody,
+  .hider-maint-table tr,
+  .hider-ref-table tr,
+  .hider-maint-table th,
+  .hider-maint-table td,
+  .hider-ref-table th,
+  .hider-ref-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .hider-maint-table tr,
+  .hider-ref-table tr {
+    padding: 0.65rem 0.75rem;
+  }
+
+  .hider-maint-table th,
+  .hider-maint-table td,
+  .hider-ref-table th,
+  .hider-ref-table td {
+    padding: 0.2rem 0;
+    text-align: left;
+  }
+
+  .hider-maint-table th[scope="row"],
+  .hider-ref-table th[scope="row"] {
+    padding-bottom: 0.35rem;
+  }
+
+  .hider-maint-table th[scope="row"]::before,
+  .hider-ref-table th[scope="row"]::before,
+  .hider-maint-table td[data-label]::before,
+  .hider-ref-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.1rem;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--workspace-muted);
+  }
+
+  .hider-maint-table td[data-label="Sandbox"] button {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   [class*='backdrop-blur'] {
     -webkit-backdrop-filter: none !important;
