@@ -14,7 +14,7 @@
  * the withdrawal guard on the show date, the entry-form/remark-card preview and the E-Leg vault. The
  * screen takes records and store callbacks as props and owns nothing outside this component.
  */
-import React, { useCallback, useId, useMemo, useState } from 'react';
+import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
@@ -112,6 +112,7 @@ export function ShowsScreen({
       ),
     [animals, shows, careLogs]
   );
+  const addShowButtonRef = useRef<HTMLButtonElement>(null);
   const [showEditorOpen, setShowEditorOpen] = useState(false);
   const [editingShowId, setEditingShowId] = useState<string | null>(null);
   const showSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
@@ -153,6 +154,14 @@ export function ShowsScreen({
     remarkLayout: RemarkCardLayoutMode;
     includeFurWool: boolean;
   } | null>(null);
+
+  const handleDeleteShow = useCallback(
+    (showId: string) => {
+      onDeleteShow(showId);
+      addShowButtonRef.current?.focus();
+    },
+    [onDeleteShow]
+  );
 
   const closeShowEditor = useCallback(() => {
     setPendingShowWithdrawalWarning(null);
@@ -524,13 +533,14 @@ export function ShowsScreen({
           showEditorOpen={showEditorOpen}
           onAddShow={openNewShowEditor}
           reorderControls={null}
+          addButtonRef={addShowButtonRef}
         />
 
         <SpeciesShowsList
           shows={shows}
           onEditShow={openEditShowEditor}
           onOpenShowDocumentPreview={openShowDocumentPreview}
-          onDeleteShow={onDeleteShow}
+          onDeleteShow={handleDeleteShow}
           herdById={herdById}
           careLogs={careLogs}
           onOpenELegLightbox={setELegLightbox}
