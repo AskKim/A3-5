@@ -50,6 +50,7 @@ import {
   formatWeight,
   isAnimalArchived,
   isSameSpecies,
+  latestWeighInWeightGrams,
   normalizeDefaultPedigreeGenerations,
   normalizePedigreeGenerationDepth,
   resolveSpeciesProfile,
@@ -931,6 +932,10 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
           .filter(Boolean)
           .join(' — ');
 
+        // Worksheet weight is a live read of the newest remaining weigh-in, never the stored
+        // animal field, so deleting a weigh-in cannot leave a stale number.
+        const worksheetWeightGrams = latestWeighInWeightGrams(snapshot.careLogs || [], a.id);
+
         return [
           a.species,
           a.tattoo,
@@ -939,7 +944,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
           a.variety,
           formatSexForSpecies(a.sex, sp),
           a.birthDateIso,
-          formatWeight(a.weightGrams, unit),
+          worksheetWeightGrams > 0 ? formatWeight(worksheetWeightGrams, unit) : '',
           a.registrationNumber,
           formatGrandChampionNumber(a.grandChampionNumber),
           a.legsCount,

@@ -22,6 +22,7 @@ import {
   type Animal,
   type CareLog,
   generateUuid,
+  latestWeighInWeightGrams,
   recordDateRefusalMessage,
   type WorkspaceSnapshot,
 } from '../../domain/models';
@@ -82,28 +83,6 @@ function outboxMeta(deps: CareLogActionDeps, timestamp: string) {
     nextCounter: deps.allocateNextLogicalCounter,
     timestamp,
   };
-}
-
-/**
- * Weight in grams of the most recent dated weigh-in for one animal in the given log list, or 0
- * when no weighed entry remains. The animal's `Weight` value follows this entry so the animal
- * page, the weigh-in list and the growth lab never show two different latest weights.
- */
-function latestWeighInWeightGrams(
-  logs: readonly CareLog[],
-  animalId: string,
-  options: { includeLog?: CareLog; excludeLogId?: string } = {}
-): number {
-  const candidates = options.includeLog ? [...logs, options.includeLog] : logs;
-  let latest: CareLog | null = null;
-  for (const log of candidates) {
-    if (log.animalId !== animalId) continue;
-    if (options.excludeLogId && log.id === options.excludeLogId) continue;
-    if (options.includeLog && log !== options.includeLog && log.id === options.includeLog.id) continue;
-    if (!(log.weightGrams > 0)) continue;
-    if (!latest || (log.dateIso || '') >= (latest.dateIso || '')) latest = log;
-  }
-  return latest ? latest.weightGrams : 0;
 }
 
 export async function addCareLogAction(

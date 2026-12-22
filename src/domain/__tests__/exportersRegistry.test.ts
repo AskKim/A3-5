@@ -10,6 +10,11 @@ import {
 } from '../exporters/registry';
 import type { ExternalExporterDescriptor } from '../exporters/exporterTypes';
 import { HerdBossImporter } from '../importers/herdBossImporter';
+import {
+  formatWeight,
+  resolveSpeciesProfile,
+  resolveSpeciesWeightUnit,
+} from '../models';
 import { buildFullPredefinedSampleSnapshot } from '../sampleData';
 
 describe('exporters/registry — extensible non-native format exporters', () => {
@@ -207,6 +212,48 @@ describe('exporters/registry — extensible non-native format exporters', () => 
     expect(worksheet.content.charCodeAt(0)).toBe(0xfeff);
     expect(worksheet.content).toContain('Gen3_Pat_Grandsire');
     expect(worksheet.content).toContain(rabbit.name);
+  });
+
+  it('reads worksheet Weight from the newest remaining weigh-in and leaves it blank when none remain', () => {
+    const sample = buildFullPredefinedSampleSnapshot();
+    const rabbit = sample.animals.find((a) => a.species === 'Rabbit')!;
+    const unit = resolveSpeciesWeightUnit(
+      resolveSpeciesProfile('Rabbit', sample.speciesProfiles),
+      sample.settings
+    );
+    const baseLog = {
+      species: 'Rabbit',
+      animalId: rabbit.id,
+      type: 'Weight Check' as const,
+      title: 'Weigh-in',
+      showLegEarned: false,
+      notes: '',
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    };
+    const older = { ...baseLog, id: 'weigh-old', dateIso: '2026-11-01', weightGrams: 3629 };
+    const newer = { ...baseLog, id: 'weigh-new', dateIso: '2026-12-01', weightGrams: 4536 };
+
+    const weightCell = (animalWeightGrams: number, careLogs: (typeof older)[]) => {
+      const worksheet = runExternalExporter('registry-worksheet-csv', {
+        snapshot: {
+          ...sample,
+          animals: [{ ...rabbit, weightGrams: animalWeightGrams }],
+          careLogs,
+        },
+        speciesName: 'Rabbit',
+      });
+      const lines = worksheet.content.replace(/^\uFEFF/, '').trimEnd().split('\n');
+      const weightIndex = lines[0].split(',').indexOf('Weight');
+      return lines[1].split(',')[weightIndex];
+    };
+
+    // Deleting the newest weigh-in leaves the older one: no stale deleted weight, no stored-field lag.
+    expect(weightCell(4536, [older])).toBe(formatWeight(3629, unit));
+    expect(weightCell(0, [older])).toBe(formatWeight(3629, unit));
+    // Deleting the last weigh-in leaves a blank cell, never a stale number, Unweighed or zero.
+    expect(weightCell(0, [])).toBe('');
+    expect(weightCell(4536, [])).toBe('');
   });
 
   it('supports extending or overriding catalog entries and rejects unknown or planned IDs', () => {

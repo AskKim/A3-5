@@ -127,7 +127,7 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain(
       'Type a weight in pounds and ounces (for example 10.5 or 10#5 (10 lb 5 oz)). Nothing saved.'
     );
-    expect(doc.markdown).toContain('Deleting an entry does not change the current weight.');
+    expect(doc.markdown).toContain('Deleting a weigh-in sets the newest weight or clears it.');
     expect(doc.markdown).toContain('The chart uses journal entries only.');
     expect(doc.markdown).toContain('`Bench Weight Check`');
   });

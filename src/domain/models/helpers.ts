@@ -29,7 +29,7 @@ import {
   type SpeciesProfile,
   type WorkspaceSettings,
 } from './settingsAndSpecies';
-import type { Animal, WorkspaceTask } from './herdRecords';
+import type { Animal, CareLog, WorkspaceTask } from './herdRecords';
 import type { WorkspaceSnapshot } from './ledgerAndModules';
 import { PREDEFINED_SPECIES_PRESETS } from './speciesPresets';
 
@@ -966,6 +966,25 @@ export function getSpeciesIdentifierLabels(speciesName?: string): {
     shortLabel: 'ID',
     placeholder: 'Tag, tattoo, microchip, or other ID',
   };
+}
+
+/**
+ * Weight in grams of the most recent dated weigh-in for one animal, or 0 when none remains.
+ */
+export function latestWeighInWeightGrams(
+  logs: readonly CareLog[],
+  animalId: string,
+  options: { includeLog?: CareLog; excludeLogId?: string } = {}
+): number {
+  const candidates = options.includeLog ? [...logs, options.includeLog] : logs;
+  let latest: CareLog | null = null;
+  for (const log of candidates) {
+    if (log.animalId !== animalId || log.weightGrams <= 0) continue;
+    if (options.excludeLogId && log.id === options.excludeLogId) continue;
+    if (options.includeLog && log !== options.includeLog && log.id === options.includeLog.id) continue;
+    if (!latest || (log.dateIso || '') >= (latest.dateIso || '')) latest = log;
+  }
+  return latest ? latest.weightGrams : 0;
 }
 
 /**
