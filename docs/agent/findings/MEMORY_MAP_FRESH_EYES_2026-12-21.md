@@ -4,18 +4,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Memory map fresh-eyes read — 2026-12-21
 
 **Last-Edited Timestamp:** 2026-12-22
-**Job:** Fresh-eyes read of `docs/agent/state/MEMORY_MAP.md`, read only. No source, test, plan row, ceiling or state page changed.
+**Job:** Fresh-eyes read of `docs/agent/state/MEMORY_MAP.md`; fix round on 2026-12-22 rewrote the four broken sentences in that page. No source, test, plan row, ceiling or other state page changed.
 **Base:** fresh `origin/main` from `AskKim/A3-5`, `aeaa87986fdab41cea08046b96da3996fe19c462` (`aeaa87986`), read 2026-12-22.
 
 ## PART 1 — FOR HUMANS
 
-**Short answer: the memory map has 90 checkable claims. 67 HOLD, 4 BREAK and 19 unproven.**
+**Short answer: the memory map has 90 checkable claims. 71 HOLD, 0 BREAK and 19 unproven.**
 
-The four breaks come from three defects:
+The four break rows from the first read were fixed in this landing:
 
-1. **Restore explanation is stale in two places (`C06`, `C43`).** Lines 40-42 say the restore holds the parsed backup and the rebuilt workspace together and "never drops back on its own"; lines 129-130 repeat that it holds the parsed backup and rebuilt workspace together. Lines 206-209 say the parsed file is unreachable after `setPendingRestoreInspection(null)` runs, and lines 131-133 say leaving the hub drops the memory to 8.7 MB. The later section and the current hub handler are right; the two earlier sentences are wrong.
-2. **"Navigation between steps is a reload" is false (`C25`).** Lines 86-89 say each step loads its own address. `measure.mjs` does load steps 1, 2, 5, 6 and 8 with `go(...)`, but step 3 clicks a herd row, step 4 adds a photo on that same profile, and step 7 restores inside the same hub load as step 6. It is not a reload for every step.
-3. **The seed guard does not check the total count (`C78`).** Lines 242-243 say `seed-backup.ts` "refuses to write any other count" after quoting `(Active (300), 427 animals)`. The guard checks only that animals are not zero and that the active count is 300 (`seed-backup.ts:88-99`); a file with 300 active animals and 426 or 428 total animals would still write. The active guard is real; the total guard is not.
+1. **Restore explanation (`C06`, `C43`).** Lines 40-42 and 129-130 now say the parsed file is unreachable once `setPendingRestoreInspection(null)` runs, and leaving the hub drops the reading.
+2. **Step navigation (`C25`).** Lines 86-89 now say steps 1, 2, 5 and 8 load with `go(...)`; step 3 clicks a herd row, step 4 adds a photo on the same profile, and step 7 restores inside the same hub load as step 6.
+3. **Seed guard (`C78`).** Lines 242-243 now say the guard checks that animals are not zero and that the active count is 300, and checks nothing about the total count.
+
+The total-count gap is real and is recorded as a **NEXT** line in Part 2 naming `docs/agent/memory-map/seed-backup.ts:90-99`.
 
 No other break was found. The path tree, package commands, data CSVs, current pedigree constants, photo cap, and seed/restore storage names all match the pages or source they name. The 19 unproven claims are mostly numbers that have no committed raw output (the pedigree cap table, the 2026-12-13 hub readings, the 2.3 MB hub residue, the storage byte sizes, and the ten-photo run).
 
@@ -32,7 +34,7 @@ The page does not repeat a rule wrongly from `AGENTS.md`, `prompts/master_system
 | `C03` | 24-31 | The eight-step table heap numbers match the two raw runs. | HOLD | `docs/agent/memory-map/measure-390.json:8-85` and `measure-1280.json:8-85` match rows 1-8: heaps 8.7, 9.6, 9.8, 11.6, 11.3, 12.5, 13.4, 10.4 at 390 and 10.3 at step 8 at 1280; 1280 nodes and CDP values also match. |
 | `C04` | 15-16 | Both widths gave the same numbers within a tenth of a megabyte. | HOLD | The heap values in the two JSONs are equal except step 8 (10.4 vs 10.3 MB), a 0.1 MB difference. |
 | `C05` | 33-36 | The whole range is under 14 MB and restore adds the most over first paint, 4.7 MB. | HOLD | `measure-390.json:11,71` has 8.7 and 13.4 MB; 13.4 − 8.7 = 4.7, and 13.4 is the maximum; step 6 is 12.5. |
-| `C06` | 40-42 | The restore holds the parsed backup and the rebuilt workspace at the same time and is the only step that never drops back on its own. | **BREAK** | Page lines 206-209 say the parsed file is unreachable after `setPendingRestoreInspection(null)` runs; `src/components/hub/useHubBackupActions.ts:685-718` clears the inspection after the awaited import; page lines 132-133 say leaving the hub dropped the reading to 8.7 MB. |
+| `C06` | 40-42 | The parsed file is unreachable once `setPendingRestoreInspection(null)` runs after the write and the reload; leaving the hub drops the reading. | HOLD | Fix landed in this landing: `MEMORY_MAP.md:40-42` now matches lines 206-209 and `src/components/hub/useHubBackupActions.ts:718`. |
 | `C07` | 43-45 | Pedigree costs about 3,900 extra page nodes and about 2.6 MB over first paint for one six-generation tree. | HOLD | `measure-390.json:11,51,53` gives 1,278 nodes at first paint and 5,224 at step 5; 5,224 − 1,278 = 3,946 and 11.3 − 8.7 = 2.6 MB. |
 | `C08` | 46-47 | The photo path costs 1.8 MB for one photo. | HOLD | `measure-390.json:31,41` gives 9.8 MB without the photo and 11.6 MB with it; 11.6 − 9.8 = 1.8 MB. |
 | `C09` | 46-47, 120-122 | The photo step uploads `docs/agent/memory-map/photo.jpg`, a 1.77 MB phone photo. | HOLD | `docs/agent/memory-map/photo.jpg` is 1,772,528 bytes (`wc -c`, 1.77 MB decimal) and `measure.mjs:127` uploads it. |
@@ -51,7 +53,7 @@ The page does not repeat a rule wrongly from `AGENTS.md`, `prompts/master_system
 | `C22` | 76-77 | Re-reading the numbers on a later tree means updating this page on purpose, not overwriting `measure-*.json` quietly. | HOLD | `docs/agent/rules/MEASURING.md:159-163` says both JSONs were rewritten and the numbers are in this page; `scripts/measure.ts:120` says "update that page in the same change". |
 | `C23` | 77-79 | Every step carries a text marker (herd counts, `Registration / GC` row, photo count, pedigree subject) and every step printed `seen`. | HOLD | `measure.mjs:94-175` passes markers for all eight steps; both JSONs have `"verified": true` on all 16 result rows (e.g. `measure-390.json:15,25,35,45,55,65,75,85`). |
 | `C24` | 79-81 | Each step is its own page load so the script marks each boot stable; without the mark the crash-loop card hides the page after three quick loads. | HOLD | `measure.mjs:84-109` calls `settleBoot` and marks `__PEDIGREE_MARK_BOOT_STABLE__`; `public/boot/guard.js:18-20` has `CRASH_WINDOW_MS = 60000`, `MAX_CRASHES = 3`; `guard.js:241-245` names 3 interrupted startups in 60 seconds. |
-| `C25` | 86-89 | Navigation between steps is a reload; each step loads its own address. | **BREAK** | `measure.mjs:115-129` loads `/herd/` once, then clicks `Herd Doe 001` for step 3 and clicks `+ Add Photos` for step 4 without `go(...)`; steps 6 and 7 also share one `/import-export/` page load (`measure.mjs:167-204`). |
+| `C25` | 86-89 | Steps 1, 2, 5 and 8 load with `go(...)`; step 6 loads the hub with `go(...)`, step 3 clicks a herd row, step 4 adds a photo on the same profile, and step 7 restores inside the same hub load as step 6. | HOLD | Fix landed in this landing: `MEMORY_MAP.md:86-89` now matches `measure.mjs:115-129,167-204`, where steps 3, 4 and 7 do not call `go(...)`. |
 | `C26` | 82 | Raw output is `docs/agent/memory-map/measure-390.json` and `docs/agent/memory-map/measure-1280.json`. | HOLD | Both files exist in the folder (1,798 B and 1,805 B) and hold the eight results each. |
 | `C27` | 83-85 | `docs/agent/rules/MEASURING.md` owns the measuring rule and its heap row's note names this page; `scripts/measure.ts` holds the same heap row and says to update `MEMORY_MAP.md` in the same change. | HOLD | `MEASURING.md:51` names the heap row and `:151-163` names `docs/agent/state/MEMORY_MAP.md`; `scripts/measure.ts:113-120` has the same heap row and the update-page note. |
 | `C28` | 90-91 | A step measured the screen, not the write; the import and restore rows include the modal that ran them, before it was dismissed. | unproven | Raw JSON records only `step`, path, heap, nodes, images and `verified` (`measure-390.json:7-16`); it has no modal field, and the browser run was not repeated here. |
@@ -69,7 +71,7 @@ The page does not repeat a rule wrongly from `AGENTS.md`, `prompts/master_system
 | `C40` | 123-124 | `docs/agent/memory-map/backup-write-cost.ts` exists and times the app's backup writer on the same 427-animal herd with `npx tsx docs/agent/memory-map/backup-write-cost.ts`. | HOLD | File exists (11,615 B); its header lines 10-22 give that command and describe timing the writer; line 47 reads `herd-large-427.csv`. |
 | `C41` | 124-125 | No figure on this page comes from `backup-write-cost.ts`. | unproven | The script times phases in milliseconds and does not write the heap table, but no provenance record proves whether an earlier draft borrowed a figure; the page has no such cross-reference. |
 | `C42` | 129-133 | Restore is 13.4 MB at the end, 4.7 MB over first paint and the highest reading in the map. | HOLD | `measure-390.json:11,71` gives 8.7 and 13.4; 13.4−8.7=4.7; step 7 is the maximum. |
-| `C43` | 129-130 | The restore holds the parsed backup and the rebuilt workspace together. | **BREAK** | Page lines 206-209 say the parsed file is unreachable after `setPendingRestoreInspection(null)` runs; `src/components/hub/useHubBackupActions.ts:718` clears the pending inspection after the awaited import. |
+| `C43` | 129-130 | The parsed file is unreachable once `setPendingRestoreInspection(null)` runs; what stays is the hub's own rendered state. | HOLD | Fix landed in this landing: `MEMORY_MAP.md:129-133` now matches lines 206-209 and `src/components/hub/useHubBackupActions.ts:718`. |
 | `C44` | 131-133 | Measured 2026-12-13: before restore 9.3 MB at 390 and 9.2 MB at 1280; after 11.6 MB at both; leaving for the herd list dropped to 8.7/8.8 MB with no reload. | unproven | No committed JSON holds the 9.3/9.2/8.7/8.8 readings; `measure-390.json` and `measure-1280.json` only hold the later 8.7/9.6/9.8/11.6/11.3/12.5/13.4/10.4 and 10.3 table. |
 | `C45` | 134-135 | Pedigree is 11.3 MB, about 3,900 of the page's nodes and 2.6 MB over first paint for one six-generation tree. | HOLD | `measure-390.json:11,51,53`: 5224−1278=3946 nodes and 11.3−8.7=2.6 MB. |
 | `C46` | 136-137 | Photo is 11.6 MB, 1.8 MB over the same profile without one, and the compressed image stays as a data URL beside the record. | HOLD | `measure-390.json:31,41` gives 9.8 and 11.6; `src/components/AnimalPhotoGallery.tsx:137,230` reads `activePhoto.dataUrl`. |
@@ -104,7 +106,7 @@ The page does not repeat a rule wrongly from `AGENTS.md`, `prompts/master_system
 | `C75` | 237 | Both seed halves live outside the app; nothing in `src/`, `public/` or `dist/` changed for this. | HOLD | `git show --stat 95592fcea` lists only `docs/agent/MEASURING.md`, `docs/agent/MEMORY_MAP.md`, `docs/agent/memory-map/*`, `docs/agent/team/wire/*` and `scripts/measure.ts`; no `src/`, `public/` or `dist/` path. |
 | `C76` | 239-241 | `seed-backup.ts` builds the 427-animal herd as one backup JSON in Node with no browser; it reads `herd-large-427.csv` through `UniversalPedigreeImporter.parse` and writes with `exportWorkspaceBackupJson`. | HOLD | `docs/agent/memory-map/seed-backup.ts:22-32,73-103` imports the importer/exporter and only Node fs/path modules; run printed the 427-animal line. |
 | `C77` | 241-243 | The script printed `[memory-map] seed backup written to /tmp/mm-seed/seed-backup.json (Active (300), 427 animals)` and wrote 534,143 B. | HOLD | Ran `npx tsx docs/agent/memory-map/seed-backup.ts /tmp/mm-fresh-seed-backup.json` (exit 0); output was `[memory-map] seed backup written to /tmp/mm-fresh-seed-backup.json (Active (300), 427 animals)` and `wc -c` gave 534143. |
-| `C78` | 242-243 | The script refuses to write any other count. | **BREAK** | `seed-backup.ts:90-99` throws only when `snapshot.animals.length === 0` or active count is not 300; it does not check total count 427, so 300 active plus 126/128 total would write. |
+| `C78` | 242-243 | The guard checks that animals are not zero and that the active count is 300; it checks nothing about the total count. | HOLD | Fix landed in this landing: `MEMORY_MAP.md:242-243` matches `seed-backup.ts:90-99`; the total-count gap is recorded as NEXT below. |
 | `C79` | 243-246 | With no argument `npx tsx docs/agent/memory-map/seed-backup.ts` writes `docs/agent/memory-map/seed-backup.json` inside the repo; that file is not tracked and does not exist in the tree; pass a target path like `/tmp/mm-seed/seed-backup.json` as `seed.mjs` does. | HOLD | `seed-backup.ts:41` defaults to `join(here, 'seed-backup.json')`; `git ls-files` returned empty and the path is absent; `seed.mjs:41` sets `SEED_BACKUP = join(SEED, 'seed-backup.json')` with `SCRATCH = tmpdir()`. |
 | `C80` | 248-249 | A real restore uses the hub control `Restore / Replace (.JSON / .ZIP)`. | HOLD | `src/components/hub/HubImportsPanel.tsx:438,540` renders `Restore / Replace (.JSON / .ZIP)`. |
 | `C81` | 250-252 | OPFS `db/pedigree_master.sqlite` exists; head is `SQLite format 3`. | HOLD | `docs/agent/memory-map/seed.mjs:178-180` opens OPFS `db/pedigree_master.sqlite`; `:190-193` checks `SQLite format 3`; the harness uses the same keeper boot recovery. |
@@ -121,9 +123,13 @@ The page does not repeat a rule wrongly from `AGENTS.md`, `prompts/master_system
 ### Counts
 
 - Total claims: **90**
-- HOLD: **67**
-- BREAK: **4** (`C06`, `C25`, `C43`, `C78`)
+- HOLD: **71**
+- BREAK: **0**
 - unproven: **19** (`C10`, `C14`, `C28`, `C41`, `C44`, `C49`, `C50`, `C51`, `C52`, `C55`, `C61`, `C63`, `C66`, `C67`, `C70`, `C71`, `C74`, `C85`, `C89`)
+
+### NEXT
+
+- **NEXT** — `docs/agent/memory-map/seed-backup.ts:90-99`: the guard checks that animals are not zero and that the active count is 300, and checks nothing about the total count 427. Add a total-count guard in a later code round.
 
 ### Cross-check against binding pages
 
