@@ -204,8 +204,11 @@ export function GettingStartedScreen({
   // the page, then bring the whole step in from its top; `scroll-padding-top` keeps it clear of
   // the sticky header. Step 1 is already at the top, so it does not scroll on first paint.
   useEffect(() => {
+    // Step 1 is already at the top and has nothing to announce: focusing its heading on first
+    // paint matches :focus-visible and draws the sage outline box around the title.
+    if (step === 1) return;
     headingRef.current?.focus({ preventScroll: true });
-    if (step > 1) sectionRef.current?.scrollIntoView({ block: 'start' });
+    sectionRef.current?.scrollIntoView({ block: 'start' });
   }, [step]);
 
   // Returning from the welcome-back step puts focus back on the helper that opened it.
