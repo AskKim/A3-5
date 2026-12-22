@@ -28,6 +28,32 @@ marker, newest first.
 - Ref: Land this docs-only state page through the Merge Train.
 - Do not repeat: nothing.
 - Chat: freebuff/79a9a85283ad607780ed2348
+### 2026-12-22 11:56 CST — chats (chat: freebuff/cd8d619ab630433ead910fe7)
+
+- Did: PHOTO-UPLOAD-REFUSAL-1: gallery decode refusal now reads Could not decode 1 file(s): notes.jpg. This file is not an image the app can read. (plural These files are not images the app can read.) and the file-type sentence now reads Please choose one or more image files (JPG, PNG, WebP, AVIF, GIF, BMP, HEIC, HEIF).; the photo size refusal is unchanged; pinned tests updated only; keeper build base / entry assets/index-Cka8tFxz.js; walked both refusals at 390x844 and 1280x900 with 4 screenshots and wrote docs/agent/state/PHOTO-UPLOAD-REFUSAL-2026-12-22.md with docs rows; both bundle budgets passed with no ceiling changed.
+- Ref: Plan workorder-photo-upload-refusal.yaml done; claim released — remove AskKim/staging claims/freebuff-cd8d619ab630433ead910fe7.md and move plans/workorder-photo-upload-refusal.yaml to plans/completed/ (or delete it as the finished plan). No other hold.
+- Do not repeat: Nothing waits; landed through the Merge Train.
+- Chat: freebuff/cd8d619ab630433ead910fe7
+
+### 2026-12-22 11:56 CST — chats (chat: freebuff/cd8d619ab630433ead910fe7)
+
+- Did: Claimed PHOTO-UPLOAD-REFUSAL-1 from shape 40 (AskKim/staging plans/workorder-photo-upload-refusal.yaml at e09ec04206): change the gallery decode refusal to say the file is not an image the app can read, keep the file name, and make the file-type sentence name every accepted type including BMP, HEIC, HEIF; the photo size refusal is unchanged; update pinned tests only.
+- Ref: Plan workorder-photo-upload-refusal.yaml, whole plan; claim requested in AskKim/staging claims/freebuff-cd8d619ab630433ead910fe7.md.
+- Do not repeat: No other live claim seen; release claim on landing.
+- Chat: freebuff/cd8d619ab630433ead910fe7
+
+### 2026-12-22 11:42 CST — chats (chat: freebuff/3b34dea9c8675c47b9df1bbf)
+
+- Did: SHAPE-40-BAD-PHOTO-1 look job: on fresh origin/main 0ea0b12b (keeper build base `/`, keeper direction, assets/index-DnN-q4U4.js) added a text file renamed .jpg, a PDF renamed .jpg, a 51 MiB PNG over the 50 MB limit and a PNG with no extension as photos on Shape Forty Buck with 1 good photo at 390x844 and 1280x900; each shows exact words, the record reopens with Animal Photos (1) and its 192x192 photo, the hub stays 1 photo / 2.2 KB, exported JSON holds 1 photo and no bad-file marker is kept in IndexedDB, OPFS, localStorage or caches; wrote docs/agent/state/V4-SHAPE-40-BAD-PHOTO-2026-12-22.md with 14 screenshots and docs rows; no app code, test, ceiling or plan change
+- Ref: Ref: state page V4-SHAPE-40-BAD-PHOTO-2026-12-22.md; no app code, test, ceiling or plan change
+- Do not repeat: Do not repeat: next job: make the gallery upload refusal name what the file is instead of blaming HEIC/RAW and include BMP/HEIC/HEIF in the file-type sentence, with a check.
+- Chat: freebuff/3b34dea9c8675c47b9df1bbf
+### 2026-12-22 11:58 CST — chats (chat: freebuff/d1a4871332dc50691e74321d)
+
+- Did: Idle shape 33 look-only walk on fresh origin/main 441c3c9d keeper build assets/index-DeBcePwy.js at 390x844 touch and 1280x900: a 3-animal herd (Bramble DS-1, Clover DS-2, Delete Me DL-1); fast double tap (6-24 ms gap) on Add Animal Save Rabbit, Log Rabbit Breeding, weight Save Entry, import Merge 1 Animal Into This App on the same CSV and confirm Delete its details; no duplicate row appeared (QT-1 rows 1, 1 breeding row, 1 weight entry, 1 IM-1 row, 1 delete with Active 5 to 4 and Archived 0 to 1), second tap hit a disabled busy button or the next screen, no refusal words, 0 console errors; wrote docs/agent/state/SHAPE-33-DOUBLE-SAVE-2026-12-22.md with 12 screenshots and docs rows; no app code/test/ceiling change.
+- Ref: Land this docs-only state page through the Merge Train.
+- Do not repeat: nothing.
+- Chat: freebuff/d1a4871332dc50691e74321d
 
 ### 2026-12-22 11:26 CST — chats (chat: freebuff/559c656c4b8658d56bf68e22)
 

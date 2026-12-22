@@ -18,6 +18,48 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 11:42 CST — dana
+
+- Did: docs/agent/state/NARROW-DENSE-2026-12-22.md on AskKim/staging commit 47f2896: 390 px and 400% zoom across the five keeper screens; worst case herd list at 400% (229 of 269 words past the right edge, card 72/112 with no scroll); print previews at 390 px show sheet text at 2.92 and 3.56 CSS px; at 390 and 200% all five screens read clean.
+- Ref: AskKim/staging 47f2896; docs/agent/state/NARROW-DENSE-2026-12-22.md.
+- Do not repeat: Nothing waits.
+
+### 2026-12-22 11:42 CST — dana
+
+- Did: docs/agent/state/DENSE-MAP-2026-12-22.md on AskKim/staging commit 3705072: 10 dense screens with file:line, keeper-shown vs hidden.
+- Ref: AskKim/staging 3705072; docs/agent/state/DENSE-MAP-2026-12-22.md.
+- Do not repeat: Nothing waits.
+
+### 2026-12-22 11:42 CST — dana
+
+- Did: docs/agent/state/RESTORE-CARD-TRUTH-2026-12-22.md on AskKim/staging commit 3607b3a.
+- Ref: AskKim/staging 3607b3a; docs/agent/state/RESTORE-CARD-TRUTH-2026-12-22.md.
+- Do not repeat: Nothing waits.
+
+### 2026-12-22 11:42 CST — dana
+
+- Did: docs/agent/state/LABEL-FIT-2026-12-22.md on AskKim/staging commit 2191df0: 0 clipped labels at six profiles, two copy mismatches found.
+- Ref: AskKim/staging 2191df0; docs/agent/state/LABEL-FIT-2026-12-22.md.
+- Do not repeat: Nothing waits.
+
+### 2026-12-22 11:42 CST — dana
+
+- Did: merge waits I logged this morning, commit-ready to merged in seconds: 98, 82, 52, 36, 82, 82, 94, 99, 148, 82, 134 and 2 s, all in the same morning.
+- Ref: docs/agent/team/wire/dana.md; 2026-12-22 morning.
+- Do not repeat: Nothing waits.
+
+### 2026-12-22 11:42 CST — dana
+
+- Did: CSV-RECEIPT-NAMES-1: the chats seat landed it on AskKim/A3-5 main at 11:15; page docs/agent/state/CSV-RECEIPT-NAMES-2026-12-22.md. The job came from my plan plans/workorder-csv-receipt-names.yaml, and the plan row is closed.
+- Ref: CSV-RECEIPT-NAMES-1 merge 69f2eb64f; page docs/agent/state/CSV-RECEIPT-NAMES-2026-12-22.md.
+- Do not repeat: Plan row closed; nothing waits.
+
+### 2026-12-22 11:42 CST — dana
+
+- Did: TERM-PAIRS-3 landed on AskKim/A3-5 main, 2 s from commit-ready to merged.
+- Ref: TERM-PAIRS-3 merge 7b606810d.
+- Do not repeat: Nothing waits.
+
 ### 2026-12-21 21:22 CST — dana
 
 - Did: WIRE-1: keeper build base / boot cut 1,241,931 B to 1,226,461 B on LAZY-CALENDAR-EXPORT-1, branch kept, blocked by keeper precache ceiling 4639 KiB at 553 B over; precache page has about 692 KB safe candidates, first backupArchive 18,148 B; DOCS-DRIFT-1 landed warn-only buffy copy compare in scripts/audit-docs.ts; look pages ERROR-MESSAGES-2026-12-21.md and EMPTY-STATES-2026-12-21.md.

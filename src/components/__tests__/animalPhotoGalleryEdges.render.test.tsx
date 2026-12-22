@@ -171,7 +171,7 @@ describe('AnimalPhotoGallery — upload guards', () => {
     chooseFiles(input, [new File(['notes'], 'notes.txt', { type: 'text/plain' })]);
 
     expect(
-      screen.getByText('Please choose one or more image files (JPG, PNG, WebP, AVIF, GIF).')
+      screen.getByText('Please choose one or more image files (JPG, PNG, WebP, AVIF, GIF, BMP, HEIC, HEIF).')
     ).toBeTruthy();
     expect(optimizeImageFile).not.toHaveBeenCalled();
   });
@@ -237,7 +237,7 @@ describe('AnimalPhotoGallery — upload guards', () => {
 
     expect(
       await screen.findByText(
-        'Could not decode 1 file(s): broken.heic. Try exporting HEIC/RAW images as JPG or PNG.'
+        'Could not decode 1 file(s): broken.heic. This file is not an image the app can read.'
       )
     ).toBeTruthy();
   });

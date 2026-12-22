@@ -175,7 +175,7 @@ describe('AnimalPhotoGallery — upload edges', () => {
 
     expect(
       await screen.findByText(
-        'Could not decode 2 file(s): bad-a.jpg, bad-b.jpg. Try exporting HEIC/RAW images as JPG or PNG.'
+        'Could not decode 2 file(s): bad-a.jpg, bad-b.jpg. These files are not images the app can read.'
       )
     ).toBeTruthy();
     expect(onAddPhotos).not.toHaveBeenCalled();
@@ -197,7 +197,7 @@ describe('AnimalPhotoGallery — upload edges', () => {
         'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
       )
     ).toBeTruthy();
-    expect(screen.queryByText(/Try exporting HEIC\/RAW images as JPG or PNG/)).toBeNull();
+    expect(screen.queryByText(/not an image the app can read/)).toBeNull();
     expect(onAddPhotos).not.toHaveBeenCalled();
   });
 
@@ -212,7 +212,7 @@ describe('AnimalPhotoGallery — upload edges', () => {
 
       expect(
         await screen.findByText(
-          `Could not decode 1 file(s): ${name}. Try exporting HEIC/RAW images as JPG or PNG.`
+          `Could not decode 1 file(s): ${name}. This file is not an image the app can read.`
         )
       ).toBeTruthy();
       cleanup();

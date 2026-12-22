@@ -11,10 +11,13 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     # `.nvmrc` pins Node 22 LTS, so `@types/node` stays on `^22` until Node moves.
+    # `@askkim/offline-pwa-engine` moves together with the `packages/engine` submodule pointer so
+    # the app build and the engine verification gates stay on the same version.
     ignore:
       - dependency-name: '@types/node'
         update-types:
           - version-update:semver-major
+      - dependency-name: '@askkim/offline-pwa-engine'
     groups:
       dev-dependencies:
         patterns:

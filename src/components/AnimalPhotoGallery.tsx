@@ -350,7 +350,7 @@ export function AnimalPhotoGallery({
           (f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|avif|gif|bmp|heic|heif)$/i.test(f.name)
         );
         if (files.length === 0) {
-          setUploadError('Please choose one or more image files (JPG, PNG, WebP, AVIF, GIF).');
+          setUploadError('Please choose one or more image files (JPG, PNG, WebP, AVIF, GIF, BMP, HEIC, HEIF).');
           return;
         }
         if (files.length > MAX_PHOTO_BATCH_COUNT) {
@@ -412,7 +412,7 @@ export function AnimalPhotoGallery({
             setUploadError(
               failedReasons.slice(0, 3).join(' ') +
                 (failedNames.length > 0
-                  ? `${failedReasons.length > 0 ? ' ' : ''}Could not decode ${failedNames.length} file(s): ${failedNames.slice(0, 3).join(', ')}. Try exporting HEIC/RAW images as JPG or PNG.`
+                  ? `${failedReasons.length > 0 ? ' ' : ''}Could not decode ${failedNames.length} file(s): ${failedNames.slice(0, 3).join(', ')}. ${failedNames.length === 1 ? 'This file is not an image' : 'These files are not images'} the app can read.`
                   : '')
             );
           }
