@@ -49,6 +49,8 @@ export interface PreRestoreArchiveInspection {
   animalCount: number;
   activeAnimalCount: number;
   archivedAnimalCount: number;
+  /** Records the file marks as offloaded to the cold store; they restore there, not to Herd. */
+  offloadedAnimalCount?: number;
   breedingCount: number;
   taskCount: number;
   cageCount: number;
@@ -139,9 +141,11 @@ export function inspectSnapshotBeforeRestorePure(
     touchSpecies(sp.name);
   }
   let archivedAnimalCount = 0;
+  let offloadedAnimalCount = 0;
   for (const animal of incoming.animals) {
     const bucket = touchSpecies(animal.species);
     bucket.animalCount += 1;
+    if (animal.offloadedColdKey) offloadedAnimalCount += 1;
     if (isAnimalArchived(animal)) archivedAnimalCount += 1;
   }
   for (const photo of photos) {
@@ -247,6 +251,7 @@ export function inspectSnapshotBeforeRestorePure(
     animalCount: incoming.animals.length,
     activeAnimalCount: Math.max(0, incoming.animals.length - archivedAnimalCount),
     archivedAnimalCount,
+    offloadedAnimalCount,
     breedingCount: incoming.breedings.length,
     taskCount: incoming.tasks.length,
     cageCount: incoming.cages.length,

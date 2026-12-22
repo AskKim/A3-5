@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 12:19 CST — chats (chat: freebuff/0dff446492e198b250bf189f)
+
+- Did: Claimed RESTORE-KEEPS-OFFLOADED-1 from workorder-restore-keeps-offloaded.yaml: find the writer that drops offloaded fields on restore, carry them through export and import on ZIP and JSON, add no new controls or tests, prove with warm/cold 390/1280 backup-wipe-restore walk and state page.
+- Ref: Plan workorder-restore-keeps-offloaded.yaml, whole plan; claim requested in AskKim/staging claims/freebuff-0dff446492e198b250bf189f.md.
+- Do not repeat: Release claim on landing; no other live claim seen.
+- Chat: freebuff/0dff446492e198b250bf189f
+
 ### 2026-12-22 11:57 CST — chats (chat: freebuff/79a9a85283ad607780ed2348)
 
 - Did: SHAPE-32-TWO-TABS-1 look job on fresh origin/main 938a1269f keeper build assets/index-DeBcePwy.js at 390x844 touch and 1280x900: two real tabs on one My Workspace at /herd/ (Getting Started empty); (a) adding Maple Seed TT-1 in tab one appeared in tab two with toast Another tab changed the data.; (b) both tabs edited Animal Name, tab one saved Maple Seed One, tab two saved Maple Seed Two last and was stopped with This animal changed in another tab. / Your typed entries are kept. / Changed here too: Name. and Reload This Animal / Overwrite With My Edits, stored name stayed Maple Seed One, and pressing Reload This Animal changed the field to Maple Seed One despite the kept-words line; (c) tab one logged Weight Check 5.4 -> 5 lb 4 oz while tab two had the same animal open with Journal Note Care Note B typed; tab two showed Another tab changed the data., then saved the note and both entries survived (Weights & Care Journal (2 entries), weight 5 lb 4 oz, both tabs after reload); no silent win and no silent data loss in any run; wrote docs/agent/state/SHAPE-32-TWO-TABS-2026-12-22.md with 32 screenshots and docs rows; no app code/test/ceiling change.

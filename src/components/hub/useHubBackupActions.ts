@@ -119,13 +119,15 @@ function restoredBackupLine(
 ): string {
   const animalCount = inspection.animalCount ?? 0;
   const activeCount = inspection.activeAnimalCount ?? 0;
-  const archivedCount = inspection.archivedAnimalCount ?? 0;
+  const offloadedCount = inspection.offloadedAnimalCount ?? 0;
+  const archivedCount = Math.max(0, (inspection.archivedAnimalCount ?? 0) - offloadedCount);
   const photoCount = inspection.photoCount ?? 0;
   const animals = `${animalCount.toLocaleString()} animal${animalCount === 1 ? '' : 's'}`;
   const active = `${activeCount.toLocaleString()} active`;
   const archived = `${archivedCount.toLocaleString()} archived`;
+  const offloaded = `${offloadedCount.toLocaleString()} offloaded`;
   const photos = `${photoCount.toLocaleString()} photo${photoCount === 1 ? '' : 's'}`;
-  return `Restored ${kind} "${fileName}" — ${animals} (${active}, ${archived}) and ${photos}.`;
+  return `Restored ${kind} "${fileName}" — ${animals} (${active}, ${archived}${offloadedCount > 0 ? `, ${offloaded}` : ''}) and ${photos}.`;
 }
 
 function skippedPhotoNote(count: number | undefined): string {

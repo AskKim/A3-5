@@ -54,6 +54,8 @@ export interface CollectionActionsDeps extends SliceCorePorts {
   snapshot: WorkspaceSnapshot | null;
   photoCacheRef: Parameters<typeof clearPhotoCache>[0];
   saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot) => Promise<unknown>;
+  /** Refreshes the Local Backups and Offloaded animals lists after a restore writes cold bundles. */
+  refreshVaultAndColdStore?: () => Promise<void>;
   activeSpeciesNameRef: MutableRefObject<string>;
   clearLocalSyncAndBackupReminderState: () => Promise<void>;
   setWipedRecoveryContext: (
