@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 07:07 CST — chats (chat: freebuff/f50fd4075c15dc8dad7d62e4)
+
+- Did: Added four rows to docs/agent/rules/AGENT_READING_MAP.md §4 for the team pages README.md, ASK.md, DECISIONS.md and HANDS_OFF.md, each saying what the page is for in one line; checked every path the map names on current origin/main; no map restructuring, no team page edit, no prompt or budget change.
+- Ref: Docs-only; branch agent/map-team-1; AskKim/buffy agent/team/LANDED.md line in the same landing.
+- Do not repeat: Nothing.
+- Chat: freebuff/f50fd4075c15dc8dad7d62e4
+
 ### 2026-12-22 06:02 CST — chats (chat: SILENT-FAIL-1)
 
 - Did: Walked three keeper failure paths under a CDP full-storage cap at 390x844 and fixed one per landing: Tidy now reports a failed reminder save or delete instead of saying Tidy app data is in Tasks (commit 108f83c6f, merge 277a49a3c); Clear outdated and overdue tasks now reports a failed batch delete instead of Cleared N (commit da900e9ec, merge 2afdf9340); Settings now alerts Preferences were not saved instead of confirming success when updateSettings returns false (commit eb524833a, merge 99262390b). Added findings page docs/agent/findings/SILENT-FAIL-1-2026-12-22.md with README and LIVE_DOCS rows; dropped species export and backup-vault delete rows because the failure could not be made to happen on screen.
