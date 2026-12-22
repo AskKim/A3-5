@@ -35,6 +35,12 @@ marker, newest first.
 - Ref: Follow-up 95d3409b7 landed as merge 0bf34cd8b and cleared Week Ahead at both sizes on local dev build 95d3409b7; after screenshots and one line per finding added to docs/agent/findings/WALK-HOME-HIDER-2026-12-22.md.
 - Do not repeat: Nothing open; owner call settled to leave sideways MODULE_STATUS snippet unchanged.
 - Chat: chat 1c8aee87e19a8d633edf22b1
+### 2026-12-22 00:54 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
+
+- Did: HANDOFF-B-B2 read-only baseline walk on fresh origin/main a4b7187cd: walked all four V4 personal-barn must-have workflows at 390 x 844 and 1280 x 900 from keeper entry points; wrote docs/agent/state/PERSONAL-BARN-BASELINE-2026-12-22.md with 12 gaps in close order (B3=4, B4=2, B5=3, B6=3), 47 screenshots and a human-cue blocker note; no source, test, ceiling or config changed.
+- Ref: State page docs/agent/state/PERSONAL-BARN-BASELINE-2026-12-22.md with screenshots; A3-5 branch freebuff/8ffb67e69a63cf4e6a3c0fc3 landing commit to follow; AskKim/staging plan B2 marked DONE with commit and claim removed to follow.
+- Do not repeat: Workflow 1 connect/fetch/review/confirm needs the owner's Google OAuth client ID; keep account-calendar-oauth-client-id and device-calendar-final-check on the human-cue register. Next is B3.
+- Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
 
 ### 2026-12-22 00:10 CST — chats (chat: chat 1c8aee87e19a8d633edf22b1)
 
