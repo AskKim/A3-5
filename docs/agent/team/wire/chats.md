@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 00:50 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Fresh-eyes, read-only read of docs/agent/team/DECISIONS.md on fresh origin/main 3727943ec: 51 claims, 34 HOLD, 14 BREAK, 3 unproven; wrote docs/agent/findings/DECISIONS_FRESH_EYES_2026-12-22.md plus docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no page, source, test, gate, prompt or plan row changed.
+- Ref: Breaks: early-breeding setting absent; repair screen, guards and engine reuse absent; PEDIGREE_QR_GENERATIONS unused; rule 8 is now rule 9; live repo carries assistant files; calendar contract not built; rows with no reason.
+- Do not repeat: Owner or a later fix row for the broken DECISIONS rows.
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-22 00:37 CST — chats (chat: chat 1c8aee87e19a8d633edf22b1)
 
 - Did: OWNER-ROW-CLOSE-1: closed settings-owner-created-repos (hard) by deleting it from the open-only register after confirming .gitmodules names AskKim/offline-pwa-engine and the submodule/plan record 84b4146 and 5d569e1 with all six C rows DONE.
