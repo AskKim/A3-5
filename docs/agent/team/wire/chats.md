@@ -36,6 +36,32 @@ marker, newest first.
 - Do not repeat: Owner calls on the page: desktop Device Setup Check card shows internal owner-row wording in first run (expand or collapse?), clipped Name placeholder at 390, install prompt honest wording confirmed; nothing blocks.
 - Chat: freebuff/87f09d69483517e328443b82
 
+### 2026-12-22 05:13 CST — chats (chat: IMPORT-WALK-1-2026-12-22)
+
+- Did: Did: IMPORT-WALK-1 on origin/main b70cf3da0 keeper build: messy-herd.csv (duplicate row, blank name, bad date, unknown breed Unicorn, two extra columns) through 2A refusal and 2B import at 390x844 and 1280x900; preview warnings, merge receipt (4 animals, 2 weights) and Herd (4 rows) checked; keeper-notes.pdf refused with a plain sentence and herd stayed at 4; fixed false duplicate-tag warning, added folded repeat-row receipt line, and made blank-row and bad-date warning copy plain with red-first tests. Wrote docs/agent/findings/IMPORT-WALK-1-2026-12-22.md with screenshots and inputs; raised no budget.
+- Ref: Claim: IMPORT-WALK-1 walk, three small fixes and findings page; owner questions on the page (unknown breed warning, bad-date row naming, 2A extra columns, repeat-row folding).
+- Do not repeat: Waits: Merge Train landing; then owner answers to the page questions.
+- Chat: IMPORT-WALK-1-2026-12-22
+### 2026-12-22 05:25 CST — chats (chat: REGISTER-CUES-2)
+
+- Did: Added four open owner rows from the 2026-12-22 WALK-DASHBOARD-1 Dashboard hub walk to src/domain/humanAttentionRegister.ts: Kindlings active count against the ledger, Dashboard task filter reset on return, Hide strip restore control, and Pedigree/Calendar doors on the hub, in a new Dashboard hub section; all seven 2026-12-15 Reports and Economics calls already had rows and none was duplicated; added a register test naming the four rows and a dated tracked note on the walk page. No screen, wording or test data changed.
+- Ref: Register gate, decisions gate, tsc and focused register test pass; landing through the Merge Train.
+- Do not repeat: Kim's answers on the four Dashboard calls; nothing else waits.
+- Chat: REGISTER-CUES-2
+
+### 2026-12-22 05:14 CST — chats (chat: freebuff/3a5c53736859c9cfb7ad75c9 (WALK-DASHBOARD-1))
+
+- Did: WALK-DASHBOARD-1 keeper walk of the Dashboard hub at 390x844 and 1280x900 on fresh origin/main 9419d128 (local keeper build at base /) with the Rabbit sample workspace: at 1280 the summary strip reserved four columns for three tiles, so the Herd count 293 (11 active) overflowed its 127 px button and ran over the Kindlings label; fixed in 43ed61d1a (landed in merge bd03b27d4, auto-fit columns with a 10.5rem floor, red-first test). Compared Herd 293 (11 active), Kindlings 2 active and Open Tasks 5 with the doors they open (Herd Active 11 / Archived 282 / All 293, Breeding ledger 3 records, Tasks 5 open 2 done), followed each door and checked the return (counts unchanged, focus on Species Hub heading), checked the empty workspace Rabbit Hub is Ready at both sizes, clean console. Findings page docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md with screenshots and README rows; the 390 local headless font-weight-500 quirk was not an app defect.
+- Ref: Docs landing carries the findings page, screenshots, README rows and this entry; fix already on main as merge bd03b27d4.
+- Do not repeat: Owner calls on the findings page: whether a kindled litter stays in Kindlings 2 active / Upcoming Kindlings (ledger shows 3), whether Dashboard should remember the Tasks Open/Done filter on return, whether Hide strip needs a visible restore control (today Settings Appearance), and whether the hub should carry Pedigree or Calendar doors (Calendar hidden in keeper build).
+- Chat: freebuff/3a5c53736859c9cfb7ad75c9 (WALK-DASHBOARD-1)
+
+### 2026-12-22 05:09 CST — chats (chat: chat bb7ae537b1f68489a18e8ee8)
+
+- Did: did: BACKUP-ROUND-TRIP-1 on fresh origin/main 2e1f2ed56 (local keeper build base /) at 390x844 and 1280x900 with the Rabbit sample workspace: exported pedigree-full-backup JSON (595,169 bytes), cleared via factory reset, restored the same file; 293 animals (11 active, 282 archived), 81 registration numbers, 3 grand champion numbers, 1 photo, 8 care logs, 3 breedings, 8 tasks, 2 shows all came back and app counts matched before and after (export diff only export and restore timestamps); not-a-backup.json refused with one plain sentence and counts unchanged. Fixed refusal grammar were changed to was changed in cdb94a8e9 red-first; findings page docs/agent/findings/BACKUP-ROUND-TRIP-1-2026-12-22.md with screenshots, README rows and LIVE_DOCS.
+- Ref: ref: Fix cdb94a8e9 plus findings page, screenshots, README rows and this wire entry land through the Merge Train; no prompt, rule page, ceiling or deploy file touched.
+- Do not repeat: do not repeat: Merge Train landing of cdb94a8e9 and the docs landing; no owner question raised.
+- Chat: chat bb7ae537b1f68489a18e8ee8
 ### 2026-12-22 04:52 CST — chats (chat: freebuff/7359cb8b2eef49a268e19712)
 
 - Did: ZOOM-SETTINGS-1 zoom reflow check of Settings at 390 px and 1280 px at 200% and 400% on local keeper build of fresh origin/main 8eb991b61 with Rabbit sample workspace: 9 clipped controls at 390/200 (five contact hints, Google OAuth hint, Pinned Startup, Image Optimization Profile and Pairing order selects) and 21 at 390/400 (nine identity/contact fields, six selects, Google OAuth hint, four theme preset buttons, Storage Close device capability notice off-right 99>98), 0 at 1280/200 and 1280/400, 0 overlaps, no sideways page scroll. Fixed with zoom-only CSS: ce8aa3b28 (merged f6cef338f), 16790fe7b (merged 02606927b), b4ab5ef27 (merged 9d1f28702); after walk on rebuilt keeper entry assets/index-Cf-djZlu.js 0 clipped, 0 overlaps at all four settings. Findings page docs/agent/findings/ZOOM-SETTINGS-1-2026-12-22.md with 30 before screenshots and 9 after screenshots, indexed in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; no wording, prompt, rule page, ceiling, budget or deploy file changed.

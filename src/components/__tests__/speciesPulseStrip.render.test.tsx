@@ -452,6 +452,17 @@ describe('SpeciesPulseStrip all route-gated tiles and counters', () => {
     expect(screen.getByText('1 show')).toBeTruthy();
   });
 
+  it('lets the summary tiles share the row without clipping the count at desktop width', () => {
+    ENABLED_ROUTES.add('herd');
+    ENABLED_ROUTES.add('breeding');
+    renderStrip();
+    const herd = screen.getByRole('button', { name: new RegExp(`${speciesProfile.name} Herd`) });
+    const grid = herd.parentElement;
+    expect(grid?.className).toContain('auto-fit');
+    expect(grid?.className).toContain('minmax(10.5rem,1fr)');
+    expect(grid?.className).not.toContain('sm:grid-cols-4');
+  });
+
   it('hides the health tile when its route is off or its callback is absent', () => {
     for (const showSummaryGrid of [true, false]) {
       enableAllRoutes();

@@ -184,7 +184,7 @@ describe('AnimalPhotoGallery — upload edges', () => {
   it('PHOTO-GALLERY-DIM-1 keeps the optimizer pixel-limit reason for a huge-dimension PNG', async () => {
     optimizeImageFile.mockRejectedValueOnce(
       new Error(
-        'Image "huge.png" (20000x300 px) exceeds the safe pixel resolution limit (16,384px / 100 MP).'
+        'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
       )
     );
     const onAddPhotos = vi.fn(async () => undefined);
@@ -194,7 +194,7 @@ describe('AnimalPhotoGallery — upload edges', () => {
 
     expect(
       await screen.findByText(
-        'Image "huge.png" (20000x300 px) exceeds the safe pixel resolution limit (16,384px / 100 MP).'
+        'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
       )
     ).toBeTruthy();
     expect(screen.queryByText(/Try exporting HEIC\/RAW images as JPG or PNG/)).toBeNull();

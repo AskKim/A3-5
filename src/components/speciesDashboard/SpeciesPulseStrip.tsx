@@ -88,7 +88,7 @@ export function SpeciesPulseStrip({
       {showSummaryGrid ? (
         <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-stretch gap-2">
           <div className="flex-1 min-w-0 lg:min-w-[20rem] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <section className="flex-1 min-w-0 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1">
+            <section className="flex-1 min-w-0 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-1">
               {isAppRouteEnabled('herd') && (
               <button
                 type="button"

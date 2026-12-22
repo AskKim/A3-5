@@ -506,7 +506,9 @@ function importCsvPedigreeEntryPass1(
       resolution.headersByField.has('name') || resolution.headersByField.has('tattoo');
     if (rowsNamedNobody > 0 && (hasNameOrTagColumn || animalsRead > 0)) {
       warnings.push(
-        `In "${entry.baseName}", ${rowsNamedNobody} rows named no animal and were skipped.`
+        rowsNamedNobody === 1
+          ? `In "${entry.baseName}", 1 row named no animal and was skipped.`
+          : `In "${entry.baseName}", ${rowsNamedNobody} rows named no animal and were skipped.`
       );
     }
 

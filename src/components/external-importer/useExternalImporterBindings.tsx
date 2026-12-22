@@ -156,6 +156,7 @@ export interface ExternalImportReceipt {
   rowsRefused: number;
   rowsAdded: number;
   rowsMatched: number;
+  rowsRepeated: number;
   rowsSkipped: number;
   rowsLeftOutByDateWindow: number;
   sampleRemovedNote: string;
@@ -189,7 +190,8 @@ function countSkippedImportRows(preview: PlatformImportPreview): number {
     0,
     countImportFileRows(preview) -
       countImportRowsRead(preview) -
-      (preview.csvDateWindowLeftOutCount ?? 0)
+      (preview.csvDateWindowLeftOutCount ?? 0) -
+      (preview.duplicateRowsDropped ?? 0)
   );
 }
 
@@ -877,6 +879,9 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
           applied?.animalCount ??
           Math.max(0, preview.animals.length - preview.matchedExistingAnimalsCount),
         rowsMatched: preview.matchedExistingAnimalsCount,
+        rowsRepeated:
+          preview.duplicateRowsDropped ??
+          Math.max(0, countImportRowsRead(preview) - preview.animals.length),
         rowsSkipped: countSkippedImportRows(preview),
         rowsLeftOutByDateWindow: preview.csvDateWindowLeftOutCount ?? 0,
         sampleRemovedNote: applied?.sampleRemovedNote?.trim() ?? '',
