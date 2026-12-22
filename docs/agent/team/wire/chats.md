@@ -67,6 +67,12 @@ marker, newest first.
 - Ref: Findings page docs/agent/findings/ZOOM-NEW-1-2026-12-22.md with screenshots, README rows, LIVE_DOCS line and owner notes; 400% on a 390 px phone stays a design finding for the owner.
 - Do not repeat: Nothing blocking; owner decision on 400% layout and tiny 200% option text.
 - Chat: ZOOM-NEW-1
+### 2026-12-22 07:07 CST — chats (chat: freebuff/f50fd4075c15dc8dad7d62e4)
+
+- Did: Added four rows to docs/agent/rules/AGENT_READING_MAP.md §4 for the team pages README.md, ASK.md, DECISIONS.md and HANDS_OFF.md, each saying what the page is for in one line; checked every path the map names on current origin/main; no map restructuring, no team page edit, no prompt or budget change.
+- Ref: Docs-only; branch agent/map-team-1; AskKim/buffy agent/team/LANDED.md line in the same landing.
+- Do not repeat: Nothing.
+- Chat: freebuff/f50fd4075c15dc8dad7d62e4
 
 ### 2026-12-22 06:02 CST — chats (chat: SILENT-FAIL-1)
 

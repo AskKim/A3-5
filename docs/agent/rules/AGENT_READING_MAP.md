@@ -107,6 +107,10 @@ bundle.
 | A3-5 work chats: briefs, round forms, replies, keeping chats full | `AskKim/buffy` `agent/work-chat-guidance.md` |
 | Talking with Kim in the Buffy chat | `AskKim/buffy` `agent/chat-with-buffy-guidance.md` |
 | UI work: look at the changed screen before landing | [`AGENTS.md` §5.3](../../../AGENTS.md#53-strict-typescript-verification-and-drift-invariants) |
+| Team folder: what each team page is for | [`docs/agent/team/README.md`](../team/README.md) |
+| Ask line: questions and answers, one file per author | [`docs/agent/team/ASK.md`](../team/ASK.md), `npm run verify:ask` |
+| Decisions already settled, with their reasons | [`docs/agent/team/DECISIONS.md`](../team/DECISIONS.md) |
+| Files a chat holds before opening a gate, chunk budget, merge train or plan | [`docs/agent/team/HANDS_OFF.md`](../team/HANDS_OFF.md) |
 | Seat wake files; retired per-chat card | [`docs/agent/team/wake/README.md`](../team/wake/README.md), `AskKim/buffy` `agent/team/wake/<seat>.md`, `npm run verify:wake-cards` |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |
 
