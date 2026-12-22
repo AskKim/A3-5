@@ -303,9 +303,14 @@ export function HerdScreen({
 
   const resetHerdFilters = () => {
     setStatusFilter('Active');
+    setFilterKey('all');
     setBreedFilter('');
     setSexFilter('all');
     setAgeFilter('all');
+    setCarrierFilterMode('all');
+    setCarrierTraitQuery('');
+    setQuery('');
+    setBreedMenuOpen(false);
   };
 
   useEffect(() => {
