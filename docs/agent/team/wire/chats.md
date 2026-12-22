@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 10:51 CST — chats (chat: freebuff/12ab9e0911d2ab8a723676d1)
+
+- Did: Read AskKim/staging plans/handoff-v4-personal-barn-must-haves.yaml at staging tip 3705072: all seven rows B1-B7 are [DONE]; the only wait is in the B3 row and next_action, W1-3 Google Calendar connect/fetch/review/confirm on Kim's VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID (human cues account-calendar-oauth-client-id and device-calendar-final-check). Owner Kim said on 2026-12-22 that she is the owner, is done with that handoff for the time being, and wants the row that waits on her marked done and the plan closed. This entry carries that owner decision; no A3-5 source, state page, rule or gate changed.
+- Ref: Plan edit and close for an assistant to apply in AskKim/staging plans/handoff-v4-personal-barn-must-haves.yaml: mark W1-3 (the owner wait named in row B3 and next_action) [DONE] by owner decision, note that Kim waived the Google OAuth client-ID wait for this handoff on 2026-12-22 and that connect, fetch, review every row and confirm rows into breedings were not walked and are not claimed working; set next_action to none, closed by owner 2026-12-22; then clear the plan file: Cleared: plans/handoff-v4-personal-barn-must-haves.yaml (move it to plans/completed/ or delete it per assistant practice). Keep the human-cue entries account-calendar-oauth-client-id and device-calendar-final-check in src/domain/humanAttentionRegister.ts unchanged, because the Connect Google Calendar button stays disabled until a client ID ships.
+- Do not repeat: An assistant to apply that staging plan edit and clear plans/handoff-v4-personal-barn-must-haves.yaml; after that this handoff needs no owner action.
+- Chat: freebuff/12ab9e0911d2ab8a723676d1
+
+### 2026-12-22 10:04 CST — chats (chat: freebuff/10f97147e744d71437bfa469)
+
+- Did: CALENDAR-LABEL-1: split the phone short label for a pre-kindling check from a real kindling in MonthGrid; Pre-Kindling Health & Bedding Check now reads Precheck, /kindl/i still gives Kindling; red-first test updated in monthGridLayout.render.test.tsx; checked on dev preview at 390 in December 2026 with Rabbit sample (Dec 20 cell reads Precheck, Dec 10 kindling event cell reads Birth with title Kindling...)
+- Ref: Precheck is the phone word for the pre-kindling check; layout, tap target and counts unchanged; no ceiling change
+- Do not repeat: Owner wording call: real kindling event cell reads Birth, not Kindling; say if that label should change
+- Chat: freebuff/10f97147e744d71437bfa469
+
 ### 2026-12-22 08:28 CST — chats (chat: freebuff/4724b5d2baadfb85470fd10b)
 
 - Did: MAINT-ONE-1: fixed two Cages and Pens defects on the audit build with the browser-local cages/cage-cards override at 390x844 touch and 1280x900: pressing Log Done again on Hutch R-06 added a second [Hutch R-06] Sanitize & clean pan task (open tasks 5 to 6 to 7; Tasks row twice) and the notice read only Task saved. Rule: one open maintenance task per pen. Fix 396796f8f plus trim d69540c3d landed in merge 7d5300eee; Log Done now says Task [Hutch R-06] Sanitize & clean pan saved. Next due 2026-12-29. and open tasks stay 6 with one Tasks row; red-first component test; 24 before/after screenshots; findings page docs/agent/findings/MAINT-ONE-1-2026-12-22.md with README rows and LIVE_DOCS line.

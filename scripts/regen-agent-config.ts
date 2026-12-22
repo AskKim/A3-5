@@ -21,8 +21,7 @@
  * primer sits at a different depth (`GEMINI.md` at the root, `.roo/rules/project.md` two down), so
  * `relink` resolves every embedded link against the source folder and re-expresses it against the
  * primer's. Source pages link correctly on GitHub, primers link correctly where they are read.
- * It also rewrites the byte table between `<!-- BEGIN:AGENT_SIZES -->` and `<!-- END:AGENT_SIZES -->`
- * in `docs/agent/rules/AGENT_READING_MAP.md`, re-measures every skip-table figure that page carries, writes
+ * It also re-measures every skip-table figure `docs/agent/rules/AGENT_READING_MAP.md` carries, writes
  * the row a listed ledger lacks and drops the stale row a renamed one leaves,
  * re-measures every file size in `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` (its two tables, the totals
  * and the route sentences, writing the row for a scoped rule file the page lacks and dropping the
@@ -66,8 +65,6 @@ export const DIGEST_PRIMER_HEADROOM_BYTES = 1_024;
 
 export const DIGEST_PATH = 'docs/agent/rules/ENGINE_DIGEST.md';
 export const READING_MAP_PATH = 'docs/agent/rules/AGENT_READING_MAP.md';
-export const SIZES_BEGIN = '<!-- BEGIN:AGENT_SIZES -->';
-export const SIZES_END = '<!-- END:AGENT_SIZES -->';
 
 /**
  * The reading map's skip table budgets these three renders by their byte size. `post-git-merge.sh`
@@ -532,32 +529,6 @@ export function rewriteFindingsSizes(
   return { text: out, problems };
 }
 
-function sizesBlock(root: string, files: Map<string, string>): string {
-  const size = (rel: string): number => measuredSize(root, files, rel) ?? 0;
-  const agents = size('AGENTS.md');
-  const gemini = size('GEMINI.md');
-  const master = size('prompts/master_system_prompt.md');
-  const rows: [string, string, number][] = [
-    ['[`AGENTS.md`](../../../AGENTS.md)', `Canonical rules; auto-loaded (cap ${fmt(AGENTS_CAP_BYTES)} B)`, agents],
-    ['[`prompts/master_system_prompt.md`](../../../prompts/master_system_prompt.md)', 'Binding on every platform', master],
-    ['[`GEMINI.md`](../../../GEMINI.md)', 'Generated delta: work-order-protocol pointer and Gemini notes', gemini],
-    ...AGENT_PRIMERS.filter((c) => c.path !== 'GEMINI.md').map((c): [string, string, number] => [
-      `\`${c.path}\``,
-      `${c.loadedBy}; generated ${c.shape === 'delta' ? 'delta only' : 'digest + delta'}`,
-      size(c.path),
-    ]),
-    ['Aider `read:` list', 'Both rule files together', agents + gemini],
-  ];
-  const lines = [
-    '| File | Read by | Bytes |',
-    '| --- | --- | --- |',
-    ...rows.map(([file, who, bytes]) => `| ${file} | ${who} | ${fmt(bytes)} |`),
-    '',
-    `The per-request cost of the three-file route (\`AGENTS.md\` + \`GEMINI.md\` + \`prompts/master_system_prompt.md\`) is **${fmt(agents + gemini + master)} B**; \`AGENTS.md\` alone must stay under ${fmt(AGENTS_CAP_BYTES)} B.`,
-  ];
-  return lines.join('\n');
-}
-
 /** Render every generated file from the sources under `root`; `problems` are budget or source failures. */
 export function renderAll(root: string): Rendered {
   const files = new Map<string, string>();
@@ -613,19 +584,9 @@ export function renderAll(root: string): Rendered {
 
   const map = readText(root, READING_MAP_PATH);
   if (map !== undefined) {
-    const begin = map.indexOf(SIZES_BEGIN);
-    const end = map.indexOf(SIZES_END);
-    if (begin === -1 || end === -1 || end < begin) {
-      problems.push(`${READING_MAP_PATH} lost its ${SIZES_BEGIN} / ${SIZES_END} markers`);
-    } else {
-      const rewrittenMap = rewriteSkipRows(
-        `${map.slice(0, begin + SIZES_BEGIN.length)}\n${sizesBlock(root, files)}\n${map.slice(end)}`,
-        root,
-        files
-      );
-      problems.push(...rewrittenMap.problems);
-      files.set(READING_MAP_PATH, rewrittenMap.text);
-    }
+    const rewrittenMap = rewriteSkipRows(map, root, files);
+    problems.push(...rewrittenMap.problems);
+    files.set(READING_MAP_PATH, rewrittenMap.text);
   }
 
   const findings = readText(root, FINDINGS_PATH);
