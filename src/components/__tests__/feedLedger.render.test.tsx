@@ -442,8 +442,7 @@ describe('FeedLedgerScreen allocations', () => {
     expect((screen.getByLabelText('Feed Batch *') as HTMLSelectElement).value).toBe('b1');
 
     fireEvent.change(screen.getByLabelText('Rabbit Cage / Pen'), { target: { value: 'c1' } });
-    // The quantity input steps by 0.25 from a 0.01 minimum, so jsdom only accepts 25.01 here.
-    fireEvent.change(screen.getByLabelText('Quantity *'), { target: { value: '25.01' } });
+    fireEvent.change(screen.getByLabelText('Quantity *'), { target: { value: '25' } });
     fireEvent.change(screen.getByLabelText('Notes (Optional)'), {
       target: { value: 'Morning refill' },
     });
@@ -456,13 +455,28 @@ describe('FeedLedgerScreen allocations', () => {
         targetType: 'cage',
         targetId: 'c1',
         targetLabel: 'Row A (Growout)',
-        quantity: 25.01,
+        quantity: 25,
         unit: 'lbs',
         notes: 'Morning refill',
       }),
       { syncLinkedCageFeed: true }
     );
     await waitFor(() => expect((screen.getByLabelText('Quantity *') as HTMLInputElement).value).toBe(''));
+  });
+
+  it('accepts the whole-number quantity its placeholder offers, without a step mismatch', () => {
+    renderFeed();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Intake Allocations (2)' }));
+    const qty = screen.getByLabelText('Quantity *') as HTMLInputElement;
+    expect(qty.placeholder).toBe('e.g. 25');
+    expect(qty.getAttribute('step')).toBe('any');
+
+    for (const value of ['25', '5', '0.5', '10.01']) {
+      fireEvent.change(qty, { target: { value } });
+      expect(qty.validity.stepMismatch, `value ${value}`).toBe(false);
+      expect(qty.checkValidity(), `value ${value}`).toBe(true);
+    }
   });
 
   it('allocates to a litter label and to a free-text workspace group', async () => {
