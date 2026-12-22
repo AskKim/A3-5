@@ -9,7 +9,7 @@ These are the owner's words for how work runs here. Read this page before your f
 
 | Term | What it means | Detail |
 | --- | --- | --- |
-| **Work order** | A written task with steps to complete, kept in the staging plans. | [WORK_ORDER_PROTOCOL.md](./WORK_ORDER_PROTOCOL.md) |
+| **Work order** | A written task with steps to complete, kept in the staging plans. It is worked one row at a time, with a commit between rows; merging is still allowed. | [WORK_ORDER_PROTOCOL.md](./WORK_ORDER_PROTOCOL.md) |
 | **Full sweep** | A full check of the repo and a report, with no source changes. | [FULL_SWEEP_RUNBOOK.md](./FULL_SWEEP_RUNBOOK.md) |
 | **Merge Train** | The service that lands a finished branch on `main`. | [LANDING.md](./LANDING.md) |
 | **Housekeeping** | What an assistant keeps clean during the work and after it. | [HOUSEKEEPING.md](./HOUSEKEEPING.md) |
