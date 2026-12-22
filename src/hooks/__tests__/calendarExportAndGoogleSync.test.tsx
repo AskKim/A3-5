@@ -160,7 +160,7 @@ describe('Calendar export delivery modes', () => {
 
     let returned = -1;
     await act(async () => {
-      returned = view.result.current.exportTasksToCalendar([
+      returned = await view.result.current.exportTasksToCalendar([
         makeTask('a', { dueDateIso: '' }),
         makeTask('b', { dueDateIso: 'next tuesday' }),
       ]);
@@ -179,7 +179,7 @@ describe('Calendar export delivery modes', () => {
 
     let returned = -1;
     await act(async () => {
-      returned = view.result.current.exportTasksToCalendar([
+      returned = await view.result.current.exportTasksToCalendar([
         makeTask('a'),
         makeTask('b', { dueDateIso: '2026-12-02' }),
         makeTask('undated', { dueDateIso: '' }),
@@ -204,7 +204,7 @@ describe('Calendar export delivery modes', () => {
     const view = await bootStore({ alarmEnabled: false });
 
     await act(async () => {
-      view.result.current.exportTasksToCalendar([makeTask('a')]);
+      await view.result.current.exportTasksToCalendar([makeTask('a')]);
     });
 
     expect(view.result.current.statusMessage).toBe('Downloaded 1 calendar event (.ICS).');
@@ -215,7 +215,7 @@ describe('Calendar export delivery modes', () => {
 
     let returned = -1;
     await act(async () => {
-      returned = view.result.current.exportTasksToCalendar(
+      returned = await view.result.current.exportTasksToCalendar(
         [makeTask('a'), makeTask('b'), makeTask('undated', { dueDateIso: '' })],
         'Barn Chores'
       );
@@ -234,7 +234,7 @@ describe('Calendar export delivery modes', () => {
     const view = await bootStore({ deliveryMode: 'google_calendar' });
 
     await act(async () => {
-      view.result.current.exportTasksToCalendar([makeTask('a'), makeTask('b')]);
+      await view.result.current.exportTasksToCalendar([makeTask('a'), makeTask('b')]);
     });
 
     expect(view.result.current.pendingCalendarSync).toBeNull();
@@ -249,7 +249,7 @@ describe('Calendar export delivery modes', () => {
     const view = await bootStore({ deliveryMode: 'external_app_or_ics' });
 
     await act(async () => {
-      view.result.current.exportTasksToCalendar([makeTask('a'), makeTask('b')]);
+      await view.result.current.exportTasksToCalendar([makeTask('a'), makeTask('b')]);
     });
     await waitFor(() =>
       expect(view.result.current.statusMessage).toBe(
@@ -265,7 +265,7 @@ describe('Calendar export delivery modes', () => {
     const view = await bootStore({ deliveryMode: 'external_app_or_ics' });
 
     await act(async () => {
-      view.result.current.exportTasksToCalendar([makeTask('a')]);
+      await view.result.current.exportTasksToCalendar([makeTask('a')]);
     });
 
     await waitFor(() => expect(view.result.current.statusMessage).toBe('Calendar share cancelled.'));
@@ -276,7 +276,7 @@ describe('Calendar export delivery modes', () => {
     const view = await bootStore({ deliveryMode: 'external_app_or_ics' });
 
     await act(async () => {
-      view.result.current.exportTasksToCalendar([makeTask('a'), makeTask('b')]);
+      await view.result.current.exportTasksToCalendar([makeTask('a'), makeTask('b')]);
     });
 
     await waitFor(() =>
@@ -464,7 +464,7 @@ describe('Confirming a Google Calendar sync', () => {
       googleCalendarName: 'Barn Calendar',
     });
     await act(async () => {
-      view.result.current.exportTasksToCalendar([makeTask('a'), makeTask('b')], 'Barn Chores');
+      await view.result.current.exportTasksToCalendar([makeTask('a'), makeTask('b')], 'Barn Chores');
     });
 
     await act(async () => {
@@ -497,7 +497,7 @@ describe('Confirming a Google Calendar sync', () => {
     google.push.mockResolvedValue({ createdCount: 1, failedCount: 1, authExpired: false });
     const view = await bootStore({ deliveryMode: 'google_calendar' });
     await act(async () => {
-      view.result.current.exportTasksToCalendar([makeTask('a'), makeTask('b')]);
+      await view.result.current.exportTasksToCalendar([makeTask('a'), makeTask('b')]);
     });
 
     await act(async () => {
@@ -517,7 +517,7 @@ describe('Confirming a Google Calendar sync', () => {
     google.push.mockResolvedValue({ createdCount: 0, failedCount: 2, authExpired: false });
     const view = await bootStore({ deliveryMode: 'google_calendar' });
     await act(async () => {
-      view.result.current.exportTasksToCalendar([makeTask('a'), makeTask('b')]);
+      await view.result.current.exportTasksToCalendar([makeTask('a'), makeTask('b')]);
     });
 
     await act(async () => {
@@ -535,7 +535,7 @@ describe('Confirming a Google Calendar sync', () => {
     google.push.mockRejectedValue(new Error('network down'));
     const view = await bootStore({ deliveryMode: 'google_calendar' });
     await act(async () => {
-      view.result.current.exportTasksToCalendar([makeTask('a')]);
+      await view.result.current.exportTasksToCalendar([makeTask('a')]);
     });
 
     await act(async () => {
@@ -559,7 +559,7 @@ describe('Confirming a Google Calendar sync', () => {
       await view.result.current.connectGoogleCalendar();
     });
     await act(async () => {
-      view.result.current.exportTasksToCalendar([makeTask('a')]);
+      await view.result.current.exportTasksToCalendar([makeTask('a')]);
     });
 
     await act(async () => {
@@ -574,7 +574,7 @@ describe('Confirming a Google Calendar sync', () => {
     files.download.mockResolvedValue(undefined);
     const view = await bootStore({ deliveryMode: 'google_calendar' });
     await act(async () => {
-      view.result.current.exportTasksToCalendar([makeTask('a')]);
+      await view.result.current.exportTasksToCalendar([makeTask('a')]);
     });
     google.token.mockReturnValue(null);
 
@@ -593,13 +593,15 @@ describe('Confirming a Google Calendar sync', () => {
     files.share.mockResolvedValue('shared');
     const view = await bootStore({ deliveryMode: 'google_calendar' });
     await act(async () => {
-      view.result.current.exportTasksToCalendar([makeTask('a'), makeTask('b')]);
+      await view.result.current.exportTasksToCalendar([makeTask('a'), makeTask('b')]);
     });
 
-    act(() => view.result.current.fallbackPendingCalendarSyncToIcs());
+    await act(async () => {
+      view.result.current.fallbackPendingCalendarSyncToIcs();
+    });
 
     expect(view.result.current.pendingCalendarSync).toBeNull();
-    expect(files.share).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(files.share).toHaveBeenCalledTimes(1));
     await waitFor(() =>
       expect(view.result.current.statusMessage).toBe(
         'Opened external calendar handoff for 2 events.'
@@ -610,7 +612,7 @@ describe('Confirming a Google Calendar sync', () => {
   it('cancels the queued sync without writing anything', async () => {
     const view = await bootStore({ deliveryMode: 'google_calendar' });
     await act(async () => {
-      view.result.current.exportTasksToCalendar([makeTask('a')]);
+      await view.result.current.exportTasksToCalendar([makeTask('a')]);
     });
 
     act(() => view.result.current.cancelPendingCalendarSync());

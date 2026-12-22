@@ -25,7 +25,6 @@ import {
   type WorkspaceSnapshot,
   type WorkspaceTask,
 } from '../../domain/models';
-import { buildTaskAppDeepLink } from '../../domain/calendarExport';
 import type { PendingGoogleCalendarSync } from '../../domain/calendarExport';
 import {
   buildDiffEnvelope,
@@ -42,7 +41,7 @@ import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { GoogleCalendarOption } from '../../app/pedigreeCalendarClient';
 import { deleteEntityRecord, type EntityCrudPorts } from './entityCrudController';
 import { downloadOfflineIcsForTasksAction } from './useBreedingAndTasks';
-import { loadPedigreeCalendarClient, runMutation, type SliceCorePorts } from './slicePorts';
+import { loadCalendarExport, loadPedigreeCalendarClient, runMutation, type SliceCorePorts } from './slicePorts';
 
 /** The task calls these actions need; the store's full `StorageAdapter` satisfies them. */
 interface TaskCalendarAdapterPort {
@@ -72,11 +71,11 @@ function appBaseUrl(): string {
     : '';
 }
 
-function exportTasksToCalendarAction(
+async function exportTasksToCalendarAction(
   deps: TaskCalendarActionsDeps,
   tasksToExport: WorkspaceTask[],
   filenameHint?: string
-): number {
+): Promise<number> {
   const { snapshot, notify, setPendingCalendarSync } = deps;
   if (!snapshot) return 0;
   const dated = tasksToExport.filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.dueDateIso || ''));
@@ -229,7 +228,7 @@ async function confirmGoogleCalendarSyncAction(
 
   if (!isOnline || !token) {
     setPendingCalendarSync(null);
-    downloadOfflineIcsForTasksAction(deps, queuedTasks, filenameHint, {
+    await downloadOfflineIcsForTasksAction(deps, queuedTasks, filenameHint, {
       fallbackPrefix: !isOnline ? 'Device is offline —' : 'Google session unavailable —',
     });
     return;
@@ -267,7 +266,7 @@ async function confirmGoogleCalendarSyncAction(
 
     // Automatic fallback to offline .ICS if Google Calendar couldn't save all events
     setPendingCalendarSync(null);
-    downloadOfflineIcsForTasksAction(deps, queuedTasks, filenameHint, {
+    await downloadOfflineIcsForTasksAction(deps, queuedTasks, filenameHint, {
       fallbackPrefix:
         result.createdCount > 0
           ? `Added ${result.createdCount} to Google Calendar; saved offline .ICS fallback for remaining`
@@ -276,7 +275,7 @@ async function confirmGoogleCalendarSyncAction(
   } catch {
     // Fallback: failed Google Calendar sync drops back to offline ICS download.
     setPendingCalendarSync(null);
-    downloadOfflineIcsForTasksAction(deps, queuedTasks, filenameHint, {
+    await downloadOfflineIcsForTasksAction(deps, queuedTasks, filenameHint, {
       fallbackPrefix: GOOGLE_CALENDAR_UNREACHABLE_PREFIX,
     });
   } finally {
@@ -284,11 +283,11 @@ async function confirmGoogleCalendarSyncAction(
   }
 }
 
-function fallbackPendingCalendarSyncToIcsAction(deps: TaskCalendarActionsDeps): void {
+async function fallbackPendingCalendarSyncToIcsAction(deps: TaskCalendarActionsDeps): Promise<void> {
   if (!deps.pendingCalendarSync) return;
   const { tasks: queuedTasks, filenameHint } = deps.pendingCalendarSync;
   deps.setPendingCalendarSync(null);
-  downloadOfflineIcsForTasksAction(deps, queuedTasks, filenameHint, {
+  await downloadOfflineIcsForTasksAction(deps, queuedTasks, filenameHint, {
     useExternalShare: true,
   });
 }
@@ -301,7 +300,10 @@ async function copyTaskAppLinkAction(
   deps: TaskCalendarActionsDeps,
   task: WorkspaceTask
 ): Promise<void> {
-  const link = buildTaskAppDeepLink(appBaseUrl(), task);
+  const base = appBaseUrl();
+  if (!base) return;
+  const { buildTaskAppDeepLink } = await loadCalendarExport();
+  const link = buildTaskAppDeepLink(base, task);
   if (!link) return;
   const mode = await copyTextWithFallback(link);
   if (mode !== 'unsupported') {
@@ -473,8 +475,8 @@ interface TaskCalendarActions {
     tasks: WorkspaceTask[],
     filenameHint?: string,
     options?: { useExternalShare?: boolean; fallbackPrefix?: string }
-  ) => number;
-  exportTasksToCalendar: (tasks: WorkspaceTask[], filenameHint?: string) => number;
+  ) => Promise<number>;
+  exportTasksToCalendar: (tasks: WorkspaceTask[], filenameHint?: string) => Promise<number>;
   connectGoogleCalendar: (clientId?: string) => Promise<boolean>;
   disconnectGoogleCalendar: () => Promise<void>;
   refreshGoogleCalendars: () => Promise<void>;
@@ -523,10 +525,9 @@ export function useTaskCalendarActions(deps: TaskCalendarActionsDeps): TaskCalen
     () => confirmGoogleCalendarSyncAction(ports),
     [ports]
   );
-  const fallbackPendingCalendarSyncToIcs = useCallback(
-    () => fallbackPendingCalendarSyncToIcsAction(ports),
-    [ports]
-  );
+  const fallbackPendingCalendarSyncToIcs = useCallback(() => {
+    void fallbackPendingCalendarSyncToIcsAction(ports);
+  }, [ports]);
   const cancelPendingCalendarSync = useCallback(
     () => cancelPendingCalendarSyncAction(ports),
     [ports]

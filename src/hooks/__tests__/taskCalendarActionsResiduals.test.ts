@@ -22,7 +22,7 @@ import type { TaskCalendarActionsDeps } from '../workspaceStore/useTaskCalendarA
 import { useTaskCalendarActions } from '../workspaceStore/useTaskCalendarActions';
 
 const copyTextWithFallback = vi.fn(async (_text: string) => 'clipboard' as 'clipboard' | 'prompt' | 'unsupported');
-const downloadOfflineIcsForTasksAction = vi.fn((..._args: unknown[]) => 7);
+const downloadOfflineIcsForTasksAction = vi.fn(async (..._args: unknown[]) => 7);
 const isAppRouteEnabled = vi.fn((_route: string) => true);
 const getEffectiveOnlineStatus = vi.fn(() => true);
 
@@ -212,31 +212,31 @@ beforeEach(() => {
 });
 
 describe('exportTasksToCalendar — delivery routing', () => {
-  it('does nothing when the workspace is not loaded', () => {
+  it('does nothing when the workspace is not loaded', async () => {
     const harness = makeHarness({ snapshot: null });
     const result = hookFor(harness.deps);
 
-    expect(result.current.exportTasksToCalendar([makeTask()])).toBe(0);
+    expect(await result.current.exportTasksToCalendar([makeTask()])).toBe(0);
     expect(harness.setPendingCalendarSync).not.toHaveBeenCalled();
     expect(downloadOfflineIcsForTasksAction).not.toHaveBeenCalled();
   });
 
-  it('refuses a chore list with no usable due date', () => {
+  it('refuses a chore list with no usable due date', async () => {
     const harness = makeHarness();
     const result = hookFor(harness.deps);
 
-    expect(result.current.exportTasksToCalendar([makeTask({ dueDateIso: '' })])).toBe(0);
+    expect(await result.current.exportTasksToCalendar([makeTask({ dueDateIso: '' })])).toBe(0);
     expect(harness.deps.notify).toHaveBeenCalledWith(
       'Selected task(s) have no due date. Add a due date first.'
     );
     expect(downloadOfflineIcsForTasksAction).not.toHaveBeenCalled();
   });
 
-  it('queues a dated chore for Google Calendar when online', () => {
+  it('queues a dated chore for Google Calendar when online', async () => {
     const harness = makeHarness({ snapshot: snapshotWith({ deliveryMode: 'google_calendar' }) });
     const result = hookFor(harness.deps);
 
-    expect(result.current.exportTasksToCalendar([makeTask()], 'nestbox')).toBe(1);
+    expect(await result.current.exportTasksToCalendar([makeTask()], 'nestbox')).toBe(1);
     expect(harness.setPendingCalendarSync).toHaveBeenCalledWith({
       tasks: [expect.objectContaining({ id: 'task-1' })],
       filenameHint: 'nestbox',
@@ -244,12 +244,12 @@ describe('exportTasksToCalendar — delivery routing', () => {
     expect(downloadOfflineIcsForTasksAction).not.toHaveBeenCalled();
   });
 
-  it('downloads the .ics instead of queueing when the device is offline', () => {
+  it('downloads the .ics instead of queueing when the device is offline', async () => {
     getEffectiveOnlineStatus.mockReturnValue(false);
     const harness = makeHarness({ snapshot: snapshotWith({ deliveryMode: 'google_calendar' }) });
     const result = hookFor(harness.deps);
 
-    expect(result.current.exportTasksToCalendar([makeTask()])).toBe(7);
+    expect(await result.current.exportTasksToCalendar([makeTask()])).toBe(7);
     expect(harness.setPendingCalendarSync).not.toHaveBeenCalled();
     expect(firstCallArg(downloadOfflineIcsForTasksAction).useExternalShare).toBeUndefined();
     expect(downloadOfflineIcsForTasksAction.mock.calls[0][3]).toMatchObject({
@@ -257,31 +257,31 @@ describe('exportTasksToCalendar — delivery routing', () => {
     });
   });
 
-  it('falls back to the download when the calendar module is hidden', () => {
+  it('falls back to the download when the calendar module is hidden', async () => {
     isAppRouteEnabled.mockReturnValue(false);
     const harness = makeHarness({ snapshot: snapshotWith({ deliveryMode: 'google_calendar' }) });
     const result = hookFor(harness.deps);
 
-    expect(result.current.exportTasksToCalendar([makeTask()])).toBe(7);
+    expect(await result.current.exportTasksToCalendar([makeTask()])).toBe(7);
     expect(harness.setPendingCalendarSync).not.toHaveBeenCalled();
     expect(downloadOfflineIcsForTasksAction).toHaveBeenCalledTimes(1);
   });
 
-  it('asks for the share sheet in the external-app mode', () => {
+  it('asks for the share sheet in the external-app mode', async () => {
     const harness = makeHarness({ snapshot: snapshotWith({ deliveryMode: 'external_app_or_ics' }) });
     const result = hookFor(harness.deps);
 
-    expect(result.current.exportTasksToCalendar([makeTask()])).toBe(7);
+    expect(await result.current.exportTasksToCalendar([makeTask()])).toBe(7);
     expect(downloadOfflineIcsForTasksAction.mock.calls[0][3]).toMatchObject({
       useExternalShare: true,
     });
   });
 
-  it('downloads a plain file in the default offline mode', () => {
+  it('downloads a plain file in the default offline mode', async () => {
     const harness = makeHarness();
     const result = hookFor(harness.deps);
 
-    expect(result.current.exportTasksToCalendar([makeTask()])).toBe(7);
+    expect(await result.current.exportTasksToCalendar([makeTask()])).toBe(7);
     expect(downloadOfflineIcsForTasksAction.mock.calls[0][3]).toBeUndefined();
   });
 });

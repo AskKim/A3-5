@@ -24,7 +24,6 @@
  * built from the snapshot and the silent summary-grid patch. Everything else is a plain `store.*`
  * call at its use site, so the hub keeps no flat action list of its own.
  */
-import { formatSystemTaskTitle } from '../domain/calendarExport';
 import type {
   SpeciesHubBlockId,
   WorkspaceSnapshot,
@@ -187,8 +186,9 @@ export function bindSpeciesDashboardActions(
     onReorderHubBlocks: (orderedIds: SpeciesHubBlockId[]) => {
       void store.reorderSpeciesHubBlocks(activeSpeciesName, orderedIds);
     },
-    onExportTaskToCalendar: (task: WorkspaceTask) => {
-      store.exportTasksToCalendar(
+    onExportTaskToCalendar: async (task: WorkspaceTask) => {
+      const { formatSystemTaskTitle } = await import('../domain/calendarExport');
+      await store.exportTasksToCalendar(
         [task],
         formatSystemTaskTitle(task, snapshot.settings.calendarSync, snapshot)
       );
