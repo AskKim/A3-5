@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 03:33 CST — casey
+
+- Did: Added one soft owner row decision-reasons-on-decision-rows in src/domain/humanAttentionRegister.ts under repo-gates-housekeeping after decision-personal-branch: docs/agent/team/DECISIONS.md says each line keeps its reason and eight rows at current lines 90, 96, 98, 102, 104, 110, 115 and 117 state none; asks whether reasons should be written or the page rule changed; nothing blocks a release; evidence contains 'Each line keeps its reason'; regenerated KNOWLEDGE_BASE.md; no other row changed; rebuilt wire index.
+- Ref: owner:queue prints the row under Repo, gates and housekeeping; verify:human-register PASS 62 open rows (10 hard, 52 soft); npm test 839 files and 9141 tests, tsc clean, verify:gates green. DECISIONS.md rules left for owner; QR question already covered by decision-qr-module-scope.
+- Do not repeat: Owner answer on reasons for the eight rows or changing the page rule.
+
 ### 2026-12-22 03:17 CST — casey
 
 - Did: Fixed the 14 DECISIONS.md breaks from the fresh-eyes read on fresh main 33163273c: 3 fixed (rule 9 cross-reference on line 37; live repo carries recent assistant files on line 41; document depth enforcement wording on line 67), 8 marked Not built as of 2026-12-22 (early breeding lines 7 and 103; repair screen lines 21, 73, 75, 77, 79; calendar contract line 57), 3 left for owner (QR depth rows lines 23 and 71; missing reasons line 27); updated findings page, index rows and casey wire entry; rule text untouched, no row order changed.
