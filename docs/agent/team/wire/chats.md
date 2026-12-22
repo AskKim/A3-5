@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 22:50 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
+
+- Did: Did: MERGE-ONE-1 merged forward to origin/main e9e355683 (KEEPER-PRECACHE-TRIM-1) and rechecked the merged tree: npm run lint, focused 4 files/56 tests, npm run verify:gates and npm run verify:bundle-budget pass both directions with no ceiling raised. Merged tree numbers: keeper build base / 107 chunks / 627 static edges / 126 entries / 4624 KiB of 4643 KiB precache, boot 23 chunks / 1200 KiB; dev preview base /A3-5/ 115 chunks / 673 static edges / 133 entries / 4938 KiB precache, boot 23 chunks / 1203 KiB. State page docs/agent/state/MERGE-ONE-1-2026-12-22.md and both index rows updated with the merged numbers and base; earlier entry's 4642/4955 numbers were before merging e9e355683.
+- Ref: Ref: A3-5 code commit 52f3957f0, docs and merge commit on branch; plan plans/workorder-merge-one-1.yaml and chat claim.
+- Do not repeat: Do not repeat: Nothing; Bea's read of Merge 1 Animal Into This App stays open on the state page.
+- Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
+
 ### 2026-12-21 22:46 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
 
 - Did: Did: MERGE-ONE-1 on fresh origin/main 44b967569 merged forward to ceb852273: fixed the import review merge button to say Merge 1 Animal Into This App for one staged animal and keep today's wording for any other count (Merge 2 Animals Into This App shown); the own-roster review sentence that names the button matches. Only the counted word changed in ImportCommitSection.tsx and ImportMappingSection.tsx; checked all button builders (one shared component) and updated four render test files. Focused 4 files/56 tests, npm run lint, npm run verify:gates and npm run verify:bundle-budget pass both directions with no ceiling raised: keeper build base / 107 chunks / 627 edges / 127 entries / 4642 KiB of 4643 KiB precache (1 KiB under, boot 23 chunks / 1200 KiB), dev preview base /A3-5/ 134 entries / 4955 KiB (boot 23 chunks / 1203 KiB). Browser checks at 390 x 844 touch on: one animal button 316 x 44 px, text 159 px one line (was 165), page 390/390 no sideways scroll; two animals 316 x 44 px, text 167 px one line, page 390/390. State page docs/agent/state/MERGE-ONE-1-2026-12-22.md and index rows; Bea asked for a read of Merge 1 Animal Into This App, read open.
