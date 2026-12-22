@@ -24,6 +24,17 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Owner questions: should PEDIGREE_QR_GENERATIONS = 3 apply to QR drawing or be retired (lines 23 and 71, humanAttentionRegister.ts:573)? Should reasons be added to the eight no-reason rows or should the page rule change (line 27)? Note: decisions.json still records rule 8 for 2026-12-16-dev-repo-keeps-only-what-the-build-check-or-poll-reads.
 - Do not repeat: Owner answers on QR depth and missing reasons.
 
+### 2026-12-22 03:05 CST — casey
+
+- Did: Closed the seed-backup.ts total-count gap on fresh main 7cb3ab596: added EXPECTED_TOTAL = 427 beside EXPECTED_ACTIVE and a guard that throws when snapshot.animals.length differs from 427, keeping the active guard; updated the seed sentence in docs/agent/state/MEMORY_MAP.md; real run wrote /tmp/mm-seed/seed-backup-total-check.json and printed Active (300), 427 animals; a 300-row active-only temp CSV hit the new total guard and wrote no file.
+- Ref: seed-backup.ts now rejects a short herd even when the active count is 300; CSV, importer, EXPECTED_ACTIVE and map measurements unchanged; no test file exists for this top-level script; npm test, verify:gates, tsc and check:doc-claims exit 0.
+- Do not repeat: Nothing.
+
+### 2026-12-22 02:48 CST — casey
+
+- Did: Closed verify:merge-integrity on fresh main 15e180e2c: gate named merge 3ac09e861237 and 11 paths, not 12; all 11 are older duplicate HALF-WRITE-NOTICE-1 copies from d17d9ce43 superseded by main's newer commits when the merge kept main's tree; added one allowedDrops entry in scripts/merge-integrity.json for those 11 paths with superseding commit evidence; wrote docs/agent/findings/MERGE-INTEGRITY-2026-12-22.md and its three index rows.
+- Ref: verify:merge-integrity exits 0; check:doc-claims, verify:gates and tsc exit 0; only Markdown and the JSON changed; no Google Calendar path is in the gate finding.
+- Do not repeat: Nothing.
 ### 2026-12-22 02:41 CST — casey
 
 - Did: Fixed five stale factual claims in AGENTS.md on fresh main 2efaedfef: Last-Edited date; release context (0.1.0-alpha.4 on main, v0.1.0-alpha.3 tagged and released 2026-12-21, engine already the packages/engine submodule); engine path packages/engine/src/engine/; features path packages/engine/src/features/; regenerated AGENT_READING_MAP.md and PLATFORM_RULES_FINDINGS.md; updated docs/agent/findings/AGENTS_MD_FRESH_EYES_2026-12-22.md and its three index rows; five rule conflicts left for Bea/Bo with rule pages named, rule text untouched.
