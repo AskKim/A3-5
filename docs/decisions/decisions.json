@@ -1879,6 +1879,15 @@
           ]
         }
       ]
+    },
+    {
+      "id": "2026-12-22-precache-ceilings-raised-12-kib-for-working-room",
+      "decidedOn": "2026-12-22",
+      "decision": "Both precache ceilings in scripts/chunk-budget.json rise by the same 12 KiB, keeper 4643 to 4655 and dev preview 4961 to 4973; boot, chunk count, entries and edges do not move.",
+      "why": "The owner's ruling on 2026-12-22 (Kim, on Dana's proposal, raised from her 8 KiB counter-offer to 12); the two builds sat about 1 KiB under their ceilings because the six rescue chunks are precached on purpose so Admin and Developer stay reachable offline and after a failed update (ADMIN-DEV-BULLETPROOF-1); BUNDLE-ROOM-1 found no safe file to remove; 12 KiB is about 0.25% of the set and is room to work, not slack to spend.",
+      "level": "rule",
+      "status": "active",
+      "where": "scripts/chunk-budget.json"
     }
   ]
 }
