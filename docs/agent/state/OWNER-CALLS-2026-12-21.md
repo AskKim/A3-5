@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-21
 **Base:** fresh `AskKim/A3-5` `origin/main` `00c570de6`.
-**Purpose:** three open owner calls. This page gives Kim the choice, what a keeper sees either way, and what waits. It makes no decision for her.
+**Purpose:** three owner calls. Kim answered these on 2026-12-21 at 19:16 Central. Each section records her answer and the work that landed it; `plans/decisions-owner-calls-2026-12-21.md` in `AskKim/staging` holds her words.
 
 ## PART 1 — FOR HUMANS
 
@@ -19,11 +19,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ### 2. CSV conflict default (`CSV-IMPORT-CLICKS-1`)
 
-**Choice:** When a CSV row matches an animal already in the herd, choose whether each conflicting field starts on the current herd value or the incoming file value; weight and notes keep their own current defaults unless Kim says otherwise.
+**Decision (Kim, 2026-12-21 19:16 Central):** "The one that is in our database is the start." The current herd value starts every conflicting field, before the keeper changes any choice. Weight is included. Notes keep combining as they do today. The archived flag keeps its current default. The review screen still shows Current, Incoming and Combine for each field and All Current / All Incoming for each animal.
 
-**What a real keeper sees either way:** Today the starting choices are mixed. Notes combine. Weight starts on the incoming value. Archived starts on incoming when the file says archived and on current otherwise. Sex, status, birth date, name, tattoo, breed, variety, registration, parents and other text start on the current value. The review screen shows Current, Incoming and Combine for each field, and All Current or All Incoming for each animal, but it does not say that most fields start on current. The hub text says Import Herd opens in the review panel before writing, but it does not say that a backup restore replaces records or how a CSV row matches or adds. If Kim picks current as the default, a spreadsheet overwrites less of a correct herd and the keeper clicks Incoming where the file is newer. If she picks incoming as the default, the file wins and the keeper clicks Current to protect a correct herd value.
+**What landed:** `OWNER-CALLS-ANSWERED-1` K1 changed the weight contradiction default and the missing-choice fallback in `src/domain/importers/conflictResolver.ts` from `incoming` to `existing`. A conflicting CSV weight now starts on the current herd value; the keeper can still pick Incoming. Notes, the archived flag and every other field keep their defaults. The `decision-csv-conflict-default` row left the owner queue. No keeper-visible words changed. See `CSV-CONFLICT-DEFAULT-2026-12-21.md`.
 
-**What breaks or waits until she picks:** `CSV-IMPORT-CLICKS-1` waits. The hub sentence cannot say which import replaces and which matches or adds, the conflict buttons cannot say which value they start on, and the row cannot close until Kim names the default. Until then the keeper still makes each conflict choice by hand.
+**Wait:** none for K1; the row is closed.
 
 ### 3. Pedigree card text at 390 px (`PEDIGREE-CARD-TEXT-1`)
 

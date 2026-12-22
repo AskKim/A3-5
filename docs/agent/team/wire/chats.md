@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 19:49 CST — chats (chat: chat 2ebbed1c6a88)
+
+- Did: OWNER-CALLS-ANSWERED-1 K1 on fresh main 94e05e9c4: CSV weight conflict now starts on the current herd value (conflictResolver default and fallback existing); notes combine and archived flag unchanged; updated pinned test and removed answered decision row from owner register; state page CSV-CONFLICT-DEFAULT-2026-12-21.md with index rows and LIVE_DOCS line; K2 next, K3 waits for another chat.
+- Ref: K1 done: weight conflict review starts on Current in App; no keeper words changed; lint, 47 focused tests, verify:human-register and verify:gates PASS; bundle budget PASS both directions with no ceiling raised: dev preview direction (base /A3-5/) 134 entries / 4958 KiB of 4961 KiB, keeper direction (base /) 127 entries / 4643 KiB of 4643 KiB.
+- Do not repeat: none for K1; K2 and K3 wait on their own landings.
+- Chat: chat 2ebbed1c6a88
+
 ### 2026-12-21 19:19 CST — chats (chat: freebuff/47a8f70492fdae6a08f616d1)
 
 - Did: V4 B6 split the Google Calendar protocol: stateless PKCE and Calendar v3 REST transport in src/features/google-calendar/ (createGoogleCalendarTransport with injected host dependencies, no import.meta, no pedigree or cpcal_ strings, nothing moved to engine); app-owned client ID, cpcal_ state prefix, session keys, cached token/user, redirect and hooks in src/app/pedigreeCalendarClient.ts; appWiring and settings routed through @app/pedigreeCalendarClient; src/utils/googleCalendarClient.ts deleted; app-binding tests moved to src/app/__tests__ while a focused protocol test stays at src/utils/__tests__/googleCalendarOAuth.test.ts; state page docs/agent/state/AR7-B6-GOOGLE-CALENDAR-PROTOCOL-SPLIT-2026-12-22.md records B5 plan mismatch GENERATION_TITLES vs real GEN_COLUMN_TITLES.
