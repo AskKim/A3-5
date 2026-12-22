@@ -46,6 +46,8 @@ import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 
 const FIXTURE_PATH = path.resolve(import.meta.dirname, 'storeReplay.fixtures.json');
+// B3 (`b2611b2ed`) moved the new-workspace default delivery mode to `google_calendar`;
+// `offline_ics` is now an opt-in override.
 
 const sire = makeAnimal('replay-sire-1', {
   name: 'Atlas',

@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 **Job:** classify and fix red `npm test` failures on fresh `origin/main` `550e4ff4786bb4c235a03fafde8deeafecfbc494`; main moved during the work and was merged forward at `c735b53844715dc7e115dda9e1bb9382e1055b8a`.
-**Result:** baseline 9 failing files / 12 failing tests; after fixes on the merged branch 1 failing file / 1 failing test, left failing for the owner (`src/hooks/__tests__/storeReplayGate.test.ts`). `verify:gates` was green before and stayed green; these tests were outside the gates.
+**Result:** baseline 9 failing files / 12 failing tests; after fixes and the owner's fixture decision, **0 failing files / 0 failing tests**. `verify:gates` was green before and stayed green; these tests were outside the gates.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -19,7 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `src/domain/__tests__/alpha3ModularWiring.test.ts` — enforces one-way layer imports, zero cross-feature imports, and zero domain terms across @engine primitives/storage/bridge and all @features/* | `ENOENT` scanning `src/features` | Missing module or moved file | Framework dirs now `packages/engine/src/features` (and `.../engine`); test reads `ENGINE_DIR` / `FEATURES_DIR`, skips test files in the walk. |
 | `src/domain/__tests__/alpha3ModularWiring.test.ts` — verifies @engine/primitives pure helpers and android-wrapper Gradle/XML parameterization | expected Gradle text to contain `minSdk = 26` | Stale test | Gradle reads wrapper properties; test checks `android-wrapper/wrapper.properties` (`pedigree.wrapper.minSdk=26`) and computed diagnostics clip label. |
 | `src/domain/__tests__/releaseReadiness.test.ts` — keeps v0.1.0-alpha.4 synchronized across package.json, version.json, upgradeGate, Android Gradle & Fastlane | expected `undefined` to be `'0.1.0-alpha.4'` | Stale test | Version now lives in `android-wrapper/wrapper.properties`; test checks `pedigree.wrapper.versionName` and Gradle's `wrapperVersionName`. |
-| `src/hooks/__tests__/storeReplayGate.test.ts` — replays the keeper flows with the recorded writes and persisted snapshot | snapshot diff: expected `deliveryMode: "offline_ics"`, received `"google_calendar"` | Stale test (owner decision) | Code is right: `b2611b2ed` (HANDOFF-B-B3) deliberately changed the default. Fixture `src/hooks/__tests__/storeReplay.fixtures.json` left unchanged for the owner. **Left failing.** |
+| `src/hooks/__tests__/storeReplayGate.test.ts` — replays the keeper flows with the recorded writes and persisted snapshot | snapshot diff: expected `deliveryMode: "offline_ics"`, received `"google_calendar"` | Stale fixture (owner decision) | Owner confirmed the code is right: `DEFAULT_CALENDAR_SYNC_SETTINGS.deliveryMode = 'google_calendar'` after `b2611b2ed` (B3), and `calendarExport.test.ts` checks that default plus the `offline_ics` override. Changed only `deliveryMode` in `storeReplay.fixtures.json` to `google_calendar`; added a comment in `storeReplayGate.test.ts` that B3 moved the default and `offline_ics` is now opt-in. All other snapshot bytes stayed the same. **Passes.** |
 | `scripts/lib/__tests__/architectureTables.test.ts` — module-cycles > finds cycles through relative, alias and index imports and sorts the lines | expected 3 cycles to equal 4 | Missing module or moved file | Cycle fixture still imported `src/engine`; moved to `packages/engine/src/engine` (and `packages/engine/src/features`). |
 | `src/app/__tests__/engineExtractionReport.test.ts` — charts every @engine package exactly once | `ENOENT` scanning `src/engine` | Broken code (script) | `scripts/lib/extraction-packages.ts` still scanned `src/<layer>`; now uses `frameworkRoot(layer)` / `frameworkDir(layer)`. |
 | `src/app/__tests__/engineExtractionReport.test.ts` — charts every @features package exactly once | `ENOENT` scanning `src/features` | Broken code (script) | Same `scripts/lib/extraction-packages.ts` path fix; test fixture paths updated. |
@@ -50,4 +50,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `npx tsc --noEmit` — exit 0.
 - `npm run verify:gates` — exit 0.
 - `npm run verify:modules`, `verify:inventory`, `verify:knowledge-base`, `verify:agent-config`, `audit:docs -- --check`, `verify:landing-tree`, `git diff --check` — exit 0.
-- Remaining failure: `src/hooks/__tests__/storeReplayGate.test.ts` expects the old `offline_ics` default snapshot; owner must regenerate/approve the fixture or change the code.
+- Owner follow-up on fresh main `c3124f053`: changed only `deliveryMode` in `src/hooks/__tests__/storeReplay.fixtures.json` (`offline_ics` -> `google_calendar`) and added the B3 note in `storeReplayGate.test.ts`; focused replay — exit 0 (1/1 pass); no other snapshot field changed.
+- Final branch `npm test` — exit 0, 139.19 s, 836 files passed, 9130 tests passed, 0 failed, 1 skipped.
+- Final branch `npm run verify:coverage` — exit 0, 180 s, 0 failed; coverage 94.67% statements, 85.88% branches, 93.05% functions, 95.95% lines.
+- Final branch `npx tsc --noEmit` — exit 0; `npm run verify:gates` — exit 0; `verify:live-docs`, `audit:docs -- --check`, `verify:agent-config`, `verify:agent-doc-links`, `verify:agent-index`, `verify:landing-tree`, `git diff --check` — exit 0.
+- Remaining failures: none.
