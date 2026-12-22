@@ -55,6 +55,7 @@ const google = vi.hoisted(() => ({
 }));
 
 vi.mock('../../app/pedigreeCalendarClient', () => ({
+  configureGoogleCalendarClient: () => {},
   startGoogleCalendarOAuthRedirect: (clientId: string, options?: unknown) =>
     google.startRedirect(clientId, options),
   resolveGoogleCalendarClientId: (value?: string) => google.resolveClientId(value),

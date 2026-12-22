@@ -346,7 +346,7 @@ describe('module gating in the shell', () => {
             'rounded-xl',
             'border border-(--workspace-border)',
             'hover:bg-(--workspace-subtle)',
-            'min-h-[44px]',
+            'min-h-11',
             'sm:min-h-[38px]',
           ]) {
             expect(settings.className).toContain(token);

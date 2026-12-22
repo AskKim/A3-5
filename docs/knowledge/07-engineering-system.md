@@ -62,10 +62,10 @@ real components with only ports mocked. For the V4 framework split, note five ga
 `tsconfig.engine.json` currently inherits `"types": ["vite/client", "vite-plugin-pwa/client"]` and
 `"jsx": "react-jsx"` from `tsconfig.json` while `rehearse-engine-extraction.ts` symlinks root
 `node_modules` and skips `__tests__`, so standalone `@engine/*` + `@features/*` compilation must tighten
-to `"types": []`; (2) pure framework tests still sit in content folders
-(`src/domain/__tests__/binaryEncoding.test.ts`, `src/components/__tests__/printPreviewHelpers.test.ts`)
-and `vitest.config.ts`'s `'src/engine/**'` floor (85/75/90/88) relies on indirect coverage from
-`src/domain/__tests__/` and `src/storage/__tests__/`; (3) `vitest.config.ts` pairs per-layer globs with a repo-wide global average floor (`87/75/82/89`) that only passes because `engine`/`domain`/`storage` (`90–93%` functions) pull up `src/components/**` (`41.6%` of repo lines, `84.0%` statements / `77.1%` functions / `85.7%` lines), so `M4` must replace the repo-wide global average with explicit targeted per-layer thresholds (`domain`, `storage`, `hooks`, `app`, `components`, plus standalone `vitest.engine.config.ts` thresholds for `engine` and `features`) before `M5` extracts framework folders; (4) thirteen scripts plus `decisions.json`
+to `"types": []`; (2) the pure framework tests that sat in content folders moved in V4 B7 to
+`src/engine/__tests__/binaryEncoding.test.ts` and
+`src/features/document-export/__tests__/printPreviewHelpers.test.ts`, so the standalone suite runs
+them directly alongside `src/engine` and `src/features`; (3) `vitest.config.ts` pairs per-layer globs with a repo-wide global average floor (`87/75/82/89`) that only passes because `engine`/`domain`/`storage` (`90–93%` functions) pull up `src/components/**` (`41.6%` of repo lines, `84.0%` statements / `77.1%` functions / `85.7%` lines), so `M4` must replace the repo-wide global average with explicit targeted per-layer thresholds (`domain`, `storage`, `hooks`, `app`, `components`, plus standalone `vitest.engine.config.ts` thresholds for `engine` and `features`) before `M5` extracts framework folders; (4) thirteen scripts plus `decisions.json`
 `invariants[].filePath` hardcode `src/{engine,features,utils}` paths (`audit-layers.ts`,
 `rehearse-engine-extraction.ts`, `list-modules.ts`, `verify-inventory.ts`, `verify-readmes.ts`,
 `verify-contrast.ts`, `verify-memory-budget.ts`, `verify-browser-floor.ts` — which regex-reads warning

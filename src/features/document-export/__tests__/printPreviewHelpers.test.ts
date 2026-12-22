@@ -10,12 +10,12 @@ import { canShareHtmlDocument } from '@utils/webFileActions';
 
 describe('PrintPreviewModal pure CSS scoping, orientation & native share helpers', () => {
   it('enables Share .HTM whenever running inside native Android/iOS wrapper even without navigator.share', () => {
-    expect(canShareHtmlDocument('pedigree.htm', true)).toBe(true);
+    expect(canShareHtmlDocument('print.htm', true)).toBe(true);
   });
 
-  it('scopes html and body selectors cleanly to #workspace-print-stage', () => {
-    expect(scopePrintSelectorList('html, body, .card, body .header', '#workspace-print-stage')).toBe(
-      '#workspace-print-stage, #workspace-print-stage, #workspace-print-stage .card, #workspace-print-stage .header'
+  it('scopes html and body selectors cleanly to #print-stage', () => {
+    expect(scopePrintSelectorList('html, body, .card, body .header', '#print-stage')).toBe(
+      '#print-stage, #print-stage, #print-stage .card, #print-stage .header'
     );
   });
 
@@ -31,11 +31,11 @@ describe('PrintPreviewModal pure CSS scoping, orientation & native share helpers
         .toolbar-only { display: block; }
       }
     `;
-    const extracted = extractScopedPrintCssFromRawCss(css, '#workspace-print-stage');
+    const extracted = extractScopedPrintCssFromRawCss(css, '#print-stage');
     expect(extracted.pageRules).toEqual(['@page { size: letter landscape; margin: 0.35in; }']);
     const joined = extracted.scopedRules.join('\n');
     expect(joined).toContain('.page-break { break-after: page; page-break-after: always; }');
-    expect(joined).toContain('#workspace-print-stage { font-family: Georgia, serif; }');
+    expect(joined).toContain('#print-stage { font-family: Georgia, serif; }');
     expect(joined).not.toContain('.toolbar-only');
   });
 
@@ -54,11 +54,11 @@ describe('PrintPreviewModal pure CSS scoping, orientation & native share helpers
     ).toBe('portrait');
   });
 
-  it('sanitizes executable tags, inline event handlers, and dangerous URLs from #workspace-print-stage HTML while keeping raster photos', () => {
+  it('sanitizes executable tags, inline event handlers, and dangerous URLs from #print-stage HTML while keeping raster photos', () => {
     const dirty = `
-      <div class="pedigree-card" onclick="alert(1)">
-        <h1>Buck #42</h1>
-        <img src="data:image/png;base64,iVBORw0KGgo=" onerror="fetch('https://evil.example')" alt="Buck" />
+      <div class="print-card" onclick="alert(1)">
+        <h1>Record #42</h1>
+        <img src="data:image/png;base64,iVBORw0KGgo=" onerror="fetch('https://evil.example')" alt="Record" />
         <a href="javascript:alert(2)">Bad Link</a>
         <a href="data:text/html,<script>alert(3)</script>">Bad Data Link</a>
         <script>window.__xss = true;</script>
@@ -68,7 +68,7 @@ describe('PrintPreviewModal pure CSS scoping, orientation & native share helpers
       </div>
     `;
     const cleaned = sanitizePrintStageHtml(dirty);
-    expect(cleaned).toContain('<h1>Buck #42</h1>');
+    expect(cleaned).toContain('<h1>Record #42</h1>');
     expect(cleaned).toContain('data:image/png;base64,iVBORw0KGgo=');
     expect(cleaned).not.toMatch(/<script/i);
     expect(cleaned).not.toMatch(/<iframe/i);

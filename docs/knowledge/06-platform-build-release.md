@@ -66,11 +66,12 @@ records the cycle or boot-chunk regression it prevents; `verify:chunks` ratchets
 largest chunk, precache size and the data-chunk ceilings derived from source size. The budget file is
 `scripts/chunk-budget.json`; the cycle ratchet is `scripts/chunk-cycle-allowlist.json` (currently empty).
 Three groups — `storage-sqlite` (`storageAdapter.interface.ts`), `storage-sync` (`crossTabSync.ts`) and
-`domain-foundations` (`htmlDocument.ts`, `appConfig.ts`) — match `/[\\/]src[\\/]engine[\\/]/` paths
-directly (and `.github/workflows/ci.yml`'s `reusable-schema-guard.yml` names
-`src/engine/storage/sqliteWasmStorageAdapter.ts`), so extracting `@engine/*` into a submodule or package
-requires widening those group regexes in the same change to prevent `crossTabSync` from rebuilding a
-four-chunk storage cycle or hoisting extra boot chunks.
+`domain-foundations` (`htmlDocument.ts`, `appConfig.ts`) — match both their physical
+paths under `src/engine/` and `@engine/*` paths outside `src/engine/` (widened in V4 B7), and
+`.github/workflows/ci.yml`'s `reusable-schema-guard.yml` names
+`src/engine/storage/sqliteWasmStorageAdapter.ts` and `src/engine/storage/sqliteOpfsVfsAdapter.ts`,
+so extracting `@engine/*` into a submodule or package keeps the storage chunk cycle and boot chunks
+under control.
 
 **Where boot stands (2026-12-13).** The deploy build (`vite build --base /A3-5/`) measures a boot
 closure of **1,198 KiB against the 1,213 KiB cap** — about 15 KiB of room. That came from
