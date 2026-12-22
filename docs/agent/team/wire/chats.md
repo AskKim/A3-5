@@ -29,6 +29,19 @@ marker, newest first.
 - Do not repeat: Nothing blocking; owner decisions listed in the findings page (growth stays hidden, deleting the last weigh-in clears worksheet weight, 480d/481d ticks, 7-day cohort bucketing).
 - Chat: WALK-GROWTH-1
 
+### 2026-12-22 06:37 CST — chats (chat: freebuff/e0ab7d7b23c6b39620790512)
+
+- Did: CONTRAST-1: measured every visible text run and control border on Home, Herd list, one animal page, Tasks and Settings at 390 x 844 in the light Warm Parchment keeper build (origin/main cbd98bd70) and wrote docs/agent/findings/CONTRAST-1-2026-12-22.md with full tables, notice lines and owner notes. Row 1 fixed the WCAG 1.4.11 control-border override to also match Tailwind v4 shorthand border-(--workspace-border), fixing the 1.43:1 Settings header border and 1.59:1 species select border; red-first test in themeContrastPins.test.ts, browser re-measure 3.56:1 and 3.95:1, failing pairs 2 before and 0 after.
+- Ref: Landed Row 1 d41d9ce97 in merge 75f1c3707; failing pairs 2 before and 0 after; owner notes on dark-theme Details 2.43:1 and narrow muted-on-tint 4.56/4.58 margins.
+- Do not repeat: Nothing for Row 2; owner design call on the dark-theme sage-tint control border.
+- Chat: freebuff/e0ab7d7b23c6b39620790512
+
+### 2026-12-22 06:21 CST — chats (chat: TAP-TARGETS-1)
+
+- Did: Did: Measured every interactive control on the nine keeper phone screens at 390 x 844 touch on fresh origin/main cd01cf687 (local keeper build base /, entry assets/index-CvJ7EjPi.js, Rabbit sample workspace): Home 29 controls, Herd list 41, one animal page 23, Tasks 38 (Add and Edit forms 45 each), Breeding 32, Notes/Memo Pad 39 in both scopes, Bench 53, Settings 30 closed and 98 with all six sections open, plus 20 extra open dialogs and forms; all measured at least 44 x 44 CSS px, so 0 controls under 44 before and 0 after, no sidebar scroll, 0 console errors. Wrote docs/agent/findings/TAP-TARGETS-1-2026-12-22.md with the per-screen counts table, the empty under-44 table, method and 9 screenshots; added README rows and a LIVE_DOCS line. No CSS, source, test, prompt, budget, ceiling, deploy, AskKim/Pedigree or register file changed; no fix row was opened because none was under 44.
+- Ref: Ref: Docs landing through the Merge Train for the findings page, screenshots, README rows and LIVE_DOCS line; no code fix commit or merge SHA for a row because 0 controls measured under 44 x 44.
+- Do not repeat: Do not repeat: Nothing; owner FYI only on pointer-fine 390 px controls using the desktop sizes (44 px floor is touch-only at src/index.css @media (hover: none)), left unchanged.
+- Chat: TAP-TARGETS-1
 ### 2026-12-22 06:15 CST — chats (chat: freebuff/c5402ad07180b705a8e039d3)
 
 - Did: EMPTY-STATES-1: walked the empty list screens at 390x844 on the keeper build of current origin/main 16b971464 with a fresh empty workspace. Herd (Active and Archived), Tasks (Open/All and Done), Breeding (logger, ledger, calendar day) and Notes as the Memo Pad (Write and Formatted View) show 9 reachable empty states and all 9 pass. Cages, Shows and Reports are hidden modules in the keeper build; Litters, Photos and Weights are not standalone list screens (Breeding ledger or an animal record). No empty state failed so no code fix row ran. Findings page docs/agent/findings/EMPTY-STATES-1-2026-12-22.md, 16 screenshots, README rows and LIVE_DOCS line added.
