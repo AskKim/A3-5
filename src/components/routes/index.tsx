@@ -17,6 +17,12 @@
  */
 
 import type { WorkspaceRoute } from '../../hooks/workspaceStore/storeFacades';
+import {
+  CONTENT_PLUGIN_BY_ID,
+  listContentPlugins,
+  type ContentPluginDescriptor,
+  type RouteContentPluginId,
+} from '../../app/contentPluginManifest';
 import { adminRoute } from './admin';
 import { benchRoute } from './bench';
 import { breedingRoute } from './breeding';
@@ -136,3 +142,13 @@ export const ROUTE_VIEWS: Record<WorkspaceRoute, RouteView> = {
 export const ROUTE_LABELS = Object.fromEntries(
   Object.entries(ROUTE_VIEWS).map(([id, view]) => [id, view.label])
 ) as Record<WorkspaceRoute, string>;
+
+/** Canonical manifest descriptors for every route-backed content plugin. */
+export const CONTENT_ROUTE_PLUGIN_METADATA = Object.freeze(
+  Object.fromEntries(
+    listContentPlugins('route').map((entry) => [
+      entry.id as RouteContentPluginId,
+      CONTENT_PLUGIN_BY_ID[entry.id],
+    ])
+  )
+) as Readonly<Record<RouteContentPluginId, ContentPluginDescriptor>>;
