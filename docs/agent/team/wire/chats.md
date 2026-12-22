@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 03:03 CST — chats (chat: DOCS-TRUTH-1)
+
+- Did: Fixed the two stale docs pages in one landing: rewrote the AGENTS.md Landing Authority sentence to say main takes landings only from the Merge Train and an agent lands by queue-* branch (guardrails kept, LANDING.md cited, same line count, under the byte cap); rewrote docs/agent/team/wake/README.md around the live append-only seat ping files in AskKim/buffy agent/team/wake/<seat>.md and the GitHub Repository Content Changed watcher, marked the per-chat card retired on 2026-12-20, and updated AGENT_READING_MAP, the two README index rows and the orphan-cards rule wording; kept TEMPLATE.md only because verify:wake-cards still requires it.
+- Ref: Docs only, no code or test behavior change; regenerated agent-config sizes; verify:agent-config, verify:agent-index, check:doc-claims, verify:poll-list, verify:wake-cards, audit:docs, verify:dual-audience, verify:agent-doc-links and verify:gates pass; MEMORY_JOGGER and POLL_LIST already matched the live route and were left alone; landing through the Merge Train.
+- Do not repeat: AskKim/buffy agent/TIMINGS.md step 3 still names the retired A3-5 per-chat wake card; this repo cannot edit buffy, so that needs a buffy-side update.
+- Chat: DOCS-TRUTH-1
 ### 2026-12-22 03:00 CST — chats (chat: ALIGN-RULES-2)
 
 - Did: Closed findings break 9 in AGENTS.md: rewrote only the line 171 Landing Authority heading to say no agent may commit, push and merge to main; use the Merge Train, to match docs/agent/rules/LANDING.md:8,12,89 and prompts/master_system_prompt.md:30. The old literals are kept negated because verify-agent-config.ts:175 and gated decision row 2026-12-04-agent-protocol-doc-pins require them; neither gate was changed. The rest of the bullet is word for word; guardrails untouched; lines 171 and 174 checked and left alone because neither claims a direct merge. Wrote docs/agent/state/ALIGN-RULES-2-2026-12-22.md and its index rows.
