@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Job:** `DUPLICATE-ROW-CONFLICT-1` (Kim's silent-merge call, 2026-12-22) — two rows for one animal fold without asking only when their real facts agree.
 **Base:** fresh `AskKim/A3-5` `origin/main` `34fbd9606`.
 **Branch:** `freebuff/e94068b7902311c0b27aa7cc`.
-**Build walked:** keeper build (base `/`), final `npm run build` PASS, PWA precache 125 entries / 4640.30 KiB of the unchanged 4643 KiB ceiling; `npm run verify:bundle-budget` PASS in both directions (keeper base `/` 125 entries / 4643 KiB of the unchanged 4643 KiB ceiling; dev preview base `/A3-5/` 132 entries / 4961 KiB of the unchanged 4961 KiB ceiling). Chromium through Playwright, fresh browser context per width, console errors 0.
+**Build walked:** keeper build (base `/`), final `npm run build` PASS, PWA precache 125 entries / 4640.75 KiB of the unchanged 4643 KiB ceiling; `npm run verify:bundle-budget` PASS in both directions (keeper base `/` 125 entries / 4643 KiB of the unchanged 4643 KiB ceiling; dev preview base `/A3-5/` 132 entries / 4961 KiB of the unchanged 4961 KiB ceiling). Chromium through Playwright, fresh browser context per width, console errors 0.
 **Outcome:** a differing real fact now shows both values in the review and the keeper chooses, in one file and across two files of one drop. Identical rows and rows differing only in a flag fold quietly with today's warning. A new row against the herd with no real-fact contradiction still merges silently.
 
 ## PART 1 — FOR HUMANS
@@ -71,17 +71,17 @@ All files are in `docs/agent/state/` with `-390` and `-1280` suffixes.
 ### What changed, with file and line
 
 - `src/domain/importers/pedigreeImportEngine.ts`
-  - Line 47: imports `rowFoldConflict` from `conflictResolver`.
-  - Line 468: `rowFoldConflicts` map in the import state (exposed at line 838, read by the preview builder at line 915).
+  - Line 44 and 47: imports `buildAnimalContradictions` and `rowFoldConflict` from `conflictResolver`.
+  - Line 468: `foldConflicts` map in the import state (exposed at line 835, read by the preview builder at line 912).
   - Lines 587–594: `isSameAnimalSighting` keeps name and notes as the two-animals test; birth date moved to the blocking-fact comparison.
-  - Lines 628–655: the fold branch builds the second-row candidate with only the blocking facts (name, tattoo, breed, variety, sex, birth date, weight, registration number; flags and status stay as the first row's), compares them through `rowFoldConflict`, records one `rowFold` conflict per animal without the dropped warning, counts the folded row in `duplicateRowCount`, and keeps the quiet fold and its warning when no fact differs.
-  - Lines 1018–1023: `buildPedigreeImportPreview` adds row-fold conflicts to `conflicts`, one card per animal id.
-  - Lines 1091–1185: `mergePedigreeImportPreviews` takes an optional comparison context (1094–1108), compares the two files' blocking facts before `mergeSameAnimal` (1151–1161), and adds the row-fold conflict to the merged preview (1179–1183).
+  - Lines 623–652: the fold branch passes the row's meta facts to `buildAnimalContradictions(existing, meta, options, true)` (the `rowFold` flag treats a case-only name difference as the same name and skips every non-fact check, so flags, archived state, status, notes and parent links never block a fold); when a contradiction exists it records one `rowFold` conflict per animal from the row's meta values without the dropped warning, counts the folded row in `duplicateRowCount`, and keeps the quiet fold and its warning when no fact differs.
+  - Line 1017: `buildPedigreeImportPreview` adds row-fold conflicts to `conflicts`, one card per animal id.
+  - Lines 1091–1185: `mergePedigreeImportPreviews` takes an optional comparison context (1094–1108), compares the two files' blocking facts before `mergeSameAnimal` (1146–1156), and adds the row-fold conflict to the merged preview (1174–1178).
 - `src/domain/importers/conflictResolver.ts`
   - Line 83: `AnimalImportConflict.rowFold?: boolean`.
-  - Lines 236–244 and 283: `buildAnimalContradictions` takes an optional `caseInsensitiveName` (default false, so the herd rule and wording are unchanged) and passes it only to the name check.
-  - Lines 425–444: `rowFoldConflict` returns a row-fold `AnimalImportConflict` from `buildAnimalContradictions(..., true)` (blocks only the facts the incoming candidate overrides; a case-only name difference agrees), or null when every real fact agrees.
-  - Lines 467–472 and 504–512: `resolveAnimalsWithConflictChoices` takes an optional `previewConflicts` list (default empty) and copies the second record's value for each `incoming` choice on a `rowFold` conflict before the herd merge.
+  - Lines 236–245 and 283: `buildAnimalContradictions` takes an optional `rowFold` flag (default false, so the herd rule and wording are unchanged); when true the name check is case-insensitive (line 283) and the status, archived, grand champion, genotype, rufus, cage, breeder, owner, sire, dam and notes checks are skipped (lines 289–313 and 357–420).
+  - Lines 429–449: `rowFoldConflict` (used by `mergePedigreeImportPreviews`) returns a row-fold `AnimalImportConflict` from `buildAnimalContradictions(..., true)` for an incoming record holding only the blocking facts, or null when every real fact agrees.
+  - Lines 474–478 and 511–520: `resolveAnimalsWithConflictChoices` takes an optional `previewConflicts` list (default empty) and copies the second record's value for each `incoming` choice on a `rowFold` conflict before the herd merge.
 - `src/hooks/workspaceStore/useBackupFileTransfers.ts`
   - Lines 228–236: passes `preview.conflicts` to `resolveAnimalsWithConflictChoices`.
 - Tests:
@@ -94,7 +94,7 @@ All files are in `docs/agent/state/` with `-390` and `-1280` suffixes.
 - Focused tests: `npx vitest run` over the 8 importer/conflict suites — 8 files, 136 tests PASS (PASS 136/136).
 - `npx tsc --noEmit` PASS.
 - `npm run verify:gates` PASS.
-- `npm run build` PASS (keeper base `/` precache 125 entries / 4640.30 KiB of the unchanged 4643 KiB ceiling).
+- `npm run build` PASS (keeper base `/` precache 125 entries / 4640.75 KiB of the unchanged 4643 KiB ceiling).
 - `npm run verify:bundle-budget` PASS (both directions; keeper base `/` 125 entries / 4643 KiB ceiling, dev preview base `/A3-5/` 132 entries / 4961 KiB ceiling; no ceiling raised).
 - `npm run verify:landing-tree` PASS.
 - Walk: 390 × 844 and 1280 × 900, console errors 0, overflowX 0.

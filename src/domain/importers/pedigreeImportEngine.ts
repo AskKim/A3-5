@@ -465,7 +465,7 @@ export function createPedigreeImportState(
     /** Rows that merged into an animal this import already created, so one row was dropped. */
     let duplicateRowCount = 0;
     /** Real-fact disagreements between two rows of this import, shown with the herd conflicts. */
-    const rowFoldConflicts = new Map<string, AnimalImportConflict>();
+    const foldConflicts = new Map<string, AnimalImportConflict>();
 
     const pendingCsvParentRows: PendingCsvParentRow[] = [];
 
@@ -621,31 +621,28 @@ export function createPedigreeImportState(
               collisionTagKey = '';
             }
             if (countDuplicateRows) {
-              const matchedBy: AnimalImportConflict['matchedBy'] =
-                meta.tattoo && tok === meta.tattoo.trim().toLowerCase()
-                  ? 'Tag / Tattoo'
-                  : meta.registrationNumber && tok === meta.registrationNumber.trim().toLowerCase()
-                    ? 'Registration #'
-                    : 'Name';
-              const candidate: Animal = {
-                ...existing,
-                name: meta.name || existing.name,
-                tattoo: meta.tattoo,
-                breed: meta.breed || defaultBreed,
-                variety: meta.variety,
-                sex: meta.sex,
-                birthDateIso: meta.birthDateIso,
-                weightGrams: meta.weightGrams,
-                registrationNumber: meta.registrationNumber,
-              };
               // A real fact differs: the keeper picks between the two rows in the review.
-              const foldConflict = rowFoldConflict(existing, candidate, matchedBy, {
-                preferredUnit: existingSnapshot.settings.preferredUnit,
-                speciesProfiles: workingSpeciesProfiles,
-                allKnownAnimalsById: new Map(),
-              });
-              if (foldConflict) {
-                rowFoldConflicts.set(existing.id, foldConflict);
+              const contradictions = buildAnimalContradictions(
+                existing,
+                meta as unknown as Animal,
+                {
+                  preferredUnit: existingSnapshot.settings.preferredUnit,
+                  speciesProfiles: workingSpeciesProfiles,
+                },
+                true
+              );
+              if (contradictions.length > 0) {
+                foldConflicts.set(existing.id, {
+                  animalId: existing.id,
+                  species: existing.species,
+                  displayName: existing.name || meta.name,
+                  displayTag: existing.tattoo || meta.tattoo,
+                  matchedBy: meta.tattoo ? 'Tag / Tattoo' : 'Name',
+                  existingAnimal: existing,
+                  incomingAnimal: meta as unknown as Animal,
+                  contradictions,
+                  rowFold: true,
+                });
               } else {
                 warnings.push(
                   importDuplicateRowWarning(meta.tattoo || meta.registrationNumber || meta.name)
@@ -835,7 +832,7 @@ export function createPedigreeImportState(
     likelyMatches,
     animalLookup,
     tagCollisions,
-    rowFoldConflicts,
+    foldConflicts,
     get duplicateRowCount() { return duplicateRowCount; },
     resolvedRealAnimalIds,
     registerToken,
@@ -912,7 +909,7 @@ export function buildPedigreeImportPreview(
 ): PlatformImportPreview {
       const {
     binaryUnsupportedNames, warnings, animalsById, matchedExistingByAnimalId, likelyMatches, tagCollisions,
-    rowFoldConflicts,
+    foldConflicts,
     workingSpeciesProfiles, diagnostics, parentLinksResolved,
     speciesDetectedSet, newSpeciesProfiles, placeholderAncestorsCreated,
     csvTables, unresolvedParentLinks, showHintsByAnimalId, ocrScannerEnabled,
@@ -1017,9 +1014,7 @@ export function buildPedigreeImportPreview(
     }
     // A row-to-row disagreement joins the same review list. One card per animal, as the panel
     // keys its rows by animal id.
-    for (const rowConflict of rowFoldConflicts.values()) {
-      if (!conflicts.some((c) => c.animalId === rowConflict.animalId)) conflicts.push(rowConflict);
-    }
+    for (const rowConflict of foldConflicts.values()) conflicts.push(rowConflict);
 
     const reportLines: string[] = [
       `Importer: ${descriptor.name}`,
@@ -1106,7 +1101,7 @@ export function mergePedigreeImportPreviews(
     speciesProfiles: context?.speciesProfiles ?? [],
     allKnownAnimalsById: context?.allKnownAnimalsById ?? new Map<string, Animal>(),
   };
-  const rowFoldConflicts: AnimalImportConflict[] = [];
+  const foldConflicts: AnimalImportConflict[] = [];
   /**
    * The same animal can arrive from two files of one drop that share a tattoo, and both derive the
    * same id. Dropping the second copy would also drop any field only the second file carries, so the
@@ -1158,7 +1153,7 @@ export function mergePedigreeImportPreviews(
           registrationNumber: animal.registrationNumber,
         } as Animal;
         const conflict = rowFoldConflict(existing, facts, 'ID', mergeContext);
-        if (conflict) rowFoldConflicts.push(conflict);
+        if (conflict) foldConflicts.push(conflict);
         byId.set(animal.id, mergeSameAnimal(existing, animal));
       }
     }
@@ -1176,7 +1171,7 @@ export function mergePedigreeImportPreviews(
       conflictsByAnimal.set(conflict.animalId, conflict);
     }
   }
-  for (const rowConflict of rowFoldConflicts) {
+  for (const rowConflict of foldConflicts) {
     if (!conflictsByAnimal.has(rowConflict.animalId)) {
       conflictsByAnimal.set(rowConflict.animalId, rowConflict);
     }
