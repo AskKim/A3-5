@@ -28,6 +28,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/cleanup-failed-branches.ts` | `scripts/report-failed-branches.ts`, app `src/app/adminWorkflows.ts`, app `src/domain/__tests__/cleanupFailedBranches.test.ts`, workflow `cleanup-failed-branches.yml`, workflow `generated-files-check.yml` | Cleans up Merge Train failed-* quarantine branches when all of their changes… |
 | `scripts/click-through-browser.ts` | `npm run verify:click-through` | Opens the built app in a headless browser and does what a… |
 | `scripts/count-long-functions.ts` | `npm run audit:long-functions`, app `src/domain/__tests__/countLongFunctions.test.ts` | Counts and lists functions in src/ whose body exceeds 250 lines |
+| `scripts/coverage-area.mjs` | `npm run coverage:area` | Runs coverage for one named area and reports it. It enforces no floor. |
 | `scripts/coverage-scope.ts` | `npm run verify:coverage`, `vitest.config.ts`, app `src/domain/__tests__/coverageScope.test.ts` | Runs the whole unit suite and measures coverage only for the source… |
 | `scripts/done-plan-paths-allowlist.json` | `scripts/verify-done-plan-paths.ts` | no stated purpose |
 | `scripts/dual-audience-allowlist.json` | `scripts/verify-dual-audience.ts` | no stated purpose |
@@ -194,6 +195,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 ## Nothing calls this
 
 - `scripts/README.md` — Verification gates and tooling in this folder.
+- `scripts/SCRIPT_GATE_MAP.md` — Script and gate map: what calls each script here, and what nothing calls.
 - `scripts/android-build-remote.mjs` — Asks GitHub to build the Android app and reports how it went….
 - `scripts/check-bundle-hash.mjs` — Prints the entry script a build really has, so a screen check….
 - `scripts/edge-case-probe-3.ts` — Walks the built app on a phone-sized screen, from opening it to….
@@ -203,4 +205,3 @@ the app's own shell calls. Data files and fixtures without a header comment show
 - `scripts/setup-browser-libs.sh` — Gives this machine the system libraries the layout check's browser needs, without….
 - `scripts/verify-bridge-contract.ts` — Checks that the Android wrapper bridge contract page and both sides of….
 - `scripts/verify-wrapper-config.ts` — Checks that every build-time choice for the Android wrapper lives in android-wrapper/wrapper.properties….
-
