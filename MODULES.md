@@ -5,12 +5,12 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 786
-- **Reusable Framework (non-content-specific):** 98 (12.5%)
-  - Engine Foundation (`src/engine/`): 57
-  - Non-Content Features (`src/features/`): 25
+- **Total Non-Test Source Modules:** 794
+- **Reusable Framework (non-content-specific):** 106 (13.4%)
+  - Engine Foundation (`src/engine/`): 60
+  - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 688 (87.5%)
+- **Content-Specific Modules:** 688 (86.6%)
   - Domain Engines (`src/domain/`): 183
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
@@ -32,9 +32,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (98)
+## 1. Reusable Framework / Non-Content-Specific Modules (106)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (57)
+### Engine Foundation (`src/engine/`, `@engine/*`) (60)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -68,6 +68,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/primitives/localDate.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/pdfDocumentExtractor.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/qrCodec.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/primitives/qrDecoder.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/primitives/qrPayloadBudget.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/randomToken.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/sanitization.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/themeColor.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
@@ -94,9 +96,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/storage/storageNamespace.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/storageWatch.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/trackedTransaction.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/sync/cloudSyncProvider.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/sync/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 
-### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (25)
+### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (30)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -113,6 +116,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/document-export/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/document-export/printStagePresenters.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/featureModule.interface.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
+| `src/features/featurePluginHost.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/google-calendar/googleCalendarTransport.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/google-calendar/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/ics-calendar/icsBuilder.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
@@ -121,6 +125,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/ocr-parser/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/ocr-parser/ocrTextPipeline.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
+| `src/features/qr-scanner/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
+| `src/features/qr-scanner/qrScanner.interface.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
+| `src/features/qr-scanner/qrScanner.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
+| `src/features/qr-scanner/qrScannerBrowser.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/reminders/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/reminders/reminderSchedule.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/viewport/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |

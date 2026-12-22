@@ -30,11 +30,11 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (240 Non-Test Files: 57 in `src/engine/`, 183 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (243 Non-Test Files: 60 in `src/engine/`, 183 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
-### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 57 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
+### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 60 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/binaryEncoding.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/bridge/desktopBridgeAdapter.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/bridge/desktopSandboxClient.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
@@ -65,6 +65,8 @@ Entry and prose modules are one group bullet per family in §1.3, so adding an i
 - `src/engine/primitives/localDate.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/primitives/pdfDocumentExtractor.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/primitives/qrCodec.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
+- `src/engine/primitives/qrDecoder.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
+- `src/engine/primitives/qrPayloadBudget.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/primitives/randomToken.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/primitives/sanitization.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/primitives/themeColor.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
@@ -91,6 +93,7 @@ Entry and prose modules are one group bullet per family in §1.3, so adding an i
 - `src/engine/storage/storageNamespace.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/storage/storageWatch.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/storage/trackedTransaction.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
+- `src/engine/sync/cloudSyncProvider.interface.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/sync/index.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 ### 1.2 Alpha 2 Compatibility Facades in `src/domain/` (`pedigree-domain` — 21 files)
 
@@ -770,10 +773,11 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceTidy.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
-## 2. `src/features/` File-by-File Inventory (25 Non-Test Files — All `extractable-feature`)
+## 2. `src/features/` File-by-File Inventory (30 Non-Test Files — All `extractable-feature`)
 
 - `src/features/index.ts` — `extractable-feature` — Features layer barrel export.
 - `src/features/featureModule.interface.ts` — `extractable-feature` — Reusable feature module lifecycle contract (`IFeatureModule`).
+- `src/features/featurePluginHost.ts` — `extractable-feature` — Isolated, capability-gated feature plugin host.
 - `src/features/backup-vault/index.ts` — `extractable-feature` — Backup vault feature barrel.
 - `src/features/backup-vault/portableVault.ts` — `extractable-feature` — SHA-256 verified portable vault export/restore.
 - `src/features/csv-exporter/index.ts` — `extractable-feature` — CSV exporter feature barrel.
@@ -795,6 +799,10 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/features/ics-calendar/icsReader.ts` — `extractable-feature` — Tolerant RFC 5545 reader: unfolding, text unescaping and titled events for the calendar import.
 - `src/features/ocr-parser/index.ts` — `extractable-feature` — OCR parser feature barrel.
 - `src/features/ocr-parser/ocrTextPipeline.ts` — `extractable-feature` — 2D word-box line grouping and schema-driven field extractor.
+- `src/features/qr-scanner/index.ts` — `extractable-feature` — QR scanner feature barrel.
+- `src/features/qr-scanner/qrScanner.interface.ts` — `extractable-feature` — QR scanner result, error and outcome contracts.
+- `src/features/qr-scanner/qrScanner.ts` — `extractable-feature` — Pure QR image scanner with duplicate suppression.
+- `src/features/qr-scanner/qrScannerBrowser.ts` — `extractable-feature` — Optional browser camera and uploaded-image QR adapter.
 - `src/features/viewport/index.ts` — `extractable-feature` — Viewport feature barrel.
 - `src/features/viewport/zoomFocalPoint.ts` — `extractable-feature` — Zoom-around-a-focal-point projection shared by the pedigree tree and the print preview.
 
