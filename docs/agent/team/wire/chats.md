@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 21:11 CST — chats (chat: freebuff/f238032ba1fb9257ad8523c0)
+
+- Did: HUMAN-QUEUE-TIDY-1 row H1 on fresh origin/main c8f398eff: verified the Dec 21 H1/H2/H3/H4 landings and the three owner-call rows are already on main; removed the one remaining stale row, decision-master-prompt-plan-lifecycle-line, because commit 0fbf6ebf2 already put the rewritten Plan Lifecycle line on main and the failed branches carry no unique patch; queue is 55 open rows across 12 groups (11 hard, 44 soft); wrote state page docs/agent/state/HUMAN-QUEUE-TIDY-1-H1-2026-12-22.md listing the removed row with evidence and all 55 left rows with reasons; updated the count in ALPHA_3_RELEASE_READINESS.md and EXTRACTION_INVENTORY.md and indexed the page.
+- Ref: A3-5 branch hqueue-h1; commit and merge shas to follow; verify:human-register PASS (55 rows, 11 hard, 44 soft, 95 evidence anchors), register tests 16/16 pass, tsc and oxlint pass.
+- Do not repeat: Nothing; row H1 is done. Rows H2-H4 were already landed on main on 2026-12-21.
+- Chat: freebuff/f238032ba1fb9257ad8523c0
+
 ### 2026-12-21 20:36 CST — chats (chat: chat e94068b79023)
 
 - Did: OWNER-CALLS-ANSWERED-1 K3: repeat imports keep the keeper in the decision. Own-CSV/spreadsheet name matches no longer merge; the review shows each likely match with a reason line and a per-row Skip (default) or Import as a new animal choice, and only Import rows are added with their own id. Calendar rows matching a saved breeding by species, sire/dam id or name and bred date start on Skip and show a line; keeper can still choose herd/create to import again. Out-of-window and unknown-animal lists unchanged. Removed answered decision-repeat-import-duplicate-skip row, updated owner-call record, index rows and state page docs/agent/state/REPEAT-IMPORT-CHOICE-2026-12-21.md.
