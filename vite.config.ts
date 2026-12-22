@@ -790,6 +790,11 @@ export default defineConfig(() => {
             // `assets/sqlite3-*` names, so they stay out of the precache too.
             'assets/sqlite3-*.wasm',
             'assets/sqlite3-opfs-async-proxy-*.js',
+            // KEEPER-PRECACHE-TRIM-1 (owner budget call, 2026-12-22): the backup archive chunk is
+            // reached only through the archive worker or a dynamic `import()` on the backup and
+            // .ZIP export path, so it stays out of the precache and is fetched on first use. The
+            // ceiling stays 4,639 KiB; the boot closure is unchanged.
+            'assets/backupArchive-*.js',
             // The Admin Simulate errors page is a dev-preview-only test tool, loaded lazily from
             // AdminScreen and never part of a keeper build. It stays out of the precache so the
             // rescue Admin chunk keeps the install budget; a keeper build omits the chunk whole.
