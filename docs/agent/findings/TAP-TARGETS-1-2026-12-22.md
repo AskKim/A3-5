@@ -40,15 +40,15 @@ Every interactive control on the nine keeper phone screens measured at least 44 
 
 “Notes” and “Memo” are the same keeper screen: the Memo Pad route `/memo/`. Both scopes, Rabbit and All Species, and both Write and Formatted View were measured. Home's species memo reminder buttons (Open Memo Pad, Open All species Memo Pad, Close Rabbit memo reminder) were included on the Home screen.
 
-![Home at 390 x 844](tap-targets-1-2026-12-22/01-home-390.png)
-![Herd list at 390 x 844](tap-targets-1-2026-12-22/02-herd-390.png)
-![Animal page at 390 x 844](tap-targets-1-2026-12-22/03-animal-390.png)
-![Tasks at 390 x 844](tap-targets-1-2026-12-22/04-tasks-390.png)
-![Breeding at 390 x 844](tap-targets-1-2026-12-22/05-breeding-390.png)
-![Memo Pad, Rabbit scope, at 390 x 844](tap-targets-1-2026-12-22/06-memo-rabbit-390.png)
-![Memo Pad, All Species scope, at 390 x 844](tap-targets-1-2026-12-22/07-memo-all-species-390.png)
-![Bench at 390 x 844](tap-targets-1-2026-12-22/08-bench-390.png)
-![Settings with all six sections open at 390 x 844](tap-targets-1-2026-12-22/09-settings-open-all-390.png)
+![Home at 390 x 844](tap-targets-1-2026-12-22/01-home-390.webp)
+![Herd list at 390 x 844](tap-targets-1-2026-12-22/02-herd-390.webp)
+![Animal page at 390 x 844](tap-targets-1-2026-12-22/03-animal-390.webp)
+![Tasks at 390 x 844](tap-targets-1-2026-12-22/04-tasks-390.webp)
+![Breeding at 390 x 844](tap-targets-1-2026-12-22/05-breeding-390.webp)
+![Memo Pad, Rabbit scope, at 390 x 844](tap-targets-1-2026-12-22/06-memo-rabbit-390.webp)
+![Memo Pad, All Species scope, at 390 x 844](tap-targets-1-2026-12-22/07-memo-all-species-390.webp)
+![Bench at 390 x 844](tap-targets-1-2026-12-22/08-bench-390.webp)
+![Settings with all six sections open at 390 x 844](tap-targets-1-2026-12-22/09-settings-open-all-390.webp)
 
 ### Every control under 44 x 44
 

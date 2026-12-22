@@ -29,13 +29,13 @@ Fresh keeper build (`npm run build`, base `/`; `dist/build.json` entry read at b
 
 Screenshots (in `csv-receipt-names-2026-12-22/`):
 
-![390 × 844: CSV review panel with Photo_Count and Primary_Photo_File marked not imported by a CSV file](./csv-receipt-names-2026-12-22/review-390.png)
+![390 × 844: CSV review panel with Photo_Count and Primary_Photo_File marked not imported by a CSV file](./csv-receipt-names-2026-12-22/review-390.webp)
 
-![390 × 844: Herd (.CSV) import receipt with the new sentence](./csv-receipt-names-2026-12-22/receipt-390.png)
+![390 × 844: Herd (.CSV) import receipt with the new sentence](./csv-receipt-names-2026-12-22/receipt-390.webp)
 
-![1280 × 900: CSV review panel with Photo_Count and Primary_Photo_File marked not imported by a CSV file](./csv-receipt-names-2026-12-22/review-1280.png)
+![1280 × 900: CSV review panel with Photo_Count and Primary_Photo_File marked not imported by a CSV file](./csv-receipt-names-2026-12-22/review-1280.webp)
 
-![1280 × 900: Herd (.CSV) import receipt with the new sentence](./csv-receipt-names-2026-12-22/receipt-1280.png)
+![1280 × 900: Herd (.CSV) import receipt with the new sentence](./csv-receipt-names-2026-12-22/receipt-1280.webp)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

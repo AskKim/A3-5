@@ -27,13 +27,13 @@ Screenshots are full viewport captures at the matched device scale in `docs/agen
 
 | Dialog | Setting | Measured result | Screenshot |
 | --- | --- | --- | --- |
-| Birth certificate preview | 100% [390] | 11 controls, all >= 44 x 44, 0 cut, 0 unreachable; Close/zoom 44 x 44, inputs 368 x 44; panel 372/372, no page sideways scroll; both hints fit | `birth-100.png` |
-| Birth certificate preview | 200% [195] | 11 controls, all >= 44 x 44, 0 cut, 0 unreachable; Close/zoom 44 x 44, inputs 177 x 44; panel 177/177, scrolls 781/404; both hints fit | `birth-200.png`, `birth-200-inputs.png` |
-| Birth certificate preview | 400% [98] | 11 controls, all >= 44 x 44, 0 cut, 0 unreachable; Close/zoom 44 x 44, Include primary photo 72 x 114, Share/Save HTML 72 x 58, Save PDF/Print 72 x 44, inputs 80 x 44; panel 80/80, scrolls 1040/193; two hints still cut | `birth-400.png`, `birth-400-controls.png` |
-| Print preview | 100% [390] | 10 controls, all >= 44 x 44, 0 cut, 0 unreachable; panel 372/372, no page sideways scroll | `print-100.png` |
-| Print preview | 200% [195] | 10 controls, all >= 44 x 44, 0 cut, 0 unreachable; Style 177 x 70; panel 177/177, scrolls 730/404 | `print-200.png`, `print-200-controls.png` |
-| Print preview | 400% [98] | 10 controls, all >= 44 x 44, 0 cut, 0 unreachable; Style 80 x 171; panel 80/80, scrolls 1047/193 | `print-400.png`, `print-400-controls.png` |
-| Print preview, Style open | 400% [98] | 28 controls, all >= 44 x 44, 0 cut, 0 unreachable; selects 72 x 44, style buttons 66-72 px wide; panel 80/80, scrolls 2033/193; footer hint cut | `print-400-style-open.png` |
+| Birth certificate preview | 100% [390] | 11 controls, all >= 44 x 44, 0 cut, 0 unreachable; Close/zoom 44 x 44, inputs 368 x 44; panel 372/372, no page sideways scroll; both hints fit | `birth-100.webp` |
+| Birth certificate preview | 200% [195] | 11 controls, all >= 44 x 44, 0 cut, 0 unreachable; Close/zoom 44 x 44, inputs 177 x 44; panel 177/177, scrolls 781/404; both hints fit | `birth-200.webp`, `birth-200-inputs.webp` |
+| Birth certificate preview | 400% [98] | 11 controls, all >= 44 x 44, 0 cut, 0 unreachable; Close/zoom 44 x 44, Include primary photo 72 x 114, Share/Save HTML 72 x 58, Save PDF/Print 72 x 44, inputs 80 x 44; panel 80/80, scrolls 1040/193; two hints still cut | `birth-400.webp`, `birth-400-controls.webp` |
+| Print preview | 100% [390] | 10 controls, all >= 44 x 44, 0 cut, 0 unreachable; panel 372/372, no page sideways scroll | `print-100.webp` |
+| Print preview | 200% [195] | 10 controls, all >= 44 x 44, 0 cut, 0 unreachable; Style 177 x 70; panel 177/177, scrolls 730/404 | `print-200.webp`, `print-200-controls.webp` |
+| Print preview | 400% [98] | 10 controls, all >= 44 x 44, 0 cut, 0 unreachable; Style 80 x 171; panel 80/80, scrolls 1047/193 | `print-400.webp`, `print-400-controls.webp` |
+| Print preview, Style open | 400% [98] | 28 controls, all >= 44 x 44, 0 cut, 0 unreachable; selects 72 x 44, style buttons 66-72 px wide; panel 80/80, scrolls 2033/193; footer hint cut | `print-400-style-open.webp` |
 | Print preview, Style open | 1280 px, 200% [640 x 400] | 28 controls, all >= 44 x 44, 0 cut, 0 unreachable, 0 hint cut; panel 606/606, scrolls 805/366 | spot check, no screenshot |
 
 Press checks at 400%: `Zoom out preview` changed the label from `25%` to `20%` in both dialogs, `Include primary photo` toggled unchecked to checked and back in the birth certificate dialog, and `Style` expanded (`aria-expanded="true"`) in the print preview dialog. Every other control was checked with a centre/top/bottom hit test inside its scrolled position.

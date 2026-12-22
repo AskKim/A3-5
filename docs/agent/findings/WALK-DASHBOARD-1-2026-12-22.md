@@ -17,9 +17,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | # | Before (local `9419d128`) | After (local keeper build with the fix) |
 | --- | --- | --- |
-| 1 | ![Summary strip at 1280: Herd count runs into the Kindlings label](walk-dashboard-1-2026-12-22/before-1280-dashboard-viewport.png) | ![Summary strip at 1280: three tiles fit side by side](walk-dashboard-1-2026-12-22/after-1280-strip.png) |
-| 2 | ![Dashboard at 390 before](walk-dashboard-1-2026-12-22/before-390-dashboard.png) | ![Dashboard at 390 after, layout unchanged](walk-dashboard-1-2026-12-22/after-390-dashboard.png) |
-| 3 | ![Empty workspace at 390](walk-dashboard-1-2026-12-22/before-390-empty-dashboard.png) | ![Empty workspace at 1280](walk-dashboard-1-2026-12-22/before-1280-empty-dashboard.png) |
+| 1 | ![Summary strip at 1280: Herd count runs into the Kindlings label](walk-dashboard-1-2026-12-22/before-1280-dashboard-viewport.webp) | ![Summary strip at 1280: three tiles fit side by side](walk-dashboard-1-2026-12-22/after-1280-strip.webp) |
+| 2 | ![Dashboard at 390 before](walk-dashboard-1-2026-12-22/before-390-dashboard.webp) | ![Dashboard at 390 after, layout unchanged](walk-dashboard-1-2026-12-22/after-390-dashboard.webp) |
+| 3 | ![Empty workspace at 390](walk-dashboard-1-2026-12-22/before-390-empty-dashboard.webp) | ![Empty workspace at 1280](walk-dashboard-1-2026-12-22/before-1280-empty-dashboard.webp) |
 
 ## PART 1 — FOR HUMANS
 
@@ -27,7 +27,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | # | Finding | 390 / 1280 | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| 1 | **DASHBOARD-PULSE-CLIP** — At 1280 the summary strip reserved four equal columns even though the keeper build hides Shows and shows only three tiles (Herd, Kindlings, Open Tasks). Each tile was 127 px wide. The `Rabbit Herd 293 (11 active)` button measured `scrollWidth 164` against `clientWidth 127`; the count ran to x 195 while the next tile starts at x 162, so the screen read `293 (11 active)indlings 2 active`. `Kindlings 2 active` measured `129` against `127`. | 1280 only. At 390 the strip uses two columns of 174 px and both counts fit (`174 / 174`, `174 / 174`). | Before `before-1280-dashboard-viewport.png`, `before-1280-dashboard.png`; after `after-1280-strip.png`, `after-1280-dashboard.png` | **Fixed** in `43ed61d1a`, landed in `bd03b27d4`. Seen in local browser at 1280 and 390. |
+| 1 | **DASHBOARD-PULSE-CLIP** — At 1280 the summary strip reserved four equal columns even though the keeper build hides Shows and shows only three tiles (Herd, Kindlings, Open Tasks). Each tile was 127 px wide. The `Rabbit Herd 293 (11 active)` button measured `scrollWidth 164` against `clientWidth 127`; the count ran to x 195 while the next tile starts at x 162, so the screen read `293 (11 active)indlings 2 active`. `Kindlings 2 active` measured `129` against `127`. | 1280 only. At 390 the strip uses two columns of 174 px and both counts fit (`174 / 174`, `174 / 174`). | Before `before-1280-dashboard-viewport.webp`, `before-1280-dashboard.webp`; after `after-1280-strip.webp`, `after-1280-dashboard.webp` | **Fixed** in `43ed61d1a`, landed in `bd03b27d4`. Seen in local browser at 1280 and 390. |
 
 ### Count comparisons — what the Dashboard says against the screen it opens
 

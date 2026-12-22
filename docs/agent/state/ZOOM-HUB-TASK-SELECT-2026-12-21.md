@@ -25,18 +25,18 @@ Method: keeper build (`npm run build`, base `/`), served from `dist/` on a local
 
 | Surface | Setting | Measured result | Screenshot |
 | --- | --- | --- | --- |
-| Species hub `Species` select | 100% [390] | `Rabbit` box 90–361, 271 px wide, 44 px tall, 16 px text, text 51 px, fits | `zoom-hub-task-select-2026-12-21-hub-100-top.png` |
-| Species hub `Species` select | 200% [195] | `Rabbit` box 17–178, 161 px wide, 44 px tall, 10 px text, text 33 px, fits | `zoom-hub-task-select-2026-12-21-hub-200-top.png` |
-| Species hub `Species` select | 400% [98] | `Rabbit` box 17–81, 64 px wide, 44 px tall, 10 px text, text 33 px (+ 24 px padding/arrow = 57 ≤ 64), fits | `zoom-hub-task-select-2026-12-21-hub-400-top.png` |
-| Species hub task rows | 100% [390] | 5 rows, 28 buttons; all inside page, all ≥ 44 × 44; copy link 261–305, delete 313–357 | `zoom-hub-task-select-2026-12-21-hub-100-tasks.png` |
-| Species hub task rows | 200% [195] | 5 rows, 28 buttons; all inside page, all ≥ 44 × 44; copy link and delete pressed (rows 5 → 4) | `zoom-hub-task-select-2026-12-21-hub-200-tasks.png`, `...-hub-200-after-press.png` |
-| Species hub task rows | 400% [98] | 4 rows, 23 buttons; all inside page, all ≥ 44 × 44; action buttons 44 × 44 at 21–65; copy link and delete pressed (rows 4 → 3). Before this fix on `b3b512e81`: copy link at 93–137 (cut) and delete at 145–189 (off the 98 px page) | `zoom-hub-task-select-2026-12-21-hub-400-tasks.png`, `...-hub-400-after-press.png` |
-| Tasks `Species` select | 100% [390] | `Rabbit` box 90–361, 271 px, 44 px tall, 16 px text, fits | `zoom-hub-task-select-2026-12-21-tasks-100-top.png` |
-| Tasks `Species` select | 200% [195] | `Rabbit` box 17–178, 161 px, 44 px tall, 10 px text, fits | `zoom-hub-task-select-2026-12-21-tasks-200-top.png` |
-| Tasks `Species` select | 400% [98] | `Rabbit` box 17–81, 64 px, 44 px tall, 10 px text, fits | `zoom-hub-task-select-2026-12-21-tasks-400-top.png` |
-| Pedigree toolbar `Species` select | 100% [390] | `Rabbit` box 90–361, 271 px, 44 px tall, 16 px text, fits | `zoom-hub-task-select-2026-12-21-pedigree-100-top.png` |
-| Pedigree toolbar `Species` select | 200% [195] | `Rabbit` box 17–178, 161 px, 44 px tall, 10 px text, fits | `zoom-hub-task-select-2026-12-21-pedigree-200-top.png` |
-| Pedigree toolbar `Species` select | 400% [98] | `Rabbit` box 17–81, 64 px, 44 px tall, 10 px text, fits | `zoom-hub-task-select-2026-12-21-pedigree-400-top.png` |
+| Species hub `Species` select | 100% [390] | `Rabbit` box 90–361, 271 px wide, 44 px tall, 16 px text, text 51 px, fits | `zoom-hub-task-select-2026-12-21-hub-100-top.webp` |
+| Species hub `Species` select | 200% [195] | `Rabbit` box 17–178, 161 px wide, 44 px tall, 10 px text, text 33 px, fits | `zoom-hub-task-select-2026-12-21-hub-200-top.webp` |
+| Species hub `Species` select | 400% [98] | `Rabbit` box 17–81, 64 px wide, 44 px tall, 10 px text, text 33 px (+ 24 px padding/arrow = 57 ≤ 64), fits | `zoom-hub-task-select-2026-12-21-hub-400-top.webp` |
+| Species hub task rows | 100% [390] | 5 rows, 28 buttons; all inside page, all ≥ 44 × 44; copy link 261–305, delete 313–357 | `zoom-hub-task-select-2026-12-21-hub-100-tasks.webp` |
+| Species hub task rows | 200% [195] | 5 rows, 28 buttons; all inside page, all ≥ 44 × 44; copy link and delete pressed (rows 5 → 4) | `zoom-hub-task-select-2026-12-21-hub-200-tasks.webp`, `...-hub-200-after-press.webp` |
+| Species hub task rows | 400% [98] | 4 rows, 23 buttons; all inside page, all ≥ 44 × 44; action buttons 44 × 44 at 21–65; copy link and delete pressed (rows 4 → 3). Before this fix on `b3b512e81`: copy link at 93–137 (cut) and delete at 145–189 (off the 98 px page) | `zoom-hub-task-select-2026-12-21-hub-400-tasks.webp`, `...-hub-400-after-press.webp` |
+| Tasks `Species` select | 100% [390] | `Rabbit` box 90–361, 271 px, 44 px tall, 16 px text, fits | `zoom-hub-task-select-2026-12-21-tasks-100-top.webp` |
+| Tasks `Species` select | 200% [195] | `Rabbit` box 17–178, 161 px, 44 px tall, 10 px text, fits | `zoom-hub-task-select-2026-12-21-tasks-200-top.webp` |
+| Tasks `Species` select | 400% [98] | `Rabbit` box 17–81, 64 px, 44 px tall, 10 px text, fits | `zoom-hub-task-select-2026-12-21-tasks-400-top.webp` |
+| Pedigree toolbar `Species` select | 100% [390] | `Rabbit` box 90–361, 271 px, 44 px tall, 16 px text, fits | `zoom-hub-task-select-2026-12-21-pedigree-100-top.webp` |
+| Pedigree toolbar `Species` select | 200% [195] | `Rabbit` box 17–178, 161 px, 44 px tall, 10 px text, fits | `zoom-hub-task-select-2026-12-21-pedigree-200-top.webp` |
+| Pedigree toolbar `Species` select | 400% [98] | `Rabbit` box 17–81, 64 px, 44 px tall, 10 px text, fits | `zoom-hub-task-select-2026-12-21-pedigree-400-top.webp` |
 
 ### Controls that still clip after this fix, and why they were left
 

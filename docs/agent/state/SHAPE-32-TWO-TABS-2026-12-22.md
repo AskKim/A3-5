@@ -54,7 +54,7 @@ Both widths, 390 × 844 and 1280 × 900, showed the same words and the same resu
 
 ### Screenshots
 
-All files are in `docs/agent/state/SHAPE-32-TWO-TABS-2026-12-22/`; each shot has a `-390.png` and a `-1280.png`.
+All files are in `docs/agent/state/SHAPE-32-TWO-TABS-2026-12-22/`; each shot has a `-390.webp` and a `-1280.webp`.
 
 | File prefix | Shows |
 | --- | --- |
@@ -68,21 +68,21 @@ All files are in `docs/agent/state/SHAPE-32-TWO-TABS-2026-12-22/`; each shot has
 | `c-tab1-after-tab2-note`, `c-tab1-after-tab2-note-full` | Tab one after tab two's note: `Another tab changed the data.`, `(2 entries)`. |
 | `c-truth-tab2-reloaded`, `c-truth-tab1-reloaded` | Both tabs after reload and reopening the animal: weight `5 lb 4 oz`, both journal entries. |
 
-![390 × 844: tab two catches up after the animal is added in tab one](./SHAPE-32-TWO-TABS-2026-12-22/a-tab2-look-390.png)
+![390 × 844: tab two catches up after the animal is added in tab one](./SHAPE-32-TWO-TABS-2026-12-22/a-tab2-look-390.webp)
 
-![1280 × 900: tab two catches up after the animal is added in tab one](./SHAPE-32-TWO-TABS-2026-12-22/a-tab2-look-1280.png)
+![1280 × 900: tab two catches up after the animal is added in tab one](./SHAPE-32-TWO-TABS-2026-12-22/a-tab2-look-1280.webp)
 
-![390 × 844: tab two's same-field save is stopped with the conflict alert](./SHAPE-32-TWO-TABS-2026-12-22/b-tab2-conflict-390.png)
+![390 × 844: tab two's same-field save is stopped with the conflict alert](./SHAPE-32-TWO-TABS-2026-12-22/b-tab2-conflict-390.webp)
 
-![1280 × 900: tab two's same-field save is stopped with the conflict alert](./SHAPE-32-TWO-TABS-2026-12-22/b-tab2-conflict-1280.png)
+![1280 × 900: tab two's same-field save is stopped with the conflict alert](./SHAPE-32-TWO-TABS-2026-12-22/b-tab2-conflict-1280.webp)
 
-![390 × 844: tab two after saving the note, with both weight and note entries](./SHAPE-32-TWO-TABS-2026-12-22/c-tab2-after-note-full-390.png)
+![390 × 844: tab two after saving the note, with both weight and note entries](./SHAPE-32-TWO-TABS-2026-12-22/c-tab2-after-note-full-390.webp)
 
-![1280 × 900: tab two after saving the note, with both weight and note entries](./SHAPE-32-TWO-TABS-2026-12-22/c-tab2-after-note-full-1280.png)
+![1280 × 900: tab two after saving the note, with both weight and note entries](./SHAPE-32-TWO-TABS-2026-12-22/c-tab2-after-note-full-1280.webp)
 
-![390 × 844: tab one after tab two's note, showing both entries survive](./SHAPE-32-TWO-TABS-2026-12-22/c-tab1-after-tab2-note-390.png)
+![390 × 844: tab one after tab two's note, showing both entries survive](./SHAPE-32-TWO-TABS-2026-12-22/c-tab1-after-tab2-note-390.webp)
 
-![1280 × 900: tab one after tab two's note, showing both entries survive](./SHAPE-32-TWO-TABS-2026-12-22/c-tab1-after-tab2-note-1280.png)
+![1280 × 900: tab one after tab two's note, showing both entries survive](./SHAPE-32-TWO-TABS-2026-12-22/c-tab1-after-tab2-note-1280.webp)
 
 ### Not checked
 

@@ -22,8 +22,8 @@ A keeper with a paper rabbit herd book saw the starter spreadsheet button only i
 
 ### Browser look (dev server, 390 × 844 and 1280 × 900)
 
-- **390 × 844:** in 2A the buttons run Merge, Restore / Replace, Load .SQLITE File, Import Herd (.CSV), then Download Starter CSV Template at `x 33, y 483, 314 × 44` directly under Import Herd at `x 33, y 429, 314 × 44`; no horizontal overflow. Screenshot `starter-csv-template-2a-2026-12-19/390-2a-template.png`.
-- **1280 × 900:** Import Herd (.CSV) at `x 49, y 468, 581 × 44` and Download Starter CSV Template at `x 640, y 468, 581 × 44` share one row. Screenshot `starter-csv-template-2a-2026-12-19/1280-2a-template.png`.
+- **390 × 844:** in 2A the buttons run Merge, Restore / Replace, Load .SQLITE File, Import Herd (.CSV), then Download Starter CSV Template at `x 33, y 483, 314 × 44` directly under Import Herd at `x 33, y 429, 314 × 44`; no horizontal overflow. Screenshot `starter-csv-template-2a-2026-12-19/390-2a-template.webp`.
+- **1280 × 900:** Import Herd (.CSV) at `x 49, y 468, 581 × 44` and Download Starter CSV Template at `x 640, y 468, 581 × 44` share one row. Screenshot `starter-csv-template-2a-2026-12-19/1280-2a-template.webp`.
 - **Download:** a real click on the 2A button at 390 wide downloaded `free-pedigree-starter-template.csv`; the 2A notice read "Downloaded free-pedigree-starter-template.csv with standard columns (Name, Ear_ID, Sex, DOB, Breed, Variety, Weight, Sire_ID, Dam_ID, Reg_No, GC_No) and 3 linked sample rows. Fill it out in Excel or Google Sheets, then upload it using Universal Pedigree / Spreadsheets." Browser console had no messages.
 
 ### Checks

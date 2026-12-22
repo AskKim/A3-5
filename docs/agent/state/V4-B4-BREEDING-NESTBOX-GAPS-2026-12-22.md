@@ -15,34 +15,34 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - **Before:** `Do Tasks` on a Home species card called `onOpenSpecies(sp.name, dashboardEnabled ? 'dashboard' : 'tasks')`, so with the Dashboard module on it opened `/dashboard/` (the species hub top). The keeper then had to find the `Open Tasks` tile on the hub.
 - **After:** `Do Tasks` calls `onOpenSpecies(sp.name, 'tasks')` at `src/components/HomeSpeciesScreen.tsx:1176-1182`. The button only shows under a due-task alert, which already requires the `tasks` module to be on. No page, ruling or register entry says opening the hub is deliberate; `docs/agent/state/TWO-NAMES-2026-12-21.md` and `docs/agent/state/TAP-AND-CONTRAST-2026-12-21.md` both describe the button as "opens Tasks".
-- **Seen in the browser:** on a fresh workspace with the sample Rabbit herd, clicking `Do Tasks` on Home went to `/tasks/` at both widths (390 × 844 and 1280 × 900), heading `Tasks — Rabbit`. Screenshots `v4-b4-01-home-390.png`, `v4-b4-02-tasks-open-390.png`, `v4-b4-01-home-1280.png`, `v4-b4-02-tasks-open-1280.png`.
+- **Seen in the browser:** on a fresh workspace with the sample Rabbit herd, clicking `Do Tasks` on Home went to `/tasks/` at both widths (390 × 844 and 1280 × 900), heading `Tasks — Rabbit`. Screenshots `v4-b4-01-home-390.webp`, `v4-b4-02-tasks-open-390.webp`, `v4-b4-01-home-1280.webp`, `v4-b4-02-tasks-open-1280.webp`.
 
 ### W2-2 — Done filter labels the date as the due date
 
 - **Before:** in the `Done` filter a completed row read `Completed · Undo · Jan 19, 2027` with no `Due` prefix, so the date could be read as the completion date for a chore completed on 22 Dec.
 - **After:** `dueLabel()` in `src/components/TasksScreen.tsx:90-96` returns `Due ${date}` for a completed task, so the same row reads `Completed · Undo · Due Jan 19, 2027` (rendered at `:625`). A completed task with no due date still reads `No due date`; open tasks still read `Due`, `Today:`, or `Overdue:` as before.
-- **Seen in the browser:** after logging the breeding and ticking `Place Nestbox: Cinnamon Hollow Ember (× Copper Creek Firestorm)`, then reloading and choosing `Done`, the row read `Completed`, `Undo`, `Due Jan 19, 2027`, `Nestbox`, `High`, `Cinnamon Hollow Ember` at both widths. Screenshots `v4-b4-06-tasks-done-390.png` and `v4-b4-06-tasks-done-1280.png`.
+- **Seen in the browser:** after logging the breeding and ticking `Place Nestbox: Cinnamon Hollow Ember (× Copper Creek Firestorm)`, then reloading and choosing `Done`, the row read `Completed`, `Undo`, `Due Jan 19, 2027`, `Nestbox`, `High`, `Cinnamon Hollow Ember` at both widths. Screenshots `v4-b4-06-tasks-done-390.webp` and `v4-b4-06-tasks-done-1280.webp`.
 
 ### Walk result (both widths)
 
 Walked on the built keeper app (`npm run build`, preview on port 3000), fresh browser context for each width, console errors 0, no sideways scroll on Home, Tasks or the Done filter (`scrollWidth - innerWidth = 0`).
 
 1. Onboarding with farm `Oak Hollow Rabbitry`, Rabbit, `Finish with sample herd` (293 sample animals).
-2. Home: due-task alert on the Rabbit card with `Do Tasks` (`v4-b4-01-home-390.png`, `v4-b4-01-home-1280.png`).
-3. `Do Tasks` → `/tasks/`, `Tasks — Rabbit` (`v4-b4-02-tasks-open-390.png`, `v4-b4-02-tasks-open-1280.png`).
-4. Hub → `Open Breeding Record`; Sire `Copper Creek Firestorm (NZR-201)`, Dam `Cinnamon Hollow Ember (NZR-104)`, Breeding Date 12/22/2026, Initial Status `Bred`; `Schedule 6 tasks (Expected Kindling: Jan 22, 2027)` was checked with the six dated rows (`v4-b4-03-breeding-preview-390.png`).
-5. `Log Rabbit Breeding` → `Logged Cinnamon Hollow Ember × Copper Creek Firestorm and scheduled 6 tasks.` (`v4-b4-04-breeding-logged-390.png`, `-1280.png`). The six chores were Palpation Check Jan 5, Place Nestbox Jan 19, Expected Kindling Check & Kit Count Jan 22, Remove & Clean Nestbox Feb 12, Rebreed Readiness Check Feb 19, Wean Kits Mar 5, all 2027.
-6. Home `Do Tasks` again → `/tasks/`; `Place Nestbox: Cinnamon Hollow Ember (× Copper Creek Firestorm)` was listed open with `Due Jan 19, 2027` (`v4-b4-05-tasks-after-breeding-390.png`, `-1280.png`). Ticked it off.
-7. Reloaded the page; the task stays completed (`10 open · 3 done`). `Done` filter shows `Place Nestbox: Cinnamon Hollow Ember (× Copper Creek Firestorm)` with `Completed`, `Undo`, `Due Jan 19, 2027` (`v4-b4-06-tasks-done-390.png`, `v4-b4-06-tasks-done-1280.png`).
+2. Home: due-task alert on the Rabbit card with `Do Tasks` (`v4-b4-01-home-390.webp`, `v4-b4-01-home-1280.webp`).
+3. `Do Tasks` → `/tasks/`, `Tasks — Rabbit` (`v4-b4-02-tasks-open-390.webp`, `v4-b4-02-tasks-open-1280.webp`).
+4. Hub → `Open Breeding Record`; Sire `Copper Creek Firestorm (NZR-201)`, Dam `Cinnamon Hollow Ember (NZR-104)`, Breeding Date 12/22/2026, Initial Status `Bred`; `Schedule 6 tasks (Expected Kindling: Jan 22, 2027)` was checked with the six dated rows (`v4-b4-03-breeding-preview-390.webp`).
+5. `Log Rabbit Breeding` → `Logged Cinnamon Hollow Ember × Copper Creek Firestorm and scheduled 6 tasks.` (`v4-b4-04-breeding-logged-390.webp`, `-1280.webp`). The six chores were Palpation Check Jan 5, Place Nestbox Jan 19, Expected Kindling Check & Kit Count Jan 22, Remove & Clean Nestbox Feb 12, Rebreed Readiness Check Feb 19, Wean Kits Mar 5, all 2027.
+6. Home `Do Tasks` again → `/tasks/`; `Place Nestbox: Cinnamon Hollow Ember (× Copper Creek Firestorm)` was listed open with `Due Jan 19, 2027` (`v4-b4-05-tasks-after-breeding-390.webp`, `-1280.webp`). Ticked it off.
+7. Reloaded the page; the task stays completed (`10 open · 3 done`). `Done` filter shows `Place Nestbox: Cinnamon Hollow Ember (× Copper Creek Firestorm)` with `Completed`, `Undo`, `Due Jan 19, 2027` (`v4-b4-06-tasks-done-390.webp`, `v4-b4-06-tasks-done-1280.webp`).
 
 Screenshots in `docs/agent/state/`:
 
-- `v4-b4-01-home-390.png`, `v4-b4-01-home-1280.png`
-- `v4-b4-02-tasks-open-390.png`, `v4-b4-02-tasks-open-1280.png`
-- `v4-b4-03-breeding-preview-390.png`, `v4-b4-03-breeding-preview-1280.png`
-- `v4-b4-04-breeding-logged-390.png`, `v4-b4-04-breeding-logged-1280.png`
-- `v4-b4-05-tasks-after-breeding-390.png`, `v4-b4-05-tasks-after-breeding-1280.png`
-- `v4-b4-06-tasks-done-390.png`, `v4-b4-06-tasks-done-1280.png`
+- `v4-b4-01-home-390.webp`, `v4-b4-01-home-1280.webp`
+- `v4-b4-02-tasks-open-390.webp`, `v4-b4-02-tasks-open-1280.webp`
+- `v4-b4-03-breeding-preview-390.webp`, `v4-b4-03-breeding-preview-1280.webp`
+- `v4-b4-04-breeding-logged-390.webp`, `v4-b4-04-breeding-logged-1280.webp`
+- `v4-b4-05-tasks-after-breeding-390.webp`, `v4-b4-05-tasks-after-breeding-1280.webp`
+- `v4-b4-06-tasks-done-390.webp`, `v4-b4-06-tasks-done-1280.webp`
 
 ## PART 2 — FOR AI / DEVELOPERS
 

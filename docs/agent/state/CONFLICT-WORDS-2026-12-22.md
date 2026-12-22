@@ -45,18 +45,18 @@ At 390 wide, the conflict alert measured 322 px scroll width and 322 px client w
 
 | File | Width | Shows |
 | --- | --- | --- |
-| `conflict-390.png` | 390 × 844 | Conflict alert with each button's own line, `Changed here too: Name.`, both buttons; long name in the dialog title |
-| `after-reload-390.png` | 390 × 844 | Form after `Reload This Animal`: alert gone, `Animal Name` holds the other tab's saved name |
-| `after-overwrite-390.png` | 390 × 844 | Profile after `Overwrite With My Edits`: tab two's typed name saved |
-| `conflict-1280.png` | 1280 × 900 | Same conflict alert at desktop width |
-| `after-reload-1280.png` | 1280 × 900 | Form after `Reload This Animal` at desktop width |
-| `after-overwrite-1280.png` | 1280 × 900 | Profile after `Overwrite With My Edits` at desktop width |
+| `conflict-390.webp` | 390 × 844 | Conflict alert with each button's own line, `Changed here too: Name.`, both buttons; long name in the dialog title |
+| `after-reload-390.webp` | 390 × 844 | Form after `Reload This Animal`: alert gone, `Animal Name` holds the other tab's saved name |
+| `after-overwrite-390.webp` | 390 × 844 | Profile after `Overwrite With My Edits`: tab two's typed name saved |
+| `conflict-1280.webp` | 1280 × 900 | Same conflict alert at desktop width |
+| `after-reload-1280.webp` | 1280 × 900 | Form after `Reload This Animal` at desktop width |
+| `after-overwrite-1280.webp` | 1280 × 900 | Profile after `Overwrite With My Edits` at desktop width |
 
-![390 × 844: conflict alert with a line for each button](CONFLICT-WORDS-2026-12-22/conflict-390.png)
+![390 × 844: conflict alert with a line for each button](CONFLICT-WORDS-2026-12-22/conflict-390.webp)
 
-![1280 × 900: conflict alert with a line for each button](CONFLICT-WORDS-2026-12-22/conflict-1280.png)
+![1280 × 900: conflict alert with a line for each button](CONFLICT-WORDS-2026-12-22/conflict-1280.webp)
 
-![390 × 844: after Reload This Animal, the field holds the saved copy](CONFLICT-WORDS-2026-12-22/after-reload-390.png)
+![390 × 844: after Reload This Animal, the field holds the saved copy](CONFLICT-WORDS-2026-12-22/after-reload-390.webp)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

@@ -31,9 +31,9 @@ restore button. The sentence is left exactly as written; its wording is Bea's ca
 0 app console errors on both widths.
 
 **Screenshots:** `docs/agent/state/recovery-warning-2026-12-22/` (6 PNGs):
-`recovery-390-older-warning.png`, `recovery-390-older-restored.png`,
-`recovery-390-sealed-restored.png`, `recovery-1280-older-warning.png`,
-`recovery-1280-older-restored.png`, `recovery-1280-sealed-restored.png`.
+`recovery-390-older-warning.webp`, `recovery-390-older-restored.webp`,
+`recovery-390-sealed-restored.webp`, `recovery-1280-older-warning.webp`,
+`recovery-1280-older-restored.webp`, `recovery-1280-sealed-restored.webp`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

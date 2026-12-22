@@ -30,21 +30,21 @@ All files below are in `docs/agent/state/` and were captured from the keeper bui
 
 | Picture (390 / 1280) | Gap proved | What it shows |
 | --- | --- | --- |
-| `personal-barn-b3-2026-12-22-google-first-390.png` / `...-google-first-1280.png` | **W1-1** | Calendar section opens with the Google mode radio checked and the Google connect card first. |
-| `personal-barn-b3-2026-12-22-notice-and-disabled-connect-390.png` / `...-notice-and-disabled-connect-1280.png` | **W1-2** | The short notice sits inside the Google connect card, beside the manual client-ID field; the old “Google sign-in is not ready yet” wording is absent from the panel text. Connect stays disabled while no client ID ships. |
-| `personal-barn-b3-2026-12-22-google-then-incoming-390.png` / `...-google-then-incoming-1280.png` | **W1-4** | The Google connect/fetch card ends before `Calendar import — incoming` begins. |
-| `personal-barn-b3-2026-12-22-manual-after-google-390.png` / `...-manual-after-google-1280.png` | **W1-4** | Manual `.ics` instructions, the upload button and the sample calendar sit below the Google path, after `Matching`. |
+| `personal-barn-b3-2026-12-22-google-first-390.webp` / `...-google-first-1280.webp` | **W1-1** | Calendar section opens with the Google mode radio checked and the Google connect card first. |
+| `personal-barn-b3-2026-12-22-notice-and-disabled-connect-390.webp` / `...-notice-and-disabled-connect-1280.webp` | **W1-2** | The short notice sits inside the Google connect card, beside the manual client-ID field; the old “Google sign-in is not ready yet” wording is absent from the panel text. Connect stays disabled while no client ID ships. |
+| `personal-barn-b3-2026-12-22-google-then-incoming-390.webp` / `...-google-then-incoming-1280.webp` | **W1-4** | The Google connect/fetch card ends before `Calendar import — incoming` begins. |
+| `personal-barn-b3-2026-12-22-manual-after-google-390.webp` / `...-manual-after-google-1280.webp` | **W1-4** | Manual `.ics` instructions, the upload button and the sample calendar sit below the Google path, after `Matching`. |
 
 Key pictures:
 
-![390: Google Calendar mode checked first and the Google connect card at the top of the calendar section](./personal-barn-b3-2026-12-22-google-first-390.png)
-![390: short client-ID notice inside the Google connect card with manual field and disabled Connect button](./personal-barn-b3-2026-12-22-notice-and-disabled-connect-390.png)
-![390: Google connect card ends before Calendar import — incoming begins](./personal-barn-b3-2026-12-22-google-then-incoming-390.png)
-![390: manual .ics upload and sample calendar sit after the Google path](./personal-barn-b3-2026-12-22-manual-after-google-390.png)
-![1280: Google Calendar mode checked first and the Google connect card at the top of the calendar section](./personal-barn-b3-2026-12-22-google-first-1280.png)
-![1280: short client-ID notice inside the Google connect card with manual field and disabled Connect button](./personal-barn-b3-2026-12-22-notice-and-disabled-connect-1280.png)
-![1280: Google connect card ends before Calendar import — incoming begins](./personal-barn-b3-2026-12-22-google-then-incoming-1280.png)
-![1280: manual .ics upload and sample calendar sit after the Google path](./personal-barn-b3-2026-12-22-manual-after-google-1280.png)
+![390: Google Calendar mode checked first and the Google connect card at the top of the calendar section](./personal-barn-b3-2026-12-22-google-first-390.webp)
+![390: short client-ID notice inside the Google connect card with manual field and disabled Connect button](./personal-barn-b3-2026-12-22-notice-and-disabled-connect-390.webp)
+![390: Google connect card ends before Calendar import — incoming begins](./personal-barn-b3-2026-12-22-google-then-incoming-390.webp)
+![390: manual .ics upload and sample calendar sit after the Google path](./personal-barn-b3-2026-12-22-manual-after-google-390.webp)
+![1280: Google Calendar mode checked first and the Google connect card at the top of the calendar section](./personal-barn-b3-2026-12-22-google-first-1280.webp)
+![1280: short client-ID notice inside the Google connect card with manual field and disabled Connect button](./personal-barn-b3-2026-12-22-notice-and-disabled-connect-1280.webp)
+![1280: Google connect card ends before Calendar import — incoming begins](./personal-barn-b3-2026-12-22-google-then-incoming-1280.webp)
+![1280: manual .ics upload and sample calendar sit after the Google path](./personal-barn-b3-2026-12-22-manual-after-google-1280.webp)
 
 ### Still blocked (W1-3)
 

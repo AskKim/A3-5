@@ -29,10 +29,10 @@ On the Rabbit sample workspace, animal `Cinnamon Hollow Ember` (`NZR-104`), `+ A
 
 | File | Width | Shows |
 | --- | --- | --- |
-| `decode-refusal-390.png` | 390 × 844 | `notes.jpg` decode refusal, file name kept, says not an image |
-| `type-refusal-390.png` | 390 × 844 | `photo-no-extension` file-type refusal with BMP, HEIC, HEIF |
-| `decode-refusal-1280.png` | 1280 × 900 | `notes.jpg` decode refusal, file name kept, says not an image |
-| `type-refusal-1280.png` | 1280 × 900 | `photo-no-extension` file-type refusal with BMP, HEIC, HEIF |
+| `decode-refusal-390.webp` | 390 × 844 | `notes.jpg` decode refusal, file name kept, says not an image |
+| `type-refusal-390.webp` | 390 × 844 | `photo-no-extension` file-type refusal with BMP, HEIC, HEIF |
+| `decode-refusal-1280.webp` | 1280 × 900 | `notes.jpg` decode refusal, file name kept, says not an image |
+| `type-refusal-1280.webp` | 1280 × 900 | `photo-no-extension` file-type refusal with BMP, HEIC, HEIF |
 
 ## PART 2 — FOR AI / DEVELOPERS
 
