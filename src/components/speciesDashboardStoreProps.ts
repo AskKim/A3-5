@@ -186,11 +186,12 @@ export function bindSpeciesDashboardActions(
     onReorderHubBlocks: (orderedIds: SpeciesHubBlockId[]) => {
       void store.reorderSpeciesHubBlocks(activeSpeciesName, orderedIds);
     },
-    onExportTaskToCalendar: async (task: WorkspaceTask) => {
-      const { formatSystemTaskTitle } = await import('../domain/calendarExport');
-      await store.exportTasksToCalendar(
-        [task],
-        formatSystemTaskTitle(task, snapshot.settings.calendarSync, snapshot)
+    onExportTaskToCalendar: (task: WorkspaceTask) => {
+      void import('../domain/calendarExport').then((calendarExport) =>
+        store.exportTasksToCalendar(
+          [task],
+          calendarExport.formatSystemTaskTitle(task, snapshot.settings.calendarSync, snapshot)
+        )
       );
     },
     onHideSummaryGrid: () => {

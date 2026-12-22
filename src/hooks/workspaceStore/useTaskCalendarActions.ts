@@ -283,11 +283,13 @@ async function confirmGoogleCalendarSyncAction(
   }
 }
 
-async function fallbackPendingCalendarSyncToIcsAction(deps: TaskCalendarActionsDeps): Promise<void> {
+function fallbackPendingCalendarSyncToIcsAction(
+  deps: TaskCalendarActionsDeps
+): void | Promise<number> {
   if (!deps.pendingCalendarSync) return;
   const { tasks: queuedTasks, filenameHint } = deps.pendingCalendarSync;
   deps.setPendingCalendarSync(null);
-  await downloadOfflineIcsForTasksAction(deps, queuedTasks, filenameHint, {
+  return downloadOfflineIcsForTasksAction(deps, queuedTasks, filenameHint, {
     useExternalShare: true,
   });
 }
@@ -301,7 +303,6 @@ async function copyTaskAppLinkAction(
   task: WorkspaceTask
 ): Promise<void> {
   const base = appBaseUrl();
-  if (!base) return;
   const { buildTaskAppDeepLink } = await loadCalendarExport();
   const link = buildTaskAppDeepLink(base, task);
   if (!link) return;
@@ -525,9 +526,10 @@ export function useTaskCalendarActions(deps: TaskCalendarActionsDeps): TaskCalen
     () => confirmGoogleCalendarSyncAction(ports),
     [ports]
   );
-  const fallbackPendingCalendarSyncToIcs = useCallback(() => {
-    void fallbackPendingCalendarSyncToIcsAction(ports);
-  }, [ports]);
+  const fallbackPendingCalendarSyncToIcs = useCallback(
+    () => fallbackPendingCalendarSyncToIcsAction(ports),
+    [ports]
+  );
   const cancelPendingCalendarSync = useCallback(
     () => cancelPendingCalendarSyncAction(ports),
     [ports]
