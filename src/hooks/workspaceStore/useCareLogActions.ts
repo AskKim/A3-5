@@ -84,6 +84,28 @@ function outboxMeta(deps: CareLogActionDeps, timestamp: string) {
   };
 }
 
+/**
+ * Weight in grams of the most recent dated weigh-in for one animal in the given log list, or 0
+ * when no weighed entry remains. The animal's `Weight` value follows this entry so the animal
+ * page, the weigh-in list and the growth lab never show two different latest weights.
+ */
+function latestWeighInWeightGrams(
+  logs: readonly CareLog[],
+  animalId: string,
+  options: { includeLog?: CareLog; excludeLogId?: string } = {}
+): number {
+  const candidates = options.includeLog ? [...logs, options.includeLog] : logs;
+  let latest: CareLog | null = null;
+  for (const log of candidates) {
+    if (log.animalId !== animalId) continue;
+    if (options.excludeLogId && log.id === options.excludeLogId) continue;
+    if (options.includeLog && log !== options.includeLog && log.id === options.includeLog.id) continue;
+    if (!(log.weightGrams > 0)) continue;
+    if (!latest || (log.dateIso || '') >= (latest.dateIso || '')) latest = log;
+  }
+  return latest ? latest.weightGrams : 0;
+}
+
 export async function addCareLogAction(
   deps: CareLogActionDeps,
   draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>
@@ -110,9 +132,13 @@ export async function addCareLogAction(
         const animalRev = deps.nextEntityRev(animal.id, animal._rev);
         // A logged show leg stays in its CareLog only: `computeAnimalShowSummary` is the one rule
         // that counts it beside show results, so `Animal.legsCount` is never incremented here.
+        // The animal Weight follows the newest dated weigh-in, so a backdated entry never pulls
+        // it back to an older weight.
         nextAnimal = {
           ...animal,
-          weightGrams: draft.weightGrams,
+          weightGrams: latestWeighInWeightGrams(currentSnapshot.careLogs, animal.id, {
+            includeLog: log,
+          }),
           _rev: animalRev,
           updatedAt: ts,
         };
@@ -163,7 +189,7 @@ export async function addCareLogAction(
   });
 }
 
-async function updateCareLogAction(
+export async function updateCareLogAction(
   deps: CareLogActionDeps,
   draft: Omit<CareLog, 'createdAt' | 'updatedAt'>
 ): Promise<boolean> {
@@ -185,7 +211,33 @@ async function updateCareLogAction(
       updatedAt: ts,
     };
     try {
-      await adapter.saveCareLog(log);
+      let nextAnimal: Animal | undefined;
+      if (animal && (prev.weightGrams > 0 || log.weightGrams > 0)) {
+        const nextWeight = latestWeighInWeightGrams(currentSnapshot.careLogs, animal.id, {
+          includeLog: log,
+        });
+        if (nextWeight !== animal.weightGrams) {
+          nextAnimal = {
+            ...animal,
+            weightGrams: nextWeight,
+            _rev: deps.nextEntityRev(animal.id, animal._rev),
+            updatedAt: ts,
+          };
+        }
+      }
+      const patch: SnapshotWritePatch = nextAnimal
+        ? { careLogs: [log], animals: [nextAnimal] }
+        : { careLogs: [log] };
+      if (nextAnimal && adapter.saveCareLogWithAnimal) {
+        await adapter.saveCareLogWithAnimal(
+          log,
+          nextAnimal,
+          applySnapshotWritePatch(currentSnapshot, patch)
+        );
+      } else {
+        await adapter.saveCareLog(log);
+        if (nextAnimal) await adapter.saveAnimal(nextAnimal);
+      }
       const ops: SyncOperation[] = diffEntityFieldsToOperations({
         entityType: 'careLog',
         previous: prev,
@@ -193,8 +245,19 @@ async function updateCareLogAction(
         ...outboxMeta(deps, ts),
         recordRev: log._rev ?? 1,
       });
+      if (animal && nextAnimal) {
+        ops.push(
+          ...diffEntityFieldsToOperations({
+            entityType: 'animal',
+            previous: animal,
+            next: nextAnimal,
+            ...outboxMeta(deps, ts),
+            recordRev: nextAnimal._rev ?? 1,
+          })
+        );
+      }
       await deps.recordOutboxOps(ops);
-      await deps.reloadFromAdapter({ careLogs: [log] });
+      await deps.reloadFromAdapter(patch);
       return true;
     } catch (err) {
       deps.reportPersistenceFailure(`save ${draft.type} entry`, err);
@@ -292,12 +355,30 @@ export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): 
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     const target = currentSnapshot?.careLogs.find((l) => l.id === id);
+    const animal = target
+      ? currentSnapshot?.animals.find((a) => a.id === target.animalId)
+      : undefined;
     const ts = getAdjustedNowIsoUtc();
     try {
       const adapter = deps.adapterRef.current;
       if (!adapter) throw storageNotReadyError();
+      let nextAnimal: Animal | undefined;
+      if (target && animal && target.weightGrams > 0) {
+        const nextWeight = latestWeighInWeightGrams(currentSnapshot?.careLogs ?? [], animal.id, {
+          excludeLogId: id,
+        });
+        if (nextWeight !== animal.weightGrams) {
+          nextAnimal = {
+            ...animal,
+            weightGrams: nextWeight,
+            _rev: deps.nextEntityRev(animal.id, animal._rev),
+            updatedAt: ts,
+          };
+        }
+      }
       await adapter.deleteCareLog(id);
-      await deps.recordOutboxOps([
+      if (nextAnimal) await adapter.saveAnimal(nextAnimal);
+      const ops: SyncOperation[] = [
         createOutboxOperation({
           entityType: 'careLog',
           entityUuid: id,
@@ -308,7 +389,19 @@ export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): 
           timestamp: ts,
           recordRev: deps.nextEntityRev(id, target?._rev),
         }),
-      ]);
+      ];
+      if (animal && nextAnimal) {
+        ops.push(
+          ...diffEntityFieldsToOperations({
+            entityType: 'animal',
+            previous: animal,
+            next: nextAnimal,
+            ...outboxMeta(deps, ts),
+            recordRev: nextAnimal._rev ?? 1,
+          })
+        );
+      }
+      await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
     } catch (err) {
       deps.reportPersistenceFailure('delete care log entry', err);
