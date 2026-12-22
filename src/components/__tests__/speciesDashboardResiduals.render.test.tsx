@@ -245,6 +245,15 @@ describe('species dashboard residual cage cards', () => {
     expect(previewProbe.lastProps?.batchAnimalCount).toBe(3);
   });
 
+  it('shows the real page count on the plain all-cage-cards sheet (WALK-CAGES-1)', async () => {
+    renderHub({ activeData: housedData() });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Print All Cage Cards' }));
+
+    await waitFor(() => expect(previewProbe.lastProps).not.toBeNull());
+    expect(previewProbe.lastProps?.batchPageCount).toBe(1);
+  });
+
   it('keeps the QR sheet available on the batch preview and closes it again', async () => {
     renderHub({ activeData: housedData() });
 
