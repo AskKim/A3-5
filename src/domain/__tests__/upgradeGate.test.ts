@@ -80,7 +80,7 @@ describe('upgradeGate — release manifests, safe-harbor floor & schema gates', 
     expect(revokedCurrent.canProceedWithDirectSwSwap).toBe(false);
     expect(revokedCurrent.detail).not.toMatch(/status\.json|auto-swap/i);
 
-    // 3. Safe-Harbor Archive & Re-Import required when local schema < minDirectUpgradeSchema
+    // 3. A fresh start with a backup is required when local schema < minDirectUpgradeSchema
     const safeHarbor = evaluateUpgradeGate({
       currentAppVersion: CURRENT_APP_VERSION,
       currentSchemaVersion: 4,
@@ -90,6 +90,10 @@ describe('upgradeGate — release manifests, safe-harbor floor & schema gates', 
     expect(safeHarbor.status).toBe('requires_safe_harbor_reset');
     expect(safeHarbor.requiresSafeHarborReset).toBe(true);
     expect(safeHarbor.canProceedWithDirectSwSwap).toBe(false);
+    expect(safeHarbor.headline).toBe(
+      'This update needs a fresh start. Make a backup, then update the app.'
+    );
+    expect(safeHarbor.detail).toBe('');
 
     // 4. schemaDelta >= 2 without verified backup blocks until verified
     const unverifiedDelta = evaluateUpgradeGate({

@@ -524,6 +524,8 @@ describe('large restore warnings', () => {
 
     await screen.findByText(/Large Restore Warning/i);
     expect(document.body.textContent).toMatch(/huge-backup\.json/);
+    expect(document.body.textContent).toMatch(/is large for this device\./);
+    expect(document.body.textContent).toMatch(/Close other browser tabs first, or continue anyway\./);
     fireEvent.click(screen.getByRole('button', { name: /^Cancel$/i }));
 
     await waitFor(() => expect(screen.queryByText(/Large Restore Warning/i)).toBeNull());
