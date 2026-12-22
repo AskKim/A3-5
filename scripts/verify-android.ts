@@ -470,8 +470,8 @@ check('README documents the OAuth redirect URI, message shape and console step',
 });
 
 check('TypeScript native OAuth constant agrees with the Kotlin redirect URI', () => {
-  const engine = read('src/engine/bridge/nativeOAuth.ts');
-  if (engine === null) return 'missing src/engine/bridge/nativeOAuth.ts';
+  const engine = read(`${ENGINE_DIR}/bridge/nativeOAuth.ts`);
+  if (engine === null) return `missing ${ENGINE_DIR}/bridge/nativeOAuth.ts`;
   const bridge = read('android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt');
   if (bridge === null) return 'missing ExternalNavigationBridge.kt';
   if (!engine.includes("org.askkim.wrapper.oauth")) return 'nativeOAuth.ts must name the custom OAuth scheme';

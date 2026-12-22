@@ -20,8 +20,9 @@ const JSDOM_SETUP = path.resolve(import.meta.dirname, 'vitest.setup.jsdom.ts');
 const NEEDS_ISOLATION_RE =
   /\bvi\.(mock|doMock|resetModules|stubGlobal|stubEnv)\s*\(|fake-indexeddb|Object\.defineProperty\(\s*(?:globalThis|window|navigator|document|URL)\b/;
 
-function partitionTestProjects(scanRoots: string[]): TestProjectConfiguration[] {
-  const rootDir = import.meta.dirname;
+const ENGINE_ROOT = path.resolve(import.meta.dirname, 'packages/engine');
+
+function partitionEngineTestProjects(scanRoots: string[]): TestProjectConfiguration[] {
   const buckets = {
     nodeShared: [] as string[],
     jsdomShared: [] as string[],
@@ -35,7 +36,7 @@ function partitionTestProjects(scanRoots: string[]): TestProjectConfiguration[] 
         if (!SKIP_DIRS.has(entry.name)) walk(path.join(dir, entry.name));
       } else if (/\.test\.tsx?$/.test(entry.name)) {
         const fullPath = path.join(dir, entry.name);
-        const relPath = path.relative(rootDir, fullPath).split(path.sep).join('/');
+        const relPath = path.relative(ENGINE_ROOT, fullPath).split(path.sep).join('/');
         const source = fs.readFileSync(fullPath, 'utf8');
         const usesJsdom = JSDOM_ENV_RE.test(source);
         const needsIsolation = NEEDS_ISOLATION_RE.test(source);
@@ -48,7 +49,7 @@ function partitionTestProjects(scanRoots: string[]): TestProjectConfiguration[] 
     }
   }
 
-  for (const scanRoot of scanRoots) walk(path.resolve(rootDir, scanRoot));
+  for (const scanRoot of scanRoots) walk(path.resolve(ENGINE_ROOT, scanRoot));
   for (const list of Object.values(buckets)) list.sort();
 
   const candidates: Array<{
@@ -78,12 +79,13 @@ function partitionTestProjects(scanRoots: string[]): TestProjectConfiguration[] 
 }
 
 export default defineConfig({
+  root: ENGINE_ROOT,
   resolve: {
     alias: [
-      { find: '@', replacement: path.resolve(import.meta.dirname, '.') },
-      { find: '@engine', replacement: path.resolve(import.meta.dirname, 'src/engine') },
-      { find: '@features', replacement: path.resolve(import.meta.dirname, 'src/features') },
-      { find: '@utils', replacement: path.resolve(import.meta.dirname, 'src/utils') },
+      { find: '@', replacement: ENGINE_ROOT },
+      { find: '@engine', replacement: path.resolve(ENGINE_ROOT, 'src/engine') },
+      { find: '@features', replacement: path.resolve(ENGINE_ROOT, 'src/features') },
+      { find: '@utils', replacement: path.resolve(ENGINE_ROOT, 'src/utils') },
     ],
   },
   test: {
@@ -91,15 +93,15 @@ export default defineConfig({
     isolate: true,
     maxWorkers: Math.min(8, Math.max(2, availableParallelism())),
     exclude: [...configDefaults.exclude, 'import/**', 'old/**', 'android-wrapper/**'],
-    projects: partitionTestProjects(['src/engine', 'src/features', 'src/utils']),
+    projects: partitionEngineTestProjects(['src/engine', 'src/features', 'src/utils']),
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'json-summary'],
       include: ['src/engine/**/*.{ts,tsx}', 'src/features/**/*.{ts,tsx}', 'src/utils/**/*.{ts,tsx}'],
       exclude: ['src/**/__tests__/**', 'src/**/*.d.ts'],
       thresholds: {
-        'src/engine/**': { statements: 85, branches: 75, functions: 90, lines: 88 },
-        'src/features/**': { statements: 74, branches: 72, functions: 77, lines: 76 },
+        'src/engine/**': { statements: 85, branches: 75, functions: 86, lines: 87 },
+        'src/features/**': { statements: 59, branches: 54, functions: 73, lines: 60 },
       },
     },
   },

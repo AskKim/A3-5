@@ -27,10 +27,10 @@ export const FRAMEWORK_LAYERS = Object.freeze(['engine', 'features', 'utils'] as
 
 export type FrameworkLayer = (typeof FRAMEWORK_LAYERS)[number];
 
-/** Repository-relative root the framework trees hang under. Empty means this repository. */
+/** Repository-relative root the framework trees hang under. Defaults to `packages/engine/` after C4. */
 export function frameworkRoot(): string {
-  const raw = (process.env.FRAMEWORK_ROOT ?? '').trim().replace(/^\.\//, '');
-  if (!raw) return '';
+  const raw = (process.env.FRAMEWORK_ROOT ?? 'packages/engine').trim().replace(/^\.\//, '');
+  if (!raw || raw === '.') return '';
   return raw.endsWith('/') ? raw : `${raw}/`;
 }
 

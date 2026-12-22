@@ -567,6 +567,7 @@ export function needsExtractionCheck(changedFiles: readonly string[]): boolean {
   return changedFiles.some((file) => {
     const normalized = file.replace(/\\/g, '/').replace(/^\.\//, '');
     return (
+      normalized.startsWith('packages/engine') ||
       normalized.startsWith('src/engine/') ||
       normalized.startsWith('src/features/') ||
       normalized.startsWith('src/utils/') ||

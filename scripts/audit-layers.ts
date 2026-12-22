@@ -61,13 +61,13 @@ const ALLOWED: Record<string, readonly Layer[]> = {
 };
 
 /** Files exempt from DOM-global checks (host-facing adapters). */
-const DOM_EXEMPT = /^src\/engine\/(bridge|storage)\//;
+const DOM_EXEMPT = /^(?:packages\/engine\/)?src\/engine\/(bridge|storage)\//;
 const DOM_PATTERN = /\b(window|document|localStorage|sessionStorage|navigator|indexedDB)\.[A-Za-z]/;
 const DOMAIN_DOM_EXEMPT = /^src\/domain\/(breederShowcase)\.ts$/;
 const DOMAIN_DOM_PATTERN = /\b(window|document|localStorage|sessionStorage)\.[A-Za-z]/;
 
 function layerOf(relPath: string): Layer {
-  const m = relPath.match(/^src\/([^/]+)/);
+  const m = relPath.match(/^(?:packages\/engine\/)?src\/([^/]+)/);
   const top = m ? m[1] : '';
   switch (top) {
     case 'engine':

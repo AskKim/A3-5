@@ -328,7 +328,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'Raised by the 2026-12-13 keeper walk, row 21 of docs/agent/reports/WALK_FINDINGS.md.',
         evidence: [
           { path: 'docs/agent/reports/WALK_FINDINGS.md', contains: 'JS heap limit' },
-          { path: 'src/engine/primitives/deviceCapabilityTiers.ts', contains: 'JS heap limit' },
+          { path: 'packages/engine/src/engine/primitives/deviceCapabilityTiers.ts', contains: 'JS heap limit' },
         ],
       },
       {
@@ -698,7 +698,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
             contains: "an npm `@askkim/...` release stays deferred and is the owner's choice.",
           },
           {
-            path: 'src/engine/package.framework.json',
+            path: 'packages/engine/package.json',
             contains: '"name": "@askkim/pedigree-engine"',
           },
         ],
@@ -763,7 +763,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
             path: 'android-wrapper/README.md',
             contains: 'org.askkim.wrapper.oauth:/oauth2redirect',
           },
-          { path: 'src/features/google-calendar/googleCalendarTransport.ts', contains: 'redirect_uri' },
+          { path: 'packages/engine/src/features/google-calendar/googleCalendarTransport.ts', contains: 'redirect_uri' },
           {
             path: 'src/domain/__tests__/windowsShellSignInLoopback.test.ts',
             contains: 'http://127.0.0.1:45871/oauth/callback',
@@ -1013,7 +1013,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
             contains: 'Safari ignores `interactive-widget=resizes-content`',
           },
           {
-            path: 'src/utils/useKeyboardInset.ts',
+            path: 'packages/engine/src/utils/useKeyboardInset.ts',
             contains: 'Safari ignores that meta: the layout viewport keeps its full height',
           },
         ],

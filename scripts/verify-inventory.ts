@@ -26,9 +26,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildModuleCatalog } from '../src/domain/moduleCatalog';
-import { ENGINE_DIR, FEATURES_DIR, UTILS_DIR } from './lib/framework-paths';
+import { ENGINE_DIR, FEATURES_DIR, frameworkRoot, UTILS_DIR } from './lib/framework-paths';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+const FRAMEWORK_BASE = frameworkRoot();
 const DOC_PATH = path.join(ROOT, 'EXTRACTION_INVENTORY.md');
 const WRITE = process.argv.includes('--write');
 const TRACKED_DIRS = [
@@ -38,26 +39,34 @@ const TRACKED_DIRS = [
   'src/app',
   'src/storage',
   UTILS_DIR,
+  ...(UTILS_DIR !== 'src/utils' ? (['src/utils'] as const) : []),
 ] as const;
 
 // The ledger the generator writes still spells its headings `src/engine/`; these two strings match that
 // text, not a folder read, so they stay literal until the ledger grows a framework-root prefix.
 const ENGINE_LEDGER_PREFIX = 'src/engine/';
 
+function normalizeLedgerPath(relPath: string): string {
+  return FRAMEWORK_BASE && relPath.startsWith(FRAMEWORK_BASE)
+    ? relPath.slice(FRAMEWORK_BASE.length)
+    : relPath;
+}
+
 function walk(dir: string, out: string[] = []): string[] {
+  if (!fs.existsSync(dir)) return out;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       if (entry.name === '__tests__') continue;
       walk(fullPath, out);
     } else if (/\.(ts|tsx|css)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) {
-      out.push(path.relative(ROOT, fullPath).split(path.sep).join('/'));
+      out.push(normalizeLedgerPath(path.relative(ROOT, fullPath).split(path.sep).join('/')));
     }
   }
   return out;
 }
 
-const modulePaths = TRACKED_DIRS.flatMap((dir) => walk(path.join(ROOT, dir)));
+const modulePaths = [...new Set(TRACKED_DIRS.flatMap((dir) => walk(path.join(ROOT, dir))))];
 const knownPaths = new Set(modulePaths);
 
 /**
@@ -82,7 +91,7 @@ function syncInventoryText(source: string): string {
       })
   );
   const sectionBelongs: Record<string, (modulePath: string) => boolean> = {
-    '### 1.1 ': (modulePath) => modulePath.startsWith(`${ENGINE_DIR}/`),
+    '### 1.1 ': (modulePath) => modulePath.startsWith('src/engine/'),
     '### 1.3 ': (modulePath) => modulePath.startsWith('src/domain/') && !facadePaths.has(modulePath),
   };
   const sourceLines = source.split('\n');
@@ -110,8 +119,8 @@ function syncInventoryText(source: string): string {
     const bullets: string[] = [];
     for (const modulePath of modulePaths) {
       if (!belongs(modulePath)) continue;
-      if (prefix === '### 1.1 ' && !modulePath.startsWith(`${ENGINE_DIR}/`)) continue;
-      const layer = modulePath.startsWith(`${ENGINE_DIR}/`) ? 'extractable-engine' : 'pedigree-domain';
+      if (prefix === '### 1.1 ' && !modulePath.startsWith('src/engine/')) continue;
+      const layer = modulePath.startsWith('src/engine/') ? 'extractable-engine' : 'pedigree-domain';
       const purpose =
         purposes.get(modulePath) ??
         (layer === 'extractable-engine' ? 'Content-agnostic engine module.' : 'Pedigree domain module.');
@@ -186,12 +195,12 @@ const sections = {
 } as const;
 
 const counts = {
-  engine: countIn(ENGINE_DIR),
+  engine: countIn('src/engine'),
   domain: countIn('src/domain'),
-  features: countIn(FEATURES_DIR),
+  features: countIn('src/features'),
   app: countIn('src/app'),
   storage: countIn('src/storage'),
-  utils: countIn(UTILS_DIR),
+  utils: countIn('src/utils'),
 };
 
 const listCounts = {

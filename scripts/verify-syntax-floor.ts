@@ -42,7 +42,8 @@ import { SYNTAX_FLOOR_ALLOWANCE } from './verify-browser-floor.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const ASSETS = path.join(ROOT, 'dist', 'assets');
-const DRIVER_SOURCE = 'src/engine/storage/sqliteOpfsVfsAdapter.ts';
+import { ENGINE_DIR } from './lib/framework-paths.ts';
+const DRIVER_SOURCE = `${ENGINE_DIR}/storage/sqliteOpfsVfsAdapter.ts`;
 
 function fail(message: string, details: readonly string[] = []): never {
   console.error(`[verify:syntax-floor] FAIL — ${message}`);

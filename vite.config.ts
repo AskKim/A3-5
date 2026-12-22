@@ -946,8 +946,13 @@ export default defineConfig(() => {
     resolve: {
       alias: [
         { find: '@', replacement: path.resolve(import.meta.dirname, '.') },
-        { find: '@engine', replacement: path.resolve(import.meta.dirname, 'src/engine') },
-        { find: '@features', replacement: path.resolve(import.meta.dirname, 'src/features') },
+        { find: '@engine/react', replacement: path.resolve(import.meta.dirname, 'packages/engine/src/utils') },
+        { find: '@engine', replacement: path.resolve(import.meta.dirname, 'packages/engine/src/engine') },
+        { find: '@features', replacement: path.resolve(import.meta.dirname, 'packages/engine/src/features') },
+        {
+          find: /^@utils\/(canvasUtils|comboboxListPlacement|comboboxNav|perfTiming|useAccessibleDialog|useActionNotice|useAsyncSubmitLock|useKeyboardInset|useVirtualWindow)$/,
+          replacement: `${path.resolve(import.meta.dirname, 'packages/engine/src/utils')}/$1`,
+        },
         { find: '@utils', replacement: path.resolve(import.meta.dirname, 'src/utils') },
         // Explicit file: on Windows `src/app` + `.tsx` resolves to `src/App.tsx` through the
         // case-insensitive filesystem, so the barrel alias must name `index.ts` directly.
@@ -1226,7 +1231,7 @@ export default defineConfig(() => {
                 // edges and one boot chunk after SEAM-11-2 routed every GC display through it.
                 // The engine modules match both their physical path and `@engine/*` outside `src/engine/`
                 // (V4 B7), so extraction cannot hoist extra boot chunks.
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync|grandChampionLabel)\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync|grandChampionLabel)\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },

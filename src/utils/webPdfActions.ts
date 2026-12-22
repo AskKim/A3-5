@@ -14,7 +14,7 @@
 
 import { dataUrlToBinary } from '@engine/binaryEncoding';
 import { sanitizeSafeRasterImageDataUrl } from '@engine/primitives';
-import { clampCanvasDimensions, releaseCanvas } from './canvasUtils';
+import { clampCanvasDimensions, releaseCanvas } from '@utils/canvasUtils';
 import { downloadBinaryFile } from './webFileActions';
 
 interface PdfRasterImageData {

@@ -515,12 +515,12 @@ describe('module cycle finder', () => {
   it('follows an alias across layers and counts a type-only import', () => {
     const root = tempRoot();
     write(root, 'src/app/page.ts', "import type { engineThing } from '@engine/thing';\nexport type Page = typeof engineThing;\n");
-    write(root, 'src/engine/thing.ts', "import { page } from '@app/page';\nexport const engineThing = page;\n");
+    write(root, 'packages/engine/src/engine/thing.ts', "import { page } from '@app/page';\nexport const engineThing = page;\n");
 
-    const cycles = findModuleCycles(root, ['src/app', 'src/engine']);
+    const cycles = findModuleCycles(root, ['src/app', 'packages/engine/src/engine']);
 
     expect(cycles).toHaveLength(1);
-    expect(cycles[0]).toContain('src/app/page.ts -> src/engine/thing.ts -> src/app/page.ts');
+    expect(cycles[0]).toContain('src/app/page.ts -> packages/engine/src/engine/thing.ts -> src/app/page.ts');
 
     fs.rmSync(root, { recursive: true, force: true });
     roots.pop();
@@ -543,11 +543,11 @@ describe('module cycle finder', () => {
     const root = tempRoot();
     expect(findModuleCycles(root, ['src/not-here'])).toEqual([]);
 
-    write(root, 'src/engine/index.ts', "import { a } from '@features';\nexport const e = a;\n");
-    write(root, 'src/features/index.ts', "import { e } from '@engine';\nexport const a = e;\n");
+    write(root, 'packages/engine/src/engine/index.ts', "import { a } from '@features';\nexport const e = a;\n");
+    write(root, 'packages/engine/src/features/index.ts', "import { e } from '@engine';\nexport const a = e;\n");
 
-    expect(findModuleCycles(root, ['src/engine', 'src/features'])).toEqual([
-      'src/engine/index.ts -> src/features/index.ts -> src/engine/index.ts',
+    expect(findModuleCycles(root, ['packages/engine/src/engine', 'packages/engine/src/features'])).toEqual([
+      'packages/engine/src/engine/index.ts -> packages/engine/src/features/index.ts -> packages/engine/src/engine/index.ts',
     ]);
 
     fs.rmSync(root, { recursive: true, force: true });

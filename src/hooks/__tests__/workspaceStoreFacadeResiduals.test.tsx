@@ -11,7 +11,7 @@
 import 'fake-indexeddb/auto';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { BackgroundPausedError } from '../../engine/storage/lifecycleCoordinator';
+import { BackgroundPausedError } from '@engine/storage/lifecycleCoordinator';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import { useWorkspaceStore } from '../useWorkspaceStore';
