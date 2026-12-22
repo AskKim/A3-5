@@ -60,11 +60,12 @@ const EVENT_SHORT_LABELS: Record<BreedingCalendarEvent['kind'], string> = {
 
 /**
  * The word a chore is known by on a phone, found in its title. Ordered: `Place Nestbox` names the
- * box, `Pre-Kindling Health & Behavior Check` names the kindling window, and only a title with none
- * of these falls back to its first word.
+ * box, `Pre-Kindling Health & Bedding Check` is a check before the birth and gets `Precheck`, a real
+ * kindling keeps `Kindling`, and only a title with none of these falls back to its first word.
  */
 const TASK_SHORT_LABELS: ReadonlyArray<readonly [RegExp, string]> = [
   [/nestbox/i, 'Nestbox'],
+  [/pre-?\s?kindl/i, 'Precheck'],
   [/kindl/i, 'Kindling'],
   [/wean/i, 'Wean'],
   [/palpat/i, 'Palp'],
