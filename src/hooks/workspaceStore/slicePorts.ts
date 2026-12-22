@@ -32,7 +32,6 @@ import {
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../../domain/taskMaster';
 import { buildSpeciesHerdMap, calculatePairingCoi } from '../../domain/pedigreeCalculator';
-import { buildIcsCalendarForTasks } from '../../domain/calendarExport';
 import { downloadTextFile } from '@utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { SyncOperation } from '../../domain/syncOutbox';
@@ -90,6 +89,7 @@ export function loadDataHealthCheck() {
 export function loadPedigreeCalendarClient() {
   return import('../../app/pedigreeCalendarClient');
 }
+export const loadCalendarExport = () => import('../../domain/calendarExport');
 export function loadBackupVault() {
   return import('../../domain/backupVault');
 }
@@ -117,7 +117,6 @@ export function storageNotReadyError(): Error {
  */
 export const logBreedingExternalRuntime = {
   addDaysIso,
-  buildIcsCalendarForTasks,
   buildSpeciesHerdMap,
   calculatePairingCoi,
   createEmptyAnimal,

@@ -270,7 +270,7 @@ describe('callbacks wired from the store into its slices', () => {
       ?? { ...view.result.current.snapshot!.tasks[0], dueDateIso: '2026-12-20' };
 
     await act(async () => {
-      view.result.current.exportTasksToCalendar([{ ...task, dueDateIso: '2026-12-20' }]);
+      await view.result.current.exportTasksToCalendar([{ ...task, dueDateIso: '2026-12-20' }]);
     });
 
     expect(view.result.current.pendingCalendarSync).not.toBeNull();

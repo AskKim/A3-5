@@ -21,6 +21,7 @@ import type { SyncOperation } from '../../domain/syncOutbox';
 import { diffEntityFieldsToOperations } from '../../domain/syncOutbox';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import {
+  loadCalendarExport,
   loadSyncAndExports,
   logBreedingExternalRuntime,
   runMutation,
@@ -33,7 +34,6 @@ export async function logBreedingAction(
 ): Promise<boolean> {
   const {
     addDaysIso,
-    buildIcsCalendarForTasks,
     buildSpeciesHerdMap,
     calculatePairingCoi,
     createEmptyAnimal,
@@ -226,6 +226,7 @@ export async function logBreedingAction(
               typeof window !== 'undefined'
                 ? `${window.location.origin}${window.location.pathname}`
                 : '';
+            const { buildIcsCalendarForTasks } = await loadCalendarExport();
             const ics = buildIcsCalendarForTasks(
               dated,
               calConfig,
