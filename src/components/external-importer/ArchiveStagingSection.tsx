@@ -24,8 +24,8 @@ export interface StarterCsvTemplateButtonProps {
 }
 
 /**
- * PART 1 — FOR HUMANS: the one "Download Starter CSV Template" button, shared by section 2A
- * (beside Import Herd (.CSV)) and section 2B (the external importer staging controls).
+ * PART 1 — FOR HUMANS: the one "Download Starter CSV Template" button, in section 2B
+ * (the external importer staging controls).
  * PART 2 — FOR AI / DEVELOPERS: presentational only; the caller owns the download handler and notice.
  */
 export function StarterCsvTemplateButton({ onDownload, className }: StarterCsvTemplateButtonProps) {
