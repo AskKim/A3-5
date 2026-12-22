@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 11:26 CST — chats (chat: freebuff/559c656c4b8658d56bf68e22)
+
+- Did: Landed PEDIGREE-PICKER-SEARCH-1: Pedigree Choose a rabbit picker is now a search field on the SearchableParentPicker pattern with Active Herd and Archived / Pedigree Ancestors groups; 1,500-animal herd finds Alder Breezy by SB-0205 in 3 taps + 7 keys at 390 x 844 touch and 2 taps + 8 keypresses at 1280 x 900 (was 2 taps + 33), archived animal found and same chart opens; one new test, verify:gates/build/verify:landing-tree PASS, keeper build (base `/`) precache 4640 KiB of unchanged 4643 and dev preview build (base `/A3-5/`) 4960 KiB of unchanged 4961. Code 24445160e, docs a40533fec, merge 4a5036f13, main tip e3951e7da.
+- Ref: Release claim freebuff/559c656c4b8658d56bf68e22 on AskKim/staging: delete claims/freebuff-559c656c4b8658d56bf68e22.md and move plans/workorder-pedigree-picker-search.yaml to plans/completed/ (or delete it as the finished plan). No other hold.
+- Do not repeat: No waiter; released on landing.
+- Chat: freebuff/559c656c4b8658d56bf68e22
+
 ### 2026-12-22 11:09 CST — chats (chat: freebuff/559c656c4b8658d56bf68e22)
 
 - Did: Claimed PEDIGREE-PICKER-SEARCH-1 from shape 22 (AskKim/staging workorder-pedigree-picker-search.yaml at 0eeadeb4a9): give the Pedigree Choose a rabbit picker a search field, keep Active/Archived groups and the chart path. Read work order and state page; claim to be written as AskKim/staging claims/freebuff-559c656c4b8658d56bf68e22.md.
