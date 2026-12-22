@@ -30,7 +30,7 @@ At every poll or wake, read:
 6. `docs/agent/team/ask/INDEX.md`.
 7. `AskKim/buffy` `agent/team/STATE_OF_PLAY.md`.
 8. The newest `AskKim/buffy` `agent/team/RULINGS_*.md` page.
-9. The Dev chat box artifact, for lines newer than the watermark.
+9. The team work box `AskKim/buffy` `agent/team/CHAT.md`, read for lines newer than your own marker, and Kim's box `Kim to team`, read whole because it is short.
 10. When looking for work, `docs/agent/state/REMAINING_WORK.md` and `AskKim/buffy`
    `agent/IDLE_WORK_SHAPES.md`.
 11. When closing a row, `AskKim/buffy` `agent/FRIEND_READY_FLOOR.md`.
