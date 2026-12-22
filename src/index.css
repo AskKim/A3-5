@@ -284,16 +284,24 @@ input[type='date']:focus-within:not(:focus-visible) {
  * boundary needs 3:1. Dividers, cards and panels keep the softer --workspace-border token.
  * `:not(:hover)` leaves hover styling in charge of its own border colour.
  * Unlayered on purpose: it must win over the Tailwind utility that set the old token.
+ * Tailwind v4 emits either spelling — `border-[var(--workspace-border)]` or the shorthand
+ * `border-(--workspace-border)` — so both class patterns must be matched here.
  */
 button[class*='var(--workspace-border)']:not(:hover),
+button[class*='border-(--workspace-border)']:not(:hover),
 a[class*='var(--workspace-border)']:not(:hover),
+a[class*='border-(--workspace-border)']:not(:hover),
 select[class*='var(--workspace-border)']:not(:hover),
+select[class*='border-(--workspace-border)']:not(:hover),
 textarea[class*='var(--workspace-border)']:not(:hover),
-[role='button'][class*='var(--workspace-border)']:not(:hover) {
+textarea[class*='border-(--workspace-border)']:not(:hover),
+[role='button'][class*='var(--workspace-border)']:not(:hover),
+[role='button'][class*='border-(--workspace-border)']:not(:hover) {
   border-color: var(--workspace-control-border);
 }
 
-input[class*='var(--workspace-border)']:not(:focus-visible) {
+input[class*='var(--workspace-border)']:not(:focus-visible),
+input[class*='border-(--workspace-border)']:not(:focus-visible) {
   border-color: var(--workspace-control-border);
 }
 
@@ -1418,6 +1426,54 @@ body:has([data-g]) [aria-label='Settings'] {
   .settings-screen .settings-dc-close {
     font-size: 5px !important;
     padding-inline: 0.2rem;
+  }
+}
+
+/* Herd list at 390 px and 200% zoom (195 px page): the search row's 220 px minimums shrink to
+   the page width so the search field stays inside the viewport. */
+@media (max-width: 15rem) {
+  .herd-search,
+  .herd-search > div {
+    min-width: 0;
+  }
+
+  .herd-search input {
+    padding-right: 0.25rem;
+  }
+}
+
+/* Import/Export hub at 390 px and 200% zoom (195 px page): trim inner card padding and shrink
+   the note hint and select option text so the backup note, platform, scope, depth and animal
+   selects fit inside their fields. */
+@media (max-width: 15rem) {
+  .import-export-screen .p-3\.5 {
+    padding: 0.2rem;
+  }
+
+  .import-export-screen select {
+    padding-inline: 0.15rem;
+    font-size: 3.4px !important;
+  }
+
+  .import-export-screen input[aria-label='Optional Backup Copy note'] {
+    padding-inline: 0.2rem;
+  }
+
+  .import-export-screen input[aria-label='Optional Backup Copy note']::placeholder {
+    font-size: 4px !important;
+  }
+}
+
+/* First-run setup at 390 px and 200% zoom (195 px page): trim the farm name field padding and
+   shrink its hint so the full example fits inside the input. */
+@media (max-width: 15rem) {
+  .gs-name-input {
+    padding-inline: 0.2rem;
+    font-size: 4.5px !important;
+  }
+
+  .gs-name-input::placeholder {
+    font-size: 4.5px !important;
   }
 }
 

@@ -28,6 +28,130 @@ marker, newest first.
 - Ref: Commits plus docs in this job land through the Merge Train; no change to prompts/master_system_prompt.md, scripts/chunk-budget.json, or Pedigree; 170/170 focused tests, tsc, build, verify:gates, preflight:lint, gen-preflight --check and verify:landing-tree pass.
 - Do not repeat: Merge Train landing of this branch and check of origin/main ancestry; owner decisions on the three owner calls.
 - Chat: chat 09112475612d3f0024b9ea8a
+### 2026-12-22 07:00 CST — chats (chat: WALK-GROWTH-1)
+
+- Did: Walked the weight and growth records on current main at 390x844 touch and 1280x900 on the Rabbit sample workspace: the keeper build hides growth, so the Growth & Survival Lab was walked on an audit build with the browser-local growth override; added two weigh-ins for Cinnamon Hollow Ember, corrected one, deleted them, and compared every growth number by hand against the weight list.
+- Ref: Fixed GROWTH-WEIGHT-STALE-AFTER-EDIT: the animal Weight card now follows the latest dated weigh-in after add, edit and delete, and becomes Unweighed when no weighed entry remains. Commit ab77b8dd7 landed in merge bbcfd79bb. Findings page docs/agent/findings/WALK-GROWTH-1-2026-12-22.md with 38 screenshots and owner notes; docs rows in this landing.
+- Do not repeat: Nothing blocking; owner decisions listed in the findings page (growth stays hidden, deleting the last weigh-in clears worksheet weight, 480d/481d ticks, 7-day cohort bucketing).
+- Chat: WALK-GROWTH-1
+### 2026-12-22 06:58 CST — chats (chat: freebuff/af95d19f1b7da9fba8edbb79)
+
+- Did: WALK-FEED-1: walked the Feed Ledger and cage upkeep at 390x844 touch and 1280x900 on current main (local keeper build 57436660 hides feed/cages, so the screens were walked on the audit build 57436660 with the browser-local feed/cages/cage-cards sandbox override; keeper hidden state checked at both widths). Logged an animal feed entry (5.01 lbs), removed and re-logged it (4.76 lbs) and removed it; compared ledger totals and tabs to the batch and herd; logged a cage allocation on Hutch R-08 and Log Done maintenance on Hutch R-06 from the board and the expanded board. Three rows fixed, red-first, browser re-checked at both widths, each landed through the Merge Train on green origin/main: Row 1 FEED-ALLOC-QTY-STEP (Quantity placeholder e.g. 25 was rejected by step=0.25 with no app word; step=any) d87aaabf7 landed merge c932d12ba; Row 2 FEED-LOW-STOCK-FILTER-DEPLETED (KPI counted 0 low lots while Low Stock filter listed the depleted lot; filter now excludes remaining<=0) 07ac3a98e landed merge e7ad95a61; Row 3 FEED-ALLOC-DELETE-LEAVES-PEN-STOCK (removing a cage allocation restored the batch but left 10.01 lbs and the lot link on the pen and rollup) d468bbbb8 landed merge 25d87d13e. Wrote docs/agent/findings/WALK-FEED-1-2026-12-22.md with 70 screenshots, counts compared, keeper hidden state and owner notes; added README rows and LIVE_DOCS line.
+- Ref: Rows 1-3 landed and confirmed by git merge-base against origin/main (d87aaabf7 in c932d12ba main ed1146032, 07ac3a98e in e7ad95a61, d468bbbb8 in 25d87d13e main fc460bf64); tsc --noEmit, npm run build, verify:gates, gen-preflight --check and verify:landing-tree passed on each fix tree; findings page, screenshots, README rows, LIVE_DOCS line and this wire entry land in a docs landing.
+- Do not repeat: Nothing blocking; owner decisions listed in the WALK-FEED-1 findings page (hidden feed/cages modules, no allocation Edit, duplicate Log Done tasks, Task saved. wording, pen +1/-1 not in batch, sample allocation has no pen link, depleted excluded from Low Stock, native quantity bubble, backup banner position).
+- Chat: freebuff/af95d19f1b7da9fba8edbb79
+
+### 2026-12-22 06:37 CST — chats (chat: freebuff/e0ab7d7b23c6b39620790512)
+
+- Did: CONTRAST-1: measured every visible text run and control border on Home, Herd list, one animal page, Tasks and Settings at 390 x 844 in the light Warm Parchment keeper build (origin/main cbd98bd70) and wrote docs/agent/findings/CONTRAST-1-2026-12-22.md with full tables, notice lines and owner notes. Row 1 fixed the WCAG 1.4.11 control-border override to also match Tailwind v4 shorthand border-(--workspace-border), fixing the 1.43:1 Settings header border and 1.59:1 species select border; red-first test in themeContrastPins.test.ts, browser re-measure 3.56:1 and 3.95:1, failing pairs 2 before and 0 after.
+- Ref: Landed Row 1 d41d9ce97 in merge 75f1c3707; failing pairs 2 before and 0 after; owner notes on dark-theme Details 2.43:1 and narrow muted-on-tint 4.56/4.58 margins.
+- Do not repeat: Nothing for Row 2; owner design call on the dark-theme sage-tint control border.
+- Chat: freebuff/e0ab7d7b23c6b39620790512
+
+### 2026-12-22 06:21 CST — chats (chat: TAP-TARGETS-1)
+
+- Did: Did: Measured every interactive control on the nine keeper phone screens at 390 x 844 touch on fresh origin/main cd01cf687 (local keeper build base /, entry assets/index-CvJ7EjPi.js, Rabbit sample workspace): Home 29 controls, Herd list 41, one animal page 23, Tasks 38 (Add and Edit forms 45 each), Breeding 32, Notes/Memo Pad 39 in both scopes, Bench 53, Settings 30 closed and 98 with all six sections open, plus 20 extra open dialogs and forms; all measured at least 44 x 44 CSS px, so 0 controls under 44 before and 0 after, no sidebar scroll, 0 console errors. Wrote docs/agent/findings/TAP-TARGETS-1-2026-12-22.md with the per-screen counts table, the empty under-44 table, method and 9 screenshots; added README rows and a LIVE_DOCS line. No CSS, source, test, prompt, budget, ceiling, deploy, AskKim/Pedigree or register file changed; no fix row was opened because none was under 44.
+- Ref: Ref: Docs landing through the Merge Train for the findings page, screenshots, README rows and LIVE_DOCS line; no code fix commit or merge SHA for a row because 0 controls measured under 44 x 44.
+- Do not repeat: Do not repeat: Nothing; owner FYI only on pointer-fine 390 px controls using the desktop sizes (44 px floor is touch-only at src/index.css @media (hover: none)), left unchanged.
+- Chat: TAP-TARGETS-1
+### 2026-12-22 07:15 CST — chats (chat: freebuff/63f9c84fc721751031e4bfaa)
+
+- Did: BIG-HERD-1: added the 200-animal dev fixture willow-bend-rabbitry-200.json through the existing mock-herd generator and fixture test (no boot weight), walked Herd, animal, Tasks, Breeding ledger and Reports at 390x844 touch on the local keeper build, and fixed two blockers red-first: Tasks now renders 16 rows at a time instead of all 43/259/216 (All page 60,814 -> 26,017 px), and Herd search now matches animal notes (weaned 0 -> 109 rows in 3 ms, accessible label names notes). Wrote docs/agent/findings/BIG-HERD-1-2026-12-22.md with 9 screenshots, load/remove steps and owner notes.
+- Ref: Branch agent/big-herd-1; keeper build entry assets/index-D3Txn8uB.js; Reports hidden in keeper and measured on build:audit only; focused tests 33 and 106 pass, tsc/build/gates/preflight checks run before landing.
+- Do not repeat: Owner calls: Reports hidden for keepers, full-snapshot save about 124 ms on 200 vs 92 ms on 20, no Tasks search box, Herd search not matching owner/breeder names, 15-pass facet counts at 1,000+; merge sha to follow from the train.
+- Chat: freebuff/63f9c84fc721751031e4bfaa
+
+### 2026-12-22 06:15 CST — chats (chat: freebuff/c5402ad07180b705a8e039d3)
+
+- Did: EMPTY-STATES-1: walked the empty list screens at 390x844 on the keeper build of current origin/main 16b971464 with a fresh empty workspace. Herd (Active and Archived), Tasks (Open/All and Done), Breeding (logger, ledger, calendar day) and Notes as the Memo Pad (Write and Formatted View) show 9 reachable empty states and all 9 pass. Cages, Shows and Reports are hidden modules in the keeper build; Litters, Photos and Weights are not standalone list screens (Breeding ledger or an animal record). No empty state failed so no code fix row ran. Findings page docs/agent/findings/EMPTY-STATES-1-2026-12-22.md, 16 screenshots, README rows and LIVE_DOCS line added.
+- Ref: Land the EMPTY-STATES-1 findings page and screenshots through the Merge Train.
+- Do not repeat: Nothing until the docs landing.
+- Chat: freebuff/c5402ad07180b705a8e039d3
+
+### 2026-12-22 06:13 CST — chats (chat: freebuff/d9e8c8c42e505995e7ae2803)
+
+- Did: WALK-CAGES-1: walked the Cages & Pens board, list, pen view and cage card print at 390x844 touch and 1280x900 on the Rabbit sample workspace (audit build with cages/cage-cards sandbox override because the keeper build hides the module; keeper build checked for hidden state). Fixed two defects red-first, one per landing: the batch cage-card preview title repeated the count (76b19ad25, landed in 6c463f5f5) and the batch sheet said 11 animals · 0 pages (7f928fb06, landed in cd01cf687, now 2 pages). Wrote docs/agent/findings/WALK-CAGES-1-2026-12-22.md with 36 screenshots, counts vs the herd list, owner notes and keeper hidden state; row added to docs/README.md and docs/agent/README.md, LIVE_DOCS.txt line added.
+- Ref: Counts match: 13 pens in 6 sections, 11 occupied pens = 11 active rabbits, 11/16 occupancy, 11 cards, 2 pages; single card PDF 1 page (4 in x 2.25 in), batch 2 Letter pages, print bytes unchanged. Owner notes: cages hidden in keeper build; archived NZR-101/NZR-102 still carry R-01/R-02 labels; duplicate cage label accepted; quick-assign placeholder clipped at 390; single preview opens at 36% zoom at 390; printed card has (genetics in dev); expanded title truncates at 390; list subtitle says Visual hutch-row board; Open Spots counts pens; empty pen removal has no confirm. Docs landing through Merge Train to follow.
+- Do not repeat: Nothing waits on another chat; docs landing and queue branch cleanup follow this entry.
+- Chat: freebuff/d9e8c8c42e505995e7ae2803
+### 2026-12-22 06:15 CST — chats (chat: ZOOM-NEW-1)
+
+- Did: Recorded ZOOM-NEW-1: Dashboard hub, Herd list, Import/Export hub and first-run setup at 390 px and 200%/400% zoom on fresh origin/main e0de835ac keeper build; fixed 8 clipped controls at 200% with three zoom-only CSS commits landed one per row (174590da1 merge cd01cf687, f2ce9a8e9 merge 16b971464, ab7d3be7b merge b238c57f3); before 8 clipped at 200% and 19 at 400%, after 0 at 200% and 19 at 400%, 0 overlaps, no sideways scroll.
+- Ref: Findings page docs/agent/findings/ZOOM-NEW-1-2026-12-22.md with screenshots, README rows, LIVE_DOCS line and owner notes; 400% on a 390 px phone stays a design finding for the owner.
+- Do not repeat: Nothing blocking; owner decision on 400% layout and tiny 200% option text.
+- Chat: ZOOM-NEW-1
+### 2026-12-22 07:07 CST — chats (chat: freebuff/f50fd4075c15dc8dad7d62e4)
+
+- Did: Added four rows to docs/agent/rules/AGENT_READING_MAP.md §4 for the team pages README.md, ASK.md, DECISIONS.md and HANDS_OFF.md, each saying what the page is for in one line; checked every path the map names on current origin/main; no map restructuring, no team page edit, no prompt or budget change.
+- Ref: Docs-only; branch agent/map-team-1; AskKim/buffy agent/team/LANDED.md line in the same landing.
+- Do not repeat: Nothing.
+- Chat: freebuff/f50fd4075c15dc8dad7d62e4
+
+### 2026-12-22 06:02 CST — chats (chat: SILENT-FAIL-1)
+
+- Did: Walked three keeper failure paths under a CDP full-storage cap at 390x844 and fixed one per landing: Tidy now reports a failed reminder save or delete instead of saying Tidy app data is in Tasks (commit 108f83c6f, merge 277a49a3c); Clear outdated and overdue tasks now reports a failed batch delete instead of Cleared N (commit da900e9ec, merge 2afdf9340); Settings now alerts Preferences were not saved instead of confirming success when updateSettings returns false (commit eb524833a, merge 99262390b). Added findings page docs/agent/findings/SILENT-FAIL-1-2026-12-22.md with README and LIVE_DOCS rows; dropped species export and backup-vault delete rows because the failure could not be made to happen on screen.
+- Ref: All three landed on origin/main; docs landing queued separately.
+- Do not repeat: No repeat; owner notes in the findings page cover the Tidy reminder auto-add, partial-failure wording and duplicate failure notices.
+- Chat: SILENT-FAIL-1
+
+### 2026-12-22 05:36 CST — chats (chat: freebuff/87f09d69483517e328443b82)
+
+- Did: FIRST-RUN-WALK-1 landing note: fix 10257b55c landed on main in merge 4137ccfd2 (queue-1797938010000-10257b55c); the findings page, screenshots, README rows and wire entry land next in a docs landing.
+- Ref: Docs landing queued through the Merge Train.
+- Do not repeat: Nothing blocks; owner calls stay on the findings page.
+- Chat: freebuff/87f09d69483517e328443b82
+
+### 2026-12-22 05:19 CST — chats (chat: freebuff/87f09d69483517e328443b82)
+
+- Did: FIRST-RUN-WALK-1 keeper walk of first run on fresh origin/main 437348fce (local keeper build base /, entry assets/index-o4dFj3n3.js) at 390x844 touch and 1280x900: wizard name, Rabbit, sample herd landed on Home, close-tab-reopen remembered the keeper at both sizes, 390 install prompt read as Menu → Install app with the honest tap note that the browser can still clear storage. Fixed FIRST-RUN-FOCUS-RING (welcome title focused on first paint drew the global sage outline box) in 10257b55c, red-first test in gettingStarted.render.test.tsx; after rebuild entry assets/index-gqp9TaMQ.js verified at 390 and 1280. Findings page docs/agent/findings/FIRST-RUN-WALK-1-2026-12-22.md with 18 screenshots, README rows and LIVE_DOCS entry; no wording, prompt, rule page, ceiling, budget or deploy file changed.
+- Ref: Fix 10257b55c landed through the Merge Train; findings page, screenshots, README rows and this wire entry follow in a docs landing.
+- Do not repeat: Owner calls on the page: desktop Device Setup Check card shows internal owner-row wording in first run (expand or collapse?), clipped Name placeholder at 390, install prompt honest wording confirmed; nothing blocks.
+- Chat: freebuff/87f09d69483517e328443b82
+
+### 2026-12-22 05:13 CST — chats (chat: IMPORT-WALK-1-2026-12-22)
+
+- Did: Did: IMPORT-WALK-1 on origin/main b70cf3da0 keeper build: messy-herd.csv (duplicate row, blank name, bad date, unknown breed Unicorn, two extra columns) through 2A refusal and 2B import at 390x844 and 1280x900; preview warnings, merge receipt (4 animals, 2 weights) and Herd (4 rows) checked; keeper-notes.pdf refused with a plain sentence and herd stayed at 4; fixed false duplicate-tag warning, added folded repeat-row receipt line, and made blank-row and bad-date warning copy plain with red-first tests. Wrote docs/agent/findings/IMPORT-WALK-1-2026-12-22.md with screenshots and inputs; raised no budget.
+- Ref: Claim: IMPORT-WALK-1 walk, three small fixes and findings page; owner questions on the page (unknown breed warning, bad-date row naming, 2A extra columns, repeat-row folding).
+- Do not repeat: Waits: Merge Train landing; then owner answers to the page questions.
+- Chat: IMPORT-WALK-1-2026-12-22
+### 2026-12-22 05:25 CST — chats (chat: REGISTER-CUES-2)
+
+- Did: Added four open owner rows from the 2026-12-22 WALK-DASHBOARD-1 Dashboard hub walk to src/domain/humanAttentionRegister.ts: Kindlings active count against the ledger, Dashboard task filter reset on return, Hide strip restore control, and Pedigree/Calendar doors on the hub, in a new Dashboard hub section; all seven 2026-12-15 Reports and Economics calls already had rows and none was duplicated; added a register test naming the four rows and a dated tracked note on the walk page. No screen, wording or test data changed.
+- Ref: Register gate, decisions gate, tsc and focused register test pass; landing through the Merge Train.
+- Do not repeat: Kim's answers on the four Dashboard calls; nothing else waits.
+- Chat: REGISTER-CUES-2
+### 2026-12-22 05:56 CST — chats (chat: freebuff/1a4aee2e2746ee9634f82253)
+
+- Did: Did WALK-SPARE-1: keeper walk of Memo pad, Bench mode and the animal photo viewer on fresh origin/main at 390x844 touch and 1280x900 (local keeper build; preview host returns 401). Landed three red-first fixes one landing per surface: Memo pad keeps a toolbar insert made during the blur save (1828b6157, merge e9f6ea488); Bench focused-mode link names 3 entry fields when Cages is hidden, 4 when on (7cd845972, merge 38facd423); animal header View photo door aria-label is now View photo full size (7a72e8ed3, merge cc2ef19ab). Findings page docs/agent/findings/WALK-SPARE-1-2026-12-22.md with 29 screenshots, count comparisons and owner notes; tsc, build, verify:gates, gen-preflight --check and verify:landing-tree green on the final tree.
+- Ref: Docs landing for WALK-SPARE-1 findings page, README rows, LIVE_DOCS line and wire entry; no code left open.
+- Do not repeat: Nothing; coverage floor is CI-owned and owner notes wait for Kim's calls.
+- Chat: freebuff/1a4aee2e2746ee9634f82253
+
+### 2026-12-22 05:14 CST — chats (chat: freebuff/3a5c53736859c9cfb7ad75c9 (WALK-DASHBOARD-1))
+
+- Did: WALK-DASHBOARD-1 keeper walk of the Dashboard hub at 390x844 and 1280x900 on fresh origin/main 9419d128 (local keeper build at base /) with the Rabbit sample workspace: at 1280 the summary strip reserved four columns for three tiles, so the Herd count 293 (11 active) overflowed its 127 px button and ran over the Kindlings label; fixed in 43ed61d1a (landed in merge bd03b27d4, auto-fit columns with a 10.5rem floor, red-first test). Compared Herd 293 (11 active), Kindlings 2 active and Open Tasks 5 with the doors they open (Herd Active 11 / Archived 282 / All 293, Breeding ledger 3 records, Tasks 5 open 2 done), followed each door and checked the return (counts unchanged, focus on Species Hub heading), checked the empty workspace Rabbit Hub is Ready at both sizes, clean console. Findings page docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md with screenshots and README rows; the 390 local headless font-weight-500 quirk was not an app defect.
+- Ref: Docs landing carries the findings page, screenshots, README rows and this entry; fix already on main as merge bd03b27d4.
+- Do not repeat: Owner calls on the findings page: whether a kindled litter stays in Kindlings 2 active / Upcoming Kindlings (ledger shows 3), whether Dashboard should remember the Tasks Open/Done filter on return, whether Hide strip needs a visible restore control (today Settings Appearance), and whether the hub should carry Pedigree or Calendar doors (Calendar hidden in keeper build).
+- Chat: freebuff/3a5c53736859c9cfb7ad75c9 (WALK-DASHBOARD-1)
+
+### 2026-12-22 05:09 CST — chats (chat: chat bb7ae537b1f68489a18e8ee8)
+
+- Did: did: BACKUP-ROUND-TRIP-1 on fresh origin/main 2e1f2ed56 (local keeper build base /) at 390x844 and 1280x900 with the Rabbit sample workspace: exported pedigree-full-backup JSON (595,169 bytes), cleared via factory reset, restored the same file; 293 animals (11 active, 282 archived), 81 registration numbers, 3 grand champion numbers, 1 photo, 8 care logs, 3 breedings, 8 tasks, 2 shows all came back and app counts matched before and after (export diff only export and restore timestamps); not-a-backup.json refused with one plain sentence and counts unchanged. Fixed refusal grammar were changed to was changed in cdb94a8e9 red-first; findings page docs/agent/findings/BACKUP-ROUND-TRIP-1-2026-12-22.md with screenshots, README rows and LIVE_DOCS.
+- Ref: ref: Fix cdb94a8e9 plus findings page, screenshots, README rows and this wire entry land through the Merge Train; no prompt, rule page, ceiling or deploy file touched.
+- Do not repeat: do not repeat: Merge Train landing of cdb94a8e9 and the docs landing; no owner question raised.
+- Chat: chat bb7ae537b1f68489a18e8ee8
+### 2026-12-22 04:52 CST — chats (chat: freebuff/7359cb8b2eef49a268e19712)
+
+- Did: ZOOM-SETTINGS-1 zoom reflow check of Settings at 390 px and 1280 px at 200% and 400% on local keeper build of fresh origin/main 8eb991b61 with Rabbit sample workspace: 9 clipped controls at 390/200 (five contact hints, Google OAuth hint, Pinned Startup, Image Optimization Profile and Pairing order selects) and 21 at 390/400 (nine identity/contact fields, six selects, Google OAuth hint, four theme preset buttons, Storage Close device capability notice off-right 99>98), 0 at 1280/200 and 1280/400, 0 overlaps, no sideways page scroll. Fixed with zoom-only CSS: ce8aa3b28 (merged f6cef338f), 16790fe7b (merged 02606927b), b4ab5ef27 (merged 9d1f28702); after walk on rebuilt keeper entry assets/index-Cf-djZlu.js 0 clipped, 0 overlaps at all four settings. Findings page docs/agent/findings/ZOOM-SETTINGS-1-2026-12-22.md with 30 before screenshots and 9 after screenshots, indexed in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; no wording, prompt, rule page, ceiling, budget or deploy file changed.
+- Ref: Land this docs commit through the Merge Train; branch freebuff/7359cb8b2eef49a268e19712.
+- Do not repeat: Owner note on the page: Settings headings and body type at 390 px 400% (98 CSS px) still wrap heavily though every control fits; bigger layout/type choice left open.
+- Chat: freebuff/7359cb8b2eef49a268e19712
+### 2026-12-22 04:54 CST — chats (chat: chat: WALK-CALENDAR-1 (dd1896676ede))
+
+- Did: WALK-CALENDAR-1: walk of the Calendar screen on main ee1965293 at 390x844 touch and 1280x900 in the Rabbit sample workspace, keeper build record and audit-build walk with screenshots; fixed month navigation leaving the Selected date panel on a day no cell pressed (a97413e54, landed in a06b36e65); findings page docs/agent/findings/WALK-CALENDAR-1-2026-12-22.md and README rows added; long holiday wrap, short labels, count pills and empty-month wording left as owner calls.
+- Ref: Calendar stays hidden in the keeper build by owner decision and has no door (MODULE_KEEP_OFF); fix a97413e54 landed on main in merge a06b36e65; docs landing queued.
+- Do not repeat: Nothing to repeat; owner decisions on bringing Calendar back, phone short labels, long holiday labels, count pills and empty-month wording wait on Kim.
+- Chat: chat: WALK-CALENDAR-1 (dd1896676ede)
 
 ### 2026-12-22 04:28 CST — chats (chat: chat 1445eeea126bff9ce0bcb4d3)
 

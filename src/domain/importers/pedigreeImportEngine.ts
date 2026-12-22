@@ -933,13 +933,25 @@ export function buildPedigreeImportPreview(
       );
     }
 
-    // One plain sentence per shared tag: the herd keeps both animals, and nothing is refused. A
-    // keeper reads what happened and which tag to look at, never a parser's words.
-    for (const { tag, count } of tagCollisions.values()) {
+    // One plain sentence per shared tag the import actually kept apart. A repeat row can touch a
+    // shared tag and then fold into the first copy by name; only count animals that stayed in the
+    // preview, so the sentence never says "both were kept" when one animal is all the keeper sees.
+    const keptByTag = new Map<string, number>();
+    for (const animal of animalsById.values()) {
+      const tags = new Set(
+        [animal.tattoo, animal.registrationNumber]
+          .map((t) => (t || '').trim().toLowerCase())
+          .filter((t) => t.length > 0)
+      );
+      for (const key of tags) keptByTag.set(key, (keptByTag.get(key) ?? 0) + 1);
+    }
+    for (const { tag } of tagCollisions.values()) {
+      const kept = keptByTag.get(tag.trim().toLowerCase()) ?? 0;
+      if (kept < 2) continue;
       warnings.push(
-        count === 2
+        kept === 2
           ? `Two animals have the ear tag ${tag}, so both were kept — check which one you meant.`
-          : `${count} animals have the ear tag ${tag}, so all were kept — check which one you meant.`
+          : `${kept} animals have the ear tag ${tag}, so all were kept — check which one you meant.`
       );
     }
 
@@ -995,6 +1007,7 @@ export function buildPedigreeImportPreview(
       deferredMediaSampleNames: [],
       deferredManifestRowCount: 0,
       animalsWithMultipleImagesCount: 0,
+      duplicateRowsDropped: state.duplicateRowCount,
       warnings: [
         ...warnings,
         // A re-import whose animals are all here adds nothing — unless those matches are unedited
@@ -1118,6 +1131,8 @@ export function mergePedigreeImportPreviews(
     deferredManifestRowCount: base.deferredManifestRowCount + extra.deferredManifestRowCount,
     animalsWithMultipleImagesCount:
       base.animalsWithMultipleImagesCount + extra.animalsWithMultipleImagesCount,
+    duplicateRowsDropped:
+      (base.duplicateRowsDropped ?? 0) + (extra.duplicateRowsDropped ?? 0),
     warnings: [...base.warnings, ...extra.warnings],
     speciesDetected: Array.from(new Set([...base.speciesDetected, ...extra.speciesDetected])),
     newSpeciesProfiles: profilesByName(base.newSpeciesProfiles, extra.newSpeciesProfiles),

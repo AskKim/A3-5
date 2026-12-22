@@ -205,4 +205,26 @@ describe('HumanAttentionRegisterPage', () => {
       expect(row?.evidence.length).toBeGreaterThan(0);
     }
   });
+
+  it('names the four WALK-DASHBOARD-1 decision rows with their evidence', () => {
+    const ids = [
+      'decision-dashboard-kindlings-active-count',
+      'decision-dashboard-task-filter-remember',
+      'decision-dashboard-hide-strip-restore',
+      'decision-dashboard-pedigree-calendar-doors',
+    ];
+    for (const id of ids) {
+      const row = HUMAN_REGISTER_ITEMS.find((item) => item.id === id);
+      expect(row, id).toBeTruthy();
+      expect(row?.title.length).toBeGreaterThan(0);
+      expect(row?.summary.length).toBeGreaterThan(0);
+      expect(row?.action.length).toBeGreaterThan(0);
+      expect(row?.doneWhen.length).toBeGreaterThan(0);
+      expect(row?.tier).toBe('soft');
+      expect(row?.note).toBe(
+        'Raised by the 2026-12-22 Dashboard hub keeper walk (WALK-DASHBOARD-1).'
+      );
+      expect(row?.evidence.length).toBeGreaterThan(0);
+    }
+  });
 });

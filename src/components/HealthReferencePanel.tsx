@@ -694,7 +694,7 @@ export function HealthReferencePanel({
                 {!status
                   ? 'Checking folder pointer availability...'
                   : !status.supported
-                    ? 'Disabled: Persistent folder pointers (showDirectoryPicker) are unavailable in this browser (e.g., iOS Safari or Firefox). Save a folder path note or pick PDF files directly below for offline viewing.'
+                    ? 'This browser cannot keep a folder link for vet PDFs. Save a folder path note, or pick PDF files directly instead.'
                     : status.hasDirectoryHandle
                       ? `Connected read-only to "${status.meta.folderName || 'Veterinary PDFs'}" · Files stay on your device and are never modified or copied into workspace exports.`
                       : 'Point Pedigree to a local device folder holding Merck/extension PDFs, vet instructions, or lab reports for quick offline access.'}

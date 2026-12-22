@@ -31,6 +31,7 @@ import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { ActionNotice } from './ActionNotice';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { useVirtualWindow } from '@utils/useVirtualWindow';
 import { useActionNotice } from '@utils/useActionNotice';
 import { localSaveNotice } from '../app/localSaveNotice';
 
@@ -48,7 +49,7 @@ export interface TasksScreenProps {
   onToggleTaskCompleted: (task: WorkspaceTask) => Promise<boolean> | boolean | void;
   onDeleteTask: (taskId: string) => Promise<void> | void;
   /** Deletes many chores in one store write; when absent the screen deletes them one by one. */
-  onDeleteTasks?: (taskIds: string[]) => Promise<void> | void;
+  onDeleteTasks?: (taskIds: string[]) => Promise<boolean | void> | void;
 }
 
 const TIDY_REMINDER_TITLE = 'Tidy app data';
@@ -197,7 +198,8 @@ export function TasksScreen({
     const label = outdatedLabel;
     try {
       if (onDeleteTasks) {
-        await onDeleteTasks(outdatedTasks.map((task) => task.id));
+        const deleted = await onDeleteTasks(outdatedTasks.map((task) => task.id));
+        if (deleted === false) throw new Error('bulk delete failed');
       } else {
         // Hosts without the batch delete: wait for each delete before the next, because the store
         // reloads after each one.
@@ -225,6 +227,28 @@ export function TasksScreen({
     if (filter === 'done') return !isTaskOpen(task);
     return isTaskOpen(task) || Boolean(heldDoneTasks[task.id]);
   });
+  // BIG-HERD-1: a 200-animal herd carries hundreds of chores, so draw only the rows in view
+  // against the page scroll instead of every row at once. Filter changes reset the window to the
+  // top; each row's measured height keeps long wrapped titles from overlapping their neighbours.
+  const tasksVirtual = useVirtualWindow({
+    itemCount: visible.length,
+    estimateSize: 92,
+    overscan: 6,
+    initialFallbackCount: 20,
+    resetKey: `${speciesProfile.name}::${filter}`,
+    scrollTarget: 'window',
+  });
+  const windowedTasks = useMemo(
+    () =>
+      visible.length > 0 &&
+      tasksVirtual.windowRange.endIndex >= tasksVirtual.windowRange.startIndex
+        ? visible.slice(
+            tasksVirtual.windowRange.startIndex,
+            tasksVirtual.windowRange.endIndex + 1
+          )
+        : [],
+    [visible, tasksVirtual.windowRange.startIndex, tasksVirtual.windowRange.endIndex]
+  );
 
   // A filter change re-sorts the list: the held row may leave now.
   useEffect(() => {
@@ -594,7 +618,17 @@ export function TasksScreen({
               : 'No tasks yet — press Add Task above to add one.'}
           </p>
         ) : (
-          visible.map((baseTask) => {
+          <div
+            ref={tasksVirtual.scrollContainerRef}
+            role="region"
+            aria-label="Task rows"
+            tabIndex={0}
+          >
+          {tasksVirtual.windowRange.paddingTop > 0 && (
+            <div aria-hidden="true" style={{ height: `${tasksVirtual.windowRange.paddingTop}px` }} />
+          )}
+          <div className="divide-y divide-[var(--workspace-border)]">
+          {windowedTasks.map((baseTask) => {
             const task = heldDoneTasks[baseTask.id] ?? baseTask;
             const linkedStatus = linkedStatusFor(task);
             const statusWord = statusWordFor(task, todayIso);
@@ -753,7 +787,12 @@ export function TasksScreen({
               )}
             </div>
             );
-          })
+          })}
+          </div>
+          {tasksVirtual.windowRange.paddingBottom > 0 && (
+            <div aria-hidden="true" style={{ height: `${tasksVirtual.windowRange.paddingBottom}px` }} />
+          )}
+          </div>
         )}
       </section>
     </div>

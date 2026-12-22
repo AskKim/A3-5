@@ -12,8 +12,9 @@
  * panels (`healthReference`, `binder`, `qr-codes`, `youth-4h-books`, `youth-ffa-books`, `wool`,
  * `cages`).
  *
- * Kept dependency-free (no `src/components/` or `moduleHiderIds.ts` imports) so `moduleHiderIds.ts`,
- * route registration, and Node build scripts can read it without layer violations or circular imports.
+ * Kept free of `src/components/` and `moduleHiderIds.ts` imports (reading only `deepLinkRoutes.ts`)
+ * so `moduleHiderIds.ts`, route registration, and Node build scripts can read it without layer
+ * violations or circular imports.
  */
 
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../domain/deepLinkRoutes';
@@ -71,7 +72,7 @@ export interface ContentPluginDescriptor {
   readonly exportName: string | null;
 }
 
-export const CONTENT_PLUGIN_MANIFEST: readonly ContentPluginDescriptor[] = Object.freeze([
+const RAW_CONTENT_PLUGIN_MANIFEST: readonly ContentPluginDescriptor[] = [
   // Route-backed content modules (18)
   {
     id: 'dashboard',
@@ -300,7 +301,16 @@ export const CONTENT_PLUGIN_MANIFEST: readonly ContentPluginDescriptor[] = Objec
     modulePath: 'src/components/FacilityPenBoard',
     exportName: 'FacilityPenBoard',
   },
-]);
+];
+
+export const CONTENT_PLUGIN_MANIFEST: readonly ContentPluginDescriptor[] = Object.freeze(
+  RAW_CONTENT_PLUGIN_MANIFEST.map((entry) =>
+    Object.freeze({
+      ...entry,
+      deepLinkable: entry.kind === 'route' && DEEP_LINKABLE_ROUTE_SET.has(entry.id),
+    })
+  )
+);
 
 export const CONTENT_PLUGIN_BY_ID: Readonly<Record<ContentPluginId, ContentPluginDescriptor>> =
   Object.freeze(

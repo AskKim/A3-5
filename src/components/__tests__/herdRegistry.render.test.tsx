@@ -9,6 +9,7 @@
  * page. The lazy modals are never opened here; the assertions stay on the herd contract.
  */
 
+import fs from 'node:fs';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
@@ -589,7 +590,7 @@ describe('HerdScreen registry list', () => {
     setSandboxModuleOverride('cages', 'active');
     renderHerd();
     const search = screen.getByLabelText(
-      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety, or cage'
+      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety, notes, or cage'
     );
 
     expect((screen.getByLabelText('Herd status') as HTMLSelectElement).value).toBe('Active');
@@ -619,7 +620,7 @@ describe('HerdScreen registry list', () => {
   it('shows the empty state with a clear-search affordance', () => {
     renderHerd();
     fireEvent.change(
-      screen.getByLabelText('Search Rabbit by name, Ear Number, registration, GC number, breed, variety'),
+      screen.getByLabelText('Search Rabbit by name, Ear Number, registration, GC number, breed, variety, notes'),
       {
       target: { value: 'nobody' },
     });
@@ -1252,7 +1253,7 @@ describe('HerdScreen sample data', () => {
     const search = screen.getByPlaceholderText('Name, Ear Number, reg, breed…') as HTMLInputElement;
     expect(search.placeholder).toBe('Name, Ear Number, reg, breed…');
     expect(search.getAttribute('aria-label')).toBe(
-      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety'
+      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety, notes'
     );
   });
 
@@ -1435,5 +1436,15 @@ describe('HerdScreen pedigree-cards gate', () => {
     } finally {
       FORCED_MODULES.add('pedigree-cards');
     }
+  });
+});
+
+describe('HerdScreen zoom reflow at 390 px', () => {
+  it('ZOOM-NEW-1: keeps the herd search inside the 195 px page at 390 px and 200%', () => {
+    const { container } = renderHerd();
+    const search = container.querySelector('input[aria-label^="Search Rabbit"]');
+    expect(search?.closest('.herd-search')).not.toBeNull();
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/@media \(max-width: 15rem\)\s*\{[\s\S]*?\.herd-search,\s*\.herd-search > div\s*\{[^}]*min-width:\s*0/);
   });
 });

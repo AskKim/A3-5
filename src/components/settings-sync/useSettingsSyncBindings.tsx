@@ -452,6 +452,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const [showInternalAboutModal, setShowInternalAboutModal] = useState(false);
   const [showPromptsModal, setShowPromptsModal] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [savedError, setSavedError] = useState<string | null>(null);
   const [externalLinkNotice, setExternalLinkNotice] = useState<string | null>(null);
   const saveNoticeTimerRef = useRef<number | null>(null);
 
@@ -551,10 +552,22 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     });
   };
 
+  const SAVE_FAILED_MESSAGE = 'Preferences were not saved. Free some space, then try again.';
+
+  const triggerSavedError = (msg: string) => {
+    if (saveNoticeTimerRef.current !== null) {
+      window.clearTimeout(saveNoticeTimerRef.current);
+      saveNoticeTimerRef.current = null;
+    }
+    setSavedNotice(null);
+    setSavedError(msg);
+  };
+
   const triggerSavedFeedback = (msg = 'Preferences saved successfully.') => {
     if (saveNoticeTimerRef.current !== null) {
       window.clearTimeout(saveNoticeTimerRef.current);
     }
+    setSavedError(null);
     setSavedNotice(localSaveNotice(msg));
     saveNoticeTimerRef.current = window.setTimeout(() => {
       setSavedNotice(null);
@@ -562,9 +575,23 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     }, 2800);
   };
 
+  /** Reports the host's save result: a promise is awaited, and false never shows the saved notice. */
+  const reportSaveResult = (result: Promise<boolean> | void, onSaved: () => void) => {
+    if (result && typeof (result as Promise<boolean>).then === 'function') {
+      void (result as Promise<boolean>).then(
+        (saved) => {
+          if (saved === false) triggerSavedError(SAVE_FAILED_MESSAGE);
+          else onSaved();
+        },
+        () => triggerSavedError(SAVE_FAILED_MESSAGE)
+      );
+      return;
+    }
+    onSaved();
+  };
+
   const savePreferencePatch = (patch: Partial<WorkspaceSettings>, message?: string) => {
-    onUpdateSettings(patch, { silent: true });
-    triggerSavedFeedback(message);
+    reportSaveResult(onUpdateSettings(patch, { silent: true }), () => triggerSavedFeedback(message));
   };
 
   const identityPreferencePatch = (): Partial<WorkspaceSettings> => ({
@@ -642,22 +669,24 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
 
   const handleSavePreferences = (e: React.FormEvent) => {
     e.preventDefault();
-    onUpdateSettings({
-      ...identityPreferencePatch(),
-      preferredUnit,
-      currencyCode: normalizeCurrencyCode(currencyCode, 'USD'),
-      defaultSpecies,
-      pinnedLandingSpecies,
-      defaultGenerations,
-      imageOptimizationPreset,
-      showHomeSummaryGrid,
-      includePhotoOnPedigree,
-      showShowBreederTerms,
-      breederLogoDataUrl: breederLogoDataUrl || undefined,
-      autoOffloadRetiredToOpfs,
-      enableJudgeNotebook,
-    });
-    triggerSavedFeedback();
+    reportSaveResult(
+      onUpdateSettings({
+        ...identityPreferencePatch(),
+        preferredUnit,
+        currencyCode: normalizeCurrencyCode(currencyCode, 'USD'),
+        defaultSpecies,
+        pinnedLandingSpecies,
+        defaultGenerations,
+        imageOptimizationPreset,
+        showHomeSummaryGrid,
+        includePhotoOnPedigree,
+        showShowBreederTerms,
+        breederLogoDataUrl: breederLogoDataUrl || undefined,
+        autoOffloadRetiredToOpfs,
+        enableJudgeNotebook,
+      }),
+      () => triggerSavedFeedback()
+    );
   };
 
   const handleUploadBreederLogo = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -675,7 +704,11 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
         throw new Error('Could not process the selected logo image.');
       }
       setBreederLogoDataUrl(nextUrl);
-      onUpdateSettings({ breederLogoDataUrl: nextUrl }, { silent: true });
+      const saved = await onUpdateSettings({ breederLogoDataUrl: nextUrl }, { silent: true });
+      if (saved === false) {
+        setLogoError('Could not save the logo. Free some space, then try again.');
+        return;
+      }
       triggerSavedFeedback('Logo uploaded and saved.');
     } catch {
       // Reported beside the upload control, which is where the owner retries from.
@@ -688,8 +721,19 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const handleClearBreederLogo = () => {
     setLogoError(null);
     setBreederLogoDataUrl('');
-    onUpdateSettings({ breederLogoDataUrl: undefined }, { silent: true });
-    triggerSavedFeedback('Logo removed.');
+    const report = (saved?: boolean) => {
+      if (saved === false) {
+        setLogoError('Could not remove the logo. Free some space, then try again.');
+        return;
+      }
+      triggerSavedFeedback('Logo removed.');
+    };
+    const result = onUpdateSettings({ breederLogoDataUrl: undefined }, { silent: true });
+    if (result && typeof (result as Promise<boolean>).then === 'function') {
+      void (result as Promise<boolean>).then(report, () => report(false));
+      return;
+    }
+    report();
   };
 
   const colorPickersForMode: Array<{
@@ -959,6 +1003,8 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setShowPromptsModal,
     savedNotice,
     setSavedNotice,
+    savedError,
+    setSavedError,
     baseId,
     calendarSync,
     shippedGoogleClientId,

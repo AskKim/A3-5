@@ -519,7 +519,7 @@ describe('OLD-FILE look — old, foreign and damaged backups through the real re
     const sentence = describeUnreadableBackup('cut.sqlite', null, inspectCause);
     expect(sentence).toContain('cut.sqlite');
     expect(sentence).toMatch(/cut short or damaged/i);
-    expect(sentence).toMatch(/Nothing in your records were changed/);
+    expect(sentence).toMatch(/Nothing in your records was changed/);
     expect(sentence).not.toContain('Try that file again');
 
     await expect(

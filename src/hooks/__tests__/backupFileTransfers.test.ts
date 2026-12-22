@@ -150,7 +150,7 @@ describe('inspectSqliteRestoreBytesAction', () => {
     adapter.inspectRawSqliteBytes = undefined;
 
     await expect(inspectSqliteRestoreBytesAction(deps, new Uint8Array([1]))).rejects.toThrow(
-      'SQLite inspection is unavailable in this browser.'
+      'This browser cannot check this database backup before restore. Restore a JSON or ZIP backup instead.'
     );
   });
 });

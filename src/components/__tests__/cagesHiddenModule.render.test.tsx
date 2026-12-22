@@ -373,6 +373,15 @@ describe('HIDE-CAGES-1: Bench non-cage lane while cages are hidden', () => {
     expect(JSON.stringify(snapshot)).toBe(before);
   });
 
+  it('offers the three non-cage entry fields from a focused mode while cages are hidden', () => {
+    renderBench();
+    fireEvent.click(screen.getByRole('button', { name: 'Weights' }));
+    fireEvent.click(screen.getByRole('button', { name: /Show all 3 entry fields for this animal/ }));
+    expect(screen.getByText(/Body Condition Score/)).toBeTruthy();
+    expect(screen.getByText(/Nail Trim \/ Hoof Grooming/)).toBeTruthy();
+    expect(screen.queryByText('Cage / Pen Move')).toBeNull();
+  });
+
   it('restores the cage walkthrough, row filter, cage move and cage copy when cages are on', () => {
     setSandboxModuleOverride('cages', 'active');
     renderBench();

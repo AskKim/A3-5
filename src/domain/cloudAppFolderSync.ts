@@ -430,7 +430,7 @@ export function classifyCloudHttpResponse(params: {
         isAuthExpired: false,
         breakerStatusCode: 403,
         reason:
-          'Cloud provider returned HTTP 403 Quota / Rate Limit Exceeded. Automated cloud sync paused immediately to protect local edits and prune old cloud backups.',
+          'Cloud storage is full, so automatic sync is paused. Free up space, then sync again.',
       };
     }
 
@@ -472,7 +472,7 @@ export function tripCloudQuotaCircuitBreaker(
   const cleanReason =
     params.reason && params.reason.trim().length > 0
       ? sanitizeSingleLineText(params.reason, 400)
-      : `Cloud storage or quota ceiling reached (HTTP ${params.statusCode}). Automated cloud sync is paused.`;
+      : 'Cloud storage is full, so automatic sync is paused. Free up space, then try again.';
   const prunedCount =
     typeof params.prunedCount === 'number' && Number.isFinite(params.prunedCount)
       ? Math.max(0, Math.round(params.prunedCount))

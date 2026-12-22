@@ -142,6 +142,29 @@ describe('SpeciesMemoScreen editor', () => {
     expect(onSaveMemo).toHaveBeenLastCalledWith(species.id, 'Two', { silent: true });
   });
 
+  it('keeps a toolbar insert when the blur save of the earlier draft comes back', () => {
+    const onSaveMemo = vi.fn();
+    const view = render(
+      <SpeciesMemoScreen speciesProfile={species} onSaveMemo={onSaveMemo} onBackToHub={vi.fn()} />
+    );
+    const notes = screen.getByLabelText('Rabbit Memo Pad') as HTMLTextAreaElement;
+    fireEvent.change(notes, { target: { value: 'Line one' } });
+    fireEvent.blur(notes);
+    expect(onSaveMemo).toHaveBeenCalledWith(species.id, 'Line one', { silent: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Insert Rabbit emoji' }));
+    expect(notes.value).toBe('Line one🐇');
+    // The store echoes the blurred draft back as the persisted memo while the tap's text is still
+    // unsaved; the pad must keep the newer draft instead of resetting to the echoed value.
+    view.rerender(
+      <SpeciesMemoScreen
+        speciesProfile={{ ...species, memoText: 'Line one', memoUpdatedAt: '2026-12-22T11:00:00.000Z' }}
+        onSaveMemo={onSaveMemo}
+        onBackToHub={vi.fn()}
+      />
+    );
+    expect(notes.value).toBe('Line one🐇');
+  });
+
   it('cancels or confirms clearing the pad', () => {
     const { onSaveMemo } = renderMemo({
       speciesProfile: { ...species, memoText: 'Old note' },

@@ -835,7 +835,7 @@ describe('restore preview and commit', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe(
-      '"evans-pedigree.htm" is an Evans .HTM pedigree chart, not an app backup. The .HTM reader is not built yet. Nothing in your records were changed.'
+      '"evans-pedigree.htm" is an Evans .HTM pedigree chart, not an app backup. The .HTM reader is not built yet. Nothing in your records was changed.'
     );
     expect(alert.textContent).not.toMatch(/could not be read as a backup|Try that file again/);
     expect(onImportJson).not.toHaveBeenCalled();
@@ -861,7 +861,7 @@ describe('restore preview and commit', () => {
         const confirmButton = screen.queryByRole('button', { name: confirm });
         expect(Boolean(confirmButton && !(confirmButton as HTMLButtonElement).disabled)).toBe(false);
         expect(screen.queryByRole('alert')?.textContent ?? '').toMatch(
-          /"backup-missing-herd\.json" contains no animals, settings or other workspace records, so it is not a usable backup\. Nothing in your records were changed\. Pick another backup\./
+          /"backup-missing-herd\.json" contains no animals, settings or other workspace records, so it is not a usable backup\. Nothing in your records was changed\. Pick another backup\./
         );
       });
       expect(screen.queryByRole('region', { name: /Backup check/i })).toBeNull();

@@ -37,8 +37,16 @@ export interface ISpeciesPackPlugin {
 const speciesPackRegistry = new Map<string, ISpeciesPackPlugin>();
 
 export function registerSpeciesPack(pack: ISpeciesPackPlugin): ISpeciesPackPlugin {
-  speciesPackRegistry.set(pack.id, pack);
+  const id = pack.id.trim();
+  if (!id) {
+    throw new Error('Cannot register a species pack without a non-empty id.');
+  }
+  speciesPackRegistry.set(id, pack);
   return pack;
+}
+
+export function unregisterSpeciesPack(id: string): boolean {
+  return speciesPackRegistry.delete(id.trim());
 }
 
 export function getSpeciesPack(idOrName: string): ISpeciesPackPlugin | undefined {
@@ -48,8 +56,8 @@ export function getSpeciesPack(idOrName: string): ISpeciesPackPlugin | undefined
   if (!clean) return undefined;
   for (const pack of speciesPackRegistry.values()) {
     if (
-      pack.id.toLowerCase() === clean ||
-      pack.preset.id.toLowerCase() === clean ||
+      pack.id.trim().toLowerCase() === clean ||
+      pack.preset.id.trim().toLowerCase() === clean ||
       pack.preset.name.trim().toLowerCase() === clean
     ) {
       return pack;

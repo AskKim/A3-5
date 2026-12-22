@@ -1431,7 +1431,7 @@ export function HerdScreen({
         /* Species-Isolated Herd List View with Multi-Select */
         <>
           <div className="max-sm:contents flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-2 lg:gap-3">
-            <div className="max-sm:order-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-[220px]">
+            <div className="herd-search max-sm:order-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-[220px]">
               {/* The desktop row has free space beside this field, so it grows there; the
                   placeholder itself stays short enough for the 356 px phone field. */}
               <div className="relative flex-1 min-w-[220px] max-w-md lg:max-w-lg">
@@ -1445,7 +1445,7 @@ export function HerdScreen({
                   // identifier keeps its own first name (for a rabbit, "Ear Number") and the
                   // generic "ID" that used to lead the sentence is gone, because it said the
                   // same field twice. The visible hint is what a 356 px field holds.
-                  aria-label={`Search ${speciesProfile.name} by name, ${identifierSearchTerm}, registration, GC number, breed, variety${isAppRouteEnabled('cages') ? ', or cage' : ''}`}
+                  aria-label={`Search ${speciesProfile.name} by name, ${identifierSearchTerm}, registration, GC number, breed, variety, notes${isAppRouteEnabled('cages') ? ', or cage' : ''}`}
                   placeholder={`Name, ${identifierSearchTerm}, reg, breed…`}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}

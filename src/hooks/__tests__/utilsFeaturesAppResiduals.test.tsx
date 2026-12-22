@@ -453,7 +453,7 @@ describe('es2018Shims blob readers', () => {
     }
     vi.stubGlobal('Response', FailingResponse);
     await expect(readBlobAsArrayBuffer({} as Blob)).rejects.toThrow(
-      'Blob binary reader is unavailable in this browser.'
+      'This browser cannot read this file. Try again, or use another browser.'
     );
   });
 
@@ -471,7 +471,7 @@ describe('es2018Shims blob readers', () => {
     vi.stubGlobal('FileReader', WrongResultReader);
     vi.stubGlobal('Response', undefined);
     await expect(readBlobAsArrayBuffer({} as Blob)).rejects.toThrow(
-      'Blob binary reader is unavailable in this browser.'
+      'This browser cannot read this file. Try again, or use another browser.'
     );
 
     class ErrorReader {
@@ -558,7 +558,7 @@ describe('es2018Shims blob readers', () => {
     vi.stubGlobal('FileReader', undefined);
     vi.stubGlobal('Response', undefined);
     await expect(readBlobAsArrayBuffer({} as Blob)).rejects.toThrow(
-      'Blob binary reader is unavailable in this browser.'
+      'This browser cannot read this file. Try again, or use another browser.'
     );
   });
 

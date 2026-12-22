@@ -1230,6 +1230,90 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           },
         ],
       },
+      {
+        id: 'decision-dashboard-kindlings-active-count',
+        title: 'Decide what the Kindlings active count means',
+        summary:
+          'The Dashboard reads `Kindlings 2 active` while the Breeding ledger shows 3 records. The strip counts the Bred pairing and the already-kindled litter, and the ledger opens on All Statuses.',
+        action:
+          'Choose whether a kindled litter still counts as active, whether the label says how many are still due, or whether the Breeding screen opens filtered to active pairings.',
+        doneWhen:
+          'The Dashboard Kindlings count and the Breeding ledger agree in the way you chose.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 Dashboard hub keeper walk (WALK-DASHBOARD-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md',
+            contains: '`Kindlings 2 active`',
+          },
+          {
+            path: 'src/components/speciesDashboard/SpeciesPulseStrip.tsx',
+            contains: '{activeGestations.length} active',
+          },
+        ],
+      },
+      {
+        id: 'decision-dashboard-task-filter-remember',
+        title: 'Decide whether the Dashboard remembers the Tasks Open / Done choice',
+        summary:
+          'The Dashboard Tasks card resets to Open (5) and scrolls back to the top after a door is opened and the keeper comes back. No record is lost.',
+        action:
+          'Choose whether the Dashboard remembers the Tasks Open / Done choice on return.',
+        doneWhen:
+          'The Dashboard keeps the Tasks choice on return, or the findings page records that it should reset.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 Dashboard hub keeper walk (WALK-DASHBOARD-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md',
+            contains: 'resets to Open and scroll returns to top',
+          },
+          {
+            path: 'src/components/SpeciesDashboardScreen.tsx',
+            contains: "useState<'open' | 'completed'>('open')",
+          },
+        ],
+      },
+      {
+        id: 'decision-dashboard-hide-strip-restore',
+        title: 'Decide whether Hide strip gets a visible restore control',
+        summary:
+          'One tap hides the summary strip, and the strip comes back only through `Settings → Appearance → Show condensed 4-square summary strip on Home and Species pages`. There is no on-Dashboard undo.',
+        action:
+          'Choose whether the Dashboard shows a visible `Show strip` control after Hide strip, or the Settings switch stays the only way back.',
+        doneWhen:
+          'The Dashboard shows the restore control you chose, or the findings page records that Settings is enough.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 Dashboard hub keeper walk (WALK-DASHBOARD-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md',
+            contains: 'No restore button for `Hide strip`',
+          },
+          { path: 'src/components/speciesDashboard/SpeciesPulseStrip.tsx', contains: 'Hide strip' },
+        ],
+      },
+      {
+        id: 'decision-dashboard-pedigree-calendar-doors',
+        title: 'Decide whether the Dashboard carries Pedigree or Calendar doors',
+        summary:
+          'The Dashboard has no Pedigree or Calendar card. Pedigree opens from the shared nav, and the Calendar module is hidden in the keeper build with no door.',
+        action:
+          'Choose whether the Dashboard hub adds a Pedigree door, a Calendar door when that module is on, or neither.',
+        doneWhen: 'The Dashboard doors match your choice, and the findings page records it.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 Dashboard hub keeper walk (WALK-DASHBOARD-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md',
+            contains: 'No Pedigree or Calendar door on the Dashboard',
+          },
+          {
+            path: 'docs/agent/state/MODULE_KEEP_OFF.md',
+            contains: 'It also has no door in the app',
+          },
+        ],
+      },
 ]);
 
 const REGISTER_SECTION_DEFS: readonly {
@@ -1308,6 +1392,17 @@ const REGISTER_SECTION_DEFS: readonly {
       'decision-tasks-desktop-control-size',
       'decision-tasks-open-filter-empty-copy',
       'decision-tasks-delete-notice',
+    ],
+  },
+  {
+    id: 'dashboard-hub',
+    title: 'Dashboard hub',
+    intro: 'Choices about the counts, controls and doors on the Dashboard hub.',
+    itemIds: [
+      'decision-dashboard-kindlings-active-count',
+      'decision-dashboard-task-filter-remember',
+      'decision-dashboard-hide-strip-restore',
+      'decision-dashboard-pedigree-calendar-doors',
     ],
   },
   {

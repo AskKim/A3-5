@@ -574,7 +574,7 @@ export function ImportExportHubScreen({
     }
     if (!isOwnRoster) {
       setImportError(
-        `"${file.name}" belongs in section 2B below if it is the 15-column starter template or another program's spreadsheet. Import Herd (.CSV) in 2A takes only the 41-column Herd export this app writes in 01 · System Backup. Nothing in your records were changed.`
+        `"${file.name}" belongs in section 2B below if it is the 15-column starter template or another program's spreadsheet. Import Herd (.CSV) in 2A takes only the 41-column Herd export this app writes in 01 · System Backup. Nothing in your records was changed.`
       );
       return;
     }
@@ -632,7 +632,7 @@ export function ImportExportHubScreen({
     exportersEnabled && (activeSection === 'all' || activeSection === 'exporters');
 
   return (
-    <div className="space-y-6">
+    <div className="import-export-screen space-y-6">
       <HubHeader
         {...{
           allPhotos,

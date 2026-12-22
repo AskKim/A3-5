@@ -32,7 +32,7 @@ function renderScreen(
     tasks?: WorkspaceTask[];
     snapshot?: WorkspaceSnapshot;
     onDeleteTask?: (taskId: string) => Promise<void> | void;
-    onDeleteTasks?: (taskIds: string[]) => Promise<void> | void;
+    onDeleteTasks?: (taskIds: string[]) => Promise<boolean | void> | void;
     onSaveTask?: (draft: unknown) => Promise<boolean>;
     onToggleTaskCompleted?: (task: WorkspaceTask) => Promise<boolean> | boolean;
   } = {}
@@ -425,6 +425,20 @@ describe('Tasks screen', () => {
     expect(screen.queryByText(/Cleared/)).toBeNull();
   });
 
+  it('reports a failed bulk clear when the delete action resolves false', async () => {
+    const overdueA = task({ id: 'overdue-a', title: 'Order feed', dueDateIso: '2020-01-01' });
+    const onDeleteTasks = vi.fn(async () => false);
+    renderScreen({ tasks: [overdueA], onDeleteTasks });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear outdated and overdue tasks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear 1 task' }));
+
+    await screen.findByText('Could not clear all overdue tasks. Try again.');
+    expect(onDeleteTasks).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/Cleared/)).toBeNull();
+    expect(screen.getByText('Order feed')).toBeTruthy();
+  });
+
   it('disables the overdue clear when nothing is overdue', () => {
     renderScreen({ tasks: [task({ id: 'future', dueDateIso: '2099-01-01' })] });
     expect(
@@ -576,5 +590,18 @@ describe('Tasks screen', () => {
     await waitFor(() => expect(onSaveTask).toHaveBeenCalledTimes(1));
     expect(screen.getByLabelText('Task title')).toBeTruthy();
     expect((screen.getByLabelText('Task title') as HTMLInputElement).value).toBe('Weigh the litter');
+  });
+
+  it('BIG-HERD-1: renders only a window of rows for a 300-task list, not all 300 at once', () => {
+    const many = Array.from({ length: 300 }, (_, index) =>
+      task({ id: `bulk-${index + 1}`, title: `Care task ${index + 1}` })
+    );
+    renderScreen({ tasks: many });
+
+    const completeButtons = screen.queryAllByRole('button', { name: /^Complete Care task / });
+    expect(completeButtons.length).toBeGreaterThan(0);
+    expect(completeButtons.length).toBeLessThanOrEqual(40);
+    expect(screen.getByText('Care task 1')).toBeTruthy();
+    expect(screen.queryByText('Care task 300')).toBeNull();
   });
 });

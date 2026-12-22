@@ -35,21 +35,21 @@ export const IMPORTER_PLUGIN_DESCRIPTORS: readonly ImporterPluginDescriptor[] = 
     label: 'HerdBoss',
     extensions: ['.zip', '.csv', '.tsv', '.json'],
     moduleId: 'herdboss',
-    load: async () => (await import('./herdBossImporter')).HerdBossImporter,
+    load: async () => HerdBossImporter,
   },
   {
     id: 'universal-pedigree',
     label: 'Spreadsheet / JSON',
     extensions: ['.csv', '.tsv', '.txt', '.json', '.zip'],
     moduleId: 'csv-importer',
-    load: async () => (await import('./csvPedigreeImporter')).UniversalPedigreeImporter,
+    load: async () => UniversalPedigreeImporter,
   },
   {
     id: 'evans-xml',
     label: 'Evans XML',
     extensions: ['.xml'],
     moduleId: 'evans',
-    load: async () => (await import('./evans/evansImporter')).EvansXmlImporter,
+    load: async () => EvansXmlImporter,
   },
 ];
 

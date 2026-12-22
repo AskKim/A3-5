@@ -325,7 +325,9 @@ export function useSyncActions(deps: SyncActionsDeps) {
                 'Cloud storage/quota limit hit (HTTP 403/507). Automated cloud sync paused; local IndexedDB saves are unaffected.'
             );
           } else if (result.skipReason || result.error) {
-            setErrorMessage(result.skipReason || result.error || 'Cloud sync paused.');
+            setErrorMessage(
+              'Cloud sync did not run. Check your sign-in and connection, then try sync again.'
+            );
           }
         }
         return result;
