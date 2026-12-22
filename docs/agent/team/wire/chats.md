@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 02:14 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
+
+- Did: QR-PIN-GATE-REPAIR-1 rows R1-R4 on fresh main c3124f0: repaired the QR engine pin gates. Engine commits b0cb285 and 3f6290a clear the browser adapter test tracks type and three example type errors; A3-5 imports the QR codec from @engine/primitives/qrCodec; on pin 3f6290a regenerated MODULES.md and EXTRACTION_INVENTORY.md with the repo generators, plus the two downstream generated pages KNOWLEDGE_BASE.md and AGENT_READING_MAP.md. All seven Q6 integration checks and verify:gates (54 gates) pass; coverage floor was not run because it is CI-owned.
+- Ref: Engine commits b0cb285 and 3f6290a; A3-5 pin commit and Merge Train merge follow; AskKim/staging Q5 and Q6 marked DONE and handoff plan moved to plans/completed/ after landing; own claim removed. No chunk ceiling, boot-entry file, keeper wording, Pedigree, A3-6, master prompt, scorecard, deploy file or Pages setting changed.
+- Do not repeat: Coverage floor waits for CI; nothing else waits.
+- Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
+
 ### 2026-12-22 01:47 CST — chats (chat: freebuff/14e1b1f06aca34dff98696b0)
 
 - Did: WALK-ANIMAL-1 keeper walk of one animal page on published preview a42fcbef at 390x844 touch and 1280x900 with a 20-animal Rabbit herd: found RECORD-OPEN-SCROLL (opening a record from a scrolled Herd list or tapping a parent/offspring link kept the old scroll offset; at 390 the record line NZR-201, name and top actions landed above the viewport). Fixed in 0b57d4928 (HerdScreen scrolls to top when selectedAnimalId changes, plus a render test) and verified in a local keeper-build browser at 390 and 1280; findings page docs/agent/findings/WALK-ANIMAL-1-2026-12-22.md with before and after screenshots, indexed in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; no wording changed.

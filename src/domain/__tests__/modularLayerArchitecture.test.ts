@@ -29,7 +29,6 @@ import type { IPlatformBridge, PlatformCapabilities } from '@engine/bridge';
 import {
   assessGenericBrowserCompatibility,
   buildPrefixedTokenNames,
-  buildQueryDeepLink,
   classifyGenericDeviceCapability,
   computeCollectionSetImpact,
   createGenericExporterRegistry,
@@ -37,16 +36,19 @@ import {
   createGenericOutboxOperation,
   decodeGenericP2pSignalToken,
   encodeGenericP2pSignalToken,
-  encodeQrMatrix,
   evaluateGenericWorkloadForTier,
   extractPdfDocumentPages,
   getGenericHeavyZipExportGate,
-  parseQueryDeepLinkParams,
-  renderQrSvg,
   resolveSemanticThemeCssVariables,
   tryExtractGenericEncryptedEnvelopeFromZip,
   wrapGenericEncryptedZip,
 } from '@engine/primitives';
+import {
+  buildQueryDeepLink,
+  encodeQrMatrix,
+  parseQueryDeepLinkParams,
+  renderQrSvg,
+} from '@engine/primitives/qrCodec';
 import type { IPedigreeAppConfiguration } from '@app';
 import {
   buildPedigreeRecordDeepLink,

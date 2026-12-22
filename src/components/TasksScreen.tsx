@@ -128,6 +128,12 @@ export function TasksScreen({
   });
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const deleteTriggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const editTriggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const addTaskButtonRef = useRef<HTMLButtonElement | null>(null);
+  const taskTitleInputRef = useRef<HTMLInputElement | null>(null);
+  const returnFocusAfterFormRef = useRef<
+    { kind: 'edit'; taskId: string } | { kind: 'add' } | null
+  >(null);
   const keepDeleteButtonRef = useRef<HTMLButtonElement | null>(null);
   const taskListRef = useRef<HTMLElement | null>(null);
   const returnFocusTaskIdRef = useRef<string | null>(null);
@@ -147,6 +153,19 @@ export function TasksScreen({
   }, [pendingDeleteId]);
   const [showForm, setShowForm] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  // An opened edit form sits above the list, so move focus into its first field; when the form
+  // closes, put focus back on the button that opened it (the row Edit or Add Task).
+  useEffect(() => {
+    if (showForm && editingTaskId) taskTitleInputRef.current?.focus();
+  }, [showForm, editingTaskId]);
+  useEffect(() => {
+    if (showForm) return;
+    const target = returnFocusAfterFormRef.current;
+    if (!target) return;
+    returnFocusAfterFormRef.current = null;
+    if (target.kind === 'edit') editTriggerRefs.current.get(target.taskId)?.focus();
+    else addTaskButtonRef.current?.focus();
+  }, [showForm]);
   // A ref-based lock, so a same-frame double tap cannot add the same chore twice.
   const submitLock = useAsyncSubmitLock();
   const isSubmitting = submitLock.isSubmitting;
@@ -338,6 +357,14 @@ export function TasksScreen({
     return linked ? [...activeAnimals, linked] : activeAnimals;
   }, [activeAnimals, editingTask, herdById]);
 
+  const closeTaskForm = () => {
+    returnFocusAfterFormRef.current = editingTaskId
+      ? { kind: 'edit', taskId: editingTaskId }
+      : { kind: 'add' };
+    setEditingTaskId(null);
+    setShowForm(false);
+  };
+
   const startEditTask = (task: WorkspaceTask) => {
     setPendingDeleteId(null);
     setEditingTaskId(task.id);
@@ -392,8 +419,7 @@ export function TasksScreen({
           setTaskAnimalId('');
           setTaskDueIso(todayDateIso());
         }
-        setEditingTaskId(null);
-        setShowForm(false);
+        closeTaskForm();
       }
     });
   };
@@ -464,10 +490,10 @@ export function TasksScreen({
         </button>
         <button
           type="button"
+          ref={addTaskButtonRef}
           onClick={() => {
             if (showForm) {
-              setShowForm(false);
-              setEditingTaskId(null);
+              closeTaskForm();
               return;
             }
             setEditingTaskId(null);
@@ -535,6 +561,7 @@ export function TasksScreen({
           speciesProfile={speciesProfile}
           activeAnimals={formAnimals}
           taskTitle={taskTitle}
+          titleInputRef={taskTitleInputRef}
           setTaskTitle={setTaskTitle}
           taskCategory={taskCategory}
           setTaskCategory={setTaskCategory}
@@ -546,10 +573,7 @@ export function TasksScreen({
           setTaskAnimalId={setTaskAnimalId}
           submitTask={submitTask}
           isSubmitting={isSubmitting}
-          onCancel={() => {
-            setEditingTaskId(null);
-            setShowForm(false);
-          }}
+          onCancel={closeTaskForm}
         />
       )}
 
@@ -593,7 +617,7 @@ export function TasksScreen({
               </button>
               <div className="min-w-0 flex-1 space-y-1">
                 <div
-                  className={`text-sm ${
+                  className={`min-w-0 break-words text-sm ${
                     task.completed
                       ? 'line-through text-[var(--workspace-muted)]'
                       : 'font-medium text-[var(--workspace-ink)]'
@@ -638,13 +662,13 @@ export function TasksScreen({
                     <button
                       type="button"
                       onClick={() => onOpenAnimal(task.linkedAnimalId)}
-                      className="min-h-[28px] px-1.5 py-0.5 rounded border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
+                      className="min-h-[28px] max-w-full break-words text-left px-1.5 py-0.5 rounded border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
                     >
                       {task.linkedAnimalName || task.linkedAnimalId}
                     </button>
                   ) : (
                     task.linkedAnimalName && (
-                      <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]">
+                      <span className="max-w-full break-words px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]">
                         {task.linkedAnimalName}
                       </span>
                     )
@@ -702,6 +726,10 @@ export function TasksScreen({
               ) : (
                 <div className="flex items-center gap-2 shrink-0">
                   <button
+                    ref={(element) => {
+                      if (element) editTriggerRefs.current.set(task.id, element);
+                      else editTriggerRefs.current.delete(task.id);
+                    }}
                     type="button"
                     onClick={() => startEditTask(task)}
                     aria-label={`Edit ${task.title}`}
