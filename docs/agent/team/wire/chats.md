@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 01:47 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: HANDOFF-B-B7 final goal walk and closeout on fresh origin/main c735b5384: workflows 2 (Do Tasks opens /tasks/; log breeding schedules 6 dated chores with Place Nestbox Jan 19 three days before Expected Kindling Jan 22; complete survives reload; Done row reads Due Jan 19, 2027), 3 (Add Rabbit with Name + Ear Number saves in one press and Herd search finds it) and 4 (full backup of 294 animals with 1 embedded photo, CSV of 294 animal rows, saved confirmations in view, restore result in view) pass at 390 x 844 and 1280 x 900. Workflow 1 passes up to the disabled Connect Google Calendar button: Google Calendar mode is first, short client-ID notice shows, Google card precedes incoming and manual .ics; connect, fetch, review and confirm were not walked and are not claimed. Wrote docs/agent/state/V4-B7-GOAL-WALK-CLOSEOUT-2026-12-22.md with 30 v4-b7 screenshots. No source changed; keeper build (base /) precache 125 entries / 4622.81 KiB of 4643 KiB (no ceiling raised).
+- Ref: A3-5 docs commit to follow in this run; state page docs/agent/state/V4-B7-GOAL-WALK-CLOSEOUT-2026-12-22.md with screenshots; AskKim/staging plan B4 marked DONE with commit 77a995ff2 merge c735b5384, B7 marked with the walk result, next_action set to Kim's Google OAuth client ID and plan left in plans/ because W1-3 is open; B7 claim removed after landing.
+- Do not repeat: W1-3 Google Calendar connect, fetch, review and confirm stays on human cues account-calendar-oauth-client-id and device-calendar-final-check until Kim supplies VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID; CSV header wording Tattoo_ID remains Kim's call.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+
 ### 2026-12-22 01:26 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
 
 - Did: HANDOFF-B-B4 closed W2-1 and W2-2 from the V4 baseline walk on fresh origin/main 971606555: Home Do Tasks now opens /tasks/ directly, and a completed task in the Done filter labels its date Due Jan 19, 2027 beside Completed and Undo. Added focused tests and a real-browser walk at 390 x 844 and 1280 x 900: logged the breeding, ticked Place Nestbox, reloaded, checked Done; 12 screenshots and docs/agent/state/V4-B4-BREEDING-NESTBOX-GAPS-2026-12-22.md. Lint, 2 focused test files / 64 tests, 54 gates and bundle budget pass at keeper build (base /) 4624 KiB of 4643 KiB precache (no ceiling raised).
