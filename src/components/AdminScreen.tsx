@@ -3,6 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The admin room. The tools that are not breeding work, listed in one place so the owner's toolkit leaves together.
+ *
+ * This screen is precached on purpose so it stays reachable offline and after a failed update
+ * (owner ruling 2026-12-17); that ruling is why this file carries so much bundle weight, and it
+ * must not be split out or trimmed for size.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Admin Screen (`AdminScreen`).
