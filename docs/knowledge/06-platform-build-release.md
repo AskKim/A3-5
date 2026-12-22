@@ -177,7 +177,7 @@ both wrappers and their contract pages, then running `verify:android`.
 build and the dist-reading gates), `preflight.yml`, `guardrails.yml`, `security-audit.yml`,
 `repo-ops.yml`, `deploy-pages.yml` (Bun-only, deliberately untouched; manual in this repo, while its
 live `release` copy also starts on a push — [what publishes what](../DEPLOY_WHAT_PUBLISHES_WHAT.md)), `release.yml` (manual
-dispatch only — never a tag push), `build-android-apk.yml`, `export_repo_to_md.yml`, `unzip.yml`, plus a
+dispatch only — never a tag push), `build-android-apk.yml`, `export_repo_to_md.yml`, plus a
 family of `reusable-*.yml` called by those. `verify:sweep-parity` compares the local `verify` chain, CI's
 steps, the full-sweep table in `AGENTS.md` and the shipping workflows, so a new gate cannot exist in one
 place only. `release.yml` and `build-android-apk.yml` must run `npm run verify:gates`; they may not pick

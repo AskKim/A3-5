@@ -115,12 +115,6 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Packs all readable code & docs into <= 100 KB Markdown parts + flat ZIPs for download from Artifacts (and optionally opens a PR or commits them when requested).',
   },
   {
-    file: '.github/workflows/unzip.yml',
-    name: 'Extract Android Wrapper',
-    group: 'Repository ops & promotion',
-    humans: 'Safely previews (`dry_run: true` by default) and extracts an uploaded `.zip` archive into a folder (default `android-wrapper/`), then deletes the `.zip` and commits (via PR on `main`).',
-  },
-  {
     file: '.github/workflows/report-failed-branches.yml',
     name: 'Failed Branch Unmerged Report',
     group: 'Repository ops & promotion',
@@ -187,34 +181,16 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Builds the web app, copies it into the Android wrapper, and compiles an `.apk`.',
   },
   {
-    file: '.github/workflows/reusable-archive-snapshot.yml',
-    name: 'Reusable Archive Snapshot',
-    group: 'Reusable building blocks',
-    humans: 'Creates timestamped backup tags on a branch and cleans up older snapshot tags (`dry-run: true` by default so nothing changes until you explicitly opt in).',
-  },
-  {
     file: '.github/workflows/reusable-roundtrip-test.yml',
     name: 'Reusable Backup & Export Round-Trip Tester',
     group: 'Reusable building blocks',
     humans: 'Runs backup, import, and export serialization tests in isolation so data round-trip regressions are easy to spot.',
   },
   {
-    file: '.github/workflows/reusable-branch-promote.yml',
-    name: 'Reusable Branch Promotion',
-    group: 'Reusable building blocks',
-    humans: 'Promotes one branch into another (`fast-forward`, `merge`, or `open-pr`) while blocking accidental writes to live branches (`release`) and defaulting to preview mode.',
-  },
-  {
     file: '.github/workflows/reusable-build.yml',
     name: 'Reusable Build & Typecheck',
     group: 'Reusable building blocks',
     humans: 'Installs dependencies, checks TypeScript types, builds the web bundle, and uploads the built folder as a downloadable artifact.',
-  },
-  {
-    file: '.github/workflows/reusable-build-hygiene.yml',
-    name: 'Reusable Build Hygiene',
-    group: 'Reusable building blocks',
-    humans: 'Keeps the repo tidy by warming package caches, reporting bundle size, and previewing/cleaning expired artifacts and merged branches (`dry-run: true` by default).',
   },
   {
     file: '.github/workflows/reusable-community-ops.yml',
@@ -275,12 +251,6 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     name: 'Reusable Repo Guardrail',
     group: 'Reusable building blocks',
     humans: 'Guards Pull Requests against accidental edits to protected folders (like native wrappers or workflows without the owner\'s `allow-infra-edit` label), banned files, app logic leaking into native shells, and labels only the owner may apply. `allow-red-tests` lets the owner accept a red test run, and the guard records which tests were red; an agent\'s own pull request can never carry that label, and the guard refuses it and says why.',
-  },
-  {
-    file: '.github/workflows/reusable-repo-transfer.yml',
-    name: 'Reusable Repository Transfer',
-    group: 'Reusable building blocks',
-    humans: 'Safely unpacks an archive (`flatten-zip`), checks template drift (`sync-templates`), or pushes a mirror (`mirror-push`, defaulting to preview-only `dry-run: true`).',
   },
   {
     file: '.github/workflows/reusable-security-data.yml',
