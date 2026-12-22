@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 02:52 CST — chats (chat: ALIGN-RULES-1)
+
+- Did: Aligned four rule conflicts in AGENTS.md to the rule pages: §7 line 144 PLANS example now [quiet=<n>] before open=<n> with NO PENDING WORK and points at WORK_ORDER_PROTOCOL.md lines 19-21, 28; §7 line 147 adds AR:/WO: rounds to the omission list and changes handoff-only to Saved: plus EXISTING INCOMPLETE: per WORK_ORDER_PROTOCOL.md lines 44-47; §8 line 157 says Need from you: is last except on AR:/WO: rounds per ASSISTANT_ROUND.md lines 43, 48, 56; §8 line 180 adds AR:/WO: to the omission bullet. Same set: AI_STUDIO_FAST_BOOT.md line 29 PLANS: colon added. Wrote docs/agent/state/ALIGN-RULES-1-2026-12-22.md and its index rows.
+- Ref: verify:agent-config, rules:load and land dry-run pass on the fresh tree; rule pages, source, tests, ceilings, vite.config.ts, release and deploy files untouched.
+- Do not repeat: Bea/Bo: review the four aligned edits; findings break 9 (Landing Authority heading) was not in this job.
+- Chat: ALIGN-RULES-1
+
 ### 2026-12-22 02:47 CST — chats (chat: REGISTER-WALKS-1)
 
 - Did: Added seven open owner rows from the 2026-12-22 WALK-TASKS-1 and WALK-ANIMAL-1 keeper walks to src/domain/humanAttentionRegister.ts: tasks hidden-breeding list, desktop control size, Open-filter empty sentence, delete notice, animal empty-parent wording, no-copy banner placement and animal page heading shape. Added a red-first register test naming the seven rows, put the four tasks rows in a new Tasks screen section and the three animal rows in Herd and Shows, and updated the EXTRACTION_INVENTORY.md count to 61 rows across thirteen sections. No screen behaviour changed; no existing row covered any of the seven.
