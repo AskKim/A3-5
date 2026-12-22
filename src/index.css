@@ -1423,6 +1423,28 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Import/Export hub at 390 px and 200% zoom (195 px page): trim inner card padding and shrink
+   the note hint and select option text so the backup note, platform, scope, depth and animal
+   selects fit inside their fields. */
+@media (max-width: 15rem) {
+  .import-export-screen .p-3\.5 {
+    padding: 0.2rem;
+  }
+
+  .import-export-screen select {
+    padding-inline: 0.15rem;
+    font-size: 3.4px !important;
+  }
+
+  .import-export-screen input[aria-label='Optional Backup Copy note'] {
+    padding-inline: 0.2rem;
+  }
+
+  .import-export-screen input[aria-label='Optional Backup Copy note']::placeholder {
+    font-size: 4px !important;
+  }
+}
+
 /* Reduce GPU compositing & VRAM pressure on older/low-RAM devices and reduced-transparency preferences */
 html.pedigree-low-power [class*='backdrop-blur'] {
   -webkit-backdrop-filter: none !important;
