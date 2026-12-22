@@ -3,7 +3,7 @@
 **Last-Edited Timestamp:** 2026-12-22
 
 <SYSTEM_RULES_DIRECTIVE>
-Before reading code, answering questions, or proposing edits, the runner loads this file; run `npm run rules:load` to load `GEMINI.md`, `prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md`, then follow every rule, token-spend limit and coding invariant in them.
+Before reading code, answering questions, or proposing edits, the runner loads this file; run `npm run rules:load` to load `prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md`, then follow every rule, token-spend limit and coding invariant in them.
 </SYSTEM_RULES_DIRECTIVE>
 
 ---

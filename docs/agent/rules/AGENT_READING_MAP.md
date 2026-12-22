@@ -12,10 +12,10 @@ when you need them, the pages you can skip, and where each rule lives.
 
 **Last-Edited:** 2026-12-22
 
-The runner loads `AGENTS.md` on its own. Run `npm run rules:load` once per session: it loads `GEMINI.md`,
+The runner loads `AGENTS.md` on its own. Run `npm run rules:load` once per session: it loads
 `prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md`,
 and prints the reply protocol. Do not open any of these files again.
-A Freebuff chat holds `FREEBUFF.md` for the Freebuff delta alone.
+A Gemini session opens `GEMINI.md` directly. A Freebuff chat holds `FREEBUFF.md` for the Freebuff delta alone.
 
 ## 1. Read these pages only when they apply
 
