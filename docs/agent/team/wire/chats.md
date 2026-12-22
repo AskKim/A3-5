@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 23:28 CST — chats (chat: freebuff/8ffb67e69a63cf4e6a3c0fc3)
+
+- Did: TEAM-COPY-DRIFT-1 on fresh origin/main 9db832dde: added scripts/verify-team-copy-drift.ts to compare src/app/adminDocs/team/ STATE_OF_PLAY.md, OWNERSHIP.md and LANDED.md with raw AskKim/buffy agent/team/ files pinned at d40b392, normalising CRLF to LF only and printing the file, first differing line and both lines on failure; wired it into scripts/gates.json and CI with one scripts/README.md row and refreshed generated knowledge and reading map files, plus the state page source-ref line naming npm run verify:team-copy-drift. Checks: match run exits 0 with three match lines; one changed character in OWNERSHIP.md exits 1 at line 1 in the script and in verify:gates; restored copy exits 0; lint and verify:gates pass; no ceiling moved.
+- Ref: A3-5 code commit 151d74c97; branch freebuff/8ffb67e69a63cf4e6a3c0fc3 ready for the Merge Train; AskKim/staging plan workorder-team-copy-drift-1.yaml and claim claims/freebuff-8ffb67e69a63cf4e6a3c0fc3.md.
+- Do not repeat: Ask an assistant to delete the claim claims/freebuff-8ffb67e69a63cf4e6a3c0fc3.md and move plans/workorder-team-copy-drift-1.yaml to plans/completed/ after landing; no keeper sentence, src/App.tsx, vite.config.ts or ceiling changed.
+- Chat: freebuff/8ffb67e69a63cf4e6a3c0fc3
+
 ### 2026-12-21 23:03 CST — chats (chat: freebuff/5a319ac279a4f896f0ea199a)
 
 - Did: Fix round for AGENT_READING_MAP_FRESH_EYES_2026-12-21 on fresh origin/main 83191f93d: fixed C04/C05 reply shape and self-check, C07 measured costs and unmeasured outside pages, C17 delta-only carriers in docs/agent/rules/AGENT_READING_MAP.md (hand-written prose only, generated block untouched); C14/C15 poll paragraph left unchanged for Kim after she declined the split; updated findings page and its index rows
