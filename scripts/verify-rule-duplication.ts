@@ -9,7 +9,7 @@
  * than one of them, so a rule is stated once and every other place points at it.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Rule-duplication gate (`npm run verify:rule-duplication`, `scripts/verify-rule-duplication.ts`).
+ * Rule-duplication gate (one check in `npm run verify:docs`, `scripts/verify-rule-duplication.ts`).
  *
  * Scope: `AGENTS.md`, `docs/agent/*.md`, `docs/agent/rules/*.md` and `docs/agent/platforms/*.md` — the
  * hand-maintained rule sources, including the rules pages that moved into `docs/agent/rules/`. A generated primer is out of scope on purpose: `regen:agent-config` writes it from these

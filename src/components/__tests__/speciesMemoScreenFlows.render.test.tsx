@@ -142,6 +142,29 @@ describe('SpeciesMemoScreen editor', () => {
     expect(onSaveMemo).toHaveBeenLastCalledWith(species.id, 'Two', { silent: true });
   });
 
+  it('keeps a toolbar insert when the blur save of the earlier draft comes back', () => {
+    const onSaveMemo = vi.fn();
+    const view = render(
+      <SpeciesMemoScreen speciesProfile={species} onSaveMemo={onSaveMemo} onBackToHub={vi.fn()} />
+    );
+    const notes = screen.getByLabelText('Rabbit Memo Pad') as HTMLTextAreaElement;
+    fireEvent.change(notes, { target: { value: 'Line one' } });
+    fireEvent.blur(notes);
+    expect(onSaveMemo).toHaveBeenCalledWith(species.id, 'Line one', { silent: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Insert Rabbit emoji' }));
+    expect(notes.value).toBe('Line one🐇');
+    // The store echoes the blurred draft back as the persisted memo while the tap's text is still
+    // unsaved; the pad must keep the newer draft instead of resetting to the echoed value.
+    view.rerender(
+      <SpeciesMemoScreen
+        speciesProfile={{ ...species, memoText: 'Line one', memoUpdatedAt: '2026-12-22T11:00:00.000Z' }}
+        onSaveMemo={onSaveMemo}
+        onBackToHub={vi.fn()}
+      />
+    );
+    expect(notes.value).toBe('Line one🐇');
+  });
+
   it('cancels or confirms clearing the pad', () => {
     const { onSaveMemo } = renderMemo({
       speciesProfile: { ...species, memoText: 'Old note' },
@@ -156,6 +179,19 @@ describe('SpeciesMemoScreen editor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Clear' }));
     expect(onSaveMemo).toHaveBeenCalledWith(species.id, '', { silent: false });
     expect((screen.getByLabelText('Rabbit Memo Pad') as HTMLTextAreaElement).value).toBe('');
+  });
+
+  it('moves focus to the clear confirmation, closes on Escape, and returns focus to Clear Pad', () => {
+    renderMemo({ speciesProfile: { ...species, memoText: 'Old note' } });
+    const clear = screen.getByRole('button', { name: 'Clear Pad' });
+    clear.focus();
+    fireEvent.click(clear);
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    expect(document.activeElement).toBe(cancel);
+
+    fireEvent.keyDown(cancel, { key: 'Escape' });
+    expect(screen.queryByText(/Clear all entries in the Rabbit Memo Pad\?/)).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Clear Pad' }));
   });
 });
 
@@ -316,7 +352,7 @@ describe('SpeciesMemoScreen navigation and preview', () => {
     expect(editorSection!.compareDocumentPosition(aside!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(notes.compareDocumentPosition(aside!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const note = aside!.querySelector('p');
-    expect(note?.className).toContain('line-clamp-2');
+    expect(note?.className).not.toMatch(/line-clamp|overflow-hidden/);
     const copy = aside!.textContent?.replace(/\s+/g, ' ').trim() ?? '';
     expect(copy.length).toBeLessThanOrEqual(90);
     expect(copy).toContain('Memo Pad entries are saved on this device.');

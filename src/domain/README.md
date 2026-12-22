@@ -80,6 +80,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `backupVault.ts` | Generational snapshot vault, older-format upgrades and readability checks. |
 | `backupVaultMerge.ts` | Pure SHA-256 helper, export canary round-trip, and archived-herd bundle packager/merger extracted from `backupVault.ts`. |
 | `backupStatus.ts` | Last-backup tracking and the next reminder. |
+| `interruptedActionNotice.ts` | The exact three lines shown after a cut-off save, import or ZIP backup reopens in the old state. |
 | `archiveInspector.ts` | Dry-run inspection of a backup before a restore. |
 | `encryptedExport.ts` | Password-protected export envelopes. |
 | `workspaceBackupParsing.ts` | Readers that normalize a JSON backup one entity family at a time; `syncAndExports.ts` keeps the entry point. |
@@ -152,6 +153,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `sampleData.ts` | Example animals for trying the app safely. |
 | `sampleDataPurge.ts` | Pure species-scoped purge helpers (`seed-*`, non-testing, or all records) extracted from `sampleData.ts`; a sample purge also clears a kept animal's sample sire/dam links and reports the count. |
 | `sampleDataNudges.ts` | Pure sample-data nudge evaluation: which species hold real records beside sample animals, the workspace sample-animal count, and a dismissal key that changes when the counts do. |
+| `workspaceTidy.ts` | Pure tidy rules: which old finished chores and stale task reminder ids may go, keep counts for animals/breedings/care logs/photos, and the repeating four-month Tidy app data chore. |
 | `speciesRecordBreakdown.ts` | Plain-word per-kind counts of a species' records for the clear-data buttons, loaded with the species dashboard so the wording stays out of the entry bundle. |
 | `arbaBreeds.ts` | ARBA breed and variety seed data (53 rabbit, 13 cavy) with the four mutt types, `Broken <base>` offers, and a warn-only Broken-from-solid-parents predicate. |
 | `milestones.ts` | Release milestones and what each must deliver. |
@@ -188,6 +190,7 @@ These are re-exported from the module they came out of, so no call site moved.
 | `models/herdRecords.ts` | Animal, cage, breeding, task, care, show, photo, and feed record shapes. |
 | `models/ledgerAndModules.ts` | Ledger, processing, youth, wool, mileage, journal, judge, and `WorkspaceSnapshot` shapes. |
 | `models/speciesPresets.ts` | Predefined livestock species presets and starter care milestone templates. |
+| `models/speciesPack.interface.ts` | Species pack plugin contract and runtime pack registry (`ISpeciesPackPlugin`). |
 | `models/helpers.ts` | Pure domain helpers: IDs, dates, weights, species resolution, snapshots, and carrier traits. |
 | `models/weightInput.ts` | Weight entry helpers kept out of the boot chunk: box fill, unit examples, the ounces-15 inline message and `parseWeightInputToGrams`. |
 | `reportGenerators/reportTypes.ts` | The report, column and row shapes the generators and serialisers share. |
@@ -207,7 +210,7 @@ These are re-exported from the module they came out of, so no call site moved.
 | `pdf/pdfDocument.ts` | The PDF 1.4 object, xref and trailer writer shared by the pedigree exporters. |
 | `pdf/printPageFill.ts` | The two shared print rules: the page fills with ink, and a long name is made smaller instead of cut. |
 | `pdf/pedigreePdf.ts` | Prints the multi-generation pedigree chart: page ops, header, ancestor table, footer and the assembled objects. |
-| `pdf/breedingCertificatePdf.ts` | Prints the Official Breeding Certificate. |
+| `pdf/breedingCertificatePdf.ts` | Prints the Breeding Certificate. |
 | `pdf/petBirthCertificatePdf.ts` | Prints the companion Birth Certificate keepsake. |
 | `pdf/htmlDocumentPdf.ts` | Prints a printable HTML document, such as the herd roster sheet, as a PDF. |
 | `pdf/blankPedigreePdf.ts` | Prints the blank pedigree sheet a breeder fills in by hand. |

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The "Upcoming Births & Active Pairings" card on the species hub — each
+ * PART 1 — FOR HUMANS: The "Upcoming Births & Breeding Record" card on the species hub — each
  * active pairing, its due date and the button that shifts stale post-birth chores.
  * PART 2 — FOR AI / DEVELOPERS: Presentational only (IMP-492). The screen still owns the reorder
  * controls, the per-breeding recalc lock and the store call, passed in as `reorderControls`,
@@ -69,7 +69,7 @@ export function SpeciesBreedingsBlock({
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <h2 className="font-display text-lg font-semibold break-words whitespace-normal">
-                Upcoming {speciesProfile.birthEventLabel}s &amp; Active Pairings
+                Upcoming {speciesProfile.birthEventLabel}s &amp; Breeding Record
               </h2>
               <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
                 #{index + 1}

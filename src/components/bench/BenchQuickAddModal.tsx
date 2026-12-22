@@ -10,7 +10,7 @@
  * matching the entered birth date, and lets a single tap auto-fill Sire and Birth Date.
  */
 
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Check, Plus, Sparkles, X } from 'lucide-react';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import {
@@ -33,7 +33,8 @@ import {
   parseWeightInputToGrams,
 } from '../../domain/models/weightInput';
 import { WeightField } from '../WeightUnitSelect';
-import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { breedSuggestionsForSpecies } from '../../domain/arbaBreeds';
 import { BreedPicker } from '../BreedPicker';
 
@@ -95,6 +96,12 @@ export function BenchQuickAddModal({
   const baseId = useId();
   const submitLock = useAsyncSubmitLock();
   const parentLabels = getSpeciesParentLabels(speciesProfile);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const dialogRef = useAccessibleDialog<HTMLDivElement>({
+    isOpen: open,
+    onClose,
+    initialFocusRef: nameInputRef,
+  });
 
   const [name, setName] = useState('');
   const [tattoo, setTattoo] = useState('');
@@ -244,6 +251,8 @@ export function BenchQuickAddModal({
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center"
       role="dialog"
       aria-modal="true"
@@ -281,6 +290,7 @@ export function BenchQuickAddModal({
                 Name
               </label>
               <input
+                ref={nameInputRef}
                 id={`${baseId}-name`}
                 type="text"
                 value={name}

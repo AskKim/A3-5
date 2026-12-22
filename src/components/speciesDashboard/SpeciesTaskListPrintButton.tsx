@@ -14,7 +14,7 @@ import { Printer } from 'lucide-react';
 import React, { ComponentProps, Suspense, useMemo, useState } from 'react';
 import type { SpeciesProfile, WorkspaceSettings, WorkspaceTask } from '../../domain/models';
 import { buildTaskListPrintHtml } from '../../domain/taskListPrint';
-import { lazyNamedRoute } from '../../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 
 const PrintPreviewModal = lazyNamedRoute<
   ComponentProps<typeof import('../PrintPreviewModal')['PrintPreviewModal']>

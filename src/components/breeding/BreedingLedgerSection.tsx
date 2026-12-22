@@ -9,6 +9,7 @@
  * stays in the screen's bindings hook, and this panel takes a `Pick<BreedingBindings, …>` slice.
  */
 
+import { useRef } from 'react';
 import { FileText, Loader2, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { ModuleOwned } from '../ModuleOwned';
@@ -72,6 +73,7 @@ export type BreedingLedgerSectionProps = Pick<
 
 export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
   const { addWeanedKitsToHerd, animals, bredDateIso, breedingVirtual, breedings, filteredBreedings, kindlingKitsResultByBreedingId, ledgerQuery, ledgerStatusFilter, notes, onDeleteBreeding, onGoToHerd, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, serviceFeeDirection, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, status, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
+  const returnFocusBreedingIdRef = useRef<string | null>(null);
   return (
     <>
     {/* Species Breeding & Litter History Ledger */}
@@ -127,13 +129,13 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
 
       {breedings.length === 0 ? (
         <p className="text-sm text-[var(--workspace-muted)]">
-          No {speciesProfile.name.toLowerCase()} pairings recorded yet. Use the pairing logger above
-          to log the first pairing.
+          No {speciesProfile.name.toLowerCase()} breeding records yet. Use the pairing logger above
+          to log the first one.
         </p>
       ) : filteredBreedings.length === 0 ? (
         <div className="py-6 text-center space-y-2">
           <p className="text-sm text-[var(--workspace-muted)]">
-            No {speciesProfile.name.toLowerCase()} pairings matched your filter.
+            No {speciesProfile.name.toLowerCase()} breeding records matched your filter.
           </p>
           <button
             type="button"
@@ -210,7 +212,8 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         {b.actualBirthDateIso
                           ? ` · ${speciesProfile.birthEventLabel}: ${formatReadableDate(b.actualBirthDateIso)}`
                           : ''}
-                        {b.liveCount > 0 ||
+                        {Boolean(b.actualBirthDateIso) ||
+                        b.liveCount > 0 ||
                         b.stillbornCount > 0 ||
                         b.weanedCount > 0 ||
                         Boolean(b.weanedDateIso)
@@ -350,14 +353,24 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                           message={`Delete the pairing of ${b.damName} and ${b.sireName} bred ${formatReadableDate(b.bredDateIso)}? Its linked post-birth tasks are removed too. This cannot be undone.`}
                           onConfirm={() => {
                             if (pendingDeleteBreedingId !== b.id) return;
+                            returnFocusBreedingIdRef.current = null;
                             setPendingDeleteBreedingId(null);
                             onDeleteBreeding(b.id);
                           }}
-                          onCancel={() => setPendingDeleteBreedingId(null)}
+                          onCancel={() => {
+                            returnFocusBreedingIdRef.current = b.id;
+                            setPendingDeleteBreedingId(null);
+                          }}
                         />
                       ) : (
                         <button
+                          autoFocus={returnFocusBreedingIdRef.current === b.id}
                           type="button"
+                          onFocus={() => {
+                            if (returnFocusBreedingIdRef.current === b.id) {
+                              returnFocusBreedingIdRef.current = null;
+                            }
+                          }}
                           onClick={() => setPendingDeleteBreedingId(b.id)}
                           aria-label="Delete breeding record"
                           title="Delete breeding record"
@@ -382,7 +395,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
             <div className="pt-2 border-t border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--workspace-muted)]">
               <span className="font-mono tabular-nums">
                 Showing {breedingVirtual.windowRange.startIndex + 1}–
-                {breedingVirtual.windowRange.endIndex + 1} of {filteredBreedings.length} pairings
+                {breedingVirtual.windowRange.endIndex + 1} of {filteredBreedings.length} breeding records
               </span>
               {breedingVirtual.windowRange.startIndex > 0 && (
                 <button

@@ -8,8 +8,9 @@
  * Pure TypeScript domain helpers (zero DOM dependencies).
  */
 
-import { ouncesFromGrams, poundsFromGrams } from '../../engine/primitives/weightUnits';
-import { randomHexToken } from '../../engine/primitives/randomToken';
+import { ouncesFromGrams, poundsFromGrams } from '@engine/primitives/weightUnits';
+import { randomHexToken } from '@engine/primitives/randomToken';
+import { localDateIsoFromDate } from '@engine/primitives/localDate';
 import {
   type AnimalStatus,
   type BiologicalSex,
@@ -28,7 +29,7 @@ import {
   type SpeciesProfile,
   type WorkspaceSettings,
 } from './settingsAndSpecies';
-import type { Animal, WorkspaceTask } from './herdRecords';
+import type { Animal, CareLog, WorkspaceTask } from './herdRecords';
 import type { WorkspaceSnapshot } from './ledgerAndModules';
 import { PREDEFINED_SPECIES_PRESETS } from './speciesPresets';
 
@@ -171,11 +172,7 @@ function utcDateIsoFromDate(dt: Date): string {
 }
 
 export function todayDateIso(): string {
-  const now = new Date(nowEpochMs());
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return localDateIsoFromDate(new Date(nowEpochMs()));
 }
 
 /**
@@ -959,9 +956,9 @@ export function getSpeciesIdentifierLabels(speciesName?: string): {
   }
   if (key === 'rabbit') {
     return {
-      fieldLabel: 'ID',
-      shortLabel: 'ID',
-      placeholder: 'Ear number, e.g. NZR-301',
+      fieldLabel: 'Ear Number',
+      shortLabel: 'Ear Number',
+      placeholder: 'Ear Number, e.g. NZR-301',
     };
   }
   return {
@@ -969,6 +966,25 @@ export function getSpeciesIdentifierLabels(speciesName?: string): {
     shortLabel: 'ID',
     placeholder: 'Tag, tattoo, microchip, or other ID',
   };
+}
+
+/**
+ * Weight in grams of the most recent dated weigh-in for one animal, or 0 when none remains.
+ */
+export function latestWeighInWeightGrams(
+  logs: readonly CareLog[],
+  animalId: string,
+  options: { includeLog?: CareLog; excludeLogId?: string } = {}
+): number {
+  const candidates = options.includeLog ? [...logs, options.includeLog] : logs;
+  let latest: CareLog | null = null;
+  for (const log of candidates) {
+    if (log.animalId !== animalId || log.weightGrams <= 0) continue;
+    if (options.excludeLogId && log.id === options.excludeLogId) continue;
+    if (options.includeLog && log !== options.includeLog && log.id === options.includeLog.id) continue;
+    if (!latest || (log.dateIso || '') >= (latest.dateIso || '')) latest = log;
+  }
+  return latest ? latest.weightGrams : 0;
 }
 
 /**
@@ -1202,6 +1218,9 @@ export function isAnimalNonAdult(
 
 /** JSON backup schema version written by current exports. */
 export const CURRENT_BACKUP_SCHEMA_VERSION = 6;
+/** Keeper sentence for a database newer than this copy; no codes and no schema numbers. */
+export const NEWER_DATABASE_RELOAD_SENTENCE =
+  'This app is behind the database on this device, so saving is stopped until you reload.';
 /** Envelope `version` every backup writer stamps — the container format revision, not the schema. */
 export const BACKUP_ENVELOPE_FORMAT_VERSION = 5;
 /** Schema build tag stored in backups and checked by the upgrade gate. */
@@ -1638,6 +1657,18 @@ export function parseDollarsToCents(raw: string): number {
   const num = Number.parseFloat(cleaned);
   if (!Number.isFinite(num) || num <= 0) return 0;
   return Math.round(num * 100);
+}
+
+/** Parses typed text as a non-negative number, capped at `max`; optional integer rounding, blank or invalid reads as zero. */
+export function safeNonNegNumber(
+  raw: string,
+  roundInt = false,
+  max = Number.MAX_SAFE_INTEGER
+): number {
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  const bounded = Math.min(max, num);
+  return roundInt ? Math.round(bounded) : bounded;
 }
 
 /** Horizontal plot position for point `idx`, centered when there is only one point. */

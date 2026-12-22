@@ -9,7 +9,7 @@
  */
 
 import 'fake-indexeddb/auto';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BUILTIN_NON_NATIVE_EXPORTERS } from '../../domain/exporters/registry';
@@ -21,10 +21,27 @@ import { VaultSliceProvider } from '../../hooks/workspaceStore/vaultSlice';
 import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlice';
 import { DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
+import { useHubBackupActions, type useHubBackupActionsParams } from '../hub/useHubBackupActions';
+import { getGenericTierStoragePolicy } from '@engine/primitives/deviceCapabilityTiers';
+import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { PENDING_KEEPER_ACTION_STORAGE_KEY } from '../../hooks/workspaceStore/pendingKeeperAction';
 
 const downloadTextFileMock = vi.fn(
   async (_fileName: string, _content: string, _mimeType?: string) => undefined
 );
+const { downloadTempOpfsExportMock, buildCompleteZipMock } = vi.hoisted(() => ({
+  downloadTempOpfsExportMock: vi.fn(),
+  buildCompleteZipMock: vi.fn(),
+}));
+
+vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ports/offThreadWorkerClient')>();
+  return {
+    ...actual,
+    buildCompleteBackupZipOffThread: buildCompleteZipMock,
+    buildCompleteBackupZipToOpfsTmpOffThread: buildCompleteZipMock,
+  };
+});
 
 /** Framework modules this file flips to `hidden`; the real predicate handles every other id. */
 const { HIDDEN_MODULES, FORCED_ENABLED, DEFAULT_FORCED } = vi.hoisted(() => {
@@ -57,12 +74,14 @@ vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   };
 });
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextFile: (...args: Parameters<typeof actual.downloadTextFile>) =>
       downloadTextFileMock(...args),
+    downloadTempOpfsExport: (...args: Parameters<typeof actual.downloadTempOpfsExport>) =>
+      downloadTempOpfsExportMock(...args),
   };
 });
 
@@ -90,6 +109,8 @@ afterEach(() => {
   for (const id of DEFAULT_FORCED) FORCED_ENABLED.add(id);
   downloadTextFileMock.mockClear();
   readEmergencyTraceSpy.mockClear();
+  downloadTempOpfsExportMock.mockClear();
+  buildCompleteZipMock.mockReset();
   vi.restoreAllMocks();
 });
 
@@ -176,6 +197,29 @@ describe('ImportExportHubScreen backup & export workspaces', () => {
       const literal = exporter.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       expect(screen.getAllByText(new RegExp(literal, 'i')).length).toBeGreaterThan(0);
     }
+  });
+
+  it('gives each single-animal exporter its own Subject Animal picker and label', () => {
+    renderHub();
+    const pickers = screen.getAllByRole('combobox', { name: 'Subject Animal' });
+    expect(pickers.length).toBeGreaterThanOrEqual(2);
+    const ids = pickers.map((picker) => picker.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const picker of pickers) {
+      expect(picker.id).toMatch(/-pedigree-animal-select-/);
+      expect((picker as HTMLSelectElement).value).toBeTruthy();
+    }
+    const formalCard = screen.getByRole('heading', { name: 'Formal Pedigree' }).closest('article');
+    const transferCard = screen.getByRole('heading', { name: 'Animal Transfer File' }).closest('article');
+    expect(formalCard).not.toBeNull();
+    expect(transferCard).not.toBeNull();
+    expect(
+      within(formalCard as HTMLElement).getByRole('combobox', { name: 'Subject Animal' })
+    ).toBeTruthy();
+    expect(
+      within(transferCard as HTMLElement).getByRole('combobox', { name: 'Subject Animal' })
+    ).toBeTruthy();
+    expect(screen.queryByRole('combobox', { name: /Subject Animal Subject Animal/ })).toBeNull();
   });
 
   it('names the full backup Complete Backup in the exporters intro, not Complete Archive', () => {
@@ -413,7 +457,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
     expect(
       screen.getByRole('button', { name: /Database Only \(\.JSON, Skip Photos\)/i })
     ).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Download Raw \.SQLITE DB/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Download Database/i })).toBeTruthy();
     // With every format module off the hub still has its native workspaces and no exporter grid.
     expect(screen.getByRole('tab', { name: /01 · System Backup/i })).toBeTruthy();
     expect(screen.getByRole('tab', { name: /02 · Imports/i })).toBeTruthy();
@@ -519,6 +563,134 @@ function renderDiagnostics(
     />
   );
 }
+
+describe('HALF-WRITE-NOTICE-1 Complete Backup (.ZIP) pending mark', () => {
+  function deferred<T>() {
+    let resolve!: (value: T) => void;
+    let reject!: (reason: unknown) => void;
+    const promise = new Promise<T>((res, rej) => {
+      resolve = res;
+      reject = rej;
+    });
+    return { promise, resolve, reject };
+  }
+
+  function makeParams(overrides: Partial<useHubBackupActionsParams> = {}): useHubBackupActionsParams {
+    const lock: ReturnType<typeof useAsyncSubmitLock> = {
+      isSubmitting: false,
+      isLockedNow: () => false,
+      runLocked: async <T,>(fn: () => Promise<T> | T) => ({ skipped: false, value: await fn() }),
+    };
+    const snapshot = makeEmptySnapshot({ animals: [makeAnimal('a1')] });
+    return {
+      activeDeviceTier: 3,
+      activeTierPolicy: getGenericTierStoragePolicy(3),
+      allPhotos: [],
+      archiveExportLock: lock,
+      backupExportPassphrase: '',
+      encryptBackupExport: false,
+      heavyZipGate: { requiresConfirmation: false, title: '', body: '', advice: '' },
+      includeBinders: false,
+      loadColdStoreBundlesForExport: async () => ({ bundles: [], unreadableCount: 0 }),
+      pendingRestoreInspection: null,
+      pendingRestorePassphrasePrompt: null,
+      restoreCommitLock: lock,
+      setBackupError: vi.fn(),
+      setBackupFeedback: vi.fn(),
+      setImportError: vi.fn(),
+      setImportFeedback: vi.fn(),
+      setPendingHeavyZipExport: vi.fn(),
+      setPendingLargeRestore: vi.fn(),
+      setPendingRestoreInspection: vi.fn(),
+      setPendingRestorePassphrasePrompt: vi.fn(),
+      setRestoreInspectBusy: vi.fn(),
+      setZipExportBusy: vi.fn(),
+      sqliteExportLock: lock,
+      onImportBackupArchive: async () => undefined,
+      snapshot,
+      onImportSqliteBytes: async () => undefined,
+      onImportJson: async () => undefined,
+      onExportSqliteBytes: async () => null,
+      recordBackupExport: vi.fn(async () => undefined),
+      ...overrides,
+    };
+  }
+
+  const archiveShape = {
+    opfsTempFileName: 'tmp.zip',
+    byteSize: 10,
+    animalCount: 1,
+    photoCount: 0,
+    binderCount: 0,
+    skippedPhotoCount: 0,
+  };
+
+  it('writes the mark before the worker build, awaits recordBackupExport, and clears on success', async () => {
+    installLocalStorageShim();
+    const build = deferred<typeof archiveShape>();
+    buildCompleteZipMock.mockReturnValueOnce(build.promise);
+    const record = deferred<void>();
+    const recordBackupExport = vi.fn(() => record.promise);
+    downloadTempOpfsExportMock.mockResolvedValueOnce(undefined);
+    const { result } = renderHook(() =>
+      useHubBackupActions(makeParams({ recordBackupExport }))
+    );
+
+    let run!: Promise<void>;
+    act(() => {
+      run = result.current.handleDownloadCompleteZip(true);
+    });
+    await waitFor(() => expect(buildCompleteZipMock).toHaveBeenCalledTimes(1));
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toContain('"action":"backup"');
+
+    await act(async () => {
+      build.resolve(archiveShape);
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('zip', expect.any(String)));
+    // recordBackupExport is awaited: the mark stays until the last-backup record settles.
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toContain('"action":"backup"');
+
+    await act(async () => {
+      record.resolve();
+      await run;
+    });
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+  });
+
+  it('clears the mark when the worker rejects and keeps the error line', async () => {
+    installLocalStorageShim();
+    const build = deferred<typeof archiveShape>();
+    buildCompleteZipMock.mockReturnValueOnce(build.promise);
+    const params = makeParams();
+    const setBackupError = params.setBackupError as ReturnType<typeof vi.fn>;
+    const { result } = renderHook(() => useHubBackupActions(params));
+
+    let run!: Promise<void>;
+    act(() => {
+      run = result.current.handleDownloadCompleteZip(true);
+    });
+    await waitFor(() => expect(buildCompleteZipMock).toHaveBeenCalledTimes(1));
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toContain('"action":"backup"');
+
+    await act(async () => {
+      build.reject(new Error('worker died'));
+      await run;
+    });
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+    expect(setBackupError).toHaveBeenCalled();
+  });
+
+  it('leaves no mark for another backup or export button', async () => {
+    installLocalStorageShim();
+    const { result } = renderHook(() => useHubBackupActions(makeParams()));
+    await act(async () => {
+      await result.current.handleDownloadPhotosOnlyZip(true);
+    });
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+    expect(buildCompleteZipMock).not.toHaveBeenCalled();
+  });
+});
 
 describe('DiagnosticsAndSupportPanel export & repair entry points', () => {
   it('runs the database health scan and renders the all-clear verdict', async () => {

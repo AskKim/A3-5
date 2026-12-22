@@ -246,7 +246,7 @@ describe('R1 duplicate code singletons', () => {
     }
 
     // Group 16: one default HTML meta-tag helper beside renderHtmlDocument.
-    const htmlDocumentPath = 'src/engine/render/htmlDocument.ts';
+    const htmlDocumentPath = 'packages/engine/src/engine/render/htmlDocument.ts';
     const htmlDocumentSource = {
       path: htmlDocumentPath,
       text: readFileSync(path.join(process.cwd(), htmlDocumentPath), 'utf8'),

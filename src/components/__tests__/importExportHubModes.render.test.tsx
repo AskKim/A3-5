@@ -18,6 +18,7 @@
  * and the delta-batch size guard.
  */
 
+import fs from 'node:fs';
 import 'fake-indexeddb/auto';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
@@ -105,8 +106,8 @@ vi.mock('@app/PlatformBridgeContext', () => ({
   usePlatformBridge: () => hubBridge.bridge,
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextFile: async (...args: unknown[]) => {
@@ -524,6 +525,8 @@ describe('large restore warnings', () => {
 
     await screen.findByText(/Large Restore Warning/i);
     expect(document.body.textContent).toMatch(/huge-backup\.json/);
+    expect(document.body.textContent).toMatch(/is large for this device\./);
+    expect(document.body.textContent).toMatch(/Close other browser tabs first, or continue anyway\./);
     fireEvent.click(screen.getByRole('button', { name: /^Cancel$/i }));
 
     await waitFor(() => expect(screen.queryByText(/Large Restore Warning/i)).toBeNull());
@@ -649,7 +652,7 @@ describe('backup vault actions', () => {
     const onRestoreOpfsVaultBackup = vi.fn(async () => undefined);
     renderHub({ initialSection: 'backup' }, { opfsBackups: [opfsBackup('vault-1')], onRestoreOpfsVaultBackup });
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Restore$/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Restore Manual Backup Copy from /i }));
     fireEvent.click(await screen.findByRole('button', { name: /Confirm Restore/i }));
 
     await waitFor(() =>
@@ -680,7 +683,9 @@ describe('backup vault actions', () => {
       { rolling: [rollingBackup('rolling-1')], onRestoreRollingBackup }
     );
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Restore$/i }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /^Restore Backup Copy \(Fallback\) from /i })
+    );
     fireEvent.click(await screen.findByRole('button', { name: /Confirm Restore/i }));
 
     await waitFor(() => expect(onRestoreRollingBackup).toHaveBeenCalledWith('rolling-1'));
@@ -996,10 +1001,10 @@ describe('manual vault snapshot', () => {
       </SyncConflictSliceProvider>
     );
 
-    fireEvent.change(screen.getByLabelText(/Optional backup snapshot note/i), {
+    fireEvent.change(screen.getByLabelText(/Optional Backup Copy note/i), {
       target: { value: 'Pre-show weekend check' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/i }));
 
     await waitFor(() =>
       expect(onSaveManualOpfsVaultBackup).toHaveBeenCalledWith('Pre-show weekend check')
@@ -1228,5 +1233,15 @@ describe('ImportExportHubScreen — the section a keeper chose', () => {
     } finally {
       Element.prototype.scrollIntoView = originalScrollIntoView;
     }
+  });
+});
+
+describe('ImportExportHubScreen zoom reflow at 390 px', () => {
+  it('ZOOM-NEW-1: keeps Import/Export notes and selects readable at 390 px and 200%', () => {
+    const { container } = renderHub();
+    expect(container.querySelector('.import-export-screen')).not.toBeNull();
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/@media \(max-width: 15rem\)\s*\{[\s\S]*?\.import-export-screen select\s*\{[^}]*font-size:\s*3\.4px/);
+    expect(css).toMatch(/\.import-export-screen input\[aria-label='Optional Backup Copy note'\]::placeholder\s*\{[^}]*font-size:\s*4px/);
   });
 });

@@ -53,6 +53,7 @@ export type ImportExportHubStore = Pick<
   | 'removeAllSampleData'
   | 'restoreColdStoreBundle'
   | 'saveAnimal'
+  | 'saveTask'
   | 'updateSettings'
 >;
 
@@ -118,5 +119,7 @@ export function buildImportExportHubStoreProps(
     writeCalendarBreeding: store.logBreedingWithCascade,
     deleteCalendarTask: store.deleteTask,
     deleteCalendarTasks: store.deleteTasks,
+    saveTask: store.saveTask,
+    deleteTasks: store.deleteTasks,
   };
 }

@@ -20,8 +20,8 @@
  * `AskKim/buffy` `agent/archive/findings/DOC_REACHABILITY_2026-12-16.md`: a page under `docs/` has an inbound link
  * when any other tracked Markdown file has a non-image inline link that resolves to it (fences and
  * inline code spans are skipped, as in `scripts/verify-agent-doc-links.ts`); it is named by an index
- * when `docs/README.md`, `docs/agent/README.md` or `docs/agent/MEMORY_JOGGER.md` links to it or
- * carries a path-like `.md` token for it. An orphan has neither. A wake card is retired when its
+ * when `docs/README.md` or `docs/agent/README.md` links to it or carries a path-like `.md` token
+ * for it. An orphan has neither. A wake card is retired when its
  * heading label (or file stem when the heading is missing) is not a live chat label: a `- Chat:`
  * label in `docs/agent/team/wire/chats.md`. Labels are compared case-insensitively; live labels
  * are derived, never hardcoded.
@@ -46,11 +46,10 @@ export const ISSUE_MARKER = '<!-- orphan-docs-retired-cards -->';
 export const ISSUE_LABEL = 'orphan-docs-retired-cards';
 export const ISSUE_TITLE = 'Orphan docs and retired wake cards';
 
-/** The three standing index pages named in DOC_REACHABILITY_2026-12-16. */
+/** The two standing index pages named in DOC_REACHABILITY_2026-12-16. */
 export const INDEX_FILES = [
   'docs/README.md',
   'docs/agent/README.md',
-  'docs/agent/MEMORY_JOGGER.md',
 ] as const;
 
 /** The wake-card home; README.md and TEMPLATE.md are not cards. */

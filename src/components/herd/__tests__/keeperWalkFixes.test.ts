@@ -25,6 +25,10 @@ function makeAnimal(overrides: Partial<Animal> & Pick<Animal, 'id' | 'name'>): A
   });
 }
 
+function idsOf(animals: Animal[]): string[] {
+  return animals.map((a) => a.id);
+}
+
 function baseInputs(
   animals: Animal[],
   overrides: Partial<HerdFilterAndSortInputs> = {}
@@ -70,6 +74,22 @@ describe('keeper-walk fixes (HERD-KEEP-9, 11, 15, 16 & TASKS-KEEP-7)', () => {
     expect(
       filterAndSortHerdAnimals(baseInputs([ivy], { query: 'seed-rabbit-linebred-dam' }))
     ).toHaveLength(0);
+  });
+
+  it('BIG-HERD-1: Herd search matches a keeper-typed word in the animal notes', () => {
+    const ivy = makeAnimal({
+      id: 'a-notes',
+      name: 'Ivy',
+      notes: 'From Cedar Hollow x Topaz Grove litter; weaned at 42 days.',
+    });
+    const other = makeAnimal({ id: 'a-other', name: 'Juniper', notes: 'Shy around new people.' });
+
+    expect(
+      idsOf(filterAndSortHerdAnimals(baseInputs([ivy, other], { query: 'weaned' })))
+    ).toEqual(['a-notes']);
+    expect(
+      idsOf(filterAndSortHerdAnimals(baseInputs([ivy, other], { query: 'TOPAZ' })))
+    ).toEqual(['a-notes']);
   });
 
   it('HERD-KEEP-15: Normalizes parenthesized crossbreed labels in listHerdBreeds and breed filter', () => {

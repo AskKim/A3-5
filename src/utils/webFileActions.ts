@@ -89,7 +89,8 @@ function defaultIsIosBrowser(): boolean {
   if (typeof navigator === 'undefined') return false;
   const ua = navigator.userAgent || '';
   if (/iPhone|iPad|iPod/i.test(ua)) return true;
-  return navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1;
+  // iPadOS desktop-mode reports a Macintosh user agent; multi-touch separates it from a Mac.
+  return /Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1;
 }
 
 function defaultIsStandalonePwa(): boolean {
@@ -113,6 +114,16 @@ function emitDiagnostic(entry: {
   error?: unknown;
 }): void {
   activeWebFileRuntime.onDiagnosticEvent?.(entry);
+}
+
+function reportNativeExportFailure(filename: string, providerError?: string): never {
+  emitDiagnostic({
+    level: 'error',
+    category: 'storage',
+    message: `Native export failed for "${filename}"${providerError ? `: ${providerError}` : ''}.`,
+    error: providerError,
+  });
+  throw new Error('Export did not finish. Try saving again.');
 }
 
 /** What happened when a file was handed to the share sheet. */
@@ -193,12 +204,15 @@ function toBlobCompatibleUint8Array(bytes: Uint8Array): Uint8Array<ArrayBuffer> 
   return copy;
 }
 
+function withUtf8Charset(mimeType: string): string {
+  return mimeType.toLowerCase().includes('charset')
+    ? mimeType
+    : `${mimeType};charset=utf-8`;
+}
+
 function toDirectBlob(payload: string | Uint8Array, mimeType: string): Blob {
   if (typeof payload === 'string') {
-    const typedMime = mimeType.toLowerCase().includes('charset')
-      ? mimeType
-      : `${mimeType};charset=utf-8`;
-    return new Blob([payload], { type: typedMime });
+    return new Blob([payload], { type: withUtf8Charset(mimeType) });
   }
   return new Blob([toBlobCompatibleUint8Array(payload)], { type: mimeType });
 }
@@ -309,7 +323,7 @@ async function dispatchBlobDownloadAndCleanup(
           bytes,
         });
         if (!res.ok) {
-          throw new Error(res.error || `Native export failed for "${filename}".`);
+          reportNativeExportFailure(filename, res.error);
         }
         return;
       } finally {
@@ -452,7 +466,7 @@ async function triggerBlobDownloadWithOpfsScratchpad(
       bytes,
     });
     if (!res.ok) {
-      throw new Error(res.error || `Native export failed for "${filename}".`);
+      reportNativeExportFailure(filename, res.error);
     }
     return;
   }
@@ -504,10 +518,7 @@ export async function downloadTextChunks(
       parts.push(toBlobCompatibleUint8Array(chunk));
     }
   }
-  const typedMime = mimeType.toLowerCase().includes('charset')
-    ? mimeType
-    : `${mimeType};charset=utf-8`;
-  await downloadBlobDirect(filename, new Blob(parts, { type: typedMime }));
+  await downloadBlobDirect(filename, new Blob(parts, { type: withUtf8Charset(mimeType) }));
 }
 
 /** Downloads a string as a file with the given MIME type. */
@@ -566,7 +577,7 @@ async function sharePayloadOrDownload(params: {
       bytes,
     });
     if (!saveRes.ok) {
-      throw new Error(saveRes.error || `Native export failed for "${filename}".`);
+      reportNativeExportFailure(filename, saveRes.error);
     }
     params.onFallbackDownload?.('failed');
     return 'downloaded';
@@ -693,6 +704,8 @@ export async function copyTextWithFallback(
     }
   }
 
+  // Legacy fallback kept for browsers without the async Clipboard API (or a denied permission).
+  // There is no current non-deprecated synchronous replacement for this path yet.
   if (typeof document !== 'undefined' && typeof document.execCommand === 'function') {
     try {
       const textarea = document.createElement('textarea');

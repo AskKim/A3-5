@@ -20,7 +20,7 @@ import {
   type PendingGoogleCalendarSync,
 } from '../domain/calendarExport';
 import { CalendarSyncSettings, formatReadableDate } from '../domain/models';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { GoogleSignInNotice } from './ActionNotice';
 import { ModuleBadge } from './ModuleBadgeInspector';

@@ -75,7 +75,7 @@ export function createDefaultAppMetadata(
     appName: overrides?.appName ?? 'The Free Pedigree Project',
     // Kept literal on purpose: this chunk cannot import @domain without closing a chunk cycle.
     // `releaseReadiness.test.ts` pins it to package.json / CURRENT_APP_VERSION instead.
-    appVersion: overrides?.appVersion ?? '0.1.0-alpha.3',
+    appVersion: overrides?.appVersion ?? '0.1.0-alpha.4',
     description:
       overrides?.description ??
       '100% Free Offline-First Multi-Species Livestock Registry, Pedigree & Task Manager.',

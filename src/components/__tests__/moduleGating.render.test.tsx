@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { APP_MODULES, PEDIGREE_APP_CONFIG } from '../../app/ModuleHider';
-import { isModuleEnabled } from '../../engine/primitives/appConfig';
+import { isModuleEnabled } from '@engine/primitives/appConfig';
 import {
   DEEP_LINKABLE_ROUTE_NAMES,
   resolveDeepLinkableRouteName,
@@ -45,7 +45,13 @@ const { HIDDEN_MODULES, FORCED_ENABLED, mocks } = vi.hoisted(() => ({
    * `active` direction of a module the release now leaves out (the binder, for one).
    */
   FORCED_ENABLED: new Set<string>(),
-  mocks: { route: 'breeding', setRoute: vi.fn(), statusMessage: '', clearStatusMessage: vi.fn() },
+  mocks: {
+    route: 'breeding',
+    setRoute: vi.fn(),
+    statusMessage: '',
+    clearStatusMessage: vi.fn(),
+    setSelectedAnimalId: vi.fn(),
+  },
 }));
 
 const HIDDEN_MODULE_ID = 'breeding';
@@ -62,8 +68,8 @@ vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   };
 });
 
-vi.mock('../../utils/lazyRoute', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/lazyRoute')>();
+vi.mock('@utils/lazyRoute', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/lazyRoute')>();
   return {
     ...actual,
         lazyNamedRoute: (
@@ -144,6 +150,7 @@ vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
       return mocks.route;
     },
     setRoute: mocks.setRoute,
+    setSelectedAnimalId: mocks.setSelectedAnimalId,
     pendingCalendarSync: null,
     wipedRecoveryContext: null,
     errorMessage: '',
@@ -291,6 +298,17 @@ describe('module gating in the shell', () => {
     expect(mocks.setRoute).not.toHaveBeenCalledWith(HIDDEN_MODULE_ID);
   });
 
+  it('clears the open animal record when Herd is tapped in the nav (WALK-BEHAVIOUR-1)', () => {
+    mocks.route = 'pedigree';
+    render(<App />);
+
+    const bottomNav = screen.getByRole('navigation', { name: 'Mobile Bottom Navigation' });
+    fireEvent.click(within(bottomNav).getByRole('button', { name: 'Herd' }));
+
+    expect(mocks.setSelectedAnimalId).toHaveBeenCalledWith(null);
+    expect(mocks.setRoute).toHaveBeenCalledWith('herd');
+  });
+
   it('names the status banner dismiss button for what it dismisses (SR-6)', () => {
     mocks.statusMessage = 'Screen Reader Walk saved.';
     render(<App />);
@@ -344,9 +362,9 @@ describe('module gating in the shell', () => {
           // that carries the same 44/38 px square, radius, border, hover and transition.
           for (const token of [
             'rounded-xl',
-            'border border-[var(--workspace-border)]',
-            'hover:bg-[var(--workspace-subtle)]',
-            'min-h-[44px]',
+            'border border-(--workspace-border)',
+            'hover:bg-(--workspace-subtle)',
+            'min-h-11',
             'sm:min-h-[38px]',
           ]) {
             expect(settings.className).toContain(token);
@@ -404,7 +422,7 @@ describe('module gating in the shell', () => {
     const settings = within(banner).getByRole('button', { name: 'Settings' });
     expect(settings.getAttribute('aria-current')).toBe('page');
     expect(settings.textContent).toBe('Settings');
-    expect(settings.className).not.toContain('bg-[var(--workspace-sage)]');
+    expect(settings.className).not.toContain('bg-(--workspace-sage)');
 
     mocks.route = HIDDEN_MODULE_ID;
   });
@@ -473,7 +491,9 @@ describe('module gating in the species hub', () => {
     // Hub block: its reorder handle and its own entry point are gone with the module.
     expect(screen.queryByRole('group', { name: /reorder .*active pairings/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /open breeding lab/i })).toBeNull();
-    expect(screen.getByRole('group', { name: /reorder .*master task list/i })).toBeTruthy();
+    expect(
+      screen.getByRole('group', { name: new RegExp(`reorder tasks — ${speciesProfile.name} block`, 'i') })
+    ).toBeTruthy();
   });
 });
 

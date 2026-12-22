@@ -29,8 +29,10 @@ export function describeKindlingImport(result: KindlingImportResult): string {
   }
   if (imported > 0) return `Imported ${plural(imported, 'row')}.`;
   if (existing > 0) return `No new rows - these ${existing} are already here.`;
-  if (result.skipped.length > 0) return `No rows imported. ${plural(result.skipped.length, 'row')} skipped.`;
-  return 'No rows in that file.';
+  if (result.skipped.length > 0) {
+    return `No rows imported. ${plural(result.skipped.length, 'row')} skipped. Check the listed rows, then try again.`;
+  }
+  return 'No rows in that file. Pick a file with birth records.';
 }
 
 export function KindlingCsvImportCard({
@@ -64,15 +66,15 @@ export function KindlingCsvImportCard({
 
   return (
     <details className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-4 py-3">
-      <summary className="cursor-pointer text-sm font-semibold">
-        Import birth records (CSV)
+      <summary className="cursor-pointer text-sm font-semibold min-h-6 leading-6">
+        Import Litter Records Spreadsheet (CSV)
       </summary>
       <div className="space-y-2 pt-2">
         <p className="text-[11px] text-[var(--workspace-muted)]">
-          Load the kindling CSV from Exporters. Both parents must already be in the herd.
+          Load the Litter Records Spreadsheet from Exporters. Both parents must already be in the herd.
         </p>
         <label className="inline-flex cursor-pointer items-center rounded-lg border border-[var(--workspace-border)] px-3 py-1.5 text-xs font-medium hover:opacity-80">
-          {busy ? 'Reading the file...' : 'Choose kindling CSV'}
+          {busy ? 'Reading the file...' : 'Choose Litter Records Spreadsheet'}
           <input
             ref={inputRef}
             type="file"

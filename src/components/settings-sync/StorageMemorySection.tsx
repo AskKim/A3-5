@@ -2,29 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: One panel of the settings screen, moved out verbatim so the screen is a
- * composition of the panels it renders.
+ * PART 1 — FOR HUMANS: The storage and memory panel: storage quota, persistence lock, image-optimisation preset and the retired-animal offload control.
  * PART 2 — FOR AI / DEVELOPERS: IMP-597; the bindings slice this panel reads is its props type.
- */
-/**
- * @license
- * SPDX-License-Identifier: AGPL-3.0-or-later
- *
- * PART 1 — FOR HUMANS: Preferences, calendar setup, appearance, and the buttons that launch backups and tools.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Workspace Preferences, Calendar Integration, Appearance Studio & Backup/Tool Launchers (`Settings`).
- * Logically organized with a default-open Top Navigation & Status Hub plus 6 collapsible subunits
- * (all defaulting to collapsed until expanded individually or via "Open All"):
- * - Top Unit (Open by default): Title, "Open All / Collapse All" control, unified Quick Launchers
- *   (Backup Hub, Health Library, Help Guides, Developer, About, Prompts), Jump-to-Section nav,
- *   and Live Status strip.
- * 1. Farm & Breeder Details (Workspace name, Breeder name, Logo, Contact & Address with 100% Local Privacy)
- * 2. Species & Pedigree Standards (Merged Species Setup + Units, Currency & Pedigree)
- * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
- * 4. Calendar Integration & Task Alarms (Destination modes, Google calendar, Automated dispatch, Alarms)
- * 5. Device Storage, Photos & Memory (Storage meter, Compression presets, OPFS auto-offload, Device tier)
- * 6. Backup, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
  */
 
 import { ChevronDown, ChevronUp, HardDrive } from 'lucide-react';
@@ -34,6 +13,8 @@ import {
   IMAGE_OPTIMIZATION_PRESETS,
   ImageOptimizationPresetId,
 } from '../../domain/imageOptimizationSpec';
+import { STORAGE_FULL_SETTINGS_NOTE } from './settingsSyncTypes';
+import { photoOffNoticeForAssessment } from '../../app/ports/imageOptimizer';
 import { DeviceCapabilityCard } from '.././DeviceCapabilityCard';
 import { ImageCompressionNotice } from '.././ImageCompressionNotice';
 
@@ -51,6 +32,7 @@ export type StorageMemorySectionProps = Pick<
   | 'setAutoOffloadRetiredToOpfs'
   | 'setImageOptimizationPreset'
   | 'settings'
+  | 'storageFullKnown'
   | 'storageQuotaSummary'
   | 'storageStatus'
   | 'subunitOpen'
@@ -61,7 +43,10 @@ export type StorageMemorySectionProps = Pick<
 >;
 
 export function StorageMemorySection(props: StorageMemorySectionProps) {
-  const { allPhotos, autoOffloadRetiredToOpfs, baseId, deviceCapability, imageOptimizationPreset, onUpdateSettings, opfsSupported, setAutoOffloadRetiredToOpfs, setImageOptimizationPreset, settings, storageQuotaSummary, storageStatus, subunitOpen, toggleSubunit, totalPhotoSavingsPct, totalStoredPhotoBytes, totalWorkspaceRecords } = props;
+  const { allPhotos, autoOffloadRetiredToOpfs, baseId, deviceCapability, imageOptimizationPreset, onUpdateSettings, opfsSupported, setAutoOffloadRetiredToOpfs, setImageOptimizationPreset, settings, storageFullKnown, storageQuotaSummary, storageStatus, subunitOpen, toggleSubunit, totalPhotoSavingsPct, totalStoredPhotoBytes, totalWorkspaceRecords } = props;
+  const photoOffNotice = deviceCapability
+    ? photoOffNoticeForAssessment(deviceCapability.assessment)
+    : null;
 
   return (
     <>
@@ -91,6 +76,11 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
                       {IMAGE_OPTIMIZATION_PRESETS[imageOptimizationPreset].shortBadge}
                     </span>
                   </div>
+                  {storageFullKnown && (
+                    <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                      {STORAGE_FULL_SETTINGS_NOTE}
+                    </p>
+                  )}
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                     Storage quotas, photo compression presets, offloaded animals, and device tier
                   </p>
@@ -134,7 +124,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
                       </div>
 
                       <p className="text-[11px] text-[var(--workspace-muted)]">
-                        Counts the app&apos;s own files, copies and snapshots. Your records alone are smaller.
+                        Counts the app&apos;s own files, copies and Backup Copies. Your records alone are smaller.
                       </p>
 
                       {storageStatus.quotaBytes > 0 && (
@@ -184,26 +174,34 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
                       </span>
                     </div>
 
-                    <select
-                      id={`${baseId}-imageOptimizationPreset`}
-                      value={imageOptimizationPreset}
-                      onChange={(e) =>
-                        setImageOptimizationPreset(e.target.value as ImageOptimizationPresetId)
-                      }
-                      className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
-                    >
-                      {Object.values(IMAGE_OPTIMIZATION_PRESETS).map((preset) => (
-                        <option key={preset.id} value={preset.id}>
-                          {preset.shortBadge} — {preset.typicalSizeHint}
-                        </option>
-                      ))}
-                    </select>
+                    {photoOffNotice ? (
+                      <p className="text-xs leading-relaxed text-[var(--workspace-ink)]">
+                        {photoOffNotice}
+                      </p>
+                    ) : (
+                      <>
+                        <select
+                          id={`${baseId}-imageOptimizationPreset`}
+                          value={imageOptimizationPreset}
+                          onChange={(e) =>
+                            setImageOptimizationPreset(e.target.value as ImageOptimizationPresetId)
+                          }
+                          className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
+                        >
+                          {Object.values(IMAGE_OPTIMIZATION_PRESETS).map((preset) => (
+                            <option key={preset.id} value={preset.id}>
+                              {preset.shortBadge} — {preset.typicalSizeHint}
+                            </option>
+                          ))}
+                        </select>
 
-                    <p className="text-[11px] text-[var(--workspace-muted)]">
-                      {IMAGE_OPTIMIZATION_PRESETS[imageOptimizationPreset].description}
-                    </p>
+                        <p className="text-[11px] text-[var(--workspace-muted)]">
+                          {IMAGE_OPTIMIZATION_PRESETS[imageOptimizationPreset].description}
+                        </p>
 
-                    <ImageCompressionNotice />
+                        <ImageCompressionNotice />
+                      </>
+                    )}
                   </div>
 
                   {/* OPFS Retired Animals Auto-Offload */}

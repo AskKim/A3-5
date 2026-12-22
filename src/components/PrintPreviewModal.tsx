@@ -38,7 +38,7 @@ import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/
 import { attachPreviewPinchAndWheelListeners } from './printPreviewGestures';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { ModuleBadge } from './ModuleBadgeInspector';
 import {
@@ -46,7 +46,7 @@ import {
   downloadTextFile,
   SHARE_SHEET_MAX_FILE_BYTES,
   shareTextFileOrDownload,
-} from '../utils/webFileActions';
+} from '@utils/webFileActions';
 import { BinderOptionsPanel } from './print-preview/BinderOptionsPanel';
 import { BatchPrintPanel } from './print-preview/BatchPrintPanel';
 import { PedigreeStylePanel } from './print-preview/PedigreeStylePanel';
@@ -987,7 +987,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       onBackdropDismiss={onClose}
       className="print-preview-dialog fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
-      <div className="print-preview-panel relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl h-full max-h-full flex flex-col overflow-hidden overflow-y-auto shadow-2xl">
+      <div className="print-preview-panel relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl h-full max-h-full flex flex-col overflow-auto shadow-2xl">
         {moduleBadgeId ? <ModuleBadge moduleId={moduleBadgeId} /> : null}
         <PreviewToolbar {...props} {...controller} />
         <PedigreeStylePanel {...props} {...controller} />

@@ -28,10 +28,10 @@ import {
 import React, { ComponentProps, useEffect, useId, useMemo, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 
-import { lazyNamedRoute } from '../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
 
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import {
   AnimalWithdrawalEvaluation,
   CageAssignmentCapacityWarning,
@@ -762,8 +762,8 @@ export function SpeciesDashboardScreen({
           <p className="text-sm text-[var(--workspace-muted)] max-w-lg mx-auto">
             No {speciesProfile.name.toLowerCase()} records are logged yet. Register your first{' '}
             {speciesProfile.maleLabel.toLowerCase()} or{' '}
-            {speciesProfile.femaleLabel.toLowerCase()} to start your own herd — or load a sample herd
-            to try pedigrees and Master Task List cascading.
+            {speciesProfile.femaleLabel.toLowerCase()} to start your own herd, or load a sample herd
+            to look around.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             {isAppRouteEnabled('herd') && (
@@ -779,7 +779,7 @@ export function SpeciesDashboardScreen({
               }}
               className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
             >
-              Register First {speciesProfile.name}
+              Add {speciesProfile.name}
             </button>
             )}
             <button

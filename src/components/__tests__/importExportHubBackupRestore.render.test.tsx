@@ -16,6 +16,8 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { inspectParsedArchiveBeforeRestorePure, type PreRestoreArchiveInspection } from '../../domain/archiveInspector';
+import { parseWorkspaceBackupJsonWithStamp } from '../../domain/syncAndExports';
+import { buildEmptyFallbackSettings } from '../../domain/models';
 import { parseBackupArchiveInput } from '../../domain/backupArchive';
 import {
   makeCompactSampleSnapshot,
@@ -44,7 +46,7 @@ import {
   downloadBinaryFile,
   downloadTempOpfsExport,
   downloadTextChunks,
-} from '../../utils/webFileActions';
+} from '@utils/webFileActions';
 import { encryptTextWithPassphrase } from '../../storage/passphraseCrypto';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
 
@@ -73,8 +75,8 @@ const downloaded: {
   temp: [],
 };
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextFile: async (
@@ -378,6 +380,27 @@ describe('backup downloads', () => {
     );
   });
 
+  it('puts the saved confirmation beside the backup buttons and brings it into view', async () => {
+    const scrolled: HTMLElement[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: HTMLElement) {
+      scrolled.push(this);
+    } as typeof Element.prototype.scrollIntoView;
+    try {
+      renderHub();
+      fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
+
+      const status = await screen.findByRole('status');
+      const csvButton = screen.getByRole('button', { name: /Herd \(\.CSV\)/i });
+      expect(
+        csvButton.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+      await waitFor(() => expect(scrolled.some((el) => el === status)).toBe(true));
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
   it('writes the records-only JSON without photos', async () => {
     renderHub();
 
@@ -426,7 +449,7 @@ describe('backup downloads', () => {
   it('reports the raw SQLite export as unavailable when the engine cannot render bytes', async () => {
     renderHub({ onExportSqliteBytes: vi.fn(async () => null) });
 
-    fireEvent.click(screen.getByRole('button', { name: /Download Raw \.SQLITE DB/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Download Database/i }));
 
     expect((await screen.findByRole('alert')).textContent).toBe(
       'Could not export the database file here. Use Timestamped Backup (.JSON) instead.'
@@ -437,7 +460,7 @@ describe('backup downloads', () => {
   it('downloads the raw SQLite bytes when the engine can produce them', async () => {
     renderHub({ onExportSqliteBytes: vi.fn(async () => new Uint8Array([9, 9, 9])) });
 
-    fireEvent.click(screen.getByRole('button', { name: /Download Raw \.SQLITE DB/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Download Database/i }));
 
     await waitFor(() => expect(downloaded.binary).toHaveLength(1));
     const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
@@ -448,6 +471,89 @@ describe('backup downloads', () => {
 });
 
 describe('restore preview and commit', () => {
+  it('round-trips a downloaded backup through restore and shows plain counts in view', async () => {
+    const base = makeCompactSampleSnapshot();
+    const photo = {
+      id: 'p-roundtrip',
+      species: 'Rabbit',
+      animalId: 'seed-rabbit-sire',
+      isPrimary: true,
+      sortOrder: 0,
+      caption: '',
+      originalFileName: 'ember.png',
+      mimeType: 'image/png',
+      width: 1,
+      height: 1,
+      originalBytes: 68,
+      storedBytes: 68,
+      thumbnailDataUrl: 'data:image/png;base64,AAAA',
+      dataUrl: 'data:image/png;base64,AAAA',
+      createdAt: '2026-01-15T12:00:00.000Z',
+      updatedAt: '2026-01-15T12:00:00.000Z',
+    };
+    const snapshot = { ...base, animalPhotos: [photo] };
+    const restored: Array<ReturnType<typeof parseWorkspaceBackupJsonWithStamp>['snapshot']> = [];
+    const onImportJson = vi.fn(async (text: string) => {
+      restored.push(parseWorkspaceBackupJsonWithStamp(text, buildEmptyFallbackSettings()).snapshot);
+      return undefined;
+    });
+    renderHub({ snapshot, onImportJson, initialSection: 'all' });
+
+    fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
+    await waitFor(() => expect(downloaded.textChunks).toHaveLength(1));
+    const [, chunks] = downloaded.textChunks[0] as [string, AsyncIterable<string>, string];
+    const parts: string[] = [];
+    for await (const chunk of chunks) parts.push(chunk);
+    const jsonText = parts.join('');
+    vi.mocked(inspectBackupArchiveOffThread).mockImplementationOnce(inspectWithRealParser);
+
+    const file = new File([jsonText], 'roundtrip.json', { type: 'application/json' });
+    const replaceDoor = screen.getByRole('button', { name: /Restore \/ Replace \(\.JSON \/ \.ZIP\)/ });
+    fireEvent.change(replaceDoor.previousElementSibling as HTMLInputElement, {
+      target: { files: [file] },
+    });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
+    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Replace App Data/i }));
+
+    await waitFor(() => expect(onImportJson).toHaveBeenCalledTimes(1));
+    expect(restored[0]?.animals.map((a) => a.id).sort()).toEqual(
+      snapshot.animals.map((a) => a.id).sort()
+    );
+    expect(restored[0]?.breedings).toHaveLength(snapshot.breedings.length);
+    expect(restored[0]?.tasks).toHaveLength(snapshot.tasks.length);
+    expect(restored[0]?.animalPhotos.map((p) => p.id)).toEqual([photo.id]);
+    const status = await screen.findByLabelText('Restore result');
+    expect(status.textContent).toMatch(
+      new RegExp(
+        `^Restored JSON backup "roundtrip\\.json" — ${snapshot.animals.length} animals \\(\\d+ active, \\d+ archived\\) and 1 photo\\.$`
+      )
+    );
+  });
+
+  it('brings the restore result into view after confirm', async () => {
+    const scrolled: HTMLElement[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: HTMLElement) {
+      scrolled.push(this);
+    } as typeof Element.prototype.scrollIntoView;
+    try {
+      const onImportJson = vi.fn(async () => undefined);
+      renderHub({ initialSection: 'imports', onImportJson });
+      const file = new File(['{"animals":[],"settings":{}}'], 'pedigree-backup.json', {
+        type: 'application/json',
+      });
+      const inputs = document.querySelectorAll('input[type="file"]');
+      fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
+      const region = await screen.findByRole('region', { name: /Backup check/i });
+      fireEvent.click(within(region).getByRole('button', { name: /Confirm & Replace App Data/i }));
+
+      const status = await screen.findByLabelText('Restore result');
+      await waitFor(() => expect(scrolled.some((el) => el.contains(status))).toBe(true));
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
   it('previews a JSON backup and merges it on confirm', async () => {
     const onImportJson = vi.fn(async () => undefined);
     renderHub({ initialSection: 'imports', onImportJson });
@@ -506,7 +612,7 @@ describe('restore preview and commit', () => {
     expect(region.textContent).not.toMatch(/\b1 (animals|photos)\b/);
   });
 
-  it('names the local animals a replace would drop, and the safety backup, before it acts', async () => {
+  it('names the local animals a replace would drop, and the Backup Copy, before it acts', async () => {
     const onImportJson = vi.fn(async () => undefined);
     inspectionOverride = {
       ...inspection,
@@ -535,7 +641,7 @@ describe('restore preview and commit', () => {
     expect(region.textContent).not.toContain('net -');
     expect(region.textContent).toMatch(/6\s+existing local animals are not in this backup/);
     expect(region.textContent).toMatch(
-      /A safety backup of your current workspace is saved first in Local Backups, under Section 01\. Restore it from there\./
+      /A Backup Copy of your current workspace is saved first in Local Backups, under Section 01\. Restore it from there\./
     );
     // Nothing is written before the keeper presses the confirm button.
     expect(onImportJson).not.toHaveBeenCalled();
@@ -620,7 +726,7 @@ describe('restore preview and commit', () => {
     expect(region.textContent).not.toContain('Dropped Animal 4');
     expect(region.textContent).toMatch(/3437 more/);
     expect(region.textContent).toContain(
-      'A safety backup of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
+      'A Backup Copy of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
     );
     const confirm = within(region).getByRole('button', { name: /Confirm & Replace App Data/i });
     expect(confirm).toBeTruthy();
@@ -636,12 +742,12 @@ describe('restore preview and commit', () => {
     expect(within(region).getByRole('button', { name: /Show fewer names/i }).getAttribute('aria-expanded')).toBe('true');
     expect(region.textContent).toContain('Dropped Animal 3440');
     expect(region.textContent).toContain(
-      'A safety backup of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
+      'A Backup Copy of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
     );
     expect(onImportJson).not.toHaveBeenCalled();
   });
 
-  it('does not promise a safety backup when the workspace is empty', async () => {
+  it('does not promise a Backup Copy when the workspace is empty', async () => {
     const onImportJson = vi.fn(async () => undefined);
     inspectionOverride = {
       ...inspection,
@@ -666,7 +772,7 @@ describe('restore preview and commit', () => {
 
     const region = await screen.findByRole('region', { name: /Backup check/i });
     expect(region.textContent).toMatch(/Replace all data in this app/);
-    expect(region.textContent).not.toMatch(/A safety backup of your current workspace is saved first/);
+    expect(region.textContent).not.toMatch(/A Backup Copy of your current workspace is saved first/);
     expect(onImportJson).not.toHaveBeenCalled();
   });
 
@@ -729,7 +835,7 @@ describe('restore preview and commit', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe(
-      '"evans-pedigree.htm" is an Evans .HTM pedigree chart, not an app backup. The .HTM reader is not built yet. Nothing in your records were changed.'
+      '"evans-pedigree.htm" is an Evans .HTM pedigree chart, not an app backup. The .HTM reader is not built yet. Nothing in your records was changed.'
     );
     expect(alert.textContent).not.toMatch(/could not be read as a backup|Try that file again/);
     expect(onImportJson).not.toHaveBeenCalled();
@@ -755,7 +861,7 @@ describe('restore preview and commit', () => {
         const confirmButton = screen.queryByRole('button', { name: confirm });
         expect(Boolean(confirmButton && !(confirmButton as HTMLButtonElement).disabled)).toBe(false);
         expect(screen.queryByRole('alert')?.textContent ?? '').toMatch(
-          /"backup-missing-herd\.json" contains no animals, settings or other workspace records, so it is not a usable backup\. Nothing in your records were changed\. Pick another backup\./
+          /"backup-missing-herd\.json" contains no animals, settings or other workspace records, so it is not a usable backup\. Nothing in your records was changed\. Pick another backup\./
         );
       });
       expect(screen.queryByRole('region', { name: /Backup check/i })).toBeNull();
@@ -1274,7 +1380,7 @@ describe('encrypted exports and archive guards', () => {
     }));
     renderHub({}, { onCreateVerifiedPreUpgradeBackup: verified });
 
-    fireEvent.click(screen.getByRole('button', { name: /Verified Pre-Upgrade Snapshot/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Verified Pre-Upgrade Backup/i }));
 
     expect((await screen.findByRole('status')).textContent).toMatch(
       /Verified Pre-Upgrade Backup saved \(pre-upgrade-2026-12-02\.json, SHA-256 aaaaaaaaaaaa/
@@ -1293,7 +1399,7 @@ describe('encrypted exports and archive guards', () => {
       }
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Verified Pre-Upgrade Snapshot/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Verified Pre-Upgrade Backup/i }));
 
     expect((await screen.findByRole('status')).textContent).toMatch(
       /Pre-upgrade backup verification failed/

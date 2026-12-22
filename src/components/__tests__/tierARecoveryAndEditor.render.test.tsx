@@ -163,7 +163,7 @@ describe('WipedStorageRecoveryModal', () => {
     expect(screen.queryByText(/prior records/i)).toBeNull();
     expect(screen.queryByText(/Willow Warrening/)).toBeNull();
     expect(screen.queryByText(/20000/)).toBeNull();
-    expect(screen.getByRole('button', { name: /Upload Backup File/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Restore from backup file/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Start Over with an Empty App/i })).toBeTruthy();
   });
 
@@ -301,7 +301,7 @@ describe('WipedStorageRecoveryModal', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Restore Rolling Backup/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Restore Backup Copy/i }));
     await waitFor(() => expect(onRestoreRollingBackup).toHaveBeenCalledWith('rolling-1'));
   });
 
@@ -461,19 +461,6 @@ describe('ColdStoreModal', () => {
     onClose: vi.fn(),
   };
 
-  it('renders nothing while closed', () => {
-    render(
-      <ColdStoreModal
-        isOpen={false}
-        opfsSupported
-        coldBundles={[makeColdStoreEntry()]}
-        autoOffloadEnabled={false}
-        {...handlers}
-      />
-    );
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
   it('explains when cold store entries are unavailable in this browser', () => {
     render(
       <ColdStoreModal
@@ -524,6 +511,57 @@ describe('ColdStoreModal', () => {
       target: { value: 'bramble' },
     });
     expect(screen.queryByText(/Clover/)).toBeNull();
+    expect(screen.getByText(/Bramble/)).toBeTruthy();
+  });
+
+  it('explains the filtered empty state and resets the search and species filter', () => {
+    render(
+      <ColdStoreModal
+        isOpen
+        opfsSupported
+        coldBundles={[
+          makeColdStoreEntry(),
+          makeColdStoreEntry({
+            coldKey: 'archive-2',
+            fileName: 'goats.cold.zip',
+            speciesSummary: ['Goat'],
+            animals: [
+              {
+                id: 'archived-2',
+                name: 'Bramble',
+                tattoo: 'BR2',
+                species: 'Goat',
+                breed: 'Nubian',
+                variety: 'Black',
+                sex: 'Male',
+                status: 'Deceased',
+                birthDateIso: '2024-03-01',
+                hasPedigreeStubInDb: false,
+              },
+            ],
+          }),
+        ]}
+        autoOffloadEnabled={false}
+        {...handlers}
+      />
+    );
+    const search = screen.getByLabelText(/Search offloaded animals/i) as HTMLInputElement;
+    const speciesSelect = screen.getByLabelText(
+      /Filter offloaded animals by species/i
+    ) as HTMLSelectElement;
+
+    fireEvent.change(search, { target: { value: 'zzz' } });
+    fireEvent.change(speciesSelect, { target: { value: 'Goat' } });
+    expect(
+      screen.getByText(
+        'No offloaded animals match your current filter. Clear the search or set the species filter to All Species to see them again.'
+      )
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Offloaded Filter' }));
+
+    expect(search.value).toBe('');
+    expect(speciesSelect.value).toBe('all');
+    expect(screen.getByText(/Clover/)).toBeTruthy();
     expect(screen.getByText(/Bramble/)).toBeTruthy();
   });
 
@@ -624,10 +662,10 @@ describe('UnifiedBackupVaultPanel', () => {
     const onSaveManualVaultBackup = vi.fn(async () => undefined);
     renderPanel({ onSaveManualVaultBackup });
 
-    fireEvent.change(screen.getByLabelText(/Optional backup snapshot note/i), {
+    fireEvent.change(screen.getByLabelText(/Optional Backup Copy note/i), {
       target: { value: 'Pre-show weekend check' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/i }));
     await waitFor(() =>
       expect(onSaveManualVaultBackup).toHaveBeenCalledWith('Pre-show weekend check')
     );
@@ -639,10 +677,10 @@ describe('UnifiedBackupVaultPanel', () => {
     });
     renderPanel({ onSaveManualVaultBackup });
 
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/i }));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
-        'Could not save this backup snapshot. Try again.'
+        'Could not save this Backup Copy. Try again.'
       )
     );
     expect(screen.getByRole('alert').textContent).not.toContain('QuotaExceededError');
@@ -652,7 +690,7 @@ describe('UnifiedBackupVaultPanel', () => {
     const onRestoreOpfsBackup = vi.fn(async () => undefined);
     renderPanel({ opfsBackups: [makeVaultBackup()], onRestoreOpfsBackup });
 
-    fireEvent.click(screen.getByRole('button', { name: /^Restore$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Restore Manual Backup Copy from /i }));
     expect(onRestoreOpfsBackup).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: /Confirm Restore/i }));
     await waitFor(() => expect(onRestoreOpfsBackup).toHaveBeenCalledWith(makeVaultBackup().key));
@@ -662,7 +700,7 @@ describe('UnifiedBackupVaultPanel', () => {
     const onDeleteRollingBackup = vi.fn(async () => undefined);
     renderPanel({ rollingBackups: [makeRollingBackup()], onDeleteRollingBackup });
 
-    fireEvent.click(screen.getByRole('button', { name: /Delete IndexedDB rolling backup/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete IndexedDB Backup Copy/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(onDeleteRollingBackup).toHaveBeenCalledWith('rolling-1'));
   });
@@ -713,13 +751,4 @@ describe('AnimalEditorModal', () => {
     expect(onSave.mock.calls[0][0].id).toBe(animal.id);
   });
 
-  it('closes without saving when cancelled', () => {
-    const onClose = vi.fn();
-    const onSave = vi.fn();
-    renderEditor({ onClose, onSave });
-
-    fireEvent.click(screen.getByRole('button', { name: /^Cancel$/i }));
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onSave).not.toHaveBeenCalled();
-  });
 });

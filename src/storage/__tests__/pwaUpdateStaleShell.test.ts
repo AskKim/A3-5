@@ -28,8 +28,8 @@ import {
 } from '../pwaUpdateManager';
 import { resetConnectivityStateForTests } from '../storageProtection';
 import { CURRENT_BACKUP_SCHEMA_VERSION } from '../../domain/models';
-import { loadWithSingleRetry, resetFailedRouteChunksForTests } from '../../utils/lazyRoute';
-import { resetStaleShellForTests } from '../../utils/staleShell';
+import { loadWithSingleRetry, resetFailedRouteChunksForTests } from '@utils/lazyRoute';
+import { resetStaleShellForTests } from '@utils/staleShell';
 
 /** The build the origin now serves. */
 const DEPLOYED = {

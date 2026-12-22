@@ -60,7 +60,7 @@ const SyncConflictHarnessPanel = lazy(() =>
 import { supportsDirectoryPicker } from '../app/ports/localSyncChannels';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import { supportsPassphraseCrypto } from '../app/ports/passphraseCrypto';
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { ExportersSection } from './importExport/ExportersSection';
 import { useSyncConflictSlice } from '../hooks/workspaceStore/syncConflictSlice';
 import { useSyncStateSlice } from '../hooks/workspaceStore/syncStateSlice';
@@ -79,7 +79,7 @@ import { buildCalendarImportBreedingWriter } from './calendarImportWrite';
 import type { WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import { normalizeCalendarImportSettings } from '../domain/calendarImportSettings';
 import { isHerdRosterCsvText } from '../domain/csvExport';
-import { readBlobAsText } from '../utils/es2018Shims';
+import { readBlobAsText } from '@utils/es2018Shims';
 import { SampleDataNudges } from './SampleDataNudges';
 
 /** Shared lock key for the bulk conflict-resolve buttons (never a real conflict id). */
@@ -97,6 +97,7 @@ export const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = Object.free
   'handover-pack': 'csv-exporter',
   'single-animal-transfer-file': 'csv-exporter',
   'herdboss-transfer-bundle': 'herdboss',
+  'evans-xml': 'evans',
   'formal-pedigree-htm': 'pedigree-print',
   'shareable-pedigree-card': 'pedigree-cards',
   'breeder-showcase-html': 'pedigree-cards',
@@ -108,11 +109,14 @@ export const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = Object.free
 /**
  * Registered external importers, in the order the panel offers them. HerdBoss imports and exports
  * the same transfer tables, so both directions sit behind its one module; the spreadsheet/JSON
- * importer ships separately so it can be hidden on its own.
+ * importer ships separately so it can be hidden on its own. The Evans XML export sits behind its
+ * own hidden module (`evans`): the picker offers it only while that module is on, so the keeper
+ * build shows the entry to nobody until a real Evans XML export proves the import.
  */
 const IMPORTER_MODULE_FLAGS: ReadonlyArray<{ importerId: string; moduleId: string }> = Object.freeze([
   { importerId: 'herdboss', moduleId: 'herdboss' },
   { importerId: 'universal-pedigree', moduleId: 'csv-importer' },
+  { importerId: 'evans-xml', moduleId: 'evans' },
 ]);
 
 export type ImportExportHubSection = 'all' | 'sync' | 'backup' | 'imports' | 'exporters';
@@ -177,6 +181,10 @@ interface ImportExportHubScreenProps {
   deleteCalendarTask?: WorkspaceStore['deleteTask'] | undefined;
   /** The store's batch task delete, so a long clear runs in one write. */
   deleteCalendarTasks?: WorkspaceStore['deleteTasks'] | undefined;
+  /** The store's task save, for the Tidy step's four-month reminder chore. */
+  saveTask?: WorkspaceStore['saveTask'] | undefined;
+  /** The store's batch task delete, for the Tidy step's old finished chores. */
+  deleteTasks?: WorkspaceStore['deleteTasks'] | undefined;
 }
 
 export function ImportExportHubScreen({
@@ -210,6 +218,8 @@ export function ImportExportHubScreen({
   writeCalendarBreeding,
   deleteCalendarTask,
   deleteCalendarTasks,
+  saveTask,
+  deleteTasks,
 }: ImportExportHubScreenProps) {
   const {
     syncConflicts: syncConflictsProp,
@@ -288,6 +298,14 @@ export function ImportExportHubScreen({
   // The restore's own summary. It lives here, not in the import panel, so the panel can unmount
   // without taking the keeper's words with it.
   const [restoreResultLines, setRestoreResultLines] = useState<string[] | null>(null);
+  const restoreResultRef = useRef<HTMLDivElement | null>(null);
+  // The result card sits above the panels; after a restore confirm, bring it into view so the
+  // keeper sees what was restored without scrolling back up.
+  useEffect(() => {
+    if (restoreResultLines && restoreResultLines.length > 0) {
+      restoreResultRef.current?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+    }
+  }, [restoreResultLines]);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
   // Neutral, non-error status: dismissing a directory picker is a normal choice, not a failure.
@@ -383,18 +401,10 @@ export function ImportExportHubScreen({
   const activeBrowserCompat =
     deviceCapability?.browserCompatibility ??
     detectCurrentBrowserCompatibility(deviceCapability?.assessment);
-  const heavyZipGate = deviceCapability
-    ? getHeavyZipExportGate(deviceCapability.assessment, activeBrowserCompat)
-    : {
-        requiresConfirmation:
-          activeDeviceTier === 1 || activeBrowserCompat.shouldConfirmHeavyZipExport,
-        title: 'Memory Caution for Older or Lower-Memory Device',
-        body:
-          activeBrowserCompat.heavyZipCautionReason ||
-          'Your device or browser may have limited memory for compressed .ZIP archives.',
-        advice:
-          'You can still try creating the .ZIP archive below. If it fails or reloads the page, please use Timestamped Backup (.JSON) instead — it safely backs up your herd using much less memory because of your older device or browser.',
-      };
+  const heavyZipGate = getHeavyZipExportGate(
+    deviceCapability?.assessment ?? { tier: activeDeviceTier },
+    activeBrowserCompat
+  );
 
   const cryptoSupported = supportsPassphraseCrypto();
   const isSqliteUnavailable =
@@ -564,7 +574,7 @@ export function ImportExportHubScreen({
     }
     if (!isOwnRoster) {
       setImportError(
-        `"${file.name}" belongs in section 2B below if it is the 15-column starter template or another program's spreadsheet. Import Herd (.CSV) in 2A takes only the 41-column Herd export this app writes in 01 · System Backup. Nothing in your records were changed.`
+        `"${file.name}" belongs in section 2B below if it is the 15-column starter template or another program's spreadsheet. Import Herd (.CSV) in 2A takes only the 41-column Herd export this app writes in 01 · System Backup. Nothing in your records was changed.`
       );
       return;
     }
@@ -622,7 +632,7 @@ export function ImportExportHubScreen({
     exportersEnabled && (activeSection === 'all' || activeSection === 'exporters');
 
   return (
-    <div className="space-y-6">
+    <div className="import-export-screen space-y-6">
       <HubHeader
         {...{
           allPhotos,
@@ -644,7 +654,9 @@ export function ImportExportHubScreen({
           snapshot,
         }}
       />
-      <RestoreResultCard lines={restoreResultLines} />
+      <div ref={restoreResultRef}>
+        <RestoreResultCard lines={restoreResultLines} />
+      </div>
       {!excludeSampleDataFromBackups && (
         <SampleDataNudges
           snapshot={snapshot}
@@ -775,6 +787,11 @@ export function ImportExportHubScreen({
           zipExportBusy,
           onDeleteRollingBackup,
           onDownloadOpfsVaultBackup,
+          snapshot,
+          activeSpeciesName,
+          onDeleteTidyTasks: deleteTasks ?? deleteCalendarTasks,
+          onSaveTidyTask: saveTask,
+          onUpdateTidySettings: onUpdateSettings,
         }}
       />
       {/* =================================================================== */}
@@ -881,6 +898,7 @@ export function ImportExportHubScreen({
         settings={normalizeCalendarImportSettings(snapshot.settings.calendarImport)}
         onCreateBreedings={createCalendarBreedings}
         tasks={snapshot.tasks}
+        breedings={snapshot.breedings}
         onDeleteTask={deleteCalendarTask}
         onDeleteTasks={deleteCalendarTasks}
       />

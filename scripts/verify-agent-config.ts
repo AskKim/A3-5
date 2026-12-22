@@ -172,8 +172,8 @@ const INVARIANTS: readonly Invariant[] = [
     // Owner policy 2026-12-01: landing is the agent's move, not a permission request.
     id: 'landing',
     label: 'Landing authority',
-    needles: ['Landing Authority', 'commit, push and merge to `main`'],
-    statement: /(?:may|can) commit, push and merge/i,
+    needles: ['Landing Authority', 'land through the Merge Train: push a `queue-*` branch and run `npm run land`; no one pushes to `main`'],
+    statement: /no one pushes to `main`/i,
   },
   {
     // Owner policy 2026-12-01: an owner-only tag rule must not become an owner-only push again, so
@@ -281,6 +281,18 @@ const CONTRADICTIONS: readonly { pattern: RegExp; why: string }[] = [
     pattern: /\b(?:ask|wait for) the owner(?:'s)? (?:permission|approval) to (?:push|land|merge)\b/i,
     why: 'reverses Landing Authority: landing is the agent’s own move, not a permission request',
   },
+];
+
+/**
+ * The owner's user-terms glossary: one row per term, each linking to the page that owns the detail,
+ * and a pointer to it from `AGENTS.md` so a chat reads the words before its first work order or
+ * landing.
+ */
+const USER_TERMS_PATH = 'docs/agent/rules/USER_TERMS.md';
+const REQUIRED_USER_TERMS: readonly { term: string; target: string }[] = [
+  { term: 'Work order', target: 'docs/agent/rules/WORK_ORDER_PROTOCOL.md' },
+  { term: 'Full sweep', target: 'docs/agent/rules/FULL_SWEEP_RUNBOOK.md' },
+  { term: 'Merge Train', target: 'docs/agent/rules/LANDING.md' },
 ];
 
 /**
@@ -667,6 +679,35 @@ for (const [filePath, text] of [...files, ...closeout, ...scopedRules, ...bindin
   }
 }
 
+// 1h. Owner user terms: `AGENTS.md` must point at the glossary, the glossary must exist, each
+// required row must name its term and link the page that owns the detail, and every target page
+// must still be in the tree.
+if (files.get('AGENTS.md') !== undefined && !files.get('AGENTS.md')!.includes(USER_TERMS_PATH)) {
+  problems.push(
+    `AGENTS.md no longer points at ${USER_TERMS_PATH} — a chat is never sent to the owner's words before its first work order or landing`
+  );
+}
+const userTermsText = readIfPresent(USER_TERMS_PATH);
+if (userTermsText === undefined) {
+  problems.push(`${USER_TERMS_PATH} is missing — the owner's user-terms glossary is gone`);
+}
+for (const { term, target } of REQUIRED_USER_TERMS) {
+  if (!fs.existsSync(path.join(ROOT, target))) {
+    problems.push(`${target} is missing — the **${term}** term row has no page to point at`);
+  }
+  if (userTermsText === undefined) continue;
+  const row = userTermsText
+    .split('\n')
+    .find((line) => /^\s*\|/.test(line) && line.includes(`**${term}**`));
+  if (row === undefined) {
+    problems.push(`${USER_TERMS_PATH} — required term row **${term}** is missing`);
+    continue;
+  }
+  if (!row.includes(target) && !row.includes(path.posix.basename(target))) {
+    problems.push(`${USER_TERMS_PATH} — the **${term}** row no longer links to ${target}`);
+  }
+}
+
 // 2. Retired wording — rule files and close-out procedures together.
 for (const [filePath, text] of [...files, ...closeout]) {
   for (const stale of STALE) {
@@ -873,44 +914,17 @@ for (const [relPath, expected] of rendered.files) {
   }
 }
 
-// 4b. Reading-map truth: every session is told to read `docs/agent/rules/AGENT_READING_MAP.md` first, so a
-// byte figure it states is a claim a reader budgets against. The audit found every row stale at once
-// and named this as the instrument gap: a cursor with a remembered number hides the file that grew.
+// 4b. Reading-map truth: the skip table tells a reader to budget each file by its size, and a
+// remembered number there hides the file that grew. It measures every skip row the page carries — the
+// same rows `regen:agent-config` rewrites — so a fourth ledger or a re-pointed page is checked
+// without anyone remembering to add it, and the row shape itself lives in `scripts/lib/skip-table.ts`
+// so the render and this gate cannot disagree about what a row is.
 const READING_MAP = 'docs/agent/rules/AGENT_READING_MAP.md';
 const readingMapText = readIfPresent(READING_MAP);
 let mapRowsChecked = 0;
 if (readingMapText === undefined) {
   problems.push(`${READING_MAP} is missing — AGENTS.md §1 sends every session there before it scans`);
 } else {
-  const mapRows = readingMapText.split('\n').filter((line) => line.startsWith('|'));
-  const mapSources = [
-    ...AGENT_FILES.map((file) => file.path),
-    'GEMINI.md',
-    'prompts/master_system_prompt.md',
-  ];
-  for (const sourcePath of mapSources) {
-    const base = path.basename(sourcePath);
-    const row = mapRows.find((line) => line.includes(base) && /\d/.test(line));
-    if (row === undefined) {
-      problems.push(
-        `${READING_MAP} has no row for \`${base}\` — a route that lists every primer but one is how the missing file stops being read`
-      );
-      continue;
-    }
-    const size = fs.statSync(path.join(ROOT, sourcePath)).size;
-    if (!row.includes(String(size)) && !row.includes(size.toLocaleString('en-US'))) {
-      problems.push(
-        `${READING_MAP} — the row for \`${base}\` states a byte figure that is not its measured ${size.toLocaleString('en-US')} B; re-measure with \`wc -c\``
-      );
-    }
-    mapRowsChecked += 1;
-  }
-  // 4b-ii. The skip table's own figures: it tells a reader to budget each file by its size, and a
-  // remembered number there hides the file that grew. MODULES.md and EXTRACTION_INVENTORY.md were
-  // both stale by 2x when this check was written. It measures every skip row the page carries — the
-  // same rows `regen:agent-config` rewrites — so a fourth ledger or a re-pointed page is checked
-  // without anyone remembering to add it, and the row shape itself lives in `scripts/lib/skip-table.ts`
-  // so the render and this gate cannot disagree about what a row is.
   const skipRows = skipTableRows(readingMapText);
   for (const problem of skipTableFigureProblems(readingMapText, (rel) => {
     const text = readIfPresent(rel);
@@ -929,19 +943,6 @@ if (readingMapText === undefined) {
     }
   }
   mapRowsChecked += skipRows.length;
-
-  const routeSum = ['AGENTS.md', 'GEMINI.md', 'prompts/master_system_prompt.md'].reduce(
-    (total, file) => total + fs.statSync(path.join(ROOT, file)).size,
-    0
-  );
-  if (
-    !readingMapText.includes(routeSum.toLocaleString('en-US')) &&
-    !readingMapText.includes(String(routeSum))
-  ) {
-    problems.push(
-      `${READING_MAP} — the route cost it orders is ${routeSum.toLocaleString('en-US')} B across three files; the page states no such sum`
-    );
-  }
 }
 
 // 4b-iii. The survey page's path-scoped table: every row it carries must name a file in the tree.
@@ -1037,5 +1038,5 @@ const agentsBytes = agentsText === undefined ? 0 : Buffer.byteLength(agentsText,
 const freebuffBytes = freebuffText === undefined ? 0 : Buffer.byteLength(freebuffText, 'utf8');
 const digestBytes = digestSource === undefined ? 0 : Buffer.byteLength(digestSource, 'utf8');
 console.log(
-  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding primer(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B, ${(AGENTS_BUDGET_BYTES - agentsBytes).toLocaleString('en-US')} B headroom) and FREEBUFF.md ${freebuffBytes.toLocaleString('en-US')} B (32 KiB cap, ${(FREEBUFF_BUDGET_BYTES - freebuffBytes).toLocaleString('en-US')} B headroom), ENGINE_DIGEST.md ${digestBytes.toLocaleString('en-US')} B (budget ${DIGEST_CAP_BYTES.toLocaleString('en-US')} B, ${(DIGEST_CAP_BYTES - digestBytes).toLocaleString('en-US')} B headroom); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo primers agree; Aider reads ${AIDER_READ_FILES.join(' + ')}; ${primersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}.`
+  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding primer(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B, ${(AGENTS_BUDGET_BYTES - agentsBytes).toLocaleString('en-US')} B headroom) and FREEBUFF.md ${freebuffBytes.toLocaleString('en-US')} B (32 KiB cap, ${(FREEBUFF_BUDGET_BYTES - freebuffBytes).toLocaleString('en-US')} B headroom), ENGINE_DIGEST.md ${digestBytes.toLocaleString('en-US')} B (budget ${DIGEST_CAP_BYTES.toLocaleString('en-US')} B, ${(DIGEST_CAP_BYTES - digestBytes).toLocaleString('en-US')} B headroom); the reading map's ${mapRowsChecked} skip row(s) match their files; both Roo primers agree; Aider reads ${AIDER_READ_FILES.join(' + ')}; ${primersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}.`
 );

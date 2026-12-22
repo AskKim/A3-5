@@ -24,6 +24,7 @@ import { JudgeAssignmentModal } from '../judge/JudgeAssignmentModal';
 import type { AssignmentFormState } from '../judge/judgeNotebookTypes';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import type { VaultBackupMetadata } from '../../domain/backupVault';
+import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import type { ColdStoreIndexEntry } from '../../domain/backupVaultMerge';
 import type { JudgeClubContact } from '../../domain/models';
 import type { BackupSyncStatus } from '../../storage/localSyncFolderHandles';
@@ -286,7 +287,7 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
 
   it('explains that no backup was found and shows the corrupt-sqlite reason', () => {
     renderWiped();
-    expect(screen.getByText(/No local backup or rolling snapshot was found/)).toBeTruthy();
+    expect(screen.getByText(/No local backup or Backup Copy was found/)).toBeTruthy();
 
     cleanup();
     renderWiped({
@@ -325,10 +326,10 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
       throw 'nope';
     });
     renderWiped({ rollingBackups: [rolling], onRestoreRollingBackup });
-    fireEvent.click(screen.getByRole('button', { name: /Restore Rolling Backup/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Restore Backup Copy/ }));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain(
-        'That rolling backup could not be restored.'
+        'That Backup Copy could not be restored.'
       )
     );
   });
@@ -439,6 +440,8 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     speciesCount: 1,
     byteSize: 1024,
   };
+  const opfsRestoreName = `Restore Manual Backup Copy from ${new Date(opfs.createdAtIso).toLocaleString('en-US')}, ${formatByteSizePure(opfs.byteSize)}`;
+  const rollingRestoreName = `Restore Backup Copy (Fallback) from ${new Date(rolling.savedAtIso).toLocaleString('en-US')}, ${formatByteSizePure(rolling.byteSize)}`;
 
   function syncStatus(over: Partial<BackupSyncStatus> = {}): BackupSyncStatus {
     return {
@@ -483,18 +486,26 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     return handlers;
   }
 
-  it('saves a labelled snapshot and clears the note', async () => {
+  it('W1: lets the Backup Copy metadata line wrap instead of cutting it with an ellipsis', () => {
+    renderVault();
+    const line = screen.getByText(/^Local backup · v/);
+    expect(line.className).not.toContain('truncate');
+    expect(line.textContent).toContain('2 photos');
+    expect(line.textContent).toContain('4.0 KB');
+  });
+
+  it('saves a labelled Backup Copy and clears the note', async () => {
     const handlers = renderVault();
-    const note = screen.getByLabelText('Optional backup snapshot note');
+    const note = screen.getByLabelText('Optional Backup Copy note');
     fireEvent.change(note, { target: { value: ' Pre-show check ' } });
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/ }));
     await waitFor(() => expect(handlers.onSaveManualVaultBackup).toHaveBeenCalledWith('Pre-show check'));
     expect((note as HTMLInputElement).value).toBe('');
   });
 
   it('saves an unlabelled snapshot and reports a save failure', async () => {
     const handlers = renderVault();
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/ }));
     await waitFor(() => expect(handlers.onSaveManualVaultBackup).toHaveBeenCalledWith(undefined));
 
     cleanup();
@@ -502,14 +513,49 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
       throw new Error('Disk full');
     });
     renderVault({ onSaveManualVaultBackup: failingSave });
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/ }));
     await waitFor(() => expect(failingSave).toHaveBeenCalledTimes(1));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
-        'Could not save this backup snapshot. Try again.'
+        'Could not save this Backup Copy. Try again.'
       )
     );
     expect(screen.getByRole('alert').textContent).not.toContain('Disk full');
+  });
+
+  it('names each backup Restore button with its own kind, date and size', () => {
+    const monthly: VaultBackupMetadata = {
+      ...opfs,
+      key: 'opfs-2',
+      fileName: 'monthly-2.zip',
+      kind: 'monthly',
+      createdAtIso: '2026-12-03T11:30:00.000Z',
+      byteSize: 8192,
+    };
+    const monthlyRestoreName = `Restore Monthly Backup Copy from ${new Date(monthly.createdAtIso).toLocaleString('en-US')}, ${formatByteSizePure(monthly.byteSize)}`;
+    renderVault({ opfsBackups: [opfs, monthly], rollingBackups: [rolling] });
+
+    const restores = screen.getAllByRole('button', { name: /^Restore / });
+    expect(restores.map((button) => button.getAttribute('aria-label'))).toEqual([
+      opfsRestoreName,
+      monthlyRestoreName,
+      rollingRestoreName,
+    ]);
+    expect(new Set(restores.map((button) => button.getAttribute('aria-label'))).size).toBe(3);
+    expect(screen.queryByRole('button', { name: 'Restore' })).toBeNull();
+  });
+
+  it('says before a local backup restore that it replaces all records and does not merge', () => {
+    renderVault();
+    fireEvent.click(screen.getByRole('button', { name: opfsRestoreName }));
+    expect(screen.getByText(/replaces all records on this device with the backup/i)).toBeTruthy();
+    expect(screen.getByText(/it does not merge/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByText(/replaces all records on this device with the backup/i)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: rollingRestoreName }));
+    expect(screen.getByText(/replaces all records on this device with the backup/i)).toBeTruthy();
   });
 
   it('downloads, restores and deletes an OPFS snapshot through the confirm step', async () => {
@@ -517,7 +563,7 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Download manual-1.zip' }));
     await waitFor(() => expect(handlers.onDownloadOpfsBackup).toHaveBeenCalledWith('opfs-1'));
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Restore' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: opfsRestoreName }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Restore' }));
     await waitFor(() => expect(handlers.onRestoreOpfsBackup).toHaveBeenCalledWith('opfs-1'));
 
@@ -531,7 +577,7 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
 
   it('restores a rolling snapshot and reports both restore failures', async () => {
     const handlers = renderVault();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Restore' })[1]);
+    fireEvent.click(screen.getByRole('button', { name: rollingRestoreName }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Restore' }));
     await waitFor(() => expect(handlers.onRestoreRollingBackup).toHaveBeenCalledWith('idb-1'));
 
@@ -546,15 +592,15 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
       onRestoreOpfsBackup: failingOpfsRestore,
       onRestoreRollingBackup: failingRollingRestore,
     });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Restore' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: opfsRestoreName }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Restore' }));
     await waitFor(() => expect(failingOpfsRestore).toHaveBeenCalledTimes(1));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
-        'Could not restore this backup snapshot. Try again, or pick another backup.'
+        'Could not restore this Backup Copy. Try again, or pick another backup.'
       )
     );
-    fireEvent.click(screen.getAllByRole('button', { name: 'Restore' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: rollingRestoreName }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Restore' }));
     // Whichever of the two restore ports the second confirm reaches, the pair has recorded it.
     await waitFor(() =>

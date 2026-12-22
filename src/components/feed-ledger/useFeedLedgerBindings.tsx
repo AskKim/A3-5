@@ -43,10 +43,10 @@ import {
   captureFeedTagWithPreCompressionOcr,
   FeedTagCaptureResult,
 } from '../../app/ports/feedTagOcr';
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useSpeciesReset } from '../../hooks/useSpeciesReset';
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
-import { copyTextWithFallback, downloadTextFile } from '../../utils/webFileActions';
+import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { copyTextWithFallback, downloadTextFile } from '@utils/webFileActions';
 
 import type { BatchFilter, BatchFormDraft, FeedLedgerScreenProps, FeedLedgerTab } from './feedLedgerTypes';
 import { batchToFormDraft, makeEmptyBatchDraft } from './feedLedgerTypes';
@@ -240,7 +240,13 @@ export function useFeedLedgerBindings({
     const q = batchSearch.trim().toLowerCase();
     return feedBatches.filter((batch) => {
       if (batchFilter === 'active' && batch.remainingQuantity <= 0) return false;
-      if (batchFilter === 'low_stock' && !isFeedBatchLowStock(batch)) return false;
+      // Match the KPI: a depleted lot is badged Depleted, not Low Stock.
+      if (
+        batchFilter === 'low_stock' &&
+        (batch.remainingQuantity <= 0 || !isFeedBatchLowStock(batch))
+      ) {
+        return false;
+      }
       if (batchFilter === 'recalled' && !batch.recallFlagged) return false;
       if (
         batchFilter === 'has_photo' &&

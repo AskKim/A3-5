@@ -182,4 +182,49 @@ describe('HumanAttentionRegisterPage', () => {
       expect(row?.evidence.length).toBeGreaterThan(0);
     }
   });
+
+  it('names the seven 2026-12-22 walk decision rows with their evidence', () => {
+    const rows = [
+      { id: 'decision-tasks-breeding-hidden', note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).' },
+      { id: 'decision-tasks-desktop-control-size', note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).' },
+      { id: 'decision-tasks-open-filter-empty-copy', note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).' },
+      { id: 'decision-tasks-delete-notice', note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).' },
+      { id: 'decision-animal-empty-parent-wording', note: 'Raised by the 2026-12-22 animal page keeper walk (WALK-ANIMAL-1).' },
+      { id: 'decision-animal-no-copy-banner', note: 'Raised by the 2026-12-22 animal page keeper walk (WALK-ANIMAL-1).' },
+      { id: 'decision-animal-h1-heading', note: 'Raised by the 2026-12-22 animal page keeper walk (WALK-ANIMAL-1).' },
+    ];
+    for (const expected of rows) {
+      const row = HUMAN_REGISTER_ITEMS.find((item) => item.id === expected.id);
+      expect(row, expected.id).toBeTruthy();
+      expect(row?.title.length).toBeGreaterThan(0);
+      expect(row?.summary.length).toBeGreaterThan(0);
+      expect(row?.action.length).toBeGreaterThan(0);
+      expect(row?.doneWhen.length).toBeGreaterThan(0);
+      expect(row?.tier).toBe('soft');
+      expect(row?.note).toBe(expected.note);
+      expect(row?.evidence.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('names the four WALK-DASHBOARD-1 decision rows with their evidence', () => {
+    const ids = [
+      'decision-dashboard-kindlings-active-count',
+      'decision-dashboard-task-filter-remember',
+      'decision-dashboard-hide-strip-restore',
+      'decision-dashboard-pedigree-calendar-doors',
+    ];
+    for (const id of ids) {
+      const row = HUMAN_REGISTER_ITEMS.find((item) => item.id === id);
+      expect(row, id).toBeTruthy();
+      expect(row?.title.length).toBeGreaterThan(0);
+      expect(row?.summary.length).toBeGreaterThan(0);
+      expect(row?.action.length).toBeGreaterThan(0);
+      expect(row?.doneWhen.length).toBeGreaterThan(0);
+      expect(row?.tier).toBe('soft');
+      expect(row?.note).toBe(
+        'Raised by the 2026-12-22 Dashboard hub keeper walk (WALK-DASHBOARD-1).'
+      );
+      expect(row?.evidence.length).toBeGreaterThan(0);
+    }
+  });
 });

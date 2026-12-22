@@ -37,7 +37,7 @@ import {
 } from '../../app/ports/offThreadWorkerClient';
 import { decryptBytesWithPassphrase, decryptTextWithPassphrase, encryptBytesWithPassphrase, encryptTextWithPassphrase } from '../../app/ports/passphraseCrypto';
 import { stripPhotoDataUrlsFromSnapshot } from '../../app/ports/photoHydration';
-import { readBlobAsArrayBuffer, readBlobAsText } from '../../utils/es2018Shims';
+import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
 import { describeFailedRestore, describeUnreadableBackup } from './backupSentences';
 import { buildCompleteArchiveSavedLine } from './backupSavedSentence';
 import { mergeColdStoreBundlesIntoExportSnapshot } from '../../domain/backupVaultMerge';
@@ -48,12 +48,14 @@ import {
   downloadTempOpfsExport,
   downloadTextChunks,
   downloadTextFile,
-} from '../../utils/webFileActions';
+} from '@utils/webFileActions';
 import type { Dispatch, SetStateAction } from 'react';
-import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { PendingLargeRestore, PendingRestoreInspection, PendingRestorePassphrasePrompt } from './HubImportsPanel';
-import type { HeavyZipExportGate, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
-import type { DeviceCapabilityTierNumber } from '../../engine/primitives/deviceCapabilityProfile';
+import type { HeavyZipExportGate, TierStoragePolicy } from '@engine/primitives/deviceCapabilityProfile';
+import type { DeviceCapabilityTierNumber } from '@engine/primitives/deviceCapabilityProfile';
+import { isQuotaExceededError, writeStorageFullKnown } from '../../app/ports/storageProtection';
+import { loadPendingKeeperAction } from '../../hooks/workspaceStore/pendingKeeperActionLazy';
 
 export interface useHubBackupActionsParams {
   activeDeviceTier: DeviceCapabilityTierNumber;
@@ -105,6 +107,27 @@ export interface useHubBackupActionsParams {
  * Names skipped photos in an export message instead of leaving only a smaller count — an archive
  * that quietly omits an unreadable image still looks complete to the keeper.
  */
+function embeddedPhotosNote(count: number): string {
+  return `${count} embedded photo${count === 1 ? '' : 's'}`;
+}
+
+/** Names what a replace restore put back, so the result card says the counts plainly. */
+function restoredBackupLine(
+  kind: string,
+  fileName: string,
+  inspection: PreRestoreArchiveInspection
+): string {
+  const animalCount = inspection.animalCount ?? 0;
+  const activeCount = inspection.activeAnimalCount ?? 0;
+  const archivedCount = inspection.archivedAnimalCount ?? 0;
+  const photoCount = inspection.photoCount ?? 0;
+  const animals = `${animalCount.toLocaleString()} animal${animalCount === 1 ? '' : 's'}`;
+  const active = `${activeCount.toLocaleString()} active`;
+  const archived = `${archivedCount.toLocaleString()} archived`;
+  const photos = `${photoCount.toLocaleString()} photo${photoCount === 1 ? '' : 's'}`;
+  return `Restored ${kind} "${fileName}" — ${animals} (${active}, ${archived}) and ${photos}.`;
+}
+
 function skippedPhotoNote(count: number | undefined): string {
   const skipped = count ?? 0;
   if (skipped <= 0) return '';
@@ -238,7 +261,7 @@ export function useHubBackupActions({
           await downloadTextFile(filename, outputJson, 'application/json');
           void recordBackupExport('json', filename);
           setBackupFeedback(
-            `Saved encrypted ${filename} to your browser's Downloads folder (${exportSnapshot.animals.length} animals, ${(exportSnapshot.animalPhotos ?? []).length} embedded photos${unreadableColdStoreNote(unreadableColdCount)}).`
+            `Saved encrypted ${filename} to your browser's Downloads folder (${exportSnapshot.animals.length} animals, ${embeddedPhotosNote((exportSnapshot.animalPhotos ?? []).length)}${unreadableColdStoreNote(unreadableColdCount)}).`
           );
         } else {
           await downloadTextChunks(
@@ -248,10 +271,11 @@ export function useHubBackupActions({
           );
           void recordBackupExport('json', baseFilename);
           setBackupFeedback(
-            `Saved ${baseFilename} to your browser's Downloads folder (${exportSnapshot.animals.length} animals, ${(exportSnapshot.animalPhotos ?? []).length} embedded photos${unreadableColdStoreNote(unreadableColdCount)}).`
+            `Saved ${baseFilename} to your browser's Downloads folder (${exportSnapshot.animals.length} animals, ${embeddedPhotosNote((exportSnapshot.animalPhotos ?? []).length)}${unreadableColdStoreNote(unreadableColdCount)}).`
           );
         }
       } catch (err: unknown) {
+        if (isQuotaExceededError(err)) writeStorageFullKnown();
         // Surfaced to user via setBackupError.
         setBackupError('Could not prepare the full JSON backup. Nothing was changed; try again.');
       } finally {
@@ -314,6 +338,7 @@ export function useHubBackupActions({
           );
         }
       } catch (err: unknown) {
+        if (isQuotaExceededError(err)) writeStorageFullKnown();
         // Surfaced to user via setBackupError.
         setBackupError('Could not prepare the records-only JSON backup. Nothing was changed; try again.');
       } finally {
@@ -351,6 +376,7 @@ export function useHubBackupActions({
           return;
         }
         const exportSnapshot = applySampleBackupChoice(coldSnapshot);
+        await (await loadPendingKeeperAction()).b('backup', exportSnapshot);
         const stampSlug = formatTimestampedBackupSlug();
         const baseFilename = `pedigree-archive-${stampSlug}.zip`;
         if (encryptBackupExport) {
@@ -364,7 +390,7 @@ export function useHubBackupActions({
           const finalBytes = wrapEncryptedZipContainer(env, baseFilename);
           const filename = `pedigree-archive-${stampSlug}-encrypted.zip`;
           await downloadBinaryFile(filename, finalBytes, 'application/zip');
-          void recordBackupExport('zip', filename);
+          await recordBackupExport('zip', filename);
           setBackupFeedback(
             buildCompleteArchiveSavedLine({
               filename,
@@ -386,7 +412,7 @@ export function useHubBackupActions({
             { includeBinders }
           );
           await downloadTempOpfsExport(baseFilename, archive, 'application/zip');
-          void recordBackupExport('zip', baseFilename);
+          await recordBackupExport('zip', baseFilename);
           setBackupFeedback(
             buildCompleteArchiveSavedLine({
               filename: baseFilename,
@@ -402,6 +428,7 @@ export function useHubBackupActions({
           );
         }
       } catch (err: unknown) {
+        if (isQuotaExceededError(err)) writeStorageFullKnown();
         // Surfaced to user via setBackupError.
         setBackupError(
           heavyZipGate.requiresConfirmation
@@ -409,6 +436,7 @@ export function useHubBackupActions({
             : 'Could not build the complete archive (.ZIP), so use Timestamped Full Backup (.JSON) instead.'
         );
       } finally {
+        await (await loadPendingKeeperAction()).c();
         setZipExportBusy(null);
       }
     });
@@ -463,6 +491,7 @@ export function useHubBackupActions({
           );
         }
       } catch (err: unknown) {
+        if (isQuotaExceededError(err)) writeStorageFullKnown();
         // Surfaced to user via setBackupError.
         setBackupError(
           heavyZipGate.requiresConfirmation
@@ -490,6 +519,7 @@ export function useHubBackupActions({
         void recordBackupExport('sqlite', filename);
         setBackupFeedback(`Saved raw SQLite database to your browser's Downloads folder (${filename}).`);
       } catch (err: unknown) {
+        if (isQuotaExceededError(err)) writeStorageFullKnown();
         // Surfaced to user via setBackupError.
         setBackupError('Could not export the database file. Try again, or use Timestamped Backup (.JSON).');
       }
@@ -601,6 +631,7 @@ export function useHubBackupActions({
         });
       }
     } catch (err) {
+      if (isQuotaExceededError(err)) writeStorageFullKnown();
       // Surfaced to user via setImportError. The sentence is ours, so no parser text reaches a keeper,
       // and the merge input says the same words as the restore input. The error is passed only so a
       // whole file refused for its schema is not called half a backup.
@@ -685,13 +716,17 @@ export function useHubBackupActions({
       try {
         if (pending.sqliteBytes) {
           await onImportSqliteBytes(pending.sqliteBytes);
-          publishRestoreSummary([`Restored SQLite database "${pending.inspection.fileName}".`]);
+          publishRestoreSummary([restoredBackupLine('SQLite database', pending.inspection.fileName, pending.inspection)]);
         } else if (pending.jsonText !== undefined) {
           const summaryLines = await onImportJson(pending.jsonText, pending.mode);
           publishRestoreSummary(
             summaryLines && summaryLines.length > 0
               ? summaryLines
-              : [`${pending.mode === 'replace' ? 'Restored' : 'Merged'} JSON backup "${pending.inspection.fileName}".`]
+              : [
+                  pending.mode === 'replace'
+                    ? restoredBackupLine('JSON backup', pending.inspection.fileName, pending.inspection)
+                    : `Merged JSON backup "${pending.inspection.fileName}".`,
+                ]
           );
         } else if (pending.archiveBytes) {
           const summaryLines = await onImportBackupArchive(
@@ -702,11 +737,16 @@ export function useHubBackupActions({
           publishRestoreSummary(
             summaryLines && summaryLines.length > 0
               ? summaryLines
-              : [`${pending.mode === 'replace' ? 'Restored' : 'Merged'} archive "${pending.inspection.fileName}".`]
+              : [
+                  pending.mode === 'replace'
+                    ? restoredBackupLine('archive', pending.inspection.fileName, pending.inspection)
+                    : `Merged archive "${pending.inspection.fileName}".`,
+                ]
           );
         }
         setPendingRestoreInspection(null);
       } catch (err) {
+        if (isQuotaExceededError(err)) writeStorageFullKnown();
         // Surfaced to user via setImportError. The sentence is ours, so no parser text reaches a keeper.
         setImportError(describeFailedRestore(pending.inspection.fileName, err));
       }
@@ -763,6 +803,7 @@ export function useHubBackupActions({
         await onImportSqliteBytes(sqliteBytes);
       }
     } catch (err) {
+      if (isQuotaExceededError(err)) writeStorageFullKnown();
       // Surfaced to user via setImportError. The sentence is ours, so no parser text reaches a keeper.
       setImportError(describeUnreadableBackup(file.name, null, err));
     } finally {
@@ -802,6 +843,7 @@ export function useHubBackupActions({
         `Saved ${filename} to your browser's Downloads folder — ${exportSnapshot.animals.length} animal row(s) as a spreadsheet. A CSV opens in any spreadsheet app but cannot restore the workspace; keep a .JSON or .ZIP backup for that.${unreadableColdStoreNote(unreadableColdCount)}`
       );
     } catch (err: unknown) {
+      if (isQuotaExceededError(err)) writeStorageFullKnown();
       // Surfaced to user via setBackupError.
       setBackupError(`${err instanceof Error ? err.message : 'Could not prepare records CSV.'} Try again.`);
     } finally {

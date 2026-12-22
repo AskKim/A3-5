@@ -145,6 +145,7 @@ describe('qrCode — ISO/IEC 18004 pure TS QR encoder, SVG renderer & deep links
       taskId: '',
       emergencyReset: false,
       hasDeepLink: true,
+      isHandoff: true,
     });
 
     const cageLink = buildCageBoardDeepLink(

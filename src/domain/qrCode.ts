@@ -47,6 +47,7 @@ export interface AppDeepLinkTarget {
   route: string;
   emergencyReset: boolean;
   hasDeepLink: boolean;
+  isHandoff: boolean;
 }
 
 /**
@@ -101,5 +102,6 @@ export function parseAppDeepLinkParams(search: string | undefined | null): AppDe
     route,
     emergencyReset,
     hasDeepLink: Boolean(taskId || animalId || cageId || species || route),
+    isHandoff: Boolean(animalId && route === 'herd'),
   };
 }

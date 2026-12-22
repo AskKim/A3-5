@@ -21,6 +21,7 @@
  * and the rows keep the report module's order.
  */
 
+import { useSandboxModuleOverrides } from './ModuleBadgeInspector';
 import {
   describeEngineExtraction,
   EXTRACTION_PROOF_GATES,
@@ -66,8 +67,9 @@ function SurfaceRow({ surface }: { surface: ExtractionSurface }) {
 }
 
 export function EngineExtractionSection() {
-  const summary = summarizeEngineExtraction();
-  const sentences = describeEngineExtraction();
+  const sandboxOverrides = useSandboxModuleOverrides();
+  const summary = summarizeEngineExtraction(sandboxOverrides);
+  const sentences = describeEngineExtraction(sandboxOverrides);
 
   return (
     <div className="space-y-4">

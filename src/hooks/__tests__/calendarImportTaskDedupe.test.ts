@@ -18,7 +18,7 @@ import type { BreedingDeps } from '../workspaceStore/useBreeding';
 import { logBreedingAction } from '../workspaceStore/useBreeding';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
-vi.mock('../../utils/webFileActions', () => ({
+vi.mock('@utils/webFileActions', () => ({
   downloadTextFile: vi.fn(async () => undefined),
 }));
 

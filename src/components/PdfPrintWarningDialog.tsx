@@ -20,7 +20,7 @@ import {
   describePdfPrintLoss,
   type PdfPrintIssue,
 } from '../domain/pdfPrintability';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import {
   getPendingPdfPrintWarning,

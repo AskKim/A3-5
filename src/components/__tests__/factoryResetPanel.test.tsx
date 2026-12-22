@@ -31,7 +31,7 @@ vi.mock('../../app/ports/factoryWipe', () => ({
   reloadToFirstRun: mocks.reload,
 }));
 
-vi.mock('../../utils/webFileActions', () => ({
+vi.mock('@utils/webFileActions', () => ({
   downloadTextFile: mocks.download,
 }));
 
@@ -136,6 +136,26 @@ describe('the factory reset panel', () => {
     expect(screen.getByRole('alert').textContent).not.toContain('pedigree_local_db');
     expect(screen.queryByText(/The app is reset\./)).toBeNull();
     expect(mocks.reload).not.toHaveBeenCalled();
+  });
+});
+
+describe('factory reset confirm keyboard', () => {
+  it('focuses Cancel on the confirm step, closes on Escape, and returns focus to the Erase button', async () => {
+    renderPanel();
+    const trigger = screen.getByRole('button', { name: /Erase everything in this browser/ });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const dialog = screen.getByRole('alertdialog');
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    expect(document.activeElement).toBe(cancel);
+
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', { name: /Erase everything in this browser/ })
+      )
+    );
   });
 });
 

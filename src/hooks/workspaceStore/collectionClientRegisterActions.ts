@@ -37,6 +37,7 @@ import {
 import {
   getAdjustedNowIsoUtc,
 } from '../../storage/storageProtection';
+import { localSaveNotice } from '../../app/localSaveNotice';
 
 import {
   deleteEntityRecord,
@@ -322,7 +323,7 @@ export function useCollectionClientRegisterActions(deps: CollectionActionsDeps) 
             }),
           ]);
           await reloadFromAdapter();
-          notify('Reservation deleted.');
+          notify(localSaveNotice('Reservation deleted.'));
         } catch (err) {
           reportPersistenceFailure('delete reservation', err);
         }

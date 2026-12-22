@@ -722,21 +722,18 @@
             "Pushback Is Expected (Required)",
             "Refraining from pushback",
             "Releases and tags are the owner's own procedures",
-            "may commit, push and merge to `main`",
+            "land through the Merge Train: push a `queue-*` branch and run `npm run land`; no one pushes to `main`",
             "never by force-push",
             "An open plan this chat still holds is the next request.",
             "each half names the half it did not run",
             "NOW: <YYYY-MM-DD HH:MM CST|CDT>",
-            "The opener is an ordered block",
-            "Freebuff-Specific Rules",
-            "FREEBUFF.md"
+            "The opener is an ordered block"
           ]
         },
         {
           "filePath": "FREEBUFF.md",
           "requiredSubstrings": [
-            "Verified: PASS",
-            "prompts/master_system_prompt.md",
+            "this file adds only the Freebuff delta",
             "background process type is unavailable",
             "never by a name pattern",
             "Cloud browser panel is the only browser",
@@ -1338,7 +1335,7 @@
       "why": "Backfilled from a decision Kim made well before this log existed, on her instruction of 2026-12-13, kept here even though a new decision will supersede it soon. The tiers were built for devices, not browsers. Kim let photos in early as a compromise, to show Herd Boss to a friend who had paid for it. The estimate that an eight-generation pedigree with 25 percent images fits a low tier was never properly tested, and every photo-era trouble traces back to photos. The date above is the day this was written down, not the day it was decided.",
       "level": "rule",
       "status": "active",
-      "where": "src/engine/primitives/deviceCapabilityTiers.ts"
+      "where": "packages/engine/src/engine/primitives/deviceCapabilityTiers.ts"
     },
     {
       "id": "2026-12-13-dev-preview-two-build-split",
@@ -1689,19 +1686,19 @@
       "why": "Defining and testing all host/engine contracts inside one repo before the V4 split prevents cross-repo version-bump churn and ships @engine v0.1.0 with a stable public API.",
       "level": "gated",
       "status": "active",
-      "where": "src/engine/index.ts",
+      "where": "packages/engine/src/engine/index.ts",
       "gate": "verify:engine",
       "invariants": [
         {
-          "filePath": "src/engine/primitives/index.ts",
+          "filePath": "packages/engine/src/engine/primitives/index.ts",
           "requiredSubstrings": ["diagnosticSink", "engineEventBus", "appConfig"]
         },
         {
-          "filePath": "src/engine/storage/index.ts",
+          "filePath": "packages/engine/src/engine/storage/index.ts",
           "requiredSubstrings": ["schemaMigrator.interface"]
         },
         {
-          "filePath": "src/engine/codecs/index.ts",
+          "filePath": "packages/engine/src/engine/codecs/index.ts",
           "requiredSubstrings": ["contentCodec.interface"]
         }
       ]
@@ -1741,6 +1738,60 @@
       "level": "soft",
       "status": "active",
       "where": "desktop-wrapper/src-tauri/windows/hooks.nsh"
+    },
+    {
+      "id": "2026-12-21-growth-chart-decision",
+      "decidedOn": "2026-12-21",
+      "decision": "The weight trend chart on an animal record belongs to the growth module (`GROWTH-CHART-DECISION`). While `growth` is hidden, the animal record draws no weight trend chart; the weight and care entries stay readable in the journal and `Log weight or care` stays for every keeper.",
+      "why": "Kim gave the call to Bea and Bea ruled: the weight trend chart belongs to the growth module. The 2026-12-15 HIDE-GROWTH-1 removal of the Growth Chart button still holds, the weight log is not a growth feature, and no stored weights, growth curves or litter milestones move.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/state/GROWTH-CHART-DECISION-2026-12-21.md"
+    },
+    {
+      "id": "2026-12-21-csv-dot-date-reading",
+      "decidedOn": "2026-12-21",
+      "decision": "A dot date with both parts 12 or under is left blank and counted as a date the file does not settle, never guessed; one part over 12 makes the other the day; slashed dates keep the US reading; every other unreadable date keeps `Unrecognized birth date format`.",
+      "why": "A wrong date looks right forever and a blank one the keeper can fix, and the importer and the engine read the same file two ways.",
+      "level": "rule",
+      "status": "active",
+      "where": "packages/engine/src/engine/codecs/archiveAndCsvUtils.ts"
+    },
+    {
+      "id": "2026-12-21-messy-import-weight-name-reader",
+      "decidedOn": "2026-12-21",
+      "decision": "The CSV, own CSV, JSON and HerdBoss import doors use one shared weight and name reader. A weight that is not a plain number is set to 0 and counted with `N weight value(s) were not numbers and were set to 0.`; a row with no name keeps the ear tag as its name and is counted with `The file had no name for N animal(s), so the ear tag was used.`",
+      "why": "The same date-as-weight, text-as-weight and silent ear-tag-as-name defects appeared on all four doors. One shared reader gives every door the same clean result and the same plain warning, while keeping the ear tag so the animal stays findable.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/domain/importers/sharedImportReaders.ts"
+    },
+    {
+      "id": "2026-12-22-messy-import-duplicate-ear-tag-warning",
+      "decidedOn": "2026-12-22",
+      "decision": "A dropped duplicate row warning on the CSV, own CSV, JSON and HerdBoss doors names the ear tag: `1 duplicate row was dropped for ear tag BR-1.` The duplicate rule stays as landed; the CSV and own CSV counts stay rowCount 9 / animalsRead 8 for the external fixture and 8 / 7 for own CSV.",
+      "why": "Row M2 asks the warning to say a duplicate row was dropped and which ear tag it was. The landed warning named no ear tag, so a keeper could not tell which tag had the duplicate row.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/domain/importers/sharedImportReaders.ts"
+    },
+    {
+      "id": "2026-12-22-v4-engine-extraction-architecture",
+      "decidedOn": "2026-12-22",
+      "decision": "The content-agnostic framework (`@engine/*`, `@features/*`, and reusable `@utils/*` / `@engine/react/*` hooks) lives in the standalone `AskKim/offline-pwa-engine` repository, consumed by Pedigree as a git submodule at `packages/engine` and by `AskKim/offline-pwa-starter` as a template. Pedigree keeps its three boot-locked entry files untouched via re-export shims (`src/hooks/useKeyboardInset.ts`, `src/utils/useAccessibleDialog.ts`, `src/utils/useAsyncSubmitLock.ts`) and retains app-local utilities (`es2018Shims.ts`, `lazyRoute.tsx`, `webFileActions.ts`, `webPdfActions.ts`).",
+      "why": "One single-package submodule preserves ES2018 compatibility, zero cross-feature imports, and single-maintainer velocity without breaking Pedigree's SHA-256 boot-entry lock or splitting `src/utils/` into a separate published library.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/state/V4-M6-EXTRACTION-CLOSEOUT-2026-12-22.md"
+    },
+    {
+      "id": "2026-12-22-v4-engine-licence-dual-grant",
+      "decidedOn": "2026-12-22",
+      "decision": "The standalone `offline-pwa-engine` and `offline-pwa-starter` repositories mirror Pedigree's licence: `AGPL-3.0-or-later` outbound with contributor-side dual licensing preserving the `Apache-2.0` option (`CONTRIBUTING.md`, `LICENSE-APACHE`, `DCO`, `NOTICE`).",
+      "why": "Confirmed by the owner on 2026-12-07 so public-interest interoperability (such as USDA-style tooling) requires no per-partner agreement while keeping outbound copyleft protection consistent with Pedigree.",
+      "level": "rule",
+      "status": "active",
+      "where": "packages/engine/LICENSE"
     }
   ]
 }

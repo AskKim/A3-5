@@ -34,6 +34,7 @@ import {
   normalizeIgnoredConflicts,
 } from '../../domain/models';
 import { buildDiffEnvelope, diffEntityFieldsToOperations } from '../../domain/syncOutbox';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import {
   deleteEntityRecord,
   saveEntityRecord,
@@ -131,7 +132,9 @@ export async function ignoreAnimalConflictsAction(
       );
       await deps.reloadFromAdapter();
       deps.notify(
-        `Conflict alert ignored for ${target.name}. A soft warning remains visible until the underlying issue is resolved.`
+        localSaveNotice(
+          `Conflict alert ignored for ${target.name}. A soft warning remains visible until the underlying issue is resolved.`
+        )
       );
     } catch (err) {
       deps.reportPersistenceFailure(`ignore conflict for ${target.name}`, err);
@@ -178,7 +181,7 @@ export async function restoreAnimalConflictAlertAction(
         )
       );
       await deps.reloadFromAdapter();
-      deps.notify(`Conflict alert re-enabled for ${target.name}.`);
+      deps.notify(localSaveNotice(`Conflict alert re-enabled for ${target.name}.`));
     } catch (err) {
       deps.reportPersistenceFailure(`restore conflict alert for ${target.name}`, err);
     }
@@ -216,9 +219,11 @@ export async function assignAnimalToCageAction(
       );
       await deps.reloadFromAdapter();
       deps.notify(
-        cleanLabel
-          ? `Assigned ${target.name} to ${cleanLabel}.`
-          : `Removed ${target.name} from cage assignment.`
+        localSaveNotice(
+          cleanLabel
+            ? `Assigned ${target.name} to ${cleanLabel}.`
+            : `Removed ${target.name} from cage assignment.`
+        )
       );
       return true;
     } catch (err) {

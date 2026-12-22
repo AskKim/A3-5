@@ -67,6 +67,8 @@ export interface PreRestoreArchiveInspection {
   healthIssueCount: number;
   /** Dates saved before the animal or parent birth date, named for the keeper; the data stays. */
   preBirthDateWarnings: string[];
+  /** 'single-animal' when the file marks itself as an Animal Transfer File, else null. */
+  transferShape?: 'single-animal' | null;
   replaceImpact: {
     currentAnimalCount: number;
     currentActiveAnimalCount: number;
@@ -111,6 +113,7 @@ export function inspectSnapshotBeforeRestorePure(
     schemaVersion?: number;
     encrypted?: boolean;
     defaultWorkspaceName?: string;
+    transferShape?: 'single-animal' | null;
   }
 ): PreRestoreArchiveInspection {
   const photos = incoming.animalPhotos ?? [];
@@ -261,6 +264,7 @@ export function inspectSnapshotBeforeRestorePure(
     parentSexMismatchCount,
     healthIssueCount: healthReport.totalIssueCount,
     preBirthDateWarnings,
+    transferShape: options?.transferShape ?? null,
     replaceImpact,
     mergeImpact,
   };
@@ -285,6 +289,7 @@ export function inspectParsedArchiveBeforeRestorePure(
       encrypted: options?.encrypted,
       defaultWorkspaceName: options?.defaultWorkspaceName,
       schemaVersion: options?.schemaVersion ?? parsed.declaredSchemaVersion ?? undefined,
+      transferShape: parsed.transferShape ?? null,
     });
   }
 

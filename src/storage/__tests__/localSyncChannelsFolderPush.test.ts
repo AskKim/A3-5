@@ -14,7 +14,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MAX_DELTA_OPERATIONS } from '../../engine/primitives/sanitization';
+import { MAX_DELTA_OPERATIONS } from '@engine/primitives/sanitization';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import {
   getPersistedBackupSyncStatus,

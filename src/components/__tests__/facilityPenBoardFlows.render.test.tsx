@@ -12,6 +12,7 @@
  */
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useMemo, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildFacilityBoardModel } from '../../domain/facilityBoard';
 import type { Animal, CageLocation, WorkspaceTask } from '../../domain/models';
@@ -198,14 +199,14 @@ describe('FacilityPenBoard — filters and grouping', () => {
         expect.objectContaining({ name: 'Juniper' }),
         expect.objectContaining({ name: 'Maple' }),
       ]),
-      'Rabbit Facility (3)'
+      'Rabbit Facility'
     );
 
     const rowA = screen.getByRole('region', { name: 'Facility section Row A' });
     fireEvent.click(within(rowA).getByRole('button', { name: /Print Row QR Cards \(3\)/ }));
     expect(props.onPrintCageCardsForAnimals).toHaveBeenLastCalledWith(
       expect.arrayContaining([expect.objectContaining({ name: 'Maple' })]),
-      'Row A (3)'
+      'Row A'
     );
   });
 
@@ -217,7 +218,7 @@ describe('FacilityPenBoard — filters and grouping', () => {
     fireEvent.click(screen.getByRole('button', { name: /Print All Cage Cards/ }));
     expect(props.onPrintCageCardsForAnimals).toHaveBeenCalledWith(
       expect.arrayContaining([expect.objectContaining({ name: 'Willow' })]),
-      'Rabbit Facility (3)',
+      'Rabbit Facility',
       { qr: false }
     );
 
@@ -225,14 +226,14 @@ describe('FacilityPenBoard — filters and grouping', () => {
     fireEvent.click(within(rowA).getByRole('button', { name: /Print Row Cards \(3\)/ }));
     expect(props.onPrintCageCardsForAnimals).toHaveBeenLastCalledWith(
       expect.arrayContaining([expect.objectContaining({ name: 'Maple' })]),
-      'Row A (3)',
+      'Row A',
       { qr: false }
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Print cage cards for R-1' }));
     expect(props.onPrintCageCardsForAnimals).toHaveBeenLastCalledWith(
       expect.arrayContaining([expect.objectContaining({ name: 'Willow' })]),
-      'R-1 (2)',
+      'R-1',
       { qr: false }
     );
 
@@ -316,6 +317,75 @@ describe('FacilityPenBoard — maintenance scheduling', () => {
     expect(props.onSaveTask).toHaveBeenCalledWith(
       expect.objectContaining({ title: '[R-1] Sanitize tray & waterer', category: 'Care' })
     );
+  });
+
+  it('adds no second maintenance task when Log Done is pressed again on the same pen', async () => {
+    const onSaveCageSpy = vi.fn(async () => true);
+    const onSaveTaskSpy = vi.fn(
+      async (_draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'>) => true
+    );
+    function Harness() {
+      const [tasks, setTasks] = useState<WorkspaceTask[]>([]);
+      const [expanded, setExpanded] = useState(false);
+      const model = useMemo(
+        () =>
+          buildFacilityBoardModel({
+            cages,
+            animals,
+            tasks,
+            speciesName: 'Rabbit',
+            todayIso: todayDateIso(),
+          }),
+        [tasks]
+      );
+      const saveTask = vi.fn(
+        async (draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'>) => {
+          onSaveTaskSpy(draft);
+          setTasks((prev) => [
+            ...prev,
+            {
+              ...draft,
+              id: `task-${prev.length + 1}`,
+              _rev: 1,
+              createdAt: TS,
+              updatedAt: TS,
+            },
+          ]);
+          return true;
+        }
+      );
+      const props = boardProps({
+        boardModel: model,
+        onSaveCage: onSaveCageSpy,
+        onSaveTask: saveTask,
+        fullScreen: expanded,
+        onCloseFullScreen: () => setExpanded(false),
+      });
+      return (
+        <div>
+          <button type="button" onClick={() => setExpanded(true)}>
+            Open expanded test board
+          </button>
+          <FacilityPenBoard {...props} />
+        </div>
+      );
+    }
+
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: /Log Done/ }));
+    await waitFor(() => expect(onSaveTaskSpy).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByText(/1 open task:/)).toBeTruthy());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open expanded test board' }));
+    const dialog = screen.getByRole('dialog', {
+      name: 'Rabbit Facility Pen & Hutch-Row Board',
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: /Log Done/ }));
+    await waitFor(() => expect(onSaveCageSpy).toHaveBeenCalledTimes(2));
+    await new Promise((resolve) => setTimeout(resolve, 25));
+
+    expect(onSaveTaskSpy).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/2 open tasks:/)).toBeNull();
   });
 
   it('logs maintenance without scheduling when the toggle is switched off', async () => {

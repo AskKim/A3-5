@@ -16,7 +16,7 @@
 import 'fake-indexeddb/auto';
 import { Suspense } from 'react';
 import { cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
 import { ROUTES, ROUTE_LABELS, ROUTE_VIEWS } from '../routes';
 import type { RouteRenderContext } from '../routes/types';
 import { RouteHeading } from '../RouteHeading';
@@ -166,8 +166,17 @@ describe('the route renders', () => {
   // take longer than the default one-second wait, so every lazy mount gets the same wide budget.
   const lazyRouteWait = { timeout: 10_000 };
 
+  // The real workspace is mounted once for all six mount tests; each test unmounts only its screen
+  // (afterEach cleanup) and the store stays alive across them.
+  let workspace!: MountedWorkspace;
+  beforeAll(async () => {
+    workspace = await mountWorkspace();
+  });
+  afterAll(() => {
+    workspace?.unmount();
+  });
+
   it('mounts the module-switched helper page with its owner and its way back', async () => {
-    const workspace = await mountWorkspace();
     const { container } = renderRoute('hider-helper', workspace.context);
 
     expect(
@@ -178,11 +187,9 @@ describe('the route renders', () => {
 
     fireEvent.click(screen.getByRole('link', { name: /admin/i }));
     expect(workspace.context.navigate).toHaveBeenCalledWith('admin');
-    workspace.unmount();
   });
 
   it('mounts the suggestions backlog with the real session and returns to Admin', async () => {
-    const workspace = await mountWorkspace();
     const { container } = renderRoute('suggestions', workspace.context);
 
     expect(
@@ -193,11 +200,9 @@ describe('the route renders', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Back to Admin/ }));
     expect(workspace.context.navigate).toHaveBeenCalledWith('admin');
-    workspace.unmount();
   });
 
   it('mounts the prompts directory and returns to Admin', async () => {
-    const workspace = await mountWorkspace();
     renderRoute('prompts', workspace.context);
 
     expect(
@@ -206,11 +211,9 @@ describe('the route renders', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Back to Admin/ }));
     expect(workspace.context.navigate).toHaveBeenCalledWith('admin');
-    workspace.unmount();
   });
 
   it('mounts the Calendar screen with the active species and its module owner', async () => {
-    const workspace = await mountWorkspace();
     const { container } = renderRoute('calendar', workspace.context);
 
     expect(
@@ -220,11 +223,9 @@ describe('the route renders', () => {
     ).toBeTruthy();
     const owner = container.querySelector('[data-module-owner]');
     expect(owner?.getAttribute('data-module-owner')).toBe('calendar');
-    workspace.unmount();
   });
 
   it('mounts the E-Legs screen with the active species and its module owner', async () => {
-    const workspace = await mountWorkspace();
     const { container } = renderRoute('e-legs', workspace.context);
 
     expect(
@@ -234,11 +235,9 @@ describe('the route renders', () => {
     ).toBeTruthy();
     const owner = container.querySelector('[data-module-owner]');
     expect(owner?.getAttribute('data-module-owner')).toBe('e-legs');
-    workspace.unmount();
   });
 
   it('mounts the tasks screen with the active species and its module owner', async () => {
-    const workspace = await mountWorkspace();
     const { container } = renderRoute('tasks', workspace.context);
 
     expect(
@@ -248,6 +247,5 @@ describe('the route renders', () => {
     ).toBeTruthy();
     const owner = container.querySelector('[data-module-owner]');
     expect(owner?.getAttribute('data-module-owner')).toBe('tasks');
-    workspace.unmount();
   });
 });

@@ -59,6 +59,7 @@ import type { StorageAdapter } from '../../storage/storageAdapter';
 import { firstRunLandingRoute, type WorkspaceRoute } from './workspaceRoutes';
 import { promoteAgedKits } from '../../domain/models/helpers';
 import { loadDataHealthCheck, runMutation } from './slicePorts';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 /**
  * When a boot is worth one plain sentence on screen. A small workspace opens in well under a second;
@@ -116,6 +117,13 @@ type StartupLoadResult =
       recoverySource: string;
       error: unknown;
     };
+
+const SCANNED_ANIMAL_NOT_FOUND =
+  'Scanned animal profile was not found on this device. Open the Herd tab to pick an animal.';
+const LINKED_CAGE_NOT_FOUND =
+  'Linked cage or pen was not found on this device. Open the Home screen to find it.';
+const LINKED_TASK_NOT_FOUND =
+  'Linked calendar task was not found on this device. Open Tasks to find it.';
 
 /**
  * The first screen. While first run is unfinished, every launch lands on Home so the shell's
@@ -191,23 +199,20 @@ function resolveRequestedLanding(
       landing.route = deepTarget.route === 'herd' ? 'herd' : 'dashboard';
     }
     if (deepTarget.animalId) {
-      landing.statusMessage =
-        'Scanned animal profile was not found in local records on this device (it may have been deleted or live on another device).';
+      landing.statusMessage = SCANNED_ANIMAL_NOT_FOUND;
     } else if (deepTarget.cageId) {
-      landing.statusMessage =
-        'Linked cage or pen was not found in local records (it may have been deleted).';
+      landing.statusMessage = LINKED_CAGE_NOT_FOUND;
     } else if (deepTarget.taskId) {
-      landing.statusMessage =
-        'Linked calendar task was not found in local records (it may have been deleted).';
+      landing.statusMessage = LINKED_TASK_NOT_FOUND;
     }
     return landing;
   }
   if (deepTarget.animalId || deepTarget.cageId || deepTarget.taskId) {
     landing.statusMessage = deepTarget.animalId
-      ? 'Scanned animal profile was not found in local records on this device.'
+      ? SCANNED_ANIMAL_NOT_FOUND
       : deepTarget.cageId
-        ? 'Linked cage or pen was not found in local records on this device.'
-        : 'Linked calendar task was not found in local records on this device.';
+        ? LINKED_CAGE_NOT_FOUND
+        : LINKED_TASK_NOT_FOUND;
     return landing;
   }
   if (requestedRoute) {
@@ -267,7 +272,7 @@ export async function loadStartupWorkspace(
     logDiagnosticEvent({
       level: 'fatal',
       category: isMemoryLikeError(err) ? 'memory' : 'storage',
-      message: 'Database initialization failed during app startup — attempting emergency recovery',
+      message: 'Database initialization failed — trying recovery',
       error: err,
     });
 
@@ -347,7 +352,7 @@ async function runDeferredStartupProbes(
         level: 'warn',
         category: 'storage',
         message:
-          'Corrective action: Persistent storage status check failed on startup — continuing with standard storage probe',
+          'Persistent storage status check failed',
         error: err,
       });
     });
@@ -373,7 +378,7 @@ async function runDeferredStartupProbes(
         level: 'warn',
         category: 'storage',
         message:
-          'Corrective action: Failed loading sync conflicts on startup — initialized empty conflict list',
+          'Failed loading sync conflicts on startup',
         error: err,
       });
     });
@@ -401,7 +406,7 @@ async function runDeferredStartupProbes(
         logDiagnosticEvent({
           level: 'warn',
           category: 'storage',
-          message: 'Corrective action: Startup auto-repair applied in memory (disk re-save deferred)',
+          message: 'Startup auto-repair applied in memory',
           error: persistRepairErr,
           details: repaired.repairsApplied,
         });
@@ -422,7 +427,7 @@ async function runDeferredStartupProbes(
         level: 'warn',
         category: 'storage',
         message:
-          'Corrective action: Startup health scan skipped due to unexpected error — kept loaded snapshot intact',
+          'Startup health scan skipped',
         error: healthErr,
       });
     }
@@ -477,6 +482,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       const result = await loadStartupWorkspace(adapter, { refreshVaultAndColdStore });
 
       if (result.kind === 'recovered') {
+        await (await loadPendingKeeperAction()).c();
         if (!mounted) return;
         const emergencySnapshot = result.snapshot;
         setSnapshot(emergencySnapshot);
@@ -510,6 +516,14 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
 
       // A Kit past its species' junior age is a Junior now, with the reason on its own record.
       const loaded = result.snapshot;
+      // Consume the cut-off action mark once, against the pre-promotion old state. A wiped-storage
+      // recovery shows no interrupted line and clears the mark instead.
+      let interruptedActionNotice: string | null = null;
+      if (result.wiped) {
+        await (await loadPendingKeeperAction()).c();
+      } else {
+        interruptedActionNotice = (await loadPendingKeeperAction()).r(loaded);
+      }
       const promotion = promoteAgedKits(loaded.animals, loaded.speciesProfiles || []);
       const initial = promotion.promoted.length
         ? { ...loaded, animals: promotion.animals }
@@ -593,7 +607,9 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       setHighlightedCageId(landing.highlightedCageId);
       setHighlightedTaskId(landing.highlightedTaskId);
       setRoute(landing.route);
-      if (landing.statusMessage) {
+      if (interruptedActionNotice) {
+        setStatusMessage(interruptedActionNotice);
+      } else if (landing.statusMessage) {
         setStatusMessage(landing.statusMessage);
       } else if (unavailableRouteNotice && landing.route !== refusedRouteName) {
         // Never contradict the screen on display: `?route=home` and `/home/` both name the landing
@@ -622,7 +638,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
             level: 'warn',
             category: 'runtime',
             message:
-              'Corrective action: Could not clean deep-link URL query parameters via history.replaceState — continuing normally',
+              'Could not clean deep-link URL query parameters',
             error: historyErr,
           });
         }

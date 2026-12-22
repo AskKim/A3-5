@@ -269,8 +269,8 @@ vi.mock('../../app/ports/vetDocsFolder', async (importOriginal) => {
   };
 });
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadBlobDirect: (name: string, blob: Blob) => mocks.downloadBlobDirect(name, blob),
@@ -524,7 +524,7 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     mocks.state.supported = false;
     renderPanel();
     expect(
-      await screen.findByText(/Disabled: Persistent folder pointers \(showDirectoryPicker\)/)
+      await screen.findByText(/This browser cannot keep a folder link for vet PDFs/)
     ).toBeTruthy();
     const connect = screen.getByRole('button', {
       name: 'Connect Vet PDF Folder',

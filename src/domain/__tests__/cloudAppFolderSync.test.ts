@@ -138,6 +138,9 @@ describe('cloudAppFolderSync — pure incremental chunking & 403/507 circuit bre
     expect(res403Quota.kind).toBe('quota_exceeded_403');
     expect(res403Quota.isQuotaBreakerTrigger).toBe(true);
     expect(res403Quota.breakerStatusCode).toBe(403);
+    expect(res403Quota.reason).toBe(
+      'Cloud storage is full, so automatic sync is paused. Free up space, then sync again.'
+    );
 
     const res403WriteFallback = classifyCloudHttpResponse({
       status: 403,
@@ -187,6 +190,9 @@ describe('cloudAppFolderSync — pure incremental chunking & 403/507 circuit bre
     expect(tripped.pausedAutomatedSync).toBe(true);
     expect(tripped.statusCode).toBe(507);
     expect(tripped.lastPrunedCount).toBe(2);
+    expect(tripped.reason).toBe(
+      'Cloud storage is full, so automatic sync is paused. Free up space, then try again.'
+    );
 
     const gated = shouldRunAutomatedCloudSync({
       settings,

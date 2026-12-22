@@ -28,11 +28,17 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | `pedigreeOcrParser.ts` | Turns the text read from a paper pedigree into records, and places them in a queue for you to check. |
 | `pedigreeOcrLayoutAndPreview.ts` | Where each name sits on the scan: the 2D word-box columns, the line heuristics, and the review-queue preview built from the edited slots. |
 | `registry.ts` | The list of import formats, so a new source can be added without touching the screens. |
+| `sharedImportReaders.ts` | The shared weight, name and birth-date reader for the CSV, own CSV, JSON and HerdBoss doors: a non-number weight becomes 0 and is counted, a missing name uses the ear tag and is counted, blank and month-first dates are counted, and a dropped duplicate row gets one plain sentence. |
 | `universalPedigreeImporter.ts` | The old front door for the spreadsheet/JSON importer; re-exports it for existing imports, so nothing in the app graph reaches the reader through it. |
 
-There is no Evans `.HTM` reader. The hidden chart reader was removed on 2026-12-15 (Bea's ruling: it had
-only ever run on an invented sample and no real Evans `.HTM` file exists). Real Evans exports are
-`.XPEDX` flat files; a `.XPEDX` reader and exporter remain post-V3 work.
+The Evans XML export is `evans/evansReader.ts` with its XML tree reader `evans/evansXml.ts`, its
+registered Import/Export entry `evans/evansImporter.ts` and its preview `evans/evansPreview.ts`
+(part 2 of `EVANS-READER-1`). It reads the `ExportedData` XML export only; the `.XPEDX` file is not
+read, and the retired `.HTM` chart reader (removed 2026-12-15 because no real file exists) is not
+back. The whole family sits behind the hidden `evans` module, stubbed out of the keeper build until
+a real Evans XML export proves the import. The parent links to herd ids are set in the preview and
+saved through the shared keeper confirm; `evans/evansWriter.ts` writes the same `ExportedData` XML
+shape for one species through the Exporters card (also behind the hidden `evans` module).
 
 ## Rules
 

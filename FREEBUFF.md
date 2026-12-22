@@ -2,11 +2,9 @@
 
 # Freebuff runner rules
 
-Before reading code, answering questions, or proposing edits, run `npm run rules:load` and follow all binding rules in `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`. **Canonical source:** `AGENTS.md`, which this platform loads on its own; this file adds only the Freebuff delta, and when it and `AGENTS.md` disagree, `AGENTS.md` wins and this file is wrong.
+**Canonical source:** `AGENTS.md`, which this platform loads on its own; this file adds only the Freebuff delta, and when it and `AGENTS.md` disagree, `AGENTS.md` wins and this file is wrong.
 
-## 1. Verification is one verdict line, never a gate list
-
-The report is `Verified: PASS` or `Verified: FAIL — <the one check that failed>`, never a gate list. `npm run verify` is two commands here, so each half names the half it did not run, and a green `verify:gates` is reported as exactly that half. The full rule is `prompts/master_system_prompt.md` §1 and [`AGENTS.md` §5.3](AGENTS.md#53-strict-typescript-verification-and-drift-invariants).
+**Read check:** if you are a Freebuff chat and you read this line, put `FREEBUFF-READ-OK` on its own line at the very top of your reply, above `Order:` and `ALIGNED`. If you did not read this file, do nothing.
 
 ## 2. The shell is one five-minute command, with no background mode
 
@@ -63,6 +61,7 @@ info; 3004 on 2026-12-12, 3002 on older chats). It cannot open the built-preview
 
 ## 5. Hosting, credentials and git
 
+- **One repo to push, public repos to read.** A work chat is connected to one repository, `AskKim/A3-5`, and `cloud_git` fetches and pushes that repository only. `AskKim/staging` and `AskKim/buffy` are public, so you read them with a plain https fetch and no token: `GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/AskKim/staging` returns the head with no credentials, and `https://raw.githubusercontent.com/AskKim/staging/main/<path>` answers 200. You cannot push to either repo: there is no token in the environment and no project secret that opens them, so do not hunt for one. A claim file or a plan edit goes on the wire, and an assistant writes it; your brief quotes the row you need, so you never have to guess one.
 - `npm run sites:stage` only stages the built `dist/` for a Freebuff Sites upload: one optional publish path, never the shipping route, and a deploy happens only when the current request asks for one ([live hosting](AGENTS.md#8-turn-end-handoff-line-required)).
 - Secrets arrive from Settings → Project settings → Secrets and are read from the environment. Never write a key, token or password into a file, a command or a reply, and never echo one back.
 - Git runs through `cloud_git` for fetch, pull and push; a bare `git push` from the shell has no credentials. Landing is `npm run land`, which enqueues `queue-<ts>-<sha>` for the Merge Train and reports where it landed — a direct push to `main` is refused, so `cloud_git` carries the fetch/pull/push in a sandbox without shell git credentials and nothing is ever forced. A rejection means another chat landed first: merge `origin/main` in, re-run the gates and land again.

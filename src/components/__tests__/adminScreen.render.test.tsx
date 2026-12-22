@@ -37,6 +37,7 @@ describe('AdminScreen', () => {
     expect(screen.getByRole('button', { name: /Human attention/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Installer builds/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Run page/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Teamwork viewer/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Hide Module Helper/i })).toBeTruthy();
   });
 
@@ -91,6 +92,32 @@ describe('AdminScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Back to Admin/i }));
     expect(screen.getByRole('heading', { level: 1, name: 'Admin' })).toBeTruthy();
+  });
+
+  it('opens the teamwork viewer in place, lists all five team files and loads the selected copy', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: unknown) => new Response(`# Loaded ${String(input)}`, { status: 200 }))
+    );
+    renderAdmin();
+
+    fireEvent.click(screen.getByRole('button', { name: /Teamwork viewer/i }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Teamwork viewer' })).toBeTruthy();
+    for (const label of [/Team README/i, /State of play/i, /Ownership/i, /Decisions/i, /Landed/i]) {
+      expect(screen.getByRole('button', { name: label })).toBeTruthy();
+    }
+    expect(
+      await screen.findByRole('heading', { name: /Loaded \/assets\/teamwork\/README\.md/ })
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Ownership/i }));
+    expect(
+      await screen.findByRole('heading', { name: /Loaded \/assets\/teamwork\/OWNERSHIP\.md/ })
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Back to Admin/i }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Admin' })).toBeTruthy();
+    vi.unstubAllGlobals();
   });
 
   it('returns to Settings from the back button', () => {

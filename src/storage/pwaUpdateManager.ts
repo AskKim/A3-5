@@ -24,17 +24,21 @@ import {
   UpgradeGateDecision,
   VersionManifest,
 } from '../domain/upgradeGate';
-import { FRESH_PRECACHE_REQUEST, freshReloadNowMs, withFreshReloadMarker } from '../utils/freshShellReload';
+import { FRESH_PRECACHE_REQUEST, freshReloadNowMs, withFreshReloadMarker } from '@utils/freshShellReload';
 import { markCleanSessionExit } from './crashLogger';
 import {
+  getObservedDatabaseSchema,
+  isDatabaseReloadRequired,
   isDatabaseWritePending,
   resetDatabaseWriteStateForTests,
+  subscribeDatabaseReloadRequired,
   subscribeDatabaseWriteState,
 } from './databaseChange';
 import { getSafeLocalStorage } from './storageProbes';
 import {
   getAdjustedNowIsoUtc,
   getEffectiveOnlineStatus,
+  markNetworkUnreachable,
   recordAcceptedResponseDateSkew,
 } from './storageProtection';
 
@@ -54,8 +58,8 @@ export const UPDATE_NOTICE_REARM_MS = 6 * 60 * 60 * 1000;
 
 export const APPLY_UPDATE_TIMEOUT_MS = 10_000;
 export const UPDATE_CHECK_TIMEOUT_MS = 8_000;
-const APPLY_UPDATE_FAILED_MESSAGE = 'Update did not finish. Try again or reload the page.';
-const APPLY_UPDATE_OFFLINE_MESSAGE = 'Connect to the internet, then try again.';
+const APPLY_UPDATE_FAILED_MESSAGE = 'Update did not finish. Try again.';
+const APPLY_UPDATE_OFFLINE_MESSAGE = 'Go online, then try again.';
 
 export interface PwaUpdateState {
   updateAvailable: boolean;
@@ -163,12 +167,25 @@ export function setPwaUpdatePolicy(policy: PwaUpdatePolicy): void {
   }
 }
 
+function observedDatabaseSchemaParams(): {
+  databaseUserVersion?: number;
+  supportedDatabaseSchemaVersion?: number;
+} {
+  const observed = getObservedDatabaseSchema();
+  if (!observed) return {};
+  return {
+    databaseUserVersion: observed.userVersion,
+    supportedDatabaseSchemaVersion: observed.supportedVersion,
+  };
+}
+
 export function markPreUpgradeBackupVerified(verified: boolean): void {
   const nextDecision =
-    currentState.remoteVersion || currentState.remoteStatus
+    currentState.remoteVersion || currentState.remoteStatus || isDatabaseReloadRequired()
       ? evaluateUpgradeGate({
           currentAppVersion: CURRENT_APP_VERSION,
           currentSchemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
+          ...observedDatabaseSchemaParams(),
           remoteVersion: currentState.remoteVersion,
           remoteStatus: currentState.remoteStatus,
           backupVerifiedForTarget: verified,
@@ -460,7 +477,9 @@ async function fetchJsonNoStore(
     recordAcceptedResponseDateSkew(res);
     return json;
   } catch {
-    // Absence is the answer: offline or invalid version.json returns null.
+    // The browser can still say online while every request fails: mark the app unreachable so
+    // saves say the work stays on this device and the offline banner can show.
+    markNetworkUnreachable();
     return null;
   }
 }
@@ -489,6 +508,7 @@ export async function fetchUpgradeGateDecision(options?: {
   const decision = evaluateUpgradeGate({
     currentAppVersion: options?.currentAppVersion ?? CURRENT_APP_VERSION,
     currentSchemaVersion: options?.currentSchemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
+    ...observedDatabaseSchemaParams(),
     remoteVersion,
     remoteStatus,
     backupVerifiedForTarget: currentState.preUpgradeBackupVerified,
@@ -536,7 +556,12 @@ export async function checkForPwaUpdateNow(options?: {
   setState({ checking: true });
   try {
     const decision = await fetchUpgradeGateDecision({ fetchImpl: options?.fetchImpl });
-    if (decision && (decision.status === 'blocked_revoked' || decision.status === 'blocked_paused')) {
+    if (
+      decision &&
+      (decision.status === 'blocked_revoked' ||
+        decision.status === 'blocked_paused' ||
+        decision.status === 'blocked_newer_database')
+    ) {
       return 'blocked';
     }
     if (waitingRegistration && typeof waitingRegistration.update === 'function') {
@@ -629,6 +654,15 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
     deferredRegisterSW = registerSWImpl;
   }
   ensureIdleWatchers();
+  const stopSchemaWatcher = subscribeDatabaseReloadRequired(() => {
+    if (isDatabaseReloadRequired()) markPreUpgradeBackupVerified(currentState.preUpgradeBackupVerified);
+  });
+  const stopLifecycle = teardownLifecycleListeners;
+  teardownLifecycleListeners = () => {
+    stopLifecycle?.();
+    stopSchemaWatcher();
+  };
+  if (isDatabaseReloadRequired()) markPreUpgradeBackupVerified(currentState.preUpgradeBackupVerified);
 }
 
 function startServiceWorker(registerSWImpl: RegisterSwFn): void {
@@ -832,7 +866,7 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
       return reloaded;
     }
 
-    return stop({ applyError: 'No update is ready. Reload the page.' });
+    return stop({ applyError: 'No update is ready. Reload.' });
   } catch {
     // Any apply failure clears busy state and shows the retry/reload fallback.
     return stop({ applyError: APPLY_UPDATE_FAILED_MESSAGE });

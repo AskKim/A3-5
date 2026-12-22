@@ -26,7 +26,10 @@ import {
 } from '../models';
 import { exportWorkspaceBackupJson, parseWorkspaceBackupJson } from '../syncAndExports';
 import type { LastBackupMeta } from '../backupStatus';
-import { makeAnimal } from './testFixtures';
+import { makeAnimal, makeEmptySnapshot } from './testFixtures';
+import { writeFileSync, readFileSync, unlinkSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 const TS = '2026-12-16T12:00:00.000Z';
 
@@ -158,5 +161,26 @@ describe('DD-RESTORE-1 — restore keeps every stored field', () => {
     );
     expect(back?.registrationNumber).toBe('ARBA-7654321');
     expect(back?.grandChampionNumber).toBe('GC-NZR-201');
+  });
+
+  it('D1 round-trips a small test-data set through a temp file', () => {
+    const snapshot = makeEmptySnapshot();
+    snapshot.animals = [makeAnimal('d1-roundtrip', { name: 'D1 Round Trip' })];
+    const filePath = path.join(os.tmpdir(), `d1-roundtrip-${process.pid}.json`);
+    try {
+      const json = exportWorkspaceBackupJson(snapshot);
+      writeFileSync(filePath, json, 'utf8');
+      const readBack = readFileSync(filePath, 'utf8');
+      const restored = parseWorkspaceBackupJson(readBack, buildEmptyShellSnapshot().settings);
+      expect(restored.animals).toHaveLength(1);
+      expect(restored.animals[0]?.id).toBe('d1-roundtrip');
+      expect(restored.animals[0]?.name).toBe('D1 Round Trip');
+    } finally {
+      try {
+        unlinkSync(filePath);
+      } catch {
+        // already gone
+      }
+    }
   });
 });

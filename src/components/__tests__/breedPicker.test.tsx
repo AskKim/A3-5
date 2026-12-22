@@ -10,13 +10,19 @@
  */
 
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, createEvent, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BreedPicker } from '../BreedPicker';
 
 const SUGGESTIONS = ['Holland Lop', 'Mini Rex', 'Netherland Dwarf'] as const;
 
-function Harness({ initial = '' }: { initial?: string }) {
+function Harness({
+  initial = '',
+  suggestions = SUGGESTIONS,
+}: {
+  initial?: string;
+  suggestions?: readonly string[];
+}) {
   const [value, setValue] = useState(initial);
   return (
     <div>
@@ -25,7 +31,7 @@ function Harness({ initial = '' }: { initial?: string }) {
         label="Breed"
         value={value}
         onChange={setValue}
-        suggestions={SUGGESTIONS}
+        suggestions={suggestions}
       />
       <output data-testid="value">{value}</output>
     </div>
@@ -98,6 +104,63 @@ describe('BreedPicker', () => {
 
     expect(screen.getByTestId('value').textContent).toBe('Mini Rex');
     expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('chooses the only filtered match on Enter and prevents the form from submitting (WALK-BEHAVIOUR-1)', () => {
+    render(<Harness />);
+    const input = screen.getByRole('combobox', { name: 'Breed' });
+
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'net' } });
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+
+    const enter = createEvent.keyDown(input, { key: 'Enter' });
+    fireEvent(input, enter);
+
+    expect(enter.defaultPrevented).toBe(true);
+    expect(screen.getByTestId('value').textContent).toBe('Netherland Dwarf');
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('chooses the exact match on Enter even when other options also match (WALK-BEHAVIOUR-1)', () => {
+    render(<Harness suggestions={['New Zealand', 'New Zealand Red', 'Mini Rex']} />);
+    const input = screen.getByRole('combobox', { name: 'Breed' });
+
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'New Zealand' } });
+    expect(screen.getAllByRole('option')).toHaveLength(2);
+
+    const enter = createEvent.keyDown(input, { key: 'Enter' });
+    fireEvent(input, enter);
+
+    expect(enter.defaultPrevented).toBe(true);
+    expect(screen.getByTestId('value').textContent).toBe('New Zealand');
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('keeps the form open on Enter with several matches and no highlight, and leaves an empty picker as it was (WALK-BEHAVIOUR-1)', () => {
+    render(<Harness suggestions={['New Zealand', 'New Zealand Red', 'Mini Rex']} />);
+    const input = screen.getByRole('combobox', { name: 'Breed' });
+
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'New' } });
+    expect(screen.getAllByRole('option')).toHaveLength(2);
+
+    const ambiguous = createEvent.keyDown(input, { key: 'Enter' });
+    fireEvent(input, ambiguous);
+    expect(ambiguous.defaultPrevented).toBe(true);
+    expect(screen.getByTestId('value').textContent).toBe('New');
+    expect(screen.getByRole('listbox')).toBeTruthy();
+
+    cleanup();
+    render(<Harness />);
+    const emptyInput = screen.getByRole('combobox', { name: 'Breed' });
+    fireEvent.focus(emptyInput);
+    const empty = createEvent.keyDown(emptyInput, { key: 'Enter' });
+    fireEvent(emptyInput, empty);
+    expect(empty.defaultPrevented).toBe(false);
+    expect(screen.getByTestId('value').textContent).toBe('');
+    expect(screen.getByRole('listbox')).toBeTruthy();
   });
 
   it('filters while typing, shows the empty state, selects an option and closes on Escape or outside tap', () => {

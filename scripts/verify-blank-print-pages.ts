@@ -15,7 +15,7 @@
  * browser would turn a real gate red for the wrong reason. Run it on a machine with
  * `npx playwright install chromium` and `sh scripts/setup-browser-libs.sh`:
  *
- *   npm run verify:blank-print-pages
+ *   npm run verify:print-pages
  */
 
 import { existsSync } from 'node:fs';

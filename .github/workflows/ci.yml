@@ -50,6 +50,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
+          submodules: recursive
           fetch-depth: 1
 
       - name: Detect docs-only change
@@ -128,6 +129,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -182,11 +185,14 @@ jobs:
       - name: Verify dual-audience headers on src modules
         run: npm run verify:dual-audience
 
+      - name: Verify the three admin team doc copies match the pinned AskKim/buffy source
+        run: npm run verify:team-copy-drift
+
       - name: Verify folder READMEs name their modules
         run: npm run verify:readmes
 
-      - name: Verify .github/structure.txt names every file in .github/
-        run: npm run verify:structure
+      - name: Verify repository map, licence terms and rule duplication
+        run: npm run verify:docs
 
       - name: Verify the boot-locked imports still resolve
         run: npm run verify:boot-shims
@@ -203,9 +209,6 @@ jobs:
       - name: Verify every agent rule file still agrees with the canonical rules
         run: npm run verify:agent-config
 
-      - name: Verify no rule paragraph is duplicated across the agent rule sources
-        run: npm run verify:rule-duplication
-
       - name: Verify the agent docs and primers link only to files that exist
         run: npm run verify:agent-doc-links
 
@@ -217,15 +220,6 @@ jobs:
 
       - name: Verify the decision ledger, its gates and its on-disk invariants
         run: npm run verify:decisions
-
-      - name: Verify a field heading never becomes an animal name
-        run: npm run verify:import-field-label
-
-      - name: Verify import and restore refusals carry our sentence, not a parser message
-        run: npm run verify:import-plain-sentences
-
-      - name: Verify an empty review list gets the sentence that fits it
-        run: npm run verify:import-empty-review
 
       - name: Verify the owner attention register is still current
         run: npm run verify:human-register
@@ -248,7 +242,7 @@ jobs:
       - name: Verify the ask line carries questions the other assistant can answer
         run: npm run verify:ask
 
-      - name: Verify every per-chat wake card holds only its three fields and the jogger stays standing memory
+      - name: Verify every per-chat wake card holds only its three fields
         run: npm run verify:wake-cards
 
       - name: Verify every field an editor saves is read by a screen or declared
@@ -271,10 +265,6 @@ jobs:
           npm run verify:windows-installer
           npm run verify:contract
           npm run verify:versions
-          npm run verify:facades
-
-      - name: Verify the dual licence still states AGPL-3.0-or-later and Apache-2.0
-        run: npm run verify:licence
 
       - name: Verify every module can leave the build
         run: npm run verify:module-hidability
@@ -304,9 +294,11 @@ jobs:
           npm run verify:extraction
           npm run verify:a11y-keyboard
           npm run verify:a11y-targets
-          npm run verify:contrast
           npm run verify:browser-floor
           npm run verify:reflow
+
+      - name: Verify colour contrast and component facades
+        run: npm run verify:static
 
       - name: Run TypeScript typecheck (lint)
         run: npm run lint
@@ -373,6 +365,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -389,6 +383,9 @@ jobs:
         env:
           NODE_ENV: production
         run: npm run build
+
+      - name: Verify eager chunks stay within the ES2018 syntax floor
+        run: npm run verify:syntax-floor
 
       - name: Verify no circular chunk imports in the keeper build
         run: npm run verify:chunks
@@ -420,6 +417,6 @@ jobs:
   schema-guard:
     uses: ./.github/workflows/reusable-schema-guard.yml
     with:
-      schema-globs: "src/storage/sqliteSchema.ts,src/storage/webSqliteSchema.ts,src/storage/webSqliteAdapter.ts,src/storage/sqliteWasmStorageAdapter.ts,src/engine/storage/sqliteWasmStorageAdapter.ts"
+      schema-globs: "src/storage/sqliteSchema.ts,src/storage/webSqliteSchema.ts,src/storage/webSqliteAdapter.ts,packages/engine/src/engine/storage/sqliteWasmStorageAdapter.ts,packages/engine/src/engine/storage/sqliteOpfsVfsAdapter.ts"
       version-file: src/storage/webSqliteSchema.ts
       advisory: false

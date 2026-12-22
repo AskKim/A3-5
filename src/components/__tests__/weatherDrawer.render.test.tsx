@@ -138,7 +138,7 @@ describe('BreedingCalendarPanel weather drawer', () => {
     renderPanel();
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
 
-    await screen.findByText('Weather forecast request timed out after 6 seconds.');
+    await screen.findByText('Weather forecast request timed out. Try again.');
     const retry = screen.getByRole('button', { name: 'Retry' });
     await waitFor(() => expect((retry as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(retry);

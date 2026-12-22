@@ -10,7 +10,7 @@
             android:action="@string/shortcut_action_open_route"
             android:targetPackage="@string/shortcut_target_package"
             android:targetClass="@string/shortcut_target_class"
-            android:data="pedigree://open?route=dashboard" />
+            android:data="@string/shortcut_uri_open_dashboard" />
     </shortcut>
     <shortcut
         android:shortcutId="open_herd"
@@ -22,7 +22,7 @@
             android:action="@string/shortcut_action_open_route"
             android:targetPackage="@string/shortcut_target_package"
             android:targetClass="@string/shortcut_target_class"
-            android:data="pedigree://open?route=herd" />
+            android:data="@string/shortcut_uri_open_herd" />
     </shortcut>
     <shortcut
         android:shortcutId="open_files"
@@ -34,7 +34,7 @@
             android:action="@string/shortcut_action_open_route"
             android:targetPackage="@string/shortcut_target_package"
             android:targetClass="@string/shortcut_target_class"
-            android:data="pedigree://open?route=importExport" />
+            android:data="@string/shortcut_uri_open_import_export" />
     </shortcut>
     <shortcut
         android:shortcutId="open_diagnostics"

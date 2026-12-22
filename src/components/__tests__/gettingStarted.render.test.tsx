@@ -131,6 +131,20 @@ describe('GettingStartedScreen', () => {
     expect(STEP_ONE_EXPLANATION.match(/[.!?]/g)).toHaveLength(1);
   });
 
+  // FIRST-RUN-FOCUS-RING: focusing the step 1 heading on first paint matches :focus-visible and
+  // draws the global sage outline box around the title at 390 and 1280. Step 1 is already at the
+  // top, so the wizard focuses and scrolls only when it moves to step 2 or 3.
+  it('does not focus the step 1 heading on first paint, but focuses it when the wizard moves on', () => {
+    renderScreen();
+    const heading = document.getElementById('page-title');
+    expect(heading?.tagName).toBe('H1');
+    expect(document.activeElement).not.toBe(heading);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+
+    expect(document.activeElement?.textContent).toContain('Choose your species');
+  });
+
   it('puts the Been here before? helper above the wizard card', () => {
     renderScreen();
     const trigger = screen.getByRole('button', { name: 'Been here before?' });
@@ -282,9 +296,9 @@ describe('GettingStartedScreen', () => {
     await waitFor(() =>
       expect(screen.queryByText(/Calculating sample herd size/i)).toBeNull()
     );
-    const description = screen.getByText(/demo animals · .* demo records across 2 species/i);
-    const animals = Number(description.textContent?.match(/([\d,]+) demo animals/)?.[1].replace(/,/g, ''));
-    const records = Number(description.textContent?.match(/([\d,]+) demo records/)?.[1].replace(/,/g, ''));
+    const description = screen.getByText(/sample animals · .* sample records across 2 species/i);
+    const animals = Number(description.textContent?.match(/([\d,]+) sample animals/)?.[1].replace(/,/g, ''));
+    const records = Number(description.textContent?.match(/([\d,]+) sample records/)?.[1].replace(/,/g, ''));
     expect(animals).toBeGreaterThan(500);
     expect(records).toBeGreaterThan(animals);
     expect((screen.getByRole('radio', { name: /Explore with a sample herd/i }) as HTMLInputElement).disabled).toBe(
@@ -579,5 +593,15 @@ describe('GettingStartedScreen', () => {
     expect(
       screen.getByText(/each row shows the sample herd you can load next/i)
     ).toBeTruthy();
+  });
+});
+
+describe('GettingStartedScreen zoom reflow at 390 px', () => {
+  it('ZOOM-NEW-1: keeps the farm name hint readable at 390 px and 200%', () => {
+    renderScreen();
+    const input = screen.getByPlaceholderText(/Copper Creek Rabbitry/);
+    expect(input.className).toContain('gs-name-input');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/@media \(max-width: 15rem\)\s*\{[\s\S]*?\.gs-name-input::placeholder\s*\{[^}]*font-size:\s*4\.5px/);
   });
 });

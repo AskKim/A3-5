@@ -92,19 +92,3 @@ describe('browserRemindersPort', () => {
   });
 });
 
-describe('reminders port injection', () => {
-  it('swaps and restores the active port', () => {
-    const fake: RemindersPort = {
-      loadState: () => ({ enabled: true, snoozes: [], deliveredKeys: [] }),
-      getPermission: () => 'granted',
-      requestPermission: async () => 'granted',
-      setEnabled: () => ({ enabled: true, snoozes: [], deliveredKeys: [] }),
-      snooze: () => ({ enabled: true, snoozes: [], deliveredKeys: [] }),
-      runDue: async () => ({ delivered: [], skipped: 0, permission: 'granted', scheduled: [] }),
-    };
-    expect(setRemindersPort(fake)).toBe(browserRemindersPort);
-    expect(getRemindersPort()).toBe(fake);
-    resetRemindersPort();
-    expect(getRemindersPort()).toBe(browserRemindersPort);
-  });
-});

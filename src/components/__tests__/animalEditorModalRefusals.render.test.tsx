@@ -24,9 +24,14 @@ import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtu
 
 const optimizer = vi.hoisted(() => ({ optimizeImageFile: vi.fn() }));
 
-vi.mock('../../app/ports/imageOptimizer', () => ({
-  getImageOptimizerPort: () => ({ optimizeImageFile: optimizer.optimizeImageFile }),
-}));
+vi.mock('../../app/ports/imageOptimizer', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ports/imageOptimizer')>();
+  return {
+    ...actual,
+    detectCurrentDeviceTier: () => 5,
+    getImageOptimizerPort: () => ({ optimizeImageFile: optimizer.optimizeImageFile }),
+  };
+});
 
 const speciesProfile = makeSpeciesProfile('Rabbit');
 
@@ -353,8 +358,8 @@ describe('AnimalEditorModal refusals', () => {
 describe('AnimalEditorModal delete message and unreadable-photo edges', () => {
   async function tapDeleteTwice() {
     fireEvent.click(screen.getByRole('button', { name: 'Delete Animal' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete its details' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete its details' }));
   }
 
   it('names plural usage counts and descendants, then closes from the header after a delete', async () => {
@@ -647,7 +652,7 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Willow Two' } });
     fireEvent.click(screen.getByRole('button', { name: 'Buck' }));
-    fireEvent.change(screen.getByLabelText('ID'), {
+    fireEvent.change(screen.getByLabelText('Ear Number'), {
       target: { value: 'WILLOW' },
     });
     fillBreed();
@@ -673,7 +678,7 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Willow Two' } });
     fireEvent.click(screen.getByRole('button', { name: 'Buck' }));
-    fireEvent.change(screen.getByLabelText('ID'), {
+    fireEvent.change(screen.getByLabelText('Ear Number'), {
       target: { value: 'WILLOW' },
     });
     fillBreed();
@@ -744,7 +749,7 @@ describe('AnimalEditorModal sex lock, ear collision, cages and withdrawal hold',
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Atlas Two' } });
     fireEvent.click(screen.getByRole('button', { name: 'Buck' }));
-    fireEvent.change(screen.getByLabelText('ID'), {
+    fireEvent.change(screen.getByLabelText('Ear Number'), {
       target: { value: 'ATLAS' },
     });
     fillBreed();

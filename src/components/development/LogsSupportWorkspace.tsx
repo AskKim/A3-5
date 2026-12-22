@@ -15,7 +15,7 @@ import { useState } from 'react';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import type { DevelopmentScreenProps } from './developmentTypes';
 import { DeveloperConsoleSubunitId, DiagnosticEventCategoryOverride, DiagnosticEventLevelOverride } from '../../domain/developmentGuardrails';
-import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { BootLogPanel } from '../BootLogPanel';
 import { DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
 import { CheckCircle2, ChevronDown, ChevronUp, Database, Terminal } from 'lucide-react';

@@ -101,6 +101,11 @@ describe('ActiveSpeciesSwitcher', () => {
     }
   );
 
+  it('keeps the species select at readable 10px text at 195 and 98 px (high zoom)', () => {
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/\.ass select\s*\{[^}]*font-size:\s*10px\s*!important/);
+  });
+
   it('stays out of the Admin room and every screen Admin owns', () => {
     for (const route of ['admin', 'prompts', 'suggestions', 'hider-helper', 'workflows'] as const) {
       expect(showsSpeciesSwitcher(route)).toBe(false);

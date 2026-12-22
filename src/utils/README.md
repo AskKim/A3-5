@@ -13,7 +13,6 @@ into storage or the domain to get its work done.
 | `comboboxNav.ts` | Pure WAI-ARIA combobox/listbox index math: arrow/Home/End movement, enabled-option skipping, index clamping. |
 | `es2018Shims.ts` | Minimal zero-dependency ES2018 runtime patches (`globalThis`, `Promise.allSettled`, `Object.fromEntries`, `Array.prototype.flat`/`flatMap`, `Blob.arrayBuffer`/`text`, `trimStart`/`trimEnd`, plus later additions `Array.prototype.at`, `String.prototype.at`, `String.prototype.replaceAll`, `queueMicrotask` and `Object.hasOwn`) without core-js. |
 | `freshShellReload.ts` | The one stale-shell recovery reload: the `?fresh=` address marker, its session key and the page↔worker precache message names, shared by the route loader, the worker and the update manager (IMP-618). |
-| `googleCalendarClient.ts` | Opt-in Google Calendar API helpers and OAuth redirect/callback with no Firebase or cloud SDK; offline `.ics` generation and web calendar links live in `src/domain/calendarExport.ts`, and callers fall back to them. |
 | `keeperActionField.tsx` | The optional "What were you doing?" box and reader used by the crash and route error boundaries (`CRASH-REPORT-6`); `WipedStorageRecoveryModal` keeps its own inline copy. |
 | `lazyRoute.tsx` | Route-level code splitting: `lazyNamedRoute`, `RouteLoadingFallback`, chunk-reload recovery and `RouteErrorBoundary`. |
 | `perfTiming.ts` | Labelled duration ring (last 50 samples) for restores, offloads and exports; never throws into the operation it measures. The app-wide recorder runs only in development builds (inert in production), and the destructive restore is its one caller today. |
@@ -51,8 +50,8 @@ concentrated in two files:
 
 The other files in this folder (virtualization, dialog behaviour, submit locks, shims, timings) are
 UI plumbing, but not all are platform-neutral: `lazyRoute.tsx`, `staleShell.ts`, `canvasUtils.ts`,
-the browser hooks, `googleCalendarClient.ts` and `es2018Shims.ts` touch browser APIs and need a
-native check during the port.
+the browser hooks and `es2018Shims.ts` touch browser APIs and need a native check during the
+port.
 
 ## Verification
 

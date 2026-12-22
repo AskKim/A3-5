@@ -363,9 +363,9 @@ describe('PedigreeScreen conflict banners', () => {
 
     const notices = screen
       .getAllByRole('status')
-      .find((node) => (node.textContent ?? '').includes('Pedigree Tree Notices'));
+      .find((node) => (node.textContent ?? '').includes('Pedigree Notices'));
     if (!notices) throw new Error('expected the tree notices banner');
-    expect(notices.textContent).toContain('Pedigree Tree Notices (1 conflicted ancestor)');
+    expect(notices.textContent).toContain('Pedigree Notices (1 conflicted ancestor)');
     expect(document.body.textContent).toContain(
       'Highlighted cards in this chart have duplicate IDs/tattoos or parent sex mismatches.'
     );

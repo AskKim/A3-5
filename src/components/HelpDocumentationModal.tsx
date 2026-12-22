@@ -20,8 +20,9 @@
 
 import { BookOpen, X } from 'lucide-react';
 
+import { localSaveNoticeStates } from '../app/localSaveNotice';
 import { getSpeciesParentLabels, type SpeciesProfile } from '../domain/models';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 
 interface HelpDocumentationModalProps {
@@ -31,6 +32,9 @@ interface HelpDocumentationModalProps {
 }
 
 const rabbitParentLabels = getSpeciesParentLabels('Rabbit');
+const weightCheckSaveNotice = localSaveNoticeStates('Weight Check logged.');
+const careLogSaveNotice = localSaveNoticeStates('<type> logged.');
+const healthVetSaveNotice = localSaveNoticeStates('Health / Vet logged.');
 
 /** The one sentence the screen shows while the guides are unwritten. */
 export const DOCS_SECTION_NOTICE =
@@ -86,11 +90,11 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
   }),
   Object.freeze({
     id: 'backups-restore-and-snapshots',
-    title: 'Backups, Restore and Snapshots',
+    title: 'Backups, Restore and Backup Copies',
     markdown: [
-      '# Backups, Restore and Snapshots',
+      '# Backups, Restore and Backup Copies',
       '',
-      'A backup is a copy you keep. A snapshot is a fast internal rescue copy the app keeps for stability. They are not the same thing.',
+      'A backup is a copy you keep. A Backup Copy is a real backup file the app keeps for you inside this browser. A full backup export is still the one to keep.',
       '',
       '## Backups',
       '',
@@ -102,7 +106,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '- **Photos Folder Backup (.ZIP)**: the animal photos only, in viewable image files with `photos/manifest.json`. Merge it to put those photos back onto matching animals.',
       '- **Timestamped Full Backup (.JSON)**: the whole workspace with photos embedded.',
       '- **Database Only (.JSON, Skip Photos)**: all records as one compact `.JSON` without full-size photos.',
-      '- **Download Raw .SQLITE DB**: the raw database file. It keeps the full database even when sample data is left out of other backups.',
+      '- **Download Database**: the raw database file. It keeps the full database even when sample data is left out of other backups.',
       '- **Herd (.CSV)**: the herd roster as a spreadsheet for Excel, Sheets or LibreOffice. It is not a backup and cannot be restored.',
       '',
       'You can passphrase-encrypt a `.ZIP` or `.JSON` system backup before it is saved. An encrypted `.ZIP` or `.JSON` asks for its passphrase before it is inspected.',
@@ -115,11 +119,11 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'A `.CSV` cannot be restored.',
       '',
-      '## Snapshots',
+      '## Backup Copies',
       '',
-      'A snapshot is a fast internal rescue copy the app makes for stability. Keepers do not manage it. It lives inside this browser (or the app’s own storage), not in a file you keep. It can go when the browser clears its data, and erasing everything removes the rolling and internal backups with the rest.',
+      'A Backup Copy is a real backup file the app makes automatically for stability. It lives inside this browser (or the app’s own storage), not in a file you keep. It can go when the browser clears its data, and erasing everything removes the automatic Backup Copies with the rest.',
       '',
-      'A snapshot is no substitute for a backup. Do not rely on snapshots to get records back.',
+      'A Backup Copy is a real backup file, but it is no substitute for a full backup export. Do not rely on Backup Copies alone to get records back. Keep a full backup export outside this browser.',
       '',
       '## Restore',
       '',
@@ -129,9 +133,9 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '- **Restore / Replace (.JSON / .ZIP)**: replaces the current workspace with the backup.',
       '- **Replace Workspace (.SQLITE)**: replaces everything on this device with the raw `.SQLITE` file. It cannot merge two herds.',
       '',
-      'Before anything changes, the Backup check shows the file name and format, the workspace name, what the backup will do (`Replace all data in this app` or `Add to this app`), the animals (active and archived), photos, breedings and tasks, shows, and record checks. When replacing all data it shows the current workspace beside the incoming backup, names any existing animals that are not in the backup, and says `A safety backup of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.` Press `Confirm & Replace App Data` or `Confirm & Merge Into App Data`, or `Cancel`.',
+      'Before anything changes, the Backup check shows the file name and format, the workspace name, what the backup will do (`Replace all data in this app` or `Add to this app`), the animals (active and archived), photos, breedings and tasks, shows, and record checks. When replacing all data it shows the current workspace beside the incoming backup, names any existing animals that are not in the backup, and says `A Backup Copy of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.` Press `Confirm & Replace App Data` or `Confirm & Merge Into App Data`, or `Cancel`.',
       '',
-      'On a replace, your current records are replaced by the records in the backup. The safety backup saved first stays in this browser; it is not a file you hold. After the restore, the app reads the records back and checks them. If they do not match the file, it puts your previous workspace back and says `Restore verification failed`.',
+      'On a replace, your current records are replaced by the records in the backup. The Backup Copy saved first is a real backup file, but it stays in this browser; it is not a file you hold. After the restore, the app reads the records back and checks them. If they do not match the file, it puts your previous workspace back and says `Restore verification failed`.',
       '',
       'The restored workspace takes the workspace name and settings from the backup. Backup history on this device is cleared and shows the restore you just made. A cold-store animal in the backup lands in your herd instead of as an offloaded record.',
       '',
@@ -139,26 +143,26 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'Before anything changes, the app refuses these files and leaves your records as they were. It says one clear sentence that names the reason:',
       '',
-      '- an older backup it cannot upgrade: `"old.json" was written by an older version of the app (schema v1), and this build cannot open it because there is no upgrade path. Nothing in your records were changed. Pick another backup.`',
-      '- a newer backup: `"newer.json" was written by a newer version of the app (schema v99; this build reads up to v6). Update the app, then open the file again. Nothing in your records were changed.`',
-      '- a file that is not a backup from this app: `"not-a-backup.json" is not a backup file from this app. Choose a .JSON, .ZIP or .SQLITE backup. Nothing in your records were changed.`',
-      '- a CSV spreadsheet at a backup door: `"herd.csv" is a spreadsheet, not an app backup. The app\'s 41-column Herd export goes in Import Herd (.CSV) in 2A. The 15-column starter template and other programs\' spreadsheets belong in section 2B below. Or pick the app\'s own JSON/ZIP/SQLITE backup. Nothing in your records were changed.`',
+      '- an older backup it cannot upgrade: `"old.json" was written by an older version of the app (schema v1), and this build cannot open it because there is no upgrade path. Nothing in your records was changed. Pick another backup.`',
+      '- a newer backup: `"newer.json" was written by a newer version of the app (schema v99; this build reads up to v6). Update the app, then open the file again. Nothing in your records was changed.`',
+      '- a file that is not a backup from this app: `"not-a-backup.json" is not a backup file from this app. Choose a .JSON, .ZIP or .SQLITE backup. Nothing in your records was changed.`',
+      '- a CSV spreadsheet at a backup door: `"herd.csv" is a spreadsheet, not an app backup. The app\'s 41-column Herd export goes in Import Herd (.CSV) in 2A. The 15-column starter template and other programs\' spreadsheets belong in section 2B below. Or pick the app\'s own JSON/ZIP/SQLITE backup. Nothing in your records was changed.`',
       '- an Evans `.XPEDX` file: `"file.XPEDX" is an Evans .XPEDX pedigree file, not an app backup. Pick an app backup instead; nothing was changed.`',
-      '- a `.ZIP` with no app backup inside: `"file.zip" is not a backup file from this app. Choose a .JSON, .ZIP or .SQLITE backup. Nothing in your records were changed.`',
-      '- a SQLite database from another program: `"file.sqlite" is a SQLite database from another program, not a backup from this app. Nothing in your records were changed.`',
-      '- a cut-short or too-small `.SQLITE` backup: `"short.sqlite" is only 60 bytes, too small to be a complete SQLite backup. Pick the complete backup file. Nothing in your records were changed.` / `"cut.sqlite" is cut short: its header names 4096 bytes and the file holds 100. Pick the complete backup file. Nothing in your records were changed.`',
-      '- an empty, half-written or empty-structure backup: `"empty.json" is empty (0 bytes) and cannot be imported.` / `"half.json" is only half a backup: it starts like one and stops partway. Nothing in your records were changed. Try that file again, or pick another backup.` / `"header.json" contains no animals, settings or other workspace records, so it is not a usable backup. Nothing in your records were changed. Pick another backup.`',
+      '- a `.ZIP` with no app backup inside: `"file.zip" is not a backup file from this app. Choose a .JSON, .ZIP or .SQLITE backup. Nothing in your records was changed.`',
+      '- a SQLite database from another program: `"file.sqlite" is a SQLite database from another program, not a backup from this app. Nothing in your records was changed.`',
+      '- a cut-short or too-small `.SQLITE` backup: `"short.sqlite" is only 60 bytes, too small to be a complete SQLite backup. Pick the complete backup file. Nothing in your records was changed.` / `"cut.sqlite" is cut short: its header names 4096 bytes and the file holds 100. Pick the complete backup file. Nothing in your records was changed.`',
+      '- an empty, half-written or empty-structure backup: `"empty.json" is empty (0 bytes) and cannot be imported.` / `"half.json" is only half a backup: it starts like one and stops partway. Nothing in your records was changed. Try that file again, or pick another backup.` / `"header.json" contains no animals, settings or other workspace records, so it is not a usable backup. Nothing in your records was changed. Pick another backup.`',
       '',
       '## A backup is a copy, not a promise',
       '',
-      'A backup is a copy, not a promise. The app cannot keep a copy safe for you, and a snapshot is not a copy you hold. Keep your own backup file outside this browser, and keep more than one copy in more than one place. Make a fresh backup after big changes.',
+      'A backup is a copy, not a promise. The app cannot keep a copy safe for you. A Backup Copy is a real backup file, but a full backup export is still the one to keep. Keep your own backup file outside this browser, and keep more than one copy in more than one place. Make a fresh backup after big changes.',
       '',
       '## Before a restore or an erase',
       '',
       '- **Download a fresh backup first.** Use Complete Backup (.ZIP) or Timestamped Full Backup (.JSON) in Import / Export, 01 · System Backup. Save it outside this browser, for example in your phone’s Files or on a computer.',
       '- **Check the preview before a restore.** In the Backup check, check the file name, what the backup will do, the animal counts and, when replacing all data, the animals that are not in the backup. Pick Merge when you want to keep the records already here. Pick Replace only when the backup should take the place of the workspace.',
-      '- **Know where the safety backup lives.** A replace saves a safety backup of the current workspace first, but it stays in this browser. Download your own file if you want a copy that survives the browser.',
-      '- **Before an erase, save a file.** Settings has `Start over: erase everything in this browser` at the bottom of the page. Its confirm step has `Download a backup first`, then type `erase everything` to confirm `Erase everything, permanently`. Erasing removes everything this app keeps in this browser: your records, photos, notes, settings, backups, offloaded animals, logs, diagnostics, rolling and internal backups, and the cached app build. It cannot be undone.',
+      '- **Know where the Backup Copy lives.** A replace saves a Backup Copy of the current workspace first, but it stays in this browser. Download your own file if you want a copy that survives the browser.',
+      '- **Before an erase, save a file.** Settings has `Start over: erase everything in this browser` at the bottom of the page. Its confirm step has `Download a backup first`, then type `erase everything` to confirm `Erase everything, permanently`. Erasing removes everything this app keeps in this browser: your records, photos, notes, settings, backups, offloaded animals, logs, diagnostics, rolling and internal Backup Copies, and the cached app build. It cannot be undone.',
     ].join('\n'),
   }),
   Object.freeze({
@@ -223,11 +227,11 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '5. Type the weight in the `Weight` box. The box uses the species unit. `Short summary` and `Optional notes` are optional.',
       '6. Press `Save Entry`.',
       '',
-      'The app says `Weight Check logged.` The entry shows the weight, date and type. The current weight becomes the new number.',
+      `The app says \`${weightCheckSaveNotice.online}\` when online and \`${weightCheckSaveNotice.offline}\` when offline. The entry shows the weight, date and type. The current weight becomes the new number.`,
       '',
       'If the Weight box has no readable weight, the app says one plain line and saves nothing. In `Pounds & Oz` it reads `Type a weight in pounds and ounces (for example 10.5 or 10#5 (10 lb 5 oz)). Nothing saved.` The form stays open with your typed entries.',
       '',
-      'You can remove a journal entry. Press the trash icon, then `Yes, delete` or `Keep`. Deleting an entry does not change the current weight.',
+      'You can remove a journal entry. Press the trash icon, then `Yes, delete` or `Keep`. Deleting a weigh-in sets the newest weight or clears it.',
       '',
       '## The weight chart',
       '',
@@ -286,7 +290,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       'You can see the date in four places:',
       '',
       '- The `Breeding Record` ledger row shows `Bred <date> · Due <date>`.',
-      '- The species hub block `Upcoming Kindlings & Active Pairings` shows `Bred <date> · Expected Kindling: <date>`.',
+      '- The species hub block `Upcoming Kindlings & Breeding Record` shows `Bred <date> · Expected Kindling: <date>`.',
       '- The doe’s record, in its `Breeding` section, shows `Bred <date> · Due <date> · Kindling: not yet`.',
       '- `Tasks` lists each linked chore with its own date.',
       '',
@@ -353,7 +357,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'Open `Breeding Record` from the menu. In the `Rabbit Breeding & Kindling Ledger (<n>)`, each row is one pairing. A kindled row shows `Kindled`, the `Bred`, `Due` and `Kindling` dates, its live, stillborn and weaned counts, and `N kits in the herd` when kit records exist.',
       '',
-      'The same litter shows on the species hub under `Upcoming Kindlings & Active Pairings`, with `Kindling: <date>`, its live kit count and `N kits in the herd`. The doe\'s record also has a `Breeding` section for her pairings.',
+      'The same litter shows on the species hub under `Upcoming Kindlings & Breeding Record`, with `Kindling: <date>`, its live kit count and `N kits in the herd`. The doe\'s record also has a `Breeding` section for her pairings.',
       '',
       'To change the counts or dates of a litter, press `Log Kindling / Counts` on its ledger row. The Breeding and Kindling guide covers that dialog.',
       '',
@@ -381,7 +385,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'When the app does that, it adds a line to the kit\'s Memo Pad: `[<date>] Became Junior automatically (past the 6-month junior age).`',
       '',
-      'The Edit form also has `Delete Animal`. The app asks first and offers `Archive it (recommended)` before `Delete anyway`. Its breeding history stays linked to a marker that keeps its name, ID and registration number. Read the ask before you choose.',
+      'The Edit form also has `Delete Animal`. The app asks first and offers `Archive it (recommended)` before `Delete its details`. Its breeding history stays linked to a marker that keeps its name, ID and registration number. Read the ask before you choose.',
       '',
       '## Weaning',
       '',
@@ -429,7 +433,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'When a linked animal is `Sold` or `Archived`, the row says so beside its name. An open task linked to a sold or archived animal stays listed. A line above the list says `1 open task belongs to a sold or archived animal. It stays listed; close or delete it here.` Use the plural `tasks` and `them` when there is more than one.',
       '',
-      'When the `Open` list has no rows, it says `No tasks here — add one above and it joins the hub board.` The `Done` list says `No tasks are ticked off yet. Add a task above, tick it off when it is done, and it will show here.` when it is empty.',
+      'When the `Open` list has no rows, it says `No tasks yet — press Add Task above to add one.` The `Done` list says `No tasks are ticked off yet. Add a task above, tick it off when it is done, and it will show here.` when it is empty.',
       '',
       'The hub `Rabbit Master Task List` has `List` and `Gantt` buttons, `Print list`, `Clear outdated and overdue tasks`, `Add Task`, and `Open (n)` and `Done (n)` filters. `Gantt` shows the tasks on a date timeline instead of a list. Its rows show the title, category, due date (`Overdue: <date>`, `Due <date>` or `No due date`), `High priority` when the priority is High, the linked animal and `Done` with `Undo` when completed. An empty list says `All rabbit tasks are caught up.` on `Open`, or `No completed tasks yet.` on `Done`.',
       '',
@@ -457,7 +461,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '- `Task priority`, which starts on `Normal`. The list shows `High Priority`, `Normal Priority` and `Low Priority`.',
       '- `Linked animal`, which starts on `No linked animal`. The list holds the active animals of this species, shown as `<name> (<tattoo>)`.',
       '',
-      'Press `Save Task` (it shows `Saving...` while it works). The app says `Task saved.` and the form closes. The title clears, the linked animal goes back to `No linked animal`, and the due date goes back to today. The category and priority stay as you left them. If the save is refused, the form stays open with your title.',
+      'Press `Save Task` (it shows `Saving...` while it works). The app says `Task <title> saved.` (with `Next due <date>.` when the task has a due date) and the form closes. The title clears, the linked animal goes back to `No linked animal`, and the due date goes back to today. The category and priority stay as you left them. If the save is refused, the form stays open with your title.',
       '',
       'To delete one task on `Tasks — Rabbit`, press its trash icon. The app asks `Delete “<title>”? This cannot be undone.` Press `Yes, delete` or `Keep`. Escape also cancels. On the hub `Rabbit Master Task List`, the trash icon deletes the task at once, with no question.',
       '',
@@ -500,7 +504,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '6. Fill the boxes for the type you picked. The next section lists them. `Short summary` and `Optional notes` show for every type.',
       '7. Press `Save Entry`. It shows `Saving...` while it works.',
       '',
-      'The app says `<type> logged.` For example, `Health / Vet logged.` The form closes and clears. The type goes back to `Weight Check` and the date goes back to today. The new entry joins the list, newest date first.',
+      `The app says \`${careLogSaveNotice.online}\` when online and \`${careLogSaveNotice.offline}\` when offline. For example, \`${healthVetSaveNotice.online}\` online and \`${healthVetSaveNotice.offline}\` offline. The form closes and clears. The type goes back to \`Weight Check\` and the date goes back to today. The new entry joins the list, newest date first.`,
       '',
       'If the save fails, the form stays open with your typed entries. A line says `Not saved. Open the warning`. Nothing is added.',
       '',
@@ -551,7 +555,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'Press the trash icon on the row. The app asks `Delete this <type> entry from <date>? This cannot be undone.` Press `Yes, delete` or `Keep`. The row goes when you delete it.',
       '',
-      'Deleting an entry does not change the current weight, even when the entry held a weight. Deleting a `Health / Vet` entry removes its withdrawal. If no other active entry holds the animal, the withdrawal warning goes too.',
+      'Deleting a weigh-in sets the newest weight or clears it. Deleting a `Health / Vet` entry removes its withdrawal. If no other active entry holds the animal, the withdrawal warning goes too.',
       '',
       '## Words that differ',
       '',

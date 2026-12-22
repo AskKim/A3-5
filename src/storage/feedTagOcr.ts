@@ -28,7 +28,7 @@ import {
   buildContrastGrayscaleCanvas,
   decodeBlobToCanvasSource,
   releaseCanvas,
-} from '../utils/canvasUtils';
+} from '@utils/canvasUtils';
 import { optimizeImageBlob } from './webImageOptimizer';
 import { OCR_ENGINE_PATHS } from './ocrEngineAssets';
 import { getEffectiveOnlineStatus, MANUAL_OFFLINE_OCR_MESSAGE } from './storageProtection';

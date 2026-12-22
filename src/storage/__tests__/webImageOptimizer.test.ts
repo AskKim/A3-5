@@ -28,13 +28,13 @@ const mocks = vi.hoisted(() => ({
   fileReader: vi.fn(),
 }));
 
-vi.mock('../../utils/canvasUtils', () => ({
+vi.mock('@utils/canvasUtils', () => ({
   decodeBlobToCanvasSource: mocks.decode,
   releaseCanvas: mocks.releaseCanvas,
   buildContrastGrayscaleCanvas: vi.fn(),
 }));
 
-vi.mock('../../utils/es2018Shims', () => ({
+vi.mock('@utils/es2018Shims', () => ({
   isFileReaderSupported: mocks.fileReader,
   readBlobAsArrayBuffer: (blob: Blob) => blob.arrayBuffer(),
 }));
@@ -241,7 +241,9 @@ describe('optimizeImageBlob guards', () => {
 
   it('rejects dimensions past the safe pixel limit', async () => {
     decodedAs(25_000, 4);
-    await expect(optimizeImageBlob(blob(), 'huge.jpg')).rejects.toThrow(/safe pixel resolution limit/);
+    await expect(optimizeImageBlob(blob(), 'huge.jpg')).rejects.toThrow(
+      'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
+    );
   });
 });
 

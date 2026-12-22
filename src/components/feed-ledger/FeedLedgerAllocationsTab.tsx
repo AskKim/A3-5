@@ -305,7 +305,7 @@ export function FeedLedgerAllocationsTab({
                     <input
                       type="number"
                       min="0.01"
-                      step="0.25"
+                      step="any"
                       required
                       value={allocQty}
                       onChange={(e) => setAllocQty(e.target.value)}

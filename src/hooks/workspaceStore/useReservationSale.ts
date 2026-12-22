@@ -25,6 +25,7 @@ import type {
 } from '../../domain/models';
 import { generateUuid, todayDateIso } from '../../domain/models';
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation } from './slicePorts';
 
 /** The adapter methods a sale completion uses. */
@@ -192,7 +193,9 @@ export async function completeReservationSaleAction(
 
       await deps.recordOutboxOps(outboxOps);
       await deps.reloadFromAdapter();
-      deps.notify(`Completed sale for ${target.agreementNumber} (${target.clientName}).`);
+      deps.notify(
+        localSaveNotice(`Completed sale for ${target.agreementNumber} (${target.clientName}).`)
+      );
       return true;
     } catch (err) {
       deps.reportPersistenceFailure(`complete sale ${target.agreementNumber}`, err);

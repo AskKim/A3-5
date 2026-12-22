@@ -352,7 +352,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(getSpeciesIdentifierLabels('Dog').fieldLabel).toBe('ID');
     expect(getSpeciesIdentifierLabels('Dog').placeholder).toContain('Microchip');
     expect(getSpeciesIdentifierLabels('Cattle').placeholder).toContain('Ear tag');
-    expect(getSpeciesIdentifierLabels('Rabbit').placeholder).toContain('Ear number');
+    expect(getSpeciesIdentifierLabels('Rabbit').placeholder).toBe('Ear Number, e.g. NZR-301');
   });
 
   it('respects PedigreePrintOptions for hiding weights, hiding genotypes, and printing breeder contact footer', () => {
@@ -431,6 +431,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
 
     const crossHtml = generateFormalPedigreeHtml(kid, herd, [baseProfile], settings, 3);
     expect(crossHtml).toContain('Breed &amp; Variety:</strong> New Zealand');
+    expect(crossHtml).toContain('Breed &amp; Variety:</strong> New Zealand — Red');
     expect(crossHtml).not.toContain('New Zealand x Rex');
   });
 

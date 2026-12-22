@@ -333,7 +333,7 @@ export const DEVELOPER_CONSOLE_TABS: readonly DeveloperConsoleTabDefinition[] = 
   {
     id: 'logs',
     label: 'Logs & Support',
-    shortDescription: 'Diagnostic ring buffer, telemetry triggers & support ZIP/TXT',
+    shortDescription: 'Crash logs, bug report files and the boot log',
   },
   {
     id: 'maintenance',

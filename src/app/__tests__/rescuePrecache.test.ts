@@ -64,6 +64,14 @@ describe('ADMIN-DEV-BULLETPROOF-1 rescue precache list', () => {
     }
   });
 
+  it('keeps the backup archive chunk out of the precache, fetched on first backup or ZIP export (KEEPER-PRECACHE-TRIM-1)', () => {
+    const ignores = configList(config, 'globIgnores');
+    expect(ignores).toContain('assets/backupArchive-*.js');
+    // The owner's offline-rescue ruling holds these two, so they stay in the precache.
+    expect(ignores).not.toContain('assets/sql-wasm-*.wasm');
+    expect(ignores).not.toContain('assets/DevelopmentRouteView-*.js');
+  });
+
   it('still matches every .js chunk for precaching, so the rescue chunks are included', () => {
     expect(configList(config, 'globPatterns')).toContain('**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}');
   });

@@ -13,7 +13,7 @@ import { ComponentProps, Suspense } from 'react';
 import { CoatExplorerSandbox } from '../CoatExplorerSandbox';
 import { ModuleOwned } from '../ModuleOwned';
 import { PairingComparisonMatrix } from '../PairingComparisonMatrix';
-import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../../utils/lazyRoute';
+import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '@utils/lazyRoute';
 import type { BreedingBindings } from './useBreedingBindings';
 
 const FounderAndHeritabilityPanel = lazyNamedRoute<

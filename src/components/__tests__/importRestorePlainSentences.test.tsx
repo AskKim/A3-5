@@ -21,7 +21,7 @@ import { UniversalPedigreeImporter } from '../../domain/importers/universalPedig
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { assertSchemaNotFromFuture } from '../../domain/models/helpers';
 import { parseWorkspaceBackupHeader } from '../../domain/workspaceBackupParsing';
-import { safeUnzipArchive, validateSqliteFileHeader } from '../../engine/primitives/sanitization';
+import { safeUnzipArchive, validateSqliteFileHeader } from '@engine/primitives/sanitization';
 import { WipedStorageRecoveryModal } from '../WipedStorageRecoveryModal';
 import { describeFailedRestore, describeUnreadableBackup } from '../hub/useHubBackupActions';
 
@@ -213,7 +213,7 @@ describe('every refused backup file names its own reason', () => {
     expect(text).toContain('cut.sqlite');
     expect(text).toMatch(/cut short or damaged/i);
     expect(text).toContain('Pick the complete backup file');
-    expect(text).toMatch(/Nothing in your records were changed/);
+    expect(text).toMatch(/Nothing in your records was changed/);
     expect(text).not.toContain('Try that file again');
   });
 
@@ -232,7 +232,7 @@ describe('every refused backup file names its own reason', () => {
     if (small.ok) throw new Error('the 60-byte SQLite file was accepted');
     const tooSmallText = describeUnreadableBackup('truncated.sqlite', null, new Error(small.error));
     expect(tooSmallText).toBe(
-      '"truncated.sqlite" is only 60 bytes, too small to be a complete SQLite backup. Pick the complete backup file. Nothing in your records were changed.'
+      '"truncated.sqlite" is only 60 bytes, too small to be a complete SQLite backup. Pick the complete backup file. Nothing in your records was changed.'
     );
     expect(tooSmallText).not.toContain('not a backup file from this app');
 
@@ -245,7 +245,7 @@ describe('every refused backup file names its own reason', () => {
     if (cut.ok) throw new Error('the cut-short SQLite file was accepted');
     const cutText = describeUnreadableBackup('truncated.sqlite', null, new Error(cut.error));
     expect(cutText).toBe(
-      '"truncated.sqlite" is cut short: its header names 4096 bytes and the file holds 100. Pick the complete backup file. Nothing in your records were changed.'
+      '"truncated.sqlite" is cut short: its header names 4096 bytes and the file holds 100. Pick the complete backup file. Nothing in your records was changed.'
     );
     expect(cutText).not.toContain('backup archive');
     expect(cutText).not.toContain('.ZIP');
@@ -264,7 +264,7 @@ describe('every refused backup file names its own reason', () => {
     const csv = describeUnreadableBackup('herd.csv', null, new SyntaxError('Unexpected token'));
     expect(csv).toContain('"herd.csv" is a spreadsheet, not an app backup.');
     expect(csv).toContain('section 2B below');
-    expect(csv).toContain('Nothing in your records were changed.');
+    expect(csv).toContain('Nothing in your records was changed.');
     expect(csv).not.toContain('Try that file again');
 
     const xpedx = describeUnreadableBackup(
@@ -294,7 +294,7 @@ describe('every refused backup file names its own reason', () => {
     );
 
     expect(text).toBe(
-      '"photos-only.zip" holds only animal photos, so it cannot replace your records. Use Merge (.JSON / .ZIP) to add its photos. Nothing in your records were changed.'
+      '"photos-only.zip" holds only animal photos, so it cannot replace your records. Use Merge (.JSON / .ZIP) to add its photos. Nothing in your records was changed.'
     );
     expect(text).not.toContain('Try that file again');
   });

@@ -57,8 +57,8 @@ import { flushOpfsBackupsToSyncFolder, getActiveOpfsHandleCount, getActiveTempFi
 import { usePwaUpdateStatus } from '../app/ports/pwaUpdateManager';
 import { getTrackedActiveResourceCounts, probeBroadcastChannelSupport, probeLocalStorageSupport, getSafeSessionStorage, getSafeWebLocks } from '../app/ports/storageProbes';
 import { DiagnosticQuotaPreflightResult, isStandalonePwa, useConnectivityStatus, verifyStorageQuotaForDiagnosticAction } from '../app/ports/storageProtection';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
-import { downloadTextChunks } from '../utils/webFileActions';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { downloadTextChunks } from '@utils/webFileActions';
 
 
 export function DevelopmentScreen({

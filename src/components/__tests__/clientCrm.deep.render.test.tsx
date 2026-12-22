@@ -22,8 +22,8 @@ const mocks = vi.hoisted(() => ({
   downloadTextFile: vi.fn(async (): Promise<void> => undefined),
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return { ...actual, downloadTextFile: mocks.downloadTextFile };
 });
 
@@ -483,7 +483,7 @@ describe('ClientCrmScreen client directory', () => {
     const card = screen.getByText('Ada Lovelace').closest('article') as HTMLElement;
     const buttons = within(card).getAllByRole('button');
     fireEvent.click(buttons[buttons.length - 1]);
-    fireEvent.click(within(card).getByRole('button', { name: 'Confirm' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'Confirm Delete' }));
     await waitFor(() => expect(handlers.onDeleteClient).toHaveBeenCalledWith('cc1'));
   });
 });

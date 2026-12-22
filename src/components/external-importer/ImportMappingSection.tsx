@@ -49,6 +49,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
   }, [stagedFileKey]);
 
   if (!preview) return null;
+  const animalWord = preview.animals.length === 1 ? 'Animal' : 'Animals';
 
   return (
     <>
@@ -152,7 +153,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                   <div className="p-3 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 flex flex-wrap items-center justify-between gap-2">
                     <p className="text-[11px] text-[var(--workspace-ink)]">
                       <strong>This file is the app's own herd roster export.</strong> Use Merge{' '}
-                      {preview.animals.length} Animals Into This App below; the column list is still
+                      {preview.animals.length} {animalWord} Into This App below; the column list is still
                       here if you want to check it.
                     </p>
                     <div className="flex flex-wrap items-center gap-2">

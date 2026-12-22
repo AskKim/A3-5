@@ -11,8 +11,9 @@
  * schema (CSV spreadsheets, Printable Binders, Report DTO JSON, .ICS calendars, and future HerdBoss /
  * Kintracs / Registry CSV schemas) registers in one declarative structure with zero UI rewrite.
  *
- * There is no Evans exporter or reader. Real Evans exports are `.XPEDX` flat files, and a reader and
- * exporter for them are still post-V3 work; this registry writes only the formats listed below.
+ * The Evans XML export writes the `ExportedData` XML shape its reader reads; it sits behind the
+ * hidden `evans` module, so the keeper build shows the card to nobody until a real Evans XML export
+ * proves the round trip. The `.XPEDX` flat file is not read or written here.
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript with zero browser DOM (`window`, `document`, `File`, `Blob`) dependencies.
@@ -49,6 +50,7 @@ import {
   formatWeight,
   isAnimalArchived,
   isSameSpecies,
+  latestWeighInWeightGrams,
   normalizeDefaultPedigreeGenerations,
   normalizePedigreeGenerationDepth,
   resolveSpeciesProfile,
@@ -67,8 +69,8 @@ import {
   generateFormalPedigreeHtml,
   buildSingleAnimalTransferJson,
 } from '../syncAndExports';
-import {
-  buildGenericExporterCatalog,
+import { buildEvansXml } from '../importers/evans/evansWriter';
+import { buildGenericExporterCatalog,
   createGenericExporterRegistry,
 } from '@engine/primitives/genericRegistries';
 import type {
@@ -930,6 +932,10 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
           .filter(Boolean)
           .join(' — ');
 
+        // Worksheet weight is a live read of the newest remaining weigh-in, never the stored
+        // animal field, so deleting a weigh-in cannot leave a stale number.
+        const worksheetWeightGrams = latestWeighInWeightGrams(snapshot.careLogs || [], a.id);
+
         return [
           a.species,
           a.tattoo,
@@ -938,7 +944,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
           a.variety,
           formatSexForSpecies(a.sex, sp),
           a.birthDateIso,
-          formatWeight(a.weightGrams, unit),
+          worksheetWeightGrams > 0 ? formatWeight(worksheetWeightGrams, unit) : '',
           a.registrationNumber,
           formatGrandChampionNumber(a.grandChampionNumber),
           a.legsCount,
@@ -979,6 +985,47 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
       };
     },
   },
+  {
+    id: 'evans-xml',
+    name: 'Evans XML Export',
+    formatExtension: '.XML',
+    category: 'external_schema',
+    targetPlatform: 'Evans XML export',
+    scopeMode: 'species_required',
+    supportsSpeciesFilter: true,
+    status: 'ready',
+    description: 'Writes the ExportedData XML shape the Evans XML import reads, one species per file.',
+    compatibilityNote: 'Animals only: the other eight sections are written empty. Re-imports through the Evans XML export entry.',
+    schemaFields: ['ExportedData', 'Header', 'Animals'],
+    exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
+      const { snapshot, speciesName } = context;
+      const targetSpecies =
+        speciesName?.trim() ||
+        snapshot.settings.defaultSpecies ||
+        snapshot.speciesProfiles[0]?.name ||
+        'Rabbit';
+      const scopedAnimals = snapshot.animals.filter(
+        (a) => !a.deletedAtIso && isSameSpecies(a.species, targetSpecies)
+      );
+      const content = buildEvansXml(snapshot, { speciesName: targetSpecies });
+      const workspaceSlug = sanitizeFileSlug(snapshot.settings.workspaceName, 'pedigree');
+      const spSlug = sanitizeFileSlug(targetSpecies, 'species');
+      const filename = `${workspaceSlug}-${spSlug}-evans-${getLocalDateSlug()}.xml`;
+
+      return {
+        exporterId: 'evans-xml',
+        filename,
+        mimeType: 'application/xml;charset=utf-8',
+        content,
+        recordCount: scopedAnimals.length,
+        summary: `Exported ${scopedAnimals.length} ${targetSpecies} animal record(s) to ${filename} in the Evans XML shape.`,
+        warnings:
+          scopedAnimals.length === 0
+            ? [`Zero ${targetSpecies} records found — exported an empty Evans XML file.`]
+            : [],
+      };
+    },
+  },
 ];
 
 export const PLANNED_EXTERNAL_SCHEMA_TARGETS: readonly ExternalExporterDescriptor[] = [];
@@ -1010,6 +1057,78 @@ export function getExternalExporterById(
   return createGenericExporterRegistry<ExporterExecutionContext, ExternalExporterDescriptor>(
     catalog
   ).getById(id);
+}
+
+export interface ExporterPluginDescriptor {
+  readonly id: string;
+  readonly label: string;
+  readonly extensions: readonly string[];
+  readonly moduleId: string;
+  readonly category: ExternalExporterDescriptor['category'];
+  readonly load: () => Promise<ExternalExporterDescriptor>;
+}
+
+const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = Object.freeze({
+  'clean-csv': 'csv-exporter',
+  'registry-worksheet-csv': 'csv-exporter',
+  'kindling-records-csv': 'csv-exporter',
+  'tasks-csv': 'csv-exporter',
+  'handover-pack': 'csv-exporter',
+  'single-animal-transfer-file': 'csv-exporter',
+  'herdboss-transfer-bundle': 'herdboss',
+  'evans-xml': 'evans',
+  'formal-pedigree-htm': 'pedigree-print',
+  'shareable-pedigree-card': 'pedigree-cards',
+  'breeder-showcase-html': 'pedigree-cards',
+  'binder-htm': 'binder-export',
+  'pdf-report-dto-json': 'report-dto',
+  'calendar-ics': 'ics-calendar',
+});
+
+export const EXPORTER_PLUGIN_DESCRIPTORS: readonly ExporterPluginDescriptor[] =
+  BUILTIN_NON_NATIVE_EXPORTERS.map((entry) => ({
+    id: entry.id,
+    label: entry.name,
+    extensions: [entry.formatExtension],
+    moduleId: EXPORTER_MODULE_IDS[entry.id] ?? 'importExport',
+    category: entry.category,
+    load: async () => {
+      const resolved = getExternalExporterById(entry.id);
+      if (!resolved) {
+        throw new Error(`Exporter plugin "${entry.id}" is unavailable. Pick another export format.`);
+      }
+      return resolved;
+    },
+  }));
+
+export function getExporterPluginDescriptorById(
+  id: string
+): ExporterPluginDescriptor | undefined {
+  return EXPORTER_PLUGIN_DESCRIPTORS.find((entry) => entry.id === id);
+}
+
+export async function loadExternalExporterById(
+  id: string
+): Promise<ExternalExporterDescriptor | undefined> {
+  const descriptor = getExporterPluginDescriptorById(id);
+  if (descriptor) {
+    return descriptor.load();
+  }
+  return getExternalExporterById(id);
+}
+
+export async function runExternalExporterAsync(
+  id: string,
+  context: ExporterExecutionContext,
+  catalog: readonly ExternalExporterDescriptor[] = EXTERNAL_EXPORTERS
+): Promise<ExportedArtifactPayload> {
+  if (catalog === EXTERNAL_EXPORTERS) {
+    const loaded = await loadExternalExporterById(id);
+    if (loaded?.exportPayload) {
+      return loaded.exportPayload(context);
+    }
+  }
+  return runExternalExporter(id, context, catalog);
 }
 
 export function runExternalExporter(

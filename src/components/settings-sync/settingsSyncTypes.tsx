@@ -2,21 +2,14 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Preferences, calendar setup, appearance, and the buttons that launch backups and tools.
+ * PART 1 — FOR HUMANS: The settings screen's shared types and small pure helpers: the screen props, section ids, weight-unit labels, the Backup/Install/Shortcuts section naming, the smart-install check and the default open map.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Workspace Preferences, Calendar Integration, Appearance Studio & Backup/Tool Launchers (`Settings`).
- * Logically organized with a default-open Top Navigation & Status Hub plus 6 collapsible subunits
- * (all defaulting to collapsed until expanded individually or via "Open All"):
- * - Top Unit (Open by default): Title, "Open All / Collapse All" control, unified Quick Launchers
- *   (Backup Hub, Health Library, Help Guides, Developer, About, Prompts), Jump-to-Section nav,
- *   and Live Status strip.
- * 1. Farm & Breeder Details (Workspace name, Breeder name, Logo, Contact & Address with 100% Local Privacy)
- * 2. Species & Pedigree Standards (Merged Species Setup + Units, Currency & Pedigree)
- * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
- * 4. Calendar Integration & Task Alarms (Destination modes, Google calendar, Automated dispatch, Alarms)
- * 5. Device Storage, Photos & Memory (Storage meter, Compression presets, OPFS auto-offload, Device tier)
- * 6. Backup, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
+ * The shared settings types and pure helpers used by `SettingsAndSyncScreen.tsx` and its panels:
+ * `ANDROID_APK_RELEASES_URL`, `SettingsSubunitId`, `SettingsSectionId`, `SETTINGS_SECTION_IDS`,
+ * `createDefaultSubunitOpenMap`, `BackupInstallShortcutsLabelFlags`,
+ * `buildBackupInstallShortcutsLabels`, `WEIGHT_UNIT_LABELS`, `detectSmartInstallEnvironment` and
+ * `SettingsAndSyncScreenProps`.
  */
 
 import { BackupStatusEvaluation } from '../../domain/backupStatus';
@@ -197,6 +190,13 @@ export function detectSmartInstallEnvironment(
   return { kind: 'chromium', isAndroid };
 }
 
+/** The Settings summary phrase shown in place of the browser-estimate percentage when full is known. */
+export const STORAGE_FULL_SETTINGS_SUMMARY =
+  'Storage is full. Export a backup or free some space.';
+/** The one plain explanation line under the Settings summary when full is known. */
+export const STORAGE_FULL_SETTINGS_NOTE =
+  "The browser's reported space can be higher than what it lets this app write.";
+
 export interface SettingsAndSyncScreenProps {
   snapshot: WorkspaceSnapshot;
   activeSpeciesName: string;
@@ -208,11 +208,15 @@ export interface SettingsAndSyncScreenProps {
     format: 'zip' | 'sqlite' | 'json',
     fileName?: string
   ) => Promise<void> | void;
-  onUpdateSettings: (patch: Partial<WorkspaceSettings>, options?: { silent?: boolean }) => void;
+  /** Resolves true/false when the host reports the write result; the screen confirms only true. */
+  onUpdateSettings: (
+    patch: Partial<WorkspaceSettings>,
+    options?: { silent?: boolean }
+  ) => Promise<boolean> | void;
   onSaveSpecies: (profile: SpeciesProfile) => Promise<boolean | void> | void;
   onDeleteSpecies: (profile: SpeciesProfile) => void;
   onDownloadTimestampedSpeciesBackup: (speciesName: string) => Promise<void> | void;
-  onExportTasksToCalendar?: (tasks: WorkspaceTask[], filenameHint?: string) => number;
+  onExportTasksToCalendar?: (tasks: WorkspaceTask[], filenameHint?: string) => number | Promise<number>;
   /**
    * The store's own breeding cascade writer, passed straight through. The calendar review maps its
    * confirmed rows onto it (in `useSettingsSyncBindings`), so the due date stays the species

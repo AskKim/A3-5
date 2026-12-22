@@ -6,7 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: A `Pick` of `PrintPreviewBindings` over the modal's untouched toolbar markup; every handler is the modal's own.
  */
 import { Check, Copy, Download, FileDown, Loader2, Mail, Printer, Share2, X, ZoomIn, ZoomOut } from 'lucide-react';
-import { copyTextWithFallback } from '../../utils/webFileActions';
+import { copyTextWithFallback } from '@utils/webFileActions';
 import { getDiagnosticsPort } from '../../app/ports/diagnostics';
 import type { PrintPreviewBindings } from './printPreviewTypes';
 

@@ -37,6 +37,7 @@ import {
   diffEntityFieldsToOperations,
   type SyncOperation,
 } from '../../domain/syncOutbox';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { deleteEntityRecord, saveEntityRecord, type EntityCrudPorts } from './entityCrudController';
 import { runMutation, type SliceCorePorts } from './slicePorts';
 
@@ -369,6 +370,46 @@ async function deleteFeedAllocationAction(
             recordRev: batchRev,
           })
         );
+
+        // Undo the cage sync done at log time: only the pen linked to this lot,
+        // and only when its hopper still holds at least this allocation.
+        if (allocation.targetType === 'cage' && allocation.targetId) {
+          const targetCage = (currentSnapshot?.cages ?? []).find(
+            (c) => c.id === allocation.targetId
+          );
+          const lotSummary = batch.lotNumber
+            ? `${batch.brand || batch.productName} (Lot ${batch.lotNumber})`
+            : `${batch.brand} ${batch.productName}`.trim();
+          const currentStock = Math.max(0, Number(targetCage?.feedStockRemaining) || 0);
+          if (
+            targetCage &&
+            (targetCage.feedLotName || '').trim() === lotSummary &&
+            currentStock >= allocation.quantity
+          ) {
+            const cageRev = deps.nextEntityRev(targetCage.id, targetCage._rev);
+            const nextStock = Math.round((currentStock - allocation.quantity) * 100) / 100;
+            const empty = nextStock <= 0;
+            const updatedCage: CageLocation = {
+              ...targetCage,
+              feedStockRemaining: empty ? undefined : nextStock,
+              feedLotName: empty ? '' : targetCage.feedLotName,
+              _rev: cageRev,
+              updatedAt: timestamp,
+            };
+            await deps.adapterRef.current!.saveCage(updatedCage);
+            ops.push(
+              ...diffEntityFieldsToOperations({
+                entityType: 'cage',
+                previous: targetCage,
+                next: updatedCage,
+                deviceId: deps.deviceId,
+                nextCounter: deps.allocateNextLogicalCounter,
+                timestamp,
+                recordRev: cageRev,
+              })
+            );
+          }
+        }
       },
     },
     id
@@ -436,7 +477,9 @@ async function runFeedTagBiosecurityAutoPurgeAction(
       }
       if (!options?.silent) {
         deps.notify(
-          `Biosecurity purge reclaimed ${formatByteSizePure(result.reclaimedBytes)} across ${result.purgedCount} indexed feed tag photo${result.purgedCount === 1 ? '' : 's'} (lot numbers kept intact).`
+          localSaveNotice(
+            `Biosecurity purge reclaimed ${formatByteSizePure(result.reclaimedBytes)} across ${result.purgedCount} indexed feed tag photo${result.purgedCount === 1 ? '' : 's'} (lot numbers kept intact).`
+          )
         );
       }
       return { purgedCount: result.purgedCount, reclaimedBytes: result.reclaimedBytes };

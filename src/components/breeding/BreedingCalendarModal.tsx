@@ -10,7 +10,7 @@
 
 import { CalendarDays, X } from 'lucide-react';
 import { useId } from 'react';
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { BreedingCalendarPanel, type BreedingCalendarPanelProps } from '../BreedingCalendarPanel';
 import { DialogScrollBody, DialogShell } from '../DialogShell';
 

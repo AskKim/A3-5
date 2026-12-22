@@ -30,7 +30,7 @@ vi.mock('../webImageOptimizer', () => ({
   optimizeImageBlob: (...args: unknown[]) => optimizeImageBlob(...args),
 }));
 
-vi.mock('../../utils/canvasUtils', () => ({
+vi.mock('@utils/canvasUtils', () => ({
   decodeBlobToCanvasSource: (...args: unknown[]) => decodeBlobToCanvasSource(...args),
   buildContrastGrayscaleCanvas: (...args: unknown[]) => buildContrastGrayscaleCanvas(...args),
   releaseCanvas: (...args: unknown[]) => releaseCanvas(...args),

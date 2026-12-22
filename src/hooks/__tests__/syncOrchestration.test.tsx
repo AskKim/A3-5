@@ -109,8 +109,8 @@ vi.mock('../../storage/localSyncChannels', async (importOriginal) => {
   };
 });
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextFile: (...args: unknown[]) => files.downloadText(...args),
@@ -512,7 +512,9 @@ describe('cloud app-folder sync', () => {
     const skip = createHarness();
     cloud.run.mockResolvedValue(syncResult({ ok: false, skipped: true, skipReason: 'Sign in required.' }));
     await skip.actions.executeCloudAppFolderSync('manual');
-    expect(skip.setErrorMessage).toHaveBeenCalledWith('Sign in required.');
+    expect(skip.setErrorMessage).toHaveBeenCalledWith(
+      'Cloud sync did not run. Check your sign-in and connection, then try sync again.'
+    );
   });
 
   it('stays quiet on a background tick and never uploads the rolling backup', async () => {

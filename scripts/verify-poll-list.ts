@@ -4,9 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Lesson 11 says the pages that go stale while a chat sleeps are read at every
- * poll, not once from memory. This check reads the poll read list and the memory jogger, and fails
- * when the list loses a read, when an A3-5 path it names is gone, or when the jogger loses its
- * pointer to the list. Run it with `npm run verify:poll-list`.
+ * poll, not once from memory. This check reads the poll read list and fails when the list loses a
+ * read or when an A3-5 path it names is gone. Run it with `npm run verify:poll-list`.
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -17,11 +16,10 @@
  * shape is:
  *   1. the rule page still names each poll read in REQUIRED_READS;
  *   2. every backticked A3-5 path in the rule page exists on disk (`AskKim/buffy` paths are
- *      external and skipped);
- *   3. `docs/agent/MEMORY_JOGGER.md` carries a pointer line to the rule page.
+ *      external and skipped).
  *
  * It checks the written list and its paths only; it cannot see whether a chat read them.
- * `--rule <path>` and `--jogger <path>` read scratch copies for a deliberate-failure proof.
+ * `--rule <path>` reads a scratch copy for a deliberate-failure proof.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,8 +27,6 @@ import { fileURLToPath } from 'node:url';
 
 /** The rule page that holds lesson 11's poll read list. */
 export const RULE_PATH = 'docs/agent/rules/POLL_LIST.md';
-/** The standing memory every poll reads first; it carries the pointer to the list. */
-export const JOGGER_PATH = 'docs/agent/MEMORY_JOGGER.md';
 
 /** Only paths inside this repo can be checked; `AskKim/buffy` paths are in another repository. */
 const REPO_PREFIXES = ['docs/', 'scripts/', 'src/', 'prompts/', 'public/'];
@@ -40,8 +36,6 @@ export interface PollListOptions {
   root: string;
   ruleFile: string;
   ruleLabel: string;
-  joggerFile: string;
-  joggerLabel: string;
 }
 
 export interface PollListResult {
@@ -58,12 +52,11 @@ interface RequiredRead {
 
 /** The poll reads lesson 11 names. Each must still be present in the rule page. */
 const REQUIRED_READS: readonly RequiredRead[] = [
-  { name: 'the memory jogger read first on every poll', tokens: ['docs/agent/MEMORY_JOGGER.md'] },
   {
     name: 'the four per-assistant files (memory.md, tasks.md, scratch.md, self.md)',
     tokens: ['per-assistant', 'memory.md', 'tasks.md', 'scratch.md', 'self.md'],
   },
-  { name: 'your own wake card under docs/agent/team/wake/', tokens: ['docs/agent/team/wake/'] },
+  { name: 'your own wake file under AskKim/buffy agent/team/wake/', tokens: ['agent/team/wake/<your seat>.md'] },
   {
     name: 'the working-together pointer sheet (WT_POINTERS.md)',
     tokens: ['WT_POINTERS.md'],
@@ -78,7 +71,7 @@ const REQUIRED_READS: readonly RequiredRead[] = [
   { name: 'the newest rulings page (RULINGS_*.md)', tokens: ['RULINGS_'] },
   {
     name: 'the Dev chat box artifact for lines newer than the watermark',
-    tokens: ['Dev chat box artifact', 'watermark'],
+    tokens: ['agent/team/CHAT.md', 'marker'],
   },
   {
     name: 'the remaining-work page (docs/agent/state/REMAINING_WORK.md)',
@@ -100,10 +93,10 @@ function looksLikeRepoPath(token: string): boolean {
   return REPO_PREFIXES.some((prefix) => token.startsWith(prefix));
 }
 
-/** Pure check over the rule page and the memory jogger at the paths given. */
+/** Pure check over the rule page at the path given. */
 export function checkPollList(options: PollListOptions): PollListResult {
   const problems: string[] = [];
-  const { root, ruleFile, ruleLabel, joggerFile, joggerLabel } = options;
+  const { root, ruleFile, ruleLabel } = options;
   let pathsChecked = 0;
 
   if (!fs.existsSync(ruleFile)) {
@@ -129,20 +122,8 @@ export function checkPollList(options: PollListOptions): PollListResult {
     }
   }
 
-  if (!fs.existsSync(joggerFile)) {
-    problems.push(`${joggerLabel} is missing — every poll reads it first`);
-  } else {
-    const joggerText = fs.readFileSync(joggerFile, 'utf8');
-    if (!joggerText.includes(RULE_PATH)) {
-      problems.push(
-        `${joggerLabel} has no pointer line to ${RULE_PATH} — every poll reads the jogger first, so it must name the poll read list`
-      );
-    }
-  }
-
   const summary =
-    `[verify:poll-list] PASS — ${ruleLabel} names all ${REQUIRED_READS.length} poll reads, ${pathsChecked} A3-5 path(s) exist, ` +
-    `and ${joggerLabel} points to ${RULE_PATH}.`;
+    `[verify:poll-list] PASS — ${ruleLabel} names all ${REQUIRED_READS.length} poll reads and ${pathsChecked} A3-5 path(s) exist.`;
   return { problems, pathsChecked, summary };
 }
 
@@ -157,18 +138,13 @@ function flagValue(name: string): string | null {
 function main(): void {
   const root = process.cwd();
   const ruleArgument = flagValue('--rule');
-  const joggerArgument = flagValue('--jogger');
   const ruleFile =
     ruleArgument === null ? path.resolve(root, RULE_PATH) : path.resolve(root, ruleArgument);
-  const joggerFile =
-    joggerArgument === null ? path.resolve(root, JOGGER_PATH) : path.resolve(root, joggerArgument);
 
   const result = checkPollList({
     root,
     ruleFile,
     ruleLabel: ruleArgument === null ? RULE_PATH : ruleArgument,
-    joggerFile,
-    joggerLabel: joggerArgument === null ? JOGGER_PATH : joggerArgument,
   });
   if (result.problems.length > 0) {
     console.error(`[verify:poll-list] FAIL — ${result.problems.length} problem(s):`);

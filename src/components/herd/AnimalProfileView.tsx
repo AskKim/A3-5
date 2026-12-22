@@ -10,7 +10,7 @@
  * handler, lock and piece of state; this module renders the same element tree in the same order, and
  * keeps the same guards, thresholds and formatting.
  */
-import type { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import React, { Suspense, useState } from 'react';
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
 import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Maximize2, Plus, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
@@ -258,6 +258,9 @@ export function AnimalProfileView({
   // Two-press arm for the terminal cull: the first press asks, the second archives for good.
   const [confirmFinishHardCull, setConfirmFinishHardCull] = useState(false);
   const parentLabels = getSpeciesParentLabels(speciesProfile);
+  // The repair pass writes this marker into Notes when an imported parent ID is not in the herd.
+  const hasUnlinkedMissingParentNote = (role: 'sire' | 'dam') =>
+    (activeAnimal.notes || '').includes(`[Health Repair: unlinked missing ${role} ID `);
   const cullKind = getCullKind(activeAnimal);
   const ageWarning = speciesAgeWarning(
     activeAnimal.birthDateIso,
@@ -309,7 +312,7 @@ export function AnimalProfileView({
         {isAnimalArchived(activeAnimal) ? (
           <>
             <ArchiveRestore className="w-3.5 h-3.5" aria-hidden="true" />
-            Restore to Active Herd
+            Restore to Active
           </>
         ) : (
           <>
@@ -324,8 +327,8 @@ export function AnimalProfileView({
           {cullKind === 'Hard'
             ? 'This animal is archived after a hard cull. It is finished and cannot return to breeding.'
             : cullKind === 'Soft'
-            ? 'This animal is archived after a soft cull. It was marked for sale, so Restore to Active Herd moves it back to the Active herd.'
-            : 'This animal is archived. Restore to Active Herd moves it back to the Active herd. A deleted animal comes back without its cleared details.'}
+            ? 'This animal is archived after a soft cull. It was marked for sale, so Restore to Active moves it back to the Active herd.'
+            : 'This animal is archived. Restore to Active moves it back to the Active herd. A deleted animal comes back without its cleared details.'}
         </p>
       )}
 
@@ -598,13 +601,13 @@ export function AnimalProfileView({
     <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 md:gap-4 md:items-start border-b border-[var(--workspace-border)] pb-4 sm:pb-5">
       <div className="order-1 md:col-start-1 md:row-start-1 space-y-0.5 sm:space-y-1">
         <div className="text-xs text-[var(--workspace-muted)] font-mono">
-          {activeAnimal.tattoo || 'UNMARKED'} · {activeAnimal.species} ·{' '}
+          {activeAnimal.tattoo || 'No ID'} · {activeAnimal.species} ·{' '}
           {activeAnimal.status}
           {normalizeOwnershipType(activeAnimal.ownershipType) !== 'Owned'
             ? ` · ${normalizeOwnershipType(activeAnimal.ownershipType)}`
             : ''}
           {cullKind ? ` · ${cullKind === 'Hard' ? 'Hard cull (terminal)' : 'Soft cull (to sell)'}` : ''}
-          {isAnimalArchived(activeAnimal) ? ' · Archived (records box)' : ''}
+          {isAnimalArchived(activeAnimal) ? ' · Archived (storage box for records)' : ''}
           {isAppRouteEnabled('cages') && activeAnimal.cageLocation
             ? ` · ${activeAnimal.cageLocation}`
             : ''}
@@ -684,7 +687,7 @@ export function AnimalProfileView({
                   token: (prev?.token ?? 0) + 1,
                 }))
               }
-              aria-label="Inspect photo full size"
+              aria-label="View photo full size"
               className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -698,7 +701,7 @@ export function AnimalProfileView({
               className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
-              Pedigree Tree
+              Pedigree
             </button>
           )}
           {isAppRouteEnabled('cage-cards') && (
@@ -940,11 +943,20 @@ export function AnimalProfileView({
                     )}
                   </>
                 ) : (
-                  <div className="text-sm text-[var(--workspace-muted)] italic mt-0.5">
-                    {isSire
-                      ? 'No sire is recorded yet. One parent is missing — use Edit Details or Pedigree Tree to add or link one.'
-                      : 'No dam is recorded yet. One parent is missing — use Edit Details or Pedigree Tree to add or link one.'}
-                  </div>
+                  <>
+                    <div className="text-sm text-[var(--workspace-muted)] italic mt-0.5">
+                      {isSire
+                        ? 'No sire is recorded yet. One parent is missing — use Edit Details or Pedigree to add or link one.'
+                        : 'No dam is recorded yet. One parent is missing — use Edit Details or Pedigree to add or link one.'}
+                    </div>
+                    {hasUnlinkedMissingParentNote(isSire ? 'sire' : 'dam') && (
+                      <div className="text-[11px] text-[var(--workspace-muted)] mt-1">
+                        {isSire
+                          ? 'The file named a sire that was not in the file. The sire is not linked, and the old ID is kept in Notes.'
+                          : 'The file named a dam that was not in the file. The dam is not linked, and the old ID is kept in Notes.'}
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -1015,6 +1027,16 @@ export function AnimalProfileView({
                     ? formatReadableDate(breed.actualBirthDateIso)
                     : 'not yet'}
                 </div>
+                {(Boolean(breed.actualBirthDateIso) ||
+                  breed.liveCount > 0 ||
+                  breed.stillbornCount > 0 ||
+                  breed.weanedCount > 0 ||
+                  Boolean(breed.weanedDateIso)) && (
+                  <div className="font-mono tabular-nums text-[var(--workspace-muted)]">
+                    {breed.liveCount} live / {breed.stillbornCount} stillborn /{' '}
+                    {breed.weanedCount} weaned
+                  </div>
+                )}
                 {isAppRouteEnabled('breeding') && onStartBreedingForAnimal && (
                   <button
                     type="button"
@@ -1242,7 +1264,7 @@ export function AnimalProfileView({
               fallbackText={
                 activeAnimal.genotypeRaw ||
                 formatGenotypeArray(activeAnimal.genotype) ||
-                'No loci entered yet'
+                'No loci entered yet. Open Edit Details to add them.'
               }
               showLegend
             />

@@ -26,7 +26,7 @@ import {
   useBreeding,
 } from '../workspaceStore/useBreeding';
 
-vi.mock('../../utils/webFileActions', () => ({
+vi.mock('@utils/webFileActions', () => ({
   downloadTextFile: vi.fn(async () => undefined),
 }));
 

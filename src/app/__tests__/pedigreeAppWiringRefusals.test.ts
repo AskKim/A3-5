@@ -28,7 +28,7 @@ import {
   recordReactCrash,
 } from '../../storage/crashLogger';
 import { capturedIdeasBackingStore } from '../../storage/storageProtection';
-import { resetWebFileConfiguration, downloadBlobDirect } from '../../utils/webFileActions';
+import { resetWebFileConfiguration, downloadBlobDirect } from '@utils/webFileActions';
 import {
   buildPedigreeRecordDeepLink,
   createAnimalProfileRepository,
@@ -44,6 +44,7 @@ import {
   extractPedigreeEncryptedEnvelopeFromZip,
   getDefaultPedigreeBridge,
   getPedigreeHeavyZipGate,
+  loadGoogleCalendarClientHooks,
   importAnimalCsvToStorage,
   initializePedigreeRuntimeDefaults,
   printPedigreeDocument,
@@ -56,7 +57,6 @@ const wiringMocks = vi.hoisted(() => ({
   lazy: null as unknown,
   webFileBridge: null as unknown,
   webFileRuntime: null as unknown,
-  calendar: null as unknown,
   pwa: {
     check: vi.fn(async (): Promise<'unavailable'> => 'unavailable'),
     purge: vi.fn(async () => 0),
@@ -86,8 +86,8 @@ vi.mock('../../storage/pwaUpdateManager', async (importOriginal) => {
   };
 });
 
-vi.mock('../../utils/lazyRoute', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/lazyRoute')>();
+vi.mock('@utils/lazyRoute', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/lazyRoute')>();
   return {
     ...actual,
     configureLazyRouteDefaults: (
@@ -99,8 +99,8 @@ vi.mock('../../utils/lazyRoute', async (importOriginal) => {
   };
 });
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     configureWebFileBridge: (options: Parameters<typeof actual.configureWebFileBridge>[0]) => {
@@ -110,19 +110,6 @@ vi.mock('../../utils/webFileActions', async (importOriginal) => {
     configureWebFileRuntime: (options: Parameters<typeof actual.configureWebFileRuntime>[0]) => {
       wiringMocks.webFileRuntime = options;
       actual.configureWebFileRuntime(options);
-    },
-  };
-});
-
-vi.mock('../../utils/googleCalendarClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/googleCalendarClient')>();
-  return {
-    ...actual,
-    configureGoogleCalendarClient: (
-      options: Parameters<typeof actual.configureGoogleCalendarClient>[0]
-    ) => {
-      wiringMocks.calendar = options;
-      actual.configureGoogleCalendarClient(options);
     },
   };
 });
@@ -554,10 +541,11 @@ describe('pedigree wiring refusals', () => {
       hook(opfsTemp, 'writeStreamed')('stress', 'bin', () => undefined, {})
     ).resolves.toBeNull();
 
-    hook(wiringMocks.calendar, 'onDiagnosticEvent')(entry);
-    hook(wiringMocks.calendar, 'onServerDateHeader')('Thu, 01 Jan 2026 00:00:00 GMT');
+    const calendarHooks = loadGoogleCalendarClientHooks();
+    hook(calendarHooks, 'onDiagnosticEvent')(entry);
+    hook(calendarHooks, 'onServerDateHeader')('Thu, 01 Jan 2026 00:00:00 GMT');
     expect(
-      typeof hook(wiringMocks.calendar, 'resolveOAuthRedirectUri')('https://app.test/callback')
+      typeof hook(calendarHooks, 'resolveOAuthRedirectUri')('https://app.test/callback')
     ).toBe('string');
   });
 

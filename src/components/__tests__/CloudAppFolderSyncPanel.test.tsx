@@ -114,6 +114,16 @@ describe('CloudAppFolderSyncPanel', () => {
     expect(onUpdateSettings).toHaveBeenCalledWith({ enabled: true });
   });
 
+  it('says no cloud sync has run yet and names the sync button', () => {
+    renderPanel(enabledState());
+
+    expect(
+      screen.getByText(
+        'No cloud sync has run yet this session. Press Sync Cloud App-Folder Now to start one.'
+      )
+    ).toBeTruthy();
+  });
+
   it('refuses a token that is too short and keeps the field open', () => {
     const { onConnectToken } = renderPanel(enabledState());
 
@@ -272,6 +282,55 @@ describe('CloudAppFolderSyncPanel', () => {
       ),
     );
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('shows a plain sentence when sync is skipped or a reset retry fails, not the raw reason', async () => {
+    const connected = enabledState({
+      hasMemoryTokenByProvider: { google_drive: true, onedrive: false },
+    });
+    const onSyncNow = vi.fn(async () =>
+      syncResult({
+        ok: false,
+        skipped: true,
+        skipReason: 'No active in-memory OAuth token is connected.',
+      })
+    );
+    renderPanel(connected, { onSyncNow });
+
+    fireEvent.click(screen.getByText('Sync Cloud App-Folder Now'));
+    expect(
+      await screen.findByText(
+        'Cloud sync did not run. Check your sign-in and connection, then try sync again.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText(/No active in-memory OAuth token/)).toBeNull();
+    cleanup();
+
+    const tripped = enabledState({
+      circuitBreaker: {
+        tripped: true,
+        trippedAtIso: '2026-12-02T06:00:00Z',
+        statusCode: 507,
+        provider: 'google_drive',
+        reason: 'Drive folder is full.',
+        pausedAutomatedSync: true,
+        lastPrunedCount: 4,
+        warningDismissedAtIso: null,
+      },
+      hasMemoryTokenByProvider: { google_drive: true, onedrive: false },
+    });
+    const onResetAndRetry = vi.fn(async () =>
+      syncResult({ ok: false, error: 'OAuth token exchange failed (HTTP 400).' })
+    );
+    renderPanel(tripped, { onResetAndRetry });
+
+    fireEvent.click(screen.getByText('Reset Circuit Breaker & Retry Sync'));
+    expect(
+      await screen.findByText(
+        'Retry did not finish. Check your sign-in and connection, then try again.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText(/OAuth token exchange failed/)).toBeNull();
   });
 
   it('names the tight-storage strategy in the sync report', async () => {

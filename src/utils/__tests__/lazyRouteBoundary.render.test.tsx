@@ -66,7 +66,7 @@ describe('lazyRoute error boundary', () => {
 
     expect(screen.getByRole('alert')).toBeTruthy();
     expect(screen.getByText('Could not open Herd')).toBeTruthy();
-    expect(screen.getByText(/did not finish loading/)).toBeTruthy();
+    expect(screen.getByText(/could not load because a file did not download/i)).toBeTruthy();
     expect(onReactCrash).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByText('Retry Screen'));

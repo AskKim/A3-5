@@ -9,6 +9,7 @@
  */
 
 import { Animal, BiologicalSex } from '../models';
+import { getSpeciesPack } from '../models/speciesPack.interface';
 
 /** How a locus is inherited. */
 export type InheritanceMode = 'autosomal' | 'x_linked' | 'incomplete_dominant' | 'codominant';
@@ -1025,5 +1026,16 @@ export function getGeneticsSpecForSpecies(speciesName?: string): SpeciesGenetics
  */
 export function getSpeciesVarietyPresets(speciesName?: string): VarietyPresetDefinition[] {
   const spec = getGeneticsSpecForSpecies(speciesName);
-  return spec ? spec.varietyPresets : [];
+  if (spec) return spec.varietyPresets;
+  if (!speciesName) return [];
+  const pack = getSpeciesPack(speciesName);
+  if (!pack) return [];
+  return pack.getVarietyPresets().map((preset) => ({
+    variety: preset.variety,
+    conservativeGenotype: preset.conservativeGenotype,
+    optionalConfirmations: preset.optionalConfirmations
+      ? preset.optionalConfirmations.map((opt) => ({ ...opt }))
+      : undefined,
+    note: preset.note,
+  }));
 }

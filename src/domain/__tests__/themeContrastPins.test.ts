@@ -70,6 +70,32 @@ describe('theme contrast pins', () => {
     expect(hubBackup).toContain('Not needed for most keepers');
   });
 
+  it('CONTRAST-1: keeps interactive control boundaries at 3:1 and binds both border token spellings', () => {
+    for (const mode of ['light'] as const) {
+      const vars = resolveThemeCssVariables(mode);
+      for (const bg of [
+        '--workspace-canvas',
+        '--workspace-surface',
+        '--workspace-sage-tint',
+        '--workspace-terracotta-tint',
+      ]) {
+        expect(
+          contrastRatio(vars['--workspace-control-border'], vars[bg])
+        ).toBeGreaterThanOrEqual(3);
+      }
+    }
+    // Tailwind v4 emits the shorthand `border-(--workspace-border)` for many controls. The WCAG
+    // 1.4.11 override must match both spellings, or those controls keep the 1.43:1 divider colour.
+    const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
+    const override = css.slice(
+      css.indexOf('WCAG 2.2 SC 1.4.11'),
+      css.indexOf("label:has(> input[type='checkbox'])")
+    );
+    expect(override).toContain("button[class*='border-(--workspace-border)']");
+    expect(override).toContain("select[class*='border-(--workspace-border)']");
+    expect(override).toContain("input[class*='border-(--workspace-border)']");
+  });
+
   it('routes the named buttons and default placeholders through the pinned tokens', () => {
     const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
     expect(css).toMatch(/input::placeholder,[\s\S]*?color:\s*var\(--workspace-placeholder\)/);

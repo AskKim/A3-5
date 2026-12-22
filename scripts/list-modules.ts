@@ -26,12 +26,22 @@ import {
   type ModuleSubCategory,
   verifyNoContentNamesInReusableModules,
 } from '../src/domain/moduleCatalog';
+import { ENGINE_DIR, FEATURES_DIR, UTILS_DIR, frameworkRoot } from './lib/framework-paths';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SRC_DIR = path.join(ROOT, 'src');
 const MODULES_MD_PATH = path.join(ROOT, 'MODULES.md');
+const FRAMEWORK_BASE = frameworkRoot();
+const FRAMEWORK_DIRS = [ENGINE_DIR, FEATURES_DIR, UTILS_DIR];
+
+function normalizeModulePath(relPath: string): string {
+  return FRAMEWORK_BASE && relPath.startsWith(FRAMEWORK_BASE)
+    ? relPath.slice(FRAMEWORK_BASE.length)
+    : relPath;
+}
 
 function walkSourceModules(dir: string, out: string[] = []): string[] {
+  if (!fs.existsSync(dir)) return out;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
@@ -39,13 +49,18 @@ function walkSourceModules(dir: string, out: string[] = []): string[] {
       walkSourceModules(fullPath, out);
     } else if (/\.(ts|tsx|css)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) {
       const rel = path.relative(ROOT, fullPath).split(path.sep).join('/');
-      out.push(rel);
+      out.push(normalizeModulePath(rel));
     }
   }
   return out;
 }
 
-const modulePaths = walkSourceModules(SRC_DIR);
+const modulePaths = Array.from(
+  new Set([
+    ...walkSourceModules(SRC_DIR),
+    ...FRAMEWORK_DIRS.flatMap((dir) => walkSourceModules(path.join(ROOT, dir))),
+  ])
+);
 const catalog = buildModuleCatalog(modulePaths);
 const reusableNameViolations = verifyNoContentNamesInReusableModules(catalog);
 

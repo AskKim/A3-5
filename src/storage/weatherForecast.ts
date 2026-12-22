@@ -151,7 +151,11 @@ export async function searchWeatherLocations(
     )}&count=6&language=en&format=json`;
     const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
     if (!res.ok) {
-      return { results: [], offline: false, error: `Location lookup failed (HTTP ${res.status}).` };
+      return {
+        results: [],
+        offline: false,
+        error: 'Could not look up that place. Check your connection, then try again.',
+      };
     }
     const json = (await res.json()) as {
       results?: Array<{
@@ -188,8 +192,8 @@ export async function searchWeatherLocations(
       offline: false,
       error: describeWeatherRequestFailure(
         err,
-        'Location lookup timed out after 6 seconds.',
-        'Could not look up weather location.'
+        'Location lookup timed out. Try again.',
+        'Could not look up weather location. Try again.'
       ),
     };
   } finally {
@@ -209,7 +213,7 @@ export async function fetchWeeklyWeatherForecast(params: {
     return {
       bundle: null,
       source: 'error',
-      message: 'Valid latitude and longitude coordinates are required.',
+      message: 'Enter a latitude and longitude before fetching the forecast.',
     };
   }
 
@@ -248,7 +252,7 @@ export async function fetchWeeklyWeatherForecast(params: {
       return {
         bundle: cached,
         source: 'error',
-        message: `Weather service returned HTTP ${res.status}.`,
+        message: 'Could not get the forecast. Check your connection, then try again.',
       };
     }
     const json = (await res.json()) as {
@@ -298,7 +302,7 @@ export async function fetchWeeklyWeatherForecast(params: {
       return {
         bundle: cached,
         source: 'error',
-        message: 'Weather response did not contain daily forecast values.',
+        message: 'The forecast reply was incomplete. Try again.',
       };
     }
 
@@ -322,8 +326,8 @@ export async function fetchWeeklyWeatherForecast(params: {
       source: 'error',
       message: describeWeatherRequestFailure(
         err,
-        'Weather forecast request timed out after 6 seconds.',
-        'Could not reach Open-Meteo weather service.'
+        'Weather forecast request timed out. Try again.',
+        'Could not reach the weather service. Check your connection, then try again.'
       ),
     };
   } finally {

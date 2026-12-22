@@ -38,7 +38,7 @@ vi.mock('../../app/ports/feedTagOcr', () => ({
   captureFeedTagWithPreCompressionOcr: (...args: unknown[]) => mocks.capture(...args),
 }));
 
-vi.mock('../../utils/webFileActions', () => ({
+vi.mock('@utils/webFileActions', () => ({
   downloadTextFile: (...args: unknown[]) => mocks.download(...args),
   copyTextWithFallback: (...args: unknown[]) => mocks.copy(...args),
 }));

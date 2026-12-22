@@ -80,7 +80,7 @@ describe('upgradeGate — release manifests, safe-harbor floor & schema gates', 
     expect(revokedCurrent.canProceedWithDirectSwSwap).toBe(false);
     expect(revokedCurrent.detail).not.toMatch(/status\.json|auto-swap/i);
 
-    // 3. Safe-Harbor Archive & Re-Import required when local schema < minDirectUpgradeSchema
+    // 3. A fresh start with a backup is required when local schema < minDirectUpgradeSchema
     const safeHarbor = evaluateUpgradeGate({
       currentAppVersion: CURRENT_APP_VERSION,
       currentSchemaVersion: 4,
@@ -90,6 +90,10 @@ describe('upgradeGate — release manifests, safe-harbor floor & schema gates', 
     expect(safeHarbor.status).toBe('requires_safe_harbor_reset');
     expect(safeHarbor.requiresSafeHarborReset).toBe(true);
     expect(safeHarbor.canProceedWithDirectSwSwap).toBe(false);
+    expect(safeHarbor.headline).toBe(
+      'This update needs a fresh start. Make a backup, then update the app.'
+    );
+    expect(safeHarbor.detail).toBe('');
 
     // 4. schemaDelta >= 2 without verified backup blocks until verified
     const unverifiedDelta = evaluateUpgradeGate({
@@ -114,6 +118,34 @@ describe('upgradeGate — release manifests, safe-harbor floor & schema gates', 
     });
     expect(verifiedDelta.status).toBe('allowed');
     expect(verifiedDelta.canProceedWithDirectSwSwap).toBe(true);
+  });
+
+  it('notices a database newer than the running code while a same-schema database stays allowed', () => {
+    const manifest = { appVersion: '0.1.0-alpha.3', schemaVersion: 6, minDirectUpgradeSchema: 4 };
+    const status = { allowUpdates: true, revokedVersions: [] };
+
+    const newer = evaluateUpgradeGate({
+      currentAppVersion: CURRENT_APP_VERSION,
+      currentSchemaVersion: 6,
+      databaseUserVersion: 20,
+      supportedDatabaseSchemaVersion: 19,
+      remoteVersion: manifest,
+      remoteStatus: status,
+    });
+    expect(newer.status).toBe('blocked_newer_database');
+    expect(newer.canProceedWithDirectSwSwap).toBe(false);
+    expect(newer.detail).toMatch(/reload/i);
+    expect(newer.detail).not.toMatch(/v\d/);
+
+    const sameSchema = evaluateUpgradeGate({
+      currentAppVersion: CURRENT_APP_VERSION,
+      currentSchemaVersion: 6,
+      databaseUserVersion: 19,
+      supportedDatabaseSchemaVersion: 19,
+      remoteVersion: manifest,
+      remoteStatus: status,
+    });
+    expect(sameSchema.status).toBe('allowed');
   });
 
   it('computes signed HTTP Date clock skew in ms cleanly', () => {

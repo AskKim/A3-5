@@ -1,5 +1,7 @@
 # iOS WKWebView Native SQLite Storage Bridge Contract
 
+> **Status:** Placeholder and superseded draft. This folder has no iOS host implementation; use `apple-wrapper/BRIDGE_CONTRACT.md` and `apple-wrapper/WKWebViewSQLiteContract.md`.
+
 ## Why Native Storage Routing Is Mandatory on iOS
 
 Under Apple WebKit / WKWebView, browser-managed client storage (`IndexedDB`, `localStorage`, and OPFS inside transient containers) is vulnerable to **7-day Intelligent Tracking Prevention (ITP) eviction** and aggressive OS memory/disk reclamation.
@@ -76,7 +78,7 @@ The JavaScript half of this contract is executable, not prose:
   out of order by id, a reply that arrives after the timeout being dropped instead of settling
   twice, binary payloads sent as base64 with `dataEncoding`, a reply nested under `payload`, and
   `destroy()` rejecting a pending request.
-- `src/native/pedigreeBridge.test.ts` pins the receiving side: the asset origin and the opaque
+- `src/native/__tests__/pedigreeBridge.test.ts` pins the receiving side: the asset origin and the opaque
   `"null"` origin are accepted, and a frame from any other origin never runs a handler.
 
 `npm run verify:android` fails if the conformance spec is deleted or stops asserting these frames,

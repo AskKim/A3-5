@@ -23,8 +23,8 @@
 
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DeviceCapabilityTierNumber } from '../../engine/primitives/deviceCapabilityProfile';
-import { GENERIC_TIER_STORAGE_POLICIES } from '../../engine/primitives/deviceCapabilityProfile';
+import type { DeviceCapabilityTierNumber } from '@engine/primitives/deviceCapabilityProfile';
+import { GENERIC_TIER_STORAGE_POLICIES } from '@engine/primitives/deviceCapabilityProfile';
 import { measureSnapshotThumbnailChars } from '../photoHydration';
 import {
   listRollingSnapshotBackups,

@@ -193,7 +193,11 @@ describe('keeper rows that use stress- ids', () => {
     expect(
       (screen.getByRole('button', { name: /Clear the marked rows/ }) as HTMLButtonElement).disabled
     ).toBe(true);
-    expect(screen.getByText(/Refused:/).closest('p')?.textContent).toContain('keeper row');
+    const refusal = screen.getByText(/Refused:/).closest('p')?.textContent ?? '';
+    expect(refusal).toContain('your own records');
+    expect(refusal).toContain('an id like stress-a-1');
+    expect(refusal).not.toContain('keeper row');
+    expect(refusal).not.toContain('an id shape it reserves');
     expect(deps.deletedAnimals).toEqual([]);
   });
 

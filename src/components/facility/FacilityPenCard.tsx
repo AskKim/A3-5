@@ -28,7 +28,7 @@ import { partitionCageAssignmentCandidates } from '../../domain/alerts';
 import { formatHousingUnitTypeLabel } from '../../domain/facilityBoard';
 import type { FacilityPenCardModel } from '../../domain/facilityBoard';
 import type { Animal, CageLocation, FeedBatch, SpeciesProfile } from '../../domain/models';
-import type { useAsyncKeyedLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { FacilityPenAssignment, PendingCageAssignConfirm } from './FacilityPenAssignment';
 import {
@@ -166,7 +166,7 @@ export function FacilityPenCard({
                 onClick={() =>
                   onPrintCageCardsForAnimals(
                     occupancy.occupants,
-                    `${cage.label} (${occupancy.occupants.length})`,
+                    cage.label,
                     { qr: false }
                   )
                 }
@@ -183,7 +183,7 @@ export function FacilityPenCard({
                 onClick={() =>
                   onPrintCageCardsForAnimals(
                     occupancy.occupants,
-                    `${cage.label} (${occupancy.occupants.length})`
+                    cage.label
                   )
                 }
                 aria-label={`Print QR cage cards for ${cage.label}`}

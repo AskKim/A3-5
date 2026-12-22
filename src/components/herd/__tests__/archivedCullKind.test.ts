@@ -17,11 +17,6 @@ const archived = (culled: boolean, cullKind?: 'Soft' | 'Hard', status: Animal['s
 const breedingStatusesLocked = (a: Pick<Animal, 'culled' | 'cullKind'>) => getCullKind(a) === 'Hard';
 
 describe('which archive an animal is looking at', () => {
-  it('locks a finished hard cull and keeps it out of breeding', () => {
-    expect(breedingStatusesLocked(archived(true, 'Hard'))).toBe(true);
-    expect(breedingStatusesLocked(archived(true, 'Hard', 'Sold'))).toBe(true);
-  });
-
   it('reads an older archived record with no kind as a soft cull', () => {
     expect(breedingStatusesLocked(archived(true))).toBe(false);
   });

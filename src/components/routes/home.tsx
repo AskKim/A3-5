@@ -9,7 +9,7 @@
  */
 
 import type { ComponentProps } from 'react';
-import { lazyNamedRoute } from '../../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 import type { GettingStartedScreenProps } from '../GettingStartedScreen';
 import type { RouteRenderContext, RouteView } from './types';
 

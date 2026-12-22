@@ -19,6 +19,7 @@ import {
 import {
   Animal,
   CareLog,
+  formatBreedVariety,
   formatPedigreeWeight,
   formatReadableDate,
   formatSexForSpecies,
@@ -442,7 +443,7 @@ export function generateFormalPedigreeHtml(
       <div class="subject-box">
         <div><strong>Name:</strong> ${escapeHtml(subject.name)}</div>
         <div><strong>ID:</strong> ${escapeHtml(subject.tattoo || 'Unmarked')}</div>
-        <div><strong>Breed &amp; Variety:</strong> ${escapeHtml(subjectBreedName)} ${escapeHtml(subject.variety)}</div>
+        <div><strong>Breed &amp; Variety:</strong> ${escapeHtml(formatBreedVariety(subjectBreedName, subject.variety))}</div>
         <div><strong>Sex:</strong> ${escapeHtml(formatSexForSpecies(subject.sex, sp))}</div>
         <div><strong>DOB:</strong> ${escapeHtml(formatReadableDate(subject.birthDateIso))}</div>
         ${showWeights ? `<div><strong>Weight:</strong> ${escapeHtml(formatPedigreeWeight(subject.weightGrams, effectiveWeightUnit, arbaLbsOzDotNotation))}</div>` : ''}

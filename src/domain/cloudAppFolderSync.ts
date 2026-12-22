@@ -65,7 +65,7 @@ export const CLOUD_SYNC_PROVIDER_DESCRIPTORS: Record<
     folderName: 'appDataFolder',
     scope: 'https://www.googleapis.com/auth/drive.appdata',
     shortNote:
-      'Stores deltas and rolling snapshots only inside this app’s hidden Google Drive AppFolder.',
+      'Stores deltas and rolling Backup Copies only inside this app’s hidden Google Drive AppFolder.',
   },
   onedrive: {
     id: 'onedrive',
@@ -73,7 +73,7 @@ export const CLOUD_SYNC_PROVIDER_DESCRIPTORS: Record<
     folderName: 'special/approot',
     scope: 'Files.ReadWrite.AppFolder',
     shortNote:
-      'Stores deltas and rolling snapshots only inside your isolated Apps/The Free Pedigree Project folder on OneDrive.',
+      'Stores deltas and rolling Backup Copies only inside your isolated Apps/The Free Pedigree Project folder on OneDrive.',
   },
 };
 
@@ -430,7 +430,7 @@ export function classifyCloudHttpResponse(params: {
         isAuthExpired: false,
         breakerStatusCode: 403,
         reason:
-          'Cloud provider returned HTTP 403 Quota / Rate Limit Exceeded. Automated cloud sync paused immediately to protect local edits and prune old cloud backups.',
+          'Cloud storage is full, so automatic sync is paused. Free up space, then sync again.',
       };
     }
 
@@ -451,7 +451,10 @@ export function classifyCloudHttpResponse(params: {
     isQuotaBreakerTrigger: false,
     isAuthExpired: false,
     breakerStatusCode: null,
-    reason: `Cloud sync HTTP ${status} response.`,
+    reason:
+      status === 404
+        ? 'The cloud folder was not found, so sync did not finish. Try sync again.'
+        : 'Cloud sync did not finish. Try sync again.',
   };
 }
 
@@ -469,7 +472,7 @@ export function tripCloudQuotaCircuitBreaker(
   const cleanReason =
     params.reason && params.reason.trim().length > 0
       ? sanitizeSingleLineText(params.reason, 400)
-      : `Cloud storage or quota ceiling reached (HTTP ${params.statusCode}). Automated cloud sync is paused.`;
+      : 'Cloud storage is full, so automatic sync is paused. Free up space, then try again.';
   const prunedCount =
     typeof params.prunedCount === 'number' && Number.isFinite(params.prunedCount)
       ? Math.max(0, Math.round(params.prunedCount))

@@ -12,18 +12,30 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
+import { HERD_ROSTER_CSV_HEADERS } from '../../domain/csvExport';
 import type { ConflictSelectionMap } from '../../domain/importers/conflictResolver';
 import { UniversalPedigreeImporter } from '../../domain/importers/universalPedigreeImporter';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import type { Animal, AnimalPhoto } from '../../domain/models';
 import { ExternalImporterPanel } from '../ExternalImporterPanel';
 
+const routeState = vi.hoisted(() => ({ ocrScannerEnabled: false }));
+
+vi.mock('../../app/ModuleHider', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ModuleHider')>();
+  return {
+    ...actual,
+    isAppRouteEnabled: (id: string) =>
+      id === 'ocr-parser' ? routeState.ocrScannerEnabled : actual.isAppRouteEnabled(id),
+  };
+});
+
 const downloadTextFileMock = vi.fn(
   async (_fileName: string, _content: string, _mimeType?: string) => undefined
 );
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextFile: (...args: Parameters<typeof actual.downloadTextFile>) =>
@@ -50,6 +62,7 @@ afterEach(() => {
   cleanup();
   downloadTextFileMock.mockClear();
   parseExternalImportMock.mockClear();
+  routeState.ocrScannerEnabled = false;
   vi.restoreAllMocks();
 });
 
@@ -182,9 +195,9 @@ describe('ExternalImporterPanel', () => {
     expect(parseExternalImportMock).toHaveBeenCalledTimes(1);
     expect(screen.getByText(/Staged Export Archives \(1\)/i)).toBeTruthy();
 
-    const mergeButton = screen.getByRole('button', { name: /Merge 1 Animals/i });
+    const mergeButton = screen.getByRole('button', { name: /Merge 1 Animal/i });
     // The file brings no breedings and no care rows, so there is no records clause to print.
-    expect(mergeButton.textContent).toBe('Merge 1 Animals Into This App');
+    expect(mergeButton.textContent).toBe('Merge 1 Animal Into This App');
 
     fireEvent.click(mergeButton);
 
@@ -200,12 +213,46 @@ describe('ExternalImporterPanel', () => {
     // The result card stays on screen where the preview was, until the keeper closes it.
     const receipt = screen.getByRole('status', { name: /Import receipt/i });
     const receiptText = receipt.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(receiptText).toContain('Import receipt — Universal Pedigree / Spreadsheet');
     expect(receiptText).toContain('Came in: 1 animal row from a 1-row file.');
     expect(receiptText).toContain('Already in your herd: 0 matched existing animals.');
     expect(receiptText).toContain('New animal added: 1.');
     expect(receiptText).toContain('Left out: 0 rows — every row had an animal name or ear tag.');
     fireEvent.click(screen.getByRole('button', { name: /Close receipt/i }));
     expect(screen.queryByRole('status', { name: /Import receipt/i })).toBeNull();
+  });
+
+  it('names the repeat row that joined an earlier row, so the receipt counts add up', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const duplicateBody = [
+      'Name,Tattoo,Sex,Notes',
+      'Mixed Bramble,MB-1,Doe,first copy',
+      'Mixed Bramble,MB-1,Doe,repeat row',
+    ].join('\n');
+    const preview = UniversalPedigreeImporter.parse(
+      [{ fileName: 'repeat.csv', bytes: new TextEncoder().encode(duplicateBody) }],
+      snapshot,
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    expect(preview.animals).toHaveLength(1);
+    parseExternalImportMock.mockResolvedValue(preview);
+    const { container, onCommitImport } = renderPanel({ snapshot });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File([duplicateBody], 'repeat.csv', { type: 'text/csv' })],
+      },
+    });
+    await waitForParseSettled(callsBefore, preview);
+    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal/i }));
+    await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+
+    const receipt = screen.getByRole('status', { name: /Import receipt/i });
+    const text = receipt.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(text).toContain('Came in: 1 animal row from a 2-row file.');
+    expect(text).toContain('Repeat row joined to an animal: 1.');
+    expect(text).toContain('Left out: 0 rows — every row had an animal name or ear tag.');
   });
 
   it('reads in keeper order: came in, matched, new, left out, then starter records removed', async () => {
@@ -258,6 +305,7 @@ describe('ExternalImporterPanel', () => {
     await waitForParseSettled(callsBefore, preview);
     fireEvent.click(screen.getByRole('button', { name: /Merge 2 Animals/i }));
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+    await waitFor(() => screen.getByRole('status', { name: /Import receipt/i }));
 
     const receipt = screen.getByRole('status', { name: /Import receipt/i });
     const text = receipt.textContent?.replace(/\s+/g, ' ') ?? '';
@@ -305,6 +353,7 @@ describe('ExternalImporterPanel', () => {
     await waitForParseSettled(callsBefore, preview);
     fireEvent.click(screen.getByRole('button', { name: /Merge 5 Animals/i }));
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+    await waitFor(() => screen.getByRole('status', { name: /Import receipt/i }));
 
     const receipt = screen.getByRole('status', { name: /Import receipt/i });
     const text = receipt.textContent?.replace(/\s+/g, ' ') ?? '';
@@ -313,6 +362,52 @@ describe('ExternalImporterPanel', () => {
     expect(text).toContain(
       'Not imported: 1 row — not in the 6-row file total above (named in the preview warning).'
     );
+  });
+
+  it('K3: shows a same-name likely match on Skip and imports only the row the keeper picks', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const incoming = {
+      ...snapshot.animals[0],
+      id: 'new-b478',
+      name: 'B478',
+      tattoo: '',
+      birthDateIso: '',
+    };
+    const preview: PlatformImportPreview = {
+      ...buildPreview([incoming]),
+      likelyMatches: [
+        {
+          animalId: 'new-b478',
+          reason: 'B478 matches B478. Same name · 2 share this name.',
+        },
+      ],
+    };
+    parseExternalImportMock.mockResolvedValue(preview);
+    const { container, onCommitImport } = renderPanel({ snapshot });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: { files: [new File(['B478'], 'herd.csv', { type: 'text/csv' })] },
+    });
+    await waitForParseSettled(callsBefore, preview);
+    const text = document.body.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(text).toContain('Likely matches already in your herd (1 row)');
+    expect(text).toContain('Same name · 2 share this name');
+    expect(screen.getByRole('button', { name: /Merge 0 Animals/i }).hasAttribute('disabled')).toBe(true);
+
+    const importRadio = screen.getByRole('radio', { name: 'Import as a new animal' });
+    expect((screen.getByRole('radio', { name: 'Skip' }) as HTMLInputElement).checked).toBe(true);
+    for (const name of ['Skip', 'Import as a new animal']) {
+      const label = screen.getByRole('radio', { name }).closest('label');
+      expect(label?.className).toContain('min-h-[44px]');
+      expect(label?.className).toContain('px-2');
+    }
+    fireEvent.click(importRadio);
+    const merge = screen.getByRole('button', { name: /Merge 1 Animal/i });
+    expect(merge.hasAttribute('disabled')).toBe(false);
+    fireEvent.click(merge);
+    await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+    const committed = onCommitImport.mock.calls[0]?.[0] as PlatformImportPreview;
+    expect(committed.animals.map((a) => a.id)).toEqual(['new-b478']);
   });
 
   it('names an app .SQLITE backup at the CSV reader and points to the Replace Workspace door', async () => {
@@ -355,7 +450,7 @@ describe('ExternalImporterPanel', () => {
         { fileName: 'payload.bin', bytes: unknownBytes },
       ],
       snapshot,
-      { fallbackSpeciesName: 'Rabbit' }
+      { fallbackSpeciesName: 'Rabbit', ocrScannerEnabled: true }
     );
     expect(preview.animals).toEqual([]);
     parseExternalImportMock.mockResolvedValue(preview);
@@ -385,6 +480,63 @@ describe('ExternalImporterPanel', () => {
     );
   });
 
+  it('keeps the scanner sentence when the scanner is enabled', async () => {
+    routeState.ocrScannerEnabled = true;
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const pdfBytes = new TextEncoder().encode('%PDF-1.4');
+    parseExternalImportMock.mockImplementation(async (_id, inputs, existing, options) =>
+      UniversalPedigreeImporter.parse(inputs, existing, options)
+    );
+    const { container } = renderPanel({ snapshot, availablePlatformIds: ['universal-pedigree'] });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File([pdfBytes], 'doc.pdf', { type: 'application/pdf' })],
+      },
+    });
+
+    await waitFor(() =>
+      expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
+    );
+    await waitFor(() =>
+      expect((document.body.textContent ?? '').length).toBeGreaterThan(0)
+    );
+    const text = document.body.textContent ?? '';
+    expect(text).toContain(
+      'Skipped "doc.pdf": PDF file; use the Paper & PDF Pedigree Scanner in section 2B below.'
+    );
+  });
+
+  it('gives a CSV way out when the scanner is hidden', async () => {
+    routeState.ocrScannerEnabled = false;
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const pdfBytes = new TextEncoder().encode('%PDF-1.4');
+    parseExternalImportMock.mockImplementation(async (_id, inputs, existing, options) =>
+      UniversalPedigreeImporter.parse(inputs, existing, options)
+    );
+    const { container } = renderPanel({ snapshot, availablePlatformIds: ['universal-pedigree'] });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File([pdfBytes], 'doc.pdf', { type: 'application/pdf' })],
+      },
+    });
+
+    await waitFor(() =>
+      expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
+    );
+    await waitFor(() =>
+      expect(document.body.textContent ?? '').toContain('Skipped "doc.pdf"')
+    );
+    const text = document.body.textContent ?? '';
+    expect(text).toContain(
+      'Skipped "doc.pdf": PDF file; copy or export the pedigree rows as CSV, then import that CSV here.'
+    );
+    expect(text).not.toContain('Paper & PDF Pedigree Scanner');
+  });
+
   it('opens the app’s own roster CSV under the spreadsheet reader from the 2A door', async () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
     const incoming: Animal = {
@@ -409,7 +561,64 @@ describe('ExternalImporterPanel', () => {
     await waitForParseSettled(0, preview);
     expect(parseExternalImportMock).toHaveBeenCalledTimes(1);
     expect(parseExternalImportMock.mock.calls[0][0]).toBe('universal-pedigree');
-    expect(screen.getByRole('button', { name: /Merge 1 Animals/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Merge 1 Animal/i })).toBeTruthy();
+  });
+
+  it('W2: names the app’s own roster CSV Herd (.CSV) in the commit and receipt', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const incoming: Animal = {
+      ...snapshot.animals[0],
+      id: 'own-csv-import-1',
+      name: 'Roster Clover',
+      tattoo: 'RC1',
+    };
+    const preview: PlatformImportPreview = {
+      ...buildPreview([incoming]),
+      platformName: 'Spreadsheet or backup file',
+      archiveNames: ['herd-roster.csv'],
+      csvTables: [
+        {
+          archiveName: 'herd-roster.csv',
+          entryPath: 'herd-roster.csv',
+          rowCount: 1,
+          columns: HERD_ROSTER_CSV_HEADERS.map((header, index) => ({
+            header,
+            normalizedKey: header.toLowerCase().replace(/[^a-z0-9]/g, ''),
+            assignedField: index < 38 ? ('name' as const) : ('' as const),
+            autoMatchedField: index < 38 ? ('name' as const) : ('' as const),
+            isUserOverride: false,
+            sampleValues: ['Roster Clover'],
+            ...(index >= 38 ? { rebuiltByApp: 'Rebuilt by the app from the rest of the row.' } : {}),
+          })),
+        },
+      ],
+    };
+    parseExternalImportMock.mockResolvedValue(preview);
+    const onCommitImport = vi.fn(async (committed: PlatformImportPreview) => ({
+      platformName: committed.platformName,
+      animalCount: 1,
+      weightCount: 0,
+      recordCount: 0,
+    }));
+    const { container } = renderPanel({ snapshot, onCommitImport });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File(['Name,Species\nRoster Clover,Rabbit\n'], 'herd-roster.csv', { type: 'text/csv' })],
+      },
+    });
+    await waitForParseSettled(callsBefore, preview);
+    expect(screen.getByRole('heading', { name: 'Herd Review' })).toBeTruthy();
+    expect(screen.getByText("This app's own CSV")).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal/i }));
+    await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+
+    const committed = onCommitImport.mock.calls[0]?.[0] as PlatformImportPreview;
+    expect(committed.platformName).toBe('Herd (.CSV)');
+    expect(preview.platformName).toBe('Spreadsheet or backup file');
+    const receipt = screen.getByRole('status', { name: /Import receipt/i });
+    expect(receipt.textContent).toContain('Import receipt — Herd (.CSV)');
   });
 
   it('counts the weights the preview carries under Weights and care, not a care-log zero', async () => {
@@ -459,6 +668,6 @@ describe('ExternalImporterPanel', () => {
       'Could not read "broken.csv" as a spreadsheet: no readable table or JSON pedigree was found.'
     );
     expect(screen.getByRole('alert').textContent).not.toContain('Unreadable spreadsheet table');
-    expect(screen.queryByRole('button', { name: /Merge 1 Animals/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Merge 1 Animal/i })).toBeNull();
   });
 });

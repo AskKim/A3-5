@@ -12,7 +12,7 @@
  * photos or unpacking multi-thousand-record CSV/JSON pedigree archives.
  */
 
-import '../utils/es2018Shims';
+import '@utils/es2018Shims';
 import {
   inspectParsedArchiveBeforeRestorePure,
 } from '../domain/archiveInspector';

@@ -84,7 +84,7 @@ describe('WIN-EXTRAS-1 start minimized, Jump List, file associations and drop im
 
   it('WIN-EXTRAS-1 Settings exposes the start minimized toggle', () => {
     const section = readRepoFile('src/components/settings-sync/DesktopSandboxSection.tsx');
-    const client = readRepoFile('src/engine/bridge/desktopSandboxClient.ts');
+    const client = readRepoFile('packages/engine/src/engine/bridge/desktopSandboxClient.ts');
     expect(section).toContain('Start minimized');
     expect(section).toContain('setStartMinimized');
     expect(client).toContain('bridge_sandbox_set_start_minimized');
@@ -113,7 +113,7 @@ describe('WIN-EXTRAS-1 start minimized, Jump List, file associations and drop im
     const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
     const notices = readRepoFile('desktop-wrapper/src-tauri/src/desktop_shell_notices.js');
     const section = readRepoFile('src/components/settings-sync/DesktopSandboxSection.tsx');
-    const client = readRepoFile('src/engine/bridge/desktopSandboxClient.ts');
+    const client = readRepoFile('packages/engine/src/engine/bridge/desktopSandboxClient.ts');
     expect(lib).toContain('record_backup_failure');
     expect(lib).toContain('bridge_take_shell_notices');
     expect(lib).toContain('bridge_shell_open_folder');

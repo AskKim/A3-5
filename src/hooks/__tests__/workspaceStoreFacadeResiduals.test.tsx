@@ -11,7 +11,7 @@
 import 'fake-indexeddb/auto';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { BackgroundPausedError } from '../../engine/storage/lifecycleCoordinator';
+import { BackgroundPausedError } from '@engine/storage/lifecycleCoordinator';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import { useWorkspaceStore } from '../useWorkspaceStore';
@@ -21,6 +21,9 @@ import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 afterEach(() => {
   cleanup();
   setOpfsRootResolverForTest(null);
+  // The quota case persists the known-full marker by design; keep that state out of the next case.
+  window.localStorage.clear();
+  window.sessionStorage.clear();
 });
 
 async function bootStore() {

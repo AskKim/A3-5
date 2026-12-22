@@ -30,9 +30,9 @@ describe('describeKindlingImport', () => {
   it('never returns an empty sentence, even when a file only had refused rows', () => {
     expect(
       describeKindlingImport({ imported: 0, existing: 0, skipped: [{ line: 2, reason: 'x' }] })
-    ).toBe('No rows imported. 1 row skipped.');
+    ).toBe('No rows imported. 1 row skipped. Check the listed rows, then try again.');
     expect(describeKindlingImport({ imported: 0, existing: 0, skipped: none })).toBe(
-      'No rows in that file.'
+      'No rows in that file. Pick a file with birth records.'
     );
   });
 });

@@ -31,7 +31,6 @@ configureOpfsNamespacePrefix(getStorageNamespacePrefix());
 export {
   flushActiveOpfsHandles,
   getActiveOpfsHandleCount,
-  getActiveOpfsHandleCountForTests,
   getActiveTempFiles,
   getOpfsRoot,
   getOpfsSubdir,

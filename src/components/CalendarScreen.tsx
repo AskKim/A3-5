@@ -70,8 +70,14 @@ export function CalendarScreen({
   onBackToHub,
   onOpenShow,
 }: CalendarScreenProps) {
-  const [monthKey, setMonthKey] = useState(() => today.slice(0, 7));
+  const todayMonthKey = today.slice(0, 7);
+  const [monthKey, setMonthKey] = useState(todayMonthKey);
   const [selectedDateIso, setSelectedDateIso] = useState(today);
+  const moveMonth = (delta: number) => {
+    const nextMonthKey = shiftMonthKey(monthKey, delta);
+    setMonthKey(nextMonthKey);
+    setSelectedDateIso(nextMonthKey === todayMonthKey ? today : `${nextMonthKey}-01`);
+  };
   const [view, setView] = useState<CalendarView>('month');
   const [showMoonPhases, setShowMoonPhases] = useState(true);
   const [showHolidays, setShowHolidays] = useState(true);
@@ -156,7 +162,7 @@ export function CalendarScreen({
         >
           <button
             type="button"
-            onClick={() => setMonthKey((prev) => shiftMonthKey(prev, -1))}
+            onClick={() => moveMonth(-1)}
             aria-label="Previous month"
             className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
           >
@@ -167,7 +173,7 @@ export function CalendarScreen({
           </span>
           <button
             type="button"
-            onClick={() => setMonthKey((prev) => shiftMonthKey(prev, 1))}
+            onClick={() => moveMonth(1)}
             aria-label="Next month"
             className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
           >

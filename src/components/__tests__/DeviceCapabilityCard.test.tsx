@@ -8,6 +8,7 @@
  * the states a keeper can reach: the card on Home, its dismissal (Home renders nothing), the
  * Settings reopen strip, both matrix toggles and the two low-memory outcomes.
  */
+import fs from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildEmptyFallbackSettings } from '../../domain/models';
@@ -131,14 +132,15 @@ describe('DeviceCapabilityCard', () => {
       screen.getByLabelText('Device Capability & Memory Profile'),
     ).toBeTruthy();
     expect(
-      screen.getByText(controller.assessment.definition.title),
-    ).toBeTruthy();
-    expect(screen.getByText('Device Setup Check')).toBeTruthy();
+      screen.queryByText(controller.assessment.definition.title),
+    ).toBeNull();
+    expect(screen.queryByText('Device Setup Check')).toBeNull();
     // Tier 1 can never be dismissed, so the card shows no close affordance.
     expect(
       screen.queryByLabelText('Close device capability notice'),
     ).toBeNull();
 
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
     fireEvent.click(screen.getByText('Apply Recommended Low-Memory Settings'));
     expect(onApplyLowMemorySettings).toHaveBeenCalledWith({
       imageOptimizationPreset: 'compact',
@@ -166,13 +168,39 @@ describe('DeviceCapabilityCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Details' }));
     expect(
       screen.getByText(
-        'Low-memory protection active (Compact photos · 3-Gen default)',
+        'Low-memory protection active (Photos off · 3-Gen default)',
       ),
     ).toBeTruthy();
     expect(
       screen.queryByText('Apply Recommended Low-Memory Settings'),
     ).toBeNull();
     expect(onApplyLowMemorySettings).not.toHaveBeenCalled();
+  });
+
+  it('turns photos off on a low-tier phone, says why, and shows the measured ladder with blank measured numbers', () => {
+    render(
+      <DeviceCapabilityCard
+        location="settings"
+        controller={makeController(1)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={12}
+      />,
+    );
+
+    const text = document.body.textContent ?? '';
+    expect(text).toContain(
+      'Photos are off on this device because it has very little memory, and photos can make the app slow or close.',
+    );
+    expect(text).toContain(
+      'Record limits come from a measured ladder; see the table below.',
+    );
+    expect(screen.getByText('Measured ladder')).toBeTruthy();
+    expect(screen.getByRole('table', { name: 'Measured ladder' })).toBeTruthy();
+    const row = screen
+      .getAllByRole('row')
+      .find((candidate) => candidate.textContent?.includes('Tier 1 · Very small phone'));
+    expect(row?.textContent).toContain('Waiting for the owner row device-real-device-smoke');
+    expect(row?.textContent).not.toMatch(/\b\d+\s*(animals?|photos?)\b/i);
   });
 
   it('opens the tier and browser matrices on demand', () => {
@@ -521,5 +549,41 @@ describe('DeviceCapabilityCard', () => {
     fireEvent.click(screen.getByText('See All 5 Tiers'));
     expect(text).toContain('1 recent automatic copy in this browser');
     expect(text).not.toContain('1 recent copies');
+  });
+
+  it('ZOOM-HOME-DEVICE-CARD-1 keeps Details and Close on the page at 390 px and 400% zoom', () => {
+    render(
+      <DeviceCapabilityCard
+        location="home"
+        controller={makeController(2)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={40}
+      />,
+    );
+    const details = screen.getByRole('button', { name: 'Details' });
+    const close = screen.getByRole('button', { name: 'Close device capability notice' });
+    expect(details.className).toContain('dc-details');
+    expect(close.className).toContain('dc-close');
+    expect(details.parentElement?.className).toContain('dc-row');
+    expect(close.parentElement?.className).toContain('dc-row');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/@media \(max-width: 8rem\)\s*\{[\s\S]*?\.dc-row\s*\{[^}]*flex-wrap:\s*wrap/);
+    expect(css).toMatch(/\.dc-details,\s*\.dc-close\s*\{[^}]*min-width:\s*44px/);
+    expect(css).toMatch(/\.dc-details,\s*\.dc-close\s*\{[^}]*min-height:\s*44px/);
+  });
+
+  it('ZOOM-SETTINGS-1 keeps the Settings Close button inside the 98 px page at 390 px and 400%', () => {
+    render(
+      <DeviceCapabilityCard
+        location="settings"
+        controller={makeController(3)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={40}
+      />,
+    );
+    const close = screen.getByRole('button', { name: 'Close device capability notice' });
+    expect(close.className).toContain('settings-dc-close');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/\.settings-screen \.settings-dc-close\s*\{[^}]*font-size:\s*5px/);
   });
 });

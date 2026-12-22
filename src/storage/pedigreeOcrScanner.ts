@@ -41,12 +41,12 @@ import {
   validateUploadFileSize,
 } from '../domain/inputSanitization';
 import { WeightUnit } from '../domain/models';
-import { readBlobAsArrayBuffer } from '../utils/es2018Shims';
+import { readBlobAsArrayBuffer } from '@utils/es2018Shims';
 import {
   buildContrastGrayscaleCanvas,
   decodeBlobToCanvasSource,
   releaseCanvas,
-} from '../utils/canvasUtils';
+} from '@utils/canvasUtils';
 
 export type PedigreeScanStatus =
   | 'detected'

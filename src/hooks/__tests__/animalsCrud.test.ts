@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import type { Animal, WorkspaceSnapshot } from '../../domain/models';
 import {
@@ -8,6 +8,7 @@ import {
   saveAnimalAction,
   type AnimalsCrudDeps,
 } from '../workspaceStore/useAnimalsCrud';
+import { PENDING_KEEPER_ACTION_STORAGE_KEY } from '../workspaceStore/pendingKeeperAction';
 
 const animal = (over: Partial<Animal> = {}): Animal =>
   ({
@@ -376,7 +377,7 @@ describe('deleteAnimalsBatchAction', () => {
     await deleteAnimalsBatchAction(deps, ['a1', 'a2']);
 
     expect(deps.notify).toHaveBeenCalledWith(
-      'Clover and Hazel moved to Deleted. Restore to Active Herd brings them back without their cleared details. Cleared with them: 2 weights. Linked to them: 1 breeding record. Kits keep a marker. Backups: Hub → System Backup.'
+      'Clover and Hazel moved to Deleted. Restore to Active brings them back without their cleared details. Cleared with them: 2 weights. Linked to them: 1 breeding record. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 
@@ -399,7 +400,7 @@ describe('deleteAnimalsBatchAction', () => {
     expect(deps.forgetPhoto).toHaveBeenCalledWith('p1');
     expect(deps.clearSelectedAnimal).toHaveBeenCalledTimes(1);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Doe moved to Deleted. Restore to Active Herd brings it back without its cleared details. Cleared with it: 1 photo. Linked to it: none. Kits keep a marker. Backups: Hub → System Backup.'
+      'Doe moved to Deleted. Restore to Active brings it back without its cleared details. Cleared with it: 1 photo. Linked to it: none. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 
@@ -415,7 +416,7 @@ describe('deleteAnimalsBatchAction', () => {
     );
 
     expect(deps.notify).toHaveBeenCalledWith(
-      'Willow, Clover, Ash and 2 more moved to Deleted. Restore to Active Herd brings them back without their cleared details. Cleared with them: 1 photo. Linked to them: none. Kits keep a marker. Backups: Hub → System Backup.'
+      'Willow, Clover, Ash and 2 more moved to Deleted. Restore to Active brings them back without their cleared details. Cleared with them: 1 photo. Linked to them: none. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 
@@ -437,7 +438,7 @@ describe('deleteAnimalsBatchAction', () => {
     await deleteAnimalsBatchAction(deps, ['a1']);
 
     expect(deps.notify).toHaveBeenCalledWith(
-      'Doe moved to Deleted. Restore to Active Herd brings it back without its cleared details. Cleared with it: 2 care logs. Linked to it: none. Kits keep a marker. Backups: Hub → System Backup.'
+      'Doe moved to Deleted. Restore to Active brings it back without its cleared details. Cleared with it: 2 care logs. Linked to it: none. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 
@@ -507,5 +508,71 @@ describe('deleteAnimalAction', () => {
     const { deps } = makeDeps();
     await deleteAnimalAction(deps, animal({ id: 'a1' }));
     expect(deps.adapter.deleteAnimalsBatch).toHaveBeenCalledWith(['a1']);
+  });
+});
+
+describe('HALF-WRITE-NOTICE-1 pending save mark', () => {
+  const draft = { name: 'Marked Doe', tattoo: 'M1', species: 'Rabbit', sex: 'Female' } as unknown as AnimalSaveDraft;
+
+  function installStorage() {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, String(value)),
+      removeItem: (key: string) => store.delete(key),
+    });
+    return store;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('writes the mark before the save resolves and clears it on success', async () => {
+    const store = installStorage();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const { deps } = makeDeps();
+    (deps.adapter.saveAnimal as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce(gate);
+
+    const pending = saveAnimalAction(deps, draft);
+    await vi.waitFor(() => expect(deps.adapter.saveAnimal).toHaveBeenCalledTimes(1));
+    const raw = store.get(PENDING_KEEPER_ACTION_STORAGE_KEY) ?? '';
+    expect(JSON.parse(raw)).toMatchObject({ v: 1, action: 'save' });
+    expect(typeof JSON.parse(raw).beforeFingerprint).toBe('string');
+
+    release();
+    await expect(pending).resolves.toBeTruthy();
+    expect(store.get(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeUndefined();
+  });
+
+  it('clears the mark on rejection and still reports the failure', async () => {
+    const store = installStorage();
+    const { deps } = makeDeps();
+    (deps.adapter.saveAnimal as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error('disk full')
+    );
+
+    await expect(saveAnimalAction(deps, draft)).resolves.toBeNull();
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith('save Marked Doe', expect.any(Error));
+    expect(store.get(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeUndefined();
+  });
+
+  it('leaves no mark when validation refuses the save', async () => {
+    const store = installStorage();
+    const dam = animal({ id: 'd1', name: 'Daisy', birthDateIso: '2026-06-01' });
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([dam]) } });
+
+    await expect(
+      saveAnimalAction(deps, {
+        ...draft,
+        birthDateIso: '2026-05-01',
+        damId: 'd1',
+      } as AnimalSaveDraft)
+    ).resolves.toBeNull();
+    expect(deps.adapter.saveAnimal).not.toHaveBeenCalled();
+    expect(store.get(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeUndefined();
   });
 });

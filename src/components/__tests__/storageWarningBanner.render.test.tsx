@@ -17,7 +17,7 @@ import {
   isStorageFullError,
   reportStorageWarning,
   subscribeStorageWarning,
-} from '../../engine/storage/storageWatch';
+} from '@engine/storage/storageWatch';
 
 afterEach(() => {
   cleanup();
@@ -71,6 +71,15 @@ describe('the storage warning banner', () => {
     expect(alert.textContent).toContain('Export a backup');
 
     fireEvent.click(screen.getByRole('button', { name: /Dismiss the storage warning/i }));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('shows the follower saving line quietly as a status, never an alert', () => {
+    render(<StorageWarningBanner />);
+    act(() => reportStorageWarning('follower', STORAGE_WARNING_TEXT.follower));
+
+    const status = screen.getByRole('status');
+    expect(status.textContent).toContain('Another tab is saving');
     expect(screen.queryByRole('alert')).toBeNull();
   });
 

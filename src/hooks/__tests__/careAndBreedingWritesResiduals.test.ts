@@ -69,8 +69,8 @@ const shareTextFileOrDownload = vi.fn(
   async (): Promise<'shared' | 'downloaded' | 'cancelled'> => 'downloaded'
 );
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+vi.mock('@utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/webFileActions')>()),
   downloadTextFile: (...args: Parameters<typeof downloadTextFile>) => downloadTextFile(...args),
   shareTextFileOrDownload: (...args: Parameters<typeof shareTextFileOrDownload>) =>
     shareTextFileOrDownload(...args),
@@ -502,20 +502,42 @@ describe('chore save and calendar export residuals', () => {
     ).resolves.toBe(true);
 
     expect(downloadTextFile).not.toHaveBeenCalled();
-    expect(h.notify).toHaveBeenCalledWith('Task saved.');
+    expect(h.notify).toHaveBeenCalledWith('Task Clean nestbox saved.');
   });
 
-  it('returns zero from the offline export when the snapshot is gone', () => {
+  it('names the pen and next due date in the notice for a maintenance task', async () => {
+    const h = breedingHarness({
+      snapshot: withCalendar(makeEmptySnapshot({ tasks: [taskRow()] }), {
+        autoAddNewTasks: false,
+      }),
+    });
+
+    await expect(
+      saveTaskAction(
+        h.deps,
+        taskDraft({
+          title: '[Hutch R-06] Sanitize & clean pan',
+          dueDateIso: '2026-12-29',
+        })
+      )
+    ).resolves.toBe(true);
+
+    expect(h.notify).toHaveBeenCalledWith(
+      'Task [Hutch R-06] Sanitize & clean pan saved. Next due 2026-12-29.'
+    );
+  });
+
+  it('returns zero from the offline export when the snapshot is gone', async () => {
     const h = breedingHarness({ snapshot: null });
 
-    expect(downloadOfflineIcsForTasksAction(h.deps, [taskRow()])).toBe(0);
+    expect(await downloadOfflineIcsForTasksAction(h.deps, [taskRow()])).toBe(0);
     expect(h.notify).not.toHaveBeenCalled();
   });
 
-  it('explains that a chore without a due date cannot be exported', () => {
+  it('explains that a chore without a due date cannot be exported', async () => {
     const h = breedingHarness({ snapshot: makeEmptySnapshot() });
 
-    expect(downloadOfflineIcsForTasksAction(h.deps, [taskRow({ dueDateIso: '' })])).toBe(0);
+    expect(await downloadOfflineIcsForTasksAction(h.deps, [taskRow({ dueDateIso: '' })])).toBe(0);
     expect(h.notify).toHaveBeenCalledWith(
       'Selected task(s) have no due date. Add a due date first.'
     );
@@ -528,13 +550,13 @@ describe('chore save and calendar export residuals', () => {
 
     shareTextFileOrDownload.mockResolvedValueOnce('cancelled');
     expect(
-      downloadOfflineIcsForTasksAction(h.deps, [taskRow()], undefined, { useExternalShare: true })
+      await downloadOfflineIcsForTasksAction(h.deps, [taskRow()], undefined, { useExternalShare: true })
     ).toBe(1);
     await vi.waitFor(() => expect(h.notify).toHaveBeenCalledWith('Calendar share cancelled.'));
 
     shareTextFileOrDownload.mockRejectedValueOnce(new Error('no share target'));
     expect(
-      downloadOfflineIcsForTasksAction(h.deps, [taskRow()], undefined, { useExternalShare: true })
+      await downloadOfflineIcsForTasksAction(h.deps, [taskRow()], undefined, { useExternalShare: true })
     ).toBe(1);
     await vi.waitFor(() =>
       expect(h.reportPersistenceFailure).toHaveBeenCalledWith(
@@ -549,7 +571,7 @@ describe('chore save and calendar export residuals', () => {
     downloadTextFile.mockRejectedValueOnce(new Error('download blocked'));
 
     expect(
-      downloadOfflineIcsForTasksAction(h.deps, [taskRow()], undefined, {
+      await downloadOfflineIcsForTasksAction(h.deps, [taskRow()], undefined, {
         fallbackPrefix: 'Chores',
       })
     ).toBe(1);
@@ -701,7 +723,7 @@ describe('chore save and calendar export residuals', () => {
     const { result } = renderHook(() => useBreedingAndTasks(h.deps));
 
     await expect(result.current.saveTask(taskDraft())).resolves.toBe(true);
-    expect(result.current.downloadOfflineIcsForTasks([taskRow()])).toBe(1);
+    expect(await result.current.downloadOfflineIcsForTasks([taskRow()])).toBe(1);
   });
 });
 
@@ -925,7 +947,7 @@ describe('reservation sale residuals', () => {
 });
 
 function alertDeps(snapshot: WorkspaceSnapshot | null) {
-  const updateSettingsInternal = vi.fn(async () => {});
+  const updateSettingsInternal = vi.fn(async () => true);
   const notify = vi.fn();
   const deps: AlertDismissalDeps = {
     enqueueStoreMutation: async (task) => task(),

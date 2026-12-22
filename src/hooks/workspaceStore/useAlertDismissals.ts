@@ -16,7 +16,7 @@
  * The `*Key` / `*Signatures` merges are pure and exported on their own because they decide whether a
  * dismissed alert stays dismissed — the one behaviour a refactor can silently break.
  */
-import { useCallback, type MutableRefObject } from 'react';
+import { useCallback, useMemo, type MutableRefObject } from 'react';
 import type { WorkspaceSnapshot, WorkspaceSettings } from '../../domain/models';
 import { runMutation } from './slicePorts';
 
@@ -68,7 +68,7 @@ export interface AlertDismissalDeps {
   updateSettingsInternal: (
     patch: Partial<WorkspaceSettings>,
     options?: { silent?: boolean }
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   snapshotRef: MutableRefObject<WorkspaceSnapshot | null>;
   notify: (message: string) => void;
 }
@@ -82,8 +82,11 @@ export async function ignoreTaskAlertsPermanentlyAction(
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const merged = mergeIgnoredTaskIds(currentSnapshot.settings.ignoredTaskIds, taskIds);
-    await deps.updateSettingsInternal({ ignoredTaskIds: merged }, { silent: true });
-    deps.notify(`Dismissed ${taskIds.length} task alert(s) permanently.`);
+    if (
+      await deps.updateSettingsInternal({ ignoredTaskIds: merged }, { silent: true })
+    ) {
+      deps.notify(`Dismissed ${taskIds.length} task alert(s) permanently.`);
+    }
   });
 }
 
@@ -102,8 +105,14 @@ export async function clearTaskAlertGroupAction(
       groupSignature
     );
     if (!nextMap) return;
-    await deps.updateSettingsInternal({ dismissedTaskGroupKeys: nextMap }, { silent: true });
-    deps.notify(`Cleared alert for current ${speciesName} overdue tasks.`);
+    if (
+      await deps.updateSettingsInternal(
+        { dismissedTaskGroupKeys: nextMap },
+        { silent: true }
+      )
+    ) {
+      deps.notify(`Cleared alert for current ${speciesName} overdue tasks.`);
+    }
   });
 }
 
@@ -137,34 +146,26 @@ interface AlertDismissals {
 
 export function useAlertDismissals(deps: AlertDismissalDeps): AlertDismissals {
   const { enqueueStoreMutation, updateSettingsInternal, snapshotRef, notify } = deps;
+  const ports = useMemo<AlertDismissalDeps>(
+    () => ({ enqueueStoreMutation, updateSettingsInternal, snapshotRef, notify }),
+    [enqueueStoreMutation, updateSettingsInternal, snapshotRef, notify]
+  );
 
   const ignoreTaskAlertsPermanently = useCallback(
-    (taskIds: string[]) =>
-      ignoreTaskAlertsPermanentlyAction(
-        { enqueueStoreMutation, updateSettingsInternal, snapshotRef, notify },
-        taskIds
-      ),
-    [enqueueStoreMutation, updateSettingsInternal, snapshotRef, notify]
+    (taskIds: string[]) => ignoreTaskAlertsPermanentlyAction(ports, taskIds),
+    [ports]
   );
 
   const clearTaskAlertGroup = useCallback(
     (speciesName: string, groupSignature: string | string[]) =>
-      clearTaskAlertGroupAction(
-        { enqueueStoreMutation, updateSettingsInternal, snapshotRef, notify },
-        speciesName,
-        groupSignature
-      ),
-    [enqueueStoreMutation, updateSettingsInternal, snapshotRef, notify]
+      clearTaskAlertGroupAction(ports, speciesName, groupSignature),
+    [ports]
   );
 
   const dismissSpeciesMemoAlert = useCallback(
     (speciesName: string, memoSignature: string) =>
-      dismissSpeciesMemoAlertAction(
-        { enqueueStoreMutation, updateSettingsInternal, snapshotRef, notify },
-        speciesName,
-        memoSignature
-      ),
-    [enqueueStoreMutation, updateSettingsInternal, snapshotRef, notify]
+      dismissSpeciesMemoAlertAction(ports, speciesName, memoSignature),
+    [ports]
   );
 
   return { ignoreTaskAlertsPermanently, clearTaskAlertGroup, dismissSpeciesMemoAlert };

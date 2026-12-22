@@ -15,7 +15,7 @@
  */
 
 import type { ComponentProps } from 'react';
-import { lazyNamedRoute } from '../../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 import { todayDateIso } from '../../domain/models';
 import type { RouteRenderContext, RouteView } from './types';
 

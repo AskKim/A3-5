@@ -46,7 +46,6 @@ One line per page: its path, its reader, and why it stays.
 | `docs/MISSION_GOALS.md` | `prompts/master_system_prompt.md` §1 | The paste-ready mission form named by the protected master prompt. |
 | `docs/RECEIPTS_SKILL.md` | `AGENTS.md` *Receipts* | The receipts block spec named by the canonical rules. |
 | `docs/agent/README.md` | `scripts/audit-docs.ts` and `scripts/check-doc-index.ts` | The agent docs index; its state and findings tables are checked by `verify:agent-index`. |
-| `docs/agent/MEMORY_JOGGER.md` | `scripts/lib/teamWake.ts` / `verify:wake-cards`, and every poll | Read first on every poll; the wake-card check reads its jogger pointer line. |
 | `docs/agent/V3_TAG.md` | `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md` | The release-readiness rule points to this tag state page. |
 | `docs/archive/ai-studio-qa-run-a.md` | `prompts/preflight/uni/run/agent-optimization-audit.md` | The protected preflight prompt names it as the run behind the platform facts. |
 | `docs/archive/antigravity-qa-run-a.md` | `prompts/preflight/uni/run/agent-optimization-audit.md` | The protected preflight prompt names it as the run behind the platform facts. |

@@ -403,8 +403,8 @@ export function recordIsNewerThanExport(
  */
 function backupReminderDownloadDetail(surface: 'elsewhere' | 'hub'): string {
   return surface === 'hub'
-    ? 'Local snapshots stay in this browser. Press Complete Backup (.ZIP) below to download a complete .ZIP backup and keep a copy off this device.'
-    : 'Local snapshots stay in this browser. Download a complete .ZIP backup (Import/Export → Complete Backup (.ZIP)) to keep a copy off this device.';
+    ? 'Local Backup Copies stay in this browser. Press Complete Backup (.ZIP) below to download a complete .ZIP backup and keep a copy off this device.'
+    : 'Local Backup Copies stay in this browser. Download a complete .ZIP backup (Import/Export → Complete Backup (.ZIP)) to keep a copy off this device.';
 }
 
 /**
@@ -459,7 +459,7 @@ export function evaluateBackupStatus(
       ? `Restored from ${restoreMeta!.fileName}`
       : restoreMeta!.format
       ? `Restored ${formatLocalDateTimeReadable(restoreMeta!.restoredAtIso)} (.${restoreMeta!.format.toUpperCase()})`
-      : `Restored from local snapshot ${formatLocalDateTimeReadable(restoreMeta!.restoredAtIso)}`
+      : `Restored from local Backup Copy ${formatLocalDateTimeReadable(restoreMeta!.restoredAtIso)}`
     : '';
 
   const lastExportLabel = hasValidLastBackup
@@ -486,7 +486,7 @@ export function evaluateBackupStatus(
   if (hasValidRestore) {
     if (!restoredFromFile) {
       level = 'never_backed_up';
-      headline = 'Restored from a local snapshot';
+      headline = 'Restored from a local Backup Copy';
       detail = `No copy saved off this device yet. ${backupReminderDownloadDetail('elsewhere')}`;
       detailOnHub = `No copy saved off this device yet. ${backupReminderDownloadDetail('hub')}`;
     } else if (hasChangesSinceBackup && ageDays !== null && ageDays >= overdueDaysThreshold) {

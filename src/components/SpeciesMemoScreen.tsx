@@ -133,6 +133,7 @@ export function SpeciesMemoScreen({
   const activeTargetIdRef = useRef<string>(targetId);
   const draftRef = useRef<string>(draft);
   const lastSavedRef = useRef<string>(persistedMemo);
+  const wasConfirmClearRef = useRef(false);
   const onSaveTargetRef = useRef<
     (id: string, text: string, options?: { silent?: boolean }) => Promise<unknown> | void
   >(() => {});
@@ -148,16 +149,20 @@ export function SpeciesMemoScreen({
     return onSaveMemo(id, text, options);
   };
 
-  // Reset local editor cleanly when switching species or between a species pad and All species
+  // Reset local editor cleanly when switching species or between a species pad and All species.
+  // The store echoes our own save back as the persisted memo; when that echo equals the draft we
+  // already saved, keep the newer draft (a toolbar tap made during the save) instead of resetting.
   useEffect(() => {
     const prevId = activeTargetIdRef.current;
-    if (prevId !== targetId && draftRef.current !== lastSavedRef.current) {
+    const targetChanged = prevId !== targetId;
+    if (targetChanged && draftRef.current !== lastSavedRef.current) {
       void onSaveTargetRef.current(prevId, sanitizeSpeciesMemo(draftRef.current), { silent: true });
     }
     activeTargetIdRef.current = targetId;
     const clean = sanitizeSpeciesMemo(
       isAllSpecies ? allSpeciesMemoText ?? '' : speciesProfile.memoText ?? ''
     );
+    if (!targetChanged && clean === lastSavedRef.current) return;
     lastSavedRef.current = clean;
     setDraft(clean);
     setConfirmClear(false);
@@ -314,7 +319,7 @@ export function SpeciesMemoScreen({
             <div
               role="group"
               aria-label="Memo view mode"
-              className="flex items-center p-0.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+              className="flex items-center gap-2 p-0.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
             >
               <button
                 type="button"
@@ -466,8 +471,15 @@ export function SpeciesMemoScreen({
 
             {draft.length > 0 && !confirmClear && (
               <button
+                autoFocus={wasConfirmClearRef.current}
                 type="button"
-                onClick={() => setConfirmClear(true)}
+                onFocus={() => {
+                  if (wasConfirmClearRef.current) wasConfirmClearRef.current = false;
+                }}
+                onClick={() => {
+                  wasConfirmClearRef.current = true;
+                  setConfirmClear(true);
+                }}
                 className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -500,7 +512,15 @@ export function SpeciesMemoScreen({
           )}
 
           {confirmClear && (
-            <div className="p-2.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-danger)]/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div
+              onKeyDown={(event) => {
+                if (event.key !== 'Escape') return;
+                event.preventDefault();
+                event.stopPropagation();
+                setConfirmClear(false);
+              }}
+              className="p-2.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-danger)]/60 flex flex-wrap items-center justify-between gap-2 text-xs"
+            >
               <span className="text-[var(--workspace-ink)] font-medium">
                 Clear all entries in the {targetName} Memo Pad?
               </span>
@@ -513,6 +533,7 @@ export function SpeciesMemoScreen({
                   Confirm Clear
                 </button>
                 <button
+                  autoFocus
                   type="button"
                   onClick={() => setConfirmClear(false)}
                   className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)]"
@@ -625,7 +646,7 @@ export function SpeciesMemoScreen({
 
       <aside className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)]/70 px-4 py-2.5 flex items-start gap-2.5 text-xs text-[var(--workspace-muted)]">
         <Info className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-muted)]" aria-hidden="true" />
-        <p className="leading-relaxed line-clamp-2">
+        <p className="leading-relaxed">
                       Memo Pad entries are saved on this device. Keep your own backup copy
           {onOpenBackupHub ? (
             <>

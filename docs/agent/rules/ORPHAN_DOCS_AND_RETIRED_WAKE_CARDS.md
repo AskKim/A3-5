@@ -10,7 +10,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 `.github/workflows/orphan-docs-retired-cards.yml` runs every Sunday at 02:41 UTC. It finds two
 kinds of loose ends on fresh `main`. First, tracked `docs/**/*.md` pages that no other tracked
 Markdown page links to and that no index names. Second, wake cards in `docs/agent/team/wake/`
-whose chat label is retired — not used by any chat in the wire `chats.md` file.
+whose chat label is retired — not used by any chat in the wire `chats.md` file. Per-chat wake cards
+were retired on 2026-12-20, so this folder normally holds no cards; the live route is one append-only
+ping file per seat in `AskKim/buffy` `agent/team/wake/<seat>.md`.
 
 It reports to one rolling GitHub issue labelled `orphan-docs-retired-cards`. Each finding names
 its path and why it is listed. When there are no orphans and no retired cards, it updates the same
@@ -32,8 +34,8 @@ the retired card on a branch, and land through the Merge Train. The weekly full 
 - Script: `scripts/orphan-docs-retired-cards.ts`; `--dry-run` scans the tree and prints the issue
   text without changing the rolling issue.
 - Orphan rule: a tracked `docs/**/*.md` page is an orphan when no other tracked Markdown file has
-  a non-image inline link that resolves to it and `docs/README.md`, `docs/agent/README.md` or
-  `docs/agent/MEMORY_JOGGER.md` does not link or name it with a path-like `.md` token. Fenced code
+  a non-image inline link that resolves to it and `docs/README.md` or `docs/agent/README.md` does
+  not link or name it with a path-like `.md` token. Fenced code
   and inline code spans are skipped for links, matching `scripts/verify-agent-doc-links.ts` and
   `AskKim/buffy` `agent/archive/findings/DOC_REACHABILITY_2026-12-16.md`.
 - Retired-card rule: a card in `docs/agent/team/wake/` (not `README.md` or `TEMPLATE.md`) is

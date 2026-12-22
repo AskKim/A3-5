@@ -14,7 +14,7 @@ import {
 
 function makeDeps(options: { withSnapshot?: boolean; settings?: Record<string, unknown> } = {}) {
   const notify = vi.fn();
-  const updateSettingsInternal = vi.fn(async () => {});
+  const updateSettingsInternal = vi.fn(async () => true);
   const enqueued: Array<() => Promise<unknown>> = [];
   const snapshot =
     options.withSnapshot === false

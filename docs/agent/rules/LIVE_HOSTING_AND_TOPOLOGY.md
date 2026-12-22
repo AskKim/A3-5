@@ -43,8 +43,9 @@ Consequences for a sweep:
   `release`, while this tree's copy and the live `main` copy need the `Run workflow` press in
   [`HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`](../../HOW_TO_UPDATE_RELEASE_FROM_MAIN.md).
 - Compare the live branch with the working branch before claiming a fix is live: `release`
-  in `AskKim/Pedigree` was last updated 2026-11-29 (live build `99766914`, app version
-  `0.1.0-alpha.2`), so commits on `main` — at `0.1.0-alpha.3` — are **not** published.
+  in `AskKim/Pedigree` carries the `v0.1.0-alpha.3` tag at `baadeb2`, cut and published on
+  2026-12-21, so commits on `main` — at `0.1.0-alpha.4` — are **not** published until the release
+  branch is promoted and Deploy Pages is pressed.
 - A planned personal/test branch inherits the workflow triggers of the branch it is cut
   from; say which workflows it will actually run, and that `deploy-pages.yml` and
   `build-android-apk.yml` are the ones worth excluding for a personal copy.

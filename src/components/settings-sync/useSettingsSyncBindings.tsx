@@ -6,26 +6,6 @@
  * handlers — lives here, so the screen below it is only a composition of the panels it renders.
  * PART 2 — FOR AI / DEVELOPERS: IMP-597, the bindings hook behind `SettingsAndSyncScreen`.
  */
-/**
- * @license
- * SPDX-License-Identifier: AGPL-3.0-or-later
- *
- * PART 1 — FOR HUMANS: Preferences, calendar setup, appearance, and the buttons that launch backups and tools.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Workspace Preferences, Calendar Integration, Appearance Studio & Backup/Tool Launchers (`Settings`).
- * Logically organized with a default-open Top Navigation & Status Hub plus 6 collapsible subunits
- * (all defaulting to collapsed until expanded individually or via "Open All"):
- * - Top Unit (Open by default): Title, "Open All / Collapse All" control, unified Quick Launchers
- *   (Backup Hub, Health Library, Help Guides, Developer, About, Prompts), Jump-to-Section nav,
- *   and Live Status strip.
- * 1. Farm & Breeder Details (Workspace name, Breeder name, Logo, Contact & Address with 100% Local Privacy)
- * 2. Species & Pedigree Standards (Merged Species Setup + Units, Currency & Pedigree)
- * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
- * 4. Calendar Integration & Task Alarms (Destination modes, Google calendar, Automated dispatch, Alarms)
- * 5. Device Storage, Photos & Memory (Storage meter, Compression presets, OPFS auto-offload, Device tier)
- * 6. Backup, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
- */
 
 import {
   CalendarPlus,
@@ -56,6 +36,7 @@ import {
   DEFAULT_WARM_THEME_COLORS,
 } from '../../domain/themePalette';
 import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
@@ -79,10 +60,10 @@ import {
 import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
 import {
   MANUAL_OFFLINE_LINK_MESSAGE,
+  readStorageFullKnown,
   useConnectivityStatus,
   usePWAInstall,
 } from '../../app/ports/storageProtection';
-
 import type { SettingsAndSyncScreenProps, SettingsSectionId, SettingsSubunitId } from './settingsSyncTypes';
 import {
   buildCalendarImportSample,
@@ -91,6 +72,7 @@ import {
 import {
   ANDROID_APK_RELEASES_URL,
   SETTINGS_SECTION_IDS,
+  STORAGE_FULL_SETTINGS_SUMMARY,
   createDefaultSubunitOpenMap,
   detectSmartInstallEnvironment,
 } from './settingsSyncTypes';
@@ -470,6 +452,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const [showInternalAboutModal, setShowInternalAboutModal] = useState(false);
   const [showPromptsModal, setShowPromptsModal] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [savedError, setSavedError] = useState<string | null>(null);
   const [externalLinkNotice, setExternalLinkNotice] = useState<string | null>(null);
   const saveNoticeTimerRef = useRef<number | null>(null);
 
@@ -569,20 +552,46 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     });
   };
 
+  const SAVE_FAILED_MESSAGE = 'Preferences were not saved. Free some space, then try again.';
+
+  const triggerSavedError = (msg: string) => {
+    if (saveNoticeTimerRef.current !== null) {
+      window.clearTimeout(saveNoticeTimerRef.current);
+      saveNoticeTimerRef.current = null;
+    }
+    setSavedNotice(null);
+    setSavedError(msg);
+  };
+
   const triggerSavedFeedback = (msg = 'Preferences saved successfully.') => {
     if (saveNoticeTimerRef.current !== null) {
       window.clearTimeout(saveNoticeTimerRef.current);
     }
-    setSavedNotice(msg);
+    setSavedError(null);
+    setSavedNotice(localSaveNotice(msg));
     saveNoticeTimerRef.current = window.setTimeout(() => {
       setSavedNotice(null);
       saveNoticeTimerRef.current = null;
     }, 2800);
   };
 
+  /** Reports the host's save result: a promise is awaited, and false never shows the saved notice. */
+  const reportSaveResult = (result: Promise<boolean> | void, onSaved: () => void) => {
+    if (result && typeof (result as Promise<boolean>).then === 'function') {
+      void (result as Promise<boolean>).then(
+        (saved) => {
+          if (saved === false) triggerSavedError(SAVE_FAILED_MESSAGE);
+          else onSaved();
+        },
+        () => triggerSavedError(SAVE_FAILED_MESSAGE)
+      );
+      return;
+    }
+    onSaved();
+  };
+
   const savePreferencePatch = (patch: Partial<WorkspaceSettings>, message?: string) => {
-    onUpdateSettings(patch, { silent: true });
-    triggerSavedFeedback(message);
+    reportSaveResult(onUpdateSettings(patch, { silent: true }), () => triggerSavedFeedback(message));
   };
 
   const identityPreferencePatch = (): Partial<WorkspaceSettings> => ({
@@ -660,22 +669,24 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
 
   const handleSavePreferences = (e: React.FormEvent) => {
     e.preventDefault();
-    onUpdateSettings({
-      ...identityPreferencePatch(),
-      preferredUnit,
-      currencyCode: normalizeCurrencyCode(currencyCode, 'USD'),
-      defaultSpecies,
-      pinnedLandingSpecies,
-      defaultGenerations,
-      imageOptimizationPreset,
-      showHomeSummaryGrid,
-      includePhotoOnPedigree,
-      showShowBreederTerms,
-      breederLogoDataUrl: breederLogoDataUrl || undefined,
-      autoOffloadRetiredToOpfs,
-      enableJudgeNotebook,
-    });
-    triggerSavedFeedback();
+    reportSaveResult(
+      onUpdateSettings({
+        ...identityPreferencePatch(),
+        preferredUnit,
+        currencyCode: normalizeCurrencyCode(currencyCode, 'USD'),
+        defaultSpecies,
+        pinnedLandingSpecies,
+        defaultGenerations,
+        imageOptimizationPreset,
+        showHomeSummaryGrid,
+        includePhotoOnPedigree,
+        showShowBreederTerms,
+        breederLogoDataUrl: breederLogoDataUrl || undefined,
+        autoOffloadRetiredToOpfs,
+        enableJudgeNotebook,
+      }),
+      () => triggerSavedFeedback()
+    );
   };
 
   const handleUploadBreederLogo = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -693,7 +704,11 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
         throw new Error('Could not process the selected logo image.');
       }
       setBreederLogoDataUrl(nextUrl);
-      onUpdateSettings({ breederLogoDataUrl: nextUrl }, { silent: true });
+      const saved = await onUpdateSettings({ breederLogoDataUrl: nextUrl }, { silent: true });
+      if (saved === false) {
+        setLogoError('Could not save the logo. Free some space, then try again.');
+        return;
+      }
       triggerSavedFeedback('Logo uploaded and saved.');
     } catch {
       // Reported beside the upload control, which is where the owner retries from.
@@ -706,8 +721,19 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const handleClearBreederLogo = () => {
     setLogoError(null);
     setBreederLogoDataUrl('');
-    onUpdateSettings({ breederLogoDataUrl: undefined }, { silent: true });
-    triggerSavedFeedback('Logo removed.');
+    const report = (saved?: boolean) => {
+      if (saved === false) {
+        setLogoError('Could not remove the logo. Free some space, then try again.');
+        return;
+      }
+      triggerSavedFeedback('Logo removed.');
+    };
+    const result = onUpdateSettings({ breederLogoDataUrl: undefined }, { silent: true });
+    if (result && typeof (result as Promise<boolean>).then === 'function') {
+      void (result as Promise<boolean>).then(report, () => report(false));
+      return;
+    }
+    report();
   };
 
   const colorPickersForMode: Array<{
@@ -839,9 +865,11 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     (item) => item.id !== 'calendar' || calendarModuleEnabled
   );
 
-  const storageQuotaSummary =
-    storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
-      ? `${storageStatus.percentUsed}% of browser space`
+  const storageFullKnown = readStorageFullKnown();
+  const storageQuotaSummary = storageFullKnown
+    ? STORAGE_FULL_SETTINGS_SUMMARY
+    : storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
+      ? `about ${storageStatus.percentUsed}% of the space this browser reports`
       : opfsSupported
       ? 'local files'
       : 'browser storage';
@@ -975,6 +1003,8 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setShowPromptsModal,
     savedNotice,
     setSavedNotice,
+    savedError,
+    setSavedError,
     baseId,
     calendarSync,
     shippedGoogleClientId,
@@ -1022,6 +1052,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     handleOpenAboutTrigger,
     handleOpenPromptsTrigger,
     sectionJumpItems,
+    storageFullKnown,
     storageQuotaSummary,
     safeBreederLogoDataUrl,
   };

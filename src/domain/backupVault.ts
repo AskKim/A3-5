@@ -74,11 +74,11 @@ export type VaultBackupKind =
 
 /** Display labels for each vault backup kind. */
 export const VAULT_KIND_LABELS: Record<VaultBackupKind, string> = {
-  monthly: 'Monthly Auto',
-  pre_upgrade: 'Pre-Upgrade Safety',
-  manual: 'Manual Backup',
-  pre_reset: 'Pre-Reset Safety',
-  recovery_dump: 'Recovery Dump',
+  monthly: 'Monthly Backup Copy',
+  pre_upgrade: 'Pre-Upgrade Backup Copy',
+  manual: 'Manual Backup Copy',
+  pre_reset: 'Pre-Reset Backup Copy',
+  recovery_dump: 'Recovery Backup Copy',
 };
 
 /** Metadata stamped on a vault backup envelope. */

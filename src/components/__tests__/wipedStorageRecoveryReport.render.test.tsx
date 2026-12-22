@@ -15,6 +15,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DiagnosticLogEntry, DiagnosticSummary } from '../../app/ports/diagnostics';
 import type { VaultBackupMetadata } from '../../domain/backupVault';
+import { CURRENT_APP_VERSION } from '../../domain/upgradeGate';
 
 const diagnostics = vi.hoisted(() => ({
   listDiagnosticLogs: vi.fn(),
@@ -29,11 +30,10 @@ const files = vi.hoisted(() => ({
   downloadTextFile: vi.fn(async () => undefined),
 }));
 
-vi.mock('../../utils/webFileActions', () => files);
+vi.mock('@utils/webFileActions', () => files);
 
 import { WipedStorageRecoveryModal } from '../WipedStorageRecoveryModal';
 import '../CrashErrorBoundary';
-
 const ENTRY: DiagnosticLogEntry = {
   id: 'recovery-1',
   timestampIso: '2026-12-19T06:10:00.000Z',
@@ -160,7 +160,7 @@ describe('WipedStorageRecoveryModal report actions', () => {
     ];
     expect(filename).toMatch(/^pedigree-storage-recovery-.*\.txt$/);
     expect(mime).toBe('text/plain');
-    expect(content).toContain('App Version:        0.1.0-alpha.3');
+    expect(content).toContain(`App Version:        ${CURRENT_APP_VERSION}`);
     expect(content).toContain('Build Stamp:        commit=abc123def · entry=index-RouteTest.js');
     assertNoWorkspaceData(content);
 
@@ -180,7 +180,7 @@ describe('WipedStorageRecoveryModal report actions', () => {
     renderWiped();
 
     const actionBox = await screen.findByLabelText(/What were you doing\?/i);
-    expect(screen.getByText(/Optional\. Goes in report\./)).toBeTruthy();
+    expect(screen.getByText(/Optional\. Type what you did\. It goes in the report\./)).toBeTruthy();
     fireEvent.change(actionBox, { target: { value: 'I opened the app and my herd was gone.' } });
     fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.TXT\)/ }));
 

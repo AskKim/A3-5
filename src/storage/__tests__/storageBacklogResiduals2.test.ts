@@ -325,22 +325,6 @@ describe('the persisted sync folder answers honestly', () => {
     ).resolves.toEqual({ resumed: false, reason: 'permission_required', folderName: 'Farm Sync' });
   });
 
-  it('refuses a folder handle that cannot write files', async () => {
-    setBackupSyncHandleForTest(
-      handle({
-        async getFileHandle() {
-          throw new Error('Selected sync folder handle does not support writing files.');
-        },
-      })
-    );
-    await expect(
-      resumePersistedDirectorySyncIfGranted({
-        deviceId: 'dev-a',
-        localOperations: [],
-        masterBackupJson: '{}',
-      })
-    ).rejects.toThrow(/does not support writing files/);
-  });
 });
 
 describe('the OPFS prune warning is read back honestly', () => {

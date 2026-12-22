@@ -2,29 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: One panel of the settings screen, moved out verbatim so the screen is a
- * composition of the panels it renders.
+ * PART 1 — FOR HUMANS: The settings page's top panel: title, version, Offline-First badge, Open All / Collapse All, quick launchers, section jump navigation and the live status ribbon.
  * PART 2 — FOR AI / DEVELOPERS: IMP-597; the bindings slice this panel reads is its props type.
- */
-/**
- * @license
- * SPDX-License-Identifier: AGPL-3.0-or-later
- *
- * PART 1 — FOR HUMANS: Preferences, calendar setup, appearance, and the buttons that launch backups and tools.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Workspace Preferences, Calendar Integration, Appearance Studio & Backup/Tool Launchers (`Settings`).
- * Logically organized with a default-open Top Navigation & Status Hub plus 6 collapsible subunits
- * (all defaulting to collapsed until expanded individually or via "Open All"):
- * - Top Unit (Open by default): Title, "Open All / Collapse All" control, unified Quick Launchers
- *   (Backup Hub, Health Library, Help Guides, Developer, About, Prompts), Jump-to-Section nav,
- *   and Live Status strip.
- * 1. Farm & Breeder Details (Workspace name, Breeder name, Logo, Contact & Address with 100% Local Privacy)
- * 2. Species & Pedigree Standards (Merged Species Setup + Units, Currency & Pedigree)
- * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
- * 4. Calendar Integration & Task Alarms (Destination modes, Google calendar, Automated dispatch, Alarms)
- * 5. Device Storage, Photos & Memory (Storage meter, Compression presets, OPFS auto-offload, Device tier)
- * 6. Backup, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
  */
 
 import {
@@ -73,9 +52,11 @@ export type SettingsOverviewPanelProps = Pick<
   | 'onOpenImportExportHub'
   | 'openSectionCount'
   | 'opfsSupported'
+  | 'savedError'
   | 'savedNotice'
   | 'sectionJumpItems'
   | 'setEnableJudgeNotebook'
+  | 'setSavedError'
   | 'setSavedNotice'
   | 'snapshot'
   | 'subunitOpen'
@@ -85,7 +66,7 @@ export type SettingsOverviewPanelProps = Pick<
 >;
 
 export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
-  const { activeSpeciesName, activeJumpSection, backupStatus, baseId, defaultSpecies, enableJudgeNotebook, handleOpenAboutTrigger, handleToggleOpenAll, isDark, isEverythingOpen, jumpToSection, onBackToWorkspace, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, openSectionCount, opfsSupported, savedNotice, sectionJumpItems, setEnableJudgeNotebook, setSavedNotice, snapshot, subunitOpen, toggleSubunit, totalVaultCount, workspaceName } = props;
+  const { activeSpeciesName, activeJumpSection, backupStatus, baseId, defaultSpecies, enableJudgeNotebook, handleOpenAboutTrigger, handleToggleOpenAll, isDark, isEverythingOpen, jumpToSection, onBackToWorkspace, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, openSectionCount, opfsSupported, savedError, savedNotice, sectionJumpItems, setEnableJudgeNotebook, setSavedError, setSavedNotice, snapshot, subunitOpen, toggleSubunit, totalVaultCount, workspaceName } = props;
 
   return (
     <>
@@ -378,6 +359,26 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
         </div>
       )}
 
+      {savedError && (
+        <div
+          role="alert"
+          className="p-3.5 rounded-2xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] text-xs font-semibold flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{savedError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSavedError(null)}
+            className="p-1 hover:opacity-80"
+            aria-label="Dismiss save error"
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
       {/* Top Warning Notices (External Backup Overdue or Missing) */}
       {backupStatus && backupStatus.level !== 'up_to_date' && (
         <section
@@ -399,8 +400,8 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
               </p>
               <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
                 Last backup: {backupStatus.lastExportLabel} · Latest change:{' '}
-                {backupStatus.latestChangeLabel} · {totalVaultCount} local backup snapshot
-                {totalVaultCount === 1 ? '' : 's'}
+                {backupStatus.latestChangeLabel} · {totalVaultCount} local Backup{' '}
+                {totalVaultCount === 1 ? 'Copy' : 'Copies'}
               </div>
             </div>
           </div>

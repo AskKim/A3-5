@@ -46,12 +46,12 @@ import {
   sliceVisibleHerdAnimals,
 } from './herd/herdSelectors';
 import { isAppRouteEnabled } from '../app/ModuleHider';
-import { lazyNamedRoute } from '../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import { bindHerdScreenActions } from './herdScreenStoreProps';
 import type { HerdScreenStore } from './herdScreenStoreProps';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { AnimalProfileView } from './herd/AnimalProfileView';
 import type { ShowLegRecordResult } from './herd/HerdCareJournal';
 import { LegEntryButton } from './herd/LegEntryButton';
@@ -63,8 +63,8 @@ import { HerdListCard } from './herd/HerdListCard';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { HerdOverlays } from './herd/HerdOverlays';
 
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
-import { useVirtualWindow } from '../utils/useVirtualWindow';
+import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { useVirtualWindow } from '@utils/useVirtualWindow';
 import { evaluateSetupState } from '../domain/onboarding';
 import { NEW_BODY_CONDITION_SCALE } from '../domain/bodyConditionScale';
 
@@ -100,6 +100,7 @@ import {
   isAnimalAvailableForSale,
   resolveSpeciesHerdView,
   resolveSpeciesWeightUnit,
+  safeNonNegNumber,
   SpeciesHerdViewMode,
   todayDateIso,
   UltrasoundResult,
@@ -299,6 +300,27 @@ export function HerdScreen({
     setAgeFilter('all');
     setBreedMenuOpen(false);
   });
+
+  const resetHerdFilters = () => {
+    setStatusFilter('Active');
+    setFilterKey('all');
+    setBreedFilter('');
+    setSexFilter('all');
+    setAgeFilter('all');
+    setCarrierFilterMode('all');
+    setCarrierTraitQuery('');
+    setQuery('');
+    setBreedMenuOpen(false);
+  };
+
+  const hasActiveHerdFilters =
+    statusFilter !== 'Active' ||
+    filterKey !== 'all' ||
+    breedFilter !== '' ||
+    sexFilter !== 'all' ||
+    ageFilter !== 'all' ||
+    carrierFilterMode !== 'all' ||
+    carrierTraitQuery.trim().length > 0;
 
   useEffect(() => {
     if (speciesSampleRecordCount === 0 && filterKey === 'Sample') setFilterKey('all');
@@ -1074,6 +1096,14 @@ export function HerdScreen({
     resetLogFields();
   }, [speciesProfile.id, selectedAnimalId]);
 
+  // Opening a record or tapping a parent/offspring swaps the animal on the same /herd/ route,
+  // so the window would keep the herd list's scroll offset and show the record mid-page.
+  // Start every animal record at the top so the ear tattoo, name and actions are on screen.
+  useEffect(() => {
+    if (!selectedAnimalId) return;
+    scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [selectedAnimalId]);
+
   useEffect(() => {
     if (!showLogForm) setEditingCareLogId(null);
   }, [showLogForm]);
@@ -1100,13 +1130,6 @@ export function HerdScreen({
       (log.ultrasoundFetalCount ?? 0) > 0 ? String(log.ultrasoundFetalCount) : ''
     );
     setShowLogForm(true);
-  };
-
-  const safeNonNegNumber = (raw: string, roundInt = false, max = Number.MAX_SAFE_INTEGER): number => {
-    const num = Number(raw);
-    if (!Number.isFinite(num) || num <= 0) return 0;
-    const bounded = Math.min(max, num);
-    return roundInt ? Math.round(bounded) : bounded;
   };
 
   const submitCareLog = async (e: React.FormEvent) => {
@@ -1408,7 +1431,7 @@ export function HerdScreen({
         /* Species-Isolated Herd List View with Multi-Select */
         <>
           <div className="max-sm:contents flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-2 lg:gap-3">
-            <div className="max-sm:order-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-[220px]">
+            <div className="herd-search max-sm:order-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-[220px]">
               {/* The desktop row has free space beside this field, so it grows there; the
                   placeholder itself stays short enough for the 356 px phone field. */}
               <div className="relative flex-1 min-w-[220px] max-w-md lg:max-w-lg">
@@ -1419,11 +1442,11 @@ export function HerdScreen({
                 <input
                   type="text"
                   // One clean phrase: each field the search covers is named once. The species'
-                  // identifier keeps its own first name ("Ear Tattoo", "Ear Tag", "ID") and the
+                  // identifier keeps its own first name (for a rabbit, "Ear Number") and the
                   // generic "ID" that used to lead the sentence is gone, because it said the
                   // same field twice. The visible hint is what a 356 px field holds.
-                  aria-label={`Search ${speciesProfile.name} by name, ${identifierSearchTerm}, registration, GC number, breed, variety${isAppRouteEnabled('cages') ? ', or cage' : ''}`}
-                  placeholder="Name, ID, reg, breed…"
+                  aria-label={`Search ${speciesProfile.name} by name, ${identifierSearchTerm}, registration, GC number, breed, variety, notes${isAppRouteEnabled('cages') ? ', or cage' : ''}`}
+                  placeholder={`Name, ${identifierSearchTerm}, reg, breed…`}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   className="w-full min-h-[42px] pl-9 pr-9 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
@@ -1441,7 +1464,7 @@ export function HerdScreen({
               </div>
             </div>
 
-            <div className="max-sm:order-2 max-sm:gap-2 max-sm:p-0 w-full lg:order-3 flex flex-wrap items-center gap-2 p-0.5 sm:p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+            <div className="max-sm:order-2 max-sm:gap-2 max-sm:p-0 w-full lg:w-auto flex flex-wrap items-center gap-2 p-0.5 sm:p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
                 <label htmlFor="herd-status-select" className="sr-only">
                   Herd status
                 </label>
@@ -1531,10 +1554,10 @@ export function HerdScreen({
 
             {/* Phone: sort/view controls sit above the list (order 3) alongside Add so keepers
                 do not scroll past the whole herd to sort or group by breed. */}
-            <div className="max-sm:contents lg:order-2 flex flex-wrap items-center gap-2 max-w-full">
+            <div className="max-sm:contents flex flex-wrap items-center gap-2 max-w-full">
               <div className="max-sm:order-3 flex flex-wrap items-center gap-2 sm:contents max-w-full">
               <label htmlFor="herd-sort-select" className="sr-only">
-                Sort Herd Records
+                Sort Herd Animals
               </label>
               <select
                 id="herd-sort-select"
@@ -1675,7 +1698,7 @@ export function HerdScreen({
                   type="button"
                   onClick={() =>
                     setPreviewDoc({
-                      title: `Breeder Showcase — ${speciesProfile.name} For Sale (${forSaleCount})`,
+                      title: `For-Sale Catalog — ${speciesProfile.name} (${forSaleCount})`,
                       filename: buildBreederShowcaseFileName(
                         settings.workspaceName,
                         speciesProfile.name
@@ -1782,6 +1805,7 @@ export function HerdScreen({
             conflictsByAnimalId,
             effectiveWeightUnit,
             filteredAnimals,
+            hasActiveHerdFilters,
             herdVirtual,
             photosByAnimalId,
             primaryPhotoByAnimalId,
@@ -1790,6 +1814,7 @@ export function HerdScreen({
             settings,
             speciesProfile,
             statusFilter,
+            onResetHerdFilters: resetHerdFilters,
             store,
             toggleChecked,
             toggleSelectAllShown,

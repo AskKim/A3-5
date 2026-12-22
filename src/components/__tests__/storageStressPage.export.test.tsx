@@ -24,8 +24,8 @@ const deps = vi.hoisted(() => ({
   downloads: [] as Array<{ filename: string; content: string; mimeType: string }>,
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextFile: async (filename: string, content: string, mimeType: string) => {

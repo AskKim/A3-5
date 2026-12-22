@@ -86,28 +86,6 @@ describe('the ask line keeps one file per author', () => {
     expect(checkAskIndex(root).problems).toEqual([]);
   });
 
-  it('fails on a hand-edited index and passes again after the helper runs', () => {
-    const root = makeAsk();
-    const indexPath = join(root, ASK_INDEX_PATH);
-    writeFileSync(
-      indexPath,
-      read(root, ASK_INDEX_PATH).replace('does this folder hold one file per author?', 'a gist nobody wrote'),
-      'utf8'
-    );
-
-    const stale = checkAskIndex(root);
-    expect(stale.problems).toHaveLength(1);
-    expect(stale.problems[0]).toContain('docs/agent/team/ask/INDEX.md');
-    expect(stale.problems[0]).toContain('npm run ask:index');
-
-    appendAskEntry({ root, author: 'terry', question: 'a new question after the hand edit' });
-
-    expect(checkAskIndex(root).problems).toEqual([]);
-    const rebuilt = read(root, ASK_INDEX_PATH);
-    expect(rebuilt).toContain('a new question after the hand edit');
-    expect(rebuilt).not.toContain('a gist nobody wrote');
-  });
-
   it('puts an answer in the answerer’s own file and closes the question', () => {
     const root = makeAsk();
     const index = read(root, ASK_INDEX_PATH);

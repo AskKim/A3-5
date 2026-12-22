@@ -36,6 +36,10 @@ import java.util.concurrent.atomic.AtomicLong
  * affected by WebView upgrades or browser quota eviction. Mirroring verified snapshots into
  * `Context.filesDir/pedigree-vault/` provides an independent safety net inside the app's private
  * sandbox without ever reading or modifying `app_webview/` beyond read-only size accounting.
+ *
+ * SECURITY NOTE: snapshots are stored as plaintext files inside the app-private sandbox; they are
+ * not encrypted at rest. Encryption or an in-app warning before this risk is reduced is tracked in
+ * `docs/agent/state/SCANNER-POSTTAG-1-2026-12-22.md`; the backup format is intentionally unchanged.
  */
 class NativeBackupVault(
     context: Context,

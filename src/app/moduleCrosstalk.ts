@@ -45,6 +45,7 @@ import type { AppModuleId } from './moduleHiderIds';
 export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[]>> = Object.freeze({
   // ── Framework: the import / export hub and its format families ──────────────────────────────
   herdboss: ['importExport'],
+  evans: ['importExport'],
   'csv-importer': ['importExport'],
   'csv-exporter': ['importExport', 'herd'],
   'pedigree-print': ['importExport', 'pedigree', 'herd'],
@@ -63,6 +64,7 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   'cloud-sync': ['importExport'],
   importExport: [
     'herdboss',
+    'evans',
     'csv-importer',
     'csv-exporter',
     'pedigree-print',

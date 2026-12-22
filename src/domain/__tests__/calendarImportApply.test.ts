@@ -24,6 +24,7 @@ import {
 } from '../calendarImportMatching';
 import {
   defaultCalendarImportChoice,
+  findExistingBreeding,
   resolveCalendarImportPlan,
   type CalendarImportRowAnswer,
 } from '../calendarImportApply';
@@ -79,6 +80,38 @@ function review(answers?: Record<string, CalendarImportRowAnswer>) {
   });
   return { rows, plan: resolveCalendarImportPlan({ rows, answers, animals }) };
 }
+
+describe('K3: a saved breeding is a likely match for a repeat calendar row', () => {
+  it('matches the same species, sire, dam and bred date, by name when ids are absent', () => {
+    const pairing = review().plan.pairings[0];
+    expect(pairing).toBeTruthy();
+    const breeding: BreedingRecord = {
+      id: 'b-1',
+      species: pairing!.speciesName,
+      sireId: '',
+      damId: '',
+      sireName: pairing!.sire.name,
+      damName: pairing!.dam.name,
+      bredDateIso: pairing!.bredDateIso,
+      expectedDueDateIso: '2027-01-03',
+      actualBirthDateIso: '',
+      projectedCoiPercent: 0,
+      liveCount: 0,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      offspringCreated: false,
+      status: 'Bred',
+      notes: '',
+      createdAt: '',
+      updatedAt: '',
+    };
+    expect(findExistingBreeding([breeding], pairing!)?.id).toBe('b-1');
+    expect(
+      findExistingBreeding([{ ...breeding, bredDateIso: '2026-12-04' }], pairing!)
+    ).toBeUndefined();
+  });
+});
 
 describe('calendar import from .ics text to saved pairings', () => {
   it('turns the stranded pair into a pairing and reports the unknown code', () => {

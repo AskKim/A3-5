@@ -9,6 +9,7 @@
  */
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BenchQuickAddModal } from '../bench/BenchQuickAddModal';
 import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
@@ -105,7 +106,7 @@ describe('BenchQuickAddModal', () => {
     const { onSaveAnimal, onCreated, onClose } = renderModal();
 
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: '  Maple  ' } });
-    fireEvent.change(screen.getByLabelText('ID'), { target: { value: ' M-1 ' } });
+    fireEvent.change(screen.getByLabelText('Ear Number'), { target: { value: ' M-1 ' } });
     fireEvent.change(screen.getByLabelText('Sex'), { target: { value: 'Male' } });
     fireEvent.change(screen.getByLabelText('Birth Date'), { target: { value: '2026-02-02' } });
     fireEvent.change(screen.getByLabelText('Dam (Doe)'), { target: { value: 'd1' } });
@@ -149,7 +150,7 @@ describe('BenchQuickAddModal', () => {
 
   it('falls back to the tattoo when the name is blank', async () => {
     const { onSaveAnimal, onCreated } = renderModal();
-    fireEvent.change(screen.getByLabelText('ID'), { target: { value: 'NZR-301' } });
+    fireEvent.change(screen.getByLabelText('Ear Number'), { target: { value: 'NZR-301' } });
     fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
 
     await waitFor(() => expect(onCreated).toHaveBeenCalled());
@@ -319,5 +320,55 @@ describe('BenchQuickAddModal weight unit', () => {
 
     renderModal({ weightUnit: 'kg' });
     expect((screen.getByLabelText('Weight unit') as HTMLSelectElement).value).toBe('lbs');
+  });
+});
+
+describe('BenchQuickAddModal keyboard access', () => {
+  function Host() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>
+          Open quick add
+        </button>
+        <BenchQuickAddModal
+          open={open}
+          onClose={() => setOpen(false)}
+          speciesProfile={makeSpeciesProfile('Rabbit')}
+          animals={animals}
+          breedings={[litter()]}
+          cages={[cage('c1', 'R-1')]}
+          weightUnit="kg"
+          onSaveAnimal={async () => 'new-id'}
+          onCreated={vi.fn()}
+        />
+      </>
+    );
+  }
+
+  it('moves focus into the dialog and closes on Escape back to the opener', async () => {
+    render(<Host />);
+    const opener = screen.getByRole('button', { name: 'Open quick add' });
+    opener.focus();
+    fireEvent.click(opener);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Name')));
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
+  it('locks the page behind the dialog and keeps focus inside on Tab', async () => {
+    render(<Host />);
+    const opener = screen.getByRole('button', { name: 'Open quick add' });
+    opener.focus();
+    fireEvent.click(opener);
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Name')));
+    expect(opener.hasAttribute('inert')).toBe(true);
+    const submit = screen.getByRole('button', { name: /Add & Open in Bench/ });
+    submit.focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true);
   });
 });

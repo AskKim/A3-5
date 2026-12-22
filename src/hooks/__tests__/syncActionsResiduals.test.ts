@@ -99,8 +99,8 @@ vi.mock('../../domain/syncOutbox', async (importOriginal) => {
   return { ...actual, mergeDeltaOperations: hoisted.mergeDeltaOperations };
 });
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return { ...actual, downloadTextFile: hoisted.downloadTextFile };
 });
 
@@ -683,7 +683,9 @@ describe('useSyncActions residual arms', () => {
       state: {},
     });
     await act(() => result.current.runManualCloudSyncNow());
-    expect(deps.setErrorMessage).toHaveBeenCalledWith('No access token');
+    expect(deps.setErrorMessage).toHaveBeenCalledWith(
+      'Cloud sync did not run. Check your sign-in and connection, then try sync again.'
+    );
     expect(deps.setCloudSyncBusy).toHaveBeenCalledWith(false);
   });
 

@@ -48,7 +48,7 @@ import {
   writeDatabaseBytes,
 } from '../databaseStore';
 import { IDB_PRIMARY_KEY } from '../sqliteIdbPersistence';
-import { setOpfsRootResolverForTest } from '../../engine/storage/opfsStream';
+import { setOpfsRootResolverForTest } from '@engine/storage';
 import { WebSqliteAdapter } from '../webSqliteAdapter';
 import { createSqlJsStatic } from '../webSqliteRuntime';
 

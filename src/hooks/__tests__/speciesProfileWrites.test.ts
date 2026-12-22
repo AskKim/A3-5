@@ -14,7 +14,7 @@ function createDeps(snapshot: WorkspaceSnapshot = makeEmptySnapshot()) {
   const recordOutboxOps = vi.fn(async () => {});
   const reloadFromAdapter = vi.fn(async () => {});
   const saveSafetyRollingBackup = vi.fn(async () => {});
-  const updateSettingsInternal = vi.fn(async () => {});
+  const updateSettingsInternal = vi.fn(async () => true);
   const active: string[] = [];
   const goHome = vi.fn();
   const notify = vi.fn();

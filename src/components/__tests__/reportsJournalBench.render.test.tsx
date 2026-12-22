@@ -21,12 +21,12 @@ import { ReportsScreen } from '../ReportsScreen';
 import { JournalScreen } from '../JournalScreen';
 import { BenchScreen } from '../BenchScreen';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import { downloadTextFile } from '../../utils/webFileActions';
+import { downloadTextFile } from '@utils/webFileActions';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+vi.mock('@utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/webFileActions')>()),
   downloadTextFile: vi.fn(async () => undefined),
 }));
 
@@ -281,7 +281,7 @@ describe('ReportsScreen', () => {
     fireEvent.click(screen.getAllByText('Rabbit Roster Report')[0]);
     expect(
       screen.getByText(
-        'The rabbit herd is empty. Use Register First Rabbit in Herd to add the first record.'
+        'The rabbit herd is empty. Use Add Rabbit in Herd to add the first record.'
       )
     ).toBeTruthy();
   });
@@ -377,7 +377,7 @@ describe('ReportsScreen', () => {
     const [filename, contents, mime] = vi.mocked(downloadTextFile).mock.calls[0];
     expect(filename).toMatch(/\.csv$/);
     expect(mime).toBe('text/csv');
-    expect(contents).toContain('ID');
+    expect(contents).toContain('Ear Number,Name');
   });
 
   it('says so when a CSV download fails, and clears the warning on a later attempt', async () => {

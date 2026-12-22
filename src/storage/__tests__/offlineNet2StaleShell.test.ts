@@ -18,13 +18,13 @@ import {
   resetConnectivityStateForTests,
   setManualOfflineMode,
 } from '../storageProtection';
-import { resetStaleShellForTests } from '../../utils/staleShell';
+import { resetStaleShellForTests } from '@utils/staleShell';
 import {
   configureLazyRouteDefaults,
   loadWithSingleRetry,
   resetFailedRouteChunksForTests,
   resetLazyRouteDefaults,
-} from '../../utils/lazyRoute';
+} from '@utils/lazyRoute';
 
 function buildFetch(): typeof fetch {
   return vi.fn(

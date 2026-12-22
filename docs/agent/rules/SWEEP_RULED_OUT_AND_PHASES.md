@@ -83,7 +83,7 @@ under a row changes, the row is stale: re-run the check rather than trusting it.
 
 - **The product:** *The Free Pedigree Project* — a React + Vite + TypeScript PWA for livestock
   pedigree records: herd, breeding calendar, shows, feed, ledger, photos and backups. The tree is on
-  the `0.1.0-alpha.3` modularity line (`package.json`, `public/version.json`, `src/domain/upgradeGate.ts`
+  the `0.1.0-alpha.4` line after the `v0.1.0-alpha.3` tag was cut and published on 2026-12-21 (`package.json`, `public/version.json`, `src/domain/upgradeGate.ts`
   and `android-wrapper/app/build.gradle.kts` must agree — `npm run verify:versions` enforces it).
 - **No backend.** Persistence is `sql.js` (SQLite WASM) backed by OPFS where the browser has it, and
   IndexedDB otherwise, with portable JSON/ZIP/SQLite export and restore. `android-wrapper/` is a thin

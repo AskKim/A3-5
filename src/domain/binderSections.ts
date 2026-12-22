@@ -332,7 +332,7 @@ export function buildBinderCoverPageHtml(ctx: BinderSectionContext): string {
           <div class="info-box">
             <div class="box-title">Workspace Standards &amp; Species Inheritance</div>
             <dl class="kv-list">
-              <div><dt>Workspace / Rabbitry Name</dt><dd>${escapeHtml(workspaceTitle)}</dd></div>
+              <div><dt>Farm / Rabbitry Name</dt><dd>${escapeHtml(workspaceTitle)}</dd></div>
               <div><dt>Owner / Breeder</dt><dd>${escapeHtml(breederTitle)}</dd></div>
               <div><dt>Weight Display Unit</dt><dd>${escapeHtml(formatUnitLabel(effectiveUnit))} <span class="muted">(${unitInherited ? 'inherited from App Settings' : `${escapeHtml(sp.name)} override`})</span></dd></div>
               <div><dt>Pedigree Chart Depth</dt><dd class="mono">${options.generations} Generations${options.generations === settings.defaultGenerations ? ' (inherited default)' : ''}</dd></div>

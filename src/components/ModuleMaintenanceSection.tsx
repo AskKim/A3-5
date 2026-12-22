@@ -288,8 +288,8 @@ export function ModuleMaintenanceSection() {
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[var(--workspace-border)]">
-        <table className="w-full min-w-[620px] border-collapse text-left align-top">
+      <div className="hider-table-wrap overflow-x-auto rounded-2xl border border-[var(--workspace-border)]">
+        <table className="hider-maint-table w-full border-collapse text-left align-top">
           <caption className="sr-only">
             Every module in this build, framework first, with its reference bracket and live active
             or hidden status
@@ -319,13 +319,13 @@ export function ModuleMaintenanceSection() {
               const nextStatus: AppModuleStatus = row.status === 'active' ? 'hidden' : 'active';
               return (
                 <tr key={row.id} className="border-t border-[var(--workspace-border)]">
-                  <th scope="row" className="px-3 py-2 font-mono text-[11px] font-semibold">
+                  <th scope="row" data-label="Module" className="px-3 py-2 font-mono text-[11px] font-semibold">
                     {row.id}
                   </th>
-                  <td className="px-3 py-2 text-[11px] text-[var(--workspace-muted)]">
+                  <td data-label="Bracket" className="px-3 py-2 text-[11px] text-[var(--workspace-muted)]">
                     {MODULE_BRACKET_LABELS[row.bracket]}
                   </td>
-                  <td className="px-3 py-2">
+                  <td data-label="Status" className="px-3 py-2">
                     <span className="inline-flex items-center gap-1.5">
                       <StatusBadge status={row.status} />
                       {row.isOverridden ? (
@@ -335,10 +335,10 @@ export function ModuleMaintenanceSection() {
                       ) : null}
                     </span>
                   </td>
-                  <td className="px-3 py-2 font-mono text-[11px] text-[var(--workspace-muted)]">
+                  <td data-label="Follows" className="px-3 py-2 font-mono text-[11px] text-[var(--workspace-muted)]">
                     {row.owner ?? '—'}
                   </td>
-                  <td className="px-3 py-2 text-right">
+                  <td data-label="Sandbox" className="px-3 py-2 text-right">
                     {isLocked ? (
                       <span className="text-[10px] text-[var(--workspace-muted)]">locked</span>
                     ) : (

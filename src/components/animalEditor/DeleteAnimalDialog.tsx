@@ -68,7 +68,7 @@ export const DeleteAnimalDialog: React.FC<DeleteAnimalDialogProps> = ({
           harvests are removed; its weights, notes, cage, breeder, owner, genotype and legs are
           cleared. A deleted marker stays in Archived with the name, ID, tattoo, birth date,
           registration number, GC number, breed, colour, sex and parent links, so offspring and
-          breeding rows still link to it. Restore to Active Herd brings the marker back without the
+          breeding rows still link to it. Restore to Active brings the marker back without the
           cleared details. Open tasks stay in Tasks, marked Archived.
         </p>
         <div className="flex flex-wrap items-center gap-2">
@@ -87,7 +87,7 @@ export const DeleteAnimalDialog: React.FC<DeleteAnimalDialogProps> = ({
             onClick={onDeleteAnyway}
             className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
           >
-            {busy ? 'Deleting...' : 'Delete anyway'}
+            {busy ? 'Deleting...' : 'Delete its details'}
           </button>
         </div>
       </div>
@@ -139,7 +139,7 @@ export const DeleteAnimalDialog: React.FC<DeleteAnimalDialogProps> = ({
           onClick={() => setConfirming(true)}
           className="min-h-[30px] px-1 py-0.5 text-[11px] font-medium text-[var(--workspace-danger)] underline disabled:opacity-55"
         >
-          Delete anyway
+          Delete its details
         </button>
       </div>
     </div>

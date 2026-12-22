@@ -9,6 +9,7 @@
  * page. The lazy modals are never opened here; the assertions stay on the herd contract.
  */
 
+import fs from 'node:fs';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
@@ -28,6 +29,10 @@ import {
   setSandboxModuleOverride,
 } from '../../app/moduleHiderIds';
 import { activeDataFrom } from './activeSpeciesDataFixture';
+import {
+  markNetworkUnreachable,
+  resetConnectivityStateForTests,
+} from '../../storage/storageProtection';
 
 // `pedigree-cards` (share card & breeder showcase), `shows`, `e-legs` and `growth` (HIDE-GROWTH-1)
 // are off in the shipped build, so this suite forces them back on to drive the herd controls they
@@ -182,7 +187,7 @@ function renderHerd(
     onDeleteCareLog: vi.fn(),
     onAddCareLog: vi.fn(async () => true),
     onDeleteSpeciesTestingData: vi.fn(async () => undefined),
-    onUpdateSettings: vi.fn(async () => undefined),
+    onUpdateSettings: vi.fn(async () => true),
   };
   const view = render(
     <HerdScreen
@@ -238,6 +243,7 @@ async function waitForWrite<T>(
 
 afterEach(() => {
   cleanup();
+  resetConnectivityStateForTests();
   HIDDEN_MODULES.clear();
   clearSandboxModuleOverrides();
   resetSandboxModuleOverridesCache();
@@ -584,7 +590,7 @@ describe('HerdScreen registry list', () => {
     setSandboxModuleOverride('cages', 'active');
     renderHerd();
     const search = screen.getByLabelText(
-      'Search Rabbit by name, ID, registration, GC number, breed, variety, or cage'
+      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety, notes, or cage'
     );
 
     expect((screen.getByLabelText('Herd status') as HTMLSelectElement).value).toBe('Active');
@@ -592,7 +598,7 @@ describe('HerdScreen registry list', () => {
 
     fireEvent.change(search, { target: { value: 'ced' } });
     expect(rowNames()).toEqual(['Cedar']);
-    expect(screen.getByText('1 record')).toBeTruthy();
+    expect(screen.getByText('1 animal')).toBeTruthy();
 
     fireEvent.change(search, { target: { value: 'a-9' } });
     expect(rowNames()).toEqual(['Willow']);
@@ -614,12 +620,12 @@ describe('HerdScreen registry list', () => {
   it('shows the empty state with a clear-search affordance', () => {
     renderHerd();
     fireEvent.change(
-      screen.getByLabelText('Search Rabbit by name, ID, registration, GC number, breed, variety'),
+      screen.getByLabelText('Search Rabbit by name, Ear Number, registration, GC number, breed, variety, notes'),
       {
       target: { value: 'nobody' },
     });
 
-    expect(screen.getByText(/No rabbit records match this filter/)).toBeTruthy();
+    expect(screen.getByText(/No rabbit animals match this filter/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Clear Search “nobody”/ }));
     expect(rowNames()).toHaveLength(3);
   });
@@ -830,6 +836,25 @@ describe('HerdScreen animal page care log', () => {
     expect(screen.getByText(/via SubQ/)).toBeTruthy();
   });
 
+  it('hides the weight trend chart while growth is hidden and keeps the weight entries and log button', () => {
+    HIDDEN_MODULES.add('growth');
+    renderHerd({ selectedAnimalId: 'a-doe' });
+
+    expect(screen.queryByRole('img', { name: /Weight trend chart/ })).toBeNull();
+    expect(screen.getAllByText('Weigh-in').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Respiratory check')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Log weight or care/ })).toBeTruthy();
+    cleanup();
+
+    HIDDEN_MODULES.delete('growth');
+    renderHerd({ selectedAnimalId: 'a-doe' });
+
+    expect(screen.getByRole('img', { name: /Weight trend chart/ })).toBeTruthy();
+    expect(screen.getAllByText('Weigh-in').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Respiratory check')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Log weight or care/ })).toBeTruthy();
+  });
+
   it('hides the show-leg button, count and type when shows and e-legs are hidden', () => {
     HIDDEN_MODULES.add('shows');
     HIDDEN_MODULES.add('e-legs');
@@ -877,6 +902,17 @@ describe('HerdScreen animal page care log', () => {
     );
     const message = screen.getByText(/Show leg recorded\. Willow now has 2 legs\./);
     expect(message.closest('[role="status"]')).toBeTruthy();
+  });
+
+  it('OFFLINE-SAVE-TRUTH: says an offline show leg is saved on this device only and not sent', async () => {
+    markNetworkUnreachable();
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+    openLogForm();
+    fireEvent.click(screen.getByRole('button', { name: /Earned Official Show Leg/ }));
+    await waitForWrite<boolean>(harness.onAddCareLog);
+    expect(
+      screen.getByText(/Show leg saved on this device only\. Not sent\. Willow now has 2 legs\./)
+    ).toBeTruthy();
   });
 
   it('says beside the show-leg button that pressing saves the leg now and leaving it alone adds no leg (C10)', () => {
@@ -1171,7 +1207,7 @@ describe('HerdScreen animal page care log', () => {
 
   it('restores an archived animal and resolves a needs-attention flag', async () => {
     const archived = renderHerd({ selectedAnimalId: 'a-arch' });
-    fireEvent.click(screen.getByRole('button', { name: /Restore to Active Herd/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Restore to Active/ }));
     await waitForWrite<undefined>(archived.onArchiveAnimals);
     expect(archived.onArchiveAnimals).toHaveBeenCalledWith(['a-arch'], false);
     cleanup();
@@ -1214,10 +1250,10 @@ describe('HerdScreen sample data', () => {
     // The visible hint is short enough for a 356 px phone field; the full sentence stays on the
     // input's aria-label. The species' identifier appears once, as its first name — the old
     // sentence led with a generic "ID" and then repeated the same field as "Ear Tattoo / ID".
-    const search = screen.getByPlaceholderText('Name, ID, reg, breed…') as HTMLInputElement;
-    expect(search.placeholder).toBe('Name, ID, reg, breed…');
+    const search = screen.getByPlaceholderText('Name, Ear Number, reg, breed…') as HTMLInputElement;
+    expect(search.placeholder).toBe('Name, Ear Number, reg, breed…');
     expect(search.getAttribute('aria-label')).toBe(
-      'Search Rabbit by name, ID, registration, GC number, breed, variety'
+      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety, notes'
     );
   });
 
@@ -1361,7 +1397,7 @@ describe('HerdScreen first-animal door', () => {
 
     renderHerd({ logs: [], roster: [] });
 
-    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add Rabbit' })).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: /Add Rabbit/ })).toBeNull();
   });
 
@@ -1377,15 +1413,14 @@ describe('HerdScreen first-animal door', () => {
     expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
     expect(rowNames()).toEqual([]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Register First Rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add Rabbit' }));
     const dialog = await screen.findByRole('dialog', { name: /Add Rabbit/ }, { timeout: 5_000 });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: /Add Rabbit/ })).toBeNull());
 
     expect(selectedStatus()).toBe('Active (0)');
     expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Add Rabbit/ })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
     expect(rowNames()).toEqual([]);
     expect(harness.onSaveAnimal).not.toHaveBeenCalled();
   });
@@ -1401,5 +1436,15 @@ describe('HerdScreen pedigree-cards gate', () => {
     } finally {
       FORCED_MODULES.add('pedigree-cards');
     }
+  });
+});
+
+describe('HerdScreen zoom reflow at 390 px', () => {
+  it('ZOOM-NEW-1: keeps the herd search inside the 195 px page at 390 px and 200%', () => {
+    const { container } = renderHerd();
+    const search = container.querySelector('input[aria-label^="Search Rabbit"]');
+    expect(search?.closest('.herd-search')).not.toBeNull();
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/@media \(max-width: 15rem\)\s*\{[\s\S]*?\.herd-search,\s*\.herd-search > div\s*\{[^}]*min-width:\s*0/);
   });
 });

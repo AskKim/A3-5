@@ -11,7 +11,7 @@
 import { lazy, type ComponentProps } from 'react';
 import { CrashErrorBoundary } from '../CrashErrorBoundary';
 import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
-import { lazyNamedRoute } from '../../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 import { getDiagnosticsPort } from '../../app/ports/diagnostics';
 import type { RouteRenderContext, RouteView } from './types';
 

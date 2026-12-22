@@ -17,6 +17,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { useExternalImporterBindings } from '../external-importer/useExternalImporterBindings';
+import {
+  PENDING_KEEPER_ACTION_STORAGE_KEY,
+  readInterruptedActionNotice,
+} from '../../hooks/workspaceStore/pendingKeeperAction';
+import { INTERRUPTED_ACTION_NOTICES } from '../../domain/interruptedActionNotice';
+import { computeBackupContentFingerprint } from '../../domain/backupStatus';
 
 const parseExternalImportMock = vi.fn();
 
@@ -32,6 +38,7 @@ vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => {
 
 afterEach(() => {
   cleanup();
+  window.localStorage.clear();
   parseExternalImportMock.mockReset();
   vi.restoreAllMocks();
 });
@@ -163,6 +170,42 @@ describe('useExternalImporterBindings archive parse guard', () => {
       await reply.promise;
     });
     expect(parseExternalImportMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('HALF-WRITE-NOTICE-1: an open review writes the import mark and clears it on preview clear or unmount', async () => {
+    window.localStorage.clear();
+    type Props = Parameters<typeof useExternalImporterBindings>[0];
+    const withPreview: Props = { ...hookProps, externalOcrPreview: { key: 'ocr-1', preview: buildPreview() } };
+    const { rerender } = renderHook(
+      (props: Props) => useExternalImporterBindings(props),
+      { initialProps: withPreview }
+    );
+    await waitFor(() =>
+      expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toContain('"action":"import"')
+    );
+
+    rerender({ ...hookProps, externalOcrPreview: null });
+    await waitFor(() => expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull());
+
+    const second = renderHook(() => useExternalImporterBindings(withPreview as Props));
+    await waitFor(() =>
+      expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toContain('"action":"import"')
+    );
+    second.unmount();
+    await waitFor(() => expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull());
+  });
+
+  it('HALF-WRITE-NOTICE-1: a review-only close leaves the old fingerprint matching', async () => {
+    window.localStorage.clear();
+    const withPreview = { ...hookProps, externalOcrPreview: { key: 'ocr-2', preview: buildPreview() } };
+    renderHook(() => useExternalImporterBindings(withPreview));
+    // A tab close never runs React cleanup: the mark left by an open review matches the old snapshot.
+    await waitFor(() => expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).not.toBeNull());
+    const raw = window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY) ?? '';
+    const mark = JSON.parse(raw) as { v: number; action: string; beforeFingerprint: string };
+    expect(mark).toMatchObject({ v: 1, action: 'import' });
+    expect(mark.beforeFingerprint).toBe(computeBackupContentFingerprint(snapshot));
+    expect(readInterruptedActionNotice(snapshot)).toBe(INTERRUPTED_ACTION_NOTICES.import);
   });
 
   it('settles a failure that lands after the panel closed without throwing', async () => {

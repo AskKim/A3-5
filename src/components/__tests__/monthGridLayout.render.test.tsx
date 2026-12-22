@@ -82,8 +82,12 @@ describe('shortEventLabel', () => {
       'Nestbox'
     );
     expect(
-      shortEventLabel(event({ kind: 'task', title: 'Pre-Kindling Health & Behavior Check: Ember' }))
-    ).toBe('Kindling');
+      shortEventLabel(event({ kind: 'task', title: 'Pre-Kindling Health & Bedding Check: Ember' }))
+    ).toBe('Precheck');
+    expect(shortEventLabel(event({ kind: 'task', title: 'Pre-Kindling Health & Behavior Check: Ember' }))).toBe(
+      'Precheck'
+    );
+    expect(shortEventLabel(event({ kind: 'task', title: 'Kindling: Ember' }))).toBe('Kindling');
     expect(shortEventLabel(event({ kind: 'task', title: 'Wean Kits: Ember' }))).toBe('Wean');
   });
 

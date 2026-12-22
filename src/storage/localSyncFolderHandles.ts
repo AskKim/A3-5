@@ -30,8 +30,8 @@ import {
 } from '../domain/inputSanitization';
 import { generateUuid } from '../domain/models';
 import { DeltaExportFile, SyncOperation } from '../domain/syncOutbox';
-import { FileShareOutcome, shareTextFileOrDownload } from '../utils/webFileActions';
-import { readBlobAsText } from '../utils/es2018Shims';
+import { FileShareOutcome, shareTextFileOrDownload } from '@utils/webFileActions';
+import { readBlobAsText } from '@utils/es2018Shims';
 import { BackgroundPausedError, isDocumentHidden } from './backgroundFreezeCoordinator';
 import { emitAsyncErrorToast, logDiagnosticEvent } from './crashLogger';
 import { safeAwaitOpfsClose, safeAwaitOpfsFlush } from '@engine/storage/opfsStream';
@@ -163,7 +163,11 @@ async function openSyncIdb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const idb = getSafeIndexedDb();
     if (!idb) {
-      reject(new Error('Sync IndexedDB is unavailable in this browser context.'));
+      reject(
+        new Error(
+          'This browser cannot keep sync data here. Try another browser, or keep exporting backups.'
+        )
+      );
       return;
     }
     let settled = false;

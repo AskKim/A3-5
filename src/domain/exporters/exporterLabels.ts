@@ -20,7 +20,7 @@
  */
 
 /** A file extension written in a label: `.HTM`, `.PDF`, `.CSV`, `.ZIP`, `.JSON`, `.ICS`. */
-const EXTENSION_IN_LABEL = /\.(?:htm|html|pdf|csv|zip|json|ics|sqlite|xlsx?)\b/gi;
+const EXTENSION_IN_LABEL = /\.(?:htm|html|pdf|csv|zip|json|ics|sqlite|xlsx?|xml)\b/gi;
 
 /** The extension of a produced file, lower case, with its dot: `pedigree-c-101.htm` → `.htm`. */
 function fileExtension(filename: string): string {

@@ -10,7 +10,7 @@ function makeDeps(options: { withSnapshot: boolean }) {
   const enqueued: Array<() => Promise<unknown>> = [];
   const setLastMeta = vi.fn();
   const setSnoozed = vi.fn();
-  const updateSettingsInternal = vi.fn(async () => {});
+  const updateSettingsInternal = vi.fn(async () => true);
   const deps: BackupReminderActionDeps = {
     enqueueStoreMutation: async (task) => {
       enqueued.push(task);

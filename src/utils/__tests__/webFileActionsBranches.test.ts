@@ -31,41 +31,15 @@ import {
   shareTextFileOrDownload,
   shouldBypassOpfsForIosGesture,
 } from '../webFileActions';
+import {
+  buildOpfs,
+  installShareApi,
+  removeShareApi,
+  setupWebFileBrowser,
+  teardownWebFileBrowser,
+} from './webFileActionsFixture';
 
 type OpfsHooks = Parameters<typeof configureWebFileRuntime>[0]['opfsTemp'];
-
-function installShareApi(options: { canShare?: boolean | (() => never); share?: () => Promise<void> } = {}) {
-  const share = vi.fn(async (..._args: unknown[]) => {
-    await options.share?.();
-  });
-  const canShare = vi.fn(() => {
-    if (typeof options.canShare === 'function') return options.canShare();
-    return options.canShare ?? true;
-  });
-  Object.defineProperty(navigator, 'share', { value: share, configurable: true });
-  Object.defineProperty(navigator, 'canShare', { value: canShare, configurable: true });
-  return { share, canShare };
-}
-
-function removeShareApi() {
-  Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
-  Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true });
-}
-
-function buildOpfs(): NonNullable<OpfsHooks> {
-  return {
-    isSupported: vi.fn(() => true),
-    markActive: vi.fn(),
-    unmarkActive: vi.fn(),
-    readAsBlob: vi.fn(async () => new Blob(['staged'])),
-    remove: vi.fn(async () => undefined),
-    write: vi.fn(async () => ({ fileName: 'export-staged.txt' })),
-    writeStreamed: vi.fn(async (_prefix, _ext, writer) => {
-      await writer(async () => undefined);
-      return { fileName: 'export-streamed.txt', blob: new Blob(['streamed']) };
-    }),
-  };
-}
 
 function createBridge(overrides: Partial<Parameters<typeof configureWebFileBridge>[0]> = {}) {
   const bridge = {
@@ -82,24 +56,11 @@ let revokeObjectURL: ReturnType<typeof vi.fn>;
 let anchorClick: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
-  resetWebFileConfiguration();
-  removeShareApi();
-  createObjectURL = vi.fn(() => 'blob:mock-url');
-  revokeObjectURL = vi.fn();
-  Object.defineProperty(URL, 'createObjectURL', { value: createObjectURL, configurable: true });
-  Object.defineProperty(URL, 'revokeObjectURL', { value: revokeObjectURL, configurable: true });
-  anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
-  Object.defineProperty(window, 'matchMedia', { value: undefined, configurable: true });
-  Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (X11; Linux x86_64)', configurable: true });
-  Object.defineProperty(navigator, 'standalone', { value: undefined, configurable: true });
-  vi.useFakeTimers();
+  ({ createObjectURL, revokeObjectURL, anchorClick } = setupWebFileBrowser());
 });
 
 afterEach(() => {
-  vi.useRealTimers();
-  anchorClick.mockRestore();
-  resetWebFileConfiguration();
-  removeShareApi();
+  teardownWebFileBrowser(anchorClick);
 });
 
 describe('the anchor download', () => {
@@ -132,6 +93,31 @@ describe('the anchor download', () => {
     await downloadTextFile('ledger.csv', 'a,b', 'text/csv;charset=utf-16');
     expect(blobs[1].type).toBe('text/csv;charset=utf-16');
   });
+
+  it.each<[string, string, string]>([
+    ['an existing charset', 'text/csv;charset=utf-16', 'text/csv;charset=utf-16'],
+    ['no charset', 'text/plain', 'text/plain;charset=utf-8'],
+    ['an empty type', '', ';charset=utf-8'],
+    ['an uppercase charset', 'text/csv;CHARSET=UTF-16', 'text/csv;charset=utf-16'],
+    ['a mixed-case charset', 'text/csv;CharSet=UTF-16', 'text/csv;charset=utf-16'],
+  ])(
+    'builds one MIME string for %s in downloadTextFile and downloadTextChunks',
+    async (_label, mimeType, expected) => {
+      const blobs: Blob[] = [];
+      createObjectURL.mockImplementation((blob: Blob) => {
+        blobs.push(blob);
+        return 'blob:mock-url';
+      });
+      const opfs = buildOpfs();
+      opfs.isSupported = vi.fn(() => false);
+      configureWebFileRuntime({ opfsTemp: opfs });
+
+      await downloadTextFile('case.txt', 'x', mimeType);
+      await downloadTextChunks('case.txt', ['x'], mimeType);
+
+      expect(blobs.map((blob) => blob.type)).toEqual([expected, expected]);
+    }
+  );
 
   it('downloads bytes as a blob of the declared type', async () => {
     const blobs: Blob[] = [];
@@ -179,7 +165,9 @@ describe('the anchor download', () => {
   it('raises the native bridge’s own error when a save is refused', async () => {
     createBridge({ exportOrShareBinary: vi.fn(async () => ({ ok: false, error: 'No vault.' })) });
 
-    await expect(downloadBlobDirect('herd.json', new Blob(['{}']))).rejects.toThrow('No vault.');
+    await expect(downloadBlobDirect('herd.json', new Blob(['{}']))).rejects.toThrow(
+      'Export did not finish. Try saving again.'
+    );
   });
 });
 
@@ -523,7 +511,7 @@ describe('sharing a file', () => {
 
     await expect(
       shareTextFileOrDownload({ filename: 'herd.csv', content: 'a,b', mimeType: 'text/csv', title: 'Herd' })
-    ).rejects.toThrow('vault locked');
+    ).rejects.toThrow('Export did not finish. Try saving again.');
   });
 
   it('shares through the native bridge without touching the browser APIs', async () => {

@@ -11,6 +11,7 @@
  * proves the list, the filter, the three store calls and the add form, not the styling.
  */
 
+import fs from 'node:fs';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TasksScreen } from '../TasksScreen';
@@ -22,6 +23,7 @@ import {
   makeSettings,
 } from '../../domain/__tests__/testFixtures';
 import type { WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
+import { TIDY_TASK_TITLE, addMonthsToIsoDate } from '../../domain/workspaceTidy';
 
 afterEach(cleanup);
 
@@ -30,7 +32,7 @@ function renderScreen(
     tasks?: WorkspaceTask[];
     snapshot?: WorkspaceSnapshot;
     onDeleteTask?: (taskId: string) => Promise<void> | void;
-    onDeleteTasks?: (taskIds: string[]) => Promise<void> | void;
+    onDeleteTasks?: (taskIds: string[]) => Promise<boolean | void> | void;
     onSaveTask?: (draft: unknown) => Promise<boolean>;
     onToggleTaskCompleted?: (task: WorkspaceTask) => Promise<boolean> | boolean;
   } = {}
@@ -89,6 +91,25 @@ describe('Tasks screen', () => {
     expect(screen.queryByText('Fill water bottles')).toBeNull();
   });
 
+  it('says why the Open and All lists are empty and names the Add Task action', () => {
+    renderScreen({ tasks: [] });
+
+    const message = 'No tasks yet — press Add Task above to add one.';
+    expect(screen.getByText(message)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add Task' })).toBeTruthy();
+    expect(screen.queryByText(/hub board/)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(screen.getByText(message)).toBeTruthy();
+  });
+
+  it('gives the task list phone bottom space for the bottom bar plus a little, and clears it from md up', () => {
+    renderScreen({ tasks: [task({ id: 'only-1', title: 'Fill water bottles' })] });
+    const list = screen.getByLabelText('Task list');
+    expect(list.className).toContain('pb-[calc(4rem+env(safe-area-inset-bottom,0px))]');
+    expect(list.className).toContain('md:pb-0');
+  });
+
   it('says why the Done list is empty and how to fill it', () => {
     renderScreen({ tasks: [task({ id: 'open-1', title: 'Fill water bottles' })] });
 
@@ -111,6 +132,20 @@ describe('Tasks screen', () => {
     expect(screen.queryByRole('button', { name: /Back to Home/ })).toBeNull();
     fireEvent.click(back);
     expect(onBackToHub).toHaveBeenCalledTimes(1);
+  });
+
+  it('ZOOM-TASKS-CONTROLS-1 keeps Back to Rabbit Hub and the Last filter on the page at 390 px and 400% zoom', () => {
+    renderScreen();
+    const back = screen.getByRole('button', { name: 'Back to Rabbit Hub' });
+    expect(back.getAttribute('data-back-control')).toBe('');
+    const last = screen.getByLabelText(/Last/i);
+    expect(last.id).toBe('breeding-tick-sheet-window');
+    expect(last.parentElement?.className).toContain('tick-window');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/@media \(max-width: 8rem\)\s*\{[\s\S]*?\[data-back-control\]\s*\{[^}]*white-space:\s*normal/);
+    expect(css).toMatch(/\[data-back-control\]\s*\{[^}]*min-height:\s*44px/);
+    expect(css).toMatch(/\.tick-window\s*\{[^}]*flex:\s*1 1 100%/);
+    expect(css).toMatch(/#breeding-tick-sheet-window\s*\{[^}]*min-height:\s*44px/);
   });
 
   it('ticks, deletes and opens the animal a chore belongs to through its props', () => {
@@ -164,6 +199,34 @@ describe('Tasks screen', () => {
     );
   });
 
+  it('moves focus into the edit form when Edit is pressed and returns it to the row Edit button on Cancel', () => {
+    renderScreen({ tasks: [task({ id: 'edit-1', title: 'Fill water bottles' })] });
+
+    const editButton = screen.getByRole('button', { name: 'Edit Fill water bottles' });
+    editButton.focus();
+    fireEvent.click(editButton);
+
+    const titleInput = screen.getByLabelText('Task title') as HTMLInputElement;
+    expect(document.activeElement).toBe(titleInput);
+    expect(titleInput.value).toBe('Fill water bottles');
+
+    const form = titleInput.closest('form') as HTMLFormElement;
+    fireEvent.click(within(form).getByRole('button', { name: 'Cancel' }));
+    expect(document.activeElement).toBe(editButton);
+  });
+
+  it('returns focus to Add Task when the add form is cancelled', () => {
+    renderScreen({ tasks: [] });
+
+    const addButton = screen.getByRole('button', { name: 'Add Task' });
+    addButton.focus();
+    fireEvent.click(addButton);
+    const form = screen.getByLabelText('Task title').closest('form') as HTMLFormElement;
+    fireEvent.click(within(form).getByRole('button', { name: 'Cancel' }));
+
+    expect(document.activeElement).toBe(addButton);
+  });
+
   it('adds one chore when the save is fired twice in the same frame', async () => {
     const { onSaveTask } = renderScreen({ tasks: [] });
 
@@ -193,6 +256,28 @@ describe('Tasks screen', () => {
     expect(draft).toMatchObject({ title: 'Weigh the litter', species: 'Rabbit', completed: false });
     // The form closes once the store accepts the draft.
     await within(document.body).findByRole('button', { name: /Add Task/i });
+  });
+
+  it('wraps a long task title and linked animal name so they stay inside the row', () => {
+    const longTitle = 'Checkwaterbottlesandhayforpenonewithaverylongunbrokentitlethatmayoverflow';
+    const longName = 'WillowBendCloverWithAnUnusuallyLongUnbrokenNameForAPhoneRow';
+    renderScreen({
+      tasks: [
+        task({
+          id: 'long-1',
+          title: longTitle,
+          linkedAnimalId: 'rabbit-1',
+          linkedAnimalName: longName,
+        }),
+      ],
+    });
+
+    const title = screen.getByText(longTitle);
+    expect(title.className).toContain('break-words');
+    expect(title.className).toContain('min-w-0');
+    const link = screen.getByRole('button', { name: longName });
+    expect(link.className).toContain('break-words');
+    expect(link.className).toContain('max-w-full');
   });
 
   it('keeps a chore linked to a sold animal listed and marks the animal Sold', () => {
@@ -247,6 +332,10 @@ describe('Tasks screen', () => {
       within(rowOf('Feed Briar')).getByText(`Today: ${formatReadableDate(today)}`)
     ).toBeTruthy();
     expect(within(rowOf('Groom Briar')).getByText('Completed')).toBeTruthy();
+    expect(
+      within(rowOf('Groom Briar')).getByText(`Due ${formatReadableDate(overdueDate)}`)
+    ).toBeTruthy();
+    expect(within(rowOf('Groom Briar')).queryByText(formatReadableDate(overdueDate))).toBeNull();
     expect(within(rowOf('Check first aid kit')).getByText('No due date')).toBeTruthy();
 
     expect(
@@ -336,6 +425,20 @@ describe('Tasks screen', () => {
     expect(screen.queryByText(/Cleared/)).toBeNull();
   });
 
+  it('reports a failed bulk clear when the delete action resolves false', async () => {
+    const overdueA = task({ id: 'overdue-a', title: 'Order feed', dueDateIso: '2020-01-01' });
+    const onDeleteTasks = vi.fn(async () => false);
+    renderScreen({ tasks: [overdueA], onDeleteTasks });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear outdated and overdue tasks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear 1 task' }));
+
+    await screen.findByText('Could not clear all overdue tasks. Try again.');
+    expect(onDeleteTasks).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/Cleared/)).toBeNull();
+    expect(screen.getByText('Order feed')).toBeTruthy();
+  });
+
   it('disables the overdue clear when nothing is overdue', () => {
     renderScreen({ tasks: [task({ id: 'future', dueDateIso: '2099-01-01' })] });
     expect(
@@ -419,6 +522,59 @@ describe('Tasks screen', () => {
     );
   });
 
+  it('schedules the next four-month tidy chore when the tidy reminder is ticked off', async () => {
+    const tidyTask = task({
+      id: 'tidy-1',
+      title: TIDY_TASK_TITLE,
+      dueDateIso: todayDateIso(),
+    });
+    const onSaveTask = vi.fn(async () => true);
+    renderScreen({ tasks: [tidyTask], onSaveTask });
+
+    fireEvent.click(screen.getByRole('button', { name: /Complete Tidy app data/i }));
+
+    await waitFor(() =>
+      expect(onSaveTask).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: TIDY_TASK_TITLE,
+          species: 'Rabbit',
+          dueDateIso: addMonthsToIsoDate(todayDateIso(), 4),
+          completed: false,
+        })
+      )
+    );
+  });
+
+  it('matches workspaceTidy for the tidy title check and month-end four-month clamp', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 9, 31, 12, 0, 0));
+      const tidyTask = task({
+        id: 'tidy-month-end',
+        title: TIDY_TASK_TITLE,
+        dueDateIso: todayDateIso(),
+      });
+      const onSaveTask = vi.fn(async () => true);
+      renderScreen({ tasks: [tidyTask], onSaveTask });
+
+      fireEvent.click(screen.getByRole('button', { name: /Complete Tidy app data/i }));
+
+      await waitFor(() =>
+        expect(onSaveTask).toHaveBeenCalledWith(
+          expect.objectContaining({
+            title: TIDY_TASK_TITLE,
+            species: 'Rabbit',
+            dueDateIso: addMonthsToIsoDate(todayDateIso(), 4),
+            completed: false,
+          })
+        )
+      );
+      expect(addMonthsToIsoDate(todayDateIso(), 4)).toBe('2027-02-28');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('does not send a blank chore and keeps the form open when the save is refused', async () => {
     const onSaveTask = vi.fn(async () => false);
     renderScreen({ tasks: [], onSaveTask });
@@ -434,5 +590,18 @@ describe('Tasks screen', () => {
     await waitFor(() => expect(onSaveTask).toHaveBeenCalledTimes(1));
     expect(screen.getByLabelText('Task title')).toBeTruthy();
     expect((screen.getByLabelText('Task title') as HTMLInputElement).value).toBe('Weigh the litter');
+  });
+
+  it('BIG-HERD-1: renders only a window of rows for a 300-task list, not all 300 at once', () => {
+    const many = Array.from({ length: 300 }, (_, index) =>
+      task({ id: `bulk-${index + 1}`, title: `Care task ${index + 1}` })
+    );
+    renderScreen({ tasks: many });
+
+    const completeButtons = screen.queryAllByRole('button', { name: /^Complete Care task / });
+    expect(completeButtons.length).toBeGreaterThan(0);
+    expect(completeButtons.length).toBeLessThanOrEqual(40);
+    expect(screen.getByText('Care task 1')).toBeTruthy();
+    expect(screen.queryByText('Care task 300')).toBeNull();
   });
 });

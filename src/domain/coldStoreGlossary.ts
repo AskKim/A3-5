@@ -13,7 +13,7 @@
  * `offloaded_cold_key`. The two are independent facts — an animal can be archived without being
  * offloaded, and offloaded without being archived — so one word must not name both.
  *
- * `npm run verify:cold-store` applies this rule to our source, scripts and docs; a hit means the
+ * The cold-store check inside `npm run verify:naming` applies this rule to our source, scripts and docs; a hit means the
  * storage side is being called an archive again. A backup ZIP is a different thing and may keep the
  * word "archive": `backupArchive.ts` packages an export, it does not hold offloaded animals.
  *

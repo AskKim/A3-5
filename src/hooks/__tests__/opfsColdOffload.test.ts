@@ -83,7 +83,7 @@ describe('offloadAnimalsToColdStoreUnqueued', () => {
       'cache',
       'clearSelected',
       'reload',
-      'notify:Offloaded 2 animals from your herd. To get it back, open Import/Export → Offloaded animals, then press Restore to Active Herd.',
+      'notify:Offloaded 2 animals from your herd. To get it back, open Import/Export → Offloaded animals, then press Restore to Active.',
     ]);
     expect(result).toEqual({
       archivedCount: 2,
@@ -103,7 +103,7 @@ describe('offloadAnimalsToColdStoreUnqueued', () => {
     await offloadAnimalsToColdStoreUnqueued(deps, ['a1']);
 
     expect(deps.notify).toHaveBeenCalledWith(
-      'Offloaded 1 animal from your herd. To get it back, open Import/Export → Offloaded animals, then press Restore to Active Herd.'
+      'Offloaded 1 animal from your herd. To get it back, open Import/Export → Offloaded animals, then press Restore to Active.'
     );
   });
 
@@ -135,7 +135,9 @@ describe('offloadAnimalsToColdStoreUnqueued', () => {
 
     expect(result).toBeNull();
     expect(port.saveOpfsColdBundle).not.toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenCalledWith('No eligible active/archived animals selected to offload.');
+    expect(deps.notify).toHaveBeenCalledWith(
+      'No Active or Archived animals are selected to offload. Select at least one.'
+    );
   });
 
   it('stops when the authoritative snapshot cannot be read', async () => {
