@@ -48,7 +48,7 @@ export interface TasksScreenProps {
   onToggleTaskCompleted: (task: WorkspaceTask) => Promise<boolean> | boolean | void;
   onDeleteTask: (taskId: string) => Promise<void> | void;
   /** Deletes many chores in one store write; when absent the screen deletes them one by one. */
-  onDeleteTasks?: (taskIds: string[]) => Promise<void> | void;
+  onDeleteTasks?: (taskIds: string[]) => Promise<boolean | void> | void;
 }
 
 const TIDY_REMINDER_TITLE = 'Tidy app data';
