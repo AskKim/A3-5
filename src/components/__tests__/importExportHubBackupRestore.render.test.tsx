@@ -547,7 +547,7 @@ describe('restore preview and commit', () => {
       const region = await screen.findByRole('region', { name: /Backup check/i });
       fireEvent.click(within(region).getByRole('button', { name: /Confirm & Replace App Data/i }));
 
-      const status = await screen.findByRole('status');
+      const status = await screen.findByLabelText('Restore result');
       await waitFor(() => expect(scrolled.some((el) => el.contains(status))).toBe(true));
     } finally {
       Element.prototype.scrollIntoView = original;

@@ -55,6 +55,7 @@ import {
 import { extractPedigreeOcrSummary } from '@app/pedigreeOcrSummary';
 import { buildPedigreeTasksIcsFeed } from '@app/pedigreeTasksIcsFeed';
 import { PEDIGREE_APP_CONFIG as LIGHT_APP_CONFIG } from '../../app/ModuleHider';
+import { ENGINE_DIR, FEATURES_DIR } from '../../../scripts/lib/framework-paths';
 
 const ROOT_DIR = process.cwd();
 
@@ -65,8 +66,9 @@ function collectTsFiles(dirPath: string): string[] {
   for (const entry of entries) {
     const full = path.join(dirPath, entry.name);
     if (entry.isDirectory()) {
+      if (entry.name === '__tests__') continue;
       files.push(...collectTsFiles(full));
-    } else if (entry.isFile() && /\.tsx?$/.test(entry.name)) {
+    } else if (entry.isFile() && /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) {
       files.push(full);
     }
   }
@@ -74,7 +76,7 @@ function collectTsFiles(dirPath: string): string[] {
 }
 
 function getFeatureDirectories(): string[] {
-  const featuresRoot = path.join(ROOT_DIR, 'src/features');
+  const featuresRoot = path.join(ROOT_DIR, FEATURES_DIR);
   return fs
     .readdirSync(featuresRoot, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -105,13 +107,11 @@ describe('Alpha 3 Modular Boundary & Integration Verification', () => {
     );
 
     const contentAgnosticFiles = [
-      path.join(ROOT_DIR, 'src/engine/binaryEncoding.ts'),
-      ...collectTsFiles(path.join(ROOT_DIR, 'src/engine/primitives')),
-      ...collectTsFiles(path.join(ROOT_DIR, 'src/engine/storage')),
-      ...collectTsFiles(path.join(ROOT_DIR, 'src/engine/bridge')),
-      ...featureDirs.flatMap((dir) =>
-        collectTsFiles(path.join(ROOT_DIR, 'src/features', dir))
-      ),
+      path.join(ROOT_DIR, ENGINE_DIR, 'binaryEncoding.ts'),
+      ...collectTsFiles(path.join(ROOT_DIR, ENGINE_DIR, 'primitives')),
+      ...collectTsFiles(path.join(ROOT_DIR, ENGINE_DIR, 'storage')),
+      ...collectTsFiles(path.join(ROOT_DIR, ENGINE_DIR, 'bridge')),
+      ...featureDirs.flatMap((dir) => collectTsFiles(path.join(ROOT_DIR, FEATURES_DIR, dir))),
     ];
 
     expect(contentAgnosticFiles.length).toBeGreaterThanOrEqual(20);
@@ -135,8 +135,8 @@ describe('Alpha 3 Modular Boundary & Integration Verification', () => {
     }
 
     const pureCoreFiles = [
-      path.join(ROOT_DIR, 'src/engine/binaryEncoding.ts'),
-      ...collectTsFiles(path.join(ROOT_DIR, 'src/engine/primitives')),
+      path.join(ROOT_DIR, ENGINE_DIR, 'binaryEncoding.ts'),
+      ...collectTsFiles(path.join(ROOT_DIR, ENGINE_DIR, 'primitives')),
     ];
     for (const filePath of pureCoreFiles) {
       const stripped = fs
@@ -149,9 +149,9 @@ describe('Alpha 3 Modular Boundary & Integration Verification', () => {
     }
 
     for (const featureDir of featureDirs) {
-      const featureRoot = path.join(ROOT_DIR, 'src/features', featureDir);
+      const featureRoot = path.join(ROOT_DIR, FEATURES_DIR, featureDir);
       const siblingPattern = new RegExp(`from\\s+['"]@features/(?!${featureDir}(?:['"/]))`);
-      const sharedInterface = path.join(ROOT_DIR, 'src/features', 'featureModule.interface');
+      const sharedInterface = path.join(ROOT_DIR, FEATURES_DIR, 'featureModule.interface');
       const featureFiles = collectTsFiles(featureRoot);
       for (const filePath of featureFiles) {
         const text = fs.readFileSync(filePath, 'utf8');
@@ -170,7 +170,7 @@ describe('Alpha 3 Modular Boundary & Integration Verification', () => {
             staysInside ||
               resolved === sharedInterface ||
               resolved === `${sharedInterface}.ts`,
-            `Cross-feature import detected in ${filePath}: ${match[1]} leaves src/features/${featureDir}`
+            `Cross-feature import detected in ${filePath}: ${match[1]} leaves ${FEATURES_DIR}/${featureDir}`
           ).toBe(true);
         }
       }
@@ -192,10 +192,17 @@ describe('Alpha 3 Modular Boundary & Integration Verification', () => {
       path.join(ROOT_DIR, 'android-wrapper/app/build.gradle.kts'),
       'utf8'
     );
-    expect(gradleBuild).toContain('minSdk = 26');
+    const wrapperProperties = fs.readFileSync(
+      path.join(ROOT_DIR, 'android-wrapper/wrapper.properties'),
+      'utf8'
+    );
+    expect(wrapperProperties).toMatch(/^pedigree\.wrapper\.minSdk=26$/m);
+    expect(gradleBuild).toContain('wrapperProp("pedigree.wrapper.minSdk")');
+    expect(gradleBuild).toContain('minSdk = wrapperMinSdk');
     expect(gradleBuild).toContain('pedigree.wrapper.appName');
     expect(gradleBuild).toContain('pedigree.wrapper.debugPrefsName');
-    expect(gradleBuild).toContain('pedigree.wrapper.diagnosticsClipLabel');
+    expect(gradleBuild).toContain('val wrapperDiagnosticsClipLabel = "$wrapperAppName Diagnostics"');
+    expect(gradleBuild).toContain('DIAGNOSTICS_CLIP_LABEL');
     expect(gradleBuild).toContain('pedigree.wrapper.defaultExportFilename');
     expect(gradleBuild).toContain('resValue("string", "shortcut_target_package"');
 

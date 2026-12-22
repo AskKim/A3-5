@@ -377,7 +377,7 @@ describe('ReportsScreen', () => {
     const [filename, contents, mime] = vi.mocked(downloadTextFile).mock.calls[0];
     expect(filename).toMatch(/\.csv$/);
     expect(mime).toBe('text/csv');
-    expect(contents).toContain('ID');
+    expect(contents).toContain('Ear Number,Name');
   });
 
   it('says so when a CSV download fails, and clears the warning on a later attempt', async () => {

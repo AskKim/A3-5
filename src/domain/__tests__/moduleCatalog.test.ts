@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { ENGINE_DIR, FEATURES_DIR, UTILS_DIR, frameworkRoot } from '../../../scripts/lib/framework-paths';
 import {
   buildModuleCatalog,
   classifyModulePath,
@@ -53,8 +54,22 @@ describe('moduleCatalog — framework vs content-specific split', () => {
 
   it('splits live workspace src/ files with zero content-specific names in framework modules', () => {
     const rootDir = process.cwd();
-    const srcDir = path.join(rootDir, 'src');
-    const paths = collectNonTestSrcPaths(srcDir, rootDir);
+    const frameworkBase = frameworkRoot();
+    const normalize = (relPath: string): string =>
+      frameworkBase && relPath.startsWith(frameworkBase)
+        ? relPath.slice(frameworkBase.length)
+        : relPath;
+    const dirs = [
+      path.join(rootDir, 'src'),
+      ...[ENGINE_DIR, FEATURES_DIR, UTILS_DIR].map((dir) => path.join(rootDir, dir)),
+    ];
+    const paths = Array.from(
+      new Set(
+        dirs
+          .flatMap((dir) => (fs.existsSync(dir) ? collectNonTestSrcPaths(dir, rootDir) : []))
+          .map(normalize)
+      )
+    );
     const catalog = buildModuleCatalog(paths, {}, '2026-11-27T00:00:00.000Z');
 
     expect(catalog.totalModules).toBe(paths.length);
