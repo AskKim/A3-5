@@ -18,6 +18,7 @@
  * and the delta-batch size guard.
  */
 
+import fs from 'node:fs';
 import 'fake-indexeddb/auto';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
@@ -1232,5 +1233,15 @@ describe('ImportExportHubScreen — the section a keeper chose', () => {
     } finally {
       Element.prototype.scrollIntoView = originalScrollIntoView;
     }
+  });
+});
+
+describe('ImportExportHubScreen zoom reflow at 390 px', () => {
+  it('ZOOM-NEW-1: keeps Import/Export notes and selects readable at 390 px and 200%', () => {
+    const { container } = renderHub();
+    expect(container.querySelector('.import-export-screen')).not.toBeNull();
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/@media \(max-width: 15rem\)\s*\{[\s\S]*?\.import-export-screen select\s*\{[^}]*font-size:\s*3\.4px/);
+    expect(css).toMatch(/\.import-export-screen input\[aria-label='Optional Backup Copy note'\]::placeholder\s*\{[^}]*font-size:\s*4px/);
   });
 });
