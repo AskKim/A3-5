@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 04:48 CST — chats (chat: freebuff/449be8bb537d1626d9a3e8cb (WALK-SHOWS-1))
+
+- Did: WALK-SHOWS-1 keeper walk of Shows at 390x844 and 1280x900 on current main; keeper build 8eb991b6 hides shows so the screen was walked on the audit build with the shows sandbox override. Fixed the entry form preview opening under the show editor and Escape closing the editor behind it (6b7baf40c, 84b5f5b59; merged 89a1ba4b9, 07a6cd27f), focus moving to Add Show after a show delete (97b3a2d2c; merged ee28c6ffc), and clipped Secretary Email / Fee placeholders at 390 (a91427627; merged 30aaa76e7). Findings page docs/agent/findings/WALK-SHOWS-1-2026-12-22.md, including what a keeper sees when Shows is hidden and the 22 screenshots.
+- Ref: Owner decisions on the findings page: Shows is hidden in the keeper build, a show stores no entry fee (preview-only field), Remove refuses a show holding only a show note, and the editor opens focused on Close.
+- Do not repeat: Nothing; the docs landing carries the findings page, screenshots, README rows and this entry.
+- Chat: freebuff/449be8bb537d1626d9a3e8cb (WALK-SHOWS-1)
+
 ### 2026-12-22 04:06 CST — chats (chat: freebuff/99b4f3a36b976d1fa3b357b4)
 
 - Did: Reverted prompts/master_system_prompt.md to f4d1a78a61 (blob 6474fd0335), undoing e057fc91b4 (landed as merge c588369ee) which aligned 12 fresh-eyes breaks without owner sign-off. 19 lines restored; prompt file only. Findings page docs/agent/findings/MASTER_PROMPT_FRESH_EYES_2026-12-22.md and DECISIONS edits stay in place as the read-only record.
