@@ -795,6 +795,18 @@ describe('ShowsScreen document preview over the show editor', () => {
   });
 });
 
+describe('ShowsScreen preview field widths', () => {
+  it('keeps the Secretary Email and Fee / Animal placeholders inside their fields', async () => {
+    renderShows({ shows: baseData.shows });
+    fireEvent.click(screen.getAllByRole('button', { name: /Entry Form/ })[0]);
+
+    const secretary = (await screen.findByLabelText('Secretary Email')) as HTMLInputElement;
+    const fee = screen.getByLabelText('Fee / Animal ($)') as HTMLInputElement;
+    expect(secretary.className).toContain('w-44');
+    expect(fee.className).toContain('w-24');
+  });
+});
+
 describe('ShowsScreen future show dates', () => {
   it('refuses to save results for a show dated after today and says so beside the date', async () => {
     const animal = animalFixture('animal-future-show', 'Rosie');

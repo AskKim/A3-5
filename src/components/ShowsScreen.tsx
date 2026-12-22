@@ -739,7 +739,7 @@ export function ShowsScreen({
                         )
                       }
                       placeholder="secretary@club.org"
-                      className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-40"
+                      className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-44"
                     />
                   </label>
                   <label className="flex flex-col gap-0.5">
@@ -755,7 +755,7 @@ export function ShowsScreen({
                         )
                       }
                       placeholder="e.g. 5.00"
-                      className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-20"
+                      className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-24"
                     />
                   </label>
                   {woolModuleVisible && (
