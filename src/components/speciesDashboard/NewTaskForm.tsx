@@ -11,7 +11,7 @@
  * category and priority a breeder last picked. Every prop name mirrors the variable the JSX used, so
  * the markup is byte-for-byte the panel that used to sit inline.
  */
-import type { FormEvent, Dispatch, SetStateAction } from 'react';
+import type { FormEvent, Dispatch, RefObject, SetStateAction } from 'react';
 import { Loader2 } from 'lucide-react';
 import {
   TASK_CATEGORIES,
@@ -29,6 +29,7 @@ export interface NewTaskFormProps {
   activeAnimals: Animal[];
   taskTitle: string;
   setTaskTitle: Dispatch<SetStateAction<string>>;
+  titleInputRef?: RefObject<HTMLInputElement | null>;
   taskCategory: TaskCategory;
   setTaskCategory: Dispatch<SetStateAction<TaskCategory>>;
   taskPriority: TaskPriority;
@@ -47,6 +48,7 @@ export function NewTaskForm({
   activeAnimals,
   taskTitle,
   setTaskTitle,
+  titleInputRef,
   taskCategory,
   setTaskCategory,
   taskPriority,
@@ -68,6 +70,7 @@ export function NewTaskForm({
                         <label className={TASK_FIELD_LABEL_CLASS}>
                           Task title
                           <input
+                            ref={titleInputRef}
                             type="text"
                             required
                             placeholder={`e.g. Check water line or ${speciesProfile.femaleLabel.toLowerCase()} condition`}
