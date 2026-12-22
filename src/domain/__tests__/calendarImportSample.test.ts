@@ -20,7 +20,7 @@ import {
 } from '../calendarImportSample';
 import { createEmptyAnimal, type SpeciesProfile } from '../models';
 import { makeSpeciesProfile } from './testFixtures';
-import { parseIcsEvents } from '../../features/ics-calendar/icsReader';
+import { parseIcsEvents } from '@features/ics-calendar';
 import { matchCalendarEvents } from '../calendarImportMatching';
 
 const rabbit: SpeciesProfile = makeSpeciesProfile('Rabbit');

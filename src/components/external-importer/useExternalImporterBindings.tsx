@@ -15,7 +15,8 @@ import {
 } from 'react';
 import {
   readBlobAsArrayBuffer,
-} from '../../utils/es2018Shims';
+} from '@utils/es2018Shims';
+import { loadPendingKeeperAction } from '../../hooks/workspaceStore/pendingKeeperActionLazy';
 import {
   analyzeWorkspaceAnimalConflicts,
 } from '../../domain/animalConflicts';
@@ -27,6 +28,7 @@ import {
   buildInitialConflictSelections,
   ConflictSelectionMap,
   FieldResolutionChoice,
+  LikelyMatchChoice,
   makeConflictSelectionKey,
 } from '../../domain/importers/conflictResolver';
 import {
@@ -58,6 +60,7 @@ import {
   todayDateIso,
   WorkspaceSnapshot,
 } from '../../domain/models';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import {
   getImageOptimizerPort,
   type BatchImportPhotoProgress,
@@ -76,13 +79,17 @@ import {
 import {
   copyTextWithFallback,
   downloadTextFile,
-} from '../../utils/webFileActions';
+} from '@utils/webFileActions';
 import {
   clampComboboxIndex,
-} from '../../utils/comboboxNav';
+} from '@utils/comboboxNav';
 import type {
   ExternalImporterPanelProps,
 } from './externalImporterTypes';
+import {
+  isOwnHerdRosterExportPreview,
+  OWN_HERD_CSV_PLATFORM_NAME,
+} from './ownHerdRosterExport';
 
 /**
  * The one refusals this app writes for a file it could not read. A keeper may read these: each names
@@ -98,6 +105,12 @@ const READER_OWNED_REFUSALS: readonly RegExp[] = [
 ];
 
 /** Where the failure happened, so the sentence can say what to do next. */
+/** Ids of likely-match rows the keeper left on Skip (the starting choice). */
+const likelyMatchSkippedIds = (
+  matches: { animalId: string }[] | undefined,
+  choices: Record<string, LikelyMatchChoice>
+) => new Set((matches ?? []).filter((m) => choices[m.animalId] !== 'import').map((m) => m.animalId));
+
 export type ExternalImportFailureStage = 'stage' | 'parse' | 'template' | 'commit';
 
 /**
@@ -177,7 +190,8 @@ function countSkippedImportRows(preview: PlatformImportPreview): number {
     0,
     countImportFileRows(preview) -
       countImportRowsRead(preview) -
-      (preview.csvDateWindowLeftOutCount ?? 0)
+      (preview.csvDateWindowLeftOutCount ?? 0) -
+      (preview.duplicateRowsDropped ?? 0)
   );
 }
 
@@ -249,6 +263,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     Record<string, CustomSpeciesImportOverride>
   >({});
   const [conflictSelections, setConflictSelections] = useState<ConflictSelectionMap>({});
+  const [likelyMatchChoices, setLikelyMatchChoices] = useState<Record<string, LikelyMatchChoice>>({});
   const [expandedConflictIds, setExpandedConflictIds] = useState<Record<string, boolean>>({});
   const [archiveOverrides, setArchiveOverrides] = useState<Record<string, boolean>>({});
   const [showImportLifecycleList, setShowImportLifecycleList] = useState<boolean>(false);
@@ -418,6 +433,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     if (!fileList || fileList.length === 0) return;
     setParseError(null);
     setEmptyFilesNotice(null);
+    setLikelyMatchChoices({});
     // A file picked for this importer is a new attempt: the restore door's refusal, if one is on
     // screen, belongs to the attempt that raised it and goes now.
     props.onImportAttempted?.();
@@ -510,6 +526,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setSelectedPlatformId('universal-pedigree');
     setCsvColumnMapping({});
     setConflictSelections({});
+    setLikelyMatchChoices({});
     setArchiveOverrides({});
     const file = nativeCsvSeed.file;
     const list = { 0: file, length: 1, item: () => file } as unknown as FileList;
@@ -529,6 +546,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       setStagedArchives([]);
       setCsvColumnMapping({});
       setConflictSelections({});
+      setLikelyMatchChoices({});
       setArchiveOverrides({});
       setParseError(null);
     }
@@ -556,6 +574,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         Object.keys(csvColumnMapping).length > 0 ? csvColumnMapping : undefined,
       createPlaceholderAncestorsForUnlinked: createPlaceholdersForUnlinked,
       ...(csvDateWindow ? { csvDateWindow } : {}),
+      ocrScannerEnabled: isAppRouteEnabled('ocr-parser'),
     };
     void parseExternalImportOffThread(importer.id, stagedArchives, snapshot, runOptions)
       .then((parsed) => {
@@ -597,8 +616,29 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     csvDateWindow,
   ]);
 
-  const preview = stagedArchives.length > 0 ? archivePreview : externalOcrPreview?.preview ?? null;
+  const rawPreview = stagedArchives.length > 0 ? archivePreview : externalOcrPreview?.preview ?? null;
+  // A likely-match row starts on Skip, so it leaves the commit list until the keeper chooses Import.
+  const preview = useMemo(() => {
+    const skipped = likelyMatchSkippedIds(rawPreview?.likelyMatches, likelyMatchChoices);
+    if (!rawPreview || skipped.size === 0) return rawPreview;
+    return {
+      ...rawPreview,
+      animals: rawPreview.animals.filter((a) => !skipped.has(a.id)),
+      stagedPhotos: rawPreview.stagedPhotos.filter((p) => !skipped.has(p.animalId)),
+    };
+  }, [rawPreview, likelyMatchChoices]);
   const effectiveParseError = parseError || previewParseError;
+
+  // An open review, photo optimisation or merge can be cut off by a tab close. The mark is cleared
+  // on cancel, preview replace, unmount, or a successful commit that clears the preview.
+  const hasPreview = preview !== null;
+  useEffect(() => {
+    if (!hasPreview) return;
+    void loadPendingKeeperAction().then((m) => m.b('import', snapshot));
+    return () => {
+      void loadPendingKeeperAction().then((m) => m.c());
+    };
+  }, [hasPreview, snapshot]);
 
   // Seed default choices for any newly detected preexisting animal contradictions without clobbering user picks
   useEffect(() => {
@@ -698,6 +738,10 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       }
       return next;
     });
+  };
+
+  const setLikelyMatchChoice = (animalId: string, choice: LikelyMatchChoice) => {
+    setLikelyMatchChoices((prev) => ({ ...prev, [animalId]: choice }));
   };
 
   const setAllChoicesBulk = (target: 'existing' | 'incoming') => {
@@ -803,20 +847,28 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         optimizedPhotos = batchResult.photos;
       }
 
+      const ownHerdExport = isOwnHerdRosterExportPreview(preview, csvColumnMapping);
+      const commitPlatformName = ownHerdExport ? OWN_HERD_CSV_PLATFORM_NAME : preview.platformName;
+      const hasArchiveOverrides = Object.keys(archiveOverrides).length > 0;
       const previewToCommit: PlatformImportPreview =
-        Object.keys(archiveOverrides).length > 0
+        ownHerdExport || hasArchiveOverrides
           ? {
               ...preview,
-              animals: preview.animals.map((a) =>
-                a.id in archiveOverrides ? { ...a, archived: archiveOverrides[a.id] } : a
-              ),
+              ...(ownHerdExport ? { platformName: OWN_HERD_CSV_PLATFORM_NAME } : {}),
+              ...(hasArchiveOverrides
+                ? {
+                    animals: preview.animals.map((a) =>
+                      a.id in archiveOverrides ? { ...a, archived: archiveOverrides[a.id] } : a
+                    ),
+                  }
+                : {}),
             }
           : preview;
 
       const summary = await onCommitImport(previewToCommit, optimizedPhotos, conflictSelections);
       const applied = summary ?? null;
       setImportReceipt({
-        platformName: applied?.platformName?.trim() || preview.platformName,
+        platformName: applied?.platformName?.trim() || commitPlatformName,
         fileRows: countImportFileRows(preview),
         rowsRead: countImportRowsRead(preview),
         rowsRefused: preview.diagnostics.reduce(
@@ -827,7 +879,9 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
           applied?.animalCount ??
           Math.max(0, preview.animals.length - preview.matchedExistingAnimalsCount),
         rowsMatched: preview.matchedExistingAnimalsCount,
-        rowsRepeated: Math.max(0, countImportRowsRead(preview) - preview.animals.length),
+        rowsRepeated:
+          preview.duplicateRowsDropped ??
+          Math.max(0, countImportRowsRead(preview) - preview.animals.length),
         rowsSkipped: countSkippedImportRows(preview),
         rowsLeftOutByDateWindow: preview.csvDateWindowLeftOutCount ?? 0,
         sampleRemovedNote: applied?.sampleRemovedNote?.trim() ?? '',
@@ -835,6 +889,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       setStagedArchives([]);
       setCsvColumnMapping({});
       setConflictSelections({});
+      setLikelyMatchChoices({});
       setArchiveOverrides({});
       setShowImportLifecycleList(false);
       setShowDiagnostics(false);
@@ -889,6 +944,8 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setCustomSpeciesOverrides,
     conflictSelections,
     setConflictSelections,
+    likelyMatchChoices,
+    setLikelyMatchChoice,
     expandedConflictIds,
     setExpandedConflictIds,
     archiveOverrides,

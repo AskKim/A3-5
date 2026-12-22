@@ -10,7 +10,7 @@
 
 import type { ComponentProps } from 'react';
 import { buildSpeciesDashboardScreenProps } from '../speciesDashboardStoreProps';
-import { lazyNamedRoute } from '../../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 import type { RouteRenderContext, RouteView } from './types';
 
 const SpeciesDashboardScreen = lazyNamedRoute<

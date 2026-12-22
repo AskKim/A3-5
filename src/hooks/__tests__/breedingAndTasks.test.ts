@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CalendarSyncSettings, WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
 import { DEFAULT_CALENDAR_SYNC_SETTINGS } from '../../domain/models';
 import { makeEmptySnapshot, makeSettings } from '../../domain/__tests__/testFixtures';
-import { downloadTextFile } from '../../utils/webFileActions';
+import { downloadTextFile } from '@utils/webFileActions';
 import type { EntityCrudPorts } from '../workspaceStore/entityCrudController';
 import {
   downloadOfflineIcsForTasksAction,
@@ -10,8 +10,8 @@ import {
   type BreedingAndTasksDeps,
 } from '../workspaceStore/useBreedingAndTasks';
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return { ...actual, downloadTextFile: vi.fn(async () => {}) };
 });
 
@@ -217,24 +217,24 @@ describe('downloadOfflineIcsForTasksAction', () => {
     downloadTextFileMock.mockClear();
   });
 
-  it('does nothing without a snapshot', () => {
+  it('does nothing without a snapshot', async () => {
     const { deps, notices } = createDeps(null);
-    expect(downloadOfflineIcsForTasksAction(deps, [makeTask('a')])).toBe(0);
+    expect(await downloadOfflineIcsForTasksAction(deps, [makeTask('a')])).toBe(0);
     expect(notices).toEqual([]);
   });
 
-  it('explains that undated chores cannot be exported', () => {
+  it('explains that undated chores cannot be exported', async () => {
     const { deps, notices } = createDeps(snapshotWithTasks([]));
     expect(
-      downloadOfflineIcsForTasksAction(deps, [makeTask('a', { dueDateIso: 'next tuesday' })])
+      await downloadOfflineIcsForTasksAction(deps, [makeTask('a', { dueDateIso: 'next tuesday' })])
     ).toBe(0);
     expect(notices).toEqual(['Selected task(s) have no due date. Add a due date first.']);
     expect(downloadTextFileMock).not.toHaveBeenCalled();
   });
 
-  it('downloads the dated chores and reports the event count', () => {
+  it('downloads the dated chores and reports the event count', async () => {
     const { deps, notices } = createDeps(snapshotWithTasks([]));
-    const count = downloadOfflineIcsForTasksAction(deps, [
+    const count = await downloadOfflineIcsForTasksAction(deps, [
       makeTask('a'),
       makeTask('b', { dueDateIso: '2026-12-04' }),
       makeTask('c', { dueDateIso: '' }),
@@ -245,9 +245,9 @@ describe('downloadOfflineIcsForTasksAction', () => {
     expect(notices[0]).toContain('Downloaded 2 calendar events');
   });
 
-  it('prefixes the fallback message when asked', () => {
+  it('prefixes the fallback message when asked', async () => {
     const { deps, notices } = createDeps(snapshotWithTasks([]));
-    downloadOfflineIcsForTasksAction(deps, [makeTask('a')], undefined, {
+    await downloadOfflineIcsForTasksAction(deps, [makeTask('a')], undefined, {
       fallbackPrefix: 'Offline:',
     });
     expect(notices[0]).toContain('Offline: Downloaded 1 calendar event');

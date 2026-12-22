@@ -16,26 +16,22 @@ import {
   ColdStoreIndexEntry,
   VaultBackupMetadata,
 } from '../../domain/backupVault';
-import { AnimalPhoto } from '../../domain/models';
+import { AnimalPhoto, todayDateIso, type WorkspaceSettings, type WorkspaceSnapshot, type WorkspaceTask } from '../../domain/models';
+import { TidyPanel } from './TidyPanel';
 import { BackupSyncStatus } from '../../app/ports/localSyncChannels';
 import type { OpfsPruneSyncWarning } from '../../app/ports/opfsStorage';
 import { RollingBackupMeta } from '../../app/ports/storageProtection';
 import { UnifiedBackupVaultPanel } from '../UnifiedBackupVaultPanel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
+import { HUB_MUTED_TEXT_CLASS, HUB_SAGE_ICON_CLASS, HUB_SHRINK_ICON_CLASS } from './HubHeader';
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
-import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
-import type { DeviceCapabilityTierNumber, HeavyZipExportGate } from '../../engine/primitives/deviceCapabilityProfile';
+import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import type { DeviceCapabilityTierNumber, HeavyZipExportGate } from '@engine/primitives/deviceCapabilityProfile';
 
 const HUB_CLASS_1 =
   'min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-60 inline-flex items-center justify-center gap-1.5';
-const HUB_CLASS_2 =
-  'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
-const HUB_CLASS_3 =
-  'text-[11px] text-[var(--workspace-muted)]';
 const HUB_CLASS_4 =
   'text-xs text-[var(--workspace-muted)]';
-const HUB_CLASS_5 =
-  'w-4 h-4 shrink-0';
 
 export interface HubBackupPanelProps {
   activeDeviceTier: DeviceCapabilityTierNumber;
@@ -94,6 +90,15 @@ export interface HubBackupPanelProps {
   zipExportBusy: "complete" | "json" | "json-light" | "photos" | "csv" | null;
   onDeleteRollingBackup?: (key: string) => Promise<void>;
   onDownloadOpfsVaultBackup?: (key: string) => Promise<void>;
+  snapshot?: WorkspaceSnapshot;
+  activeSpeciesName?: string;
+  onDeleteTidyTasks?: ((taskIds: string[]) => Promise<void> | void) | undefined;
+  onSaveTidyTask?:
+    | ((
+        draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+      ) => Promise<boolean> | void)
+    | undefined;
+  onUpdateTidySettings?: ((patch: Partial<WorkspaceSettings>) => void) | undefined;
 }
 
 export function HubBackupPanel({
@@ -151,18 +156,28 @@ export function HubBackupPanel({
   showDevPreviewDownloadNote,
   sqliteExportLock,
   zipExportBusy,
+  snapshot,
+  activeSpeciesName,
+  onDeleteTidyTasks,
+  onSaveTidyTask,
+  onUpdateTidySettings,
 }: HubBackupPanelProps) {
   // Cold-store bundles hold photos the active workspace no longer carries, so the folder archive
   // counts them and stays available while only cold-store photos exist.
   const coldStorePhotoCount = coldStoreBundles.reduce((acc, b) => acc + (b.photoCount || 0), 0);
   const totalArchivePhotos = allPhotos.length + coldStorePhotoCount;
   const backupErrorRef = useRef<HTMLDivElement | null>(null);
-  // The ZIP buttons sit far below the start of the backup card; bring a new error into view so a
-  // phone keeper sees the full sentence and the named fallback button without scrolling back.
+  const backupFeedbackRef = useRef<HTMLDivElement | null>(null);
+  // The ZIP buttons sit far below the start of the backup card; bring a new error or saved
+  // confirmation into view so a phone keeper sees it beside the button pressed.
   useEffect(() => {
     if (!backupError) return;
     backupErrorRef.current?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
   }, [backupError]);
+  useEffect(() => {
+    if (!backupFeedback || backupError) return;
+    backupFeedbackRef.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [backupFeedback, backupError]);
   return (
     <>
 {/* SECTION 01 — SYSTEM BACKUP                                          */}
@@ -182,7 +197,7 @@ export function HubBackupPanel({
           System Backup
         </h2>
         <p className={HUB_CLASS_4}>
-          Download backup files (.ZIP, .JSON, or raw .SQLITE) and manage redundant local snapshots
+          Download backup files (.ZIP, .JSON, or raw .SQLITE) and manage redundant local Backup Copies
           across this browser and connected backup folders. Only .JSON and .ZIP backups can be
           restored. For the whole workspace or a full copy, use Complete Backup (.ZIP) or
           Timestamped Full Backup (.JSON). Herd (.CSV) is the herd roster for a spreadsheet: it is
@@ -227,7 +242,7 @@ export function HubBackupPanel({
             </span>
           )}
         </div>
-        <p className={HUB_CLASS_3}>{backupStatus.detailOnHub}</p>
+        <p className={HUB_MUTED_TEXT_CLASS}>{backupStatus.detailOnHub}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-[var(--workspace-muted)] pt-0.5">
           <span>Last backup: {backupStatus.lastExportLabel}</span>
           <span>Latest change: {backupStatus.latestChangeLabel}</span>
@@ -242,16 +257,6 @@ export function HubBackupPanel({
         className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)] font-medium"
       >
         {backupError}
-      </div>
-    )}
-
-    {backupFeedback && !backupError && (
-      <div
-        role="status"
-        aria-live="polite"
-        className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
-      >
-        {backupFeedback}
       </div>
     )}
 
@@ -314,7 +319,7 @@ export function HubBackupPanel({
                 )}
               </button>
             </div>
-            <p className={HUB_CLASS_3}>
+            <p className={HUB_MUTED_TEXT_CLASS}>
               Write down this passphrase — it is never stored in browser memory or backups.
               Leave unchecked for standard 1-click unencrypted exports.
             </p>
@@ -331,7 +336,7 @@ export function HubBackupPanel({
         </div>
         <p
           id={`${baseId}-download-destination`}
-          className={HUB_CLASS_3}
+          className={HUB_MUTED_TEXT_CLASS}
         >
           Each file goes to your browser&apos;s Downloads folder. On a phone, open Files → Downloads
           to find it. Copy the file to another device or drive for a copy off this phone.
@@ -370,7 +375,7 @@ export function HubBackupPanel({
           }
           className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
         >
-          <Archive className={HUB_CLASS_5} aria-hidden="true" />
+          <Archive className={HUB_SHRINK_ICON_CLASS} aria-hidden="true" />
           <span>
             {zipExportBusy === 'complete'
               ? 'Building Backup (.ZIP)...'
@@ -387,7 +392,7 @@ export function HubBackupPanel({
           onClick={() => void handleDownloadTimestampedFullBackup()}
           className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
         >
-          <Download className={HUB_CLASS_2} aria-hidden="true" />
+          <Download className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
           <span>
             {zipExportBusy === 'json'
               ? 'Preparing Backup (.JSON)...'
@@ -403,7 +408,7 @@ export function HubBackupPanel({
           title="Saves all herd, pedigree, breeding, and care logs as compact .JSON without loading full-resolution photos into memory"
           className={HUB_CLASS_1}
         >
-          <Database className={HUB_CLASS_2} aria-hidden="true" />
+          <Database className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
           <span>
             {zipExportBusy === 'json-light'
               ? 'Preparing Records (.JSON)...'
@@ -419,7 +424,7 @@ export function HubBackupPanel({
           title="The herd roster as a UTF-8 CSV for Excel, Sheets or LibreOffice — readable anywhere, not restorable; restore from .JSON or .ZIP"
           className={HUB_CLASS_1}
         >
-          <FileSpreadsheet className={HUB_CLASS_2} aria-hidden="true" />
+          <FileSpreadsheet className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
           <span>
             {zipExportBusy === 'csv'
               ? 'Preparing Herd (.CSV)...'
@@ -443,7 +448,7 @@ export function HubBackupPanel({
           }
           className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
         >
-          <Images className={HUB_CLASS_2} aria-hidden="true" />
+          <Images className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
           <span>
             {zipExportBusy === 'photos'
               ? 'Packaging Photos (.ZIP)...'
@@ -466,10 +471,10 @@ export function HubBackupPanel({
           {sqliteExportLock.isSubmitting ? (
             <Loader2 className="w-4 h-4 shrink-0 animate-spin" aria-hidden="true" />
           ) : (
-            <Download className={HUB_CLASS_5} aria-hidden="true" />
+            <Download className={HUB_SHRINK_ICON_CLASS} aria-hidden="true" />
           )}
           <span>
-            {sqliteExportLock.isSubmitting ? 'Exporting .SQLITE...' : 'Download Raw .SQLITE DB'}
+            {sqliteExportLock.isSubmitting ? 'Preparing Database...' : 'Download Database'}
           </span>
         </button>
 
@@ -497,20 +502,44 @@ export function HubBackupPanel({
             }
             className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
           >
-            <ShieldCheck className={HUB_CLASS_2} aria-hidden="true" />
+            <ShieldCheck className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
             <span>
               {preUpgradeBackupLock.isSubmitting
                 ? 'Verifying Backup...'
-                : 'Verified Pre-Upgrade Snapshot'}
+                : 'Verified Pre-Upgrade Backup'}
             </span>
           </button>
         )}
       </div>
 
-      <p className={HUB_CLASS_3}>
+      {backupFeedback && !backupError && (
+        <div
+          ref={backupFeedbackRef}
+          role="status"
+          aria-live="polite"
+          className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
+        >
+          {backupFeedback}
+        </div>
+      )}
+
+      <p className={HUB_MUTED_TEXT_CLASS}>
         Full .JSON and Complete .ZIP keep photos and archived records. Database Only keeps the
         records without photos.
       </p>
+
+      {snapshot && (
+        <TidyPanel
+          snapshot={snapshot}
+          activeSpeciesName={
+            activeSpeciesName || snapshot.settings.defaultSpecies || snapshot.speciesProfiles[0]?.name || 'Rabbit'
+          }
+          todayIso={todayDateIso()}
+          onDeleteTasks={onDeleteTidyTasks}
+          onSaveTask={onSaveTidyTask}
+          onUpdateSettings={onUpdateTidySettings}
+        />
+      )}
 
       {preUpgradeFeedback && (
         <p
@@ -584,7 +613,7 @@ export function HubBackupPanel({
       )}
 
       {isSqliteUnavailable && (
-        <p id={`${baseId}-sqlite-reason`} className={HUB_CLASS_3}>
+        <p id={`${baseId}-sqlite-reason`} className={HUB_MUTED_TEXT_CLASS}>
           Raw <span className="font-mono">.SQLITE</span> export/load is disabled because
           WebAssembly SQLite isn&apos;t available in this browser (your records are safely
           stored in IndexedDB JSON mode). Use <strong>Timestamped Full Backup (.JSON)</strong>{' '}

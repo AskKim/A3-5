@@ -567,6 +567,7 @@ export function needsExtractionCheck(changedFiles: readonly string[]): boolean {
   return changedFiles.some((file) => {
     const normalized = file.replace(/\\/g, '/').replace(/^\.\//, '');
     return (
+      normalized.startsWith('packages/engine') ||
       normalized.startsWith('src/engine/') ||
       normalized.startsWith('src/features/') ||
       normalized.startsWith('src/utils/') ||
@@ -1059,6 +1060,15 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       recordResult(await quarantineBranch(cwd, sole.branch, sole.incomingSha, reason, setStatus));
       return false;
     };
+
+    if (fs.existsSync(path.join(cwd, '.gitmodules'))) {
+      const subRes = git(cwd, ['submodule', 'update', '--init', '--recursive']);
+      if (subRes.status !== 0) {
+        return failBatchOrFallback(
+          `git submodule update failed: ${(subRes.stderr || subRes.stdout).trim()}`
+        );
+      }
+    }
 
     let ranPostMerge = false;
     if (fs.existsSync(path.join(cwd, 'scripts', 'post-git-merge.sh'))) {

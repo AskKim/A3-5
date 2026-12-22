@@ -233,14 +233,12 @@ describe('BenchScreen queue and filters', () => {
   });
 
   it('explains an empty herd and returns to the hub', () => {
-    const { onBackToHub } = renderBench({}, []);
+    const { onBackToHub } = renderBench({ onQuickAddAnimal: vi.fn() }, []);
     expect(screen.getByText('No rabbit records are ready for Bench yet')).toBeTruthy();
     expect(screen.queryByText(/No Rabbit Animals Match This Bench Filter/)).toBeNull();
-    expect(
-      screen.getByText(
-        /Add active or junior rabbit records in the Herd Registry to start sequential cage-side entry\./
-      )
-    ).toBeTruthy();
+    expect(screen.getByText('Use Add Rabbit to add your first rabbit.')).toBeTruthy();
+    // One clear action in the empty card, and no second copy in the header.
+    expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
     // One shared back control on the screen: no second back button in the empty card.
     expect(document.querySelectorAll('[data-back-control]')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Back to Rabbit Hub' }));
@@ -487,7 +485,7 @@ describe('BenchScreen entry drafts', () => {
     const weight = screen.getByLabelText('Weight') as HTMLInputElement;
     expect(weight.value).not.toBe('');
 
-    fireEvent.change(screen.getByLabelText('Task Date'), { target: { value: '2026-02-03' } });
+    fireEvent.change(screen.getByLabelText('Entry date'), { target: { value: '2026-02-03' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
     await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
     expect(onCommitEntry.mock.calls[0][0]).toMatchObject({ dateIso: '2026-02-03' });
@@ -561,19 +559,19 @@ describe('BenchScreen navigation and failures', () => {
     expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
   });
 
-  it('sets the Task Date minimum to the active animal birth date (PRE-BIRTH-DATE-CARE-1)', () => {
+  it('sets the Entry date minimum to the active animal birth date (PRE-BIRTH-DATE-CARE-1)', () => {
     renderBench(
       undefined,
       [makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1', birthDateIso: '2026-06-01' })],
       [cage('c1', 'R-1', 1)]
     );
 
-    expect((screen.getByLabelText('Task Date') as HTMLInputElement).getAttribute('min')).toBe(
+    expect((screen.getByLabelText('Entry date') as HTMLInputElement).getAttribute('min')).toBe(
       '2026-06-01'
     );
   });
 
-  it('shows the store date refusal beside Save Entry and keeps the weight and Task Date (PRE-BIRTH-DATE-CARE-1)', async () => {
+  it('shows the store date refusal beside Save Entry and keeps the weight and Entry date (PRE-BIRTH-DATE-CARE-1)', async () => {
     const refusal =
       "That date is before this animal's birth date of 2026-06-01. Pick a later date.";
     const onCommitEntry = vi.fn(async () => ({
@@ -588,14 +586,14 @@ describe('BenchScreen navigation and failures', () => {
       [cage('c1', 'R-1', 1)]
     );
 
-    fireEvent.change(screen.getByLabelText('Task Date'), { target: { value: '2026-05-01' } });
+    fireEvent.change(screen.getByLabelText('Entry date'), { target: { value: '2026-05-01' } });
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
 
     await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
     expect(screen.getByRole('alert').textContent).toContain(refusal);
     expect(onCommitEntry).toHaveBeenCalledWith(expect.objectContaining({ dateIso: '2026-05-01' }));
-    expect((screen.getByLabelText('Task Date') as HTMLInputElement).value).toBe('2026-05-01');
+    expect((screen.getByLabelText('Entry date') as HTMLInputElement).value).toBe('2026-05-01');
     expect((screen.getByLabelText('Weight') as HTMLInputElement).value).toBe('2.2');
   });
 

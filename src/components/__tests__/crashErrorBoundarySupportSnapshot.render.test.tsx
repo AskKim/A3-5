@@ -111,7 +111,7 @@ describe('crash screen support snapshot', () => {
       expect.objectContaining({
         level: 'error',
         category: 'storage',
-        message: 'Support snapshot unavailable',
+        message: 'No Backup Copy for the report',
       })
     );
 
@@ -139,7 +139,7 @@ describe('crash screen support snapshot', () => {
     const result = await loadBestAvailableSnapshotForSupport(false);
 
     expect(result.snapshot).toBeNull();
-    expect(result.omissionReason).toBe('no rolling backup was found');
+    expect(result.omissionReason).toBe('there is no Backup Copy to add');
     expect(logDiagnosticEvent).toHaveBeenCalledTimes(1);
   });
 
@@ -152,7 +152,7 @@ describe('crash screen support snapshot', () => {
     const result = await loadBestAvailableSnapshotForSupport(false);
 
     expect(result.snapshot).toBeNull();
-    expect(result.omissionReason).toBe('the newest rolling backup could not be read');
+    expect(result.omissionReason).toBe('the newest Backup Copy could not be read');
     expect(logDiagnosticEvent).toHaveBeenCalledTimes(1);
   });
 

@@ -769,7 +769,7 @@ describe('opfs vault actions', () => {
 
     expect(meta?.key).toBe('vault-1');
     expect(deps.recordBackupExport).toHaveBeenCalledWith('json', 'pedigree-vault.json');
-    expect(String((deps.notify as ReturnType<typeof vi.fn>).mock.calls[0][0])).toContain('Saved backup snapshot');
+    expect(String((deps.notify as ReturnType<typeof vi.fn>).mock.calls[0][0])).toContain('Saved Backup Copy');
   });
 
   it('falls back to the rolling vault when OPFS is unavailable, with and without the native mirror', async () => {
@@ -784,7 +784,7 @@ describe('opfs vault actions', () => {
     });
     await saveManualOpfsVaultBackupAction(mirrored.deps);
     expect(String((mirrored.deps.notify as ReturnType<typeof vi.fn>).mock.calls[0][0])).toBe(
-      'Saved backup snapshot to rolling browser storage and the Android app backup.'
+      'Saved Backup Copy to rolling browser storage and the Android app backup.'
     );
     expect(mirrored.deps.refreshStorageStatus).toHaveBeenCalledTimes(1);
   });

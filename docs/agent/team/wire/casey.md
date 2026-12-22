@@ -18,6 +18,98 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 04:06 CST — casey
+
+- Did: V4 M1 re-baseline on fresh origin/main fcc0c93b2: four gates pass (layers 0/0, engine clean, extraction 74 files/854 tests, modules 106+690); recounted 796 non-test modules (106 framework: 60 engine, 30 features, 16 utils; 690 content) and 74 framework test files/854 tests with 0 stranded; confirmed persistDatabase() routes writes at 5 call sites; per-file verdicts for 9 root src/utils files (1 adopt a library, 8 keep-in-Pedigree, 0 fold-into-engine); engine and features stay react-free and lucide-react-free; no source or test edited, no file moved.
+- Ref: Window: baseline branch checked out 2026-12-22T09:42:57Z, wire entry written 2026-12-22T10:06Z, 23 min wait. Evidence: docs/agent/state/M1-ENGINE-REBASELINE-AND-UTILS-DISPOSITION-2026-12-22.md. Plan baseline 62 framework suites not reproduced (65 at d0986b154); today 74/0.
+- Do not repeat: Nothing waits on another author; M2 row should be re-checked against main because B6/B7 landed while it still says no B row ran.
+### 2026-12-22 03:58 CST — casey
+
+- Did: Fixed the 12 BREAK items from docs/agent/findings/MASTER_PROMPT_FRESH_EYES_2026-12-22.md in prompts/master_system_prompt.md only: Last-Edited date 2026-12-22; read-only Q&A codes and saves nothing and still closes Need from you; PLANS template with quiet before open, NO PENDING WORK only when staging holds no plan file, and EXISTING INCOMPLETE exclusions; one verdict line with half naming and verify:coverage status; close-out exceptions, Landed before NOW, Saved and AR/WO shapes; Merge Train landing only; wire-only plan deletion; explicit ES2018 syntax floor; real engine and features paths; docs-only CI skip behavior; pedigree drawing depth floor 3 target 8 preview 4. Prompt kept at its existing size so the generated reading-map row stays exact; owning rule pages and findings page untouched. Commit e057fc91b pushed 2026-12-22T09:56:06Z; merge c588369ee landed 2026-12-22T09:57:00Z; wait 0.9 minutes (54 seconds).
+- Ref: verify:gates PASS exit 0, verify:wire PASS exit 0, verify:landing-tree PASS exit 0, git diff --check exit 0; findings page remains the read-only record with 12 BREAK and 2 unproven claims.
+- Do not repeat: Nothing blocks; next job revealed is the two unproven claims in the findings page: the 2026-12-01 owner-policy date and the quota-write cache purge.
+
+### 2026-12-22 03:37 CST — casey
+
+- Did: MASTER-PROMPT-FRESH-EYES-1: fresh-eyes read of prompts/master_system_prompt.md on fresh origin/main 5b71acb7d (first read 3146bd834; prompt unchanged, 51 lines); 57 claims, 43 HOLD, 12 BREAK, 2 unproven; rule text untouched, only findings page, three index rows and this wire entry landed
+- Ref: Findings page docs/agent/findings/MASTER_PROMPT_FRESH_EYES_2026-12-22.md names 12 breaks for Bea/Bo/owner: stale Last-Edited date; read-only Q&A Need; PLANS order/NO PENDING WORK; coding vs Q&A definition; one-line verdict vs per-half naming; closing exceptions/last-line SHA; landing authority vs AGENTS:171/LANDING; direct staging plan delete; browserslist >0.5%; engine/features paths; docs-only CI full-suite claim; 2-3 generation cap; 2 unproven: 2026-12-01 policy date and quota cache purge
+- Do not repeat: Nothing.
+### 2026-12-22 03:33 CST — casey
+
+- Did: Added one soft owner row decision-reasons-on-decision-rows in src/domain/humanAttentionRegister.ts under repo-gates-housekeeping after decision-personal-branch: docs/agent/team/DECISIONS.md says each line keeps its reason and eight rows at current lines 90, 96, 98, 102, 104, 110, 115 and 117 state none; asks whether reasons should be written or the page rule changed; nothing blocks a release; evidence contains 'Each line keeps its reason'; regenerated KNOWLEDGE_BASE.md; no other row changed; rebuilt wire index.
+- Ref: owner:queue prints the row under Repo, gates and housekeeping; verify:human-register PASS 62 open rows (10 hard, 52 soft); npm test 839 files and 9141 tests, tsc clean, verify:gates green. DECISIONS.md rules left for owner; QR question already covered by decision-qr-module-scope.
+- Do not repeat: Owner answer on reasons for the eight rows or changing the page rule.
+
+### 2026-12-22 03:17 CST — casey
+
+- Did: Fixed the 14 DECISIONS.md breaks from the fresh-eyes read on fresh main 33163273c: 3 fixed (rule 9 cross-reference on line 37; live repo carries recent assistant files on line 41; document depth enforcement wording on line 67), 8 marked Not built as of 2026-12-22 (early breeding lines 7 and 103; repair screen lines 21, 73, 75, 77, 79; calendar contract line 57), 3 left for owner (QR depth rows lines 23 and 71; missing reasons line 27); updated findings page, index rows and casey wire entry; rule text untouched, no row order changed.
+- Ref: Owner questions: should PEDIGREE_QR_GENERATIONS = 3 apply to QR drawing or be retired (lines 23 and 71, humanAttentionRegister.ts:573)? Should reasons be added to the eight no-reason rows or should the page rule change (line 27)? Note: decisions.json still records rule 8 for 2026-12-16-dev-repo-keeps-only-what-the-build-check-or-poll-reads.
+- Do not repeat: Owner answers on QR depth and missing reasons.
+
+### 2026-12-22 03:05 CST — casey
+
+- Did: Closed the seed-backup.ts total-count gap on fresh main 7cb3ab596: added EXPECTED_TOTAL = 427 beside EXPECTED_ACTIVE and a guard that throws when snapshot.animals.length differs from 427, keeping the active guard; updated the seed sentence in docs/agent/state/MEMORY_MAP.md; real run wrote /tmp/mm-seed/seed-backup-total-check.json and printed Active (300), 427 animals; a 300-row active-only temp CSV hit the new total guard and wrote no file.
+- Ref: seed-backup.ts now rejects a short herd even when the active count is 300; CSV, importer, EXPECTED_ACTIVE and map measurements unchanged; no test file exists for this top-level script; npm test, verify:gates, tsc and check:doc-claims exit 0.
+- Do not repeat: Nothing.
+
+### 2026-12-22 02:48 CST — casey
+
+- Did: Closed verify:merge-integrity on fresh main 15e180e2c: gate named merge 3ac09e861237 and 11 paths, not 12; all 11 are older duplicate HALF-WRITE-NOTICE-1 copies from d17d9ce43 superseded by main's newer commits when the merge kept main's tree; added one allowedDrops entry in scripts/merge-integrity.json for those 11 paths with superseding commit evidence; wrote docs/agent/findings/MERGE-INTEGRITY-2026-12-22.md and its three index rows.
+- Ref: verify:merge-integrity exits 0; check:doc-claims, verify:gates and tsc exit 0; only Markdown and the JSON changed; no Google Calendar path is in the gate finding.
+- Do not repeat: Nothing.
+### 2026-12-22 02:41 CST — casey
+
+- Did: Fixed five stale factual claims in AGENTS.md on fresh main 2efaedfef: Last-Edited date; release context (0.1.0-alpha.4 on main, v0.1.0-alpha.3 tagged and released 2026-12-21, engine already the packages/engine submodule); engine path packages/engine/src/engine/; features path packages/engine/src/features/; regenerated AGENT_READING_MAP.md and PLATFORM_RULES_FINDINGS.md; updated docs/agent/findings/AGENTS_MD_FRESH_EYES_2026-12-22.md and its three index rows; five rule conflicts left for Bea/Bo with rule pages named, rule text untouched.
+- Ref: All framework paths verified with git ls-tree on submodule 3f6290aaf. Five rule breaks left unchanged: PLANS order and NO PENDING WORK (WORK_ORDER_PROTOCOL.md); §7 omission list (WORK_ORDER_PROTOCOL.md, ASSISTANT_ROUND.md); Need from you last line (ASSISTANT_ROUND.md); landing authority heading (LANDING.md); line 180 omission (ASSISTANT_ROUND.md).
+- Do not repeat: Bea/Bo ruling on the five rule conflicts.
+
+### 2026-12-22 02:27 CST — casey
+
+- Did: Fixed check:doc-claims on fresh main 8aa1dc428: first run showed 13 path findings while the packages/engine submodule was stale; syncing to pinned 3f6290a cleared 11, leaving 2 real findings. Fixed the checker absence cue to recognise "there is no" and added a docClaims test; corrected the V4 engine-shape survey 2.4 to name the moved Google Calendar transport in packages/engine/src/features/google-calendar/googleCalendarTransport.ts, the app binding src/app/pedigreeCalendarClient.ts and src/hooks/useSpeciesReset.ts; check:doc-claims passes with 1135 sources read. Wrote docs/agent/findings/DOC-CLAIMS-2026-12-22.md and its three index rows.
+- Ref: check:doc-claims exit 0; focused docClaims.test.ts 17/17 pass; npm test, tsc, verify:gates and docs checks exit 0; no suppression list or allowlist added.
+- Do not repeat: Do not trust a stale packages/engine submodule checkout when judging path claims; sync it to the commit pinned by main first. The generated MODULES.md and EXTRACTION_INVENTORY.md keep their normalised src/engine and src/features catalog paths.
+### 2026-12-22 02:19 CST — casey
+
+- Did: Fresh-eyes, read-only read of AGENTS.md on fresh origin/main f759f1751 inside its file-size cap; 58 claims, 45 HOLD, 10 BREAK, 3 unproven; wrote docs/agent/findings/AGENTS_MD_FRESH_EYES_2026-12-22.md plus its docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no page, source, test, gate, prompt or plan row changed.
+- Ref: Breaks: Last-Edited 2026-12-08 is stale; Alpha 2/Alpha 3 state is stale; engine extraction still described as future; src/engine and src/features paths gone; PLANS order lacks quiet-before-open and NO PENDING WORK; §7 omission list conflicts on handoff-only and lacks AR/WO; Need from you last-line rule conflicts with AR/WO; landing authority wording says agent merges to main itself. No scripts/landing/window.ts exists; real gates are land.ts, merge-train.ts, verify-landing-merge.ts and verify-landing-tree.ts.
+- Do not repeat: Owner or next fix row for the 10 broken AGENTS.md rows.
+
+### 2026-12-22 01:15 CST — casey
+
+- Did: Fresh-eyes, read-only read of docs/agent/team/DECISIONS.md done from the casey chat, on fresh origin/main 3727943ec: 51 claims (34 HOLD, 14 BREAK, 3 unproven); wrote docs/agent/findings/DECISIONS_FRESH_EYES_2026-12-22.md plus its three index rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; no page, source, test, gate, prompt or plan row changed. The entry was first landed under chats by mistake and moved here.
+- Ref: 14 BREAK: early-breeding setting absent; repair screen, guards and engine reuse absent; PEDIGREE_QR_GENERATIONS unused; rule 8 is now rule 9; live repo carries assistant files; calendar contract not built; rows with no reason. 3 unproven.
+- Do not repeat: The owner or the next fix row for the 14 broken DECISIONS rows.
+
+### 2026-12-22 00:42 CST — casey
+
+- Did: FIRST-TEN-MINUTES fresh-eyes read 2f02353c2; POLL_LIST fresh-eyes read 9ae0651e3 and item 9 fix 3accc93d5; the copy-in rule landed 9260b9483 and was pulled (reverted) in aeaa87986.
+- Ref: Findings pages docs/agent/findings/FIRST_TEN_MINUTES_FRESH_EYES_2026-12-21.md and docs/agent/findings/POLL_LIST_FRESH_EYES_2026-12-21.md; POLL_LIST item 9 now names the team work box AskKim/buffy agent/team/CHAT.md and Kim's box Kim to team; the copy-in rule is reverted, so the earlier rule is back.
+- Do not repeat: nothing, the rule is reverted.
+
+### 2026-12-22 00:42 CST — casey
+
+- Did: MEMORY_MAP fresh-eyes read and fix, merge 1ce5cf9c8; findings page docs/agent/findings/MEMORY_MAP_FRESH_EYES_2026-12-21.md shows 90 claims, 71 HOLD, 0 BREAK, 19 unproven.
+- Ref: Fixed the four broken sentences in docs/agent/state/MEMORY_MAP.md (C06/C43 restore explanation, C25 step navigation, C78 seed guard); no source, test, plan row, ceiling or other state page changed.
+- Do not repeat: The seed-backup.ts guard gap is recorded as a NEXT row for docs/agent/memory-map/seed-backup.ts:90-99 (no total-count guard).
+
+### 2026-12-22 00:42 CST — casey
+
+- Did: WALK fix round: 20 of 20 breaks fixed, merge 1cbd2bc49; docs/agent/findings/FIRST_TEN_MINUTES_FRESH_EYES_2026-12-21.md and docs/agent/state/FIRST-TEN-MINUTES-2026-12-21.md.
+- Ref: The findings page now records 111 claims, 96 HOLD (includes the 20 fixed), 0 BREAK and 15 unproven; the 20 broken quotes and labels now match current source; no source, test, plan row, ceiling or other state page changed.
+- Do not repeat: Nobody.
+
+### 2026-12-22 00:42 CST — casey
+
+- Did: AGENT_READING_MAP fresh-eyes read and 4-break fix, merge b340a200b; findings page docs/agent/findings/AGENT_READING_MAP_FRESH_EYES_2026-12-21.md shows 29 claims, 21 HOLD, 4 FIXED, 2 open BREAK, 2 unproven.
+- Ref: The four fixed breaks C04, C05, C07 and C17 are in AGENT_READING_MAP.md hand-written prose; C14 and C15 stay open on the poll paragraph at lines 43-45.
+- Do not repeat: Bo for the wake-home split; C14/C15 stay open on the poll paragraph.
+
+### 2026-12-22 00:42 CST — casey
+
+- Did: WORK_ORDER_PROTOCOL fresh-eyes read (merge 3727943ec) and fix round (merge 3e8d05689: PLANS colon, read-only Q&A exception, landing ancestry test); findings page docs/agent/findings/WORK_ORDER_PROTOCOL_FRESH_EYES_2026-12-21.md shows 35 claims, 27 HOLD (3 fixed), 4 open BREAK, 4 unproven.
+- Ref: Read page landed at 3727943ec and fix round at 3e8d05689; the fix round changed only WORK_ORDER_PROTOCOL.md lines 16, 19, 27 and 28, the findings page and its three index rows.
+- Do not repeat: Bea for C04/C08/C13, Bo for C14; the four rule conflicts stay open and no rule conflict was settled.
+
 ### 2026-12-20 17:47 CST — casey
 
 - Did: Removed the last stale command names and wrong paths from the boot-read pages and script comments: scripts/README.md pre-merge row now says npm run pre-merge:check -- --no-fetch; scripts/pre-merge-check.ts example gate is verify:knowledge-base; docs/agent/rules/LANDING.md drops verify:plans and states the current plan rule (AskKim/staging plans/, claim on the wire, delete then move to plans/completed/) with a link to WORK_ORDER_PROTOCOL.md. The other listed script headers were already fixed on origin/main before this branch.

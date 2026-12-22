@@ -53,7 +53,7 @@ import {
   searchWeatherLocations,
   WeatherLocationSearchResult,
 } from '../app/ports/weatherForecast';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { getEventToneClasses, MonthGrid } from './calendar/MonthGrid';
 
 export interface BreedingCalendarPanelProps {

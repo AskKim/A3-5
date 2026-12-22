@@ -33,7 +33,7 @@ import {
   parseWeightInputToGrams,
 } from '../../domain/models/weightInput';
 import { WeightField } from '../WeightUnitSelect';
-import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { breedSuggestionsForSpecies } from '../../domain/arbaBreeds';
 import { BreedPicker } from '../BreedPicker';
 

@@ -35,7 +35,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { ENGINE_DIR, FEATURES_DIR, UTILS_DIR } from './lib/framework-paths';
+import { ENGINE_DIR, FEATURES_DIR, frameworkRoot, UTILS_DIR } from './lib/framework-paths';
 import { readManifest } from './hidden-payload-manifest.ts';
 import { MODULE_STATUS } from '../src/app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
@@ -72,6 +72,7 @@ const DEPENDENCY_PURPOSE: Readonly<Record<string, string>> = {
   react: 'The UI runtime. The web app is React and must stay React (AGENTS.md §2).',
   'react-dom': 'React rendering into the DOM, imported as `react-dom/client` at the boot entry.',
   'sql.js': 'SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes.',
+  '@sqlite.org/sqlite-wasm': 'SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN.',
   'tesseract.js': 'The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387).',
   vite: 'Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`.',
   'workbox-precaching': 'Precache of the built shell from `self.__WB_MANIFEST`, plus outdated-cache cleanup.',
@@ -83,6 +84,7 @@ const DEPENDENCY_PURPOSE: Readonly<Record<string, string>> = {
   '@types/react-dom': 'React DOM type definitions.',
   '@types/sql.js': 'Type definitions for the `sql.js` WASM API.',
   '@vitest/coverage-v8': 'V8 coverage provider behind `verify:coverage` and the coverage floors.',
+  'es-check': 'Checks built eager chunks against the ES2018 syntax floor (`npm run verify:syntax-floor`), so a dependency cannot slip modern syntax past the build target.',
   'fake-indexeddb': 'An in-memory IndexedDB implementation so adapter and restore tests run in Node.',
   jsdom: 'The DOM environment the component and hook suites run in.',
   playwright: 'Headless Chromium for `verify:reflow-browser`, the build-only layout sweep.',
@@ -626,7 +628,13 @@ function auditCitedPaths(text: string): void {
   for (const match of text.matchAll(CITED_PATH_PATTERN)) {
     const cited = match[1].replace(/\/+$/, '');
     if (cited.includes('*') || cited.includes('\u2026') || cited in CITED_PATH_EXCEPTIONS) continue;
-    if (!CITED_PATH_EXTENSIONS.some((extension) => fs.existsSync(path.join(ROOT, cited) + extension))) {
+    const fwBase = frameworkRoot();
+    const existsHere = CITED_PATH_EXTENSIONS.some(
+      (extension) =>
+        fs.existsSync(path.join(ROOT, cited) + extension) ||
+        (fwBase !== '' && fs.existsSync(path.join(ROOT, fwBase, cited) + extension))
+    );
+    if (!existsHere) {
       missing.add(cited);
     }
   }

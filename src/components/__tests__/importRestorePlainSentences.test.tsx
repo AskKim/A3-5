@@ -21,7 +21,7 @@ import { UniversalPedigreeImporter } from '../../domain/importers/universalPedig
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { assertSchemaNotFromFuture } from '../../domain/models/helpers';
 import { parseWorkspaceBackupHeader } from '../../domain/workspaceBackupParsing';
-import { safeUnzipArchive, validateSqliteFileHeader } from '../../engine/primitives/sanitization';
+import { safeUnzipArchive, validateSqliteFileHeader } from '@engine/primitives/sanitization';
 import { WipedStorageRecoveryModal } from '../WipedStorageRecoveryModal';
 import { describeFailedRestore, describeUnreadableBackup } from '../hub/useHubBackupActions';
 

@@ -25,7 +25,12 @@
  * says "14 reusable modules" is true today and stays true because it is counted, not written down.
  */
 
-import { CONTENT_MODULE_IDS, MODULE_STATUS, type AppModuleId } from './moduleHiderIds';
+import {
+  CONTENT_MODULE_IDS,
+  MODULE_STATUS,
+  type AppModuleId,
+  type AppModuleStatus,
+} from './moduleHiderIds';
 
 /**
  * Where a chart id belongs when the engine moves out.
@@ -150,6 +155,16 @@ export const EXTRACTION_SURFACES: readonly ExtractionSurface[] = Object.freeze([
     provenBy: 'npm run verify:extraction',
   },
   {
+    path: '@features/featurePluginHost',
+    owns: 'The capability-gated host that registers isolated feature modules.',
+    provenBy: 'npm run verify:extraction',
+  },
+  {
+    path: '@features/google-calendar',
+    owns: 'Stateless Google Calendar PKCE and Calendar v3 REST transport; the app supplies client ID, session and keeper mapping.',
+    provenBy: 'npm run verify:extraction',
+  },
+  {
     path: '@features/ics-calendar',
     owns: 'The iCalendar builder and parser, fed by the app.',
     provenBy: 'npm run verify:extraction',
@@ -157,6 +172,11 @@ export const EXTRACTION_SURFACES: readonly ExtractionSurface[] = Object.freeze([
   {
     path: '@features/ocr-parser',
     owns: 'Text extraction from scans and photos, no domain fields.',
+    provenBy: 'npm run verify:extraction',
+  },
+  {
+    path: '@features/qr-scanner',
+    owns: 'The reusable QR scanner contracts and browser adapter, with no pedigree fields.',
     provenBy: 'npm run verify:extraction',
   },
   {
@@ -208,7 +228,9 @@ export interface EngineExtractionReadiness {
  * Order follows `MODULE_STATUS`, which is the chart's own order (framework first, then content), so
  * the panel and the reference screen list modules the same way.
  */
-export function summarizeEngineExtraction(): EngineExtractionReadiness {
+export function summarizeEngineExtraction(
+  statusOverrides: Partial<Record<AppModuleId, AppModuleStatus>> = {},
+): EngineExtractionReadiness {
   const ids = Object.keys(MODULE_STATUS) as AppModuleId[];
   const reusableModules: AppModuleId[] = [];
   const appShellModules: AppModuleId[] = [];
@@ -220,7 +242,7 @@ export function summarizeEngineExtraction(): EngineExtractionReadiness {
     if (tier === 'reusable') reusableModules.push(id);
     else if (tier === 'app-shell') appShellModules.push(id);
     else contentModules.push(id);
-    if (MODULE_STATUS[id] === 'active') activeModules += 1;
+    if ((statusOverrides[id] ?? MODULE_STATUS[id]) === 'active') activeModules += 1;
   }
 
   return {
@@ -238,8 +260,10 @@ export function summarizeEngineExtraction(): EngineExtractionReadiness {
  * The panel's sentences, in reading order: what leaves, what stays, what hiding means and what
  * proves it. Pure text, so the render suite can assert it without a filesystem.
  */
-export function describeEngineExtraction(): readonly string[] {
-  const summary = summarizeEngineExtraction();
+export function describeEngineExtraction(
+  statusOverrides: Partial<Record<AppModuleId, AppModuleStatus>> = {},
+): readonly string[] {
+  const summary = summarizeEngineExtraction(statusOverrides);
   return [
     `${summary.surfaceCount} packages are meant to leave: ${EXTRACTION_SURFACES.map(
       (surface) => surface.path,

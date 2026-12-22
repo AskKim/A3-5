@@ -13,7 +13,7 @@
 import type React from 'react';
 import { AlertTriangle, Search, ShieldAlert, Tag } from 'lucide-react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
-import { useVirtualWindow } from '../../utils/useVirtualWindow';
+import { useVirtualWindow } from '@utils/useVirtualWindow';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, WorkspaceSnapshot } from '../../domain/models';
 import {
@@ -41,6 +41,7 @@ export interface HerdListCardProps {
   conflictsByAnimalId: ActiveSpeciesData['conflictsByAnimalId'];
   effectiveWeightUnit: ReturnType<typeof import('../../domain/models').resolveSpeciesWeightUnit>;
   filteredAnimals: Animal[];
+  hasActiveHerdFilters: boolean;
   herdVirtual: ReturnType<typeof useVirtualWindow>;
   photosByAnimalId: ActiveSpeciesData['photosByAnimalId'];
   primaryPhotoByAnimalId: ActiveSpeciesData['primaryPhotoByAnimalId'];
@@ -49,6 +50,7 @@ export interface HerdListCardProps {
   settings: WorkspaceSnapshot['settings'];
   speciesProfile: ActiveSpeciesData['speciesProfile'];
   statusFilter: HerdStatusFilter;
+  onResetHerdFilters: () => void;
   store: HerdScreenStore;
   toggleChecked: (id: string) => void;
   toggleSelectAllShown: () => void;
@@ -68,6 +70,7 @@ export function HerdListCard({
   conflictsByAnimalId,
   effectiveWeightUnit,
   filteredAnimals,
+  hasActiveHerdFilters,
   herdVirtual,
   photosByAnimalId,
   primaryPhotoByAnimalId,
@@ -76,6 +79,7 @@ export function HerdListCard({
   settings,
   speciesProfile,
   statusFilter,
+  onResetHerdFilters,
   store,
   toggleChecked,
   toggleSelectAllShown,
@@ -102,7 +106,9 @@ export function HerdListCard({
             ? `No ${speciesName} has been archived yet. Open a ${speciesName} and press Move to Archived to keep its record here.`
             : animals.length === 0
             ? `No ${speciesName} in your herd yet. Add the first one to start.`
-            : `No ${speciesName} records match this filter.`}
+            : query.trim()
+            ? `No ${speciesName} animals match this filter.`
+            : `No ${speciesName} animals match this filter. Change the Herd status, sex, age or breed filter above, or press Reset Herd Filters to see all ${speciesName}s.`}
         </p>
         {animals.length > 0 && query.trim() && (
           <button
@@ -111,6 +117,24 @@ export function HerdListCard({
             className="min-h-[38px] px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
           >
             Clear Search &ldquo;{query.trim()}&rdquo;
+          </button>
+        )}
+        {animals.length > 0 && query.trim() && hasActiveHerdFilters && (
+          <button
+            type="button"
+            onClick={onResetHerdFilters}
+            className="min-h-[38px] px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
+          >
+            Reset Herd Filters
+          </button>
+        )}
+        {animals.length > 0 && !query.trim() && !nothingArchived && (
+          <button
+            type="button"
+            onClick={onResetHerdFilters}
+            className="min-h-[38px] px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
+          >
+            Reset Herd Filters
           </button>
         )}
         {animals.length === 0 && !nothingArchived && (
@@ -122,7 +146,7 @@ export function HerdListCard({
             }}
             className="min-h-[40px] px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
           >
-            Register First {speciesProfile.name}
+            Add {speciesProfile.name}
           </button>
         )}
       </div>
@@ -395,7 +419,7 @@ export function HerdListCard({
 
         <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex items-center justify-between gap-3 text-xs">
           <span className="text-[var(--workspace-muted)] font-mono tabular-nums">
-            {filteredAnimals.length} {filteredAnimals.length === 1 ? 'record' : 'records'}
+            {filteredAnimals.length} {filteredAnimals.length === 1 ? 'animal' : 'animals'}
             {filteredAnimals.length > herdVirtual.windowRange.endIndex + 1 ? ' · scroll for more' : ''}
           </span>
           {herdVirtual.windowRange.startIndex > 0 && (

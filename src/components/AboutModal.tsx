@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import React from 'react';
 import { CURRENT_APP_VERSION } from '../domain/upgradeGate';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import { MANUAL_OFFLINE_LINK_MESSAGE, useConnectivityStatus } from '@app/ports/storageProtection';

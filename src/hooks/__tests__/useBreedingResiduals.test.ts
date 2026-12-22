@@ -25,11 +25,11 @@ import {
   useBreeding,
 } from '../workspaceStore/useBreeding';
 
-vi.mock('../../utils/webFileActions', () => ({
+vi.mock('@utils/webFileActions', () => ({
   downloadTextFile: vi.fn(async () => undefined),
 }));
 
-import { downloadTextFile } from '../../utils/webFileActions';
+import { downloadTextFile } from '@utils/webFileActions';
 
 const sire = { id: 's1', name: 'Buck', species: 'Rabbit', sex: 'Male', tattoo: 'B1' } as Animal;
 const dam = { id: 'd1', name: 'Doe', species: 'Rabbit', sex: 'Female', tattoo: 'D1' } as Animal;

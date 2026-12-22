@@ -32,7 +32,7 @@ import {
   DeveloperConsoleSubunitId,
   isDestructiveActionConfirmationValid,
 } from '../../domain/developmentGuardrails';
-import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 
 interface DestructiveResetLabProps {
   baseId: string;

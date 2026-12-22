@@ -7,7 +7,7 @@
  * Apache-2.0 tooling reuse this code — so a landing cannot quietly delete or soften one of them.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Dual-licence gate (`npm run verify:licence`).
+ * Dual-licence gate (one check in `npm run verify:docs`).
  *
  * Why this gate exists: `.github/workflows/reusable-license-check.yml` runs on pull requests only,
  * and the Merge Train lands directly on `main`, so a landing that deleted `NOTICE` or dropped a term

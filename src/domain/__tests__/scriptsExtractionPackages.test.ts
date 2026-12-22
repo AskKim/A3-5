@@ -40,23 +40,23 @@ afterEach(() => {
 describe('extraction packages', () => {
   it('names a folder with source, a nested one, and a top-level module, then sorts them', () => {
     const root = makeRoot();
-    writeFile(root, 'src/engine/zebra/index.ts');
-    writeFile(root, 'src/engine/acme/deep/inner.ts');
-    writeFile(root, 'src/engine/solo.ts');
+    writeFile(root, 'packages/engine/src/engine/zebra/index.ts');
+    writeFile(root, 'packages/engine/src/engine/acme/deep/inner.ts');
+    writeFile(root, 'packages/engine/src/engine/solo.ts');
     // Not packages: the barrel, a contract, a test file, and a folder with no source.
-    writeFile(root, 'src/engine/index.ts');
-    writeFile(root, 'src/engine/contract.interface.ts');
-    writeFile(root, 'src/engine/thing.test.ts');
-    mkdirSync(path.join(root, 'src/engine/empty'), { recursive: true });
+    writeFile(root, 'packages/engine/src/engine/index.ts');
+    writeFile(root, 'packages/engine/src/engine/contract.interface.ts');
+    writeFile(root, 'packages/engine/src/engine/thing.test.ts');
+    mkdirSync(path.join(root, 'packages/engine/src/engine/empty'), { recursive: true });
     // A folder whose only source sits under `__tests__` carries no runtime code of its own.
-    writeFile(root, 'src/engine/tests-only/__tests__/thing.test.ts');
+    writeFile(root, 'packages/engine/src/engine/tests-only/__tests__/thing.test.ts');
 
     expect(packagesUnder(root, 'engine')).toEqual(['acme', 'solo', 'zebra']);
   });
 
   it('charts one layer without reading the other, and refuses a missing layer tree', () => {
     const root = makeRoot();
-    writeFile(root, 'src/features/only-here/index.ts');
+    writeFile(root, 'packages/engine/src/features/only-here/index.ts');
 
     expect(packagesUnder(root, 'features')).toEqual(['only-here']);
     // A layer tree that does not exist is a broken rehearsal, not an empty package list.

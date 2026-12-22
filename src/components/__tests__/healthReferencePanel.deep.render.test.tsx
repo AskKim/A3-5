@@ -269,8 +269,8 @@ vi.mock('../../app/ports/vetDocsFolder', async (importOriginal) => {
   };
 });
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadBlobDirect: (name: string, blob: Blob) => mocks.downloadBlobDirect(name, blob),

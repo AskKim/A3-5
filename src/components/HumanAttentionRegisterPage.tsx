@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The owner's own to-do page, opened from Admin. Everything that waits on a
- * person is grouped into five lists, each row marked hard or soft, and each row has a tick box so
- * you can see what you have already done on this device.
+ * person is grouped by topic, each row marked hard or soft, and each row has a tick box so you can
+ * see what you have already done on this device.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Human Attention Register Page (`HumanAttentionRegisterPage`).
@@ -117,9 +117,10 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
             </h1>
           </div>
           <p className="text-xs text-[var(--workspace-muted)] max-w-2xl leading-relaxed">
-            Everything in this project that waits on a person: the release checks, the decisions
-            only the owner can make, the accounts and secrets, the repository settings, and the
-            proofs that need a real device. Each row is marked hard or soft.
+            Everything in this project that waits on a person, sorted into topic groups: from the
+            release checks and decisions to accounts, repository settings and proofs that need a
+            real device. Each row is marked hard (it blocks something or risks a lockout) or soft
+            (it never blocks a build).
           </p>
           <p className="text-[11px] text-[var(--workspace-muted)] max-w-2xl leading-relaxed">
             The ticks are a convenience for you alone. They are saved in this browser, never in your

@@ -119,7 +119,7 @@ export function SampleDataNudges({
               className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50 inline-flex items-center gap-1.5"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-              Remove sample animals
+              Remove sample data
             </button>
           )}
           <button

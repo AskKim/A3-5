@@ -105,7 +105,7 @@ describe('BenchQuickAddModal', () => {
     const { onSaveAnimal, onCreated, onClose } = renderModal();
 
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: '  Maple  ' } });
-    fireEvent.change(screen.getByLabelText('ID'), { target: { value: ' M-1 ' } });
+    fireEvent.change(screen.getByLabelText('Ear Number'), { target: { value: ' M-1 ' } });
     fireEvent.change(screen.getByLabelText('Sex'), { target: { value: 'Male' } });
     fireEvent.change(screen.getByLabelText('Birth Date'), { target: { value: '2026-02-02' } });
     fireEvent.change(screen.getByLabelText('Dam (Doe)'), { target: { value: 'd1' } });
@@ -149,7 +149,7 @@ describe('BenchQuickAddModal', () => {
 
   it('falls back to the tattoo when the name is blank', async () => {
     const { onSaveAnimal, onCreated } = renderModal();
-    fireEvent.change(screen.getByLabelText('ID'), { target: { value: 'NZR-301' } });
+    fireEvent.change(screen.getByLabelText('Ear Number'), { target: { value: 'NZR-301' } });
     fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
 
     await waitFor(() => expect(onCreated).toHaveBeenCalled());

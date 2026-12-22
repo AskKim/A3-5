@@ -18,7 +18,7 @@ import { act, fireEvent, render, renderHook, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PREDEFINED_SPECIES_PRESETS } from '../../domain/models';
 import { MAX_ZIP_ARCHIVE_BYTES } from '../../domain/inputSanitization';
-import { GENERIC_TIER_STORAGE_POLICIES } from '../../engine/primitives/deviceCapabilityTiers';
+import { GENERIC_TIER_STORAGE_POLICIES } from '@engine/primitives/deviceCapabilityTiers';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import {
   makeAnimal,
@@ -77,8 +77,8 @@ const ports = vi.hoisted(() => ({
   parseExternalImportOffThread: vi.fn(),
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+vi.mock('@utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/webFileActions')>()),
   downloadTextFile: ports.downloadTextFile,
   downloadTextChunks: ports.downloadTextChunks,
   downloadBinaryFile: ports.downloadBinaryFile,
@@ -105,8 +105,8 @@ vi.mock('../../app/ports/passphraseCrypto', async (importOriginal) => ({
   decryptBytesWithPassphrase: ports.decryptBytesWithPassphrase,
 }));
 
-vi.mock('../../utils/es2018Shims', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/es2018Shims')>()),
+vi.mock('@utils/es2018Shims', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/es2018Shims')>()),
   readBlobAsText: ports.readBlobAsText,
   readBlobAsArrayBuffer: ports.readBlobAsArrayBuffer,
 }));
@@ -333,6 +333,52 @@ describe('useHubBackupActions — backup export arms', () => {
     expect(mimeType).toBe('application/json');
     expect(params.recordBackupExport).toHaveBeenCalledWith('json', fileName);
     expect(params.setBackupFeedback).toHaveBeenCalledWith(expect.stringContaining(fileName));
+  });
+
+  it('says one embedded photo for one photo and embedded photos for many', async () => {
+    const base = makeCompactSampleSnapshot();
+    const photo = (id: string) => ({
+      id,
+      species: 'Rabbit',
+      animalId: 'seed-rabbit-sire',
+      isPrimary: true,
+      sortOrder: 0,
+      caption: '',
+      originalFileName: `${id}.png`,
+      mimeType: 'image/png',
+      width: 1,
+      height: 1,
+      originalBytes: 68,
+      storedBytes: 68,
+      thumbnailDataUrl: 'data:image/png;base64,AAAA',
+      dataUrl: 'data:image/png;base64,AAAA',
+      createdAt: '2026-01-15T12:00:00.000Z',
+      updatedAt: '2026-01-15T12:00:00.000Z',
+    });
+    const one = { ...base, animalPhotos: [photo('p1')] };
+    const oneParams = makeBackupParams({
+      snapshot: one,
+      onHydrateSnapshotForExport: async () => one,
+    });
+    const oneHook = renderHook(() => useHubBackupActions(oneParams));
+    await oneHook.result.current.handleDownloadTimestampedFullBackup();
+    expect(oneParams.setBackupFeedback).toHaveBeenCalledWith(
+      expect.stringContaining('1 embedded photo)')
+    );
+    expect(oneParams.setBackupFeedback).not.toHaveBeenCalledWith(
+      expect.stringContaining('1 embedded photos')
+    );
+
+    const many = { ...base, animalPhotos: [photo('p1'), photo('p2')] };
+    const manyParams = makeBackupParams({
+      snapshot: many,
+      onHydrateSnapshotForExport: async () => many,
+    });
+    const manyHook = renderHook(() => useHubBackupActions(manyParams));
+    await manyHook.result.current.handleDownloadTimestampedFullBackup();
+    expect(manyParams.setBackupFeedback).toHaveBeenCalledWith(
+      expect.stringContaining('2 embedded photos)')
+    );
   });
 
   it('writes cold-store animals, their ARBA numbers and their photos into the JSON and complete ZIP', async () => {

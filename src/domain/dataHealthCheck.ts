@@ -724,7 +724,7 @@ export function repairWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthRe
         );
         animal.sireId = '';
         changed = true;
-        repairsApplied.push(`Unlinked missing sire ID on "${animal.name}" (saved ID in Memo Pad).`);
+        repairsApplied.push(`Unlinked missing sire ID on "${animal.name}" (saved ID in Notes).`);
       } else if (!isSameSpecies(sire.species, animal.species)) {
         animal.notes = appendRepairNote(
           animal.notes,
@@ -754,7 +754,7 @@ export function repairWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthRe
         );
         animal.damId = '';
         changed = true;
-        repairsApplied.push(`Unlinked missing dam ID on "${animal.name}" (saved ID in Memo Pad).`);
+        repairsApplied.push(`Unlinked missing dam ID on "${animal.name}" (saved ID in Notes).`);
       } else if (!isSameSpecies(dam.species, animal.species)) {
         animal.notes = appendRepairNote(
           animal.notes,

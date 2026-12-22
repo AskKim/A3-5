@@ -205,6 +205,24 @@ describe('PedigreeScreen phone layout order', () => {
   });
 });
 
+describe('PedigreeScreen subject select at phone zoom', () => {
+  it('ZOOM-PEDIGREE-SUBJECT-1 keeps the Choose a rabbit select wide enough at 390 px zoom', () => {
+    renderPedigree();
+    const picker = screen.getByLabelText(`Choose a ${speciesProfile.name.toLowerCase()}`);
+    expect(picker.closest('.ped-toolbar')).toBeTruthy();
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(
+      /@media \(max-width: 40rem\)\s*\{[\s\S]*?\.ped-toolbar\s*\{[^}]*padding-inline:\s*0\.25rem/
+    );
+    expect(css).toMatch(
+      /@media \(max-width: 8rem\)\s*\{[\s\S]*?\.ped-toolbar\s*\{[^}]*margin-inline:\s*-0\.75rem/
+    );
+    expect(css).toMatch(
+      /@media \(max-width: 8rem\)\s*\{[\s\S]*?#pedigree-subject-select\s*\{[^}]*font-size:\s*2\.8px !important/
+    );
+  });
+});
+
 describe('PedigreeScreen depth and zoom controls', () => {
   it('PEDIGREE-GEN-BACK-1 offers 3 through 8 generations and choosing 6 then 3 returns the screen to 3 generations', () => {
     const handlers = renderPedigree({ generations: 3, liveGenerations: true });
@@ -406,6 +424,24 @@ describe('PedigreeScreen lazy Gen 4+ branches', () => {
 });
 
 describe('PedigreeScreen high-zoom ancestor cards', () => {
+  it('keeps the generation headings at level 2 under the page h1', () => {
+    const originalInnerWidth = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    stubViewportWidth(390);
+    try {
+      renderPedigree({ generations: 4 });
+
+      const headings = screen.getAllByRole('heading', { level: 2 });
+      expect(headings.map((heading) => heading.textContent?.trim())).toEqual(
+        expect.arrayContaining(['Subject (Gen 0)', 'Parents (Gen 1)'])
+      );
+      expect(document.querySelectorAll('h3')).toHaveLength(0);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
   it.each([195, 98])(
     'keeps every ancestor card readable with a 44 px target in a %i px container',
     (width) => {

@@ -1,6 +1,6 @@
 {
-  "appVersion": "0.1.0-alpha.3",
+  "appVersion": "0.1.0-alpha.4",
   "schemaVersion": 6,
   "minDirectUpgradeSchema": 4,
-  "releaseNotes": "Alpha 3: Settings & Import/Export Hub polish, per-species printable exports, calendar all-day support, and Alpha 3 roadmap alignment. Device-to-device QR exchange is planned for v0.1.0-alpha.4, not included in this release."
+  "releaseNotes": "Alpha 4: next installer build after v0.1.0-alpha.3 (cut 2026-12-21). Tighter offline handling, two-tab edit protection, full-storage recovery and Back Up Now. Device-to-device QR exchange is not included."
 }

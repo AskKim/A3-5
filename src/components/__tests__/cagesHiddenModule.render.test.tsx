@@ -224,13 +224,13 @@ describe('HIDE-CAGES-1: Cages module is hidden', () => {
 });
 
 describe('HIDE-CAGES-1: species hub while cages are hidden', () => {
-  it('keeps Upcoming Kindlings & Active Pairings first and tasks in place, with no cage block', () => {
+  it('keeps Upcoming Kindlings & Breeding Record first and tasks in place, with no cage block', () => {
     renderHub();
 
     expect(
-      screen.getByRole('heading', { name: /Upcoming Kindlings & Active Pairings/i })
+      screen.getByRole('heading', { name: /Upcoming Kindlings & Breeding Record/i })
     ).toBeTruthy();
-    expect(screen.getByRole('heading', { name: /Rabbit Master Task List/i })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Tasks — Rabbit/i })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: /Cages & Pens/i })).toBeNull();
     expect(document.getElementById('species-cages-block')).toBeNull();
     expect(screen.queryByRole('button', { name: /Review Cages/i })).toBeNull();
@@ -239,7 +239,7 @@ describe('HIDE-CAGES-1: species hub while cages are hidden', () => {
       .getAllByRole('group')
       .map((group) => group.getAttribute('aria-label') ?? '')
       .filter((label) => label.startsWith('Reorder '));
-    expect(reorderLabels[0]).toContain('Upcoming Kindlings & Active Pairings');
+    expect(reorderLabels[0]).toContain('Upcoming Kindlings & Breeding Record');
     expect(reorderLabels.some((label) => /cage/i.test(label))).toBe(false);
     expect(screen.queryByText(/Cage \/ Pen Over Capacity/i)).toBeNull();
   });
@@ -320,7 +320,7 @@ describe('HIDE-CAGES-1: cage fields on the animal profile and editor while hidde
       />
     );
 
-    const search = screen.getByPlaceholderText('Name, ID, reg, breed…') as HTMLInputElement;
+    const search = screen.getByPlaceholderText('Name, Ear Number, reg, breed…') as HTMLInputElement;
     expect(search.getAttribute('aria-label')).not.toMatch(/cage/i);
     expect(document.body.textContent).not.toMatch(/Hutch R-07|Hutch R-08/);
     // A stored cage value stays searchable only when the module is on; hidden must not match it.

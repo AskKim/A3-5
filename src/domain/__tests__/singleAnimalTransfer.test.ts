@@ -14,8 +14,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Animal, AnimalPhoto, CareLog, WorkspaceSnapshot, WorkspaceTask } from '../models';
 import { runExternalExporter } from '../exporters/registry';
-import { parseWorkspaceBackupJsonWithStamp } from '../syncAndExports';
+import { parseBackupArchiveInput } from '../backupArchive';
+import { inspectParsedArchiveBeforeRestorePure } from '../archiveInspector';
+import { exportWorkspaceBackupJson, parseWorkspaceBackupJsonWithStamp } from '../syncAndExports';
 import { installImportedSnapshot, type BackupImportPorts } from '../../hooks/workspaceStore/backupImportController';
+import { repairWorkspaceDataHealth } from '../dataHealthCheck';
 import { makeAnimal, makeEmptySnapshot } from './testFixtures';
 
 const TS = '2026-06-01T12:00:00.000Z';
@@ -270,15 +273,20 @@ describe('single-animal transfer file round trip', () => {
       'Keep my memo'
     );
 
-    // The animal arrives whole, field by field, including the ARBA recovery key.
+    // The animal arrives whole, field by field, including the ARBA recovery key; its own notes
+    // stay and the species memo lands beside them as a labelled note, not in the Memo Pad.
     const restored = arrived.animals.find((a) => a.id === subject.id)!;
     expect(restored.registrationNumber).toBe('ARBA-NZR-501');
     expect(restored.grandChampionNumber).toBe('GC-5678');
     for (const [field, value] of Object.entries(subject)) {
+      if (field === 'notes') continue;
       expect(JSON.stringify(restored[field as keyof Animal]), `field ${field}`).toBe(
         JSON.stringify(value)
       );
     }
+    expect(restored.notes).toBe(
+      'This animal\'s notes:\nClover notes with a full record.\nSpecies memo from the transfer file:\nSource species memo'
+    );
 
     // Its photos, tasks and care rows arrived; the other animal's stayed behind.
     expect(arrived.animalPhotos.map((p) => p.id).sort()).toEqual([
@@ -316,5 +324,129 @@ describe('single-animal transfer file round trip', () => {
     expect(rabbit?.memoText).toBe('Source species memo');
     expect(rabbit?.memoUpdatedAt).toBe(sourceRabbit.memoUpdatedAt);
     expect(rabbit?.updatedAt).toBe(sourceRabbit.updatedAt);
+  });
+
+  it('marks the file as an Animal Transfer File so the receiving door names the shape', () => {
+    const source = sourceSnapshot();
+    const subject = source.animals[0];
+    const artifact = runExternalExporter('single-animal-transfer-file', {
+      snapshot: source,
+      speciesName: 'Rabbit',
+      animalId: subject.id,
+    });
+    const raw = JSON.parse(artifact.content) as { transferShape?: string };
+    expect(raw.transferShape).toBe('single-animal');
+
+    const fresh = freshSnapshot();
+    expect(parseWorkspaceBackupJsonWithStamp(artifact.content, fresh.settings).transferShape).toBe(
+      'single-animal'
+    );
+    const archive = parseBackupArchiveInput(
+      new TextEncoder().encode(artifact.content),
+      artifact.filename,
+      fresh.settings
+    );
+    const inspection = inspectParsedArchiveBeforeRestorePure(archive, fresh, {
+      fileName: artifact.filename,
+    });
+    expect(inspection.transferShape).toBe('single-animal');
+
+    const full = parseWorkspaceBackupJsonWithStamp(
+      exportWorkspaceBackupJson(fresh),
+      fresh.settings
+    );
+    expect(full.transferShape).toBeNull();
+  });
+
+  async function importTransfer(fresh: WorkspaceSnapshot, source = sourceSnapshot()) {
+    const artifact = runExternalExporter('single-animal-transfer-file', {
+      snapshot: source,
+      speciesName: 'Rabbit',
+      animalId: source.animals[0].id,
+    });
+    const parsed = parseWorkspaceBackupJsonWithStamp(artifact.content, fresh.settings);
+    const replaced: WorkspaceSnapshot[] = [];
+    const ports: BackupImportPorts = {
+      snapshotRef: { current: fresh },
+      saveSafetyRollingBackup: async () => undefined,
+      clearPhotoCache: () => undefined,
+      replaceSnapshot: async (snapshot) => {
+        replaced.push(snapshot);
+      },
+      clearLocalSyncAndBackupReminderState: async () => undefined,
+      clearWipedRecoveryContext: () => undefined,
+      reloadFromAdapter: async () => undefined,
+      setImportConflictAlert: () => undefined,
+      logDiagnosticEvent: () => undefined,
+    };
+    const result = await installImportedSnapshot(ports, {
+      mode: 'merge',
+      incoming: parsed.snapshot,
+      safetyNote: 'Pre-test note',
+    });
+    expect(result).not.toBeNull();
+    return replaced[0];
+  }
+
+  it('does not write the seller species memo into the buyer Memo Pad; keeps it as a labelled note', async () => {
+    const buyer = freshSnapshot();
+    const emptyPad: WorkspaceSnapshot = {
+      ...buyer,
+      speciesProfiles: buyer.speciesProfiles.map((sp) =>
+        sp.name === 'Rabbit' ? { ...sp, memoText: '', memoUpdatedAt: '' } : sp
+      ),
+    };
+
+    const arrived = await importTransfer(emptyPad);
+
+    // The buyer's empty species Memo Pad stays empty: the seller text never lands there.
+    const rabbit = arrived.speciesProfiles.find((sp) => sp.name === 'Rabbit');
+    expect(rabbit?.memoText).toBe('');
+    expect(rabbit?.memoUpdatedAt).toBe('');
+    // The seller text is kept on the imported animal as a labelled note that names its source,
+    // beside the animal's own note, which is labelled too.
+    const restored = arrived.animals.find((a) => a.id === 'subject-1')!;
+    expect(restored.notes).toBe(
+      'This animal\'s notes:\nClover notes with a full record.\nSpecies memo from the transfer file:\nSource species memo'
+    );
+    expect(restored.notes).not.toContain('Memo Pad:');
+  });
+
+  it('adds only the labelled memo note when the imported animal holds no notes of its own', async () => {
+    const source = sourceSnapshot();
+    source.animals = source.animals.map((a) =>
+      a.id === 'subject-1' ? { ...a, notes: '' } : a
+    );
+    const buyer = freshSnapshot();
+    const emptyPad: WorkspaceSnapshot = {
+      ...buyer,
+      speciesProfiles: buyer.speciesProfiles.map((sp) =>
+        sp.name === 'Rabbit' ? { ...sp, memoText: '', memoUpdatedAt: '' } : sp
+      ),
+    };
+
+    const arrived = await importTransfer(emptyPad, source);
+
+    const restored = arrived.animals.find((a) => a.id === 'subject-1')!;
+    expect(restored.notes).toBe('Species memo from the transfer file:\nSource species memo');
+  });
+
+  it('keeps the labelled memo note when the repair pass later unlinks a missing parent', async () => {
+    const buyer = freshSnapshot();
+    const emptyPad: WorkspaceSnapshot = {
+      ...buyer,
+      speciesProfiles: buyer.speciesProfiles.map((sp) =>
+        sp.name === 'Rabbit' ? { ...sp, memoText: '', memoUpdatedAt: '' } : sp
+      ),
+    };
+
+    const arrived = await importTransfer(emptyPad);
+    const repaired = repairWorkspaceDataHealth(arrived).nextSnapshot;
+    const restored = repaired.animals.find((a) => a.id === 'subject-1')!;
+
+    expect(restored.notes).toContain('Species memo from the transfer file:\nSource species memo');
+    expect(restored.notes).toContain('[Health Repair: unlinked missing sire ID sire-1]');
+    expect(restored.notes).toContain('[Health Repair: unlinked missing dam ID dam-1]');
+    expect(repaired.speciesProfiles.find((sp) => sp.name === 'Rabbit')?.memoText).toBe('');
   });
 });

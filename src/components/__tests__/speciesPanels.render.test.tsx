@@ -168,6 +168,24 @@ describe('FounderAndHeritabilityPanel', () => {
     expect(screen.getAllByText(/Founder-Loss Ledger/).length).toBeGreaterThan(0);
   });
 
+  it('says how to add a founder when there are no active founder lines', () => {
+    render(
+      <FounderAndHeritabilityPanel
+        mode="pedigree"
+        speciesProfile={activeData.speciesProfile}
+        animals={[]}
+        herdById={new Map()}
+        breedings={[]}
+        careLogs={[]}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Founder-Loss Ledger/ }));
+    expect(
+      screen.getByText('No active founder lines yet. Add an animal in Herd to add a founder.')
+    ).toBeTruthy();
+  });
+
   it('says how to record parent-offspring trait pairs when none exist', () => {
     render(
       <FounderAndHeritabilityPanel

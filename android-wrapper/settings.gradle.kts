@@ -33,12 +33,20 @@ dependencyResolutionManagement {
     }
 }
 
+val wrapperPropertiesFile = settingsDir.resolve("wrapper.properties")
+require(wrapperPropertiesFile.isFile) { "Missing android-wrapper/wrapper.properties" }
+val wrapperProperties = java.util.Properties().apply {
+    wrapperPropertiesFile.inputStream().use { load(it) }
+}
 val wrapperRootProjectName = providers
     .gradleProperty("pedigree.wrapper.rootProjectName")
     .orNull
     ?.trim()
     ?.takeIf { it.isNotEmpty() }
-    ?: "pedigree-android-wrapper"
+    ?: wrapperProperties.getProperty("pedigree.wrapper.rootProjectName")
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() }
+    ?: error("Missing pedigree.wrapper.rootProjectName in android-wrapper/wrapper.properties")
 
 rootProject.name = wrapperRootProjectName
 include(":app")

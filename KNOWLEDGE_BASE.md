@@ -2,7 +2,7 @@
 
 <!-- GENERATED FILE: do not edit by hand. The prose lives in docs/knowledge/*.md and the facts are read from the tree. Regenerate with `npm run knowledge:write`; `npm run verify:knowledge-base` fails when this file is stale. -->
 
-This is the single map of the repository at version `0.1.0-alpha.3`: what the product is, how every layer works, which dependencies it carries, how the offline build and the native shells are produced, which invariants the gates defend, and which bugs taught those lessons. It is written for two readers at once — a person new to the project and an assistant about to change it — and every chapter therefore opens with a plain-English half before the technical half.
+This is the single map of the repository at version `0.1.0-alpha.4`: what the product is, how every layer works, which dependencies it carries, how the offline build and the native shells are produced, which invariants the gates defend, and which bugs taught those lessons. It is written for two readers at once — a person new to the project and an assistant about to change it — and every chapter therefore opens with a plain-English half before the technical half.
 
 Read it top to bottom once; afterwards use the table of contents and the generated tables as the index. Nothing here replaces the binding rule files (`AGENTS.md`, `prompts/master_system_prompt.md`, `GEMINI.md`), the folder READMEs, `MODULES.md` (every source file, classified) or `docs/decisions/decisions.json` (every settled decision). It is the explanation those documents assume you already have.
 
@@ -113,33 +113,31 @@ memo, journal, judge, importExport, settings, development, prompts, suggestions,
 Each species owns its data; animals, breedings, tasks, cages, care logs and shows all carry a
 `species` field and the store narrows to the active one.
 
-**Version and release identity.** `package.json` `version` is `0.1.0-alpha.3`; `public/version.json`
-carries `appVersion` 0.1.0-alpha.3, `schemaVersion` 6 and `minDirectUpgradeSchema` 4; `upgradeGate.ts`
+**Version and release identity.** `package.json` `version` is `0.1.0-alpha.4`; `public/version.json`
+carries `appVersion` 0.1.0-alpha.4, `schemaVersion` 6 and `minDirectUpgradeSchema` 4; `upgradeGate.ts`
 holds `CURRENT_APP_VERSION`, and the Android `versionName` must match. `verify:versions` fails on any
 drift, and `public/status.json` / `version.json` are fetched uncached so a stale cached shell cannot
 claim to be current.
 
 **Repository footprint (generated).**
 
-- **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 760 TypeScript/TSX/CSS files, 263,293 lines.
-- **Tests:** 853 test files, 260,976 lines, run by Vitest.
-- **Module split:** 760 non-test modules — 88 reusable framework modules (engine, features, reusable utils) and 672 content-specific modules.
-- **npm scripts:** 129 declared in `package.json`.
+- **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
+- **Source files:** 699 TypeScript/TSX/CSS files, 249,125 lines.
+- **Tests:** 831 test files, 250,470 lines, run by Vitest.
+- **Module split:** 699 non-test modules — 9 reusable framework modules (engine, features, reusable utils) and 690 content-specific modules.
+- **npm scripts:** 124 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 312 | 111,240 |
-| `src/domain/` | 175 | 76,131 |
-| `src/storage/` | 48 | 22,770 |
-| `src/hooks/` | 71 | 18,962 |
-| `src/engine/` | 48 | 13,577 |
-| `src/app/` | 60 | 8,278 |
-| `src/utils/` | 17 | 4,883 |
-| `src/features/` | 23 | 2,660 |
-| `src/App.tsx/` | 1 | 1,596 |
-| `src/native/` | 1 | 1,418 |
-| `src/index.css/` | 1 | 1,171 |
+| `src/components/` | 317 | 112,397 |
+| `src/domain/` | 184 | 77,896 |
+| `src/storage/` | 48 | 22,965 |
+| `src/hooks/` | 73 | 19,332 |
+| `src/app/` | 62 | 8,944 |
+| `src/utils/` | 9 | 2,349 |
+| `src/index.css/` | 1 | 1,620 |
+| `src/App.tsx/` | 1 | 1,616 |
+| `src/native/` | 1 | 1,399 |
 | `src/sw.ts/` | 1 | 481 |
 | `src/main.tsx/` | 1 | 88 |
 | `src/virtualModules.d.ts/` | 1 | 38 |
@@ -150,17 +148,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 48 | 6.3% |
-| Non-content features (`src/features/`) | 23 | 3.0% |
-| Reusable utilities (`src/utils/`) | 17 | 2.2% |
-| Domain engines (`src/domain/`) | 175 | 23.0% |
-| App composition (`src/app/`) | 60 | 7.9% |
-| Storage adapters (`src/storage/`) | 48 | 6.3% |
+| Engine foundation (`packages/engine/src/engine/`) | 0 | 0.0% |
+| Non-content features (`packages/engine/src/features/`) | 0 | 0.0% |
+| Reusable utilities (`packages/engine/src/utils/`) | 9 | 1.3% |
+| Domain engines (`src/domain/`) | 184 | 26.3% |
+| App composition (`src/app/`) | 62 | 8.9% |
+| Storage adapters (`src/storage/`) | 48 | 6.9% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 71 | 9.3% |
-| UI screens (`src/components/`) | 312 | 41.1% |
+| State hooks (`src/hooks/`) | 73 | 10.4% |
+| UI screens (`src/components/`) | 317 | 45.4% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 760 | 100% |
+| **Total** | 699 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -290,7 +288,7 @@ directly instead of going through a facade.
 **The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
 state plus actions with **207 frozen keys**, checked by `verify:contract` against
 `src/hooks/__tests__/storeContract.keys.json` and documented in `docs/contracts/store-contract.md`.
-Its internals are 66 modules under `src/hooks/workspaceStore/`, split by concern rather
+Its internals are 68 modules under `src/hooks/workspaceStore/`, split by concern rather
 than by feature: pure policy (`backupReminder`, `photoCacheBudget`, `speciesSelectors`), controllers
 (`entityCrudController`, `backupImportController`, `restoreOrchestrator`), ports and slice plumbing
 (`slicePorts`, `storePorts`, `collectionActionDeps`), context slices (`syncStateSlice`,
@@ -818,8 +816,11 @@ Other app modules: `appConfig.interface.ts` (the app configuration contract), `m
 visibility check), `moduleSharedCode.ts` (route-less modules whose code is genuinely shared),
 `adminModuleReference.ts` (human copy for the Admin chart, keyed by `AppModuleId` so a registry change
 fails the typecheck), `animalCsvConfig.ts`, `animalProfileSchema.ts`,
-`pedigreeCalendarClient.ts` (the Google Calendar transport re-exported for the app, with each task's
-event payload supplied by `calendarExport.ts`), `pedigreePdfActions.ts` (document
+`pedigreeCalendarClient.ts` (the app's Google Calendar binding: it owns the build client-ID variable,
+the OAuth state prefix, session keys, redirect URI, online check and in-memory token, delegates the
+   PKCE and REST protocol to `@features/google-calendar`, and supplies each task's event payload from
+   `calendarExport.ts`; app wiring registers a hooks loader it resolves on demand, so the binding
+   chunk stays out of the boot closure), `pedigreePdfActions.ts` (document
 export bound to pedigree/cage-card jobs) and `PlatformBridgeContext.tsx` (the React context that lets a
 screen reach the bridge without importing it).
 
@@ -844,21 +845,20 @@ build that a hidden screen's chunk, precache entry, prerendered page and sitemap
 
 Permitted import direction: `utils: ['engine']`. Files: `canvasUtils` (offscreen canvas teardown and
 safe-area clamping), `comboboxNav` (WAI-ARIA index maths), `es2018Shims` (zero-dependency runtime
-patches), `googleCalendarClient` (optional API helpers with an offline fallback and no SDK),
-`lazyRoute.tsx` (route splitting, retry, chunk reload recovery, route error boundary), `perfTiming`
+patches), `lazyRoute.tsx` (route splitting, retry, chunk reload recovery, route error boundary), `perfTiming`
 (duration ring that runs in every build), `useAccessibleDialog`, `useAsyncSubmitLock`, `useSpeciesReset`,
 `useVirtualWindow`, `webFileActions` and `webPdfActions`.
 
 `src/utils/` is the layer a native port reviews first: files and PDF output are deliberately
 concentrated in `webFileActions.ts` and `webPdfActions.ts`, so a shell swaps those two for native
 sharing/printing. Other files here also touch browser APIs (`lazyRoute`, `staleShell`, `canvasUtils`,
-the browser hooks, `googleCalendarClient`, `es2018Shims`) and need a native check.
+the browser hooks, `es2018Shims`) and need a native check.
 
 #### Layer verification
 
 `npm run verify:layers` (import direction, sibling rules, DOM globals, empty coupling budget),
 `npm run verify:engine` (isolated typecheck), `npm run verify:extraction` (compile with no app layers
-present), `npm run verify:facades` (screens use facades), `npm run verify:readmes` (each layer README
+present), `npm run verify:static` (screens use facades and colours pass contrast), `npm run verify:readmes` (each layer README
 names its modules) and `npm run verify:dual-audience` (every module header has both halves).
 
 #### Pre-extraction boundary realities (V4 engine split)
@@ -889,15 +889,13 @@ names its modules) and `npm run verify:dual-audience` (every module header has b
   gone.
 - **Protocol versus meaning (`2026-12-07-split-by-protocol-not-by-read-write`):** Stateless format
   writers and protocol transports belong in the framework even when they write. The dependency-free PDF
-  1.4 writer (`src/domain/pdf/pdfDocument.ts` plus the pure ASCII/width/wrap/byte/JPEG helpers in
-  `src/domain/pdf/pdfPrimitives.ts`, leaving `GENERATION_TITLES` and `formatAncestorLabel` in `@domain`)
-  pairs with `@engine/primitives/pdfDocumentExtractor.ts` inside `@engine/render/`. Likewise,
-  `src/utils/googleCalendarClient.ts` mixes a generic browser OAuth2 PKCE + Google Calendar v3 REST
-  transport with `import.meta.env.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` (the sole `import.meta` Vite
-  coupling in `src/{engine,features,utils}`), a `'cpcal_'` state prefix and module-level session state;
-  splitting the stateless PKCE/Calendar transport into `@features/google-calendar` and keeping Pedigree
-  client-id/settings/payload wiring in `@app/pedigreeCalendarClient.ts` leaves the extracted framework
-  Vite-free.
+  1.4 writer (`src/engine/render/pdfWriter.ts`, re-exported by the `@domain` shims, with the generation
+  column titles `GEN_COLUMN_TITLES` and `formatAncestorLabel` staying in `src/domain/pdf/pdfPrimitives.ts`)
+  pairs with `@engine/primitives/pdfDocumentExtractor.ts` inside `@engine/render/`. Likewise, the
+  stateless PKCE + Google Calendar v3 REST transport lives in `@features/google-calendar`, while the
+  build-time `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` variable, the `'cpcal_'` state prefix, session keys,
+  redirect URI, online check and in-memory token stay in `@app/pedigreeCalendarClient.ts`. The
+  extracted framework stays free of Vite build globals and app session state.
 - **Host-to-engine contract alignment:** `FeatureLifecycleContext` (`src/features/featureModule.interface.ts`)
   needs optional `diagnostics?: IDiagnosticSink` and `eventBus?: IEngineEventBus` slots;
   `AppModuleRegistration` / `AppRouteDescriptor` in `@engine/primitives/appConfig.ts` must model
@@ -976,11 +974,12 @@ records the cycle or boot-chunk regression it prevents; `verify:chunks` ratchets
 largest chunk, precache size and the data-chunk ceilings derived from source size. The budget file is
 `scripts/chunk-budget.json`; the cycle ratchet is `scripts/chunk-cycle-allowlist.json` (currently empty).
 Three groups — `storage-sqlite` (`storageAdapter.interface.ts`), `storage-sync` (`crossTabSync.ts`) and
-`domain-foundations` (`htmlDocument.ts`, `appConfig.ts`) — match `/[\\/]src[\\/]engine[\\/]/` paths
-directly (and `.github/workflows/ci.yml`'s `reusable-schema-guard.yml` names
-`src/engine/storage/sqliteWasmStorageAdapter.ts`), so extracting `@engine/*` into a submodule or package
-requires widening those group regexes in the same change to prevent `crossTabSync` from rebuilding a
-four-chunk storage cycle or hoisting extra boot chunks.
+`domain-foundations` (`htmlDocument.ts`, `appConfig.ts`) — match both their physical
+paths under `src/engine/` and `@engine/*` paths outside `src/engine/` (widened in V4 B7), and
+`.github/workflows/ci.yml`'s `reusable-schema-guard.yml` names
+`src/engine/storage/sqliteWasmStorageAdapter.ts` and `src/engine/storage/sqliteOpfsVfsAdapter.ts`,
+so extracting `@engine/*` into a submodule or package keeps the storage chunk cycle and boot chunks
+under control.
 
 **Where boot stands (2026-12-13).** The deploy build (`vite build --base /A3-5/`) measures a boot
 closure of **1,198 KiB against the 1,213 KiB cap** — about 15 KiB of room. That came from
@@ -988,7 +987,11 @@ closure of **1,198 KiB against the 1,213 KiB cap** — about 15 KiB of room. Tha
 boot list in `chunk-budget.json` now names `genotypeParsing` where it named `pairingSimulation`, and
 the cap and chunk count never moved. A screen that runs a Punnett simulation fetches
 **`alleleInference` at 15,334 bytes with the Breeding screen**, so the simulator costs one fetch on
-first use and nothing before the first paint.
+first use and nothing before the first paint. On 2026-12-22 B6 briefly raised the keeper ceiling to
+1218 KiB for the Google Calendar app binding; AR-9 rejected that raise ("a row does not raise a
+ceiling"), restored the 1213 KiB ceiling and took the binding out of boot with an on-demand hooks
+loader. Keeper boot now measures 23 chunks / 1,200 KiB, with 127 precache entries / 4,641 KiB
+(unchanged ceiling 4,643 KiB).
 
 #### PWA and the service worker
 
@@ -1140,7 +1143,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 57 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 53 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1153,7 +1156,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run audit:docs`
 - `npm run verify:inventory`
 - `npm run verify:readmes`
-- `npm run verify:structure`
+- `npm run verify:docs`
 - `npm run verify:layers`
 - `npm run verify:engine`
 - `npm run verify:boot-shims`
@@ -1162,26 +1165,25 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:android`
 - `npm run verify:windows-installer`
 - `npm run verify:versions`
-- `npm run verify:licence`
 - `npm run verify:changelog-modules`
 - `npm run verify:dual-audience`
 - `npm run verify:knowledge-base`
-- `npm run verify:facades`
+- `npm run verify:static`
 - `npm run verify:contract`
 - `npm run verify:a11y-keyboard`
 - `npm run verify:a11y-targets`
-- `npm run verify:contrast`
 - `npm run verify:browser-floor`
+- `npm run verify:syntax-floor`
 - `npm run verify:reflow`
 - `npm run verify:human-register`
 - `npm run verify:agent-config`
-- `npm run verify:rule-duplication`
 - `npm run verify:agent-doc-links`
 - `npm run verify:live-docs`
 - `npm run verify:poll-list`
 - `npm run verify:silent-catches`
 - `npm run verify:landing-merge`
 - `npm run verify:memory`
+- `npm run verify:team-copy-drift`
 - `npm run verify:wire`
 - `npm run verify:wire-index`
 - `npm run verify:ask`
@@ -1195,20 +1197,17 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:sweep-hygiene`
 - `npm run verify:pages-publication`
 - `npm run verify:decisions`
-- `npm run verify:import-field-label`
-- `npm run verify:import-plain-sentences`
-- `npm run verify:import-empty-review`
 - `npm run verify:audit-budget`
 
 Build-dependent gates deliberately sit outside that chain because they read `dist/`: `npm run build`, `verify:chunks`, `verify:hidden-omission`, `verify:reflow-browser`, `verify:indexability` and the subpath `verify:site-identity` run. CI runs the same list as separate steps; `verify:sweep-parity` fails when the local chain, CI and the full-sweep table disagree.
 
 **All npm scripts (generated).**
 
-129 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+124 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (77)**
+**Verification gates (71)**
 
 | Script | Command |
 | --- | --- |
@@ -1224,19 +1223,17 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:active-adapter` | `tsx scripts/verify-active-adapter-imports.ts` |
 | `npm run verify:inventory` | `tsx scripts/verify-inventory.ts` |
 | `npm run verify:readmes` | `tsx scripts/verify-readmes.ts` |
-| `npm run verify:structure` | `tsx scripts/verify-structure.ts` |
+| `npm run verify:docs` | `tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts` |
 | `npm run audit:docs` | `tsx scripts/audit-docs.ts` |
 | `npm run verify:dual-audience` | `tsx scripts/verify-dual-audience.ts` |
+| `npm run verify:team-copy-drift` | `tsx scripts/verify-team-copy-drift.ts` |
 | `npm run verify:layers` | `tsx scripts/audit-layers.ts` |
 | `npm run verify:extraction` | `tsx scripts/rehearse-engine-extraction.ts` |
 | `npm run verify:android` | `tsx scripts/verify-android.ts` |
 | `npm run verify:windows-installer` | `tsx scripts/verify-windows-installer.ts` |
 | `npm run verify:versions` | `tsx scripts/verify-versions.ts` |
-| `npm run verify:licence` | `tsx scripts/verify-licence.ts` |
 | `npm run verify:changelog-modules` | `tsx scripts/changelog-modules.ts` |
-| `npm run verify:naming` | `tsx scripts/verify-naming.ts && npm run verify:cold-store && npm run verify:engine-name` |
-| `npm run verify:cold-store` | `tsx scripts/verify-cold-store.ts` |
-| `npm run verify:engine-name` | `tsx scripts/verify-engine-name.ts` |
+| `npm run verify:naming` | `tsx scripts/verify-naming.ts && tsx scripts/verify-cold-store.ts && tsx scripts/verify-engine-name.ts` |
 | `npm run audit:long-functions` | `tsx scripts/count-long-functions.ts` |
 | `npm run verify:gates` | `tsx scripts/run-gates.ts` |
 | `npm run verify:test-baseline` | `tsx scripts/verify-test-baseline.ts` |
@@ -1249,17 +1246,16 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:contract` | `tsx scripts/verify-contract-changelog.ts` |
 | `npm run verify:decisions` | `tsx scripts/verify-decisions.ts` |
 | `npm run verify:agent-config` | `tsx scripts/verify-agent-config.ts` |
-| `npm run verify:rule-duplication` | `tsx scripts/verify-rule-duplication.ts` |
 | `npm run verify:agent-doc-links` | `tsx scripts/verify-agent-doc-links.ts` |
 | `npm run verify:sweep-parity` | `tsx scripts/verify-sweep-parity.ts` |
 | `npm run verify:a11y-keyboard` | `tsx scripts/verify-a11y-keyboard.ts` |
 | `npm run verify:a11y-targets` | `tsx scripts/verify-a11y-targets.ts` |
-| `npm run verify:contrast` | `tsx scripts/verify-contrast.ts` |
+| `npm run verify:static` | `tsx scripts/verify-contrast.ts && tsx scripts/verify-facades.ts` |
 | `npm run verify:browser-floor` | `tsx scripts/verify-browser-floor.ts` |
+| `npm run verify:syntax-floor` | `tsx scripts/verify-syntax-floor.ts` |
 | `npm run verify:reflow` | `tsx scripts/verify-reflow.ts` |
 | `npm run verify:reflow-browser` | `tsx scripts/verify-reflow-browser.ts` |
-| `npm run verify:blank-print-pages` | `tsx scripts/verify-blank-print-pages.ts` |
-| `npm run verify:task-list-print-pages` | `tsx scripts/verify-task-list-print-pages.ts` |
+| `npm run verify:print-pages` | `tsx scripts/verify-blank-print-pages.ts && tsx scripts/verify-task-list-print-pages.ts` |
 | `npm run verify:click-through` | `tsx scripts/click-through-browser.ts` |
 | `npm run verify:sweep-hygiene` | `tsx scripts/verify-sweep-hygiene.ts` |
 | `npm run verify:pages-publication` | `tsx scripts/verify-pages-publication.ts` |
@@ -1269,6 +1265,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:live-docs` | `tsx scripts/verify-live-docs.ts` |
 | `npm run verify:poll-list` | `tsx scripts/verify-poll-list.ts` |
 | `npm run verify:done-plan-paths` | `tsx scripts/verify-done-plan-paths.ts` |
+| `npm run verify:claims` | `tsx scripts/verify-claims.ts` |
 | `npm run verify:wire` | `tsx scripts/verify-wire.ts` |
 | `npm run verify:wire-index` | `tsx scripts/verify-wire-index.ts` |
 | `npm run verify:ask` | `tsx scripts/verify-ask.ts` |
@@ -1280,14 +1277,10 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:coverage` | `tsx scripts/coverage-scope.ts` |
 | `npm run verify:site-identity` | `tsx scripts/verify-site-identity.ts` |
 | `npm run verify:indexability` | `tsx scripts/verify-indexability.ts` |
-| `npm run verify:facades` | `tsx scripts/verify-facades.ts` |
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
 | `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
 | `npm run verify:landing-merge` | `tsx scripts/verify-landing-merge.ts` |
 | `npm run verify:audit-budget` | `tsx scripts/verify-audit-budget.ts` |
-| `npm run verify:import-field-label` | `vitest run src/domain/__tests__/pedigreeCellMeta.test.ts` |
-| `npm run verify:import-plain-sentences` | `vitest run src/components/__tests__/importRestorePlainSentences.test.tsx` |
-| `npm run verify:import-empty-review` | `vitest run src/domain/__tests__/csvNoNameColumnSentence.test.ts` |
 | `npm run verify:hidden-boot` | `tsx scripts/verify-hidden-boot.ts` |
 
 **Generators and registries (5)**
@@ -1337,7 +1330,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ scripts --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its ow` |
 
-**Other (25)**
+**Other (26)**
 
 | Script | Command |
 | --- | --- |
@@ -1354,6 +1347,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run measure` | `tsx scripts/measure.ts` |
 | `npm run guard` | `node scripts/repo-guard.mjs` |
 | `npm run land` | `tsx scripts/land.ts` |
+| `npm run land:batch` | `tsx scripts/land.ts --batch` |
 | `npm run start:here` | `tsx scripts/start-here.ts` |
 | `npm run proof:factory-reset` | `tsx scripts/proof-factory-reset-browser.ts` |
 | `npm run check:offline-deep-links` | `tsx scripts/verify-offline-deep-links.ts` |
@@ -1371,20 +1365,21 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 Every package in `package.json` is listed below with the reason it is there and the number of source files that name it. The install is `npm ci` from the committed lockfile; `.npmrc` sets `legacy-peer-deps=true`, `audit=false` and `fund=false`. The `workbox-build` override pins its `glob` dependency.
 
-### Runtime dependencies (8)
+### Runtime dependencies (9)
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
-| `fflate` | `^0.8.4` | 14 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 199 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 271 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `@sqlite.org/sqlite-wasm` | `^3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
+| `fflate` | `^0.8.4` | 10 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
+| `lucide-react` | `^1.89.0` | 200 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 270 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
-| `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
+| `sql.js` | `^1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
 | `workbox-precaching` | `^7.4.1` | 2 | Precache of the built shell from `self.__WB_MANIFEST`, plus outdated-cache cleanup. |
 | `workbox-routing` | `^7.4.1` | 2 | Runtime route registration for the navigation fallback and the two cache-first routes. |
 
-### Development dependencies (19)
+### Development dependencies (20)
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
@@ -1397,6 +1392,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@types/sql.js` | `^1.16.1` | 1 | Type definitions for the `sql.js` WASM API. |
 | `@vitejs/plugin-react` | `^6.3.0` | 2 | JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform. |
 | `@vitest/coverage-v8` | `^5.1.2` | 1 | V8 coverage provider behind `verify:coverage` and the coverage floors. |
+| `es-check` | `^9.9.2` | 2 | Checks built eager chunks against the ES2018 syntax floor (`npm run verify:syntax-floor`), so a dependency cannot slip modern syntax past the build target. |
 | `fake-indexeddb` | `^6.2.8` | 1 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
 | `jsdom` | `^31.0.1` | 1 | The DOM environment the component and hook suites run in. |
 | `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
@@ -1404,9 +1400,9 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 5 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 1 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.2` | 12 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.2` | 13 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 9 | The test runner for the suite under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 6 | The test runner for the suite under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 
@@ -1438,10 +1434,10 @@ real components with only ports mocked. For the V4 framework split, note five ga
 `tsconfig.engine.json` currently inherits `"types": ["vite/client", "vite-plugin-pwa/client"]` and
 `"jsx": "react-jsx"` from `tsconfig.json` while `rehearse-engine-extraction.ts` symlinks root
 `node_modules` and skips `__tests__`, so standalone `@engine/*` + `@features/*` compilation must tighten
-to `"types": []`; (2) pure framework tests still sit in content folders
-(`src/domain/__tests__/binaryEncoding.test.ts`, `src/components/__tests__/printPreviewHelpers.test.ts`)
-and `vitest.config.ts`'s `'src/engine/**'` floor (85/75/90/88) relies on indirect coverage from
-`src/domain/__tests__/` and `src/storage/__tests__/`; (3) `vitest.config.ts` pairs per-layer globs with a repo-wide global average floor (`87/75/82/89`) that only passes because `engine`/`domain`/`storage` (`90–93%` functions) pull up `src/components/**` (`41.6%` of repo lines, `84.0%` statements / `77.1%` functions / `85.7%` lines), so `M4` must replace the repo-wide global average with explicit targeted per-layer thresholds (`domain`, `storage`, `hooks`, `app`, `components`, plus standalone `vitest.engine.config.ts` thresholds for `engine` and `features`) before `M5` extracts framework folders; (4) thirteen scripts plus `decisions.json`
+to `"types": []`; (2) the pure framework tests that sat in content folders moved in V4 B7 to
+`src/engine/__tests__/binaryEncoding.test.ts` and
+`src/features/document-export/__tests__/printPreviewHelpers.test.ts`, so the standalone suite runs
+them directly alongside `src/engine` and `src/features`; (3) `vitest.config.ts` pairs per-layer globs with a repo-wide global average floor (`87/75/82/89`) that only passes because `engine`/`domain`/`storage` (`90–93%` functions) pull up `src/components/**` (`41.6%` of repo lines, `84.0%` statements / `77.1%` functions / `85.7%` lines), so `M4` must replace the repo-wide global average with explicit targeted per-layer thresholds (`domain`, `storage`, `hooks`, `app`, `components`, plus standalone `vitest.engine.config.ts` thresholds for `engine` and `features`) before `M5` extracts framework folders; (4) thirteen scripts plus `decisions.json`
 `invariants[].filePath` hardcode `src/{engine,features,utils}` paths (`audit-layers.ts`,
 `rehearse-engine-extraction.ts`, `list-modules.ts`, `verify-inventory.ts`, `verify-readmes.ts`,
 `verify-contrast.ts`, `verify-memory-budget.ts`, `verify-browser-floor.ts` — which regex-reads warning
@@ -1577,22 +1573,22 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 119 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 125 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-22 | The standalone `offline-pwa-engine` and `offline-pwa-starter` repositories mirror Pedigree's licence: `AGPL-3.0-or-later` outbound with contributor-side dual licensing preserving the `Apache-2.0` option (`CONTRIBUTING.md`, `LICENSE-APACHE`, `DCO`, `NOTICE`). |
+| 2026-12-22 | The content-agnostic framework (`@engine/*`, `@features/*`, and reusable `@utils/*` / `@engine/react/*` hooks) lives in the standalone `AskKim/offline-pwa-engine` repository, consumed by Pedigree as a git submodule at `packages/engine` and by `AskKim/offline-pwa-starter` as a template. Pedigree keeps its three boot-locked entry files untouched via re-export shims (`src/hooks/useKeyboardInset.ts`, `src/utils/useAccessibleDialog.ts`, `src/utils/useAsyncSubmitLock.ts`) and retains app-local utilities (`es2018Shims.ts`, `lazyRoute.tsx`, `webFileActions.ts`, `webPdfActions.ts`). |
+| 2026-12-22 | A dropped duplicate row warning on the CSV, own CSV, JSON and HerdBoss doors names the ear tag: `1 duplicate row was dropped for ear tag BR-1.` The duplicate rule stays as landed; the CSV and own CSV counts stay rowCount 9 / animalsRead 8 for the external fixture and 8 / 7 for own CSV. |
+| 2026-12-21 | The CSV, own CSV, JSON and HerdBoss import doors use one shared weight and name reader. A weight that is not a plain number is set to 0 and counted with `N weight value(s) were not numbers and were set to 0.`; a row with no name keeps the ear tag as its name and is counted with `The file had no name for N animal(s), so the ear tag was used.` |
+| 2026-12-21 | A dot date with both parts 12 or under is left blank and counted as a date the file does not settle, never guessed; one part over 12 makes the other the day; slashed dates keep the US reading; every other unreadable date keeps `Unrecognized birth date format`. |
+| 2026-12-21 | The weight trend chart on an animal record belongs to the growth module (`GROWTH-CHART-DECISION`). While `growth` is hidden, the animal record draws no weight trend chart; the weight and care entries stay readable in the journal and `Log weight or care` stays for every keeper. |
 | 2026-12-21 | The NSIS installer adds one inbound firewall rule named `Free Pedigree Project Local Sync` for `pedigree-desktop.exe` on private and domain networks only, and removes it on uninstall. The Public profile is never allowed. |
 | 2026-12-21 | The Windows shell exposes removable-drive discovery through `bridge_usb_drives_list` (GetLogicalDrives + GetDriveTypeW DRIVE_REMOVABLE, with label and free/total bytes). The result is not wired into a backup picker yet. |
 | 2026-12-21 | The Windows shell exposes LAN discovery as an allowlisted UDP broadcast request/reply on port 45872 (`bridge_lan_discover_peers`) and answers discovery requests from other Pedigree shells. The result is not wired into the React local-sync screen yet. |
 | 2026-12-21 | The Windows shell does not offer a second full app window. The keeper keeps the herd list in the one main window and a print preview in the existing separate print window, which loads the static print page and never opens the database; both windows run against one database owner. |
 | 2026-12-20 | The V4 extractable engine exposes five standard host-to-engine surfaces before repo extraction: IDiagnosticSink, IEngineEventBus, ISchemaMigrator, IContentImporter/IContentExporter, and AppRouteDescriptor in @engine/*, with zero content-domain terms. |
 | 2026-12-19 | Documents the app itself reads live under `docs/app/`, and the admin ones live under `docs/app/admin/`. A page a reader needs stays while that reader needs it. |
-| 2026-12-19 | The work-order plan queue left `AskKim/A3-5`: the plan tools, the queue page's render, the Admin Run plan counts and the plans-check workflow were removed, and the plans are kept in `AskKim/staging` as plain history docs. The ideas backlog stays at `docs/plans/suggestions-backlog.md` because the app shows it. |
-| 2026-12-19 | Any file another AI platform loading the code (AI Studio, Claude) does not need does not belong in AskKim/A3-5. A file stays in AskKim/A3-5 only if an AI platform loading the code needs it, plus what the build, a check or a poll reads there. |
-| 2026-12-18 | The Merge Train batches `scripts/post-git-merge.sh`, `verify:gates -- --skip-build`, and 3-build `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` once per drain pass (with one-by-one quarantine fallback on failure), and `.gitattributes` + `scripts/merge-integrity.json` auto-resolve `docs/agent/state/REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and append-only `wire/*.md`. |
-| 2026-12-17 | The Merge Train runs fast static gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`) per branch, defers both build-heavy gates (`verify:audit-budget -- --build` and `verify:bundle-budget`) to once per drain pass with a one-by-one quarantine fallback on combined failure, and skips both build gates only when every changed path in `origin/main..HEAD` matches `isNonBundlePath` (strictly non-bundled docs/primers; never `src/` or `prompts/`). |
-| 2026-12-16 | ARBA registration number and Grand Champion number are core identity for a rabbit, on the same level as the name. The registration number is a recovery key: with it ARBA can find a lost pedigree months later, and a Grand Champion number can sometimes be found from it. Neither field may belong to a module a keeper can hide, and neither may be dropped by backup, export, restore or migration. Hiding one removes only the row on screen, never the stored value. Any future change that moves either field needs a proof that every one of those paths still carries it. |
-| 2026-12-16 | If an assistant is ever set to work from the live repo (`AskKim/Pedigree`), its recent assistant files are not there; it must fetch them from `AskKim/A3-5` and `AskKim/buffy`, or the live repo needs a one-line pointer saying where they live. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

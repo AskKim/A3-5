@@ -14,7 +14,7 @@ const webPdf = vi.hoisted(() => ({
   buildAndDownloadPdfDocument: vi.fn(async () => undefined),
 }));
 
-vi.mock('../../utils/webPdfActions', () => webPdf);
+vi.mock('@utils/webPdfActions', () => webPdf);
 
 const pdfExporter = vi.hoisted(() => ({
   buildPedigreePdfBytes: vi.fn(() => new Uint8Array([1, 2, 3])),

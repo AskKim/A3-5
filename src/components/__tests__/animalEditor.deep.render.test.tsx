@@ -102,6 +102,7 @@ function renderEditor(
     opfsSupported?: boolean;
     autoOffload?: boolean;
     animals?: Animal[];
+    workspaceRestoreAtIso?: string;
   } = {}
 ) {
   const onSave = vi.fn((_draft: AnimalSaveDraft) => {
@@ -115,6 +116,7 @@ function renderEditor(
   const editor = (animal: Animal | null) => (
     <AnimalEditorModal
       initialAnimal={animal}
+      workspaceRestoreAtIso={options.workspaceRestoreAtIso}
       speciesProfile={speciesProfile}
       speciesAnimals={options.animals ?? [buck, doe, kit]}
       speciesCages={pens}
@@ -442,20 +444,17 @@ describe('AnimalEditorModal guards', () => {
     const spies = renderEditor();
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Atlas Two' } });
-    fireEvent.change(screen.getByLabelText('ID'), { target: { value: 'ATLAS' } });
+    fireEvent.change(screen.getByLabelText('Ear Number'), { target: { value: 'ATLAS' } });
     fireEvent.click(screen.getByRole('button', { name: speciesProfile.maleLabel }));
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
-    // Blank breed and variety/color: the first save asks, then Save Anyway reaches the ear-number check.
-    expect(screen.getByText(/No breed or variety\/color/i)).toBeTruthy();
-    expect(spies.onSave).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Save Anyway' }));
-
+    // A blank breed is not a warning step: Save Rabbit goes straight to the ear-number check.
+    expect(screen.queryByText(/No breed or variety\/color/i)).toBeNull();
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Add anyway' })).toBeTruthy()
     );
     expect(spies.onSave).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Edit ear number' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Edit Ear Number' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Add anyway' }));
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
@@ -467,18 +466,16 @@ describe('AnimalEditorModal guards', () => {
     const spies = renderEditor();
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Atlas Two' } });
-    fireEvent.change(screen.getByLabelText('ID'), { target: { value: 'ATLAS' } });
+    fireEvent.change(screen.getByLabelText('Ear Number'), { target: { value: 'ATLAS' } });
     fireEvent.click(screen.getByRole('button', { name: speciesProfile.maleLabel }));
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
-    // Blank breed and variety/color: Save Anyway reaches the ear-number check without saving.
-    expect(screen.getByText(/No breed or variety\/color/i)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Save Anyway' }));
-
+    // A blank breed is not a warning step: Save Rabbit goes straight to the ear-number check.
+    expect(screen.queryByText(/No breed or variety\/color/i)).toBeNull();
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Edit ear number' })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Edit Ear Number' })).toBeTruthy()
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Edit ear number' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Ear Number' }));
 
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Add anyway' })).toBeNull());
     expect(spies.onSave).not.toHaveBeenCalled();
@@ -531,11 +528,11 @@ describe('AnimalEditorModal guards', () => {
     expect(screen.getByText('Breeding records: 0')).toBeTruthy();
     // The keeper is still reading the uses: nothing is deleted.
     expect(spies.onDelete).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete its details' }));
     // The second screen asks again; still nothing is deleted.
     expect(screen.getByText(/^Delete Clover\?/)).toBeTruthy();
     expect(spies.onDelete).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete its details' }));
 
     await waitFor(() => expect(spies.onDelete).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'a-kit' })
@@ -615,6 +612,70 @@ describe('AnimalEditorModal cross-tab edits', () => {
     );
     expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Clover Two');
     expect(spies.onClose).not.toHaveBeenCalled();
+  });
+
+  it('shows one reload sentence and Reload This Animal when the stored animal changed state or a restore landed', async () => {
+    const restored = makeAnimal('a-doe', {
+      ...doe,
+      name: 'Willow Restored',
+      updatedAt: '2026-02-01T10:00:00.000Z',
+      _rev: 2,
+    });
+    const conflict = new ConcurrentEditConflictError(
+      [],
+      restored,
+      'This animal changed in another tab. Reload it to see the saved copy.',
+      { reloadOnly: true }
+    );
+    let rejectSave!: (error: Error) => void;
+    const saveAttempt = new Promise<string | null>((_, reject) => {
+      rejectSave = reject;
+    });
+    const spies = renderEditor({ animal: doe, savePromise: saveAttempt });
+
+    fireEvent.change(screen.getByLabelText('Animal Name *'), {
+      target: { value: 'Willow Unsaved A' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    rejectSave(conflict);
+
+    expect(
+      await screen.findByText(
+        'This animal changed in another tab. Reload it to see the saved copy.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Overwrite With My Edits' })).toBeNull();
+
+    const reloadButton = screen.getByRole('button', {
+      name: 'Reload This Animal',
+    }) as HTMLButtonElement;
+    await waitFor(() => expect(reloadButton.disabled).toBe(false));
+    fireEvent.click(reloadButton);
+    await waitFor(() =>
+      expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe(
+        'Willow Restored'
+      )
+    );
+    expect(screen.queryByText(/Reload it to see the saved copy/)).toBeNull();
+    expect(spies.onClose).not.toHaveBeenCalled();
+  });
+
+  it('carries the workspace restore stamp captured when the form opened into the save draft', async () => {
+    const restoredAt = '2026-12-21T12:00:00.000Z';
+    const spies = renderEditor({
+      animal: doe,
+      workspaceRestoreAtIso: restoredAt,
+      saveResult: 'a-doe',
+    });
+
+    fireEvent.change(screen.getByLabelText('Animal Name *'), {
+      target: { value: 'Willow Edited' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    expect(spies.onSave.mock.calls[0][0]._concurrentBase?._openedAtRestoreIso).toBe(restoredAt);
   });
 });
 

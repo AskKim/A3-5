@@ -9,7 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
-import type { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import {
@@ -44,6 +44,7 @@ import {
 import type { Dispatch, SetStateAction } from 'react';
 type YouthProjectSummary = ReturnType<typeof evaluateYouthProjectSummary>;
 import type { SpeciesProfile } from '../../domain/models';
+import { formatYouthBooksLabel } from './EconomicsHeaderBar';
 
 export interface ProjectsTabProps {
   activeTab: EconomicsTab;
@@ -112,9 +113,7 @@ export function ProjectsTab({
   const visibleProjectSummaries = projectSummaries.filter((summary) =>
     summary.project.organization === '4-H' ? youth4hEnabled : youthFfaEnabled
   );
-  const youthBooksLabel = [youth4hEnabled ? '4-H' : null, youthFfaEnabled ? 'FFA' : null]
-    .filter((org): org is '4-H' | 'FFA' => org !== null)
-    .join(' / ');
+  const youthBooksLabel = formatYouthBooksLabel(youth4hEnabled, youthFfaEnabled);
   const newBookOrganization = youth4hEnabled ? '4-H' : 'FFA';
 
   return (

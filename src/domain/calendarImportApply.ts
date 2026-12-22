@@ -24,7 +24,7 @@
  *   never adds a duplicate; a title that names the same animal on both sides is refused.
  * - The status comes from the title: `bred`, however it was dictated, means `Bred`.
  */
-import type { Animal, BreedingStatus, SpeciesProfile } from './models';
+import type { Animal, BreedingRecord, BreedingStatus, SpeciesProfile } from './models';
 import { addDaysIso, resolveSpeciesProfile } from './models';
 import {
   CALENDAR_IMPORT_UNREADABLE_DATE_REASON,
@@ -78,6 +78,27 @@ export interface CalendarImportSkippedRow {
 export interface CalendarImportPlan {
   pairings: CalendarImportPairing[];
   skipped: CalendarImportSkippedRow[];
+}
+
+/**
+ * A breeding already saved with the same species, sire, dam and bred date. The review offers the
+ * likely match to the keeper instead of writing another breeding or skipping it in silence.
+ */
+export function findExistingBreeding(
+  breedings: BreedingRecord[],
+  pairing: Pick<CalendarImportPairing, 'speciesName' | 'bredDateIso' | 'sire' | 'dam'>
+): BreedingRecord | undefined {
+  const sameSide = (aId: string, aName: string, bId: string, bName: string) => {
+    const key = normalizeAnimalQueryKey(aName);
+    return Boolean((aId && bId && aId === bId) || (key && key === normalizeAnimalQueryKey(bName)));
+  };
+  return breedings.find(
+    (b) =>
+      b.species === pairing.speciesName &&
+      b.bredDateIso === pairing.bredDateIso &&
+      sameSide(pairing.sire.animalId, pairing.sire.name, b.sireId, b.sireName) &&
+      sameSide(pairing.dam.animalId, pairing.dam.name, b.damId, b.damName)
+  );
 }
 
 /** The skip reason for a Bred/Due pair that describes the same mating twice. */

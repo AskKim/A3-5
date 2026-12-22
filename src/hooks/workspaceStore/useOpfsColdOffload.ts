@@ -100,7 +100,9 @@ export async function offloadAnimalsToColdStoreUnqueued(
     ]);
     const built: ColdBundle = buildColdStoreBundle(hydrated, animalIds);
     if (built.indexEntry.animalCount === 0) {
-      deps.notify('No eligible active/archived animals selected to offload.');
+      deps.notify(
+        'No Active or Archived animals are selected to offload. Select at least one.'
+      );
       return null;
     }
     await storage.saveOpfsColdBundle(built.indexEntry, built.zipBytes);
@@ -113,7 +115,7 @@ export async function offloadAnimalsToColdStoreUnqueued(
 
     await deps.reloadFromAdapter();
     deps.notify(
-      `Offloaded ${built.indexEntry.animalCount} animal${built.indexEntry.animalCount === 1 ? '' : 's'} from your herd. To get it back, open Import/Export → Offloaded animals, then press Restore to Active Herd.`
+      `Offloaded ${built.indexEntry.animalCount} animal${built.indexEntry.animalCount === 1 ? '' : 's'} from your herd. To get it back, open Import/Export → Offloaded animals, then press Restore to Active.`
     );
     return {
       archivedCount: built.indexEntry.animalCount,

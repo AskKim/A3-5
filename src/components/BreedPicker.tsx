@@ -28,12 +28,12 @@ import {
   type Dispatch,
   type SetStateAction,
 } from 'react';
-import { clampComboboxIndex, stepEnabledComboboxIndex } from '../utils/comboboxNav';
+import { clampComboboxIndex, stepEnabledComboboxIndex } from '@utils/comboboxNav';
 import {
   COMBOBOX_LIST_MAX_HEIGHT_PX,
   chooseComboboxListPlacement,
   type ComboboxListPlacement,
-} from '../utils/comboboxListPlacement';
+} from '@utils/comboboxListPlacement';
 
 export interface BreedPickerProps {
   baseId: string;
@@ -53,6 +53,16 @@ const DEFAULT_PLACEMENT: ComboboxListPlacement = {
   spaceBelow: COMBOBOX_LIST_MAX_HEIGHT_PX,
   spaceAbove: 0,
 };
+
+// One listbox stays open at a time across pickers, and Escape closes the topmost open list first.
+let pickerInstanceSeq = 0;
+const openPickerClosers = new Map<number, () => void>();
+
+function closeOtherPickers(currentId: number): void {
+  for (const [id, close] of Array.from(openPickerClosers.entries())) {
+    if (id !== currentId) close();
+  }
+}
 
 function findScrollParent(element: HTMLElement): HTMLElement | null {
   let node = element.parentElement;
@@ -121,6 +131,8 @@ export function BreedPicker({
   const pickerRef = useRef<HTMLDivElement | null>(null);
   const fieldRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const pickerInstanceRef = useRef(0);
+  if (pickerInstanceRef.current === 0) pickerInstanceRef.current = ++pickerInstanceSeq;
   const inputId = `${baseId}-${idSuffix}`;
   const listboxId = `${baseId}-${idSuffix}-listbox`;
   const query = value.trim().toLowerCase();
@@ -137,6 +149,32 @@ export function BreedPicker({
     onChange(next);
     closeList();
   };
+
+  useEffect(() => {
+    if (!listOpen) return;
+    const id = pickerInstanceRef.current;
+    closeOtherPickers(id);
+    openPickerClosers.set(id, closeList);
+    return () => {
+      if (openPickerClosers.get(id) === closeList) openPickerClosers.delete(id);
+    };
+  }, [listOpen, closeList]);
+
+  // Escape closes the topmost open list before the enclosing dialog sees the key.
+  useEffect(() => {
+    if (!listOpen) return;
+    const id = pickerInstanceRef.current;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      const openIds = Array.from(openPickerClosers.keys());
+      if (openIds[openIds.length - 1] !== id) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeList();
+    };
+    document.addEventListener('keydown', handleEscape, true);
+    return () => document.removeEventListener('keydown', handleEscape, true);
+  }, [listOpen, closeList]);
 
   useEffect(() => {
     if (!listOpen) {
@@ -315,6 +353,9 @@ export function BreedPicker({
           value={value}
           placeholder={placeholder}
           onFocus={() => setListOpen(true)}
+          onBlur={(e) => {
+            if (!pickerRef.current?.contains(e.relatedTarget as Node | null)) closeList();
+          }}
           onClick={() => {
             if (!listOpen) setListOpen(true);
           }}
@@ -347,6 +388,11 @@ export function BreedPicker({
               if (highlighted) {
                 e.preventDefault();
                 chooseBreed(highlighted);
+              } else if (query) {
+                const exact = filtered.find((option) => option.toLowerCase() === query);
+                const match = exact ?? (filtered.length === 1 ? filtered[0] : undefined);
+                e.preventDefault();
+                if (match) chooseBreed(match);
               }
             }
           }}

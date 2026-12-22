@@ -34,6 +34,7 @@ import {
   type LitterOffspringDraft,
 } from '../../domain/animalConflicts';
 import {
+  formatReadableDate,
   normalizeLitterWeightMilestones,
   normalizePalpationResult,
   normalizeServiceFeeDirection,
@@ -52,6 +53,7 @@ import {
   diffEntityFieldsToOperations,
   type SyncOperation,
 } from '../../domain/syncOutbox';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation } from './slicePorts';
 
 const PALPATION_RECORDED = 'palpation_recorded';
@@ -411,7 +413,7 @@ export async function updateBreedingOutcomeAction(
       }
       if (shiftedTaskCount > 0) {
         extraNotes.push(
-          `shifted ${shiftedTaskCount} post-birth task${shiftedTaskCount === 1 ? '' : 's'} to ${patch.actualBirthDateIso}`
+          `shifted ${shiftedTaskCount} post-birth task${shiftedTaskCount === 1 ? '' : 's'} to ${formatReadableDate(patch.actualBirthDateIso)}`
         );
       }
       const kitWord = sp.offspringLabel.toLowerCase();
@@ -429,7 +431,11 @@ export async function updateBreedingOutcomeAction(
       }
       const baseMsg =
         kitParts.length > 0 ? `Litter updated & ${kitParts.join(', ')}` : 'Litter outcome saved';
-      deps.notify(extraNotes.length > 0 ? `${baseMsg} (${extraNotes.join('; ')}).` : `${baseMsg}.`);
+      deps.notify(
+        localSaveNotice(
+          extraNotes.length > 0 ? `${baseMsg} (${extraNotes.join('; ')}).` : `${baseMsg}.`
+        )
+      );
       return true;
     } catch (err) {
       deps.reportPersistenceFailure('save litter outcome', err);
@@ -475,9 +481,11 @@ export async function recalculateBreedingPostBirthTasksAction(
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
       deps.notify(
-        `Shifted ${updatedTasks.length} post-birth task${
-          updatedTasks.length === 1 ? '' : 's'
-        } to ${breeding.actualBirthDateIso}.`
+        localSaveNotice(
+          `Shifted ${updatedTasks.length} post-birth task${
+            updatedTasks.length === 1 ? '' : 's'
+          } to ${breeding.actualBirthDateIso}.`
+        )
       );
       return true;
     } catch (err) {
@@ -549,7 +557,7 @@ export async function completeBreedingTaskWithOutcomeAction(
       if (!breeding) {
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
-        notify('Task marked complete.');
+        notify(localSaveNotice('Task marked complete.'));
         return true;
       }
 
@@ -601,7 +609,9 @@ export async function completeBreedingTaskWithOutcomeAction(
         const priorNote =
           previousResult && previousResult !== palpationResult ? ` (was ${previousResult})` : '';
         notify(
-          `Palpation for ${breeding.damName} × ${breeding.sireName}: ${palpationResult} on ${palpationDateIso}${priorNote}.`
+          localSaveNotice(
+            `Palpation for ${breeding.damName} × ${breeding.sireName}: ${palpationResult} on ${palpationDateIso}${priorNote}.`
+          )
         );
         return true;
       }
@@ -657,9 +667,11 @@ export async function completeBreedingTaskWithOutcomeAction(
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
         notify(
-          pendingCleanup.length > 0
-            ? `Marked ${breeding.damName} × ${breeding.sireName} Missed and cleared ${pendingCleanup.length} pending task${pendingCleanup.length === 1 ? '' : 's'}.`
-            : `Marked ${breeding.damName} × ${breeding.sireName} Missed.`
+          localSaveNotice(
+            pendingCleanup.length > 0
+              ? `Marked ${breeding.damName} × ${breeding.sireName} Missed and cleared ${pendingCleanup.length} pending task${pendingCleanup.length === 1 ? '' : 's'}.`
+              : `Marked ${breeding.damName} × ${breeding.sireName} Missed.`
+          )
         );
         return true;
       }
@@ -695,7 +707,7 @@ export async function completeBreedingTaskWithOutcomeAction(
         );
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
-        notify(`Logged ${weanedCount} weaned for ${breeding.damName}.`);
+        notify(localSaveNotice(`Logged ${weanedCount} weaned for ${breeding.damName}.`));
         return true;
       }
 
@@ -748,10 +760,12 @@ export async function completeBreedingTaskWithOutcomeAction(
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
       notify(
-        `Logged ${updatedBreeding.liveCount} live / ${updatedBreeding.stillbornCount} stillborn for ${breeding.damName}` +
-          (shiftedCount > 0
-            ? ` & shifted ${shiftedCount} post-birth task${shiftedCount === 1 ? '' : 's'}.`
-            : '.')
+        localSaveNotice(
+          `Logged ${updatedBreeding.liveCount} live / ${updatedBreeding.stillbornCount} stillborn for ${breeding.damName}` +
+            (shiftedCount > 0
+              ? ` & shifted ${shiftedCount} post-birth task${shiftedCount === 1 ? '' : 's'}.`
+              : '.')
+        )
       );
       return true;
     } catch (err) {
@@ -796,7 +810,7 @@ export async function deleteBreedingAction(deps: BreedingDeps, id: string): Prom
       ];
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
-      deps.notify('Breeding & linked tasks removed.');
+      deps.notify(localSaveNotice('Breeding & linked tasks removed.'));
     } catch (err) {
       deps.reportPersistenceFailure('delete breeding record', err);
     }

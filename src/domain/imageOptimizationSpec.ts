@@ -15,6 +15,10 @@
  * - Direct user uploads on an animal's page AND batch archives from any External Platform Importer.
  */
 
+import {
+  clampCanvasDimensionsToAreaCeiling as clampCanvasDimensionsInEngine,
+} from '@engine/primitives/canvasAreaClamp';
+
 export type ImageOptimizationPresetId = 'compact' | 'balanced' | 'high_detail';
 
 /** Dimensions and quality budget for one preset. */
@@ -94,29 +98,7 @@ export function clampCanvasDimensionsToAreaCeiling(
   height: number,
   maxAreaPx: number = MAX_CANVAS_AREA_PX
 ): { width: number; height: number; wasClamped: boolean } {
-  const safeW = Number.isFinite(width) ? Math.max(1, Math.round(width)) : 1;
-  const safeH = Number.isFinite(height) ? Math.max(1, Math.round(height)) : 1;
-  const ceiling = Number.isFinite(maxAreaPx)
-    ? Math.max(1, Math.floor(maxAreaPx))
-    : MAX_CANVAS_AREA_PX;
-
-  if (safeW * safeH <= ceiling) {
-    return { width: safeW, height: safeH, wasClamped: false };
-  }
-
-  const scale = Math.sqrt(ceiling / (safeW * safeH));
-  let outW = Math.max(1, Math.floor(safeW * scale));
-  let outH = Math.max(1, Math.floor(safeH * scale));
-  while (outW * outH > ceiling && (outW > 1 || outH > 1)) {
-    if (outW >= outH && outW > 1) {
-      outW -= 1;
-    } else if (outH > 1) {
-      outH -= 1;
-    } else {
-      break;
-    }
-  }
-  return { width: outW, height: outH, wasClamped: true };
+  return clampCanvasDimensionsInEngine(width, height, maxAreaPx);
 }
 
 /**

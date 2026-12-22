@@ -89,6 +89,30 @@
         "src/storage/__tests__/networkHangTimeouts.test.ts"
       ],
       "reason": "NETWORK-GAIN-LOSS-1 recorded the update-check timeout fix instead of landing it: after merging the newer main, the keeper (base /) boot closure had only about 25 bytes of room and the fix needed 51 bytes. The source file therefore went back to main's copy and the new networkHangTimeouts test was removed on purpose."
+    },
+    {
+      "merge": "a76a1e6334dd503a0709c3dc18b14f8c441f5308",
+      "paths": [
+        "docs/knowledge/06-platform-build-release.md"
+      ],
+      "reason": "AR-9 landed main's chapter at 1,199 KiB keeper boot, and this merge corrected that figure to the merged-tree measurement 1,200 KiB in the same AR-9 paragraph (matching the AR9 state page, scripts/chunk-budget.json and docs/README.md). The file is a hand-written chapter, not a generated file; npm run knowledge:write renders it into KNOWLEDGE_BASE.md, which is in sync. No paragraph was dropped or rolled back; the one-line measurement correction was intended."
+    },
+    {
+      "merge": "3ac09e861237ef8ddab5ec7646a4f1d523a228d1",
+      "paths": [
+        "src/components/AsyncErrorToastHost.tsx",
+        "src/components/CrashErrorBoundary.tsx",
+        "src/components/DevelopmentErrorBoundary.tsx",
+        "src/components/ShellModals.tsx",
+        "src/components/StorageWarningBanner.tsx",
+        "src/components/__tests__/backupExportSurfaces.render.test.tsx",
+        "src/domain/README.md",
+        "src/hooks/__tests__/animalsCrud.test.ts",
+        "src/hooks/workspaceStore/useAnimalsCrud.ts",
+        "src/hooks/workspaceStore/useBackupFileTransfers.ts",
+        "src/hooks/workspaceStore/useWorkspaceShellEffects.ts"
+      ],
+      "reason": "Merge 3ac09e861237 kept main's whole tree and dropped only older duplicate copies of HALF-WRITE-NOTICE-1 files that main had already landed. Branch d17d9ce43 was based on old base 7053daabc and repeated the feature; main's newer commits own these 11 paths now: 06ceb4c5d landed HALF-WRITE-NOTICE-1, 0f02ded32 trimmed it and rewrote the notice and class lines, 91d9c7ee8 rewrote the min-height classes, c069158a0 (B2) and 7f812cde3 (B3) moved imports to @utils and @engine, 8782654f0 and 626450cb2 (CRASH-REPORT-1) rewrote CrashErrorBoundary.tsx, and 6c9d7d365 (TERMS-SEVEN-1) rewrote keeper wording. All 11 files live at the same paths on current main; no B6 Google Calendar path is involved."
     }
   ]
 }

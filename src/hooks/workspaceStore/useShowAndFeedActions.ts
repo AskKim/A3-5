@@ -37,6 +37,7 @@ import {
   diffEntityFieldsToOperations,
   type SyncOperation,
 } from '../../domain/syncOutbox';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { deleteEntityRecord, saveEntityRecord, type EntityCrudPorts } from './entityCrudController';
 import { runMutation, type SliceCorePorts } from './slicePorts';
 
@@ -436,7 +437,9 @@ async function runFeedTagBiosecurityAutoPurgeAction(
       }
       if (!options?.silent) {
         deps.notify(
-          `Biosecurity purge reclaimed ${formatByteSizePure(result.reclaimedBytes)} across ${result.purgedCount} indexed feed tag photo${result.purgedCount === 1 ? '' : 's'} (lot numbers kept intact).`
+          localSaveNotice(
+            `Biosecurity purge reclaimed ${formatByteSizePure(result.reclaimedBytes)} across ${result.purgedCount} indexed feed tag photo${result.purgedCount === 1 ? '' : 's'} (lot numbers kept intact).`
+          )
         );
       }
       return { purgedCount: result.purgedCount, reclaimedBytes: result.reclaimedBytes };

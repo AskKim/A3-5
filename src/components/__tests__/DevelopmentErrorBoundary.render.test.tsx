@@ -44,19 +44,19 @@ vi.mock('../../app/ports/diagnostics', () => ({
   getDiagnosticsPort: () => diagnostics,
 }));
 
-vi.mock('../../utils/webFileActions', () => ({
+vi.mock('@utils/webFileActions', () => ({
   downloadTextFile: vi.fn(async () => undefined),
 }));
 
 import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
-import { downloadTextFile } from '../../utils/webFileActions';
+import { downloadTextFile } from '@utils/webFileActions';
 import {
   RouteChunkError,
   RouteErrorBoundary,
   configureLazyRouteDefaults,
   resetFailedRouteChunksForTests,
   resetLazyRouteDefaults,
-} from '../../utils/lazyRoute';
+} from '@utils/lazyRoute';
 
 let shouldThrow = false;
 
@@ -196,7 +196,7 @@ describe('DevelopmentErrorBoundary', () => {
     renderBoundary();
 
     const actionBox = await screen.findByLabelText(/What were you doing\?/i);
-    expect(screen.getByText(/Optional\. Goes in report\./)).toBeTruthy();
+    expect(screen.getByText(/Optional\. Type what you did\. It goes in the report\./)).toBeTruthy();
     fireEvent.change(actionBox, { target: { value: 'I opened Logs & Support.' } });
     fireEvent.click(screen.getByRole('button', { name: /Download Crash Logs/ }));
 

@@ -79,11 +79,11 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 
 import { useSpeciesReset } from '../../hooks/useSpeciesReset';
 
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 
-import { useVirtualWindow } from '../../utils/useVirtualWindow';
+import { useVirtualWindow } from '@utils/useVirtualWindow';
 
 export interface BreedingPairingSubmitParams {
   sire?: Animal;
@@ -779,14 +779,20 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       setNotes('');
       setServiceFeeDirection('none');
       setServiceFeeInput('');
+      // Clear the logged pair, date and status too, so the next tap logs a new pairing instead of
+      // a duplicate of the one just saved.
+      setSireId('');
+      setDamId('');
+      setBredDateIso(todayDateIso());
+      setStatus('Bred');
       if (usingQuickSire) {
         setQuickSireName('');
-        if (males.length > 0) setQuickAddSire(false);
       }
+      setQuickAddSire(males.length === 0);
       if (usingQuickDam) {
         setQuickDamName('');
-        if (females.length > 0) setQuickAddDam(false);
       }
+      setQuickAddDam(females.length === 0);
     });
     return result;
   };

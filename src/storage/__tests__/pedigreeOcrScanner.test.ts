@@ -52,7 +52,7 @@ const canvasStub = vi.hoisted(() => ({
   releaseCanvas: vi.fn(),
 }));
 
-vi.mock('../../utils/canvasUtils', () => ({
+vi.mock('@utils/canvasUtils', () => ({
   decodeBlobToCanvasSource: canvasStub.decodeBlobToCanvasSource,
   buildContrastGrayscaleCanvas: canvasStub.buildContrastGrayscaleCanvas,
   releaseCanvas: canvasStub.releaseCanvas,

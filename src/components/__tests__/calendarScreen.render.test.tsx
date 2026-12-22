@@ -18,7 +18,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CalendarScreen } from '../CalendarScreen';
 import { setSandboxModuleOverride } from '../../app/moduleHiderIds';
 import type { BreedingRecord, ShowEvent, WorkspaceTask } from '../../domain/models';
-import { todayDateIso } from '../../domain/models';
+import { formatReadableDate, todayDateIso } from '../../domain/models';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 
@@ -138,6 +138,28 @@ describe('CalendarScreen month view', () => {
     expect(label()).not.toBe(first);
     fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
     expect(label()).toBe(first);
+  });
+
+  it('highlights the first day of the new month and shows it in the day panel', () => {
+    renderCalendar();
+    const nextMonth = new Date(
+      Date.UTC(Number(monthKey.slice(0, 4)), Number(monthKey.slice(5, 7)), 1)
+    );
+    const nextFirst = `${nextMonth.getUTCFullYear()}-${String(nextMonth.getUTCMonth() + 1).padStart(2, '0')}-01`;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
+
+    const pressedDays = screen
+      .getAllByRole('button')
+      .filter(
+        (button) =>
+          button.hasAttribute('aria-description') && button.getAttribute('aria-pressed') === 'true'
+      );
+    expect(pressedDays.map((button) => button.getAttribute('aria-description'))).toEqual([
+      nextFirst,
+    ]);
+    const dayPanel = screen.getByRole('complementary', { name: 'Selected day' });
+    expect(within(dayPanel).getByRole('heading').textContent).toBe(formatReadableDate(nextFirst));
   });
 
   it('opens the Shows screen from a show name only while the shows module is on', () => {

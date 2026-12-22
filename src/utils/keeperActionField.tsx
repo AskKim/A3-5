@@ -11,14 +11,21 @@
 
 export function KeeperActionField() {
   return (
-    <label>
-      What were you doing?
-      <textarea id="keeper-action" />
-      Optional. Goes in report.
+    <label className="block space-y-1 text-xs text-[#241e18]">
+      <span className="block font-semibold">What were you doing?</span>
+      <textarea
+        id="keeper-action"
+        rows={2}
+        className="block w-full min-h-16 px-2.5 py-1.5 rounded-lg bg-[#f2e9da] border border-[#cfc0a8] text-xs"
+      />
+      <span className="block text-[11px] text-[#63584a]">
+        Optional. Type what you did. It goes in the report.
+      </span>
     </label>
   );
 }
 
 export function readKeeperAction(): string {
-  return (document.getElementById('keeper-action') as HTMLTextAreaElement).value;
+  const el = typeof document !== 'undefined' ? document.getElementById('keeper-action') : null;
+  return el instanceof HTMLTextAreaElement ? el.value : '';
 }

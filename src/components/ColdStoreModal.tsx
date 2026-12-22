@@ -25,7 +25,7 @@ import { useMemo, useState } from 'react';
 import { ColdStoreIndexEntry } from '../domain/backupVault';
 import { formatBreedVariety } from '../domain/models';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import { DialogScrollBody, DialogShell } from './DialogShell';
 
@@ -134,7 +134,7 @@ export function ColdStoreModal({
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
               Offloaded animals are kept in this browser, not in your active herd. Their photos
-              and care logs stay with them. Press Restore to Active Herd to bring one back. Clearing
+              and care logs stay with them. Press Restore to Active to bring one back. Clearing
               this browser's site data removes them.
             </p>
           </div>
@@ -215,10 +215,27 @@ export function ColdStoreModal({
               This browser cannot store offloaded animals, so Sold and Deceased stay in Herd → Archived. Use a newer browser.
             </div>
           ) : filteredArchives.length === 0 ? (
-            <div className="p-6 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-center text-xs text-[var(--workspace-muted)]">
-              {coldBundles.length === 0
-                ? 'No animals are offloaded yet. Open an animal, change its Herd Status to Sold or Deceased, and save; the app will offer to offload its photos and care logs.'
-                : 'No offloaded animals match your current filter.'}
+            <div className="p-6 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-center text-xs text-[var(--workspace-muted)] space-y-3">
+              {coldBundles.length === 0 ? (
+                'No animals are offloaded yet. Open an animal, change its Herd Status to Sold or Deceased, and save; the app will offer to offload its photos and care logs.'
+              ) : (
+                <>
+                  <p>
+                    No offloaded animals match your current filter. Clear the search or set the
+                    species filter to All Species to see them again.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery('');
+                      setSpeciesFilter('all');
+                    }}
+                    className="min-h-[38px] px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
+                  >
+                    Reset Offloaded Filter
+                  </button>
+                </>
+              )}
             </div>
           ) : (
             <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-hidden">
@@ -264,7 +281,7 @@ export function ColdStoreModal({
                               className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
                             >
                               <ArchiveRestore className="w-3.5 h-3.5" aria-hidden="true" />
-                              {isBusy ? 'Restoring...' : 'Restore to Active Herd'}
+                              {isBusy ? 'Restoring...' : 'Restore to Active'}
                             </button>
                             <button
                               type="button"

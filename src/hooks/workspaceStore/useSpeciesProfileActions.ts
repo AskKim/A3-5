@@ -26,6 +26,7 @@ import {
 } from '../../domain/models';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
 import { diffEntityFieldsToOperations } from '../../domain/syncOutbox';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation, type SliceCorePorts } from './slicePorts';
 
 /** The adapter methods a species save uses. */
@@ -196,9 +197,11 @@ export async function saveSpeciesProfileAction(
         );
         await deps.reloadFromAdapter();
         deps.notify(
-          renamed
-            ? `Renamed ${existing.name} to ${clean.name} across all workspace records.`
-            : `${clean.name} schedule saved.`
+          localSaveNotice(
+            renamed
+              ? `Renamed ${existing.name} to ${clean.name} across all workspace records.`
+              : `${clean.name} schedule saved.`
+          )
         );
       } else {
         const currentList = currentSnapshot?.speciesProfiles ?? [];
@@ -231,7 +234,7 @@ export async function saveSpeciesProfileAction(
           })
         );
         await deps.reloadFromAdapter();
-        deps.notify(`${cleanNew.name} added to your workspace.`);
+        deps.notify(localSaveNotice(`${cleanNew.name} added to your workspace.`));
       }
       return true;
     } catch (err) {

@@ -9,7 +9,7 @@
  */
 
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
-import type { ActionNoticeState } from '../utils/useActionNotice';
+import type { ActionNoticeState } from '@utils/useActionNotice';
 
 export interface ActionNoticeProps {
   notice: ActionNoticeState | null;
@@ -63,9 +63,9 @@ export function GoogleSignInNotice() {
       role="note"
       className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] p-2 text-xs"
     >
-      <b>Google sign-in is not ready yet</b>
+      <b>This copy needs your Google client ID before Google sign-in will work.</b>
       <br />
-      Connecting may not finish. The rest of the app works without it.
+      Paste it below to connect. The rest of the app works without it.
     </div>
   );
 }

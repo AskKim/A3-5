@@ -831,10 +831,21 @@ export function getConflictSortPriority(summary: AnimalConflictSummary | undefin
   return 1;
 }
 
+/**
+ * The animal copy an editor opened on, plus the workspace restore stamp captured at open.
+ * The stamp is internal save-guard bookkeeping and is never stored on the animal row.
+ */
+export type OpenedAnimalBase = Animal & {
+  readonly _openedAtRestoreIso?: string;
+};
+
+export const STALE_ANIMAL_SAVE_MESSAGE =
+  'This animal changed in another tab. Reload it to see the saved copy.';
+
 export type AnimalSaveDraft = Omit<Animal, 'id' | 'createdAt' | 'updatedAt'> & {
   id?: string;
   createdAt?: string;
-  _concurrentBase?: Animal;
+  _concurrentBase?: OpenedAnimalBase;
   _forceConcurrentOverwrite?: boolean;
 };
 
@@ -845,17 +856,21 @@ export interface AnimalConcurrentConflictField {
 
 export class ConcurrentEditConflictError extends Error {
   readonly conflictingFields: AnimalConcurrentConflictField[];
-  readonly remoteAnimal: Animal;
+  readonly remoteAnimal: Animal | null;
+  /** True when the stored animal moved past the open form: only reload is allowed. */
+  readonly reloadOnly: boolean;
 
   constructor(
     conflictingFields: AnimalConcurrentConflictField[],
-    remoteAnimal: Animal,
-    message?: string
+    remoteAnimal: Animal | null,
+    message?: string,
+    options?: { reloadOnly?: boolean }
   ) {
     super(message || 'This animal changed in another tab.');
     this.name = 'ConcurrentEditConflictError';
     this.conflictingFields = conflictingFields;
     this.remoteAnimal = remoteAnimal;
+    this.reloadOnly = options?.reloadOnly ?? false;
   }
 }
 

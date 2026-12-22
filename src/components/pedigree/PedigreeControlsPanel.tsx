@@ -118,7 +118,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
   return (
     <>
       {/* Pedigree Controls Toolbar */}
-      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-3">
+      <div className="ped-toolbar bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-3">
         {historyAnimals.length > 1 && (
           <BackControl
             place={historyAnimals[historyAnimals.length - 2]?.name}
@@ -241,7 +241,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex flex-wrap items-center p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+            <div className="flex flex-wrap items-center gap-2 p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
               {generationOptions.map((g) => (
                 <button
                   key={g}
@@ -356,7 +356,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                       ? `Pedigree Conflict Alert for ${subject.name}`
                       : subjectConflict?.isIgnoredWithSoftWarning
                       ? `Soft Warning (Conflict Ignored) — ${subject.name}`
-                      : `Pedigree Tree Notices (${treeUniqueConflicts.length} conflicted ancestor${treeUniqueConflicts.length === 1 ? '' : 's'})`}
+                      : `Pedigree Notices (${treeUniqueConflicts.length} conflicted ancestor${treeUniqueConflicts.length === 1 ? '' : 's'})`}
                   </div>
                   {subjectConflict?.hasAnyConflict ? (
                     <div className="text-[11px] text-[var(--workspace-muted)]">

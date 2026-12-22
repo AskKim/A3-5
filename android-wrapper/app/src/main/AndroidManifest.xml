@@ -31,7 +31,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.PedigreeWrapper"
+        android:theme="@style/${wrapperThemeStyleName}"
         android:usesCleartextTraffic="false">
 
         <!-- launchMode=singleTop delivers launcher shortcut & OAuth redirect intents to onNewIntent() without recreating WebView. -->
@@ -55,7 +55,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="org.askkim.wrapper.oauth" android:path="/oauth2redirect" />
+                <data android:scheme="${wrapperOAuthRedirectScheme}" android:path="${wrapperOAuthRedirectPath}" />
             </intent-filter>
 
             <!-- Ingress the shell already implements (IncomingFileBridge): "Open with" a data file

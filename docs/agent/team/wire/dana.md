@@ -18,6 +18,306 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 21:22 CST — dana
+
+- Did: WIRE-1: keeper build base / boot cut 1,241,931 B to 1,226,461 B on LAZY-CALENDAR-EXPORT-1, branch kept, blocked by keeper precache ceiling 4639 KiB at 553 B over; precache page has about 692 KB safe candidates, first backupArchive 18,148 B; DOCS-DRIFT-1 landed warn-only buffy copy compare in scripts/audit-docs.ts; look pages ERROR-MESSAGES-2026-12-21.md and EMPTY-STATES-2026-12-21.md.
+- Ref: DOCS-DRIFT-1 merge 765f40b49; LAZY-CALENDAR-EXPORT-1 branch tip 2b2651a3b; precache room page AskKim/staging docs/agent/state/PRECACHE-ROOM-2026-12-21.md.
+- Do not repeat: waits on Bo's budget call; TO REPO: docs/agent/team/wire/dana.md, docs/agent/state/ERROR-MESSAGES-2026-12-21.md, docs/agent/state/EMPTY-STATES-2026-12-21.md.
+
+### 2026-12-21 18:19 CST — dana
+
+- Did: HUB-HEALTH-PREVIEW-SENTENCE-1: Bea ruled the Health issues: N count on the Record checks card stays as it is, and the words go on the single-animal transfer preview instead. New keeper sentence, one module src/components/hub/transferPreviewSentence.ts read by HubImportsPanel.tsx: "This animal's sire and dam are not in this file. Both parent links will be removed, and the reason is saved in the animal's notes." Red-first surface test plus a copy-constant test; tsc, verify:gates, git diff --check and build with verify:bundle-budget all exit 0 in both directions; keeper boot unchanged at 23 chunks / 1213 KiB (keeper, base `/`) under the 1,242,112 B cap, dev preview (dev preview, base `/A3-5/`) 115 chunks / 673 static edges / 134 precache entries / 4948 KiB. No count, label, behaviour or data-health code changed; no cap, ceiling, budget or gate file touched.
+- Ref: HUB-HEALTH-PREVIEW-SENTENCE-1; AskKim/staging plans/workorder-mvp-transfer-importers-and-photos.yaml T1 row; facts page docs/agent/state/HUB-HEALTH-COUNT-2026-12-21.md; code commit 8f7e95688, merge 37345860b on origin/main (ready to landed 66 s).
+- Do not repeat: Nothing waits. Bea's 6:02pm ruling is taken; the count itself was not touched.
+
+### 2026-12-21 17:43 CST — dana
+
+- Did: QR-HANDOFF-FACTS-PAGE-1: the three QR handoff code facts are written down and cited on a new page, AskKim/staging staging/docs/agent/state/QR-HANDOFF-FACTS-2026-12-21.md (staging c5b2338), plus one pointer line in the T1 row of staging/plans/workorder-mvp-transfer-importers-and-photos.yaml. The facts: the share card can print a QR today through includeQrCode and appBaseUrl (src/domain/shareablePedigreeCard.ts:118-127), which encodes a local app link of species and animal id (src/domain/qrCode.ts:56-66); PEDIGREE_QR_GENERATIONS = 3 (src/domain/pedigreeDepthRules.ts:39) is read by no running code, so 'QR stops at three' is a comment and not an enforced limit; every code carries local ids only, and a person holding only a code with no app reads nothing. Docs only. No A3-5 code, test, cap or gate touched.
+- Ref: QR-HANDOFF-FACTS-PAGE-1; AskKim/staging plans/workorder-mvp-transfer-importers-and-photos.yaml T1 row; staging c5b2338.
+- Do not repeat: The product call stays with Kim: should the share card print a QR at all. No code changed; nothing waits.
+
+### 2026-12-21 17:11 CST — dana
+
+- Did: TRIM-HALF-WRITE-NOTICE-1 landed: the parked HALF-WRITE-NOTICE-1 notice now fits the keeper boot cap on fresh origin/main b7580da71. The pending mark and three exact sentences lazy-load through pendingKeeperActionLazy.ts and ride the existing speciesMigration chunk; the backupContentFingerprint wrapper adds no direct edge; boot token trims keep computed CSS and values. Keeper build base / boot 1,242,106 B with 6 B slack before, 1,241,931 B with 181 B slack after (175 B below fresh main, keeper entry index-B30BOPW4.js 376,733 B, -175 B); dev preview build base /A3-5/ 115 chunks / 673 edges / 134 precache entries / 4946 KiB and 1216 KiB boot. Checks exit 0: tsc, focused notice suite 7 files / 100 tests, verify:bundle-budget both directions, build, git diff --check, verify:gates. No cap, ceiling, budget or gate file changed.
+- Ref: HALF-WRITE-NOTICE-1; AskKim/staging plans/workorder-half-write-notice.yaml row; code commit 0f02ded32, docs commit 9d8c57b41, merge 094904cbc on origin/main (ready 2026-12-21T22:54:40Z to landed 22:55:50Z, Merge Train wait 70 s).
+- Do not repeat: No ceiling raised; gates untouched. Nothing waits.
+
+### 2026-12-21 11:05 CST — dana
+
+- Did: HALF-WRITE-NOTICE-1 built and checked on fresh origin/main: one plain line on the existing role=status banner after a cut-off animal save, import or Complete Backup (.ZIP) reopens in the old state; exact three sentences in src/domain/interruptedActionNotice.ts, pending mark in src/hooks/workspaceStore/pendingKeeperAction.ts, five hook points, tsc, 7 focused files / 100 tests, verify:gates and build (entry assets/index-Faaij2Gt.js, dev main 0.1.0-alpha.4; live /pedigree 0.1.0-alpha.3 at baadeb2) pass; browser cuts at 390 and 1280 plus one completed backup silent. NOT LANDED: queue-1797869284425-f6bbd3d quarantined as failed-1797869284425-f6bbd3d on bundle budget (keeper build base / boot 1215 KiB over 1213 KiB, entry +1,998 B from the two boot modules; dev preview build base /A3-5/ entry 372 KiB over 371 KiB and dev preview boot 1218 KiB over 1217 KiB). Ceiling not raised. Plan and claim stay in AskKim/staging.
+- Ref: HALF-WRITE-NOTICE-1; docs/agent/state/HALF-WRITE-NOTICE-2026-12-21.md; branch freebuff/half-write-notice-1 pushed
+- Do not repeat: Kim ruling on keeping the new boot code and raising the keeper boot ceiling by the measured 2 KiB, or a ruling to lazy-load part of it; then land the branch.
+### 2026-12-21 16:24 CST — dana
+
+- Did: HANDOFF-8-LABEL-1: Bea ruled the HANDOFF-8 label 'Animal notes:' becomes "This animal's notes:" (apostrophe). Code: TRANSFER_ANIMAL_OWN_NOTES_LINE in src/domain/syncAndExports.ts; test updated in singleAnimalTransfer.test.ts (6/6). 'Species memo from the transfer file:' kept. No other copy, behaviour or count changed. tsc 0, focused transfer tests pass, verify:gates 0, build 0, git diff --check 0.
+- Ref: landed
+- Do not repeat: none
+
+### 2026-12-21 16:17 CST — dana
+
+- Did: IMPORTER-PANEL-FLUSH-1: the externalImporterPanel 'reads in keeper order' test failed because it read the receipt right after onCommitImport resolved, before React flushed setImportReceipt in handleCommit. Fix: await waitFor(() => screen.getByRole('status', { name: /Import receipt/i })) before reading the receipt, in that test and the adjacent refused-row test which had the identical race. Test-side only; no assertion or app code changed. tsc 0, single file 12/12, full run 9847 pass / 0 fail / 1 skip (was 9846/1/1).
+- Ref: landed
+- Do not repeat: none
+
+### 2026-12-21 15:52 CST — dana
+
+- Did: T3-POINTER-SENTENCE-1: the measured-limits pointer on the Tier 2 device text. Option 3 landed, "Measured limits: see the device ladder.", because the ladder table (CapabilityMatrix) renders only on DevelopmentScreen and not below the Tier 2 text on Home, Settings or Getting Started. One sentence added to Tier 2 workloadProfile in src/domain/deviceCapability.ts; red-first test, 13 to 14. Code d773a3f80, merge 08aa1913.
+- Ref: landed 08aa1913
+- Do not repeat: none
+
+### 2026-12-21 15:52 CST — dana
+
+- Did: SAMPLE-NUDGES-FLAKE-1: the sampleDataNudges.render.test.tsx scrollIntoView flake. Cause: the confirmation scroll ran in useEffect, so under jsdom its timing against the act() flush was not deterministic. Fix: useLayoutEffect in src/components/SampleDataNotice.tsx; test untouched and the assertion kept. Checks: tsc, the file five times (20/20), full run 9794 pass with the 5 pre-existing wasm-env failures, gates PASS. Code 1307b8711, merge 0877863.
+- Ref: landed 0877863
+- Do not repeat: none
+
+### 2026-12-21 15:47 CST — dana
+
+- Did: T1-HANDOFF-8-SLICE-1: an Animal Transfer File no longer writes the sender's species memo into the receiver's species Memo Pad; parseWorkspaceBackupJsonWithStamp moves that memo onto the imported animal's notes as a labelled note 'Species memo from the transfer file:', and the animal's own note stays, labelled 'Animal notes:'; red-first tests in singleAnimalTransfer.test.ts; checks tsc 0, focused 5 files/33 tests pass, verify:gates 0, build 0, verify:bundle-budget 0, git diff --check 0; browser walk at 1280 and 390 merged a transfer file and saw the labelled notes on Maple Kit's profile while Rabbit Memo Pad kept its own text; landed.
+- Ref: AskKim/staging plans/workorder-mvp-transfer-importers-and-photos.yaml row T1 (HANDOFF-8); code commit a0b276281 ready 2026-12-21T21:45:17Z, merge 0e8942aaa at 2026-12-21T21:46:15Z (Merge Train wait 58s), auto-claim tip 7053daabc.
+- Do not repeat: Only HANDOFF-8 is sliced. New keeper lines for Bea's read: 'Species memo from the transfer file:' and, when the animal already has notes of its own, 'Animal notes:'. The repair log lines still say '(saved ID in Memo Pad)' (flagged in the HANDOFF-8 facts page) and the profile repair sentence is unchanged. Left in T1: QR handoff owner questions, preview 'Health issues: 2' not naming parents, fresh two-device walk.
+
+### 2026-12-21 13:47 CST — dana
+
+- Did: raised the seven section 10 desktop control kinds to at least 24 px at 1280 (14 controls on the sample herd) and left every 390 touch size unchanged; 6 focused files / 121 tests and all required checks green; merged origin/main, relocked boot and added the missing src/app/localSaveNotice.ts inventory bullet.
+- Ref: A11Y-P2-DESKTOP-TARGETS-1 — code 6f9e21d46 (+ 3cc78785e), merge fc47c54ff; audit report section 12.1 on AskKim/staging 6e31a8c8a.
+- Do not repeat: No keeper-visible words, gate, ceiling, budget or deploy file changed; no skipped controls.
+
+### 2026-12-21 13:20 CST — dana
+
+- Did: T3A-DROP-25-PERCENT-1: dropped the unmeasured 25-percent photo estimate from the Tier 2 workload profile
+- Ref: landed 7e973ea00
+- Do not repeat: none
+
+### 2026-12-21 13:12 CST — dana
+
+- Did: RELEASE-SWEEP-FRESHNESS-FLAKE-1: flushed stdout before exit in preflight-state.mjs so --require-sweep JSON is not truncated when piped
+- Ref: landed ac0026fad
+- Do not repeat: none
+
+### 2026-12-21 12:38 CST — dana
+
+- Did: TEST-WEIGHT-DATED-ARMS-CUT-1: re-checked the five free arms against rules, gates, staging plans and state pages. All five are cited, so 0 cut and no code landing: pathScopedTable (rule READING_CYCLE.md:99, state page repeat-questions-2026-12-16.md, gate verify:agent-config), knowledgeBaseLinks (KNOWLEDGE_BASE.md: verify:knowledge-base, rules AGENT_READING_MAP/MEASURING/LANDING, open v4 plans), agentDocLinks (verify:agent-doc-links gate in gates.json/package.json, docs/knowledge in rules and open plan handoff-v4-package-shell-and-gate-split), teamWirePerAuthor (AGENTS.md wire INDEX.md rule, verify:wire and verify:wire-index gates), engineNamePolicy (verify:naming gate imports engineNamePolicy.ts; state pages VERIFY-SCRIPTS-GROUP and spaghetti-w2; also a fixture-only arm). Full suite on c45885756: 885 files, 9785 passed, 1 skipped (9786), 205.40 s. Staging REPORT section 10 and a section 6 line: 66d84ce.
+- Ref: AskKim/staging staging/test-weight-audit-2026-12-21/REPORT.md sections 6 and 10.
+- Do not repeat: Do not cut these five arms as free; each one checks a file a rule, gate or open plan row cites. Focused five-file run 26 tests 1.05 s.
+### 2026-12-21 12:56 CST — dana
+
+- Did: T1-QR-HANDOFF-1: QR profile deep links (route=herd with an animalId) now parse with isHandoff=true, so the receiving app can tell a scanned QR handoff apart from other deep links. No URL, word, budget or gate change; tsc 0, 66 focused tests pass, verify:gates 0, verify:bundle-budget 0, build 0, git diff --check 0.
+- Ref: AskKim/staging plans/workorder-mvp-transfer-importers-and-photos.yaml row T1 (QR handoff); code commit 4d68649aa landed as merge 6c5ac39b1 on origin/main (83 s wait), registry rebuild b3b512e81.
+- Do not repeat: Left in T1: the three open scope questions for Kim (whether the share card prints a QR at all, whether PEDIGREE_QR_GENERATIONS applies to it, whether the QR is reachable in the keeper build), the buyer-facing wording for Bea (a scanned QR is only a link carrying no pedigree data), HANDOFF-8 species memo, the preview's 'Health issues: 2' not naming parents, and a fresh two-device walk of the new sentences.
+
+### 2026-12-21 12:16 CST — dana
+
+- Did: A11Y-P2-DATE-FOCUS-RING-1 landed: input[type='date']:focus-within:not(:focus-visible) in src/index.css draws the sage ring on the inner date-picker stop; pinned in calendarImportModal.render.test.tsx. Code 37e3b13b9, merge f4c45e484, tip 2d4d9bcb8.
+- Ref: AskKim/staging staging/a11y-audit-2026-12-21/REPORT.md section 12 (audit report, next staging commit).
+- Do not repeat: No per-field focus class, no layout change, no keeper-visible words; do not add a wrapper around date inputs or import a shared focus helper.
+### 2026-12-21 12:24 CST — dana
+
+- Did: TEST-WEIGHT-SHARED-SETUP-MERGETRAIN-1: cached the seed bare repo in getTemplateBare() and cloned from it in setupBareFixture instead of rebuilding seed files per test; 28 tests still pass; file time 12.60 s -> 12.02 s. Fixture isolation preserved (per-test clones). Template kept local to this file.
+- Ref: commit 083b64e50 landed as merge edcf37bb8 on origin/main (98 s wait); no gate, ceiling or threshold changed; no product code; tsc, focused file, verify:gates and git diff --check passed.
+- Do not repeat: none.
+
+### 2026-12-21 12:12 CST — dana
+
+- Did: TEST-WEIGHT-SHARED-SETUP-ROUTETABLE-1: shared the real workspace mount across the six mount tests in routeTable.test.tsx via beforeAll (each test now unmounts only its screen); 36 tests still pass; file time 18.27 s -> 12.60 s. tsc, focused file, neighbour developmentScreen.deep.render.test.tsx, verify:gates and git diff --check all passed.
+- Ref: commit 61d9f59ff landed as merge 75744da25 on origin/main (82 s wait); no gate, ceiling or threshold changed; no product code.
+- Do not repeat: none.
+
+### 2026-12-21 11:28 CST — dana
+
+- Did: A11Y-P3-BATCH-1 landed: Pedigree stacked-tree generation headings changed from h3 to h2 (finding 5, PedigreeCanvas.tsx:678), and the Edit animal Sire/Dam results list got tabIndex -1 so it is no longer an extra Tab stop (finding 6, SearchableParentPicker.tsx:376); red tests first in pedigreeExplorer and parentPickerCases, 4 focused files / 68 tests pass, 1280 and 390 keyboard walks clean; audit report section 11 added (staging 6643cf35f).
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
+### 2026-12-21 11:04 CST — dana
+
+- Did: A11Y-P3-ARROW-KEYS-1 landed: the sample-data removal menu now follows the BreedPicker arrow pattern; ArrowDown and ArrowUp move focus through the items with wrap, Home and End go to first and last, Enter picks, Escape closes and returns focus to the button; new keyboard test in sampleDataNudges.render.test.tsx (code a6a2760b7, merge bfb0c255f); audit report section 8 updated (staging b541a5bb5).
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
+### 2026-12-21 10:55 CST — dana
+
+- Did: TEST-WEIGHT-CUT-LAND-1 landed ten duplicate test arms in two Merge Train runs and removed pair 6's empty describe
+- Ref: Suite stays green with the same two known-red failures; 203.13 s then 187.65 s
+- Do not repeat: nothing waits
+
+### 2026-12-21 10:49 CST — dana
+
+- Did: T1-HANDOFF-7-SLICE-1: the animal profile now shows a plain repair sentence beside an empty Sire or Dam card when Notes carry the repair marker from an import (missing parent ID not in the herd); small red-first test in animalProfileView.render.test.tsx; checks tsc 0, focused 50 tests pass, verify:gates 0, build 0, git diff --check 0; browser walk at 390 merged a transfer file with missing parents and saw both sentences; landed.
+- Ref: AskKim/staging plans/workorder-mvp-transfer-importers-and-photos.yaml row T1 (HANDOFF-7); code commit 146a81338 ready 2026-12-21T16:47:35Z, merged 5d319ba46 at 2026-12-21T16:49:13Z (Merge Train wait 98s).
+- Do not repeat: Only HANDOFF-7 is sliced; HANDOFF-8 (species memo), the QR handoff, the full backup path and the preview's 'Health issues: 2' wording are untouched. New keeper sentence for Bea's read: 'The file named a sire that was not in the file. The sire is not linked, and the old ID is kept in Notes.' (dam version swaps sire for dam).
+
+### 2026-12-21 10:17 CST — dana
+
+- Did: S3: snapshot as interchange format, epoch compare and downgrade. PortableStorageBundle now carries epoch and formatVersion; export stamps them; restore compares and refuses older epochs and lower format versions. Added snapshotInterchange.test.ts (3 tests). Updated storage README. Verified: tsc pass, 3 tests pass, verify:gates pass, build pass, git diff --check clean. Note: VFS-adapter parts (pauseVfs, pool meta, write on pause/close/hidden/throttle) blocked because sqliteOpfsVfsAdapter.ts (S1 deliverable) is absent from A3-5.
+- Ref: S3 landed: portable-bundle epoch compare and downgrade refusal.
+- Do not repeat: Nothing waits on another chat.
+
+### 2026-12-21 10:10 CST — dana
+
+- Did: S6: portability proof and written rule. Added portableBundlePortability.test.ts round-tripping a portable bundle pool -> sql.js -> pool with the driver field preserved; added src/engine/storage/README.md with the snapshot-as-interchange rule and driver roles; added the @sqlite.org/sqlite-wasm (Apache-2.0) licence line; synced KNOWLEDGE_BASE.md and docs index. Verified: tsc pass, focused tests pass (portableBundlePortability 1, lanWebRtcTransport 18), verify:gates pass, verify:readmes and verify:knowledge-base pass, build and verify:chunks pass, git diff --check clean.
+- Ref: S6 landed: storage portability proof and written rule.
+- Do not repeat: Nothing waits on another chat.
+
+### 2026-12-21 11:33 CST — dana
+
+- Did: FLAKE-SCROLL-STUB-1 landed: acf2231 (merge 2d9a163f4). Removed the scrollIntoView global leak in three jsdom-shared tests: sampleDataNudges renders before installing the stub and restores to a no-op fallback; growthAndSurvivalLabResiduals and moduleReferenceScreen restore the prototype instead of deleting it. tsc, the three focused files together, verify:gates, and git diff --check all green.
+- Ref: Tests only; no product code, gate, ceiling, budget, release or deploy-pages change. KNOWLEDGE_BASE.md regenerated.
+- Do not repeat: Nothing.
+
+### 2026-12-21 09:52 CST — dana
+
+- Did: P3: created vitest.engine.config.ts at the repo root. It runs the framework suites under src/engine, src/features and src/utils on their own, with node and jsdom projects, native v8 coverage, fake-indexeddb-aware isolation, and only the @, @engine, @features and @utils aliases (no @domain or @app aliases). Pinned src/engine/** thresholds at 85/75/90/88 and src/features/** at the isolated run's measured value minus one point (74/72/77/76). Verified: npx tsc --noEmit (pass), npx vitest run --config vitest.engine.config.ts (68 files, 925 tests pass), npm run verify:gates (pass), git diff --check (clean). No change to vitest.config.ts, app code, tests, gates or aliases there.
+- Ref: P3 landed: standalone framework Vitest config added; current build and test commands unchanged; nothing imports it yet.
+- Do not repeat: Nothing waits on another chat; P4 (per-layer coverage floors) can follow on.
+
+### 2026-12-21 09:46 CST — dana
+
+- Did: D1: added a temp-file round-trip test to src/domain/__tests__/ddRestore1.test.ts. It builds a small empty-workspace snapshot with one animal, writes exportWorkspaceBackupJson output to a temp JSON file, reads it back, parses it with parseWorkspaceBackupJson into an empty workspace, and checks the animal survives; the file is removed in a finally block. 10 of 10 tests pass. No sample data under src/ or public/, no new dependency, no gate or ceiling change.
+- Ref: D1 landed: smallest useful test-data shelf proof, export to temp file, re-import into empty workspace, clean git status after the run.
+- Do not repeat: Nothing waits on another chat; the full generate-tier-sample-sets.ts generator already exists for larger sets.
+### 2026-12-21 09:51 CST — dana
+
+- Did: code T1-TRANSFER-SHAPES-1 slice landed (single-animal transfer file shape): buildSingleAnimalTransferJson writes transferShape single-animal in the JSON envelope; parseWorkspaceBackupJsonWithStamp, parseBackupArchiveInput and the restore inspector carry it; the Backup check card now shows one plain sentence for that file: 'Animal Transfer File: one animal with its photos, tasks and care log, not a full backup; parents not in the file are not linked.' Small tests added in src/domain/__tests__/singleAnimalTransfer.test.ts and src/components/__tests__/importExportHubInspectionWords.render.test.tsx. Checks: tsc 0, focused 5 tests pass, verify:gates 0, build 0, git diff --check 0. Commit 2e7016c7b ready 2026-12-21T15:50:15Z, merged 68f653794 at 15:50:53Z (Merge Train wait 67 s).
+- Ref: T1-TRANSFER-SHAPES-1
+- Do not repeat: Only the single-animal transfer shape was sliced. Left in T1: the QR pedigree handoff (qr-codes module is hidden and its QR carries only a profile URL, no record data; owner questions in QR_HANDOFF_2026-12-16.md), the Animal Transfer File memo still landing in a buyer memo (HANDOFF-8), parents unlinked with the repair note buried (HANDOFF-7), and a fresh two-device walk of the new sentence.
+
+### 2026-12-21 09:16 CST — dana
+
+- Did: Landed LISTBOX-ONE-TAB-1 on origin/main 1b8c9d95c (commit 3de1c1bba): SearchableParentPicker option buttons now tabIndex -1; ArrowDown/ArrowUp move, Enter/Space picks. Focused test + build green; Edit animal tab count 38 (was 328).
+- Ref: Same look/text; no modal, button, route or component added; no gate/budget/ceiling touched.
+- Do not repeat: Work order moved to plans/completed/ on staging (local commit 7216bf6; push to staging failed for auth).
+### 2026-12-21 09:17 CST — dana
+
+- Did: plans: PLAN-COUNTS-TO-JOBS-1 round 2 done on AskKim/staging main (commit 724996bd4). Added proof commands and 'was' wording to screenshot and image file counts in plans/workorder-unreachable-screens.yaml (U4 row 14 screenshots and U5 row 6 screenshots, both at 028d87e66, deleted 2026-12-20 by 06946595f; also verified row and next_action row) and plans/job-13-qr-handoff-2026-12-16.md (20 image files at 66ab73187, 7 deleted by cba13e83d, 13 remain on 93d6defa8). No gate, ceiling, budget or gate-read number changed.
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Round 3 takes the remaining plan files with tree figures: handoff-v4-engine-extraction.yaml (module counts in verified), workorder-unlanded-branches-2026-12-20.yaml (screenshot and deleted-file counts), windows-installer-phase-1-checklist-2026-12-21.md (zip and MSI file counts), workorder-durable-backup-now-1.yaml (focused test file counts).
+### 2026-12-21 09:35 CST — dana
+
+- Did: LISTBOX-ONE-TAB-1: Sire and Dam lists on the Edit animal form are each one Tab stop; ArrowDown/ArrowUp move through options, Enter or Space picks. 292 option buttons left the Tab order (328 to 38). Red-first test in parentPickerCases.render.test.tsx (options tabIndex -1, input tabIndex 0, ArrowDown/ArrowUp/Enter/Space) passes; focused tests 7/7, tsc, verify:gates, build and git diff --check pass. Browser walk at 390x844 and 1280x900: 38 forward stops, Sire stop 23 then Dam stop 26, no invisible/out-of-order/lost stops, no page or console errors, scrollWidth equals innerWidth; a real Sire (Redwood Sterling N3-7) and Dam (Timberline Velvet N4-14) were picked by keyboard and stayed saved after reopen and reload. State page docs/agent/state/LISTBOX-ONE-TAB-1-2026-12-21.md. Code commit 3de1c1bba already on main; this commit adds the red-first test, state page and doc rows.
+- Ref: LISTBOX-ONE-TAB-1 landed: one Tab stop per Sire/Dam list, Arrow keys move, Enter/Space pick, 328 to 38 stops, no keeper-visible look or text change.
+- Do not repeat: Nothing waits on another chat; small-stops and listbox target-size questions from TAB-ORDER-LONGEST-FORM-1 stay with the owner.
+
+### 2026-12-21 08:50 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1 round 1: checked the tree figures and file counts in AskKim/staging plans/workorder-after-tag-tidy.yaml on a fresh AskKim/A3-5 origin/main clone 99926ce6a. Corrected one wrong row: PHASE A state tracked files 244 to 243 and Markdown pages 17 to 16 (was 242 and 15). Kept past dates with was wording and named the commit and command for every count: 1683 files on 2026-12-09 at 69f3c1b8d, 4133 on 2026-12-15 at adbbad160, 5017 tracked files and docs/agent 1925 (state 1647, findings 177) and docs/screenshots 726 on 2026-12-19 at 2a31e6e58; screenshots 0 on 2026-12-20 at 9ee721d12 and 3 now at 99926ce6a; findings 68 to 66 and Markdown pages 29 to 27 at 489a336f2. Staging commit 881308d pushed to AskKim/staging main. No gate, ceiling, budget or gate-read number changed.
+- Ref: PLAN-COUNTS-TO-JOBS-1 round 1; AskKim/staging 881308d plans/workorder-after-tag-tidy.yaml; fresh A3-5 origin/main 99926ce6a
+- Do not repeat: Do not re-walk workorder-after-tag-tidy.yaml tree counts; round 2 takes the other staging plan files and the remaining commit-stat counts in this file.
+### 2026-12-21 09:01 CST — dana
+
+- Did: Measured UNIT-SUITE-TWO-SHARD-1 on origin/main 9c7d15eb4: npm test 184.953s; npm run test:shards 281.432s (2 shards, 2 workers each). Not landed: slower.
+- Ref: Same 2 known-red failures in both shapes (9747 tests, 2 failed, 1 skipped); no check loosened.
+- Do not repeat: Row ticked in AskKim/staging with both numbers; no code landing.
+
+### 2026-12-21 08:30 CST — dana
+
+- Did: Idle shape 35 (RESTORE-OVER-WORKSPACE-1) on fresh origin/main c6f7eb05e, keeper build assets/index-DqhWli6q.js: walked three JSON backup imports onto a workspace with records at 390 x 844 (different animals, same animals changed, app file made two minutes earlier); hub Restore/Replace and Merge doors say replace-all or merge with counts and dropped-animal names before acting, left as is. Defect: Local Backups Restore confirm row showed only Confirm Restore / Cancel while replacing the whole workspace; added one plain sentence (replaces all records on this device with the backup, does not merge, safety copy saved first in Local Backups) above both OPFS and rolling confirm rows in src/components/UnifiedBackupVaultPanel.tsx; red-first test in componentsModalBacklogResiduals; 390 and 320 checks no sideways scroll, 44 px buttons, fixed build assets/index-D5yQFaCB.js. tsc, 4 test files / 145 tests, verify:a11y-targets, verify:gates, build, git diff --check all exit 0. State page docs/agent/state/RESTORE-OVER-WORKSPACE-2026-12-21.md; commit 3aaa32eb1 (quarantined merge conflict), merged origin/main, 8f42dd90b, merge 99f41a6c2, wait 78 s.
+- Ref: Three JSON backup cases say replace or merge before acting; local backup restore row now says it replaces all records, does not merge and saves a safety copy first.
+- Do not repeat: Nothing.
+### 2026-12-21 08:33 CST — dana
+
+- Did: Idle shape 12 (COUNTS-AFTER-STRESS-1): built a 390x844 stress workspace with real controls on keeper build assets/index-BUiUdIez.js (commit 47f0c30d) - 12 added rabbits (2 archived), 8 breedings, 9 care entries, 2 photos, a 20-row 15-column import in 2B (replaced 327 sample Rabbit records as previewed), 50 tasks (49 open, 1 done, 18 overdue); every count reader agreed with the backup JSON truth; 4 wording differences named (animals incl. archived, Bench active-only, Kindlings = Bred pairings, open vs all tasks, snapshot rows); Clear removed only its own 18 overdue open tasks; no code change.
+- Ref: COUNTS-AFTER-STRESS-1; docs/agent/state/COUNTS-AFTER-STRESS-2026-12-21.md
+- Do not repeat: Do not re-run this stress workspace on 47f0c30d; wording calls W1-W6 wait on the owner.
+
+### 2026-12-21 08:02 CST — dana
+
+- Did: Idle shape 6 (TAB-ORDER-LONGEST-FORM-1): walked the Edit animal / Add Rabbit dialog with Tab and Shift+Tab at 390x844 and 1280x900 on keeper build assets/index-Cns7XKCz.js (commit 3ac61009); 36 base stops, 328 total with both optional folds open (292 Sire/Dam listbox option buttons); no invisible, out-of-order, skipped, lost or off-screen stops; dialog traps focus, header and sample banner do not trap; no code changed; order notes left for the owner.
+- Ref: TAB-ORDER-LONGEST-FORM-1; docs/agent/state/TAB-ORDER-LONGEST-FORM-2026-12-21.md
+- Do not repeat: Do not re-walk this dialog on 3ac61009; Sire/Dam listbox Tab stops and small stops (Clear 29x15, birth fields 20x23) wait on the owner.
+
+### 2026-12-21 07:30 CST — dana
+
+- Did: Idle shape 11 (ONE-RECORD-END-TO-END-1): followed sample rabbit Copper Creek Crimson Clover (NZR-202) across 15 keeper screens at 390x844 on keeper build assets/index-BQc-gW9b.js (commit 59cd15ce); named 11 seams; fixed formal pedigree .HTM breed line to New Zealand — Red via formatBreedVariety (red-first test, 44/44 pass) and wrote docs/agent/state/ONE-RECORD-END-TO-END-2026-12-21.md.
+- Ref: ONE-RECORD-END-TO-END-1; docs/agent/state/ONE-RECORD-END-TO-END-2026-12-21.md
+- Do not repeat: Do not re-walk this sample record on 59cd15ce or re-fix syncExportBuilders.ts line 445; open seams in the state page need a wording call.
+### 2026-12-21 07:43 CST — dana
+
+- Did: STOOD-BACK-CHECKS-1: standing checks sweep on fresh origin/main c6f7eb05e. 52 gates + 7 CI checks + 5 slowest test files measured. 13 earn their time, 1 overlaps (verify:import-copy, 3.6 s), 45 protect nothing found. Proposed removal: verify:import-copy saves 3.6 s (same 3 tests run in the unit suite). State page docs/agent/state/STOOD-BACK-CHECKS-2026-12-21.md. Commit e425249d3, merge 6666ddf60, wait 66 s.
+- Ref: Nothing.
+- Do not repeat: none
+
+### 2026-12-21 07:24 CST — dana
+
+- Did: DEFECT-DONE-NO-CHECK-1: swept defect list (AskKim/buffy agent/FRIEND_READY_FLOOR.md) on fresh origin/main 13162b966. 44 proved, 5 done without a check (S1, S2, S4, B1, B2), 68 not marked done. State page docs/agent/state/DEFECT-DONE-NO-CHECK-2026-12-21.md. Commit f59dd0882, merge e33a4e62c, wait 65s.
+- Ref: Nothing.
+- Do not repeat: none
+
+### 2026-12-21 07:02 CST — dana
+
+- Did: EVERY-SCREEN-CLIPS-CHECK-1: checked each clip finding in docs/agent/state/EVERY-SCREEN-CLIPS-2026-12-21.md on the built keeper app at 390 x 844 (assets/index-C68nQd_P.js). Fixed already: Home All Species alert summary lines and Week Ahead title, Dashboard heading and pulse strip labels, Development tab descriptions, Animal record GC label and photo dropzone helper, Edit animal selected sire and dam chips, Settings alarm lead-time chip, Pedigree subject helper line (332 px wide, full label shown; native select still 16 px as documented). Still cut: Pedigree card names and detail lines on the phone stacked tree (4 Gen default 14 names and 14 detail lines, widest detail 224 px in 140 px, 84 px over; 5 and 8 Gen compact 7 names). Fixed in src/index.css with a max-width 40rem rule that wraps .ped-t .ped-name and .ped-t .ped-id (white-space normal, overflow visible, overflow-wrap anywhere); type sizes stay 12 px names and 11 px detail (10.5 px compact), touch targets stay 44 px, cards grow 166 x 82 to 166 x 118 at 390. At 390 no clips and scrollWidth 390; at 320 no clips, scrollWidth 320, one column cards 270 wide. Desktop 1280 canvas left unchanged (20 clipped lines). KNOWLEDGE_BASE.md regenerated. tsc 0; pedigreeExplorer.render.test.tsx 27 pass; verify:a11y-targets 0; verify:gates 0; build 0; git diff --check 0.
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
+### 2026-12-21 06:43 CST — dana
+
+- Did: PLAN-COUNTS-REFRESH-1: counted fresh AskKim/staging main 459688e plans/ by hand. plans/ has 31 top-level files (30 plans plus README), plans/completed/ has 21 files (20 records plus README). Top-level YAML plan rows: 42 [TODO], 0 [WIP], 107 [DONE], 0 [CUT], 0 [OWNER] (open 42); completed YAML rows: 90 [DONE], 1 [CUT]. No written counts exist to drift: staging plans/README.md prints no counts, staging has no plans/REMAINING_WORK.md, A3-5 docs/agent/state/REMAINING_WORK.md is hand-written with no numbers, src/app/adminPlanRunSummary.ts is deleted, and package.json has no plans:index, plans:summary, plan-run-summary, plans:claim, plans:sync, verify:plans, verify:plan-freshness or verify:remaining-work script. No generator survives, so nothing was regenerated and no file changed.
+- Ref: Staging main 459688e and A3-5 main 65ebc3b4c; counts read from plans/ files before any command.
+- Did: DANA-WIRE-AUDIT-1: audited all 19 entries dated 2026-12-21 in docs/agent/team/wire/dana.md on fresh origin/main 0536beb. 16 clean; 3 need correction: 05:10 CST holds two jobs under one heading (PREFLIGHT-PLAN-LINES-2 plus W1-P7-CLOSE-1); 05:09 CST has Ref: None.; 05:50 CST correction claims W1-P7-CLOSE-1 belongs with PREFLIGHT and that both carry the same sentence, which is not true. Repo-checkable claims hold: hashes 4b0676641, 8e4f0ac99, 8b1788ce5, b8ad1377b, 0fa94093, 41f37e021, bc49e7132 and e0c696f0008b plus the named files are ancestors of origin/main; staging commits 459688e and 0b9cedf and job-name-only Refs cannot be verified from this repo. No existing entry edited.
+- Ref: DANA-WIRE-AUDIT-1; origin/main 0536beb; docs/agent/team/wire/dana.md; verify:wire and verify:wire-index PASS
+- Do not repeat: Nothing.
+
+### 2026-12-21 05:50 CST — dana
+
+- Did: the 05:10 entry holds two jobs under one heading and the W1-P7-CLOSE-1 line belongs with the PREFLIGHT-PLAN-LINES-2 line; both carry the same sentence
+- Ref: PREFLIGHT-PLAN-LINES-2 has no follow-up and needs no repeat work
+- Do not repeat: Nothing.
+### 2026-12-21 06:08 CST — dana
+
+- Did: OWNER-CALLS-CHECK-1: checked docs/agent/state/OWNER-CALLS-2026-12-21.md (base 00c570de6) on fresh origin/main 4b0676641. All 3 listed calls are still open: repeat-import duplicate-skip matching (ICS-RT-11/12; changes to calendarImportApply.ts and pedigreeImportEngine.ts since base are wording and PDF-skip only; ICS-IMPORT-FIXES page says stopped for Kim), CSV conflict default (CSV-IMPORT-CLICKS-1; conflictResolver.ts defaults and ImportReviewSection.tsx unchanged), Pedigree card text at 390 px (PEDIGREE-CARD-TEXT-1; PedigreeCanvas.tsx unchanged, the 24rem rule still does not reach 390; option D added to the state page in 63ad7e05b, merge 6957325f6). Correction: the hub Merge/Restore sentence (HubImportsPanel.tsx L550) already says Merge adds and Restore replaces all records since f8c1f357d (FIRST-IMPORT-COPY-1), so only the CSV match/add words and the button defaults are still missing. Added 5 owner calls from today's wire not on the page: fit-on-open preview default (held for Kim), ERROR-WORDS round 2 two messages (still in deepLinkRouteNotice.ts:40 and useSpeciesDataActions.ts:216,528), one-thing-two-names 10 wording pairs, TERMS-TWO-NAMES-1 15 wording pairs, and from BLOCKED-ROW-AUDIT-1 the engine and starter repos and the V3 tag.
+- Ref: OWNER-CALLS-CHECK-1; origin/main 4b0676641; docs/agent/state/OWNER-CALLS-2026-12-21.md base 00c570de6; state pages PHONE-WIDTH-PEDIGREE-2026-12-21.md, ERROR-WORDS-ROUND2-2026-12-21.md, PEDIGREE-CARD-TEXT-2026-12-21.md; findings ONE_THING_TWO_NAMES_2026-12-21.md and TERMS-TWO-NAMES-2026-12-21.md; commit 8e4f0ac99.
+- Do not repeat: Report only: no code or plan file changed, page not edited, nothing landed except this wire line. All three page calls and the added owner calls still wait on Kim.
+
+### 2026-12-21 05:43 CST — dana
+
+- Did: BLOCKED-ROW-AUDIT-1: audited fresh AskKim/staging main 459688e plans/ and AskKim/A3-5 origin/main b30a4afc3. No row under plans/ carries a [BLOCKED] tag (states in use: DONE, TODO, CUT, OWNER, WIP). Rows blocked in words or by owner gate: J3 (workorder-browser-libs-audit-size-and-c4.yaml L12, says BLOCKED) waits on C2 and M4 P3; C2 and C5 (handoff-v4-boot-lock-shims-and-cutover.yaml L6, L9, owner settings-owner-created-repos) wait on Kim creating the engine and starter repos (both 404 on GitHub); C4 (same file L8) waits on C2. START GATE V3 tag rows in workorder-after-tag-tidy.yaml L4 and workorder-post-tag-structural-deferred.yaml L4 wait on Kim cutting the tag: AskKim/A3-5 has no tags and no releases (GitHub API returns empty). Free now: none. Report only; no plan file changed.
+- Ref: BLOCKED-ROW-AUDIT-1 verified on staging main 459688e and A3-5 origin/main b30a4afc3; wire entry only
+- Do not repeat: Nothing.
+
+### 2026-12-21 05:22 CST — dana
+
+- Did: PLAN-ORDER-FIX-1: checked the Bea-approved edit list (PLAN-fix-plan-orders.md) against fresh AskKim/staging main 459688e. All 10 edits were already in place (README retired-commands line; next_action claim commands cut in handoff-opfs-sahpool-hardening, handoff-v4-barrel-and-import-cleanup, handoff-v4-boot-lock-shims-and-cutover, handoff-v4-package-shell-and-gate-split, handoff-v4-post-extraction-launch-readiness, workorder-mvp-transfer-importers-and-photos, workorder-test-signals-and-fixtures, handoff-v4-engine-extraction; M1 row now 754 non-test modules (83 framework: 44 engine, 22 features, 17 utils; 671 content), re-counted 2026-12-20). No staging edit needed, so no staging commit. grep for plans:claim/plans:sync/plans:list in plans/ leaves 2 lines: README.md:7 and handoff-v4-engine-extraction.yaml:35, both saying the commands are retired. workorder-agent-struggle-ledger.yaml is in plans/completed/ and needs nothing (its next_action has no claim command).
+- Ref: PLAN-ORDER-FIX-1 verified already applied on staging main 459688e; working tree clean; wire entry only
+- Do not repeat: Nothing.
+
+### 2026-12-21 05:10 CST — dana
+
+- Did: PREFLIGHT-PLAN-LINES-2: dropped retired plan commands from 4 preflight files — prompts/preflight/uni/run/agent-optimization-audit.md (lines 81, 126), prompts/preflight/uni/run/release-plan.md (line 27), prompts/preflight/uni/scripts/preflight-lint.mjs (line 475). preflight:gen, preflight:lint, verify:gates, tsc and git diff --check PASS; grep for plans:sync/plans:list/plans:claim in prompts/preflight/ now 0.
+- Ref: PREFLIGHT-PLAN-LINES-2 cleanup landed; no preflight file names plans:sync, plans:list or plans:claim.
+- Did: W1-P7-CLOSE-1: plan plans/workorder-w1-store-split.yaml was already closed and moved to plans/completed/ (state page 91c04b41e, docs merge d3c6e3b82). Re-checked on fresh origin/main tip cde112892: P5 merge 3c65f0b5a (source 164ad6db5) and P6 merge ae808dcff (source 7691f1477) are ancestors of origin/main. npm run audit:long-functions exit 0: useWorkspaceStore 1,451 lines (from 1,474), buildSampleDataForSpecies 965 (from 1,051); findLongFunctionsInSource(..., 100): LitterOutcomeModal 771 (761 on e114d86fa, 951 at baseline), LitterMilestonesPanel 199. npx vitest run src/hooks/__tests__/storeReplayGate.test.ts exit 0, 1/1 pass; storeContract + storeSliceBoundary 5/5 pass. All slices P4-P6 proved by the P1 gates; none parked. Added the dated re-check line under the P7 row in the completed plan.
+- Ref: W1-P7-CLOSE-1 re-check only; plan already closed and in plans/completed/; figures on cde112892; staging commit on main
+- Do not repeat: Nothing.
+
+### 2026-12-21 05:09 CST — dana
+
+- Did: TAP-SPACING-2: fixed Import/Export Default Species input/button overlap at 390x844; moved button beside field with 8 px gap, both 44 px tall; no new pairs under 8 px; checks pass; landed.
+- Ref: None.
+- Do not repeat: Nothing.
+
+### 2026-12-21 04:43 CST — dana
+
+- Did: Fixed TAP-SPACING-1 severe tap gaps at 390 x 844: added 8 px spacing to Species Hub task view and filter groups, Bench queue rows, Memo Pad view toggle and Pedigree generation buttons; left the Import/Export Default Species input and its chevron button alone because the button sits inside the field and spacing would change the layout shape. 23 of 25 severe controls are fixed; 2 severe controls (1 pair) remain. Re-measured in the built app: all touched gaps 8 px, scrollWidth 380. verify:gates, a11y targets, tsc, build and 10 focused suites pass.
+- Ref: src/components/SpeciesHubBlocks.tsx; src/components/BenchScreen.tsx; src/components/SpeciesMemoScreen.tsx; src/components/pedigree/PedigreeControlsPanel.tsx
+- Do not repeat: Nothing.
+
+### 2026-12-21 04:16 CST — dana
+
+- Did: Rechecked TAP-AND-CONTRAST-2026-12-21 in the built app at 390 x 844 on fresh origin/main 8b1788ce5: selected Herd Doe label measures 10.73:1 (page states 10.60:1) and every current contrast pair passes, so no colour edit was made; appended one dated recheck line with the worst ratio 10.73:1.
+- Ref: docs/agent/state/TAP-AND-CONTRAST-2026-12-21.md
+- Do not repeat: Nothing.
+
+### 2026-12-21 03:47 CST — dana
+
+- Did: ICS-IMPORT-FIXES-1 recheck: read docs/agent/state/ICS-IMPORT-FIXES-2026-12-21.md on fresh origin/main b8ad1377b and checked every fix it names; all present (part 1 left-out and unknown-name lists, Cancel labels, milestone timing in place; part 2 bulk deleteTasks in one store write; part 3 species-unknown pairing rows by default); no code edits; appended one dated recheck line at the end of the page (notes: Keep tasks in CalendarImportModal.tsx is line 787 not 791; part 1 visibility sentence superseded by part 3); tsc PASS; 13 ICS import suites 123 tests PASS; verify:gates PASS; build PASS.
+- Ref: docs/agent/state/ICS-IMPORT-FIXES-2026-12-21.md
+- Do not repeat: Nothing.
+
+### 2026-12-21 03:25 CST — dana
+
+- Did: ZOOM-REFLOW-390-1: measured built app at 390 x 844 at 100 percent and 150 percent browser zoom (260 x 563 CSS) on the pedigree explorer, certificate print preview, Style panel, blank-template dialog, Import/Export hub, calendar import dialog and Settings; every document scrollWidth equalled clientWidth; fixed two layout faults at 150 percent: CalendarImportModal.tsx Close button squeezed to 28 x 75 px with its label on five lines (added min-w-0 to the text column and shrink-0 to the button, now 57 x 36 px on one line), and PedigreeStylePanel.tsx breeder contact input squeezed to 30 px wide by the high-zoom min-width: 0 rule (min-w-[200px] to min-w-[200px]!, now 203 px wide on its own line); built build assets/index-BSy1G7hh.js; tsc, verify:a11y-targets, verify:gates and 6 suites (113 tests) PASS.
+- Ref: src/components/CalendarImportModal.tsx, src/components/print-preview/PedigreeStylePanel.tsx
+- Do not repeat: Nothing.
+
 ### 2026-12-21 02:34 CST — dana
 
 - Did: TAP-TARGETS-FOLLOWUP-4: raised the print-preview notice rows in PreviewNotices.tsx to 44 px: Dismiss file export error button (32 -> 44 px, min-h and min-w), Dismiss print notice button at phone width (28 -> 44 px) and at wide width (32 -> 44 px), Share Web Page button (34 -> 44 px) and Save HTML File button in the blocked-print banner (34 -> 44 px); size classes only; triggered the blocked-print notice with window.print throwing and the file error with URL.createObjectURL throwing in headless Chromium at 390 x 844 on production build assets/index-CBCDGvMq.js; notice text uncut, dialog and document scrollWidth stayed 390; tsc, verify:a11y-targets, verify:gates and 3 suites (80 tests) PASS.

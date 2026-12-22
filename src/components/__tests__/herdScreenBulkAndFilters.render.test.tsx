@@ -15,7 +15,7 @@
  * the conflict/show blocks, asserting the rows and sentences a breeder reads rather than internals.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
 import { buildHerdStoreStub } from './support/herdStoreStub';
@@ -161,10 +161,11 @@ interface HarnessOptions {
   animals?: Animal[];
   logs?: CareLog[];
   shows?: ShowEvent[];
+  settings?: WorkspaceSnapshot['settings'];
 }
 
 function renderHerd(options: HarnessOptions = {}) {
-  const settings = makeSettings({ preferredUnit: 'grams' });
+  const settings = options.settings ?? makeSettings({ preferredUnit: 'grams' });
   const speciesProfile = makeSpeciesProfile('Rabbit');
   const animals = options.animals ?? roster;
   const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
@@ -204,10 +205,10 @@ function renderHerd(options: HarnessOptions = {}) {
     onRestoreConflictAlert: vi.fn(),
   };
 
-  const view = render(
+  const treeFor = (selectedAnimalId: string | null) => (
     <HerdScreen
       store={buildHerdStoreStub(snapshot, {
-        selectedAnimalId: options.selectedAnimalId ?? null,
+        selectedAnimalId,
         setSelectedAnimalId: spies.onSelectAnimal,
         saveAnimal: spies.onSaveAnimal,
         archiveAnimals: spies.onArchiveAnimals,
@@ -224,7 +225,10 @@ function renderHerd(options: HarnessOptions = {}) {
       onOpenBench={vi.fn()}
     />
   );
-  return { ...spies, ...view, snapshot, activeData };
+  const view = render(treeFor(options.selectedAnimalId ?? null));
+  const rerenderWithAnimal = (selectedAnimalId: string | null) =>
+    view.rerender(treeFor(selectedAnimalId));
+  return { ...spies, ...view, snapshot, activeData, rerenderWithAnimal };
 }
 
 /** A span whose own text (including nested markup) matches, for sentences split by icons. */
@@ -304,7 +308,7 @@ describe('HerdScreen filter tabs and live counts', () => {
   it('searches the registration and grand-champion fields, and clears a no-match search', () => {
     renderHerd();
     const search = screen.getByLabelText(
-      'Search Rabbit by name, ID, registration, GC number, breed, variety'
+      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety'
     );
 
     fireEvent.change(search, { target: { value: 'REG-77' } });
@@ -314,9 +318,97 @@ describe('HerdScreen filter tabs and live counts', () => {
     expect(rowNames()).toEqual(['Willow']);
 
     fireEvent.change(search, { target: { value: 'zzz' } });
-    expect(screen.getByText('No rabbit records match this filter.')).toBeTruthy();
+    expect(screen.getByText('No rabbit animals match this filter.')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear Search “zzz”' }));
+    expect(rowNames()).toHaveLength(5);
+  });
+
+  it('explains the filter empty state and resets status, sex, age and breed filters', () => {
+    renderHerd({
+      animals: [
+        ...roster,
+        makeAnimal('a-active-lop', {
+          name: 'Active Lop',
+          sex: 'Female',
+          status: 'Active',
+          breed: 'Holland Lop',
+          birthDateIso: '2025-04-01',
+        }),
+        makeAnimal('a-arch-lop', {
+          name: 'Archived Lop',
+          sex: 'Female',
+          status: 'Archived',
+          breed: 'Holland Lop',
+          birthDateIso: '2023-05-01',
+        }),
+      ],
+      settings: makeSettings({
+        preferredUnit: 'grams',
+        speciesHerdView: { Rabbit: 'by-breed' },
+      }),
+    });
+    const status = screen.getByLabelText('Herd status') as HTMLSelectElement;
+    const sex = screen.getByLabelText('Sex') as HTMLSelectElement;
+    const age = screen.getByLabelText('Age') as HTMLSelectElement;
+
+    fireEvent.change(status, { target: { value: 'Archived' } });
+    fireEvent.click(screen.getByRole('button', { name: 'All breeds (2)' }));
+    fireEvent.click(
+      within(screen.getByRole('listbox', { name: 'Breed filter' })).getByRole('option', {
+        name: 'New Zealand (1)',
+      })
+    );
+    fireEvent.change(sex, { target: { value: 'Male' } });
+    fireEvent.change(age, { target: { value: 'Kit' } });
+
+    expect(
+      screen.getByText(
+        'No rabbit animals match this filter. Change the Herd status, sex, age or breed filter above, or press Reset Herd Filters to see all rabbits.'
+      )
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Herd Filters' }));
+
+    expect(status.value).toBe('Active');
+    expect(sex.value).toBe('all');
+    expect(age.value).toBe('all');
+    expect(screen.getByRole('button', { name: 'All breeds (6)' })).toBeTruthy();
+    expect(rowNames()).toHaveLength(6);
+  });
+
+  it('resets the pressed filter chip along with the dropdowns when Reset Herd Filters is pressed', () => {
+    renderHerd();
+    fireEvent.click(screen.getByRole('button', { name: 'Conflicts (2)' }));
+    expect(rowNames()).toEqual(['Willow', 'Sage']);
+
+    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+    expect(screen.getByText(/No rabbit animals match this filter/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Herd Filters' }));
+
+    expect(screen.getByRole('button', { name: 'Conflicts (2)' }).getAttribute('aria-pressed')).toBe(
+      'false'
+    );
+    expect(screen.getByLabelText('Herd status')).toHaveProperty('value', 'Active');
+    expect(rowNames()).toHaveLength(5);
+  });
+
+  it('offers Reset Herd Filters beside Clear Search when a filter other than the search is active', () => {
+    renderHerd();
+    fireEvent.change(screen.getByLabelText('Age'), { target: { value: 'Kit' } });
+    fireEvent.change(
+      screen.getByLabelText('Search Rabbit by name, Ear Number, registration, GC number, breed, variety'),
+      { target: { value: 'zzz' } }
+    );
+
+    expect(screen.getByRole('button', { name: 'Clear Search “zzz”' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Herd Filters' }));
+
+    expect((screen.getByLabelText('Age') as HTMLSelectElement).value).toBe('all');
+    expect(
+      (screen.getByLabelText(
+        'Search Rabbit by name, Ear Number, registration, GC number, breed, variety'
+      ) as HTMLInputElement).value
+    ).toBe('');
     expect(rowNames()).toHaveLength(5);
   });
 
@@ -456,8 +548,8 @@ describe('HerdScreen multi-select bulk actions', () => {
     // Hazel is archived, so she is listed under the Archived status, not the Active one.
     fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
     fireEvent.click(screen.getByLabelText('Select Hazel'));
-    expect(screen.queryByRole('button', { name: 'Restore to Active' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Restore to Active Herd' }));
+    expect(screen.getByRole('button', { name: 'Restore to Active' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Restore to Active' }));
 
     await waitFor(() => expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-arch'], false));
   });
@@ -619,18 +711,34 @@ describe('HerdScreen animal-page show honors', () => {
     expect(harness.onSelectAnimal).toHaveBeenCalledWith('a-clover');
   });
 
-  it('offers to register the first animal when the species roster is empty', () => {
+  it('starts an opened animal record at the top of the page', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const harness = renderHerd();
+    scrollTo.mockClear();
+
+    harness.rerenderWithAnimal('a-doe');
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'auto' });
+
+    scrollTo.mockClear();
+    harness.rerenderWithAnimal('a-clover');
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'auto' });
+
+    scrollTo.mockClear();
+    harness.rerenderWithAnimal(null);
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('offers to add the first animal when the species roster is empty', () => {
     renderHerd({ animals: [] });
 
-    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add Rabbit' })).toBeTruthy();
     expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
   });
 
-  it('keeps one add door on an empty herd: no toolbar Add button beside Register First', () => {
+  it('keeps one add door on an empty herd', () => {
     renderHerd({ animals: [] });
 
-    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Add Rabbit/ })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
   });
 
   it('keeps the toolbar Add button when the empty herd is showing Archived', () => {
@@ -638,8 +746,7 @@ describe('HerdScreen animal-page show honors', () => {
 
     fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
 
-    expect(screen.queryByRole('button', { name: 'Register First Rabbit' })).toBeNull();
-    expect(screen.getByRole('button', { name: /Add Rabbit/ })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
   });
 });
 
@@ -810,16 +917,19 @@ describe('HerdScreen first screen at phone width (C1)', () => {
       .previousElementSibling as HTMLElement;
 
     // jsdom has no layout: this is the class contract that puts a two-line first row above the
-    // phone's bottom bar at 390 x 844. The measured browser proof is in
-    // `docs/agent/state/first-screen-crowding-2026-12-15.md`.
+    // phone's bottom bar at 390 x 844. The measured 390-wide Herd list walk is in
+    // `docs/agent/state/TAP-AND-CONTRAST-2026-12-21.md`.
     expect(root.className).toContain('space-y-0.5');
     expect(root.className).toContain('sm:space-y-5');
-    expect(toolbar.className).toContain('gap-0.5');
+    expect(root.className).toContain('max-sm:-mt-[15px]');
+    expect(root.className).toContain('max-sm:gap-2');
+    expect(toolbar.className).toContain('gap-2');
     expect(toolbar.className).toContain('lg:gap-3');
     expect(facetBar.className).toContain('p-0.5');
     expect(facetBar.className).toContain('sm:p-1');
-    expect(sortRow.className).toContain('gap-1');
-    expect(sortRow.className).toContain('sm:gap-2');
+    expect(facetBar.className).toContain('max-sm:gap-2');
+    expect(sortRow.className).toContain('gap-2');
+    expect(sortRow.className).not.toContain('sm:gap-2');
     expect(listHeader.className).toContain('py-1');
     expect(listHeader.className).toContain('sm:py-2.5');
     expect(listHeader.className).toContain('gap-y-0.5');
@@ -856,7 +966,7 @@ describe('HerdScreen first screen at phone width (C1)', () => {
     fireEvent.click(forSale);
     expect(rowNames()).toEqual(['Willow', 'Cedar', 'Sage']);
 
-    const search = screen.getByLabelText('Search Rabbit by name, ID, registration, GC number, breed, variety');
+    const search = screen.getByLabelText('Search Rabbit by name, Ear Number, registration, GC number, breed, variety');
     fireEvent.change(search, { target: { value: 'Willow' } });
     expect(rowNames()).toEqual(['Willow']);
     fireEvent.change(search, { target: { value: '' } });
@@ -895,6 +1005,19 @@ describe('HERD-FIRST-ROW-FAR-1 first herd row at phone width', () => {
     expect(screen.getByLabelText('Sex').className).toContain('min-h-[44px]');
     expect(screen.getByLabelText('Age').className).toContain('min-h-[44px]');
   });
+
+  it('keeps the filter bar before the sort row in desktop visual order so Tab does not jump back up', () => {
+    renderHerd();
+    const status = screen.getByLabelText('Herd status');
+    const facetBar = status.parentElement as HTMLElement;
+    const sortGroup = (screen.getByLabelText('Sort herd list').parentElement as HTMLElement)
+      .parentElement as HTMLElement;
+
+    // The desktop order classes used to show the filter bar under a search-and-sort row while the
+    // DOM put it first, so Tab went Search -> filters -> back up to Sort. Both now follow DOM order.
+    expect(facetBar.className).not.toContain('lg:order-');
+    expect(sortGroup.className).not.toContain('lg:order-');
+  });
 });
 
 describe('HERD-ADD-BELOW-LIST-1 Add Rabbit on a phone', () => {
@@ -922,11 +1045,10 @@ describe('HERD-ADD-BELOW-LIST-1 Add Rabbit on a phone', () => {
     expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
   });
 
-  it('keeps the empty-herd Register First door without a duplicate Add button', () => {
+  it('keeps the empty-herd Add Rabbit door without a duplicate toolbar button', () => {
     renderHerd({ animals: [] });
 
-    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Add Rabbit' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
   });
 
   it('keeps the Add Rabbit button on the empty Archived view', () => {
@@ -949,14 +1071,13 @@ describe('HerdScreen empty state under the Archived status', () => {
       )
     ).toBeTruthy();
     expect(screen.queryByText('No rabbit in your herd yet. Add the first one to start.')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Register First Rabbit' })).toBeNull();
   });
 
-  it('leaves the empty herd words and its register button unchanged', () => {
+  it('leaves the empty herd words and its add button unchanged', () => {
     renderHerd({ animals: [] });
 
     expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add Rabbit' })).toBeTruthy();
     expect(
       screen.queryByText(
         'No rabbit has been archived yet. Open a rabbit and press Move to Archived to keep its record here.'

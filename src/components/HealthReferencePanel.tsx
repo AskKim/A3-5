@@ -72,9 +72,9 @@ import {
   subscribeVetDocsMetaChange,
   VetDocsFolderStatus,
 } from '../app/ports/vetDocsFolder';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
-import { downloadBlobDirect } from '../utils/webFileActions';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { downloadBlobDirect } from '@utils/webFileActions';
 import { DialogShell } from './DialogShell';
 import { ModuleBadge } from './ModuleBadgeInspector';
 import { HealthWikiCardsSection } from './settings-sync/HealthReferenceCards';

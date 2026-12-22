@@ -10,7 +10,7 @@
  * 2026-12-02; the fallback markup and the `routeKey`/`routeLabel` wiring are unchanged.
  */
 import React, { Suspense } from 'react';
-import { RouteErrorBoundary, RouteLoadingFallback } from '../../utils/lazyRoute';
+import { RouteErrorBoundary, RouteLoadingFallback } from '@utils/lazyRoute';
 
 export function HerdModalSuspenseBoundary({
   routeKey,

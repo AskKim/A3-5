@@ -9,14 +9,15 @@
  * Wiring: docs/WIRING_GUIDE.md § 3 — wrapped by the app layer, published through PlatformBridgeContext.
  */
 
-import { randomHexToken } from '../engine/primitives/randomToken';
-import { MAX_JSON_BACKUP_BYTES } from '../engine/primitives/sanitization';
+import { toUint8Array, bytesToBase64Pure } from '@engine/binaryEncoding';
+import { randomHexToken } from '@engine/primitives/randomToken';
+import { MAX_JSON_BACKUP_BYTES } from '@engine/primitives/sanitization';
 import type {
   NativeOAuthOutcome,
   NativeOAuthRedirectResult,
-} from '../engine/bridge/nativeOAuth';
+} from '@engine/bridge/nativeOAuth';
 
-export type { NativeOAuthRedirectResult } from '../engine/bridge/nativeOAuth';
+export type { NativeOAuthRedirectResult } from '@engine/bridge/nativeOAuth';
 
 type NativePlatform = 'android' | 'ios' | 'web';
 
@@ -175,13 +176,6 @@ function readWindowOrigin(win: Window | null | undefined): string {
   return origin && origin !== 'null' ? origin : '';
 }
 
-function toUint8Array(input: Uint8Array | ArrayBuffer): Uint8Array {
-  if (input instanceof Uint8Array) {
-    return input;
-  }
-  return new Uint8Array(input);
-}
-
 function toSlicedArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   if (
     bytes.byteOffset === 0 &&
@@ -196,19 +190,6 @@ function toSlicedArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
   return copy.buffer;
-}
-
-function uint8ArrayToBase64(bytes: Uint8Array): string {
-  if (typeof btoa !== 'function') {
-    return '';
-  }
-  const chunkSize = 0x1000;
-  const parts: string[] = [];
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    const slice = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
-    parts.push(String.fromCharCode.apply(null, slice as unknown as number[]));
-  }
-  return btoa(parts.join(''));
 }
 
 function createRequestId(prefix: string): string {
@@ -452,7 +433,7 @@ export class PedigreeBridge {
               mimeType: options.mimeType,
               mode: options.mode,
               byteLength: bytes.byteLength,
-              base64Data: uint8ArrayToBase64(bytes),
+              base64Data: bytesToBase64Pure(bytes),
             },
           };
           androidObj.postMessage(JSON.stringify(fallbackEnvelope));
@@ -479,7 +460,7 @@ export class PedigreeBridge {
             mimeType: options.mimeType,
             mode: options.mode,
             byteLength: bytes.byteLength,
-            base64Data: uint8ArrayToBase64(bytes),
+            base64Data: bytesToBase64Pure(bytes),
           },
         };
         iosHandler.postMessage(envelope);
@@ -698,7 +679,7 @@ export class PedigreeBridge {
               createdAt: snapshot.createdAt,
               format: snapshot.format,
               byteLength: bytes.byteLength,
-              base64Data: uint8ArrayToBase64(bytes),
+              base64Data: bytesToBase64Pure(bytes),
               metadata: snapshot.metadata || {},
             },
           };
@@ -728,7 +709,7 @@ export class PedigreeBridge {
           createdAt: snapshot.createdAt,
           format: snapshot.format,
           byteLength: bytes.byteLength,
-          base64Data: uint8ArrayToBase64(bytes),
+          base64Data: bytesToBase64Pure(bytes),
           metadata: snapshot.metadata || {},
         },
       });

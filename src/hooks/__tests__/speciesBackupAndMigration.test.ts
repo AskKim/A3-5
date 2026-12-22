@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
-import { downloadTempOpfsExport } from '../../utils/webFileActions';
+import { downloadTempOpfsExport } from '@utils/webFileActions';
 import { buildCompleteBackupZipToOpfsTmpOffThread } from '../../storage/offThreadWorkerClient';
 import { buildSpeciesZipBackupFileName } from '../../domain/syncAndExports';
 import {
@@ -10,8 +10,8 @@ import {
   type SpeciesBackupAndMigrationDeps,
 } from '../workspaceStore/useSpeciesBackupAndMigration';
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return { ...actual, downloadTempOpfsExport: vi.fn(async () => {}) };
 });
 

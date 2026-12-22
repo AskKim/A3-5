@@ -19,7 +19,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   createDesktopBridgeDelegates,
   type DesktopHostLike,
-} from '../../engine/bridge/desktopBridgeAdapter';
+} from '@engine/bridge/desktopBridgeAdapter';
 
 const ROOT = process.cwd();
 
@@ -189,7 +189,7 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
     // `window.__TAURI__.event.listen` is the tray Back hook; moving it to __TAURI_INTERNALS__
     // would add about 650 B to the boot closure, which is at its fixed ceiling.
     expect(conf.app.withGlobalTauri).toBe(true);
-    const adapter = readRepoFile('src/engine/bridge/desktopBridgeAdapter.ts');
+    const adapter = readRepoFile('packages/engine/src/engine/bridge/desktopBridgeAdapter.ts');
     expect(adapter).toContain("host.__TAURI__?.event?.listen");
     expect(adapter).not.toContain('plugin:event|listen');
     const csp = conf.app.security.csp;

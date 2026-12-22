@@ -21,7 +21,7 @@
 
 import { AlertTriangle, ArrowLeft, FileCode2, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { downloadTextFile } from '../utils/webFileActions';
+import { downloadTextFile } from '@utils/webFileActions';
 import {
   ADMIN_QUICK_ADD_PACK_FILENAME,
   adminQuickAddPackUrl,

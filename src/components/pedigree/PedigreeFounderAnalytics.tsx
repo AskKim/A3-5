@@ -20,7 +20,7 @@ import {
   resolveSpeciesWeightUnit,
 } from '../../domain/models';
 
-import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../../utils/lazyRoute';
+import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '@utils/lazyRoute';
 
 import { ModuleOwned } from './../ModuleOwned';
 

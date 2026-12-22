@@ -36,7 +36,8 @@ describe('SampleDataNudges', () => {
 
     expect(screen.getByText('Real records sit beside sample animals')).toBeTruthy();
     expect(screen.getByText(/Rabbit: 1 real record, 2 sample animals/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /remove sample animals/i }));
+    expect(screen.getByRole('button', { name: /remove sample data/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /remove sample data/i }));
     expect(onRemove).toHaveBeenCalledTimes(1);
   });
 
@@ -88,6 +89,8 @@ describe('SampleDataNotice removal menu', () => {
       />
     );
 
+    expect(screen.getByText(/sample animals, not your own/i)).toBeTruthy();
+    expect(screen.queryByText(/demo records/i)).toBeNull();
     expect(screen.queryByRole('menu')).toBeNull();
     expect(removalButton().getAttribute('aria-expanded')).toBe('false');
     openMenu();
@@ -116,6 +119,41 @@ describe('SampleDataNotice removal menu', () => {
     expect(items[2]).toContain('Remove all sample data');
     // The profile exists but holds no sample records, so it has nothing to remove.
     expect(screen.queryByRole('menuitem', { name: /Remove Dog sample data/ })).toBeNull();
+  });
+
+  it('moves through menu items with ArrowDown, ArrowUp, Home and End, and Enter picks', () => {
+    render(
+      <SampleDataNotice
+        snapshot={snapshot}
+        onRemoveAllSampleData={vi.fn()}
+        onRemoveSpeciesSampleData={vi.fn()}
+      />
+    );
+    const button = removalButton();
+    button.focus();
+    openMenu();
+
+    const items = screen.getAllByRole('menuitem');
+    expect(items).toHaveLength(3);
+    expect(document.activeElement).toBe(items[0]);
+
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(items[1]);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(items[2]);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(items[0]);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(items[2]);
+    fireEvent.keyDown(document.activeElement!, { key: 'Home' });
+    expect(document.activeElement).toBe(items[0]);
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    expect(document.activeElement).toBe(items[2]);
+    fireEvent.keyDown(document.activeElement!, { key: 'Home' });
+
+    fireEvent.keyDown(document.activeElement!, { key: 'Enter' });
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.getByText(/sample records in Rabbit/)).toBeTruthy();
   });
 
   it('gives each species row its own count, and the total row their sum', () => {
@@ -176,22 +214,27 @@ describe('SampleDataNotice removal menu', () => {
   });
 
   it('brings the confirmation into view when a species option opens it', async () => {
+    render(
+      <SampleDataNotice
+        snapshot={snapshot}
+        onRemoveAllSampleData={vi.fn()}
+        onRemoveSpeciesSampleData={vi.fn()}
+      />
+    );
     const scrollIntoView = vi.fn();
-    const original = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = scrollIntoView;
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView');
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      writable: true,
+      value: scrollIntoView,
+    });
     try {
-      render(
-        <SampleDataNotice
-          snapshot={snapshot}
-          onRemoveAllSampleData={vi.fn()}
-          onRemoveSpeciesSampleData={vi.fn()}
-        />
-      );
       openMenu();
       fireEvent.click(screen.getByRole('menuitem', { name: /Remove Rabbit sample data/ }));
       await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
     } finally {
-      Element.prototype.scrollIntoView = original;
+      if (original) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', original);
+      else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
     }
   });
 

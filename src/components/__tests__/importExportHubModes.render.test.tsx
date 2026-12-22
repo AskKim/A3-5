@@ -105,8 +105,8 @@ vi.mock('@app/PlatformBridgeContext', () => ({
   usePlatformBridge: () => hubBridge.bridge,
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextFile: async (...args: unknown[]) => {
@@ -649,7 +649,7 @@ describe('backup vault actions', () => {
     const onRestoreOpfsVaultBackup = vi.fn(async () => undefined);
     renderHub({ initialSection: 'backup' }, { opfsBackups: [opfsBackup('vault-1')], onRestoreOpfsVaultBackup });
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Restore$/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Restore Manual Backup Copy from /i }));
     fireEvent.click(await screen.findByRole('button', { name: /Confirm Restore/i }));
 
     await waitFor(() =>
@@ -680,7 +680,9 @@ describe('backup vault actions', () => {
       { rolling: [rollingBackup('rolling-1')], onRestoreRollingBackup }
     );
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Restore$/i }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /^Restore Backup Copy \(Fallback\) from /i })
+    );
     fireEvent.click(await screen.findByRole('button', { name: /Confirm Restore/i }));
 
     await waitFor(() => expect(onRestoreRollingBackup).toHaveBeenCalledWith('rolling-1'));
@@ -996,10 +998,10 @@ describe('manual vault snapshot', () => {
       </SyncConflictSliceProvider>
     );
 
-    fireEvent.change(screen.getByLabelText(/Optional backup snapshot note/i), {
+    fireEvent.change(screen.getByLabelText(/Optional Backup Copy note/i), {
       target: { value: 'Pre-show weekend check' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/i }));
 
     await waitFor(() =>
       expect(onSaveManualOpfsVaultBackup).toHaveBeenCalledWith('Pre-show weekend check')

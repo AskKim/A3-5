@@ -14,6 +14,7 @@ import {
   buildAndDownloadPdfDocument,
   rasterDataUrlToPdfJpeg,
 } from '../webPdfActions';
+import { stubControlledImage } from './controlledImage';
 
 vi.mock('../webFileActions', () => ({
   downloadBinaryFile: vi.fn(async () => undefined),
@@ -22,28 +23,6 @@ vi.mock('../webFileActions', () => ({
 const JPEG_DATA_URL = 'data:image/jpeg;base64,/9j/2Q==';
 const PNG_DATA_URL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-
-class ControlledImage {
-  decoding = '';
-  naturalWidth = 0;
-  naturalHeight = 0;
-  width = 0;
-  height = 0;
-  onload: (() => void) | null = null;
-  onerror: (() => void) | null = null;
-  private source = '';
-  fail = false;
-
-  get src(): string {
-    return this.source;
-  }
-
-  set src(value: string) {
-    this.source = value;
-    if (!value) return;
-    queueMicrotask(() => (this.fail ? this.onerror?.() : this.onload?.()));
-  }
-}
 
 interface FakeCanvas {
   width: number;
@@ -69,17 +48,7 @@ function installCanvas(
 }
 
 function installImage(width: number, height: number, fail = false): void {
-  vi.stubGlobal(
-    'Image',
-    class extends ControlledImage {
-      constructor() {
-        super();
-        this.naturalWidth = width;
-        this.naturalHeight = height;
-        this.fail = fail;
-      }
-    },
-  );
+  stubControlledImage({ naturalWidth: width, naturalHeight: height, fail });
 }
 
 const drawingContext = () => ({

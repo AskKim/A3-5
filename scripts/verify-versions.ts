@@ -12,10 +12,10 @@
  * gate is the machine check behind those sentences. It fails on:
  *   - a version string that is not SemVer, or whose prerelease tag is not alpha/beta/rc
  *   - any disagreement between `package.json`, `public/version.json`, `CURRENT_APP_VERSION`,
- *     the Gradle `versionName`, and `pedigree.wrapper.versionName`
+ *     the Gradle `versionName`, and `pedigree.wrapper.versionName` in `wrapper.properties`
  *   - `public/version.json` `schemaVersion` drifting from `CURRENT_BACKUP_SCHEMA_VERSION`
  *   - `minDirectUpgradeSchema` above `schemaVersion`, or either not being a positive integer
- *   - an Android `versionCode` that disagrees with its Gradle fallback, is not positive, or has no
+ *   - an Android `versionCode` that is not wired from `wrapper.properties`, is not positive, or has no
  *     Fastlane changelog (including a changelog over 500 characters)
  *   - `releaseReadiness.test.ts` no longer pinning this version and changelog filename
  *   - `releaseNotes` outside the 20–280 character window the update service expects
@@ -36,7 +36,7 @@ const VERSION_JSON = 'public/version.json';
 const STATUS_JSON = 'public/status.json';
 const UPGRADE_GATE = 'src/domain/upgradeGate.ts';
 const MODELS = 'src/domain/models/helpers.ts';
-const GRADLE_PROPERTIES = 'android-wrapper/gradle.properties';
+const WRAPPER_PROPERTIES = 'android-wrapper/wrapper.properties';
 const APP_GRADLE = 'android-wrapper/app/build.gradle.kts';
 const RELEASE_READINESS = 'src/domain/__tests__/releaseReadiness.test.ts';
 const FASTLANE_CHANGELOGS = 'fastlane/metadata/android/en-US/changelogs';
@@ -108,17 +108,28 @@ const releaseNotes = versionJson.value?.releaseNotes ?? '';
 const currentAppVersion =
   read(UPGRADE_GATE)?.match(/export const CURRENT_APP_VERSION = '([^']+)'/)?.[1] ?? '';
 const gradlePropertyVersion =
-  read(GRADLE_PROPERTIES)
+  read(WRAPPER_PROPERTIES)
     ?.match(/^pedigree\.wrapper\.versionName=(.+)$/m)?.[1]
     ?.trim() ?? '';
-const gradleVersionName = read(APP_GRADLE)?.match(/versionName = "([^"]+)"/)?.[1] ?? '';
+const appGradleText = read(APP_GRADLE) ?? '';
+const gradleVersionWired =
+  appGradleText.includes('wrapperProp("pedigree.wrapper.versionName")') &&
+  /versionName\s*=\s*wrapperVersionName\b/.test(appGradleText);
+const gradleVersionName =
+  gradleVersionWired
+    ? gradlePropertyVersion
+    : appGradleText.match(/versionName = "([^"]+)"/)?.[1] ?? '';
 const schemaConstant = Number(
   read(MODELS)?.match(/export const CURRENT_BACKUP_SCHEMA_VERSION = (\d+)/)?.[1] ?? NaN
 );
 const versionCodeProperty =
-  read(GRADLE_PROPERTIES)?.match(/^pedigree\.wrapper\.versionCode=(\d+)$/m)?.[1] ?? '';
+  read(WRAPPER_PROPERTIES)?.match(/^pedigree\.wrapper\.versionCode=(\d+)$/m)?.[1] ?? '';
+const versionCodeWired =
+  appGradleText.includes('wrapperProp("pedigree.wrapper.versionCode")') &&
+  /versionCode\s*=\s*wrapperVersionCode\b/.test(appGradleText);
 const versionCodeFallback =
-  read(APP_GRADLE)?.match(/wrapperProp\("pedigree\.wrapper\.versionCode", "(\d+)"\)/)?.[1] ?? '';
+  appGradleText.match(/wrapperProp\("pedigree\.wrapper\.versionCode", "(\d+)"\)/)?.[1] ??
+  (versionCodeWired ? versionCodeProperty : '');
 
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)\.([1-9]\d*))?$/;
 const parsedVersion = version.match(SEMVER);
@@ -138,7 +149,7 @@ check('every release-version source agrees', () => {
     [`${VERSION_JSON} appVersion`, appVersion],
     [`${UPGRADE_GATE} CURRENT_APP_VERSION`, currentAppVersion],
     [`${APP_GRADLE} versionName`, gradleVersionName],
-    [`${GRADLE_PROPERTIES} pedigree.wrapper.versionName`, gradlePropertyVersion],
+    [`${WRAPPER_PROPERTIES} pedigree.wrapper.versionName`, gradlePropertyVersion],
   ];
   const distinct = new Set(sources.map(([, value]) => value));
   if (distinct.size === 1 && sources[0][1].length > 0) return null;
@@ -163,13 +174,13 @@ check('minDirectUpgradeSchema is a positive integer no greater than schemaVersio
     : `minDirectUpgradeSchema ${String(minDirectUpgradeSchema)} exceeds schemaVersion ${String(schemaVersion)}`;
 });
 
-check('Android versionCode is positive and matches its Gradle fallback', () => {
+check('Android versionCode is positive and wired from wrapper.properties', () => {
   if (!/^\d+$/.test(versionCodeProperty)) {
-    return `${GRADLE_PROPERTIES} must set pedigree.wrapper.versionCode to an integer`;
+    return `${WRAPPER_PROPERTIES} must set pedigree.wrapper.versionCode to an integer`;
   }
   if (Number(versionCodeProperty) < 1) return 'pedigree.wrapper.versionCode must be 1 or greater';
   if (versionCodeFallback !== versionCodeProperty) {
-    return `property ${versionCodeProperty} and build.gradle.kts fallback "${versionCodeFallback}" disagree`;
+    return `property ${versionCodeProperty} and build.gradle.kts value "${versionCodeFallback}" disagree`;
   }
   return null;
 });

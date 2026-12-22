@@ -13,7 +13,7 @@
 2. **Android Wrapper (`/android-wrapper/`) — THIN WEBVIEW SHELL ONLY:**
    - Written in Kotlin using AndroidX (`AppCompatActivity`, `WebViewAssetLoader`, `WebViewCompat`, `CustomTabsIntent`, `PrintManager`).
    - Serves the compiled React production bundle (`npm run build -- --base=/` -> `dist/` -> `android-wrapper/app/src/main/assets/www/`) offline at `https://appassets.androidplatform.net/`.
-   - Provides narrow native device bridges (`window.pedigreeNative` <-> `src/native/pedigreeBridge.ts`) for Android back navigation, SAF file picker/share, native printing (`PrintBridge.kt`), external link handoff, and backup vault mirroring.
+   - Provides narrow native device bridges (`window.pedigreeNative` <-> `src/native/pedigreeBridge.ts`) for Android back navigation, SAF file picker/share, native printing (`PrintBridge.kt`), external link handoff, and backup vault mirroring. Every method, argument and return envelope is listed in [`BRIDGE_CONTRACT.md`](./BRIDGE_CONTRACT.md).
    - Contains **zero** app screens, genetics engines, or SQLite data models.
 
 ## Build Relationship
@@ -44,6 +44,47 @@ Without that toolchain you can still:
 - run `npm run verify:android` for the static gate, and
 - trigger the real APK build remotely: `node scripts/android-build-remote.mjs --ref main` (needs a
   `GH_TOKEN` with `actions:write`), or `gh workflow run build-android-apk.yml`.
+
+## Wrapper configuration (`wrapper.properties`)
+
+Every build-time choice lives in [`wrapper.properties`](./wrapper.properties). Change a value there
+and rebuild; do not hardcode it in `app/build.gradle.kts`, `AndroidManifest.xml` or
+`res/values/strings.xml`. The committed values are Pedigree's current defaults, so the APK workflow
+stays repeatable. A Gradle `-P` flag with the same key overrides the file for one local build.
+`scripts/verify-wrapper-config.ts` fails when a key is missing, a default drifts, or a build file
+hardcodes a value the file owns. `settings.gradle.kts` reads `rootProjectName` and
+`app/build.gradle.kts` reads the rest.
+
+| Property | Committed default | What it controls |
+| --- | --- | --- |
+| `pedigree.wrapper.rootProjectName` | `pedigree-android-wrapper` | Gradle root project name (`settings.gradle.kts`) |
+| `pedigree.wrapper.appName` | `Free Pedigree Project` | Launcher label (`@string/app_name`) and derived debug/diagnostics labels |
+| `pedigree.wrapper.applicationId` | `org.askkim.pedigree.wrapper` | Android `applicationId`, FileProvider authority and shortcut target package |
+| `pedigree.wrapper.namespace` | `org.askkim.pedigree.wrapper` | Gradle `namespace` and shortcut target class prefix |
+| `pedigree.wrapper.versionCode` | `3` | Android `versionCode` |
+| `pedigree.wrapper.versionName` | `0.1.0-alpha.4` | Android `versionName` (must match `package.json` and `public/version.json`) |
+| `pedigree.wrapper.minSdk` | `26` | Android `minSdk` |
+| `pedigree.wrapper.compileSdk` | `36` | Android `compileSdk` |
+| `pedigree.wrapper.targetSdk` | `36` | Android `targetSdk` |
+| `pedigree.wrapper.assetHost` | `appassets.androidplatform.net` | Offline WebView asset origin and print base URL |
+| `pedigree.wrapper.bridgeObjectName` | `pedigreeNative` | `window.<name>` bridge object and WebMessage listener name |
+| `pedigree.wrapper.deepLinkScheme` | `pedigree` | Scheme for `OPEN_ROUTE` shortcut data URIs (`<scheme>://open?route=...`) |
+| `pedigree.wrapper.oauthRedirectScheme` | `org.askkim.wrapper.oauth` | OAuth redirect intent-filter scheme |
+| `pedigree.wrapper.oauthRedirectPath` | `/oauth2redirect` | OAuth redirect intent-filter path |
+| `pedigree.wrapper.oauthRedirectUri` | `org.askkim.wrapper.oauth:/oauth2redirect` | Full OAuth redirect URI used by the Kotlin bridge and Google Cloud client |
+| `pedigree.wrapper.openRouteAction` | `org.askkim.pedigree.wrapper.OPEN_ROUTE` | Shortcut intent action (`shortcut_action_open_route`) and `MainActivity` route handling |
+| `pedigree.wrapper.themeStyleName` | `Theme.PedigreeWrapper` | Theme name in the manifest; must match the style declared in `res/values/themes.xml` |
+| `pedigree.wrapper.debugPagesHost` | `askkim.github.io` | Debug-only Pages staging host allowlist |
+| `pedigree.wrapper.debugPagesPathPrefix` | `/Pedigree` | Debug-only Pages staging path prefix |
+| `pedigree.wrapper.vaultDirName` | `pedigree-vault` | Native backup vault folder under app `filesDir` |
+| `pedigree.wrapper.printDocumentName` | `Pedigree` | Default print job / PDF filename |
+| `pedigree.wrapper.debugPrefsName` | `pedigree_wrapper_debug_prefs` | Debug staging SharedPreferences file name |
+| `pedigree.wrapper.defaultExportFilename` | `pedigree-export.bin` | Fallback filename for binary export/share |
+
+The committed OAuth redirect URI and bridge name are also checked against
+`src/native/pedigreeBridge.ts`, `packages/engine/src/engine/bridge/nativeOAuth.ts` and
+`src/storage/cloudAppFolderSync.ts` by `npm run verify:android`; change those copies with the
+properties value so the page and the wrapper agree.
 
 ## Google sign-in return (Android)
 
@@ -76,8 +117,7 @@ no token exchange in Kotlin. The page holds the PKCE verifier and finishes the e
   uses), add `org.askkim.wrapper.oauth:/oauth2redirect` as an Authorized redirect URI. Do not create
   a new client, backend, or secret.
 
-This is the OAuth part only. Row X3 in `docs/plans/handoff-v4-post-extraction-launch-readiness.yaml`
-owns the full wrapper contract page.
+This is the OAuth part only. The full wrapper contract page is [`BRIDGE_CONTRACT.md`](./BRIDGE_CONTRACT.md).
 
 ## Release signing
 

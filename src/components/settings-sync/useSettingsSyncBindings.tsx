@@ -6,26 +6,6 @@
  * handlers — lives here, so the screen below it is only a composition of the panels it renders.
  * PART 2 — FOR AI / DEVELOPERS: IMP-597, the bindings hook behind `SettingsAndSyncScreen`.
  */
-/**
- * @license
- * SPDX-License-Identifier: AGPL-3.0-or-later
- *
- * PART 1 — FOR HUMANS: Preferences, calendar setup, appearance, and the buttons that launch backups and tools.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Workspace Preferences, Calendar Integration, Appearance Studio & Backup/Tool Launchers (`Settings`).
- * Logically organized with a default-open Top Navigation & Status Hub plus 6 collapsible subunits
- * (all defaulting to collapsed until expanded individually or via "Open All"):
- * - Top Unit (Open by default): Title, "Open All / Collapse All" control, unified Quick Launchers
- *   (Backup Hub, Health Library, Help Guides, Developer, About, Prompts), Jump-to-Section nav,
- *   and Live Status strip.
- * 1. Farm & Breeder Details (Workspace name, Breeder name, Logo, Contact & Address with 100% Local Privacy)
- * 2. Species & Pedigree Standards (Merged Species Setup + Units, Currency & Pedigree)
- * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
- * 4. Calendar Integration & Task Alarms (Destination modes, Google calendar, Automated dispatch, Alarms)
- * 5. Device Storage, Photos & Memory (Storage meter, Compression presets, OPFS auto-offload, Device tier)
- * 6. Backup, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
- */
 
 import {
   CalendarPlus,
@@ -56,6 +36,7 @@ import {
   DEFAULT_WARM_THEME_COLORS,
 } from '../../domain/themePalette';
 import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
@@ -79,10 +60,10 @@ import {
 import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
 import {
   MANUAL_OFFLINE_LINK_MESSAGE,
+  readStorageFullKnown,
   useConnectivityStatus,
   usePWAInstall,
 } from '../../app/ports/storageProtection';
-
 import type { SettingsAndSyncScreenProps, SettingsSectionId, SettingsSubunitId } from './settingsSyncTypes';
 import {
   buildCalendarImportSample,
@@ -91,6 +72,7 @@ import {
 import {
   ANDROID_APK_RELEASES_URL,
   SETTINGS_SECTION_IDS,
+  STORAGE_FULL_SETTINGS_SUMMARY,
   createDefaultSubunitOpenMap,
   detectSmartInstallEnvironment,
 } from './settingsSyncTypes';
@@ -573,7 +555,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     if (saveNoticeTimerRef.current !== null) {
       window.clearTimeout(saveNoticeTimerRef.current);
     }
-    setSavedNotice(msg);
+    setSavedNotice(localSaveNotice(msg));
     saveNoticeTimerRef.current = window.setTimeout(() => {
       setSavedNotice(null);
       saveNoticeTimerRef.current = null;
@@ -839,9 +821,11 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     (item) => item.id !== 'calendar' || calendarModuleEnabled
   );
 
-  const storageQuotaSummary =
-    storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
-      ? `${storageStatus.percentUsed}% of browser space`
+  const storageFullKnown = readStorageFullKnown();
+  const storageQuotaSummary = storageFullKnown
+    ? STORAGE_FULL_SETTINGS_SUMMARY
+    : storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
+      ? `about ${storageStatus.percentUsed}% of the space this browser reports`
       : opfsSupported
       ? 'local files'
       : 'browser storage';
@@ -1022,6 +1006,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     handleOpenAboutTrigger,
     handleOpenPromptsTrigger,
     sectionJumpItems,
+    storageFullKnown,
     storageQuotaSummary,
     safeBreederLogoDataUrl,
   };

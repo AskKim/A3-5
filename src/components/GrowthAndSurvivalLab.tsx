@@ -60,7 +60,7 @@ import {
   parseWeightInputToGrams,
 } from '../domain/models/weightInput';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { WeightField } from './WeightUnitSelect';
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import {

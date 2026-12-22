@@ -24,6 +24,18 @@ import {
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 
+const SUPPORT_DL_BTN =
+  'min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50';
+const ALERT_BOX =
+  'p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs space-y-2';
+const ALERT_ACTIONS = 'flex flex-wrap items-center gap-2';
+const ALERT_PRIMARY =
+  'min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold';
+const ALERT_SECONDARY =
+  'min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold';
+const ALERT_CANCEL =
+  'min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]';
+
 export type DiagnosticsSupportExportCardProps = Pick<
   DiagnosticsBindings,
   | 'busyAction'
@@ -95,9 +107,9 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
       {/* Support Export & Send Controls */}
       <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
         <div className="space-y-1.5 text-xs">
-          <div className="font-semibold">Bug Report Bundle Options &amp; Recipient</div>
+          <div className="font-semibold">Bug Report Options and Email</div>
           <p className="text-[11px] text-[var(--workspace-muted)]">
-            Redacted logs and settings by default. Data and photos attach only if ticked below.
+            Private details are removed from logs and settings. Records and photos attach only if you tick below.
           </p>
           <label className="flex items-center gap-2 cursor-pointer">
             <input
@@ -110,7 +122,7 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
               className="w-4 h-4 accent-[var(--workspace-sage)]"
             />
             <span>
-              Include a copy of my workspace records and settings ({snapshot.animals.length}{' '}
+              Include a copy of my herd records and settings ({snapshot.animals.length}{' '}
               animals)
             </span>
           </label>
@@ -139,7 +151,7 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
               className="mt-1 w-full p-2 rounded-lg border text-xs"
             />
           </label>
-          <p className="text-[11px] opacity-70">Optional. Goes in report.</p>
+          <p className="text-[11px] opacity-70">Optional. Type what you did. It goes in the report.</p>
         </div>
 
         <div className="space-y-1 text-xs">
@@ -197,7 +209,7 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
             type="button"
             disabled={busyAction}
             onClick={() => void handleDownloadLogsTxt()}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+            className={SUPPORT_DL_BTN}
           >
             <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             Download Error Logs (.TXT)
@@ -207,7 +219,7 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
             type="button"
             disabled={busyAction}
             onClick={() => void handleDownloadLogsJson()}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+            className={SUPPORT_DL_BTN}
           >
             <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             Download Error Logs (.JSON)
@@ -217,7 +229,7 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
         {quotaWarningGate && (
           <div
             role="alert"
-            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs space-y-2"
+            className={ALERT_BOX}
           >
             <div className="font-semibold text-[var(--workspace-ink)]">
               {quotaWarningGate.preflight.headline}
@@ -225,7 +237,7 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
             <p className="text-[11px] text-[var(--workspace-ink)] leading-relaxed">
               {quotaWarningGate.preflight.detail}
             </p>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className={ALERT_ACTIONS}>
               <button
                 type="button"
                 onClick={() => {
@@ -233,9 +245,9 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
                   setQuotaWarningGate(null);
                   void handleBuildBundle(share, true, true);
                 }}
-                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
+                className={ALERT_PRIMARY}
               >
-                Continue Despite Low Quota
+                Make the File Anyway
               </button>
               <button
                 type="button"
@@ -243,14 +255,14 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
                   setIncludePhotosInBundle(false);
                   setQuotaWarningGate(null);
                 }}
-                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
+                className={ALERT_SECONDARY}
               >
-                Uncheck Photos to Save Quota
+                Untick Photos to Save Space
               </button>
               <button
                 type="button"
                 onClick={() => setQuotaWarningGate(null)}
-                className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
+                className={ALERT_CANCEL}
               >
                 Cancel
               </button>
@@ -261,14 +273,14 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
         {pendingHeavyBundleAttemptShare !== null && (
           <div
             role="alert"
-            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs space-y-2"
+            className={ALERT_BOX}
           >
             <div className="font-semibold text-[var(--workspace-ink)]">{heavyBundleGate.title}</div>
             <p className="text-[11px] text-[var(--workspace-ink)] leading-relaxed">
-              {heavyBundleGate.body} Unchecking photos or using Timestamped Backup (.JSON) +
-              Download Error Logs (.TXT) avoids .ZIP memory spikes on older or Tier 1 devices.
+              {heavyBundleGate.body} Untick photos to make a smaller .ZIP file on older phones.
+              You can also download the text log on its own.
             </p>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className={ALERT_ACTIONS}>
               <button
                 type="button"
                 onClick={() => {
@@ -276,9 +288,9 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
                   setPendingHeavyBundleAttemptShare(null);
                   void handleBuildBundle(share, true);
                 }}
-                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
+                className={ALERT_PRIMARY}
               >
-                Try .ZIP Bundle Anyway
+                Make the .ZIP File Anyway
               </button>
               <button
                 type="button"
@@ -286,14 +298,14 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
                   setIncludePhotosInBundle(false);
                   setPendingHeavyBundleAttemptShare(null);
                 }}
-                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
+                className={ALERT_SECONDARY}
               >
-                Uncheck Photos (Safer .ZIP)
+                Untick Photos (Safer .ZIP)
               </button>
               <button
                 type="button"
                 onClick={() => setPendingHeavyBundleAttemptShare(null)}
-                className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
+                className={ALERT_CANCEL}
               >
                 Cancel
               </button>

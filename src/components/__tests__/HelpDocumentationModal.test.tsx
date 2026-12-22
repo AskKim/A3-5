@@ -9,7 +9,9 @@
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { setManualOfflineMode } from '../../storage/storageProtection';
 import {
   DOCS_SECTION_NOTICE,
   HelpDocumentationModal,
@@ -61,7 +63,7 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('Archived never competes with Retired as a status.');
   });
 
-  it('keeps the backups, restore and snapshots doc in the module data', () => {
+  it('keeps the backups, restore and Backup Copies doc in the module data', () => {
     const doc = KEEPER_HELP_DOCS.find(
       (entry) => entry.id === 'backups-restore-and-snapshots',
     );
@@ -77,16 +79,16 @@ describe('HelpDocumentationModal', () => {
       'tasks-and-master-task-list',
       'care-journal-entries',
     ]);
-    expect(doc.title).toBe('Backups, Restore and Snapshots');
+    expect(doc.title).toBe('Backups, Restore and Backup Copies');
     expect(doc.markdown.startsWith(`# ${doc.title}\n`)).toBe(true);
     expect(doc.markdown).toContain('A backup is a copy you keep.');
     expect(doc.markdown).toContain('the app never locks it');
-    expect(doc.markdown).toContain('Keepers do not manage it.');
-    expect(doc.markdown).toContain('A snapshot is no substitute for a backup.');
-    expect(doc.markdown).toContain('Do not rely on snapshots to get records back.');
+    expect(doc.markdown).toContain('A Backup Copy is a real backup file the app makes automatically for stability.');
+    expect(doc.markdown).toContain('A Backup Copy is a real backup file, but it is no substitute for a full backup export.');
+    expect(doc.markdown).toContain('Do not rely on Backup Copies alone to get records back.');
     expect(doc.markdown).toContain('A backup is a copy, not a promise.');
     expect(doc.markdown).toContain(
-      'A safety backup of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
+      'A Backup Copy of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
     );
     expect(doc.markdown).toContain('**Replace Workspace (.SQLITE)**');
     expect(doc.markdown).toContain('replaces everything on this device with the raw `.SQLITE` file. It cannot merge two herds.');
@@ -211,7 +213,7 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('The `Open Tasks` tile at the top of the hub opens `Tasks — Rabbit`.');
     expect(doc.markdown).toContain('This guide uses Rabbit words: Buck, Doe, Kit and Kindling.');
     expect(doc.markdown).toContain('`Tasks — Rabbit` opens on `Open`.');
-    expect(doc.markdown).toContain('No tasks here — add one above and it joins the hub board.');
+    expect(doc.markdown).toContain('No tasks yet — press Add Task above to add one.');
     expect(doc.markdown).toContain(
       'No tasks are ticked off yet. Add a task above, tick it off when it is done, and it will show here.'
     );
@@ -262,6 +264,41 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('`Delete this <type> entry from <date>? This cannot be undone.`');
     expect(doc.markdown).toContain('but its saved row says `Scan: <result>`.');
     expect(doc.markdown).toContain('The save itself has no date check.');
+  });
+
+  it('pins the care save examples to the shared save-notice helper in both states', () => {
+    const weights = KEEPER_HELP_DOCS.find(
+      (entry) => entry.id === 'weights-and-weigh-ins',
+    );
+    const care = KEEPER_HELP_DOCS.find(
+      (entry) => entry.id === 'care-journal-entries',
+    );
+    expect(weights).toBeTruthy();
+    expect(care).toBeTruthy();
+    if (!weights || !care) throw new Error('the care help docs are missing');
+
+    const notices = (message: string) => {
+      setManualOfflineMode(false);
+      const online = localSaveNotice(message);
+      setManualOfflineMode(true);
+      try {
+        return { online, offline: localSaveNotice(message) };
+      } finally {
+        setManualOfflineMode(false);
+      }
+    };
+
+    const weightCheck = notices('Weight Check logged.');
+    expect(weights.markdown).toContain(`\`${weightCheck.online}\``);
+    expect(weights.markdown).toContain(`\`${weightCheck.offline}\``);
+
+    const careLog = notices('<type> logged.');
+    expect(care.markdown).toContain(`\`${careLog.online}\``);
+    expect(care.markdown).toContain(`\`${careLog.offline}\``);
+
+    const healthVet = notices('Health / Vet logged.');
+    expect(care.markdown).toContain(`\`${healthVet.online}\``);
+    expect(care.markdown).toContain(`\`${healthVet.offline}\``);
   });
 
   it('closes from the close button', () => {

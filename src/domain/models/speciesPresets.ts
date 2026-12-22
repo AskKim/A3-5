@@ -9,6 +9,12 @@
  */
 
 import type { SpeciesProfile } from './settingsAndSpecies';
+import {
+  type ISpeciesPackPlugin,
+  getSpeciesPack,
+  listSpeciesPacks,
+  registerSpeciesPack,
+} from './speciesPack.interface';
 
 
 /**
@@ -436,6 +442,19 @@ export const PREDEFINED_SPECIES_LOWER = new Set(
   PREDEFINED_SPECIES_PRESETS.map((preset) => preset.name.trim().toLowerCase())
 );
 
-/**
- * Resolves a `SpeciesProfile` by name from configured profiles, falling back to presets or defaults.
- */
+for (const preset of PREDEFINED_SPECIES_PRESETS) {
+  const isFiberSpecies = preset.id === 'species-sheep' || preset.id === 'species-alpaca';
+  registerSpeciesPack({
+    id: preset.id,
+    preset,
+    optionalModuleIds: isFiberSpecies ? ['wool'] : [],
+    getVarietyPresets: () => [],
+  });
+}
+
+export {
+  type ISpeciesPackPlugin,
+  getSpeciesPack,
+  listSpeciesPacks,
+  registerSpeciesPack,
+};

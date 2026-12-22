@@ -488,7 +488,7 @@ describe('Phase 2 compatibility & memory fallbacks', () => {
   });
 
   it('copyTextWithFallback uses clipboard first, falls back to execCommand, and returns unsupported safely', async () => {
-    const { copyTextWithFallback } = await import('../../utils/webFileActions');
+    const { copyTextWithFallback } = await import('@utils/webFileActions');
     const originalNav = globalThis.navigator;
     const originalDoc = globalThis.document;
 
@@ -686,7 +686,7 @@ describe('Low-RAM export streaming & OPFS /tmp staging for all exports', () => {
       downloadTextFile,
       shareBinaryFileOrDownload,
       shareTextFileOrDownload,
-    } = await import('../../utils/webFileActions');
+    } = await import('@utils/webFileActions');
 
     const opfsMock = createSimpleOpfsMock();
     setOpfsRootResolverForTest(async () => opfsMock.rootHandle);
@@ -976,7 +976,7 @@ describe('Canvas memory guardrails, OffscreenCanvas probe, sequential hydration 
       isFileShareAbortError,
       isInstalledIosPwa,
       shareTextFileOrDownload,
-    } = await import('../../utils/webFileActions');
+    } = await import('@utils/webFileActions');
 
     const abortErr = new Error('User cancelled');
     abortErr.name = 'AbortError';

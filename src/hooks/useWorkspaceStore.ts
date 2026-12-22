@@ -47,6 +47,7 @@ import { CoiAnalysis } from '../domain/pedigreeCalculator';
 import { SyncConflictEntry, SyncOperation } from '../domain/syncOutbox';
 import {
   allocateNextLogicalCounter,
+  runWithLogicalCounterLock,
   queueSyncOperations,
   BackupSyncStatus,
   clearAllSyncStateInIdb,
@@ -69,9 +70,12 @@ import {
   getAdjustedNowIsoUtc,
   getEffectiveOnlineStatus,
   isQuotaExceededError,
+  readStorageFullKnown,
   RollingBackupMeta,
+  STORAGE_FULL_BANNER_MESSAGE,
   StorageProtectionStatus,
   useConnectivityStatus,
+  writeStorageFullKnown,
 } from '../storage/storageProtection';
 import {
   isOpfsSupported,
@@ -272,7 +276,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setStatusMessageState(value);
     setStatusMessageId((id) => id + 1);
   }, []);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(() =>
+    readStorageFullKnown() ? STORAGE_FULL_BANNER_MESSAGE : null
+  );
   // The newer-database warning sits beside the error rather than inside it: an unrelated error must not
   // overwrite it out of existence, and dismissing the warning must not clear a real error.
   const [startupSchemaNotice, setStartupSchemaNotice] = useState<string | null>(null);
@@ -325,10 +331,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   } = useSyncOutbox({ syncOperationsRef, setSyncOperations });
 
   const enqueueStoreMutation = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
-    const run = async () => {
-      await syncStaleAndReload(adapterRef.current!, reloadFromAdapterSilentlyRef.current);
-      return task();
-    };
+    const run = async () =>
+      runWithLogicalCounterLock(async () => {
+        await syncStaleAndReload(adapterRef.current!, reloadFromAdapterSilentlyRef.current);
+        return task();
+      });
     const next = writeQueueRef.current.then(run, run);
     // Keep queue chain alive even if an individual write rejects
     writeQueueRef.current = next.then(
@@ -378,14 +385,17 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       message: `${actionLabel} failed`,
       error: err,
     });
-    setStatusMessage(null);
+    // A restore verification line set just before this failure stays on screen beside the banner.
+    if (!(err instanceof Error && /^Restore.*verification failed/.test(err.message))) {
+      setStatusMessage(null);
+    }
     // Also put a short line where the save was made: on a long screen the banner above it is off
     // screen, and the keeper walks away thinking the save worked.
     recordSaveFailure(actionLabel);
     if (quotaHit) {
       // The settled sentence for a full browser store: what happened, then the way out.
-      const msg = `This app's storage in this browser is full. Free some space, or export a backup first.`;
-      setErrorMessage(msg);
+      writeStorageFullKnown();
+      setErrorMessage(STORAGE_FULL_BANNER_MESSAGE);
     } else if (memoryHit) {
       const msg = `Low memory while trying to ${actionLabel}. Close tabs, or use Settings -> Device Storage, Photos & Memory -> Compact View · 960px.`;
       setErrorMessage(msg);

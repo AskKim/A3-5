@@ -1,0 +1,13 @@
+# Freebuff checkpoint ignore list.
+# Generated, cached, downloaded and rebuilt paths only.
+# Keep this in sync with .gitignore; do not list tracked source, docs, tests or scripts.
+node_modules/
+dist/
+build/
+coverage/
+test-results/
+playwright-report/
+.cache/
+.vitest-cache/
+*.tsbuildinfo
+*.log

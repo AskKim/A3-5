@@ -139,8 +139,13 @@ const config = defineConfig({
   resolve: {
     alias: [
       { find: '@', replacement: path.resolve(import.meta.dirname, '.') },
-      { find: '@engine', replacement: path.resolve(import.meta.dirname, 'src/engine') },
-      { find: '@features', replacement: path.resolve(import.meta.dirname, 'src/features') },
+      { find: '@engine/react', replacement: path.resolve(import.meta.dirname, 'packages/engine/src/utils') },
+      { find: '@engine', replacement: path.resolve(import.meta.dirname, 'packages/engine/src/engine') },
+      { find: '@features', replacement: path.resolve(import.meta.dirname, 'packages/engine/src/features') },
+      {
+        find: /^@utils\/(canvasUtils|comboboxListPlacement|comboboxNav|perfTiming|useAccessibleDialog|useActionNotice|useAsyncSubmitLock|useKeyboardInset|useVirtualWindow)$/,
+        replacement: `${path.resolve(import.meta.dirname, 'packages/engine/src/utils')}/$1`,
+      },
       { find: '@utils', replacement: path.resolve(import.meta.dirname, 'src/utils') },
       // Explicit file: on Windows `src/app` + `.tsx` resolves to `src/App.tsx` through the
       // case-insensitive filesystem, so the barrel alias must name `index.ts` directly.
@@ -168,7 +173,7 @@ const config = defineConfig({
     // thing serialising the run, and a 2-worker floor only under-used a 4-core host. Default forks
     // pool stays.
     maxWorkers: Math.min(8, Math.max(4, availableParallelism())),
-    exclude: [...configDefaults.exclude, 'import/**', 'old/**', 'android-wrapper/**'],
+    exclude: [...configDefaults.exclude, 'import/**', 'old/**', 'android-wrapper/**', 'packages/**'],
     projects: partitionTestProjects(
       areaName && areaName !== 'scripts' ? [path.join('src', areaName)] : ['src', 'scripts']
     ),
@@ -191,18 +196,14 @@ const config = defineConfig({
       //
       // Re-measured 2026-12-12 on this tree with a full `npm run verify:coverage` run (658 files):
       // domain 95.50/82.88/96.95/97.26, components 92.05/83.16/87.83/93.29, storage
-      // 93.29/79.28/92.57/95.04, hooks 98.25/86.91/97.19/98.81, engine 93.88/85.63/94.69/95.65,
-      // features 94.89/85.45/100/96.71, app 90.17/77.92/88.68/90.96, utils 93.28/84.66/94.95/94.47 —
-      // each floor below is that measurement − 1 point, and no floor is lower than the one it replaces.
-      // The five files at `src/` root (the two entry files and their neighbours) carry no floor of
-      // their own; `verify:zero-coverage` still refuses any of them sitting at zero.
+      // 93.29/79.28/92.57/95.04, hooks 98.25/86.91/97.19/98.81, app 90.17/77.92/88.68/90.96,
+      // utils 93.28/84.66/94.95/94.47 — each floor below is that measurement − 1 point.
+      // Extracted `packages/engine` enforces its own floors in `packages/engine/vitest.config.ts`.
       thresholds: {
         'src/domain/**': { statements: 94, branches: 81, functions: 95, lines: 96 },
         'src/components/**': { statements: 91, branches: 82, functions: 86, lines: 92 },
         'src/storage/**': { statements: 92, branches: 78, functions: 91, lines: 94 },
         'src/hooks/**': { statements: 97, branches: 85, functions: 96, lines: 97 },
-        'src/engine/**': { statements: 92, branches: 84, functions: 93, lines: 94 },
-        'src/features/**': { statements: 93, branches: 84, functions: 99, lines: 95 },
         'src/app/**': { statements: 89, branches: 76, functions: 87, lines: 89 },
         'src/utils/**': { statements: 92, branches: 83, functions: 93, lines: 93 },
       },

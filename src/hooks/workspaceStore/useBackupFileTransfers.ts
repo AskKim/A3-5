@@ -40,12 +40,13 @@ import {
   stripRestoredBackupBookkeeping,
 } from '../../domain/backupStatus';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
-import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
+import { clearStorageFullKnown, getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 import { clearPhotoCache } from './usePhotoCache';
 import { nextPaint } from './paintBeforeWrite';
 import { loadSampleData, loadSyncAndExports, runMutation } from './slicePorts';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 /** The adapter reads and writes a backup file needs; the full `StorageAdapter` satisfies them. */
 export interface BackupFileTransferStoragePort {
@@ -158,7 +159,7 @@ export async function importSqliteBytesAction(
     try {
       invalidateSpeciesSelectorCache();
       if (currentSnapshot && hasWorkspaceDataToProtect(currentSnapshot)) {
-        await deps.saveSafetyRollingBackup(currentSnapshot, 'Pre-SQLite-import safety snapshot');
+        await deps.saveSafetyRollingBackup(currentSnapshot, 'Backup Copy before SQLite import');
       }
       clearPhotoCache(deps.photoCacheRef);
       const adapter = deps.adapterRef.current!;
@@ -300,8 +301,10 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           notify(`Merging ${resolvedAnimals.length} ${preview.platformName} animals into the local database…`);
           // Paint the note before the write takes the main thread.
           await nextPaint();
+          await (await loadPendingKeeperAction()).b('import', currentSnapshot);
           await adapterRef.current!.replaceSnapshot(finalSnapshot);
           await reloadFromAdapter();
+          clearStorageFullKnown();
           const conflictCard = describeImportConflictCard(flagRes);
           if (conflictCard) {
             setImportConflictAlert(conflictCard);
@@ -357,6 +360,8 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
         } catch (err) {
           reportPersistenceFailure(`import ${preview.platformName} data`, err);
           throw err;
+        } finally {
+          await (await loadPendingKeeperAction()).c();
         }
       });
     },

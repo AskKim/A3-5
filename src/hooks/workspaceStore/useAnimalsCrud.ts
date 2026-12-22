@@ -19,7 +19,11 @@
  */
 import { useCallback } from 'react';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
-import { ConcurrentEditConflictError, mergeConcurrentAnimalEdit } from '../../domain/animalConflicts';
+import {
+  ConcurrentEditConflictError,
+  STALE_ANIMAL_SAVE_MESSAGE,
+  mergeConcurrentAnimalEdit,
+} from '../../domain/animalConflicts';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type {
   Animal,
@@ -39,8 +43,10 @@ import {
 } from '../../domain/models';
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation } from './slicePorts';
 import { syncStaleAndReload } from './useSnapshotReload';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 /** The adapter methods animal mutations use. */
 export interface AnimalsCrudAdapter {
@@ -188,6 +194,31 @@ export async function saveAnimalAction(
       updatedAt: adjustedTs,
     };
 
+    // An editor save carries the copy the form opened on. If another tab changed the herd state
+    // that owns this row (status or archive), offloaded or removed it, or restored the workspace
+    // after the form opened, the stale copy is refused instead of written over the newer state.
+    if (_concurrentBase) {
+      const openedBase = _concurrentBase;
+      const openedRestoreAtIso = openedBase._openedAtRestoreIso;
+      const currentRestoreAtIso = latestSnapshot?.settings.lastRestoreMeta?.restoredAtIso;
+      const restoreChanged =
+        (openedRestoreAtIso ?? undefined) !== (currentRestoreAtIso ?? undefined);
+      const herdStateChanged =
+        !previous ||
+        openedBase.status !== previous.status ||
+        Boolean(openedBase.archived) !== Boolean(previous.archived) ||
+        (openedBase.offloadedColdKey ?? '') !== (previous.offloadedColdKey ?? '') ||
+        (openedBase.offloadedAtIso ?? '') !== (previous.offloadedAtIso ?? '');
+      if (restoreChanged || herdStateChanged) {
+        throw new ConcurrentEditConflictError(
+          [],
+          previous ?? null,
+          STALE_ANIMAL_SAVE_MESSAGE,
+          { reloadOnly: true }
+        );
+      }
+    }
+
     let animal = candidateAnimal;
     let mergedRemoteLabels: string[] = [];
     if (previous && base && !_forceConcurrentOverwrite) {
@@ -214,6 +245,8 @@ export async function saveAnimalAction(
     }
 
     try {
+      const beforeSnapshot = latestSnapshot ?? deps.snapshotRef.current ?? deps.fallbackSnapshot;
+      await (await loadPendingKeeperAction()).b('save', beforeSnapshot);
       await adapter.saveAnimal(animal);
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations({
@@ -294,10 +327,11 @@ export async function saveAnimalAction(
       }
 
       await deps.reloadFromAdapter();
-      const baseNotify =
+      const baseNotify = localSaveNotice(
         initialPhotos && initialPhotos.length > 0
           ? `${animal.name} saved with ${initialPhotos.length} optimized photo(s).`
-          : `${animal.name} (${animal.tattoo || 'No ID'}) saved.`;
+          : `${animal.name} (${animal.tattoo || 'No ID'}) saved.`
+      );
       deps.notify(
         mergedRemoteLabels.length > 0
           ? `${baseNotify} Merged concurrent updates (${mergedRemoteLabels.join(', ')}).`
@@ -307,6 +341,8 @@ export async function saveAnimalAction(
     } catch (err) {
       deps.reportPersistenceFailure(`save ${animal.name}`, err);
       return null;
+    } finally {
+      await (await loadPendingKeeperAction()).c();
     }
   });
 }
@@ -396,9 +432,11 @@ export async function archiveAnimalsAction(
             } in Tasks, marked Sold or Archived.`
           : '';
       deps.notify(
-        archived
-          ? `Moved ${updatedBatch.length} animal${updatedBatch.length === 1 ? '' : 's'} to Archived (retained for pedigrees).${choreNote}`
-          : `Moved ${updatedBatch.length} animal${updatedBatch.length === 1 ? '' : 's'} back to Active herd. Details cleared by a delete stay cleared.`
+        localSaveNotice(
+          archived
+            ? `Moved ${updatedBatch.length} animal${updatedBatch.length === 1 ? '' : 's'} to Archived (retained for pedigrees).`
+            : `Moved ${updatedBatch.length} animal${updatedBatch.length === 1 ? '' : 's'} back to Active herd. Details cleared by a delete stay cleared.`
+        ) + (archived ? choreNote : '')
       );
     } catch (err) {
       deps.reportPersistenceFailure(archived ? 'archive animal(s)' : 'restore animal(s)', err);
@@ -492,7 +530,7 @@ function describeDeletedAnimals(
           openChores === 1 ? 'stays' : 'stay'
         } in Tasks, marked Archived.`
       : '';
-  return `${list} moved to Deleted. Restore to Active Herd brings ${one ? 'it' : 'them'} back without ${one ? 'its' : 'their'} cleared details. Cleared with ${one ? 'it' : 'them'}: ${cleared || 'none'}. Linked to ${one ? 'it' : 'them'}: ${linked || 'none'}.${choreNote} Kits keep a marker. Backups: Hub → System Backup.`;
+  return `${list} moved to Deleted. Restore to Active brings ${one ? 'it' : 'them'} back without ${one ? 'its' : 'their'} cleared details. Cleared with ${one ? 'it' : 'them'}: ${cleared || 'none'}. Linked to ${one ? 'it' : 'them'}: ${linked || 'none'}.${choreNote} Kits keep a marker. Backups: Hub → System Backup.`;
 }
 
 export async function deleteAnimalsBatchAction(
@@ -510,7 +548,7 @@ export async function deleteAnimalsBatchAction(
       await deps.saveSafetyRollingBackup(snap);
     } catch (err) {
       deps.reportPersistenceFailure('safety copy', err);
-      deps.notify('The safety copy failed, so nothing was deleted. Export a backup first.');
+      deps.notify('The Backup Copy failed, so nothing was deleted. Export a backup first.');
       return false;
     }
 
@@ -551,7 +589,13 @@ export async function deleteAnimalsBatchAction(
       if (deps.pedigreeAnimalId && ids.has(deps.pedigreeAnimalId)) deps.clearPedigreeAnimal();
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
-      deps.notify(describeDeletedAnimals(snap, doomed, ids));
+      const deletedMessage = describeDeletedAnimals(snap, doomed, ids);
+      deps.notify(
+        localSaveNotice(
+          deletedMessage,
+          `Deleted on this device only. Not sent. ${deletedMessage}`
+        )
+      );
       return true;
     } catch (err) {
       deps.reportPersistenceFailure('delete selected animal(s)', err);

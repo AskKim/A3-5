@@ -479,6 +479,42 @@ export type SpeciesBackupReason =
   | 'pre-remove-non-testing'
   | 'pre-delete-all';
 
+/** The one plain line that says where a transfer file's species memo came from. */
+export const TRANSFER_MEMO_SOURCE_LINE = 'Species memo from the transfer file:';
+
+/** The label on the imported animal's own notes when a transfer file adds a note beside them. */
+export const TRANSFER_ANIMAL_OWN_NOTES_LINE = "This animal's notes:";
+
+/**
+ * Moves an Animal Transfer File's species memo out of the species Memo Pad and onto the imported
+ * animal's own notes, as a labelled note that says where it came from. The species Memo Pad is
+ * the keeper's own list, so a transfer file never writes into it and never overwrites it. When
+ * the animal already holds notes of its own, both stay, each labelled. Nothing is dropped.
+ */
+export function moveTransferSpeciesMemoToAnimalNote(
+  snapshot: WorkspaceSnapshot
+): WorkspaceSnapshot {
+  const memoBySpecies = new Map<string, string>();
+  for (const sp of snapshot.speciesProfiles) {
+    const text = sanitizeSpeciesMemo(sp.memoText).trim();
+    if (text) memoBySpecies.set(sp.name.trim().toLowerCase(), text);
+  }
+  if (memoBySpecies.size === 0) return snapshot;
+  const speciesProfiles = snapshot.speciesProfiles.map((sp) =>
+    sp.memoText || sp.memoUpdatedAt ? { ...sp, memoText: '', memoUpdatedAt: '' } : sp
+  );
+  const animals = snapshot.animals.map((animal) => {
+    const memo = memoBySpecies.get(animal.species.trim().toLowerCase());
+    if (!memo) return animal;
+    const own = (animal.notes ?? '').trim();
+    if (own.includes(TRANSFER_MEMO_SOURCE_LINE)) return animal;
+    const noteBlock = `${TRANSFER_MEMO_SOURCE_LINE}\n${memo}`;
+    const notes = own ? `${TRANSFER_ANIMAL_OWN_NOTES_LINE}\n${own}\n${noteBlock}` : noteBlock;
+    return { ...animal, notes };
+  });
+  return { ...snapshot, speciesProfiles, animals };
+}
+
 /**
  * Builds clean, human-readable filenames for external backups and exports.
  * Default `"My Workspace"` normalizes to `"pedigree"` so downloads look tidy.
@@ -729,6 +765,8 @@ export function exportWorkspaceBackupJson(
     backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
+    /** Marks a single-animal transfer file so the receiving door can name the shape it reads. */
+    transferShape?: 'single-animal';
     /** False leaves sample animals (and any animal with a sample parent) out of the backup. */
     includeSampleData?: boolean;
   }
@@ -884,6 +922,8 @@ export function parseWorkspaceBackupJsonWithStamp(
   declaredSchemaVersion: number | null;
   /** Things the file held that could not be read as written, in keeper-facing words. */
   readWarnings: string[];
+  /** 'single-animal' when the file marks itself as an Animal Transfer File, else null. */
+  transferShape: 'single-animal' | null;
 } {
   // A backup re-saved by a Windows editor starts with a UTF-8 BOM, which `JSON.parse` rejects: the
   // user only sees "not valid JSON" for a file that is otherwise perfectly intact.
@@ -938,8 +978,18 @@ export function parseWorkspaceBackupJsonWithStamp(
     judgeAssignments,
     judgeExpenses,
   };
-  readWarnings.push(...collectPreBirthDateWarnings(snapshot));
-  return { snapshot, declaredSchemaVersion, readWarnings };
+  const transferShape = raw.transferShape === 'single-animal' ? 'single-animal' : null;
+  // An Animal Transfer File carries the sender's species memo, which is their scratch pad. It
+  // never lands in the receiver's species Memo Pad: it becomes a labelled note on the imported
+  // animal instead, beside the animal's own note when it has one.
+  const arrivedSnapshot = transferShape === 'single-animal' ? moveTransferSpeciesMemoToAnimalNote(snapshot) : snapshot;
+  readWarnings.push(...collectPreBirthDateWarnings(arrivedSnapshot));
+  return {
+    snapshot: arrivedSnapshot,
+    declaredSchemaVersion,
+    readWarnings,
+    transferShape,
+  };
 }
 
 export {
@@ -1027,7 +1077,7 @@ export function buildSingleAnimalTransferJson(snapshot: WorkspaceSnapshot, anima
     judgeClubs: [],
     judgeAssignments: [],
     judgeExpenses: [],
-  });
+  }, { transferShape: 'single-animal' });
 }
 
 /**

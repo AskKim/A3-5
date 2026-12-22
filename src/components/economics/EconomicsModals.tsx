@@ -47,7 +47,7 @@ import type {
 import { PrintPreviewModal } from '../PrintPreviewModal';
 import { DialogShell } from '../DialogShell';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { Animal, BreedingRecord, FeedBatch, SpeciesProfile } from '../../domain/models';
 
 export interface EconomicsModalsProps {

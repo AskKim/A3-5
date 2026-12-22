@@ -23,7 +23,7 @@ import {
   type UnpackedColdStoreBundle,
 } from '../domain/backupVaultMerge';
 import { loadOpfsColdBundlesForExport } from '../storage/opfsStorage';
-import { downloadTextChunks } from '../utils/webFileActions';
+import { downloadTextChunks } from '@utils/webFileActions';
 
 export interface BackupNowDeps {
   liveSnapshot: WorkspaceSnapshot;

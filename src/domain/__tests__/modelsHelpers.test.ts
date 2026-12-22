@@ -149,7 +149,9 @@ describe('models helpers — species words', () => {
     ).toBe('Kidded');
     expect(formatBreedingStatusForSpecies('Planned')).toBe('Planned');
     expect(formatBreedingStatusForSpecies('Born')).toBe('Born');
-    expect(getSpeciesIdentifierLabels('Rabbit').fieldLabel).toBe('ID');
+    expect(getSpeciesIdentifierLabels('Rabbit').fieldLabel).toBe('Ear Number');
+    expect(getSpeciesIdentifierLabels('Rabbit').shortLabel).toBe('Ear Number');
+    expect(getSpeciesIdentifierLabels('Rabbit').placeholder).toBe('Ear Number, e.g. NZR-301');
     expect(getSpeciesIdentifierLabels('goat').fieldLabel).toBe('ID');
   });
 

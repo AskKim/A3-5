@@ -259,6 +259,67 @@
       "row": "W3",
       "path": "docs/agent/state/w3-breeding-calendar-modal-390.png",
       "reason": "retired"
+    },
+    {
+      "planFile": "workorder-after-tag-tidy.yaml",
+      "row": "line 7",
+      "path": "docs/agent/findings/CODE_REVIEW_IMAGES_2026-12-20.md",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-after-tag-tidy.yaml",
+      "row": "line 17",
+      "path": "docs/agent/findings/ICS_TITLE_VARIANTS_2026-12-20.md",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-unlanded-branches-2026-12-20.yaml",
+      "row": "line 10",
+      "path": "docs/agent/findings/HEALTH_REFERENCE_SPECIES_WALK_2026-12-20.md",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-unlanded-branches-2026-12-20.yaml",
+      "row": "line 12",
+      "path": "docs/agent/findings/CODE_REVIEW_R4_SCREEN_TESTS_2026-12-20.md",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-unlanded-branches-2026-12-20.yaml",
+      "row": "line 16",
+      "path": "docs/agent/findings/CODE_REVIEW_R2_STORAGE_2026-12-20.md",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-unlanded-branches-2026-12-20.yaml",
+      "row": "line 20",
+      "path": "docs/agent/findings/CODE_REVIEW_R3_HOOKS_2026-12-20.md",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-unlanded-branches-2026-12-20.yaml",
+      "row": "line 24",
+      "path": "src/domain/crossbreedFractions.ts",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-unlanded-branches-2026-12-20.yaml",
+      "row": "line 26",
+      "path": "src/domain/crossbreedFractions.ts",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-unlanded-branches-2026-12-20.yaml",
+      "row": "line 26",
+      "path": "src/domain/__tests__/crossbreedFractions.test.ts",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-windows-installer.yaml",
+      "row": "line 4",
+      "path": "docs/agent/state/windows-shell-phase-1-2026-12-17.md",
+      "reason": "moved",
+      "currentPath": "AskKim/buffy agent/archive/state/windows-shell-phase-1-2026-12-17.md"
     }
   ]
 }

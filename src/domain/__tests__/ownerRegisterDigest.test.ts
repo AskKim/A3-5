@@ -38,7 +38,7 @@ const VERIFY_DRIFT = [
 
 const VERIFY_CLOSED_PLAN = [
   '[verify:human-register] FAIL — 1 problem(s) in the owner register:',
-  '  - decision-licence: docs/plans/handoff-v4-engine-extraction.yaml has no open [TODO]/[WIP] step left. The row is stale — update or remove it.',
+  '  - decision-v4-start: docs/plans/handoff-v4-engine-extraction.yaml has no open [TODO]/[WIP] step left. The row is stale — update or remove it.',
 ].join('\n');
 
 const QUEUE_OUT = [
@@ -46,15 +46,14 @@ const QUEUE_OUT = [
   'HARD — 1 open',
   '  release-dispatch  [Before the release]  Press the release workflow',
   'SOFT — 1 open',
-  '  decision-licence  [Decisions only you can make]  Settle the framework licence before extraction',
+  '  decision-v4-start  [Version, V4 and modules]  Say whether V4 work starts',
   'This list is advisory: the release continues with these rows open. See the Admin page.',
 ].join('\n');
 
 const ASKS: Record<string, string> = {
   'release-dispatch':
     'Actions → Release PWA & Android Bundle → Run workflow with the exact `release_version`. Then wait for the run.',
-  'decision-licence':
-    'Decide the licence the extracted engine will ship under, and record the decision with the extraction work.',
+  'decision-v4-start': 'Say when V4 starts, or leave the plans parked until you do.',
 };
 
 const NOW = Date.UTC(2026, 11, 17, 9, 27, 0);
@@ -109,7 +108,7 @@ describe('owner-register-digest parsers', () => {
 
     const closed = parseVerifyHumanRegister(1, VERIFY_CLOSED_PLAN);
     expect(closed.problems[0].kind).toBe('closed-plan');
-    expect(closed.problems[0].rowId).toBe('decision-licence');
+    expect(closed.problems[0].rowId).toBe('decision-v4-start');
 
     expect(classifyRegisterProblem('x: tracked plan is gone — docs/plans/x.yaml.')).toBe(
       'closed-plan'
@@ -126,10 +125,10 @@ describe('owner-register-digest parsers', () => {
     expect(parsed.rows).toHaveLength(2);
     expect(parsed.rows.map((row) => `${row.tier}:${row.id}`)).toEqual([
       'hard:release-dispatch',
-      'soft:decision-licence',
+      'soft:decision-v4-start',
     ]);
     expect(parsed.rows[1].ask).toBe('');
-    expect(parsed.rows[1].title).toBe('Settle the framework licence before extraction');
+    expect(parsed.rows[1].title).toBe('Say whether V4 work starts');
     expect(parsed.declaredHard).toBe(1);
     expect(parsed.declaredSoft).toBe(1);
   });
@@ -186,7 +185,7 @@ describe('ownerRegisterDigest', () => {
     expect(body).toContain('### Hard (1)');
     expect(body).toContain('- `release-dispatch`: Actions → Release PWA & Android Bundle');
     expect(body).toContain('### Soft (1)');
-    expect(body).toContain('- `decision-licence`: Decide the licence the extracted engine will ship under');
+    expect(body).toContain('- `decision-v4-start`: Say when V4 starts, or leave the plans parked until you do.');
     expect(body).toContain('| `verify:human-register` | `npm run verify:human-register` | FAIL |');
     expect(body).toContain('| `owner:queue` | `npm run owner:queue` | PASS |');
     expect(summariseOwnerRegisterDigest(summary).join('\n')).toContain(
@@ -204,7 +203,7 @@ describe('ownerRegisterDigest', () => {
     expect(summary.closed).toHaveLength(1);
     expect(body).toContain('Needs a look: 1 flagged row(s) — 0 moved evidence anchor(s), 1 closed tracked plan(s).');
     expect(body).toContain('### Tracked plans that closed (1)');
-    expect(body).toContain('decision-licence: docs/plans/handoff-v4-engine-extraction.yaml has no open [TODO]/[WIP] step left.');
+    expect(body).toContain('decision-v4-start: docs/plans/handoff-v4-engine-extraction.yaml has no open [TODO]/[WIP] step left.');
     expect(body).not.toContain('### Evidence anchors that moved');
   });
 
@@ -225,7 +224,7 @@ describe('ownerRegisterDigest', () => {
     expect(body).toContain('### Hard (1)');
     expect(body).toContain('- `release-dispatch`');
     expect(body).toContain('### Soft (1)');
-    expect(body).toContain('- `decision-licence`');
+    expect(body).toContain('- `decision-v4-start`');
     expect(body).toContain('| `verify:human-register` | `npm run verify:human-register` | PASS |');
     expect(body).toContain('| `owner:queue` | `npm run owner:queue` | PASS |');
     expect(summariseOwnerRegisterDigest(summary)[0]).toContain('Clean');

@@ -28,7 +28,7 @@ import { partitionCageAssignmentCandidates } from '../../domain/alerts';
 import { formatHousingUnitTypeLabel } from '../../domain/facilityBoard';
 import type { FacilityPenCardModel } from '../../domain/facilityBoard';
 import type { Animal, CageLocation, FeedBatch, SpeciesProfile } from '../../domain/models';
-import type { useAsyncKeyedLock } from '../../utils/useAsyncSubmitLock';
+import type { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { FacilityPenAssignment, PendingCageAssignConfirm } from './FacilityPenAssignment';
 import {

@@ -29,6 +29,7 @@ import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payl
 import { minifyBootAssetsPlugin } from './scripts/vite-plugin-minify-boot-assets.ts';
 import { bootMapPlugin } from './scripts/vite-plugin-boot-map.ts';
 import { promptsProsePlugin } from './scripts/vite-plugin-prompts-prose.ts';
+import { teamworkDocsPlugin } from './scripts/vite-plugin-teamwork-docs.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 import { DEEP_LINKABLE_ROUTE_NAMES } from './src/domain/deepLinkRoutes.ts';
@@ -486,6 +487,29 @@ function importFolderGuardPlugin(): Plugin {
  * Workbox precache glob on purpose: a cached answer would let a stale copy claim to be current.
  * Build only (`apply: 'build'`), so `npm run dev` keeps serving a single in-memory graph.
  */
+/**
+ * Drops the sqlite-wasm OPFS async proxy asset when no emitted chunk references it. Vite emits the
+ * proxy as a side effect of transforming the lazy pool driver even when the driver chunk itself is
+ * tree-shaken out (S2 wires the driver into the adapter ladder, which is dormant in this build); an
+ * unreferenced proxy would add a chunk and miss the unchanged chunk-count ceiling. When a later build
+ * keeps the driver chunk, its reference keeps the proxy asset.
+ */
+function dropUnreferencedSqliteProxyAssetPlugin(): Plugin {
+  return {
+    name: 'drop-unreferenced-sqlite-proxy-asset',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const chunks = Object.values(bundle).filter((item) => item.type === 'chunk');
+      for (const [fileName, output] of Object.entries(bundle)) {
+        if (output.type !== 'asset' || !/^assets\/sqlite3-opfs-async-proxy-.*\.js$/.test(fileName)) {
+          continue;
+        }
+        if (!chunks.some((chunk) => chunk.code.includes(fileName))) delete bundle[fileName];
+      }
+    },
+  };
+}
+
 function buildManifestPlugin(): Plugin {
   return {
     name: 'emit-build-manifest',
@@ -695,6 +719,7 @@ export default defineConfig(() => {
       omitHiddenScreensPlugin({ devPreview }),
       omitHiddenPayloadsPlugin(),
       buildManifestPlugin(),
+      dropUnreferencedSqliteProxyAssetPlugin(),
       // Records which source files each chunk holds, outside `dist/`, for `verify:hidden-boot`.
       bootMapPlugin(),
       devServiceWorkerCleanupPlugin(),
@@ -708,6 +733,7 @@ export default defineConfig(() => {
       // The prompt corpus ships as one gzip payload instead of 712 KiB of inlined markdown: the
       // Prompts Directory inflates it when it opens. Data, not code — see `dataChunks` below.
       promptsProsePlugin(),
+      teamworkDocsPlugin({ devPreview }),
       VitePWA({
         registerType: 'prompt',
         // A `share_target` with `method: POST` cannot be answered by a generated Workbox worker, so
@@ -752,6 +778,23 @@ export default defineConfig(() => {
             // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`; precaching it would make
             // every visitor download a feature most never open.
             'ocr/**',
+            // S1: the OPFS SAH-pool SQLite wasm binary is served same-origin from `public/sqlite-wasm/`
+            // for the lazy pool driver. The driver is still unreachable at runtime, so the ~888 KiB
+            // binary stays out of the precache and the install budget is unchanged.
+            'sqlite-wasm/**',
+            // S5: the OPFS SAH-pool driver chunk and its @sqlite.org/sqlite-wasm payload load only
+            // through `await import()` after the capability probe succeeds, so they stay out of the
+            // service-worker precache (the syntax floor gate excludes this same chunk by name).
+            'assets/sqliteOpfsVfsAdapter-*.js',
+            // S2: the same lazy driver's sqlite-wasm payload assets are emitted under hashed
+            // `assets/sqlite3-*` names, so they stay out of the precache too.
+            'assets/sqlite3-*.wasm',
+            'assets/sqlite3-opfs-async-proxy-*.js',
+            // KEEPER-PRECACHE-TRIM-1 (owner budget call, 2026-12-22): the backup archive chunk is
+            // reached only through the archive worker or a dynamic `import()` on the backup and
+            // .ZIP export path, so it stays out of the precache and is fetched on first use. The
+            // ceiling stays 4,639 KiB; the boot closure is unchanged.
+            'assets/backupArchive-*.js',
             // The Admin Simulate errors page is a dev-preview-only test tool, loaded lazily from
             // AdminScreen and never part of a keeper build. It stays out of the precache so the
             // rescue Admin chunk keeps the install budget; a keeper build omits the chunk whole.
@@ -908,8 +951,13 @@ export default defineConfig(() => {
     resolve: {
       alias: [
         { find: '@', replacement: path.resolve(import.meta.dirname, '.') },
-        { find: '@engine', replacement: path.resolve(import.meta.dirname, 'src/engine') },
-        { find: '@features', replacement: path.resolve(import.meta.dirname, 'src/features') },
+        { find: '@engine/react', replacement: path.resolve(import.meta.dirname, 'packages/engine/src/utils') },
+        { find: '@engine', replacement: path.resolve(import.meta.dirname, 'packages/engine/src/engine') },
+        { find: '@features', replacement: path.resolve(import.meta.dirname, 'packages/engine/src/features') },
+        {
+          find: /^@utils\/(canvasUtils|comboboxListPlacement|comboboxNav|perfTiming|useAccessibleDialog|useActionNotice|useAsyncSubmitLock|useKeyboardInset|useVirtualWindow)$/,
+          replacement: `${path.resolve(import.meta.dirname, 'packages/engine/src/utils')}/$1`,
+        },
         { find: '@utils', replacement: path.resolve(import.meta.dirname, 'src/utils') },
         // Explicit file: on Windows `src/app` + `.tsx` resolves to `src/App.tsx` through the
         // case-insensitive filesystem, so the barrel alias must name `index.ts` directly.
@@ -973,7 +1021,7 @@ export default defineConfig(() => {
                 // rides in `offThreadWorkerClient`, which it already imports for the support
                 // bundle, so the split costs no chunk and boot gains nothing.
                 name: 'offThreadWorkerClient',
-                test: /[\\/]src[\\/]storage[\\/](offThreadWorkerClient|crashLogger|crashLogStore|backgroundFreezeCoordinator)\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]diagnostics\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](offThreadWorkerClient|crashLogger|crashLogStore|backgroundFreezeCoordinator)\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]diagnostics\.ts$|[\\/]src[\\/]engine[\\/]primitives[\\/]canvasAreaClamp\.ts$/,
                 includeDependenciesRecursively: true,
                 priority: 26,
               },
@@ -986,6 +1034,16 @@ export default defineConfig(() => {
                 name: 'vendor-sql',
                 test: /[\\/]node_modules[\\/]sql\.js[\\/]/,
                 priority: 20,
+              },
+              {
+                // S5: the OPFS SAH-pool driver and its @sqlite.org/sqlite-wasm payload get a named
+                // chunk of their own. It is reached only by `await import()` inside the feature probe
+                // and is ignored by the precache glob below, so a browser below the floor never
+                // fetches it. `scripts/verify-syntax-floor.ts` excludes this chunk name from es-check.
+                name: 'sqliteOpfsVfsAdapter',
+                test: /[\\/]src[\\/]engine[\\/]storage[\\/]sqliteOpfsVfsAdapter\.ts$|[\\/]node_modules[\\/]@sqlite\.org[\\/]sqlite-wasm[\\/]/,
+                includeDependenciesRecursively: false,
+                priority: 22,
               },
               {
                 name: 'vendor-zip',
@@ -1001,9 +1059,10 @@ export default defineConfig(() => {
                 // migration, already a lazy chunk the entry reaches by dynamic import, and one whose
                 // static imports already include both the OPFS helpers and the bundle runtime. Same
                 // bytes, no chunk, no edge, no precache entry. The migrator returns without touching
-                // a file unless an older build left bundles behind.
+                // a file unless an older build left bundles behind. The half-write notice core and its
+                // three sentences ride here too, so the notice adds no chunk, precache entry or edge.
                 name: 'speciesMigration',
-                test: /[\\/]src[\\/]domain[\\/]speciesMigration\.ts$|[\\/]src[\\/]storage[\\/]coldStoreMigration\.ts$/,
+                test: /[\\/]src[\\/]domain[\\/](?:speciesMigration|interruptedActionNotice)\.ts$|[\\/]src[\\/]storage[\\/]coldStoreMigration\.ts$|[\\/]src[\\/]hooks[\\/]workspaceStore[\\/]pendingKeeperAction\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },
@@ -1025,7 +1084,9 @@ export default defineConfig(() => {
                 // built a `databaseStore <-> storage-sqlite` cycle and one more chunk. `databaseChange`
                 // is its one-event half; grouping both keeps the event in the chunk the store already
                 // lives in and keeps the boot chunk count unchanged.
-                test: /[\\/]src[\\/]storage[\\/](databaseStore|databaseChange|writeAccounting|webSqliteAdapter|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|[\\/]src[\\/]engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
+                // The engine part matches both its physical path and `@engine/*` outside `src/engine/`,
+                // so an extracted framework package stays in this chunk (V4 B7).
+                test: /[\\/]src[\\/]storage[\\/](databaseStore|databaseChange|writeAccounting|webSqliteAdapter|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },
@@ -1035,7 +1096,9 @@ export default defineConfig(() => {
                 // rebuilt a crossTabSync <-> offThreadWorkerClient <-> storage-sqlite <-> storage-sync
                 // cycle that the frozen ratchet refuses as new.
                 name: 'storage-sync',
-                test: /[\\/]src[\\/](?:storage[\\/](?:localSyncChannels|localSyncFolderHandles|cloudAppFolderSync|passphraseCrypto)|engine[\\/]storage[\\/]crossTabSync)\.ts$/,
+                // The engine cross-tab lock matches its physical path and `@engine/*` outside `src/engine/`
+                // (V4 B7), so extraction cannot rebuild the storage chunk cycle.
+                test: /[\\/]src[\\/]storage[\\/](?:localSyncChannels|localSyncFolderHandles|cloudAppFolderSync|passphraseCrypto)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]crossTabSync\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },
@@ -1171,7 +1234,9 @@ export default defineConfig(() => {
                 // `domain/grandChampionLabel` joins the same group: leaving it to the automatic
                 // chunker made it a standalone 278 B chunk imported by 17 chunks, adding 12 static
                 // edges and one boot chunk after SEAM-11-2 routed every GC display through it.
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync|grandChampionLabel)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
+                // The engine modules match both their physical path and `@engine/*` outside `src/engine/`
+                // (V4 B7), so extraction cannot hoist extra boot chunks.
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync|grandChampionLabel|deepLinkRoutes)\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },

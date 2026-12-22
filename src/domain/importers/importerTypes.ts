@@ -23,7 +23,7 @@ import {
   ShowEvent,
   SpeciesProfile,
 } from '../models';
-import type { AnimalImportConflict } from './conflictResolver';
+import type { AnimalImportConflict, AnimalImportLikelyMatch } from './conflictResolver';
 import type { CsvDateWindow } from './csvDateWindow';
 import type {
   GenericPlatformImporter,
@@ -206,6 +206,11 @@ export interface ImporterRunOptions {
    * date, is left out before it can enter the review or the write. Absent means no date limit.
    */
   csvDateWindow?: CsvDateWindow | null;
+  /**
+   * True only when the Paper & PDF Pedigree Scanner is visible in this build. A skipped PDF then
+   * points at the scanner in section 2B; when false or absent it gives a CSV way out instead.
+   */
+  ocrScannerEnabled?: boolean;
 }
 
 /**
@@ -241,11 +246,15 @@ export interface PlatformImportPreview {
   deferredMediaSampleNames: string[];
   deferredManifestRowCount: number;
   animalsWithMultipleImagesCount: number;
+  /** Repeat rows the reader folded into an animal already read from the same file. */
+  duplicateRowsDropped?: number;
   warnings: string[];
   speciesDetected: string[];
   newSpeciesProfiles: SpeciesProfile[];
   animals: Animal[];
   matchedExistingAnimalsCount: number;
+  /** Same-name rows the review offers as Skip or Import as a new animal. */
+  likelyMatches?: AnimalImportLikelyMatch[];
   conflicts: AnimalImportConflict[];
   parentLinksResolved: number;
   placeholderAncestorsCreated: number;

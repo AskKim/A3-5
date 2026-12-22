@@ -134,17 +134,22 @@ describe('module-cycles', () => {
       'src/domain/__tests__/inside.test.ts': "import a from '../a';",
       'src/domain/node_modules/pkg.ts': "import a from '../a';",
       'src/domain/dist/bundle.ts': "import a from '../a';",
-      'src/engine/index.ts': "import helper from './helper';",
-      'src/engine/helper.tsx': 'export const helper = 1;',
-      'src/features/index.tsx': 'export const features = 1;',
-      'src/features/thing.ts': 'export const thing = 1;',
+      'packages/engine/src/engine/index.ts': "import helper from './helper';",
+      'packages/engine/src/engine/helper.tsx': 'export const helper = 1;',
+      'packages/engine/src/features/index.tsx': 'export const features = 1;',
+      'packages/engine/src/features/thing.ts': 'export const thing = 1;',
       'src/app/index.ts': 'export const app = 1;',
       'src/app/thing.ts': 'export const appThing = 1;',
     });
 
-    expect(findModuleCycles(root, ['src/domain', 'src/engine', 'src/features', 'src/app'])).toEqual(
-      []
-    );
+    expect(
+      findModuleCycles(root, [
+        'src/domain',
+        'packages/engine/src/engine',
+        'packages/engine/src/features',
+        'src/app',
+      ])
+    ).toEqual([]);
     expect(findModuleCycles(root, ['src/does-not-exist'])).toEqual([]);
   });
 
@@ -156,11 +161,11 @@ describe('module-cycles', () => {
       'src/domain/four.ts': "import three from './three';",
       'src/domain/self.ts': "import self from './self';",
       'src/domain/entry.ts': "import engine from '@engine';",
-      'src/engine/index.ts': "import entry from '../domain/entry';",
+      'packages/engine/src/engine/index.ts': "import entry from '../../../../src/domain/entry';",
     });
 
-    expect(findModuleCycles(root, ['src/domain', 'src/engine'])).toEqual([
-      'src/domain/entry.ts -> src/engine/index.ts -> src/domain/entry.ts',
+    expect(findModuleCycles(root, ['src/domain', 'packages/engine/src/engine'])).toEqual([
+      'src/domain/entry.ts -> packages/engine/src/engine/index.ts -> src/domain/entry.ts',
       'src/domain/four.ts -> src/domain/three.ts -> src/domain/four.ts',
       'src/domain/one.ts -> src/domain/two.ts -> src/domain/one.ts',
       'src/domain/self.ts -> src/domain/self.ts',

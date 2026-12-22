@@ -444,7 +444,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
     {editingRecord && (
       <DialogShell
         dialogRef={outcomeDialogRef}
-        ariaLabel="Update Kindling"
+        ariaLabel={`Update ${speciesProfile.birthEventLabel}`}
         onBackdropDismiss={closeOutcomeModal}
         className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
       >
@@ -1034,7 +1034,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
           <textarea
             rows={4}
             aria-label="Litter outcome notes"
-            placeholder="Litter notes (fostering details, nest quality, weights)"
+            placeholder="Litter outcome notes (fostering details, nest quality, weights)"
             value={outNotes}
             onChange={(e) => setOutNotes(e.target.value)}
             className="w-full max-h-48 overflow-y-auto px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"

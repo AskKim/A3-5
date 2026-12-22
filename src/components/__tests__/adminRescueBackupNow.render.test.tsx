@@ -22,8 +22,8 @@ const saved = vi.hoisted(() => ({
   chunks: [] as Array<{ filename: string; text: string; mimeType: string }>,
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTextChunks: async (

@@ -27,7 +27,7 @@ import {
   makeSpeciesProfile,
 } from '../../domain/__tests__/testFixtures';
 import { buildHerdStoreStub } from './support/herdStoreStub';
-import { lazyNamedRoute } from '../../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 
 const TS = '2026-12-16T10:00:00.000Z';
 

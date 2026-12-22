@@ -31,7 +31,7 @@ vi.mock('../../app/ports/factoryWipe', () => ({
   reloadToFirstRun: mocks.reload,
 }));
 
-vi.mock('../../utils/webFileActions', () => ({
+vi.mock('@utils/webFileActions', () => ({
   downloadTextFile: mocks.download,
 }));
 

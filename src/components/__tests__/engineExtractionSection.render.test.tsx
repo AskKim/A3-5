@@ -19,8 +19,17 @@ import {
   EXTRACTION_SURFACES,
   summarizeEngineExtraction,
 } from '../../app/engineExtractionReport';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
+});
 
 const PANEL_TABLE = /packages meant to leave this app/i;
 const PANEL_LABEL = 'Engine extraction readiness';
@@ -79,6 +88,19 @@ describe('EngineExtractionSection', () => {
       screen.getByText(`${summary.reusableModules.length} of the chart's modules`, { exact: false })
     ).toBeTruthy();
     expect(screen.getByText(String(summary.contentModules.length) + ' are livestock screens', { exact: false })).toBeTruthy();
+  });
+
+  it('counts sandbox overrides so its hidden figure matches the switch list', () => {
+    setSandboxModuleOverride('memo', 'hidden');
+    const base = summarizeEngineExtraction();
+    render(<EngineExtractionSection />);
+
+    expect(
+      screen.getByText(
+        `${base.activeModules - 1} modules are on and ${base.hiddenModules + 1} hidden today`,
+        { exact: false }
+      )
+    ).toBeTruthy();
   });
 
   it('names the gates, because readiness is a fact about the tree and not about the panel', () => {

@@ -37,7 +37,7 @@ Then open the changed screen in a browser with the console open, at 1280 and 390
 ## 6. What needs the owner
 
 - **A gate that changes direction.** A gate may change direction when the old demand was the defect — but the change needs an owner row and a two-way proof in the same landing, never a quiet edit.
-- **The V3 pin.** Tagging and releasing `0.1.0-alpha.3` is hers: never `git tag`, never press **Run workflow**.
+- **The release pin.** Tagging and releasing is the owner's: `v0.1.0-alpha.3` was tagged and published on 2026-12-21 on `AskKim/Pedigree` `release` at `baadeb2`. Never `git tag`, never press **Run workflow**.
 - **Owner-only rows.** A `[OWNER]` row in a plan is work only she can do, and the work itself lives in `src/domain/humanAttentionRegister.ts`. Read those rows, never claim them.
 
 ## 7. Two rules that are requirements

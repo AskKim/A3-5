@@ -93,15 +93,9 @@ export interface HumanRegisterSection {
  * Day the register was last reconciled with the repo, shown to the reader as a stamp. Nothing gates
  * on it — the evidence anchors, not a calendar, are what keep the page honest.
  */
-export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-21';
+export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-22';
 
-export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.freeze([
-  {
-    id: 'release',
-    title: 'Before the release',
-    intro:
-      'The release row that must be a person is the press itself. The rest are proofs and decisions: they never stop a build, and the release workflow prints every open row and continues.',
-    items: [
+const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
       {
         id: 'release-human-testing',
         title: 'Exercise the 47 module surfaces yourself',
@@ -192,14 +186,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'hard',
         evidence: [{ path: 'docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md', contains: 'release' }],
       },
-    ],
-  },
-  {
-    id: 'decisions',
-    title: 'Decisions only you can make',
-    intro:
-      'These are choices, not chores. Each one changes behaviour or commits the project to something, so no agent can settle it for you — and none of them breaks a build while it is open.',
-    items: [
       {
         id: 'decision-soft-404-gate-direction',
         title: 'Decide whether the soft-404 gate change stands',
@@ -229,16 +215,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'soft',
         evidence: [{ path: 'android-wrapper/app/src/main/AndroidManifest.xml', contains: 'android:exported' }],
       },
-      {
-        id: 'decision-licence',
-        title: 'Settle the framework licence before extraction',
-        summary:
-          'The shared engine is AGPL-3.0-or-later today, and every adopter inherits that. Change it before strangers build on it, not after.',
-        action: 'Decide the licence the extracted engine will ship under, and record the decision with the extraction work.',
-        doneWhen: 'The extraction milestone starts with the licence already chosen.',
-        tier: 'soft',
-        evidence: [{ path: 'docs/agent/rules/ENGINE_REPO_SETUP.md', contains: 'licence' }],
-      },
+      
       {
         id: 'decision-v4-start',
         title: 'Say whether V4 work starts',
@@ -276,6 +253,24 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [{ path: 'docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md', contains: 'Personal/test branch' }],
       },
       {
+        id: 'decision-reasons-on-decision-rows',
+        title: 'Decide whether eight DECISIONS.md rows need reasons or the page rule changes',
+        summary:
+          '`docs/agent/team/DECISIONS.md` says each line keeps its reason, and eight rows state none: lines 90, 96, 98, 102, 104, 110, 115 and 117 (licence and audience; main protected and CI; higher-tier model; fix names defect; guessing; early breeding; legs and foundation; offline). The questions are whether the reasons should be written into those rows or whether the page rule should change. Nothing blocks a release.',
+        action:
+          'Answer two questions: should reasons be written for the eight rows, and if so what should each reason say; or should the page rule "Each line keeps its reason" change? No row has been changed and no reason invented; this waits on your answer.',
+        doneWhen:
+          'The eight rows carry your reasons or the page rule is changed as you chose, and the page matches your answer.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 DECISIONS.md fresh-eyes read (row C50, owner question); no ruling was rewritten.',
+        evidence: [
+          {
+            path: 'docs/agent/team/DECISIONS.md',
+            contains: 'Each line keeps its reason',
+          },
+        ],
+      },
+      {
         id: 'decision-ios-home',
         title: 'Decide what an iPhone or iPad keeper is told',
         summary:
@@ -293,17 +288,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'src/components/PwaInstallBanner.tsx', contains: 'Add to Home Screen' },
         ],
       },
-      {
-        id: 'decision-browser-middle-band',
-        title: 'Confirm the out-of-date warning stays below the CSS baseline',
-        summary:
-          'On 2026-12-03 you decided to keep the warning floor where it is: Safari 15, Chrome 95, Firefox 102. A browser in the band between that floor and the CSS baseline is told it is current while some generated styles may not apply. The gate records that gap rather than closing it.',
-        action:
-          'Read the acknowledged gap in `scripts/verify-browser-floor.ts` and confirm the 2026-12-03 decision, or say the warning floors should rise to Safari 16.4, Chrome 111 and Firefox 128 — which drops the older browsers you still support into "outdated".',
-        doneWhen: 'The decision is confirmed as recorded, or replaced, and `npm run verify:browser-floor` is green.',
-        tier: 'soft',
-        evidence: [{ path: 'scripts/verify-browser-floor.ts', contains: 'keep the degraded band' }],
-      },
+      
       {
         id: 'decision-legacy-browser-session',
         title: 'Run one real old-browser session per release',
@@ -335,49 +320,19 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         id: 'decision-install-budget-room',
         title: 'Say what room a new feature gets in the install budget',
         summary:
-          'Kim ruled on 2026-12-17 that Admin and Developer must stay reachable offline and after an update, so their six rescue chunks are now precached under measured raised ceilings (keeper 4,639 KiB / 133 entries, dev preview 4,935 KiB / 137 entries). The wider question stays: the install budget had no slack and the import summary queued as W3 needs 2,947 B for its own chunk, so say what room a new feature gets.',
+          'Kim ruled on 2026-12-17 that Admin and Developer must stay reachable offline and after an update, so their six rescue chunks are now precached under measured raised ceilings (keeper 4,639 KiB / 133 entries, dev preview 4,935 KiB / 137 entries; the keeper precache ceiling was later raised to 4,643 KiB on 2026-12-22 for V4 B6). The wider question stays: the install budget had no slack and the import summary queued as W3 needs 2,947 B for its own chunk, so say what room a new feature gets.',
         action:
           'Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.',
         doneWhen:
           'The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.',
         tier: 'hard',
         evidence: [
-          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4639' },
+          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4643' },
           { path: 'docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
         ],
       },
-      {
-        id: 'decision-lean-build-trial-gate',
-        title: 'Say what the lean build’s trial gate is',
-        summary:
-          'The pull request that adds AGENTS.md §5.5 defers the lean-build split "until Kim says the trial gate is met", and nothing in the tree says what that gate is. The deferral cannot end while the gate has no definition.',
-        action:
-          'Say what the trial gate is, or give the deferral a test the repo states in §5.5. Until then the rule names a gate no reader can find.',
-        doneWhen: 'The trial gate is defined in one place, or §5.5 no longer names one.',
-        tier: 'soft',
-        evidence: [
-          { path: 'docs/archive/agent/PR_REVIEW_27_AND_31.md', contains: 'trial gate is met' },
-          { path: 'docs/archive/agent/PR_REVIEW_27_AND_31.md', contains: 'The lean build is not in scope' },
-        ],
-      },
-      {
-        id: 'decision-w7-helper-bodies',
-        title: 'Pick the winning body for the 34 doubled helper names',
-        summary:
-          'Thirty-four helper names are defined in two files with different bodies, and the pass measured the worst of them: parseDollarsToCents is 6 lines in one file and 5 in the other, safeNonNegNumber 6 and 10, getTouchMetrics 9 and 11. Merging two different bodies changes behaviour by definition, so only you can rule.',
-        action:
-          'For each of the 34 names, say which body wins, or say the two stay apart. A ruling per budget area is enough if that is easier than per name.',
-        doneWhen: 'Every doubled name has a ruling recorded, and row W7 of the plan says what it was.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-13 spaghetti-audit shape pass.',
-        evidence: [
-          {
-            path: 'docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md',
-            contains: "W7: wait on the owner's choice",
-          },
-          { path: 'src/components/JudgeNotebookScreen.tsx', contains: 'parseDollarsToCents' },
-        ],
-      },
+      
+      
       {
         id: 'decision-first-run-device-card',
         title: 'Say what a brand-new keeper reads first',
@@ -391,7 +346,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-13 keeper walk, row 21 of docs/agent/reports/WALK_FINDINGS.md.',
         evidence: [
           { path: 'docs/agent/reports/WALK_FINDINGS.md', contains: 'JS heap limit' },
-          { path: 'src/engine/primitives/deviceCapabilityTiers.ts', contains: 'JS heap limit' },
+          { path: 'packages/engine/src/engine/primitives/deviceCapabilityTiers.ts', contains: 'JS heap limit' },
         ],
       },
       {
@@ -410,36 +365,8 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'src/components/pedigree/BlankTemplatePrintPreview.tsx', contains: 'generations' },
         ],
       },
-      {
-        id: 'decision-shows-delete-confirm',
-        title: 'Decide how deleting a show asks first and says what goes',
-        summary:
-          'On Shows & Events the trash icon has no visible label and no confirmation. One click deletes the show, its awards, judge notes and show-earned legs, and the only notice is “Show removed.” The 2026-12-15 keeper walk lost a BOB award, a judge and a show leg this way and was never told what the delete would take.',
-        action:
-          'Say whether deleting a show must ask for confirmation, name everything it will remove (awards, judge notes, show legs, certificates), or be undoable.',
-        doneWhen: 'The Shows list either asks and names what goes with the show, or the finding page records that one-click delete is accepted.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
-        evidence: [
-          { path: 'src/components/speciesDashboard/SpeciesShowsList.tsx', contains: 'onDeleteShow(s.id)' },
-          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-delete-confirm' },
-        ],
-      },
-      {
-        id: 'decision-shows-legs-count-rule',
-        title: 'Settle the leg count rule and the double count between Show Results and E-Legs',
-        summary:
-          'E-Legs says legs are “the highest of the imported count, show legs and logged legs”, but the store increments Animal.legsCount for a care-log leg and applies another delta for a show result leg, so the max sees an additive field. One leg dated Dec 20 with the same judge and cert, entered on a show result and logged in E-Legs, showed 2/3 legs to GC. Care-log legs also never count as judges or certificate numbers.',
-        action:
-          'Decide whether a leg logged in Show Results and via Log a leg is one leg or two, whether care-log legs count for judges, and which field/rule computes the displayed leg count; then make the store and the E-Legs sentence agree.',
-        doneWhen: 'One documented rule decides the count and both screens show the same number for one leg recorded both ways.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
-        evidence: [
-          { path: 'src/domain/showResults.ts', contains: 'const effectiveLegs = Math.max(' },
-          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-legs-count-rule' },
-        ],
-      },
+      
+      
       {
         id: 'decision-shows-gc-eligibility-and-copy',
         title: 'Settle what earns Grand Champion status and what the award words mean',
@@ -455,37 +382,8 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-gc-eligibility-and-copy' },
         ],
       },
-      {
-        id: 'decision-shows-elegs-door-and-certificate-entry',
-        title: 'Decide who owns the herd E-Legs door and whether a certificate may enter an animal in a show',
-        summary:
-          'Turning on e-legs alone left the Herd with no E-Legs button; the button used to live behind the separate hidden leg-entry stub, which was retired in 56b6e153e so e-legs owns both the screen and the button (MODULE_FIELD_HOMES.md). Separately, E-Legs Add certificate defaulted to sortedShows[0] when the animal was not entered in any show, said “slots left for this animal at this show”, and saving the photo silently added the animal to the show string (fixed in 56b6e153e).',
-        action:
-          'Confirm the Herd E-Legs button stays owned by e-legs (leg-entry is retired) and that Add certificate may pick only entered shows; both changes landed in 56b6e153e.',
-        doneWhen: 'A keeper who turns on the E-Legs module can reach it from the Herd, and the certificate form either refuses unentered shows or states the entry change.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
-        evidence: [
-          { path: 'src/components/HerdScreen.tsx', contains: 'LegEntryButton' },
-          { path: 'src/components/ELegsScreen.tsx', contains: 'Enter this animal in a show before adding a certificate.' },
-          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-elegs-door-and-certificate-entry' },
-        ],
-      },
-      {
-        id: 'decision-shows-module-routes-address',
-        title: 'Decide whether Shows and E-Legs screens should change the address bar',
-        summary:
-          'The Shows & Events screen keeps the URL /dashboard/ and E-Legs keeps /herd/, so reloading E-Legs opened the Herd and a keeper cannot bookmark either screen.',
-        action:
-          'Say whether shows and e-legs should be deep-linkable routes with their own address (or accepted as in-place screens that return to the parent on reload).',
-        doneWhen: 'The route behaviour is recorded, and if addressable, both screens survive a reload at their own address.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
-        evidence: [
-          { path: 'src/components/routes/shows.tsx', contains: "id: 'shows'" },
-          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-module-routes-address' },
-        ],
-      },
+      
+      
       {
         id: 'decision-shows-identity-field-placement',
         title: 'Decide where the ARBA registration and Grand Champion numbers belong in the animal editor',
@@ -517,59 +415,14 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'src/domain/workspaceBackupParsing.ts', contains: 'importShowName' },
         ],
       },
-      {
-        id: 'decision-herd-bulk-delete-honesty',
-        title: 'Say what bulk delete removes and that a named stub stays in Archived',
-        summary:
-          'On the Herd screen, ticking animals and pressing Delete Selected then Confirm Delete asks no question and names nothing that goes with them. After confirming, the toast says “Zed is gone for good. … Kits keep a marker.” while the same Zed with name, tattoo, breed and status still appears in Archived as a stub (DEF-DEL-INUSE). A keeper is told the animal is gone and then sees it in the Archived list.',
-        action:
-          'Decide what bulk delete does with the record stub (keep it, mark it as deleted, or remove it) and make the confirm step and the toast say what is removed and what stays in plain words.',
-        doneWhen:
-          'The confirm step, the post-delete toast and the Archived list tell the keeper the same story about a deleted animal.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
-        evidence: [
-          { path: 'src/hooks/workspaceStore/useAnimalsCrud.ts', contains: 'Kits keep a marker.' },
-          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-bulk-delete-honesty' },
-        ],
-      },
-      {
-        id: 'decision-herd-archive-restore-controls',
-        title: 'Decide when Move to Archived and Restore to Active apply to a selection',
-        summary:
-          'The Herd bulk bar shows both Move to Archived and Restore to Active in every scope. Pressing Restore to Active on an active animal says “Restored 1 animal back to Active herd.” and changes nothing. The store also skips a finished hard cull on restore without saying so, while the toast still counts it.',
-        action:
-          'Decide whether each button appears only when it can act on the ticked animals, or stays and refuses in words when it cannot; and make the store report a skipped hard cull.',
-        doneWhen:
-          'A button is either absent or honest for every ticked selection, and the toast matches what changed.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
-        evidence: [
-          { path: 'src/components/herd/HerdBulkActionBar.tsx', contains: 'Restore to Active' },
-          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-archive-restore-controls' },
-        ],
-      },
-      {
-        id: 'decision-herd-for-sale-control-owner',
-        title: 'Say where a keeper marks an animal for sale while pedigree-cards is hidden',
-        summary:
-          'Mark Available For Sale is rendered only inside the hidden pedigree-cards module, so a keeper build has no control to set forSale. The Herd toolbar and row still read forSale and render the For Sale chip, badge and catalog for imported or restored data, but a keeper cannot create that state.',
-        action:
-          'Decide whether the sale marking belongs to a staying module or screen, and what the Herd should show while the only control lives in a hidden module.',
-        doneWhen:
-          'A keeper can either mark an animal for sale on a shipping screen, or the Herd no longer offers a state a keeper cannot set.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
-        evidence: [
-          { path: 'src/components/AnimalEditorModal.tsx', contains: "isAppRouteEnabled('pedigree-cards')" },
-          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-for-sale-control-owner' },
-        ],
-      },
+      
+      
+      
       {
         id: 'decision-herd-search-copy',
         title: 'Settle the Herd search hint, field list and no-match sentence',
         summary:
-          'The search box shows “Name, ID, breed…”, its accessible name is “Search Rabbit by name, Ear Tattoo, breed, variety, or cage”, and it also matches registration number, Grand Champion number and the internal record id. A search with no match says “No rabbit records match this filter.”, and Clear Search clears the text only, so a pressed chip can keep the list empty after it.',
+          'The search box shows “Name, ID, breed…”, its accessible name is “Search Rabbit by name, Ear Tattoo, breed, variety, or cage”, and it also matches registration number, Grand Champion number and the internal record id. A search with no match says “No rabbit animals match this filter.”, and Clear Search clears the text only, so a pressed chip can keep the list empty after it.',
         action:
           'Decide the visible and accessible wording for the search, whether the extra matched fields are named, and whether the no-match sentence and clear control cover chips too.',
         doneWhen:
@@ -581,22 +434,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-search-copy' },
         ],
       },
-      {
-        id: 'decision-herd-backup-alert-above-list',
-        title: 'Decide whether the backup alert sits above the Herd list on a phone',
-        summary:
-          'On the Herd screen at 390 the “No external backup exported yet” alert with Save to Vault, Open Backups and Snooze 24h fills about 170 px above the toolbar, and the saved toast sits under it, so the first list row starts below the fold and a no-match Clear Search button starts behind the fixed bottom bar until the page is scrolled. At 1280 the first row is visible on open.',
-        action:
-          'Decide whether the backup alert stays above every screen, becomes a compact strip on phones, or moves below the Herd toolbar/list.',
-        doneWhen:
-          'A fresh keeper at 390 sees the first Herd row and the no-match Clear Search button without scrolling past the alert.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Herd screen keeper walk; the alert component belongs to the shell, not the Herd screen.',
-        evidence: [
-          { path: 'src/domain/backupStatus.ts', contains: 'No backup file saved yet' },
-          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-backup-alert-above-list' },
-        ],
-      },
+      
       {
         id: 'decision-reports-catalogue-hidden-modules',
         title: 'Decide whether Reports filters the catalogue by hidden modules',
@@ -767,36 +605,16 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
-        id: 'decision-misc-staging-folders',
-        title: 'Say whether to delete or archive the five old staging folders',
-        summary:
-          'The public `AskKim/staging` staging shelf holds five stale folders: `staging/after-tag-tidy-2026-12-15`, `cold-start-page-2026-12-15`, `jogger-lines-2026-12-15`, `windows-workorder-rebuild-2026-12-15` and `resume-briefs-2026-12-16`. The docs-move inventory marks them UNCLEAR because the staging rule does not cover them.',
-        action:
-          'Say whether to delete the five folders from `AskKim/staging` or archive them in `AskKim/buffy`. No agent moves or deletes them until you choose.',
-        doneWhen: 'The five folders are deleted or archived in `AskKim/buffy` as you chose.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-17 docs-move inventory.',
-        evidence: [
-          {
-            path: 'docs/app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md',
-            contains: 'all UNCLEAR: staging shelf rule does not cover it',
-          },
-          {
-            path: 'docs/app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md',
-            contains: 'an archive in `AskKim/buffy`',
-          },
-        ],
-      },
-      {
         id: 'decision-backup-branches-and-screenshot-rule',
-        title: 'Say whether to keep or delete the two A3-5 backup branches',
+        title: 'Clean up old branches and staging folders',
         summary:
-          'Two backup branches wait on your call: `backup/nightly-upkeep-state` and `backup/screenshots-before-cleanup-2026-12-16`. Your 2026-12-16 screenshot cleanup rule: keep only images a current page or the app uses; findings do not count; unused images go after about 24 hours; `export/`, `import/`, `upload/` and `old/` stay untouched.',
+          'Three cleanup calls wait on you: two A3-5 backup branches (`backup/nightly-upkeep-state` and `backup/screenshots-before-cleanup-2026-12-16`), the old Dependabot branch `dependabot/npm_and_yarn/dev-dependencies-9c83fea29e`, and five stale folders on the public `AskKim/staging` shelf (`staging/after-tag-tidy-2026-12-15`, `cold-start-page-2026-12-15`, `jogger-lines-2026-12-15`, `windows-workorder-rebuild-2026-12-15` and `resume-briefs-2026-12-16`). Your 2026-12-16 screenshot cleanup rule: keep only images a current page or the app uses; findings do not count; unused images go after about 24 hours; `export/`, `import/`, `upload/` and `old/` stay untouched.',
         action:
-          'Say keep or delete for `backup/nightly-upkeep-state` and `backup/screenshots-before-cleanup-2026-12-16`. No agent deletes either branch until you choose.',
-        doneWhen: 'Each backup branch is kept or deleted as you chose.',
+          'Say keep or delete for the two backup branches and the Dependabot branch, and say whether to delete the five old staging folders from `AskKim/staging` or archive them in `AskKim/buffy`. No agent deletes or moves any of them until you choose.',
+        doneWhen:
+          'Each branch and staging folder is kept, deleted or moved as you chose.',
         tier: 'soft',
-        note: 'Raised by the 2026-12-17 register reconciliation.',
+        note: 'Absorbs `decision-misc-staging-folders` and `decision-dependabot-dev-dependencies-branch` (2026-12-21 H2 merge); raised by the 2026-12-17 register reconciliation, docs-move inventory and 2026-12-19 branch triage.',
         evidence: [
           {
             path: 'docs/agent/rules/NIGHTLY_UPKEEP.md',
@@ -809,6 +627,14 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           {
             path: 'scripts/nightly-upkeep.ts',
             contains: 'Protected paths are never touched: `export/`, `import/`, `upload/`, `old/`',
+          },
+          {
+            path: 'docs/app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md',
+            contains: 'all UNCLEAR: staging shelf rule does not cover it',
+          },
+          {
+            path: 'docs/agent/team/wire/chats.md',
+            contains: 'Owner decides the old Dependabot dev-dependencies branch',
           },
         ],
       },
@@ -835,19 +661,19 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
-        id: 'decision-dependabot-dev-dependencies-branch',
-        title: 'Keep or dismiss the old Dependabot dev-dependencies branch',
+        id: 'decision-pedigree-branch-listing-workflow',
+        title: 'Say yes or no to a read-only Pedigree branch listing workflow',
         summary:
-          'The branch `dependabot/npm_and_yarn/dev-dependencies-9c83fea29e` still exists on `origin` in AskKim/A3-5. The 2026-12-19 branch triage left it for Kim: keep it or dismiss it. It is a small decision, not urgent.',
+          'Of the workflow offload candidates of 2026-12-17, seven report-only jobs landed. Candidate 8, a branch listing for AskKim/Pedigree, was left for you because the home repo is live and any deletion there is your call. A listing would be read-only and would delete nothing.',
         action:
-          'Say keep or dismiss for `dependabot/npm_and_yarn/dev-dependencies-9c83fea29e`. No agent deletes or dismisses it until you choose.',
-        doneWhen: 'The branch is kept or dismissed as you chose.',
+          'Say yes to a report-only workflow that only lists AskKim/Pedigree branches, or no to keep every workflow off the home repo.',
+        doneWhen: 'You said yes or no, and if yes the listing workflow is on main.',
         tier: 'soft',
-        note: 'Raised by the 2026-12-19 branch triage; the branch lives on the remote, so the only in-repo record is the wire entry it came from.',
+        note: 'Moved from Bo\'s task list 2026-12-21; candidate 8 of the 2026-12-17 workflow offload.',
         evidence: [
           {
-            path: 'docs/agent/team/wire/chats.md',
-            contains: 'Owner decides the old Dependabot dev-dependencies branch',
+            path: 'docs/agent/team/wire/bo.md',
+            contains: 'Moved two owner calls from Bo\'s task list into the human queue',
           },
         ],
       },
@@ -873,65 +699,28 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
-        id: 'decision-repeat-import-duplicate-skip',
-        title: 'Decide the repeat-import duplicate-skip matching rule',
+        id: 'decision-engine-package-name',
+        title: 'Say whether the engine package name stays `@askkim/pedigree-engine` before an npm release',
         summary:
-          'Repeat imports in the calendar import currently skip only rows repeated inside the same import. Decide how a row matches an animal or breeding already saved: same species, sire and dam (name or ID) and bred date, and whether own-CSV rows with blank tattoo or birth date may match by exact name even when the name repeats (`ICS-RT-11`, `ICS-RT-12`).',
+          'The draft engine manifest carries `@askkim/pedigree-engine`, and `scripts/verify-framework-manifest.ts` fails on any other name. The repository names are part of creating the engine and starter repositories; the package name inside the engine repository is separate, and an npm `@askkim/...` release stays deferred and is the owner’s choice. Repo creation is covered by `settings-owner-created-repos`.',
         action:
-          "Write the matching rule in the register item's terms so both rows can be built.",
+          'Say whether the engine package keeps the name `@askkim/pedigree-engine`, or name the package you want. The draft manifest and the manifest gate follow your answer before any npm release.',
         doneWhen:
-          "The rule is written in the register item's terms and the two rows can be built.",
+          'The engine package name is confirmed or changed in the draft manifest, and any npm release can use it.',
         tier: 'soft',
+        note:
+          'Raised by Casey’s task list in `AskKim/buffy` `agent/per-assistant/casey/tasks.md` via Kim. `docs/agent/rules/ENGINE_REPO_SETUP.md` names the repo names as the owner’s choice and an npm release as deferred.',
         evidence: [
           {
-            path: 'docs/agent/state/OWNER-CALLS-2026-12-21.md',
-            contains:
-              '### 1. Repeat imports: duplicate-skip matching (`ICS-RT-11`, `ICS-RT-12`)',
+            path: 'docs/agent/rules/ENGINE_REPO_SETUP.md',
+            contains: "an npm `@askkim/...` release stays deferred and is the owner's choice.",
+          },
+          {
+            path: 'packages/engine/package.json',
+            contains: '"name": "@askkim/pedigree-engine"',
           },
         ],
       },
-      {
-        id: 'decision-csv-conflict-default',
-        title: 'Decide the CSV conflict default: current herd value or incoming value',
-        summary:
-          'When an imported CSV row matches an animal already in the herd, choose whether each conflicting field starts on the current herd value or the incoming file value. Weight and notes keep their own current defaults unless Kim says otherwise (`CSV-IMPORT-CLICKS-1`).',
-        action:
-          'Set the starting default for each conflicting CSV field and record it so the conflict controls can say which value they start on.',
-        doneWhen:
-          'The default is recorded and the CSV conflict controls say which value they start on.',
-        tier: 'soft',
-        evidence: [
-          {
-            path: 'docs/agent/state/OWNER-CALLS-2026-12-21.md',
-            contains: '### 2. CSV conflict default (`CSV-IMPORT-CLICKS-1`)',
-          },
-        ],
-      },
-      {
-        id: 'decision-pedigree-card-text',
-        title: 'Decide the Pedigree card layout at 390 and 1280',
-        summary:
-          "At 390 px, Pedigree cards cut 21 lines on 14 of 15 cards. Choose either wrapping long names and details in the current two-column cards (taller cards) or one full-width card per row on the phone; the 1280 desktop layout is also Kim's call (`PEDIGREE-CARD-TEXT-1`). No code changes until she picks.",
-        action:
-          'Choose wrapping or one full-width card per row at 390 px, and the 1280 desktop layout. No code changes until you pick.',
-        doneWhen:
-          'The card layout choice is recorded and the layout work can start.',
-        tier: 'soft',
-        evidence: [
-          {
-            path: 'docs/agent/state/PEDIGREE-CARD-TEXT-2026-12-21.md',
-            contains: "A taller card or a longer phone list is Kim's call.",
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'accounts',
-    title: 'Accounts and secrets',
-    intro:
-      'One-time setup that no agent can complete: it needs your accounts, and the values must be stored as secrets rather than committed.',
-    items: [
       {
         id: 'account-android-signing',
         title: 'Add the four Android signing secrets',
@@ -944,43 +733,20 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [{ path: '.github/workflows/build-android-apk.yml', contains: 'ANDROID_KEYSTORE_BASE64' }],
       },
       {
-        id: 'account-search-console',
-        title: 'Verify the site in Google Search Console',
-        summary:
-          'The crawl audit scores verification and monitoring at 2 out of 10, and no amount of code moves that number: the property has to be claimed by you. Absorbs HUM-11.',
-        action:
-          'Verify the live property with DNS or the meta element the build emits from `GOOGLE_SITE_VERIFICATION`, submit the 12-URL sitemap, and read the status back as Success.',
-        doneWhen: 'Search Console shows the property verified and the sitemap status Success.',
-        tier: 'soft',
-        note: 'HUM-11, the crawl-verification row, is now split between this row and `account-bing`.',
-        evidence: [
-          { path: 'prompts/preflight/uni/reports/crawl-audit.md', contains: 'account-search-console' },
-        ],
-      },
-      {
-        id: 'account-bing',
-        title: 'Verify the site in Bing Webmaster Tools',
-        summary:
-          'The same crawl dimension counts Bing as well as Google; an unverified property is 2 out of 10 for both.',
-        action:
-          'Verify the property with DNS, `msvalidate.01` or `BingSiteAuth.xml`, and submit the same 12-URL sitemap.',
-        doneWhen: 'Bing reports the property verified and the sitemap accepted.',
-        tier: 'soft',
-        evidence: [
-          { path: 'prompts/preflight/uni/reports/crawl-audit.md', contains: 'account-search-console' },
-        ],
-      },
-      {
         id: 'account-verification-strings',
-        title: 'Supply the search-engine verification strings',
+        title: 'Verify the site in Google Search Console and Bing Webmaster Tools',
         summary:
-          'The indexability gate injects the Google and Bing verification tags, writes the Bing auth file and the IndexNow key file, all from repository secrets at build time, so no value ever lives in the tree.',
+          'The crawl audit scores verification and monitoring at 2 out of 10 for both search engines. The indexability gate injects the Google and Bing verification tags, writes the Bing auth file and the IndexNow key file, all from repository secrets at build time, so no value ever lives in the tree. Absorbs HUM-11.',
         action:
-          'Add `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` and `INDEXNOW_KEY` under repository Settings → Secrets and variables → Actions, then run the Release workflow or Deploy to GitHub Pages, which pass them into the build. Never commit the values or paste them into a chat.',
+          'Add `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` and `INDEXNOW_KEY` under repository Settings → Secrets and variables → Actions. Then verify the live property in Google Search Console and Bing Webmaster Tools with DNS or the build-emitted meta tags, submit the 12-URL sitemap, and read both back as verified. Run the Release workflow or Deploy to GitHub Pages so the build receives the secrets. Never commit the values or paste them into a chat.',
         doneWhen:
-          'A build with the secrets present carries both meta tags and the Bing auth file, and `npm run verify:indexability` stays green.',
+          'A build with the secrets present carries both meta tags and the Bing auth file, both search tools show the property verified and the sitemap accepted, and `npm run verify:indexability` stays green.',
         tier: 'hard',
-        evidence: [{ path: 'scripts/verify-indexability.ts', contains: 'GOOGLE_SITE_VERIFICATION' }],
+        note: 'Absorbs `account-search-console` and `account-bing` (2026-12-21 H2 merge); `account-search-console` absorbed HUM-11.',
+        evidence: [
+          { path: 'scripts/verify-indexability.ts', contains: 'GOOGLE_SITE_VERIFICATION' },
+          { path: 'prompts/preflight/uni/reports/crawl-audit.md', contains: 'account-search-console' },
+        ],
       },
       {
         id: 'account-oauth-two-device-proofs',
@@ -1015,7 +781,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
             path: 'android-wrapper/README.md',
             contains: 'org.askkim.wrapper.oauth:/oauth2redirect',
           },
-          { path: 'src/utils/googleCalendarClient.ts', contains: 'redirect_uri' },
+          { path: 'packages/engine/src/features/google-calendar/googleCalendarTransport.ts', contains: 'redirect_uri' },
           {
             path: 'src/domain/__tests__/windowsShellSignInLoopback.test.ts',
             contains: 'http://127.0.0.1:45871/oauth/callback',
@@ -1040,14 +806,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: '.github/workflows/deploy-pages.yml', contains: 'vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID' },
         ],
       },
-    ],
-  },
-  {
-    id: 'settings',
-    title: 'Repository and policy settings',
-    intro:
-      'Small reads and clicks in GitHub and the repo — each one is a sentence in the owner guide. The security settings are hard: losing them can move or delete a branch or a tag.',
-    items: [
       {
         id: 'settings-about-and-branches',
         title: 'Tidy the home repository’s public face',
@@ -1106,31 +864,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [{ path: 'docs/THREAT_MODEL.md', contains: 'Pedigree **3 open**' }],
       },
       {
-        id: 'settings-owner-created-repos',
-        title: 'Create the standalone `engine` and `starter` repositories',
-        summary:
-          'The V4 extraction writes into two repositories that do not exist yet: `engine` and `starter`. The plan stops at C2/C5 until you create them and give their URLs.',
-        action:
-          'Create an empty `engine` repository and an empty `starter` repository under your account, then write both URLs into `AskKim/staging/plans/handoff-v4-boot-lock-shims-and-cutover.yaml`.',
-        doneWhen: 'Both repositories exist with their URLs recorded in the plan.',
-        tier: 'hard',
-        note: 'Absorbs the C2 and C5 owner gates in `handoff-v4-boot-lock-shims-and-cutover`.',
-        evidence: [
-          {
-            path: 'docs/agent/rules/ENGINE_REPO_SETUP.md',
-            contains: 'Create both empty repositories now',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'devices',
-    title: 'Proofs that need a device',
-    intro:
-      'These cannot be proven in a preview: they need an installed build, a real phone, or paper. Open-with `.json`, `.sqlite` and `.zip` were proven on hardware on 2026-11-29.',
-    items: [
-      {
         id: 'device-real-device-smoke',
         title: 'Real-device smoke, offline reload and print',
         summary:
@@ -1159,6 +892,33 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           {
             path: 'src/components/__tests__/adminInstallerBuildsPage.render.test.tsx',
             contains: 'shows both fresh builds with run commit, build date, artifacts, expiry and live links',
+          },
+        ],
+      },
+      {
+        id: 'device-galaxy-site-data-clear',
+        title: 'Clear site data on the Galaxy A16 and check what survives',
+        summary:
+          'A real Chrome-on-Android site-data clear has not been reproduced on the Galaxy A16. The release walk did not prove it, and the app promises recovery after the browser clears its storage: the prior-use marker outlives cleared site data and an exported backup should restore the herd.',
+        action:
+          'On the Galaxy A16 in Chrome, make a small test workspace and export a backup. In Chrome settings, clear site data for the app, reopen it, and record what the app shows. Check whether it names the cleared storage, whether any records or the marker remain, and whether importing the exported ZIP or JSON restores the records.',
+        doneWhen:
+          'The Galaxy A16 result is recorded: what the cleared app showed, what survived, and whether the exported backup restored the workspace.',
+        tier: 'soft',
+        note:
+          'Raised by Casey’s task list in `AskKim/buffy` `agent/per-assistant/casey/tasks.md` via Kim. The 2026-12-15 and 2026-12-16 release walks say a real Chrome-on-Android Clear site data was not proved. Not in the files: no Galaxy A16 site-data result page is in this tree.',
+        evidence: [
+          {
+            path: 'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
+            contains: 'Samsung Galaxy A16 with Chrome and Firefox for Android',
+          },
+          {
+            path: 'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
+            contains: 'wipe site storage, reload offline and re-import the backup',
+          },
+          {
+            path: 'src/components/WipedStorageRecoveryModal.tsx',
+            contains: 'The prior-use marker outlives cleared site data',
           },
         ],
       },
@@ -1237,6 +997,29 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
+        id: 'device-webkit-select-keyboard-recheck',
+        title: 'Recheck WebKit selects and the on-screen keyboard on real devices',
+        summary:
+          'A desktop WebKit walk showed pale native selects with faint text, and `interactive-widget=resizes-content` gave a console warning and is ignored by Safari. The 2026-12-16 ruling left a real-device recheck for both, and Playwright WebKit is not a real Safari or iPhone result.',
+        action:
+          'On real Safari on macOS or the iPhone 15, check whether the native selects and their values in dark mode are readable. On the iPhone 15 and on Android Chrome, focus a field near the bottom of a long form and check that it stays visible when the on-screen keyboard opens. Record what you see; if something is wrong, bring the wording or fix to Bea.',
+        doneWhen:
+          'Both checks are recorded on real Safari or the iPhone 15 and on Android Chrome and iPhone Safari, with any new wording or fix handed to Bea.',
+        tier: 'soft',
+        note:
+          'Raised by Casey’s task list in `AskKim/buffy` `agent/per-assistant/casey/tasks.md` via Kim. The 2026-12-16 finding is archived in `AskKim/buffy` `agent/archive/findings/WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md`; a 2026-12-18 state page placed it in a plan row. Not in the files: the finding page itself is outside this repo.',
+        evidence: [
+          {
+            path: 'src/App.tsx',
+            contains: 'Safari ignores `interactive-widget=resizes-content`',
+          },
+          {
+            path: 'packages/engine/src/utils/useKeyboardInset.ts',
+            contains: 'Safari ignores that meta: the layout viewport keeps its full height',
+          },
+        ],
+      },
+      {
         id: 'device-share-sheet',
         title: 'Prove the share-sheet hand-off',
         summary:
@@ -1268,9 +1051,370 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           },
         ],
       },
+      {
+        id: 'decision-tasks-breeding-hidden',
+        title: 'Decide what Tasks shows when the breeding module is hidden',
+        summary:
+          'With the breeding module hidden, Home → Week Ahead hides tasks linked to a breeding, but the Tasks screen still lists them. The row stays usable, so the two screens disagree about the same task.',
+        action:
+          'Choose whether Tasks keeps breeding-linked tasks, hides them as Week Ahead does, or marks each row Breeding is hidden.',
+        doneWhen:
+          'Tasks and Home agree on whether a breeding-linked task shows while breeding is hidden, in the way you chose.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
+            contains: 'Home → Week Ahead hides breeding-linked tasks, but Tasks still lists them',
+          },
+          { path: 'src/components/HomeSpeciesScreen.tsx', contains: '!task.linkedBreedingId' },
+          {
+            path: 'src/components/TasksScreen.tsx',
+            contains: 'linkedBreedingId: editingTask.linkedBreedingId',
+          },
+        ],
+      },
+      {
+        id: 'decision-tasks-desktop-control-size',
+        title: 'Decide the control size on the Tasks screen with a mouse',
+        summary:
+          'The 44 px touch floor comes from the hover-none rule in src/index.css. With a mouse at 1280, the row tick, Edit and Delete controls are 32 × 32 px and the toolbar controls are 36 px high.',
+        action:
+          'Choose whether the desktop mouse size stays as is or rises to 44 px for touch laptops.',
+        doneWhen:
+          'The Tasks screen meets the control size you chose with a mouse, and the findings page records it.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
+            contains:
+              'With a mouse at 1280, the row tick / `Edit` / `Delete` controls are 32 × 32 px and the toolbar controls are 36 px high',
+          },
+          { path: 'src/index.css', contains: '@media (hover: none)' },
+          { path: 'src/components/TasksScreen.tsx', contains: 'min-h-[32px] min-w-[32px]' },
+        ],
+      },
+      {
+        id: 'decision-tasks-open-filter-empty-copy',
+        title: 'Decide the empty sentence when every task is done',
+        summary:
+          'The Open filter shows No tasks yet — press Add Task above to add one. even when tasks exist and are all ticked off under Done.',
+        action:
+          'Choose whether that sentence changes when the list is empty only because every task is done.',
+        doneWhen:
+          'The Open filter says why it is empty in wording you chose, or the findings page records that the sentence is accepted.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
+            contains:
+              '`No tasks yet — press Add Task above to add one.` even when done tasks exist',
+          },
+          {
+            path: 'src/components/TasksScreen.tsx',
+            contains: "'No tasks yet — press Add Task above to add one.'",
+          },
+        ],
+      },
+      {
+        id: 'decision-tasks-delete-notice',
+        title: 'Decide whether deleting a task shows a notice',
+        summary:
+          'After Yes, delete the row disappears and the header count drops, but there is no Deleted … notice. The row and count change is the only result.',
+        action:
+          'Choose whether to add a Deleted … notice after Yes, delete or leave the result as it is.',
+        doneWhen:
+          'The delete result shows the notice you chose, or the findings page records that no notice is wanted.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
+            contains:
+              'after `Yes, delete` the row disappears and the header count drops; there is no `Deleted …` notice',
+          },
+          { path: 'src/components/TasksScreen.tsx', contains: 'onDeleteTask(task.id);' },
+        ],
+      },
+      {
+        id: 'decision-animal-empty-parent-wording',
+        title: 'Choose the wording for an empty parent line',
+        summary:
+          'The empty parent line says use Edit Details or Pedigree, but the record’s own edit button reads Edit.',
+        action:
+          'Choose the words the empty parent line uses so it names the button the keeper can press.',
+        doneWhen: 'The empty parent line and the record button use wording you chose.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 animal page keeper walk (WALK-ANIMAL-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-ANIMAL-1-2026-12-22.md',
+            contains: 'the empty parent card tells the keeper to `use Edit Details or Pedigree`',
+          },
+          {
+            path: 'src/components/herd/AnimalProfileView.tsx',
+            contains: 'One parent is missing — use Edit Details or Pedigree to add or link one.',
+          },
+        ],
+      },
+      {
+        id: 'decision-breeding-litter-live-count',
+        title: 'Decide what Born and live count mean on a litter',
+        summary:
+          'The litter outcome dialog treats Born as total born before stillbirths: Born 5, Stillborn 2 creates 3 kit records. The Breeding ledger and calendar then show 5 live / 2 stillborn while the same record holds 3 kits, and growth analytics reads liveCount as already live-born.',
+        action:
+          'Choose which number is live-born in a saved litter and which is total born, then align the dialog label, ledger, calendar, certificate and analytics to it.',
+        doneWhen:
+          'One litter with stillborn kits shows the same live count in the outcome dialog, ledger, calendar and analytics, and the findings page records it.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 Breeding screen keeper walk (WALK-BREEDING-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-BREEDING-1-2026-12-22.md',
+            contains: 'Born 5, Stillborn 2 shows `5 live / 2 stillborn` but only 3 kits were added',
+          },
+          {
+            path: 'src/domain/litterKitCount.ts',
+            contains: 'countValue(bornCount) - countValue(stillbornCount)',
+          },
+          {
+            path: 'src/components/breeding/BreedingLedgerSection.tsx',
+            contains: '${b.liveCount} live / ${b.stillbornCount} stillborn',
+          },
+          { path: 'src/domain/growthAnalytics.ts', contains: 'liveCount / totalBorn' },
+        ],
+      },
+      {
+        id: 'decision-animal-no-copy-banner',
+        title: 'Choose where the no-backup banner sits on an animal page',
+        summary:
+          'The No copy saved off this device yet banner above an animal record pushes the animal name down to y 424 at 390 wide when no backup copy is saved.',
+        action:
+          'Choose where the banner sits or how much room it takes so the animal name stays in the first screen.',
+        doneWhen:
+          'The animal page places the banner as you chose at 390 wide, or the findings page records that it stays.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 animal page keeper walk (WALK-ANIMAL-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-ANIMAL-1-2026-12-22.md',
+            contains:
+              'the `No copy saved off this device yet` banner above the record pushes the name to y 424 at 390',
+          },
+          { path: 'src/App.tsx', contains: '{store.backupStatus.headline}' },
+          { path: 'src/domain/backupStatus.ts', contains: 'No copy saved off this device yet' },
+        ],
+      },
+      {
+        id: 'decision-animal-h1-heading',
+        title: 'Choose the heading shape on an animal page',
+        summary:
+          'The page’s only h1 is the screen-reader-only route title Herd, while the animal’s name is an h2.',
+        action:
+          'Choose whether the animal name becomes the page h1 with Herd as a section heading, or the heading order stays as it is.',
+        doneWhen:
+          'The animal page heading order matches the shape you chose, and the findings page records it.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-22 animal page keeper walk (WALK-ANIMAL-1).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/WALK-ANIMAL-1-2026-12-22.md',
+            contains: 'sr-only route title `Herd`; the animal',
+          },
+          { path: 'src/components/RouteHeading.tsx', contains: 'className="sr-only"' },
+          {
+            path: 'src/components/herd/AnimalProfileView.tsx',
+            contains: '<h2 className="font-display text-2xl sm:text-3xl font-semibold">',
+          },
+        ],
+      },
+]);
+
+const REGISTER_SECTION_DEFS: readonly {
+  id: string;
+  title: string;
+  intro: string;
+  itemIds: readonly string[];
+}[] = Object.freeze([
+  {
+    id: 'release',
+    title: 'Before the release',
+    intro:
+      'The one row here that only you can do is the press itself. The rest are proofs and decisions: they never stop a build, and the release workflow prints every open row and continues.',
+    itemIds: [
+      'release-human-testing',
+      'release-post-merge-smoke',
+      'release-offline-reload',
+      'release-recovery-accepted',
+      'release-final-go-no-go',
+      'release-dispatch',
+      'release-branch',
+    ],
+  },
+  {
+    id: 'version-v4',
+    title: 'Version, V4 and modules',
+    intro:
+      'Choices about what version comes next, what V4 and V5 include, and which modules stay in view.',
+    itemIds: [
+      'decision-v4-start',
+      'decision-v5-extras',
+      'decision-qr-module-scope',
+      'decision-engine-package-name',
+    ],
+  },
+  {
+    id: 'build-budget-browsers',
+    title: 'Build, budget and browsers',
+    intro:
+      'Choices about build behaviour, the space a new feature may take, and which browsers stay supported.',
+    itemIds: [
+      'decision-back-button',
+      'decision-legacy-browser-session',
+      'decision-install-budget-room',
+    ],
+  },
+  {
+    id: 'first-run-phone',
+    title: 'First-run and phone wording',
+    intro:
+      'What a new keeper sees first, and what a phone or tablet keeper is told.',
+    itemIds: ['decision-ios-home', 'decision-first-run-device-card'],
+  },
+  {
+    id: 'herd-shows',
+    title: 'Herd and Shows screens',
+    intro:
+      'Wording and field choices on the Herd screen and the Shows and E-Legs screens.',
+    itemIds: [
+      'decision-herd-search-copy',
+      'decision-shows-gc-eligibility-and-copy',
+      'decision-shows-identity-field-placement',
+      'decision-animal-empty-parent-wording',
+      'decision-animal-no-copy-banner',
+      'decision-animal-h1-heading',
+      'decision-breeding-litter-live-count',
+    ],
+  },
+  {
+    id: 'tasks-screen',
+    title: 'Tasks screen',
+    intro:
+      'Choices about which tasks show and how a task row behaves.',
+    itemIds: [
+      'decision-tasks-breeding-hidden',
+      'decision-tasks-desktop-control-size',
+      'decision-tasks-open-filter-empty-copy',
+      'decision-tasks-delete-notice',
+    ],
+  },
+  {
+    id: 'reports-economics',
+    title: 'Reports and Economics',
+    intro:
+      'Choices about which reports show, what they say, and how Economics and youth-project screens read.',
+    itemIds: [
+      'decision-reports-catalogue-hidden-modules',
+      'decision-reports-ledger-project-book-field',
+      'decision-reports-mileage-export-error-presentation',
+      'decision-reports-processed-harvest-scheduled-date',
+      'decision-reports-hub-card-hidden-module-naming',
+      'decision-reports-empty-copy',
+      'decision-reports-projects-tab-youth-wording',
+    ],
+  },
+  {
+    id: 'imports-offline',
+    title: 'Imports and offline',
+    intro:
+      'Calls about imported data, repeated imports, sweep campaigns and how offline mode behaves.',
+    itemIds: [
+      'decision-sweep-campaign-calls',
+      'decision-import-show-fields',
+      'decision-offline-outbox-drain-or-stop',
+      'decision-offline-switch-stops-updates',
+    ],
+  },
+  {
+    id: 'pedigree-printing',
+    title: 'Pedigree and printing',
+    intro: 'Layout and depth choices for pedigree cards and blank print sheets.',
+    itemIds: ['decision-blank-print-six-generations'],
+  },
+  {
+    id: 'repo-gates-housekeeping',
+    title: 'Repo, gates and housekeeping',
+    intro:
+      'Choices about repo gates, branches, prompts and old folders and branches that wait for your call.',
+    itemIds: [
+      'decision-soft-404-gate-direction',
+      'decision-personal-branch',
+      'decision-reasons-on-decision-rows',
+      'decision-backup-branches-and-screenshot-rule',
+      'decision-pedigree-branch-listing-workflow',
+    ],
+  },
+  {
+    id: 'accounts',
+    title: 'Accounts and secrets',
+    intro:
+      'One-time setup that no agent can complete: it needs your accounts, and the values must be stored as secrets rather than committed.',
+    itemIds: [
+      'account-android-signing',
+      'account-verification-strings',
+      'account-oauth-two-device-proofs',
+      'account-sign-in-redirect-uris',
+      'account-calendar-oauth-client-id',
+    ],
+  },
+  {
+    id: 'settings',
+    title: 'Repository and policy settings',
+    intro:
+      'Small reads and clicks in GitHub and the repo — each one is a sentence in the owner guide. The security settings are hard: losing them can move or delete a branch or a tag.',
+    itemIds: [
+      'settings-about-and-branches',
+      'settings-licence-notices',
+      'settings-privacy-sweep',
+      'settings-rotate-leaked-key',
+      'settings-pedigree-advisories',
+    ],
+  },
+  {
+    id: 'devices',
+    title: 'Proofs that need a device',
+    intro:
+      'These cannot be proven in a preview: they need an installed build, a real phone, or paper. Open-with `.json`, `.sqlite` and `.zip` were proven on hardware on 2026-11-29.',
+    itemIds: [
+      'device-real-device-smoke',
+      'device-apk-upgrade',
+      'device-galaxy-site-data-clear',
+      'device-windows-exe-run',
+      'device-breed-filter-phone-check',
+      'proof-ios-iphone-15',
+      'device-webkit-select-keyboard-recheck',
+      'device-share-sheet',
+      'device-calendar-final-check',
     ],
   },
 ]);
+
+export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.freeze(
+  REGISTER_SECTION_DEFS.map((section) => ({
+    id: section.id,
+    title: section.title,
+    intro: section.intro,
+    items: Object.freeze(
+      section.itemIds.map((id) => {
+        const item = ALL_REGISTER_ITEMS.find((entry) => entry.id === id);
+        if (!item) throw new Error(`Owner register section ${section.id} names unknown row ${id}`);
+        return item;
+      })
+    ),
+  }))
+);
 
 /** Every row, in display order. */
 export const HUMAN_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze(

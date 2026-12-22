@@ -12,7 +12,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { DevelopmentScreenProps } from './developmentTypes';
 import { DeveloperConsoleSubunitId } from '../../domain/developmentGuardrails';
-import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
 import { DestructiveResetLab } from './DestructiveResetLab';
 

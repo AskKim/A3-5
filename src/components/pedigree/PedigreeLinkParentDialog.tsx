@@ -150,7 +150,7 @@ export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
             {visibleLinkCandidates.length === 0 ? (
               <p className="text-sm text-[var(--workspace-muted)]">
                 {includeArchivedInLink && linkSearchQuery.trim()
-                  ? `No matching ${speciesProfile.name.toLowerCase()} candidates for "${linkSearchQuery.trim()}".`
+                  ? `No matching ${speciesProfile.name.toLowerCase()} candidates for "${linkSearchQuery.trim()}". Check the spelling, or create a new parent below.`
                   : `No ${includeArchivedInLink ? '' : 'active '}${speciesProfile.name.toLowerCase()} candidates available. ${
                       archivedLinkCount > 0 && !includeArchivedInLink
                         ? 'Toggle Include Archived above or create a new parent below.'

@@ -31,7 +31,7 @@ import {
   SpeciesMigrationOptions,
 } from '../domain/speciesMigration';
 import { isAppRouteEnabled } from '../app/ModuleHider';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 
 interface SpeciesMigrationModalProps {

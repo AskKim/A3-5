@@ -110,8 +110,8 @@ describe('ImportCommitSection — the merge button counts only what it will prin
       careLogs: [makeCareLog('c-import-1'), makeCareLog('c-import-2')],
     });
 
-    expect(screen.getByRole('button', { name: /Merge 1 Animals/ }).textContent).toBe(
-      'Merge 1 Animals & 3 Records Into This App'
+    expect(screen.getByRole('button', { name: /Merge 1 Animal/ }).textContent).toBe(
+      'Merge 1 Animal & 3 Records Into This App'
     );
   });
 });

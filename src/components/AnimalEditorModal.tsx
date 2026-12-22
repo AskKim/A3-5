@@ -13,7 +13,7 @@
  */
 
 import { AlertCircle, AlertTriangle, CalendarDays, Loader2, ShieldAlert, X, type LucideIcon } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
 import { useAnimalEditorForm } from './animalEditor/useAnimalEditorForm';
 import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
 import { AnimalEditorOffloadPrompt } from './animalEditor/AnimalEditorOffloadPrompt';
@@ -118,9 +118,13 @@ import {
   validateUploadFileSize,
 } from '../domain/inputSanitization';
 import { isAppRouteEnabled } from '../app/ModuleHider';
-import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import {
+  detectCurrentDeviceTier,
+  getImageOptimizerPort,
+  photoOffNoticeForAssessment,
+} from '../app/ports/imageOptimizer';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { DialogScrollBody, DialogShell } from './DialogShell';
 import {
   AnimalEditorRemoteUpdateBanner,
@@ -184,13 +188,14 @@ function describeDeletedAnimal(name: string, usage: AnimalUsage | null, weightGr
     descendants > 0
       ? ` ${descendants} animal${descendants === 1 ? '' : 's'} below it keep${descendants === 1 ? 's' : ''} a parent marker.`
       : '';
-  return `${name} moved to Deleted. Cleared with it: ${cleared.join(', ') || 'none'}. Still linked to its marker: ${linked.join(', ') || 'none'}. Restore to Active Herd brings the row back, but cleared details stay cleared.${below} Backups: Hub → System Backup.`;
+  return `${name} moved to Deleted. Cleared with it: ${cleared.join(', ') || 'none'}. Still linked to its marker: ${linked.join(', ') || 'none'}. Restore to Active brings the row back, but cleared details stay cleared.${below} Backups: Hub → System Backup.`;
 }
 
 interface EditorWarningAction {
   label: string;
   onClick: () => void;
   primary?: boolean;
+  buttonRef?: RefObject<HTMLButtonElement | null>;
 }
 
 /** One shared warning box for the editor's save-time alerts. */
@@ -202,6 +207,7 @@ function EditorWarning({
   actions,
   disabled,
   className = '',
+  style,
 }: {
   icon: LucideIcon;
   tone?: 'danger';
@@ -210,11 +216,13 @@ function EditorWarning({
   actions: EditorWarningAction[];
   disabled?: boolean;
   className?: string;
+  style?: React.CSSProperties;
 }) {
   const danger = tone === 'danger';
   return (
     <div
       role="alert"
+      style={style}
       className={`${className} p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border ${danger ? 'border-[var(--workspace-danger)]' : 'border-[var(--workspace-terracotta)]'} space-y-3 text-xs`}
     >
       <div className="flex items-start gap-2.5">
@@ -231,6 +239,7 @@ function EditorWarning({
         {actions.map((action, index) => (
           <button
             key={index}
+            ref={action.buttonRef}
             type="button"
             disabled={disabled}
             onClick={action.onClick}
@@ -250,6 +259,8 @@ function EditorWarning({
 
 interface AnimalEditorModalProps {
   initialAnimal: Animal | null;
+  /** The workspace restore stamp when the editor opened, so a later restore stops a stale save. */
+  workspaceRestoreAtIso?: string;
   speciesProfile: SpeciesProfile;
   speciesAnimals: Animal[];
   speciesCages: CageLocation[];
@@ -294,6 +305,7 @@ const FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted
 
 export function AnimalEditorModal({
   initialAnimal,
+  workspaceRestoreAtIso,
   speciesProfile,
   speciesAnimals,
   speciesCages,
@@ -435,8 +447,9 @@ export function AnimalEditorModal({
   }, [submitGuardError]);
   const [concurrentConflict, setConcurrentConflict] = useState<{
     conflictingFields: AnimalConcurrentConflictField[];
-    remoteAnimal: Animal;
+    remoteAnimal: Animal | null;
     message: string;
+    reloadOnly: boolean;
   } | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   // Field-level refusals, shown next to the field that is wrong (see `animalEditorGuards`).
@@ -444,15 +457,31 @@ export function AnimalEditorModal({
   const [grandChampionFieldError, setGrandChampionFieldError] = useState<string | null>(null);
   const [legsFieldError, setLegsFieldError] = useState<string | null>(null);
   const [pendingDuplicateTattoo, setPendingDuplicateTattoo] = useState<string | null>(null);
-  const [pendingBlankBreedWarning, setPendingBlankBreedWarning] = useState(false);
+  const duplicateTattooAlertRef = useRef<HTMLDivElement | null>(null);
+  const duplicateTattooSaveAnywayRef = useRef<HTMLButtonElement | null>(null);
+  // The duplicate ear-number warning shows near the top of the form, away from Save Rabbit;
+  // bring it into view and put focus on its Save anyway choice when it appears.
+  useEffect(() => {
+    if (!pendingDuplicateTattoo) return;
+    duplicateTattooAlertRef.current?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+    duplicateTattooSaveAnywayRef.current?.focus({ preventScroll: true });
+  }, [pendingDuplicateTattoo]);
   const ageWarning = speciesAgeWarning(birthDateIso, speciesProfile.name, archived ? undefined : status, todayDateIso());
 
   const openedAnimalBaseRef = useRef<Animal | null>(initialAnimal);
+  const openedRestoreAtIsoRef = useRef<string | undefined>(workspaceRestoreAtIso);
   const prevInitialAnimalIdRef = useRef<string | undefined>(initialAnimal?.id);
   if (prevInitialAnimalIdRef.current !== initialAnimal?.id) {
     prevInitialAnimalIdRef.current = initialAnimal?.id;
     openedAnimalBaseRef.current = initialAnimal;
+    openedRestoreAtIsoRef.current = workspaceRestoreAtIso;
   }
+  const openedAnimalBaseForSave = (): AnimalSaveDraft['_concurrentBase'] => {
+    const base = openedAnimalBaseRef.current;
+    return base
+      ? { ...base, _openedAtRestoreIso: openedRestoreAtIsoRef.current }
+      : undefined;
+  };
 
   const remoteUpdatedWhileOpen = useMemo(() => {
     const base = openedAnimalBaseRef.current;
@@ -472,6 +501,7 @@ export function AnimalEditorModal({
 
   const applyLatestRemoteAnimalToForm = (remote: Animal) => {
     openedAnimalBaseRef.current = remote;
+    openedRestoreAtIsoRef.current = workspaceRestoreAtIso;
     setTattoo(remote.tattoo || '');
     setName(remote.name || '');
     setBreed(remote.breed || '');
@@ -536,6 +566,7 @@ export function AnimalEditorModal({
   };
 
   const [stagedPhotos, setStagedPhotos] = useState<OptimizedImagePayload[]>([]);
+  const photosOffNotice = photoOffNoticeForAssessment({ tier: detectCurrentDeviceTier() });
   const [isOptimizingPhotos, setIsOptimizingPhotos] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
@@ -552,6 +583,17 @@ export function AnimalEditorModal({
   const openedSnapshotRef = useRef(typedSnapshot);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [deletedNotice, setDeletedNotice] = useState<string | null>(null);
+  const confirmDiscardRowRef = useRef<HTMLDivElement | null>(null);
+  const lastEditedFieldRef = useRef<HTMLElement | null>(null);
+  // The unsaved-changes ask joins the footer outside the form order; move focus into the ask row.
+  useEffect(() => {
+    if (!confirmDiscard) return;
+    confirmDiscardRowRef.current?.focus();
+  }, [confirmDiscard]);
+  const returnToEditedField = () => {
+    const field = lastEditedFieldRef.current;
+    if (field && field.isConnected) field.focus();
+  };
 
   const requestClose = () => {
     if (deletedNotice) {
@@ -560,6 +602,7 @@ export function AnimalEditorModal({
     }
     if (confirmDiscard) {
       setConfirmDiscard(false);
+      returnToEditedField();
       return;
     }
     if (typedSnapshot !== openedSnapshotRef.current) {
@@ -575,6 +618,7 @@ export function AnimalEditorModal({
   });
 
   const handleSelectModalPhotos = async (files: FileList | null) => {
+    if (photosOffNotice) return;
     // The file input clears its live FileList right after this call, so keep the chosen files
     // before the first await; otherwise the next loop pass reads `undefined.name`.
     const selectedFiles = Array.from(files ?? []).filter((file): file is File => Boolean(file));
@@ -931,7 +975,6 @@ export function AnimalEditorModal({
     setConcurrentConflict(null);
     setPendingWithdrawalWarning(null);
     setPendingCapacityWarning(null);
-    setPendingBlankBreedWarning(false);
     await submitLock.runLocked(async () => {
       const reconciled = reconcileCarrierTraitLists(
         suspectedCarrierOf,
@@ -952,7 +995,7 @@ export function AnimalEditorModal({
           {
             id: initialAnimal?.id,
             createdAt: initialAnimal?.createdAt,
-            _concurrentBase: openedAnimalBaseRef.current ?? undefined,
+            _concurrentBase: openedAnimalBaseForSave(),
             _forceConcurrentOverwrite: forceConcurrentOverwrite || undefined,
             tattoo: tattoo.trim(),
             name: name.trim(),
@@ -1018,6 +1061,7 @@ export function AnimalEditorModal({
             conflictingFields: err.conflictingFields,
             remoteAnimal: err.remoteAnimal,
             message: err.message,
+            reloadOnly: err.reloadOnly,
           });
           return;
         }
@@ -1082,7 +1126,7 @@ export function AnimalEditorModal({
     await executeSave();
   };
 
-  const submitAnimalForm = async (allowBlankBreed: boolean) => {
+  const submitAnimalForm = async () => {
     const identityError = missingIdentityMessage(name, tattoo);
     setNameFieldError(identityError);
     if (identityError) {
@@ -1101,8 +1145,7 @@ export function AnimalEditorModal({
     const parentOrderError = parentBirthOrderMessage(birthDateIso, speciesAnimals, sireId, damId);
     if (parentOrderError) {
       setSubmitGuardError(parentOrderError);
-      setPendingBlankBreedWarning(false);
-      setPendingDuplicateTattoo(null);
+        setPendingDuplicateTattoo(null);
       return;
     }
     const baseAnimal = openedAnimalBaseRef.current;
@@ -1124,21 +1167,10 @@ export function AnimalEditorModal({
         ?.focus();
       return;
     }
-    // A blank breed and variety/color is allowed (imports and unknown animals need it), but the
-    // keeper is told what it costs before the save: no breed group in herd viewing and no breed
-    // pedigree. Nothing is filled in for them; they choose Go Back or Save Anyway.
-    if (!allowBlankBreed && !breed.trim() && !variety.trim()) {
-      setSubmitGuardError(null);
-      setPendingBlankBreedWarning(true);
-      return;
-    }
-    // A reused number is a warning, never a wall: the first press asks, the second saves. An ear
-    // number the species rules already flag keeps its own dialog, so it is asked first.
-    if (
-      allSameSpeciesTattooPeers.length > 0 &&
-      pendingDuplicateTattoo === null &&
-      earNumberCollisions.length === 0
-    ) {
+    // A reused number is a warning, never a wall: Save asks and focuses the warning, and the
+    // keeper answers with Save anyway. Pressing Save again asks again instead of saving past it.
+    // An ear number the species rules already flag keeps its own dialog, so it is asked first.
+    if (allSameSpeciesTattooPeers.length > 0 && earNumberCollisions.length === 0) {
       setPendingDuplicateTattoo(
         duplicateTattooMessage(tattoo.trim(), allSameSpeciesTattooPeers[0]?.name || '')
       );
@@ -1166,7 +1198,7 @@ export function AnimalEditorModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await submitAnimalForm(false);
+    await submitAnimalForm();
   };
 
   return (
@@ -1243,6 +1275,17 @@ export function AnimalEditorModal({
         <form
           noValidate
           onSubmit={(e) => void handleSubmit(e)}
+          onFocusCapture={(e) => {
+            const target = e.target;
+            if (
+              target instanceof HTMLElement &&
+              target.matches(
+                'input:not([type="hidden"]):not([aria-hidden="true"]), textarea, select, [role="combobox"]'
+              )
+            ) {
+              lastEditedFieldRef.current = target;
+            }
+          }}
           className="aad-f flex-1 flex flex-col min-h-0"
         >
           <DialogScrollBody className="aad-b p-6" contentClassName="space-y-5">
@@ -1278,11 +1321,13 @@ export function AnimalEditorModal({
 
           {pendingDuplicateTattoo && (
             <div
+              ref={duplicateTattooAlertRef}
               role="alert"
               className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)] flex flex-wrap items-center gap-2"
             >
               <span>{pendingDuplicateTattoo}</span>
               <button
+                ref={duplicateTattooSaveAnywayRef}
                 type="button"
                 onClick={() => void checkCapacityThenSave()}
                 className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)]"
@@ -1439,7 +1484,7 @@ export function AnimalEditorModal({
                     value={birthDateParts.month}
                     onFocus={selectBirthDatePart}
                     onChange={(e) => handleBirthDatePartChange('month', e.target.value)}
-                    className="w-[2.5ch] bg-transparent text-center outline-none"
+                    className="w-[2.5ch] min-h-6 min-w-6 bg-transparent text-center outline-none"
                   />
                   <span aria-hidden="true" className="px-0.5 text-[var(--workspace-muted)]">
                     /
@@ -1454,7 +1499,7 @@ export function AnimalEditorModal({
                     value={birthDateParts.day}
                     onFocus={selectBirthDatePart}
                     onChange={(e) => handleBirthDatePartChange('day', e.target.value)}
-                    className="w-[2.5ch] bg-transparent text-center outline-none"
+                    className="w-[2.5ch] min-h-6 min-w-6 bg-transparent text-center outline-none"
                   />
                   <span aria-hidden="true" className="px-0.5 text-[var(--workspace-muted)]">
                     /
@@ -1469,7 +1514,7 @@ export function AnimalEditorModal({
                     value={birthDateParts.year}
                     onFocus={selectBirthDatePart}
                     onChange={(e) => handleBirthDatePartChange('year', e.target.value)}
-                    className="w-[4.5ch] bg-transparent outline-none"
+                    className="w-[4.5ch] min-h-6 bg-transparent outline-none"
                   />
                   <button
                     type="button"
@@ -1509,10 +1554,17 @@ export function AnimalEditorModal({
                 unit={weightUnit}
                 onValueChange={setWeightInput}
                 onUnitChange={setWeightUnit}
-                placeholder={weightMeta.placeholder}
+                placeholder={weightUnit === 'lbs_oz' ? 'e.g. 10.5 or 10#5' : weightMeta.placeholder}
                 ariaInvalid={Boolean(weightError)}
-                ariaDescribedBy={weightError ? `${baseId}-weight-error` : undefined}
+                ariaDescribedBy={
+                  weightError
+                    ? `${baseId}-weight-hint ${baseId}-weight-error`
+                    : `${baseId}-weight-hint`
+                }
               />
+              <p id={`${baseId}-weight-hint`} className="mt-1 text-[11px] text-[var(--workspace-muted)]">
+                Enter weight like 10.5 or 10#5 (10 lb 5 oz).
+              </p>
               {weightError && (
                 <p
                   id={`${baseId}-weight-error`}
@@ -1734,6 +1786,7 @@ export function AnimalEditorModal({
             maxDimension={activePreset.maxDimension}
             onSelectFiles={handleSelectModalPhotos}
             onRemovePhoto={(idx) => setStagedPhotos((prev) => prev.filter((_, i) => i !== idx))}
+            photosOff={Boolean(photosOffNotice)}
           />
 
           {activeWithdrawal?.isActive &&
@@ -1811,46 +1864,80 @@ export function AnimalEditorModal({
               role="alert"
               className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-3 text-xs"
             >
-              <div className="flex items-start gap-2.5">
-                <AlertCircle
-                  className="w-5 h-5 text-[var(--workspace-danger)] mt-0.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <div className="space-y-1">
-                  <div className="font-semibold text-[var(--workspace-ink)]">
-                    This animal changed in another tab.
+              {concurrentConflict.reloadOnly ? (
+                <>
+                  <div className="flex items-start gap-2.5">
+                    <AlertCircle
+                      className="w-5 h-5 text-[var(--workspace-danger)] mt-0.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <p className="text-[var(--workspace-ink)] leading-relaxed font-semibold">
+                      {concurrentConflict.message}
+                    </p>
                   </div>
-                  <p className="text-[var(--workspace-ink)] leading-relaxed">
-                    Reload to see the newer version, then make your change again. Your typed
-                    entries are kept.
-                  </p>
-                  <p className="text-[var(--workspace-muted)] leading-relaxed">
-                    Changed here too:{' '}
-                    <strong>
-                      {concurrentConflict.conflictingFields.map((f) => f.label).join(', ')}
-                    </strong>
-                    .
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <button
-                  type="button"
-                  disabled={submitLock.isSubmitting}
-                  onClick={() => applyLatestRemoteAnimalToForm(concurrentConflict.remoteAnimal)}
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
-                >
-                  Reload This Animal
-                </button>
-                <button
-                  type="button"
-                  disabled={submitLock.isSubmitting}
-                  onClick={() => void executeSave(true)}
-                  className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
-                >
-                  {submitLock.isSubmitting ? 'Saving...' : 'Overwrite With My Edits'}
-                </button>
-              </div>
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      disabled={submitLock.isSubmitting}
+                      onClick={() => {
+                        const live =
+                          concurrentConflict.remoteAnimal ??
+                          (initialAnimal
+                            ? speciesAnimals.find((a) => a.id === initialAnimal.id) ?? null
+                            : null);
+                        if (live) applyLatestRemoteAnimalToForm(live);
+                        else onClose();
+                      }}
+                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
+                    >
+                      Reload This Animal
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-start gap-2.5">
+                    <AlertCircle
+                      className="w-5 h-5 text-[var(--workspace-danger)] mt-0.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <div className="space-y-1">
+                      <div className="font-semibold text-[var(--workspace-ink)]">
+                        This animal changed in another tab.
+                      </div>
+                      <p className="text-[var(--workspace-ink)] leading-relaxed">
+                        Reload to see the newer version, then make your change again. Your typed
+                        entries are kept.
+                      </p>
+                      <p className="text-[var(--workspace-muted)] leading-relaxed">
+                        Changed here too:{' '}
+                        <strong>
+                          {concurrentConflict.conflictingFields.map((f) => f.label).join(', ')}
+                        </strong>
+                        .
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      disabled={submitLock.isSubmitting}
+                      onClick={() => applyLatestRemoteAnimalToForm(concurrentConflict.remoteAnimal!)}
+                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
+                    >
+                      Reload This Animal
+                    </button>
+                    <button
+                      type="button"
+                      disabled={submitLock.isSubmitting}
+                      onClick={() => void executeSave(true)}
+                      className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
+                    >
+                      {submitLock.isSubmitting ? 'Saving...' : 'Overwrite With My Edits'}
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           )}
 
@@ -1879,40 +1966,21 @@ export function AnimalEditorModal({
 
           <div
             data-dialog-footer=""
-            className="aad-foot shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4"
+            className="aad-foot shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4 flex flex-col"
           >
             {ageWarning && (
-              <p role="status" className="mb-3 text-xs text-[var(--workspace-terracotta)]">
+              <p
+                role="status"
+                style={{ order: 1 }}
+                className="mb-3 text-xs text-[var(--workspace-terracotta)]"
+              >
                 {ageWarning}
               </p>
             )}
-            {pendingBlankBreedWarning && (
-              <EditorWarning
-                icon={AlertTriangle}
-                className="mb-3"
-                headline="No breed or variety/color — save without a breed?"
-                detail="This animal will not show under a breed in herd viewing and will be left out of breed pedigrees. Go Back to add one, or Save Anyway. Your entries are unchanged."
-                disabled={submitLock.isSubmitting}
-                actions={[
-                  {
-                    label: 'Go Back',
-                    onClick: () => {
-                      setPendingBlankBreedWarning(false);
-                      document.getElementById(`${baseId}-breed`)?.focus();
-                    },
-                  },
-                  {
-                    label: 'Save Anyway',
-                    onClick: () => {
-                      setPendingBlankBreedWarning(false);
-                      void submitAnimalForm(true);
-                    },
-                    primary: true,
-                  },
-                ]}
-              />
-            )}
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              style={{ order: 3 }}
+              className="flex flex-wrap items-center justify-between gap-3"
+            >
             {isEditing && onDelete ? (
               confirmDelete && initialAnimal ? (
                 <DeleteAnimalDialog
@@ -1963,7 +2031,11 @@ export function AnimalEditorModal({
             {confirmDiscard && (
               // The same ask row the list screens use (ConfirmDeletePrompt), drawn here so the editor
               // chunk graph gains no chunk of its own.
-              <div className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2">
+              <div
+                ref={confirmDiscardRowRef}
+                tabIndex={-1}
+                className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2 outline-none"
+              >
                 <span
                   role="alert"
                   className="flex-1 min-w-[180px] text-[11px] font-medium text-[var(--workspace-danger)]"
@@ -1979,7 +2051,10 @@ export function AnimalEditorModal({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setConfirmDiscard(false)}
+                  onClick={() => {
+                    setConfirmDiscard(false);
+                    returnToEditedField();
+                  }}
                   className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
                 >
                   Keep editing

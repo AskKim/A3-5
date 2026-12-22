@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Order:** IMPORT-WALK-1
 **Last-Edited Timestamp:** 2026-12-22
-**Base:** `origin/main` `b70cf3da0` from `AskKim/A3-5`, checked out to `work/import-walk-1`.
+**Base:** `origin/main` `b70cf3da0` from `AskKim/A3-5`, checked out to `work/import-walk-1`. While this branch sat in the queue, `origin/main` moved to `3ff8b1daa` (including MESSY-IMPORT-1 duplicate-row work); this branch merged it before landing.
 **Build walked:** local keeper build, `npx vite build --base /`, served on base `/` with `vite preview` and shown through the chat browser at 390x844 and 1280x900.
 - Before the fixes: `dist/assets/index-CBu5NUXy.js` (4603.18 KiB precache, 127 entries).
 - After the fixes: `dist/assets/index-CnOBKPz7.js`.
@@ -42,8 +42,8 @@ The refusal file is [inputs/keeper-notes.pdf](./walk-import-1-2026-12-22/inputs/
 
 ### What I fixed
 
-1. **False duplicate-tag warning.** `pedigreeImportEngine.ts` counted a shared-tag sighting even when the repeat row then folded into the first animal by name. The warning now counts the animals actually kept in the preview and only warns when two or more animals with that tag remain. Red-first test in `src/domain/__tests__/duplicateTagCsvRoundTrip.test.ts`.
-2. **Receipt did not explain the repeat row.** The receipt now adds `Repeat row joined to an animal: 1.` when a row folded into an animal already read from the same file. Field `rowsRepeated` in `useExternalImporterBindings.tsx`, line in `ExternalImporterPanel.tsx`, red-first test in `externalImporterPanel.render.test.tsx`. Live re-check on the fixed build: `Came in: 2 animal rows from a 2-row file.` / `New animal added: 1.` / `Repeat row joined to an animal: 1.` Screenshots: [10-receipt-fixed-390.png](./walk-import-1-2026-12-22/screens/10-receipt-fixed-390.png), [11-receipt-fixed-1280.png](./walk-import-1-2026-12-22/screens/11-receipt-fixed-1280.png).
+1. **False duplicate-tag warning.** On `b70cf3da0`, `pedigreeImportEngine.ts` counted a shared-tag sighting even when the repeat row then folded into the first animal by name. The warning now counts the animals actually kept in the preview and only warns when two or more animals with that tag remain. Red-first test in `src/domain/__tests__/duplicateTagCsvRoundTrip.test.ts`. After merging `3ff8b1daa`, MESSY-IMPORT-1 (`408ae58df`, `d7be72753`) already removed the false sentence and added `1 duplicate row was dropped for ear tag <tag>.`; this branch keeps the count guard and the regression test.
+2. **Receipt did not explain the repeat row.** On `b70cf3da0`, the receipt counted the repeat row as an animal row but said `Already in your herd: 0 matched existing animals`, so the extra row was unexplained. The receipt now adds `Repeat row joined to an animal: 1.` from the reader's `duplicateRowsDropped` count, and the `Left out` count no longer mislabels a dropped repeat row as a row with no name. Field `rowsRepeated` in `useExternalImporterBindings.tsx`, line in `ExternalImporterPanel.tsx`, red-first test in `externalImporterPanel.render.test.tsx`. Live re-check on the pre-merge fixed build: `Came in: 2 animal rows from a 2-row file.` / `New animal added: 1.` / `Repeat row joined to an animal: 1.` Screenshots: [10-receipt-fixed-390.png](./walk-import-1-2026-12-22/screens/10-receipt-fixed-390.png), [11-receipt-fixed-1280.png](./walk-import-1-2026-12-22/screens/11-receipt-fixed-1280.png). On the merged tree the reader drops the repeat row first, so the same file reads `Came in: 1 animal row from a 2-row file.` / `New animal added: 1.` / `Repeat row joined to an animal: 1.` / `Left out: 0 rows`; the focused test pins those lines.
 3. **Warning copy.** Blank-row warning now says `1 row named no animal and was skipped.` The unreadable-date warning now ends `Check the birth dates in Edit.` Red-first test in `src/domain/__tests__/csvImportMessyFiles.test.ts`. Live re-check on the fixed build showed both sentences.
 
 ### Defect categories from the order
@@ -66,4 +66,4 @@ The refusal file is [inputs/keeper-notes.pdf](./walk-import-1-2026-12-22/inputs/
 - **Files used:** `docs/agent/findings/walk-import-1-2026-12-22/inputs/messy-herd.csv`, `docs/agent/findings/walk-import-1-2026-12-22/inputs/keeper-notes.pdf`.
 - **Screenshots:** `docs/agent/findings/walk-import-1-2026-12-22/screens/01` through `11`.
 - **Code changes:** none in `prompts/master_system_prompt.md`, rule pages, memory ceilings, deploy files, or budgets.
-- **Checks run:** red-first focused tests failed on all three new assertions, then passed after the fixes (4 test files, 58 tests). `npx tsc --noEmit` passed and the keeper build passed.
+- **Checks run:** red-first focused tests failed on all three new assertions, then passed after the fixes. After merging `origin/main` `3ff8b1daa`, 5 focused import test files / 70 tests passed. `npx tsc --noEmit` passed and the keeper build passed.

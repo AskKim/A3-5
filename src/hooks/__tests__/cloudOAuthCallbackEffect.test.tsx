@@ -98,7 +98,11 @@ describe('useCloudOAuthCallbackEffect', () => {
 
     renderHook(() => useCloudOAuthCallbackEffect(deps));
 
-    await waitFor(() => expect(deps.setErrorMessage).toHaveBeenCalledWith('access_denied'));
+    await waitFor(() =>
+      expect(deps.setErrorMessage).toHaveBeenCalledWith(
+        'Cloud sign-in did not finish. Try signing in again.'
+      )
+    );
     expect(deps.setCloudSyncState).toHaveBeenCalledTimes(1);
     expect(deps.notify).not.toHaveBeenCalled();
   });

@@ -1313,7 +1313,7 @@ export async function runCloudAppFolderSync(
           error: transportErr,
         });
         emitAsyncErrorToast({
-          title: `Cloud Sync Paused (HTTP ${statusCode} Quota Exceeded)`,
+          title: `Cloud Sync is paused because your storage is full. Free up space, then try again.`,
           detail: `Automated cloud sync paused${
             prunedRollingCount > 0
               ? ` and pruned ${prunedRollingCount} old cloud backup(s)`
@@ -1354,7 +1354,9 @@ export async function runCloudAppFolderSync(
       logDiagnosticEvent({
         level: 'warn',
         category: 'runtime',
-        message: `Optional cloud app-folder sync warning (${activeProvider}): ${errorMessage}`,
+        message: `Optional cloud app-folder sync warning (${activeProvider}${
+          transportErr ? `, HTTP ${transportErr.classification.status}` : ''
+        }): ${errorMessage}`,
         error: err,
       });
 

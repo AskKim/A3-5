@@ -48,7 +48,7 @@ import {
   PedigreePrintOptions,
 } from '../../domain/syncAndExports';
 
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 
 import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
 

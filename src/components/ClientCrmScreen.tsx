@@ -31,9 +31,9 @@ import {
   todayDateIso,
   WaitlistEntry,
 } from '../domain/models';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
-import { downloadTextFile } from '../utils/webFileActions';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { downloadTextFile } from '@utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { ClientCrmHeader } from './client-crm/ClientCrmHeader';
 

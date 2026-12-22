@@ -16,6 +16,7 @@
  * `onUpdateSettings` patch a breeder's click produced — never a private helper or component state.
  */
 
+import fs from 'node:fs';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,7 +27,11 @@ import { DEFAULT_CALENDAR_SYNC_SETTINGS, type WorkspaceSnapshot } from '../../do
 import type { StorageProtectionStatus } from '../../app/ports/storageProtection';
 import { resetCloudQuotaCircuitBreaker } from '../../domain/cloudAppFolderSync';
 import type { CloudSyncClientState } from '../../app/ports/cloudAppFolderSync';
-import type { GoogleCalendarDataSnapshot, GoogleCalendarEventSummary } from '@app/pedigreeCalendarClient';
+import {
+  hasShippedGoogleCalendarClientId,
+  type GoogleCalendarDataSnapshot,
+  type GoogleCalendarEventSummary,
+} from '@app/pedigreeCalendarClient';
 import {
   clearSandboxModuleOverrides,
   resetSandboxModuleOverridesCache,
@@ -105,21 +110,26 @@ vi.mock('../../app/ports/storageProtection', async (importOriginal) => ({
   }),
 }));
 
-vi.mock('../../app/ports/imageOptimizer', () => ({
-  getImageOptimizerPort: () => ({ optimizeImageFile: optimizerState.optimizeImageFile }),
-}));
+vi.mock('../../app/ports/imageOptimizer', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ports/imageOptimizer')>();
+  return {
+    ...actual,
+    detectCurrentDeviceTier: () => 5,
+    getImageOptimizerPort: () => ({ optimizeImageFile: optimizerState.optimizeImageFile }),
+  };
+});
 
 vi.mock('@app/pedigreeCalendarClient', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@app/pedigreeCalendarClient')>()),
-  hasShippedGoogleCalendarClientId: () => false,
+  hasShippedGoogleCalendarClientId: vi.fn(() => false),
   getGoogleCalendarAccessToken: () => googleState.token,
   setGoogleCalendarAccessToken: googleState.setToken,
   fetchUpcomingGoogleCalendarEvents: googleState.fetchEvents,
   fetchAllGoogleCalendarData: googleState.fetchAllData,
 }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+vi.mock('@utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@utils/webFileActions')>()),
   shareTextFileOrDownload: googleState.shareFile,
 }));
 
@@ -189,7 +199,7 @@ function renderScreen(overrides: Partial<Props> = {}) {
   const onConsumedOpenAddSpecies = vi.fn();
   const onSaveSpecies = vi.fn();
   const snapshot = overrides.snapshot ?? snapshotWith();
-  render(
+  const { container } = render(
     <SettingsAndSyncScreen
       snapshot={snapshot}
       activeSpeciesName={snapshot.speciesProfiles[0]?.name ?? 'Rabbit'}
@@ -204,7 +214,7 @@ function renderScreen(overrides: Partial<Props> = {}) {
       {...overrides}
     />
   );
-  return { onUpdateSettings, onConsumedOpenAddSpecies, onSaveSpecies };
+  return { container, onUpdateSettings, onConsumedOpenAddSpecies, onSaveSpecies };
 }
 
 function openSection(name: string) {
@@ -501,7 +511,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
 
     const alert = screen.getByRole('alert', { name: 'External Backup Status Alert' });
     expect(alert.textContent).toContain('Changes since your last backup');
-    expect(alert.textContent).toContain('0 local backup snapshots');
+    expect(alert.textContent).toContain('0 local Backup Copies');
 
     fireEvent.click(within(alert).getByRole('button', { name: /Open Import\/Export/ }));
     expect(onOpenImportExportHub).toHaveBeenCalledWith('backup');
@@ -890,6 +900,65 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     expect(screen.queryByText('Task Naming Conventions')).toBeNull();
   });
 
+  it('opens Calendar & Alarms with the Google Calendar path first, then manual .ics upload and sample', () => {
+    renderScreen();
+    openSection('Calendar & Alarms');
+
+    const radios = screen.getAllByRole('radio') as HTMLInputElement[];
+    expect(radios[0].getAttribute('name')).toBe('calendar-delivery-mode');
+    expect(radios[0].checked).toBe(true);
+    expect(radios[0].closest('label')?.textContent).toContain('Google Calendar Web Links + .ICS Fallback');
+
+    const googleHeading = screen.getByText('Google Calendar — connect and fetch');
+    const connect = screen.getByRole('button', { name: 'Connect Google Calendar' });
+    const incomingHeading = screen.getByText('Calendar import — incoming');
+    const manualHeading = screen.getByText('Use a calendar file (.ics)');
+    const manualCopy = screen.getByText(/open Google Calendar settings → Export/);
+    const reviewFile = screen.getByRole('button', { name: /Review a calendar file/ });
+    const sampleButton = screen.getByRole('button', { name: 'Load the sample calendar' });
+
+    const follows = (first: Node, second: Node) =>
+      Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(googleHeading, connect)).toBe(true);
+    expect(follows(googleHeading, incomingHeading)).toBe(true);
+    expect(follows(incomingHeading, manualHeading)).toBe(true);
+    expect(follows(manualHeading, manualCopy)).toBe(true);
+    expect(follows(manualCopy, reviewFile)).toBe(true);
+    expect(follows(reviewFile, sampleButton)).toBe(true);
+  });
+
+  it('shows the short Google client notice only when no client ID ships', () => {
+    renderScreen();
+    openSection('Calendar & Alarms');
+
+    const googleHeading = screen.getByText('Google Calendar — connect and fetch');
+    const notice = screen.getByRole('note');
+    const connect = screen.getByRole('button', { name: 'Connect Google Calendar' });
+    const follows = (first: Node, second: Node) =>
+      Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(googleHeading.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(follows(notice, connect)).toBe(true);
+    expect(notice.textContent).toContain(
+      'This copy needs your Google client ID before Google sign-in will work.'
+    );
+    expect(notice.textContent).toContain(
+      'Paste it below to connect. The rest of the app works without it.'
+    );
+    expect(screen.queryByText(/Google sign-in is not ready yet/)).toBeNull();
+    expect(screen.queryByText(/Connecting may not finish/)).toBeNull();
+    cleanup();
+
+    vi.mocked(hasShippedGoogleCalendarClientId).mockReturnValue(true);
+    try {
+      renderScreen();
+      openSection('Calendar & Alarms');
+      expect(screen.queryByRole('note')).toBeNull();
+      expect(screen.getByText('This build ships its own Google client — press Connect.')).toBeTruthy();
+    } finally {
+      vi.mocked(hasShippedGoogleCalendarClientId).mockReturnValue(false);
+    }
+  });
+
   it('keeps Connect disabled without a client id, then forwards the configured one', async () => {
     const onConnectGoogleCalendar = vi.fn(async () => true);
     const base = snapshotWith();
@@ -1164,5 +1233,30 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     fireEvent.click(screen.getByRole('button', { name: 'About' }));
 
     expect(screen.getByRole('dialog', { name: 'The Free Pedigree Project' })).toBeTruthy();
+  });
+});
+
+
+describe('SettingsAndSyncScreen zoom reflow at 390 px', () => {
+  it('ZOOM-SETTINGS-1: keeps Settings hints and selects readable at 390 px and 200%', () => {
+    const { container } = renderScreen();
+    expect(container.firstElementChild?.className).toContain('settings-screen');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/@media \(max-width: 15rem\)\s*\{[\s\S]*?\.settings-screen section\s*\{[^}]*padding:/);
+    expect(css).toMatch(/\.settings-screen select\s*\{[^}]*font-size:\s*5px/);
+    expect(css).toMatch(/\.settings-screen input::placeholder\s*\{[^}]*font-size:\s*4\.5px/);
+  });
+});
+
+describe('SettingsAndSyncScreen zoom reflow at 390 px and 400%', () => {
+  it('ZOOM-SETTINGS-1: keeps Settings fields, theme presets and Storage Close on the page', () => {
+    renderScreen();
+    fireEvent.click(screen.getByRole('button', { name: /Appearance & Custom Color Studio/ }));
+    const preset = screen.getByRole('button', { name: /Original Woodland & Copper/ });
+    expect(preset.className).toContain('settings-theme-preset');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/@media \(max-width: 8rem\)\s*\{[\s\S]*?\.settings-screen section\s*\{[^}]*padding:\s*0\.15rem/);
+    expect(css).toMatch(/\.settings-screen \.settings-theme-preset/);
+    expect(css).toMatch(/\.settings-screen \.settings-dc-close/);
   });
 });

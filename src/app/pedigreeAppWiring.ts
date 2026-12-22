@@ -80,9 +80,8 @@ import {
 } from '../storage/storageProtection';
 import { WebSqliteAdapter } from '../storage/webSqliteAdapter';
 import { scopeStorageKey } from '../storage/storageNamespace';
-import { configureGoogleCalendarClient } from '../utils/googleCalendarClient';
 import { resolveOAuthRedirectUri } from '@engine/bridge/nativeOAuth';
-import { configureLazyRouteDefaults } from '../utils/lazyRoute';
+import { configureLazyRouteDefaults } from '@utils/lazyRoute';
 import {
   applyPwaUpdateNow,
   checkForPwaUpdateNow,
@@ -93,7 +92,7 @@ import {
   configureWebFileBridge,
   configureWebFileRuntime,
   shareTextFileOrDownload,
-} from '../utils/webFileActions';
+} from '@utils/webFileActions';
 
 export { shareTextFileOrDownload };
 
@@ -103,6 +102,31 @@ const PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1';
 let cachedDefaultPedigreeBridge: IPlatformBridge | null = null;
 let runtimeDefaultsInitialized = false;
 let bridgeDiagnosticsUnsubscribe: (() => void) | null = null;
+
+export interface GoogleCalendarClientHooks {
+  onDiagnosticEvent?: (entry: {
+    level: 'info' | 'warn' | 'error';
+    category: 'runtime' | 'storage' | 'memory';
+    message: string;
+    error?: unknown;
+  }) => void;
+  onServerDateHeader?: (dateHeader: string | null | undefined) => void;
+  /** App wiring supplies the Android wrapper's custom-scheme redirect URI when hosted natively. */
+  resolveOAuthRedirectUri?: (webRedirectUri: string) => string;
+  /** App wiring supplies the existing Manual Offline Mode switch; absent means online. */
+  isOnline?: () => boolean;
+}
+
+let googleCalendarClientHooksLoader: (() => GoogleCalendarClientHooks) | null = null;
+
+/** The calendar binding calls this when a screen asks it to act; boot only registers the loader. */
+export function loadGoogleCalendarClientHooks(): GoogleCalendarClientHooks {
+  return googleCalendarClientHooksLoader ? googleCalendarClientHooksLoader() : {};
+}
+
+function setGoogleCalendarClientHooksLoader(loader: () => GoogleCalendarClientHooks): void {
+  googleCalendarClientHooksLoader = loader;
+}
 
 export function createPedigreePlatformBridge(options: PlatformBridgeOptions = {}): IPlatformBridge {
   return createPlatformBridge({
@@ -180,13 +204,15 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
     },
   });
 
-  configureGoogleCalendarClient({
+  // Keep the Google Calendar binding out of boot: register a loader the binding resolves when a
+  // screen asks it to act, instead of importing `@app/pedigreeCalendarClient` here.
+  setGoogleCalendarClientHooksLoader(() => ({
     onDiagnosticEvent: (entry) => logDiagnosticEvent(entry),
     onServerDateHeader: (dateHeader) => recordServerDateHeaderSkew(dateHeader),
-    isOnline: getEffectiveOnlineStatus,
+    isOnline: () => getEffectiveOnlineStatus(),
     resolveOAuthRedirectUri: (webRedirectUri) =>
       resolveOAuthRedirectUri(webRedirectUri, activeBridge.getCapabilities().shell === 'android-webview'),
-  });
+  }));
 
   configureStorageProtectionBridge(activeBridge);
   // The captured-ideas store is NOT imported here. The Suggestions Backlog is an Admin-owned screen,

@@ -42,8 +42,8 @@ vi.mock('../../storage/offThreadWorkerClient', () => ({
 /** The download sink, which jsdom cannot perform. */
 const files = vi.hoisted(() => ({ downloadTemp: vi.fn() }));
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
     ...actual,
     downloadTempOpfsExport: (...args: unknown[]) => files.downloadTemp(...args),

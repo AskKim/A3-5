@@ -180,7 +180,7 @@ async function seed(page, origin) {
     .waitForFunction(
       () => {
         const text = document.body.innerText;
-        return !/Calculating sample herd size/.test(text) && /demo animals ·/.test(text);
+        return !/Calculating sample herd size/.test(text) && /sample animals ·/.test(text);
       },
       null,
       { timeout: 60000 }
@@ -240,7 +240,7 @@ async function finishSetup(page, origin, mode) {
     // The radio is disabled until the estimate replaces "Calculating sample herd size…".
     await page
       .waitForFunction(
-        () => !/Calculating sample herd size/.test(document.body.innerText) && /demo animals ·/.test(document.body.innerText),
+        () => !/Calculating sample herd size/.test(document.body.innerText) && /sample animals ·/.test(document.body.innerText),
         null,
         { timeout: 60000 }
       )

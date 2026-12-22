@@ -48,7 +48,7 @@ export function buildHerdStoreStub(
     setPrimaryAnimalPhoto: vi.fn(async () => undefined),
     setSelectedAnimalId: vi.fn(),
     updateAnimalPhotoCaption: vi.fn(async () => undefined),
-    updateSettings: vi.fn(async () => undefined),
+    updateSettings: vi.fn(async () => true),
     ...overrides,
   };
 }

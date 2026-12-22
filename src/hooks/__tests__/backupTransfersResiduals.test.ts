@@ -314,7 +314,7 @@ describe('hook wrappers the earlier suites never called', () => {
   it('records an export and snoozes through useBackupReminderActions', async () => {
     const setLocalLastBackupMeta = vi.fn();
     const setLocalSnoozedUntilMs = vi.fn();
-    const updateSettingsInternal = vi.fn(async () => {});
+    const updateSettingsInternal = vi.fn(async () => true);
     const snapshot = snapshotWith([]);
     const deps: BackupReminderActionDeps = {
       enqueueStoreMutation: async (task) => task(),
@@ -366,10 +366,10 @@ describe('hook wrappers the earlier suites never called', () => {
     await result.current.restoreRollingBackupByKey('missing-key');
     await result.current.deleteRollingIdbBackupByKey('key-1');
 
-    expect(notify).toHaveBeenCalledWith('Could not load that rolling backup snapshot.');
+    expect(notify).toHaveBeenCalledWith('Could not load that Backup Copy. Try again.');
     expect(storage.deleteRollingSnapshotBackup).toHaveBeenCalledWith('key-1');
     expect(refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
-    expect(notify).toHaveBeenCalledWith('Removed local IndexedDB rolling snapshot.');
+    expect(notify).toHaveBeenCalledWith('Removed local Backup Copy.');
   });
 });
 

@@ -30,8 +30,9 @@ import { TasksPrintButton } from './tasks/TasksPrintButton';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { ActionNotice } from './ActionNotice';
-import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
-import { useActionNotice } from '../utils/useActionNotice';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { useActionNotice } from '@utils/useActionNotice';
+import { localSaveNotice } from '../app/localSaveNotice';
 
 type TaskFilter = 'open' | 'done' | 'all';
 
@@ -48,6 +49,28 @@ export interface TasksScreenProps {
   onDeleteTask: (taskId: string) => Promise<void> | void;
   /** Deletes many chores in one store write; when absent the screen deletes them one by one. */
   onDeleteTasks?: (taskIds: string[]) => Promise<void> | void;
+}
+
+const TIDY_REMINDER_TITLE = 'Tidy app data';
+
+function isTidyReminderTask(task: WorkspaceTask): boolean {
+  return task.title.trim().toLowerCase() === TIDY_REMINDER_TITLE.toLowerCase();
+}
+
+/** Pure `YYYY-MM-DD` month add, clamped to the last day of the target month. */
+function addFourCalendarMonths(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);
+  if (!match) return isoDate;
+  const year = Number(match[1]);
+  const monthIndex = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const total = year * 12 + monthIndex + 4;
+  const nextYear = Math.floor(total / 12);
+  const nextMonth = ((total % 12) + 12) % 12;
+  const lastDay = new Date(Date.UTC(nextYear, nextMonth + 1, 0)).getUTCDate();
+  return `${String(nextYear).padStart(4, '0')}-${String(nextMonth + 1).padStart(2, '0')}-${String(
+    Math.min(day, lastDay)
+  ).padStart(2, '0')}`;
 }
 
 const FILTERS: ReadonlyArray<{ id: TaskFilter; label: string }> = [
@@ -67,7 +90,7 @@ function dueTone(task: WorkspaceTask, todayIso: string): string {
 function dueLabel(task: WorkspaceTask, todayIso: string): string {
   if (!task.dueDateIso) return 'No due date';
   const date = formatReadableDate(task.dueDateIso);
-  if (task.completed) return date;
+  if (task.completed) return `Due ${date}`;
   if (task.dueDateIso < todayIso) return `Overdue: ${date}`;
   if (task.dueDateIso === todayIso) return `Today: ${date}`;
   return `Due ${date}`;
@@ -105,6 +128,12 @@ export function TasksScreen({
   });
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const deleteTriggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const editTriggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const addTaskButtonRef = useRef<HTMLButtonElement | null>(null);
+  const taskTitleInputRef = useRef<HTMLInputElement | null>(null);
+  const returnFocusAfterFormRef = useRef<
+    { kind: 'edit'; taskId: string } | { kind: 'add' } | null
+  >(null);
   const keepDeleteButtonRef = useRef<HTMLButtonElement | null>(null);
   const taskListRef = useRef<HTMLElement | null>(null);
   const returnFocusTaskIdRef = useRef<string | null>(null);
@@ -124,6 +153,19 @@ export function TasksScreen({
   }, [pendingDeleteId]);
   const [showForm, setShowForm] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  // An opened edit form sits above the list, so move focus into its first field; when the form
+  // closes, put focus back on the button that opened it (the row Edit or Add Task).
+  useEffect(() => {
+    if (showForm && editingTaskId) taskTitleInputRef.current?.focus();
+  }, [showForm, editingTaskId]);
+  useEffect(() => {
+    if (showForm) return;
+    const target = returnFocusAfterFormRef.current;
+    if (!target) return;
+    returnFocusAfterFormRef.current = null;
+    if (target.kind === 'edit') editTriggerRefs.current.get(target.taskId)?.focus();
+    else addTaskButtonRef.current?.focus();
+  }, [showForm]);
   // A ref-based lock, so a same-frame double tap cannot add the same chore twice.
   const submitLock = useAsyncSubmitLock();
   const isSubmitting = submitLock.isSubmitting;
@@ -263,7 +305,35 @@ export function TasksScreen({
         [task.id]: { ...task, completed: true },
       }));
       setNoticeTaskId(task.id);
-      actionNotice.showSuccess(`Done: ${task.title}.`);
+      actionNotice.showSuccess(localSaveNotice(`Done: ${task.title}.`));
+      // The tidy reminder is a repeating chore: finishing it schedules the next one four months
+      // out. It never runs the tidy itself, so nothing is deleted without the keeper's agreement.
+      // The rule lives in `src/domain/workspaceTidy.ts`; this tiny repeat is kept inline so the
+      // Tasks chunk does not share a new chunk with the hub's Tidy panel (chunk budget).
+      if (isTidyReminderTask(task)) {
+        const species = speciesProfile.name;
+        const hasOpen = tasks.some(
+          (row) =>
+            row.id !== task.id &&
+            !row.completed &&
+            isTidyReminderTask(row) &&
+            row.species.trim().toLowerCase() === species.trim().toLowerCase()
+        );
+        if (!hasOpen) {
+          void onSaveTask({
+            species,
+            title: TIDY_REMINDER_TITLE,
+            category: 'Care',
+            priority: 'Normal',
+            startDateIso: '',
+            dueDateIso: addFourCalendarMonths(todayIso),
+            linkedAnimalId: '',
+            linkedAnimalName: '',
+            linkedBreedingId: '',
+            completed: false,
+          });
+        }
+      }
     } catch {
       // The store action reports its own persistence failure; this local notice names the row.
       setNoticeTaskId(task.id);
@@ -286,6 +356,14 @@ export function TasksScreen({
     const linked = herdById.get(linkedId);
     return linked ? [...activeAnimals, linked] : activeAnimals;
   }, [activeAnimals, editingTask, herdById]);
+
+  const closeTaskForm = () => {
+    returnFocusAfterFormRef.current = editingTaskId
+      ? { kind: 'edit', taskId: editingTaskId }
+      : { kind: 'add' };
+    setEditingTaskId(null);
+    setShowForm(false);
+  };
 
   const startEditTask = (task: WorkspaceTask) => {
     setPendingDeleteId(null);
@@ -341,8 +419,7 @@ export function TasksScreen({
           setTaskAnimalId('');
           setTaskDueIso(todayDateIso());
         }
-        setEditingTaskId(null);
-        setShowForm(false);
+        closeTaskForm();
       }
     });
   };
@@ -413,10 +490,10 @@ export function TasksScreen({
         </button>
         <button
           type="button"
+          ref={addTaskButtonRef}
           onClick={() => {
             if (showForm) {
-              setShowForm(false);
-              setEditingTaskId(null);
+              closeTaskForm();
               return;
             }
             setEditingTaskId(null);
@@ -484,6 +561,7 @@ export function TasksScreen({
           speciesProfile={speciesProfile}
           activeAnimals={formAnimals}
           taskTitle={taskTitle}
+          titleInputRef={taskTitleInputRef}
           setTaskTitle={setTaskTitle}
           taskCategory={taskCategory}
           setTaskCategory={setTaskCategory}
@@ -495,10 +573,7 @@ export function TasksScreen({
           setTaskAnimalId={setTaskAnimalId}
           submitTask={submitTask}
           isSubmitting={isSubmitting}
-          onCancel={() => {
-            setEditingTaskId(null);
-            setShowForm(false);
-          }}
+          onCancel={closeTaskForm}
         />
       )}
 
@@ -508,13 +583,15 @@ export function TasksScreen({
         ref={taskListRef}
         tabIndex={-1}
         aria-label="Task list"
-        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl divide-y divide-[var(--workspace-border)]"
+        // Phone bottom space: the fixed bottom bar (3.5rem) plus a little, so the last row clears it
+        // with room to tap; md and up hide the bar, so the space goes back to zero there.
+        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl divide-y divide-[var(--workspace-border)] pb-[calc(4rem+env(safe-area-inset-bottom,0px))] md:pb-0"
       >
         {visible.length === 0 ? (
           <p className="p-5 text-sm text-[var(--workspace-muted)]">
             {filter === 'done'
               ? 'No tasks are ticked off yet. Add a task above, tick it off when it is done, and it will show here.'
-              : 'No tasks here — add one above and it joins the hub board.'}
+              : 'No tasks yet — press Add Task above to add one.'}
           </p>
         ) : (
           visible.map((baseTask) => {
@@ -540,7 +617,7 @@ export function TasksScreen({
               </button>
               <div className="min-w-0 flex-1 space-y-1">
                 <div
-                  className={`text-sm ${
+                  className={`min-w-0 break-words text-sm ${
                     task.completed
                       ? 'line-through text-[var(--workspace-muted)]'
                       : 'font-medium text-[var(--workspace-ink)]'
@@ -585,13 +662,13 @@ export function TasksScreen({
                     <button
                       type="button"
                       onClick={() => onOpenAnimal(task.linkedAnimalId)}
-                      className="min-h-[28px] px-1.5 py-0.5 rounded border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
+                      className="min-h-[28px] max-w-full break-words text-left px-1.5 py-0.5 rounded border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
                     >
                       {task.linkedAnimalName || task.linkedAnimalId}
                     </button>
                   ) : (
                     task.linkedAnimalName && (
-                      <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]">
+                      <span className="max-w-full break-words px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]">
                         {task.linkedAnimalName}
                       </span>
                     )
@@ -649,6 +726,10 @@ export function TasksScreen({
               ) : (
                 <div className="flex items-center gap-2 shrink-0">
                   <button
+                    ref={(element) => {
+                      if (element) editTriggerRefs.current.set(task.id, element);
+                      else editTriggerRefs.current.delete(task.id);
+                    }}
                     type="button"
                     onClick={() => startEditTask(task)}
                     aria-label={`Edit ${task.title}`}

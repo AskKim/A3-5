@@ -13,7 +13,14 @@
  * throwing — private browsing and sandboxed iframes reject `localStorage` at runtime.
  */
 import type { LastBackupMeta } from '../../domain/backupStatus';
+import { computeBackupContentFingerprint } from '../../domain/backupStatus';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import { scopeStorageKey } from '../../storage/storageNamespace';
+
+/** Boot-side wrapper so lazy notice code calls the fingerprint through the entry chunk. */
+export function backupContentFingerprint(snapshot: WorkspaceSnapshot): string {
+  return computeBackupContentFingerprint(snapshot);
+}
 
 export const LAST_BACKUP_META_STORAGE_KEY = scopeStorageKey('pedigree.lastBackupMeta.v1');
 export const BACKUP_REMINDER_SNOOZE_STORAGE_KEY = scopeStorageKey('pedigree.backupReminderSnoozedUntil.v1');

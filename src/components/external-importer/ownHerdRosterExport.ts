@@ -11,13 +11,16 @@ import type {
   PlatformImportPreview,
 } from '../../domain/importers/importerTypes';
 
+/** The import name for the app's own Herd (.CSV) roster, shared by the toast and the receipt. */
+export const OWN_HERD_CSV_PLATFORM_NAME = 'Herd (.CSV)';
+
 export function isOwnHerdRosterExportPreview(
   preview: PlatformImportPreview | null | undefined,
   csvColumnMapping: Record<string, CsvColumnMappingSelection>
 ): boolean {
   if (!preview) return false;
   if (Object.keys(csvColumnMapping).length > 0) return false;
-  if (preview.archiveNames.length !== 1) return false;
+  if (!Array.isArray(preview.archiveNames) || preview.archiveNames.length !== 1) return false;
   if (!preview.csvTables || preview.csvTables.length !== 1) return false;
   return isHerdRosterCsvHeaders(preview.csvTables[0].columns.map((c) => c.header));
 }

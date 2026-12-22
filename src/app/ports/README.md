@@ -19,7 +19,7 @@ fails when UI code reaches past a port into storage.
 | `diagnostics.ts` | Collects crashes and error messages in one place that both the screens and the crash screen can reach. |
 | `feedTagOcr.ts` | Lets the app read a feed tag number from a photo, without the screens owning the camera work. |
 | `ideasBacklog.tsx` | Lets the ideas screen keep notes on the device, with the saving handled outside the screen. |
-| `imageOptimizer.ts` | Lets any photo screen shrink an image before saving, without loading the whole image pipeline itself. |
+| `imageOptimizer.ts` | Lets any photo screen shrink an image before saving, without loading the whole image pipeline itself, and gives photo surfaces the Tier 1 photo-off sentence and current-device tier. |
 | `incomingFile.tsx` | The single place the UI listens for files another app handed to Pedigree. |
 | `installPrompt.tsx` | Lets the header buttons offer to install the app and say when you are offline, without talking to storage directly. |
 | `localSyncChannels.ts` | The connection the app uses to tell other open tabs that something has changed. |

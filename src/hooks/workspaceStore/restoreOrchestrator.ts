@@ -22,7 +22,8 @@ import {
   hasWorkspaceDataToProtect,
   stripRestoredBackupBookkeeping,
 } from '../../domain/backupStatus';
-import { appPerfTimings } from '../../utils/perfTiming';
+import { appPerfTimings } from '@utils/perfTiming';
+import { clearStorageFullKnown } from '../../storage/storageProtection';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { nextPaint } from './paintBeforeWrite';
 import {
@@ -165,10 +166,11 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
         const detail = checksumOk
           ? `${actual ? `${actual.animals} / ${actual.photos}` : 'nothing'} rows`
           : 'the committed records do not match the file checksum';
+        const verification = `Restore verification failed (expected ${expected.animals} animals / ${expected.photos} photos, found ${detail}).`;
         deps.notify(
           safetySnapshot
-            ? `Restore verification failed (expected ${expected.animals} animals / ${expected.photos} photos, found ${detail}). Your previous workspace was put back.`
-            : `Restore verification failed (expected ${expected.animals} animals / ${expected.photos} photos, found ${detail}).`
+            ? `${verification} Your previous workspace was put back. Try again.`
+            : `${verification} Try again.`
         );
         // The banner quotes this message, and the safety rollback above already ran: say that the
         // keeper's own workspace is still here, not just that the restore failed.
@@ -182,6 +184,7 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
     }
 
     await deps.reloadFromAdapter();
+    clearStorageFullKnown();
     deps.notify(plan.successMessage(payload));
     return payload;
   } catch (err) {

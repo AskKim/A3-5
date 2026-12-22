@@ -1,5 +1,7 @@
 # Apple Wrapper Bridge Contract (iOS & macOS `WKWebView`)
 
+> **Status:** Placeholder/blueprint contract. No Apple host implementation exists in this repo yet; this document is the planned Swift `WKWebView` contract and is not imported by the engine or app.
+
 Content-agnostic IPC contract between the React/TypeScript PWA (`@engine/bridge/platformBridge.ts`, `@engine/storage/nativeBridgeStorageAdapter.ts`) and a native Swift `WKWebView` host container.
 
 ## 1. Script Message Handler Registration
@@ -49,6 +51,6 @@ window.__platformBridgeStorageReceive({
 The JavaScript half of this contract is executable: `src/engine/bridge/__tests__/bridgeConformance.test.ts`
 pins the request/reply frames against a fake native host (Android two-frame `BEGIN_BINARY_TRANSFER` with
 the pre-116 `base64Data` fallback, `OPEN_EXTERNAL_URL`, the iOS `NATIVE_STORAGE_OP` round-trip with
-out-of-order and post-timeout replies, and back-button priority), while `src/native/pedigreeBridge.test.ts`
+out-of-order and post-timeout replies, and back-button priority), while `src/native/__tests__/pedigreeBridge.test.ts`
 pins the origin guard on the receiving side. `npm run verify:android` fails if that spec is deleted or
 stops asserting those frames.

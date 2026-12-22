@@ -11,8 +11,8 @@ import { buildFacilityBoardModel as buildFacilityBoardModel } from '../domain/fa
 import { evaluateFeedInventorySummary as evaluateFeedInventorySummary } from '../domain/feedInventory';
 import { SpeciesHubBlockId as SpeciesHubBlockId, BreedingRecord as BreedingRecord, HousingUnitType as HousingUnitType, Animal as Animal, CageLocation as CageLocation, TaskCategory as TaskCategory, TaskPriority as TaskPriority, formatReadableDate as formatReadableDate, todayDateIso as todayDateIso, linkedAnimalStatusLabel as linkedAnimalStatusLabel } from '../domain/models';
 import { isBirthCheckTask as isBirthCheckTask, isPalpationTask as isPalpationTask, isWeaningTask as isWeaningTask, selectOutdatedTasks as selectOutdatedTasks } from '../domain/taskMaster';
-import { RouteErrorBoundary as RouteErrorBoundary, RouteLoadingFallback as RouteLoadingFallback } from '../utils/lazyRoute';
-import { useAsyncKeyedLock as useAsyncKeyedLock, useAsyncSubmitLock as useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { RouteErrorBoundary as RouteErrorBoundary, RouteLoadingFallback as RouteLoadingFallback } from '@utils/lazyRoute';
+import { useAsyncKeyedLock as useAsyncKeyedLock, useAsyncSubmitLock as useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { FacilityPenBoard as FacilityPenBoard } from './FacilityPenBoard';
 import { CagesNewCageForm as CagesNewCageForm } from './speciesDashboard/CagesNewCageForm';
 import { NewTaskForm as NewTaskForm } from './speciesDashboard/NewTaskForm';
@@ -21,7 +21,8 @@ import { SpeciesCagesHeader as SpeciesCagesHeader } from './speciesDashboard/Spe
 import { SpeciesCagesList as SpeciesCagesList } from './speciesDashboard/SpeciesCagesList';
 import { SaveFailureNotice as SaveFailureNotice } from './SaveFailureNotice';
 import { ActionNotice as ActionNotice } from './ActionNotice';
-import { useActionNotice as useActionNotice } from '../utils/useActionNotice';
+import { useActionNotice as useActionNotice } from '@utils/useActionNotice';
+import { localSaveNotice } from '../app/localSaveNotice';
 import { SpeciesTaskListPrintButton as SpeciesTaskListPrintButton } from './speciesDashboard/SpeciesTaskListPrintButton';
 import { SpeciesFeedBlock as SpeciesFeedBlock } from './speciesDashboard/SpeciesFeedBlock';
 import { BirthCheckoffTray as BirthCheckoffTray, TaskQuickCheckoff as TaskQuickCheckoff, WeaningTray as WeaningTray } from './speciesDashboard/TaskCheckoffTray';
@@ -396,8 +397,8 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
               draggedBlockId !== blockId;
 
             const blockLabelMap: Record<SpeciesHubBlockId, string> = {
-              tasks: `${speciesProfile.name} Master Task List`,
-              breedings: `Upcoming ${speciesProfile.birthEventLabel}s & Active Pairings`,
+              tasks: `Tasks — ${speciesProfile.name}`,
+              breedings: `Upcoming ${speciesProfile.birthEventLabel}s & Breeding Record`,
               cages: `${speciesProfile.name} Cages & Pens`,
               feed: `${speciesProfile.name} Feed & Lot Ledger`,
               shows: 'Shows & Events',
@@ -478,7 +479,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
 
             if (blockId === 'tasks') {
               return (
-                <section key={blockId} {...dragProps} className={cardClass}>
+                <section key={blockId} {...dragProps} className={`${cardClass} hub-tasks-card`}>
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex items-start gap-1.5 min-w-0">
                       <span
@@ -491,7 +492,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <h2 className="font-display text-lg font-semibold truncate">
-                            {speciesProfile.name} Master Task List
+                            Tasks — {speciesProfile.name}
                           </h2>
                           <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
                             #{index + 1}
@@ -510,7 +511,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       <div
                         role="group"
                         aria-label="Task view mode"
-                        className="inline-flex rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
+                        className="inline-flex gap-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
                       >
                         <button
                           type="button"
@@ -555,7 +556,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                         Clear outdated and overdue tasks
                       </button>
                       {taskViewMode === 'list' && (
-                        <div className="flex items-center p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                        <div className="flex items-center gap-2 p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
                           <button
                             type="button"
                             aria-pressed={taskFilter === 'open'}
@@ -688,8 +689,8 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                   ) : displayTasks.length === 0 ? (
                     <p className="text-sm text-[var(--workspace-muted)] py-3">
                       {taskFilter === 'open'
-                        ? `All ${speciesProfile.name.toLowerCase()} tasks are caught up.`
-                        : 'No completed tasks yet.'}
+                        ? `All ${speciesProfile.name.toLowerCase()} tasks are caught up. Press Add Task above to add one.`
+                        : 'No completed tasks yet. Add a task above and tick it off when it is done, and it will show here.'}
                     </p>
                   ) : (
                     <div className="divide-y divide-[var(--workspace-border)]">
@@ -738,7 +739,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                 : ''
                             }`}
                           >
-                            <div className="flex items-start justify-between gap-2 sm:gap-3">
+                            <div className="hub-task-row flex items-start justify-between gap-2 sm:gap-3">
                               <TaskRowHeader
                                 task={t}
                                 displayTitle={displayTitle}
@@ -791,7 +792,9 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                       [t.id]: { ...t, completed: true },
                                     }));
                                     setTaskNoticeTaskId(t.id);
-                                    taskNotice.showSuccess(`Done: ${displayTitle}.`);
+                                    taskNotice.showSuccess(
+                                      localSaveNotice(`Done: ${displayTitle}.`)
+                                    );
                                   });
                                 }}
                                 onOpenAnimal={onOpenAnimal}
@@ -844,9 +847,11 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                                 ? ` (was ${previous})`
                                                 : '';
                                             taskNotice.showSuccess(
-                                              `Palpation for ${linkedBreeding.damName}: ${result} · ${formatReadableDate(
-                                                dateIso
-                                              )}${prior}.`
+                                              localSaveNotice(
+                                                `Palpation for ${linkedBreeding.damName}: ${result} · ${formatReadableDate(
+                                                  dateIso
+                                                )}${prior}.`
+                                              )
                                             );
                                           } else {
                                             setTaskNoticeTaskId(t.id);
@@ -967,7 +972,9 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                     }));
                                     setTaskNoticeTaskId(t.id);
                                     taskNotice.showSuccess(
-                                      `Saved ${live} live / ${stillborn} stillborn for ${linkedBreeding?.damName ?? 'the dam'}.`
+                                      localSaveNotice(
+                                        `Saved ${live} live / ${stillborn} stillborn for ${linkedBreeding?.damName ?? 'the dam'}.`
+                                      )
                                     );
                                   } else {
                                     setTaskNoticeTaskId(t.id);
@@ -1017,7 +1024,9 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                       }));
                                       setTaskNoticeTaskId(t.id);
                                       taskNotice.showSuccess(
-                                        `Saved ${weaned} weaned for ${linkedBreeding?.damName ?? 'the dam'}.`
+                                        localSaveNotice(
+                                          `Saved ${weaned} weaned for ${linkedBreeding?.damName ?? 'the dam'}.`
+                                        )
                                       );
                                     } else {
                                       setTaskNoticeTaskId(t.id);

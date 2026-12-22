@@ -82,7 +82,7 @@ export interface DiagnosticSummary {
 
 // Kept literal on purpose: importing upgradeGate here splits it out of the boot chunk and adds
 // a boot chunk; releaseReadiness.test.ts pins this to package.json / CURRENT_APP_VERSION.
-const REPORT_APP_VERSION = '0.1.0-alpha.3';
+const REPORT_APP_VERSION = '0.1.0-alpha.4';
 
 export interface DiagnosticBuildInfo {
   /** App version the running bundle carries. */
@@ -343,7 +343,7 @@ export function formatSupportReportText(
     bar,
     'Pedigree — Crash & Diagnostic Support Report',
     bar,
-    'Privacy Note: Redacted logs/settings; no names, records or photos unless ticked.',
+    'Privacy Note: Private details are removed; no names, records or photos unless ticked.',
     `Generated: ${nowIsoUtc()}`,
     `App Version:        ${build.appVersion}`,
     `Build Stamp:        commit=${build.commit} · entry=${build.entry}`,

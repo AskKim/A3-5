@@ -207,6 +207,7 @@ export function HomeSpeciesScreen({
   // home screen too instead of advertising a screen that is switched off.
   const tasksEnabled = isAppRouteEnabled('tasks');
   const breedingEnabled = isAppRouteEnabled('breeding');
+  const dashboardEnabled = isAppRouteEnabled('dashboard');
   const herdEnabled = isAppRouteEnabled('herd');
 
   const totalWorkspaceRecords =
@@ -311,12 +312,22 @@ export function HomeSpeciesScreen({
     ]
   );
 
+  const agendaTasks = useMemo(
+    () =>
+      breedingEnabled
+        ? snapshot.tasks
+        : snapshot.tasks.filter((task) => !task.linkedBreedingId),
+    [snapshot.tasks, breedingEnabled]
+  );
+
   const agenda = useMemo(
     () =>
       buildMultiSpeciesAgenda({
-        tasks: snapshot.tasks,
+        tasks: agendaTasks,
         animals: snapshot.animals,
-        breedings: snapshot.breedings,
+        // Breeding items, breeding-linked tasks and their counts belong to the breeding module;
+        // with it hidden the agenda must not advertise a due date or a door into the hidden screen.
+        breedings: breedingEnabled ? snapshot.breedings : [],
         speciesProfiles: snapshot.speciesProfiles,
         calendarSync: snapshot.settings.calendarSync,
         todayIso: today,
@@ -324,7 +335,7 @@ export function HomeSpeciesScreen({
         speciesFilter: agendaSpeciesFilter || undefined,
       }),
     [
-      snapshot.tasks,
+      agendaTasks,
       snapshot.animals,
       snapshot.breedings,
       snapshot.speciesProfiles,
@@ -332,6 +343,7 @@ export function HomeSpeciesScreen({
       today,
       agendaHorizonDays,
       agendaSpeciesFilter,
+      breedingEnabled,
     ]
   );
 
@@ -356,88 +368,29 @@ export function HomeSpeciesScreen({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* First-Time Workspace / Farm Name Onboarding Prompt */}
-      {showOnboarding && (
-        <section
-          aria-label="Set Your Farm Name"
-          style={{ order: 3 }}
-          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3"
-        >
-          <div className="space-y-1">
-            <h2 className="font-display text-lg font-semibold">
-              Welcome — Name Your Farm
-            </h2>
-            <p className="text-xs text-[var(--workspace-muted)]">
-              This name appears on your dashboard and printed pedigrees. You can change it
-              anytime in Settings.
-            </p>
-          </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              onSaveWorkspaceName(onboardingWorkspaceName.trim() || 'My Workspace');
-            }}
-            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
+      {/* Workspace title header. The page title comes first, then the pre-alpha notice. (ALLSPECIES-HEADER-ORDER-1) */}
+      <section className="space-y-3.5">
+        <div className="space-y-1.5 max-w-2xl">
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-balance pt-1">
+            {snapshot.settings.workspaceName || 'My Workspace'}
+          </h2>
+          <div
+            role="note"
+            className="flex items-start gap-2 px-3 py-2 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/70 text-xs text-[var(--workspace-ink)]"
           >
-            <label htmlFor={onboardingInputId} className="sr-only">
-              Farm / Rabbitry Name
-            </label>
-            <input
-              id={onboardingInputId}
-              type="text"
-              placeholder="e.g. Copper Creek Rabbitry or Maple Hill Homestead"
-              value={onboardingWorkspaceName}
-              onChange={(e) => setOnboardingWorkspaceName(e.target.value)}
-              className="flex-1 min-w-0 min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
+            <AlertTriangle
+              className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+              aria-hidden="true"
             />
-            <div className="flex flex-wrap items-center gap-2 max-w-full">
-              <button
-                type="submit"
-                className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
-              >
-                <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Save Farm Name</span>
-              </button>
-            </div>
-          </form>
-        </section>
-      )}
+            <span>
+              <strong>Pre-alpha:</strong> Use at your own risk — always back up your data before
+              upgrading or deleting records.
+            </span>
+          </div>
+        </div>
+      </section>
 
-      {/*
-        First-run front door. The message that says "register your first animal when you are" is a
-        sentence, and the species card that opens the herd sat below the sample nudge and the device
-        card: 1,304 px down at 390 and under the whole expanded device card at 1280. A keeper lands
-        after setup and cannot act, so the one action a new workspace has comes first, with a button.
-      */}
-      {snapshot.animals.length === 0 &&
-        snapshot.speciesProfiles.length > 0 &&
-        isAppRouteEnabled('herd') && (
-        <section
-          style={{ order: 3 }}
-          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3"
-        >
-          <h2 className="font-display text-lg font-semibold">Start your herd</h2>
-          <button
-            type="button"
-            onClick={() => {
-              const speciesName = snapshot.speciesProfiles[0].name;
-              // Leave the ask behind the way the door's own label promises: the herd opens the
-              // register form at once, instead of a second Register button (walk finding 2).
-              try {
-                window.sessionStorage.setItem(FIRST_ANIMAL_DOOR_KEY, speciesName);
-              } catch {
-                // Blocked storage: the herd keeps its own Register button, so nothing is lost.
-              }
-              onOpenSpecies(speciesName, 'herd');
-            }}
-            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
-          >
-            Register your first animal
-          </button>
-        </section>
-      )}
-
-      <section aria-label="Home notices" style={{ order: 2 }} className="flex flex-col gap-2">
+      <section aria-label="Home notices" className="flex flex-col gap-2">
         {showHomeBackupNotice && backupStatus && (
           <div
             role="status"
@@ -523,108 +476,560 @@ export function HomeSpeciesScreen({
         )}
       </section>
 
-      {/* Workspace title header. The page title comes first, then the pre-alpha notice. (ALLSPECIES-HEADER-ORDER-1) */}
-      <section className="space-y-3.5" style={{ order: 1 }}>
-        <div className="space-y-1.5 max-w-2xl">
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-balance pt-1">
-            {snapshot.settings.workspaceName || 'My Workspace'}
-          </h2>
-          <div
-            role="note"
-            className="flex items-start gap-2 px-3 py-2 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/70 text-xs text-[var(--workspace-ink)]"
+      {/* First-Time Workspace / Farm Name Onboarding Prompt */}
+      {showOnboarding && (
+        <section
+          aria-label="Set Your Farm Name"
+          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3"
+        >
+          <div className="space-y-1">
+            <h2 className="font-display text-lg font-semibold">
+              Welcome — Name Your Farm
+            </h2>
+            <p className="text-xs text-[var(--workspace-muted)]">
+              This name appears on your dashboard and printed pedigrees. You can change it
+              anytime in Settings.
+            </p>
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              onSaveWorkspaceName(onboardingWorkspaceName.trim() || 'My Workspace');
+            }}
+            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
           >
-            <AlertTriangle
-              className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
-              aria-hidden="true"
+            <label htmlFor={onboardingInputId} className="sr-only">
+              Farm / Rabbitry Name
+            </label>
+            <input
+              id={onboardingInputId}
+              type="text"
+              placeholder="e.g. Copper Creek Rabbitry or Maple Hill Homestead"
+              value={onboardingWorkspaceName}
+              onChange={(e) => setOnboardingWorkspaceName(e.target.value)}
+              className="flex-1 min-w-0 min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
             />
-            <span>
-              <strong>Pre-alpha:</strong> Use at your own risk — always back up your data before
-              upgrading or deleting records.
-            </span>
-          </div>
-        </div>
-      </section>
+            <div className="flex flex-wrap items-center gap-2 max-w-full">
+              <button
+                type="submit"
+                className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Save Farm Name</span>
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
 
-      {/* Secondary workspace intro and summary. It sits below the species cards so the title,
-          notices, cards and Add Species button read in that order at every width. */}
-      <section className="space-y-3.5" style={{ order: 6 }}>
-        <div className="space-y-1.5 max-w-2xl">
-          <div className="space-y-0.5">
-            <p className="text-xs text-[var(--workspace-muted)]">
-              The Free Pedigree Project &mdash; Multi-Species Management System
-            </p>
-            <p className="text-xs text-[var(--workspace-muted)]">
-              100% local app ownership — offline-first with zero cloud lock-in.
-            </p>
-          </div>
-          <p className="text-sm text-[var(--workspace-muted)]">
-            Choose a livestock species below to open its isolated workspace hub, manage records, or
-            reorder cards to match your daily task route.
-          </p>
-          {isAppRouteEnabled('memo') && onOpenAllSpeciesMemo && (
+      {/*
+        First-run front door. The message that says "register your first animal when you are" is a
+        sentence, and the species card that opens the herd sat below the sample nudge and the device
+        card: 1,304 px down at 390 and under the whole expanded device card at 1280. A keeper lands
+        after setup and cannot act, so the one action a new workspace has comes first, with a button.
+      */}
+      {snapshot.animals.length === 0 &&
+        snapshot.speciesProfiles.length > 0 &&
+        isAppRouteEnabled('herd') && (
+        <section
+          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3"
+        >
+          <h2 className="font-display text-lg font-semibold">Start your herd</h2>
+          <button
+            type="button"
+            onClick={() => {
+              const speciesName = snapshot.speciesProfiles[0].name;
+              // Leave the ask behind the way the door's own label promises: the herd opens the
+              // register form at once, instead of a second Register button (walk finding 2).
+              try {
+                window.sessionStorage.setItem(FIRST_ANIMAL_DOOR_KEY, speciesName);
+              } catch {
+                // Blocked storage: the herd keeps its own Register button, so nothing is lost.
+              }
+              onOpenSpecies(speciesName, 'herd');
+            }}
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
+          >
+            Register your first animal
+          </button>
+        </section>
+      )}
+
+      {/* Reorderable Species Hub Cards Grid. It sits after the title, notices and first-run doors,
+          with Add Species and Import/Export below the cards at every width (ALLSPECIES-HEADER-ORDER-1).
+          DOM order matches the visual order so keyboard focus does not jump around the page. */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-xl font-semibold">
+            Species ({snapshot.speciesProfiles.length})
+          </h2>
+          <span className="text-xs text-[var(--workspace-muted)]">
+            Use ↑ ↓ arrows (or drag a card) to sort
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {speciesAlertRows.map(
+            (
+              {
+                sp,
+                dueAlert,
+                dueTasks,
+                dueTaskIds,
+                showDueTaskAlert,
+                arrivingAlert,
+                attentionAlert,
+                withdrawalAlert,
+                memoAlert,
+                cagesOccupancy,
+              },
+              index
+            ) => {
+            const isFirst = index === 0;
+            const isLast = index === snapshot.speciesProfiles.length - 1;
+            // The arriving-babies alert holds one row per breeding, so the count is dams due, not
+            // offspring: name the dam with her own species word, singular or plural.
+            const damWord = sp.femaleLabel?.trim() || 'Dam';
+            const isDragTarget =
+              dragOverSpeciesId === sp.id && draggedSpeciesId !== null && draggedSpeciesId !== sp.id;
+
+            return (
+              <article
+                key={sp.id}
+                draggable
+                onDragStart={(e: React.DragEvent<HTMLElement>) => {
+                  setDraggedSpeciesId(sp.id);
+                  e.dataTransfer.effectAllowed = 'move';
+                }}
+                onDragOver={(e: React.DragEvent<HTMLElement>) => {
+                  e.preventDefault();
+                  if (dragOverSpeciesId !== sp.id) {
+                    setDragOverSpeciesId(sp.id);
+                  }
+                }}
+                onDragLeave={() => {
+                  if (dragOverSpeciesId === sp.id) {
+                    setDragOverSpeciesId(null);
+                  }
+                }}
+                onDrop={(e: React.DragEvent<HTMLElement>) => {
+                  e.preventDefault();
+                  handleDropOnCard(sp.id);
+                }}
+                onDragEnd={() => {
+                  setDraggedSpeciesId(null);
+                  setDragOverSpeciesId(null);
+                }}
+                className={`hs-card bg-[var(--workspace-surface)] border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors ${
+                  isDragTarget
+                    ? 'border-[var(--workspace-sage)] ring-2 ring-[var(--workspace-sage)]/40'
+                    : 'border-[var(--workspace-border)]'
+                }`}
+              >
+                <div className="space-y-3">
+                  {/* Card Header: Drag Grip + Invisibly Linked Name + Open Hub + Reorder Arrows */}
+                  <div className="hs-head flex items-center justify-between gap-2">
+                    <div className="flex items-start gap-1.5 min-w-0 flex-1">
+                      <span
+                        title="Drag card to reorder"
+                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex shrink-0 mt-1"
+                        aria-hidden="true"
+                      >
+                        <GripVertical className="w-4 h-4" />
+                      </span>
+                      {/* Two rows: the name button, then the sample badge beside the card index. */}
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <h3 className="font-display text-lg font-semibold leading-snug min-w-0">
+                          {dashboardEnabled ? (
+                            <button
+                              type="button"
+                              onClick={() => onOpenSpecies(sp.name, 'dashboard')}
+                              aria-label={`Open ${sp.name} hub`}
+                              className="rounded text-left text-inherit font-inherit max-w-full min-w-[24px] min-h-[24px] px-1 -mx-1 inline-flex items-center hover:opacity-80 focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] cursor-pointer break-words"
+                            >
+                              {sp.name}
+                            </button>
+                          ) : (
+                            <span className="px-1 -mx-1 inline-block break-words">{sp.name}</span>
+                          )}
+                        </h3>
+                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                          {sampleCountBySpecies[sp.name.trim().toLowerCase()] > 0 && (
+                            <span
+                              title="This species still holds sample records — remove them from the sample-data strip"
+                              className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40 shrink-0 whitespace-nowrap"
+                            >
+                              Sample · {sampleCountBySpecies[sp.name.trim().toLowerCase()].toLocaleString()}
+                            </span>
+                          )}
+                          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
+                            #{index + 1}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="hs-actions flex items-center gap-1.5 shrink-0">
+                      {dashboardEnabled && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenSpecies(sp.name, 'dashboard')}
+                          className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                        >
+                          Open Hub
+                          <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                        </button>
+                      )}
+
+                      <div
+                        role="group"
+                        aria-label={`Reorder ${sp.name} card`}
+                        className="hs-reorder inline-flex items-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5 shrink-0"
+                      >
+                        {index > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => onMoveSpeciesCard(sp.id, 'top')}
+                            aria-label={`Move ${sp.name} to top`}
+                            className="min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
+                          >
+                            <ArrowUpToLine className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          disabled={isFirst}
+                          onClick={() => onMoveSpeciesCard(sp.id, 'up')}
+                          aria-label={`Move ${sp.name} up`}
+                          className="min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isLast}
+                          onClick={() => onMoveSpeciesCard(sp.id, 'down')}
+                          aria-label={`Move ${sp.name} down`}
+                          className="min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Active Medication Withdrawal Safety Alert (closable until app reload) */}
+                  {withdrawalAlert.shouldShow && (
+                    <div
+                      role="status"
+                      className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2 min-w-0">
+                          <ShieldAlert
+                            className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <div className="min-w-0">
+                            <div className="font-semibold text-[var(--workspace-ink)] font-mono tabular-nums">
+                              {withdrawalAlert.items.length} Medication Withdrawal Hold
+                              {withdrawalAlert.items.length === 1 ? '' : 's'}
+                            </div>
+                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
+                              {withdrawalAlert.items
+                                .slice(0, 2)
+                                .map(
+                                  (item) =>
+                                    `${item.animal.name} (${item.evaluation.shortCountdownLabel} · clears ${formatReadableDate(item.evaluation.clearDateIso)})`
+                                )
+                                .join(' · ')}
+                              {withdrawalAlert.items.length > 2
+                                ? ` +${withdrawalAlert.items.length - 2} more`
+                                : ''}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          {herdEnabled && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onOpenWithdrawalHerd
+                                  ? onOpenWithdrawalHerd(sp.name)
+                                  : onOpenSpecies(sp.name, 'herd')
+                              }
+                              className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-terracotta)]/50 text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
+                            >
+                              View Herd
+                            </button>
+                          )}
+                          {onDismissWithdrawalAlert && (
+                            <button
+                              type="button"
+                              onClick={() => onDismissWithdrawalAlert(sp.name)}
+                              title="Close withdrawal alert until reload"
+                              aria-label={`Close ${sp.name} withdrawal alert`}
+                              className="min-h-[32px] min-w-[32px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
+                            >
+                              <X className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Babies About to Arrive Alert (gestation nearly complete) */}
+                  {breedingEnabled && arrivingAlert.shouldShow && (
+                    <div className="hs-box p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] space-y-2 text-xs">
+                      <div className="hs-alert flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2 min-w-0">
+                          <Baby
+                            className="w-4 h-4 text-[var(--workspace-sage)] mt-0.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <div className="min-w-0">
+                            <div className="font-semibold text-[var(--workspace-ink)]">
+                              {arrivingAlert.items.length}{' '}
+                              {arrivingAlert.items.length === 1
+                                ? damWord
+                                : pluralizeSpeciesLabel(damWord)}{' '}
+                              Due Soon
+                            </div>
+                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
+                              {arrivingAlert.items
+                                .slice(0, 2)
+                                .map((item) => `${item.breeding.damName} (${item.timingLabel})`)
+                                .join(' · ')}
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onOpenSpecies(sp.name, 'breeding')}
+                          className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap shrink-0"
+                        >
+                          View Breeding Record
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Needs Attention Animals Notice (e.g., quick-added unlisted parents) */}
+                  {attentionAlert.shouldShow && (
+                    <div className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/80 space-y-2 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2 min-w-0">
+                          <AlertCircle
+                            className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <div className="min-w-0">
+                            <div className="font-semibold text-[var(--workspace-ink)]">
+                              {attentionAlert.animals.length}{' '}
+                              {attentionAlert.animals.length === 1 ? 'Record' : 'Records'} Need
+                              Attention
+                            </div>
+                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
+                              {attentionAlert.animals
+                                .slice(0, 2)
+                                .map((a) => a.name)
+                                .join(' · ')}
+                              {attentionAlert.animals.length > 2
+                                ? ` +${attentionAlert.animals.length - 2} more`
+                                : ''}
+                            </div>
+                          </div>
+                        </div>
+                        {herdEnabled && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenSpecies(sp.name, 'herd')}
+                            className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-terracotta)]/50 text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap shrink-0"
+                          >
+                            Review
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Over-Capacity Housing Welfare Alert (owned by the Cages module) */}
+                  {isAppRouteEnabled('cages') && cagesOccupancy.shouldShowOverCapacityAlert &&
+                    (dashboardEnabled || herdEnabled) && (
+                    <div
+                      role="status"
+                      className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-2 text-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2 min-w-0">
+                          <AlertTriangle
+                            className="w-4 h-4 text-[var(--workspace-danger)] mt-0.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <div className="min-w-0">
+                            <div className="font-semibold text-[var(--workspace-ink)] font-mono tabular-nums">
+                              {cagesOccupancy.totalOverCapacityCount}{' '}
+                              {cagesOccupancy.totalOverCapacityCount === 1
+                                ? 'Cage Over Capacity'
+                                : 'Cages Over Capacity'}
+                            </div>
+                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal font-mono tabular-nums">
+                              {cagesOccupancy.overCapacityCages
+                                .slice(0, 2)
+                                .map((ev) => `${ev.cage.label} (${ev.ratioLabel})`)
+                                .join(' · ')}
+                              {cagesOccupancy.overCapacityCages.length > 2
+                                ? ` +${cagesOccupancy.overCapacityCages.length - 2} more`
+                                : ''}
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenSpecies(sp.name, dashboardEnabled ? 'dashboard' : 'herd')
+                          }
+                          className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-danger)]/50 text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap shrink-0"
+                        >
+                          Inspect Cages
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Due / Overdue Tasks Alert (only shown when non-ignored tasks are due/overdue) */}
+                  {showDueTaskAlert && (
+                    <div className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs">
+                      <div className="flex items-start gap-2">
+                        <AlertTriangle
+                          className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0">
+                          <div className="font-semibold text-[var(--workspace-ink)] font-mono tabular-nums">
+                            {dueTasks.length} Due / Overdue Task
+                            {dueTasks.length === 1 ? '' : 's'}
+                          </div>
+                          <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
+                            {dueTasks
+                              .slice(0, 2)
+                              .map((t) => {
+                                const linkedAnimal = t.linkedAnimalId
+                                  ? snapshot.animals.find((a) => a.id === t.linkedAnimalId)
+                                  : undefined;
+                                const status = linkedAnimalStatusLabel(linkedAnimal);
+                                const label = formatSystemTaskTitle(
+                                  t,
+                                  snapshot.settings.calendarSync,
+                                  {
+                                    animals: snapshot.animals,
+                                    breedings: snapshot.breedings,
+                                    speciesProfiles: snapshot.speciesProfiles,
+                                  }
+                                );
+                                return status ? `${label} (${status})` : label;
+                              })
+                              .join(' · ')}
+                            {dueTasks.length > 2 ? ` +${dueTasks.length - 2} more` : ''}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onOpenSpecies(sp.name, 'tasks')}
+                          className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap"
+                        >
+                          Do Tasks
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onClearTaskAlertGroup(sp.name, dueAlert.groupSignature)
+                          }
+                          className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+                        >
+                          Clear Alert
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onIgnoreTaskAlerts(dueTaskIds)}
+                          className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] whitespace-nowrap"
+                        >
+                          Ignore Permanently
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Subtle Memo Pad Notes Reminder (closable; returns automatically when memo text is edited) */}
+                  {memoAlert.shouldShow && (
+                    <div className="hs-box p-2.5 rounded-xl bg-[var(--workspace-canvas)]/70 border border-[var(--workspace-border)] text-xs">
+                      <div className="hs-memo flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2 min-w-0">
+                          <StickyNote
+                            className="w-3.5 h-3.5 text-[var(--workspace-muted)] mt-0.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <div className="min-w-0">
+                            <div className="font-medium text-[var(--workspace-ink)]">
+                              Memo Pad
+                            </div>
+                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
+                              {memoAlert.previewText}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="hs-memo-actions flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => onOpenSpecies(sp.name, 'memo')}
+                            className="min-h-[28px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+                          >
+                            Open Memo Pad
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDismissMemoAlert?.(sp.name, memoAlert.signature)}
+                            title="Close memo reminder (reappears if memo pad is edited)"
+                            aria-label={`Close ${sp.name} memo reminder`}
+                            className="min-h-[28px] min-w-[28px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
+                          >
+                            <X className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Add Species & Import/Export Hub CTAs below all species cards */}
+        <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={onNavigateToAddSpecies}
+            className="w-full min-h-[48px] px-5 py-3 rounded-2xl border border-dashed border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)]/50 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center justify-center gap-2 transition-colors"
+          >
+            <Plus className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+            Add Species (Configure Livestock &amp; Prefix in Settings)
+          </button>
+
+          {onOpenImportExportHub && (
             <button
               type="button"
-              onClick={onOpenAllSpeciesMemo}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
+              onClick={() => onOpenImportExportHub('all')}
+              className="w-full min-h-[48px] px-5 py-3 rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)]/50 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center justify-center gap-2 transition-colors"
             >
-              <StickyNote className="w-4 h-4" aria-hidden="true" />
-              Open All species Memo Pad
+              <ArrowLeftRight className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              Open Import / Export
             </button>
           )}
         </div>
-
-        {/* Ultra-Compact Optional 4-Metric Summary Bar */}
-        {showSummaryGrid && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div
-              className={`flex-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 ${
-                breedingEnabled && tasksEnabled
-                  ? 'sm:grid-cols-4'
-                  : breedingEnabled || tasksEnabled
-                    ? 'sm:grid-cols-3'
-                    : 'sm:grid-cols-2'
-              } gap-1`}
-            >
-              <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[var(--workspace-muted)] truncate">Species</span>
-                <span className="font-mono text-xs font-semibold tabular-nums">
-                  {snapshot.speciesProfiles.length}
-                </span>
-              </div>
-              {breedingEnabled && (
-                <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-[var(--workspace-muted)] truncate">Gestations</span>
-                  <span className="font-mono text-xs font-semibold tabular-nums">
-                    {activeGestations}
-                  </span>
-                </div>
-              )}
-              {tasksEnabled && (
-                <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-[var(--workspace-muted)] truncate">
-                    Open Tasks
-                  </span>
-                  <span className="font-mono text-xs font-semibold tabular-nums">
-                    {openTasks}
-                  </span>
-                </div>
-              )}
-              <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[var(--workspace-muted)] truncate">Startup</span>
-                <span className="text-[11px] font-semibold truncate">
-                  {pinnedName ? `${pinnedName}` : 'Home'}
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onHideSummaryGrid}
-                              className="self-end sm:self-center inline-flex items-center justify-center min-h-[32px] min-w-fit px-2.5 py-1 rounded-lg text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
-              >
-                Hide strip
-              </button>
-          </div>
-        )}
       </section>
 
       {/* Multi-Species Week-Ahead Workspace Agenda (All Added Species) */}
@@ -632,7 +1037,6 @@ export function HomeSpeciesScreen({
         <section
           aria-label="Week Ahead — Next 7 Days"
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden"
-          style={{ order: 5 }}
         >
           <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <button
@@ -640,7 +1044,7 @@ export function HomeSpeciesScreen({
               onClick={() => setAgendaOpen((prev) => !prev)}
               aria-expanded={agendaOpen}
               aria-label={`Week Ahead — Next ${agendaHorizonDays} Days`}
-              className="flex items-center gap-2 text-left min-w-0"
+              className="flex items-center gap-2 text-left min-w-0 min-h-6"
             >
               <CalendarDays className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)]">
@@ -786,7 +1190,11 @@ export function HomeSpeciesScreen({
                         onClick={() =>
                           onOpenSpecies(
                             item.species,
-                            item.kind === 'birth' ? 'breeding' : 'dashboard'
+                            item.kind === 'birth'
+                              ? 'breeding'
+                              : dashboardEnabled
+                                ? 'dashboard'
+                                : 'tasks'
                           )
                         }
                         className="self-start sm:self-center min-h-[28px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap shrink-0"
@@ -802,471 +1210,86 @@ export function HomeSpeciesScreen({
         </section>
       )}
 
-      {/* Reorderable Species Hub Cards Grid. It sits after the title and notices (order 4), with
-          Add Species and Import/Export below the cards at every width (ALLSPECIES-HEADER-ORDER-1). */}
-      <section className="space-y-3" style={{ order: 4 }}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-xl font-semibold">
-            Species ({snapshot.speciesProfiles.length})
-          </h2>
-          <span className="text-xs text-[var(--workspace-muted)]">
-            Use ↑ ↓ arrows (or drag a card) to sort
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {speciesAlertRows.map(
-            (
-              {
-                sp,
-                dueAlert,
-                dueTasks,
-                dueTaskIds,
-                showDueTaskAlert,
-                arrivingAlert,
-                attentionAlert,
-                withdrawalAlert,
-                memoAlert,
-                cagesOccupancy,
-              },
-              index
-            ) => {
-            const isFirst = index === 0;
-            const isLast = index === snapshot.speciesProfiles.length - 1;
-            // The arriving-babies alert holds one row per breeding, so the count is dams due, not
-            // offspring: name the dam with her own species word, singular or plural.
-            const damWord = sp.femaleLabel?.trim() || 'Dam';
-            const isDragTarget =
-              dragOverSpeciesId === sp.id && draggedSpeciesId !== null && draggedSpeciesId !== sp.id;
-
-            return (
-              <article
-                key={sp.id}
-                draggable
-                onDragStart={(e: React.DragEvent<HTMLElement>) => {
-                  setDraggedSpeciesId(sp.id);
-                  e.dataTransfer.effectAllowed = 'move';
-                }}
-                onDragOver={(e: React.DragEvent<HTMLElement>) => {
-                  e.preventDefault();
-                  if (dragOverSpeciesId !== sp.id) {
-                    setDragOverSpeciesId(sp.id);
-                  }
-                }}
-                onDragLeave={() => {
-                  if (dragOverSpeciesId === sp.id) {
-                    setDragOverSpeciesId(null);
-                  }
-                }}
-                onDrop={(e: React.DragEvent<HTMLElement>) => {
-                  e.preventDefault();
-                  handleDropOnCard(sp.id);
-                }}
-                onDragEnd={() => {
-                  setDraggedSpeciesId(null);
-                  setDragOverSpeciesId(null);
-                }}
-                className={`bg-[var(--workspace-surface)] border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors ${
-                  isDragTarget
-                    ? 'border-[var(--workspace-sage)] ring-2 ring-[var(--workspace-sage)]/40'
-                    : 'border-[var(--workspace-border)]'
-                }`}
-              >
-                <div className="space-y-3">
-                  {/* Card Header: Drag Grip + Invisibly Linked Name + Open Hub + Reorder Arrows */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-start gap-1.5 min-w-0 flex-1">
-                      <span
-                        title="Drag card to reorder"
-                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex shrink-0 mt-1"
-                        aria-hidden="true"
-                      >
-                        <GripVertical className="w-4 h-4" />
-                      </span>
-                      {/* Two rows: the name button, then the sample badge beside the card index. */}
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <h3 className="font-display text-lg font-semibold leading-snug min-w-0">
-                          <button
-                            type="button"
-                            onClick={() => onOpenSpecies(sp.name, 'dashboard')}
-                            aria-label={`Open ${sp.name} hub`}
-                            className="rounded text-left text-inherit font-inherit max-w-full min-w-[24px] min-h-[24px] px-1 -mx-1 inline-flex items-center hover:opacity-80 focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] cursor-pointer break-words"
-                          >
-                            {sp.name}
-                          </button>
-                        </h3>
-                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                          {sampleCountBySpecies[sp.name.trim().toLowerCase()] > 0 && (
-                            <span
-                              title="This species still holds sample records — remove them from the sample-data strip"
-                              className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40 shrink-0 whitespace-nowrap"
-                            >
-                              Sample · {sampleCountBySpecies[sp.name.trim().toLowerCase()].toLocaleString()}
-                            </span>
-                          )}
-                          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
-                            #{index + 1}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => onOpenSpecies(sp.name, 'dashboard')}
-                        className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-1 whitespace-nowrap shrink-0"
-                      >
-                        Open Hub
-                        <ArrowRight className="w-3 h-3" aria-hidden="true" />
-                      </button>
-
-                      <div
-                        role="group"
-                        aria-label={`Reorder ${sp.name} card`}
-                        className="inline-flex items-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5 shrink-0"
-                      >
-                        {index > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => onMoveSpeciesCard(sp.id, 'top')}
-                            aria-label={`Move ${sp.name} to top`}
-                            className="min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
-                          >
-                            <ArrowUpToLine className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          disabled={isFirst}
-                          onClick={() => onMoveSpeciesCard(sp.id, 'up')}
-                          aria-label={`Move ${sp.name} up`}
-                          className="min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
-                        >
-                          <ArrowUp className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isLast}
-                          onClick={() => onMoveSpeciesCard(sp.id, 'down')}
-                          aria-label={`Move ${sp.name} down`}
-                          className="min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
-                        >
-                          <ArrowDown className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Active Medication Withdrawal Safety Alert (closable until app reload) */}
-                  {withdrawalAlert.shouldShow && (
-                    <div
-                      role="status"
-                      className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2 min-w-0">
-                          <ShieldAlert
-                            className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <div className="min-w-0">
-                            <div className="font-semibold text-[var(--workspace-ink)] font-mono tabular-nums">
-                              {withdrawalAlert.items.length} Medication Withdrawal Hold
-                              {withdrawalAlert.items.length === 1 ? '' : 's'}
-                            </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
-                              {withdrawalAlert.items
-                                .slice(0, 2)
-                                .map(
-                                  (item) =>
-                                    `${item.animal.name} (${item.evaluation.shortCountdownLabel} · clears ${formatReadableDate(item.evaluation.clearDateIso)})`
-                                )
-                                .join(' · ')}
-                              {withdrawalAlert.items.length > 2
-                                ? ` +${withdrawalAlert.items.length - 2} more`
-                                : ''}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          {herdEnabled && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onOpenWithdrawalHerd
-                                  ? onOpenWithdrawalHerd(sp.name)
-                                  : onOpenSpecies(sp.name, 'herd')
-                              }
-                              className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-terracotta)]/50 text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
-                            >
-                              View Herd
-                            </button>
-                          )}
-                          {onDismissWithdrawalAlert && (
-                            <button
-                              type="button"
-                              onClick={() => onDismissWithdrawalAlert(sp.name)}
-                              title="Close withdrawal alert until reload"
-                              aria-label={`Close ${sp.name} withdrawal alert`}
-                              className="min-h-[32px] min-w-[32px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
-                            >
-                              <X className="w-3.5 h-3.5" aria-hidden="true" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Babies About to Arrive Alert (gestation nearly complete) */}
-                  {breedingEnabled && arrivingAlert.shouldShow && (
-                    <div className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] space-y-2 text-xs">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2 min-w-0">
-                          <Baby
-                            className="w-4 h-4 text-[var(--workspace-sage)] mt-0.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <div className="min-w-0">
-                            <div className="font-semibold text-[var(--workspace-ink)]">
-                              {arrivingAlert.items.length}{' '}
-                              {arrivingAlert.items.length === 1
-                                ? damWord
-                                : pluralizeSpeciesLabel(damWord)}{' '}
-                              Due Soon
-                            </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
-                              {arrivingAlert.items
-                                .slice(0, 2)
-                                .map((item) => `${item.breeding.damName} (${item.timingLabel})`)
-                                .join(' · ')}
-                            </div>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => onOpenSpecies(sp.name, 'breeding')}
-                          className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap shrink-0"
-                        >
-                          View Breeding Record
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Needs Attention Animals Notice (e.g., quick-added unlisted parents) */}
-                  {attentionAlert.shouldShow && (
-                    <div className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/80 space-y-2 text-xs">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2 min-w-0">
-                          <AlertCircle
-                            className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <div className="min-w-0">
-                            <div className="font-semibold text-[var(--workspace-ink)]">
-                              {attentionAlert.animals.length}{' '}
-                              {attentionAlert.animals.length === 1 ? 'Record' : 'Records'} Need
-                              Attention
-                            </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
-                              {attentionAlert.animals
-                                .slice(0, 2)
-                                .map((a) => a.name)
-                                .join(' · ')}
-                              {attentionAlert.animals.length > 2
-                                ? ` +${attentionAlert.animals.length - 2} more`
-                                : ''}
-                            </div>
-                          </div>
-                        </div>
-                        {herdEnabled && (
-                          <button
-                            type="button"
-                            onClick={() => onOpenSpecies(sp.name, 'herd')}
-                            className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-terracotta)]/50 text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap shrink-0"
-                          >
-                            Review
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Over-Capacity Housing Welfare Alert (owned by the Cages module) */}
-                  {isAppRouteEnabled('cages') && cagesOccupancy.shouldShowOverCapacityAlert && (
-                    <div
-                      role="status"
-                      className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-2 text-xs"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2 min-w-0">
-                          <AlertTriangle
-                            className="w-4 h-4 text-[var(--workspace-danger)] mt-0.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <div className="min-w-0">
-                            <div className="font-semibold text-[var(--workspace-ink)] font-mono tabular-nums">
-                              {cagesOccupancy.totalOverCapacityCount}{' '}
-                              {cagesOccupancy.totalOverCapacityCount === 1
-                                ? 'Cage Over Capacity'
-                                : 'Cages Over Capacity'}
-                            </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal font-mono tabular-nums">
-                              {cagesOccupancy.overCapacityCages
-                                .slice(0, 2)
-                                .map((ev) => `${ev.cage.label} (${ev.ratioLabel})`)
-                                .join(' · ')}
-                              {cagesOccupancy.overCapacityCages.length > 2
-                                ? ` +${cagesOccupancy.overCapacityCages.length - 2} more`
-                                : ''}
-                            </div>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => onOpenSpecies(sp.name, 'dashboard')}
-                          className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-danger)]/50 text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap shrink-0"
-                        >
-                          Inspect Cages
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Due / Overdue Tasks Alert (only shown when non-ignored tasks are due/overdue) */}
-                  {showDueTaskAlert && (
-                    <div className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs">
-                      <div className="flex items-start gap-2">
-                        <AlertTriangle
-                          className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <div className="min-w-0">
-                          <div className="font-semibold text-[var(--workspace-ink)] font-mono tabular-nums">
-                            {dueTasks.length} Due / Overdue Task
-                            {dueTasks.length === 1 ? '' : 's'}
-                          </div>
-                          <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
-                            {dueTasks
-                              .slice(0, 2)
-                              .map((t) => {
-                                const linkedAnimal = t.linkedAnimalId
-                                  ? snapshot.animals.find((a) => a.id === t.linkedAnimalId)
-                                  : undefined;
-                                const status = linkedAnimalStatusLabel(linkedAnimal);
-                                const label = formatSystemTaskTitle(
-                                  t,
-                                  snapshot.settings.calendarSync,
-                                  {
-                                    animals: snapshot.animals,
-                                    breedings: snapshot.breedings,
-                                    speciesProfiles: snapshot.speciesProfiles,
-                                  }
-                                );
-                                return status ? `${label} (${status})` : label;
-                              })
-                              .join(' · ')}
-                            {dueTasks.length > 2 ? ` +${dueTasks.length - 2} more` : ''}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => onOpenSpecies(sp.name, 'dashboard')}
-                          className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap"
-                        >
-                          Do Tasks
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onClearTaskAlertGroup(sp.name, dueAlert.groupSignature)
-                          }
-                          className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
-                        >
-                          Clear Alert
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onIgnoreTaskAlerts(dueTaskIds)}
-                          className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] whitespace-nowrap"
-                        >
-                          Ignore Permanently
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Subtle Memo Pad Notes Reminder (closable; returns automatically when memo text is edited) */}
-                  {memoAlert.shouldShow && (
-                    <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)]/70 border border-[var(--workspace-border)] text-xs">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2 min-w-0">
-                          <StickyNote
-                            className="w-3.5 h-3.5 text-[var(--workspace-muted)] mt-0.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <div className="min-w-0">
-                            <div className="font-medium text-[var(--workspace-ink)]">
-                              Memo Pad
-                            </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
-                              {memoAlert.previewText}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => onOpenSpecies(sp.name, 'memo')}
-                            className="min-h-[28px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
-                          >
-                            Open Memo Pad
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onDismissMemoAlert?.(sp.name, memoAlert.signature)}
-                            title="Close memo reminder (reappears if memo pad is edited)"
-                            aria-label={`Close ${sp.name} memo reminder`}
-                            className="min-h-[28px] min-w-[28px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
-                          >
-                            <X className="w-3.5 h-3.5" aria-hidden="true" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-
-        {/* Add Species & Import/Export Hub CTAs below all species cards */}
-        <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={onNavigateToAddSpecies}
-            className="w-full min-h-[48px] px-5 py-3 rounded-2xl border border-dashed border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)]/50 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center justify-center gap-2 transition-colors"
-          >
-            <Plus className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-            Add Species (Configure Livestock &amp; Prefix in Settings)
-          </button>
-
-          {onOpenImportExportHub && (
+      {/* Secondary workspace intro and summary. It sits below the species cards so the title,
+          notices, cards and Add Species button read in that order at every width. */}
+      <section className="space-y-3.5">
+        <div className="space-y-1.5 max-w-2xl">
+          <div className="space-y-0.5">
+            <p className="text-xs text-[var(--workspace-muted)]">
+              The Free Pedigree Project &mdash; Multi-Species Management System
+            </p>
+            <p className="text-xs text-[var(--workspace-muted)]">
+              100% local app ownership — offline-first with zero cloud lock-in.
+            </p>
+          </div>
+          <p className="text-sm text-[var(--workspace-muted)]">
+            Choose a livestock species below to open its isolated workspace hub, manage records, or
+            reorder cards to match your daily task route.
+          </p>
+          {isAppRouteEnabled('memo') && onOpenAllSpeciesMemo && (
             <button
               type="button"
-              onClick={() => onOpenImportExportHub('all')}
-              className="w-full min-h-[48px] px-5 py-3 rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)]/50 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center justify-center gap-2 transition-colors"
+              onClick={onOpenAllSpeciesMemo}
+              className="hs-allmemo min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
             >
-              <ArrowLeftRight className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              Open Import / Export
+              <StickyNote className="w-4 h-4" aria-hidden="true" />
+              Open All species Memo Pad
             </button>
           )}
         </div>
+
+        {/* Ultra-Compact Optional 4-Metric Summary Bar */}
+        {showSummaryGrid && (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div
+              className={`flex-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 ${
+                breedingEnabled && tasksEnabled
+                  ? 'sm:grid-cols-4'
+                  : breedingEnabled || tasksEnabled
+                    ? 'sm:grid-cols-3'
+                    : 'sm:grid-cols-2'
+              } gap-1`}
+            >
+              <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
+                <span className="text-[11px] text-[var(--workspace-muted)] truncate">Species</span>
+                <span className="font-mono text-xs font-semibold tabular-nums">
+                  {snapshot.speciesProfiles.length}
+                </span>
+              </div>
+              {breedingEnabled && (
+                <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-[var(--workspace-muted)] truncate">Gestations</span>
+                  <span className="font-mono text-xs font-semibold tabular-nums">
+                    {activeGestations}
+                  </span>
+                </div>
+              )}
+              {tasksEnabled && (
+                <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-[var(--workspace-muted)] truncate">
+                    Open Tasks
+                  </span>
+                  <span className="font-mono text-xs font-semibold tabular-nums">
+                    {openTasks}
+                  </span>
+                </div>
+              )}
+              <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
+                <span className="text-[11px] text-[var(--workspace-muted)] truncate">Startup</span>
+                <span className="text-[11px] font-semibold truncate">
+                  {pinnedName ? `${pinnedName}` : 'Home'}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onHideSummaryGrid}
+                              className="self-end sm:self-center inline-flex items-center justify-center min-h-[32px] min-w-fit px-2.5 py-1 rounded-lg text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
+              >
+                Hide strip
+              </button>
+          </div>
+        )}
       </section>
     </div>
   );

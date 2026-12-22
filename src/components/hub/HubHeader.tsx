@@ -23,8 +23,9 @@ const HUB_CLASS_1 =
   'p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]';
 const HUB_CLASS_2 =
   'text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 break-words';
-const HUB_CLASS_3 =
-  'text-[11px] text-[var(--workspace-muted)]';
+export const HUB_MUTED_TEXT_CLASS = 'text-[11px] text-[var(--workspace-muted)]';
+export const HUB_SAGE_ICON_CLASS = 'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
+export const HUB_SHRINK_ICON_CLASS = 'w-4 h-4 shrink-0';
 const HUB_CLASS_4 =
   'font-mono font-semibold tabular-nums mt-0.5 break-words';
 type ImportExportHubSection = 'all' | 'sync' | 'backup' | 'imports' | 'exporters';
@@ -54,7 +55,7 @@ export interface HubHeaderProps {
  * A count with its noun, written the way the tile reads aloud: "1 breeding", "2 breedings".
  *
  * The strip used to print a bare number beside a fixed plural, so a workspace with one breeding read
- * "1 breedings" and one snapshot read "1 snapshots". The noun stays a word rather than an icon so a
+ * "1 breedings" and a wrong plural for a single Backup Copy. The noun stays a word rather than an icon so a
  * screen reader and a copy-paste both keep it, and a noun that is its own plural ("species") passes
  * the same form twice.
  */
@@ -147,7 +148,7 @@ export function HubHeader({
   {/* Live Telemetry Summary Strip */}
   <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
     <div className={HUB_CLASS_1}>
-      <div className={HUB_CLASS_3}>All Records</div>
+      <div className={HUB_MUTED_TEXT_CLASS}>All Records</div>
       <div className={HUB_CLASS_4}>
         {countLabel(totalAnimalCount, 'animal')} ·{' '}
         {countLabel(snapshot.breedings.length, 'breeding')}
@@ -161,7 +162,7 @@ export function HubHeader({
       </div>
     </div>
     <div className={HUB_CLASS_1}>
-      <div className={HUB_CLASS_3}>Stored Photos</div>
+      <div className={HUB_MUTED_TEXT_CLASS}>Stored Photos</div>
       <div className={HUB_CLASS_4}>
         {countLabel(totalPhotoCount, 'photo')}
         {coldStorePhotoCount > 0 ? '' : ` · ${formatByteSizePure(totalStoredPhotoBytes)}`}
@@ -174,9 +175,9 @@ export function HubHeader({
     </div>
     {backupVaultEnabled && (
     <div className={HUB_CLASS_1}>
-      <div className={HUB_CLASS_3}>Local Backups</div>
+      <div className={HUB_MUTED_TEXT_CLASS}>Local Backups</div>
       <div className={HUB_CLASS_4}>
-        {countLabel(totalVaultEntries, 'snapshot')}
+        {countLabel(totalVaultEntries, 'Backup Copy', 'Backup Copies')}
       </div>
       <div className={HUB_CLASS_2}>
         {opfsSupported
@@ -186,7 +187,7 @@ export function HubHeader({
     </div>
     )}
     <div className={HUB_CLASS_1}>
-      <div className={HUB_CLASS_3}>Backup Status</div>
+      <div className={HUB_MUTED_TEXT_CLASS}>Backup Status</div>
       <div
         className={`font-semibold mt-0.5 break-words ${
           backupStatus?.level === 'up_to_date'
@@ -197,11 +198,11 @@ export function HubHeader({
         {backupStatus
           ? backupStatus.level === 'up_to_date'
             ? 'Protected & Current'
-            : 'Backup Recommended'
+            : 'Off-device backup recommended'
           : 'Ready'}
       </div>
       <div className={HUB_CLASS_2}>
-        {backupStatus ? `Last: ${backupStatus.lastExportLabel}` : 'No external export yet'}
+        {backupStatus ? `Last: ${backupStatus.lastExportLabel}` : 'No copy saved off this device yet'}
       </div>
     </div>
   </div>

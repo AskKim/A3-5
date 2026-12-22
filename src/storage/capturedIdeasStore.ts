@@ -43,7 +43,7 @@ import {
   configureCapturedIdeasBackingStore,
   isQuotaExceededError,
 } from './storageProtection';
-import { readBlobAsText } from '../utils/es2018Shims';
+import { readBlobAsText } from '@utils/es2018Shims';
 import { scopeStorageKey } from './storageNamespace';
 
 const IDEAS_IDB_NAME = scopeStorageKey('pedigree_ideas_v1');
@@ -350,7 +350,12 @@ export async function saveCapturedIdea(rawText: string): Promise<{
 }> {
   const sanitized = sanitizeIdeaInput(rawText);
   if (!sanitized.ok) {
-    throw new Error(sanitized.error);
+    logDiagnosticEvent({
+      level: 'warn',
+      category: 'storage',
+      message: `Captured idea rejected: ${sanitized.error}`,
+    });
+    throw new Error('This idea could not be saved. Check the text and try again.');
   }
 
   const existing = await loadCapturedIdeas();

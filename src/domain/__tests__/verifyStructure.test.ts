@@ -7,7 +7,7 @@ import {
 } from "../../../scripts/verify-structure";
 
 /**
- * `npm run verify:structure` compares `.github/structure.txt` with the files on disk in both
+ * `npm run verify:docs` runs this check, which compares `.github/structure.txt` with the files on disk in both
  * directions. The rule set is `structureProblems`, a pure function, so these cases build a tiny map
  * and a tiny disk instead of reading the real `.github/` folder. Each one pins a failure the real
  * tree has hit or could hit: a file the map hides, a line a deleted file left behind, and a new

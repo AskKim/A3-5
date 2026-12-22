@@ -13,6 +13,7 @@
  * with only the tasks, breedings and settings this file needs swapped in.
  */
 
+import fs from 'node:fs';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
@@ -253,12 +254,12 @@ afterEach(() => {
 });
 
 describe('SpeciesDashboardScreen module blocks', () => {
-  it('puts Upcoming Kindlings & Active Pairings at the top of the default block order', () => {
+  it('puts Upcoming Kindlings & Breeding Record at the top of the default block order', () => {
     renderHub();
 
     expect(reorderLabels()).toEqual([
-      `Reorder Upcoming ${species.birthEventLabel}s & Active Pairings block`,
-      `Reorder ${species.name} Master Task List block`,
+      `Reorder Upcoming ${species.birthEventLabel}s & Breeding Record block`,
+      `Reorder Tasks — ${species.name} block`,
       `Reorder ${species.name} Cages & Pens block`,
       `Reorder ${species.name} Feed & Lot Ledger block`,
       'Reorder Shows & Events block',
@@ -311,17 +312,17 @@ describe('SpeciesDashboardScreen module blocks', () => {
     expect(reorderLabels()).toEqual([
       `Reorder ${species.name} Feed & Lot Ledger block`,
       'Reorder Shows & Events block',
-      `Reorder ${species.name} Master Task List block`,
-      `Reorder Upcoming ${species.birthEventLabel}s & Active Pairings block`,
+      `Reorder Tasks — ${species.name} block`,
+      `Reorder Upcoming ${species.birthEventLabel}s & Breeding Record block`,
       `Reorder ${species.name} Cages & Pens block`,
     ]);
 
     const tasksGroup = screen.getByRole('group', {
-      name: `Reorder ${species.name} Master Task List block`,
+      name: `Reorder Tasks — ${species.name} block`,
     });
-    fireEvent.click(within(tasksGroup).getByRole('button', { name: `Move ${species.name} Master Task List up` }));
-    fireEvent.click(within(tasksGroup).getByRole('button', { name: `Move ${species.name} Master Task List down` }));
-    fireEvent.click(within(tasksGroup).getByRole('button', { name: `Move ${species.name} Master Task List to top` }));
+    fireEvent.click(within(tasksGroup).getByRole('button', { name: `Move Tasks — ${species.name} up` }));
+    fireEvent.click(within(tasksGroup).getByRole('button', { name: `Move Tasks — ${species.name} down` }));
+    fireEvent.click(within(tasksGroup).getByRole('button', { name: `Move Tasks — ${species.name} to top` }));
 
     expect(handlers.moveSpeciesHubBlock.mock.calls).toEqual([
       [species.name, 'tasks', 'up'],
@@ -342,7 +343,7 @@ describe('SpeciesDashboardScreen module blocks', () => {
 
     const dataTransfer = { effectAllowed: '', setData: vi.fn() };
     const feedSection = blockSection(/Feed Inventory & Lot Ledger/);
-    const tasksSection = blockSection(new RegExp(`${species.name} Master Task List`));
+    const tasksSection = blockSection(new RegExp(`Tasks — ${species.name}`));
 
     fireEvent.dragStart(feedSection, { dataTransfer });
     expect(dataTransfer.effectAllowed).toBe('move');
@@ -378,6 +379,25 @@ describe('SpeciesDashboardScreen module blocks', () => {
 });
 
 describe('SpeciesDashboardScreen chore list', () => {
+  it('names the Add Task next step when the Open chore list is empty', () => {
+    renderHub({ activeData: { ...baseActiveData, tasks: [] } });
+
+    expect(
+      screen.getByText('All rabbit tasks are caught up. Press Add Task above to add one.')
+    ).toBeTruthy();
+  });
+
+  it('names the add-and-tick next step when the Done chore list is empty', () => {
+    renderHub({ activeData: { ...baseActiveData, tasks: [] } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Done (0)' }));
+    expect(
+      screen.getByText(
+        'No completed tasks yet. Add a task above and tick it off when it is done, and it will show here.'
+      )
+    ).toBeTruthy();
+  });
+
   it('keeps a chore linked to a sold animal and marks the animal Sold', () => {
     const soldAnimal = {
       ...dam,
@@ -425,6 +445,18 @@ describe('SpeciesDashboardScreen chore list', () => {
     );
   });
 
+  it('wraps the task row and its actions on the page at high zoom', () => {
+    renderHub();
+    const row = document.getElementById(`pedigree-task-${overdueTask.id}`);
+    if (!row) throw new Error('overdue row missing');
+    expect(row.querySelector('.hub-task-row')).toBeTruthy();
+    const actions = within(row).getByRole('button', { name: /^Copy app link for / }).parentElement;
+    expect(actions?.className).toContain('hub-task-actions');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/\.hub-task-row,[^{]*\.hub-task-actions\s*\{[^}]*flex-wrap:\s*wrap/);
+    expect(css).toMatch(/\.hub-task-actions button\s*\{[^}]*min-width:\s*44px/);
+  });
+
   it('toggles, filters, exports and deletes chores from the list rows', async () => {
     const handlers = renderHub();
 
@@ -443,7 +475,9 @@ describe('SpeciesDashboardScreen chore list', () => {
     fireEvent.click(
       within(palpationRow).getByRole('button', { name: /to system calendar$/ })
     );
-    expect(handlers.exportTasksToCalendar).toHaveBeenCalledWith([palpationTask], expect.any(String));
+    await waitFor(() =>
+      expect(handlers.exportTasksToCalendar).toHaveBeenCalledWith([palpationTask], expect.any(String))
+    );
     fireEvent.click(within(palpationRow).getByRole('button', { name: /^Copy app link for / }));
     expect(handlers.copyTaskAppLink).toHaveBeenCalledWith(palpationTask);
 
@@ -657,7 +691,7 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
     });
     handlers.completeBreedingTaskWithOutcome.mockResolvedValue(true);
 
-    const breedingsSection = blockSection(/Upcoming .* & Active Pairings/);
+    const breedingsSection = blockSection(/Upcoming .* & Breeding Record/);
     expect(breedingsSection.textContent).toContain('Probably pregnant');
     expect(breedingsSection.textContent).toContain(formatReadableDate('2026-12-10'));
 
@@ -874,12 +908,18 @@ describe('SpeciesDashboardScreen empty species', () => {
     });
 
     expect(screen.getByText(`${species.name} Hub is Ready`)).toBeTruthy();
-    expect(screen.getAllByText(/Register First/).length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(
+        /No rabbit records are logged yet\. Register your first buck or doe to start your own herd, or load a sample herd to look around\./
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText(/Master Task List cascading/)).toBeNull();
+    expect(screen.getAllByText(/Add Rabbit/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByRole('button', { name: 'Add sample data' })[0]);
     expect(handlers.seedSpeciesSampleData).toHaveBeenCalledWith(species.name);
 
     const register = screen.getByRole('button', {
-      name: new RegExp(`Register First ${species.name}`),
+      name: `Add ${species.name}`,
     });
     const sample = screen.getAllByRole('button', { name: 'Add sample data' })[0]!;
     expect(
@@ -906,7 +946,7 @@ describe('SpeciesDashboardScreen empty species', () => {
     });
 
     fireEvent.click(
-      screen.getByRole('button', { name: new RegExp(`Register First ${species.name}`) })
+      screen.getByRole('button', { name: `Add ${species.name}` })
     );
 
     // The herd screen reads this one-shot ask on arrival and opens the register form, so the keeper

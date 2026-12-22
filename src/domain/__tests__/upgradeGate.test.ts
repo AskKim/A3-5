@@ -116,6 +116,34 @@ describe('upgradeGate — release manifests, safe-harbor floor & schema gates', 
     expect(verifiedDelta.canProceedWithDirectSwSwap).toBe(true);
   });
 
+  it('notices a database newer than the running code while a same-schema database stays allowed', () => {
+    const manifest = { appVersion: '0.1.0-alpha.3', schemaVersion: 6, minDirectUpgradeSchema: 4 };
+    const status = { allowUpdates: true, revokedVersions: [] };
+
+    const newer = evaluateUpgradeGate({
+      currentAppVersion: CURRENT_APP_VERSION,
+      currentSchemaVersion: 6,
+      databaseUserVersion: 20,
+      supportedDatabaseSchemaVersion: 19,
+      remoteVersion: manifest,
+      remoteStatus: status,
+    });
+    expect(newer.status).toBe('blocked_newer_database');
+    expect(newer.canProceedWithDirectSwSwap).toBe(false);
+    expect(newer.detail).toMatch(/reload/i);
+    expect(newer.detail).not.toMatch(/v\d/);
+
+    const sameSchema = evaluateUpgradeGate({
+      currentAppVersion: CURRENT_APP_VERSION,
+      currentSchemaVersion: 6,
+      databaseUserVersion: 19,
+      supportedDatabaseSchemaVersion: 19,
+      remoteVersion: manifest,
+      remoteStatus: status,
+    });
+    expect(sameSchema.status).toBe('allowed');
+  });
+
   it('computes signed HTTP Date clock skew in ms cleanly', () => {
     const localNow = Date.UTC(2026, 4, 10, 12, 0, 0);
     const serverHeader = new Date(localNow + 420_000).toUTCString();

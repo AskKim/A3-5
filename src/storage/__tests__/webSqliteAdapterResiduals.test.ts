@@ -36,7 +36,7 @@ vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
   default: path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
 }));
 
-import type { IStorageAdapter } from '../../engine/storage/storageAdapter.interface';
+import type { IStorageAdapter } from '@engine/storage/storageAdapter.interface';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { WebSqliteAdapter } from '../webSqliteAdapter';

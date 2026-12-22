@@ -23,14 +23,14 @@ At every poll or wake, read:
 1. `docs/agent/MEMORY_JOGGER.md` first.
 2. All four per-assistant files in your own `AskKim/buffy` `agent/per-assistant/<your name>/` folder:
    `memory.md`, `tasks.md`, `scratch.md`, `self.md`.
-3. Your own wake card under `docs/agent/team/wake/`, only when this chat has one: a wake card exists only when a chat has one, so a chat with no card skips this read.
+3. Your own wake file under `AskKim/buffy` `agent/team/wake/<your seat>.md`: a line written there wakes you, and you read the newest lines in it.
 4. `AskKim/buffy` `agent/team/WT_POINTERS.md`, the one-line-per-rule pointer sheet.
 5. `docs/agent/team/wire/INDEX.md` and your own wire file
    `docs/agent/team/wire/<author>.md`.
 6. `docs/agent/team/ask/INDEX.md`.
 7. `AskKim/buffy` `agent/team/STATE_OF_PLAY.md`.
 8. The newest `AskKim/buffy` `agent/team/RULINGS_*.md` page.
-9. The Dev chat box artifact, for lines newer than the watermark.
+9. The team work box `AskKim/buffy` `agent/team/CHAT.md`, read for lines newer than your own marker, and Kim's box `Kim to team`, read whole because it is short.
 10. When looking for work, `docs/agent/state/REMAINING_WORK.md` and `AskKim/buffy`
    `agent/IDLE_WORK_SHAPES.md`.
 11. When closing a row, `AskKim/buffy` `agent/FRIEND_READY_FLOOR.md`.

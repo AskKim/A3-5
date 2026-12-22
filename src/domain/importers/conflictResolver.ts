@@ -98,6 +98,15 @@ export interface PreexistingAnimalMatch {
   matchedBy: AnimalImportConflict['matchedBy'];
 }
 
+/** A same-name herd animal the review offers the keeper as Skip or Import as a new animal. */
+export interface AnimalImportLikelyMatch {
+  animalId: string;
+  /** Keeper line: the incoming row, the herd animal it matches, and why. */
+  reason: string;
+}
+
+export type LikelyMatchChoice = 'skip' | 'import';
+
 function normStr(val: string | undefined | null): string {
   return (val || '').trim().toLowerCase();
 }
@@ -339,7 +348,7 @@ export function buildAnimalContradictions(
       existingDisplay: formatWeight(existing.weightGrams, effectiveUnit),
       incomingDisplay: formatWeight(incoming.weightGrams, effectiveUnit),
       supportsCombine: false,
-      defaultChoice: 'incoming',
+      defaultChoice: 'existing',
     });
   }
 
@@ -484,7 +493,7 @@ export function resolveAnimalsWithConflictChoices(
           ? inc.status
           : ex.status;
 
-    const weightChoice = selections[makeConflictSelectionKey(ex.id, 'weightGrams')] || 'incoming';
+    const weightChoice = selections[makeConflictSelectionKey(ex.id, 'weightGrams')] || 'existing';
     const resolvedWeight =
       ex.weightGrams <= 0
         ? inc.weightGrams

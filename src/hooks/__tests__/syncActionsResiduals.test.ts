@@ -99,8 +99,8 @@ vi.mock('../../domain/syncOutbox', async (importOriginal) => {
   return { ...actual, mergeDeltaOperations: hoisted.mergeDeltaOperations };
 });
 
-vi.mock('../../utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+vi.mock('@utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return { ...actual, downloadTextFile: hoisted.downloadTextFile };
 });
 

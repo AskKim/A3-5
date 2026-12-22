@@ -22,13 +22,14 @@ import { AnimalProfileView, type AnimalProfileViewProps } from '../herd/AnimalPr
 import type { ComponentProps } from 'react';
 import { buildHerdStoreStub } from './support/herdStoreStub';
 import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
-import { lazyNamedRoute } from '../../utils/lazyRoute';
+import { lazyNamedRoute } from '@utils/lazyRoute';
 import { computeAnimalShowSummary } from '../../domain/showResults';
 import {
   inferHiddenAlleles,
 } from '../../domain/genetics/alleleInference';
 
 import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
+import { getGeneticsSpecForSpecies } from '../../domain/geneticsEngine';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { CoiAnalysis } from '../../domain/pedigreeCalculator';
 import type { Animal, AnimalPhoto, BreedingRecord, ShowEvent } from '../../domain/models';
@@ -414,7 +415,7 @@ describe('AnimalProfileView — header, status and routing actions', () => {
     setSandboxModuleOverride('pedigree', 'hidden');
     renderView();
 
-    expect(screen.queryByRole('button', { name: /Pedigree Tree/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Pedigree' })).toBeNull();
   });
 
   it('shows the breeder and owner names recorded on the animal', () => {
@@ -448,6 +449,13 @@ describe('AnimalProfileView — header, status and routing actions', () => {
     expect(screen.getByText(/Soft cull — to be sold.*Injury/)).toBeTruthy();
     // A soft cull has no finish action: the honest exit is the Sold status.
     expect(screen.queryByRole('button', { name: /Finish hard cull/ })).toBeNull();
+  });
+
+  it('W3: names an animal with no ID as No ID on its record line', () => {
+    renderView({ activeAnimal: { ...willow, tattoo: '' } as Animal });
+
+    expect(screen.getByText(/No ID · Rabbit · Active/)).toBeTruthy();
+    expect(screen.queryByText(/UNMARKED/)).toBeNull();
   });
 
   it('finishes a hard cull in two presses and archives the animal', () => {
@@ -517,8 +525,8 @@ describe('AnimalProfileView — header, status and routing actions', () => {
 
     cleanup();
     const archived = renderView({ activeAnimal: { ...willow, status: 'Archived' } as Animal });
-    expect(screen.getByRole('button', { name: /Restore to Active Herd/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Restore to Active Herd/ }));
+    expect(screen.getByRole('button', { name: /Restore to Active/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Restore to Active/ }));
     expect(archived.store.archiveAnimals).toHaveBeenCalledWith([willow.id], false);
   });
 
@@ -544,7 +552,7 @@ describe('AnimalProfileView — header, status and routing actions', () => {
       back,
       archive,
       move,
-      screen.getByRole('button', { name: /Pedigree Tree/ }),
+      screen.getByRole('button', { name: 'Pedigree' }),
       screen.getByRole('button', { name: 'Print or save PDF' }),
       screen.getByRole('button', { name: /Birth Certificate/ }),
       screen.getByRole('button', { name: /^Edit$/ }),
@@ -698,7 +706,7 @@ describe('AnimalProfileView — print and edit actions', () => {
   it('wires every header action to the handler the screen passes', () => {
     const props = renderView();
 
-    fireEvent.click(screen.getByRole('button', { name: /Pedigree Tree/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pedigree' }));
     expect(props.onOpenPedigreeForAnimal).toHaveBeenCalledWith(willow.id);
 
     fireEvent.click(screen.getByRole('button', { name: /Cage Card/ }));
@@ -794,7 +802,7 @@ describe('AnimalProfileView — phone first screen (C8)', () => {
     expect(note.className).toContain('col-span-full');
 
     // Every control and fact present before the change is still rendered and wired.
-    for (const name of ['Back', 'Move to Archived', 'Move to Species', 'Pedigree Tree', 'Birth Certificate', 'Edit']) {
+    for (const name of ['Back', 'Move to Archived', 'Move to Species', 'Pedigree', 'Birth Certificate', 'Edit']) {
       expect(screen.getByRole('button', { name })).toBeTruthy();
     }
     expect(facts!.textContent).toContain('4,000 g');
@@ -1044,15 +1052,35 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     expect(screen.queryAllByText(/Unknown \/ Foundation/)).toHaveLength(0);
     expect(
       screen.getByText(
-        'No sire is recorded yet. One parent is missing — use Edit Details or Pedigree Tree to add or link one.'
+        'No sire is recorded yet. One parent is missing — use Edit Details or Pedigree to add or link one.'
       )
     ).toBeTruthy();
     expect(
       screen.getByText(
-        'No dam is recorded yet. One parent is missing — use Edit Details or Pedigree Tree to add or link one.'
+        'No dam is recorded yet. One parent is missing — use Edit Details or Pedigree to add or link one.'
       )
     ).toBeTruthy();
     expect(screen.queryByText(/Kits recorded/)).not.toBeTruthy();
+  });
+
+  it('shows a plain sentence where an imported animal has an unlinked missing sire and dam', () => {
+    const imported = makeAnimal('a-imported', {
+      name: 'Maple Kit',
+      notes:
+        'Calm.\n[Health Repair: unlinked missing sire ID 1c47e770-e85d-4437-b77e-4c6494853066]\n[Health Repair: unlinked missing dam ID 930bdf59-8094-47ea-b226-a8a963c7bb7a]',
+    });
+    renderView({ activeAnimal: imported, offspring: [] });
+
+    expect(
+      screen.getByText(
+        'The file named a sire that was not in the file. The sire is not linked, and the old ID is kept in Notes.'
+      )
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        'The file named a dam that was not in the file. The dam is not linked, and the old ID is kept in Notes.'
+      )
+    ).toBeTruthy();
   });
 
   it('shows the show honours, awards and the E-Leg vault lightbox', () => {
@@ -1181,6 +1209,17 @@ describe('AnimalProfileView — genetics and notes', () => {
     } else {
       expect(screen.queryByRole('button', { name: /Save Inferred Alleles/ })).toBeNull();
     }
+  });
+
+  it('says how to add loci when the animal has no genotype', () => {
+    renderView({
+      activeAnimal: { ...willow, genotypeRaw: '', genotype: [], rufusLevel: '' } as Animal,
+      speciesGeneticsSpec: getGeneticsSpecForSpecies('Rabbit'),
+    });
+
+    expect(
+      screen.getByText('No loci entered yet. Open Edit Details to add them.')
+    ).toBeTruthy();
   });
 
   it('hides the genetics panel while its module is hidden', () => {

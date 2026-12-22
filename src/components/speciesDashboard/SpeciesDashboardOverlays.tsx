@@ -74,7 +74,7 @@ export type RenderedShowDocument = {
 
 type DialogRef = RefObject<HTMLDivElement | null>;
 type SubmitLock = ReturnType<
-  typeof import('../../utils/useAsyncSubmitLock').useAsyncSubmitLock
+  typeof import('@utils/useAsyncSubmitLock').useAsyncSubmitLock
 >;
 
 /** Every value the extracted settings section and overlays read from the screen. */
@@ -424,7 +424,7 @@ export function SpeciesDashboardSettingsSection({
         <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-danger)]/60 space-y-3 text-xs">
           <div className="font-semibold text-[var(--workspace-ink)]">
             {hubDeleteConfirm === 'testing'
-              ? `Delete ${testingBreakdownLabel} of sample data in ${speciesProfile.name}?`
+              ? `Remove ${testingBreakdownLabel} of sample data in ${speciesProfile.name}?`
               : hubDeleteConfirm === 'non-testing'
               ? `Recommend Backing Up Before Clearing Non-Testing Data (${nonTestingBreakdownLabel})`
               : hubDeleteConfirm === 'remove-species'
@@ -435,10 +435,10 @@ export function SpeciesDashboardSettingsSection({
             {hubDeleteConfirm === 'testing'
               ? `Removes ${testingBreakdownLabel} of sample data only. Real and imported ${speciesProfile.name} animals, breedings, and photos stay intact. This cannot be undone.`
               : hubDeleteConfirm === 'non-testing'
-              ? `This removes ${nonTestingBreakdownLabel}. Removes your real/imported ${speciesProfile.name} animals, breedings, tasks, and photos while keeping starter sample data intact. Download a timestamped safety backup first so prior daily backups are never overwritten — after that, this cannot be undone.`
+              ? `This removes ${nonTestingBreakdownLabel}. Removes your real/imported ${speciesProfile.name} animals, breedings, tasks, and photos while keeping starter sample data intact. Download a timestamped full backup first so prior daily backups are never overwritten — after that, this cannot be undone.`
               : hubDeleteConfirm === 'remove-species'
               ? `${speciesProfile.name} has 0 records left. Removing it deletes this empty species hub and its schedule settings from your species list. This cannot be undone.`
-              : `Download a timestamped safety backup first so prior backups are not overwritten if something needs recovery later. After that, this cannot be undone. Other species stay untouched.`}
+              : `Download a timestamped full backup first so prior backups are not overwritten if something needs recovery later. After that, this cannot be undone. Other species stay untouched.`}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {(hubDeleteConfirm === 'all' || hubDeleteConfirm === 'non-testing') && (
@@ -455,7 +455,7 @@ export function SpeciesDashboardSettingsSection({
                 className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                Download Timestamped {speciesProfile.name} Safety Backup
+                Backup {speciesProfile.name} (.ZIP)
               </button>
             )}
             <button

@@ -37,6 +37,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 /** The herd file the map has always used, and the count its five screens were read against. */
 const HERD_CSV = 'herd-large-427.csv';
 const EXPECTED_ACTIVE = 300;
+const EXPECTED_TOTAL = 427;
 
 const target = process.argv[2] ?? join(here, 'seed-backup.json');
 
@@ -94,6 +95,12 @@ if (snapshot.animals.length === 0) {
 if (active !== EXPECTED_ACTIVE) {
   throw new Error(
     `${HERD_CSV} now yields ${active} active animals, not the ${EXPECTED_ACTIVE} the map records — ` +
+      'the CSV or the importer changed; re-read the screens before trusting the numbers.'
+  );
+}
+if (snapshot.animals.length !== EXPECTED_TOTAL) {
+  throw new Error(
+    `${HERD_CSV} now yields ${snapshot.animals.length} animals in total, not the ${EXPECTED_TOTAL} the map records — ` +
       'the CSV or the importer changed; re-read the screens before trusting the numbers.'
   );
 }
