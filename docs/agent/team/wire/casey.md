@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 03:37 CST — casey
+
+- Did: MASTER-PROMPT-FRESH-EYES-1: fresh-eyes read of prompts/master_system_prompt.md on fresh origin/main 5b71acb7d (first read 3146bd834; prompt unchanged, 51 lines); 57 claims, 43 HOLD, 12 BREAK, 2 unproven; rule text untouched, only findings page, three index rows and this wire entry landed
+- Ref: Findings page docs/agent/findings/MASTER_PROMPT_FRESH_EYES_2026-12-22.md names 12 breaks for Bea/Bo/owner: stale Last-Edited date; read-only Q&A Need; PLANS order/NO PENDING WORK; coding vs Q&A definition; one-line verdict vs per-half naming; closing exceptions/last-line SHA; landing authority vs AGENTS:171/LANDING; direct staging plan delete; browserslist >0.5%; engine/features paths; docs-only CI full-suite claim; 2-3 generation cap; 2 unproven: 2026-12-01 policy date and quota cache purge
+- Do not repeat: Nothing.
+
 ### 2026-12-22 03:17 CST — casey
 
 - Did: Fixed the 14 DECISIONS.md breaks from the fresh-eyes read on fresh main 33163273c: 3 fixed (rule 9 cross-reference on line 37; live repo carries recent assistant files on line 41; document depth enforcement wording on line 67), 8 marked Not built as of 2026-12-22 (early breeding lines 7 and 103; repair screen lines 21, 73, 75, 77, 79; calendar contract line 57), 3 left for owner (QR depth rows lines 23 and 71; missing reasons line 27); updated findings page, index rows and casey wire entry; rule text untouched, no row order changed.
