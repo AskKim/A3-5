@@ -524,7 +524,19 @@ function importCsvPedigreeEntryPass1(
     }
 
     appendImportReadWarnings(warnings, readCounts);
-  } catch {
+  } catch (err) {
+    // A broken data row keeps the reader's row number and names the field that is wrong, so the
+    // keeper can find the row to fix instead of being told the header is wrong.
+    const quotedFieldRow =
+      err instanceof Error
+        ? err.message.match(/ends inside a quoted field opened on row (\d+)/)
+        : null;
+    if (quotedFieldRow) {
+      warnings.push(
+        `In "${entry.baseName}", a quoted field starts on row ${quotedFieldRow[1]} and is never closed. Add the closing quote or remove it, then try again.`
+      );
+      return;
+    }
     // Reported via warnings array for malformed table import entry. The sentence is ours, so no
     // parser message, stack or code reaches a keeper.
     warnings.push(
