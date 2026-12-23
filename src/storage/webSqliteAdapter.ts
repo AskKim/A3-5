@@ -109,6 +109,7 @@ import {
   queryObjectBatchesFromDb,
   queryObjectsFromDb,
   readSnapshotFromDatabase,
+  type SnapshotReadContext,
   type SnapshotReaderDeps,
 } from './sqliteSnapshotReaders';
 import { PEDIGREE_SQLITE_SCHEMA } from './sqliteSchema';
@@ -923,7 +924,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
 
   private queryObjects(sql: string): Record<string, unknown>[] {
     if (!this.db) return [];
-    return queryObjectsFromDb(this.db, sql);
+    return queryObjectsFromDb(this.db, sql, 'live');
   }
 
   /**
@@ -955,14 +956,17 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     }
   }
 
-  private loadSnapshotUnlocked(options?: SnapshotLoadOptions): WorkspaceSnapshot {
+  private loadSnapshotUnlocked(
+    options?: SnapshotLoadOptions,
+    context: SnapshotReadContext = 'live'
+  ): WorkspaceSnapshot {
     if (!this.db) {
       const base = this.fallbackSnapshot ?? buildEmptyShellSnapshot();
       return options?.lightweightPhotos
         ? stripPhotoDataUrlsFromSnapshot(base, this.getSnapshotThumbnailBudgetChars())
         : base;
     }
-    const snap = readSnapshotFromDatabase(this.db, options, this.snapshotReaderDeps());
+    const snap = readSnapshotFromDatabase(this.db, options, this.snapshotReaderDeps(), context);
     // The reader returns one preview per photo; the snapshot may only keep what this tier's total
     // preview budget affords, or a 400-head herd still holds every thumbnail for the whole session.
     return options?.lightweightPhotos
@@ -1402,7 +1406,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         // The imported workspace is read before its image is written: only an image this app can
         // read back may become the saved store, so a read that throws cannot leave the keeper's
         // herd replaced by half an import.
-        const importedSnapshot = this.loadSnapshotUnlocked(options);
+        const importedSnapshot = this.loadSnapshotUnlocked(options, 'snapshot');
         await this.persistToDiskLocked(undefined, 'importRawSqliteBytes');
         if (previousDb) {
           try {

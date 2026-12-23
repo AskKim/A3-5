@@ -178,6 +178,37 @@ describe('sqliteSnapshotReaders', () => {
     expect(readSnapshotFromDatabase(db, undefined, deps).animals).toHaveLength(2);
   });
 
+  it('gives a live read a plain herd sentence while a snapshot read keeps its file words', () => {
+    const overDb = new SQL.Database();
+    overDb.run(PEDIGREE_SQLITE_SCHEMA);
+    const total = 25_001;
+    const chunk = 250;
+    for (let start = 0; start < total; start += chunk) {
+      const end = Math.min(total, start + chunk);
+      const placeholders: string[] = [];
+      const params: string[] = [];
+      for (let i = start; i < end; i++) {
+        placeholders.push("(?, 'Rabbit', ?, 'A', 1, '', '2025-01-01', '2025-01-01')");
+        params.push(`lc${i}`, `Live Cage ${i}`);
+      }
+      overDb.run(
+        `INSERT INTO cages (id, species, label, section, capacity, notes, created_at, updated_at) VALUES ${placeholders.join(', ')}`,
+        params
+      );
+    }
+    try {
+      const liveSentence =
+        'This herd holds more records than this version can open at once. Nothing in your records were changed.';
+      expect(() => queryObjectsFromDb(overDb, 'SELECT id FROM cages', 'live')).toThrow(liveSentence);
+      expect(() => readSnapshotFromDatabase(overDb, undefined, deps, 'live')).toThrow(liveSentence);
+      expect(() => readSnapshotFromDatabase(overDb, undefined, deps)).toThrow(
+        'File "database.sqlite" is too large: over 25,000 rows. Check it.'
+      );
+    } finally {
+      overDb.close();
+    }
+  });
+
   it('streams a whole-table read in bounded batches instead of accumulating every row', () => {
     db.run('DROP TABLE IF EXISTS salvage_batch_probe');
     db.run('CREATE TABLE salvage_batch_probe (x INTEGER)');
