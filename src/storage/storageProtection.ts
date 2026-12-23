@@ -50,30 +50,17 @@ export const STORAGE_FULL_MARKER_KEY = scopeStorageKey('sf');
 
 /** Reads the persisted full-storage marker; blocked storage reads false and never throws. */
 export function readStorageFullKnown(): boolean {
-  try {
-    return getSafeLocalStorage()!.getItem(STORAGE_FULL_MARKER_KEY) === '1';
-  } catch {
-    // Blocked storage reads mean "not known full"; false is the safe capability answer.
-    return false;
-  }
+  return readStored(STORAGE_FULL_MARKER_KEY) === '1';
 }
 
 /** Persists the full-storage marker; blocked storage writes are swallowed and still notify. */
 export function writeStorageFullKnown(): void {
-  try {
-    getSafeLocalStorage()!.setItem(STORAGE_FULL_MARKER_KEY, '1');
-  } catch {
-    // Blocked storage must never throw from a failure path.
-  }
+  writeStored(STORAGE_FULL_MARKER_KEY, '1');
 }
 
 /** Clears the persisted full-storage marker after a successful save or import commit. */
 export function clearStorageFullKnown(): void {
-  try {
-    getSafeLocalStorage()!.removeItem(STORAGE_FULL_MARKER_KEY);
-  } catch {
-    // Blocked storage must never throw from a success path.
-  }
+  writeStored(STORAGE_FULL_MARKER_KEY);
 }
 
 /** Native container metadata re-exported for callers of this module. */
@@ -600,18 +587,28 @@ export interface ConnectivityStatusSnapshot {
   reason: ConnectivityReason;
 }
 
-function readPersistedManualOffline(): boolean {
+function readStored(key: string): string | null {
   try {
     const ls = getSafeLocalStorage();
-    if (!ls) return false;
-    return ls.getItem(MANUAL_OFFLINE_STORAGE_KEY) === 'true';
+    return ls ? ls.getItem(key) : null;
   } catch {
-    // Capability probe: blocked localStorage defaults manual offline to false.
-    return false;
+    return null;
   }
 }
 
-let manualOfflineState: boolean = readPersistedManualOffline();
+function writeStored(key: string, value?: string): void {
+  try {
+    const ls = getSafeLocalStorage();
+    if (ls) {
+      if (value === undefined) ls.removeItem(key);
+      else ls.setItem(key, value);
+    }
+  } catch {
+    // Blocked storage keeps the change in memory for this load only.
+  }
+}
+
+let manualOfflineState: boolean = readStored(MANUAL_OFFLINE_STORAGE_KEY) === 'true';
 notifyServiceWorkerManualOffline(manualOfflineState);
 let probeStatusState: ConnectivityStatusSnapshot['probeStatus'] = 'idle';
 let probeDetailState = '';
@@ -623,31 +620,16 @@ setCoreClockSkewMs(clockSkewMsState);
 
 const LAST_KNOWN_GOOD_STORAGE_KEY = scopeStorageKey('pedigree_last_known_good_ms_v1');
 
-function readPersistedLastKnownGoodMs(): number | null {
-  try {
-    const raw = getSafeLocalStorage()?.getItem(LAST_KNOWN_GOOD_STORAGE_KEY);
-    const ms = Number(raw);
-    return raw && Number.isFinite(ms) && ms > 0 ? ms : null;
-  } catch {
-    // Blocked storage reads mean no known good time; the guard falls back to the device clock.
-    return null;
-  }
-}
-
-function persistLastKnownGoodMs(ms: number): void {
-  try {
-    getSafeLocalStorage()?.setItem(LAST_KNOWN_GOOD_STORAGE_KEY, String(ms));
-  } catch {
-    // Blocked storage keeps the reading in memory for this load only.
-  }
-}
-
 // The latest server time seen from an accepted response survives a reload, so an offline load can
 // still tell that a device clock is ahead of the last moment the app knew to be good. A first boot
 // with no stored reading keeps its own start time as the last moment it knew to be good.
-const storedLastKnownGoodMs = readPersistedLastKnownGoodMs();
-let lastKnownGoodMsState: number | null = storedLastKnownGoodMs ?? Date.now();
-if (storedLastKnownGoodMs === null) persistLastKnownGoodMs(lastKnownGoodMsState);
+let lastKnownGoodMsState: number | null = Date.now();
+{
+  const raw = readStored(LAST_KNOWN_GOOD_STORAGE_KEY);
+  const ms = +raw!;
+  if (raw && ms > 0 && isFinite(ms)) lastKnownGoodMsState = ms;
+  else writeStored(LAST_KNOWN_GOOD_STORAGE_KEY, `${lastKnownGoodMsState}`);
+}
 setCoreLastKnownGoodMs(lastKnownGoodMsState);
 
 const connectivityListeners = new Set<() => void>();
@@ -713,7 +695,7 @@ export function recordServerDateHeaderSkew(
   if (!lastKnownGoodMsState || parsedServerMs > lastKnownGoodMsState) {
     lastKnownGoodMsState = parsedServerMs;
     setCoreLastKnownGoodMs(parsedServerMs);
-    persistLastKnownGoodMs(parsedServerMs);
+    writeStored(LAST_KNOWN_GOOD_STORAGE_KEY, `${parsedServerMs}`);
   }
   notifyConnectivityListeners();
   return skewMs;
@@ -814,14 +796,7 @@ function notifyServiceWorkerManualOffline(enabled: boolean): void {
 /** Toggles manual offline mode for the session and notifies subscribers. */
 export function setManualOfflineMode(enabled: boolean): void {
   manualOfflineState = Boolean(enabled);
-  try {
-    const ls = getSafeLocalStorage();
-    if (ls) {
-      ls.setItem(MANUAL_OFFLINE_STORAGE_KEY, manualOfflineState ? 'true' : 'false');
-    }
-  } catch {
-    // Non-fatal in private browsing
-  }
+  writeStored(MANUAL_OFFLINE_STORAGE_KEY, manualOfflineState ? 'true' : 'false');
   if (manualOfflineState) {
     probeDetailState = 'Manual App Offline Mode active.';
   } else {
@@ -847,15 +822,8 @@ export function resetConnectivityStateForTests(): void {
   lastKnownGoodMsState = null;
   setCoreLastKnownGoodMs(null);
   connectivityListeners.clear();
-  try {
-    const ls = getSafeLocalStorage();
-    if (ls) {
-      ls.removeItem(MANUAL_OFFLINE_STORAGE_KEY);
-      ls.removeItem(LAST_KNOWN_GOOD_STORAGE_KEY);
-    }
-  } catch {
-    // Ignore
-  }
+  writeStored(MANUAL_OFFLINE_STORAGE_KEY);
+  writeStored(LAST_KNOWN_GOOD_STORAGE_KEY);
 }
 
 /** Actively probes connectivity with a bounded request, honouring manual offline. */

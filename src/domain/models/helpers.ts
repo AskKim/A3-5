@@ -129,9 +129,8 @@ export function getCoreClockSkewMs(): number {
  * Sets the last server time the app knows to be good (epoch ms), mirrored from storage so the
  * date guard can bound record dates with or without a fresh server Date header.
  */
-export function setCoreLastKnownGoodMs(ms: number | null | undefined): void {
-  coreLastKnownGoodMs =
-    typeof ms === 'number' && Number.isFinite(ms) && ms > 0 ? Math.round(ms) : null;
+export function setCoreLastKnownGoodMs(ms: number | null): void {
+  coreLastKnownGoodMs = ms;
 }
 
 
@@ -201,7 +200,7 @@ export function recordDateRefusalMessage(
 ): string | null {
   const goodDay = coreLastKnownGoodMs
     ? localDateIsoFromDate(new Date(coreLastKnownGoodMs))
-    : null;
+    : '';
   const boundTodayIso = goodDay && todayIso > goodDay ? goodDay : todayIso;
   const record = YMD_DATE.test(recordDateIso!) ? recordDateIso! : boundTodayIso;
   if (YMD_DATE.test(birthDateIso) && record < birthDateIso) {
