@@ -25,7 +25,7 @@ import {
   poundsFromGrams,
 } from '@engine/primitives/weightUnits';
 import type { WeightUnit } from './primitives';
-import { formatWeightArbaLbsOzDot } from './helpers';
+import { formatWeight } from './helpers';
 
 const num = Number;
 const finite = num.isFinite;
@@ -45,8 +45,8 @@ export function formatWeightInputValue(weightGrams: number, unit: WeightUnit): s
   if (unit === 'grams') return String(round(weightGrams));
   if (unit === 'kg') return (weightGrams / 1000).toFixed(2);
   if (unit === 'lbs_oz' || unit === 'lbs_oz_hash') {
-    const dot = formatWeightArbaLbsOzDot(weightGrams);
-    return unit === 'lbs_oz' ? dot : dot.replace(/\.0?(\d+)$/, '#$1');
+    // Same words the rest of the app shows; the parser still reads dot, hash and words.
+    return formatWeight(weightGrams, unit);
   }
   return poundsFromGrams(weightGrams).toFixed(2);
 }
