@@ -659,7 +659,7 @@ export function ELegsScreen({
             aria-label="Certificate photos"
             disabled={uploadBusy || remainingSlots - pendingCertificates.length <= 0}
             onChange={(event) => void handleUploadFiles(event.target.files)}
-            className="text-xs"
+            className="text-xs block w-full max-w-full min-w-0 sm:w-auto min-h-[44px]"
           />
           <p className="text-[11px] text-[var(--workspace-muted)]">
             {remainingSlots - pendingCertificates.length} slot
@@ -682,7 +682,7 @@ export function ELegsScreen({
                         prev.filter((item) => item.attachment.id !== entry.attachment.id)
                       )
                     }
-                    className="text-[10px] text-[var(--workspace-danger)]"
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[10px] text-[var(--workspace-danger)]"
                   >
                     Remove
                   </button>

@@ -90,6 +90,18 @@ describe('a keeper file that is not shaped like our sample file', () => {
     );
   });
 
+  it('names the broken data row and field, not the header, when a quoted field never closes', () => {
+    const preview = parseOne(
+      'broken-row.csv',
+      ['Name,Ear Tag,Notes', 'Bramble,BR-1,ok', '"Clover,CL-2,opened'].join('\n')
+    );
+    expect(preview.animals).toHaveLength(0);
+    expect(preview.warnings).toContain(
+      'In "broken-row.csv", a quoted field starts on row 3 and is never closed. Add the closing quote or remove it, then try again.'
+    );
+    expect(preview.warnings.join(' ')).not.toMatch(/Check that it is a spreadsheet with a header row/);
+  });
+
   it('matches a header in different case, with spaces, and ignores a column it does not know', () => {
     const body = ['  ANIMAL  NAME , ear  tag , favourite 🥕 ', 'Bramble,BR-1,carrot'].join('\n');
     const preview = parseOne('herd.csv', body);
