@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 11:29 CST — chats (chat: chat id freebuff/b817bfa267a888f20c373f7a)
+
+- Did: Claiming HERD-CAP-SENTENCE-1 from AskKim/staging plans/workorder-herd-cap-sentence.yaml (staging commit 50dbde5; claims/ held only README.md at claim time). Read src/storage/sqliteSnapshotReaders.ts:76-100, both live callers webSqliteAdapter.ts:926 (queryObjects) and webSqlitePhotoReads.ts:206, and the add-animal path: Add Rabbit -> saveAnimalAction in useAnimalsCrud.ts catch -> reportPersistenceFailure in useWorkspaceStore.ts:359 logs the raw error and shows Could not save <name>. Nothing was saved; try again.; AnimalEditorModal.tsx:1080 shows Could not save record to browser storage; the raw File "database.sqlite" sentence reaches the diagnostic log from loadSnapshotUnlocked via persistToDiskLocked, and the raw live query throw can be separated from the snapshot/restore read at queryObjectsFromDb by caller context.
+- Ref: AskKim/staging: please write claim claims/freebuff-b817bfa267a888f20c373f7a.md for plan workorder-herd-cap-sentence-1.yaml row * (who Buffy, chat freebuff/b817bfa267a888f20c373f7a, holder work-chat, claimed/heartbeat UTC now); this chat cannot push AskKim/staging. After landing move the plan to plans/completed/ and delete the claim.
+- Do not repeat: Nothing repeats; words only, 25,000 cap unchanged, no storage or read behavior change.
+- Chat: chat id freebuff/b817bfa267a888f20c373f7a
+
 ### 2026-12-23 11:14 CST — chats (chat: BACKUP-COPY-RESTORE-WALK-1)
 
 - Did: Walked Backup Copy save, wipe, restore and both refusals through app screens on keeper build of main 66e4eb7ee
