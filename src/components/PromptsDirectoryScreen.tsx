@@ -256,7 +256,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
               type="button"
               onClick={() => toggleSourcePreview(entry.relativePath)}
               aria-expanded={isExpanded}
-              className="min-h-[36px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5"
+              className="prompt-source-toggle min-h-[36px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5"
             >
               {isExpanded ? (
                 <>
@@ -293,7 +293,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
   };
 
   return (
-    <div className="space-y-6">
+    <div className="prompts-directory space-y-6">
       {/* Top Header, Breadcrumb & Refresh Action */}
       <header className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
