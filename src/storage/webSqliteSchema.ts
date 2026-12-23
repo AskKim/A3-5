@@ -200,7 +200,7 @@ export function applySchemaMigrations(
       (column) => column.startsWith('offloaded_') && column.endsWith('_key') && column !== 'offloaded_cold_key'
     );
     if (previousKeyColumn) {
-      db.run(`ALTER TABLE animals RENAME COLUMN ${previousKeyColumn} TO offloaded_cold_key;`);
+      db.run(`ALTER TABLE animals RENAME COLUMN "${previousKeyColumn.replace(/"/g, '""')}" TO offloaded_cold_key;`);
       // The DDL below clears this cache before the ALTER pass reads it again.
     }
 

@@ -2004,6 +2004,27 @@
         "low": 0,
         "info": 1
       }
+    },
+    {
+      "step_id": "a11y-check",
+      "branch": "dana-a11y-preflight-1",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "a636e57d21e8fa77966f0b835c5b0840864bd7af",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-23T06:45:00Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/a11y-check.md",
+        "prompts/preflight/uni/reports/_triage.md",
+        "docs/agent/state/A11Y-PREFLIGHT-2026-12-23.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 1,
+        "med": 1,
+        "low": 2,
+        "info": 1
+      }
     }
   ],
   "last_error": null

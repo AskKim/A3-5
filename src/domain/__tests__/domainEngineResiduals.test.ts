@@ -896,6 +896,52 @@ describe('workspaceBackupParsing — residual sanitiser arms', () => {
     expect(herd.animalPhotos[0].id).toBe('ph-ok');
   });
 
+  it('refuses a backup with one entry over any collection cap before mapping, and still parses a normal one', () => {
+    const collections = [
+      'animals',
+      'speciesProfiles',
+      'speciesConfigs',
+      'cages',
+      'breedings',
+      'tasks',
+      'careLogs',
+      'shows',
+      'animalPhotos',
+      'feedBatches',
+      'feedAllocations',
+      'ledgerEntries',
+      'processingLogs',
+      'youthProjectBooks',
+      'woolHarvests',
+      'mileageLogs',
+      'journalEntries',
+      'judgeClubs',
+      'judgeAssignments',
+      'judgeExpenses',
+      'clientContacts',
+      'waitlistEntries',
+      'animalReservations',
+    ];
+    for (const collection of collections) {
+      const body: Record<string, unknown> = {
+        animals: [],
+        speciesProfiles: [],
+        settings: makeSettings(),
+        [collection]: Array.from({ length: 25_001 }, () => ({})),
+      };
+      expect(() => parseWorkspaceBackupJson(JSON.stringify(body), makeSettings())).toThrow(
+        /File "backup.json" is too large: over 25,000 entries\. Check it\./
+      );
+    }
+
+    const normal = JSON.stringify({
+      animals: [{ id: 'a1', name: 'Daisy', species: 'Rabbit' }],
+      speciesProfiles: [],
+      settings: makeSettings(),
+    });
+    expect(parseWorkspaceBackupJson(normal, makeSettings()).animals).toHaveLength(1);
+  });
+
   it('keeps only safe linked ids on a youth project book', () => {
     const operations = parseWorkspaceBackupOperations(
       {

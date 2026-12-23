@@ -119,6 +119,13 @@ const readLastRestoreMeta = (v: unknown): WorkspaceSettings['lastRestoreMeta'] =
 /**
  * Validates the document envelope — BOM, size, JSON, format tag, schema version and a known
  * root collection — and returns the parsed root for every reader below.
+ *
+ * Each top-level collection (animals, speciesProfiles, speciesConfigs, cages, breedings, tasks,
+ * careLogs, shows, animalPhotos, feedBatches, feedAllocations, ledgerEntries, processingLogs,
+ * youthProjectBooks, woolHarvests, mileageLogs, journalEntries, judgeClubs, judgeAssignments,
+ * judgeExpenses, clientContacts, waitlistEntries, animalReservations) is capped at 25,000 entries
+ * before any record is mapped. 25,000 is far above a real herd and far below a phone-breaking
+ * count: 25,000 mapped records are tens of MB.
  */
 export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBackupHeader {
   const text = jsonText.charCodeAt(0) === 0xfeff ? jsonText.slice(1) : jsonText;
@@ -187,6 +194,11 @@ export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBac
     );
   }
 
+  if (Object.values(raw).some((v) => (v as { length?: number } | null)?.length! > 25_000)) {
+    throw new Error(
+      'File "backup.json" is too large: over 25,000 entries. Check it.'
+    );
+  }
   return { raw, declaredSchemaVersion };
 }
 
