@@ -423,6 +423,105 @@ export function extractVaultJsonTextFromPayload(
 }
 
 /**
+ * Verifies a downloaded `.vault.zip` envelope without writing anything: the archive must hold
+ * `vault-backup.json`, its root must be a `pedigree-vault-backup` envelope, and its
+ * `checksumSha256` must match the SHA-256 of `JSON.stringify(snapshot)` — the same payload text
+ * `buildVaultEnvelopeParts` hashes when the writer saves a Backup Copy. Returns the verified
+ * metadata row and migrated snapshot for the existing restore path.
+ */
+export function verifyDownloadedVaultBackupZip(
+  bytes: Uint8Array,
+  fileName: string,
+  fallbackSettings: WorkspaceSettings = buildEmptyFallbackSettings()
+): { meta: VaultBackupMetadata; migrated: MigratedBackupResult } {
+  const cleanName = fileName.trim();
+  function refuse(): never {
+    const label = cleanName || 'That file';
+    throw new Error(
+      `"${label}" is not a whole Backup Copy from this app, so it was not opened and nothing in your records were changed.`
+    );
+  }
+  if (!cleanName || /[\\/]/.test(cleanName)) refuse();
+  if (!isZipMagicBytes(bytes)) refuse();
+  const sizeCheck = validateUploadFileSize(
+    cleanName,
+    bytes.byteLength,
+    MAX_ZIP_ARCHIVE_BYTES,
+    'a compressed vault backup'
+  );
+  if (!sizeCheck.ok) refuse();
+  let unzipped: Record<string, Uint8Array> | null = null;
+  try {
+    unzipped = safeUnzipArchive(bytes, {
+      archiveName: cleanName,
+      entryFilter: (entryPath) => entryPath === VAULT_ZIP_ENTRY_NAME,
+    });
+  } catch {
+    // Any archive read error becomes the one plain refusal sentence.
+    refuse();
+  }
+  if (!unzipped) refuse();
+  const inner = unzipped[VAULT_ZIP_ENTRY_NAME];
+  if (!inner || inner.byteLength === 0) refuse();
+  const jsonText = strFromU8(inner);
+  const textCheck = validateUploadFileSize(
+    'vault-backup.json',
+    jsonText.length,
+    MAX_JSON_BACKUP_BYTES,
+    'a JSON backup file'
+  );
+  if (!textCheck.ok) refuse();
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(jsonText);
+  } catch {
+    // Unreadable JSON becomes the one plain refusal sentence.
+    refuse();
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) refuse();
+  const record = parsed as Record<string, unknown>;
+  if (!formatTagMatches(record.format, 'pedigree-vault-backup')) refuse();
+  const rawSnapshot = record.snapshot;
+  if (!rawSnapshot || typeof rawSnapshot !== 'object' || Array.isArray(rawSnapshot)) refuse();
+  const declaredChecksum =
+    typeof record.checksumSha256 === 'string' ? record.checksumSha256.trim().toLowerCase() : '';
+  if (!/^[0-9a-f]{64}$/.test(declaredChecksum)) refuse();
+  const computed = sha256HexPure(JSON.stringify(rawSnapshot));
+  if (computed !== declaredChecksum) refuse();
+  let migrated: MigratedBackupResult | null = null;
+  try {
+    migrated = migrateAndValidateBackupEnvelope(record, fallbackSettings);
+  } catch {
+    // Envelope validation errors become the one plain refusal sentence.
+    refuse();
+  }
+  if (!migrated || migrated.checksumValid !== true) refuse();
+  const snapshot = migrated.snapshot;
+  const rawSchema = Number(record._schemaVersion);
+  const meta: VaultBackupMetadata = {
+    key: cleanName,
+    fileName: cleanName,
+    kind: migrated.vaultKind,
+    schemaVersion: Number.isFinite(rawSchema) && rawSchema > 0 ? rawSchema : migrated.schemaVersion,
+    createdAtIso: migrated.createdAtIso,
+    createdByAppVersion:
+      typeof record.createdByAppVersion === 'string'
+        ? record.createdByAppVersion
+        : APP_SCHEMA_BUILD_TAG,
+    workspaceName: snapshot.settings.workspaceName || 'My Workspace',
+    animalCount: snapshot.animals.length,
+    photoCount: (snapshot.animalPhotos || []).length,
+    speciesCount: snapshot.speciesProfiles.length,
+    byteSize: bytes.byteLength,
+    checksumSha256: declaredChecksum,
+    source: 'opfs',
+    note: migrated.note,
+    compressed: true,
+  };
+  return { meta, migrated };
+}
+
+/**
  * Validates root JSON shape, verifies optional SHA-256 vault checksums, and transforms
  * legacy `v3`/`v4`/`v5` or nested Vault `_schemaVersion` payloads in memory BEFORE committing
  * anything to SQLite/IndexedDB.
