@@ -23,6 +23,24 @@ import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { ChevronDown, ChevronUp, Database, FolderSearch, HardDrive, Lock, RefreshCw, ShieldCheck, Zap } from 'lucide-react';
 
+const CLS_0 = "min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50";
+const CLS_1 = "min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5";
+const CLS_2 = "p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]";
+const CLS_3 = "inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5";
+const CLS_4 = "bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4";
+const CLS_5 = "text-[11px] text-[var(--workspace-muted)]";
+const CLS_6 = "p-2.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs";
+const CLS_7 = "font-display text-lg font-semibold text-[var(--workspace-ink)]";
+const CLS_8 = "w-full text-left flex items-start justify-between gap-3 group";
+const CLS_9 = "font-mono text-[11px] text-[var(--workspace-muted)]";
+const CLS_10 = "w-4 h-4 text-[var(--workspace-sage)] shrink-0";
+const CLS_11 = "text-xs text-[var(--workspace-muted)] mt-0.5";
+const CLS_12 = "font-mono font-semibold tabular-nums mt-0.5";
+const CLS_13 = "font-semibold text-[var(--workspace-ink)]";
+const CLS_14 = "flex flex-wrap items-center gap-2";
+const CLS_15 = "flex flex-wrap gap-2";
+const CLS_16 = "py-2 px-3 text-right";
+
 export interface StorageWorkspaceProps extends Pick<DevelopmentScreenProps, 'snapshot' | 'storageStatus' | 'opfsSupported' | 'opfsVaultBackups' | 'rollingBackups' | 'onRefreshStorageStatus' | 'onRequestPersistentStorage' | 'onSaveManualOpfsVaultBackup' | 'onCreateVerifiedPreUpgradeBackup'> {
   rollingBackups: RollingBackupMeta[];
   baseId: string;
@@ -63,35 +81,35 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
             {/* Storage Protection & OPFS / IDB Quota Pre-Flight */}
             <section
               aria-labelledby={`${baseId}-storage-protection-heading`}
-              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+              className={CLS_4}
             >
               <button
                 type="button"
                 aria-expanded={subunitOpen.storage_protection}
                 aria-controls={`${baseId}-storage-protection-panel`}
                 onClick={() => toggleSubunit('storage_protection')}
-                className="w-full text-left flex items-start justify-between gap-3 group"
+                className={CLS_8}
               >
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className={CLS_14}>
                     <h2
                       id={`${baseId}-storage-protection-heading`}
-                      className="font-display text-lg font-semibold text-[var(--workspace-ink)]"
+                      className={CLS_7}
                     >
                       Storage Protection &amp; Quota Pre-Flight
                     </h2>
-                    <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
+                    <span className={CLS_9}>
                       {storageStatus?.persisted ? 'Persistent' : 'Best-effort'} ·{' '}
                       {opfsSupported ? `${opfsVaultBackups.length} vault(s)` : 'IDB fallback'}
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
+                  <p className={CLS_11}>
                     Real OPFS namespace availability, persistent storage locks, and pre-flight
                     headroom validation before heavy exports.
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
-                  <HardDrive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                <span className={CLS_3}>
+                  <HardDrive className={CLS_10} aria-hidden="true" />
                   {subunitOpen.storage_protection ? (
                     <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
                   ) : (
@@ -104,8 +122,8 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                 <div id={`${baseId}-storage-protection-panel`} className="space-y-4 pt-1">
 
               <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-                  <div className="text-[11px] text-[var(--workspace-muted)]">Persistence Lock</div>
+                <div className={CLS_2}>
+                  <div className={CLS_5}>Persistence Lock</div>
                   <div className="font-semibold text-[var(--workspace-ink)] mt-0.5 flex items-center gap-1.5">
                     {storageStatus?.persisted ? (
                       <>
@@ -120,8 +138,8 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-                  <div className="text-[11px] text-[var(--workspace-muted)]">OPFS Vault Copies</div>
+                <div className={CLS_2}>
+                  <div className={CLS_5}>OPFS Vault Copies</div>
                   <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)] mt-0.5">
                     {opfsSupported
                       ? `${opfsVaultBackups.length} local snapshot(s)`
@@ -151,17 +169,17 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                       style={{ width: `${Math.max(2, storageStatus.percentUsed)}%` }}
                     />
                   </div>
-                  <p className="text-[11px] text-[var(--workspace-muted)]">
+                  <p className={CLS_5}>
                     Counts the app&apos;s own files, copies and rolling mirrors. Your records alone are smaller.
                   </p>
                 </div>
               )}
 
-              <div className="flex flex-wrap gap-2">
+              <div className={CLS_15}>
                 <button
                   type="button"
                   onClick={() => void onRefreshStorageStatus()}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className={CLS_1}
                 >
                   <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                   Refresh Quota Status
@@ -171,7 +189,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                   type="button"
                   disabled={!persistStorageSupported}
                   onClick={() => void onRequestPersistentStorage()}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50"
+                  className={CLS_0}
                 >
                   Request Persistent Lock
                 </button>
@@ -197,10 +215,10 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                       : 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)]'
                   }`}
                 >
-                  <div className="font-semibold text-[var(--workspace-ink)]">
+                  <div className={CLS_13}>
                     {quotaProbeReport.headline}
                   </div>
-                  <div className="text-[11px] text-[var(--workspace-muted)]">
+                  <div className={CLS_5}>
                     {quotaProbeReport.detail}
                   </div>
                 </div>
@@ -212,7 +230,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                   <div className="text-xs font-semibold text-[var(--workspace-ink)]">
                     Vault Snapshot &amp; Checksum Tools
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className={CLS_15}>
                     {onCreateVerifiedPreUpgradeBackup && (
                       <button
                         type="button"
@@ -242,7 +260,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                             }
                           })
                         }
-                        className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50"
+                        className={CLS_0}
                       >
                         {preUpgradeBackupLock.isSubmitting
                           ? 'Verifying...'
@@ -262,7 +280,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                             setPreUpgradeFeedback('Saved manual OPFS Vault snapshot.');
                           })
                         }
-                        className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50"
+                        className={CLS_0}
                       >
                         Save Manual OPFS Snapshot
                       </button>
@@ -272,7 +290,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                     <div
                       role="status"
                       aria-live="polite"
-                      className="p-2.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
+                      className={CLS_6}
                     >
                       {preUpgradeFeedback}
                     </div>
@@ -286,38 +304,38 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
             {/* OPFS Namespace Inspector & Export Canary Probe */}
             <section
               aria-labelledby={`${baseId}-opfs-inspector-heading`}
-              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+              className={CLS_4}
             >
               <button
                 type="button"
                 aria-expanded={subunitOpen.opfs_inspector}
                 aria-controls={`${baseId}-opfs-inspector-panel`}
                 onClick={() => toggleSubunit('opfs_inspector')}
-                className="w-full text-left flex items-start justify-between gap-3 group"
+                className={CLS_8}
               >
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className={CLS_14}>
                     <h2
                       id={`${baseId}-opfs-inspector-heading`}
-                      className="font-display text-lg font-semibold text-[var(--workspace-ink)]"
+                      className={CLS_7}
                     >
                       OPFS Namespace &amp; Canary Inspector
                     </h2>
-                    <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
+                    <span className={CLS_9}>
                       {opfsSupported
                         ? `${opfsReport?.namespaces.reduce((acc, n) => acc + n.fileCount, 0) ?? 0} file(s)`
                         : 'OPFS unsupported'}
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
+                  <p className={CLS_11}>
                     Live read-only inventory of <span className="font-mono">/tmp</span>,{' '}
                     <span className="font-mono">/backups</span>, and{' '}
                     <span className="font-mono">/cold</span> directories, plus export canary
                     &amp; eviction sentinels.
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
-                  <FolderSearch className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                <span className={CLS_3}>
+                  <FolderSearch className={CLS_10} aria-hidden="true" />
                   {subunitOpen.opfs_inspector ? (
                     <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
                   ) : (
@@ -395,10 +413,10 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
               {/* Prior-Use Eviction Sentinel & Prune Sync Warning */}
               <div className="space-y-2 text-xs pt-2 border-t border-[var(--workspace-border)]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-[var(--workspace-ink)]">
+                  <span className={CLS_13}>
                     Prior-Use Eviction Sentinel:
                   </span>
-                  <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
+                  <span className={CLS_9}>
                     {priorSentinel
                       ? `${priorSentinel.workspaceName} · ${priorSentinel.animalCount} animals (${priorSentinel.nonTestingCount} user)`
                       : 'Not initialized yet'}
@@ -407,7 +425,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
 
                 {pruneWarning && (
                   <div className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] space-y-1.5">
-                    <div className="font-semibold text-[var(--workspace-ink)]">
+                    <div className={CLS_13}>
                       OPFS Prune Offload Notice ({pruneWarning.reason})
                     </div>
                     <p className="text-[var(--workspace-muted)]">{pruneWarning.message}</p>
@@ -425,12 +443,12 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                 )}
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className={CLS_15}>
                 <button
                   type="button"
                   disabled={opfsActionLock.isSubmitting}
                   onClick={() => void refreshOpfsInspector()}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className={CLS_1}
                 >
                   <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                   Rescan OPFS
@@ -450,7 +468,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                   type="button"
                   disabled={!opfsSupported || opfsActionLock.isSubmitting}
                   onClick={() => void handleSweepOrphanTmp()}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50"
+                  className={CLS_0}
                 >
                   Sweep Orphan /tmp
                 </button>
@@ -459,7 +477,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                   type="button"
                   disabled={!opfsSupported || opfsActionLock.isSubmitting}
                   onClick={() => void handleFlushVaultToSyncFolder()}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50"
+                  className={CLS_0}
                 >
                   Flush Vault to Sync Folder
                 </button>
@@ -469,7 +487,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                 <div
                   role="status"
                   aria-live="polite"
-                  className="p-2.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
+                  className={CLS_6}
                 >
                   {opfsToolFeedback}
                 </div>
@@ -482,20 +500,20 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
           {/* Snapshot Collection Footprint & Rolling IDB Backups */}
           <section
             aria-labelledby={`${baseId}-collection-footprint-heading`}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+            className={CLS_4}
           >
             <button
               type="button"
               aria-expanded={subunitOpen.collection_footprint}
               aria-controls={`${baseId}-collection-footprint-panel`}
               onClick={() => toggleSubunit('collection_footprint')}
-              className="w-full text-left flex items-start justify-between gap-3 group"
+              className={CLS_8}
             >
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className={CLS_14}>
                   <h2
                     id={`${baseId}-collection-footprint-heading`}
-                    className="font-display text-lg font-semibold text-[var(--workspace-ink)]"
+                    className={CLS_7}
                   >
                     Database Collection Footprint &amp; Rolling Mirrors
                   </h2>
@@ -505,13 +523,13 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                     {formatByteSizePure(rollingTotalBytes)})
                   </span>
                 </div>
-                <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
+                <p className={CLS_11}>
                   Rough size of the records you entered, estimated per record. This is not all the
                   space the app uses.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
-                <Database className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+              <span className={CLS_3}>
+                <Database className={CLS_10} aria-hidden="true" />
                 {subunitOpen.collection_footprint ? (
                   <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
                 ) : (
@@ -524,23 +542,23 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
               <div id={`${baseId}-collection-footprint-panel`} className="space-y-4 pt-1">
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-              <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-                <div className="text-[11px] text-[var(--workspace-muted)]">Full-Res Photos</div>
-                <div className="font-mono font-semibold tabular-nums mt-0.5">
+              <div className={CLS_2}>
+                <div className={CLS_5}>Full-Res Photos</div>
+                <div className={CLS_12}>
                   {collectionFootprint.photoSummary.photosWithFullResCount} /{' '}
                   {collectionFootprint.photoSummary.totalPhotos} photos ·{' '}
                   {formatByteSizePure(collectionFootprint.photoSummary.fullResStoredBytes)}
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-                <div className="text-[11px] text-[var(--workspace-muted)]">Cached Thumbnails</div>
-                <div className="font-mono font-semibold tabular-nums mt-0.5">
+              <div className={CLS_2}>
+                <div className={CLS_5}>Cached Thumbnails</div>
+                <div className={CLS_12}>
                   {formatByteSizePure(collectionFootprint.photoSummary.thumbnailEstimatedBytes)}
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-                <div className="text-[11px] text-[var(--workspace-muted)]">Species Workspaces</div>
-                <div className="font-mono font-semibold tabular-nums mt-0.5">
+              <div className={CLS_2}>
+                <div className={CLS_5}>Species Workspaces</div>
+                <div className={CLS_12}>
                   {collectionFootprint.speciesCount} configured species
                 </div>
               </div>
@@ -556,8 +574,8 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                 <thead>
                   <tr className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[11px] font-mono uppercase tracking-wide text-[var(--workspace-muted)]">
                     <th scope="col" className="py-2 px-3">Collection Store</th>
-                    <th scope="col" className="py-2 px-3 text-right">Records</th>
-                    <th scope="col" className="py-2 px-3 text-right">Est. Size</th>
+                    <th scope="col" className={CLS_16}>Records</th>
+                    <th scope="col" className={CLS_16}>Est. Size</th>
                     <th scope="col" className="py-2 px-3 w-40">Share</th>
                   </tr>
                 </thead>
