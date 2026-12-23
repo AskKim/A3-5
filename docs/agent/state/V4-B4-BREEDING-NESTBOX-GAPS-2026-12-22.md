@@ -25,7 +25,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ### Walk result (both widths)
 
-Walked on the built keeper app (`npm run build`, preview on port 3000), fresh browser context for each width, console errors 0, no sideways scroll on Home, Tasks or the Done filter (`scrollWidth - innerWidth = 0`).
+Walked on the built keeper app (`npm run build`, preview on port 3000; walk ran on commit `77a995ff2` before merge `c735b5384`), fresh browser context for each width, console errors 0, no sideways scroll on Home, Tasks or the Done filter (`scrollWidth - innerWidth = 0`).
 
 1. Onboarding with farm `Oak Hollow Rabbitry`, Rabbit, `Finish with sample herd` (293 sample animals).
 2. Home: due-task alert on the Rabbit card with `Do Tasks` (`v4-b4-01-home-390.webp`, `v4-b4-01-home-1280.webp`).

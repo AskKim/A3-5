@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `HANDOFF-B-B2` — read-only baseline walk of the four V4 personal-barn must-have workflows on fresh `AskKim/A3-5` `origin/main`, at 390 × 844 and 1280 × 900, with one dated gap page and no source change.
 **Base:** fresh `AskKim/A3-5` `origin/main` `a4b7187cdcb5f673b8205331449fcfe67066165e` (workspace branch `freebuff/8ffb67e69a63cf4e6a3c0fc3`).
-**Build walked:** keeper build (base `/`), entry `assets/index-DkOMOQZ7.js`, sha256 prefix `ecf03fa393de`. Console errors: 0.
+**Build walked:** keeper build (base `/`), entry `assets/index-DkOMOQZ7.js`, sha256 prefix `ecf03fa393de`. Console errors: 0. The walk ran on commit `a4b7187cd` before merge `b8213cea7`.
 **Outcome:** no source, test, ceiling or config file changed. Four workflows walked at both widths; **12 gaps** recorded: Google Calendar import **4** (B3), breeding and nest-box tasks **2** (B4), Name + Ear Number animal **3** (B5), backup / restore / CSV **3** (B6). Workflow 1 is blocked at connect without the owner's Google OAuth client ID; steps after connect were not walked and are not claimed.
 
 ## PART 1 — FOR HUMANS

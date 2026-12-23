@@ -3,7 +3,7 @@
 **State page for:** `OFFLINE-NOTE-STALE-1` (work order `AskKim/staging` `plans/workorder-offline-note-stale.yaml`).
 **Kind:** copy fix on the Development screen note only. One app file changed: `src/components/development/RuntimeSyncWorkspace.tsx` (note list and its intro line). Its pinned test in `src/components/__tests__/developmentScreen.deep.render.test.tsx` is updated. No gate, cap, ceiling, deploy file, boot lock, `prompts/master_system_prompt.md`, `AGENTS.md` or `AskKim/Pedigree` change.
 **Base:** fresh `origin/main` `d9dee24d9` (branch `freebuff/5776af28735ddaf42e4b3d7d`).
-**Keeper build A:** base `/`, entry `assets/index-Usxblzu7.js`, precache 125 entries (4646.63 KiB).
+**Keeper build A:** base `/`, entry `assets/index-Usxblzu7.js`, precache 125 entries (4646.63 KiB). The walk ran on commit `d9dee24d9` before merge `c9d0639ea`.
 **Marker build B:** scratch tree only (`Settings (second build)` in `src/hooks/workspaceStore/workspaceRoutes.ts`), entry `assets/index-wCToaIj6.js`.
 **Browser:** headless Chromium 159, fresh persistent profile per width. Local static server on `127.0.0.1:3011` with an active-build switch and a JSON request log.
 **Screenshots:** `docs/agent/state/offline-note-stale-2026-12-23/` (4 files, 2 per width).

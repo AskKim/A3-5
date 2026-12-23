@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Job:** `NEW-KEEPER-COPY-WALK-1`, from shape 19; work order `AskKim/staging` `plans/workorder-new-keeper-copy-walk.yaml` at `687ce6efcf`.
 **Source page:** `docs/agent/state/V4-SHAPE-19-CLOSED-WITHOUT-CHECK-2026-12-22.md`.
 **Base:** fresh `origin/main` `AskKim/A3-5` `a0c8166c2141808b4ae26bdc95bbe45e75ec881c`.
-**Build walked:** keeper build, base `/`, `npm run build` in this chat: entry `assets/index-CzIPmyMx.js`, appVersion `0.1.0-alpha.4`, commit `a0c8166c`, PWA precache 125 entries (4638.49 KiB). No gate, cap, ceiling, chunk budget, boot lock or deploy file changed.
+**Build walked:** keeper build, base `/`, `npm run build` in this chat: entry `assets/index-CzIPmyMx.js`, appVersion `0.1.0-alpha.4`, commit `a0c8166c`, PWA precache 125 entries (4638.49 KiB). The walk ran on commit `a0c8166c` before merge `75370b43c`. No gate, cap, ceiling, chunk budget, boot lock or deploy file changed.
 **Chat / branch:** Freebuff chat `25c530b98598e5b1f69350ce`, branch `freebuff/25c530b98598e5b1f69350ce`.
 
 ## PART 1 — FOR HUMANS

@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Land this commit through the Merge Train; AskKim/staging: please write claim claims/freebuff-b817bfa267a888f20c373f7a.md for plan workorder-photo-persist-once.yaml with row *, and after the landing move plans/workorder-photo-persist-once.yaml to plans/completed/ and delete the claim.
 - Do not repeat: Nothing waits on the owner; this chat cannot push AskKim/staging, so the claim write and plan closure need a staging assistant.
 - Chat: freebuff/b817bfa267a888f20c373f7a
+### 2026-12-22 23:08 CST — chats (chat: freebuff/85c2c1238d8408047c372515)
+
+- Did: BUILD-LINE-SWEEP-1 docs-only: swept state pages dated 2026-12-22 and 2026-12-23 that carry a build line or bundle claim; added before-merge commit/merge pair to build lines (45 pages changed, plus the concurrently landed LEGS-WALK page), proved every cited sha against origin/main history, fixed the RESTORE-ONTO-USED-DEVICE landing merge sha to aa07c014f; OFFLINE-SW-PRECACHE-2026-12-22 left open because its Base line cites d93622fa2, absent from the repo.
+- Ref: Docs-only build-line sweep; no app code, test, findings, screenshots, ceiling or owner-call change.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: freebuff/85c2c1238d8408047c372515
 
 ### 2026-12-22 22:07 CST — chats (chat: freebuff/05f63d5f93b708f380609960)
 

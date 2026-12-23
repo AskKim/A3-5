@@ -18,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ### Browser walk at 390 × 844 and 1280 × 900
 
-Fresh keeper build (`npm run build`, base `/`), served from `dist/` through the chat dev preview, fresh browser profile finished through Getting Started with **Finish with sample herd** (293 sample animals, 3 breedings, 8 tasks, 1 photo). At each width the walk downloaded a timestamped full backup, exported the Herd (.CSV), and restored from the downloaded backup through `Restore / Replace (.JSON / .ZIP)` and `Confirm & Replace App Data`.
+Fresh keeper build (`npm run build`, base `/`), served from `dist/` through the chat dev preview, fresh browser profile finished through Getting Started with **Finish with sample herd** (293 sample animals, 3 breedings, 8 tasks, 1 photo). The walk ran on commit `77e025df4` before merge `cc752f4d9`. At each width the walk downloaded a timestamped full backup, exported the Herd (.CSV), and restored from the downloaded backup through `Restore / Replace (.JSON / .ZIP)` and `Confirm & Replace App Data`.
 
 | Width | Backup file | Bytes | Animals / breedings / tasks / photos | CSV bytes / data rows | Restore result card | Page width |
 | --- | --- | ---: | --- | --- | --- | --- |

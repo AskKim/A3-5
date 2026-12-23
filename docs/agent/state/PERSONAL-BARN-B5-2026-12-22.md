@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `HANDOFF-B-B5` — close the three quick-animal gaps from the V4 baseline walk so a keeper can add and find a rabbit with only Name + Ear Number in one press, at 390 × 844 and 1280 × 900.
 **Base:** fresh `AskKim/A3-5` `origin/main` `971606555`, merged forward to `origin/main` `550e4ff47` before landing.
-**Build walked:** keeper build (base `/`), entry `assets/index-DmcD4UCs.js`. Console errors: 0 at both widths.
+**Build walked:** keeper build (base `/`), entry `assets/index-DmcD4UCs.js`. Console errors: 0 at both widths. The walk ran on commit `e60498f30` before merge `3bf36336d`.
 **Outcome:** all three B5 gaps closed: **W3-1**, **W3-2**, **W3-3**. No ceiling, budget, dependency, master-prompt, scorecard, deploy or protected boot-entry file changed. `src/domain/csvExport.ts` and its CSV header part of W3-1 stay untouched for B6.
 
 ## PART 1 — FOR HUMANS

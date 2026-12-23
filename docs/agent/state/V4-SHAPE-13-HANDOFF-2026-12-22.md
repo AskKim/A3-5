@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `SHAPE-13-HANDOFF-1` — idle work shape 13 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: "Handoff between two devices or two people. Done when the file says what arrives, what is missing, and where it stops." Look job only: no app code, no test, no ceiling, no plan status changed.
 **Base:** fresh `AskKim/A3-5` `origin/main` `26ba4a3c6981ec7b19de760b3bca95a1d353af42` (`26ba4a3c`), read 2026-12-22.
-**Build stamp (keeper build, base `/`):** `assets/index-B47DhEmj.js`, `commit: 26ba4a3c`, `builtAt: 2026-12-22T16:23:52.091Z`, `appVersion: 0.1.0-alpha.4`, `dev: false`. `npm run build` precache: 125 entries / 4,638.53 KiB. Served from a copy of `dist/` at `http://127.0.0.1:3011/`.
+**Build stamp (keeper build, base `/`):** `assets/index-B47DhEmj.js`, `commit: 26ba4a3c`, `builtAt: 2026-12-22T16:23:52.091Z`, `appVersion: 0.1.0-alpha.4`, `dev: false`. `npm run build` precache: 125 entries / 4,638.53 KiB. Served from a copy of `dist/` at `http://127.0.0.1:3011/`. The walk ran on commit `26ba4a3c` before merge `f396b4223`.
 **Browser:** headless Chromium 159 (`chromium_headless_shell-1255`) at **390 × 844** and **1280 × 900**, fresh persistent browser profile (separate user-data folder) for each device and each path; 0 console errors and 0 page errors at both widths.
 
 ## PART 1 — FOR HUMANS

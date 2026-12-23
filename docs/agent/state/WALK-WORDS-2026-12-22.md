@@ -83,7 +83,7 @@ Bea's read is closed: `Herd (.CSV)` stays as written, and the other importers ke
 - Focused tests: 4 files / 112 tests PASS (`externalImporterPanel.render`, `componentsModalBacklogResiduals`, `animalProfileView.render`, `platformImportApply`).
 - `npm run lint`: PASS.
 - `npm run verify:gates`: PASS.
-- `npm run verify:bundle-budget`: PASS both directions, no ceiling raised.
+- `npm run verify:bundle-budget`: PASS both directions, no ceiling raised (measured on commit `0012d9279` before merge `992d2160e`).
   - Dev preview (base `/A3-5/`): 115 chunks / 673 edges / 134 entries / 4955 KiB precache, boot 23 chunks / 1203 KiB.
   - Keeper (base `/`): 107 chunks / 627 edges / 127 entries / 4642 KiB precache of the unchanged 4643 KiB ceiling (1 KiB under), boot 23 chunks / 1200 KiB. The base `aeaa87986` already measured 4642 KiB (4,752,503 B) before this landing; this landing adds 72 B exact precache bytes (no KiB change). No ceiling was raised.
 - Code commit: `0012d9279`, with the docs commit carrying this page, the index rows and the wire entry.

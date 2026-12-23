@@ -51,7 +51,7 @@ and nothing moved into the engine.
 now statically routes through `@app/pedigreeCalendarClient` as ordered): keeper boot ceiling raised
 from 1213 to 1218 KiB and precache ceiling from 4639 to 4643 KiB, with reasons recorded in
 `scripts/chunk-budget.json`; the dev preview `staticEdges` record moved from 673 to 676 for the same
-split. No new data or hidden module joined the precache. The measured keeper build is 107 chunks,
+split. No new data or hidden module joined the precache. The measured keeper build (commit `633e056c0`, before merge `94e05e9c4`) is 107 chunks,
 630 static edges, 127 precache entries / 4643 KiB, boot 24 chunks / 1218 KiB; the measured dev
 preview build is 115 chunks, 676 static edges, 134 precache entries / 4958 KiB, boot 24 chunks /
 1221 KiB.

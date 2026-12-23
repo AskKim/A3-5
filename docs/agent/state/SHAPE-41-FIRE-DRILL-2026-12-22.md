@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `SHAPE-41-FIRE-DRILL-1`, idle work shape 41 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: "The fire drill: back up, wipe, restore, compare counts. Done when the counts and the device are named." Look-only job: no app code, test or ceiling change.
 **Base:** fresh `AskKim/A3-5` `origin/main` `0deee8e66d7f544cb3e5740107630ef146aaf644` (`0deee8e66`), branch `freebuff/shape-41-fire-drill-1`.
-**Build stamp (walk):** local keeper build (`npm run build`, base `/`): entry `assets/index-Oi6p9E3C.js`, `builtAt` `2026-12-22T17:27:03.643Z`, `commit` `0deee8e6`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4637.60 KiB.
+**Build stamp (walk):** local keeper build (`npm run build`, base `/`): entry `assets/index-Oi6p9E3C.js`, `builtAt` `2026-12-22T17:27:03.643Z`, `commit` `0deee8e6`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4637.60 KiB. The walk ran on commit `0deee8e6` before merge `6bbc4ead0`.
 **Date of every reading below:** 2026-12-22.
 **Devices:** Playwright 1.65.2, headless Chromium **159.0.8154.6**, local keeper build served on loopback `http://127.0.0.1:3011/` (not a phone or installed PWA). At **390 × 844**: Android 14 Pixel 8 user agent, mobile and touch on, DPR 2. At **1280 × 900**: desktop viewport, DPR 1. Fresh persistent browser profile per width. App console errors and page errors: **0** at both widths.
 

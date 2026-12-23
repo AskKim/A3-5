@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Job:** `HANDOFF-B-B7` — final goal walk of the four V4 personal-barn must-have workflows from a keeper's own entry points, at 390 × 844 and 1280 × 900, on a fresh main build and a clean workspace.
 **Base:** fresh `AskKim/A3-5` `origin/main` `c735b53844715dc7e115dda9e1bb9382e1055b8a` (2026-12-22T07:34:15+00:00).
 **Branch:** `freebuff/e94068b7902311c0b27aa7cc`.
-**Build walked:** keeper build (base `/`), `npm run build` PASS, PWA precache 125 entries / 4622.81 KiB. Chromium through Playwright, fresh browser context per width, console errors 0.
+**Build walked:** keeper build (base `/`), `npm run build` PASS, PWA precache 125 entries / 4622.81 KiB. Chromium through Playwright, fresh browser context per width, console errors 0. The walk ran on commit `c735b5384` before merge `325fb13e9`.
 **Outcome:** workflows 2, 3 and 4 pass in full at both widths. Workflow 1 passes up to the Google connect button; **W1-3 is the one open must-have** because no Google OAuth client ID ships. No source file changed in this run.
 
 ## PART 1 — FOR HUMANS
