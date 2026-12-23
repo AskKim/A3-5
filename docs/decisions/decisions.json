@@ -1897,6 +1897,15 @@
       "level": "rule",
       "status": "active",
       "where": "docs/user-terms/WORK_ORDER_PROTOCOL.md"
+    },
+    {
+      "id": "2026-12-23-clock-skew-unseen-offline-pending-check",
+      "decidedOn": "2026-12-23",
+      "decision": "A defect found by a walk gets one deterministic check that fails on today's code before its fix. While it is red, the check stays out of scripts/gates.json and out of docs/agent/known-red-tests.json (that list may only shrink), is marked pending fix with the defect id, and runs only by its own npm script; it passes only when the fix makes either guard fire.",
+      "why": "Idle shape 16 applied to CLOCK-SKEW-UNSEEN-OFFLINE-1 from the shape 34 offline walk (docs/agent/state/SHAPE-34-TIMEZONE-OFFLINE-2026-12-23.md): with no server Date header a wrong device clock writes a wrong local date and nothing warns. A known-red entry cannot be added because docs/agent/known-red-tests.json is empty and may only shrink, and a red gate would block every landing, so the failing check is landed pending with the defect id until the fix lands.",
+      "level": "soft",
+      "status": "active",
+      "where": "checks/clock-skew-offline/clockSkewUnseenOffline.test.ts"
     }
   ]
 }
