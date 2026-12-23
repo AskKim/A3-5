@@ -28,10 +28,8 @@ export interface NewTaskFormProps {
   speciesProfile: SpeciesProfile;
   activeAnimals: Animal[];
   taskTitle: string;
-  taskTitleError?: boolean;
+  err?: [boolean?, Dispatch<SetStateAction<boolean>>?];
   setTaskTitle: Dispatch<SetStateAction<string>>;
-  onTaskTitleChange?: () => void;
-  onTaskTitleInvalid?: () => void;
   titleInputRef?: RefObject<HTMLInputElement | null>;
   taskCategory: TaskCategory;
   setTaskCategory: Dispatch<SetStateAction<TaskCategory>>;
@@ -50,10 +48,8 @@ export function NewTaskForm({
   speciesProfile,
   activeAnimals,
   taskTitle,
-  taskTitleError = false,
+  err: [taskTitleError, setTaskTitleError] = [] as [boolean?, Dispatch<SetStateAction<boolean>>?],
   setTaskTitle,
-  onTaskTitleChange,
-  onTaskTitleInvalid,
   titleInputRef,
   taskCategory,
   setTaskCategory,
@@ -77,16 +73,15 @@ export function NewTaskForm({
                           Task title
                           <input
                             ref={titleInputRef}
-                            type="text"
                             required
-                            aria-invalid={taskTitleError || undefined}
-                            aria-describedby={taskTitleError ? 'task-title-error' : undefined}
-                            onInvalid={onTaskTitleInvalid}
+                            aria-invalid={taskTitleError}
+                            aria-describedby={taskTitleError ? 'err' : undefined}
+                            onInvalid={() => setTaskTitleError && setTaskTitleError(true)}
                             placeholder={`e.g. Check water line or ${speciesProfile.femaleLabel.toLowerCase()} condition`}
                             value={taskTitle}
                             onChange={(e) => {
                               setTaskTitle(e.target.value);
-                              onTaskTitleChange?.();
+                              if (setTaskTitleError) setTaskTitleError(false);
                             }}
                             className="block w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                           />
@@ -102,7 +97,7 @@ export function NewTaskForm({
                         </label>
                       </div>
                       {taskTitleError && (
-                        <p id="task-title-error" role="alert" className="text-xs font-medium text-[var(--workspace-danger)]">
+                        <p id="err" role="alert">
                           Task title is required.
                         </p>
                       )}

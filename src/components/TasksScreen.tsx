@@ -434,7 +434,6 @@ export function TasksScreen({
       setTaskTitleError(true);
       return;
     }
-    setTaskTitleError(false);
     void submitLock.runLocked(async () => {
       const linked = taskAnimalId
         ? activeAnimals.find((animal) => animal.id === taskAnimalId) ?? herdById.get(taskAnimalId)
@@ -554,7 +553,6 @@ export function TasksScreen({
             }
             setEditingTaskId(null);
             setTaskTitle('');
-            setTaskTitleError(false);
             setTaskAnimalId('');
             setTaskDueIso(todayDateIso());
             setShowForm(true);
@@ -618,11 +616,9 @@ export function TasksScreen({
           speciesProfile={speciesProfile}
           activeAnimals={formAnimals}
           taskTitle={taskTitle}
-          taskTitleError={taskTitleError}
+          err={[taskTitleError, setTaskTitleError]}
           titleInputRef={taskTitleInputRef}
           setTaskTitle={setTaskTitle}
-          onTaskTitleChange={() => setTaskTitleError(false)}
-          onTaskTitleInvalid={() => setTaskTitleError(true)}
           taskCategory={taskCategory}
           setTaskCategory={setTaskCategory}
           taskPriority={taskPriority}
