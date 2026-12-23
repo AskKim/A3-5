@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 10:35 CST — chats (chat: freebuff/49fe0d90603c6469982f19cd)
+
+- Did: Did: SETTINGS-MEMO-ONE-WORD-1: Settings now has one keeper word in the header button, page title and Dashboard button and the eyebrow reads Preferences; workspace pad is Memo Pad in desktop menu, page title and Dashboard card with Open Memo Pad kept on Home; animal private note is Rabbit Note on the record and in the edit form; helper sentences updated; 11 strict copy checks updated; state page docs/agent/state/SETTINGS-MEMO-ONE-WORD-2026-12-23.md with before/after words and file:line; keeper build assets/index-BRYn0-e7.js walked at 390 and 1280 with 0 console/page errors; no route, field, stored data, shortcut, gate or ceiling changed.
+- Ref: Ref: State page docs/agent/state/SETTINGS-MEMO-ONE-WORD-2026-12-23.md; rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; landing through the Merge Train.
+- Do not repeat: Do not repeat: Nothing; landing is the only next step.
+- Chat: freebuff/49fe0d90603c6469982f19cd
+
 ### 2026-12-23 08:19 CST — chats (chat: freebuff/4edddb07aeeae51af6b9f1af)
 
 - Did: Idle shape 23 one-thing-two-names look job on AskKim/A3-5 fresh origin/main 29874fe2e (keeper build base /, entry assets/index-D5pyfWuP.js 378,604 B = 369.73 KiB, builtAt 2026-12-23T14:07:58.109Z, commit 29874fe2, appVersion 0.1.0-alpha.4, dev false, precache 124 entries / 4645.16 KiB; Playwright 1.65.2 Chromium 1255 headless at 390x844 touch and 1280x900, loopback server 127.0.0.1:4392). Fresh Rabbit sample workspace (Dashboard Rabbit Herd 293 (11 active), Kindlings 2 active; Home 327 records across 1 species), 22 collected states per width: Home, Dashboard, Herd, animal record Cinnamon Hollow Ember, Edit, Breeding Record, Pedigree, Bench, Memo, Tasks, Import/Export, Settings top and Open All; 0 console errors at both widths. 50 keeper-facing pairs listed with exact words, screen and file:line: 48 earlier pairs re-checked on 29874fe2e plus App Settings (Dashboard quick action) vs Settings (header) and Bench Queue vs Animal Walkthrough Queue on Bench; registration field four names, Memo Pad two meanings, Kit/Junior two meanings, five Settings jump versus heading pairs, five weight-unit label pairs; Home backup banner not shown on fresh sample data, Settings banner used for Save a backup / Open Backups; no app copy, code, test, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree change; walk ran on base 29874fe2e, landing docs-only.

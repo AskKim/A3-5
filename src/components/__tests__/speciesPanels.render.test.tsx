@@ -40,7 +40,7 @@ describe('SpeciesMemoScreen', () => {
       />
     );
 
-    expect(screen.getByRole('heading', { name: `${speciesName} Memo Pad` })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Memo Pad' })).toBeTruthy();
     const notes = screen.getByLabelText(`${speciesName} Memo Pad`);
     fireEvent.change(notes, { target: { value: '## Feed plan\n- pellets at dusk' } });
     fireEvent.blur(notes);

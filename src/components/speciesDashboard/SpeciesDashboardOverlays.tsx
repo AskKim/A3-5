@@ -255,7 +255,7 @@ export function SpeciesDashboardSettingsSection({
             className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-            App Settings
+            Settings
           </button>
           {onOpenImportExportHub && (
             <button

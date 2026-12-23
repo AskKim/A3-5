@@ -45,7 +45,7 @@ afterEach(() => {
 describe('SpeciesMemoScreen editor', () => {
   it('shows the pad title, character counter and local-storage note', () => {
     renderMemo();
-    expect(screen.getByRole('heading', { name: 'Rabbit Memo Pad' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Memo Pad' })).toBeTruthy();
     expect(document.body.textContent).toMatch(/0 \/ 50,000 chars/);
     expect(screen.getByText('Stored locally on device')).toBeTruthy();
     expect(screen.getByLabelText('Rabbit Memo Pad').getAttribute('maxlength')).toBe('50000');
@@ -229,7 +229,7 @@ describe('SpeciesMemoScreen scope dropdown and All species pad', () => {
       onUpdateSettings,
     });
 
-    expect(screen.getByRole('heading', { name: 'All species Memo Pad' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Memo Pad' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Back to All Species' })).toBeTruthy();
     const notes = screen.getByLabelText('All species Memo Pad') as HTMLTextAreaElement;
     expect(notes.value).toBe('Shared note');
@@ -295,7 +295,7 @@ describe('SpeciesMemoScreen navigation and preview', () => {
       <SpeciesMemoScreen speciesProfile={goat} onSaveMemo={onSaveMemo} onBackToHub={vi.fn()} />
     );
     expect(onSaveMemo).toHaveBeenCalledWith(species.id, 'Rabbit only', { silent: true });
-    expect(screen.getByRole('heading', { name: 'Goat Memo Pad' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Memo Pad' })).toBeTruthy();
     expect((screen.getByLabelText('Goat Memo Pad') as HTMLTextAreaElement).value).toBe('');
   });
 

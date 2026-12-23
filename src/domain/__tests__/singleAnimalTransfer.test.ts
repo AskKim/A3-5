@@ -409,7 +409,7 @@ describe('single-animal transfer file round trip', () => {
     expect(restored.notes).toBe(
       'This animal\'s notes:\nClover notes with a full record.\nSpecies memo from the transfer file:\nSource species memo'
     );
-    expect(restored.notes).not.toContain('Memo Pad:');
+    expect(restored.notes).not.toContain('Rabbit Note:');
   });
 
   it('adds only the labelled memo note when the imported animal holds no notes of its own', async () => {

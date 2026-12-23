@@ -63,7 +63,7 @@ describe('HubHeader', () => {
     expect(back.className).toContain('min-h-[44px]');
     const heading = screen.getByRole('heading', { name: 'Import/Export' });
     expect(back.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /App Settings/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Settings$/ })).toBeNull();
   });
 });
 

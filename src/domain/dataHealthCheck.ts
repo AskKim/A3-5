@@ -270,7 +270,7 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       autoRepairable: true,
       count: danglingCount,
       title: `${danglingCount} dangling parent link(s) pointing to deleted/missing animals`,
-      detail: 'Auto-repair saves the old ID into Memo Pad and clears the broken pointer cleanly.',
+      detail: 'Auto-repair saves the old ID into Rabbit Note and clears the broken pointer cleanly.',
     });
   }
   if (crossSpeciesCount > 0) {
@@ -280,7 +280,7 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       autoRepairable: true,
       count: crossSpeciesCount,
       title: `${crossSpeciesCount} cross-species parent link(s)`,
-      detail: 'Auto-repair documents the mismatched parent in Memo Pad and unlinks it safely.',
+      detail: 'Auto-repair documents the mismatched parent in Rabbit Note and unlinks it safely.',
     });
   }
   if (cyclicCount > 0) {
