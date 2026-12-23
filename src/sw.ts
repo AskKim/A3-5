@@ -334,6 +334,24 @@ self.addEventListener('install', (event) => {
 });
 self.addEventListener('activate', precacheController.activate);
 
+/**
+ * CAPTIVE-PORTAL-DEEP-LINK-1: true for a 200 HTML answer that is not this app's shell — the
+ * sign-in page a captive portal returns for an uncached navigation. The app shell always carries
+ * the React root (`<div id="root">`); a portal page does not, so it must not replace the app.
+ */
+async function isPortalHtml(response: Response): Promise<boolean> {
+  if (response.status !== 200 || !/text\/html/i.test(response.headers.get('content-type') ?? '')) {
+    return false;
+  }
+  try {
+    const body = await response.clone().text();
+    return !/<div\b[^>]*\bid=["']root["']/i.test(body);
+  } catch {
+    // Body unreadable: treat it as an ordinary response and leave it to the origin.
+    return false;
+  }
+}
+
 /** The precached shell for a navigation, or a real 404 document with a 404 status. */
 async function respondToNavigation({ request, url }: { request: Request; url: URL }): Promise<Response> {
   const base = scopeUrl().pathname;
@@ -355,7 +373,9 @@ async function respondToNavigation({ request, url }: { request: Request; url: UR
       try {
         const live = await fetch(request);
         // Any real answer (including the deploy's own 404 page) is the origin's word, not a failure.
-        if (live) return live;
+        // A 200 HTML captive-portal page is the exception: fall through to the cached shell (or the
+        // cached 404 page's own sentence when no shell is cached) instead of replacing the app.
+        if (live && !(await isPortalHtml(live))) return live;
       } catch {
         // Offline or the request failed: fall through to the copies this device already holds.
       }
