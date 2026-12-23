@@ -1401,6 +1401,47 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Prompts Directory at 390 px and 400% zoom (98 px page): trim the section and card padding and
+   stack each prompt's View Source / Hide Source button under the row at full card width so its
+   label wraps instead of collapsing into a clipped narrow column. */
+@media (max-width: 8rem) {
+  .prompts-directory > header,
+  .prompts-directory > section {
+    padding: 0.15rem;
+  }
+
+  .prompts-directory article {
+    padding: 0.15rem;
+  }
+
+  .prompts-directory article > div:first-child {
+    flex-wrap: wrap;
+    gap: 0.15rem;
+  }
+
+  .prompts-directory article > div:first-child > div:first-child {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .prompts-directory .prompt-source-toggle {
+    width: 100%;
+    max-width: 100%;
+    min-height: 44px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-inline: 0.15rem;
+    white-space: normal;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .prompts-directory .prompt-source-toggle > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* Settings screen at 390 px and 200% zoom (195 px page): trim the section padding and the field
    padding, and shrink the select value and input hint text so the contact hints, the startup and
    image-preset selects and the Google OAuth hint fit inside their fields. */
