@@ -21,6 +21,7 @@ import { useCallback } from 'react';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import {
   ConcurrentEditConflictError,
+  getAnimalOverwriteChangedFields,
   STALE_ANIMAL_SAVE_MESSAGE,
   mergeConcurrentAnimalEdit,
 } from '../../domain/animalConflicts';
@@ -238,6 +239,7 @@ export async function saveAnimalAction(
         }
         throw new ConcurrentEditConflictError(mergeResult.conflictingFields, previous, undefined, {
           mergedRemoteFields: mergeResult.mergedRemoteFields,
+          overwriteFields: getAnimalOverwriteChangedFields(previous, candidateAnimal),
         });
       }
       if (mergeResult.status === 'merged') {

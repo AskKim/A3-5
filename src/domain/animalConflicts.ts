@@ -858,6 +858,8 @@ export class ConcurrentEditConflictError extends Error {
   readonly conflictingFields: AnimalConcurrentConflictField[];
   /** Fields only the other tab changed; a forced overwrite replaces these too. */
   readonly mergedRemoteFields: AnimalConcurrentConflictField[];
+  /** Every field the forced overwrite writes differently from the stored copy. */
+  readonly overwriteFields: AnimalConcurrentConflictField[];
   readonly remoteAnimal: Animal | null;
   /** True when the stored animal moved past the open form: only reload is allowed. */
   readonly reloadOnly: boolean;
@@ -866,12 +868,20 @@ export class ConcurrentEditConflictError extends Error {
     conflictingFields: AnimalConcurrentConflictField[],
     remoteAnimal: Animal | null,
     message?: string,
-    options?: { reloadOnly?: boolean; mergedRemoteFields?: AnimalConcurrentConflictField[] }
+    options?: {
+      reloadOnly?: boolean;
+      mergedRemoteFields?: AnimalConcurrentConflictField[];
+      overwriteFields?: AnimalConcurrentConflictField[];
+    }
   ) {
     super(message || 'This animal changed in another tab.');
     this.name = 'ConcurrentEditConflictError';
     this.conflictingFields = conflictingFields;
     this.mergedRemoteFields = options?.mergedRemoteFields ?? [];
+    this.overwriteFields = options?.overwriteFields ?? [
+      ...conflictingFields,
+      ...this.mergedRemoteFields,
+    ];
     this.remoteAnimal = remoteAnimal;
     this.reloadOnly = options?.reloadOnly ?? false;
   }
@@ -933,6 +943,66 @@ function isFieldEqual(a: unknown, b: unknown): boolean {
     return JSON.stringify(a) === JSON.stringify(b);
   }
   return false;
+}
+
+/** Every data field `upsertAnimalRow` writes, except the row's bookkeeping fields. */
+const ANIMAL_OVERWRITE_FIELDS: ReadonlyArray<AnimalConcurrentConflictField> = [
+  { field: 'tattoo', label: 'ID' },
+  { field: 'name', label: 'Name' },
+  { field: 'species', label: 'Species' },
+  { field: 'breed', label: 'Breed' },
+  { field: 'variety', label: 'Variety / Color' },
+  { field: 'sex', label: 'Sex' },
+  { field: 'status', label: 'Status' },
+  { field: 'archived', label: 'Archived' },
+  { field: 'deletedAtIso', label: 'Deleted At' },
+  { field: 'needsAttention', label: 'Needs Attention' },
+  { field: 'ignoredConflicts', label: 'Ignored Conflicts' },
+  { field: 'needsFixLater', label: 'Needs Fix Later' },
+  { field: 'birthDateIso', label: 'Birth Date' },
+  { field: 'weanedDateIso', label: 'Weaned Date' },
+  { field: 'weightGrams', label: 'Weight' },
+  { field: 'genotypeRaw', label: 'Genotype' },
+  { field: 'genotype', label: 'Parsed Genotype' },
+  { field: 'rufusLevel', label: 'Rufus Modifier' },
+  { field: 'suspectedCarrierOf', label: 'Suspected Carriers' },
+  { field: 'confirmedCarrierOf', label: 'Confirmed Carriers' },
+  { field: 'clearedCarrierOf', label: 'Cleared Carriers' },
+  { field: 'registrationNumber', label: 'Registration #' },
+  { field: 'grandChampionNumber', label: 'Grand Champion #' },
+  { field: 'legsCount', label: 'Legs Count' },
+  { field: 'cageLocation', label: 'Cage / Pen' },
+  { field: 'breederName', label: 'Breeder' },
+  { field: 'ownerName', label: 'Owner' },
+  { field: 'ownershipType', label: 'Ownership Type' },
+  { field: 'culled', label: 'Culled' },
+  { field: 'cullKind', label: 'Cull Kind' },
+  { field: 'cullDateIso', label: 'Cull Date' },
+  { field: 'cullReason', label: 'Cull Reason' },
+  { field: 'deceasedDateIso', label: 'Deceased Date' },
+  { field: 'deathCause', label: 'Cause of Death' },
+  { field: 'soldDateIso', label: 'Sold Date' },
+  { field: 'salePriceCents', label: 'Sale Price' },
+  { field: 'purchaseCostCents', label: 'Purchase Cost' },
+  { field: 'buyerName', label: 'Buyer' },
+  { field: 'forSale', label: 'For Sale' },
+  { field: 'askingPriceCents', label: 'Asking Price' },
+  { field: 'saleNotes', label: 'Sale Notes' },
+  { field: 'sireId', label: 'Sire' },
+  { field: 'damId', label: 'Dam' },
+  { field: 'notes', label: 'Notes' },
+  { field: 'offloadedColdKey', label: 'Offloaded Cold Key' },
+  { field: 'offloadedAtIso', label: 'Offloaded At' },
+];
+
+/** Fields the forced overwrite changes between the stored copy and the local candidate. */
+export function getAnimalOverwriteChangedFields(
+  remote: Animal,
+  local: Animal
+): AnimalConcurrentConflictField[] {
+  return ANIMAL_OVERWRITE_FIELDS.filter(
+    (entry) => !isFieldEqual(remote[entry.field], local[entry.field])
+  );
 }
 
 interface ConcurrentAnimalMergeResult {
