@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 21:49 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: Idle shape 29 read-only data dictionary on fresh origin/main ee0ef0596e5a421cff2f7596417932b24209eb33 (source read only, no app build run; keeper direction not walked): read models, SQLite schema, row mappers, storage persistence, CSV export and JSON backup; state page docs/agent/state/DATA-DICTIONARY-2026-12-23.md lists 167 rows across 6 record groups (160 kept fields plus 7 export-only columns) for animal, breeding record, task, photo record, memo and settings row, plus 11 screen-only state items, each with keeper word, owner, home and required/optional/derived; two-screens-write fields and export/backup fields on no screen named; seam chosen Memo Pad: animals.notes (CSV Notes) vs species_profiles.memo_text and allSpeciesMemoText; 3 findings with file and line; no app code, keeper word, test, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed.
+- Ref: State page docs/agent/state/DATA-DICTIONARY-2026-12-23.md; docs rows in docs/README.md and docs/agent/README.md; LIVE_DOCS.txt line. Landing commit and wait seconds in the job report; docs-only landing through the Merge Train.
+- Do not repeat: No fix worked; wording/export findings are on the state page with file and line. No owner question raised; no other chat blocked.
+- Chat: freebuff/34633767ad918e1ce28feee4
+
 ### 2026-12-22 21:29 CST — chats (chat: freebuff/433afd39c939afc75d328758)
 
 - Did: Landed WHOLE-PLAN-CLAIMS-1: commit 94494747e, Merge Train merge 413756417 on main 0389607db at 2026-12-23T03:28:42Z (queued at 2026-12-23T03:27:30Z, wait 72 s). Checks PASS: tsc, 9 focused vitest tests, verify:gates (53), verify:landing-tree, gen-preflight --check and preflight:lint; verify:claims passes a valid whole-plan scratch folder and fails a fresh staging clone only on the pre-existing claims/buffy-dana-weight-entry-show-1.md (missing holder, wrong file name, row-only hold). State page records the result.
