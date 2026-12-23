@@ -268,6 +268,140 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
   return `data:${mime};base64,${base64}`;
 }
 
+const MAX_IMAGE_HEADER_BYTES = 64 * 1024;
+const PHOTO_TOO_LARGE_ERROR =
+  'This photo is too large to add. Choose a smaller photo, or resize it and try again.';
+
+interface ImageHeaderDimensions {
+  width: number;
+  height: number;
+}
+
+function readPngDimensions(bytes: Uint8Array): ImageHeaderDimensions | null {
+  if (bytes.length < 24) return null;
+  if (
+    bytes[0] !== 0x89 ||
+    bytes[1] !== 0x50 ||
+    bytes[2] !== 0x4e ||
+    bytes[3] !== 0x47 ||
+    bytes[4] !== 0x0d ||
+    bytes[5] !== 0x0a ||
+    bytes[6] !== 0x1a ||
+    bytes[7] !== 0x0a ||
+    bytes[12] !== 0x49 ||
+    bytes[13] !== 0x48 ||
+    bytes[14] !== 0x44 ||
+    bytes[15] !== 0x52
+  ) {
+    return null;
+  }
+  const width = ((bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19]) >>> 0;
+  const height = ((bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23]) >>> 0;
+  return { width, height };
+}
+
+function readJpegDimensions(bytes: Uint8Array): ImageHeaderDimensions | null {
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+  let pos = 2;
+  while (pos + 1 < bytes.length) {
+    if (bytes[pos] !== 0xff) return null;
+    while (pos < bytes.length && bytes[pos] === 0xff) pos += 1;
+    if (pos >= bytes.length) return null;
+    const marker = bytes[pos];
+    pos += 1;
+    if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+    if (marker === 0xd9 || marker === 0xda) return null;
+    if (pos + 2 > bytes.length) return null;
+    const segmentLength = (bytes[pos] << 8) | bytes[pos + 1];
+    if (segmentLength < 2) return null;
+    const isStartOfFrame =
+      marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
+    if (isStartOfFrame) {
+      if (segmentLength < 7 || pos + 7 > bytes.length) return null;
+      const height = (bytes[pos + 3] << 8) | bytes[pos + 4];
+      const width = (bytes[pos + 5] << 8) | bytes[pos + 6];
+      return { width, height };
+    }
+    pos += segmentLength;
+    if (pos > bytes.length) return null;
+  }
+  return null;
+}
+
+function readWebpDimensions(bytes: Uint8Array): ImageHeaderDimensions | null {
+  if (bytes.length < 30) return null;
+  if (
+    bytes[0] !== 0x52 ||
+    bytes[1] !== 0x49 ||
+    bytes[2] !== 0x46 ||
+    bytes[3] !== 0x46 ||
+    bytes[8] !== 0x57 ||
+    bytes[9] !== 0x45 ||
+    bytes[10] !== 0x42 ||
+    bytes[11] !== 0x50
+  ) {
+    return null;
+  }
+  if (bytes[12] === 0x56 && bytes[13] === 0x50 && bytes[14] === 0x38 && bytes[15] === 0x58) {
+    const width = 1 + (bytes[24] | (bytes[25] << 8) | (bytes[26] << 16));
+    const height = 1 + (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16));
+    return { width, height };
+  }
+  if (bytes[12] === 0x56 && bytes[13] === 0x50 && bytes[14] === 0x38 && bytes[15] === 0x4c) {
+    if (bytes[20] !== 0x2f) return null;
+    const bits =
+      (bytes[21] | (bytes[22] << 8) | (bytes[23] << 16) | (bytes[24] << 24)) >>> 0;
+    return { width: 1 + (bits & 0x3fff), height: 1 + ((bits >>> 14) & 0x3fff) };
+  }
+  if (bytes[12] === 0x56 && bytes[13] === 0x50 && bytes[14] === 0x38 && bytes[15] === 0x20) {
+    if (bytes[23] !== 0x9d || bytes[24] !== 0x01 || bytes[25] !== 0x2a) return null;
+    const width = (bytes[26] | (bytes[27] << 8)) & 0x3fff;
+    const height = (bytes[28] | (bytes[29] << 8)) & 0x3fff;
+    return { width, height };
+  }
+  return null;
+}
+
+function readGifDimensions(bytes: Uint8Array): ImageHeaderDimensions | null {
+  if (bytes.length < 10) return null;
+  if (
+    bytes[0] !== 0x47 ||
+    bytes[1] !== 0x49 ||
+    bytes[2] !== 0x46 ||
+    bytes[3] !== 0x38 ||
+    (bytes[4] !== 0x37 && bytes[4] !== 0x39) ||
+    bytes[5] !== 0x61
+  ) {
+    return null;
+  }
+  const width = bytes[6] | (bytes[7] << 8);
+  const height = bytes[8] | (bytes[9] << 8);
+  return { width, height };
+}
+
+function readImageDimensionsFromHeader(bytes: Uint8Array): ImageHeaderDimensions | null {
+  return (
+    readPngDimensions(bytes) ??
+    readJpegDimensions(bytes) ??
+    readWebpDimensions(bytes) ??
+    readGifDimensions(bytes)
+  );
+}
+
+function assertImageDimensionsWithinLimits(width: number, height: number): void {
+  if (
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    width <= 0 ||
+    height <= 0 ||
+    width > MAX_IMAGE_PIXEL_DIMENSION ||
+    height > MAX_IMAGE_PIXEL_DIMENSION ||
+    width * height > MAX_IMAGE_TOTAL_PIXELS
+  ) {
+    throw new Error(PHOTO_TOO_LARGE_ERROR);
+  }
+}
+
 /**
  * Optimizes a browser `Blob` or `File` into a compact full-view `dataUrl` + tiny `thumbnailDataUrl`.
  */
@@ -285,11 +419,15 @@ export async function optimizeImageBlob(
   if (!sizeCheck.ok) {
     throw new Error(sizeCheck.error);
   }
-  const headBytes = new Uint8Array(await readBlobAsArrayBuffer(blob.slice(0, 512)));
+  const headBytes = new Uint8Array(await readBlobAsArrayBuffer(blob.slice(0, MAX_IMAGE_HEADER_BYTES)));
   if (isSvgImageInput(blob.type, originalFileName, headBytes)) {
     throw new Error(
       `SVG image "${originalFileName || 'image.svg'}" cannot be imported as a raster animal photo. Please upload a JPG, PNG, WebP, or GIF image.`
     );
+  }
+  const headerDimensions = readImageDimensionsFromHeader(headBytes);
+  if (headerDimensions) {
+    assertImageDimensionsWithinLimits(headerDimensions.width, headerDimensions.height);
   }
 
   const preset = resolveImageOptimizationPreset(presetId);
@@ -307,19 +445,7 @@ export async function optimizeImageBlob(
   });
 
   try {
-    if (
-      !Number.isFinite(decoded.width) ||
-      !Number.isFinite(decoded.height) ||
-      decoded.width <= 0 ||
-      decoded.height <= 0 ||
-      decoded.width > MAX_IMAGE_PIXEL_DIMENSION ||
-      decoded.height > MAX_IMAGE_PIXEL_DIMENSION ||
-      decoded.width * decoded.height > MAX_IMAGE_TOTAL_PIXELS
-    ) {
-      throw new Error(
-        'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
-      );
-    }
+    assertImageDimensionsWithinLimits(decoded.width, decoded.height);
     const isConstrained = isConstrainedCanvasTier();
     const maxCanvasAreaPx = getCanvasAreaCeiling(isConstrained);
     let activePreset = preset;
