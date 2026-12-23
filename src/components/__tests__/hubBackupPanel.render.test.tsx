@@ -34,6 +34,14 @@ describe('HubBackupPanel', () => {
     expect(screen.queryByText(/Off-Device Storage/i)).toBeNull();
   });
 
+  it('names raw .SQLITE backups as restorable in System Backup', () => {
+    renderHub({ section: 'backup' });
+    expect(
+      screen.getByText(/Backup files in \.JSON, \.ZIP, or raw \.SQLITE can be restored\./)
+    ).toBeTruthy();
+    expect(screen.queryByText(/Only \.JSON and \.ZIP backups can be restored\./)).toBeNull();
+  });
+
   it('keeps the vault card and the pre-upgrade snapshot', () => {
     renderHub({ section: 'backup' });
     expect(button(/Save Local Backup Now/)).toBeTruthy();

@@ -666,8 +666,8 @@ export function CalendarImportModal({
               <code>T033 - Due (Jake)</code> — can become breeding records. Other dated titles —
               tasks such as <code>Palpation Check: …</code>, vet visits, shows and kindled notes —
               stay unread for now and are not imported as tasks. Missing animals can be added when
-              you choose Create. Nothing is written to your records here: this is the review of
-              what matched.
+              you choose Create. Nothing is written to your records here until you press Create
+              or Clear.
             </p>
           </div>
           <button
@@ -1089,7 +1089,8 @@ export function CalendarImportModal({
               </div>
             ) : (
               <p className="text-[11px] text-[var(--workspace-muted)] border-t border-[var(--workspace-border)] pt-2">
-                Creating pairings from these rows is the next step; this review writes nothing.
+                Creating pairings from these rows is the next step; nothing is written here
+                until you press Clear.
               </p>
             )}
           </div>

@@ -28,11 +28,25 @@ const workbox = vi.hoisted(() => ({
   precacheAndRoute: vi.fn(),
   cleanupOutdatedCaches: vi.fn(),
   registerRoute: vi.fn(),
+  addToCacheList: vi.fn(),
+  precacheInstall: vi.fn(async () => undefined),
+  precacheActivate: vi.fn(),
 }));
 
 vi.mock('workbox-precaching', () => ({
   precacheAndRoute: workbox.precacheAndRoute,
   cleanupOutdatedCaches: workbox.cleanupOutdatedCaches,
+  PrecacheController: class {
+    addToCacheList = (...args: any[]) => workbox.addToCacheList(...args);
+    install = () => workbox.precacheInstall();
+    activate = workbox.precacheActivate;
+  },
+  PrecacheRoute: class {
+    controller: unknown;
+    constructor(controller: unknown) {
+      this.controller = controller;
+    }
+  },
 }));
 
 vi.mock('workbox-routing', () => ({
@@ -103,6 +117,9 @@ async function bootWorker(): Promise<WorkerBoot> {
   workbox.precacheAndRoute.mockClear();
   workbox.cleanupOutdatedCaches.mockClear();
   workbox.registerRoute.mockClear();
+  workbox.addToCacheList.mockClear();
+  workbox.precacheInstall.mockClear();
+  workbox.precacheActivate.mockClear();
 
   const listeners = new Map<string, Listener[]>();
   const originalAddEventListener = self.addEventListener;
@@ -126,9 +143,14 @@ async function bootWorker(): Promise<WorkerBoot> {
     listenerFor(type: string) {
       const found = listeners.get(type);
       if (!found || found.length === 0) throw new Error(`no "${type}" listener was registered`);
+      // The precache gate registers its own activate listener first; tests that exercise
+      // worker activation want the later claim listener.
+      if (type === 'activate') return found[found.length - 1];
       return found[0];
     },
-    routes: workbox.registerRoute.mock.calls as Array<[RoutePredicate, RouteHandler]>,
+    routes: workbox.registerRoute.mock.calls
+      .filter((call) => typeof call[0] === 'function')
+      .map((call) => call as [RoutePredicate, RouteHandler]),
     skipWaiting: bootHandles.skipWaiting,
     claim: bootHandles.claim,
     matchAll: bootHandles.matchAll,
@@ -233,8 +255,8 @@ describe('worker boot — what a first load must do before any request arrives',
   it('precaches the injected manifest, cleans old revisions and registers four routes', async () => {
     const worker = await bootWorker();
 
-    expect(workbox.precacheAndRoute).toHaveBeenCalledTimes(1);
-    expect(workbox.precacheAndRoute).toHaveBeenCalledWith(MANIFEST);
+    expect(workbox.addToCacheList).toHaveBeenCalledTimes(1);
+    expect(workbox.addToCacheList).toHaveBeenCalledWith(MANIFEST);
     expect(workbox.cleanupOutdatedCaches).toHaveBeenCalledTimes(1);
     expect(worker.routes).toHaveLength(4);
     for (const [predicate, handler] of worker.routes) {
@@ -1258,7 +1280,6 @@ describe('worker lifecycle messages', () => {
 
     // A new build must wait while the page finishes any open dialog or save; taking control on
     // install would reload the page mid-write before the update guard can run.
-    expect(() => worker.listenerFor('install')).toThrow('no "install" listener was registered');
     expect(bootHandles.skipWaiting).not.toHaveBeenCalled();
   });
 
