@@ -73,6 +73,7 @@ import { acquireForegroundTransferLease } from '../storage/storageProbes';
 import {
   configureCapturedIdeasBackingStore,
   configureStorageProtectionBridge,
+  getBrowserOnlineStatus,
   getEffectiveOnlineStatus,
   isIosBrowser,
   isStandalonePwa,
@@ -131,7 +132,7 @@ function setGoogleCalendarClientHooksLoader(loader: () => GoogleCalendarClientHo
 export function createPedigreePlatformBridge(options: PlatformBridgeOptions = {}): IPlatformBridge {
   return createPlatformBridge({
     nativeBridgeKey: 'pedigreeNative',
-    isOnline: getEffectiveOnlineStatus,
+    isOnline: getBrowserOnlineStatus,
     ...options,
   });
 }
@@ -144,7 +145,7 @@ export function createPedigreeBridgeAdapter(options: {
   return createPedigreeBridgePlatformAdapter(
     options.nativeBridge ?? pedigreeBridge,
     baseBridge,
-    getEffectiveOnlineStatus
+    getBrowserOnlineStatus
   );
 }
 
@@ -209,7 +210,7 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
   setGoogleCalendarClientHooksLoader(() => ({
     onDiagnosticEvent: (entry) => logDiagnosticEvent(entry),
     onServerDateHeader: (dateHeader) => recordServerDateHeaderSkew(dateHeader),
-    isOnline: () => getEffectiveOnlineStatus(),
+    isOnline: () => getBrowserOnlineStatus(),
     resolveOAuthRedirectUri: (webRedirectUri) =>
       resolveOAuthRedirectUri(webRedirectUri, activeBridge.getCapabilities().shell === 'android-webview'),
   }));

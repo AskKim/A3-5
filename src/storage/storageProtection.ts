@@ -756,6 +756,11 @@ export function getEffectiveOnlineStatus(): boolean {
   return getConnectivitySnapshot().isEffectivelyOnline;
 }
 
+/** True while the browser has a connection, even with Manual Offline Mode on (keeper click paths). */
+export function getBrowserOnlineStatus(): boolean {
+  return getConnectivitySnapshot().navigatorOnline;
+}
+
 /** Marks the network unreachable after a request failed while the browser still says online. */
 export function markNetworkUnreachable(): void {
   if (manualOfflineState || probeStatusState === 'unreachable') return;

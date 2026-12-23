@@ -410,13 +410,33 @@ describe('HealthReferencePanel wiki sources', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('keeps a guide closed and says why while Manual Offline Mode is on', () => {
+  it('opens a guide while Manual Offline Mode is on and the browser is online', () => {
     setManualOfflineMode(true);
     renderPanel();
+    expect(screen.getByText('Online links ready')).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: /Open Guide/ })[0]);
 
-    expect(mocks.openExternalUrl).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert').textContent).toMatch(/Manual Offline Mode/);
+    expect(mocks.openExternalUrl).toHaveBeenCalledWith(
+      expect.stringContaining('merckvetmanual.com'),
+      'health_wiki'
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('keeps a guide closed with the old sentence while the browser is offline', () => {
+    setManualOfflineMode(true);
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+    try {
+      renderPanel();
+      fireEvent.click(screen.getAllByRole('button', { name: /Open Guide/ })[0]);
+
+      expect(mocks.openExternalUrl).not.toHaveBeenCalled();
+      expect(screen.getByRole('alert').textContent).toContain(
+        'Turn off Manual Offline Mode to open links.'
+      );
+    } finally {
+      Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+    }
   });
 
   it('never offers a guide whose domain is on the restricted list', () => {

@@ -473,7 +473,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
   };
 
   const handleOpenSupportEmail = (href: string) => {
-    if (!connectivity.isEffectivelyOnline) {
+    if (!connectivity.navigatorOnline) {
       setFeedback(MANUAL_OFFLINE_LINK_MESSAGE);
       return;
     }

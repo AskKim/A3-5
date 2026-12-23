@@ -10,7 +10,7 @@
  *
  * Calendar export delivery modes and Google Calendar sync in `useWorkspaceStore` (this file).
  *
- * `exportTasksToCalendar` forks on `deliveryMode` and on the effective online status: Google mode
+ * `exportTasksToCalendar` forks on `deliveryMode` and on the browser online status: Google mode
  * queues a confirmation, everything else writes a file or hands it to another app, and Google mode
  * offline immediately degrades to a device-offline file. `confirmGoogleCalendarSync` forks again on
  * the missing session token, on a push that partially saved, on a push that saved nothing, and on a
@@ -228,20 +228,42 @@ describe('Calendar export delivery modes', () => {
     expect(pending?.filenameHint).toBe('Barn Chores');
   });
 
-  it('falls back to a device-offline .ics when Google mode is offline', async () => {
-    files.download.mockResolvedValue(undefined);
+  it('queues a Google sync while Manual Offline Mode is on and the browser is online', async () => {
     setManualOfflineMode(true);
     const view = await bootStore({ deliveryMode: 'google_calendar' });
 
+    let returned = -1;
     await act(async () => {
-      await view.result.current.exportTasksToCalendar([makeTask('a'), makeTask('b')]);
+      returned = await view.result.current.exportTasksToCalendar(
+        [makeTask('a'), makeTask('b')],
+        'Barn Chores'
+      );
     });
 
-    expect(view.result.current.pendingCalendarSync).toBeNull();
-    expect(files.download).toHaveBeenCalledTimes(1);
-    expect(view.result.current.statusMessage).toBe(
-      'Device is offline — Downloaded 2 calendar events (.ICS) with an alarm. The alarm rings only once you import the file or connect Google Calendar.'
-    );
+    expect(returned).toBe(2);
+    expect(files.download).not.toHaveBeenCalled();
+    expect(view.result.current.pendingCalendarSync?.tasks.map((t) => t.id)).toEqual(['a', 'b']);
+    expect(view.result.current.pendingCalendarSync?.filenameHint).toBe('Barn Chores');
+  });
+
+  it('falls back to a device-offline .ics when the browser is offline', async () => {
+    files.download.mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+    try {
+      const view = await bootStore({ deliveryMode: 'google_calendar' });
+
+      await act(async () => {
+        await view.result.current.exportTasksToCalendar([makeTask('a'), makeTask('b')]);
+      });
+
+      expect(view.result.current.pendingCalendarSync).toBeNull();
+      expect(files.download).toHaveBeenCalledTimes(1);
+      expect(view.result.current.statusMessage).toBe(
+        'Device is offline — Downloaded 2 calendar events (.ICS) with an alarm. The alarm rings only once you import the file or connect Google Calendar.'
+      );
+    } finally {
+      Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+    }
   });
 
   it('hands the file to the system calendar for external-app delivery', async () => {

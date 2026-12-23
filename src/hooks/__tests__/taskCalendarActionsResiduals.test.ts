@@ -20,11 +20,12 @@ import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import type { EntityCrudPorts } from '../workspaceStore/entityCrudController';
 import type { TaskCalendarActionsDeps } from '../workspaceStore/useTaskCalendarActions';
 import { useTaskCalendarActions } from '../workspaceStore/useTaskCalendarActions';
+import { resetConnectivityStateForTests, setManualOfflineMode } from '../../storage/storageProtection';
 
 const copyTextWithFallback = vi.fn(async (_text: string) => 'clipboard' as 'clipboard' | 'prompt' | 'unsupported');
 const downloadOfflineIcsForTasksAction = vi.fn(async (..._args: unknown[]) => 7);
 const isAppRouteEnabled = vi.fn((_route: string) => true);
-const getEffectiveOnlineStatus = vi.fn(() => true);
+const getBrowserOnlineStatus = vi.fn(() => true);
 
 const getGoogleCalendarAccessToken = vi.fn<() => string | null>(() => null);
 const getCurrentGoogleCalendarUser = vi.fn<() => { email?: string; displayName?: string } | null>(
@@ -54,7 +55,7 @@ vi.mock('../../app/ModuleHider', async (importOriginal) => {
 
 vi.mock('../../storage/storageProtection', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../storage/storageProtection')>();
-  return { ...actual, getEffectiveOnlineStatus: () => getEffectiveOnlineStatus() };
+  return { ...actual, getBrowserOnlineStatus: () => getBrowserOnlineStatus() };
 });
 
 vi.mock('../workspaceStore/useBreedingAndTasks', async (importOriginal) => {
@@ -208,7 +209,7 @@ beforeEach(() => {
   });
   copyTextWithFallback.mockResolvedValue('clipboard');
   isAppRouteEnabled.mockReturnValue(true);
-  getEffectiveOnlineStatus.mockReturnValue(true);
+  getBrowserOnlineStatus.mockReturnValue(true);
 });
 
 describe('exportTasksToCalendar — delivery routing', () => {
@@ -244,8 +245,25 @@ describe('exportTasksToCalendar — delivery routing', () => {
     expect(downloadOfflineIcsForTasksAction).not.toHaveBeenCalled();
   });
 
+  it('queues a Google sync while Manual Offline Mode is on and the browser is online', async () => {
+    setManualOfflineMode(true);
+    try {
+      const harness = makeHarness({ snapshot: snapshotWith({ deliveryMode: 'google_calendar' }) });
+      const result = hookFor(harness.deps);
+
+      expect(await result.current.exportTasksToCalendar([makeTask()], 'nestbox')).toBe(1);
+      expect(harness.setPendingCalendarSync).toHaveBeenCalledWith({
+        tasks: [expect.objectContaining({ id: 'task-1' })],
+        filenameHint: 'nestbox',
+      });
+      expect(downloadOfflineIcsForTasksAction).not.toHaveBeenCalled();
+    } finally {
+      resetConnectivityStateForTests();
+    }
+  });
+
   it('downloads the .ics instead of queueing when the device is offline', async () => {
-    getEffectiveOnlineStatus.mockReturnValue(false);
+    getBrowserOnlineStatus.mockReturnValue(false);
     const harness = makeHarness({ snapshot: snapshotWith({ deliveryMode: 'google_calendar' }) });
     const result = hookFor(harness.deps);
 
@@ -305,7 +323,7 @@ describe('connectGoogleCalendar — every connection answer', () => {
   });
 
   it('keeps the page and says there is no connection when Connect is pressed offline (NETWORK-GAIN-LOSS-1-A)', async () => {
-    getEffectiveOnlineStatus.mockReturnValue(false);
+    getBrowserOnlineStatus.mockReturnValue(false);
     resolveGoogleCalendarClientId.mockReturnValue('client-123');
     const harness = makeHarness();
     const result = hookFor(harness.deps);
@@ -446,8 +464,8 @@ describe('disconnect and refresh', () => {
     expect(listWritableGoogleCalendars).not.toHaveBeenCalled();
   });
 
-  it('says Calendar sync waits while Manual Offline Mode is on and makes no list call', async () => {
-    getEffectiveOnlineStatus.mockReturnValueOnce(false);
+  it('says Calendar sync waits while the browser is offline and makes no list call', async () => {
+    getBrowserOnlineStatus.mockReturnValueOnce(false);
     getGoogleCalendarAccessToken.mockReturnValue('token-1');
     const harness = makeHarness();
     const result = hookFor(harness.deps);
@@ -459,7 +477,7 @@ describe('disconnect and refresh', () => {
     expect(listWritableGoogleCalendars).not.toHaveBeenCalled();
     expect(harness.setGoogleSyncBusy).not.toHaveBeenCalled();
     expect(harness.setErrorMessage).toHaveBeenCalledWith(
-      expect.stringMatching(/Manual Offline Mode/)
+      'Turn off Manual Offline Mode to sync Calendar.'
     );
   });
 
@@ -533,7 +551,7 @@ describe('confirmGoogleCalendarSync — queued events', () => {
 
   it('falls back to the .ics download when the device is offline', async () => {
     getGoogleCalendarAccessToken.mockReturnValue('token-1');
-    getEffectiveOnlineStatus.mockReturnValue(false);
+    getBrowserOnlineStatus.mockReturnValue(false);
     const harness = makeHarness({
       snapshot: snapshotWith({ deliveryMode: 'google_calendar' }),
       pending: queued,

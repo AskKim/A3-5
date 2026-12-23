@@ -232,16 +232,37 @@ describe('AboutModal', () => {
     expect(openWindow).not.toHaveBeenCalled();
   });
 
-  it('keeps the releases link closed and says why while Manual Offline Mode is on', () => {
+  it('opens the releases link while Manual Offline Mode is on and the browser is online', () => {
     setManualOfflineMode(true);
-    const openExternalUrl = vi.spyOn(getDefaultPedigreeBridge(), 'openExternalUrl');
+    const openExternalUrl = vi
+      .spyOn(getDefaultPedigreeBridge(), 'openExternalUrl')
+      .mockReturnValueOnce(true);
     const openWindow = vi.spyOn(window, 'open').mockImplementation(() => null);
 
     render(<AboutModal isOpen onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Project releases and app updates/i }));
 
-    expect(openExternalUrl).not.toHaveBeenCalled();
+    expect(openExternalUrl).toHaveBeenCalledWith('https://github.com/AskKim/Pedigree/releases');
     expect(openWindow).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert').textContent).toMatch(/Manual Offline Mode/);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('keeps the releases link closed with the old sentence while the browser is offline', () => {
+    setManualOfflineMode(true);
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+    const openExternalUrl = vi.spyOn(getDefaultPedigreeBridge(), 'openExternalUrl');
+    const openWindow = vi.spyOn(window, 'open').mockImplementation(() => null);
+    try {
+      render(<AboutModal isOpen onClose={vi.fn()} />);
+      fireEvent.click(screen.getByRole('button', { name: /Project releases and app updates/i }));
+
+      expect(openExternalUrl).not.toHaveBeenCalled();
+      expect(openWindow).not.toHaveBeenCalled();
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Turn off Manual Offline Mode to open links.'
+      );
+    } finally {
+      Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+    }
   });
 });

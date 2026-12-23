@@ -3,9 +3,11 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * OFFLINE-GCAL-READ-1 and OFFLINE-GCAL-TOKEN-1: with Manual Offline Mode on, the four read paths
- * and the pending sign-in token exchange make no fetch call and report a plain keeper sentence.
- * With the switch off, each still makes exactly the fetch call it made before.
+ * MANUAL-OFFLINE-CLICKS-1: the Google Calendar client is held only when the browser is offline
+ * (`navigatorOnline` false), never by Manual Offline Mode alone. With the switch on and the
+ * browser online, the four read paths and the pending sign-in token exchange still make their one
+ * fetch call. With the browser offline they make no fetch call and report the old sentence.
+ * With Manual Offline Mode off and the browser online, they still work.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -17,10 +19,16 @@ import {
   listWritableGoogleCalendars,
   resetGoogleCalendarClientConfiguration,
 } from '../pedigreeCalendarClient';
+import {
+  getBrowserOnlineStatus,
+  resetConnectivityStateForTests,
+  setManualOfflineMode,
+} from '../../storage/storageProtection';
 
 const PENDING_KEY = 'app.calendarPkcePending.v1';
 const ORIGIN = 'https://app.example.test';
 const PATH = '/pedigree/';
+const OFFLINE_SENTENCE = 'Turn off Manual Offline Mode to sync Calendar.';
 const width = (window as unknown as { innerWidth?: number }).innerWidth;
 const height = (window as unknown as { innerHeight?: number }).innerHeight;
 const realLocation = window.location;
@@ -65,20 +73,27 @@ function queuePendingSignIn() {
   return state;
 }
 
-function setOnline(online: boolean) {
-  configureGoogleCalendarClient({ isOnline: () => online } as never);
+/** Wires the real app hook: the client asks `getBrowserOnlineStatus`, not the manual switch. */
+function setBrowserOnline(online: boolean) {
+  Object.defineProperty(navigator, 'onLine', { configurable: true, value: online });
+  configureGoogleCalendarClient({ isOnline: getBrowserOnlineStatus } as never);
 }
 
 beforeEach(() => {
   Object.defineProperty(window, 'crypto', { value: crypto, configurable: true });
   Object.defineProperty(window, 'innerWidth', { value: width, configurable: true, writable: true });
   Object.defineProperty(window, 'innerHeight', { value: height, configurable: true, writable: true });
+  Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
   window.sessionStorage.clear();
+  resetConnectivityStateForTests();
   resetGoogleCalendarClientConfiguration();
 });
 
 afterEach(() => {
   delete (window as unknown as { pedigreeNative?: unknown }).pedigreeNative;
+  resetConnectivityStateForTests();
+  resetGoogleCalendarClientConfiguration();
+  Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
@@ -90,74 +105,116 @@ afterEach(() => {
   });
 });
 
-describe('Google Calendar reads while Manual Offline Mode is on', () => {
+describe('Google Calendar reads while Manual Offline Mode is on and the browser is online', () => {
+  it('still calls fetch for all four read paths', async () => {
+    setManualOfflineMode(true);
+    setBrowserOnline(true);
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ items: [] })));
+
+    await listWritableGoogleCalendars('tok-1');
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    await fetchUpcomingGoogleCalendarEvents({ accessToken: 'tok-1', calendarId: 'primary' });
+    expect(fetch).toHaveBeenCalledTimes(2);
+
+    await listGoogleCalendars('tok-1');
+    expect(fetch).toHaveBeenCalledTimes(3);
+
+    await fetchAllGoogleCalendarData({ accessToken: 'tok-1' });
+    expect(fetch).toHaveBeenCalledTimes(4);
+  });
+
+  it('still exchanges the pending sign-in code for a token', async () => {
+    setManualOfflineMode(true);
+    setBrowserOnline(true);
+    queuePendingSignIn();
+    const fetchMock = vi.fn(async (..._args: unknown[]) =>
+      jsonResponse({ access_token: 'tok-online', id_token: 'eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSJ9.' })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(window.history, 'replaceState').mockImplementation(() => undefined);
+
+    const result = await consumeGoogleCalendarOAuthCallback();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe('https://oauth2.googleapis.com/token');
+    expect(result.handled).toBe(true);
+    expect(result.error).toBeUndefined();
+    expect(result.user?.uid).toBe('u1');
+  });
+});
+
+describe('Google Calendar while the browser is offline', () => {
   it('refuses listWritableGoogleCalendars without calling fetch', async () => {
     const fetchMock = vi.fn(async () => jsonResponse({ items: [] }));
     vi.stubGlobal('fetch', fetchMock);
-    setOnline(false);
+    setManualOfflineMode(true);
+    setBrowserOnline(false);
 
-    await expect(listWritableGoogleCalendars('tok-1')).rejects.toThrow(/Manual Offline Mode/);
+    await expect(listWritableGoogleCalendars('tok-1')).rejects.toThrow(OFFLINE_SENTENCE);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('refuses fetchUpcomingGoogleCalendarEvents without calling fetch', async () => {
     const fetchMock = vi.fn(async () => jsonResponse({ items: [] }));
     vi.stubGlobal('fetch', fetchMock);
-    setOnline(false);
+    setManualOfflineMode(true);
+    setBrowserOnline(false);
 
     await expect(
       fetchUpcomingGoogleCalendarEvents({ accessToken: 'tok-1', calendarId: 'primary' })
-    ).rejects.toThrow(/Manual Offline Mode/);
+    ).rejects.toThrow(OFFLINE_SENTENCE);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('refuses listGoogleCalendars without calling fetch', async () => {
     const fetchMock = vi.fn(async () => jsonResponse({ items: [] }));
     vi.stubGlobal('fetch', fetchMock);
-    setOnline(false);
+    setManualOfflineMode(true);
+    setBrowserOnline(false);
 
-    await expect(listGoogleCalendars('tok-1')).rejects.toThrow(/Manual Offline Mode/);
+    await expect(listGoogleCalendars('tok-1')).rejects.toThrow(OFFLINE_SENTENCE);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('refuses fetchAllGoogleCalendarData without calling fetch, even with calendars supplied', async () => {
     const fetchMock = vi.fn(async () => jsonResponse({ items: [] }));
     vi.stubGlobal('fetch', fetchMock);
-    setOnline(false);
+    setManualOfflineMode(true);
+    setBrowserOnline(false);
 
     await expect(fetchAllGoogleCalendarData({ accessToken: 'tok-1' })).rejects.toThrow(
-      /Manual Offline Mode/
+      OFFLINE_SENTENCE
     );
     await expect(
       fetchAllGoogleCalendarData({
         accessToken: 'tok-1',
         calendars: [{ id: 'primary', summary: 'Primary Calendar', primary: true }],
       })
-    ).rejects.toThrow(/Manual Offline Mode/);
+    ).rejects.toThrow(OFFLINE_SENTENCE);
     expect(fetchMock).not.toHaveBeenCalled();
   });
-});
 
-describe('Google Calendar sign-in token exchange while Manual Offline Mode is on', () => {
   it('refuses the pending callback without calling fetch and returns the handled error shape', async () => {
     queuePendingSignIn();
     const fetchMock = vi.fn(async () => jsonResponse({ access_token: 'tok' }));
     vi.stubGlobal('fetch', fetchMock);
     vi.spyOn(window.history, 'replaceState').mockImplementation(() => undefined);
-    setOnline(false);
+    setManualOfflineMode(true);
+    setBrowserOnline(false);
 
     const result = await consumeGoogleCalendarOAuthCallback();
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(result.handled).toBe(true);
-    expect(result.error).toMatch(/Manual Offline Mode/);
+    expect(result.error).toBe(OFFLINE_SENTENCE);
     expect(result.user).toBeUndefined();
   });
 });
 
 describe('Google Calendar reads and token exchange while Manual Offline Mode is off', () => {
   it('still calls fetch for all four read paths', async () => {
-    setOnline(true);
+    setBrowserOnline(true);
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ items: [] })));
 
     await listWritableGoogleCalendars('tok-1');
@@ -180,7 +237,7 @@ describe('Google Calendar reads and token exchange while Manual Offline Mode is 
     );
     vi.stubGlobal('fetch', fetchMock);
     vi.spyOn(window.history, 'replaceState').mockImplementation(() => undefined);
-    setOnline(true);
+    setBrowserOnline(true);
 
     const result = await consumeGoogleCalendarOAuthCallback();
 

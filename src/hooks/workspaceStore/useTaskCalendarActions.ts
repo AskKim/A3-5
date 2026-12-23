@@ -33,7 +33,7 @@ import {
   type SyncOperation,
 } from '../../domain/syncOutbox';
 import {
-  getEffectiveOnlineStatus,
+  getBrowserOnlineStatus,
   GOOGLE_CALENDAR_OFFLINE_MESSAGE,
 } from '../../storage/storageProtection';
 import { copyTextWithFallback } from '@utils/webFileActions';
@@ -85,7 +85,7 @@ async function exportTasksToCalendarAction(
   }
 
   const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
-  const isOnline = getEffectiveOnlineStatus();
+  const isOnline = getBrowserOnlineStatus();
 
   // A hidden calendar module has no modal to open, so a Google-mode export falls through to the
   // `.ICS` download instead of leaving a queued prompt nothing can show.
@@ -139,7 +139,7 @@ async function connectGoogleCalendarAction(
     } = await loadPedigreeCalendarClient();
 
     const accessToken = getGoogleCalendarAccessToken();
-    if (!getEffectiveOnlineStatus()) {
+    if (!getBrowserOnlineStatus()) {
       deps.setErrorMessage(GOOGLE_OFFLINE_MESSAGE);
       return false;
     }
@@ -194,7 +194,7 @@ async function refreshGoogleCalendarsAction(
   deps: TaskCalendarActionsDeps
 ): Promise<void> {
   const { getGoogleCalendarAccessToken, listWritableGoogleCalendars } = await loadPedigreeCalendarClient();
-  if (!getEffectiveOnlineStatus()) {
+  if (!getBrowserOnlineStatus()) {
     deps.setErrorMessage(GOOGLE_CALENDAR_OFFLINE_MESSAGE);
     return;
   }
@@ -224,7 +224,7 @@ async function confirmGoogleCalendarSyncAction(
   const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
   const { getGoogleCalendarAccessToken, pushTasksToGoogleCalendar } = await loadPedigreeCalendarClient();
   const token = getGoogleCalendarAccessToken();
-  const isOnline = getEffectiveOnlineStatus();
+  const isOnline = getBrowserOnlineStatus();
 
   if (!isOnline || !token) {
     setPendingCalendarSync(null);

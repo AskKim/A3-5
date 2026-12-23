@@ -133,7 +133,7 @@ describe('SettingsAndSyncScreen', () => {
     }
   });
 
-  it('keeps the Android release builds link closed and says why while Manual Offline Mode is on', () => {
+  it('opens the Android release builds link while Manual Offline Mode is on and the browser is online', () => {
     const original = navigator.userAgent;
     Object.defineProperty(window.navigator, 'userAgent', {
       value:
@@ -141,6 +141,34 @@ describe('SettingsAndSyncScreen', () => {
       configurable: true,
     });
     setManualOfflineMode(true);
+    const openExternalUrl = vi
+      .spyOn(getDefaultPedigreeBridge(), 'openExternalUrl')
+      .mockReturnValueOnce(true);
+    const openWindow = vi.spyOn(window, 'open').mockImplementation(() => null);
+    try {
+      renderSettings({ onOpenImportExportHub: vi.fn() });
+      fireEvent.click(screen.getByRole('button', { name: /Backup, Install/i }));
+      fireEvent.click(screen.getByRole('button', { name: /See release builds/ }));
+
+      expect(openExternalUrl).toHaveBeenCalledWith(
+        'https://github.com/AskKim/Pedigree/releases/latest'
+      );
+      expect(openWindow).not.toHaveBeenCalled();
+      expect(screen.queryByText(/Manual Offline Mode/)).toBeNull();
+    } finally {
+      Object.defineProperty(window.navigator, 'userAgent', { value: original, configurable: true });
+    }
+  });
+
+  it('keeps the Android release builds link closed with the old sentence while the browser is offline', () => {
+    const original = navigator.userAgent;
+    Object.defineProperty(window.navigator, 'userAgent', {
+      value:
+        'Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36',
+      configurable: true,
+    });
+    setManualOfflineMode(true);
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
     const openExternalUrl = vi.spyOn(getDefaultPedigreeBridge(), 'openExternalUrl');
     const openWindow = vi.spyOn(window, 'open').mockImplementation(() => null);
     try {
@@ -150,9 +178,12 @@ describe('SettingsAndSyncScreen', () => {
 
       expect(openExternalUrl).not.toHaveBeenCalled();
       expect(openWindow).not.toHaveBeenCalled();
-      expect(screen.getByText(/Manual Offline Mode/)).toBeTruthy();
+      expect(
+        screen.getByText('Turn off Manual Offline Mode to open links.')
+      ).toBeTruthy();
     } finally {
       Object.defineProperty(window.navigator, 'userAgent', { value: original, configurable: true });
+      Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
     }
   });
 
