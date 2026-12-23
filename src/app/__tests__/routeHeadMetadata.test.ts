@@ -28,7 +28,7 @@ describe('routeHeadMetadata', () => {
 
   it('gives the landing page its own sentence and every page-less screen the landing one', () => {
     expect(routeHeadMetadata('home', 'title').description).toBe(LANDING_PAGE_COPY.description);
-    for (const route of ['genetics', 'calendar']) {
+    for (const route of ['genetics', 'development']) {
       expect(routeHeadMetadata(route, 'title').description).toBe(LANDING_PAGE_COPY.description);
     }
   });
@@ -46,6 +46,7 @@ describe('routeHeadMetadata', () => {
     expect(canonicalRouteFor('importExport')).toBe('importExport');
     expect(canonicalRouteFor('shows')).toBe('shows');
     expect(canonicalRouteFor('e-legs')).toBe('e-legs');
+    expect(canonicalRouteFor('calendar')).toBe('calendar');
     expect(canonicalRouteFor('genetics')).toBe('home');
     expect(canonicalRouteFor('development')).toBe('home');
   });
