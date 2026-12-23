@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 07:22 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: Claim request before first edit for CORRUPT-BACKUP-WORDS-1: this chat holds plans/workorder-corrupt-backup-words.yaml on AskKim/staging (main 20fb7ab21); staging claims/ had only README.md at 9b8fe760, so no live claim holds it.
+- Ref: AskKim/staging assistant: please write claims/freebuff-b817bfa267a888f20c373f7a.md with who: Buffy, chat: freebuff/b817bfa267a888f20c373f7a, holder: work-chat, claimed/heartbeat UTC now, holds plan workorder-corrupt-backup-words.yaml row *; this chat cannot push AskKim/staging.
+- Do not repeat: No other plan claimed; claim file will be released on the wire when CORRUPT-BACKUP-WORDS-1 lands and the plan moves to plans/completed/ with status: done.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+
+### 2026-12-23 07:15 CST — chats (chat: shape 37 corrupt backup)
+
+- Did: Idle shape 37 look job on AskKim/A3-5 origin/main ad5241fd8 (keeper build base /, entry assets/index-BPuCkb8P.js 378,656 B = 369.78 KiB, builtAt 2026-12-23T12:42:25.408Z, commit ad5241fd, precache 126 entries / 4653.62 KiB; headless Chromium 159 at 1280x900, loopback server 127.0.0.1:3037). Fresh Shape 37 Farm Rabbit workspace with Shape 37 Sire S37-1, Shape 37 Dam S37-2, Shape 37 Foal S37-3 (sire/dam linked) and 1 photo; saved Backup Copy (3 animals, 1 photo · 2.7 KB; manual zip 2,805 B); damaged copies outside the app: middle cut 2,804 B (byte 0x4D removed at offset 1,402) and tail cut 2,105 B (last 700 B removed). All 10 door/file attempts refused: 2A Merge, 2A Restore / Replace and 2A Replace Workspace (.SQLITE) gave the file could not be opened as a backup archive sentence with Check that it is a complete .ZIP backup, or pick another backup. Nothing in your records was changed.; Local Backups Restore gave generic Could not restore backup. Nothing was saved; try again., Not saved. Open the warning and Could not restore this Backup Copy. Try again, or pick another backup.; 2B Import from a file gave Could not read the file as a spreadsheet: no readable table or JSON pedigree was found. Open it in a spreadsheet app to check it saves as CSV, then try again. Every attempt left SQLite 3 animals / 1 parent-linked animal / 1 photo with DB sha256 111d0b7e… unchanged and OPFS unchanged; no half import, no temp file, no lock, no next-open marker; only diagnostic pedigree_crash_ring_v1 changed on Local Backups Restore; shape 37 MET (wording gaps: Local Backups and 2B not actable); walk ran before the landing merge.
+- Ref: Shape 37 MET: both damaged copies refused at all five keeper doors with no half import and no herd or OPFS change; two refusal-wording gaps recorded.
+- Do not repeat: No repeat of the shape 37 corrupt-backup walk; docs page landed through the Merge Train.
+- Chat: shape 37 corrupt backup
+
 ### 2026-12-23 06:56 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 
 - Did: OLD-FILE-WORDS-1 landed in merge 21d8b30a9 on origin/main: 2A older-version refusal now says the build cannot open it as a backup and points to Import from a file in 2B for an animal or ancestor list while keeping nothing changed; Local Backups restore names the schema version reason and keeps the generic line for other failures; 2B importer untouched. Focused panel check componentsModalBacklogResiduals.test.tsx passes; tsc, verify:gates, verify:landing-tree, verify:wire pass; shape 24 page rows name the new words and merge 21d8b30a9.
@@ -73,6 +87,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/SHAPE-36-BACKUP-MID-STRESS-2026-12-23.md; docs rows in docs/README.md and docs/agent/README.md; LIVE_DOCS.txt line; landing through the Merge Train; no staging action because no plan was opened or claimed.
 - Do not repeat: Nothing waits. Shape 36 MET, 0 defects; no app, gate, cap, ceiling, prompt, AGENTS.md, work-order, staging or Pedigree change. Next job: a slower/heavier mid-stress backup so a save commits between click and snapshot hydration.
 - Chat: freebuff/shape36-backup-mid-stress-2026-12-23
+### 2026-12-23 06:33 CST — chats (chat: freebuff/6770ff93e05a70147ad9cc5a)
+
+- Did: SETTINGS-WALK-1 read-only look job on fresh origin/main 9e4082854 (keeper build base /, entry assets/index-DHvVkFeK.js, builtAt 2026-12-23T12:05:33.508Z, commit 9e408285, precache 126 entries / 4653.63 KiB; admin omitted from keeper bundle, Settings reached from header Settings button) at 390x844 touch and 1280x800 pointer-fine on the Rabbit sample workspace; 9 findings with measured sizes and file:line (saved notice off-screen at top after changes low on the page, top -2114 px at 390 and -1335 px at 1280; clipped theme preset descriptions 284x17 / 241x17 px and two clipped preset titles at 1280; 21 checkbox/radio boxes 13-16 px at 390 inside 139-314 px wide labels; 25 of 38 closed and 92 of 109 open controls under 44 px at 1280; settings below the fold at 390, page 3164 px closed / 11834 px open; five jump labels differing from their headings; Open All (0 closed) reopening the hidden top panel; Show show-breeder terms (ARBA) hiding the inbreeding display; 337 at 390 / 366 at 1280 text nodes under 16 px); 27 PNG screenshots; 0 controls under 44 px on the closed 390 screen; no sideways scroll; 0 app console errors (1 preview-host CSP block); no app code, test, keeper wording, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed; state page docs/agent/state/SETTINGS-WALK-2026-12-23.md with rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt
+- Ref: Docs-only branch freebuff/6770ff93e05a70147ad9cc5a; main CI is red so nothing was landed and the Merge Train was not run; a later turn lands this branch; screenshots under docs/agent/state/settings-walk-2026-12-23/, index rows, LIVE_DOCS.txt line and this chats wire entry
+- Do not repeat: No code fix worked and no owner question raised; findings are on the state page with file and line. Nothing blocks other chats.
+- Chat: freebuff/6770ff93e05a70147ad9cc5a
 
 ### 2026-12-23 05:07 CST — chats (chat: freebuff/shape16-boot-entry-lock-check)
 
