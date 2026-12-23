@@ -367,13 +367,8 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setSubunitOpen((prev) => ({ ...prev, [id]: !prev[id] }));
   }, []);
 
-  // Count only the sections this build shows, so the Open All label and the all-open state match
-  // the buttons a keeper can see (the calendar section is absent when its module is hidden).
-  const visibleSettingsSectionIds = SETTINGS_SECTION_IDS.filter(
-    (id) => id !== 'calendar' || calendarModuleEnabled
-  );
-  const openSectionCount = visibleSettingsSectionIds.filter((id) => subunitOpen[id]).length;
-  const allSettingsSectionsOpen = openSectionCount === visibleSettingsSectionIds.length;
+  const openSectionCount = SETTINGS_SECTION_IDS.filter((id) => subunitOpen[id]).length;
+  const allSettingsSectionsOpen = openSectionCount === SETTINGS_SECTION_IDS.length;
   const isEverythingOpen = subunitOpen.top_overview && allSettingsSectionsOpen;
 
   const handleToggleOpenAll = useCallback(() => {

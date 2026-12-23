@@ -32,6 +32,14 @@ import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 const TROUBLESHOOTING_BUTTON_CLASS =
   'min-h-[44px] px-3.5 py-1.5 rounded-xl border border-dashed border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-xs font-semibold text-[var(--workspace-ink)]';
 
+/** Shared card styling for the top header and the collapsible quick links/status panel. */
+const SETTINGS_CARD_CLASS =
+  'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xs';
+
+/** Shared class string for the canvas-coloured Quick Launcher buttons. */
+const LAUNCHER_BUTTON_CLASS =
+  'min-h-[44px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs';
+
 export type SettingsOverviewPanelProps = Pick<
   SettingsSyncBindings,
   | 'activeSpeciesName'
@@ -75,7 +83,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
       {/* =========================================================================
           TOP UNIT (Open by Default): Title, Open All Control, Section Jump Navigation
          ========================================================================= */}
-      <header className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xs">
+      <header className={SETTINGS_CARD_CLASS}>
         {onBackToWorkspace && <BackControl place="All Species" onBack={onBackToWorkspace} />}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 min-w-0 max-w-2xl">
@@ -285,7 +293,7 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
   return (
     <div
       id={`${baseId}-top-overview-panel`}
-      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xs"
+      className={SETTINGS_CARD_CLASS}
     >
       {/* Unified Quick Launchers & System Tools (Single Source of Truth — no duplicates below) */}
       <div className="space-y-2">
@@ -309,7 +317,7 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
             <button
               type="button"
               onClick={() => onOpenHealthReference('all')}
-              className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
+              className={LAUNCHER_BUTTON_CLASS}
               title="Open Health Reference Wikis & Local Vet PDFs"
             >
               <HeartPulse className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
@@ -332,7 +340,7 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
           <button
             type="button"
             onClick={handleOpenAboutTrigger}
-            className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
+            className={LAUNCHER_BUTTON_CLASS}
             title="About The Free Pedigree Project (version, licence and where your records stay)"
           >
             <Info className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
