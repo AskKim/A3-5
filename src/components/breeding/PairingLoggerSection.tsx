@@ -173,8 +173,16 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
           autoCascade && previewTasks.length > 0
             ? ` and scheduled ${previewTasks.length} tasks`
             : '';
+        const addedNames = [
+          ...(usingQuickSire && quickSireName.trim() ? [quickSireName.trim()] : []),
+          ...(usingQuickDam && quickDamName.trim() ? [quickDamName.trim()] : []),
+        ];
+        const addedNote =
+          addedNames.length > 0
+            ? ` Added ${addedNames.join(' & ')} to the Herd. Check its details.`
+            : '';
         actionNotice.showSuccess(
-          localSaveNotice(`Logged ${damName} × ${sireName}${cascade}.`)
+          localSaveNotice(`Logged ${damName} × ${sireName}${cascade}.${addedNote}`)
         );
       }
     } else if (result === false) {
