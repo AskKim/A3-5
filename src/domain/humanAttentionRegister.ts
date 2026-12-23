@@ -93,7 +93,7 @@ export interface HumanRegisterSection {
  * Day the register was last reconciled with the repo, shown to the reader as a stamp. Nothing gates
  * on it — the evidence anchors, not a calendar, are what keep the page honest.
  */
-export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-22';
+export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-23';
 
 const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
       {
@@ -1323,6 +1323,954 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           },
         ],
       },
+      {
+        id: 'call-n1-all-species',
+        title: 'Choose one name for All Species in the menu and shortcut list',
+        summary:
+          '`All Species` in the menu or `All Species Home` in the shortcut list — which word should both use?',
+        action:
+          'Reply with one word: `Menu` or `Shortcut` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered N1 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row N1; raised at one-thing-two-names-2026-12-23.md:32; touches src/components/PrimaryNav.tsx:18; src/components/settings-sync/BackupInstallShortcutsSection.tsx:55',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N1 |' },
+          { path: 'src/components/PrimaryNav.tsx', contains: 'All Species' },
+        ],
+      },
+      {
+        id: 'call-n2-herd',
+        title: 'Choose one name for Herd in the menu and shortcut list',
+        summary:
+          '`Herd` in the menu or `Herd Registry` in the shortcut list — which word?',
+        action:
+          'Reply with one word: `Menu` or `Shortcut` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered N2 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row N2; raised at one-thing-two-names-2026-12-23.md:30; touches src/components/PrimaryNav.tsx:20; src/components/settings-sync/BackupInstallShortcutsSection.tsx:57',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N2 |' },
+          { path: 'src/components/PrimaryNav.tsx', contains: 'Herd' },
+        ],
+      },
+      {
+        id: 'call-n3-pedigree',
+        title: 'Choose one name for Pedigree in the menu and shortcut list',
+        summary:
+          '`Pedigree` in the menu or `Pedigree Explorer` in the shortcut list — which word?',
+        action:
+          'Reply with one word: `Menu` or `Shortcut` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered N3 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row N3; raised at one-thing-two-names-2026-12-23.md:31; touches src/components/PrimaryNav.tsx:24; src/components/settings-sync/BackupInstallShortcutsSection.tsx:59',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N3 |' },
+          { path: 'src/components/PrimaryNav.tsx', contains: 'Pedigree' },
+        ],
+      },
+      {
+        id: 'call-n4-dashboard',
+        title: 'Choose one name for Dashboard in the menu and shortcut list',
+        summary:
+          '`Dashboard` in the menu or `Species Dashboard` in the shortcut list — which word?',
+        action:
+          'Reply with one word: `Menu` or `Shortcut` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered N4 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row N4; raised at one-thing-two-names-2026-12-23.md:29; touches src/components/PrimaryNav.tsx:19; src/components/settings-sync/BackupInstallShortcutsSection.tsx:56',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N4 |' },
+          { path: 'src/components/PrimaryNav.tsx', contains: 'Dashboard' },
+        ],
+      },
+      {
+        id: 'call-n5-bench',
+        title: 'Choose one name for Bench in the menu and Dashboard card',
+        summary:
+          '`Bench` in the menu or `Bench Mode` on the Dashboard card — which word?',
+        action:
+          'Reply with one word: `Menu` or `Card` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered N5 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row N5; raised at one-thing-two-names-2026-12-23.md:36; touches src/components/PrimaryNav.tsx:21; src/components/speciesDashboard/SpeciesPulseStrip.tsx:175',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N5 |' },
+          { path: 'src/components/PrimaryNav.tsx', contains: 'Bench' },
+        ],
+      },
+      {
+        id: 'call-n6-settings-button',
+        title: 'Choose one word for the Settings button and page title',
+        summary:
+          '`Settings` on the button or `Settings & Preferences` on the page title — which word?',
+        action:
+          'Reply with one word: `Button` or `Title` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered N6 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row N6; raised at one-thing-two-names-2026-12-23.md:37; touches src/App.tsx:879; src/components/settings-sync/SettingsOverviewPanel.tsx:96',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N6 |' },
+          { path: 'src/App.tsx', contains: 'Settings' },
+        ],
+      },
+      {
+        id: 'call-n7-settings-eyebrow',
+        title: 'Choose whether the Settings page keeps its eyebrow line',
+        summary:
+          '`Settings & Preferences` as the page title or `App Configuration & Master Preferences` as the eyebrow — which should stay?',
+        action:
+          'Reply with one word: `Title` or `Eyebrow` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered N7 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row N7; raised at one-thing-two-names-2026-12-23.md:38; touches src/components/settings-sync/SettingsOverviewPanel.tsx:83, :96',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N7 |' },
+        ],
+      },
+      {
+        id: 'call-n8-import-export',
+        title: 'Choose the Import/Export spelling',
+        summary:
+          '`Import/Export` with no spaces or `Open Import / Export` with spaces — which spelling?',
+        action:
+          'Reply with one word: `Tight` or `Spaced`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered N8 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row N8; raised at one-thing-two-names-2026-12-23.md:39; touches src/components/hub/HubHeader.tsx:129; src/components/HomeSpeciesScreen.tsx:1026; src/components/settings-sync/SettingsOverviewPanel.tsx:415',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N8 |' },
+          { path: 'src/components/hub/HubHeader.tsx', contains: 'Import/Export' },
+        ],
+      },
+      {
+        id: 'call-n9-species-hub',
+        title: 'Choose one name for the Dashboard tab title',
+        summary:
+          'The Dashboard screen is `Dashboard` in the menu and `Species Hub` in the tab title and screen-reader h1 — which word?',
+        action:
+          'Reply with one word: `Dashboard` or `Species Hub` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered N9 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row N9; raised at one-thing-two-names-2026-12-23.md:28; touches src/components/PrimaryNav.tsx:19; src/hooks/workspaceStore/workspaceRoutes.ts:64',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N9 |' },
+          { path: 'src/components/PrimaryNav.tsx', contains: 'Dashboard' },
+        ],
+      },
+      {
+        id: 'call-n10-memo',
+        title: 'Choose one name for the memo feature',
+        summary:
+          'The memo feature is `Memo` in the menu and `Rabbit Memo Pad` on the page — which word?',
+        action:
+          'Reply with one word: `Memo` or `Memo Pad` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered N10 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row N10; raised at one-thing-two-names-2026-12-23.md:33; touches src/components/PrimaryNav.tsx:25; src/components/SpeciesMemoScreen.tsx:284',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N10 |' },
+          { path: 'src/components/PrimaryNav.tsx', contains: 'Memo' },
+        ],
+      },
+      {
+        id: 'call-n11-backup-section',
+        title: 'Choose one word for the System Backup section and buttons',
+        summary:
+          'The destination is the `System Backup` section, and the buttons say `Open Backups` — which word?',
+        action:
+          'Reply with one word: `Section` or `Button` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered N11 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row N11; raised at one-thing-two-names-2026-12-23.md:50; touches src/components/hub/HubBackupPanel.tsx:197; src/App.tsx:1297; src/components/HomeSpeciesScreen.tsx:459',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N11 |' },
+          { path: 'src/components/hub/HubBackupPanel.tsx', contains: 'System Backup' },
+        ],
+      },
+      {
+        id: 'call-n12-breeding-record',
+        title: 'Choose one verb for the Breeding Record door',
+        summary:
+          'The same door says `View Breeding Record` on Home and `Open Breeding Record` on Dashboard — which verb?',
+        action:
+          'Reply with one word: `View` or `Open`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered N12 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row N12; raised at one-thing-two-names-2026-12-23.md:89; touches src/components/HomeSpeciesScreen.tsx:809; src/components/speciesDashboard/SpeciesBreedingsBlock.tsx:92',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N12 |' },
+          { path: 'src/components/HomeSpeciesScreen.tsx', contains: 'View Breeding Record' },
+        ],
+      },
+      {
+        id: 'call-n13-tasks',
+        title: 'Choose one verb for the Tasks door',
+        summary:
+          'The same door says `Do Tasks` on Home and `Open Tasks` on Dashboard — which verb?',
+        action:
+          'Reply with one word: `Do` or `Open`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered N13 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row N13; raised at one-thing-two-names-2026-12-23.md:90; touches src/components/HomeSpeciesScreen.tsx:941, :1267; src/components/speciesDashboard/SpeciesPulseStrip.tsx:128',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N13 |' },
+          { path: 'src/components/HomeSpeciesScreen.tsx', contains: 'Do Tasks' },
+        ],
+      },
+      {
+        id: 'call-b1-calendar-review',
+        title: 'Choose the calendar review door wording',
+        summary:
+          'The calendar review door is `Review a Calendar (.ICS) File` in the hub and `Review a calendar file (.ics)…` in Settings — which spelling and punctuation?',
+        action:
+          'Reply with one word: `Hub` or `Settings`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered B1 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row B1; raised at one-thing-two-names-2026-12-23.md:56; touches src/components/hub/HubImportsPanel.tsx:923; src/components/settings-sync/CalendarSection.tsx:565',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| B1 |' },
+          { path: 'src/components/hub/HubImportsPanel.tsx', contains: 'Review a Calendar (.ICS) File' },
+        ],
+      },
+      {
+        id: 'call-b2-exporters-backup',
+        title: 'Choose whether the Exporters sentence says System Backup',
+        summary:
+          'The Exporters sentence says `in Backup` but the heading is `System Backup` — change the sentence to `System Backup` or keep `Backup`?',
+        action:
+          'Reply with one word: `Change` or `Keep`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered B2 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row B2; raised at one-thing-two-names-2026-12-23.md:49; touches src/components/hub/HubBackupPanel.tsx:197; src/components/importExport/ExportersSection.tsx:123',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| B2 |' },
+          { path: 'src/components/hub/HubBackupPanel.tsx', contains: 'System Backup' },
+        ],
+      },
+      {
+        id: 'call-b3-backup-meta',
+        title: 'Choose whether the saved backup meta line changes',
+        summary:
+          'A saved row is titled `Monthly Backup Copy` and its meta line says `Local backup` — change the meta line or keep both?',
+        action:
+          'Reply with one word: `Change` or `Keep`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered B3 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row B3; raised at one-thing-two-names-2026-12-23.md:52; touches src/domain/backupVault.ts:77; src/components/UnifiedBackupVaultPanel.tsx:402',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| B3 |' },
+          { path: 'src/domain/backupVault.ts', contains: 'Monthly Backup Copy' },
+        ],
+      },
+      {
+        id: 'call-b4-litter-csv',
+        title: 'Choose one name for the Litter Records CSV',
+        summary:
+          'The same CSV is `Litter Records Spreadsheet` as a card and `kindling spreadsheet` in the Handover Pack description — which word?',
+        action:
+          'Reply with one word: `Litter` or `Kindling` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered B4 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row B4; raised at one-thing-two-names-2026-12-23.md:55; touches src/domain/exporters/registry.ts:146, :235',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| B4 |' },
+          { path: 'src/domain/exporters/registry.ts', contains: 'Litter Records Spreadsheet' },
+        ],
+      },
+      {
+        id: 'call-b5-print-list',
+        title: 'Choose one label for the task list print button',
+        summary:
+          'The print button is `Print list` on Dashboard and `Print task list` on Tasks — which label?',
+        action:
+          'Reply with one word: `Print list` or `Print task list` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered B5 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row B5; raised at one-thing-two-names-2026-12-23.md:58; touches src/components/speciesDashboard/SpeciesTaskListPrintButton.tsx:57; src/components/tasks/TasksPrintButton.tsx:66',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| B5 |' },
+          { path: 'src/components/speciesDashboard/SpeciesTaskListPrintButton.tsx', contains: 'Print list' },
+        ],
+      },
+      {
+        id: 'call-b6-manual-backup',
+        title: 'Choose one label for the manual backup button',
+        summary:
+          'The manual backup button is `Save a backup` on the banner and `Save Local Backup Now` in the hub — which label?',
+        action:
+          'Reply with one word: `Banner` or `Hub` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered B6 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row B6; raised at one-thing-two-names-2026-12-23.md:57; touches src/App.tsx:1285; src/components/HomeSpeciesScreen.tsx:450; src/components/UnifiedBackupVaultPanel.tsx:362',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| B6 |' },
+          { path: 'src/App.tsx', contains: 'Save a backup' },
+        ],
+      },
+      {
+        id: 'call-b7-stored-copies',
+        title: 'Choose one name for the stored backup copies',
+        summary:
+          'The stored copies are called `Local Backups`, `Backup Copies` and `Local Backup Copies` in three places — which name should all use?',
+        action:
+          'Reply with one word: `Local Backups`, `Backup Copies`, or `Keep`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered B7 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row B7; raised at one-thing-two-names-2026-12-23.md:51; touches src/components/UnifiedBackupVaultPanel.tsx:152, :156-158; src/components/hub/HubHeader.tsx:178-180; src/domain/backupStatus.ts:389',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| B7 |' },
+          { path: 'src/components/UnifiedBackupVaultPanel.tsx', contains: 'Local Backups' },
+        ],
+      },
+      {
+        id: 'call-b8-passphrase-checkbox',
+        title: 'Choose whether the passphrase checkbox is renamed',
+        summary:
+          'The checkbox says `Protect exported backups with a passphrase`, but it protects only `.ZIP` and `.JSON` backups — rename it to `Protect .ZIP and .JSON backups with a passphrase` or keep it?',
+        action:
+          'Reply with one word: `Rename` or `Keep`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered B8 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row B8; raised at IMPORT-HUB-COPY-2026-12-23.md:70; touches src/components/hub/HubBackupPanel.tsx:282, :324-329',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| B8 |' },
+          { path: 'src/components/hub/HubBackupPanel.tsx', contains: 'Protect exported backups with a passphrase' },
+        ],
+      },
+      {
+        id: 'call-b9-raw-sqlite-button',
+        title: 'Choose whether the raw .SQLITE button is renamed',
+        summary:
+          'Rename the raw `.SQLITE` button `Download Database` to `Download Raw Database (.SQLITE)` so it matches `raw .SQLITE backup` and `Replace Workspace (.SQLITE)`, or keep it?',
+        action:
+          'Reply with one word: `Rename` or `Keep`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered B9 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row B9; raised at IMPORT-HUB-LOOK-2026-12-23.md:29; IMPORT-HUB-COPY-2026-12-23.md:69; one-thing-two-names-2026-12-23.md:53-54; touches src/components/hub/HubBackupPanel.tsx:480, :465-478; src/components/importExport/ExportersSection.tsx:122; src/components/hub/HubImportsPanel.tsx:443',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| B9 |' },
+          { path: 'src/components/hub/HubBackupPanel.tsx', contains: '.SQLITE' },
+        ],
+      },
+      {
+        id: 'call-b10-raw-sqlite-passphrase',
+        title: 'Decide whether the raw .SQLITE download uses a typed passphrase',
+        summary:
+          'Should the raw `.SQLITE` download honour a typed passphrase?',
+        action:
+          'Reply with one word: `Yes` (encrypt it), `Block` (disable the button while a passphrase is typed), or `No` (keep it unencrypted). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered B10 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row B10; raised at IMPORT-HUB-LOOK-2026-12-23.md:30; touches src/components/hub/useHubBackupActions.ts:509-529; src/components/hub/HubBackupPanel.tsx:465-480, :324-329',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| B10 |' },
+        ],
+      },
+      {
+        id: 'call-b11-tidy-auto-add',
+        title: 'Decide whether opening the hub auto-adds the Tidy app data task',
+        summary:
+          'Should opening the hub auto-add the `Tidy app data` task, or add it only when the keeper presses a button?',
+        action:
+          'Reply with one word: `Keep` or `Press`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered B11 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row B11; raised at IMPORT-HUB-LOOK-2026-12-23.md:31; touches src/components/hub/TidyPanel.tsx:70-78',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| B11 |' },
+          { path: 'src/components/hub/TidyPanel.tsx', contains: 'Tidy app data' },
+        ],
+      },
+      {
+        id: 'call-s1-species-units',
+        title: 'Choose one heading for Species & Units',
+        summary:
+          'Jump link says `Species & Units`, heading says `Species & Pedigree Standards` — which word?',
+        action:
+          'Reply with one word: `Link` or `Heading` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered S1 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row S1; raised at one-thing-two-names-2026-12-23.md:39; touches src/components/settings-sync/useSettingsSyncBindings.tsx:841; src/components/settings-sync/SpeciesStandardsSection.tsx:75',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S1 |' },
+          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Species & Units' },
+        ],
+      },
+      {
+        id: 'call-s2-appearance',
+        title: 'Choose one heading for Appearance',
+        summary:
+          'Jump link says `Appearance`, heading says `Appearance & Custom Color Studio` — which word?',
+        action:
+          'Reply with one word: `Link` or `Heading` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered S2 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row S2; raised at one-thing-two-names-2026-12-23.md:40; touches src/components/settings-sync/useSettingsSyncBindings.tsx:846; src/components/settings-sync/AppearanceSection.tsx:64',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S2 |' },
+          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Appearance' },
+        ],
+      },
+      {
+        id: 'call-s3-calendar',
+        title: 'Choose one heading for Calendar & Alarms',
+        summary:
+          'Jump link says `Calendar & Alarms`, heading says `Calendar Integration & Task Alarms` — which word?',
+        action:
+          'Reply with one word: `Link` or `Heading` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered S3 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row S3; raised at one-thing-two-names-2026-12-23.md:41; touches src/components/settings-sync/useSettingsSyncBindings.tsx:851; src/components/settings-sync/CalendarSection.tsx:123',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S3 |' },
+          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Calendar & Alarms' },
+        ],
+      },
+      {
+        id: 'call-s4-storage',
+        title: 'Choose one heading for Storage & Photos',
+        summary:
+          'Jump link says `Storage & Photos`, heading says `Device Storage, Photos & Memory` — which word?',
+        action:
+          'Reply with one word: `Link` or `Heading` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered S4 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row S4; raised at one-thing-two-names-2026-12-23.md:42; touches src/components/settings-sync/useSettingsSyncBindings.tsx:856; src/components/settings-sync/StorageMemorySection.tsx:72',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S4 |' },
+          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Storage & Photos' },
+        ],
+      },
+      {
+        id: 'call-s5-backup',
+        title: 'Choose one heading for Backup & Shortcuts',
+        summary:
+          'Jump link says `Backup & Shortcuts`, heading says `Backup, Install & Shortcuts` — which word?',
+        action:
+          'Reply with one word: `Link` or `Heading` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered S5 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row S5; raised at one-thing-two-names-2026-12-23.md:43; touches src/components/settings-sync/useSettingsSyncBindings.tsx:861; src/components/settings-sync/BackupInstallShortcutsSection.tsx:103; src/components/settings-sync/settingsSyncTypes.tsx:96-117',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S5 |' },
+          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Backup & Shortcuts' },
+        ],
+      },
+      {
+        id: 'call-s6-pounds-oz',
+        title: 'Choose one name for the Pounds & Oz weight unit',
+        summary:
+          'The weight unit is `Pounds & Oz` in Settings and `lb + oz (10.5)` in the form — which word?',
+        action:
+          'Reply with one word: `Settings` or `Form` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered S6 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row S6; raised at one-thing-two-names-2026-12-23.md:79; touches src/domain/models/primitives.ts:141; src/components/WeightUnitSelect.tsx:27',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S6 |' },
+          { path: 'src/domain/models/primitives.ts', contains: 'Pounds & Oz' },
+        ],
+      },
+      {
+        id: 'call-s7-pounds-hash-oz',
+        title: 'Choose one name for the Pounds # Oz weight unit',
+        summary:
+          'The weight unit is `Pounds # Oz (7#6)` in Settings and `lb + oz (7#6)` in the form — which word?',
+        action:
+          'Reply with one word: `Settings` or `Form` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered S7 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row S7; raised at one-thing-two-names-2026-12-23.md:80; touches src/domain/models/primitives.ts:142; src/components/WeightUnitSelect.tsx:28',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S7 |' },
+          { path: 'src/domain/models/primitives.ts', contains: 'Pounds # Oz (7#6)' },
+        ],
+      },
+      {
+        id: 'call-s8-decimal-pounds',
+        title: 'Choose one name for the Decimal Pounds weight unit',
+        summary:
+          'The weight unit is `Decimal Pounds` in Settings and `lb` in the form — which word?',
+        action:
+          'Reply with one word: `Settings` or `Form` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered S8 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row S8; raised at one-thing-two-names-2026-12-23.md:81; touches src/domain/models/primitives.ts:143; src/components/WeightUnitSelect.tsx:29',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S8 |' },
+          { path: 'src/domain/models/primitives.ts', contains: 'Decimal Pounds' },
+        ],
+      },
+      {
+        id: 'call-s9-kilograms',
+        title: 'Choose one name for the Kilograms weight unit',
+        summary:
+          'The weight unit is `Kilograms (Metric)` in Settings and `kg` in the form — which word?',
+        action:
+          'Reply with one word: `Settings` or `Form` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered S9 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row S9; raised at one-thing-two-names-2026-12-23.md:82; touches src/domain/models/primitives.ts:144; src/components/WeightUnitSelect.tsx:30',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S9 |' },
+          { path: 'src/domain/models/primitives.ts', contains: 'Kilograms (Metric)' },
+        ],
+      },
+      {
+        id: 'call-s10-grams',
+        title: 'Choose one name for the Grams weight unit',
+        summary:
+          'The weight unit is `Grams (Metric)` in Settings and `g` in the form — which word?',
+        action:
+          'Reply with one word: `Settings` or `Form` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered S10 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row S10; raised at one-thing-two-names-2026-12-23.md:83; touches src/domain/models/primitives.ts:145; src/components/WeightUnitSelect.tsx:31',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S10 |' },
+          { path: 'src/domain/models/primitives.ts', contains: 'Grams (Metric)' },
+        ],
+      },
+      {
+        id: 'call-a1-save-delete',
+        title: 'Choose one word for the Save and Delete animal buttons',
+        summary:
+          'The form footer says `Save Rabbit` and `Delete Animal` — which word should both use?',
+        action:
+          'Reply with one word: `Rabbit` or `Animal` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered A1 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row A1; raised at one-thing-two-names-2026-12-23.md:70; touches src/components/AnimalEditorModal.tsx:2091, :2030',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| A1 |' },
+          { path: 'src/components/AnimalEditorModal.tsx', contains: 'Save Rabbit' },
+        ],
+      },
+      {
+        id: 'call-a2-registration-editor',
+        title: 'Choose one label for Registration / GC in the editor',
+        summary:
+          'The field is `Registration / GC` on the record and `Registration #` in the editor — which word?',
+        action:
+          'Reply with one word: `Record` or `Editor` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered A2 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row A2; raised at one-thing-two-names-2026-12-23.md:64; touches src/components/herd/AnimalProfileView.tsx:846; src/components/AnimalEditorModal.tsx:1693',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| A2 |' },
+          { path: 'src/components/herd/AnimalProfileView.tsx', contains: 'Registration / GC' },
+        ],
+      },
+      {
+        id: 'call-a3-registration-pedigree',
+        title: 'Choose one label for Registration / GC in Pedigree',
+        summary:
+          'The field is `Registration / GC` on the record and `ARBA Reg` in Pedigree — which word?',
+        action:
+          'Reply with one word: `Record` or `Pedigree` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered A3 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row A3; raised at one-thing-two-names-2026-12-23.md:65; touches src/components/herd/AnimalProfileView.tsx:846; src/components/pedigree/PedigreeCanvas.tsx:564',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| A3 |' },
+          { path: 'src/components/herd/AnimalProfileView.tsx', contains: 'Registration / GC' },
+        ],
+      },
+      {
+        id: 'call-a4-registration-exporter',
+        title: 'Choose one phrase for the ARBA number in exporter text',
+        summary:
+          'The field is `Registration / GC` on the record and `ARBA number` in the exporter text — which word?',
+        action:
+          'Reply with one word: `Record` or `Exporter` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered A4 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row A4; raised at one-thing-two-names-2026-12-23.md:66; touches src/components/herd/AnimalProfileView.tsx:846; src/domain/exporters/registry.ts:815',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| A4 |' },
+          { path: 'src/components/herd/AnimalProfileView.tsx', contains: 'Registration / GC' },
+        ],
+      },
+      {
+        id: 'call-a5-registration-worksheet',
+        title: 'Choose one label for Registration / GC on the registry worksheet',
+        summary:
+          'The field is `Registration / GC` on the record and `Reg #` on the registry worksheet — which word?',
+        action:
+          'Reply with one word: `Record` or `Worksheet` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered A5 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row A5; raised at one-thing-two-names-2026-12-23.md:67; touches src/components/herd/AnimalProfileView.tsx:846; src/domain/exporters/registry.ts:843-844',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| A5 |' },
+          { path: 'src/components/herd/AnimalProfileView.tsx', contains: 'Registration / GC' },
+        ],
+      },
+      {
+        id: 'call-a6-coi',
+        title: 'Choose one name for the inbreeding coefficient',
+        summary:
+          'The coefficient is `Wright COI` on the record and `Inbreeding (COI)` in Pedigree and Breeding Record — which word?',
+        action:
+          'Reply with one word: `Wright` or `Inbreeding` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered A6 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row A6; raised at one-thing-two-names-2026-12-23.md:68; touches src/components/herd/AnimalProfileView.tsx:828; src/components/pedigree/PedigreeControlsPanel.tsx:161; src/components/breeding/BreedingLedgerSection.tsx:196',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| A6 |' },
+          { path: 'src/components/herd/AnimalProfileView.tsx', contains: 'Wright COI' },
+        ],
+      },
+      {
+        id: 'call-a7-care-journal',
+        title: 'Choose one name for the Weights & Care Journal',
+        summary:
+          'The journal is `Weights & Care Journal` on the record and `Care Log` in the Bench quick-note label — which word?',
+        action:
+          'Reply with one word: `Journal` or `Log` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered A7 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row A7; raised at one-thing-two-names-2026-12-23.md:69; touches src/components/herd/HerdCareJournal.tsx:202; src/components/BenchScreen.tsx:1251',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| A7 |' },
+          { path: 'src/components/herd/HerdCareJournal.tsx', contains: 'Weights & Care Journal' },
+        ],
+      },
+      {
+        id: 'call-a8-herd-status-filter',
+        title: 'Decide whether Herd Status and age filter names match',
+        summary:
+          'Herd Status values are `Kit` / `Junior` and age filters are `Kits` / `Juniors` — keep both, or rename one list?',
+        action:
+          'Reply with one word: `Status` or `Filter` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered A8 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row A8; raised at one-thing-two-names-2026-12-23.md:74; touches src/components/herd/AnimalEditorSections.tsx:316, :346; src/domain/models/helpers.ts:36-44; src/components/HerdScreen.tsx:1501; src/components/herd/herdSelectors.ts:100-104',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| A8 |' },
+          { path: 'src/components/herd/AnimalEditorSections.tsx', contains: 'Kit' },
+        ],
+      },
+      {
+        id: 'call-a9-formal-pedigree',
+        title: 'Choose one name for the formal pedigree print',
+        summary:
+          'The formal pedigree print is `Print or save PDF`, `Export .HTM / Print PDF` and `Formal Pedigree` — which name should all use?',
+        action:
+          'Reply with one word: `PDF`, `HTM`, or `Formal` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered A9 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row A9; raised at one-thing-two-names-2026-12-23.md:71; touches src/components/herd/AnimalProfileView.tsx:742; src/components/pedigree/PedigreeControlsPanel.tsx:265; src/domain/exporters/registry.ts:261',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| A9 |' },
+          { path: 'src/components/herd/AnimalProfileView.tsx', contains: 'Print or save PDF' },
+        ],
+      },
+      {
+        id: 'call-a10-memo-notes',
+        title: 'Choose one name for the Memo Pad note and CSV column',
+        summary:
+          '`Memo Pad` names the animal note, the Rabbit memo page and the all-species memo; the CSV calls the animal one `Notes` — which word should each use?',
+        action:
+          'Reply with one word: `Notes` (rename the animal note to match the CSV), `Memo` (rename the CSV column), or `Keep`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered A10 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row A10; raised at DATA-DICTIONARY-2026-12-23.md:253; one-thing-two-names-2026-12-23.md:73; touches src/components/AnimalEditorModal.tsx:1771; src/components/herd/AnimalProfileView.tsx:1451; src/components/herd/csvExport.ts:145; src/components/SpeciesMemoScreen.tsx:284; src/components/SpeciesEditorModal.tsx:401-402; src/domain/storage/sqliteSchema.ts:36-37',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| A10 |' },
+          { path: 'src/components/AnimalEditorModal.tsx', contains: 'Memo Pad' },
+        ],
+      },
+      {
+        id: 'call-a11-owner-block-tab-order',
+        title: 'Decide whether the owner/cost/sale block stays first in Tab order',
+        summary:
+          'Should the optional owner/cost/sale block stay before the basic fields in Tab order, or move after Breed, Variety, Birth Date and Weight?',
+        action:
+          'Reply with one word: `Stay` or `Move`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered A11 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row A11; raised at TAB-ORDER-ANIMAL-FORM-2026-12-23.md:106, :81; touches src/components/AnimalEditorModal.tsx:1367-1450',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| A11 |' },
+        ],
+      },
+      {
+        id: 'call-a12-enter-key',
+        title: 'Decide whether Enter saves the animal or moves the field',
+        summary:
+          'Should Enter in a single-line field save the animal, or move/dismiss the field?',
+        action:
+          'Reply with one word: `Save` or `Move`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered A12 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row A12; raised at TAB-ORDER-ANIMAL-FORM-2026-12-23.md:106, :82; touches src/components/AnimalEditorModal.tsx:1203-1207, :1279-1281, :1487-1524; src/components/herd/BreedPicker.tsx:355, :386-397',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| A12 |' },
+        ],
+      },
+      {
+        id: 'call-r1-pregnancy-status',
+        title: 'Choose one name for the confirmed pregnancy status',
+        summary:
+          'The same breeding status is `Pregnancy check / confirmed pregnant` in the form and `Pregnancy check confirmed` in the ledger — which word?',
+        action:
+          'Reply with one word: `Form` or `Ledger` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered R1 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row R1; raised at one-thing-two-names-2026-12-23.md:76; touches src/components/breeding/PairingLoggerSection.tsx:418; src/components/breeding/BreedingLedgerSection.tsx:33, :120-123',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| R1 |' },
+          { path: 'src/components/breeding/PairingLoggerSection.tsx', contains: 'Pregnancy check / confirmed pregnant' },
+        ],
+      },
+      {
+        id: 'call-r2-missed-outcome',
+        title: 'Choose one name for the Missed breeding outcome',
+        summary:
+          'The same outcome is `Missed / False` in the task tray and `Missed or slipped` in the ledger — which word?',
+        action:
+          'Reply with one word: `Tray` or `Ledger` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered R2 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row R2; raised at one-thing-two-names-2026-12-23.md:77; touches src/components/speciesDashboard/TaskCheckoffTray.tsx:167; src/components/breeding/BreedingLedgerSection.tsx:34, :120-123',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| R2 |' },
+          { path: 'src/components/speciesDashboard/TaskCheckoffTray.tsx', contains: 'Missed / False' },
+        ],
+      },
+      {
+        id: 'call-r3-planned-status',
+        title: 'Choose one name for the Planned pairing status',
+        summary:
+          'The same status is `Planned pairing` in the form and `Planned` in the filter — which word?',
+        action:
+          'Reply with one word: `Form` or `Filter` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered R3 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row R3; raised at one-thing-two-names-2026-12-23.md:75; touches src/components/breeding/PairingLoggerSection.tsx:416; src/components/breeding/BreedingLedgerSection.tsx:120-123; src/domain/models/helpers.ts:614',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| R3 |' },
+          { path: 'src/components/breeding/PairingLoggerSection.tsx', contains: 'Planned pairing' },
+        ],
+      },
+      {
+        id: 'call-r4-kindling-action',
+        title: 'Choose one phrase for recording a kindling',
+        summary:
+          'The same action is `Record Kindling` on the task tray and `Record births / counts` in the ledger — which word?',
+        action:
+          'Reply with one word: `Tray` or `Ledger` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered R4 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row R4; raised at one-thing-two-names-2026-12-23.md:78; touches src/components/speciesDashboard/TaskCheckoffTray.tsx:157; src/domain/models/speciesPresets.ts:33; src/components/breeding/BreedingLedgerSection.tsx:338',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| R4 |' },
+        ],
+      },
+      {
+        id: 'call-r5-start-action',
+        title: 'Choose one label for starting a breeding',
+        summary:
+          'The same action is `Start a breeding` on the record and `Log Rabbit Breeding` in Breeding Record — which word?',
+        action:
+          'Reply with one word: `Record` or `Breeding` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered R5 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row R5; raised at one-thing-two-names-2026-12-23.md:72; touches src/components/herd/AnimalProfileView.tsx:998; src/components/breeding/PairingLoggerSection.tsx:553',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| R5 |' },
+          { path: 'src/components/herd/AnimalProfileView.tsx', contains: 'Start a breeding' },
+        ],
+      },
+      {
+        id: 'call-r6-breeding-heading',
+        title: 'Choose one name for the Breeding Record page heading',
+        summary:
+          'The same page is `Breeding Record` in the menu and `Rabbit Breeding & Kindling Ledger` in the history heading — which word?',
+        action:
+          'Reply with one word: `Record` or `Ledger` (or `Keep`). Then the affected screens follow your answer.',
+        doneWhen: 'You have answered R6 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row R6; raised at one-thing-two-names-2026-12-23.md:34; touches src/components/PrimaryNav.tsx:22; src/components/breeding/PairingLoggerSection.tsx:210; src/components/breeding/BreedingLedgerSection.tsx:83',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| R6 |' },
+          { path: 'src/components/PrimaryNav.tsx', contains: 'Breeding Record' },
+        ],
+      },
+      {
+        id: 'call-l1-archived-label',
+        title: 'Decide whether archived animals get an Archived label in E-Legs',
+        summary:
+          'The E-Legs ledger lists the 282 archived animals with no `Archived` label — add the label, or leave the rows as they are?',
+        action:
+          'Reply with one word: `Add` or `Leave`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered L1 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row L1; raised at LEGS-WALK-2026-12-23.md:107; touches src/components/ELegsScreen.tsx:420-482 (rows; feed from rows.length at :395)',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| L1 |' },
+        ],
+      },
+      {
+        id: 'call-l2-certificate-count',
+        title: 'Decide whether the two E-Legs certificate counts match',
+        summary:
+          'The header counts `1 certificate in the vault` (photos) while the row says `Certificates: none yet` (certificate numbers) — make both count the same thing, or name the two counts differently?',
+        action:
+          'Reply with one word: `Same` or `Rename`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered L2 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row L2; raised at LEGS-WALK-2026-12-23.md:38; touches src/components/ELegsScreen.tsx:223, :396-397, :479-482',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| L2 |' },
+        ],
+      },
+      {
+        id: 'call-l3-back-to-home',
+        title: 'Decide whether Back to Home is relabelled or rerouted',
+        summary:
+          '`Back to Home` lands on Species Hub (`/dashboard/`), not All Species Home (`/`) — relabel it `Back to Hub`, or send it to Home?',
+        action:
+          'Reply with one word: `Label` or `Route`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered L3 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row L3; raised at LEGS-WALK-2026-12-23.md:37; touches src/components/ELegsScreen.tsx:407; src/components/routes/e-legs.tsx:41',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| L3 |' },
+          { path: 'src/components/ELegsScreen.tsx', contains: 'Back to Home' },
+        ],
+      },
+      {
+        id: 'call-l4-blank-certificate',
+        title: 'Decide what the blank E-Legs certificate state offers next',
+        summary:
+          'The blank certificate state gives no next step (Shows is hidden) — give only better words, or add a door to Shows or the Herd record?',
+        action:
+          'Reply with one word: `Words` or `Door`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered L4 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row L4; raised at LEGS-WALK-2026-12-23.md:39; touches src/components/ELegsScreen.tsx:489-498; src/app/contentPluginManifest.ts (shows, e-legs hidden)',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| L4 |' },
+        ],
+      },
+      {
+        id: 'call-d1-cull-kind-column',
+        title: 'Decide whether the herd CSV gets a Cull_Kind column',
+        summary:
+          '`cullKind` (soft or hard cull) is stored and shown, but the herd CSV has no column for it — add a `Cull_Kind` CSV column, or keep it out of the CSV?',
+        action:
+          'Reply with one word: `Add` or `Keep`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered D1 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row D1; raised at DATA-DICTIONARY-2026-12-23.md:254; touches src/domain/models/herdRecords.ts:71; src/components/herd/AnimalEditorSections.tsx:808-809; src/components/herd/AnimalProfileView.tsx:609; src/components/herd/csvExport.ts:137-139, :264-266',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| D1 |' },
+          { path: 'src/domain/models/herdRecords.ts', contains: 'cullKind' },
+        ],
+      },
+      {
+        id: 'call-k1-soft-border-contrast',
+        title: 'Decide whether the soft card and chip borders are raised',
+        summary:
+          'Soft card and chip borders stay under 3:1 (card 1.58, chip 1.28) while interactive controls pass — keep the soft borders or raise the card/chip token?',
+        action:
+          'Reply with one word: `Keep` or `Raise`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered K1 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row K1; raised at TASKS-WALK-1-2026-12-23.md:223; touches src/index.css:108-116 (--workspace-border token), :281-310 (control-border override comment/rule)',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| K1 |' },
+        ],
+      },
+      {
+        id: 'call-k2-desktop-control-size',
+        title: 'Decide whether desktop controls rise to 44 px',
+        summary:
+          'Desktop (pointer-fine, 1280) controls are mostly under 44 px; the 44 px floor is touch-only today — keep the touch-only floor or raise desktop controls to 44 px?',
+        action:
+          'Reply with one word: `Keep` or `Raise`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered K2 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row K2; raised at TASKS-WALK-1-2026-12-23.md:222; IMPORT-HUB-LOOK-2026-12-23.md:32; LEGS-WALK-2026-12-23.md:103; touches src/index.css:323-352 (@media (hover: none) 44 px floor); top nav, Settings, Dismiss, row Complete/Edit/Delete, hub local-backup buttons, E-Legs Back to Home / Log a leg / Add certificate',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| K2 |' },
+        ],
+      },
+      {
+        id: 'call-e1-prompt-purge-claim',
+        title: 'Decide whether the prompt purge claim or the write path changes',
+        summary:
+          'The prompt says to purge `/tmp` and non-essential caches, but the write path purges `/tmp` only — approve the prompt correction, or add a cache purge to the write path?',
+        action:
+          'Reply with one word: `Correction` or `Purge`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered E1 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row E1; raised at PROMPT_CLAIMS_CHECK_2026-12-22.md:15-20; touches prompts/master_system_prompt.md:48; src/storage/sqliteIdbPersistence.ts:149-177, :210-246; src/storage/webSqliteAdapter.ts:174-176; packages/engine/src/engine/storage/opfsStream.ts:651-668, :708',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| E1 |' },
+          { path: 'prompts/master_system_prompt.md', contains: '/tmp' },
+        ],
+      },
+      {
+        id: 'call-e2-remove-audit-budget',
+        title: 'Decide whether verify:audit-budget --build leaves the standing run',
+        summary:
+          'Accept the proposal to remove `verify:audit-budget -- --build` from the standing run and Merge Train?',
+        action:
+          'Reply with one word: `Accept` or `Decline`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered E2 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row E2; raised at MOST-EXPENSIVE-STANDING-CHECKS-2026-12-23.md:124-132; touches scripts/gates.json:54; scripts/merge-train.ts:614-615; .github/workflows/ci.yml:406; scripts/verify-sweep-parity.ts',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| E2 |' },
+          { path: 'scripts/gates.json', contains: 'verify:audit-budget -- --build' },
+        ],
+      },
+      {
+        id: 'call-e3-engine-contributing',
+        title: 'Decide whether the engine CONTRIBUTING.md is rewritten or deleted',
+        summary:
+          'The engine `CONTRIBUTING.md` points at commands that break in the engine repo — rewrite it to the engine\'s own scripts, or delete it?',
+        action:
+          'Reply with one word: `Rewrite` or `Delete`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered E3 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row E3; raised at ENGINE-STRANGER-ROUTE-1-2026-12-22.md:80; touches packages/engine/CONTRIBUTING.md:34, :35, :43, :44, :54, :55, :63',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| E3 |' },
+        ],
+      },
+      {
+        id: 'call-e4-engine-pin-check',
+        title: 'Decide whether verify:framework-manifest compares the engine pin',
+        summary:
+          'Should `verify:framework-manifest` also compare the engine submodule commit or pin, or leave the version check as it is?',
+        action:
+          'Reply with one word: `Compare` or `Leave`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered E4 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row E4; raised at ENGINE-STRANGER-ROUTE-1-2026-12-22.md:81; touches scripts/verify-framework-manifest.ts:230-265; package.json:22; .gitmodules:1-3',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| E4 |' },
+          { path: 'scripts/verify-framework-manifest.ts', contains: 'verify:framework-manifest' },
+        ],
+      },
+      {
+        id: 'call-e5-engine-version-bump',
+        title: 'Decide whether two engine commits are tagged or left',
+        summary:
+          'Two engine main commits after tag `v0.1.0-alpha.3` keep the same version string — tag/bump them before A3-5 moves the submodule, or leave them?',
+        action:
+          'Reply with one word: `Tag` or `Leave`. Then the affected screens follow your answer.',
+        doneWhen: 'You have answered E5 with one word, and the affected screens match your answer.',
+        tier: 'soft',
+        note: 'OWNER-CALLS-2026-12-23 row E5; raised at ENGINE-STRANGER-ROUTE-1-2026-12-22.md:81; touches packages/engine pin in .gitmodules:1-3; engine main after v0.1.0-alpha.3 (2 commits)',
+        evidence: [
+          { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| E5 |' },
+        ],
+      },
 ]);
 
 const REGISTER_SECTION_DEFS: readonly {
@@ -1501,6 +2449,142 @@ const REGISTER_SECTION_DEFS: readonly {
       'device-webkit-select-keyboard-recheck',
       'device-share-sheet',
       'device-calendar-final-check',
+    ],
+  },
+  {
+    id: 'calls-nav',
+    title: 'Navigation, home and Settings doors',
+    intro:
+      'Wording choices for the menu, shortcuts, home and Settings doors.',
+    itemIds: [
+      'call-n1-all-species',
+      'call-n2-herd',
+      'call-n3-pedigree',
+      'call-n4-dashboard',
+      'call-n5-bench',
+      'call-n6-settings-button',
+      'call-n7-settings-eyebrow',
+      'call-n8-import-export',
+      'call-n9-species-hub',
+      'call-n10-memo',
+      'call-n11-backup-section',
+      'call-n12-breeding-record',
+      'call-n13-tasks',
+    ],
+  },
+  {
+    id: 'calls-import-export',
+    title: 'Import/Export hub wording and backup actions',
+    intro:
+      'Wording and behaviour choices for the Import/Export hub and backups.',
+    itemIds: [
+      'call-b1-calendar-review',
+      'call-b2-exporters-backup',
+      'call-b3-backup-meta',
+      'call-b4-litter-csv',
+      'call-b5-print-list',
+      'call-b6-manual-backup',
+      'call-b7-stored-copies',
+      'call-b8-passphrase-checkbox',
+      'call-b9-raw-sqlite-button',
+      'call-b10-raw-sqlite-passphrase',
+      'call-b11-tidy-auto-add',
+    ],
+  },
+  {
+    id: 'calls-settings',
+    title: 'Settings sections and weight units',
+    intro:
+      'Heading and weight-unit wording choices.',
+    itemIds: [
+      'call-s1-species-units',
+      'call-s2-appearance',
+      'call-s3-calendar',
+      'call-s4-storage',
+      'call-s5-backup',
+      'call-s6-pounds-oz',
+      'call-s7-pounds-hash-oz',
+      'call-s8-decimal-pounds',
+      'call-s9-kilograms',
+      'call-s10-grams',
+    ],
+  },
+  {
+    id: 'calls-animal-form',
+    title: 'Animal form and animal record wording',
+    intro:
+      'Label, word and keyboard choices on the animal form and record.',
+    itemIds: [
+      'call-a1-save-delete',
+      'call-a2-registration-editor',
+      'call-a3-registration-pedigree',
+      'call-a4-registration-exporter',
+      'call-a5-registration-worksheet',
+      'call-a6-coi',
+      'call-a7-care-journal',
+      'call-a8-herd-status-filter',
+      'call-a9-formal-pedigree',
+      'call-a10-memo-notes',
+      'call-a11-owner-block-tab-order',
+      'call-a12-enter-key',
+    ],
+  },
+  {
+    id: 'calls-breeding',
+    title: 'Breeding Record and task verbs',
+    intro:
+      'Wording choices for breeding statuses, task verbs and Breeding Record.',
+    itemIds: [
+      'call-r1-pregnancy-status',
+      'call-r2-missed-outcome',
+      'call-r3-planned-status',
+      'call-r4-kindling-action',
+      'call-r5-start-action',
+      'call-r6-breeding-heading',
+    ],
+  },
+  {
+    id: 'calls-elegs',
+    title: 'E-Legs screen',
+    intro:
+      'Layout and wording choices on the E-Legs screen.',
+    itemIds: [
+      'call-l1-archived-label',
+      'call-l2-certificate-count',
+      'call-l3-back-to-home',
+      'call-l4-blank-certificate',
+    ],
+  },
+  {
+    id: 'calls-exports',
+    title: 'Data exports with no screen',
+    intro:
+      'Decisions about data with no screen or CSV column.',
+    itemIds: [
+      'call-d1-cull-kind-column',
+    ],
+  },
+  {
+    id: 'calls-desktop-look',
+    title: 'Desktop look across the app',
+    intro:
+      'Contrast and control-size choices for desktop widths.',
+    itemIds: [
+      'call-k1-soft-border-contrast',
+      'call-k2-desktop-control-size',
+    ],
+  },
+  {
+    id: 'calls-prompts-engines',
+    title: 'Prompt, engine and standing checks',
+    intro:
+      'Choices about prompt claims, standing checks and the engine repo.',
+    itemIds: [
+      'call-e1-prompt-purge-claim',
+      'call-e2-remove-audit-budget',
+      'call-e3-engine-contributing',
+      'call-e4-engine-pin-check',
+      'call-e5-engine-version-bump',
     ],
   },
 ]);

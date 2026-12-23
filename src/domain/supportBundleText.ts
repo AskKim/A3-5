@@ -201,7 +201,7 @@ function redactTextForSupportExport(input: string, names: string[]): string {
  * Short browser/OS label for the report header. The full User-Agent, screen size, CPU cores and
  * RAM class are device fingerprints, not needed to read a crash, so they stay in the app only.
  */
-export function describeBrowserForSupport(userAgent: string): string {
+function describeBrowserForSupport(userAgent: string): string {
   const raw = (userAgent || '').trim();
   if (!raw) return 'Unknown browser';
   if (!/[\\/()]/.test(raw)) return raw.slice(0, 40);
@@ -229,7 +229,7 @@ export function describeBrowserForSupport(userAgent: string): string {
 }
 
 /** Redacts the free-text fields of one log entry, leaving ids, levels, timing and sizes alone. */
-export function redactDiagnosticEntry(
+function redactDiagnosticEntry(
   entry: DiagnosticLogEntry,
   privateNames: string[] = []
 ): DiagnosticLogEntry {
@@ -257,7 +257,7 @@ function buildExportedSummary(summary: DiagnosticSummary): ExportedDiagnosticSum
  * Newest entries a support bundle carries. The stored log is capped at 500 rows; a bundle sent by
  * mail should not ship all of them, so it keeps the most recent slice that explains a failure.
  */
-export const MAX_BUNDLE_LOG_ENTRIES = 200;
+const MAX_BUNDLE_LOG_ENTRIES = 200;
 
 /** Everything the two diagnostics members are allowed to contain, redacted once. */
 function buildRedactedContext(

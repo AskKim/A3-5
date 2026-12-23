@@ -120,8 +120,8 @@ const EMPTY_WITHDRAWAL_MAP = new Map<string, AnimalWithdrawalEvaluation>();
  * It is removed as it is read, so the register form opens once and a later visit keeps its own door.
  */
 const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
-export const EMPTY_SYNC_CONFLICTS: SyncConflictEntry[] = [];
-export const NO_CONFLICT_REVIEW = async () => {};
+const EMPTY_SYNC_CONFLICTS: SyncConflictEntry[] = [];
+const NO_CONFLICT_REVIEW = async () => {};
 
 export interface SpeciesDashboardScreenProps {
   /** The workspace store, narrowed to the keys this screen may reach. */

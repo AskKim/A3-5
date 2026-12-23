@@ -344,27 +344,3 @@ export type WorkspaceStoreFacadeCoverage =
 export const selectShellFacade = (
   store: WorkspaceStore,
 ): WorkspaceStoreShellFacade => store;
-export const selectAnimalFacade = (
-  store: WorkspaceStore,
-): WorkspaceStoreAnimalFacade => store;
-export const selectPhotoFacade = (
-  store: WorkspaceStore,
-): WorkspaceStorePhotoFacade => store;
-export const selectBackupFacade = (
-  store: WorkspaceStore,
-): WorkspaceStoreBackupFacade => store;
-export const selectSyncFacade = (
-  store: WorkspaceStore,
-): WorkspaceStoreSyncFacade => store;
-export const selectSpeciesFacade = (
-  store: WorkspaceStore,
-): WorkspaceStoreSpeciesFacade => store;
-export const selectCalendarFacade = (
-  store: WorkspaceStore,
-): WorkspaceStoreCalendarFacade => store;
-export const selectHusbandryFacade = (
-  store: WorkspaceStore,
-): WorkspaceStoreHusbandryFacade => store;
-export const selectDataFacade = (
-  store: WorkspaceStore,
-): WorkspaceStoreDataFacade => store;
