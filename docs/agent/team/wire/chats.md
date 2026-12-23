@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 06:36 CST — chats (chat: freebuff/75135b97a9de06772d59c6ad)
+
+- Did: Verified TASKS-SAVED-BANNER-IN-VIEW-1 on fresh origin/main ad5241fd8 (fix e2862949f already landed as merge db1e9e49b) in headless Chromium at 390x844 and 1280x900: at 390 the saved-task banner is already in view at top 64-130 below the 56 px sticky header (pre-fix 15-81 behind the header; walk page -123 to -57), 1280 unchanged scrollY 0 and banner 160-206; added the missing regression test in src/components/__tests__/tasksScreen.render.test.tsx (fails on e2862949f~1, passes on main, 28/28), state page addendum and 390 screenshot; test/docs only, no bundle, budget, ceiling or record change.
+- Ref: A3-5 branch freebuff/75135b97a9de06772d59c6ad; commit and Merge Train landing to follow.
+- Do not repeat: Nothing before landing; no app source change needed.
+- Chat: freebuff/75135b97a9de06772d59c6ad
+
 ### 2026-12-23 05:25 CST — chats (chat: freebuff/49fe0d90603c6469982f19cd)
 
 - Did: Work order BACKUP-INTERRUPT-NOTICE-1 on fresh origin/main f1adf3d7d merged forward: fixed both shape 30 backup defects on AskKim/A3-5. Save a backup now begins the backup pending mark before the write (src/hooks/workspaceStore/useOpfsVaultActions.ts:119) and clears it only after recordBackupExport on success (:149), so a cut or refusal leaves it; the next open reads the mark at src/hooks/workspaceStore/useStartupHydration.ts:527 and shows Your last backup did not finish. Nothing was changed. Open Recovery & Backups and save again. (src/domain/interruptedActionNotice.ts:17-18). A stray 0-byte manual-vault-*.vault.zip is cleared at the next open by sweepOrphanedZeroByteVaultFilesOnBoot (src/storage/opfsNamespaceAndCanary.ts:488) called from loadStartupWorkspace (src/hooks/workspaceStore/useStartupHydration.ts:261) under the existing backups lock, removing only unindexed 0-byte manual-vault/pre-upgrade files and never a file with bytes. Two focused checks added in src/hooks/__tests__/opfsVaultActions.test.ts and src/storage/__tests__/backupPartialFile.test.ts; no new gate, screen, setting or field. Shape 30 page docs/agent/state/SHAPE-30-TAB-CLOSE-MID-WRITE-2026-12-23.md and its docs rows now read both defects fixed in landing merge bbbdd853a9f94b4fd05f065987d15da098f613a4 (code commit 8ae44ecc46ffaa4253e1b911df82a02a6f1b2607). Checks PASS: focused 4 files / 43 tests, npx tsc --noEmit, verify:gates, verify:landing-tree, verify:wire, verify:bundle-budget both directions (keeper base / 107 chunks / 4656 KiB of 4656; dev preview base /A3-5/ 115 chunks / 4974 KiB of 4974).
