@@ -2,7 +2,7 @@
 
 **State page for:** `OFFLINE-SW-PRECACHE-1` (work order `AskKim/staging` `plans/workorder-offline-sw-precache.yaml`).
 **Kind:** fix. One app file changed: `src/sw.ts`. No sentence, screen, gate, cap, ceiling, boot lock or deploy file changed.
-**Base:** `2fca94190` (`d93622fa2`, keeper build, base `/`).
+**Base:** `2fca94190`; keeper build walked on commit `a10c3c0c6` before merge `95c6f2435`, 2026-12-22, base `/`, entry `assets/index-CZ3FW8qX.js`, precache 125 entries (4646.03 KiB).
 **Build A:** entry `assets/index-CZ3FW8qX.js`, precache 125 entries (4646.03 KiB).
 **Build B:** scratch marker build (`Settings (second build)` in `src/hooks/workspaceStore/workspaceRoutes.ts`), entry `assets/index-Ep_qHT8S.js`, precache 125 entries (4646.05 KiB).
 **Browser:** headless Chromium 159, fresh persistent profile per width. Local static server on `127.0.0.1:3011` with an active-build switch and a JSON request log.
@@ -51,6 +51,8 @@ With the switch on and the network cut, these screens opened on build A at both 
 ## PART 2 — FOR AI / DEVELOPERS
 
 ### Measurement harness
+
+Walked on commit `a10c3c0c6` before merge `95c6f2435` (2026-12-22): keeper build A entry `assets/index-CZ3FW8qX.js`, precache 125 entries (4646.03 KiB).
 
 1. Fresh `npm ci`, engine submodule `d2117287456...`, Playwright Chromium 159 + `scripts/setup-browser-libs.sh`.
 2. Built keeper build A with `npm run build`; built marker build B in the same tree by changing `src/hooks/workspaceStore/workspaceRoutes.ts` line 83, copying `dist/`, then reverting the marker file and restoring build A's `dist/`.
@@ -131,7 +133,7 @@ The 82 new-build files are the 1 `index.html` plus 81 `/assets/*.js` in the same
 
 ### Checks
 
-All run on the final tree (`d93622fa2` on `2fca94190`):
+All run on the final tree (`a10c3c0c6` before merge `95c6f2435`, on base `2fca94190`):
 
 - `npm run verify:gates` — PASS.
 - `npm run build` — PASS.

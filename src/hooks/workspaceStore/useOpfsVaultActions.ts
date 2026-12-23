@@ -33,6 +33,7 @@ import type { SliceRestorePorts } from './slicePorts';
 import { runMutation } from './slicePorts';
 import { clearStorageFullKnown, saveRollingSnapshotBackup } from '../../storage/storageProtection';
 import { beginDatabaseWrite } from '../../storage/databaseChange';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 import { downloadBlobDirect } from '@utils/webFileActions';
 
 /** The OPFS vault + download primitives this slice calls. */
@@ -115,6 +116,7 @@ export async function saveManualOpfsVaultBackupAction(
   if (!deps.snapshot) return null;
   const action = 'save backup snapshot';
   try {
+    await (await loadPendingKeeperAction()).b('backup', deps.snapshot);
     const hydrated = await deps.hydrateSnapshotForExport(deps.snapshot);
     const storage = resolveStorage(deps);
     const opfsSupported = storage.isOpfsSupported();
@@ -144,6 +146,7 @@ export async function saveManualOpfsVaultBackupAction(
         return null;
       }
       await deps.recordBackupExport('json', meta ? meta.fileName : 'rolling-local-snapshot');
+      await (await loadPendingKeeperAction()).c();
       clearStorageFullKnown();
       deps.notify(
         meta
