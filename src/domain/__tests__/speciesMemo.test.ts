@@ -133,6 +133,10 @@ describe('speciesMemo — data hygiene, emoji preservation, and safe formatting'
     // Inject an erroneous non-string memoText into Goat in backup JSON to test hygiene on restore
     const goatRow = parsedObj.speciesProfiles.find((s: { name: string }) => s.name === 'Goat');
     goatRow.memoText = { badPayload: 42 };
+    // Drop the seal so this behaves like an older, unsealed file: parsing still
+    // proceeds (with one plain warning) and sanitizes the unsafe value.
+    delete parsedObj._backupByteLength;
+    delete parsedObj._backupSha256;
 
     const restored = parseWorkspaceBackupJson(JSON.stringify(parsedObj), snap.settings);
     const restoredRabbit = restored.speciesProfiles.find((s) => s.name === 'Rabbit')!;

@@ -808,7 +808,7 @@ describe('syncAndExports — backlog coverage arms', () => {
       });
     const baseLength = exportWorkspaceBackupJson(baseSnapshot('')).lastIndexOf('  ]\n');
     let foundClosingBoundary = false;
-    for (const desired of [4092, 4093, 4094, 4095]) {
+    for (const desired of Array.from({length: 40}, (_,i)=>4076+i)) {
       const pad = desired - baseLength;
       if (pad < 0) continue;
       const chunks = Array.from(

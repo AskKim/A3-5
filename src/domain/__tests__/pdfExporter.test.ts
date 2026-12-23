@@ -223,6 +223,10 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     // Rejects unsafe SVG data URLs during backup parse
     const tampered = JSON.parse(json);
     tampered.settings.breederLogoDataUrl = 'data:image/svg+xml,<svg onload=alert(1)/>';
+    // Drop the seal so this behaves like an older, unsealed file: parsing still
+    // proceeds (with one plain warning) and sanitizes the unsafe value.
+    delete tampered._backupByteLength;
+    delete tampered._backupSha256;
     const parsedTampered = parseWorkspaceBackupJson(JSON.stringify(tampered), makeSettings());
     expect(parsedTampered.settings.breederLogoDataUrl).toBeUndefined();
   });
