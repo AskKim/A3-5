@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 11:14 CST — chats (chat: BACKUP-COPY-RESTORE-WALK-1)
+
+- Did: Walked Backup Copy save, wipe, restore and both refusals through app screens on keeper build of main 66e4eb7ee
+- Ref: done-when MET: 4 animals, 4 photos and 3 keeper tasks (plus Tidy chore) restored with 0 field differences; changed file refused with records unchanged; 2A sentence names Open Backup Copy from Device, control present; 0 console/page errors; no defect; page, 12 screenshots and verdict update landed docs only
+- Do not repeat: nothing waiting
+- Chat: BACKUP-COPY-RESTORE-WALK-1
+
 ### 2026-12-23 10:48 CST — chats (chat: freebuff/49fe0d90603c6469982f19cd)
 
 - Did: DOCS-TRUTH-CLEANUP-1: fixed SHOWS-WALK-2026-12-23.md lines 8 and 118 to say the page landed on main as 1089cb6e5; added state page docs/agent/state/BACKUP-COPY-RESTORE-1-2026-12-23.md with before/after words, strict check anchors and done-when NOT MET (no landed final-code browser walk; the earlier chat page was never committed); code on main row 1 985fadf0d merge 6ca8f4546, row 2 a415e9ad2 merge 0d6c4f9ee, 2A words 44ff4e3eb merge 8d8b080cc, plain hint and accept 26b01a37b merge 527aac697; docs only, no gates or tests run.
