@@ -121,10 +121,10 @@ export function UnifiedBackupVaultPanel({
       setConfirmRestoreKey(null);
     } catch (err: unknown) {
       // Surfaced to user via setVaultError.
-      const oldVersion = err instanceof Error ? /older version of the app \(schema v(\d+)/.exec(err.message) : null;
+      const v = /older version.*?v(\d+)/.exec(String(err));
       setVaultError(
-        oldVersion
-          ? `Could not restore this Backup Copy: it was written by an older version (schema v${oldVersion[1]}). If it holds an animal list, Import from a file in 2B can read it. Nothing was saved.`
+        v
+          ? `Could not restore this Backup Copy: it was written by an older version (schema v${v[1]}). If it holds an animal list, Import from a file in 2B can read it. Nothing was saved.`
           : 'Could not restore this Backup Copy. Try again, or pick another backup.'
       );
     } finally {

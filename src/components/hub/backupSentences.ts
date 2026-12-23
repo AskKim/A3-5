@@ -15,12 +15,13 @@
 
 import { BACKUP_MISMATCH_REFUSAL } from '../../domain/backupIntegrity';
 
-/** The promise every backup refusal makes: nothing was touched, and here is the next try. */
-const NOTHING_CHANGED = 'Nothing in your records was changed. Try that file again, or pick another backup.';
 /** The same promise without the next step, shared so the refusal sentences stay one copy. */
 const NOTHING_CHANGED_TEXT = ' Nothing in your records was changed.';
-/** Older refusal sentences say "was changed"; keep that exact wording in one copy too. */
-const NOTHING_CHANGED_WAS = ' Nothing in your records was changed.';
+/** The promise every backup refusal makes: nothing was touched, and here is the next try. */
+const NOTHING_CHANGED = `${NOTHING_CHANGED_TEXT.slice(1)} Try that file again, or pick another backup.`;
+const PICK_COMPLETE = ' Pick the complete backup file.';
+const CHOOSE_BACKUP = ' Choose a .JSON, .ZIP or .SQLITE backup.';
+const NOT_APP_BACKUP = ' is not a backup file from this app';
 
 /**
 /**
@@ -29,9 +30,7 @@ const NOTHING_CHANGED_WAS = ' Nothing in your records was changed.';
  */
 function describeOlderSchemaRefusal(fileName: string, cause: unknown): string | null {
   if (!(cause instanceof Error)) return null;
-  const match = /written by an older version of the app(?:\s*\(schema v(\d+))?[^.]*no upgrade path/i.exec(
-    cause.message
-  );
+  const match = /older version.*?v(\d+)/i.exec(cause.message);
   if (!match) return null;
   const schema = match[1] ? ` (schema v${match[1]})` : '';
   return `"${fileName}" was written by an older version of the app${schema}, and this build cannot open it as a backup. If it holds an animal list or an ancestor list, Import from a file in 2B can read it. Nothing in your records were changed.`;
@@ -47,7 +46,7 @@ function describeNewerSchemaRefusal(fileName: string, cause: unknown): string | 
     cause.message
   );
   if (!match) return null;
-  return `"${fileName}" was written by a newer version of the app (schema v${match[1]}; this build reads up to v${match[2]}). Update the app, then open the file again.${NOTHING_CHANGED_WAS}`;
+  return `"${fileName}" was written by a newer version of the app (schema v${match[1]}; this build reads up to v${match[2]}). Update the app, then open the file again.${NOTHING_CHANGED_TEXT}`;
 }
 
 /**
@@ -73,7 +72,7 @@ function describeCutShortSqliteRefusal(fileName: string, cause: unknown): string
   const reason = match[1]
     ? `only ${match[1]} bytes, too small to be a complete SQLite backup`
     : `cut short: its header names ${match[2]} bytes and the file holds ${match[3]}`;
-  return `"${fileName}" is ${reason}. Pick the complete backup file.${NOTHING_CHANGED_TEXT}`;
+  return `"${fileName}" is ${reason}.${PICK_COMPLETE}${NOTHING_CHANGED_TEXT}`;
 }
 
 /**
@@ -86,7 +85,7 @@ function describeDamagedSqliteRefusal(fileName: string, cause: unknown): string 
   if (!/disk image is (malformed|corrupt)|file is not a database|SQLITE_(CORRUPT|NOTADB)/i.test(cause.message)) {
     return null;
   }
-  return `"${fileName}" is cut short or damaged, so it cannot be read as a complete SQLite backup. Pick the complete backup file.${NOTHING_CHANGED_TEXT}`;
+  return `"${fileName}" is cut short or damaged, so it cannot be read as a complete SQLite backup.${PICK_COMPLETE}${NOTHING_CHANGED_TEXT}`;
 }
 
 /**
@@ -96,7 +95,7 @@ function describeDamagedSqliteRefusal(fileName: string, cause: unknown): string 
 function describeForeignFormatRefusal(fileName: string, cause: unknown): string | null {
   if (!(cause instanceof Error)) return null;
   if (!/format this app does not read as a backup/i.test(cause.message)) return null;
-  return `"${fileName}" is not a backup file from this app: its format tag is not one this app writes. Choose a .JSON, .ZIP or .SQLITE backup.${NOTHING_CHANGED_WAS}`;
+  return `"${fileName}"${NOT_APP_BACKUP}: its format tag is not one this app writes.${CHOOSE_BACKUP}${NOTHING_CHANGED_TEXT}`;
 }
 
 /**
@@ -113,7 +112,7 @@ function describeWrongFileRefusal(fileName: string, cause: unknown): string | nu
       cause.message
     );
   if (!notABackup) return null;
-  return `"${fileName}" is not a backup file from this app. Choose a .JSON, .ZIP or .SQLITE backup.${NOTHING_CHANGED_WAS}`;
+  return `"${fileName}"${NOT_APP_BACKUP}.${CHOOSE_BACKUP}${NOTHING_CHANGED_TEXT}`;
 }
 
 /** The archive could not be opened at all: a cut-short or damaged .ZIP. */
@@ -122,14 +121,14 @@ function describeDamagedArchiveRefusal(fileName: string, cause: unknown): string
   const damaged =
     /could not open zip archive|corrupted photos\/manifest\.json|is cut short/i.test(cause.message);
   if (!damaged) return null;
-  return `"${fileName}" could not be opened as a backup archive. Check that it is a complete .ZIP backup, or pick another backup.${NOTHING_CHANGED_WAS}`;
+  return `"${fileName}" could not be opened as a backup archive. Check that it is a complete .ZIP backup, or pick another backup.${NOTHING_CHANGED_TEXT}`;
 }
 
 /** A vault envelope is a backup, but the vault restores it, not this file picker. */
 function describeVaultEnvelopeRefusal(fileName: string, cause: unknown): string | null {
   if (!(cause instanceof Error)) return null;
   if (!/vault backup envelope/i.test(cause.message)) return null;
-  return `"${fileName}" is a local backup. Restore it from Local Backups in Import/Export, not from this file picker.${NOTHING_CHANGED_WAS}`;
+  return `"${fileName}" is a local backup. Restore it from Local Backups in Import/Export, not from this file picker.${NOTHING_CHANGED_TEXT}`;
 }
 
 /**
