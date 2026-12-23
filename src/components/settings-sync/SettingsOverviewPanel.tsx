@@ -264,7 +264,6 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                   type="checkbox"
                   checked={enableJudgeNotebook}
                   onChange={(e) => setEnableJudgeNotebook(e.target.checked)}
-                  className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
                 />
                 <span className="text-[var(--workspace-ink)]">
                   Enable The Judge&apos;s Notebook (show judge bids, contracts, club directory &amp; travel expenses module)
@@ -297,7 +296,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                       }`}
                     >
                       {item.icon}
-                      <span className="truncate">{item.label}</span>
+                      <span className="min-w-0">{item.label}</span>
                     </button>
                   );
                 })}

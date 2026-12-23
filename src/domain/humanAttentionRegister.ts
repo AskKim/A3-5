@@ -1287,7 +1287,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         id: 'decision-dashboard-hide-strip-restore',
         title: 'Decide whether Hide strip gets a visible restore control',
         summary:
-          'One tap hides the summary strip, and the strip comes back only through `Settings → Appearance → Show condensed 4-square summary strip on Home and Species pages`. There is no on-Dashboard undo.',
+          'One tap hides the summary strip, and the strip comes back only through `Settings → Appearance & Custom Color Studio → Show condensed 4-square summary strip on Home and Species pages`. There is no on-Dashboard undo.',
         action:
           'Choose whether the Dashboard shows a visible `Show strip` control after Hide strip, or the Settings switch stays the only way back.',
         doneWhen:
@@ -1693,7 +1693,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row S1; raised at one-thing-two-names-2026-12-23.md:39; touches src/components/settings-sync/useSettingsSyncBindings.tsx:841; src/components/settings-sync/SpeciesStandardsSection.tsx:75',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S1 |' },
-          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Species & Units' },
+          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Species & Pedigree Standards' },
         ],
       },
       {
@@ -1723,7 +1723,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row S3; raised at one-thing-two-names-2026-12-23.md:41; touches src/components/settings-sync/useSettingsSyncBindings.tsx:851; src/components/settings-sync/CalendarSection.tsx:123',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S3 |' },
-          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Calendar & Alarms' },
+          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Calendar Integration & Task Alarms' },
         ],
       },
       {
@@ -1738,7 +1738,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row S4; raised at one-thing-two-names-2026-12-23.md:42; touches src/components/settings-sync/useSettingsSyncBindings.tsx:856; src/components/settings-sync/StorageMemorySection.tsx:72',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S4 |' },
-          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Storage & Photos' },
+          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Device Storage, Photos & Memory' },
         ],
       },
       {
@@ -1753,7 +1753,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row S5; raised at one-thing-two-names-2026-12-23.md:43; touches src/components/settings-sync/useSettingsSyncBindings.tsx:861; src/components/settings-sync/BackupInstallShortcutsSection.tsx:103; src/components/settings-sync/settingsSyncTypes.tsx:96-117',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S5 |' },
-          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Backup & Shortcuts' },
+          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'backupSectionHeading' },
         ],
       },
       {
