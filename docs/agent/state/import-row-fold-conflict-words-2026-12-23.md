@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-23
 **Job:** `IMPORT-ROW-FOLD-CONFLICT-WORDS-1` from `AskKim/staging` `plans/workorder-import-row-fold-conflict-words.yaml` at staging commit `018ad5b6b`; claim `claims/freebuff-b817bfa267a888f20c373f7a.md` at staging commit `7440fe3cf72f2a3a2922e3ea290ef4acdfc97ec4`. Follows the worst failure in `docs/agent/state/ERROR-MESSAGES-2026-12-23.md`.
 **Base:** fresh `AskKim/A3-5` `origin/main` `1c05cc5cd`; code commit `959983416` (`ImportReviewSection.tsx`, with `KNOWLEDGE_BASE.md` refreshed by the commit hook).
-**Build walked:** keeper build from that tree, `dist/build.json`: entry `assets/index-CTT7sZGZ.js`, `builtAt` `2026-12-23T01:46:42.721Z`, `commit` `95998341`, `appVersion` `0.1.0-alpha.4`, `dev: false`; PWA precache `125 entries` / `4650.59 KiB`. Served at loopback `http://127.0.0.1:3031/`.
+**Build walked:** keeper build from that tree, `dist/build.json`: entry `assets/index-CTT7sZGZ.js`, `builtAt` `2026-12-23T01:46:42.721Z`, `commit` `95998341`, `appVersion` `0.1.0-alpha.4`, `dev: false`; PWA precache `125 entries` / `4650.59 KiB`. Served at loopback `http://127.0.0.1:3031/`. Landed by merge `58dc51172`; this build is the pre-merge tree.
 **Browser:** Playwright headless Chromium, fresh browser context for every case at every width. 390 × 844: Android phone UA, touch on, mobile on, DPR 2. 1280 × 900: desktop viewport, DPR 1. Each run started on the built app, finished Getting Started on an empty Rabbit workspace, and recorded 0 console errors and 0 page errors.
 
 ## PART 1 — FOR HUMANS
