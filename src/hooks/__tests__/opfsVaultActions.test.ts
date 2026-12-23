@@ -198,6 +198,30 @@ describe('saveManualOpfsVaultBackupAction', () => {
     expect(deps.notify).not.toHaveBeenCalled();
   });
 
+  it('reports a full-storage OPFS refusal as a failure, with no success toast or backup record', async () => {
+    const quota = Object.assign(new Error('quota exceeded'), { name: 'QuotaExceededError' });
+    const port = makePort({ saveOpfsVaultBackup: vi.fn(async () => Promise.reject(quota)) });
+    const { deps, notify } = makeDeps({ storage: port });
+
+    await expect(saveManualOpfsVaultBackupAction(deps)).resolves.toBeNull();
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith('save backup snapshot', quota);
+    expect(deps.recordBackupExport).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it('reports a null OPFS write as a failure when OPFS is supported', async () => {
+    const port = makePort({ saveOpfsVaultBackup: vi.fn(async () => null) });
+    const { deps, notify } = makeDeps({ storage: port });
+
+    await expect(saveManualOpfsVaultBackupAction(deps)).resolves.toBeNull();
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'save backup snapshot',
+      expect.any(Error)
+    );
+    expect(deps.recordBackupExport).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
   it('reports and rethrows a hydration failure', async () => {
     const err = new Error('hydrate failed');
     const { deps } = makeDeps({ hydrateSnapshotForExport: vi.fn(async () => Promise.reject(err)) });

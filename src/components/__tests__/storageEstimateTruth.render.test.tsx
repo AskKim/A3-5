@@ -128,7 +128,50 @@ describe('storage full marker', () => {
 
     expect(readStorageFullKnown()).toBe(false);
     expect(window.localStorage.getItem(STORAGE_FULL_MARKER_KEY)).toBeNull();
+    expect(second.result.current.errorMessage).toBeNull();
     second.unmount();
+
+    // A relaunch after the good save shows no stale banner or marker.
+    const third = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
+    await waitFor(() => expect(third.result.current.isLoading).toBe(false), { timeout: 10_000 });
+    await waitFor(() => expect(third.result.current.snapshot).not.toBeNull(), { timeout: 10_000 });
+    expect(readStorageFullKnown()).toBe(false);
+    expect(third.result.current.errorMessage).toBeNull();
+
+    // A fresh quota failure still shows the full-storage marker and sentence.
+    adapter.saveAnimal = async () => {
+      throw Object.assign(new Error('QuotaExceededError'), { name: 'QuotaExceededError' });
+    };
+    await act(async () => {
+      await third.result.current.saveAnimal(draft);
+    });
+    expect(readStorageFullKnown()).toBe(true);
+    expect(third.result.current.errorMessage).toBe(STORAGE_FULL_BANNER_MESSAGE);
+    third.unmount();
+  });
+
+  it('clears the marker and banner on a later successful backup, and stays clear on relaunch', async () => {
+    window.localStorage.setItem(STORAGE_FULL_MARKER_KEY, '1');
+    const adapter = createMemoryStorageAdapter(makeCompactSampleSnapshot());
+    const first = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
+    await waitFor(() => expect(first.result.current.isLoading).toBe(false), { timeout: 10_000 });
+    await waitFor(() => expect(first.result.current.snapshot).not.toBeNull(), { timeout: 10_000 });
+    expect(first.result.current.errorMessage).toBe(STORAGE_FULL_BANNER_MESSAGE);
+
+    await act(async () => {
+      await first.result.current.saveManualOpfsVaultBackup('after space freed');
+    });
+
+    expect(readStorageFullKnown()).toBe(false);
+    expect(first.result.current.errorMessage).toBeNull();
+    first.unmount();
+
+    const relaunched = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
+    await waitFor(() => expect(relaunched.result.current.isLoading).toBe(false), { timeout: 10_000 });
+    await waitFor(() => expect(relaunched.result.current.snapshot).not.toBeNull(), { timeout: 10_000 });
+    expect(readStorageFullKnown()).toBe(false);
+    expect(relaunched.result.current.errorMessage).toBeNull();
+    relaunched.unmount();
   });
 
   it('is safe when storage reads and writes throw', () => {

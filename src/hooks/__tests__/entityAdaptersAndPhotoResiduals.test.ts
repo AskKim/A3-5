@@ -793,7 +793,7 @@ describe('opfs vault actions', () => {
     const { deps } = vaultDeps({ snapshot: null });
     await expect(saveManualOpfsVaultBackupAction(deps)).resolves.toBeNull();
 
-    // The three destination writes settle independently, so only the hydrate step can abort the save.
+    // The destination writes settle independently; a hydrate failure still aborts and reports.
     const err = new Error('quota');
     const failing = vaultDeps({ hydrateSnapshotForExport: vi.fn(async () => Promise.reject(err)) });
     await expect(saveManualOpfsVaultBackupAction(failing.deps)).rejects.toBe(err);
