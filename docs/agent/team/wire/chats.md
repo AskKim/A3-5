@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 21:24 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: Idle shape 23 read-only look on fresh origin/main 4429af76b keeper build base / assets/index-bMsstAXD.js at 390x844 touch and 1280x900: walked All Species Home, Dashboard, Herd, animal record, Edit and Add rabbit, Bench, Breeding Record, Pedigree, Memo, Tasks, Import/Export backup and restore panels, and Settings Open All on the Rabbit sample workspace; 48 keeper-facing pairs where one thing has two names or two things share one name, each with exact words, screen and file:line; 0 console errors; walk used pre-merge build 4429af76; state page docs/agent/state/one-thing-two-names-2026-12-23.md; no code, test, keeper word, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed.
+- Ref: State page docs/agent/state/one-thing-two-names-2026-12-23.md; docs rows in docs/README.md and docs/agent/README.md; LIVE_DOCS.txt line. Landing commit and wait seconds in the job report; docs-only landing through the Merge Train.
+- Do not repeat: No fix worked; wording calls are on the state page as findings with file and line. No owner question raised; no other chat blocked.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+
 ### 2026-12-22 20:12 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 
 - Did: TASKS-SAVED-BANNER-IN-VIEW-1 on fresh origin/main 58dc51172 (code commit e2862949f): changed only src/components/TasksScreen.tsx to add bringSavedTaskBannerIntoView at lines 107-129 and call it at line 471 after a successful task save; on phone width only (window.innerWidth < 768) it scrolls the top role=status banner from App.tsx:1445-1461 (inside main#main-content at App.tsx:885-888) to 8px below header.sticky, leaving the sentence from useBreedingAndTasks.ts:96-99 and desktop unchanged. Baseline at 390: scrollY 187 before Save Task and 501 after, banner -123..-57; fixed at 390: scrollY 187 before and 314 after, banner 64..130, new row title/meta 735..781 above bottom bar 788; 1280 before/after 0/0 and same banner 160..206 and row 576..596; empty workspace 390 187->251 with banner 127..193 and row 590..715; 3 screenshots, 0 console errors/page errors; focused Tasks tests 32/32 pass, tsc exit 0, keeper build entry assets/index-D6LUaOp0.js builtAt 2026-12-23T02:08:47.774Z (base /, precache 125 entries / 4651.15 KiB).
