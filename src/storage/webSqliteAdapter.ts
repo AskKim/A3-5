@@ -60,6 +60,7 @@ import { SnapshotLoadOptions, StorageAdapter } from './storageAdapter';
 // database through it, so it is declared in `scripts/chunk-budget.json` rather than lazy-loaded.
 import {
   clearDatabaseBytes,
+  clearStaleDatabaseSwapFile,
   openDatabaseStore,
   readDatabaseBytes,
   writeDatabaseBytes,
@@ -580,6 +581,8 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
             if (preSnap.animals.length > 0) {
               await saveOpfsVaultBackup(preSnap, {
                 kind: 'pre_upgrade',
+                from: prevSchemaVer,
+                img: savedBytes,
                 note: `Automatic pre-upgrade snapshot (SQLite schema v${prevSchemaVer} → v${SQLITE_SCHEMA_VERSION})`,
               });
             }
@@ -607,6 +610,9 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         }
 
         const snap = this.loadSnapshotUnlocked(options);
+        if (!this.backingStore) {
+          await clearStaleDatabaseSwapFile();
+        }
         if (snap.speciesProfiles.length === 0 && snap.animals.length === 0) {
           const recovered = await this.findRecoveredBackupSnapshot();
           if (recovered) {
