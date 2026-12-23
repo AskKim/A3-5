@@ -24,6 +24,7 @@ import { SettingsAndSyncScreen } from '../SettingsAndSyncScreen';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import { DEFAULT_CALENDAR_SYNC_SETTINGS, type WorkspaceSnapshot } from '../../domain/models';
+import { WARM_THEME_PRESETS } from '../../domain/themePalette';
 import type { StorageProtectionStatus } from '../../app/ports/storageProtection';
 import { resetCloudQuotaCircuitBreaker } from '../../domain/cloudAppFolderSync';
 import type { CloudSyncClientState } from '../../app/ports/cloudAppFolderSync';
@@ -500,6 +501,29 @@ describe('SettingsAndSyncScreen preference flows', () => {
       .find((element) => /Low-Power Device/.test(element.textContent ?? ''));
     expect(notice?.textContent ?? '').toContain('960px · Max Space Savings');
     expect(notice?.textContent ?? '').not.toContain('Compact · 960px');
+  });
+
+  it('SETTINGS-WALK-1: pins the saved notice to the viewport and shows every theme preset label whole', () => {
+    renderScreen();
+    openSection('Farm & Breeder Identity');
+
+    const nameInput = screen.getByLabelText('Farm / Rabbitry Name');
+    fireEvent.change(nameInput, { target: { value: 'Willow Bend' } });
+    fireEvent.blur(nameInput);
+
+    const notice = screen.getByText('Preferences saved successfully.').closest('[role="status"]');
+    expect(notice).not.toBeNull();
+    expect((notice as HTMLElement).className.split(/\s+/)).toContain('fixed');
+
+    openSection('Appearance');
+    for (const preset of WARM_THEME_PRESETS) {
+      const card = screen.getByRole('button', { name: new RegExp(preset.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) });
+      const title = within(card).getByText(preset.name);
+      const description = within(card).getByText(preset.description);
+      expect(title.className).not.toContain('truncate');
+      expect(description.className).not.toMatch(/line-clamp|overflow-hidden/);
+      expect(description.textContent).toBe(preset.description);
+    }
   });
 
   it('hides the Judge\'s Notebook checkbox while the judge module is hidden and shows it when active', () => {
