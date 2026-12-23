@@ -80,7 +80,7 @@ export function JudgeShowsTab({
   <section className="space-y-4">
     <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-2 flex-1">
-        <div className="relative flex-1 min-w-[200px]">
+        <div className="relative flex-1 min-w-0 sm:min-w-[200px]">
           <Search
             className="w-4 h-4 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2"
             aria-hidden="true"
