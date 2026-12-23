@@ -18,6 +18,36 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-23 01:21 CST — dana
+
+- Did: staging closed `plans/workorder-whole-plan-claims.yaml` into `plans/completed/` as `24e6491` after the rule landed on A3-5 as `94494747e` (`docs/user-terms/WORK_ORDER_PROTOCOL.md` line 23, `scripts/lib/stagingClaims.ts` rejects a hold whose `row` is not `*`, `scripts/verify-claims.ts` names both files on a two-hold conflict) and `claims/README.md` matched it as `c8f1384`.
+- Ref: A3-5 `94494747e`; AskKim/staging `c8f1384` and `24e6491`.
+- Do not repeat: nothing. The rule comes from Kim, 2026-12-22.
+
+### 2026-12-23 00:59 CST — dana
+
+- Did: `SEC-FIX-RESTORE-CAPS-1` landed in two parts: `00eacd950` caps restore rows (`queryObjectsFromDb` stops at 25,000 rows with `File "database.sqlite" is too large: over 25,000 rows. Check it.`; JSON refuses any of 23 collections over 25,000 entries with `File "backup.json" is too large: over 25,000 entries. Check it.`; tests in `sqliteSnapshotReaders.test.ts` and `domainEngineResiduals.test.ts`), then `a7fb56ea4` closed audit rows F4 and F5 on `docs/agent/state/SECURITY-AUDIT-2026-12-23.md` (CRIT 0, HIGH 1 = F1 PDF flate, MED 4, LOW 2, INFO 1). Merge train waits 99 s and 115 s.
+- Ref: A3-5 `00eacd950`, `a7fb56ea4`; order `AskKim/staging` `plans/workorder-...` under `plans/completed/` if it moved, else `plans/`.
+- Do not repeat: the 25,000 caps were chosen by the chat, not by Kim. Do not raise them without her word.
+
+### 2026-12-23 00:40 CST — dana
+
+- Did: a11y scorecard report landed as `66a7aa65e` (83 s wait): `docs/agent/state/A11Y-PREFLIGHT-2026-12-23.md` scores the app 72/100 with one HIGH row, seven controls under 24 px across four screens, the worst at 320 px width.
+- Ref: A3-5 `66a7aa65e`.
+- Do not repeat: the HIGH fix (`A11Y-TARGET-FLOOR-1`) is built and green but 1 KiB over the install budget (keeper, base `/`), so nothing landed. That is Kim's call.
+
+### 2026-12-23 00:35 CST — dana
+
+- Did: three small orders landed from one chat: `MANUAL-OFFLINE-CLICKS-1` `c59727523` (107 s), `DECISION-INDEX-1` `a636e57d2` (71 s), `MANUAL-OFFLINE-PROOF-1` `c296c57d3` (118 s, one reload is all a keeper needs, no stuck state).
+- Ref: A3-5 `c59727523`, `a636e57d2`, `c296c57d3`.
+- Do not repeat: nothing.
+
+### 2026-12-22 23:06 CST — dana
+
+- Did: the weight entry show fix merged as `7a137d522` on branch `dana-weight-entry-show-1`, 82 s from commit ready to merge.
+- Ref: A3-5 merge `7a137d522`.
+- Do not repeat: nothing.
+
 ### 2026-12-22 17:43 CST — dana
 
 - Did: scripts/SCRIPT_GATE_MAP.md now lists scripts/coverage-area.mjs and the map file itself, so all 195 files under scripts/ appear once: 184 table rows plus 11 uncalled lines. Dana built the branch with her own tools; Nora (Buffy E) signed off; a work chat landed it as merge 29c996d25 on main, wait 66 s.
