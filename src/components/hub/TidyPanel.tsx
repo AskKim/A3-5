@@ -3,15 +3,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The Tidy step beside the Backup buttons. It says in plain words what it
- * removes and what it keeps, and it waits for the keeper to agree before any data goes. It also
- * puts the four-month Tidy app data chore in the task list so the tidy is a chore, not a silent job.
+ * removes and what it keeps, and it waits for the keeper to agree before any data goes. It adds
+ * the four-month Tidy app data chore only when the keeper runs Tidy, never on arrival.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * DB-TIDY-1 panel mounted inside System Backup (`HubBackupPanel`). Deletion is only through the
  * store's `deleteTasks` for the ids `planWorkspaceTidy` returns; animals, breedings, care logs and
- * photos are never passed to any delete. The repeating reminder uses `saveTask`.
+ * photos are never passed to any delete. The repeating reminder uses `saveTask` inside `runTidy`
+ * only, so opening the hub writes nothing.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { WorkspaceSettings, WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
 import {
   TIDY_TASK_TITLE,
@@ -57,23 +58,12 @@ export function TidyPanel({
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const reminderRequestedRef = useRef(false);
 
   const plan = useMemo(() => planWorkspaceTidy(snapshot, todayIso), [snapshot, todayIso]);
   const nextReminder = useMemo(
     () => nextTidyTaskDraftIfMissing(snapshot.tasks ?? [], activeSpeciesName, todayIso),
     [snapshot.tasks, activeSpeciesName, todayIso]
   );
-
-  // The repeating reminder is an ordinary open chore. It is written once when the keeper opens
-  // this screen, so the tidy is a chore in Tasks and never a silent background job.
-  useEffect(() => {
-    if (reminderRequestedRef.current || !onSaveTask || !nextReminder) return;
-    reminderRequestedRef.current = true;
-    void Promise.resolve(onSaveTask(nextReminder)).catch(() => {
-      // best-effort: the task save reports its own failure; the panel still opens.
-    });
-  }, [onSaveTask, nextReminder]);
 
   const runTidy = async () => {
     if (busy) return;
@@ -133,7 +123,7 @@ export function TidyPanel({
           <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
             Tidy removes finished chores older than 12 months and task reminder entries that point
             to no task. It keeps every animal, breeding, care log and photo, plus all open chores
-            and anything from the last 12 months. Opening this screen adds the four-month Tidy
+            and anything from the last 12 months. Pressing Tidy now adds the four-month Tidy
             app data chore to Tasks if it is missing. Nothing is removed until you agree.
           </p>
         </div>
