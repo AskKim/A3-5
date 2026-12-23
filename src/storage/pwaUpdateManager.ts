@@ -37,6 +37,7 @@ import {
 import { getSafeLocalStorage } from './storageProbes';
 import {
   getAdjustedNowIsoUtc,
+  getConnectivitySnapshot,
   getEffectiveOnlineStatus,
   markNetworkUnreachable,
   recordAcceptedResponseDateSkew,
@@ -132,6 +133,7 @@ let teardownIdleWatchers: (() => void) | null = null;
 let autoUpdateReloadPending = false;
 let deferredReloadFn: (() => void) | null = null;
 let offlineHelperMarkerTimer: ReturnType<typeof setTimeout> | null = null;
+let networkRecoveryTimer: ReturnType<typeof setTimeout> | null = null;
 const AUTO_APPLY_RETRY_MS = 250;
 const OFFLINE_HELPER_MARKER_CACHE = 'pedigree-manual-offline';
 const OFFLINE_HELPER_MARKER_FILE = '__offline-helper-downloaded';
@@ -212,6 +214,7 @@ export function resetPwaUpdateManagerForTests(): void {
   }
   clearAutoApplyTimers();
   clearApplyTimeout();
+  clearNetworkRecoveryTimer();
   if (offlineHelperMarkerTimer !== null) {
     clearTimeout(offlineHelperMarkerTimer);
     offlineHelperMarkerTimer = null;
@@ -470,29 +473,57 @@ function manifestUrl(file: 'version.json' | 'status.json'): string {
   return `${base.endsWith('/') ? base : `${base}/`}${file}`;
 }
 
+function clearNetworkRecoveryTimer(): void {
+  if (networkRecoveryTimer) {
+    clearTimeout(networkRecoveryTimer);
+    networkRecoveryTimer = null;
+  }
+}
+
+/**
+ * While a failed manifest poll has marked the app unreachable, keep asking on a short timer so a
+ * real network recovery clears the unreachable mark without a keeper probe or reload.
+ */
+function scheduleNetworkRecoveryRecheck(fetchFn: typeof fetch): void {
+  if (networkRecoveryTimer) return;
+  networkRecoveryTimer = setTimeout(() => {
+    networkRecoveryTimer = null;
+    if (getConnectivitySnapshot().reason !== 'captive_or_unreachable') return;
+    // fetchJsonNoStore catches every network failure, so this timer promise does not reject.
+    void fetchUpgradeGateDecision({ fetchImpl: fetchFn });
+  }, 5_000);
+}
+
 async function fetchJsonNoStore(
   url: string,
   fetchFn: typeof fetch
 ): Promise<unknown | null> {
-  try {
-    const sep = url.includes('?') ? '&' : '?';
-    const res = await fetchFn(`${url}${sep}_ts=${Date.now()}`, {
-      method: 'GET',
-      cache: 'no-store',
-    });
-    if (!res.ok) return null;
-    const contentType = res.headers?.get?.('content-type') || '';
-    if (contentType && !/json|text\/plain/i.test(contentType)) {
+  const sep = url.includes('?') ? '&' : '?';
+  const requestUrl = `${url}${sep}_ts=${Date.now()}`;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const res = await fetchFn(requestUrl, {
+        method: 'GET',
+        cache: 'no-store',
+      });
+      if (!res.ok) return null;
+      const contentType = res.headers?.get?.('content-type') || '';
+      if (contentType && !/json|text\/plain/i.test(contentType)) return null;
+      const json = await res.json();
+      recordAcceptedResponseDateSkew(res);
+      return json;
+    } catch {
+      // A failed request is not a decision yet: retry once before marking the app unreachable.
+      if (attempt === 0) {
+        await new Promise<void>((resolve) => setTimeout(resolve, AUTO_APPLY_RETRY_MS));
+        continue;
+      }
+      // One failed poll is not enough: only a failed request and a failed retry mark the app
+      // unreachable, so saves say the work stays on this device and the offline banner can show.
+      markNetworkUnreachable();
+      scheduleNetworkRecoveryRecheck(fetchFn);
       return null;
     }
-    const json = await res.json();
-    recordAcceptedResponseDateSkew(res);
-    return json;
-  } catch {
-    // The browser can still say online while every request fails: mark the app unreachable so
-    // saves say the work stays on this device and the offline banner can show.
-    markNetworkUnreachable();
-    return null;
   }
 }
 
