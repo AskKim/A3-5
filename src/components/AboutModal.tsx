@@ -50,7 +50,7 @@ export function AboutModal({
 }: AboutModalProps) {
   const dialogRef = useAccessibleDialog({ isOpen, onClose });
   const platformBridge = usePlatformBridge();
-  const isOnline = useConnectivityStatus().isEffectivelyOnline;
+  const isOnline = useConnectivityStatus().navigatorOnline;
   const [linkNotice, setLinkNotice] = React.useState<string | null>(null);
   const privacyHref = staticFileHrefFor('privacy.html', import.meta.env.BASE_URL || '/');
 

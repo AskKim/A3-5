@@ -457,7 +457,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const saveNoticeTimerRef = useRef<number | null>(null);
 
   const platformBridge = usePlatformBridge();
-  const isOnline = useConnectivityStatus().isEffectivelyOnline;
+  const isOnline = useConnectivityStatus().navigatorOnline;
   const { canPromptInstall, isInstalled, isIos, promptInstall } = usePWAInstall();
   const smartInstallEnv = useMemo(
     () =>

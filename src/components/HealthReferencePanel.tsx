@@ -110,7 +110,7 @@ export function HealthReferencePanel({
   const pdfFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const connectivity = useConnectivityStatus();
-  const isOnline = connectivity.isEffectivelyOnline;
+  const isOnline = connectivity.navigatorOnline;
 
   const [wikiScope, setWikiScope] = useState<'species' | 'all'>('species');
   const [allowedLanguages, setAllowedLanguages] = useState<string[]>(() =>
