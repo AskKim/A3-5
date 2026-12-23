@@ -207,5 +207,8 @@ export function resolveThemeCssVariables(
       0.54
     );
   }
+  // TASKS-CONTRAST-1: card and chip boundaries reuse the 3:1 control-border value: 5.00:1 on the
+  // dark card surface, 4.05:1 on the dark raised row, 3.95:1 and 3.12:1 in light.
+  vars['--workspace-border'] = vars['--workspace-control-border'];
   return vars;
 }

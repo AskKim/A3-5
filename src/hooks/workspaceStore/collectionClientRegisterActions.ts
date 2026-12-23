@@ -50,7 +50,6 @@ export function useCollectionClientRegisterActions(deps: CollectionActionsDeps) 
   const {
     entityCrudPorts,
     adapterRef,
-    snapshot,
     snapshotRef,
     deviceId,
     nextEntityRev,

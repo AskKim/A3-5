@@ -753,8 +753,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // =============================================================================================
 
   const {
-    effectiveLastBackupMeta,
-    effectiveBackupSnoozedUntilMs,
     backupStatus,
     hydrateSnapshotForExport,
     mirrorSnapshotToNativeVaultIfWrapped,
@@ -1037,7 +1035,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     completeBreedingTaskWithOutcome,
     deleteBreeding,
     saveTask,
-    downloadOfflineIcsForTasks,
   } = useBreedingAndTasks({
     ...sliceCorePorts,
     snapshot,
@@ -1270,8 +1267,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     importDeltaOperations,
     reconcileP2pOutboxOps,
     buildLocalDeltaJsonPayload,
-    executeCloudAppFolderSync,
-    scheduleBackgroundCloudSync,
     runManualCloudSyncNow,
     resetAndRetryCloudSync,
     dismissCloudCircuitBreakerWarning,
