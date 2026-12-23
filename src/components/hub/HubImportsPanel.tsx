@@ -376,6 +376,7 @@ export function HubImportsPanel({
           <input
             ref={mergeFileRef}
             type="file"
+            aria-label="Merge backup file"
             accept=".json,.zip,application/json,application/zip"
             className="hidden"
             onChange={(e) => {
@@ -397,6 +398,7 @@ export function HubImportsPanel({
           <input
             ref={replaceFileRef}
             type="file"
+            aria-label="Restore backup file"
             accept=".json,.zip,application/json,application/zip"
             className="hidden"
             onChange={(e) => {
@@ -418,6 +420,7 @@ export function HubImportsPanel({
           <input
             ref={sqliteFileRef}
             type="file"
+            aria-label="Replace from SQLite file"
             accept=".sqlite,.db,.sqlite3"
             className="hidden"
             onChange={(e) => {
@@ -452,6 +455,7 @@ export function HubImportsPanel({
               <input
                 ref={nativeCsvFileRef}
                 type="file"
+                aria-label="Import herd from CSV"
                 accept=".csv,text/csv"
                 className="hidden"
                 onChange={(e) => {

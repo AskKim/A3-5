@@ -195,6 +195,7 @@ export function TasksScreen({
   const submitLock = useAsyncSubmitLock();
   const isSubmitting = submitLock.isSubmitting;
   const [taskTitle, setTaskTitle] = useState('');
+  const [taskTitleError, setTaskTitleError] = useState(false);
   const [taskCategory, setTaskCategory] = useState<TaskCategory>('Care');
   const [taskPriority, setTaskPriority] = useState<TaskPriority>('Normal');
   const [taskDueIso, setTaskDueIso] = useState(todayDateIso());
@@ -409,12 +410,14 @@ export function TasksScreen({
     returnFocusAfterFormRef.current = editingTaskId
       ? { kind: 'edit', taskId: editingTaskId }
       : { kind: 'add' };
+    setTaskTitleError(false);
     setEditingTaskId(null);
     setShowForm(false);
   };
 
   const startEditTask = (task: WorkspaceTask) => {
     setPendingDeleteId(null);
+    setTaskTitleError(false);
     setEditingTaskId(task.id);
     setTaskTitle(task.title);
     setTaskCategory(task.category);
@@ -427,7 +430,10 @@ export function TasksScreen({
   const submitTask = (event: React.FormEvent) => {
     event.preventDefault();
     const title = taskTitle.trim();
-    if (!title) return;
+    if (!title) {
+      setTaskTitleError(true);
+      return;
+    }
     void submitLock.runLocked(async () => {
       const linked = taskAnimalId
         ? activeAnimals.find((animal) => animal.id === taskAnimalId) ?? herdById.get(taskAnimalId)
@@ -610,6 +616,7 @@ export function TasksScreen({
           speciesProfile={speciesProfile}
           activeAnimals={formAnimals}
           taskTitle={taskTitle}
+          err={[taskTitleError, setTaskTitleError]}
           titleInputRef={taskTitleInputRef}
           setTaskTitle={setTaskTitle}
           taskCategory={taskCategory}

@@ -15,9 +15,9 @@ import type { SyncOperation } from '../../domain/syncOutbox';
 import { diffEntityFieldsToOperations } from '../../domain/syncOutbox';
 import type { BreedingDeps } from './useBreeding';
 
-export const KINDLING_CHECK_TASK_PREFIX = 'Expected Kindling Check & Kit Count';
+const KINDLING_CHECK_TASK_PREFIX = 'Expected Kindling Check & Kit Count';
 
-export function getOpenKindlingCheckTasksForBreeding(
+function getOpenKindlingCheckTasksForBreeding(
   tasks: WorkspaceTask[],
   breedingId: string,
   excludeTaskIds: string[] = []

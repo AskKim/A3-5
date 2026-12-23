@@ -89,16 +89,19 @@ None.
 - **F2 — MED — No `contentinfo` landmark; shell footer sits inside `<main>` and is hidden on phones (baseline known-open, unchanged).**
   - `src/App.tsx:1552` renders the footer inside `<main id="main-content">` (opened `src/App.tsx:885`, closed `~:1590`); the footer wrapper is `hidden md:flex`, so at 320 px it is not in the accessibility tree at all, and at 1280 px a `<footer>` inside `<main>` is not a contentinfo landmark. Live: 0 contentinfo landmarks at 320 and 1280 on all 11 routes.
   - **Smallest fix:** move the footer block after `</main>` and give it `role="contentinfo"` if it stays in a wrapper element (`src/App.tsx:1552`), keeping the existing desktop-only visibility or exposing it to phones.
+  - **Fixed in merge `c5296ad0b`:** the footer block now sits after `</main>` in `src/App.tsx:1559` (inside `{!showGettingStarted && (...)}`, with no extra wrapper element), so the desktop shell footer is outside `main` and maps to `contentinfo`; its classes, desktop-only visibility and inner width/centering/safe-area/top margin are preserved.
 
 #### LOW
 
 - **F3 — LOW — Add Task invalid submit uses native `required` only; no `aria-invalid` / `aria-describedby` / visible error.**
   - `src/components/speciesDashboard/NewTaskForm.tsx:67` (`required`, no `aria-invalid` or `aria-describedby`); `src/components/TasksScreen.tsx:429` (`if (!title) return;` — silent). Live: `aria-invalid=null`, `aria-describedby=null`, 0 `[role="alert"]` nodes, focus returned to the input and the browser validation message appeared.
   - **Smallest fix:** keep native `required`; on `!title` set a `taskTitleError` state in `TasksScreen`, render `<p id="task-title-error" role="alert">Task title is required.</p>`, and pass `aria-invalid` + `aria-describedby="task-title-error"` to the title input in `NewTaskForm`.
+  - **Fixed in merge `c5296ad0b`:** `TasksScreen.tsx` tracks the blank-title error and clears it on change, edit and close; `NewTaskForm.tsx` keeps native `required`, sets `aria-invalid`, points `aria-describedby` at the error line, and renders `<p id="err" role="alert">Task title is required.</p>`. To stay inside the bundle ceilings, the error line has no extra class or wrapper and its id is `err`.
 
 - **F4 — LOW — Hidden import file inputs have no accessible name; accepted size limit is not announced with the trigger buttons.**
   - `src/components/hub/HubImportsPanel.tsx:376-378` (merge), `:397-399` (replace), `:418-420` (sqlite), `:453-454` (native CSV) are `type="file"` inputs with `className="hidden"` and no `aria-label`; the named buttons at `:387`, `:407`, `:430`, `:460` call `.click()`, so the keyboard path exists. Accepted types appear in the button text and `accept` attribute; the restore size hint appears only in the tier caution at `:321-334` when `activeDeviceTier <= 2`, so the size limit is not associated with the triggers at tier > 2.
   - **Smallest fix:** add an `aria-label` to each hidden file input (or switch `className="hidden"` to `className="sr-only"`), and add `aria-describedby` on each trigger button pointing at a visible line that names the accepted types and the maximum file size.
+  - **Fixed in merge `c5296ad0b`:** the four hidden file inputs now have `aria-label`s: `Merge backup file`, `Restore backup file`, `Replace from SQLite file`, `Import herd from CSV`. The inputs now have names, and the type and size descriptions were left out to stay inside the size budget (no `aria-describedby` or `sr-only` description lines on the inputs or trigger buttons).
 
 #### INFO
 
@@ -112,8 +115,8 @@ None.
 | --- | --- |
 | Pedigree canvas has no text or table equivalent | **No longer reproduces.** No `<canvas>` exists in `src/`; `src/components/pedigree/PedigreeCanvas.tsx` renders DOM cards inside a labelled region (`"Reflow Buck 4-generation pedigree chart, one generation per row"`) with an `h2` per generation and named buttons (36 controls). |
 | No `aria-sort` on sortable tables | **Still absent in source** (grep finds no `aria-sort`), but shipped routes render 0 tables / 0 `th`; tables live only in hidden modules not served in this build, so it could not be re-measured live. Counted known-open. |
-| Import has no keyboard path | **No longer reproduces.** Each hidden file input is opened by a visible, named, keyboard-focusable button (`HubImportsPanel.tsx:387,407,430,460`); residual naming/size gap is LOW F4. |
-| Missing `contentinfo` landmark (baseline re-run MED) | **Still open**, unchanged (MED F2). |
+| Import has no keyboard path | **No longer reproduces.** Each hidden file input is opened by a visible, named, keyboard-focusable button (`HubImportsPanel.tsx:387,407,430,460`); F4 fixed in merge `c5296ad0b` (inputs now have names; type and size descriptions left out to stay inside the size budget). |
+| Missing `contentinfo` landmark (baseline re-run MED) | **No longer reproduces.** Footer moved after `<main>` in merge `c5296ad0b` (MED F2 fixed). |
 
 ### What passed (measured)
 
@@ -128,9 +131,9 @@ None.
 | Item | Status | Owner / next step |
 | --- | --- | --- |
 | F1 targets < 24×24 at ≤384 px wide / 640×512 | FIXED in merge `ad5241fd8` (was HIGH open, new regression) | Fixed by the `index.css:1008-1020` guard + `min-h-[24px]` on `SpeciesHubBlocks.tsx:570,582`; `desktopTargetSizes.test.ts` covers both rules. |
-| F2 no contentinfo landmark | MED open, baseline known-open | Move footer outside `<main>` (`App.tsx:1552` / `:1590`). |
-| F3 Add Task invalid submit has no ARIA error | LOW open | Wire `aria-invalid`/`aria-describedby`/visible `role="alert"` error in `TasksScreen`/`NewTaskForm`. |
-| F4 hidden file inputs unnamed; size limit not announced | LOW open | `aria-label`/`sr-only` on `HubImportsPanel` file inputs; `aria-describedby` to types+max-size text on trigger buttons. |
+| F2 no contentinfo landmark | FIXED in merge `c5296ad0b` (was MED open, baseline known-open) | Footer moved after `</main>` in `App.tsx`; desktop footer now maps to `contentinfo`. |
+| F3 Add Task invalid submit has no ARIA error | FIXED in merge `c5296ad0b` (was LOW open) | `TasksScreen`/`NewTaskForm` now wire `aria-invalid`, `aria-describedby` and `<p id="err" role="alert">Task title is required.</p>` on a blank title. |
+| F4 hidden file inputs unnamed; size limit not announced | FIXED in merge `c5296ad0b` (was LOW open) | The inputs now have names (`aria-label` on all four hidden file inputs); the type and size descriptions were left out to stay inside the size budget. |
 | F5 memo inline link under 24 px | INFO, 2.5.8 inline-text exception recorded | Optional `inline-flex items-center min-h-[24px] px-1 -mx-1`. |
 | 200% text resize, print | UNVERIFIED (not exercised in this pass) | Browser pass at 200% text zoom and print preview. |
 | 16 hidden-module routes, `th[scope]`/`aria-sort` on their tables | UNVERIFIED (hidden modules not in keeper build) | Audit build (`build:audit`) for those routes. |
