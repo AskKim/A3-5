@@ -47,6 +47,27 @@ function snapshotWithTasks(): WorkspaceSnapshot {
 }
 
 describe('the Tidy step on the System Backup screen', () => {
+  it('opening the hub starts no chore', async () => {
+    const snapshot = makeEmptySnapshot();
+    const saveTask = vi.fn(async () => true);
+    const deleteTasks = vi.fn(async () => true);
+
+    renderHub({
+      section: 'backup',
+      props: { snapshot, deleteTasks, saveTask },
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(saveTask).not.toHaveBeenCalled();
+    expect(deleteTasks).not.toHaveBeenCalled();
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByText(/Task Tidy app data saved/)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tidy' }));
+    expect(saveTask).not.toHaveBeenCalled();
+  });
+
   it('shows the plain-words explanation and waits for agreement before deleting', async () => {
     const snapshot = snapshotWithTasks();
     const deleteTasks = vi.fn(async () => true);
