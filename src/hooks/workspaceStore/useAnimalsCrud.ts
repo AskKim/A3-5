@@ -622,7 +622,11 @@ export async function deleteAnimalsBatchAction(
         )
       );
       if (freedPhotoCount > 0) {
-        deps.notify(`Freed ${freedPhotoCount} unused photos.`);
+        deps.notify(
+          freedPhotoCount === 1
+            ? 'Removed 1 unused photo.'
+            : `Removed ${freedPhotoCount} unused photos.`
+        );
       }
       return true;
     } catch (err) {
