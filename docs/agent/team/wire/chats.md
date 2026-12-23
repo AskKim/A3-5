@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: Nothing before landing; saved-animal clash words unchanged; no new test, model, gate, cap, ceiling, boot lock, deploy file, prompt, AGENTS.md or AskKim/Pedigree edit; Bea's read of the fold words remains open.
 - Chat: freebuff/b817bfa267a888f20c373f7a
 
+### 2026-12-22 19:43 CST — chats (chat: freebuff/f0fbbf424ce6a8474bd91ca1)
+
+- Did: TASKS-WALK-1 read-only look job on fresh origin/main 159e45738 (keeper build base /, entry assets/index-CY0Ot2HM.js, builtAt 2026-12-23T01:36:54.261Z) at 390x844 and 1280x900 on the Rabbit sample workspace: 40 controls at 390 (0 under 44 px) and 42 at 1280 (39 under 44 px, pointer-fine), no sideways scroll, no clipped text, 0 console errors; body text contrast 13.91-15.56, secondary 6.87-9.60, interactive borders 5.00-6.00, decorative card/chip borders 1.58/1.28; overdue vs due told by word and colour; empty state, add flow, delete and clear confirms with cancel paths; no save or delete lie after reload; 1 chat-fixable finding (390 save toast above scrolled viewport), 2 owner decisions (desktop sub-44 targets; soft decorative border contrast); 29 WebP screenshots; no code, test, gate, cap, ceiling, deploy file, keeper word, prompt, AGENTS.md or AskKim/Pedigree changed; state page docs/agent/state/TASKS-WALK-1-2026-12-23.md.
+- Ref: State page docs/agent/state/TASKS-WALK-1-2026-12-23.md with 29 screenshots, docs/README.md and docs/agent/README.md rows and LIVE_DOCS.txt line; land this docs-only commit through the Merge Train.
+- Do not repeat: Nothing waits on the owner; two owner decisions are named in the page; no staging claim exists for this chat.
+- Chat: freebuff/f0fbbf424ce6a8474bd91ca1
 ### 2026-12-22 19:36 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 
 - Did: Idle shape 5 walk on fresh origin/main 73fff8bae keeper build (base /, entry assets/index-BQm0dd3O.js): reached 7 keeper error paths at 390x844 and 1280x900 — refused backup import, broken backup file, old file with no integrity value, duplicate-row merge that cannot proceed, save failure, storage-near-full refusal, refused restore; 6 pass and 1 fails (duplicate-row card says Preexisting Animal Contradictions Detected / already exist in this app / CURRENT IN APP on an empty workspace with two new rows in one CSV), fix named only; state page docs/agent/state/ERROR-MESSAGES-2026-12-23.md with 6 screenshots; no app code or copy changed.
