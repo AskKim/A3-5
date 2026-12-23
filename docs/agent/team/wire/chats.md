@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 23:54 CST — chats (chat: full-sweep-2026-12-23)
+
+- Did: Ran full sweep release-depth security audit at origin/main 626699ea8 (docs only), wrote docs/agent/state/SECURITY-AUDIT-2026-12-23.md: 0 CRIT, 1 HIGH, 4 MED, 2 LOW, 1 INFO.
+- Ref: Report page carries the security-check report; launcher skipped because preflight state belongs to freebuff/c6d4b256055330dd8245c665; GitHub settings skipped and prompts/ untouched per owner exception.
+- Do not repeat: Need from you: none for this report; F1 PDF Flate bomb is the first fix, F2-F6 follow.
+- Chat: full-sweep-2026-12-23
+
 ### 2026-12-22 23:16 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 
 - Did: PHOTO-PERSIST-ONCE-1 on main 315b6f6c6: moved the persist-once flag in src/hooks/workspaceStore/slicePorts.ts to module state and ask navigator.storage.persist() only when the queued task resolves with a success value (true, non-empty id, positive count, or object with ok true / purgedCount above zero; handled failures false, null, undefined, 0, {ok:false}, {purgedCount:0} do not ask); extended the existing persist test in src/hooks/__tests__/animalsCrud.test.ts for a failed save and a fresh deps object; updated item 2 and PART 2 of docs/agent/state/PHOTO-PERSIST-HARDENING-1-2026-12-23.md; no startup hydration, toast, orphan cleanup, gate, cap, ceiling, prompt or AGENTS.md change.
