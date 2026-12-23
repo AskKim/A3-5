@@ -20,7 +20,7 @@
  * that module is hidden the show name is plain text, so a hidden screen is never linked to.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, List } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
@@ -54,6 +54,36 @@ export interface CalendarScreenProps {
 
 type CalendarView = 'month' | 'agenda';
 
+/**
+ * After a day tap, bring the chosen day's panel fully into view. On a phone the panel sits below
+ * the month grid, so a tap near the fold would leave its bottom off-screen. Stay still when the
+ * panel is already whole on screen, so desktop does not move.
+ */
+function bringSelectedDayPanelIntoView(panel: HTMLElement | null): void {
+  if (typeof window === 'undefined' || !panel) return;
+  const move = () => {
+    const rect = panel.getBoundingClientRect();
+    const header = document.querySelector<HTMLElement>('header.sticky');
+    const headerRect = header?.getBoundingClientRect();
+    const topLimit = headerRect && headerRect.height > 0 ? headerRect.bottom : 0;
+    const nav = document.querySelector<HTMLElement>('nav[aria-label="Mobile Bottom Navigation"]');
+    const navRect = nav?.getBoundingClientRect();
+    const bottomLimit =
+      navRect && navRect.height > 0 ? navRect.top : window.innerHeight;
+    const margin = 8;
+    let delta = 0;
+    if (rect.bottom > bottomLimit - margin) delta = rect.bottom - (bottomLimit - margin);
+    if (rect.top - delta < topLimit + margin) delta = rect.top - (topLimit + margin);
+    if (Math.abs(delta) < 0.5) return;
+    window.scrollTo({ top: Math.max(0, window.scrollY + delta), left: 0, behavior: 'auto' });
+  };
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => requestAnimationFrame(move));
+  } else {
+    move();
+  }
+}
+
 const VIEWS: ReadonlyArray<{ id: CalendarView; label: string }> = [
   { id: 'month', label: 'Month' },
   { id: 'agenda', label: 'Agenda' },
@@ -73,6 +103,11 @@ export function CalendarScreen({
   const todayMonthKey = today.slice(0, 7);
   const [monthKey, setMonthKey] = useState(todayMonthKey);
   const [selectedDateIso, setSelectedDateIso] = useState(today);
+  const dayPanelRef = useRef<HTMLElement | null>(null);
+  const selectDay = (dateIso: string) => {
+    setSelectedDateIso(dateIso);
+    bringSelectedDayPanelIntoView(dayPanelRef.current);
+  };
   const moveMonth = (delta: number) => {
     const nextMonthKey = shiftMonthKey(monthKey, delta);
     setMonthKey(nextMonthKey);
@@ -258,7 +293,7 @@ export function CalendarScreen({
             <MonthGrid
               weeks={model.weeks}
               selectedDateIso={selectedDateIso}
-              onSelectDate={setSelectedDateIso}
+              onSelectDate={selectDay}
               showMoonPhases={showMoonPhases}
               temperatureUnit={
                 normalizeWeatherForecastSettings(settings.weatherForecast).temperatureUnit
@@ -266,6 +301,7 @@ export function CalendarScreen({
             />
           </div>
           <aside
+            ref={dayPanelRef}
             aria-label="Selected day"
             className="xl:col-span-4 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-4 space-y-3"
           >

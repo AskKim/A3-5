@@ -129,6 +129,74 @@ describe('CalendarScreen month view', () => {
     expect(within(dayPanel).getByText('Show: County Fair')).toBeTruthy();
   });
 
+  it('brings the selected day panel fully into view after a day tap, and leaves desktop scroll alone', () => {
+    const rect = (top: number, bottom: number): DOMRect => ({
+      top,
+      bottom,
+      height: bottom - top,
+      width: 366,
+      left: 12,
+      right: 378,
+      x: 12,
+      y: top,
+      toJSON: () => ({}),
+    });
+    const nav = document.createElement('nav');
+    nav.setAttribute('aria-label', 'Mobile Bottom Navigation');
+    document.body.appendChild(nav);
+    const header = document.createElement('header');
+    header.className = 'sticky top-0';
+    document.body.appendChild(header);
+    const originalHeight = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+    const originalRaf = Object.getOwnPropertyDescriptor(window, 'requestAnimationFrame');
+    const scrolled = { y: 0 };
+    Object.defineProperty(window, 'scrollY', { configurable: true, get: () => scrolled.y });
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const frames: FrameRequestCallback[] = [];
+    Object.defineProperty(window, 'requestAnimationFrame', {
+      configurable: true,
+      writable: true,
+      value: (callback: FrameRequestCallback) => {
+        frames.push(callback);
+        return frames.length;
+      },
+    });
+
+    try {
+      renderCalendar({ shows: [showFixture('show-cal-scroll', 'County Fair', 15)] });
+      const dayPanel = screen.getByRole('complementary', { name: 'Selected day' });
+      vi.spyOn(dayPanel, 'getBoundingClientRect').mockReturnValue(rect(930, 1162));
+      vi.spyOn(nav, 'getBoundingClientRect').mockReturnValue(rect(788, 844));
+      vi.spyOn(header, 'getBoundingClientRect').mockReturnValue(rect(0, 56));
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
+
+      fireEvent.click(dayCell(15));
+      while (frames.length) frames.shift()?.(0);
+      // Phone: the panel bottom 1162 must sit 8 px above the bottom nav at 788, so scroll by 382.
+      expect(scrollTo).toHaveBeenCalledWith({ top: 382, left: 0, behavior: 'auto' });
+
+      // Desktop: the panel already fits between the header and the viewport bottom, so no scroll.
+      scrollTo.mockClear();
+      frames.length = 0;
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: 900 });
+      vi.spyOn(nav, 'getBoundingClientRect').mockReturnValue(rect(0, 0));
+      vi.spyOn(dayPanel, 'getBoundingClientRect').mockReturnValue(rect(336, 568));
+      fireEvent.click(dayCell(15));
+      while (frames.length) frames.shift()?.(0);
+      expect(scrollTo).not.toHaveBeenCalled();
+    } finally {
+      scrollTo.mockRestore();
+      if (originalHeight) Object.defineProperty(window, 'innerHeight', originalHeight);
+      if (originalRaf) {
+        Object.defineProperty(window, 'requestAnimationFrame', originalRaf);
+      } else {
+        Reflect.deleteProperty(window, 'requestAnimationFrame');
+      }
+      nav.remove();
+      header.remove();
+    }
+  });
+
   it('moves to the previous and next month', () => {
     renderCalendar();
     const label = () => screen.getByText(/^\w+ \d{4}$/).textContent;
