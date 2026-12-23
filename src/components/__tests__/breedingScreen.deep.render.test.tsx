@@ -432,6 +432,11 @@ describe('BreedingScreen pairing logger', () => {
     expect(logPortAnswer).toBe(logAnswer.promise);
     logAnswer.resolve(true);
     await expect(logPortAnswer).resolves.toBe(true);
+    await waitFor(() =>
+      expect(document.body.textContent).toContain(
+        'Added Stranger to the Herd. Check its details.'
+      )
+    );
     // A successful quick-add hands the logger back to the herd picker as a blank choice, never a
     // silent pick: only a choice the user made may fill a select.
     await waitFor(() =>
