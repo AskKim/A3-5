@@ -24,7 +24,7 @@ import { JudgeAssignmentModal } from '../judge/JudgeAssignmentModal';
 import type { AssignmentFormState } from '../judge/judgeNotebookTypes';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { assertSchemaNotFromBefore } from '../../domain/models';
-import type { VaultBackupMetadata } from '../../domain/backupVault';
+import { deserializeVaultBackupPayload, type VaultBackupMetadata } from '../../domain/backupVault';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import type { ColdStoreIndexEntry } from '../../domain/backupVaultMerge';
 import type { JudgeClubContact } from '../../domain/models';
@@ -651,6 +651,25 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
         'Could not restore this Backup Copy. Try again, or pick another backup.'
+      )
+    );
+  });
+
+  it('names the damaged-file reason for a damaged Local Backups restore', async () => {
+    const damagedRestore = vi.fn(async () => {
+      deserializeVaultBackupPayload(
+        new Uint8Array([1, 2, 3, 4]),
+        makeEmptySnapshot().settings,
+        'shape37-middle-cut.vault.zip'
+      );
+    });
+    renderVault({ onRestoreOpfsBackup: damagedRestore });
+    fireEvent.click(screen.getByRole('button', { name: opfsRestoreName }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Restore' }));
+    await waitFor(() => expect(damagedRestore).toHaveBeenCalledWith('opfs-1'));
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Could not restore this Backup Copy: the file is damaged and cannot be read. Nothing was saved. If you have another Backup Copy, pick that one.'
       )
     );
   });
