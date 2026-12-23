@@ -14,7 +14,7 @@
 
 > A newer offline helper was downloaded.
 
-It is 7 words, under 15. It does not say an update has finished. It shows as a status banner at the top of the app shell under the Manual Offline bar (390 width) or under the header (1280 width), on every screen, in both widths.
+It is 6 words, under 15. It does not say an update has finished. It shows as a status banner at the top of the app shell under the Manual Offline bar (390 width) or under the header (1280 width), on every screen, in both widths.
 
 ### Before and after, with Manual Offline Mode on and build B on the server
 
@@ -63,6 +63,7 @@ The Development note line `The app shows no update notice after that download.` 
 - One browser engine (headless Chromium 159), fresh profile per width; no real phone, Firefox or Safari.
 - Keeper build base `/` only; no subpath deployment.
 - Marker build B changes only the Settings title; it is not a real release.
+- It stays until a normal install clears the marker; it has no dismiss and no timer.
 
 ### Checks
 
