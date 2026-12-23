@@ -60,7 +60,7 @@ export function TasksPrintButton({
         onClick={() => setPreviewOpen(true)}
         aria-haspopup="dialog"
         title="Print the tasks shown on this screen: title, due date, category, priority and linked animal"
-        className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] text-[var(--workspace-ink)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap hover:bg-[var(--workspace-subtle)]"
+        className="min-h-11 px-3 py-1 rounded-xl border border-[var(--workspace-border)] text-[var(--workspace-ink)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap hover:bg-[var(--workspace-subtle)]"
       >
         <Printer className="w-3.5 h-3.5" aria-hidden="true" />
         <span>Print task list</span>

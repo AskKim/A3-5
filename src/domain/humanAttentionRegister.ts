@@ -1051,7 +1051,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
               'With a mouse at 1280, the row tick / `Edit` / `Delete` controls are 32 × 32 px and the toolbar controls are 36 px high',
           },
           { path: 'src/index.css', contains: '@media (hover: none)' },
-          { path: 'src/components/TasksScreen.tsx', contains: 'min-h-[32px] min-w-[32px]' },
+          { path: 'src/components/TasksScreen.tsx', contains: 'min-h-11 min-w-11' },
         ],
       },
       {
