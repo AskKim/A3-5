@@ -105,6 +105,7 @@ export {
   runOpfsExportCanary,
   saveOpfsVaultBackup,
   shouldRunExportCanary,
+  sweepOrphanedZeroByteVaultFilesOnBoot,
 } from './opfsNamespaceAndCanary';
 export type {
   OpfsNamespaceEntryInfo,
