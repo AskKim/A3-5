@@ -592,6 +592,7 @@ function readStored(key: string): string | null {
     const ls = getSafeLocalStorage();
     return ls ? ls.getItem(key) : null;
   } catch {
+    // Blocked storage reads mean no stored value; callers fall back to their default.
     return null;
   }
 }
