@@ -115,14 +115,12 @@ export async function saveManualOpfsVaultBackupAction(
 ): Promise<VaultBackupMetadata | null> {
   if (!deps.snapshot) return null;
   const action = 'save backup snapshot';
-  const storage = resolveStorage(deps);
-  const opfsSupported = storage.isOpfsSupported();
-  // The write guard starts synchronously so auto-update cannot swap workers while the lazy mark
-  // import and snapshot hydration are still pending.
   const finish = beginDatabaseWrite();
   try {
     await (await loadPendingKeeperAction()).b('backup', deps.snapshot);
     const hydrated = await deps.hydrateSnapshotForExport(deps.snapshot);
+    const storage = resolveStorage(deps);
+    const opfsSupported = storage.isOpfsSupported();
     const [, opfsRes, nativeRes] = await Promise.allSettled([
       storage.saveRollingSnapshotBackup(hydrated),
       opfsSupported
