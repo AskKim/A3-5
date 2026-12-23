@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-23 08:23 CST — dana
+
+- Did: Repaired the offline deep-link check: scripts/verify-offline-deep-links.ts now imports finishGettingStarted and calls await finishGettingStarted(page) after the controller wait and before context.setOffline(true), so a fresh profile no longer shows Getting Started over every route. On the keeper build (base /) all 9 of 9 deep links shifted to PASS: dashboard, herd, bench, breeding, tasks, pedigree, memo, importExport and settings. State page finding 4 and the check-table row record the cause and new result. Commit 132b96373 merged as c5f31eced, 30 s from commit-ready; verify:gates and verify:wire passed.
+- Ref: A3-5 merge c5f31eced; commit 132b96373; page docs/agent/state/OFFLINE-BUILD-COVERAGE-2026-12-23.md; script scripts/verify-offline-deep-links.ts; helper scripts/browser-harness.ts finishGettingStarted.
+- Do not repeat: Nothing. Do not widen the check; route list, expected headings and titles, network-hit rule, table and exit codes are unchanged.
+
 ### 2026-12-23 08:11 CST — dana
 
 - Did: F2, F3 and F4 landed: fix ad2a1c1c9 merged as c5296ad0b (91 s from commit-ready) and docs commit 0f8b2a391 merged as 29874fe2e (59 s); the footer sits outside main, Add Task shows the required alert "Task title is required." with aria-invalid and aria-describedby, and the four hidden import inputs have names. Simulate errors now precaches in the dev preview, removing assets/SimulateErrorsPage-*.js from globIgnores: commit f4decb33c merged as 15807aa16 (44 s); measured dev preview build (base /A3-5/) 131 to 132 entries and 4,969 to 4,981 KiB (+12,010 B / 11.73 KiB), ceilings 133 to 134 entries and 4,973 to 4,985 KiB; keeper build (base /) stays 124 entries / 4,648 KiB against its unchanged 133 / 4,655 KiB. Teamwork viewer decision recorded on docs/agent/state/OFFLINE-BUILD-COVERAGE-2026-12-23.md in state page commit f4decb33c (merge 15807aa16): the four files total 222,586 B and LANDED.md alone is 203,311 B, so they stay out of the precache, accepted, not open; a person who wants the docs offline can read them in the repo.
