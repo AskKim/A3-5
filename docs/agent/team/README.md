@@ -25,7 +25,7 @@ This folder holds the team files so a teammate can pick up the work without read
 - `ASK.md` — the ask line's signpost: questions and answers live in `ask/`, one file per author, with a
   generated index. `npm run ask:append` writes one entry.
 
-- `AskKim/buffy` `agent/team/RULINGS_<date>.md` — the owner's rulings for one day, in her words, with the reason and where each one is enforced. The newest is `AskKim/buffy` `agent/team/RULINGS_2026-12-13.md`.
+- `AskKim/buffy` `agent/team/RULINGS_<date>.md` — the owner's rulings for one day, in her words, with the reason and where each one is enforced. The newest is `AskKim/buffy` `agent/team/RULINGS_2026-12-19.md`.
 
 Team prose moved to `AskKim/buffy`: on 2026-12-17 the shared system's defect list at `agent/CROSS_TALK_FINDINGS.md` (no app change lives there) and the Recap template at `agent/RECAP_TEMPLATE.md` (its title line and ten sections); on 2026-12-18 Batch 4 moved the rest of the Buffy team pages out of A3-5, listed in `AskKim/buffy` `agent/MOVED_FROM_A3_5.md` (`STATE_OF_PLAY.md`, `OWNERSHIP.md`, `LANDED.md`, `CHANNEL.md`, `MISC_BRIDGE.md`, `WIRE_HOWTO.md`, the rulings pages, the seven `rules/` Buffy pages and the start pages). Who writes a Recap, when, and where it is kept: `AskKim/buffy` `agent/RECAP.md`. This folder keeps only what the build, a check or a poll reads.
 
