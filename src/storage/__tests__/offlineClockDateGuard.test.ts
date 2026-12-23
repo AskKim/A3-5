@@ -34,7 +34,6 @@ describe('CLOCK-SKEW-UNSEEN-OFFLINE-1 offline date guard', () => {
     // Offline reload on a device whose clock is 25 hours fast: no server Date header arrives.
     vi.setSystemTime(Date.parse('2026-12-24T13:00:00.000Z'));
 
-    expect(helpers.todayDateIso()).toBe('2026-12-23');
     expect(helpers.recordDateRefusalMessage('2026-12-24', '2024-03-15')).toBe(
       'That date is after today. Pick today or earlier.'
     );

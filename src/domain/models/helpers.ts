@@ -188,11 +188,7 @@ function utcDateIsoFromDate(dt: Date): string {
 }
 
 export function todayDateIso(): string {
-  const deviceToday = localDateIsoFromDate(new Date(nowEpochMs()));
-  const goodDay = lastKnownGoodDateIso();
-  // CLOCK-SKEW-UNSEEN-OFFLINE-1: a device clock ahead of the last known good server time cannot
-  // push "today" (and so a default date or a guard bound) past that good day.
-  return goodDay && deviceToday > goodDay ? goodDay : deviceToday;
+  return localDateIsoFromDate(new Date(nowEpochMs()));
 }
 
 /**

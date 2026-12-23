@@ -643,8 +643,11 @@ function persistLastKnownGoodMs(ms: number): void {
 }
 
 // The latest server time seen from an accepted response survives a reload, so an offline load can
-// still tell that a device clock is ahead of the last moment the app knew to be good.
-let lastKnownGoodMsState: number | null = readPersistedLastKnownGoodMs();
+// still tell that a device clock is ahead of the last moment the app knew to be good. A first boot
+// with no stored reading keeps its own start time as the last moment it knew to be good.
+const storedLastKnownGoodMs = readPersistedLastKnownGoodMs();
+let lastKnownGoodMsState: number | null = storedLastKnownGoodMs ?? Date.now();
+if (storedLastKnownGoodMs === null) persistLastKnownGoodMs(lastKnownGoodMsState);
 setCoreLastKnownGoodMs(lastKnownGoodMsState);
 
 const connectivityListeners = new Set<() => void>();
