@@ -77,6 +77,28 @@ interface LegRow {
   attachments: AnimalELegVaultItem[];
 }
 
+/** True for one word that looks like a certificate number (for example `E-48219`). */
+function looksLikeCertificateNumber(token: string): boolean {
+  return /^#?[A-Za-z]{0,4}-?\d{1,}(?:-\d+)*$/.test(token);
+}
+
+/** Splits the one "Judge, club or certificate number" field into its judge words and certificate numbers. */
+function splitJudgeOrCertificate(raw: string): {
+  judgeName: string;
+  certificateNumbers: string[];
+} {
+  const judgeWords: string[] = [];
+  const certificateNumbers: string[] = [];
+  for (const token of raw.trim().split(/\s+/).filter(Boolean)) {
+    if (looksLikeCertificateNumber(token)) {
+      certificateNumbers.push(token.replace(/^#/, ''));
+    } else {
+      judgeWords.push(token);
+    }
+  }
+  return { judgeName: judgeWords.join(' '), certificateNumbers };
+}
+
 function buildLegRows(
   animals: Animal[],
   shows: ShowEvent[],
@@ -99,6 +121,26 @@ function buildLegRows(
       const cert = (entry.result?.legCertificateNumber || '').trim();
       if (cert && !certificateNumbers.includes(cert)) {
         certificateNumbers.push(cert);
+      }
+    }
+    // A leg logged on this screen keeps its typed judge or certificate number in the leg entry's
+    // title, never its note; read that title here so the row shows it beside show-result values.
+    for (const log of careLogs) {
+      if (log.animalId !== animal.id || !log.showLegEarned || log.type !== 'Show / Leg') continue;
+      const label = (log.title || '').trim();
+      if (!label || label === 'Show leg' || label === `Show leg — ${animal.name}`) continue;
+      const { judgeName, certificateNumbers: legCerts } = splitJudgeOrCertificate(label);
+      if (judgeName) {
+        const key = judgeName.toLowerCase();
+        if (!judgeSeen.has(key)) {
+          judgeSeen.add(key);
+          judgeNames.push(judgeName);
+        }
+      }
+      for (const cert of legCerts) {
+        if (cert && !certificateNumbers.includes(cert)) {
+          certificateNumbers.push(cert);
+        }
       }
     }
     return {
@@ -206,7 +248,7 @@ export function ELegsScreen({
         title: legNote.trim() || `Show leg — ${animal.name}`,
         weightGrams: 0,
         showLegEarned: true,
-        notes: legNote.trim(),
+        notes: '',
       })
     );
     if (saved) {

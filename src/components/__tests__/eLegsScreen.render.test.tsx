@@ -116,14 +116,16 @@ function renderELegs(options?: {
   careLogs?: CareLog[];
 }) {
   const animals = options?.animals ?? baseData.animals;
+  const shows = options?.shows ?? [];
+  const careLogs = options?.careLogs ?? [];
   const onSaveShow = vi.fn<ELegsScreenProps['onSaveShow']>(async () => true);
   const onLogCareEntry = vi.fn<ELegsScreenProps['onLogCareEntry']>(async () => true);
   const onOpenAnimal = vi.fn();
-  render(
+  const propsFor = (nextCareLogs: CareLog[]) => (
     <ELegsScreen
       animals={animals}
-      shows={options?.shows ?? []}
-      careLogs={options?.careLogs ?? []}
+      shows={shows}
+      careLogs={nextCareLogs}
       speciesProfile={species}
       settings={snapshot.settings}
       today={todayDateIso()}
@@ -133,7 +135,13 @@ function renderELegs(options?: {
       onLogCareEntry={onLogCareEntry}
     />
   );
-  return { onSaveShow, onLogCareEntry, onOpenAnimal };
+  const view = render(propsFor(careLogs));
+  return {
+    onSaveShow,
+    onLogCareEntry,
+    onOpenAnimal,
+    rerenderWithCareLogs: (nextCareLogs: CareLog[]) => view.rerender(propsFor(nextCareLogs)),
+  };
 }
 
 afterEach(() => {
@@ -206,9 +214,35 @@ describe('ELegsScreen leg ledger', () => {
       type: 'Show / Leg',
       showLegEarned: true,
       weightGrams: 0,
-      notes: 'Judge Ann Lee',
+      notes: '',
     });
     expect(draft).not.toHaveProperty('legsCount');
+  });
+
+  it('shows the typed judge and certificate number on the row after saving a leg, with no care-log note', async () => {
+    const animal = animalFixture('animal-legs-typed', 'Copper Creek Red Baron', 3);
+    const { onLogCareEntry, rerenderWithCareLogs } = renderELegs({
+      animals: [animal],
+      shows: [],
+      careLogs: [],
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log a leg' }));
+    fireEvent.change(screen.getByLabelText(/Judge, club or certificate number/), {
+      target: { value: 'E-48219 Judge Rivera' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save leg' }));
+
+    await waitFor(() => expect(onLogCareEntry).toHaveBeenCalledTimes(1));
+    const draft = onLogCareEntry.mock.calls[0][0];
+    expect(draft.notes).toBe('');
+    expect(draft.title).toBe('E-48219 Judge Rivera');
+
+    rerenderWithCareLogs([
+      { ...draft, id: 'care-typed-leg', createdAt: timestamps.createdAt, updatedAt: timestamps.updatedAt },
+    ]);
+    expect(screen.getByText(/Judges: Judge Rivera/)).toBeTruthy();
+    expect(screen.getByText(/Certificates: #E-48219/)).toBeTruthy();
   });
 
   it('stores a certificate photo on its show result and nothing on the animal', async () => {
