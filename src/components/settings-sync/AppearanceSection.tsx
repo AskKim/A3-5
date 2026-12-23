@@ -95,7 +95,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                         type="button"
                         aria-pressed={!isDark}
                         onClick={() => onUpdateSettings({ themeMode: 'light' })}
-                        className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors inline-flex items-center justify-center gap-2 ${
+                        className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors inline-flex items-center justify-center gap-2 ${
                           !isDark
                             ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] shadow-2xs'
                             : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -109,7 +109,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                         type="button"
                         aria-pressed={isDark}
                         onClick={() => onUpdateSettings({ themeMode: 'dark' })}
-                        className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors inline-flex items-center justify-center gap-2 ${
+                        className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors inline-flex items-center justify-center gap-2 ${
                           isDark
                             ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] shadow-2xs'
                             : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -130,7 +130,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                       <button
                         type="button"
                         onClick={handleResetColors}
-                        className="text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center gap-1 transition-colors"
+                        className="min-h-[44px] text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center gap-1 transition-colors"
                       >
                         <RotateCcw className="w-3 h-3" aria-hidden="true" />
                         <span>Reset Default</span>
@@ -222,7 +222,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                               value={val}
                               onChange={(e) => handleColorPick(key, e.target.value)}
                               aria-label={label}
-                              className="w-9 h-9 rounded-xl border border-[var(--workspace-border)] bg-transparent cursor-pointer shrink-0 p-0.5"
+                              className="w-11 h-11 rounded-xl border border-[var(--workspace-border)] bg-transparent cursor-pointer shrink-0 p-0.5"
                             />
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center justify-between gap-1">

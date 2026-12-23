@@ -120,7 +120,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                         onChange={(e) => setWorkspaceName(e.target.value)}
                         onBlur={saveIdentityPreferences}
                         placeholder="e.g. Copper Creek Rabbitry"
-                        className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:border-[var(--workspace-sage)] transition-colors"
+                        className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:border-[var(--workspace-sage)] transition-colors"
                       />
                     </div>
 
@@ -138,7 +138,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                         onChange={(e) => setBreederName(e.target.value)}
                         onBlur={saveIdentityPreferences}
                         placeholder="e.g. Jane &amp; John Doe"
-                        className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:border-[var(--workspace-sage)] transition-colors"
+                        className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:border-[var(--workspace-sage)] transition-colors"
                       />
                       <p className="text-[11px] text-[var(--workspace-muted)] mt-1">
                         Your name or kennel name, as it should print on the certificate.
@@ -184,7 +184,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           type="button"
                           disabled={logoUploading}
                           onClick={() => logoInputRef.current?.click()}
-                          className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                          className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
                         >
                           <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                           {logoUploading ? 'Optimizing...' : breederLogoDataUrl ? 'Change Logo' : 'Upload Logo'}
@@ -194,7 +194,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                             type="button"
                             onClick={handleClearBreederLogo}
                             aria-label="Remove farm logo"
-                            className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-danger)]/10 text-xs font-medium text-[var(--workspace-danger)] inline-flex items-center gap-1 transition-colors"
+                            className="min-h-[44px] px-2.5 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-danger)]/10 text-xs font-medium text-[var(--workspace-danger)] inline-flex items-center gap-1 transition-colors"
                           >
                             <X className="w-3.5 h-3.5" aria-hidden="true" />
                             Remove
@@ -247,7 +247,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           value={breederAddress}
                           onChange={(e) => setBreederAddress(e.target.value)}
                           onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
 
@@ -265,7 +265,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           value={breederLocation}
                           onChange={(e) => setBreederLocation(e.target.value)}
                           onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
 
@@ -284,7 +284,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                             value={breederZip}
                             onChange={(e) => setBreederZip(e.target.value)}
                           onBlur={saveIdentityPreferences}
-                            className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                            className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                           />
                         </div>
                         <div>
@@ -301,7 +301,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                             value={breederCountry}
                             onChange={(e) => setBreederCountry(e.target.value)}
                           onBlur={saveIdentityPreferences}
-                            className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                            className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                           />
                         </div>
                       </div>
@@ -320,7 +320,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           value={breederPhone}
                           onChange={(e) => setBreederPhone(e.target.value)}
                           onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
 
@@ -338,7 +338,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           value={breederEmail}
                           onChange={(e) => setBreederEmail(e.target.value)}
                           onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
 
@@ -356,7 +356,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           value={breederWebsite}
                           onChange={(e) => setBreederWebsite(e.target.value)}
                           onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
 
@@ -375,7 +375,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           value={showcaseTagline}
                           onChange={(e) => setShowcaseTagline(e.target.value)}
                           onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
                       )}
