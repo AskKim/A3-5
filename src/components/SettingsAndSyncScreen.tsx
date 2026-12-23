@@ -219,7 +219,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
               <button
                 type="button"
                 onClick={() => onOpenImportExportHub('sync')}
-                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
+                className="min-h-[44px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
               >
                 Review Sync in Hub
               </button>
@@ -229,7 +229,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
                 type="button"
                 disabled={cloudSyncBusy}
                 onClick={() => void onResetAndRetryCloudSync()}
-                className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold disabled:opacity-55"
+                className="min-h-[44px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold disabled:opacity-55"
               >
                 Reset Breaker &amp; Retry
               </button>

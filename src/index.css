@@ -328,6 +328,23 @@ label:has(> input[type='checkbox']) {
 }
 
 /*
+ * The shell Settings button keeps its 38 px desktop look beside Admin, but its hit area is
+ * 44 x 44 px through an invisible overlay so every desktop control meets the 44 px floor.
+ */
+button[aria-label='Settings'][aria-keyshortcuts='s'] {
+  position: relative;
+}
+button[aria-label='Settings'][aria-keyshortcuts='s']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/*
  * On a touch screen every control and checkbox label meets a 44 px floor on both sides. Unlayered
  * on purpose: it must beat the layered utilities that state smaller `min-h-[34px]` sizes and the
  * flex-wrap containment guard that resets `min-width: 0` inside wrapping rows. The 24px desktop
