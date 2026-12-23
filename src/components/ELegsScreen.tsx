@@ -554,7 +554,7 @@ export function ELegsScreen({
                       </button>
                       {enteredShowsFor(row.animal.id).length === 0 && (
                         <p className="text-[11px] text-[var(--workspace-muted)]">
-                          Enter this animal in a show on the Shows screen, then add its certificate here.
+                          No certificate is in the vault yet. Add a certificate after you enter this animal in a show.
                         </p>
                       )}
                     </div>
