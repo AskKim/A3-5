@@ -193,6 +193,34 @@ describe('two tabs, one animal', () => {
     );
   });
 
+  it('reports the remote-only fields a forced overwrite will replace', async () => {
+    const device = makeDevice([animal()]);
+    const tabA = makeTab(device, () => T2);
+    const tabB = makeTab(device, () => T3);
+    const opened = device.read('shared-1')!;
+
+    await saveAnimalAction(tabA.deps, {
+      ...draftBase,
+      id: 'shared-1',
+      name: 'Edited In A',
+      weightGrams: 1500,
+      _concurrentBase: opened,
+    } as AnimalSaveDraft);
+
+    const attempt = saveAnimalAction(tabB.deps, {
+      ...draftBase,
+      id: 'shared-1',
+      name: 'Edited In B',
+      _concurrentBase: opened,
+    } as AnimalSaveDraft);
+
+    await expect(attempt).rejects.toMatchObject({
+      conflictingFields: [{ field: 'name', label: 'Name' }],
+      mergedRemoteFields: [{ field: 'weightGrams', label: 'Weight' }],
+    });
+    expect(device.read('shared-1')?.weightGrams).toBe(1500);
+  });
+
   it('keeps both edits when the two tabs changed different fields', async () => {
     const device = makeDevice([animal()]);
     const tabA = makeTab(device, () => T2);

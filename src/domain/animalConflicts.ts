@@ -856,6 +856,8 @@ export interface AnimalConcurrentConflictField {
 
 export class ConcurrentEditConflictError extends Error {
   readonly conflictingFields: AnimalConcurrentConflictField[];
+  /** Fields only the other tab changed; a forced overwrite replaces these too. */
+  readonly mergedRemoteFields: AnimalConcurrentConflictField[];
   readonly remoteAnimal: Animal | null;
   /** True when the stored animal moved past the open form: only reload is allowed. */
   readonly reloadOnly: boolean;
@@ -864,11 +866,12 @@ export class ConcurrentEditConflictError extends Error {
     conflictingFields: AnimalConcurrentConflictField[],
     remoteAnimal: Animal | null,
     message?: string,
-    options?: { reloadOnly?: boolean }
+    options?: { reloadOnly?: boolean; mergedRemoteFields?: AnimalConcurrentConflictField[] }
   ) {
     super(message || 'This animal changed in another tab.');
     this.name = 'ConcurrentEditConflictError';
     this.conflictingFields = conflictingFields;
+    this.mergedRemoteFields = options?.mergedRemoteFields ?? [];
     this.remoteAnimal = remoteAnimal;
     this.reloadOnly = options?.reloadOnly ?? false;
   }
