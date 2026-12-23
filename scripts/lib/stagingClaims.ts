@@ -4,11 +4,12 @@
  *
  * PART 1 — FOR HUMANS: This module reads the claim files in `AskKim/staging` `claims/`. Each chat
  * writes its own file, named from its chat id (`freebuff-<chat id>.md`), and names the holder type
- * (`work-chat` or `buffy`), the plan and row it holds, and its heartbeat. A work-chat hold lasts
- * 8 hours after the heartbeat and a Buffy hold lasts 1 hour; a hold past its own time is stale and
- * may be taken over. Two live files for the same plan or row are a conflict and the message names
- * both files. Old one-file-per-plan claims still on staging are read as whole-plan claims until
- * their holder moves them to a chat file.
+ * (`work-chat` or `buffy`), the plan it holds (always a whole plan), and its heartbeat. A work-chat
+ * hold lasts 8 hours after the heartbeat and a Buffy hold lasts 1 hour; a hold past its own time is
+ * stale and may be taken over. Two live files for the same plan are a conflict and the message names
+ * both files. A row-only hold is rejected: rows are never claimed one at a time. Old
+ * one-file-per-plan claims still on staging are read as whole-plan claims until their holder moves
+ * them to a chat file.
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -17,16 +18,16 @@
  *   - A per-chat claim file is `claims/<chat slug>.md`, where the slug is the `chat` field with
  *     runs outside `[A-Za-z0-9]` changed to `-` (so `freebuff/abc` is `freebuff-abc.md`). It needs
  *     `who`, `chat`, `holder` (`work-chat` or `buffy`), `claimed`, `heartbeat`, and a non-empty
- *     `holds:` list. Each hold is `- plan: <plan file>` with `row: <row id>` or `row: *`.
+ *     `holds:` list. Each hold is `- plan: <plan file>` with `row: *`; any other `row` value is a
+ *     problem (`hold N must use row: * — rows are not claimed one at a time`).
  *   - A legacy plan-named claim file (`*.yaml.md` or `*.yml.md`) is read from its `who`, `chat`,
  *     `claimed` and `heartbeat` lines; the plan is the file name without `.md`, the row is `*`, and
  *     the holder is `buffy` when `who` is `buffy`, else `work-chat`.
  *   - Times are UTC `YYYY-MM-DDTHH:MM:SSZ`. A hold is live while `now < heartbeat + hold`; at or
  *     after that instant it is takeable. The hold lengths are fixed: `WORK_CHAT_HOLD_HOURS = 8`
  *     and `BUFFY_HOLD_HOURS = 1`.
- *   - Two live holds in different files conflict when they share a plan and either share a row or
- *     one of them covers the whole plan (`*`). A stale hold never conflicts; it is listed as
- *     takeable.
+ *   - Two live holds in different files conflict when they name the same plan; a plan is always
+ *     held whole. A stale hold never conflicts; it is listed as takeable.
  *   - `README.md` is skipped. The module never writes a file.
  */
 import fs from 'node:fs';
@@ -36,7 +37,7 @@ import path from 'node:path';
 export const WORK_CHAT_HOLD_HOURS = 8;
 /** How long a Buffy claim holds after its heartbeat. */
 export const BUFFY_HOLD_HOURS = 1;
-/** The row value that covers a whole plan. */
+/** The only row value a hold may use; it covers the whole plan. */
 export const WHOLE_PLAN_ROW = '*';
 
 export type ClaimHolder = 'work-chat' | 'buffy';
@@ -184,8 +185,10 @@ export function parseClaimFile(fileName: string, text: string, nowMs: number): P
       const plan = (raw.plan ?? '').trim();
       const row = (raw.row ?? '').trim();
       if (plan === '') problems.push(`${label}: hold ${index + 1} is missing plan`);
-      if (row === '') problems.push(`${label}: hold ${index + 1} is missing row (use * for the whole plan)`);
-      if (plan !== '' && row !== '') holdSpecs.push({ plan, row });
+      if (row !== WHOLE_PLAN_ROW) {
+        problems.push(`${label}: hold ${index + 1} must use row: * — rows are not claimed one at a time`);
+      }
+      if (plan !== '' && row === WHOLE_PLAN_ROW) holdSpecs.push({ plan, row });
     });
   }
 
@@ -221,7 +224,7 @@ function fileLabel(hold: ClaimHold): string {
 }
 
 function holdTarget(hold: ClaimHold): string {
-  return hold.row === WHOLE_PLAN_ROW ? `${hold.plan} (whole plan)` : `${hold.plan} row ${hold.row}`;
+  return `${hold.plan} (whole plan)`;
 }
 
 /** A human line for one takeable hold, shared by the CLI and tests. */
@@ -255,11 +258,9 @@ export function checkStagingClaims(claimsDir: string, nowMs: number = Date.now()
       const b = live[right];
       if (a.file === b.file) continue;
       if (a.plan !== b.plan) continue;
-      const sameRow = a.row === b.row || a.row === WHOLE_PLAN_ROW || b.row === WHOLE_PLAN_ROW;
-      if (!sameRow) continue;
       problems.push(
         `${fileLabel(a)} and ${fileLabel(b)} both hold ${holdTarget(a)} now — both files are live; ` +
-          'one chat must take another row and no one starts this row until then'
+          'one chat must take another plan and no one starts this plan until then'
       );
     }
   }
@@ -267,6 +268,6 @@ export function checkStagingClaims(claimsDir: string, nowMs: number = Date.now()
   const claimsRead = names.length;
   const summary =
     `[verify:claims] PASS — read ${claimsRead} claim file(s): ${live.length} live hold(s), ` +
-    `${takeable.length} takeable; no two live files hold the same plan or row.`;
+    `${takeable.length} takeable; no two live files hold the same plan.`;
   return { filesRead: claimsRead, claimsRead, holds, live, takeable, problems, summary };
 }
