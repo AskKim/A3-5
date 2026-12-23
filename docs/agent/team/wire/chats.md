@@ -277,6 +277,12 @@ marker, newest first.
 - Ref: Land this commit through the Merge Train; AskKim/staging: please write claim claims/freebuff-b817bfa267a888f20c373f7a.md for plan workorder-sec-fix-photo-ics.yaml with row * (who Buffy, chat freebuff/b817bfa267a888f20c373f7a, holder work-chat), and after the landing move plans/workorder-sec-fix-photo-ics.yaml to plans/completed/ and delete the claim.
 - Do not repeat: No other audit finding, PDF/F1, gate, ceiling, deploy, prompt or AGENTS change; no engine commit or npm publish. Nothing else waits before landing.
 - Chat: freebuff/b817bfa267a888f20c373f7a
+### 2026-12-23 06:55 CST — chats (chat: freebuff/f51bb376f9d7b4a7ee9427ca)
+
+- Did: LEGS-ZOOM-1 read-only zoom walk on fresh origin/main fb45e8907 (all-modules audit build assets/index-D-TQlhOg.js): E-Legs reached through Admin Hide Module Helper The switch Test Show, no source change; 1280x900 at 200% and 400% clean; 2 findings at 390x844 200% (Add certificate panel heading hidden behind sticky header with bottom cut, Show select clips Pacific Northwest ARBA All-Breed Show — Jan 10, 2027); 7 screenshots; state page docs/agent/state/LEGS-ZOOM-2026-12-23.md; no app, test, gate, ceiling, budget or deploy change.
+- Ref: Docs-only branch commit; not landed because main CI is red.
+- Do not repeat: Owner: land when main CI is green.
+- Chat: freebuff/f51bb376f9d7b4a7ee9427ca
 
 ### 2026-12-23 00:04 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 
