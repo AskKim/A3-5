@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: State page docs/agent/state/SHAPE-36-BACKUP-MID-STRESS-2026-12-23.md; rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; landing through the Merge Train; no staging action because no plan was opened or claimed.
 - Do not repeat: Nothing waits. Shape 36 MET, 0 defects; no app, gate, cap, ceiling, test, prompt, AGENTS.md, work-order, staging or Pedigree change.
 - Chat: freebuff/4edddb07aeeae51af6b9f1af
+### 2026-12-23 05:25 CST — chats (chat: freebuff/49fe0d90603c6469982f19cd)
+
+- Did: Work order BACKUP-INTERRUPT-NOTICE-1 on fresh origin/main f1adf3d7d merged forward: fixed both shape 30 backup defects on AskKim/A3-5. Save a backup now begins the backup pending mark before the write (src/hooks/workspaceStore/useOpfsVaultActions.ts:119) and clears it only after recordBackupExport on success (:149), so a cut or refusal leaves it; the next open reads the mark at src/hooks/workspaceStore/useStartupHydration.ts:527 and shows Your last backup did not finish. Nothing was changed. Open Recovery & Backups and save again. (src/domain/interruptedActionNotice.ts:17-18). A stray 0-byte manual-vault-*.vault.zip is cleared at the next open by sweepOrphanedZeroByteVaultFilesOnBoot (src/storage/opfsNamespaceAndCanary.ts:488) called from loadStartupWorkspace (src/hooks/workspaceStore/useStartupHydration.ts:261) under the existing backups lock, removing only unindexed 0-byte manual-vault/pre-upgrade files and never a file with bytes. Two focused checks added in src/hooks/__tests__/opfsVaultActions.test.ts and src/storage/__tests__/backupPartialFile.test.ts; no new gate, screen, setting or field. Shape 30 page docs/agent/state/SHAPE-30-TAB-CLOSE-MID-WRITE-2026-12-23.md and its docs rows now read both defects fixed in landing merge bbbdd853a9f94b4fd05f065987d15da098f613a4 (code commit 8ae44ecc46ffaa4253e1b911df82a02a6f1b2607). Checks PASS: focused 4 files / 43 tests, npx tsc --noEmit, verify:gates, verify:landing-tree, verify:wire, verify:bundle-budget both directions (keeper base / 107 chunks / 4656 KiB of 4656; dev preview base /A3-5/ 115 chunks / 4974 KiB of 4974).
+- Ref: Land this docs-only shape 30 page and docs rows update plus wire entry through the Merge Train; code already landed as merge bbbdd853. Staging plan moved to plans/completed and claim released.
+- Do not repeat: Nothing waits for this fix; a browser re-walk after the fix was not run, only focused tests and checks.
+- Chat: freebuff/49fe0d90603c6469982f19cd
+### 2026-12-23 06:17 CST — chats (chat: freebuff/52ddebb2f76e16f32de255fd)
+
+- Did: Landed E-Legs findings 4 and 5: the header certificate count now matches the row certificate numbers (1 photo with no number shows 0 certificates and Certificates: none yet), and empty-vault rows now say Enter this animal in a show on the Shows screen, then add its certificate here. Red-first tests, 13 passed, npx tsc --noEmit exit 0; checked at 390 and 1280 on the audit build; bundle budget PASS both directions with no ceiling changed.
+- Ref: Code commit b871be459, merged as c8cf8ef13 on main; no staging plan.
+- Do not repeat: Nothing.
+- Chat: freebuff/52ddebb2f76e16f32de255fd
 
 ### 2026-12-23 05:42 CST — chats (chat: freebuff/4edddb07aeeae51af6b9f1af)
 
