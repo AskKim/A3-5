@@ -217,8 +217,53 @@ describe('two tabs, one animal', () => {
     await expect(attempt).rejects.toMatchObject({
       conflictingFields: [{ field: 'name', label: 'Name' }],
       mergedRemoteFields: [{ field: 'weightGrams', label: 'Weight' }],
+      overwriteFields: [
+        { field: 'name', label: 'Name' },
+        { field: 'weightGrams', label: 'Weight' },
+      ],
     });
     expect(device.read('shared-1')?.weightGrams).toBe(1500);
+  });
+
+  it('names the fields the overwrite writes from the candidate, not the merge model', async () => {
+    const device = makeDevice([
+      animal({ culled: true, cullKind: 'Soft', needsFixLater: true, ignoredConflicts: [] }),
+    ]);
+    const tabA = makeTab(device, () => T2);
+    const tabB = makeTab(device, () => T3);
+    const opened = device.read('shared-1')!;
+
+    await saveAnimalAction(tabA.deps, {
+      ...draftBase,
+      id: 'shared-1',
+      name: 'Edited In A',
+      weightGrams: 1500,
+      culled: true,
+      cullKind: 'Hard',
+      needsFixLater: true,
+      ignoredConflicts: ['duplicate_tattoo'],
+      _concurrentBase: opened,
+    } as AnimalSaveDraft);
+    expect(device.read('shared-1')?.ignoredConflicts).toEqual(['duplicate_tattoo']);
+
+    const attempt = saveAnimalAction(tabB.deps, {
+      ...draftBase,
+      id: 'shared-1',
+      name: 'Edited In B',
+      culled: true,
+      cullKind: 'Soft',
+      _concurrentBase: opened,
+    } as AnimalSaveDraft);
+
+    const error = (await attempt.catch((err) => err)) as ConcurrentEditConflictError;
+    expect(error).toBeInstanceOf(ConcurrentEditConflictError);
+    expect(error.conflictingFields).toEqual([{ field: 'name', label: 'Name' }]);
+    expect(error.overwriteFields).toEqual([
+      { field: 'name', label: 'Name' },
+      { field: 'needsFixLater', label: 'Needs Fix Later' },
+      { field: 'weightGrams', label: 'Weight' },
+      { field: 'cullKind', label: 'Cull Kind' },
+    ]);
   });
 
   it('keeps both edits when the two tabs changed different fields', async () => {
