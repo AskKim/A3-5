@@ -22,8 +22,8 @@ import type { Dispatch, KeyboardEvent, SetStateAction } from 'react';
 const HUB_CLASS_1 =
   'p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]';
 const HUB_CLASS_2 =
-  'text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 break-words';
-export const HUB_MUTED_TEXT_CLASS = 'text-[11px] text-[var(--workspace-muted)]';
+  'text-base font-mono text-[var(--workspace-muted)] mt-0.5 break-words';
+export const HUB_MUTED_TEXT_CLASS = 'text-base text-[var(--workspace-muted)]';
 export const HUB_SAGE_ICON_CLASS = 'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
 export const HUB_SHRINK_ICON_CLASS = 'w-4 h-4 shrink-0';
 const HUB_CLASS_4 =
@@ -119,7 +119,7 @@ export function HubHeader({
   <BackControl place="Settings" onBack={onOpenSettings} />
   <div className="flex flex-wrap items-start justify-between gap-4">
     <div className="space-y-1.5 min-w-0 max-w-2xl">
-      <p className="text-xs text-[var(--workspace-muted)] font-mono">
+      <p className="text-base text-[var(--workspace-muted)] font-mono">
         Offline-First Local Ownership · Engine: {engineName}
       </p>
       <h1
@@ -128,7 +128,7 @@ export function HubHeader({
       >
         Import/Export
       </h1>
-      <p className="text-xs sm:text-sm text-[var(--workspace-muted)] leading-relaxed">
+      <p className="text-base sm:text-base text-[var(--workspace-muted)] leading-relaxed">
         Collaborate across multiple devices with zero-cloud sync, safeguard your records with
         redundant system backups, restore or import pedigree files, and export open formats.
       </p>
@@ -146,14 +146,14 @@ export function HubHeader({
   </div>
 
   {/* Live Telemetry Summary Strip */}
-  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-base">
     <div className={HUB_CLASS_1}>
       <div className={HUB_MUTED_TEXT_CLASS}>All Records</div>
       <div className={HUB_CLASS_4}>
         {countLabel(totalAnimalCount, 'animal')} ·{' '}
         {countLabel(snapshot.breedings.length, 'breeding')}
       </div>
-      <div className="text-[10px] font-mono tabular-nums text-[var(--workspace-muted)] mt-0.5 break-words">
+      <div className="text-base font-mono tabular-nums text-[var(--workspace-muted)] mt-0.5 break-words">
         {countLabel(snapshot.speciesProfiles.length, 'species', 'species')} ·{' '}
         {countLabel(snapshot.tasks.length, 'task')}
         {coldStoreAnimalCount > 0
@@ -236,9 +236,9 @@ export function HubHeader({
               : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
           }`}
         >
-          <div className="text-xs font-semibold break-words">{tab.label}</div>
+          <div className="text-base font-semibold break-words">{tab.label}</div>
           <div
-            className={`text-[11px] break-words ${
+            className={`text-base break-words ${
               active ? 'opacity-90' : 'text-[var(--workspace-muted)]'
             }`}
           >

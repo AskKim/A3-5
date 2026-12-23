@@ -32,7 +32,7 @@ export function PrintableReportsButton({ onOpen }: PrintableReportsButtonProps) 
     <button
       type="button"
       onClick={onOpen}
-      className="min-h-[44px] sm:min-h-[38px] max-w-full px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
+      className="min-h-[44px] max-w-full px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
     >
       <FileSpreadsheet className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
       <span>Printable Reports</span>

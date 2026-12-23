@@ -48,7 +48,7 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
               type="button"
               aria-expanded={showDiagnostics}
               onClick={() => setShowDiagnostics((v) => !v)}
-              className="w-full px-3.5 py-2.5 text-xs font-medium flex items-center justify-between hover:bg-[var(--workspace-subtle)] transition-colors"
+              className="w-full min-h-[44px] px-3.5 py-2.5 text-base font-medium flex items-center justify-between hover:bg-[var(--workspace-subtle)] transition-colors"
             >
               <span>
                 View file details and column names ({tableCount} table
@@ -62,15 +62,15 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
             </button>
 
             {showDiagnostics && (
-              <div className="p-3.5 border-t border-[var(--workspace-border)] space-y-2.5 text-xs">
+              <div className="p-3.5 border-t border-[var(--workspace-border)] space-y-2.5 text-base">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-[var(--workspace-muted)]">
+                  <span className="text-base text-[var(--workspace-muted)]">
                     File names and column names only. No animal details.
                   </span>
                   <button
                     type="button"
                     onClick={handleCopyDiagnostic}
-                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium inline-flex items-center gap-1 hover:bg-[var(--workspace-subtle)] shrink-0"
+                    className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium inline-flex items-center gap-1 hover:bg-[var(--workspace-subtle)] shrink-0"
                   >
                     {copiedReport ? (
                       <>
@@ -88,7 +88,7 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
 
                 {manualCopyDiagnostic ? (
                   <div className="space-y-1.5">
-                    <p role="status" className="text-[11px] text-[var(--workspace-terracotta)] font-medium">
+                    <p role="status" className="text-base text-[var(--workspace-terracotta)] font-medium">
                       Copy is blocked in this browser. Tap the box below, then copy the text.
                     </p>
                     <textarea
@@ -121,7 +121,7 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
             onClick={() => {
               void handleCommit();
             }}
-            className="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-40 disabled:pointer-events-none transition-opacity"
+            className="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold hover:opacity-95 disabled:opacity-40 disabled:pointer-events-none transition-opacity"
           >
             {isImporting
               ? photoProgress
