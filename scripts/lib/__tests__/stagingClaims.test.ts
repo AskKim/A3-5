@@ -3,9 +3,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: These tests prove the staging claim reader: two chats on different rows
- * pass, two live files on the same row fail and name both files, and a claim past its own hold
- * becomes takeable — 8 hours for a work chat, 1 hour for Buffy, neither shorter nor longer.
+ * PART 1 — FOR HUMANS: These tests prove the staging claim reader: one claim covers one whole plan,
+ * two chats on different plans pass, a row-only hold is rejected, two live files on the same plan
+ * fail and name both files, and a claim past its own hold becomes takeable — 8 hours for a work
+ * chat, 1 hour for Buffy, neither shorter nor longer.
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -26,6 +27,7 @@ import {
 const dirs: string[] = [];
 const NOW = Date.parse('2026-12-21T12:00:00Z');
 const HOUR_MS = 60 * 60 * 1000;
+const ROW_ONLY_PROBLEM = 'must use row: * — rows are not claimed one at a time';
 
 function claimsDir(files: Record<string, string>): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'staging-claims-'));
@@ -65,7 +67,70 @@ afterEach(() => {
 });
 
 describe('staging per-chat claims', () => {
-  it('passes two chats claiming different rows', () => {
+  it('passes two chats claiming different whole plans', () => {
+    const chatA = 'freebuff/aaaaaaaaaaaaaaaaaaaaaaaa';
+    const chatB = 'freebuff/bbbbbbbbbbbbbbbbbbbbbbbb';
+    const dir = claimsDir({
+      [chatClaimFileName(chatA)]: claim({
+        chat: chatA,
+        holder: 'work-chat',
+        holds: [{ plan: 'workorder-one.yaml', row: '*' }],
+      }),
+      [chatClaimFileName(chatB)]: claim({
+        chat: chatB,
+        holder: 'work-chat',
+        holds: [{ plan: 'workorder-two.yaml', row: '*' }],
+      }),
+    });
+    const result = checkStagingClaims(dir, NOW);
+    expect(result.problems).toEqual([]);
+    expect(result.live).toHaveLength(2);
+    expect(result.takeable).toEqual([]);
+    expect(result.summary.endsWith('no two live files hold the same plan.')).toBe(true);
+  });
+
+  it('fails two live files for the same plan and names both files', () => {
+    const chatA = 'freebuff/aaaaaaaaaaaaaaaaaaaaaaaa';
+    const chatB = 'freebuff/bbbbbbbbbbbbbbbbbbbbbbbb';
+    const fileA = chatClaimFileName(chatA);
+    const fileB = chatClaimFileName(chatB);
+    const dir = claimsDir({
+      [fileA]: claim({
+        chat: chatA,
+        holder: 'work-chat',
+        holds: [{ plan: 'workorder-one.yaml', row: '*' }],
+      }),
+      [fileB]: claim({
+        chat: chatB,
+        holder: 'buffy',
+        holds: [{ plan: 'workorder-one.yaml', row: '*' }],
+      }),
+    });
+    const result = checkStagingClaims(dir, NOW);
+    expect(result.problems).toHaveLength(1);
+    expect(result.problems[0]).toContain(`claims/${fileA}`);
+    expect(result.problems[0]).toContain(`claims/${fileB}`);
+    expect(result.problems[0]).toContain('workorder-one.yaml');
+    expect(result.problems[0]).toContain('one chat must take another plan');
+  });
+
+  it('rejects a row-only hold and asks for row: *', () => {
+    const chat = 'freebuff/aaaaaaaaaaaaaaaaaaaaaaaa';
+    const file = chatClaimFileName(chat);
+    const dir = claimsDir({
+      [file]: claim({
+        chat,
+        holder: 'work-chat',
+        holds: [{ plan: 'workorder-one.yaml', row: 'ROW-ONE' }],
+      }),
+    });
+    const result = checkStagingClaims(dir, NOW);
+    expect(result.problems).toHaveLength(1);
+    expect(result.problems[0]).toContain(`claims/${file}: hold 1 ${ROW_ONLY_PROBLEM}`);
+    expect(result.live).toEqual([]);
+  });
+
+  it('rejects two old row ids on the same plan across two live files', () => {
     const chatA = 'freebuff/aaaaaaaaaaaaaaaaaaaaaaaa';
     const chatB = 'freebuff/bbbbbbbbbbbbbbbbbbbbbbbb';
     const dir = claimsDir({
@@ -77,37 +142,13 @@ describe('staging per-chat claims', () => {
       [chatClaimFileName(chatB)]: claim({
         chat: chatB,
         holder: 'work-chat',
-        holds: [{ plan: 'workorder-two.yaml', row: 'ROW-TWO' }],
+        holds: [{ plan: 'workorder-one.yaml', row: 'ROW-TWO' }],
       }),
     });
     const result = checkStagingClaims(dir, NOW);
-    expect(result.problems).toEqual([]);
-    expect(result.live).toHaveLength(2);
-    expect(result.takeable).toEqual([]);
-  });
-
-  it('fails two live files for the same row and names both files', () => {
-    const chatA = 'freebuff/aaaaaaaaaaaaaaaaaaaaaaaa';
-    const chatB = 'freebuff/bbbbbbbbbbbbbbbbbbbbbbbb';
-    const fileA = chatClaimFileName(chatA);
-    const fileB = chatClaimFileName(chatB);
-    const dir = claimsDir({
-      [fileA]: claim({
-        chat: chatA,
-        holder: 'work-chat',
-        holds: [{ plan: 'workorder-one.yaml', row: 'ROW-ONE' }],
-      }),
-      [fileB]: claim({
-        chat: chatB,
-        holder: 'buffy',
-        holds: [{ plan: 'workorder-one.yaml', row: 'ROW-ONE' }],
-      }),
-    });
-    const result = checkStagingClaims(dir, NOW);
-    expect(result.problems).toHaveLength(1);
-    expect(result.problems[0]).toContain(`claims/${fileA}`);
-    expect(result.problems[0]).toContain(`claims/${fileB}`);
-    expect(result.problems[0]).toContain('ROW-ONE');
+    expect(result.problems).toHaveLength(2);
+    expect(result.problems.every((problem) => problem.includes(ROW_ONLY_PROBLEM))).toBe(true);
+    expect(result.live).toEqual([]);
   });
 
   it('keeps the work-chat hold at exactly 8 hours', () => {
@@ -120,7 +161,7 @@ describe('staging per-chat claims', () => {
           chat,
           holder: 'work-chat',
           heartbeatOffsetMs: -8 * HOUR_MS + 1000,
-          holds: [{ plan: 'workorder-one.yaml', row: 'ROW-ONE' }],
+          holds: [{ plan: 'workorder-one.yaml', row: '*' }],
         }),
       }),
       NOW
@@ -134,7 +175,7 @@ describe('staging per-chat claims', () => {
         chat,
         holder: 'work-chat',
         heartbeatOffsetMs: -8 * HOUR_MS,
-        holds: [{ plan: 'workorder-one.yaml', row: 'ROW-ONE' }],
+        holds: [{ plan: 'workorder-one.yaml', row: '*' }],
       }),
     });
     const expired = checkStagingClaims(expiredDir, NOW);
@@ -154,7 +195,7 @@ describe('staging per-chat claims', () => {
           chat,
           holder: 'buffy',
           heartbeatOffsetMs: -HOUR_MS + 1000,
-          holds: [{ plan: 'workorder-one.yaml', row: 'ROW-ONE' }],
+          holds: [{ plan: 'workorder-one.yaml', row: '*' }],
         }),
       }),
       NOW
@@ -168,7 +209,7 @@ describe('staging per-chat claims', () => {
         chat,
         holder: 'buffy',
         heartbeatOffsetMs: -HOUR_MS,
-        holds: [{ plan: 'workorder-one.yaml', row: 'ROW-ONE' }],
+        holds: [{ plan: 'workorder-one.yaml', row: '*' }],
       }),
     });
     const expired = checkStagingClaims(expiredDir, NOW);
@@ -178,7 +219,7 @@ describe('staging per-chat claims', () => {
     expect(expired.takeable[0].holder).toBe('buffy');
   });
 
-  it('lets a stale file stop conflicting so its row is takeable', () => {
+  it('lets a stale file stop conflicting so its plan is takeable', () => {
     const chatA = 'freebuff/aaaaaaaaaaaaaaaaaaaaaaaa';
     const chatB = 'freebuff/bbbbbbbbbbbbbbbbbbbbbbbb';
     const fileA = chatClaimFileName(chatA);
@@ -188,12 +229,12 @@ describe('staging per-chat claims', () => {
         chat: chatA,
         holder: 'buffy',
         heartbeatOffsetMs: -2 * HOUR_MS,
-        holds: [{ plan: 'workorder-one.yaml', row: 'ROW-ONE' }],
+        holds: [{ plan: 'workorder-one.yaml', row: '*' }],
       }),
       [fileB]: claim({
         chat: chatB,
         holder: 'work-chat',
-        holds: [{ plan: 'workorder-one.yaml', row: 'ROW-ONE' }],
+        holds: [{ plan: 'workorder-one.yaml', row: '*' }],
       }),
     });
     const result = checkStagingClaims(dir, NOW);
@@ -208,7 +249,7 @@ describe('staging per-chat claims', () => {
       'freebuff-wrong-name.md': claim({
         chat,
         holder: 'work-chat',
-        holds: [{ plan: 'workorder-one.yaml', row: 'ROW-ONE' }],
+        holds: [{ plan: 'workorder-one.yaml', row: '*' }],
       }),
     });
     const result = checkStagingClaims(dir, NOW);

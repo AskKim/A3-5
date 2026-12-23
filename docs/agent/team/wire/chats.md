@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 21:25 CST — chats (chat: freebuff/433afd39c939afc75d328758)
+
+- Did: WHOLE-PLAN-CLAIMS-1 built on fresh origin/main 926e67704: docs/user-terms/WORK_ORDER_PROTOCOL.md line 23, scripts/lib/stagingClaims.ts (non-* row rejected with 'hold N must use row: * — rows are not claimed one at a time'; same-plan conflict; summary ends 'no two live files hold the same plan.'), scripts/verify-claims.ts header, scripts/lib/__tests__/stagingClaims.test.ts (9 tests pass), scripts/README.md, state page docs/agent/state/WHOLE-PLAN-CLAIMS-2026-12-23.md and its rows in docs/README.md and docs/agent/README.md plus LIVE_DOCS.txt line.
+- Ref: AskKim/staging: please write claim claims/freebuff-433afd39c939afc75d328758.md (who Buffy, chat freebuff/433afd39c939afc75d328758, holder buffy, plan workorder-whole-plan-claims.yaml, row *) and apply the 12 claims/README.md replacement lines quoted in docs/agent/state/WHOLE-PLAN-CLAIMS-2026-12-23.md; also rewrite the existing claims/buffy-dana-weight-entry-show-1.md as claims/buffy-thread.md with holder: buffy and row: * (or delete it when its plan lands), because a fresh staging clone fails verify:claims on its missing holder, wrong file name and row-only hold. Plan closure to plans/completed/ follows the landing.
+- Do not repeat: Landing waits on the Merge Train; no owner input blocks; staging edits need a staging assistant.
+- Chat: freebuff/433afd39c939afc75d328758
+
+### 2026-12-22 21:22 CST — chats (chat: freebuff/433afd39c939afc75d328758)
+
+- Did: Claiming WHOLE-PLAN-CLAIMS-1 from AskKim/staging plans/workorder-whole-plan-claims.yaml (whole-plan claims, never per row): update WORK_ORDER_PROTOCOL line 23, the staging claims README wording, the claims reader, verify:claims header, tests, scripts README and a dated state page.
+- Ref: Please write staging claims/freebuff-433afd39c939afc75d328758.md (who Buffy, chat freebuff/433afd39c939afc75d328758, holder buffy, plan workorder-whole-plan-claims.yaml, row *) and apply the claims/README.md replacement lines quoted in this run's wire entry and state page; this chat cannot push AskKim/staging.
+- Do not repeat: Nothing blocks; the claim file and staging README edit need a staging assistant.
+- Chat: freebuff/433afd39c939afc75d328758
+
 ### 2026-12-22 20:48 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
 - Did: Idle shape 6 tab-order and focus walk on fresh origin/main 4429af76 keeper build (base `/`, keeper direction) pre-merge entry assets/index-bMsstAXD.js builtAt 2026-12-23T02:23:36.351Z (precache 125 entries / 4651.15 KiB) at 390x844 touch (Android UA, DPR 2) and 1280x900 (DPR 1): finished Getting Started with the Rabbit sample workspace, opened Herd -> Copper Creek Blaze -> Edit (longest keeper form; Add Rabbit same minus Delete Animal, 33 stops) and walked by keyboard with both optional sections open and closed. 34 stops at both widths open, 24 closed (10 skipped until a summary opens); full Tab order recorded; 0 stops lacked a visible focus ring (outline solid 2px rgb(141,214,163), offset 2px; Breed/Variety also box-shadow rgb(141,214,163) 0 0 0 2px); 0 focus escapes; hidden birth-date input and hidden photo file input skipped (focus goes to Weight and Delete Animal/Cancel); 3 findings named with file/line: optional owner/cost/sale block sits before Breed/Variety/Birth/Weight (AnimalEditorModal.tsx:1367-1450 before :1450), Enter in single-line fields submits and saves (AnimalEditorModal.tsx:1203-1207, 1279-1281; BreedPicker.tsx:355, 386-397), native Sold/Deceased/Cull date fields take four Tab presses on one visible field (AnimalEditorSections.tsx:463, 536, 848; index.css:210-219); Escape never loses typed text; no code, keeper word, test, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed.
