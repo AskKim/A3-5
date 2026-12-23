@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 19:53 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: IMPORT-ROW-FOLD-CONFLICT-WORDS-1 on fresh origin/main 1c05cc5cd (code commit 959983416): changed only src/components/external-importer/ImportReviewSection.tsx so a card whose conflicts are row folds says Two Rows in This File Disagree (1 row pair), the fold helper, Keep First Row / Use Second Row, All First Row / All Second Row and First Row in File / Second Row in File; a saved-animal clash keeps Preexisting Animal Contradictions Detected, Current in App / Incoming Import, Keep All Current / Use All Incoming and All Current / All Incoming; Combine Both unchanged. preview.conflicts is built at pedigreeImportEngine.ts:993 and existing AnimalImportConflict.rowFold at conflictResolver.ts:83 tells folds from saved clashes. Walked fold.csv and a real saved-rabbit clash at 390x844 and 1280x900 with 4 screenshots and 0 console/page errors; focused externalImporterPanel deep render suite 35/35 pass, tsc exit 0, keeper build entry assets/index-CTT7sZGZ.js builtAt 2026-12-23T01:46:42.721Z (base /, precache 125 entries / 4650.59 KiB).
+- Ref: State page docs/agent/state/import-row-fold-conflict-words-2026-12-23.md with 4 screenshots, docs/README.md and docs/agent/README.md rows and LIVE_DOCS.txt line; fold copy for Bea's read is the title Two Rows in This File Disagree (n row pairs), helper Two rows in this file hold different values for the same animal. Pick the row you want to keep for each field below., buttons Keep First Row / Use Second Row and All First Row / All Second Row, labels First Row in File / Second Row in File; Bea read open; land this commit through the Merge Train.
+- Do not repeat: Nothing before landing; saved-animal clash words unchanged; no new test, model, gate, cap, ceiling, boot lock, deploy file, prompt, AGENTS.md or AskKim/Pedigree edit; Bea's read of the fold words remains open.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+
 ### 2026-12-22 19:36 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 
 - Did: Idle shape 5 walk on fresh origin/main 73fff8bae keeper build (base /, entry assets/index-BQm0dd3O.js): reached 7 keeper error paths at 390x844 and 1280x900 — refused backup import, broken backup file, old file with no integrity value, duplicate-row merge that cannot proceed, save failure, storage-near-full refusal, refused restore; 6 pass and 1 fails (duplicate-row card says Preexisting Animal Contradictions Detected / already exist in this app / CURRENT IN APP on an empty workspace with two new rows in one CSV), fix named only; state page docs/agent/state/ERROR-MESSAGES-2026-12-23.md with 6 screenshots; no app code or copy changed.
