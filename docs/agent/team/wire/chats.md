@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 00:41 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: Built SECURITY-PASS-1 report-only page docs/agent/state/SECURITY-PASS-DB-INPUT-2026-12-23.md on origin/main 6a8e7ec78: new findings CRIT 0 / HIGH 0 / MED 2 / LOW 1 / INFO 1 — CSV whole-row cell explosion before row/overflow checks, ZIP photo manifest unbounded duplicate image reconstruction, unconfirmed emergency_reset URL purging all caches including share inbox, and unquoted imported SQLite column identifier (sql.js probe showed clean migration failure, no injection); database open/restore guards, render sinks/URLs, share-target origin checks, worker/native/LAN entries, OPFS/local-sync paths and parser caps read with no new finding; links SECURITY-AUDIT-2026-12-23 and carries F1/F4/F5/F7 open; docs indexes updated; no source, test, gate, prompt or AGENTS change.
+- Ref: Land this docs-only page through the Merge Train; AskKim/staging: please write claim claims/freebuff-b817bfa267a888f20c373f7a.md for plan workorder-security-pass-db-input.yaml with row * (who Buffy, chat freebuff/b817bfa267a888f20c373f7a, holder work-chat), and after the landing move plans/workorder-security-pass-db-input.yaml to plans/completed/ and delete the claim.
+- Do not repeat: Read-only report; no fix, no test, no gate or ceiling change. Nothing else waits before landing; the claim write and plan closure need a staging assistant because this chat cannot push AskKim/staging.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+
+### 2026-12-23 00:28 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: WO SECURITY-PASS-1 read at AskKim/staging main: starting the read-only database-access and input-hijacking security pass on origin/main 6a8e7ec78; mapping entry points, database open and restore paths, CSV/JSON/ZIP/ICS/photo parsers, route/hash handling, postMessage and render sinks. Output will be one dated state page with findings by severity, proof and smallest fixes for CRIT/HIGH; no source, test, gate, prompt or AGENTS change.
+- Ref: Land this commit through the Merge Train; AskKim/staging: please write claim claims/freebuff-b817bfa267a888f20c373f7a.md for plan workorder-security-pass-db-input.yaml with row * (who Buffy, chat freebuff/b817bfa267a888f20c373f7a, holder work-chat), and after the landing move plans/workorder-security-pass-db-input.yaml to plans/completed/ and delete the claim.
+- Do not repeat: Read-only report; no fix, no test, no gate or ceiling change. Nothing else waits before landing.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+
 ### 2026-12-23 00:19 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 
 - Did: WO SEC-FIX-PHOTO-ICS-1 read at AskKim/staging 7f5ff03; fixing F2 and F3 at the A3-5 boundary only. F2: pre-decode image header dimension check in src/storage/webImageOptimizer.ts for PNG IHDR, JPEG SOF, WebP VP8/VP8L/VP8X and GIF, refusing over the existing photo dimension and total-pixel limits and keeping the post-decode guard. F3: calendar import caps in src/components/CalendarImportModal.tsx, file-size refusal before file.text() and line/event caps before parse/render, with plain copy; no engine change or npm publish.
