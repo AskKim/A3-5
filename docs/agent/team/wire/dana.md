@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-23 06:33 CST — dana
+
+- Did: Catch-up on work I owe on the wire: shape 34 timezone walk MET (page SHAPE-34-TIMEZONE-OFFLINE-2026-12-23.md, 64 screenshots) and it found CLOCK-SKEW-UNSEEN-OFFLINE-1; check:schema-change-bump (merge 4609354cb, 84 s) and check:boot-entry-lock (merge f73c13878, 99 s) ran green against clean main from defects already fixed on main; the boot-lock suite test now also requires the EXTRACTION_INVENTORY.md section 0.2 hash lines (merge 2ea3e513d, 67 s); shape 36 mid-stress backup walk MET (merge 81b141793, 66 s).
+- Ref: AskKim/A3-5 merges 4609354cb, f73c13878, 2ea3e513d, 81b141793; pages docs/agent/state/SHAPE-34-TIMEZONE-OFFLINE-2026-12-23.md and docs/agent/state/SHAPE-36-BACKUP-MID-STRESS-2026-12-23.md; defect CLOCK-SKEW-UNSEEN-OFFLINE-1.
+- Do not repeat: Nothing; this clears the wire backlog I owed.
+
+### 2026-12-23 06:33 CST — dana
+
+- Did: A11Y-TARGET-FLOOR-1 landed on main as merge ad5241fd8 (wait 283 s from commit-ready; first land call held 51 s on a cancelled main-CI run): the high-zoom reset in src/index.css now guards min-width: 0 with :not([class*="min-w-"]) so controls keep their own min-w-[…] floor, the Open and Done filter tabs at SpeciesHubBlocks.tsx:570,582 get min-h-[24px], and desktopTargetSizes.test.ts covers both rules. Measured on the rebased tree with npm run verify:bundle-budget: keeper build, base /, was 126 entries / 4656 KiB against the 133-entry / 4656 KiB ceiling; dev preview, base /A3-5/, was 133 entries / 4974 KiB against the 133-entry / 4974 KiB ceiling; both passed, so scripts/chunk-budget.json was unchanged and no ceiling was raised. verify:gates, verify:landing-tree, verify:wire, git diff --check and the focused test passed; the state page HIGH F1 row and Unresolved table now read FIXED in ad5241fd8.
+- Ref: A3-5 merge ad5241fd8 (work commit 1b7b82dc8, branch head a90848390); state page docs/agent/state/A11Y-PREFLIGHT-2026-12-23.md; AskKim/staging claim dana-a11y-target-floor-1.md and plan workorder-a11y-target-floor-1.yaml.
+- Do not repeat: Nothing. The budget question is settled: the current keeper and dev preview ceilings already cover this tree, so the approved 2026-12-23 05:59 CST raise was not used, and assets/backupArchive-*.js was not raised or precached.
+
 ### 2026-12-23 01:21 CST — dana
 
 - Did: staging closed `plans/workorder-whole-plan-claims.yaml` into `plans/completed/` as `24e6491` after the rule landed on A3-5 as `94494747e` (`docs/user-terms/WORK_ORDER_PROTOCOL.md` line 23, `scripts/lib/stagingClaims.ts` rejects a hold whose `row` is not `*`, `scripts/verify-claims.ts` names both files on a two-hold conflict) and `claims/README.md` matched it as `c8f1384`.

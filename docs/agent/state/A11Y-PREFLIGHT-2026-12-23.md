@@ -71,7 +71,7 @@ None.
 
 #### HIGH
 
-- **F1 — HIGH — Rendered controls under 24×24 at ≤384 px wide and at 640×512 (WCAG 2.5.8).**
+- **F1 — HIGH — FIXED in merge `ad5241fd8` — Rendered controls under 24×24 at ≤384 px wide and at 640×512 (WCAG 2.5.8).**
   - Root cause: `src/index.css:1008-1020`, inside the media block `@media (max-width: 40rem) and (max-height: 33rem), (max-width: 24rem)` that starts at `src/index.css:789`: `input, select, textarea, button, .aad-p input, .aad-p select, .aad-p textarea { max-width: 100%; min-width: 0; overflow-wrap: anywhere; font-size: 11px; }`. This unlayered rule overrides the `min-w-[…]` utilities in `@layer utilities`, so every control's own minimum width computes to `min-width: 0px`.
   - Measured at 320×512 and 360×640 (identical counts): **30 real controls under 24 px** (skip link 1×1 excluded as intentionally clipped until focused) across **4 of 11 routes**:
     - home 1: `src/components/DeviceCapabilityCard.tsx:288` `.dc-close` `min-h-[36px] min-w-[36px]` → 16×36 (`src/index.css:1312` `.dc-close` min-width loses to `min-width: 0`).
@@ -81,6 +81,7 @@ None.
   - At 640×512 (matches first media branch: width ≤ 640 and height ≤ 528): home 3 (adds `src/components/HomeSpeciesScreen.tsx:691,701,710` `min-h-[32px] min-w-[28px]` → 14×32), dashboard 8, tasks 6, memo 16. At 390×844 and 1280×900 only memo's inline `Open Import/Export` is under 24 px high (118×19.5 / 107×17.9 at 320).
   - Gate blind spot: `verify:a11y-targets` exit 0 (1308 controls, all ≥ 24 px) because it scans class tokens, not computed styles; `verify:reflow-browser` (exit 0) only checks geometry/reflow, not target size.
   - **Smallest fix:** in `src/index.css:1008-1020`, split the reset so `min-width: 0` applies only to controls that state no floor: `button:not([class*='min-w-'])`, `input:not([class*='min-w-'])`, `select:not([class*='min-w-'])`, `textarea:not([class*='min-w-'])` (same guard style as the flex-wrap rule at `src/index.css:663`); add `min-h-[24px]` (or `py-1.5`) to the two `Open (n)` / `Done (n)` filter tabs at `src/components/SpeciesHubBlocks.tsx:570,582`. Verify with a rendered target-size row in `scripts/verify-reflow-browser.ts` at 320×512.
+  - **Fixed in merge `ad5241fd8`:** `src/index.css` now puts `min-width: 0` only on controls without their own `min-w-[…]` floor (the `:not([class*='min-w-'])` guard, same shape as the flex-wrap rule at `src/index.css:663`), the Open and Done filter tabs at `src/components/SpeciesHubBlocks.tsx:570,582` carry `min-h-[24px]`, and `src/components/__tests__/desktopTargetSizes.test.ts` covers both rules.
   - **Explain it like I'm 5:** the buttons promise to stay as wide as a fingertip, then a zoom helper erases that promise on small screens, so some tap targets get thinner than a fingertip.
 
 #### MED
@@ -126,7 +127,7 @@ None.
 
 | Item | Status | Owner / next step |
 | --- | --- | --- |
-| F1 targets < 24×24 at ≤384 px wide / 640×512 | HIGH open, new regression | Apply the `index.css:1008-1020` guard + `min-h-[24px]` on `SpeciesHubBlocks.tsx:570,582`; verify at 320×512 with a rendered target-size check. |
+| F1 targets < 24×24 at ≤384 px wide / 640×512 | FIXED in merge `ad5241fd8` (was HIGH open, new regression) | Fixed by the `index.css:1008-1020` guard + `min-h-[24px]` on `SpeciesHubBlocks.tsx:570,582`; `desktopTargetSizes.test.ts` covers both rules. |
 | F2 no contentinfo landmark | MED open, baseline known-open | Move footer outside `<main>` (`App.tsx:1552` / `:1590`). |
 | F3 Add Task invalid submit has no ARIA error | LOW open | Wire `aria-invalid`/`aria-describedby`/visible `role="alert"` error in `TasksScreen`/`NewTaskForm`. |
 | F4 hidden file inputs unnamed; size limit not announced | LOW open | `aria-label`/`sr-only` on `HubImportsPanel` file inputs; `aria-describedby` to types+max-size text on trigger buttons. |
