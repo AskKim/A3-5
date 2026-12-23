@@ -80,4 +80,34 @@ describe('desktop 24 px target sizes (A11Y-P2-DESKTOP-TARGETS-1)', () => {
     expect(app).toMatch(/const APP_FOOTER_LINK =[\s\S]{0,120}min-h-6/);
     expect(app.match(/className=\{APP_FOOTER_LINK\}/g) ?? []).toHaveLength(2);
   });
+
+  it('keeps the high-zoom min-width reset off controls with their own min-w floor', () => {
+    const css = read('src/index.css');
+    const highZoom = css.slice(css.indexOf('High-zoom global reflow'));
+    const baseBrace = highZoom.indexOf('{');
+    const baseRule = highZoom.slice(baseBrace, highZoom.indexOf('}', baseBrace));
+    expect(baseRule).not.toMatch(/min-width:\s*0/);
+    expect(baseRule).toMatch(/font-size:\s*11px/);
+    const guard = highZoom.indexOf("button:not([class*='min-w-'])");
+    expect(guard).toBeGreaterThan(-1);
+    const guardBrace = highZoom.indexOf('{', guard);
+    const guardedRule = highZoom.slice(highZoom.lastIndexOf('*/', guard), highZoom.indexOf('}', guardBrace));
+    for (const selector of [
+      'input',
+      'select',
+      'textarea',
+      'button',
+      '.aad-p input',
+      '.aad-p select',
+      '.aad-p textarea',
+    ]) {
+      expect(guardedRule, selector).toContain(`${selector}:not([class*='min-w-'])`);
+    }
+    expect(guardedRule).toMatch(/min-width:\s*0;/);
+    const hub = read('src/components/SpeciesHubBlocks.tsx');
+    for (const label of ['Open ({openTasksCount})', 'Done ({tasks.length - openTasksCount})']) {
+      const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      expect(hub, label).toMatch(new RegExp(`min-h-\\[24px\\][\\s\\S]{0,420}${escaped}`));
+    }
+  });
 });
