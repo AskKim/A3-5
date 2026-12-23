@@ -1552,48 +1552,52 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   </Suspense>
                 </RouteErrorBoundary>
               )}
-
-              {/* Quiet Desktop Keyboard Shortcuts Hint Footer — on every route, so the frame never
-            changes shape between screens (owner's decision, 2026-12-12). */}
-              <footer className="hidden md:flex items-center justify-between gap-4 pt-3 pb-1 border-t border-(--workspace-border)/60 text-[11px] text-(--workspace-muted)">
-                <span>
-                  Shortcuts:{" "}
-                  {footerHints.map((hint, index) => (
-                    <span key={hint.key}>
-                      <kbd className="font-mono font-semibold text-(--workspace-ink)">
-                        {hint.key}
-                      </kbd>{" "}
-                      {hint.label}
-                      {index < footerHints.length - 1 ? " · " : ""}
-                    </span>
-                  ))}
-                </span>
-                <div className="flex items-center gap-3 shrink-0">
-                  {/* The guides are a hideable module (`documentation`): a hidden one must have no door,
-                      including this footer button. */}
-                  {isAppRouteEnabled("documentation") && (
-                    <button
-                      type="button"
-                      onClick={() => setShowHelpDocs(true)}
-                      className={APP_FOOTER_LINK}
-                    >
-                      <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                      Docs &amp; Species Guides
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setShowShortcutsHelp(true)}
-                    className={APP_FOOTER_LINK}
-                  >
-                    <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                    Shortcuts (?)
-                  </button>
-                </div>
-              </footer>
             </>
           )}
         </main>
+
+        {!showGettingStarted && (
+          <div className="w-full min-w-0 max-w-7xl mx-auto safe-area-inline mt-5">
+            {/* Quiet Desktop Keyboard Shortcuts Hint Footer — on every route, so the frame never
+          changes shape between screens (owner's decision, 2026-12-12). */}
+            <footer className="hidden md:flex items-center justify-between gap-4 pt-3 pb-1 border-t border-(--workspace-border)/60 text-[11px] text-(--workspace-muted)">
+              <span>
+                Shortcuts:{" "}
+                {footerHints.map((hint, index) => (
+                  <span key={hint.key}>
+                    <kbd className="font-mono font-semibold text-(--workspace-ink)">
+                      {hint.key}
+                    </kbd>{" "}
+                    {hint.label}
+                    {index < footerHints.length - 1 ? " · " : ""}
+                  </span>
+                ))}
+              </span>
+              <div className="flex items-center gap-3 shrink-0">
+                {/* The guides are a hideable module (`documentation`): a hidden one must have no door,
+                    including this footer button. */}
+                {isAppRouteEnabled("documentation") && (
+                  <button
+                    type="button"
+                    onClick={() => setShowHelpDocs(true)}
+                    className={APP_FOOTER_LINK}
+                  >
+                    <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                    Docs &amp; Species Guides
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowShortcutsHelp(true)}
+                  className={APP_FOOTER_LINK}
+                >
+                  <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  Shortcuts (?)
+                </button>
+              </div>
+            </footer>
+          </div>
+        )}
 
         <AppShellModals deps={shellModalDeps} />
 

@@ -28,7 +28,10 @@ export interface NewTaskFormProps {
   speciesProfile: SpeciesProfile;
   activeAnimals: Animal[];
   taskTitle: string;
+  taskTitleError?: boolean;
   setTaskTitle: Dispatch<SetStateAction<string>>;
+  onTaskTitleChange?: () => void;
+  onTaskTitleInvalid?: () => void;
   titleInputRef?: RefObject<HTMLInputElement | null>;
   taskCategory: TaskCategory;
   setTaskCategory: Dispatch<SetStateAction<TaskCategory>>;
@@ -47,7 +50,10 @@ export function NewTaskForm({
   speciesProfile,
   activeAnimals,
   taskTitle,
+  taskTitleError = false,
   setTaskTitle,
+  onTaskTitleChange,
+  onTaskTitleInvalid,
   titleInputRef,
   taskCategory,
   setTaskCategory,
@@ -73,9 +79,15 @@ export function NewTaskForm({
                             ref={titleInputRef}
                             type="text"
                             required
+                            aria-invalid={taskTitleError || undefined}
+                            aria-describedby={taskTitleError ? 'task-title-error' : undefined}
+                            onInvalid={onTaskTitleInvalid}
                             placeholder={`e.g. Check water line or ${speciesProfile.femaleLabel.toLowerCase()} condition`}
                             value={taskTitle}
-                            onChange={(e) => setTaskTitle(e.target.value)}
+                            onChange={(e) => {
+                              setTaskTitle(e.target.value);
+                              onTaskTitleChange?.();
+                            }}
                             className="block w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                           />
                         </label>
@@ -89,6 +101,11 @@ export function NewTaskForm({
                           />
                         </label>
                       </div>
+                      {taskTitleError && (
+                        <p id="task-title-error" role="alert" className="text-xs font-medium text-[var(--workspace-danger)]">
+                          Task title is required.
+                        </p>
+                      )}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <label className={TASK_FIELD_LABEL_CLASS}>
                           Task category

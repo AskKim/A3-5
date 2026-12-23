@@ -195,6 +195,7 @@ export function TasksScreen({
   const submitLock = useAsyncSubmitLock();
   const isSubmitting = submitLock.isSubmitting;
   const [taskTitle, setTaskTitle] = useState('');
+  const [taskTitleError, setTaskTitleError] = useState(false);
   const [taskCategory, setTaskCategory] = useState<TaskCategory>('Care');
   const [taskPriority, setTaskPriority] = useState<TaskPriority>('Normal');
   const [taskDueIso, setTaskDueIso] = useState(todayDateIso());
@@ -409,12 +410,14 @@ export function TasksScreen({
     returnFocusAfterFormRef.current = editingTaskId
       ? { kind: 'edit', taskId: editingTaskId }
       : { kind: 'add' };
+    setTaskTitleError(false);
     setEditingTaskId(null);
     setShowForm(false);
   };
 
   const startEditTask = (task: WorkspaceTask) => {
     setPendingDeleteId(null);
+    setTaskTitleError(false);
     setEditingTaskId(task.id);
     setTaskTitle(task.title);
     setTaskCategory(task.category);
@@ -427,7 +430,11 @@ export function TasksScreen({
   const submitTask = (event: React.FormEvent) => {
     event.preventDefault();
     const title = taskTitle.trim();
-    if (!title) return;
+    if (!title) {
+      setTaskTitleError(true);
+      return;
+    }
+    setTaskTitleError(false);
     void submitLock.runLocked(async () => {
       const linked = taskAnimalId
         ? activeAnimals.find((animal) => animal.id === taskAnimalId) ?? herdById.get(taskAnimalId)
@@ -547,6 +554,7 @@ export function TasksScreen({
             }
             setEditingTaskId(null);
             setTaskTitle('');
+            setTaskTitleError(false);
             setTaskAnimalId('');
             setTaskDueIso(todayDateIso());
             setShowForm(true);
@@ -610,8 +618,11 @@ export function TasksScreen({
           speciesProfile={speciesProfile}
           activeAnimals={formAnimals}
           taskTitle={taskTitle}
+          taskTitleError={taskTitleError}
           titleInputRef={taskTitleInputRef}
           setTaskTitle={setTaskTitle}
+          onTaskTitleChange={() => setTaskTitleError(false)}
+          onTaskTitleInvalid={() => setTaskTitleError(true)}
           taskCategory={taskCategory}
           setTaskCategory={setTaskCategory}
           taskPriority={taskPriority}
