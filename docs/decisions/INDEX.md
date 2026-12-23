@@ -146,3 +146,4 @@ This is a hand-kept index of `decisions.json` for reading.
 - 2026-12-22-master-prompt-opens-only-own-platform-file : The master prompt opens only the one platform file its platform names.
 - 2026-12-22-precache-ceilings-raised-12-kib-for-working-room : Both precache ceilings rise 12 KiB; boot and entry counts stay.
 - 2026-12-22-line-moving-edits-check-inbound-pointers : Line-moving edits must check inbound pointers; the main rule file asks first.
+- 2026-12-23-clock-skew-unseen-offline-pending-check : Checks that fail on today's code stay out of the gates and the known-red list until their fix lands.

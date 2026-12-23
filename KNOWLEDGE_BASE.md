@@ -127,7 +127,7 @@ claim to be current.
 - **Source files:** 701 TypeScript/TSX/CSS files, 250,595 lines.
 - **Tests:** 837 test files, 253,116 lines, run by Vitest.
 - **Module split:** 701 non-test modules — 9 reusable framework modules (engine, features, reusable utils) and 692 content-specific modules.
-- **npm scripts:** 125 declared in `package.json`.
+- **npm scripts:** 126 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1205,7 +1205,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-125 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+126 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1333,7 +1333,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ scripts --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its ow` |
 
-**Other (26)**
+**Other (27)**
 
 | Script | Command |
 | --- | --- |
@@ -1358,6 +1358,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run check:doc-index` | `tsx scripts/check-doc-index.ts` |
 | `npm run check:generated-files` | `tsx scripts/check-generated-files.ts` |
 | `npm run check:worker-update` | `tsx scripts/check-worker-update.ts` |
+| `npm run check:clock-skew-offline` | `vitest run --config checks/clock-skew-offline/vitest.config.ts` |
 | `npm run ask:index` | `tsx scripts/ask-index.ts` |
 | `npm run ask:append` | `tsx scripts/ask-append.ts` |
 | `npm run wire:index` | `tsx scripts/wire-index.ts` |
@@ -1577,10 +1578,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 134 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 135 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-23 | A defect found by a walk gets one deterministic check that fails on today's code before its fix. While it is red, the check stays out of scripts/gates.json and out of docs/agent/known-red-tests.json (that list may only shrink), is marked pending fix with the defect id, and runs only by its own npm script; it passes only when the fix makes either guard fire. |
 | 2026-12-22 | An edit that adds or deletes lines in a document that other files cite by line number must check every inbound line-number pointer to that document. It must keep each number true or report each pointer that moved. When the citing file is `AGENTS.md`, the edit stops and asks the owner: a pointer that moved in `AGENTS.md` is hers to fix, and `AGENTS.md` is not edited without her explicit permission. |
 | 2026-12-22 | Both precache ceilings in scripts/chunk-budget.json rise by the same 12 KiB, keeper 4643 to 4655 and dev preview 4961 to 4973; boot, chunk count, entries and edges do not move. |
 | 2026-12-22 | `prompts/master_system_prompt.md` tells a session to read `/AGENTS.md` and to open only the one platform file that `AGENTS.md` §1 names for its platform. It never tells every session to read `/GEMINI.md` at the start. |
@@ -1592,7 +1594,6 @@ usually a scar.
 | 2026-12-22 | The standalone `offline-pwa-engine` and `offline-pwa-starter` repositories mirror Pedigree's licence: `AGPL-3.0-or-later` outbound with contributor-side dual licensing preserving the `Apache-2.0` option (`CONTRIBUTING.md`, `LICENSE-APACHE`, `DCO`, `NOTICE`). |
 | 2026-12-22 | The content-agnostic framework (`@engine/*`, `@features/*`, and reusable `@utils/*` / `@engine/react/*` hooks) lives in the standalone `AskKim/offline-pwa-engine` repository, consumed by Pedigree as a git submodule at `packages/engine` and by `AskKim/offline-pwa-starter` as a template. Pedigree keeps its three boot-locked entry files untouched via re-export shims (`src/hooks/useKeyboardInset.ts`, `src/utils/useAccessibleDialog.ts`, `src/utils/useAsyncSubmitLock.ts`) and retains app-local utilities (`es2018Shims.ts`, `lazyRoute.tsx`, `webFileActions.ts`, `webPdfActions.ts`). |
 | 2026-12-22 | A dropped duplicate row warning on the CSV, own CSV, JSON and HerdBoss doors names the ear tag: `1 duplicate row was dropped for ear tag BR-1.` The duplicate rule stays as landed; the CSV and own CSV counts stay rowCount 9 / animalsRead 8 for the external fixture and 8 / 7 for own CSV. |
-| 2026-12-21 | The CSV, own CSV, JSON and HerdBoss import doors use one shared weight and name reader. A weight that is not a plain number is set to 0 and counted with `N weight value(s) were not numbers and were set to 0.`; a row with no name keeps the ear tag as its name and is counted with `The file had no name for N animal(s), so the ear tag was used.` |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
