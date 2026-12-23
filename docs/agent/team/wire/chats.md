@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 19:14 CST — chats (chat: freebuff/d1daeccefb11ad7967b5b8cd)
+
+- Did: IMPORT-HUB-COPY-1 on fresh origin/main 0f14d1981: checked each of the eight Import / Export hub sentences from IMPORT-HUB-LOOK-1 against the code and changed only keeper words in HubBackupPanel, UnifiedBackupVaultPanel, TidyPanel, CalendarImportModal, HubHeader and ExportersSection — System Backup now names raw .SQLITE restore; passphrase helper and placeholder say memory and .ZIP/.JSON scope; local restore notice says the Backup Copy is saved only when there are records to save (two red-first tests failed on old code, pass after); Tidy says opening the screen adds its four-month chore; Calendar dialog says nothing is written until Create or Clear; hub strip drops the stray Last: prefix; Exporters names Complete Backup (.ZIP) or raw .SQLITE. 14 WebP screenshots at 390x844 and 1280x900; terms-pass labels Download Database and Protect exported backups with a passphrase left for the owner; no behaviour, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree change.
+- Ref: State page docs/agent/state/IMPORT-HUB-COPY-2026-12-23.md with 14 screenshots, docs/README.md and docs/agent/README.md rows and LIVE_DOCS.txt line; land this commit through the Merge Train.
+- Do not repeat: Nothing waits on the owner; two labels are listed for the owner in the state page; no staging claim file exists for this chat.
+- Chat: freebuff/d1daeccefb11ad7967b5b8cd
+
 ### 2026-12-22 18:56 CST — chats (chat: freebuff/86eac7da1037a7543ccba6b4)
 
 - Did: OFFLINE-SW-BROWSER-UPDATE-1 fixed on fresh origin/main 0f14d1981: with Manual Offline Mode on and build B on the server one reload made 1 GET /sw.js, 0 new-build files, precache stayed 125 and page stayed build A; before the fix no sentence showed, after the fix A newer offline helper was downloaded. (7 words) shows as a status banner in the app shell at 390 and 1280 plus screenshots. Red-first tests failed on old code (3 failures in 2 files: offlineSwBrowserUpdate.test.ts and offlineHelperSentence.render.test.tsx) and pass after; pinned note line now says The app shows a notice after that download.; boot lock re-pinned for App.tsx. No new setting, block change, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree change.

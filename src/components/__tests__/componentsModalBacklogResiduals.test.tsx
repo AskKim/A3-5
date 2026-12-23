@@ -558,6 +558,19 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     expect(screen.getByText(/replaces all records on this device with the backup/i)).toBeTruthy();
   });
 
+  it('says the local restore saves a Backup Copy only when there are records to save', () => {
+    renderVault();
+    fireEvent.click(screen.getByRole('button', { name: opfsRestoreName }));
+    expect(
+      screen.getByText(
+        /A Backup Copy of your current workspace is saved first in Local Backups when there are records to save\./
+      )
+    ).toBeTruthy();
+    expect(
+      screen.queryByText(/A Backup Copy of your current workspace is saved first in Local Backups\./)
+    ).toBeNull();
+  });
+
   it('downloads, restores and deletes an OPFS snapshot through the confirm step', async () => {
     const handlers = renderVault();
     fireEvent.click(screen.getByRole('button', { name: 'Download manual-1.zip' }));

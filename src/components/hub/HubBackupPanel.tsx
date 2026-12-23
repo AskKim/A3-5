@@ -198,8 +198,8 @@ export function HubBackupPanel({
         </h2>
         <p className={HUB_CLASS_4}>
           Download backup files (.ZIP, .JSON, or raw .SQLITE) and manage redundant local Backup Copies
-          across this browser and connected backup folders. Only .JSON and .ZIP backups can be
-          restored. For the whole workspace or a full copy, use Complete Backup (.ZIP) or
+          across this browser and connected backup folders. Backup files in .JSON, .ZIP, or raw
+          .SQLITE can be restored. For the whole workspace or a full copy, use Complete Backup (.ZIP) or
           Timestamped Full Backup (.JSON). Herd (.CSV) is the herd roster for a spreadsheet: it is
           not a backup and cannot be restored. In the Herd (.CSV) file, Tattoo_ID is the Ear Number
           for rabbits; the column names stay the same so saved spreadsheets keep working.
@@ -299,7 +299,7 @@ export function HubBackupPanel({
                 type={showBackupExportPassphrase ? 'text' : 'password'}
                 value={backupExportPassphrase}
                 onChange={(e) => setBackupExportPassphrase(e.target.value)}
-                placeholder="Enter export passphrase (min 8 chars — kept in memory only)"
+                placeholder="Passphrase (min 8 chars)"
                 autoComplete="new-password"
                 className="flex-1 min-w-0 min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
               />
@@ -321,8 +321,10 @@ export function HubBackupPanel({
               </button>
             </div>
             <p className={HUB_MUTED_TEXT_CLASS}>
-              Write down this passphrase — it is never stored in browser memory or backups.
-              Leave unchecked for unencrypted exports.
+              Write this passphrase down. It stays in memory only while this screen is open, and
+              it is never written into a backup file. The passphrase protects the .ZIP and .JSON
+              backup downloads only. Raw .SQLITE, CSV, and pre-upgrade downloads are never
+              encrypted. Leave unchecked for unencrypted exports.
             </p>
           </div>
         )}
