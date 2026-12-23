@@ -84,6 +84,8 @@ const PAIRS: readonly PairRule[] = [
   { fg: 'control-border', bg: 'surface', min: NON_TEXT_MIN, what: 'control boundary on a card' },
   { fg: 'control-border', bg: 'subtle', min: NON_TEXT_MIN, what: 'control boundary on a raised row' },
   { fg: 'control-border', bg: 'sage-tint', min: NON_TEXT_MIN, what: 'control boundary on a sage panel' },
+  { fg: 'border', bg: 'surface', min: NON_TEXT_MIN, what: 'card boundary on a card surface' },
+  { fg: 'border', bg: 'subtle', min: NON_TEXT_MIN, what: 'chip boundary on a raised row' },
 ];
 
 const problems: string[] = [];
