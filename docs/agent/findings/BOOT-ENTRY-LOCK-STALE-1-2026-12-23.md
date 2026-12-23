@@ -47,7 +47,7 @@ The test's own message was `Boot-locked file src/App.tsx was modified unexpected
 
 **The ledger line.** `docs/decisions/decisions.json` row `2026-12-23-boot-entry-lock-check` and its line in `docs/decisions/INDEX.md`.
 
-**Next job this revealed:** run both local checks before merge (boot-entry lock and schema version bump), and decide whether the boot-lock suite test should also require the `EXTRACTION_INVENTORY.md` §0.2 hash lines, which `relock:boot` checks but the test does not.
+**Next job this revealed:** run both local checks before merge (boot-entry lock and schema version bump). The boot-lock suite test now also requires the `EXTRACTION_INVENTORY.md` §0.2 hash lines, so a pin corrected in one place and not the other fails it.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
