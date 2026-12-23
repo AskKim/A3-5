@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 22:22 CST — chats (chat: freebuff/2127192c6c07496e33e485bb)
+
+- Did: Removed the unused exportSpeciesBackupJson helper from src/domain/syncAndExports.ts (dead production code kept alive in the precached domain-backups chunk by namespace import) and removed its dead test coverage from four test files; removed 1,842 raw bytes from the dev preview build base /A3-5/ precache (5,090,481 -> 5,088,639 bytes; reported 4972 -> 4970 KiB), kept the dark border colour #8C8F87 and 3.12:1 contrast unchanged, and checked 390-width dark mode with a screenshot at docs/agent/findings/dark-border-1-round-two-2026-12-23/home-390-dark-device-card.png; no budget number, ceiling, cap or gate changed.
+- Ref: KNOWLEDGE_BASE.md regenerated; wire entry via wire:append; lands through the Merge Train.
+- Do not repeat: Nothing blocks; prompts/master_system_prompt.md, AGENTS.md and AskKim/Pedigree untouched; border colour, labels and behaviour unchanged.
+- Chat: freebuff/2127192c6c07496e33e485bb
+
 ### 2026-12-22 20:48 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
 - Did: Idle shape 6 tab-order and focus walk on fresh origin/main 4429af76 keeper build (base `/`, keeper direction) pre-merge entry assets/index-bMsstAXD.js builtAt 2026-12-23T02:23:36.351Z (precache 125 entries / 4651.15 KiB) at 390x844 touch (Android UA, DPR 2) and 1280x900 (DPR 1): finished Getting Started with the Rabbit sample workspace, opened Herd -> Copper Creek Blaze -> Edit (longest keeper form; Add Rabbit same minus Delete Animal, 33 stops) and walked by keyboard with both optional sections open and closed. 34 stops at both widths open, 24 closed (10 skipped until a summary opens); full Tab order recorded; 0 stops lacked a visible focus ring (outline solid 2px rgb(141,214,163), offset 2px; Breed/Variety also box-shadow rgb(141,214,163) 0 0 0 2px); 0 focus escapes; hidden birth-date input and hidden photo file input skipped (focus goes to Weight and Delete Animal/Cancel); 3 findings named with file/line: optional owner/cost/sale block sits before Breed/Variety/Birth/Weight (AnimalEditorModal.tsx:1367-1450 before :1450), Enter in single-line fields submits and saves (AnimalEditorModal.tsx:1203-1207, 1279-1281; BreedPicker.tsx:355, 386-397), native Sold/Deceased/Cull date fields take four Tab presses on one visible field (AnimalEditorSections.tsx:463, 536, 848; index.css:210-219); Escape never loses typed text; no code, keeper word, test, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed.

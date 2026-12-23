@@ -26,7 +26,6 @@ import {
   buildCleanBackupFileName,
   buildSpeciesSafetyBackupFileName,
   describePlatformImportComplete,
-  exportSpeciesBackupJson,
   exportWorkspaceBackupJson,
   generateWorkspaceBackupJsonChunks,
   mergeWorkspaceSnapshots,
@@ -955,48 +954,4 @@ describe('syncAndExports — backlog coverage arms', () => {
     expect(sparse.feedAllocations).toEqual([]);
   });
 
-  it('exports sparse single-species backups and follows species or animal-linked rows', () => {
-    const sparseSnapshot = deleteFields(
-      makeEmptySnapshot({
-        speciesProfiles: [makeSpeciesProfile('Rabbit')],
-        animals: [makeAnimal('r1', { species: 'Rabbit' })],
-      }),
-      COLLECTION_KEYS
-    );
-
-    const missingProfile = JSON.parse(
-      exportSpeciesBackupJson(sparseSnapshot, 'Goat')
-    );
-    expect(missingProfile.backupScope).toBe('species');
-    expect(missingProfile.backupReason).toBe('manual');
-    expect(missingProfile.targetSpecies).toBe('Goat');
-    expect(missingProfile.speciesProfiles).toEqual([]);
-    expect(missingProfile.animalPhotos).toEqual([]);
-    expect(missingProfile.feedBatches).toEqual([]);
-    expect(missingProfile.feedAllocations).toEqual([]);
-    expect(missingProfile.ledgerEntries).toEqual([]);
-    expect(missingProfile.processingLogs).toEqual([]);
-    expect(missingProfile.youthProjectBooks).toEqual([]);
-    expect(missingProfile.clientContacts).toEqual([]);
-    expect(missingProfile.waitlistEntries).toEqual([]);
-    expect(missingProfile.animalReservations).toEqual([]);
-    expect(missingProfile.woolHarvests).toEqual([]);
-    expect(missingProfile.mileageLogs).toEqual([]);
-    expect(missingProfile.journalEntries).toEqual([]);
-    expect(missingProfile.judgeClubs).toEqual([]);
-    expect(missingProfile.judgeAssignments).toEqual([]);
-    expect(missingProfile.judgeExpenses).toEqual([]);
-
-    const linkedSnapshot = makeEmptySnapshot({
-      speciesProfiles: [makeSpeciesProfile('Rabbit')],
-      animals: [makeAnimal('r1', { species: 'Rabbit' })],
-      animalPhotos: [makePhoto('p-sheep', { species: 'Sheep', animalId: 'r1' })],
-      careLogs: [makeCareLog('care-link', { species: 'Sheep', animalId: 'r1' })],
-      woolHarvests: [makeWoolHarvest('wool-link', { species: 'Sheep', animalId: 'r1' })],
-    });
-    const rabbitOnly = JSON.parse(exportSpeciesBackupJson(linkedSnapshot, 'Rabbit'));
-    expect(rabbitOnly.animalPhotos.map((row: { id: string }) => row.id)).toEqual(['p-sheep']);
-    expect(rabbitOnly.careLogs.map((row: { id: string }) => row.id)).toEqual(['care-link']);
-    expect(rabbitOnly.woolHarvests.map((row: { id: string }) => row.id)).toEqual(['wool-link']);
-  });
 });

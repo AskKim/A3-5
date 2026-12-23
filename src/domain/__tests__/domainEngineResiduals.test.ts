@@ -35,7 +35,6 @@ import {
 import { buildBlankPedigreePdfBytes, buildPedigreePdfBytes } from '../pdfExporter';
 import {
   buildCleanBackupFileName,
-  exportSpeciesBackupJson,
   generateWorkspaceBackupJsonChunks,
   mergeWorkspaceSnapshots,
   parseWorkspaceBackupJson,
@@ -783,37 +782,6 @@ describe('syncAndExports — residual merge and export arms', () => {
     expect(merged.snapshot.animalPhotos[0].dataUrl).toBe(PNG_DATA_URL);
   });
 
-  it('keeps a photo whose species differs but whose animal id is in the exported species', () => {
-    const snapshot = makeEmptySnapshot({
-      animals: [makeAnimal('a1', { species: 'Rabbit' })],
-      animalPhotos: [
-        {
-          id: 'ph1',
-          species: 'Sheep',
-          animalId: 'a1',
-          isPrimary: true,
-          sortOrder: 0,
-          caption: '',
-          originalFileName: '',
-          mimeType: 'image/png',
-          width: 1,
-          height: 1,
-          originalBytes: 1,
-          storedBytes: 1,
-          thumbnailDataUrl: PNG_DATA_URL,
-          dataUrl: PNG_DATA_URL,
-          createdAt: TS,
-          updatedAt: TS,
-        },
-      ],
-    });
-    const parsed = parseWorkspaceBackupJson(
-      exportSpeciesBackupJson(snapshot, 'Rabbit'),
-      snapshot.settings
-    );
-    expect(parsed.animalPhotos).toHaveLength(1);
-  });
-
   it('flushes a chunk in the middle of a long record list', () => {
     const longNotes = 'x'.repeat(6000);
     const snapshot = makeEmptySnapshot({
@@ -838,37 +806,6 @@ describe('syncAndExports — residual merge and export arms', () => {
     expect(parseWorkspaceBackupJson(chunks.join(''), makeSettings()).animals).toHaveLength(2);
   });
 
-  it('filters every collection when exporting a single species', () => {
-    const snapshot = makeEmptySnapshot({
-      animals: [makeAnimal('a1', { species: 'Rabbit' })],
-      animalPhotos: [],
-      cages: [{ ...makeCage('cg1'), species: 'Rabbit' }, { ...makeCage('cg2'), species: 'Sheep' }],
-      breedings: [{ ...makeBreeding('br1'), species: 'Rabbit' }],
-      tasks: [{ ...makeTask('t1'), species: 'Rabbit' }],
-      careLogs: [{ ...makeCareLog('cl1'), species: 'Rabbit', animalId: 'a1' }],
-      shows: [{ ...makeShow('sh1'), species: 'Rabbit' }],
-      feedBatches: [makeFeedBatch('fb1', { species: 'Rabbit' })],
-      feedAllocations: [makeAlloc('fa1', { species: 'Rabbit', targetId: 'a1' })],
-      ledgerEntries: [makeLedger('le1', { species: 'Rabbit' })],
-      processingLogs: [makeLog('pl1', { species: 'Rabbit' })],
-      youthProjectBooks: [makeBook('yp1', { species: 'Rabbit' })],
-      clientContacts: [{ ...makeClient('cc1'), species: 'Rabbit' }],
-      waitlistEntries: [{ ...makeWaitlist('wl1'), species: 'Rabbit' }],
-      animalReservations: [{ ...makeReservation('ar1'), species: 'Rabbit' }],
-      woolHarvests: [{ ...makeWool('wh1'), species: 'Rabbit', animalId: 'a1' }],
-      mileageLogs: [{ ...makeMileage('ml1'), species: 'Rabbit' }],
-      journalEntries: [{ ...makeJournal('je1'), species: 'Rabbit' }],
-      judgeClubs: [{ ...makeJudgeClub('jc1'), species: 'Rabbit' }],
-      judgeAssignments: [{ ...makeJudgeAssignment('ja1'), species: 'Rabbit' }],
-      judgeExpenses: [{ ...makeJudgeExpense('jx1'), species: 'Rabbit' }],
-    });
-    const json = exportSpeciesBackupJson(snapshot, 'Rabbit', { reason: 'manual' });
-    const parsed = parseWorkspaceBackupJson(json, snapshot.settings);
-    expect(parsed.animals).toHaveLength(1);
-    expect(parsed.cages).toHaveLength(1);
-    expect(parsed.ledgerEntries).toHaveLength(1);
-    expect(parsed.judgeExpenses).toHaveLength(1);
-  });
 });
 
 describe('workspaceBackupParsing — residual sanitiser arms', () => {
