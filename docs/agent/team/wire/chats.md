@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 00:04 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: WO SEC-FIX-PDF-FLATE-1 read at AskKim/staging 1ec69915d: checked the engine route and stopped BLOCKED before any edit. A3-5 aliases @engine to node_modules/@askkim/offline-pwa-engine, installed from the npm tarball at 0.1.0-alpha.3; the packages/engine submodule at d211728 (tag v0.1.0-alpha.3) is read only by engine typecheck/tests, not by the app build. The fix therefore needs a commit in AskKim/offline-pwa-engine, a new published npm version, then an A3-5 package.json/package-lock dependency bump plus submodule pointer bump. npm registry has only 0.0.0-stage and 0.1.0-alpha.3, npm whoami is ENEEDAUTH, and Freebuff cannot push AskKim/offline-pwa-engine, so no code or audit page was changed and no tests were run; tree clean.
+- Ref: AskKim/staging plans/workorder-sec-fix-pdf-flate.yaml: please write claim claims/freebuff-b817bfa267a888f20c373f7a.md for plan workorder-sec-fix-pdf-flate.yaml with row * (who Buffy, chat freebuff/b817bfa267a888f20c373f7a, holder work-chat), noting BLOCKED on the engine publish, and leave the plan open. F1 in docs/agent/state/SECURITY-AUDIT-2026-12-23.md stays unresolved because nothing landed.
+- Do not repeat: Blocked on owner: fix and publish a new @askkim/offline-pwa-engine version (engine repo commit, bump engine package.json, run Publish npm), then A3-5 dependency, lock and submodule bump can proceed. Do not fake the dependency through node_modules or a local package edit.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+
 ### 2026-12-22 23:54 CST — chats (chat: full-sweep-2026-12-23)
 
 - Did: Ran full sweep release-depth security audit at origin/main 626699ea8 (docs only), wrote docs/agent/state/SECURITY-AUDIT-2026-12-23.md: 0 CRIT, 1 HIGH, 4 MED, 2 LOW, 1 INFO.
