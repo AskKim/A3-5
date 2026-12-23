@@ -386,6 +386,63 @@ describe('pwaUpdateManager governor', () => {
       expect(getPwaUpdateState().gateDecision).toBeNull();
     });
 
+    it('keeps the app online when a poll fails once during a short hiccup, and still reports offline when both attempts fail', async () => {
+      vi.useFakeTimers();
+      try {
+        resetConnectivityStateForTests();
+        const manifestResponse = (input: RequestInfo | URL): Response =>
+          new Response(
+            JSON.stringify(
+              String(input).includes('status.json')
+                ? { allowUpdates: true, revokedVersions: [] }
+                : {
+                    appVersion: '0.1.0-alpha.3',
+                    schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
+                    minDirectUpgradeSchema: 4,
+                  }
+            ),
+            { status: 200, headers: { 'content-type': 'application/json' } }
+          );
+        const failuresByManifest = new Map<string, number>();
+        const hiccupFetch = vi.fn(async (input: RequestInfo | URL): Promise<Response> => {
+          const key = String(input).includes('status.json') ? 'status' : 'version';
+          const failures = failuresByManifest.get(key) ?? 0;
+          if (failures === 0) {
+            failuresByManifest.set(key, 1);
+            throw new TypeError('Failed to fetch');
+          }
+          return manifestResponse(input);
+        });
+
+        const onlineCheck = checkForPwaUpdateNow({ fetchImpl: hiccupFetch as unknown as typeof fetch });
+        await vi.advanceTimersByTimeAsync(1_000);
+        await expect(onlineCheck).resolves.toBe('checked');
+        expect(getConnectivitySnapshot().isEffectivelyOnline).toBe(true);
+        expect(getConnectivitySnapshot().reason).toBe('online');
+        expect(getConnectivitySnapshot().probeStatus).not.toBe('unreachable');
+
+        resetPwaUpdateManagerForTests();
+        resetConnectivityStateForTests();
+        let networkBack = false;
+        const downFetch = vi.fn(async (input: RequestInfo | URL): Promise<Response> => {
+          if (!networkBack) throw new TypeError('Failed to fetch');
+          return manifestResponse(input);
+        });
+        const offlineCheck = checkForPwaUpdateNow({ fetchImpl: downFetch as unknown as typeof fetch });
+        await vi.advanceTimersByTimeAsync(1_000);
+        await expect(offlineCheck).resolves.toBe('unavailable');
+        expect(getConnectivitySnapshot().isEffectivelyOnline).toBe(false);
+        expect(getConnectivitySnapshot().reason).toBe('captive_or_unreachable');
+        expect(getConnectivitySnapshot().probeStatus).toBe('unreachable');
+
+        networkBack = true;
+        await vi.advanceTimersByTimeAsync(5_000);
+        await expect.poll(() => getConnectivitySnapshot().isEffectivelyOnline).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('records the server Date header as clock skew on a successful read', async () => {
       const skewed = new Date(Date.now() + 90_000).toUTCString();
 
