@@ -144,11 +144,11 @@ The app's main import and storage defenses held up: CSV and JSON backups cap byt
   **Proof:** code read: byte limits use `text.length`/byteLength against `MAX_JSON_BACKUP_BYTES` (150 MB, `sanitization.ts:25`), and there is no array-length or count guard after parse. A 150 MB JSON containing millions of minimal `{}` objects expands through `JSON.parse` and the mapping pass into far more memory than a phone has. Prototype keys are separately guarded (`sanitizePlainDictionary`/`isSafeRecordKey`, `sanitization.ts:42-50,336-350`; `workspaceBackupParsing.ts:275,289,304`), so this is memory amplification, not prototype pollution.
   **Smallest fix:** add explicit collection caps (e.g. refuse arrays above a per-collection maximum) and lower the mobile-parsed JSON byte ceiling or stream-validate counts before materializing; at minimum enforce counts on the parsed arrays before mapping.
 
-- **F6 — MED — PBKDF2 defaults below the prompt's 310,000 floor.**
-  `src/domain/encryptedExport.ts:25` (`DEFAULT_PBKDF2_ITERATIONS = 210_000`); `packages/engine/src/engine/primitives/crypto.ts:328` (`DEFAULT_GENERIC_PBKDF2_ITERATIONS = 100_000`).
+- **F6 — MED — FIXED — PBKDF2 export default raised to 600,000.**
+  `src/domain/encryptedExport.ts:25` (`DEFAULT_PBKDF2_ITERATIONS = 600_000`, was `210_000`); `packages/engine/src/engine/primitives/crypto.ts:328` (`DEFAULT_GENERIC_PBKDF2_ITERATIONS = 100_000`, unchanged — it waits on an engine npm publish and the app does not use it for passphrase exports).
   **Prompted by:** Track 6 crypto (`PBKDF2 ≥ 310,000 at SHA-256 or Argon2id`).
-  **Proof:** code read; AES-256-GCM with fresh IV and WebCrypto are otherwise in place (`crypto.ts:356-433`), and decryption clamps iteration counts between 10,000 and 2,000,000 (`:445-465`). New exports still default below the stated policy floor.
-  **Smallest fix:** raise both new-encryption defaults to at least 310,000 (recommend 600,000 per current OWASP guidance) while keeping decryption backward-compatible with old envelope headers.
+  **Proof:** code read; AES-256-GCM with fresh IV and WebCrypto are otherwise in place (`crypto.ts:356-433`), and decryption reads the count from each envelope header and clamps it between 10,000 and 2,000,000 (`:445-465`). 600,000 was chosen over the 310,000 floor per current OWASP guidance: PBKDF2-SHA256 at 600,000 took about 126 ms in Node on the audit host (310,000 about 72 ms), so even a slow phone stays a short wait rather than a stall. Raising the write default does not change old files: each header keeps its own count, so a file written at 210,000 still opens.
+  **Fix:** `DEFAULT_PBKDF2_ITERATIONS = 600_000` in `encryptedExport.ts` only; regression test in `src/domain/__tests__/stageBResilience.test.ts` asserts a new export records 600,000 and a 210,000 file still decrypts.
 
 - **F7 — LOW — ZIP declared-size forgery silently truncates entries; post-decompression accounting cannot catch it.**
   `packages/engine/src/engine/primitives/sanitization.ts:214-233` trusts each ZIP header's `originalSize` in the filter; `:249-264` checks the returned bytes as if they were the whole decompressed entry.
@@ -184,7 +184,7 @@ The app's main import and storage defenses held up: CSV and JSON backups cap byt
 | F3 ICS size/event caps | MED fixed in merge `d35f060b2` (commit `c1337ac26`) | `CalendarImportModal` refuses files over 2 MB before `file.text()` and caps at 10,000 lines / 1,000 events before parse/render; test `calendarImportModalArms.render.test.tsx` "refuses an oversized calendar file before reading and a calendar with too many events". |
 | F4 SQLite row cap | MED open | Cap rows in `sqliteSnapshotReaders`/preview/import; add row-explosion fixture test. |
 | F5 JSON collection caps | MED open | Add collection count caps/streaming validation; decide mobile byte ceiling. |
-| F6 PBKDF2 floor | MED open | Raise new-encryption defaults to ≥310,000 (recommend 600,000); keep old-format decrypt compatibility. |
+| F6 PBKDF2 floor | MED fixed | New passphrase-export default is 600,000 (OWASP guidance; ~126 ms in Node, a short wait on a slow phone), header count kept and old 210,000 files still open; engine generic 100,000 default is unused by passphrase exports and waits on an engine npm publish. |
 | F7 ZIP forged-size silent truncation | LOW open | Stream unzip with exact-size/CRC verification; test forged header case. |
 | F8 third-party action tags | LOW open, owner decision | Pin `setup-bun`/`setup-gradle` to SHA if policy changes; currently matches `2026-12-09-no-action-sha-pinning`. |
 | F9 native vault plaintext | INFO tracked | Existing documented follow-up; no new regression. |
