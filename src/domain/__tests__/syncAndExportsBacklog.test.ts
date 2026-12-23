@@ -806,11 +806,10 @@ describe('syncAndExports — backlog coverage arms', () => {
         speciesProfiles: [],
         judgeExpenses: [makeJudgeExpense('jx-1', { notes })],
       });
-    const baseLength = exportWorkspaceBackupJson(baseSnapshot('')).lastIndexOf('  ]\n');
+    // Choose the pad from the real chunk output: try successive pads until the last
+    // section's trailer becomes the final thing in its own chunk (last chunk === '}').
     let foundClosingBoundary = false;
-    for (const desired of Array.from({length: 40}, (_,i)=>4076+i)) {
-      const pad = desired - baseLength;
-      if (pad < 0) continue;
+    for (let pad = 0; pad <= 4096; pad++) {
       const chunks = Array.from(
         generateWorkspaceBackupJsonChunks(baseSnapshot('n'.repeat(pad)), undefined, 4096)
       );

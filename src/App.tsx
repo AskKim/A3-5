@@ -982,6 +982,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 </div>
               )}
 
+              {pwaUpdate.offlineHelperDownloaded && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="bg-(--workspace-surface) border border-(--workspace-border) text-(--workspace-ink) rounded-xl px-4 py-2 text-xs"
+                >
+                  A newer offline helper was downloaded.
+                </div>
+              )}
+
               {/* Release Status / Upgrade Gate Block Warning */}
               {pwaUpdate.gateDecision &&
                 !pwaUpdate.gateDecision.canProceedWithDirectSwSwap &&

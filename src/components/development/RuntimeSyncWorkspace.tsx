@@ -181,7 +181,7 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                 </p>
                 <ul className="list-disc pl-5 space-y-1">
                   <li>With a newer build, the browser still downloads the new offline helper.</li>
-                  <li>The app shows no update notice after that download.</li>
+                  <li>The app shows a notice after that download.</li>
                 </ul>
                 <p>Use airplane mode when nothing may leave the phone.</p>
               </div>
