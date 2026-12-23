@@ -543,7 +543,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
     ).toBeTruthy();
     expect(notice.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       'With a newer build, the browser still downloads the new offline helper.',
-      'The app shows no update notice after that download.',
+      'The app shows a notice after that download.',
     ]);
     expect(notice.getByText('Use airplane mode when nothing may leave the phone.')).toBeTruthy();
   });

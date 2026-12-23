@@ -255,6 +255,7 @@ function isAppNavigation({ request, url }: { request: Request; url: URL }): bool
  * is outside the workbox/precache purge pattern.
  */
 const MANUAL_OFFLINE_CACHE = 'pedigree-manual-offline';
+const OFFLINE_HELPER_MARKER = '__offline-helper-downloaded';
 let manualOffline = false;
 let manualOfflineKnown = false;
 
@@ -268,6 +269,30 @@ async function persistManualOffline(on: boolean): Promise<void> {
     await cache.put(manualOfflineKey(), new Response(on ? '1' : '0'));
   } catch {
     // Cache Storage unavailable: the in-memory flag still answers this worker session.
+  }
+}
+
+/** OFFLINE-SW-BROWSER-UPDATE-1: the page cannot see a deferred install after the fact, so the
+ * new helper leaves a marker in its own small cache before it throws. The page reads it and tells the
+ * keeper a newer offline helper was downloaded. */
+async function markOfflineHelperDownloaded(): Promise<void> {
+  try {
+    const cache = await caches.open(MANUAL_OFFLINE_CACHE);
+    await cache.put(
+      new URL(OFFLINE_HELPER_MARKER, scopeUrl()).toString(),
+      new Response('1')
+    );
+  } catch {
+    // Cache Storage unavailable: nothing to record for the page.
+  }
+}
+
+async function clearOfflineHelperDownloaded(): Promise<void> {
+  try {
+    const cache = await caches.open(MANUAL_OFFLINE_CACHE);
+    await cache.delete(new URL(OFFLINE_HELPER_MARKER, scopeUrl()).toString());
+  } catch {
+    // Cache Storage unavailable: nothing to clear.
   }
 }
 
@@ -293,8 +318,10 @@ self.addEventListener('install', (event) => {
   installEvent.waitUntil(
     (async () => {
       if (await isManualOffline()) {
+        await markOfflineHelperDownloaded();
         throw new Error('Manual Offline Mode: precache install deferred');
       }
+      await clearOfflineHelperDownloaded();
       // Workbox calls waitUntil on the event it receives; this event is already held by the outer
       // waitUntil above, so the inner call is a no-op while the returned promise is still awaited.
       const precacheEvent = {
