@@ -256,8 +256,9 @@ describe('every refused backup file names its own reason', () => {
     const cause = caught(() => parseWorkspaceBackupHeader(envelope));
     const text = describeUnreadableBackup('vault.zip', envelope, cause);
 
-    expect(text).toContain('is a local backup');
-    expect(text).toContain('Restore it from Local Backups');
+    expect(text).toBe(
+      '"vault.zip" is a local backup. Restore it from Local Backups in Import/Export by choosing Open Backup Copy from Device, not from this file picker. Nothing in your records were changed.'
+    );
   });
 
   it('names a CSV spreadsheet and an Evans .XPEDX file, without asking to try the same file again', () => {
