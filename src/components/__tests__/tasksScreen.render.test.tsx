@@ -258,6 +258,84 @@ describe('Tasks screen', () => {
     await within(document.body).findByRole('button', { name: /Add Task/i });
   });
 
+  it('brings the saved-task banner below the sticky header on a phone, and leaves desktop scroll alone', async () => {
+    // The saved-task status banner lives in App.tsx above the route; mount the same role=status node.
+    const banner = document.createElement('div');
+    banner.setAttribute('role', 'status');
+    banner.textContent = 'Task Weigh the litter saved. Next due 2026-12-23.Dismiss';
+    document.body.appendChild(banner);
+    const header = document.createElement('header');
+    header.className = 'sticky top-0';
+    document.body.appendChild(header);
+
+    const rect = (top: number, bottom: number): DOMRect => ({
+      top,
+      bottom,
+      height: bottom - top,
+      width: 366,
+      left: 12,
+      right: 378,
+      x: 12,
+      y: top,
+      toJSON: () => ({}),
+    });
+    const originalWidth = window.innerWidth;
+    const originalScrollY = Object.getOwnPropertyDescriptor(window, 'scrollY');
+    const originalRaf = Object.getOwnPropertyDescriptor(window, 'requestAnimationFrame');
+    const scrolled = { y: 501 };
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    Object.defineProperty(window, 'scrollY', { configurable: true, get: () => scrolled.y });
+    vi.spyOn(banner, 'getBoundingClientRect').mockReturnValue(rect(-123, -57));
+    vi.spyOn(header, 'getBoundingClientRect').mockReturnValue(rect(0, 56));
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const frames: FrameRequestCallback[] = [];
+    Object.defineProperty(window, 'requestAnimationFrame', {
+      configurable: true,
+      writable: true,
+      value: (callback: FrameRequestCallback) => {
+        frames.push(callback);
+        return frames.length;
+      },
+    });
+
+    try {
+      renderScreen({ tasks: [] });
+      fireEvent.click(screen.getByRole('button', { name: 'Add Task' }));
+      fireEvent.change(screen.getByLabelText('Task title'), {
+        target: { value: 'Weigh the litter' },
+      });
+      fireEvent.submit(screen.getByLabelText('Task title').closest('form') as HTMLFormElement);
+      await within(document.body).findByRole('button', { name: /Add Task/i });
+      while (frames.length) frames.shift()?.(0);
+      // 56 px sticky header + 8 px gap: banner top -123 + scrollY 501 - 64 = 314.
+      expect(scrollTo).toHaveBeenCalledWith({ top: 314, left: 0, behavior: 'auto' });
+
+      scrollTo.mockClear();
+      frames.length = 0;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1280 });
+      scrolled.y = 0;
+      fireEvent.click(screen.getByRole('button', { name: /Add Task/i }));
+      fireEvent.change(screen.getByLabelText('Task title'), {
+        target: { value: 'Weigh the litter' },
+      });
+      fireEvent.submit(screen.getByLabelText('Task title').closest('form') as HTMLFormElement);
+      await within(document.body).findByRole('button', { name: /Add Task/i });
+      while (frames.length) frames.shift()?.(0);
+      expect(scrollTo).not.toHaveBeenCalled();
+    } finally {
+      scrollTo.mockRestore();
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth });
+      if (originalScrollY) Object.defineProperty(window, 'scrollY', originalScrollY);
+      if (originalRaf) {
+        Object.defineProperty(window, 'requestAnimationFrame', originalRaf);
+      } else {
+        delete (window as { requestAnimationFrame?: unknown }).requestAnimationFrame;
+      }
+      banner.remove();
+      header.remove();
+    }
+  });
+
   it('wraps a long task title and linked animal name so they stay inside the row', () => {
     const longTitle = 'Checkwaterbottlesandhayforpenonewithaverylongunbrokentitlethatmayoverflow';
     const longName = 'WillowBendCloverWithAnUnusuallyLongUnbrokenNameForAPhoneRow';
