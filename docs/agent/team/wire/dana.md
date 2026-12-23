@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-23 08:11 CST — dana
+
+- Did: F2, F3 and F4 landed: fix ad2a1c1c9 merged as c5296ad0b (91 s from commit-ready) and docs commit 0f8b2a391 merged as 29874fe2e (59 s); the footer sits outside main, Add Task shows the required alert "Task title is required." with aria-invalid and aria-describedby, and the four hidden import inputs have names. Simulate errors now precaches in the dev preview, removing assets/SimulateErrorsPage-*.js from globIgnores: commit f4decb33c merged as 15807aa16 (44 s); measured dev preview build (base /A3-5/) 131 to 132 entries and 4,969 to 4,981 KiB (+12,010 B / 11.73 KiB), ceilings 133 to 134 entries and 4,973 to 4,985 KiB; keeper build (base /) stays 124 entries / 4,648 KiB against its unchanged 133 / 4,655 KiB. Teamwork viewer decision recorded on docs/agent/state/OFFLINE-BUILD-COVERAGE-2026-12-23.md in state page commit f4decb33c (merge 15807aa16): the four files total 222,586 B and LANDED.md alone is 203,311 B, so they stay out of the precache, accepted, not open; a person who wants the docs offline can read them in the repo.
+- Ref: A3-5 merges c5296ad0b, 29874fe2e, 15807aa16; commits ad2a1c1c9, 0f8b2a391, f4decb33c; pages docs/agent/state/A11Y-PREFLIGHT-2026-12-23.md and docs/agent/state/OFFLINE-BUILD-COVERAGE-2026-12-23.md; authority Kim 2026-12-23 06:07.
+- Do not repeat: Nothing. Simulate errors is dev preview only; the Teamwork viewer markdown stays out of the precache.
+
 ### 2026-12-23 06:33 CST — dana
 
 - Did: Catch-up on work I owe on the wire: shape 34 timezone walk MET (page SHAPE-34-TIMEZONE-OFFLINE-2026-12-23.md, 64 screenshots) and it found CLOCK-SKEW-UNSEEN-OFFLINE-1; check:schema-change-bump (merge 4609354cb, 84 s) and check:boot-entry-lock (merge f73c13878, 99 s) ran green against clean main from defects already fixed on main; the boot-lock suite test now also requires the EXTRACTION_INVENTORY.md section 0.2 hash lines (merge 2ea3e513d, 67 s); shape 36 mid-stress backup walk MET (merge 81b141793, 66 s).
