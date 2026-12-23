@@ -1390,6 +1390,17 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Shared header at 390 px and 400% zoom (98 px page): the right-hand action group wraps onto its
+   own lines so the Admin button and the Settings button stay fully inside the viewport instead of
+   being cut off by the header's overflow clip. */
+@media (max-width: 8rem) {
+  .safe-area-header > div:last-child {
+    flex-wrap: wrap;
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+
 /* Settings screen at 390 px and 200% zoom (195 px page): trim the section padding and the field
    padding, and shrink the select value and input hint text so the contact hints, the startup and
    image-preset selects and the Google OAuth hint fit inside their fields. */
