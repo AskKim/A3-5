@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 05:25 CST — chats (chat: freebuff/49fe0d90603c6469982f19cd)
+
+- Did: Work order BACKUP-INTERRUPT-NOTICE-1 on fresh origin/main f1adf3d7d merged forward: fixed both shape 30 backup defects on AskKim/A3-5. Save a backup now begins the backup pending mark before the write (src/hooks/workspaceStore/useOpfsVaultActions.ts:119) and clears it only after recordBackupExport on success (:149), so a cut or refusal leaves it; the next open reads the mark at src/hooks/workspaceStore/useStartupHydration.ts:527 and shows Your last backup did not finish. Nothing was changed. Open Recovery & Backups and save again. (src/domain/interruptedActionNotice.ts:17-18). A stray 0-byte manual-vault-*.vault.zip is cleared at the next open by sweepOrphanedZeroByteVaultFilesOnBoot (src/storage/opfsNamespaceAndCanary.ts:488) called from loadStartupWorkspace (src/hooks/workspaceStore/useStartupHydration.ts:261) under the existing backups lock, removing only unindexed 0-byte manual-vault/pre-upgrade files and never a file with bytes. Two focused checks added in src/hooks/__tests__/opfsVaultActions.test.ts and src/storage/__tests__/backupPartialFile.test.ts; no new gate, screen, setting or field. Shape 30 page docs/agent/state/SHAPE-30-TAB-CLOSE-MID-WRITE-2026-12-23.md and its docs rows now read both defects fixed in landing merge 2cf4670153fedfa20ada6f7da9b3c532db55abc9 (code commit c4d5f64f0edf05fac5c920db0f9d451c8f770531). Checks PASS: focused 4 files / 43 tests, npx tsc --noEmit, verify:gates, verify:landing-tree, verify:wire, verify:bundle-budget both directions (keeper base / 107 chunks / 4656 KiB of 4656; dev preview base /A3-5/ 115 chunks / 4974 KiB of 4974).
+- Ref: Land this docs-only shape 30 page and docs rows update plus wire entry through the Merge Train; code already landed as merge 2cf467015. Staging plan moved to plans/completed and claim released.
+- Do not repeat: Nothing waits for this fix; a browser re-walk after the fix was not run, only focused tests and checks.
+- Chat: freebuff/49fe0d90603c6469982f19cd
+
 ### 2026-12-23 05:07 CST — chats (chat: freebuff/shape16-boot-entry-lock-check)
 
 - Did: Idle shape 16 check job for the second failure in CI run 51309531195 on fresh origin/main 37002ba8f: defect record docs/agent/findings/BOOT-ENTRY-LOCK-STALE-1-2026-12-23.md (705b3d570 changed src/App.tsx without re-pinning BOOT_ENTRY_LOCK_CHECKSUMS in src/domain/bootEntryLocks.ts, merged as 6322e483c; modularLayerArchitecture.test.ts failed on main at d8c8cd3bc); new headless check checks/boot-entry-lock/bootEntryLock.test.ts and script npm run check:boot-entry-lock; ledger row 2026-12-23-boot-entry-lock-check; no app source.
