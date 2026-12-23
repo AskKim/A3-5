@@ -32,6 +32,7 @@ import { runDestructiveRestore } from './restoreOrchestrator';
 import type { SliceRestorePorts } from './slicePorts';
 import { runMutation } from './slicePorts';
 import { saveRollingSnapshotBackup } from '../../storage/storageProtection';
+import { beginDatabaseWrite } from '../../storage/databaseChange';
 import { downloadBlobDirect } from '@utils/webFileActions';
 
 /** The OPFS vault + download primitives this slice calls. */
@@ -114,36 +115,41 @@ export async function saveManualOpfsVaultBackupAction(
   try {
     const hydrated = await deps.hydrateSnapshotForExport(deps.snapshot);
     const storage = resolveStorage(deps);
-    const [, opfsRes, nativeRes] = await Promise.allSettled([
-      storage.saveRollingSnapshotBackup(hydrated),
-      storage.isOpfsSupported()
-        ? storage.saveOpfsVaultBackup(hydrated, {
-            kind: 'manual',
-            note: note?.trim() || 'Manual Backup Copy saved',
-          })
-        : Promise.resolve(null),
-      deps.mirrorToNativeVault(hydrated),
-    ]);
-    const meta = opfsRes.status === 'fulfilled' ? opfsRes.value : null;
-    const mirroredNative = nativeRes.status === 'fulfilled' && nativeRes.value;
-    await deps.refreshVaultAndColdStore();
-    if (mirroredNative) {
-      void deps.refreshStorageStatus();
-    }
-    if (meta) {
-      await deps.recordBackupExport('json', meta.fileName);
+    const finish = beginDatabaseWrite();
+    try {
+      const [, opfsRes, nativeRes] = await Promise.allSettled([
+        storage.saveRollingSnapshotBackup(hydrated),
+        storage.isOpfsSupported()
+          ? storage.saveOpfsVaultBackup(hydrated, {
+              kind: 'manual',
+              note: note?.trim() || 'Manual Backup Copy saved',
+            })
+          : Promise.resolve(null),
+        deps.mirrorToNativeVault(hydrated),
+      ]);
+      const meta = opfsRes.status === 'fulfilled' ? opfsRes.value : null;
+      const mirroredNative = nativeRes.status === 'fulfilled' && nativeRes.value;
+      await deps.refreshVaultAndColdStore();
+      if (mirroredNative) {
+        void deps.refreshStorageStatus();
+      }
+      if (meta) {
+        await deps.recordBackupExport('json', meta.fileName);
+        deps.notify(
+          `Saved Backup Copy (${meta.animalCount} animal${meta.animalCount === 1 ? '' : 's'}, ${meta.photoCount} photo${meta.photoCount === 1 ? '' : 's'} · ${formatByteSizePure(meta.byteSize)}).`
+        );
+        return meta;
+      }
+      await deps.recordBackupExport('json', 'rolling-local-snapshot');
       deps.notify(
-        `Saved Backup Copy (${meta.animalCount} animal${meta.animalCount === 1 ? '' : 's'}, ${meta.photoCount} photo${meta.photoCount === 1 ? '' : 's'} · ${formatByteSizePure(meta.byteSize)}).`
+        mirroredNative
+          ? 'Saved Backup Copy to rolling browser storage and the Android app backup.'
+          : 'Saved Backup Copy to rolling browser storage (local file storage is unavailable in this browser).'
       );
-      return meta;
+      return null;
+    } finally {
+      finish();
     }
-    await deps.recordBackupExport('json', 'rolling-local-snapshot');
-    deps.notify(
-      mirroredNative
-        ? 'Saved Backup Copy to rolling browser storage and the Android app backup.'
-        : 'Saved Backup Copy to rolling browser storage (local file storage is unavailable in this browser).'
-    );
-    return null;
   } catch (err) {
     deps.reportPersistenceFailure('save backup snapshot', err);
     throw err;

@@ -39,6 +39,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { isAppRouteEnabled } from "@app/ModuleHider";
 import { getDefaultPedigreeBridge } from "@app/pedigreeAppWiring";
@@ -73,6 +74,7 @@ import {
   usePWAInstall,
 } from "./storage/storageProtection";
 import { markCleanSessionExit } from "./storage/crashLogger";
+import { isDatabaseWritePending, subscribeDatabaseWriteState } from "./storage/databaseChange";
 import { getSafeLocalStorage } from "./storage/storageProbes";
 import { RouteErrorBoundary, RouteLoadingFallback } from "./utils/lazyRoute";
 import { GettingStartedView } from "./components/routes/home";
@@ -159,6 +161,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     useState(0);
   const [openDomModalCount, setOpenDomModalCount] = useState(0);
   const hasOpenModal = openDomModalCount > 0;
+  const databaseWritePending = useSyncExternalStore(
+    subscribeDatabaseWriteState,
+    isDatabaseWritePending,
+  );
   const [importExportInitialSection, setImportExportInitialSection] =
     useState<ImportExportHubSection>("all");
   const [healthReferenceSection, setHealthReferenceSection] = useState<
@@ -1121,7 +1127,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     <div className={APP_ALERT_ACTIONS}>
                       <button
                         type="button"
-                        disabled={hasOpenModal || pwaUpdate.applying}
+                        disabled={hasOpenModal || databaseWritePending || pwaUpdate.applying}
                         onClick={() => void applyPwaUpdate()}
                         title={
                           hasOpenModal
