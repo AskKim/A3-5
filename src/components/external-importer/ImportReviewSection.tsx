@@ -68,6 +68,10 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
 
   if (!preview) return null;
 
+  const allConflictsAreRowFolds =
+    preview.conflicts.length > 0 && preview.conflicts.every((conflict) => conflict.rowFold === true);
+  const rowFoldPairCount = preview.conflicts.length;
+
   return (
     <>
           {/* Non-Active / Archived Detection & Lifecycle Review */}
@@ -397,7 +401,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
               );
             })()}
 
-          {/* Preexisting Animal Contradiction Resolver UI */}
+          {/* Conflict resolver UI: saved-animal clashes or two rows in the file */}
           {preview.conflicts.length > 0 && (
             <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)] space-y-3 text-xs">
               <div className="flex flex-wrap items-start justify-between gap-2.5">
@@ -408,22 +412,34 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                   />
                   <div className="space-y-0.5">
                     <div className="font-semibold text-[var(--workspace-ink)]">
-                      Preexisting Animal Contradictions Detected ({preview.conflicts.length} animal
-                      {preview.conflicts.length === 1 ? '' : 's'} · {totalContradictingFieldsCount}{' '}
-                      field{totalContradictingFieldsCount === 1 ? '' : 's'})
+                      {allConflictsAreRowFolds
+                        ? `Two Rows in This File Disagree (${rowFoldPairCount} row pair${
+                            rowFoldPairCount === 1 ? '' : 's'
+                          })`
+                        : `Preexisting Animal Contradictions Detected (${preview.conflicts.length} animal${
+                            preview.conflicts.length === 1 ? '' : 's'
+                          } · ${totalContradictingFieldsCount} field${
+                            totalContradictingFieldsCount === 1 ? '' : 's'
+                          })`}
                     </div>
                     <p className="text-[var(--workspace-muted)]">
-                      These animals already exist in this app with different values. Click the
-                      value you want to keep for each contradicting field below (or apply a bulk
-                      rule).
+                      {allConflictsAreRowFolds
+                        ? 'Two rows in this file hold different values for the same animal. Pick the row you want to keep for each field below.'
+                        : 'These animals already exist in this app with different values. Click the value you want to keep for each contradicting field below (or apply a bulk rule).'}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5 max-w-full">
                   {([
-                    ['existing', 'Keep All Current'],
-                    ['incoming', 'Use All Incoming'],
+                    [
+                      'existing',
+                      allConflictsAreRowFolds ? 'Keep First Row' : 'Keep All Current',
+                    ],
+                    [
+                      'incoming',
+                      allConflictsAreRowFolds ? 'Use Second Row' : 'Use All Incoming',
+                    ],
                   ] as const).map(([value, label]) => (
                     <button
                       key={value}
@@ -440,6 +456,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
               <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-0.5 scrollbar-themed">
                 {preview.conflicts.map((conflict) => {
                   const isExpanded = expandedConflictIds[conflict.animalId] ?? true;
+                  const isRowFold = conflict.rowFold === true;
                   return (
                     <div
                       key={conflict.animalId}
@@ -481,8 +498,14 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
 
                         <div className="flex items-center gap-1 shrink-0">
                           {([
-                            ['existing', 'All Current'],
-                            ['incoming', 'All Incoming'],
+                            [
+                              'existing',
+                              isRowFold ? 'All First Row' : 'All Current',
+                            ],
+                            [
+                              'incoming',
+                              isRowFold ? 'All Second Row' : 'All Incoming',
+                            ],
                           ] as const).map(([value, label]) => (
                             <button
                               key={value}
@@ -526,12 +549,12 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                                   {([
                                     {
                                       choice: 'existing' as const,
-                                      label: 'Current in App',
+                                      label: isRowFold ? 'First Row in File' : 'Current in App',
                                       text: item.existingDisplay,
                                     },
                                     {
                                       choice: 'incoming' as const,
-                                      label: 'Incoming Import',
+                                      label: isRowFold ? 'Second Row in File' : 'Incoming Import',
                                       text: item.incomingDisplay,
                                     },
                                     ...(item.supportsCombine
