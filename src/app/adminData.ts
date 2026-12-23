@@ -22,20 +22,53 @@ import type {
   HumanRegisterTier,
 } from '../domain/humanAttentionRegister';
 
+/** One register row as it travels: id, title, summary, action, doneWhen, tier, path indices. */
+type BundledHumanRegisterItem = readonly [
+  string,
+  string,
+  string,
+  string,
+  string,
+  HumanRegisterTier,
+  readonly number[],
+];
+
+interface BundledHumanRegisterSection {
+  readonly id: string;
+  readonly title: string;
+  readonly intro: string;
+  readonly items: readonly BundledHumanRegisterItem[];
+}
+
 interface BundledAdminData {
   readonly humanAttentionRegister: {
     readonly reviewedOn: string;
-    readonly sections: readonly HumanRegisterSection[];
+    readonly paths: readonly string[];
+    readonly sections: readonly BundledHumanRegisterSection[];
   };
   readonly adminDocs: Readonly<Record<string, string>>;
 }
 
 const BUNDLED_ADMIN_DATA = decodeBase64GzipJson<BundledAdminData>(bundledAdminDataGzip);
+const REGISTER_PATHS = BUNDLED_ADMIN_DATA.humanAttentionRegister.paths;
 
 export const HUMAN_REGISTER_REVIEWED_ON = BUNDLED_ADMIN_DATA.humanAttentionRegister.reviewedOn;
 
 export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.freeze(
-  BUNDLED_ADMIN_DATA.humanAttentionRegister.sections
+  BUNDLED_ADMIN_DATA.humanAttentionRegister.sections.map((section) => ({
+    id: section.id,
+    title: section.title,
+    intro: section.intro,
+    items: section.items.map(([id, title, summary, action, doneWhen, tier, evidence]) => ({
+      id,
+      title,
+      summary,
+      action,
+      doneWhen,
+      tier,
+      evidence: evidence.map((index) => ({ path: REGISTER_PATHS[index] ?? '', contains: '' })),
+    })),
+  }))
 );
 
 export const HUMAN_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze(

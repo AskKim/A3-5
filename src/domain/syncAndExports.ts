@@ -486,10 +486,10 @@ export type SpeciesBackupReason =
   | 'pre-delete-all';
 
 /** The one plain line that says where a transfer file's species memo came from. */
-export const TRANSFER_MEMO_SOURCE_LINE = 'Species memo from the transfer file:';
+const TRANSFER_MEMO_SOURCE_LINE = 'Species memo from the transfer file:';
 
 /** The label on the imported animal's own notes when a transfer file adds a note beside them. */
-export const TRANSFER_ANIMAL_OWN_NOTES_LINE = "This animal's notes:";
+const TRANSFER_ANIMAL_OWN_NOTES_LINE = "This animal's notes:";
 
 /**
  * Moves an Animal Transfer File's species memo out of the species Memo Pad and onto the imported
@@ -497,7 +497,7 @@ export const TRANSFER_ANIMAL_OWN_NOTES_LINE = "This animal's notes:";
  * the keeper's own list, so a transfer file never writes into it and never overwrites it. When
  * the animal already holds notes of its own, both stay, each labelled. Nothing is dropped.
  */
-export function moveTransferSpeciesMemoToAnimalNote(
+function moveTransferSpeciesMemoToAnimalNote(
   snapshot: WorkspaceSnapshot
 ): WorkspaceSnapshot {
   const memoBySpecies = new Map<string, string>();

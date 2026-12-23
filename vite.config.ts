@@ -799,6 +799,14 @@ export default defineConfig(() => {
             // AdminScreen and never part of a keeper build. It stays out of the precache so the
             // rescue Admin chunk keeps the install budget; a keeper build omits the chunk whole.
             'assets/SimulateErrorsPage-*.js',
+            // The sync conflict harness is a dev-only tool behind `?devHarness=1`, not linked
+            // from any screen. It is lazy-loaded on demand and never needed for an offline open,
+            // so it stays out of the precache like SimulateErrorsPage.
+            'assets/SyncConflictHarnessPanel-*.js',
+            // Service-worker registration glue is imported only when the app is online (offline
+            // boot defers registration until the network returns), so the worker fetches it on
+            // demand instead of every install carrying it in the precache.
+            'assets/workbox-window.prod.es5-*.js',
             // The twelve prerendered screen pages (`<screen>/index.html`, written by
             // `scripts/prerender.ts`) exist so a crawler sees a real page at each address, and a
             // crawler is always online. They stay in the build and on the server; an installed copy

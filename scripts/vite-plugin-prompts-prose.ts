@@ -116,10 +116,39 @@ export function promptsProsePlugin(): Plugin {
         for (const name of ADMIN_DOC_FILES) {
           adminDocs[name] = readFileSync(path.join(root, 'src', 'app', 'adminDocs', name), 'utf8');
         }
+        // Only the fields the Admin screens render travel in the install payload. The register's
+        // gate-only fields (`note`, `plan` and each evidence anchor's `contains`) stay in the
+        // source of truth, and evidence paths are deduplicated into one table so repeated paths
+        // cost one entry each. Displayed text is unchanged.
+        const paths: string[] = [];
+        const pathIndex = new Map<string, number>();
+        const indexOfPath = (file: string): number => {
+          const existing = pathIndex.get(file);
+          if (existing !== undefined) return existing;
+          const index = paths.length;
+          pathIndex.set(file, index);
+          paths.push(file);
+          return index;
+        };
+        const sections = HUMAN_REGISTER_SECTIONS.map((section) => ({
+          id: section.id,
+          title: section.title,
+          intro: section.intro,
+          items: section.items.map((item) => [
+            item.id,
+            item.title,
+            item.summary,
+            item.action,
+            item.doneWhen,
+            item.tier,
+            item.evidence.map((evidence) => indexOfPath(evidence.path)),
+          ]),
+        }));
         const json = JSON.stringify({
           humanAttentionRegister: {
             reviewedOn: HUMAN_REGISTER_REVIEWED_ON,
-            sections: HUMAN_REGISTER_SECTIONS,
+            paths,
+            sections,
           },
           adminDocs,
         });
