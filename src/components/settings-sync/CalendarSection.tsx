@@ -121,10 +121,10 @@ export function CalendarSection(props: CalendarSectionProps) {
                     >
                       <CalendarPlus className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                       <span>Calendar Integration &amp; Task Alarms</span>
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]">
-                        Two-way
-                      </span>
                     </h2>
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]">
+                      Two-way
+                    </span>
                     <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
                       {calendarSync.reminderTimeLocal} ·{' '}
                       {calendarSync.alarmEnabled
@@ -190,7 +190,6 @@ export function CalendarSection(props: CalendarSectionProps) {
                             name="calendar-delivery-mode"
                             checked={calendarSync.deliveryMode === mode.id}
                             onChange={() => updateCalendarSync({ deliveryMode: mode.id })}
-                            className="w-4 h-4 mt-0.5 accent-[var(--workspace-sage)] shrink-0"
                           />
                           <span>
                             <span className="font-semibold text-[var(--workspace-ink)] block">
@@ -514,7 +513,6 @@ export function CalendarSection(props: CalendarSectionProps) {
                             onChange={(e) =>
                               updateCalendarImport({ titlesHaveNoSpeciesCode: e.target.checked })
                             }
-                            className="w-4 h-4 mt-0.5 accent-[var(--workspace-sage)] shrink-0"
                           />
                           <span>
                             <span className="font-semibold block">
@@ -615,7 +613,6 @@ export function CalendarSection(props: CalendarSectionProps) {
                         type="checkbox"
                         checked={calendarSync.autoAddNewTasks}
                         onChange={(e) => updateCalendarSync({ autoAddNewTasks: e.target.checked })}
-                        className="w-4 h-4 mt-0.5 accent-[var(--workspace-sage)] shrink-0 rounded"
                       />
                       <span>
                         <span className="font-semibold text-[var(--workspace-ink)] block">
@@ -635,7 +632,6 @@ export function CalendarSection(props: CalendarSectionProps) {
                           onChange={(e) =>
                             updateCalendarSync({ includeBreedingTasks: e.target.checked })
                           }
-                          className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
                         />
                         <span>Include tasks auto-generated from new breeding events</span>
                       </label>
@@ -647,7 +643,6 @@ export function CalendarSection(props: CalendarSectionProps) {
                           onChange={(e) =>
                             updateCalendarSync({ includeManualTasks: e.target.checked })
                           }
-                          className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
                         />
                         <span>Include manually created tasks</span>
                       </label>
@@ -686,7 +681,6 @@ export function CalendarSection(props: CalendarSectionProps) {
                           type="checkbox"
                           checked={calendarSync.alarmEnabled}
                           onChange={(e) => updateCalendarSync({ alarmEnabled: e.target.checked })}
-                          className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
                         />
                         <Bell className="w-3.5 h-3.5 text-[var(--workspace-terracotta)]" aria-hidden="true" />
                         <span>Calendar event with an alarm</span>
@@ -715,7 +709,6 @@ export function CalendarSection(props: CalendarSectionProps) {
                                 checked={checked}
                                 disabled={!calendarSync.alarmEnabled}
                                 onChange={() => toggleAlarmOffset(opt.minutes)}
-                                className="w-3.5 h-3.5 accent-[var(--workspace-sage)] shrink-0 rounded"
                               />
                               <span className="break-words whitespace-normal">{opt.label}</span>
                             </label>
@@ -741,7 +734,6 @@ export function CalendarSection(props: CalendarSectionProps) {
                           type="checkbox"
                           checked={calendarSync.includeAnimalName}
                           onChange={(e) => updateCalendarSync({ includeAnimalName: e.target.checked })}
-                          className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
                         />
                         <span>Include animal name in titles (uncheck to show ID only)</span>
                       </label>
@@ -761,7 +753,6 @@ export function CalendarSection(props: CalendarSectionProps) {
                             onChange={(e) =>
                               updateCalendarSync({ includeAnimalPrefix: e.target.checked })
                             }
-                            className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
                           />
                           <span>Include configured species / herd prefix</span>
                         </label>

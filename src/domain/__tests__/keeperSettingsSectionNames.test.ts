@@ -69,9 +69,23 @@ function sectionNames(): string[] {
 /** The shorter labels in "Jump to Settings Section", which a keeper also reads as a section name. */
 function jumpTabNames(): string[] {
   const names: string[] = [];
-  for (const match of read(JUMP_NAV_FILE).matchAll(/\bid:\s*'[a-z_]+',\s*label:\s*'([^']+)'/g)) {
+  const source = read(JUMP_NAV_FILE);
+  for (const match of source.matchAll(/\bid:\s*'[a-z_]+',\s*label:\s*'([^']+)'/g)) {
     const name = decodeHtml(match[1] ?? '');
     if (name) names.push(name);
+  }
+  // The backup jump label is built from the same module flags as its section heading.
+  if (source.includes('label: backupSectionHeading')) {
+    names.push(
+      buildBackupInstallShortcutsLabels({
+        hasBackupHub: true,
+        hasSync:
+          MODULE_STATUS['p2p-sync'] === 'active' || MODULE_STATUS['cloud-sync'] === 'active',
+        hasInstall: true,
+        hasShortcuts: true,
+        hasHealth: MODULE_STATUS.healthReference === 'active',
+      }).heading
+    );
   }
   return names;
 }

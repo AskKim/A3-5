@@ -268,7 +268,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
     expect(screen.getByText('Contact & Address Info (Optional)')).toBeTruthy();
     expect(screen.queryByLabelText('Workspace / Farm / Rabbitry Name')).toBeNull();
 
-    openSection('Appearance');
+    openSection('Appearance & Custom Color Studio');
     expect(screen.getByText('Theme Palette Presets')).toBeTruthy();
     expect(screen.queryByText('Workspace Palette Presets')).toBeNull();
     expect(screen.getByTestId('settings-factory-reset').compareDocumentPosition(document.querySelector('[id$="-section-backup_install_shortcuts"]') as Element) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
@@ -276,16 +276,16 @@ describe('SettingsAndSyncScreen preference flows', () => {
 
   it('flattens the species settings and moves display options to their own homes', () => {
     renderScreen();
-    expect(screen.getByText('Species & Pedigree Standards')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Species & Pedigree Standards' })).toBeTruthy();
     expect(screen.queryByText('Species, Workspace & Pedigree Standards')).toBeNull();
 
-    openSection('Species & Units');
+    openSection('Species & Pedigree Standards');
     expect(screen.queryByText('Species & Startup Workspace')).toBeNull();
     expect(screen.queryByText(/Show condensed 4-square summary strip/)).toBeNull();
     expect(screen.queryByText(/Show show-breeder terms/)).toBeNull();
     expect(screen.getByText('Units, Currency & Pedigree Standards')).toBeTruthy();
 
-    openSection('Appearance');
+    openSection('Appearance & Custom Color Studio');
     expect(screen.getByText(/Show condensed 4-square summary strip/)).toBeTruthy();
     expect(screen.getByText(/Show show-breeder terms/)).toBeTruthy();
   });
@@ -346,7 +346,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
 
   it('WEIGHT-UNITS-ENTRY-1: shows all five weight units with a species override note and saves the hash unit', () => {
     const { onUpdateSettings } = renderScreen();
-    openSection('Species & Units');
+    openSection('Species & Pedigree Standards');
 
     for (const label of [
       'Pounds & Oz',
@@ -366,7 +366,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
   it('SETTINGS-STICKY-SAVE-1: saves units, depth and currency as each control changes', () => {
     const { onUpdateSettings } = renderScreen();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Species & Units' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Species & Pedigree Standards' }));
     fireEvent.click(screen.getByRole('button', { name: 'Kilograms (Metric)' }));
     expect(onUpdateSettings.mock.calls.at(-1)?.[0]).toEqual({ preferredUnit: 'kg' });
 
@@ -422,7 +422,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
 
   it('applies a theme preset, switches to dark and resets the custom colours', () => {
     const { onUpdateSettings } = renderScreen();
-    openSection('Appearance');
+    openSection('Appearance & Custom Color Studio');
 
     fireEvent.click(screen.getByRole('button', { name: 'Original Woodland Dark' }));
     expect(onUpdateSettings.mock.calls[0][0]).toEqual({ themeMode: 'dark' });
@@ -435,7 +435,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
     const { onUpdateSettings } = renderScreen({
       snapshot: snapshotWith({ themeMode: 'light' }),
     });
-    openSection('Appearance');
+    openSection('Appearance & Custom Color Studio');
 
     const picker = screen.getByLabelText('Primary Action Fill');
     fireEvent.change(picker, { target: { value: '#abc123' } });
@@ -451,7 +451,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
 
   it('shows the quota warning above 75% and the compression preset it will save', () => {
     const { onUpdateSettings } = renderScreen();
-    openSection('Storage & Photos');
+    openSection('Device Storage, Photos & Memory');
 
     expect(screen.getByText(/Storage is above 90% of quota/)).toBeTruthy();
     expect(screen.getByRole('progressbar', { name: 'Browser storage quota usage' })).toBeTruthy();
@@ -468,7 +468,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
 
   it('disables the OPFS offload switch when the browser has no OPFS vault', () => {
     renderScreen({ opfsSupported: false });
-    openSection('Storage & Photos');
+    openSection('Device Storage, Photos & Memory');
 
     const offload = screen.getByLabelText(/Auto-offload Sold & Deceased animals/);
     expect((offload as HTMLInputElement).disabled).toBe(true);
@@ -494,7 +494,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
 
   it('names the compact preset by the label its select shows', () => {
     renderScreen();
-    openSection('Storage & Photos');
+    openSection('Device Storage, Photos & Memory');
 
     const notice = screen
       .getAllByRole('alert')
@@ -515,7 +515,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
     expect(notice).not.toBeNull();
     expect((notice as HTMLElement).className.split(/\s+/)).toContain('fixed');
 
-    openSection('Appearance');
+    openSection('Appearance & Custom Color Studio');
     for (const preset of WARM_THEME_PRESETS) {
       const card = screen.getByRole('button', { name: new RegExp(preset.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) });
       const title = within(card).getByText(preset.name);
@@ -528,14 +528,14 @@ describe('SettingsAndSyncScreen preference flows', () => {
 
   it('hides the Judge\'s Notebook checkbox while the judge module is hidden and shows it when active', () => {
     renderScreen();
-    openSection('Species & Units');
+    openSection('Species & Pedigree Standards');
     expect(screen.queryByText(/Enable The Judge's Notebook/)).toBeNull();
     cleanup();
 
     setSandboxModuleOverride('judge', 'active');
     resetSandboxModuleOverridesCache();
     renderScreen();
-    openSection('Species & Units');
+    openSection('Species & Pedigree Standards');
     expect(screen.getByText(/Enable The Judge's Notebook/)).toBeTruthy();
   });
 });
@@ -652,7 +652,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
     const bannedWords =
       /\b(?:protect\w*|safe\w*|immune|guarantee\w*|prevent\w*|lock\w*|elevated|always)\b|zero cell signal/i;
     renderScreen();
-    openSection('Backup & Shortcuts');
+    openSection('Sync, Install & Shortcuts');
 
     const heading = screen.getByRole('heading', { name: 'Install app' });
     expect(heading).toBeTruthy();
@@ -670,7 +670,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
   it('explains the browser-menu route when the prompt is unavailable', () => {
     pwaState.canPromptInstall = false;
     renderScreen();
-    openSection('Backup & Shortcuts');
+    openSection('Sync, Install & Shortcuts');
 
     expect(screen.queryByRole('button', { name: 'Install app' })).toBeNull();
     expect(
@@ -683,14 +683,14 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
   it('hides the install card once the app is installed', () => {
     pwaState.isInstalled = true;
     renderScreen();
-    openSection('Backup & Shortcuts');
+    openSection('Sync & Shortcuts');
 
     expect(screen.queryByText('Install app to Home Screen')).toBeNull();
   });
 
   it('lists only shortcuts whose screens are enabled, with an honest count', () => {
     renderScreen({ onOpenImportExportHub: vi.fn(), onOpenHealthReference: vi.fn() });
-    openSection('Backup & Shortcuts');
+    openSection('Backup, Sync, Install & Shortcuts');
 
     const section = screen
       .getByRole('heading', { name: /Backup, Sync, Install & Shortcuts/ })
@@ -704,7 +704,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
     setSandboxModuleOverride('judge', 'active');
     resetSandboxModuleOverridesCache();
     renderScreen({ onOpenImportExportHub: vi.fn(), onOpenHealthReference: vi.fn() });
-    openSection('Backup & Shortcuts');
+    openSection('Backup, Sync, Install & Shortcuts');
 
     const activeSection = screen
       .getByRole('heading', { name: /Backup, Sync, Install & Shortcuts/ })
@@ -719,7 +719,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
     FORCED_OFF.add('cloud-sync');
     FORCED_OFF.add('healthReference');
     renderScreen({ onOpenImportExportHub: vi.fn(), onOpenHealthReference: vi.fn() });
-    openSection('Backup & Shortcuts');
+    openSection('Backup, Install & Shortcuts');
 
     const heading = screen.getByRole('heading', { name: 'Backup, Install & Shortcuts' });
     const section = heading.closest('section') as HTMLElement;
@@ -816,7 +816,7 @@ describe('SettingsAndSyncScreen logo handling', () => {
 describe('SettingsAndSyncScreen calendar connection', () => {
   it('CALENDAR-OUTGOING-WORDS-1: says the calendar works both ways and the alarm rings after import or Google Calendar connection', () => {
     renderScreen();
-    openSection('Calendar & Alarms');
+    openSection('Calendar Integration & Task Alarms');
 
     expect(screen.getByText('Two-way')).toBeTruthy();
     expect(
@@ -832,7 +832,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
 
   it('switches the delivery mode and alarm lead times silently', () => {
     const { onUpdateSettings } = renderScreen();
-    openSection('Calendar & Alarms');
+    openSection('Calendar Integration & Task Alarms');
 
     fireEvent.click(
       screen.getByRole('radio', { name: /External \/ Desktop Calendar App/ })
@@ -874,7 +874,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
       snapshot: { ...base, tasks: [activeTask, archivedLinkedTask] },
       onExportTasksToCalendar,
     });
-    openSection('Calendar & Alarms');
+    openSection('Calendar Integration & Task Alarms');
 
     expect(screen.getByText('2 open dated tasks available')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Export 2 Open Tasks (.ICS)' }));
@@ -892,7 +892,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
       tasks: snapshot.tasks.map((task) => ({ ...task, completed: true })),
     };
     renderScreen({ snapshot: undated, onExportTasksToCalendar });
-    openSection('Calendar & Alarms');
+    openSection('Calendar Integration & Task Alarms');
 
     expect(
       (screen.getByRole('button', { name: /Export 0 Open Tasks \(\.ICS\)/ }) as HTMLButtonElement)
@@ -908,7 +908,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
       tasks: snapshot.tasks.map((task) => ({ ...task, dueDateIso: '', completed: false })),
     };
     renderScreen({ snapshot: undated, onExportTasksToCalendar });
-    openSection('Calendar & Alarms');
+    openSection('Calendar Integration & Task Alarms');
 
     expect(
       screen.getByText(
@@ -926,7 +926,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     setSandboxModuleOverride('tasks', 'hidden');
     resetSandboxModuleOverridesCache();
     renderScreen({ onExportTasksToCalendar: vi.fn() });
-    openSection('Calendar & Alarms');
+    openSection('Calendar Integration & Task Alarms');
 
     expect(screen.getByText('Calendar import — incoming')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Review a calendar file/ })).toBeTruthy();
@@ -938,7 +938,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
 
   it('opens Calendar & Alarms with the Google Calendar path first, then manual .ics upload and sample', () => {
     renderScreen();
-    openSection('Calendar & Alarms');
+    openSection('Calendar Integration & Task Alarms');
 
     const radios = screen.getAllByRole('radio') as HTMLInputElement[];
     expect(radios[0].getAttribute('name')).toBe('calendar-delivery-mode');
@@ -965,7 +965,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
 
   it('shows the short Google client notice only when no client ID ships', () => {
     renderScreen();
-    openSection('Calendar & Alarms');
+    openSection('Calendar Integration & Task Alarms');
 
     const googleHeading = screen.getByText('Google Calendar — connect and fetch');
     const notice = screen.getByRole('note');
@@ -987,7 +987,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     vi.mocked(hasShippedGoogleCalendarClientId).mockReturnValue(true);
     try {
       renderScreen();
-      openSection('Calendar & Alarms');
+      openSection('Calendar Integration & Task Alarms');
       expect(screen.queryByRole('note')).toBeNull();
       expect(screen.getByText('This build ships its own Google client — press Connect.')).toBeTruthy();
     } finally {
@@ -1010,7 +1010,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
       },
     };
     const first = renderScreen({ snapshot: withoutClient, onConnectGoogleCalendar });
-    openSection('Calendar & Alarms');
+    openSection('Calendar Integration & Task Alarms');
     expect(
       (screen.getByRole('button', { name: 'Connect Google Calendar' }) as HTMLButtonElement).disabled
     ).toBe(true);
@@ -1029,7 +1029,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
       },
     };
     renderScreen({ snapshot: configured, onConnectGoogleCalendar });
-    openSection('Calendar & Alarms');
+    openSection('Calendar Integration & Task Alarms');
 
     const connect = screen.getByRole('button', { name: 'Connect Google Calendar' });
     expect((connect as HTMLButtonElement).disabled).toBe(false);
@@ -1052,7 +1052,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
       },
       onConnectGoogleCalendar,
     });
-    openSection('Calendar & Alarms');
+    openSection('Calendar Integration & Task Alarms');
 
     const tokenButton = screen.getByRole('button', { name: 'Use access token' });
     expect((tokenButton as HTMLButtonElement).disabled).toBe(true);
@@ -1087,7 +1087,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
       googleAuthConnected: true,
       googleUserEmail: 'owner@example.com',
     });
-    openSection('Calendar & Alarms');
+    openSection('Calendar Integration & Task Alarms');
 
     expect(screen.getByText('Connected as owner@example.com')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Fetch next 14 days' }));
@@ -1130,7 +1130,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
       onDisconnectGoogleCalendar,
       onRefreshGoogleCalendars,
     });
-    openSection('Calendar & Alarms');
+    openSection('Calendar Integration & Task Alarms');
 
     const fetchCalls = googleState.fetchEvents.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: 'Fetch next 14 days' }));
@@ -1166,7 +1166,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
       },
       googleAuthConnected: true,
     });
-    openSection('Calendar & Alarms');
+    openSection('Calendar Integration & Task Alarms');
 
     fireEvent.click(screen.getByRole('button', { name: 'Fetch next 14 days' }));
     await waitFor(() =>
@@ -1209,7 +1209,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
       },
       googleAuthConnected: true,
     });
-    openSection('Calendar & Alarms');
+    openSection('Calendar Integration & Task Alarms');
 
     const shareCalls = googleState.shareFile.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: 'Download my Google Calendar (.ics)' }));
@@ -1246,7 +1246,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
         },
       },
     });
-    openSection('Calendar & Alarms');
+    openSection('Calendar Integration & Task Alarms');
 
     fireEvent.change(screen.getByLabelText('Target Google Calendar'), {
       target: { value: 'chores' },
@@ -1258,7 +1258,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
 
   it('opens the custom species editor from the species section', () => {
     renderScreen();
-    fireEvent.click(screen.getByRole('button', { name: 'Species & Units' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Species & Pedigree Standards' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Add Livestock' }));
     expect(screen.getByRole('dialog', { name: 'Add Livestock Species' })).toBeTruthy();
@@ -1287,7 +1287,7 @@ describe('SettingsAndSyncScreen zoom reflow at 390 px', () => {
 describe('SettingsAndSyncScreen zoom reflow at 390 px and 400%', () => {
   it('ZOOM-SETTINGS-1: keeps Settings fields, theme presets and Storage Close on the page', () => {
     renderScreen();
-    fireEvent.click(screen.getByRole('button', { name: /Appearance & Custom Color Studio/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Appearance & Custom Color Studio' }));
     const preset = screen.getByRole('button', { name: /Original Woodland & Copper/ });
     expect(preset.className).toContain('settings-theme-preset');
     const css = fs.readFileSync('src/index.css', 'utf8');
