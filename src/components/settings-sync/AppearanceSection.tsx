@@ -151,8 +151,8 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                             onClick={() => handleApplyPreset(preset.colors)}
                             className="settings-theme-preset text-left p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] transition-colors space-y-1.5"
                           >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold truncate">{preset.name}</span>
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="text-xs font-semibold min-w-0 break-words">{preset.name}</span>
                               <span className="flex items-center gap-1 shrink-0" aria-hidden="true">
                                 {[pBg, pPrimary, pAccent, pMale].map((hex, i) => (
                                   <span
@@ -163,7 +163,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                                 ))}
                               </span>
                             </div>
-                            <p className="text-[11px] text-[var(--workspace-muted)] line-clamp-1">
+                            <p className="text-[11px] text-[var(--workspace-muted)]">
                               {preset.description}
                             </p>
                           </button>

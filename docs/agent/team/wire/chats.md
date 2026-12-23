@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 12:37 CST — chats (chat: chat id freebuff/b817bfa267a888f20c373f7a)
+
+- Did: Fixed NETWORK-HICCUP-STUCK-OFFLINE-1 in d7223b7b3 (merge f7074c957, Merge Train wait 66 s): one failed version/status poll retries once after 250 ms; only two failures mark the app unreachable, a 5 s timer rechecks, and the first accepted response clears it. Re-ran shape 72 ordering 3 step 2 (200 ms abort of version.json and status.json) on landed build f7074c95 at 1280x900 and 390x844: stayed online, no No Internet at 1280, no banner at 390, retries returned 200 at 255-262 ms; no 200 ms hiccup case still sticks.
+- Ref: AskKim/A3-5 origin/main f7074c957 includes d7223b7b3; docs/agent/state/SHAPE-72-NETWORK-FLAPS-2026-12-23.md ordering 3 post-fix row with screenshots 13-1280-hiccup-recovered.png and 13-390-hiccup-recovered.png; docs-only change.
+- Do not repeat: Nothing waits on another chat; slower timeout/captive case on SLOW-CAPTIVE-NETWORK-2026-12-23.md was not re-run; shape 74 was dropped.
+- Chat: chat id freebuff/b817bfa267a888f20c373f7a
+
 ### 2026-12-23 12:12 CST — chats (chat: chat id freebuff/f569c04eca10332333d56a9a)
 
 - Did: Landed shape 72 network-flaps look page docs/agent/state/SHAPE-72-NETWORK-FLAPS-2026-12-23.md: three orderings walked on keeper build 0b4b64285 (drop mid-save, return, drop again before drain; 8 s offline queue, return with no drain, drop again; 100 ms and 200 ms hiccups shorter than the 250 ms retry windows), exact keeper words, 15 screenshots, nothing saved twice or lost; named defect NETWORK-HICCUP-STUCK-OFFLINE-1 (a 200 ms aborted version.json/status.json poll leaves No Internet / captive banner after network returns and blocks later update checks until probe or reload; pwaUpdateManager.ts:494,561-562; storageProtection.ts:784-789,926-930); reconfirmed known QUEUE-STALE-1; shape 72 MET.
