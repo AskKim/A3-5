@@ -33,7 +33,7 @@ describe('convertWeightInputUnit', () => {
     );
   });
 
-  it('re-displays a pound-ounce dot value in decimal pounds and back', () => {
+  it('re-displays a pound-ounce value in decimal pounds and back in words', () => {
     const original = '10.05';
     const grams = parseWeightInputToGrams(original, 'lbs_oz');
     const inPounds = convertWeightInputUnit(original, 'lbs_oz', 'lbs');
@@ -41,7 +41,7 @@ describe('convertWeightInputUnit', () => {
     expect(parseWeightInputToGrams(inPounds, 'lbs')).toBeGreaterThan(4600);
 
     const back = convertWeightInputUnit(inPounds, 'lbs', 'lbs_oz');
-    expect(back).toBe(original);
+    expect(back).toBe('10 lb 5 oz');
     expect(parseWeightInputToGrams(back, 'lbs_oz')).toBe(grams);
   });
 
