@@ -84,6 +84,19 @@ import { FactoryResetPanel } from './FactoryResetPanel';
 // Plain content, edited by the owner: the outside storage tools this page only links to.
 import STORAGE_STRESS_SITES_RAW from '../app/adminDocs/storageStressSites.json?raw';
 
+const CLS_0 = "rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]";
+const CLS_1 = "font-display text-sm font-bold text-[var(--workspace-ink)]";
+const CLS_2 = "text-[11px] leading-relaxed text-[var(--workspace-muted)]";
+const CLS_3 = "text-[11px] leading-relaxed text-[var(--workspace-ink)]";
+const CLS_4 = "text-[10px] leading-relaxed text-[var(--workspace-muted)]";
+const CLS_5 = "inline-flex items-center gap-1.5 font-display text-sm font-bold text-[var(--workspace-ink)]";
+const CLS_6 = "font-mono text-xs tabular-nums text-[var(--workspace-ink)]";
+const CLS_7 = "text-sm font-semibold leading-relaxed text-[var(--workspace-ink)]";
+const CLS_8 = "flex flex-wrap items-center gap-2";
+const CLS_9 = "flex flex-wrap items-center justify-between gap-2";
+const CLS_10 = "text-[var(--workspace-ink)]";
+const CLS_11 = "h-3.5 w-3.5 shrink-0";
+
 /** The store members this page is allowed to reach, named through the app's store facades. */
 export type StorageStressStorePort = Pick<WorkspaceStoreShellFacade, 'snapshot'>;
 
@@ -321,7 +334,7 @@ function ConfirmPress({
       <p className="text-xs font-semibold leading-relaxed text-[var(--workspace-ink)]">
         {question}
       </p>
-      <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">{detail}</p>
+      <p className={CLS_3}>{detail}</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={onConfirm} className={`${BUTTON_CLASS} font-bold`}>
           <span>{confirmLabel}</span>
@@ -1173,7 +1186,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           </p>
         </div>
         <button type="button" onClick={onBackToAdmin} className={BUTTON_CLASS}>
-          <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <ArrowLeft className={CLS_11} aria-hidden="true" />
           <span>Back to Admin</span>
         </button>
       </header>
@@ -1191,17 +1204,17 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         >
           <h2
             id="storage-stress-last-run-title"
-            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+            className={CLS_1}
           >
             Last run
           </h2>
-          <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+          <p className={CLS_3}>
             Device: {lastRun.deviceLine}. Size: {RUN_LABELS[lastRun.presetId]}. Last heartbeat:{' '}
             {new Date(lastRun.heartbeatAtIso).toLocaleString()} with{' '}
             {lastRun.rowsWritten.toLocaleString('en-US')} rows written in{' '}
             {formatDuration(lastRun.elapsedMs)}.
           </p>
-          <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+          <p className={CLS_2}>
             {lastRun.endedAtIso === null
               ? 'This run was cut off. The tab died or the device restarted before it finished. Clear the marked rows to recover the space.'
               : lastRun.endedAs === 'failed'
@@ -1214,28 +1227,28 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       <section className={`${CARD_CLASS} space-y-2`} aria-labelledby="storage-stress-workspace-title">
         <h2
           id="storage-stress-workspace-title"
-          className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+          className={CLS_1}
         >
           Species: {STRESS_SPECIES}
         </h2>
-        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+        <p className={CLS_2}>
           Its own species, created for this purpose. Every row it writes has the id prefix{' '}
           <code className="font-mono">stress-</code>, a generated id shape for its table and the tag{' '}
           <code className="font-mono">storage-stress-generated</code>, so Clear removes exactly these
           rows and nothing else. Your own records found there:{' '}
-          <strong className="text-[var(--workspace-ink)]">{keeperRows}</strong>. Rows Clear will
+          <strong className={CLS_10}>{keeperRows}</strong>. Rows Clear will
           remove now:{' '}
-          <strong className="text-[var(--workspace-ink)]">{markedCount}</strong>.
+          <strong className={CLS_10}>{markedCount}</strong>.
         </p>
         {blockingKeeperRows > 0 ? (
-          <p className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+          <p className={CLS_0}>
             <strong>Refused:</strong> {blockingKeeperRows} your own records block this tool: inside{' '}
             {STRESS_SPECIES} or using an id like stress-a-1. This tool never overwrites or removes
             your own records. Move those rows or change their ids, then run again.
           </p>
         ) : null}
         {refusal ? (
-          <p className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+          <p className={CLS_0}>
             Refused before writing: {refusal.count} your own records block the tool. Nothing was
             written.
           </p>
@@ -1243,13 +1256,13 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         {spaceRefusal ? (
           <p
             role="alert"
-            className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]"
+            className={CLS_0}
           >
             <strong>Not started.</strong> {spaceRefusal}
           </p>
         ) : null}
         {recordRefused ? (
-          <p className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+          <p className={CLS_0}>
             <strong>No room for the run record.</strong> This browser&apos;s local storage is full, so
             the page cannot write down what it is about to do. Nothing was written. Clear space,
             then try again.
@@ -1258,10 +1271,10 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       </section>
 
       <section className={`${CARD_CLASS} space-y-3`} aria-labelledby="storage-stress-run-title">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className={CLS_9}>
           <h2
             id="storage-stress-run-title"
-            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+            className={CLS_1}
           >
             Write a set
           </h2>
@@ -1270,7 +1283,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             {deviceLine}
           </span>
         </div>
-        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+        <p className={CLS_2}>
           Small is the default and the safest place to start. Each larger size says what it will do
           before you press it. Nothing runs by itself.
         </p>
@@ -1333,19 +1346,19 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             onCancel={() => setPendingPress(null)}
           />
         ) : null}
-        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+        <p className={CLS_2}>
           Find the edge writes growing batches until this browser refuses or the tool reaches its cap
           of {describeStorageStressGrowthCap()}, then names the row count and the bytes at that
           point. Detonate is one fixed size; this one shows where a tight phone really stops.
         </p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={CLS_8}>
           <button
             type="button"
             disabled={busy || blockingKeeperRows > 0}
             onClick={() => setPendingPress('edge')}
             className={`${BUTTON_CLASS} disabled:opacity-50`}
           >
-            <Activity className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <Activity className={CLS_11} aria-hidden="true" />
             <span>Find the edge</span>
           </button>
         </div>
@@ -1370,14 +1383,14 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             onCancel={() => setPendingPress(null)}
           />
         ) : null}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={CLS_8}>
           <button
             type="button"
             disabled={busy}
             onClick={() => void handleExport()}
             className={`${BUTTON_CLASS} disabled:opacity-50`}
           >
-            <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <Download className={CLS_11} aria-hidden="true" />
             <span>Export the bloat workspace</span>
           </button>
           <span className="inline-flex items-center gap-1.5 text-[10px] text-[var(--workspace-muted)]">
@@ -1395,26 +1408,26 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       >
         <h2
           id="storage-stress-remove-title"
-          className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+          className={CLS_1}
         >
           Remove the set
         </h2>
-        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+        <p className={CLS_2}>
           Clear deletes only rows this tool made in {STRESS_SPECIES}: the generated{' '}
           <code className="font-mono">stress-</code> ids carrying the{' '}
           <code className="font-mono">storage-stress-generated</code> tag, the photos they hold, the
           app&apos;s duplicate copy and the scratch files. Rows now marked:{' '}
-          <strong className="text-[var(--workspace-ink)]">{markedCount.toLocaleString('en-US')}</strong>.
+          <strong className={CLS_10}>{markedCount.toLocaleString('en-US')}</strong>.
           Your own records are never touched.
         </p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={CLS_8}>
           <button
             type="button"
             disabled={busy || markedCount === 0}
             onClick={() => setPendingPress('clear')}
             className={`${BUTTON_CLASS} disabled:opacity-50`}
           >
-            <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <Trash2 className={CLS_11} aria-hidden="true" />
             <span>Clear the marked rows</span>
           </button>
         </div>
@@ -1437,7 +1450,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         <section className={`${CARD_CLASS} space-y-2`} aria-labelledby="storage-stress-progress-title">
           <h2
             id="storage-stress-progress-title"
-            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+            className={CLS_1}
           >
             {phase === 'removing'
               ? `Removing ${clearPlanned.toLocaleString('en-US')} rows`
@@ -1452,12 +1465,12 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
                       : 'Working'}
           </h2>
           {phase === 'removing' ? (
-            <p className="font-mono text-xs tabular-nums text-[var(--workspace-ink)]">
+            <p className={CLS_6}>
               {Math.max(0, clearPlanned - clearDone).toLocaleString('en-US')} left ·{' '}
               {formatDuration(elapsedMs)}
             </p>
           ) : (
-            <p className="font-mono text-xs tabular-nums text-[var(--workspace-ink)]">
+            <p className={CLS_6}>
               {rowsWritten.toLocaleString('en-US')} of {rowsPlanned.toLocaleString('en-US')} rows
               this run · {rowsBeforeRun.toLocaleString('en-US')} already on disk ·{' '}
               {formatDuration(elapsedMs)}
@@ -1496,7 +1509,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         >
           <h2
             id="storage-stress-edge-title"
-            className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-[var(--workspace-ink)]"
+            className={CLS_5}
           >
             <Activity className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
             {edgeReport.refusalKind
@@ -1505,7 +1518,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
                 ? 'The tool stopped at its cap'
                 : 'This phone held every batch'}
           </h2>
-          <p className="text-sm font-semibold leading-relaxed text-[var(--workspace-ink)]">
+          <p className={CLS_7}>
             {edgeReport.refusalKind
               ? `Refused at ${edgeReport.rows.toLocaleString('en-US')} rows, in the ${(
                   edgeReport.refusedBatch?.animals ?? 0
@@ -1517,11 +1530,11 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
                   )} rows in all.`}
           </p>
           {edgeReport.capReason ? (
-            <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+            <p className={CLS_2}>
               The cap is {describeStorageStressGrowthCap()}.
             </p>
           ) : null}
-          <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+          <p className={CLS_3}>
             {edgeReport.batchesDone.toLocaleString('en-US')} of{' '}
             {edgeBatches.length.toLocaleString('en-US')} batches written in{' '}
             {formatSeconds(edgeReport.elapsedMs)}. Bytes written by this run (includes rewrites):{' '}
@@ -1531,17 +1544,17 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               ? 'not reported by this browser.'
               : `${formatBytes(edgeReport.bytesOnDisk)} from navigator.storage.estimate().`}
           </p>
-          <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
+          <p className={CLS_4}>
             Bytes written counts every batch&apos;s write, and each batch rewrites the whole
             database image, so it is much larger than the space the rows finally take. The space
             figure is the browser&apos;s estimate for this whole site.
           </p>
           {edgeReport.refusalMessage ? (
-            <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+            <p className={CLS_2}>
               The refusal: {edgeReport.refusalMessage}
             </p>
           ) : null}
-          <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
+          <p className={CLS_4}>
             Rows marked for Clear: {markedCount.toLocaleString('en-US')}. Clear removes the stress
             rows, the photos they hold and this app&apos;s duplicate copy, then reports the space it
             freed.
@@ -1554,10 +1567,10 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           className={`${CARD_CLASS} space-y-2`}
           aria-labelledby="storage-stress-numbers-title"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className={CLS_9}>
             <h2
               id="storage-stress-numbers-title"
-              className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+              className={CLS_1}
             >
               Last numbers{activePreset ? `: ${PRESET_LABELS[activePreset]}` : ''}
             </h2>
@@ -1569,12 +1582,12 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               <span>Dismiss</span>
             </button>
           </div>
-          <p className="font-mono text-xs tabular-nums text-[var(--workspace-ink)]">
+          <p className={CLS_6}>
             {rowsWritten.toLocaleString('en-US')} of {rowsPlanned.toLocaleString('en-US')} rows
             this run · {rowsBeforeRun.toLocaleString('en-US')} already on disk ·{' '}
             {formatDuration(elapsedMs)}
           </p>
-          <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
+          <p className={CLS_4}>
             The count and the time describe this run only. Rows that were already in the set are
             named apart from the rows it wrote. These stay on screen until you press Dismiss.
           </p>
@@ -1588,11 +1601,11 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         >
           <h2
             id="storage-stress-cleared-title"
-            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+            className={CLS_1}
           >
             Cleared
           </h2>
-          <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+          <p className={CLS_3}>
             Removed {clearedReport.rows.toLocaleString('en-US')} rows in{' '}
             {formatDuration(clearedReport.elapsedMs)}. Whole-site browser storage estimate:{' '}
             {describeEstimateChange(clearedReport.estimateChangeBytes)}. It is the whole browser&apos;s
@@ -1609,14 +1622,14 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         >
           <h2
             id="storage-stress-report-title"
-            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+            className={CLS_1}
           >
             Finished: {PRESET_LABELS[report.presetId]}
           </h2>
-          <p className="text-sm font-semibold leading-relaxed text-[var(--workspace-ink)]">
+          <p className={CLS_7}>
             {report.rows.toLocaleString('en-US')} rows in {formatSeconds(report.elapsedMs)}
           </p>
-          <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+          <p className={CLS_3}>
             {rowsPerSecond(report.rows, report.elapsedMs).toLocaleString('en-US')} rows per second.
             Device: {deviceLine}.
           </p>
@@ -1652,7 +1665,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               sizes: it grows with the set, not with the square of it.
             </li>
           </ul>
-          <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
+          <p className={CLS_4}>
             Reload the app to open the bloated workspace. On Apple devices the memory part of the
             device line is expected to be blank.
           </p>
@@ -1666,17 +1679,17 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         >
           <h2
             id="storage-stress-failure-title"
-            className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-[var(--workspace-ink)]"
+            className={CLS_5}
           >
             <AlertTriangle className="h-4 w-4 text-[var(--workspace-danger)]" aria-hidden="true" />
             Failed: {failureTitle(failure.kind)}
           </h2>
-          <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+          <p className={CLS_3}>
             {failure.presetId === 'clear'
               ? `Clear stopped after ${formatDuration(failure.elapsedMs)} with ${failure.rows.toLocaleString('en-US')} rows removed. Message: ${failure.message}`
               : `${failure.rows.toLocaleString('en-US')} rows written before the failure, ${RUN_LABELS[failure.presetId]} run, after ${formatDuration(failure.elapsedMs)}. Message: ${failure.message}`}
           </p>
-          <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
+          <p className={CLS_4}>
             {failure.presetId === 'clear'
               ? 'The remaining marked rows stay on the page. Press Clear again to remove them.'
               : 'Clear the marked rows to remove the partial set, then try a smaller size.'}
@@ -1687,7 +1700,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       <section className={`${CARD_CLASS} space-y-2`} aria-labelledby="storage-stress-sites-title">
         <h2
           id="storage-stress-sites-title"
-          className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+          className={CLS_1}
         >
           Tools on other sites
         </h2>

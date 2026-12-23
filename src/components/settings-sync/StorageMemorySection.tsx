@@ -186,7 +186,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
                           onChange={(e) =>
                             setImageOptimizationPreset(e.target.value as ImageOptimizationPresetId)
                           }
-                          className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
+                          className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
                         >
                           {Object.values(IMAGE_OPTIMIZATION_PRESETS).map((preset) => (
                             <option key={preset.id} value={preset.id}>

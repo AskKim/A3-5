@@ -179,7 +179,7 @@ export function DeviceCapabilityCard({
         <button
           type="button"
           onClick={controller.reopenInSettings}
-          className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] whitespace-nowrap"
+          className="min-h-[44px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] whitespace-nowrap"
         >
           Reopen Device Capability Details
         </button>
@@ -276,7 +276,7 @@ export function DeviceCapabilityCard({
             aria-expanded={showHomeDetails}
             aria-controls={homeDetailsId}
             onClick={() => setShowHomeDetails(true)}
-            className="dc-details min-h-[36px] min-w-fit shrink-0 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)] whitespace-nowrap"
+            className="dc-details min-h-[44px] min-w-fit shrink-0 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)] whitespace-nowrap"
           >
             Details
           </button>
@@ -285,7 +285,7 @@ export function DeviceCapabilityCard({
               type="button"
               onClick={controller.dismissOnHome}
               aria-label="Close device capability notice"
-              className="dc-close min-h-[36px] min-w-[36px] shrink-0 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] inline-flex items-center justify-center"
+              className="dc-close min-h-[44px] min-w-[44px] shrink-0 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] inline-flex items-center justify-center"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -336,7 +336,7 @@ export function DeviceCapabilityCard({
                   ? 'Close notice on Home (reopen anytime in Settings)'
                   : 'Close notice (reopen anytime in Settings)'
               }
-              className="settings-dc-close min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium text-[var(--workspace-ink)] inline-flex items-center gap-1"
+              className="settings-dc-close min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium text-[var(--workspace-ink)] inline-flex items-center gap-1"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
               Close
@@ -519,7 +519,7 @@ export function DeviceCapabilityCard({
             aria-expanded={showBrowserMatrix}
             aria-controls={browserMatrixId}
             onClick={() => setShowBrowserMatrix((prev) => !prev)}
-            className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+            className="min-h-[44px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
           >
             {showBrowserMatrix
               ? 'Hide Browser Paths'
@@ -632,7 +632,7 @@ export function DeviceCapabilityCard({
             <button
               type="button"
               onClick={() => onApplyLowMemorySettings(lowMemPatch)}
-              className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
               Apply Recommended Low-Memory Settings
@@ -652,7 +652,7 @@ export function DeviceCapabilityCard({
             <button
               type="button"
               onClick={onOpenSettings}
-              className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
+              className="min-h-[44px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
             >
               Image &amp; Backup Settings
             </button>
@@ -662,7 +662,7 @@ export function DeviceCapabilityCard({
             <button
               type="button"
               onClick={controller.reopenOnHome}
-              className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
+              className="min-h-[44px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
             >
               Show Notice on Home Screen Again
             </button>
@@ -674,7 +674,7 @@ export function DeviceCapabilityCard({
           aria-expanded={showTierMatrix}
           aria-controls={tierMatrixId}
           onClick={() => setShowTierMatrix((prev) => !prev)}
-          className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+          className="min-h-[44px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
         >
           {showTierMatrix ? 'Hide All 5 Tiers' : 'See All 5 Tiers'}
           {showTierMatrix ? (
