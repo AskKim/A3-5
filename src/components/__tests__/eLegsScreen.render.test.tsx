@@ -474,6 +474,34 @@ describe('ELegsScreen leg ledger', () => {
     ).toBeTruthy();
   });
 
+  it('keeps the certificate file input in its panel and gives the file input and Remove a 44 px hit area', async () => {
+    setImageOptimizerPort(fakeOptimizer());
+    setSandboxModuleOverride('e-legs', 'active');
+    const animal = animalFixture('animal-cert-targets', 'Pip');
+    const show = showFixture({
+      id: 'show-cert-targets',
+      name: 'State Show',
+      enteredAnimalIds: [animal.id],
+    });
+    renderELegs({ animals: [animal], shows: [show] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add certificate' }));
+    await screen.findByRole('region', { name: 'Add an E-Leg certificate' });
+    const fileInput = screen.getByLabelText('Certificate photos');
+    expect(fileInput.className).toContain('w-full');
+    expect(fileInput.className).toContain('max-w-full');
+    expect(fileInput.className).toContain('min-w-0');
+    expect(fileInput.className).toContain('min-h-[44px]');
+    expect(fileInput.className).toContain('sm:w-auto');
+
+    fireEvent.change(fileInput, {
+      target: { files: [new File(['cert'], 'cert.png', { type: 'image/png' })] },
+    });
+    const remove = await screen.findByRole('button', { name: 'Remove' });
+    expect(remove.className).toContain('min-h-[44px]');
+    expect(remove.className).toContain('min-w-[44px]');
+  });
+
   it('tells the keeper the next step when the certificate vault is empty', () => {
     setSandboxModuleOverride('e-legs', 'active');
     const animal = animalFixture('animal-cert-empty', 'Pip');
