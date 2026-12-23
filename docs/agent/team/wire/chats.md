@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Land this docs-only page, screenshots, index rows and wire entry through the Merge Train; no staging action because no plan was opened or claimed. First landing attempt conflicted on docs/agent/LIVE_DOCS.txt with concurrent INTERRUPTED-MIGRATION landing; rebased on origin/main 69e367108 keeping both lines, checks re-ran PASS. Landed as merge f9ee4570d on main (commit ac1470be6) after an 84 s wait.
 - Do not repeat: Nothing waits. Shape 34 walked, verdict MET, no defect raised. Next job this revealed: walk shape 34 once offline (no server Date header) to check 'today' defaults, due labels and the clock-skew banner when the app cannot correct a wrong device clock from the server.
 - Chat: freebuff/shape34-timezone-walk
+### 2026-12-23 03:44 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: Work order BACKUP-PARTIAL-FILE-1 on fresh origin/main 69e367108: added src/storage/__tests__/backupPartialFile.test.ts (3 tests). Before fix it failed at backupPartialFile.test.ts:105 (0-byte file left after throw, expected false) and :142 (unindexed 0-byte leftover remained); after fix 3/3 passed. Code in src/storage/opfsNamespaceAndCanary.ts saveOpfsVaultBackup: failed backup writes remove the partial file and rethrow with no index row; before a new backup writes, inside the same backups lock, unindexed 0-byte manual-vault- or pre-upgrade- files are removed; boot sweeps nothing in /backups. No keeper message, naming, schema, note or ceiling change. Checks PASS: focused 3/3, related storage tests 93/93, npx tsc --noEmit, verify:bundle-budget both directions (keeper base / 4655 KiB of 4655, 161 B under; dev preview base /A3-5/ 4973 KiB of 4973), verify:gates, verify:landing-tree. Landed code merge c47abe170 (commit 17f3c8b81; Merge Train landing at +117 s; the run exited nonzero only because another queue branch conflicted). Walk page docs/agent/state/UPDATE-DURING-SAVE-2026-12-23.md has one short row naming c47abe170.
+- Ref: Land this docs-only row and wire commit through the Merge Train.
+- Do not repeat: No keeper message, no sweep at boot, no naming change. Need from you: nothing.
+- Chat: freebuff/34633767ad918e1ce28feee4
 
 ### 2026-12-23 03:21 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
