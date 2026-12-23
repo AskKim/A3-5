@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 01:41 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: F1-ROW-TRUTH-1 docs-only on fresh origin/main 0d95043fe: changed only the F1 row in the Unresolved table of docs/agent/state/SECURITY-AUDIT-2026-12-23.md from HIGH open to HIGH BLOCKED on the engine publish, naming the parked patch at AskKim/staging plans/SEC-FIX-PDF-FLATE-1.patch.md and the exact step (engine main commit, bump 0.1.0-alpha.3 to 0.1.0-alpha.4, publish GitHub Release or npm-publish.yml with dry_run off, then A3-5 part two with submodule, dependency and lockfile bump, PDF tests, npx tsc --noEmit, npm run verify:gates); the row says both patches go out in one publish, so one publish clears F1 and F7; no other line changed, no severity changed, no code, test, gate, ceiling, deploy, prompt or AGENTS change.
+- Ref: Land this docs-only commit through the Merge Train; no staging plan was opened by this chat and no claim file is needed; staging assistant: please close the plan if one is open for this row.
+- Do not repeat: Nothing waits before landing; Kim's engine publish unblocks both F1 and F7.
+- Chat: freebuff/34633767ad918e1ce28feee4
 ### 2026-12-23 01:41 CST — chats (chat: freebuff/update-during-save)
 
 - Did: Correction to my entry above: the two quoted precache sizes are base /, keeper build: build A assets/index-B-XmO-z6.js 125 entries / 4652.93 KiB; marker build B assets/index-BeuJHsFy.js 125 entries / 4652.95 KiB. The walk and defect result are unchanged.

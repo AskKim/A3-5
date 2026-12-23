@@ -27,7 +27,7 @@ import {
   getDiagnosticsPort,
   type DiagnosticSummary,
 } from '../app/ports/diagnostics';
-import type { buildSupportMailtoHref as BuildSupportMailtoHrefFn } from '../domain/supportBundle';
+import type { buildSupportMailtoHref as BuildSupportMailtoHrefFn } from '../domain/supportBundleText';
 import {
   listRollingSnapshotBackups,
   loadRollingSnapshotBackup,
@@ -87,7 +87,7 @@ async function runRecoveryReportAction(
   omissionReason?: string | null
 ): Promise<{ entryCount: number; filename: string }> {
   const [support, sync] = await Promise.all([
-    import('../domain/supportBundle'),
+    import('../domain/supportBundleText'),
     import('../domain/syncAndExports'),
   ]);
   const entries = await getDiagnosticsPort().listDiagnosticLogs();
@@ -231,7 +231,7 @@ export class CrashErrorBoundary extends React.Component<
     try {
       const [entries, supportMod] = await Promise.all([
         getDiagnosticsPort().listDiagnosticLogs(),
-        import('../domain/supportBundle'),
+        import('../domain/supportBundleText'),
       ]);
       this.buildMailtoHrefFn = supportMod.buildSupportMailtoHref;
       const summary = await getDiagnosticsPort().getDiagnosticSummary(entries);

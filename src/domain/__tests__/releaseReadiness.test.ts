@@ -86,7 +86,7 @@ describe('IMP-053 release readiness — version sync, calendar math, worker free
     // Support bundle reports carry the same literal rather than importing upgradeGate, which
     // would split it into a new boot chunk; pin it here as well.
     const supportBundleSource = fs.readFileSync(
-      path.join(ROOT_DIR, 'src/domain/supportBundle.ts'),
+      path.join(ROOT_DIR, 'src/domain/supportBundleText.ts'),
       'utf8'
     );
     expect(supportBundleSource).toContain(`const REPORT_APP_VERSION = '${pkg.version}'`);
