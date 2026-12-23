@@ -1016,9 +1016,23 @@ body:has([data-g]) [aria-label='Settings'] {
   .aad-p select,
   .aad-p textarea {
     max-width: 100%;
-    min-width: 0;
     overflow-wrap: anywhere;
     font-size: 11px;
+  }
+
+  /*
+   * `:not([class*='min-w-'])` mirrors the `.flex-wrap` rule above (line 663): a control that
+   * declares its own minimum (an icon-only button's 24–34px hit area) must keep it, or this reset
+   * shrinks the target below the WCAG 2.5.8 floor at high zoom.
+   */
+  input:not([class*='min-w-']),
+  select:not([class*='min-w-']),
+  textarea:not([class*='min-w-']),
+  button:not([class*='min-w-']),
+  .aad-p input:not([class*='min-w-']),
+  .aad-p select:not([class*='min-w-']),
+  .aad-p textarea:not([class*='min-w-']) {
+    min-width: 0;
   }
 
   button,
