@@ -384,6 +384,37 @@ describe('HubImportsPanel', () => {
     expect(alert.textContent).not.toContain('Try that file again');
   });
 
+  it('scrolls the staged 2B preview into view and puts focus on it', async () => {
+    parseExternalImportMock.fn.mockClear();
+    parseExternalImportMock.fn.mockResolvedValue(otherProgramPreview());
+    const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      renderHub({ section: 'imports' });
+      const importer = document.getElementById('external-platform-importer') as HTMLElement;
+      const externalCsvInput = importer.querySelector(
+        'input[type="file"]'
+      ) as HTMLInputElement;
+      expect(externalCsvInput).toBeTruthy();
+      fireEvent.change(externalCsvInput, {
+        target: {
+          files: [new File(['Name,Species\nClover,Rabbit\n'], 'other-program.csv', { type: 'text/csv' })],
+        },
+      });
+      const summary = await screen.findByText('Animals & Ancestors');
+      const previewRegion = summary.closest('[tabindex="-1"]') as HTMLElement;
+      expect(previewRegion).toBeTruthy();
+      await waitFor(() =>
+        expect(scrollIntoView.mock.instances).toContain(previewRegion)
+      );
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+      expect(document.activeElement).toBe(previewRegion);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
   it('shows the 2B lines when the staged file is another program’s CSV', async () => {
     parseExternalImportMock.fn.mockClear();
     parseExternalImportMock.fn.mockResolvedValue(otherProgramPreview());
