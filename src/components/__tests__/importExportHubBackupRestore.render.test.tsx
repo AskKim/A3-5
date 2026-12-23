@@ -816,10 +816,10 @@ describe('restore preview and commit', () => {
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toMatch(/"old-backup\.json" was written by an older version of the app/);
-    expect(alert.textContent).toMatch(/no upgrade path/);
-    expect(alert.textContent).toMatch(/Nothing in your records was changed\./);
-    expect(alert.textContent).toMatch(/Pick another backup\./);
+    expect(alert.textContent).toBe(
+      '"old-backup.json" was written by an older version of the app (schema v1), and this build cannot open it as a backup. If it holds an animal list or an ancestor list, Import from a file in 2B can read it. Nothing in your records were changed.'
+    );
+    expect(alert.textContent).not.toMatch(/no upgrade path/);
     expect(alert.textContent).not.toMatch(/could not be read as a backup/);
     expect(onImportJson).not.toHaveBeenCalled();
   });
