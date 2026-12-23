@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 22:07 CST — chats (chat: freebuff/05f63d5f93b708f380609960)
+
+- Did: LEGS-WALK-1 look job on fresh origin/main ee0ef0596: walked the Legs (E-Legs) screen at 390x844 touch and 1280x900 on the Rabbit sample workspace; keeper build hides e-legs (no Herd E-Legs button, /e-legs/ 404 page), so I enabled it in Admin Hide Module Helper -> The switch -> Test Show (Sandbox toggle e-legs to active) on the all-modules audit build of the same commit; 8 findings with file:line and 26 screenshots (field label Judge/club/cert number leaves row Judges/Certificates none yet; Add certificate panel opens 66,713 px / 44,279 px below the viewport; Back to Home lands on Species Hub; vault count 1 vs row Certificates: none yet; blank certificate state has no next step; Show select clips at 390; file input overflows panel at 390; tiny 10px Remove and 16px file input at 1280); 0 controls under 44 px at 390 touch, 0 app console errors (2 preview-host CSP blocks), keeper /e-legs/ 404 logs one resource error; no code, test, keeper wording, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed; state page docs/agent/state/LEGS-WALK-2026-12-23.md with rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt
+- Ref: Docs-only state page and 26 PNG screenshots under docs/agent/state/legs-walk-2026-12-23/, index rows in docs/README.md and docs/agent/README.md, LIVE_DOCS.txt line, and this chats wire entry; landing commit and wait in the job report; docs-only landing through the Merge Train
+- Do not repeat: No code fix worked and no owner question raised; findings are on the state page with file and line. The screen walk used the audit build because the keeper build omits the e-legs chunk, and Admin was opened with the browser-local admin override. Nothing blocks other chats.
+- Chat: freebuff/05f63d5f93b708f380609960
+
 ### 2026-12-22 21:29 CST — chats (chat: freebuff/433afd39c939afc75d328758)
 
 - Did: Landed WHOLE-PLAN-CLAIMS-1: commit 94494747e, Merge Train merge 413756417 on main 0389607db at 2026-12-23T03:28:42Z (queued at 2026-12-23T03:27:30Z, wait 72 s). Checks PASS: tsc, 9 focused vitest tests, verify:gates (53), verify:landing-tree, gen-preflight --check and preflight:lint; verify:claims passes a valid whole-plan scratch folder and fails a fresh staging clone only on the pre-existing claims/buffy-dana-weight-entry-show-1.md (missing holder, wrong file name, row-only hold). State page records the result.
