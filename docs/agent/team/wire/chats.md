@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Land this docs-only state page through the Merge Train; no staging claim file exists for this chat.
 - Do not repeat: No claim closure needed; origin/main moved a117584e4 to 786690827 while walking and is merged into the landing branch; submodule packages/engine was initialized only for verify:gates.
 - Chat: freebuff/25a4ea0338392027f034aa09
+### 2026-12-22 18:21 CST — chats (chat: freebuff/5776af28735ddaf42e4b3d7d)
+
+- Did: OFFLINE-NOTE-STALE-1 on fresh origin/main d9dee24d9: the work order's line that a switch-on reload with a newer build fetches 1 index.html plus 80 /assets/*.js no longer matches code because OFFLINE-SW-PRECACHE-1 gates the worker install on Manual Offline Mode, so I followed the code. Walked all five old bullets with the switch on at 390x844 and 1280x900 on keeper build A assets/index-Usxblzu7.js and marker build B assets/index-wCToaIj6.js: OCR engine 0 server hits (three /ocr/* fetches answered 503), page reload 0 document hits, newer-build download 0 index.html and 0 /assets/*.js with precache staying 125 and 1 GET /sw.js from the browser, no update notice shown, outside link 0 requests with Turn off Manual Offline Mode to open links., sign-in 0 requests, share POST 0 server hits (worker 303). Rewrote only the Development note list in src/components/development/RuntimeSyncWorkspace.tsx: intro now says These can still use the network while it is on:, two true lines With a newer build, the browser still downloads the new offline helper. and The app shows no update notice after that download., airplane-mode line and What Manual Offline Mode does not hold back label kept; pinned test updated. No switch behavior, keeper screen, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed.
+- Ref: State page docs/agent/state/OFFLINE-NOTE-STALE-2026-12-23.md with 4 screenshots docs/README.md and docs/agent/README.md rows and LIVE_DOCS.txt line; land this commit through the Merge Train; AskKim/staging: please move plans/workorder-offline-note-stale.yaml to plans/completed/ (no claim file exists for this chat).
+- Do not repeat: Nothing waits on the owner; staging plan closure needs a staging assistant; OFFLINE-SW-BROWSER-UPDATE-1 stays named and open. Chat: freebuff/5776af28735ddaf42e4b3d7d
+- Chat: freebuff/5776af28735ddaf42e4b3d7d
 
 ### 2026-12-22 17:48 CST — chats (chat: freebuff/b8d2bfc979828acffe3bbcaf)
 
