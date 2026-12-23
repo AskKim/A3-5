@@ -73,9 +73,11 @@ import {
   ANDROID_APK_RELEASES_URL,
   SETTINGS_SECTION_IDS,
   STORAGE_FULL_SETTINGS_SUMMARY,
+  buildBackupInstallShortcutsLabels,
   createDefaultSubunitOpenMap,
   detectSmartInstallEnvironment,
 } from './settingsSyncTypes';
+import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 
 function toGoogleEventSummaries(events: GoogleCalendarEventRecord[]): GoogleCalendarEventSummary[] {
   return events.map((event) => ({
@@ -830,6 +832,15 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setShowPromptsModal(true);
   };
 
+  // Each jump label is the exact heading the link opens. The backup heading is built from the
+  // same module flags its section uses, so the label matches in keeper and dev-preview builds.
+  const backupSectionHeading = buildBackupInstallShortcutsLabels({
+    hasBackupHub: Boolean(onOpenImportExportHub),
+    hasSync: peerSyncModuleEnabled || cloudFoldersEnabled,
+    hasInstall: smartInstallEnv.kind !== 'hidden' && !isDesktopTauriShell(),
+    hasShortcuts: true,
+    hasHealth: isAppRouteEnabled('healthReference') && Boolean(onOpenHealthReference),
+  }).heading;
   const sectionJumpItems = ([
     {
       id: 'identity',
@@ -838,27 +849,27 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     },
     {
       id: 'species_standards',
-      label: 'Species & Units',
+      label: 'Species & Pedigree Standards',
       icon: <Sparkles className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
     },
     {
       id: 'appearance',
-      label: 'Appearance',
+      label: 'Appearance & Custom Color Studio',
       icon: <Palette className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
     },
     {
       id: 'calendar',
-      label: 'Calendar & Alarms',
+      label: 'Calendar Integration & Task Alarms',
       icon: <CalendarPlus className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
     },
     {
       id: 'storage_memory',
-      label: 'Storage & Photos',
+      label: 'Device Storage, Photos & Memory',
       icon: <HardDrive className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
     },
     {
       id: 'backup_install_shortcuts',
-      label: 'Backup & Shortcuts',
+      label: backupSectionHeading,
       icon: <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
     },
   ] as Array<{ id: SettingsSectionId; label: string; icon: React.ReactNode }>).filter(

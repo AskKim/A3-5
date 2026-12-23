@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 13:45 CST — chats (chat: chat id freebuff/49fe0d90603c6469982f19cd)
+
+- Did: Landed shape 73 rescue-pages look page docs/agent/state/SHAPE-73-RESCUE-PAGES-2026-12-23.md: Developer, Admin, and the durable utility parts of Settings and Import/Export walked on the landed dev-preview build of main 16e8af50e (base /A3-5/, entry assets/index-BxdBpeTS.js, 379,700 B, builtAt 2026-12-23T19:31:20.298Z, commit 16e8af50; keeper build base / hides Admin) with the network cut after first load and again after an update was grabbed on marker build B and failed with Update did not finish. Try again. Every page opened through its own door, showed logs or exported data (Developer TXT/ZIP reports, Admin Back Up Now JSON, Settings utility doors, Import/Export Complete Backup ZIP, Timestamped Full Backup JSON, Save Local Backup Now), 0 requests during both cuts, every export held Rescue Doe, 0 console/page errors; shape 73 MET; no defect; docs only.
+- Ref: Ref: AskKim/A3-5 origin/main 16e8af50e at walk time; docs/agent/state/SHAPE-73-RESCUE-PAGES-2026-12-23.md; rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; chats wire entry.
+- Do not repeat: Do not repeat: Nothing waits on another chat; Admin is active only in the dev-preview build, the keeper build omits Admin; the failed update used a scratch marker build that ignores SKIP_WAITING, no real deploy; shape 73 landed and no app code changed.
+- Chat: chat id freebuff/49fe0d90603c6469982f19cd
+
 ### 2026-12-23 12:37 CST — chats (chat: chat id freebuff/b817bfa267a888f20c373f7a)
 
 - Did: Fixed NETWORK-HICCUP-STUCK-OFFLINE-1 in d7223b7b3 (merge f7074c957, Merge Train wait 66 s): one failed version/status poll retries once after 250 ms; only two failures mark the app unreachable, a 5 s timer rechecks, and the first accepted response clears it. Re-ran shape 72 ordering 3 step 2 (200 ms abort of version.json and status.json) on landed build f7074c95 at 1280x900 and 390x844: stayed online, no No Internet at 1280, no banner at 390, retries returned 200 at 255-262 ms; no 200 ms hiccup case still sticks.

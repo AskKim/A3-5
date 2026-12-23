@@ -317,6 +317,17 @@ label:has(> input[type='checkbox']) {
 }
 
 /*
+ * Settings checkboxes and radios: the input itself is a 44 x 44 px tap target. The native mark
+ * scales with the input, so no per-screen markup or mask is needed.
+ */
+.settings-screen input[type='checkbox'],
+.settings-screen input[type='radio'] {
+  min-width: 44px;
+  min-height: 44px;
+  accent-color: var(--workspace-sage);
+}
+
+/*
  * On a touch screen every control and checkbox label meets a 44 px floor on both sides. Unlayered
  * on purpose: it must beat the layered utilities that state smaller `min-h-[34px]` sizes and the
  * flex-wrap containment guard that resets `min-width: 0` inside wrapping rows. The 24px desktop

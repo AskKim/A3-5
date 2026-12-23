@@ -212,7 +212,6 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
                         checked={autoOffloadRetiredToOpfs}
                         disabled={!opfsSupported}
                         onChange={(e) => setAutoOffloadRetiredToOpfs(e.target.checked)}
-                        className="w-4 h-4 mt-0.5 accent-[var(--workspace-sage)] rounded shrink-0"
                       />
                       <span>
                         <span className="font-medium text-[var(--workspace-ink)] block">
