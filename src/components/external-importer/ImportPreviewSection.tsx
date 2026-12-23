@@ -5,6 +5,7 @@
  * PART 1 — FOR HUMANS: what the staged files will bring in, before anything is written.
  * PART 2 — FOR AI / DEVELOPERS: the preview card and its summary grid; it mounts the mapping, review and commit sections.
  */
+import { useEffect, useRef } from 'react';
 import { ImportMappingSection } from './ImportMappingSection';
 import { STARTER_CSV_REAL_ANIMALS_SENTENCE } from '../../domain/importers/csvStarterTemplate';
 import { ImportReviewSection } from './ImportReviewSection';
@@ -96,10 +97,27 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
         countSpeciesTestingRecords(snapshot, profile.name) > 0
     );
 
+  // A staged 2B file opens its preview above the fold: bring the summary into view and put focus
+  // on it, so the keeper reviews what arrived instead of staying at the top of a 3,800 px page.
+  const previewRef = useRef<HTMLDivElement | null>(null);
+  const previewKey = preview ? preview.archiveNames.join('|') : '';
+  const shownPreviewKeyRef = useRef('');
+  useEffect(() => {
+    if (previewKey && previewKey !== shownPreviewKeyRef.current) {
+      previewRef.current?.scrollIntoView?.({ block: 'start' });
+      previewRef.current?.focus?.({ preventScroll: true });
+    }
+    shownPreviewKeyRef.current = previewKey;
+  }, [previewKey]);
+
   return (
     <>
       {preview && (
-        <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3.5">
+        <div
+          ref={previewRef}
+          tabIndex={-1}
+          className="border-t border-[var(--workspace-border)] pt-4 space-y-3.5 scroll-mt-20"
+        >
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
             <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
               <div className="text-[var(--workspace-muted)]">Animals &amp; Ancestors</div>

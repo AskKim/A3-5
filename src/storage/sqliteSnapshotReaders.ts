@@ -76,14 +76,19 @@ export interface SnapshotReaderDeps {
   safeParseJson: SafeParseSqliteJsonFn;
 }
 
+/** Where a capped read runs: a backup snapshot/restore file or the live workspace. */
+export type SnapshotReadContext = 'snapshot' | 'live';
+
 /**
- * Cap on rows any one table may hold in a snapshot read (preview or restore). 25,000 is far
+ * Cap on rows any one table may hold in a snapshot or live read. 25,000 is far
  * above a real herd — hundreds to a few thousand animals, with tens of thousands of history rows
  * at most — and far below a phone-breaking count: a 250 MB file of tiny rows can hold millions.
+ * The cap is the same for both reads; only the words differ so a live keeper herd never names a file.
  */
 export function queryObjectsFromDb(
   db: Database,
-  sql: string
+  sql: string,
+  context: SnapshotReadContext = 'snapshot'
 ): Record<string, unknown>[] {
   const stmt = db.prepare(sql);
   const rows: Record<string, unknown>[] = [];
@@ -91,7 +96,9 @@ export function queryObjectsFromDb(
     while (stmt.step()) {
       if (rows.length >= 25_000) {
         throw new Error(
-          'File "database.sqlite" is too large: over 25,000 rows. Check it.'
+          context === 'live'
+            ? 'This herd holds more records than this version can open at once. Nothing in your records were changed.'
+            : 'File "database.sqlite" is too large: over 25,000 rows. Check it.'
         );
       }
       rows.push(stmt.getAsObject());
@@ -143,9 +150,10 @@ export function mapAnimalRow(
 export function readSnapshotFromDatabase(
   db: Database,
   options: SnapshotLoadOptions | undefined,
-  deps: SnapshotReaderDeps
+  deps: SnapshotReaderDeps,
+  context: SnapshotReadContext = 'snapshot'
 ): WorkspaceSnapshot {
-  const runQuery = (sql: string) => queryObjectsFromDb(db, sql);
+  const runQuery = (sql: string) => queryObjectsFromDb(db, sql, context);
   const ctx = createSqliteRowMapperContext(deps.safeParseJson);
 
   const safeTableQuery = (tableName: string, sql: string): Record<string, unknown>[] => {
