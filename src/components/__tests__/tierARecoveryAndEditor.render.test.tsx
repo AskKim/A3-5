@@ -783,6 +783,27 @@ describe('UnifiedBackupVaultPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(onDeleteRollingBackup).toHaveBeenCalledWith('rolling-1'));
   });
+
+  it('keeps the label placeholder short and keeps every Backup Copy date whole on a phone', () => {
+    const vault = makeVaultBackup();
+    const rolling = makeRollingBackup();
+    const { container } = renderPanel({ opfsBackups: [vault], rollingBackups: [rolling] });
+
+    expect(screen.getByLabelText(/Optional Backup Copy note/i).getAttribute('placeholder')).toBe(
+      'Backup Copy label (optional)'
+    );
+    const dateSpans = Array.from(container.querySelectorAll('span.tabular-nums'));
+    expect(dateSpans).toHaveLength(2);
+    expect(dateSpans.map((span) => span.textContent)).toEqual([
+      new Date(vault.createdAtIso).toLocaleString('en-US'),
+      new Date(rolling.savedAtIso).toLocaleString('en-US'),
+    ]);
+    for (const span of dateSpans) {
+      expect(span.className).toContain('shrink-0');
+      expect(span.className).toContain('sm:font-mono');
+      expect(span.className).not.toContain(' font-mono');
+    }
+  });
 });
 
 describe('AnimalEditorModal', () => {
