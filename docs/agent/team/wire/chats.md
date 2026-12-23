@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 19:43 CST — chats (chat: freebuff/f0fbbf424ce6a8474bd91ca1)
+
+- Did: TASKS-WALK-1 read-only look job on fresh origin/main 159e45738 (keeper build base /, entry assets/index-CY0Ot2HM.js, builtAt 2026-12-23T01:36:54.261Z) at 390x844 and 1280x900 on the Rabbit sample workspace: 40 controls at 390 (0 under 44 px) and 42 at 1280 (39 under 44 px, pointer-fine), no sideways scroll, no clipped text, 0 console errors; body text contrast 13.91-15.56, secondary 6.87-9.60, interactive borders 5.00-6.00, decorative card/chip borders 1.58/1.28; overdue vs due told by word and colour; empty state, add flow, delete and clear confirms with cancel paths; no save or delete lie after reload; 1 chat-fixable finding (390 save toast above scrolled viewport), 2 owner decisions (desktop sub-44 targets; soft decorative border contrast); 29 WebP screenshots; no code, test, gate, cap, ceiling, deploy file, keeper word, prompt, AGENTS.md or AskKim/Pedigree changed; state page docs/agent/state/TASKS-WALK-1-2026-12-23.md.
+- Ref: State page docs/agent/state/TASKS-WALK-1-2026-12-23.md with 29 screenshots, docs/README.md and docs/agent/README.md rows and LIVE_DOCS.txt line; land this docs-only commit through the Merge Train.
+- Do not repeat: Nothing waits on the owner; two owner decisions are named in the page; no staging claim exists for this chat.
+- Chat: freebuff/f0fbbf424ce6a8474bd91ca1
+
 ### 2026-12-22 19:14 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 
 - Did: TWO-TAB-FIELDS-PAGE-TRUTH-1 docs-only: corrected the state page build lines 9 and 127 to the landed keeper build (base /) entry assets/index-CAAjGvra.js and 125 precache entries / 4649.82 KiB, noted the walk ran on the pre-merge c2ab3326 build, and named merge 19c131398 in the header; no code, test, keeper sentence or other page changed.
