@@ -22,14 +22,13 @@
 import { describe, expect, it } from 'vitest';
 import { strFromU8, unzipSync } from 'fflate';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+import { buildSupportBundleZipArchive } from '../../domain/supportBundle';
+import type { DiagnosticLogEntry, DiagnosticSummary } from '../../domain/supportBundle';
 import {
   buildErrorLogsJson,
-  buildSupportBundleZipArchive,
   formatSupportReportText,
   redactSensitiveText,
-  type DiagnosticLogEntry,
-  type DiagnosticSummary,
-} from '../../domain/supportBundle';
+} from '../../domain/supportBundleText';
 
 const SUMMARY: DiagnosticSummary = {
   totalEntries: 1,

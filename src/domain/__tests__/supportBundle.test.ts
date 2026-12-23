@@ -3,14 +3,13 @@ import { join, resolve } from 'node:path';
 import { strFromU8, unzipSync } from 'fflate';
 import { describe, expect, it, vi } from 'vitest';
 import { buildFullPredefinedSampleSnapshot } from '../sampleData';
+import { buildSupportBundleZipArchive } from '../supportBundle';
+import type { DiagnosticLogEntry, DiagnosticSummary } from '../supportBundle';
 import {
   buildErrorLogsJson,
-  buildSupportBundleZipArchive,
   buildSupportMailtoHref,
-  DiagnosticLogEntry,
-  DiagnosticSummary,
   formatSupportReportText,
-} from '../supportBundle';
+} from '../supportBundleText';
 
 function collectCoreTsFiles(dir: string): string[] {
   const out: string[] = [];

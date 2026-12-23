@@ -22,7 +22,6 @@ import { exportWorkspaceBackupJson, formatTimestampedBackupSlug } from './syncAn
 import { buildErrorLogsJson, formatSupportReportText } from './supportBundleText';
 import type {
   DiagnosticBuildInfo,
-  DiagnosticConfig,
   DiagnosticLogEntry,
   DiagnosticSummary,
 } from './supportBundleText';
@@ -130,13 +129,3 @@ export function buildSupportBundleZipArchive(
     photoCount,
   };
 }
-
-export {
-  MAX_BUNDLE_LOG_ENTRIES,
-  buildErrorLogsJson,
-  buildSupportMailtoHref,
-  describeBrowserForSupport,
-  formatSupportReportText,
-  redactDiagnosticEntry,
-  redactSensitiveText,
-} from './supportBundleText';

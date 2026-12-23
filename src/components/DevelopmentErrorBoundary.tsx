@@ -86,7 +86,7 @@ export class DevelopmentErrorBoundary extends React.Component<
     try {
       const [entries, { formatSupportReportText }, { formatTimestampedBackupSlug }] = await Promise.all([
         getDiagnosticsPort().listDiagnosticLogs(),
-        import('../domain/supportBundle'),
+        import('../domain/supportBundleText'),
         import('../domain/syncAndExports'),
       ]);
       const summary = await getDiagnosticsPort().getDiagnosticSummary(entries);
