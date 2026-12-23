@@ -23,7 +23,6 @@ import {
   buildSpeciesSafetyBackupFileName,
   exportAnimalsCsv,
   exportWorkspaceBackupJson,
-  exportSpeciesBackupJson,
   generateWorkspaceBackupJsonChunks,
   generateBlankPedigreeHtml,
   generateFormalPedigreeHtml,
@@ -247,7 +246,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(rabbitCsv).not.toContain('Ewe One');
   });
 
-  it('builds collision-free timestamped species safety backup filenames & isolated species JSON backups', () => {
+  it('builds collision-free timestamped species safety backup filenames', () => {
     const dailyFile = buildCleanBackupFileName('Sunny Slope', 'json', '2026-11-15');
     const safetyFile = buildSpeciesSafetyBackupFileName(
       'Sunny Slope',
@@ -257,31 +256,6 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     );
     expect(safetyFile).toBe('sunny-slope-rabbit-pre-clear-non-testing-2026-11-15_06-05-19.json');
     expect(safetyFile).not.toBe(dailyFile);
-
-    const snap = makeEmptySnapshot({
-      animals: [
-        makeAnimal('r1', { name: 'Rabbit One', species: 'Rabbit' }),
-        makeAnimal('s1', { name: 'Sheep One', species: 'Sheep' }),
-      ],
-    });
-
-    const speciesJson = exportSpeciesBackupJson(snap, 'Rabbit', {
-      reason: 'pre-remove-species',
-    });
-    const parsedRaw = JSON.parse(speciesJson);
-    expect(parsedRaw.backupScope).toBe('species');
-    expect(parsedRaw.backupReason).toBe('pre-remove-species');
-    expect(parsedRaw.targetSpecies).toBe('Rabbit');
-    expect(parsedRaw.animals.map((a: { id: string }) => a.id)).toEqual(['r1']);
-
-    // Restoring or merging a species-only backup leaves other species untouched
-    const emptyRabbitSnapshot = makeEmptySnapshot({
-      speciesProfiles: [makeSpeciesProfile('Sheep')],
-      animals: [makeAnimal('s1', { name: 'Sheep One', species: 'Sheep' })],
-    });
-    const parsedSpecies = parseWorkspaceBackupJson(speciesJson, emptyRabbitSnapshot.settings);
-    const merged = mergeWorkspaceSnapshots(emptyRabbitSnapshot, parsedSpecies);
-    expect(merged.snapshot.animals.map((a) => a.id).sort()).toEqual(['r1', 's1']);
   });
 
   it('purges non-testing species records while keeping sample testing records and other species intact', () => {

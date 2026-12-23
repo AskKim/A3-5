@@ -13,7 +13,6 @@ import {
 } from '../speciesMemo';
 import {
   exportWorkspaceBackupJson,
-  exportSpeciesBackupJson,
   mergeWorkspaceSnapshots,
   parseWorkspaceBackupJson,
 } from '../syncAndExports';
@@ -147,7 +146,7 @@ describe('speciesMemo — data hygiene, emoji preservation, and safe formatting'
     expect(restoredGoat.memoText).toBe('');
   });
 
-  it('includes and restores per-species memos in Complete .ZIP archives, single-species backups, and snapshot merges', () => {
+  it('includes and restores per-species memos in Complete .ZIP archives and snapshot merges', () => {
     const snap = makeCompactSampleSnapshot();
     const rabbit = snap.speciesProfiles.find((s) => s.name === 'Rabbit')!;
     const goat = snap.speciesProfiles.find((s) => s.name === 'Goat')!;
@@ -168,13 +167,7 @@ describe('speciesMemo — data hygiene, emoji preservation, and safe formatting'
       expect(zipGoat.memoText).toBe('Hoof trim notes 🐐');
     }
 
-    // 2. Targeted single-species backup + restore
-    const rabbitOnlyJson = exportSpeciesBackupJson(snap, 'Rabbit');
-    const restoredSpeciesSnap = parseWorkspaceBackupJson(rabbitOnlyJson, snap.settings);
-    const restoredRabbitOnly = restoredSpeciesSnap.speciesProfiles.find((s) => s.name === 'Rabbit')!;
-    expect(restoredRabbitOnly.memoText).toBe('## Winter Feed Mix 🐇🌾\n- [x] Double check heat lamps');
-
-    // 3. Merging a peer snapshot whose species gestation changed later does not clobber newer memo
+    // 2. Merging a peer snapshot whose species gestation changed later does not clobber newer memo
     const peerSnap = makeCompactSampleSnapshot();
     const peerRabbit = peerSnap.speciesProfiles.find((s) => s.name === 'Rabbit')!;
     peerRabbit.gestationDays = 32;

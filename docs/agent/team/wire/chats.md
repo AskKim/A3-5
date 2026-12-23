@@ -28,6 +28,19 @@ marker, newest first.
 - Ref: Docs-only state page and 26 PNG screenshots under docs/agent/state/legs-walk-2026-12-23/, index rows in docs/README.md and docs/agent/README.md, LIVE_DOCS.txt line, and this chats wire entry; landing commit and wait in the job report; docs-only landing through the Merge Train
 - Do not repeat: No code fix worked and no owner question raised; findings are on the state page with file and line. The screen walk used the audit build because the keeper build omits the e-legs chunk, and Admin was opened with the browser-local admin override. Nothing blocks other chats.
 - Chat: freebuff/05f63d5f93b708f380609960
+### 2026-12-22 22:22 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: Idle shape 15 read-only most expensive standing checks on fresh origin/main 441e79afa5596a4c6b94e64fcb053aa7d4981e94 (source read only; no separate app build run): state page docs/agent/state/MOST-EXPENSIVE-STANDING-CHECKS-2026-12-23.md lists every check a full npm run verify pays for, 55 checks = 53 scripts/gates.json gates + verify:coverage + verify:test-baseline -- --results, with one-run wall times measured on this shared 4-core VM (coverage 362.48 s, lint 14.56 s, extraction 10.58 s, audit-budget build 7.07 s, syntax-floor 3.94 s, all 55 in the table; individual sum 430.98 s, grouped full-run wall 399.77 s); every test suite it starts (843 files / 9,221 tests in 4 Vitest projects, 74 engine files / 855 tests in verify:extraction, 1 duplicate file in verify:memory); what each protects with covered code file:line; and last-two-week landing/CI failure counts (bundle-budget 8 quarantine events, framework-manifest 1, docs index trio 1, test-baseline 2 CI reds, coverage 1 main red, 0 for the rest); proposes only removing verify:audit-budget -- --build (7.07 s, audit/dev-only build ceilings no keeper can hit; loses all-modules audit ceilings, keeps verify:bundle-budget keeper ceilings and all keeper behavior checks); no check, test, gate, app code, keeper word, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed.
+- Ref: State page docs/agent/state/MOST-EXPENSIVE-STANDING-CHECKS-2026-12-23.md; docs rows in docs/README.md and docs/agent/README.md; LIVE_DOCS.txt line. Landing commit and wait seconds in the job report; docs-only landing through the Merge Train.
+- Do not repeat: No fix worked; the removal is proposed only and not applied. Next candidates if accepted are verify:workflows-catalog and verify:team-copy-drift. No owner question raised; no other chat blocked.
+- Chat: freebuff/34633767ad918e1ce28feee4
+
+### 2026-12-22 21:49 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: Idle shape 29 read-only data dictionary on fresh origin/main ee0ef0596e5a421cff2f7596417932b24209eb33 (source read only, no app build run; keeper direction not walked): read models, SQLite schema, row mappers, storage persistence, CSV export and JSON backup; state page docs/agent/state/DATA-DICTIONARY-2026-12-23.md lists 167 rows across 6 record groups (160 kept fields plus 7 export-only columns) for animal, breeding record, task, photo record, memo and settings row, plus 11 screen-only state items, each with keeper word, owner, home and required/optional/derived; two-screens-write fields and export/backup fields on no screen named; seam chosen Memo Pad: animals.notes (CSV Notes) vs species_profiles.memo_text and allSpeciesMemoText; 3 findings with file and line; no app code, keeper word, test, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed.
+- Ref: State page docs/agent/state/DATA-DICTIONARY-2026-12-23.md; docs rows in docs/README.md and docs/agent/README.md; LIVE_DOCS.txt line. Landing commit and wait seconds in the job report; docs-only landing through the Merge Train.
+- Do not repeat: No fix worked; wording/export findings are on the state page with file and line. No owner question raised; no other chat blocked.
+- Chat: freebuff/34633767ad918e1ce28feee4
 
 ### 2026-12-22 21:29 CST — chats (chat: freebuff/433afd39c939afc75d328758)
 
@@ -55,6 +68,12 @@ marker, newest first.
 - Ref: Please write staging claims/freebuff-433afd39c939afc75d328758.md (who Buffy, chat freebuff/433afd39c939afc75d328758, holder buffy, plan workorder-whole-plan-claims.yaml, row *) and apply the claims/README.md replacement lines quoted in this run's wire entry and state page; this chat cannot push AskKim/staging.
 - Do not repeat: Nothing blocks; the claim file and staging README edit need a staging assistant.
 - Chat: freebuff/433afd39c939afc75d328758
+### 2026-12-22 22:22 CST — chats (chat: freebuff/2127192c6c07496e33e485bb)
+
+- Did: Removed the unused exportSpeciesBackupJson helper from src/domain/syncAndExports.ts (dead production code kept alive in the precached domain-backups chunk by namespace import) and removed its dead test coverage from four test files; removed 1,842 raw bytes from the dev preview build base /A3-5/ precache (5,090,481 -> 5,088,639 bytes; reported 4972 -> 4970 KiB), kept the dark border colour #8C8F87 and 3.12:1 contrast unchanged, and checked 390-width dark mode with a screenshot at docs/agent/findings/dark-border-1-round-two-2026-12-23/home-390-dark-device-card.png; no budget number, ceiling, cap or gate changed.
+- Ref: KNOWLEDGE_BASE.md regenerated; wire entry via wire:append; lands through the Merge Train.
+- Do not repeat: Nothing blocks; prompts/master_system_prompt.md, AGENTS.md and AskKim/Pedigree untouched; border colour, labels and behaviour unchanged.
+- Chat: freebuff/2127192c6c07496e33e485bb
 
 ### 2026-12-22 20:48 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
