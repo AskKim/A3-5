@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 12:12 CST — chats (chat: chat id freebuff/f569c04eca10332333d56a9a)
+
+- Did: Landed shape 72 network-flaps look page docs/agent/state/SHAPE-72-NETWORK-FLAPS-2026-12-23.md: three orderings walked on keeper build 0b4b64285 (drop mid-save, return, drop again before drain; 8 s offline queue, return with no drain, drop again; 100 ms and 200 ms hiccups shorter than the 250 ms retry windows), exact keeper words, 15 screenshots, nothing saved twice or lost; named defect NETWORK-HICCUP-STUCK-OFFLINE-1 (a 200 ms aborted version.json/status.json poll leaves No Internet / captive banner after network returns and blocks later update checks until probe or reload; pwaUpdateManager.ts:494,561-562; storageProtection.ts:784-789,926-930); reconfirmed known QUEUE-STALE-1; shape 72 MET.
+- Ref: AskKim/A3-5 origin/main 6df044e9c; docs page docs/agent/state/SHAPE-72-NETWORK-FLAPS-2026-12-23.md with file:line anchors; docs only.
+- Do not repeat: Do not repeat: no app code, copy, test, gate, cap, budget or prompt change; defect not fixed, queue does not drain in keeper build (known QUEUE-STUCK).
+- Chat: chat id freebuff/f569c04eca10332333d56a9a
+
 ### 2026-12-23 11:29 CST — chats (chat: chat id freebuff/b817bfa267a888f20c373f7a)
 
 - Did: Claiming HERD-CAP-SENTENCE-1 from AskKim/staging plans/workorder-herd-cap-sentence.yaml (staging commit 50dbde5; claims/ held only README.md at claim time). Read src/storage/sqliteSnapshotReaders.ts:76-100, both live callers webSqliteAdapter.ts:926 (queryObjects) and webSqlitePhotoReads.ts:206, and the add-animal path: Add Rabbit -> saveAnimalAction in useAnimalsCrud.ts catch -> reportPersistenceFailure in useWorkspaceStore.ts:359 logs the raw error and shows Could not save <name>. Nothing was saved; try again.; AnimalEditorModal.tsx:1080 shows Could not save record to browser storage; the raw File "database.sqlite" sentence reaches the diagnostic log from loadSnapshotUnlocked via persistToDiskLocked, and the raw live query throw can be separated from the snapshot/restore read at queryObjectsFromDb by caller context.
