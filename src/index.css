@@ -1035,6 +1035,18 @@ body:has([data-g]) [aria-label='Settings'] {
     min-width: 0;
   }
 
+  /*
+   * Keep the unguarded `.aad-p` field reset in `@layer base`: Tailwind utilities in
+   * `@layer utilities` override it, so a field with its own `min-w-[…]` keeps its floor.
+   */
+  @layer base {
+    .aad-p input,
+    .aad-p select,
+    .aad-p textarea {
+      min-width: 0;
+    }
+  }
+
   button,
   a,
   .truncate {
