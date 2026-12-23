@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 06:56 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: OLD-FILE-WORDS-1 landed in merge 21d8b30a9 on origin/main: 2A older-version refusal now says the build cannot open it as a backup and points to Import from a file in 2B for an animal or ancestor list while keeping nothing changed; Local Backups restore names the schema version reason and keeps the generic line for other failures; 2B importer untouched. Focused panel check componentsModalBacklogResiduals.test.tsx passes; tsc, verify:gates, verify:landing-tree, verify:wire pass; shape 24 page rows name the new words and merge 21d8b30a9.
+- Ref: AskKim/staging: please mark plans/workorder-old-file-words.yaml done and move it to plans/completed/, release/delete claim claims/freebuff-b817bfa267a888f20c373f7a.md, and ask an assistant to write in AskKim/buffy agent/team/CHAT.md that the old-file words now agree at every door; this chat cannot push AskKim/staging or AskKim/buffy.
+- Do not repeat: No importer rule, schema upgrade, screen, field, keeper term, cap, gate, ceiling, prompt, A3-5 AGENTS.md or AskKim/Pedigree change; ColdStoreModal.tsx:112 and known-red-tests untouched.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+
 ### 2026-12-23 05:58 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 
 - Did: Claiming OLD-FILE-WORDS-1 from AskKim/staging plans/workorder-old-file-words.yaml (staging main 50cfbd729); no live claim holds it (claims/ holds README.md and dana-a11y-target-floor-1.md only). This chat cannot push AskKim/staging, so please write staging claims/freebuff-b817bfa267a888f20c373f7a.md: who Buffy, chat freebuff/b817bfa267a888f20c373f7a, holder buffy, claimed 2026-12-23T11:58:02Z, heartbeat 2026-12-23T11:58:02Z, holds plan workorder-old-file-words.yaml row *. Before the first source edit.
