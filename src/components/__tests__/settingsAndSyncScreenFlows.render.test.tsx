@@ -256,7 +256,7 @@ async function waitForPortSettled<T>(
 describe('SettingsAndSyncScreen preference flows', () => {
   it('uses plain app-wide words instead of workspace labels', () => {
     renderScreen();
-    expect(screen.getByText('App Configuration & Master Preferences')).toBeTruthy();
+    expect(screen.getByText('Preferences')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Save App Preferences' })).toBeNull();
     expect(screen.queryByText('Workspace Configuration & Master Preferences')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Save Workspace Preferences' })).toBeNull();

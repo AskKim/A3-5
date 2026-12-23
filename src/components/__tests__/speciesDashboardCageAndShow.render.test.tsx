@@ -512,10 +512,10 @@ describe('SpeciesDashboardScreen cage location editor', () => {
 });
 
 describe('SpeciesDashboardScreen species settings section', () => {
-  it('puts App Settings before Import / Export Hub on the species settings panel', () => {
+  it('puts Settings before Import / Export Hub on the species settings panel', () => {
     renderHub({});
 
-    const appSettings = screen.getByRole('button', { name: 'App Settings' });
+    const appSettings = screen.getByRole('button', { name: 'Settings' });
     const hub = screen.getByRole('button', { name: 'Import/Export' });
     expect(
       appSettings.compareDocumentPosition(hub) & Node.DOCUMENT_POSITION_FOLLOWING

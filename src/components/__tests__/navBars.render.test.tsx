@@ -50,7 +50,7 @@ describe('nav bars — one track per rendered button', () => {
 
     for (const [label, id] of [
       ['Bench', 'bench'],
-      ['Memo', 'memo'],
+      ['Memo Pad', 'memo'],
     ] as const) {
       const link = within(desktop).getByRole('link', { name: label });
       expect(link.getAttribute('href')).toBe(routeHrefFor(id, import.meta.env.BASE_URL));
@@ -89,7 +89,7 @@ describe('nav bars — one track per rendered button', () => {
       const link = within(nav).getByRole('link', { name: label });
       expect(link.className).not.toContain('hidden');
     }
-    for (const label of ['Bench', 'Memo']) {
+    for (const label of ['Bench', 'Memo Pad']) {
       const link = within(nav).getByRole('link', { name: label });
       expect(link.className).toContain('hidden xl:inline-block');
     }

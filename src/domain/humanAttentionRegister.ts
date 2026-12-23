@@ -1978,7 +1978,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row A10; raised at DATA-DICTIONARY-2026-12-23.md:253; one-thing-two-names-2026-12-23.md:73; touches src/components/AnimalEditorModal.tsx:1771; src/components/herd/AnimalProfileView.tsx:1451; src/components/herd/csvExport.ts:145; src/components/SpeciesMemoScreen.tsx:284; src/components/SpeciesEditorModal.tsx:401-402; src/domain/storage/sqliteSchema.ts:36-37',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| A10 |' },
-          { path: 'src/components/AnimalEditorModal.tsx', contains: 'Memo Pad' },
+          { path: 'src/components/AnimalEditorModal.tsx', contains: 'Rabbit Note' },
         ],
       },
       {

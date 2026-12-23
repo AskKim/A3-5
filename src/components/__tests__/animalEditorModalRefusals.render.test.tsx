@@ -465,7 +465,7 @@ describe('AnimalEditorModal delete message and unreadable-photo edges', () => {
     const nameless = makeAnimal('a-nameless', { name: '', sex: 'Female', tattoo: 'NONE' });
     renderEditor({ animal: nameless });
 
-    fireEvent.change(screen.getByLabelText('Memo Pad'), {
+    fireEvent.change(screen.getByLabelText('Rabbit Note'), {
       target: { value: 'A note typed before closing' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));

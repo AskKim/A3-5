@@ -1772,7 +1772,7 @@ export function AnimalEditorModal({
               htmlFor={`${baseId}-notes`}
               className={FIELD_LABEL_CLASS}
             >
-              Memo Pad
+              Rabbit Note
             </label>
             <textarea
               id={`${baseId}-notes`}

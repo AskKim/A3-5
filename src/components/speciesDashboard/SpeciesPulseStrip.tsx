@@ -195,7 +195,7 @@ export function SpeciesPulseStrip({
                 </span>
                 <span className="min-w-0">
                   <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                    {speciesProfile.name} Memo Pad
+                    Memo Pad
                   </span>
                   <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
                     Open the permanent Memo Pad
@@ -507,7 +507,7 @@ export function SpeciesPulseStrip({
               </span>
               <span className="min-w-0">
                 <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                  {speciesProfile.name} Memo Pad
+                  Memo Pad
                 </span>
                 <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
                   Open the permanent Memo Pad

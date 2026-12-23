@@ -22,7 +22,7 @@ const PRIMARY_NAV_ITEMS = [
   [ROUTES.breeding, 'Breeding Record', 'b'],
   [ROUTES.growth, 'Growth', null],
   [ROUTES.pedigree, 'Pedigree', 'p'],
-  [ROUTES.memo, 'Memo', null],
+  [ROUTES.memo, 'Memo Pad', null],
   [ROUTES.reports, 'Reports', 'o'],
 ] as const;
 
