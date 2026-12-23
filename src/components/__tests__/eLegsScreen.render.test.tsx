@@ -432,7 +432,7 @@ describe('ELegsScreen leg ledger', () => {
     expect(button.disabled).toBe(true);
     expect(
       screen.getByText(
-        'Enter this animal in a show on the Shows screen, then add its certificate here.'
+        'No certificate is in the vault yet. Add a certificate after you enter this animal in a show.'
       )
     ).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Add an E-Leg certificate' })).toBeNull();
@@ -482,7 +482,7 @@ describe('ELegsScreen leg ledger', () => {
     expect(screen.getByText('No E-Leg certificates stored.')).toBeTruthy();
     expect(
       screen.getByText(
-        'Enter this animal in a show on the Shows screen, then add its certificate here.'
+        'No certificate is in the vault yet. Add a certificate after you enter this animal in a show.'
       )
     ).toBeTruthy();
   });

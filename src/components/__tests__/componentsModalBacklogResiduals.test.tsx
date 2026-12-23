@@ -23,6 +23,7 @@ import { UnifiedBackupVaultPanel } from '../UnifiedBackupVaultPanel';
 import { JudgeAssignmentModal } from '../judge/JudgeAssignmentModal';
 import type { AssignmentFormState } from '../judge/judgeNotebookTypes';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { assertSchemaNotFromBefore } from '../../domain/models';
 import type { VaultBackupMetadata } from '../../domain/backupVault';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import type { ColdStoreIndexEntry } from '../../domain/backupVaultMerge';
@@ -623,6 +624,35 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     );
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Could not restore'));
     expect(screen.getByRole('alert').textContent).not.toContain('Snapshot gone');
+  });
+
+  it('names the older-version reason for an old Local Backups restore and keeps the generic line for other failures', async () => {
+    const oldVersionRestore = vi.fn(async () => {
+      assertSchemaNotFromBefore(1, 'vault backup');
+    });
+    renderVault({ onRestoreOpfsBackup: oldVersionRestore });
+    fireEvent.click(screen.getByRole('button', { name: opfsRestoreName }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Restore' }));
+    await waitFor(() => expect(oldVersionRestore).toHaveBeenCalledWith('opfs-1'));
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Could not restore this Backup Copy: it was written by an older version (schema v1). If it holds an animal list, Import from a file in 2B can read it. Nothing was saved.'
+      )
+    );
+
+    cleanup();
+    const failingRestore = vi.fn(async () => {
+      throw new Error('Backup Copy file is missing');
+    });
+    renderVault({ onRestoreOpfsBackup: failingRestore });
+    fireEvent.click(screen.getByRole('button', { name: opfsRestoreName }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Restore' }));
+    await waitFor(() => expect(failingRestore).toHaveBeenCalledWith('opfs-1'));
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Could not restore this Backup Copy. Try again, or pick another backup.'
+      )
+    );
   });
 
   it('runs the sync buttons when the folder is configured', async () => {

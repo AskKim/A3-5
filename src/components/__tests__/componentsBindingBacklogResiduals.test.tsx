@@ -2110,10 +2110,10 @@ describe('describeUnreadableBackup', () => {
     );
     const text = describeUnreadableBackup('backup.json', '{"animals":[]}', cause);
 
-    expect(text).toContain('"backup.json" was written by an older version of the app (schema v1)');
-    expect(text).toContain('no upgrade path');
-    expect(text).toContain('Nothing in your records was changed.');
-    expect(text).toContain('Pick another backup.');
+    expect(text).toBe(
+      '"backup.json" was written by an older version of the app (schema v1), and this build cannot open it as a backup. If it holds an animal list or an ancestor list, Import from a file in 2B can read it. Nothing in your records were changed.'
+    );
+    expect(text).not.toContain('no upgrade path');
     expect(text).not.toContain('could not be read as a backup');
     expect(text).not.toMatch(/half a backup/);
   });

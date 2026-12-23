@@ -244,7 +244,7 @@ describe('ShowsScreen high zoom show editor modal', () => {
         const css = fs.readFileSync('src/index.css', 'utf8');
         expect(css).toMatch(/\.aad-p \.aad-h\s*\{[^}]*flex-wrap:\s*wrap/);
         expect(css).toMatch(/\.aad-p \.aad-h h3,[\s\S]*?\.aad-p \.aad-h p\s*\{[^}]*overflow-wrap:\s*anywhere/);
-        expect(css).toMatch(/\.aad-p input,[\s\S]*?\.aad-p select,[\s\S]*?\.aad-p textarea\s*\{[^}]*min-width:\s*0/);
+        expect(css).toMatch(/\.aad-p input:not\(\[class\*='min-w-'\]\),[\s\S]*?\.aad-p select:not\(\[class\*='min-w-'\]\),[\s\S]*?\.aad-p textarea:not\(\[class\*='min-w-'\]\)\s*\{[^}]*min-width:\s*0/);
       } finally {
         Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
       }
