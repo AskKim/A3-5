@@ -468,11 +468,23 @@ export async function saveOpfsVaultBackup(
     appVersion?: string;
     policyOverride?: Partial<TierStoragePolicy>;
     beforePrune?: PrePruneOffloadHandler;
+    from?: number;
+    img?: Uint8Array;
   }
 ): Promise<VaultBackupMetadata | null> {
   return withOpfsNamespaceLock('backups', async () => {
     const backupsDir = await getOpfsSubdir('backups', true);
     if (!backupsDir) return null;
+
+    let markerFile = '';
+    let preUpgradeMarker = '';
+    if (options.img) {
+      markerFile = `p${options.from}`;
+      preUpgradeMarker = sha256HexPure(options.img);
+      if ((await readOpfsFileText(backupsDir, markerFile)) === preUpgradeMarker) {
+        return null;
+      }
+    }
 
     const policy = resolveEffectiveStoragePolicy(options.policyOverride);
     const createdAtIso = nowIsoUtc();
@@ -489,13 +501,14 @@ export async function saveOpfsVaultBackup(
       createVaultBackupJsonStream,
       serializeCompressedVaultBackupZip,
     } = await import('../domain/backupVault');
+    const envelopeInput = {
+      kind: options.kind,
+      createdAtIso,
+      createdByAppVersion: envelopeCreatedBy,
+      note: options.note,
+    };
     if (compressed) {
-      const { envelope, zipBytes } = serializeCompressedVaultBackupZip(snapshot, {
-        kind: options.kind,
-        createdAtIso,
-        createdByAppVersion: envelopeCreatedBy,
-        note: options.note,
-      });
+      const { envelope, zipBytes } = serializeCompressedVaultBackupZip(snapshot, envelopeInput);
       await writeFileToOpfsDir(backupsDir, fileName, zipBytes);
       envelopeCreatedBy = envelope.createdByAppVersion;
       schemaVersion = envelope._schemaVersion;
@@ -505,12 +518,7 @@ export async function saveOpfsVaultBackup(
     } else {
       // Stream the envelope straight to disk: the snapshot is hashed and written chunk by
       // chunk, so no full serialized copy of a photo-bearing workspace is held in memory.
-      const stream = createVaultBackupJsonStream(snapshot, {
-        kind: options.kind,
-        createdAtIso,
-        createdByAppVersion: envelopeCreatedBy,
-        note: options.note,
-      });
+      const stream = createVaultBackupJsonStream(snapshot, envelopeInput);
       await writeChunksToOpfsDir(backupsDir, fileName, stream.chunks);
       envelopeCreatedBy = stream.envelope.createdByAppVersion;
       schemaVersion = stream.envelope._schemaVersion;
@@ -545,6 +553,9 @@ export async function saveOpfsVaultBackup(
       options.beforePrune
     );
     await writeVaultIndex(backupsDir, nextList);
+    if (preUpgradeMarker) {
+      await writeFileToOpfsDir(backupsDir, markerFile, preUpgradeMarker).catch(() => {});
+    }
     return meta;
   });
 }

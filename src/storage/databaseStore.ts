@@ -37,6 +37,7 @@ import {
   writeFileToOpfsDir,
 } from './opfsTempStream';
 import { IDB_PRIMARY_KEY, idbDelete, idbGet, idbSet } from './sqliteIdbPersistence';
+import { validateSqliteFileHeader } from '../domain/inputSanitization';
 import {
   beginDatabaseWrite,
   publishDatabaseChange,
@@ -54,6 +55,9 @@ const DATABASE_OPFS_NAMESPACE = 'db';
 
 /** The one database file inside `/db`. */
 export const DATABASE_FILE_NAME = 'pedigree_master.sqlite';
+
+/** A swap file left in `/db` by an interrupted write. Kept only when the primary is unreadable. */
+export const DATABASE_SWAP_FILE_NAME = `${DATABASE_FILE_NAME}.crswap`;
 
 /**
  * The last complete image, kept beside the file on a browser whose OPFS write truncates in place.
@@ -133,26 +137,6 @@ function emit(kind: 'write' | 'clear', bytes: number, reason: string): void {
     atIso: new Date().toISOString(),
   };
   publishDatabaseChange(event);
-}
-
-/**
- * Header-only proof that an image is not cut short: the magic, the page size and the page count
- * every SQLite file carries. Its twin is `validateSqliteFileHeader` in
- * `@engine/primitives/sanitization`; this copy stays here so the boot chunk does not pull the
- * archive code that module lives beside.
- */
-function isCompleteSqliteImage(bytes: Uint8Array | null): bytes is Uint8Array {
-  if (!bytes || bytes.byteLength < 100) return false;
-  const magic = 'SQLite format 3\0';
-  for (let index = 0; index < magic.length; index += 1) {
-    if (bytes[index] !== magic.charCodeAt(index)) return false;
-  }
-  const pageSizeRaw = (bytes[16] << 8) | bytes[17];
-  const pageSize = pageSizeRaw === 1 ? 65536 : pageSizeRaw;
-  if (pageSize < 512) return false;
-  const pageCount =
-    ((bytes[28] << 24) >>> 0) + (bytes[29] << 16) + (bytes[30] << 8) + bytes[31];
-  return pageCount === 0 || bytes.byteLength >= pageSize * pageCount;
 }
 
 /** Byte-for-byte comparison; the whole test of a save and of the migration. */
@@ -258,9 +242,9 @@ export async function readDatabaseBytes(): Promise<Uint8Array | null> {
   const dir = await getOpfsSubdir(DATABASE_OPFS_NAMESPACE, true).catch(() => null);
   if (!dir) return null;
   const primary = await readOpfsFileBytes(dir, DATABASE_FILE_NAME).catch(() => null);
-  if (isCompleteSqliteImage(primary)) return primary;
+  if (primary && validateSqliteFileHeader(primary).ok) return primary;
   const previous = await readOpfsFileBytes(dir, DATABASE_PREVIOUS_FILE_NAME).catch(() => null);
-  if (isCompleteSqliteImage(previous)) {
+  if (previous && validateSqliteFileHeader(previous).ok) {
     logDiagnosticEvent({
       level: 'warn',
       category: 'storage',
@@ -270,6 +254,20 @@ export async function readDatabaseBytes(): Promise<Uint8Array | null> {
     return previous;
   }
   return primary;
+}
+
+/**
+ * Removes a stale swap file after the primary image opened, migrated and loaded fine. The primary
+ * on disk must still match the bytes the boot read, so a missing, truncated or unreadable primary
+ * leaves the swap file alone.
+ */
+export async function clearStaleDatabaseSwapFile(): Promise<void> {
+  const dir = await getOpfsSubdir(DATABASE_OPFS_NAMESPACE, true);
+  if (!dir) return;
+  const primary = await readOpfsFileBytes(dir, DATABASE_FILE_NAME);
+  if (primary && validateSqliteFileHeader(primary).ok) {
+    await removeOpfsEntrySafe(dir, DATABASE_SWAP_FILE_NAME);
+  }
 }
 
 /**
