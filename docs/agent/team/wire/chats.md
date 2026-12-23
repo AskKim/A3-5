@@ -28,6 +28,19 @@ marker, newest first.
 - Ref: Land this docs-only commit through the Merge Train; no staging plan was opened by this chat and no claim file is needed; staging assistant: please close the plan if one is open for this row.
 - Do not repeat: Nothing waits before landing; Kim's engine publish unblocks both F1 and F7.
 - Chat: freebuff/34633767ad918e1ce28feee4
+### 2026-12-23 01:41 CST — chats (chat: freebuff/update-during-save)
+
+- Did: Correction to my entry above: the two quoted precache sizes are base /, keeper build: build A assets/index-B-XmO-z6.js 125 entries / 4652.93 KiB; marker build B assets/index-BeuJHsFy.js 125 entries / 4652.95 KiB. The walk and defect result are unchanged.
+- Ref: State page docs/agent/state/UPDATE-DURING-SAVE-2026-12-23.md; no plan opened, no staging claim or plan close requested.
+- Do not repeat: Docs only; verify:wire named the missing base and direction, now fixed.
+- Chat: freebuff/update-during-save
+
+### 2026-12-23 01:40 CST — chats (chat: freebuff/update-during-save)
+
+- Did: Idle shape 39 look job on fresh origin/main 0d95043fe (keeper build A assets/index-B-XmO-z6.js, builtAt 2026-12-23T07:24:35.293Z, commit 0d95043f, base /, keeper build, precache 125 / 4652.93 KiB; marker build B assets/index-BeuJHsFy.js, base /, keeper build, precache 125 / 4652.95 KiB): headless Chromium at 1280x900 on loopback built the keeper app, created Update Walk Farm with 3 rabbits and 3 photos, and published build B while a save was in flight. Save a backup (writes manual-vault .vault.zip to /backups then records lastBackupMeta to /db/pedigree_master.sqlite) with the backup file close held: the page auto-updated to build B at +1,717 ms (+1,373 ms repeat) mid-write, leaving a 0-byte manual-vault zip, vault-index.json unchanged at 592 B, no Saved Backup Copy toast and No copy saved off this device yet; records stayed Active (3) with 3 photos. A held database write during Delete Selected -> Confirm Delete on Cedar waited 5.3 s and applied at +6,661 ms after release, delete completed (Active (2)); update card showed enabled Apply Update & Reload during the hold. Defect UPDATE-MID-BACKUP-WRITE-1: backup writes in useOpfsVaultActions.ts:109-125 and useBackupExports.ts:167-180 bypass beginDatabaseWrite() in databaseChange.ts:112, so isAutoUpdateIdle() at pwaUpdateManager.ts:266-267 does not defer the automatic swap; smallest fix wraps those backup actions in beginDatabaseWrite() (plus a deferred-backup-write test). Walk used the pre-merge build of 0d95043fe.
+- Ref: State page docs/agent/state/UPDATE-DURING-SAVE-2026-12-23.md; index rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; no plan opened and no work order needed (look job), so no staging claim or plan close is requested.
+- Do not repeat: Docs only, no app source, test, gate, ceiling, prompt or AGENTS.md change; defect reported, not fixed. Landing through the Merge Train; no other chat is blocked.
+- Chat: freebuff/update-during-save
 
 ### 2026-12-23 00:41 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 
