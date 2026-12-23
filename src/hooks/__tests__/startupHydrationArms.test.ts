@@ -27,6 +27,7 @@ import { resolveStartupLanding, useStartupHydration } from '../workspaceStore/us
 
 const mocks = vi.hoisted(() => ({
   requestPersistentStorage: vi.fn(),
+  checkStorageStatus: vi.fn(),
   listRollingSnapshotBackups: vi.fn(),
   loadRollingSnapshotBackup: vi.fn(),
   loadAllSyncConflictsFromIdb: vi.fn(),
@@ -42,6 +43,7 @@ vi.mock('../../storage/storageProtection', async (importOriginal) => {
   return {
     ...actual,
     requestPersistentStorage: () => mocks.requestPersistentStorage(),
+    checkStorageStatus: () => mocks.checkStorageStatus(),
     listRollingSnapshotBackups: () => mocks.listRollingSnapshotBackups(),
     loadRollingSnapshotBackup: (key: string) => mocks.loadRollingSnapshotBackup(key),
   };
@@ -188,6 +190,8 @@ function deferred<T>() {
 beforeEach(() => {
   mocks.requestPersistentStorage.mockReset();
   mocks.requestPersistentStorage.mockResolvedValue(persistedStatus);
+  mocks.checkStorageStatus.mockReset();
+  mocks.checkStorageStatus.mockResolvedValue(persistedStatus);
   mocks.listRollingSnapshotBackups.mockReset();
   mocks.listRollingSnapshotBackups.mockResolvedValue([]);
   mocks.loadRollingSnapshotBackup.mockReset();
@@ -577,12 +581,12 @@ describe('startup hydration — deferred probes and their failures', () => {
 
   it('does not publish a persistence status after the mount is gone', async () => {
     const pending = deferred<typeof persistedStatus>();
-    mocks.requestPersistentStorage.mockReturnValueOnce(pending.promise);
+    mocks.checkStorageStatus.mockReturnValueOnce(pending.promise);
     const adapter = makeAdapter();
     const { deps, setters } = makeDeps(adapter);
     const view = renderHook(() => useStartupHydration(deps));
 
-    await waitFor(() => expect(mocks.requestPersistentStorage).toHaveBeenCalled());
+    await waitFor(() => expect(mocks.checkStorageStatus).toHaveBeenCalled());
     view.unmount();
     pending.resolve(persistedStatus);
     await new Promise((resolve) => setTimeout(resolve, 20));
