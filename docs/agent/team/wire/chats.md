@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 18:40 CST — chats (chat: freebuff/25a4ea0338392027f034aa09)
+
+- Did: IMPORT-HUB-LOOK-1 read-only walk of the Import / Export hub at 390x844 and 1280x900 on the keeper build of fresh origin/main a117584e4 (Rabbit sample workspace): 60 controls at 390 and 64 at 1280 sized in order, no sideways scroll, 0 console errors, no clipped/overlapping text, no touch target under 44 px except 13x13 checkboxes inside larger labels, 0 contrast failures (lowest 4.54); 8 chat-fixable copy findings (SQLite restore denied in System Backup, passphrase promise vs unencrypted SQLite export, passphrase memory words, unconditional local-restore safety copy, silent Tidy task on open, Calendar dialog 'nothing is written' vs its Create/Clear buttons, 'Last: No copy saved off this device yet', exporter ZIP wording); 4 owner decisions (Download Database label, SQLite encryption, Tidy auto-add, desktop sub-44 targets); 32 WebP screenshots; no code, test, gate, cap, ceiling, deploy file, keeper-facing word, prompt, AGENTS.md or AskKim/Pedigree changed; state page docs/agent/state/IMPORT-HUB-LOOK-2026-12-23.md; verify:gates PASS after initializing the packages/engine submodule for the check, verify:landing-tree PASS.
+- Ref: Land this docs-only state page through the Merge Train; no staging claim file exists for this chat.
+- Do not repeat: No claim closure needed; origin/main moved a117584e4 to 786690827 while walking and is merged into the landing branch; submodule packages/engine was initialized only for verify:gates.
+- Chat: freebuff/25a4ea0338392027f034aa09
+
 ### 2026-12-22 17:48 CST — chats (chat: freebuff/b8d2bfc979828acffe3bbcaf)
 
 - Did: ENGINE-STRANGER-ROUTE-1 look job on main c08cae1eaf (submodule packages/engine d211728, tag v0.1.0-alpha.3): wrote docs/agent/state/ENGINE-STRANGER-ROUTE-1-2026-12-22.md with the route in three lines (@askkim/offline-pwa-engine pinned exact 0.1.0-alpha.3, source in AskKim/offline-pwa-engine as submodule packages/engine, fresh checkout git submodule update --init packages/engine then npm ci, verify:framework-manifest version sync, pinned app stays on the npm tarball until pin and submodule move together) and a fresh engine clone b08a713 outside A3-5: README npm ci, typecheck and test pass with its own vitest.config.ts (74 files / 855 tests), AGENTS.md commands pass; CONTRIBUTING.md breaks at lines 34, 35, 43, 44, 54, 55, 63 plus scripts/README.md only lists 2 of 4 gates, 9 breaks recorded; no app code, engine code, engine repo, test, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed; docs rows and LIVE_DOCS line added.
