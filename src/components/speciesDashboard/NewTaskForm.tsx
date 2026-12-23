@@ -83,7 +83,7 @@ export function NewTaskForm({
                               setTaskTitle(e.target.value);
                               if (setTaskTitleError) setTaskTitleError(false);
                             }}
-                            className="block w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                            className="block w-full min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                           />
                         </label>
                         <label className={TASK_FIELD_LABEL_CLASS}>
@@ -92,7 +92,7 @@ export function NewTaskForm({
                             type="date"
                             value={taskDueIso}
                             onChange={(e) => setTaskDueIso(e.target.value)}
-                            className="block w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
+                            className="block w-full min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
                           />
                         </label>
                       </div>
@@ -107,7 +107,7 @@ export function NewTaskForm({
                           <select
                             value={taskCategory}
                             onChange={(e) => setTaskCategory(e.target.value as TaskCategory)}
-                            className="block w-full min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                            className="block w-full min-h-11 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                           >
                             {TASK_CATEGORIES.map((c) => (
                               <option key={c} value={c}>
@@ -121,7 +121,7 @@ export function NewTaskForm({
                           <select
                             value={taskPriority}
                             onChange={(e) => setTaskPriority(e.target.value as TaskPriority)}
-                            className="block w-full min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                            className="block w-full min-h-11 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                           >
                             {TASK_PRIORITIES.map((p) => (
                               <option key={p} value={p}>
@@ -135,7 +135,7 @@ export function NewTaskForm({
                           <select
                             value={taskAnimalId}
                             onChange={(e) => setTaskAnimalId(e.target.value)}
-                            className="block w-full min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                            className="block w-full min-h-11 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                           >
                             <option value="">No linked animal</option>
                             {activeAnimals.map((a) => (
@@ -151,7 +151,7 @@ export function NewTaskForm({
                           type="button"
                           disabled={isSubmitting}
                           onClick={() => onCancel()}
-                          className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-xs disabled:opacity-50"
+                          className="min-h-11 px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-xs disabled:opacity-50"
                         >
                           Cancel
                         </button>
@@ -159,7 +159,7 @@ export function NewTaskForm({
                           type="submit"
                           disabled={isSubmitting}
                           aria-busy={isSubmitting}
-                          className="min-h-[36px] px-4 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
+                          className="min-h-11 px-4 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
                         >
                           {isSubmitting && (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />

@@ -670,6 +670,71 @@ describe('Tasks screen', () => {
     expect((screen.getByLabelText('Task title') as HTMLInputElement).value).toBe('Weigh the litter');
   });
 
+  it('TASKS-44-1: gives the desktop Tasks controls at least a 44 x 44 px hit area', () => {
+    renderScreen({
+      tasks: [
+        task({
+          id: 'desk-1',
+          title: 'Fill water bottles',
+          linkedAnimalId: 'rabbit-1',
+          linkedAnimalName: 'Clover',
+        }),
+      ],
+    });
+    const classes = (name: string | RegExp) =>
+      screen.getByRole('button', { name }).className;
+    for (const name of [/^Open$/, /^Done$/, /^All$/, 'Clear outdated and overdue tasks', /^Add Task$/]) {
+      const cls = classes(name);
+      expect(cls, String(name)).toContain('min-h-11');
+    }
+    for (const name of [/^Open$/, /^Done$/, /^All$/]) {
+      expect(classes(name), String(name)).toContain('min-w-11');
+    }
+    for (const name of [
+      /^Complete Fill water bottles/,
+      'Clover',
+      'Edit Fill water bottles',
+      'Delete Fill water bottles',
+    ]) {
+      expect(classes(name), String(name)).toContain('min-h-11');
+    }
+    expect(classes(/^Complete Fill water bottles/)).toContain('min-w-11');
+    expect(classes('Edit Fill water bottles')).toContain('min-w-11');
+    expect(classes('Delete Fill water bottles')).toContain('min-w-11');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Task' }));
+    for (const label of ['Task title', 'Task due date', 'Task category', 'Task priority', 'Linked animal']) {
+      expect((screen.getByLabelText(label) as HTMLElement).className, label).toContain('min-h-11');
+    }
+    const form = (screen.getByLabelText('Task title') as HTMLElement).closest('form') as HTMLFormElement;
+    for (const name of ['Cancel', 'Save Task']) {
+      expect(
+        within(form).getByRole('button', { name }).className,
+        name
+      ).toContain('min-h-11');
+    }
+
+    const print = fs.readFileSync('src/components/tasks/TasksPrintButton.tsx', 'utf8');
+    expect(print).toMatch(/min-h-11 px-3 py-1 rounded-xl[\s\S]{0,700}Print task list/);
+    const tick = fs.readFileSync('src/components/breeding/BreedingTickSheetPrintButton.tsx', 'utf8');
+    expect(tick).toMatch(/tick-window min-h-11/);
+    expect(tick).toMatch(/min-h-11 bg-transparent/);
+    expect(tick).toMatch(/min-h-11 px-3 py-1 rounded-xl[\s\S]{0,700}Breeding Tick Sheet/);
+    const nav = fs.readFileSync('src/components/PrimaryNav.tsx', 'utf8');
+    expect(nav).toMatch(/min-h-11 min-w-11 inline-flex items-center justify-center py-1/);
+    expect(fs.readFileSync('src/components/ActiveSpeciesSwitcher.tsx', 'utf8')).toContain('min-h-11 min-w-0');
+    const app = fs.readFileSync('src/App.tsx', 'utf8');
+    expect(app).toMatch(/aria-label="Settings"[\s\S]{0,700}min-h-11/);
+    expect(app).toMatch(/aria-label="Dismiss save notice"[\s\S]{0,700}min-h-11 min-w-11/);
+    expect(app).toMatch(/const APP_FOOTER_LINK =[\s\S]{0,700}min-h-11/);
+    expect(app).toMatch(/const APP_ALERT_BUTTON =[\s\S]{0,700}min-h-11 px-2\.5/);
+    expect(app).toMatch(/min-h-11 px-3 py-1 rounded-lg bg-\(--workspace-sage\)[\s\S]{0,700}Save a backup/);
+    expect(app).toMatch(/min-h-11 px-3 py-1 rounded-lg text-\[11px\][\s\S]{0,700}Open Backups/);
+    expect(fs.readFileSync('src/index.css', 'utf8')).toMatch(
+      /\.skip-link \{[^}]*min-width: 44px;[^}]*min-height: 44px;/
+    );
+  });
+
   it('BIG-HERD-1: renders only a window of rows for a 300-task list, not all 300 at once', () => {
     const many = Array.from({ length: 300 }, (_, index) =>
       task({ id: `bulk-${index + 1}`, title: `Care task ${index + 1}` })

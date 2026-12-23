@@ -68,7 +68,7 @@ export function PrimaryNav({
             aria-current={active ? 'page' : undefined}
             aria-keyshortcuts={shortcut ?? undefined}
             title={shortcut ? `${label} (Shortcut: ${shortcut.toUpperCase()})` : label}
-            className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${responsiveClass} ${
+            className={`min-h-11 min-w-11 inline-flex items-center justify-center py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${responsiveClass} ${
               active
                 ? 'border-(--workspace-sage) text-(--workspace-ink) font-semibold'
                 : 'border-transparent text-(--workspace-muted) hover:text-(--workspace-ink)'

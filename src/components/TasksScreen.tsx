@@ -513,7 +513,7 @@ export function TasksScreen({
             type="button"
             aria-pressed={filter === entry.id}
             onClick={() => setFilter(entry.id)}
-            className={`min-h-[36px] px-3 py-1 rounded-xl border text-xs font-semibold inline-flex items-center ${
+            className={`min-h-11 min-w-11 px-3 py-1 rounded-xl border text-xs font-semibold inline-flex items-center ${
               filter === entry.id
                 ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
                 : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]'
@@ -539,7 +539,7 @@ export function TasksScreen({
           type="button"
           onClick={() => setClearOverdueConfirmOpen(true)}
           disabled={outdatedTasks.length === 0 || clearOverdueBusy}
-          className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold text-[var(--workspace-ink)] disabled:opacity-50"
+          className="min-h-11 px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold text-[var(--workspace-ink)] disabled:opacity-50"
         >
           Clear outdated and overdue tasks
         </button>
@@ -557,7 +557,7 @@ export function TasksScreen({
             setTaskDueIso(todayDateIso());
             setShowForm(true);
           }}
-          className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 sm:ml-auto"
+          className="min-h-11 px-3 py-1 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 sm:ml-auto"
         >
           {showForm ? 'Cancel' : 'Add Task'}
         </button>
@@ -588,7 +588,7 @@ export function TasksScreen({
               type="button"
               onClick={() => void clearOverdueTasks()}
               disabled={clearOverdueBusy}
-              className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold disabled:opacity-60"
+              className="min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold disabled:opacity-60"
             >
               {clearOverdueBusy
                 ? 'Clearing…'
@@ -597,7 +597,7 @@ export function TasksScreen({
             <button
               type="button"
               onClick={() => setClearOverdueConfirmOpen(false)}
-              className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold"
+              className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold"
             >
               Cancel
             </button>
@@ -673,7 +673,7 @@ export function TasksScreen({
                   statusWord ? ` (${statusWord})` : ''
                 }`}
                 aria-pressed={task.completed}
-                className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center text-[var(--workspace-sage)]"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center text-[var(--workspace-sage)]"
               >
                 {task.completed ? (
                   <CheckCircle2 className="w-4.5 h-4.5" aria-hidden="true" />
@@ -701,7 +701,7 @@ export function TasksScreen({
                         type="button"
                         onClick={() => void toggleTask(task)}
                         aria-label={`Undo ${task.title}`}
-                        className="min-h-[28px] px-1.5 py-0.5 rounded border border-[var(--workspace-border)] bg-[var(--workspace-surface)] font-semibold underline hover:bg-[var(--workspace-subtle)]"
+                        className="min-h-11 min-w-11 px-1.5 py-0.5 rounded border border-[var(--workspace-border)] bg-[var(--workspace-surface)] font-semibold underline hover:bg-[var(--workspace-subtle)]"
                       >
                         Undo
                       </button>
@@ -728,7 +728,7 @@ export function TasksScreen({
                     <button
                       type="button"
                       onClick={() => onOpenAnimal(task.linkedAnimalId)}
-                      className="min-h-[28px] max-w-full break-words text-left px-1.5 py-0.5 rounded border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
+                      className="min-h-11 max-w-full break-words text-left px-1.5 py-0.5 rounded border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
                     >
                       {task.linkedAnimalName || task.linkedAnimalId}
                     </button>
@@ -773,7 +773,7 @@ export function TasksScreen({
                       onDeleteTask(task.id);
                       taskListRef.current?.focus();
                     }}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
+                    className="min-h-11 px-2.5 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
                   >
                     Yes, delete
                   </button>
@@ -784,7 +784,7 @@ export function TasksScreen({
                       returnFocusTaskIdRef.current = task.id;
                       setPendingDeleteId(null);
                     }}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
+                    className="min-h-11 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
                   >
                     Keep
                   </button>
@@ -799,7 +799,7 @@ export function TasksScreen({
                     type="button"
                     onClick={() => startEditTask(task)}
                     aria-label={`Edit ${task.title}`}
-                    className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)]"
+                    className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)]"
                   >
                     <Edit3 className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -811,7 +811,7 @@ export function TasksScreen({
                     type="button"
                     onClick={() => setPendingDeleteId(task.id)}
                     aria-label={`Delete ${task.title}`}
-                    className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
+                    className="min-h-11 min-w-11 inline-flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
                   >
                     <Trash2 className="w-4 h-4" aria-hidden="true" />
                   </button>

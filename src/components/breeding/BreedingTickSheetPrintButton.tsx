@@ -65,7 +65,7 @@ export function BreedingTickSheetPrintButton({
     <>
       <label
         htmlFor="breeding-tick-sheet-window"
-        className="tick-window min-h-[36px] inline-flex items-center gap-1.5 px-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-semibold text-[var(--workspace-muted)]"
+        className="tick-window min-h-11 inline-flex items-center gap-1.5 px-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-semibold text-[var(--workspace-muted)]"
       >
         <span>Last</span>
         <select
@@ -74,7 +74,7 @@ export function BreedingTickSheetPrintButton({
           onChange={(event) =>
             setWindowDays(normalizeBreedingTickWindowDays(Number(event.target.value)))
           }
-          className="min-h-[30px] bg-transparent text-[var(--workspace-ink)] text-[11px] font-semibold"
+          className="min-h-11 bg-transparent text-[var(--workspace-ink)] text-[11px] font-semibold"
         >
           {BREEDING_TICK_WINDOW_DAYS_OPTIONS.map((days) => (
             <option key={days} value={days}>
@@ -88,7 +88,7 @@ export function BreedingTickSheetPrintButton({
         onClick={() => setPreviewOpen(true)}
         aria-haspopup="dialog"
         title="Print the breedings from the last 35 or 60 days: one portrait page, a tick box and one line for each"
-        className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] text-[var(--workspace-ink)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap hover:bg-[var(--workspace-subtle)]"
+        className="min-h-11 px-3 py-1 rounded-xl border border-[var(--workspace-border)] text-[var(--workspace-ink)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap hover:bg-[var(--workspace-subtle)]"
       >
         <Printer className="w-3.5 h-3.5" aria-hidden="true" />
         <span>Breeding Tick Sheet</span>
