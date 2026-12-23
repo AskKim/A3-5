@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 23:16 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: PHOTO-PERSIST-ONCE-1 on main 315b6f6c6: moved the persist-once flag in src/hooks/workspaceStore/slicePorts.ts to module state and ask navigator.storage.persist() only when the queued task resolves with a success value (true, non-empty id, positive count, or object with ok true / purgedCount above zero; handled failures false, null, undefined, 0, {ok:false}, {purgedCount:0} do not ask); extended the existing persist test in src/hooks/__tests__/animalsCrud.test.ts for a failed save and a fresh deps object; updated item 2 and PART 2 of docs/agent/state/PHOTO-PERSIST-HARDENING-1-2026-12-23.md; no startup hydration, toast, orphan cleanup, gate, cap, ceiling, prompt or AGENTS.md change.
+- Ref: Land this commit through the Merge Train; AskKim/staging: please write claim claims/freebuff-b817bfa267a888f20c373f7a.md for plan workorder-photo-persist-once.yaml with row *, and after the landing move plans/workorder-photo-persist-once.yaml to plans/completed/ and delete the claim.
+- Do not repeat: Nothing waits on the owner; this chat cannot push AskKim/staging, so the claim write and plan closure need a staging assistant.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+
 ### 2026-12-22 22:07 CST — chats (chat: freebuff/05f63d5f93b708f380609960)
 
 - Did: LEGS-WALK-1 look job on fresh origin/main ee0ef0596: walked the Legs (E-Legs) screen at 390x844 touch and 1280x900 on the Rabbit sample workspace; keeper build hides e-legs (no Herd E-Legs button, /e-legs/ 404 page), so I enabled it in Admin Hide Module Helper -> The switch -> Test Show (Sandbox toggle e-legs to active) on the all-modules audit build of the same commit; 8 findings with file:line and 26 screenshots (field label Judge/club/cert number leaves row Judges/Certificates none yet; Add certificate panel opens 66,713 px / 44,279 px below the viewport; Back to Home lands on Species Hub; vault count 1 vs row Certificates: none yet; blank certificate state has no next step; Show select clips at 390; file input overflows panel at 390; tiny 10px Remove and 16px file input at 1280); 0 controls under 44 px at 390 touch, 0 app console errors (2 preview-host CSP blocks), keeper /e-legs/ 404 logs one resource error; no code, test, keeper wording, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed; state page docs/agent/state/LEGS-WALK-2026-12-23.md with rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt

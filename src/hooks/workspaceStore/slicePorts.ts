@@ -97,6 +97,25 @@ export function loadOffThreadWorkerClient() {
   return import('../../storage/offThreadWorkerClient');
 }
 
+/** One browser session asks for persistent storage at most once, after the first save that succeeded. */
+let persistRequested = false;
+
+/**
+ * True when a queued write resolved with a success value. Handled failures return `false`, `null`,
+ * `undefined`, a zero count or `{ ok: false }`; success returns `true`, an id, a positive count, or a
+ * result object whose `ok` is true / whose `purgedCount` is above zero.
+ */
+function mutationResolvedWithSuccess(value: unknown): boolean {
+  if (value === false || value === null || value === undefined) return false;
+  if (typeof value === 'number') return value > 0;
+  if (typeof value === 'string') return value.length > 0;
+  if (typeof value === 'object') {
+    if ('ok' in value) return (value as { ok: unknown }).ok === true;
+    if ('purgedCount' in value) return (value as { purgedCount: unknown }).purgedCount !== 0;
+  }
+  return true;
+}
+
 /** Runs one queued write. Every slice reaches the queue through this one name. */
 export function runMutation<T>(
   ports: Pick<SliceCorePorts, 'enqueueStoreMutation'>,
@@ -104,14 +123,12 @@ export function runMutation<T>(
 ): Promise<T> {
   const promise = ports.enqueueStoreMutation(task);
   promise
-    .then(() => {
-      const p = ports as Pick<SliceCorePorts, 'enqueueStoreMutation'> & {
-        _persistRequested?: boolean;
-      };
-      if (p._persistRequested) return;
-      p._persistRequested = true;
+    .then((result) => {
+      if (persistRequested) return;
+      if (!mutationResolvedWithSuccess(result)) return;
       if (typeof navigator === 'undefined' || !navigator.storage) return;
       if (typeof navigator.storage.persist !== 'function') return;
+      persistRequested = true;
       void navigator.storage.persist();
     })
     .catch(() => {
