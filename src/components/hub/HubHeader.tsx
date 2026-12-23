@@ -202,7 +202,11 @@ export function HubHeader({
           : 'Ready'}
       </div>
       <div className={HUB_CLASS_2}>
-        {backupStatus ? `Last: ${backupStatus.lastExportLabel}` : 'No copy saved off this device yet'}
+        {backupStatus
+          ? backupStatus.lastExportLabel === 'No copy saved off this device yet'
+            ? backupStatus.lastExportLabel
+            : `Last: ${backupStatus.lastExportLabel}`
+          : 'No copy saved off this device yet'}
       </div>
     </div>
   </div>

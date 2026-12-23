@@ -35,6 +35,12 @@ marker, newest first.
 - Ref: Ref: state page docs/agent/state/OFFLINE-SW-BROWSER-UPDATE-2026-12-23.md; docs-only commit for OFFLINE-SW-PAGE-TRUTH-1, merge to follow.
 - Do not repeat: Do not repeat: Nothing; landing and staging closure only.
 - Chat: freebuff/b817bfa267a888f20c373f7a
+### 2026-12-22 19:14 CST — chats (chat: freebuff/d1daeccefb11ad7967b5b8cd)
+
+- Did: IMPORT-HUB-COPY-1 on fresh origin/main 0f14d1981: checked each of the eight Import / Export hub sentences from IMPORT-HUB-LOOK-1 against the code and changed only keeper words in HubBackupPanel, UnifiedBackupVaultPanel, TidyPanel, CalendarImportModal, HubHeader and ExportersSection — System Backup now names raw .SQLITE restore; passphrase helper and placeholder say memory and .ZIP/.JSON scope; local restore notice says the Backup Copy is saved only when there are records to save (two red-first tests failed on old code, pass after); Tidy says opening the screen adds its four-month chore; Calendar dialog says nothing is written until Create or Clear; hub strip drops the stray Last: prefix; Exporters names Complete Backup (.ZIP) or raw .SQLITE. 14 WebP screenshots at 390x844 and 1280x900; terms-pass labels Download Database and Protect exported backups with a passphrase left for the owner; no behaviour, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree change.
+- Ref: State page docs/agent/state/IMPORT-HUB-COPY-2026-12-23.md with 14 screenshots, docs/README.md and docs/agent/README.md rows and LIVE_DOCS.txt line; land this commit through the Merge Train.
+- Do not repeat: Nothing waits on the owner; two labels are listed for the owner in the state page; no staging claim file exists for this chat.
+- Chat: freebuff/d1daeccefb11ad7967b5b8cd
 
 ### 2026-12-22 18:56 CST — chats (chat: freebuff/86eac7da1037a7543ccba6b4)
 
