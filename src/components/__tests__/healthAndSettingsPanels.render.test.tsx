@@ -122,7 +122,7 @@ describe('SettingsAndSyncScreen', () => {
     });
     try {
       renderSettings({ onOpenImportExportHub: vi.fn() });
-      fireEvent.click(screen.getByRole('button', { name: /Backup, Install/i }));
+      fireEvent.click(screen.getByRole('button', { name: 'Jump to Backup, Install & Shortcuts' }));
 
       const apk = screen.getByRole('button', { name: /Android APK — not ready/ }) as HTMLButtonElement;
       expect(apk.disabled).toBe(true);
@@ -147,7 +147,7 @@ describe('SettingsAndSyncScreen', () => {
     const openWindow = vi.spyOn(window, 'open').mockImplementation(() => null);
     try {
       renderSettings({ onOpenImportExportHub: vi.fn() });
-      fireEvent.click(screen.getByRole('button', { name: /Backup, Install/i }));
+      fireEvent.click(screen.getByRole('button', { name: 'Jump to Backup, Install & Shortcuts' }));
       fireEvent.click(screen.getByRole('button', { name: /See release builds/ }));
 
       expect(openExternalUrl).toHaveBeenCalledWith(
@@ -173,7 +173,7 @@ describe('SettingsAndSyncScreen', () => {
     const openWindow = vi.spyOn(window, 'open').mockImplementation(() => null);
     try {
       renderSettings({ onOpenImportExportHub: vi.fn() });
-      fireEvent.click(screen.getByRole('button', { name: /Backup, Install/i }));
+      fireEvent.click(screen.getByRole('button', { name: 'Jump to Backup, Install & Shortcuts' }));
       fireEvent.click(screen.getByRole('button', { name: /See release builds/ }));
 
       expect(openExternalUrl).not.toHaveBeenCalled();
@@ -200,7 +200,7 @@ describe('SettingsAndSyncScreen', () => {
     const { onUpdateSettings } = renderSettings();
 
     expect(screen.queryByRole('button', { name: 'Farm & Identity' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Farm & Breeder Identity' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Jump to Farm & Breeder Identity' }));
     const nameInput = screen.getByLabelText('Farm / Rabbitry Name');
     fireEvent.change(nameInput, { target: { value: 'Willow Bend Workspace' } });
     fireEvent.blur(nameInput);
@@ -219,7 +219,7 @@ describe('SettingsAndSyncScreen', () => {
   it('expands the storage section from the section jump list', () => {
     renderSettings();
 
-    fireEvent.click(screen.getByRole('button', { name: /Storage, Photos & Memory/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Jump to Device Storage, Photos & Memory' }));
     expect(screen.getByText(/SQLite \+ IndexedDB/)).toBeTruthy();
   });
 });
