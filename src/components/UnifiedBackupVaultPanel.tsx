@@ -386,7 +386,7 @@ export function UnifiedBackupVaultPanel({
         <input
           type="text"
           aria-label="Optional Backup Copy note"
-          placeholder="Optional Backup Copy label (e.g. Pre-show weekend check)"
+          placeholder="Backup Copy label (optional)"
           value={noteInput}
           maxLength={120}
           onChange={(e) => setNoteInput(e.target.value)}
@@ -462,7 +462,7 @@ export function UnifiedBackupVaultPanel({
                   <div className="font-medium text-[var(--workspace-ink)] flex flex-wrap items-center gap-x-1.5">
                     <span>{VAULT_KIND_LABELS[item.kind]}</span>
                     <span className="text-[var(--workspace-muted)]">·</span>
-                    <span className="font-mono text-[11px] text-[var(--workspace-muted)] tabular-nums">
+                    <span className="text-[11px] text-[var(--workspace-muted)] tabular-nums shrink-0 sm:font-mono">
                       {new Date(item.createdAtIso).toLocaleString('en-US')}
                     </span>
                   </div>
@@ -567,7 +567,7 @@ export function UnifiedBackupVaultPanel({
                   <div className="font-medium text-[var(--workspace-ink)] flex flex-wrap items-center gap-x-1.5">
                     <span>{ROLLING_BACKUP_KIND_LABEL}</span>
                     <span className="text-[var(--workspace-muted)]">·</span>
-                    <span className="font-mono text-[11px] text-[var(--workspace-muted)] tabular-nums">
+                    <span className="text-[11px] text-[var(--workspace-muted)] tabular-nums shrink-0 sm:font-mono">
                       {new Date(rb.savedAtIso).toLocaleString('en-US')}
                     </span>
                   </div>
