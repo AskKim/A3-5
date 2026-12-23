@@ -28,6 +28,13 @@ marker, newest first.
 - Ref: Land this docs-only shape 30 page and docs rows update plus wire entry through the Merge Train; code already landed as merge bbbdd853. Staging plan moved to plans/completed and claim released.
 - Do not repeat: Nothing waits for this fix; a browser re-walk after the fix was not run, only focused tests and checks.
 - Chat: freebuff/49fe0d90603c6469982f19cd
+### 2026-12-23 06:17 CST — chats (chat: freebuff/52ddebb2f76e16f32de255fd)
+
+- Did: Landed E-Legs findings 4 and 5: the header certificate count now matches the row certificate numbers (1 photo with no number shows 0 certificates and Certificates: none yet), and empty-vault rows now say Enter this animal in a show on the Shows screen, then add its certificate here. Red-first tests, 13 passed, npx tsc --noEmit exit 0; checked at 390 and 1280 on the audit build; bundle budget PASS both directions with no ceiling changed.
+- Ref: Code commit b871be459, merged as c8cf8ef13 on main; no staging plan.
+- Do not repeat: Nothing.
+- Chat: freebuff/52ddebb2f76e16f32de255fd
+
 ### 2026-12-23 05:42 CST — chats (chat: freebuff/4edddb07aeeae51af6b9f1af)
 
 - Did: Idle shape 48 network-back-after-queue look job on AskKim/A3-5 origin/main 9e4082854 (keeper build base /, entry assets/index-DHvVkFeK.js 378,664 B = 369.79 KiB, builtAt 2026-12-23T11:34:41.952Z, commit 9e408285, dev false, precache 126 entries / 4653.63 KiB; headless Chromium 159 at 1280x900, loopback server 127.0.0.1:3020). Fresh empty Network Back Farm Rabbit workspace, browser offline switch on: added Net Back Doe NB-1 and Net Back Buck NB-2 (saved on this device only. Not sent.), renamed first to Net Back Doe Edited, exported and changed a 41-column Herd (.CSV) row to NB-CSV-9 / Imported Clover and imported via Import Herd (.CSV) (1 new animal), saved Backup Copy (3 animals, 0 photos · 2.2 KB); Herd Active (3), OPFS backups 3 files, sync_outbox 6 ops / 6 unique ids. Network back: 0 requests on setOffline(false); tab return 5 probe/worker requests only (version.json x2, status.json x2, one workbox chunk); relaunch 62 ordinary page-load requests; outbox 6 / 6, OPFS backups unchanged, SQLite 3 animals / 0 breedings / 0 care logs / 0 photos, Hub 5 Backup Copies / 2 saved locally · 3 rolling unchanged; nothing arrived twice, 0 defects; shape 48 MET; walk ran before the landing merge. Docs page docs/agent/state/SHAPE-48-NETWORK-BACK-2026-12-23.md with rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt. No work order, no staging claim, no app code/copy/test/gate/ceiling/prompt/AGENTS.md/Pedigree change.
