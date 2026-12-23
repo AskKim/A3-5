@@ -108,6 +108,7 @@ export function generateUuid(): string {
 }
 
 let coreClockSkewMs = 0;
+let coreLastKnownGoodMs: number | null = null;
 
 /**
  * Sets the active device clock-skew offset (serverMs - localDeviceMs) so pure domain
@@ -123,6 +124,16 @@ export function setCoreClockSkewMs(skewMs: number | null | undefined): void {
 export function getCoreClockSkewMs(): number {
   return coreClockSkewMs;
 }
+
+/**
+ * Sets the last server time the app knows to be good (epoch ms), mirrored from storage so the
+ * date guard can bound record dates with or without a fresh server Date header.
+ */
+export function setCoreLastKnownGoodMs(ms: number | null | undefined): void {
+  coreLastKnownGoodMs =
+    typeof ms === 'number' && Number.isFinite(ms) && ms > 0 ? Math.round(ms) : null;
+}
+
 
 /**
  * Returns the current UTC epoch milliseconds adjusted for any recorded server clock skew.
@@ -188,11 +199,15 @@ export function recordDateRefusalMessage(
   birthDateIso: string,
   todayIso: string = todayDateIso()
 ): string | null {
-  const record = YMD_DATE.test(recordDateIso!) ? recordDateIso! : todayIso;
+  const goodDay = coreLastKnownGoodMs
+    ? localDateIsoFromDate(new Date(coreLastKnownGoodMs))
+    : null;
+  const boundTodayIso = goodDay && todayIso > goodDay ? goodDay : todayIso;
+  const record = YMD_DATE.test(recordDateIso!) ? recordDateIso! : boundTodayIso;
   if (YMD_DATE.test(birthDateIso) && record < birthDateIso) {
     return `That date is before this animal's birth date of ${birthDateIso}. Pick a later date.`;
   }
-  if (record > todayIso) {
+  if (record > boundTodayIso) {
     return 'That date is after today. Pick today or earlier.';
   }
   return null;

@@ -192,6 +192,7 @@ describe('Modularity baseline: Boot-Entry Lock, Inventory Coverage & Shared Prim
   it('enforces immutable boot-entry SHA-256 lock checksums for src/main.tsx, src/App.tsx, and index.html', () => {
     const lockedEntries = Object.entries(BOOT_ENTRY_LOCK_CHECKSUMS);
     expect(lockedEntries.length).toBeGreaterThanOrEqual(3);
+    const inventoryText = fs.readFileSync(path.join(ROOT_DIR, 'EXTRACTION_INVENTORY.md'), 'utf8');
     for (const [relPath, expectedSha256] of lockedEntries) {
       const absPath = path.join(ROOT_DIR, relPath);
       expect(fs.existsSync(absPath)).toBe(true);
@@ -202,6 +203,16 @@ describe('Modularity baseline: Boot-Entry Lock, Inventory Coverage & Shared Prim
       expect(actualSha256, `Boot-locked file ${relPath} was modified unexpectedly`).toBe(
         expectedSha256
       );
+      const escapedPath = relPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const inventoryLine = new RegExp(
+        `^- \`${escapedPath}\` — SHA-256: \`([0-9a-f]{64})\`$`,
+        'm'
+      ).exec(inventoryText);
+      const inventorySha256 = inventoryLine?.[1] ?? 'missing line';
+      expect(
+        inventorySha256,
+        `EXTRACTION_INVENTORY.md §0.2 hash for ${relPath} must match the boot lock: expected ${expectedSha256}, received ${inventorySha256}`
+      ).toBe(expectedSha256);
     }
   });
 

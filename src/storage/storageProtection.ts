@@ -17,6 +17,7 @@ import {
   nowEpochMs,
   nowIsoUtc,
   setCoreClockSkewMs,
+  setCoreLastKnownGoodMs,
 } from '../domain/models';
 import type {
   DiagnosticQuotaOperationKind,
@@ -619,6 +620,36 @@ let lastProbeAtIsoState: string | null = null;
 // change or a long sleep. The next server Date header measures it fresh.
 let clockSkewMsState: number | null = null;
 setCoreClockSkewMs(clockSkewMsState);
+
+const LAST_KNOWN_GOOD_STORAGE_KEY = scopeStorageKey('pedigree_last_known_good_ms_v1');
+
+function readPersistedLastKnownGoodMs(): number | null {
+  try {
+    const raw = getSafeLocalStorage()?.getItem(LAST_KNOWN_GOOD_STORAGE_KEY);
+    const ms = Number(raw);
+    return raw && Number.isFinite(ms) && ms > 0 ? ms : null;
+  } catch {
+    // Blocked storage reads mean no known good time; the guard falls back to the device clock.
+    return null;
+  }
+}
+
+function persistLastKnownGoodMs(ms: number): void {
+  try {
+    getSafeLocalStorage()?.setItem(LAST_KNOWN_GOOD_STORAGE_KEY, String(ms));
+  } catch {
+    // Blocked storage keeps the reading in memory for this load only.
+  }
+}
+
+// The latest server time seen from an accepted response survives a reload, so an offline load can
+// still tell that a device clock is ahead of the last moment the app knew to be good. A first boot
+// with no stored reading keeps its own start time as the last moment it knew to be good.
+const storedLastKnownGoodMs = readPersistedLastKnownGoodMs();
+let lastKnownGoodMsState: number | null = storedLastKnownGoodMs ?? Date.now();
+if (storedLastKnownGoodMs === null) persistLastKnownGoodMs(lastKnownGoodMsState);
+setCoreLastKnownGoodMs(lastKnownGoodMsState);
+
 const connectivityListeners = new Set<() => void>();
 let browserConnectivityHooksAttached = false;
 
@@ -679,6 +710,11 @@ export function recordServerDateHeaderSkew(
   const skewMs = parsedServerMs - localNowMs;
   clockSkewMsState = skewMs;
   setCoreClockSkewMs(skewMs);
+  if (!lastKnownGoodMsState || parsedServerMs > lastKnownGoodMsState) {
+    lastKnownGoodMsState = parsedServerMs;
+    setCoreLastKnownGoodMs(parsedServerMs);
+    persistLastKnownGoodMs(parsedServerMs);
+  }
   notifyConnectivityListeners();
   return skewMs;
 }
@@ -808,11 +844,14 @@ export function resetConnectivityStateForTests(): void {
   lastProbeAtIsoState = null;
   clockSkewMsState = null;
   setCoreClockSkewMs(0);
+  lastKnownGoodMsState = null;
+  setCoreLastKnownGoodMs(null);
   connectivityListeners.clear();
   try {
     const ls = getSafeLocalStorage();
     if (ls) {
       ls.removeItem(MANUAL_OFFLINE_STORAGE_KEY);
+      ls.removeItem(LAST_KNOWN_GOOD_STORAGE_KEY);
     }
   } catch {
     // Ignore

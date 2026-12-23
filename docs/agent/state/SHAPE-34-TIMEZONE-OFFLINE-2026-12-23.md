@@ -186,3 +186,5 @@ All files are in `docs/agent/state/shape34-timezone-offline-2026-12-23/`; every 
 - Scratch files `/tmp/shape34o` and the loopback server on port 3019 were stopped/removed after the walk.
 
 **Next job:** With no server `Date` header the app cannot warn a keeper whose device clock is wrong and will write that wrong local date into a record; add an offline-safe clock check (or mark device-inferred dates) and name the finding `CLOCK-SKEW-UNSEEN-OFFLINE-1`.
+
+**Fix row:** CLOCK-SKEW-UNSEEN-OFFLINE-1 fixed in merge `e0a2b1a72`; test `src/storage/__tests__/offlineClockDateGuard.test.ts`; banner text and keeper wording left for the owner.
