@@ -6,9 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Shape:** 35 of `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md` — restore a backup onto a device that already has a workspace. Done when the app says before it acts whether it merges, overwrites or refuses.
 **Base:** fresh `AskKim/A3-5` `origin/main` `948b88430`; branch `freebuff/36af88d2ec2dae65f666cebf`.
-**Keeper build measured:** `assets/index-Ao_o4Bhq.js` (commit `948b88430`, built `2026-12-22T17:17:31.952Z`, 125 precache entries, 4637.60 KiB).
+**Keeper build measured:** `assets/index-Ao_o4Bhq.js` (commit `948b88430`, built `2026-12-22T17:17:31.952Z`, 125 precache entries, 4637.60 KiB). The walk ran on commit `948b88430` before merge `aa07c014f`.
 **Method:** local keeper build served by `npx vite preview`; Chromium at 390 × 844 and 1280 × 900; real Import/Export controls and file inputs. Source workspace **Willow Bend** held Clover (`WB-1`, Doe) and Bramble (`WB-2`, Buck). Used device **Maple Hill** held Hazel (`MH-1`, Doe) and Juniper (`MH-2`, Buck). Backups were real app downloads from Willow Bend: `source-wb.zip` (3,932 B), `source-wb.json` (8,143 B), `source-wb.sqlite` (323,584 B). Each restore case started from a freshly wiped origin and a fresh Getting Started run, so no earlier restore coloured the next one.
-**Landing:** commit `a31a73fcf` (ready `2026-12-22T17:35:42Z`) landed on `origin/main` as merge `938a1269f` at `2026-12-22T17:36:54Z`, wait 67 s.
+**Landing:** commit `a31a73fcf` (ready `2026-12-22T17:35:42Z`) landed on `origin/main` as merge `aa07c014f` at `2026-12-22T17:36:54Z`, wait 67 s.
 **Outcome:** the app says **overwrite** before it acts, in all three formats and at both widths, on an empty workspace and on a used one. It does not merge and does not refuse a valid backup. The old herd does not survive the replace; the card says a Backup Copy is saved first, and Local Backups grew from 3 copies to 5 after the ZIP replace. A same-name plus same-tattoo record from another workspace is **not** merged silently by a restore: the merge door adds it, flags both rows with Conflict Alert, and says so. That silent-match path lives in the spreadsheet/CSV importer and is not reachable from the JSON/ZIP/SQLite backup restore doors.
 
 ## PART 1 — FOR HUMANS
@@ -60,43 +60,43 @@ No silent merge. The backup merge path matches records by **id**, not by name or
 
 ### Screenshots
 
-![390 × 844: used device, ZIP replace preview names Hazel and Juniper as not in the backup](./shape35-2026-12-22-01-used-390-zip-preview.png)
+![390 × 844: used device, ZIP replace preview names Hazel and Juniper as not in the backup](./shape35-2026-12-22-01-used-390-zip-preview.webp)
 
-![390 × 844: used device after ZIP replace, restores Willow Bend over Maple Hill](./shape35-2026-12-22-02-used-390-zip-after.png)
+![390 × 844: used device after ZIP replace, restores Willow Bend over Maple Hill](./shape35-2026-12-22-02-used-390-zip-after.webp)
 
-![390 × 844: used device, JSON replace preview with the same replace words](./shape35-2026-12-22-03-used-390-json-preview.png)
+![390 × 844: used device, JSON replace preview with the same replace words](./shape35-2026-12-22-03-used-390-json-preview.webp)
 
-![390 × 844: used device after JSON replace result card](./shape35-2026-12-22-04-used-390-json-after.png)
+![390 × 844: used device after JSON replace result card](./shape35-2026-12-22-04-used-390-json-after.webp)
 
-![390 × 844: used device, SQLITE replace preview](./shape35-2026-12-22-05-used-390-sqlite-preview.png)
+![390 × 844: used device, SQLITE replace preview](./shape35-2026-12-22-05-used-390-sqlite-preview.webp)
 
-![390 × 844: used device after SQLITE replace result card](./shape35-2026-12-22-06-used-390-sqlite-after.png)
+![390 × 844: used device after SQLITE replace result card](./shape35-2026-12-22-06-used-390-sqlite-after.webp)
 
-![390 × 844: empty device, ZIP replace preview says 0 animals to 2 animals](./shape35-2026-12-22-07-empty-390-zip-preview.png)
+![390 × 844: empty device, ZIP replace preview says 0 animals to 2 animals](./shape35-2026-12-22-07-empty-390-zip-preview.webp)
 
-![390 × 844: empty device, JSON replace preview](./shape35-2026-12-22-08-empty-390-json-preview.png)
+![390 × 844: empty device, JSON replace preview](./shape35-2026-12-22-08-empty-390-json-preview.webp)
 
-![390 × 844: empty device after JSON replace result card](./shape35-2026-12-22-09-empty-390-json-after.png)
+![390 × 844: empty device after JSON replace result card](./shape35-2026-12-22-09-empty-390-json-after.webp)
 
-![390 × 844: empty device, SQLITE replace preview](./shape35-2026-12-22-10-empty-390-sqlite-preview.png)
+![390 × 844: empty device, SQLITE replace preview](./shape35-2026-12-22-10-empty-390-sqlite-preview.webp)
 
-![1280 × 900: used device, ZIP replace preview names Hazel and Juniper](./shape35-2026-12-22-11-used-1280-zip-preview.png)
+![1280 × 900: used device, ZIP replace preview names Hazel and Juniper](./shape35-2026-12-22-11-used-1280-zip-preview.webp)
 
-![1280 × 900: used device after ZIP replace result card](./shape35-2026-12-22-12-used-1280-zip-after.png)
+![1280 × 900: used device after ZIP replace result card](./shape35-2026-12-22-12-used-1280-zip-after.webp)
 
-![1280 × 900: used device, JSON replace preview](./shape35-2026-12-22-13-used-1280-json-preview.png)
+![1280 × 900: used device, JSON replace preview](./shape35-2026-12-22-13-used-1280-json-preview.webp)
 
-![1280 × 900: used device after JSON replace result card](./shape35-2026-12-22-14-used-1280-json-after.png)
+![1280 × 900: used device after JSON replace result card](./shape35-2026-12-22-14-used-1280-json-after.webp)
 
-![1280 × 900: used device, SQLITE replace preview](./shape35-2026-12-22-15-used-1280-sqlite-preview.png)
+![1280 × 900: used device, SQLITE replace preview](./shape35-2026-12-22-15-used-1280-sqlite-preview.webp)
 
-![1280 × 900: used device after SQLITE replace result card](./shape35-2026-12-22-16-used-1280-sqlite-after.png)
+![1280 × 900: used device after SQLITE replace result card](./shape35-2026-12-22-16-used-1280-sqlite-after.webp)
 
-![390 × 844: Merge door with local Clover WB-1 already present says add 2 new animals and match 0](./shape35-2026-12-22-17-used-390-merge-samename-preview.png)
+![390 × 844: Merge door with local Clover WB-1 already present says add 2 new animals and match 0](./shape35-2026-12-22-17-used-390-merge-samename-preview.webp)
 
-![390 × 844: after merge, the card reports one duplicate tattoo imported and flagged](./shape35-2026-12-22-18-used-390-merge-samename-after.png)
+![390 × 844: after merge, the card reports one duplicate tattoo imported and flagged](./shape35-2026-12-22-18-used-390-merge-samename-after.webp)
 
-![390 × 844: Herd list after merge shows two Clover WB-1 rows, both flagged Conflict Alert](./shape35-2026-12-22-19-used-390-merge-samename-herd.png)
+![390 × 844: Herd list after merge shows two Clover WB-1 rows, both flagged Conflict Alert](./shape35-2026-12-22-19-used-390-merge-samename-herd.webp)
 
 ### Not checked
 

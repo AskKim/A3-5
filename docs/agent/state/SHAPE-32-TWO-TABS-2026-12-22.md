@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `SHAPE-32-TWO-TABS-1`, idle shape 32 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: "The same workspace in two tabs, edited in both. Done when the file says what each tab shows and whether one silently wins." Look-only job: no app code, test or ceiling changed.
 **Base:** fresh `AskKim/A3-5` `origin/main` `938a1269f`; this chat's branch held Merge Train merge `441c3c9d7` on top of it, which adds only the `b203afa7d` shape 35 wire entry.
-**Keeper build walked:** local `npm run build` (base `/`), entry `assets/index-DeBcePwy.js`, `builtAt` `2026-12-22T17:42:48.705Z`, `commit` `441c3c9d`, `appVersion` `0.1.0-alpha.4`, `dev` false, PWA precache 125 entries / 4638.06 KiB, served on loopback `http://127.0.0.1:3001/`.
+**Keeper build walked:** local `npm run build` (base `/`), entry `assets/index-DeBcePwy.js`, `builtAt` `2026-12-22T17:42:48.705Z`, `commit` `441c3c9d`, `appVersion` `0.1.0-alpha.4`, `dev` false, PWA precache 125 entries / 4638.06 KiB, served on loopback `http://127.0.0.1:3001/`. The walk ran on commit `441c3c9d` before merge `b06a01825`.
 **Browser:** Playwright 1.65.2, headless Chromium 159. At 390 × 844: Android phone UA, touch on, mobile on, DPR 2. At 1280 × 900: desktop viewport. Fresh browser context per width. Workspace started empty through Getting Started (`My Workspace`, Rabbit), then two real tabs opened at `/herd/` in the same context.
 **Screenshots:** `docs/agent/state/SHAPE-32-TWO-TABS-2026-12-22/` (32 files, 16 per width).
 **Outcome:** **No silent win in any of the three runs, at either width.** The stored data stayed whole: the added animal appeared in tab two, a same-field edit in both tabs stopped tab two with an explicit conflict message instead of overwriting tab one, and a weight in tab one plus a journal note saved from a form already open in tab two both survived. The one-database-owner lock protects the stored rows. One place can still cost a keeper their typed sentence: after the conflict message, pressing **Reload This Animal** replaced the same-field typed name `Maple Seed Two` with the stored `Maple Seed One`, although the message says `Your typed entries are kept.`
@@ -54,7 +54,7 @@ Both widths, 390 × 844 and 1280 × 900, showed the same words and the same resu
 
 ### Screenshots
 
-All files are in `docs/agent/state/SHAPE-32-TWO-TABS-2026-12-22/`; each shot has a `-390.png` and a `-1280.png`.
+All files are in `docs/agent/state/SHAPE-32-TWO-TABS-2026-12-22/`; each shot has a `-390.webp` and a `-1280.webp`.
 
 | File prefix | Shows |
 | --- | --- |
@@ -68,21 +68,21 @@ All files are in `docs/agent/state/SHAPE-32-TWO-TABS-2026-12-22/`; each shot has
 | `c-tab1-after-tab2-note`, `c-tab1-after-tab2-note-full` | Tab one after tab two's note: `Another tab changed the data.`, `(2 entries)`. |
 | `c-truth-tab2-reloaded`, `c-truth-tab1-reloaded` | Both tabs after reload and reopening the animal: weight `5 lb 4 oz`, both journal entries. |
 
-![390 × 844: tab two catches up after the animal is added in tab one](./SHAPE-32-TWO-TABS-2026-12-22/a-tab2-look-390.png)
+![390 × 844: tab two catches up after the animal is added in tab one](./SHAPE-32-TWO-TABS-2026-12-22/a-tab2-look-390.webp)
 
-![1280 × 900: tab two catches up after the animal is added in tab one](./SHAPE-32-TWO-TABS-2026-12-22/a-tab2-look-1280.png)
+![1280 × 900: tab two catches up after the animal is added in tab one](./SHAPE-32-TWO-TABS-2026-12-22/a-tab2-look-1280.webp)
 
-![390 × 844: tab two's same-field save is stopped with the conflict alert](./SHAPE-32-TWO-TABS-2026-12-22/b-tab2-conflict-390.png)
+![390 × 844: tab two's same-field save is stopped with the conflict alert](./SHAPE-32-TWO-TABS-2026-12-22/b-tab2-conflict-390.webp)
 
-![1280 × 900: tab two's same-field save is stopped with the conflict alert](./SHAPE-32-TWO-TABS-2026-12-22/b-tab2-conflict-1280.png)
+![1280 × 900: tab two's same-field save is stopped with the conflict alert](./SHAPE-32-TWO-TABS-2026-12-22/b-tab2-conflict-1280.webp)
 
-![390 × 844: tab two after saving the note, with both weight and note entries](./SHAPE-32-TWO-TABS-2026-12-22/c-tab2-after-note-full-390.png)
+![390 × 844: tab two after saving the note, with both weight and note entries](./SHAPE-32-TWO-TABS-2026-12-22/c-tab2-after-note-full-390.webp)
 
-![1280 × 900: tab two after saving the note, with both weight and note entries](./SHAPE-32-TWO-TABS-2026-12-22/c-tab2-after-note-full-1280.png)
+![1280 × 900: tab two after saving the note, with both weight and note entries](./SHAPE-32-TWO-TABS-2026-12-22/c-tab2-after-note-full-1280.webp)
 
-![390 × 844: tab one after tab two's note, showing both entries survive](./SHAPE-32-TWO-TABS-2026-12-22/c-tab1-after-tab2-note-390.png)
+![390 × 844: tab one after tab two's note, showing both entries survive](./SHAPE-32-TWO-TABS-2026-12-22/c-tab1-after-tab2-note-390.webp)
 
-![1280 × 900: tab one after tab two's note, showing both entries survive](./SHAPE-32-TWO-TABS-2026-12-22/c-tab1-after-tab2-note-1280.png)
+![1280 × 900: tab one after tab two's note, showing both entries survive](./SHAPE-32-TWO-TABS-2026-12-22/c-tab1-after-tab2-note-1280.webp)
 
 ### Not checked
 

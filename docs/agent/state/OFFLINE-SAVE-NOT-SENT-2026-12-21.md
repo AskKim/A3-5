@@ -39,8 +39,8 @@ form, the `Unreachable or captive Wi-Fi — saving locally.` banner remained, th
 `5 lb 4 oz`, and the journal grew to 3 entries. No `Weight Check logged.` text appeared.
 
 Screens:
-- `docs/agent/state/offline-save-not-sent-2026-12-21-banner-390.png` — banner state before the save.
-- `docs/agent/state/offline-save-not-sent-2026-12-21-toast-390.png` — toast plus banner after the save.
+- `docs/agent/state/offline-save-not-sent-2026-12-21-banner-390.webp` — banner state before the save.
+- `docs/agent/state/offline-save-not-sent-2026-12-21-toast-390.webp` — toast plus banner after the save.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

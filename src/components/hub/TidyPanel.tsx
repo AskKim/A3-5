@@ -133,7 +133,8 @@ export function TidyPanel({
           <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
             Tidy removes finished chores older than 12 months and task reminder entries that point
             to no task. It keeps every animal, breeding, care log and photo, plus all open chores
-            and anything from the last 12 months. Nothing is removed until you agree.
+            and anything from the last 12 months. Opening this screen adds the four-month Tidy
+            app data chore to Tasks if it is missing. Nothing is removed until you agree.
           </p>
         </div>
         <button

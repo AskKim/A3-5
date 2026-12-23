@@ -30,7 +30,7 @@
  * named `self` gets renamed by the minifier and the injection then fails.
  */
 
-import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching';
+import { cleanupOutdatedCaches, PrecacheController, PrecacheRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
 import { shareInboxKey } from './domain/shareTargetInbox';
 import {
@@ -56,6 +56,12 @@ interface ServiceWorkerFetchEventLike extends Event {
 interface ServiceWorkerMessageEventLike extends Event {
   data?: { type?: string; on?: boolean };
 }
+
+interface ServiceWorkerInstallEventLike extends Event {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
+type PrecacheInstallEvent = Parameters<PrecacheController['install']>[0];
 
 declare global {
   interface Window {
@@ -185,7 +191,12 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-precacheAndRoute(self.__WB_MANIFEST);
+// OFFLINE-SW-PRECACHE-1: the manifest is listed here but installed from the listener below, which
+// reads Manual Offline Mode first. An ungated precacheAndRoute would fetch every new-build file in
+// the background while the switch is on.
+const precacheController = new PrecacheController();
+precacheController.addToCacheList(self.__WB_MANIFEST);
+registerRoute(new PrecacheRoute(precacheController));
 cleanupOutdatedCaches();
 
 //
@@ -244,6 +255,7 @@ function isAppNavigation({ request, url }: { request: Request; url: URL }): bool
  * is outside the workbox/precache purge pattern.
  */
 const MANUAL_OFFLINE_CACHE = 'pedigree-manual-offline';
+const OFFLINE_HELPER_MARKER = '__offline-helper-downloaded';
 let manualOffline = false;
 let manualOfflineKnown = false;
 
@@ -260,6 +272,30 @@ async function persistManualOffline(on: boolean): Promise<void> {
   }
 }
 
+/** OFFLINE-SW-BROWSER-UPDATE-1: the page cannot see a deferred install after the fact, so the
+ * new helper leaves a marker in its own small cache before it throws. The page reads it and tells the
+ * keeper a newer offline helper was downloaded. */
+async function markOfflineHelperDownloaded(): Promise<void> {
+  try {
+    const cache = await caches.open(MANUAL_OFFLINE_CACHE);
+    await cache.put(
+      new URL(OFFLINE_HELPER_MARKER, scopeUrl()).toString(),
+      new Response('1')
+    );
+  } catch {
+    // Cache Storage unavailable: nothing to record for the page.
+  }
+}
+
+async function clearOfflineHelperDownloaded(): Promise<void> {
+  try {
+    const cache = await caches.open(MANUAL_OFFLINE_CACHE);
+    await cache.delete(new URL(OFFLINE_HELPER_MARKER, scopeUrl()).toString());
+  } catch {
+    // Cache Storage unavailable: nothing to clear.
+  }
+}
+
 async function isManualOffline(): Promise<boolean> {
   if (manualOfflineKnown) return manualOffline;
   try {
@@ -271,6 +307,32 @@ async function isManualOffline(): Promise<boolean> {
   manualOfflineKnown = true;
   return manualOffline;
 }
+
+// OFFLINE-SW-PRECACHE-1: the switch can only be read asynchronously, so the install waits for it
+// before touching the precache. While the switch is on, the install fails before any file is fetched:
+// the old worker keeps serving build A, and the browser retries the same new script on the next
+// update check once the switch is off. Installing without a precache would leave an empty waiting
+// worker that breaks the offline open if the page activates it.
+self.addEventListener('install', (event) => {
+  const installEvent = event as ServiceWorkerInstallEventLike;
+  installEvent.waitUntil(
+    (async () => {
+      if (await isManualOffline()) {
+        await markOfflineHelperDownloaded();
+        throw new Error('Manual Offline Mode: precache install deferred');
+      }
+      await clearOfflineHelperDownloaded();
+      // Workbox calls waitUntil on the event it receives; this event is already held by the outer
+      // waitUntil above, so the inner call is a no-op while the returned promise is still awaited.
+      const precacheEvent = {
+        type: 'install',
+        waitUntil: () => undefined,
+      } as unknown as PrecacheInstallEvent;
+      await precacheController.install(precacheEvent);
+    })()
+  );
+});
+self.addEventListener('activate', precacheController.activate);
 
 /** The precached shell for a navigation, or a real 404 document with a 404 status. */
 async function respondToNavigation({ request, url }: { request: Request; url: URL }): Promise<Response> {

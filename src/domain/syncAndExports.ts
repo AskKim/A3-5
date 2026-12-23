@@ -39,6 +39,12 @@ import { sanitizeSpeciesMemo } from './speciesMemo';
 import {
   slugifySegment,
 } from './inputSanitization';
+import {
+  checkedBackupPayload,
+  sealBackupPayload,
+  BACKUP_MISMATCH_REFUSAL,
+  BACKUP_UNSEALED_WARNING,
+} from './backupIntegrity';
 
 /**
  * Deterministic UUID + ISO-8601 `updatedAt` record merge helper.
@@ -800,7 +806,7 @@ export function exportWorkspaceBackupJson(
     judgeAssignments: source.judgeAssignments ?? [],
     judgeExpenses: source.judgeExpenses ?? [],
   };
-  return JSON.stringify(payload, null, 2);
+  return JSON.stringify(sealBackupPayload(payload), null, 2);
 }
 
 /**
@@ -821,9 +827,6 @@ export function* generateWorkspaceBackupJsonChunks(
   const source = extraMeta?.includeSampleData === false ? stripSampleDataFromSnapshot(snapshot) : snapshot;
   const { headerPayload, exportedSpeciesProfiles, sortedAnimals } =
     buildWorkspaceBackupEnvelopeContext(source, extraMeta);
-
-  const headerJson = JSON.stringify(headerPayload, null, 2);
-  let buffer = headerJson.slice(0, -1).trimEnd() + ',\n';
 
   const sections: ReadonlyArray<{ key: string; items: readonly unknown[] }> = [
     { key: 'speciesProfiles', items: exportedSpeciesProfiles },
@@ -849,6 +852,40 @@ export function* generateWorkspaceBackupJsonChunks(
     { key: 'judgeAssignments', items: source.judgeAssignments ?? [] },
     { key: 'judgeExpenses', items: source.judgeExpenses ?? [] },
   ];
+
+  const sealable = {
+    ...headerPayload,
+    speciesProfiles: exportedSpeciesProfiles,
+    animals: sortedAnimals,
+    animalPhotos: source.animalPhotos ?? [],
+    cages: source.cages,
+    breedings: source.breedings,
+    tasks: source.tasks,
+    careLogs: source.careLogs,
+    shows: source.shows,
+    feedBatches: source.feedBatches ?? [],
+    feedAllocations: source.feedAllocations ?? [],
+    ledgerEntries: source.ledgerEntries ?? [],
+    processingLogs: source.processingLogs ?? [],
+    youthProjectBooks: source.youthProjectBooks ?? [],
+    clientContacts: source.clientContacts ?? [],
+    waitlistEntries: source.waitlistEntries ?? [],
+    animalReservations: source.animalReservations ?? [],
+    woolHarvests: source.woolHarvests ?? [],
+    mileageLogs: source.mileageLogs ?? [],
+    journalEntries: source.journalEntries ?? [],
+    judgeClubs: source.judgeClubs ?? [],
+    judgeAssignments: source.judgeAssignments ?? [],
+    judgeExpenses: source.judgeExpenses ?? [],
+  };
+  const sealed = sealBackupPayload(sealable);
+  const headerWithSeal = {
+    ...headerPayload,
+    _backupByteLength: sealed._backupByteLength,
+    _backupSha256: sealed._backupSha256,
+  };
+  const headerJson = JSON.stringify(headerWithSeal, null, 2);
+  let buffer = headerJson.slice(0, -1).trimEnd() + ',\n';
 
   for (let sIdx = 0; sIdx < sections.length; sIdx++) {
     const { key, items } = sections[sIdx];
@@ -928,11 +965,16 @@ export function parseWorkspaceBackupJsonWithStamp(
   // A backup re-saved by a Windows editor starts with a UTF-8 BOM, which `JSON.parse` rejects: the
   // user only sees "not valid JSON" for a file that is otherwise perfectly intact.
   const { raw, declaredSchemaVersion } = parseWorkspaceBackupHeader(jsonText);
+  const integrity = checkedBackupPayload(raw);
+  if (integrity === 'mismatch') {
+    throw new Error(BACKUP_MISMATCH_REFUSAL);
+  }
   const ts = nowIsoUtc();
 
   const settings = parseWorkspaceBackupSettings(raw, fallbackSettings, ts);
   const speciesProfiles = parseWorkspaceBackupSpeciesProfiles(raw, ts);
   const readWarnings: string[] = [];
+  if (integrity === 'unsealed') readWarnings.push(BACKUP_UNSEALED_WARNING);
   const animals = parseWorkspaceBackupAnimals(raw, ts, readWarnings);
   const animalById = new Map(animals.map((a) => [a.id, a]));
 
@@ -1078,106 +1120,6 @@ export function buildSingleAnimalTransferJson(snapshot: WorkspaceSnapshot, anima
     judgeAssignments: [],
     judgeExpenses: [],
   }, { transferShape: 'single-animal' });
-}
-
-/**
- * Exports a single species subset as a valid `WorkspaceSnapshot` JSON string for targeted backups.
- */
-export function exportSpeciesBackupJson(
-  snapshot: WorkspaceSnapshot,
-  speciesName: string,
-  options?: { reason?: SpeciesBackupReason }
-): string {
-  const speciesProfile = snapshot.speciesProfiles.find((sp) =>
-    isSameSpecies(sp.name, speciesName)
-  );
-  const animals = snapshot.animals.filter((a) => isSameSpecies(a.species, speciesName));
-  const animalIds = new Set(animals.map((a) => a.id));
-  const animalPhotos = (snapshot.animalPhotos ?? []).filter(
-    (p) => isSameSpecies(p.species, speciesName) || animalIds.has(p.animalId)
-  );
-  const cages = snapshot.cages.filter((c) => isSameSpecies(c.species, speciesName));
-  const breedings = snapshot.breedings.filter((b) => isSameSpecies(b.species, speciesName));
-  const tasks = snapshot.tasks.filter((t) => isSameSpecies(t.species, speciesName));
-  const careLogs = snapshot.careLogs.filter(
-    (l) => isSameSpecies(l.species, speciesName) || animalIds.has(l.animalId)
-  );
-  const shows = snapshot.shows.filter((s) => isSameSpecies(s.species, speciesName));
-  const feedBatches = (snapshot.feedBatches ?? []).filter((f) =>
-    isSameSpecies(f.species, speciesName)
-  );
-  const feedAllocations = (snapshot.feedAllocations ?? []).filter((fa) =>
-    isSameSpecies(fa.species, speciesName)
-  );
-  const ledgerEntries = (snapshot.ledgerEntries ?? []).filter((le) =>
-    isSameSpecies(le.species, speciesName)
-  );
-  const processingLogs = (snapshot.processingLogs ?? []).filter((pl) =>
-    isSameSpecies(pl.species, speciesName)
-  );
-  const youthProjectBooks = (snapshot.youthProjectBooks ?? []).filter((yp) =>
-    isSameSpecies(yp.species, speciesName)
-  );
-  const clientContacts = (snapshot.clientContacts ?? []).filter((cc) =>
-    isSameSpecies(cc.species, speciesName)
-  );
-  const waitlistEntries = (snapshot.waitlistEntries ?? []).filter((wl) =>
-    isSameSpecies(wl.species, speciesName)
-  );
-  const animalReservations = (snapshot.animalReservations ?? []).filter((ar) =>
-    isSameSpecies(ar.species, speciesName)
-  );
-  const woolHarvests = (snapshot.woolHarvests ?? []).filter(
-    (wh) => isSameSpecies(wh.species, speciesName) || animalIds.has(wh.animalId)
-  );
-  const mileageLogs = (snapshot.mileageLogs ?? []).filter((ml) =>
-    isSameSpecies(ml.species, speciesName)
-  );
-  const journalEntries = (snapshot.journalEntries ?? []).filter((je) =>
-    isSameSpecies(je.species, speciesName)
-  );
-  const judgeClubs = (snapshot.judgeClubs ?? []).filter((jc) =>
-    isSameSpecies(jc.species, speciesName)
-  );
-  const judgeAssignments = (snapshot.judgeAssignments ?? []).filter((ja) =>
-    isSameSpecies(ja.species, speciesName)
-  );
-  const judgeExpenses = (snapshot.judgeExpenses ?? []).filter((jx) =>
-    isSameSpecies(jx.species, speciesName)
-  );
-
-  return exportWorkspaceBackupJson(
-    {
-      settings: snapshot.settings,
-      speciesProfiles: speciesProfile ? [speciesProfile] : [],
-      animals,
-      animalPhotos,
-      cages,
-      breedings,
-      tasks,
-      careLogs,
-      shows,
-      feedBatches,
-      feedAllocations,
-      ledgerEntries,
-      processingLogs,
-      youthProjectBooks,
-      clientContacts,
-      waitlistEntries,
-      animalReservations,
-      woolHarvests,
-      mileageLogs,
-      journalEntries,
-      judgeClubs,
-      judgeAssignments,
-      judgeExpenses,
-    },
-    {
-      backupScope: 'species',
-      backupReason: options?.reason || 'manual',
-      targetSpecies: speciesProfile?.name || speciesName,
-    }
-  );
 }
 
 /** Options for a 4x2 inch thermal cage card. */

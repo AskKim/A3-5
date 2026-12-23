@@ -291,6 +291,8 @@ export function formatModuleCatalogMarkdown(catalog: ModuleCatalogReport): strin
     'Generated dynamically from `src/` via `npm run list:modules` (`src/domain/moduleCatalog.ts`).',
     'Excludes `*.test.ts*` and `__tests__/` files.',
     '',
+    'This file lists every non-test source file in the app and marks it as reusable framework code or livestock-specific code. It is generated from `src/`, so the counts follow the code and the file is never edited by hand. It is organised in two numbered parts: reusable framework modules first (engine foundation, non-content features, reusable utilities), then content-specific modules (domain engines, app wiring, storage, native bridge, hooks, screens and root entry). Each part has one table per group, with the file path and a short note. The counts and commands below show the shape at a glance. Open the counts first, then the group you need in Part 1 or Part 2; for the live list, run `npm run list:modules`.',
+    '',
     '## Summary',
     '',
     `- **Total Non-Test Source Modules:** ${catalog.totalModules}`,

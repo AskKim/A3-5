@@ -27,6 +27,7 @@ import type {
   PlatformImportPreview,
   UnresolvedParentLink,
 } from '../importers/importerTypes';
+import { resolveAnimalsWithConflictChoices } from '../importers/conflictResolver';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from './testFixtures';
 
 function emptyMeta(over: Partial<ParsedCellMeta> = {}): ParsedCellMeta {
@@ -205,6 +206,34 @@ describe('mergePedigreeImportPreviews — the half that carries records', () => 
     // The half with no genotype keeps the other half's parsed alleles.
     expect(copper.genotypeRaw).toBe('bb');
     expect(copper.genotype).toHaveLength(1);
+  });
+
+  it('reports a real fact the two halves disagree on, and lets the keeper pick the second half', () => {
+    const table = makeAnimal('a-1', { name: 'Copper', tattoo: 'OR-1', breed: 'New Zealand' });
+    const chart = makeAnimal('a-1', {
+      name: 'Copper',
+      tattoo: 'OR-1',
+      breed: 'Californian',
+      archived: true,
+    });
+
+    const merged = mergePedigreeImportPreviews(preview({ animals: [table] }), preview({ animals: [chart] }));
+
+    expect(merged.animals).toHaveLength(1);
+    expect(merged.conflicts).toHaveLength(1);
+    expect(merged.conflicts[0]).toMatchObject({ animalId: 'a-1', rowFold: true });
+    expect(merged.conflicts[0].contradictions.map((item) => item.field)).toEqual(['breed']);
+
+    const keptFirst = resolveAnimalsWithConflictChoices(merged.animals, makeEmptySnapshot(), {}, merged.conflicts);
+    expect(keptFirst[0].breed).toBe('New Zealand');
+
+    const pickedSecond = resolveAnimalsWithConflictChoices(
+      merged.animals,
+      makeEmptySnapshot(),
+      { 'a-1::breed': 'incoming' },
+      merged.conflicts
+    );
+    expect(pickedSecond[0].breed).toBe('Californian');
   });
 });
 

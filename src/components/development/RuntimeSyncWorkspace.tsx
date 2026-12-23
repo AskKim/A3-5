@@ -176,15 +176,12 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                 className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1.5 text-xs text-[var(--workspace-muted)]"
               >
                 <p className="text-[var(--workspace-ink)]">
-                  Manual Offline Mode holds the app's own checks. These five can still use the
+                  Manual Offline Mode holds the app's own checks. These can still use the
                   network while it is on:
                 </p>
                 <ul className="list-disc pl-5 space-y-1">
-                  <li>The first paper pedigree or feed-tag scan downloads the scan engine if this phone does not have it yet.</li>
-                  <li>Every page open asks the app's server for a newer page before it uses the copy on this phone.</li>
-                  <li>The app's offline helper (the service worker) downloads its own files when it first installs.</li>
-                  <li>The app's offline helper (the service worker) can update itself in the background.</li>
-                  <li>Outside links, sign-in pages, and shares sent to the app.</li>
+                  <li>With a newer build, the browser still downloads the new offline helper.</li>
+                  <li>The app shows a notice after that download.</li>
                 </ul>
                 <p>Use airplane mode when nothing may leave the phone.</p>
               </div>

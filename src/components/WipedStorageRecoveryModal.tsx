@@ -24,8 +24,12 @@ import {
   MAX_JSON_BACKUP_BYTES,
   MAX_SQLITE_DB_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
+  safeUnzipArchive,
   validateUploadFileSize,
 } from '../domain/inputSanitization';
+import { strFromU8 } from 'fflate';
+import { BACKUP_UNSEALED_WARNING, checkedBackupPayload } from '../domain/backupIntegrity';
+import { parseWorkspaceBackupHeader } from '../domain/workspaceBackupParsing';
 import { ColdStoreIndexEntry, VAULT_KIND_LABELS } from '../domain/backupVault';
 import type { WipedStorageRecoveryContext } from '../app/ports/opfsStorage';
 import type { RollingBackupMeta } from '../app/ports/storageProtection';
@@ -67,6 +71,38 @@ const RESTORE_NOTE =
 /** What every refused restore on this screen promises: nothing was touched, and here is the next try. */
 const REFUSED = 'Nothing was changed. Try it again, or pick another backup.';
 
+/** An older backup picked on this screen, held until the keeper presses the restore button. */
+type PendingUpload =
+  | { kind: 'json'; fileName: string; jsonText: string; warning: string }
+  | { kind: 'zip'; fileName: string; bytes: Uint8Array; warning: string };
+
+/**
+ * Returns the unsealed warning when a picked file is a readable backup that carries no integrity
+ * check, so the keeper sees the warning before the restore starts. A sealed, damaged or unreadable
+ * file returns null and follows the normal restore path, which refuses or restores it as before.
+ */
+function olderBackupWarning(fileName: string, jsonText: string | null, zipBytes: Uint8Array | null): string | null {
+  try {
+    if (zipBytes) {
+      const unzipped = safeUnzipArchive(zipBytes, { archiveName: fileName });
+      for (const [key, val] of Object.entries(unzipped)) {
+        if (key.replace(/\\/g, '/').toLowerCase().endsWith('pedigree-backup.json')) {
+          const { raw } = parseWorkspaceBackupHeader(strFromU8(val));
+          return checkedBackupPayload(raw) === 'unsealed' ? BACKUP_UNSEALED_WARNING : null;
+        }
+      }
+      return null;
+    }
+    if (jsonText !== null) {
+      const { raw } = parseWorkspaceBackupHeader(jsonText);
+      return checkedBackupPayload(raw) === 'unsealed' ? BACKUP_UNSEALED_WARNING : null;
+    }
+  } catch {
+    // Not a readable backup: the normal restore path reports it with the plain sentence.
+  }
+  return null;
+}
+
 interface WipedStorageRecoveryModalProps {
   context: WipedStorageRecoveryContext | null;
   coldStoreBundles?: ColdStoreIndexEntry[];
@@ -103,6 +139,7 @@ export function WipedStorageRecoveryModal({
   /** Shown while a rebuild runs, so the dialog reads as busy instead of frozen. */
   const [wipedNote, setWipedNote] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [pendingUpload, setPendingUpload] = useState<PendingUpload | null>(null);
   const reportAction = window.__RECOVERY_REPORT__;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -142,6 +179,7 @@ export function WipedStorageRecoveryModal({
   const priorAnimalCount = latest?.animalCount ?? nonEmptyRollingBackups[0]?.animalCount ?? 0;
 
   const handleRestoreOpfs = async () => {
+    setPendingUpload(null);
     setErrorMsg(null);
     setWipedNote(RESTORE_NOTE);
     setBusyAction('opfs');
@@ -159,6 +197,7 @@ export function WipedStorageRecoveryModal({
 
   const handleRestoreRolling = async (key: string) => {
     if (!onRestoreRollingBackup) return;
+    setPendingUpload(null);
     setErrorMsg(null);
     setWipedNote(RESTORE_NOTE);
     setBusyAction('rolling');
@@ -176,6 +215,7 @@ export function WipedStorageRecoveryModal({
 
   const handleRestoreArchive = async (coldKey: string) => {
     if (!onRestoreColdBundle) return;
+    setPendingUpload(null);
     setErrorMsg(null);
     setWipedNote(RESTORE_NOTE);
     setBusyAction('opfs');
@@ -208,6 +248,11 @@ export function WipedStorageRecoveryModal({
           return;
         }
         jsonText = await readBlobAsText(file);
+        const warning = olderBackupWarning(file.name, jsonText, null);
+        if (warning) {
+          setPendingUpload({ kind: 'json', fileName: file.name, jsonText, warning });
+          return;
+        }
         await onImportJsonReplace(jsonText);
       } else if (lower.endsWith('.zip')) {
         const check = validateUploadFileSize(file.name, file.size, MAX_ZIP_ARCHIVE_BYTES, 'ZIP backup');
@@ -216,7 +261,13 @@ export function WipedStorageRecoveryModal({
           return;
         }
         const buf = await readBlobAsArrayBuffer(file);
-        await onImportArchiveReplace(new Uint8Array(buf), file.name);
+        const bytes = new Uint8Array(buf);
+        const warning = olderBackupWarning(file.name, null, bytes);
+        if (warning) {
+          setPendingUpload({ kind: 'zip', fileName: file.name, bytes, warning });
+          return;
+        }
+        await onImportArchiveReplace(bytes, file.name);
       } else if (lower.endsWith('.sqlite') || lower.endsWith('.db') || lower.endsWith('.sqlite3')) {
         const check = validateUploadFileSize(file.name, file.size, MAX_SQLITE_DB_BYTES, 'SQLite database');
         if (!check.ok) {
@@ -238,7 +289,35 @@ export function WipedStorageRecoveryModal({
     }
   };
 
+  const handleRestorePendingUpload = async () => {
+    if (!pendingUpload) return;
+    const upload = pendingUpload;
+    setErrorMsg(null);
+    setWipedNote(RESTORE_NOTE);
+    setBusyAction('upload');
+    await afterPaint();
+    try {
+      if (upload.kind === 'json') await onImportJsonReplace(upload.jsonText);
+      else await onImportArchiveReplace(upload.bytes, upload.fileName);
+      setPendingUpload(null);
+    } catch (err) {
+      // Surfaced to user via setErrorMsg. The same plain sentence the other restore doors use.
+      setPendingUpload(null);
+      setErrorMsg(
+        describeUnreadableBackup(
+          upload.fileName,
+          upload.kind === 'json' ? upload.jsonText : null,
+          err
+        )
+      );
+    } finally {
+      setBusyAction(null);
+      setWipedNote(null);
+    }
+  };
+
   const handleReset = async (mode: 'sample' | 'empty') => {
+    setPendingUpload(null);
     setErrorMsg(null);
     setWipedNote(
       mode === 'sample'
@@ -441,6 +520,12 @@ export function WipedStorageRecoveryModal({
               </button>
             ))}
 
+          {pendingUpload && (
+            <p role="status" aria-live="polite" className={`text-xs ${CL2}`}>
+              {pendingUpload.warning}
+            </p>
+          )}
+
           <input
             ref={fileInputRef}
             type="file"
@@ -455,7 +540,10 @@ export function WipedStorageRecoveryModal({
           <button
             type="button"
             disabled={busyAction !== null}
-            onClick={() => fileInputRef.current?.click()}
+            onClick={() => {
+              if (pendingUpload) void handleRestorePendingUpload();
+              else fileInputRef.current?.click();
+            }}
             className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl border ${CL0} ${CN3} text-xs ${CN6} ${CN0} ${CN4} inline-flex ${CN7} ${CN5} gap-2`}
           >
             <Upload className="w-4 h-4" aria-hidden="true" />

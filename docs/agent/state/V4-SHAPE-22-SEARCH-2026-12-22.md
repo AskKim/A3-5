@@ -6,10 +6,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `SHAPE-22-SEARCH-ROUTES-1`, idle work shape 22 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: "One record among thousands, by each way a keeper searches. Done when the tap count for each route is written, and the no-result search says so." Read-only look job in the app: one state page out, no app code change.
 **Base:** fresh `AskKim/A3-5` `origin/main` `26ba4a3c6981ec7b19de760b3bca95a1d353af42` (fetched 2026-12-22; `git ls-remote origin refs/heads/main` matched).
-**Build walked:** local keeper build (`npm run build`, base `/`), entry `assets/index-B47DhEmj.js`, `builtAt` `2026-12-22T16:26:04.416Z`, `commit` `26ba4a3c`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4638.53 KiB, served on loopback `http://127.0.0.1:3001/`. The published preview host was not used.
+**Build walked:** local keeper build (`npm run build`, base `/`), entry `assets/index-B47DhEmj.js`, `builtAt` `2026-12-22T16:26:04.416Z`, `commit` `26ba4a3c`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4638.53 KiB, served on loopback `http://127.0.0.1:3001/`. The published preview host was not used. The walk ran on commit `26ba4a3c` before merge `0deee8e66`.
 **Herd searched:** **1,500 animals** (1,035 active, 465 archived; 408 breedings, 1,641 tasks) from the existing fixture `docs/fixtures/mock-herds/stonebridge-rabbitry-large.json` (Stonebridge Rabbitry, 3,716,286 B), loaded into a fresh browser profile with the seed shape from `docs/agent/memory-map/seed.mjs` (fixture JSON written to IndexedDB `pedigree_local_db` → `sqlite_files` → `pedigree_fallback_json` with scripts blocked, then the keeper boot built its own SQLite image, no click and no app seam).
 **Browser:** Playwright 1.65.2, headless Chromium 159. At 390 × 844: Android phone UA, touch on, mobile on, DPR 2. At 1280 × 900: desktop viewport. Fresh persistent profile seeded per width; 0 app console errors or page errors during the walks (the 22 blocked-script `ERR_FAILED` lines were from the seeding step only, before measurement).
-**Screenshots:** `docs/agent/state/V4-SHAPE-22-SEARCH-2026-12-22/` (22 files, one per width with `-390.png` / `-1280.png`).
+**Screenshots:** `docs/agent/state/V4-SHAPE-22-SEARCH-2026-12-22/` (22 files, one per width with `-390.webp` / `-1280.webp`).
 
 ## PART 1 — FOR HUMANS
 
@@ -54,21 +54,21 @@ Query used on every text search: `zzzznotarabbit` (matches 0 of 1,500 animals).
 
 ### Screenshots (any route over 3 steps, or a route that shows nothing helpful)
 
-All files are in `docs/agent/state/V4-SHAPE-22-SEARCH-2026-12-22/`; each has a `-390.png` and a `-1280.png`.
+All files are in `docs/agent/state/V4-SHAPE-22-SEARCH-2026-12-22/`; each has a `-390.webp` and a `-1280.webp`.
 
 | Files | Shows |
 | --- | --- |
-| `dashboard-no-search-390.png`, `dashboard-no-search-1280.png` | Home / dashboard with no search control. |
-| `herd-noresult-active-390.png`, `herd-noresult-active-1280.png` | Herd no-result sentence `No rabbit animals match this filter.`, `Clear Search “zzzznotarabbit”`, and `Active hides 465 archived.` |
-| `herd-noresult-archived-390.png`, `herd-noresult-archived-1280.png` | Herd Archived-scope no-result with `Reset Herd Filters`. |
-| `herd-archived-result-390.png`, `herd-archived-result-1280.png` | Archived-scope Herd search (5 taps) returning Alder Cinder `SB-0099`. |
-| `pedigree-picker-archived-selected-390.png`, `pedigree-picker-archived-selected-1280.png` | Pedigree picker after typing the archived animal's name (33 keys) showing `SB-0099` in the chart, not the record. |
-| `breeding-sire-archived-selected-390.png`, `breeding-sire-archived-selected-1280.png` | Breeding Sire picker with `Include Archived (465)` (4 taps) showing Alder Cinder `SB-0099` with the `Archived` chip. |
-| `breeding-dam-archived-selected-390.png`, `breeding-dam-archived-selected-1280.png` | Breeding Dam picker with `Include Archived (465)` showing Alder Satin `SB-1192` with the `Archived` chip. |
-| `breeding-sire-noresult-390.png`, `breeding-sire-noresult-1280.png` | Exact no-result sentence for Sire search. |
-| `breeding-dam-noresult-390.png`, `breeding-dam-noresult-1280.png` | Exact no-result sentence for Dam search. |
-| `pedigree-link-archived-390.png`, `pedigree-link-archived-1280.png` | Link missing parent dialog after the archived parent is assigned (5 taps). |
-| `pedigree-link-noresult-390.png`, `pedigree-link-noresult-1280.png` | Exact no-result sentence in the link-parent dialog. |
+| `dashboard-no-search-390.webp`, `dashboard-no-search-1280.webp` | Home / dashboard with no search control. |
+| `herd-noresult-active-390.webp`, `herd-noresult-active-1280.webp` | Herd no-result sentence `No rabbit animals match this filter.`, `Clear Search “zzzznotarabbit”`, and `Active hides 465 archived.` |
+| `herd-noresult-archived-390.webp`, `herd-noresult-archived-1280.webp` | Herd Archived-scope no-result with `Reset Herd Filters`. |
+| `herd-archived-result-390.webp`, `herd-archived-result-1280.webp` | Archived-scope Herd search (5 taps) returning Alder Cinder `SB-0099`. |
+| `pedigree-picker-archived-selected-390.webp`, `pedigree-picker-archived-selected-1280.webp` | Pedigree picker after typing the archived animal's name (33 keys) showing `SB-0099` in the chart, not the record. |
+| `breeding-sire-archived-selected-390.webp`, `breeding-sire-archived-selected-1280.webp` | Breeding Sire picker with `Include Archived (465)` (4 taps) showing Alder Cinder `SB-0099` with the `Archived` chip. |
+| `breeding-dam-archived-selected-390.webp`, `breeding-dam-archived-selected-1280.webp` | Breeding Dam picker with `Include Archived (465)` showing Alder Satin `SB-1192` with the `Archived` chip. |
+| `breeding-sire-noresult-390.webp`, `breeding-sire-noresult-1280.webp` | Exact no-result sentence for Sire search. |
+| `breeding-dam-noresult-390.webp`, `breeding-dam-noresult-1280.webp` | Exact no-result sentence for Dam search. |
+| `pedigree-link-archived-390.webp`, `pedigree-link-archived-1280.webp` | Link missing parent dialog after the archived parent is assigned (5 taps). |
+| `pedigree-link-noresult-390.webp`, `pedigree-link-noresult-1280.webp` | Exact no-result sentence in the link-parent dialog. |
 
 ### Plain words for the owner
 

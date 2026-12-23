@@ -55,7 +55,7 @@ allele selects of the Agouti locus, asserts the same option list, and then picks
   (localStorage override `pedigree.dev.moduleStatusOverrides.v1` = `{"genetics":"active"}`; the
   module is hidden by default): the Coat Explorer sandbox rendered 9 loci, every locus's two
   selects listed the same options, and picking allele 2 `A` changed the shorthand from
-  `Aa B_ C_ D_ ee` to `AA B_ C_ D_ ee`. Screenshot: `w6-coat-explorer-390.png` beside this page.
+  `Aa B_ C_ D_ ee` to `AA B_ C_ D_ ee`. Screenshot: `w6-coat-explorer-390.webp` beside this page.
 
 ### Row state
 

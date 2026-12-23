@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Job:** `HANDOFF-B-B7` — final goal walk of the four V4 personal-barn must-have workflows from a keeper's own entry points, at 390 × 844 and 1280 × 900, on a fresh main build and a clean workspace.
 **Base:** fresh `AskKim/A3-5` `origin/main` `c735b53844715dc7e115dda9e1bb9382e1055b8a` (2026-12-22T07:34:15+00:00).
 **Branch:** `freebuff/e94068b7902311c0b27aa7cc`.
-**Build walked:** keeper build (base `/`), `npm run build` PASS, PWA precache 125 entries / 4622.81 KiB. Chromium through Playwright, fresh browser context per width, console errors 0.
+**Build walked:** keeper build (base `/`), `npm run build` PASS, PWA precache 125 entries / 4622.81 KiB. Chromium through Playwright, fresh browser context per width, console errors 0. The walk ran on commit `c735b5384` before merge `325fb13e9`.
 **Outcome:** workflows 2, 3 and 4 pass in full at both widths. Workflow 1 passes up to the Google connect button; **W1-3 is the one open must-have** because no Google OAuth client ID ships. No source file changed in this run.
 
 ## PART 1 — FOR HUMANS
@@ -35,21 +35,21 @@ All screenshots are in `docs/agent/state/` and were captured from the keeper bui
 
 | Screenshot | What it proves |
 | --- | --- |
-| `v4-b7-01-home-390.png`, `-1280.png` | Clean workspace Home after onboarding with the sample herd. |
-| `v4-b7-02-calendar-google-first-390.png`, `-1280.png` | Google Calendar mode checked first in `Calendar Destination Mode`; Google card starts before incoming. |
-| `v4-b7-03-calendar-connect-390.png`, `-1280.png` | Short client-ID notice, client ID field and disabled `Connect Google Calendar` before `Calendar import — incoming`. |
-| `v4-b7-04-tasks-open-390.png`, `-1280.png` | `Do Tasks` lands on `Tasks — Rabbit` (`/tasks/`). |
-| `v4-b7-05-breeding-preview-390.png`, `-1280.png` | `Bred` and `Schedule 6 tasks`, with Place Nestbox on Jan 19 three days before Expected Kindling Jan 22. |
-| `v4-b7-06-breeding-logged-390.png`, `-1280.png` | `Logged Cinnamon Hollow Ember × Copper Creek Firestorm and scheduled 6 tasks.` |
-| `v4-b7-07-tasks-nestbox-390.png`, `-1280.png` | Open chore `Place Nestbox` with `Due Jan 19, 2027`. |
-| `v4-b7-08-tasks-done-390.png`, `-1280.png` | After reload, `Done` row shows `Completed`, `Undo`, `Due Jan 19, 2027`. |
-| `v4-b7-09-add-rabbit-filled-390.png`, `-1280.png` | Only `Animal Name` and `Ear Number` filled; `Ear Number` label and visible `Doe`. |
-| `v4-b7-10-add-rabbit-saved-390.png`, `-1280.png` | One-press `Save Rabbit` saved toast, no blank-breed warning. |
-| `v4-b7-11-herd-found-390.png`, `-1280.png` | Herd search by `B7-390` / `B7-1280` shows `Active (1)` and the saved row. |
-| `v4-b7-12-backup-saved-390.png`, `-1280.png` | Backup saved line in view with `294 animals, 1 embedded photo`. |
-| `v4-b7-13-csv-saved-390.png`, `-1280.png` | CSV saved line in view with `294 animal row(s)`. |
-| `v4-b7-14-restore-confirm-390.png`, `-1280.png` | Restore confirmation screen after choosing the downloaded backup. |
-| `v4-b7-15-restore-done-390.png`, `-1280.png` | Restored result in view with 294 animals, 12 active, 282 archived, 1 photo. |
+| `v4-b7-01-home-390.webp`, `-1280.webp` | Clean workspace Home after onboarding with the sample herd. |
+| `v4-b7-02-calendar-google-first-390.webp`, `-1280.webp` | Google Calendar mode checked first in `Calendar Destination Mode`; Google card starts before incoming. |
+| `v4-b7-03-calendar-connect-390.webp`, `-1280.webp` | Short client-ID notice, client ID field and disabled `Connect Google Calendar` before `Calendar import — incoming`. |
+| `v4-b7-04-tasks-open-390.webp`, `-1280.webp` | `Do Tasks` lands on `Tasks — Rabbit` (`/tasks/`). |
+| `v4-b7-05-breeding-preview-390.webp`, `-1280.webp` | `Bred` and `Schedule 6 tasks`, with Place Nestbox on Jan 19 three days before Expected Kindling Jan 22. |
+| `v4-b7-06-breeding-logged-390.webp`, `-1280.webp` | `Logged Cinnamon Hollow Ember × Copper Creek Firestorm and scheduled 6 tasks.` |
+| `v4-b7-07-tasks-nestbox-390.webp`, `-1280.webp` | Open chore `Place Nestbox` with `Due Jan 19, 2027`. |
+| `v4-b7-08-tasks-done-390.webp`, `-1280.webp` | After reload, `Done` row shows `Completed`, `Undo`, `Due Jan 19, 2027`. |
+| `v4-b7-09-add-rabbit-filled-390.webp`, `-1280.webp` | Only `Animal Name` and `Ear Number` filled; `Ear Number` label and visible `Doe`. |
+| `v4-b7-10-add-rabbit-saved-390.webp`, `-1280.webp` | One-press `Save Rabbit` saved toast, no blank-breed warning. |
+| `v4-b7-11-herd-found-390.webp`, `-1280.webp` | Herd search by `B7-390` / `B7-1280` shows `Active (1)` and the saved row. |
+| `v4-b7-12-backup-saved-390.webp`, `-1280.webp` | Backup saved line in view with `294 animals, 1 embedded photo`. |
+| `v4-b7-13-csv-saved-390.webp`, `-1280.webp` | CSV saved line in view with `294 animal row(s)`. |
+| `v4-b7-14-restore-confirm-390.webp`, `-1280.webp` | Restore confirmation screen after choosing the downloaded backup. |
+| `v4-b7-15-restore-done-390.webp`, `-1280.webp` | Restored result in view with 294 animals, 12 active, 282 archived, 1 photo. |
 
 ### Plan state
 

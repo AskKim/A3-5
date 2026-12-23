@@ -50,7 +50,7 @@ Restore** was pressed. The screen showed both banners together:
 - status: `Restore verification failed (expected 293 animals / 1 photos, found the committed records
   do not match the file checksum). Your previous workspace was put back. Try again.`
 
-Screenshot: `docs/agent/state/restore-verification-line-390.png` (390x844, scrolled to the top so
+Screenshot: `docs/agent/state/restore-verification-line-390.webp` (390x844, scrolled to the top so
 both banners are in the picture). The page had no sideways scroll (`scrollWidth` equal to
 `clientWidth`). The line is not desktop-only, so 1280x900 was not needed.
 

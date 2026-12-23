@@ -93,7 +93,7 @@ describe('offline save notices across the rest of the app', () => {
         completed: false,
       });
     });
-    expect(view.result.current.statusMessage).toBe('Task saved on this device only. Not sent.');
+    expect(view.result.current.statusMessage).toBe('Task Feed rabbits saved on this device only. Not sent.');
   });
 
   it('show save says on this device only and not sent', async () => {

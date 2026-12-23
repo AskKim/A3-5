@@ -30,6 +30,8 @@ const COVERAGE_AREAS = [
   'engine',
   'native',
   'scripts',
+  'app',
+  'utils',
 ] as const;
 
 // A typo in the area name must fail loudly: an include that matches nothing has nothing to measure and

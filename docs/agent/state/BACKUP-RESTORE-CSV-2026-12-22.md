@@ -18,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ### Browser walk at 390 × 844 and 1280 × 900
 
-Fresh keeper build (`npm run build`, base `/`), served from `dist/` through the chat dev preview, fresh browser profile finished through Getting Started with **Finish with sample herd** (293 sample animals, 3 breedings, 8 tasks, 1 photo). At each width the walk downloaded a timestamped full backup, exported the Herd (.CSV), and restored from the downloaded backup through `Restore / Replace (.JSON / .ZIP)` and `Confirm & Replace App Data`.
+Fresh keeper build (`npm run build`, base `/`), served from `dist/` through the chat dev preview, fresh browser profile finished through Getting Started with **Finish with sample herd** (293 sample animals, 3 breedings, 8 tasks, 1 photo). The walk ran on commit `77e025df4` before merge `cc752f4d9`. At each width the walk downloaded a timestamped full backup, exported the Herd (.CSV), and restored from the downloaded backup through `Restore / Replace (.JSON / .ZIP)` and `Confirm & Replace App Data`.
 
 | Width | Backup file | Bytes | Animals / breedings / tasks / photos | CSV bytes / data rows | Restore result card | Page width |
 | --- | --- | ---: | --- | --- | --- | --- |
@@ -27,17 +27,17 @@ Fresh keeper build (`npm run build`, base `/`), served from `dist/` through the 
 
 The CSV header stayed `Species,Tattoo_ID,Name,Breed,Variety,Sex,Birth_Date,Status,Archived,Sire,Sire_Tattoo_ID,Dam,Dam_Tattoo_ID,…` and carried all 293 data rows at both widths. The downloaded backup files were restored whole and the result card counted the same 293 animals, 11 active, 282 archived and 1 photo. No app console errors appeared; the cloud-preview proxy logged its own 403 manifest and blocked Cloudflare beacon lines.
 
-![390 × 844: Saved backup confirmation visible beside the backup buttons, saying 1 embedded photo](./handoff-b6-2026-12-22-01-backup-saved-390.png)
+![390 × 844: Saved backup confirmation visible beside the backup buttons, saying 1 embedded photo](./handoff-b6-2026-12-22-01-backup-saved-390.webp)
 
-![390 × 844: Saved CSV confirmation visible beside the Herd (.CSV) button](./handoff-b6-2026-12-22-02-csv-saved-390.png)
+![390 × 844: Saved CSV confirmation visible beside the Herd (.CSV) button](./handoff-b6-2026-12-22-02-csv-saved-390.webp)
 
-![390 × 844: restore result card in view after Confirm & Replace App Data](./handoff-b6-2026-12-22-03-restore-done-390.png)
+![390 × 844: restore result card in view after Confirm & Replace App Data](./handoff-b6-2026-12-22-03-restore-done-390.webp)
 
-![1280 × 900: Saved backup confirmation beside the backup buttons, saying 1 embedded photo](./handoff-b6-2026-12-22-04-backup-saved-1280.png)
+![1280 × 900: Saved backup confirmation beside the backup buttons, saying 1 embedded photo](./handoff-b6-2026-12-22-04-backup-saved-1280.webp)
 
-![1280 × 900: Saved CSV confirmation beside the Herd (.CSV) button](./handoff-b6-2026-12-22-05-csv-saved-1280.png)
+![1280 × 900: Saved CSV confirmation beside the Herd (.CSV) button](./handoff-b6-2026-12-22-05-csv-saved-1280.webp)
 
-![1280 × 900: restore result card in view after Confirm & Replace App Data](./handoff-b6-2026-12-22-06-restore-done-1280.png)
+![1280 × 900: restore result card in view after Confirm & Replace App Data](./handoff-b6-2026-12-22-06-restore-done-1280.webp)
 
 ### CSV header left for Kim (W3-1 CSV half)
 

@@ -503,6 +503,90 @@ describe('deleteAnimalsBatchAction', () => {
   });
 });
 
+describe('deleteAnimalsBatchAction orphan photos', () => {
+  const baseAdapter = {
+    saveAnimal: vi.fn(async () => {}),
+    saveAnimalPhotosBatch: vi.fn(async () => {}),
+    saveAnimalsBatch: vi.fn(async () => {}),
+    saveBreeding: vi.fn(async () => {}),
+    deleteAnimalsBatch: vi.fn(async () => {}),
+    deleteAnimalPhotosBatch: vi.fn(async () => {}),
+  };
+
+  const runDelete = async (photos: Array<{ id: string; animalId: string }>) => {
+    const snap = {
+      animals: [animal({ id: 'a1' })],
+      animalPhotos: photos,
+      settings: { autoOffloadRetiredToOpfs: false },
+    } as unknown as WorkspaceSnapshot;
+    const { deps } = makeDeps({
+      snapshotRef: { current: snap },
+      adapter: baseAdapter as unknown as AnimalsCrudDeps['adapter'],
+    });
+    deps.snapshotRef = { current: snap } as unknown as AnimalsCrudDeps['snapshotRef'];
+
+    await deleteAnimalsBatchAction(deps, ['a1']);
+    return deps;
+  };
+
+  it('toasts "Removed 3 unused photos." when three photos are freed', async () => {
+    const deps = await runDelete([
+      { id: 'p1', animalId: 'a1' },
+      { id: 'p2', animalId: 'orphan' },
+      { id: 'p3', animalId: 'orphan' },
+    ]);
+
+    expect(deps.forgetPhoto).toHaveBeenCalledWith('p1');
+    expect(deps.notify).toHaveBeenCalledWith('Removed 3 unused photos.');
+  });
+
+  it('toasts "Removed 1 unused photo." in the singular when one photo is freed', async () => {
+    const deps = await runDelete([{ id: 'p1', animalId: 'a1' }]);
+
+    expect(deps.forgetPhoto).toHaveBeenCalledWith('p1');
+    expect(deps.notify).toHaveBeenCalledWith('Removed 1 unused photo.');
+  });
+
+  it('shows no photo toast when no photos are freed', async () => {
+    const deps = await runDelete([]);
+
+    expect(deps.notify).not.toHaveBeenCalledWith(expect.stringMatching(/unused photo/i));
+  });
+});
+
+describe('persist on first save', () => {
+  it('calls navigator.storage.persist once when it exists', async () => {
+    const persistMock = vi.fn(async () => true);
+    const original = navigator.storage;
+    Object.defineProperty(navigator, 'storage', {
+      value: { persist: persistMock },
+      configurable: true,
+    });
+    try {
+      const draft = {
+        name: '  New Doe  ',
+        tattoo: ' T9 ',
+        species: 'Rabbit',
+        sex: 'Female',
+      } as unknown as AnimalSaveDraft;
+      const failed = makeDeps({});
+      (failed.deps.adapter.saveAnimal as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('disk full')
+      );
+      await expect(saveAnimalAction(failed.deps, draft)).resolves.toBeNull();
+      expect(persistMock).not.toHaveBeenCalled();
+
+      const first = makeDeps({});
+      const second = makeDeps({});
+      await saveAnimalAction(first.deps, draft);
+      await saveAnimalAction(second.deps, draft);
+      expect(persistMock).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(navigator, 'storage', { value: original, configurable: true });
+    }
+  });
+});
+
 describe('deleteAnimalAction', () => {
   it('delegates to the batch delete using the animal id', async () => {
     const { deps } = makeDeps();

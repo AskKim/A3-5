@@ -20,7 +20,7 @@ Counts, column names, badges and the importer read/write path are unchanged; the
 
 ### Walk at 390 × 844 and 1280 × 900
 
-Fresh keeper build (`npm run build`, base `/`; `dist/build.json` entry read at build time, precache 125 entries / 4,637.60 KiB, under the unchanged ceiling) served from `dist/` at `http://127.0.0.1:3003/`. Each width used a fresh browser context, finished Getting Started with an empty Rabbit workspace, opened Import / Export, chose `proof/herd-roster-export.csv` (293 rows, 41 columns) at `Import Herd (.CSV)`, opened `View 41 columns`, and merged all 293 animals.
+Fresh keeper build (`npm run build`, base `/`; `dist/build.json` entry read at build time, precache 125 entries / 4,637.60 KiB, under the unchanged ceiling; the walk ran on commit `6f8b7d09a` before merge `69f2eb64f`) served from `dist/` at `http://127.0.0.1:3003/`. Each width used a fresh browser context, finished Getting Started with an empty Rabbit workspace, opened Import / Export, chose `proof/herd-roster-export.csv` (293 rows, 41 columns) at `Import Herd (.CSV)`, opened `View 41 columns`, and merged all 293 animals.
 
 | Width | Receipt words after merge | Review photo rows | Page width | Console and page errors |
 | --- | --- | --- | --- | --- |
@@ -29,13 +29,13 @@ Fresh keeper build (`npm run build`, base `/`; `dist/build.json` entry read at b
 
 Screenshots (in `csv-receipt-names-2026-12-22/`):
 
-![390 × 844: CSV review panel with Photo_Count and Primary_Photo_File marked not imported by a CSV file](./csv-receipt-names-2026-12-22/review-390.png)
+![390 × 844: CSV review panel with Photo_Count and Primary_Photo_File marked not imported by a CSV file](./csv-receipt-names-2026-12-22/review-390.webp)
 
-![390 × 844: Herd (.CSV) import receipt with the new sentence](./csv-receipt-names-2026-12-22/receipt-390.png)
+![390 × 844: Herd (.CSV) import receipt with the new sentence](./csv-receipt-names-2026-12-22/receipt-390.webp)
 
-![1280 × 900: CSV review panel with Photo_Count and Primary_Photo_File marked not imported by a CSV file](./csv-receipt-names-2026-12-22/review-1280.png)
+![1280 × 900: CSV review panel with Photo_Count and Primary_Photo_File marked not imported by a CSV file](./csv-receipt-names-2026-12-22/review-1280.webp)
 
-![1280 × 900: Herd (.CSV) import receipt with the new sentence](./csv-receipt-names-2026-12-22/receipt-1280.png)
+![1280 × 900: Herd (.CSV) import receipt with the new sentence](./csv-receipt-names-2026-12-22/receipt-1280.webp)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

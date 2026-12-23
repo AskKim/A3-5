@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `HANDOFF-B-B5` — close the three quick-animal gaps from the V4 baseline walk so a keeper can add and find a rabbit with only Name + Ear Number in one press, at 390 × 844 and 1280 × 900.
 **Base:** fresh `AskKim/A3-5` `origin/main` `971606555`, merged forward to `origin/main` `550e4ff47` before landing.
-**Build walked:** keeper build (base `/`), entry `assets/index-DmcD4UCs.js`. Console errors: 0 at both widths.
+**Build walked:** keeper build (base `/`), entry `assets/index-DmcD4UCs.js`. Console errors: 0 at both widths. The walk ran on commit `e60498f30` before merge `3bf36336d`.
 **Outcome:** all three B5 gaps closed: **W3-1**, **W3-2**, **W3-3**. No ceiling, budget, dependency, master-prompt, scorecard, deploy or protected boot-entry file changed. `src/domain/csvExport.ts` and its CSV header part of W3-1 stay untouched for B6.
 
 ## PART 1 — FOR HUMANS
@@ -43,27 +43,27 @@ The active sex and ownership buttons had no `[object Object]` in their class att
 
 | View | What it proves | Screenshot |
 | --- | --- | --- |
-| 390 form, empty | W3-1 label + placeholder; W3-3 `Doe` visible | [add-rabbit-empty](./personal-barn-b5-390-add-rabbit-empty.png) |
-| 390 form, filled | W3-1 `Ear Number` value; W3-3 `Doe` visible; only Name + Ear Number filled | [add-rabbit-filled](./personal-barn-b5-390-add-rabbit-filled.png) |
-| 390 details open | W3-3 `Owned` visible; `Doe` still visible | [ownership-selected](./personal-barn-b5-390-ownership-selected.png) |
-| 390 after Save Rabbit | W3-2 one-press save toast, no warning | [saved-one-press](./personal-barn-b5-390-saved-one-press.png) |
-| 390 Herd search, empty | W3-1 search placeholder with `Ear Number` | [herd-search-empty](./personal-barn-b5-390-herd-search-empty.png) |
-| 390 Herd search, found | W3-1 search by `B5-390` finds `B5 Kit 390` | [herd-found](./personal-barn-b5-390-herd-found.png) |
-| 1280 form, empty | W3-1 label + placeholder; W3-3 `Doe` visible | [add-rabbit-empty](./personal-barn-b5-1280-add-rabbit-empty.png) |
-| 1280 form, filled | W3-1 `Ear Number` value; W3-3 `Doe` visible; only Name + Ear Number filled | [add-rabbit-filled](./personal-barn-b5-1280-add-rabbit-filled.png) |
-| 1280 details open | W3-3 `Owned` visible; `Doe` still visible | [ownership-selected](./personal-barn-b5-1280-ownership-selected.png) |
-| 1280 after Save Rabbit | W3-2 one-press save toast, no warning | [saved-one-press](./personal-barn-b5-1280-saved-one-press.png) |
-| 1280 Herd search, empty | W3-1 search placeholder with `Ear Number` | [herd-search-empty](./personal-barn-b5-1280-herd-search-empty.png) |
-| 1280 Herd search, found | W3-1 search by `B5-1280` finds `B5 Kit 1280` | [herd-found](./personal-barn-b5-1280-herd-found.png) |
+| 390 form, empty | W3-1 label + placeholder; W3-3 `Doe` visible | [add-rabbit-empty](./personal-barn-b5-390-add-rabbit-empty.webp) |
+| 390 form, filled | W3-1 `Ear Number` value; W3-3 `Doe` visible; only Name + Ear Number filled | [add-rabbit-filled](./personal-barn-b5-390-add-rabbit-filled.webp) |
+| 390 details open | W3-3 `Owned` visible; `Doe` still visible | [ownership-selected](./personal-barn-b5-390-ownership-selected.webp) |
+| 390 after Save Rabbit | W3-2 one-press save toast, no warning | [saved-one-press](./personal-barn-b5-390-saved-one-press.webp) |
+| 390 Herd search, empty | W3-1 search placeholder with `Ear Number` | [herd-search-empty](./personal-barn-b5-390-herd-search-empty.webp) |
+| 390 Herd search, found | W3-1 search by `B5-390` finds `B5 Kit 390` | [herd-found](./personal-barn-b5-390-herd-found.webp) |
+| 1280 form, empty | W3-1 label + placeholder; W3-3 `Doe` visible | [add-rabbit-empty](./personal-barn-b5-1280-add-rabbit-empty.webp) |
+| 1280 form, filled | W3-1 `Ear Number` value; W3-3 `Doe` visible; only Name + Ear Number filled | [add-rabbit-filled](./personal-barn-b5-1280-add-rabbit-filled.webp) |
+| 1280 details open | W3-3 `Owned` visible; `Doe` still visible | [ownership-selected](./personal-barn-b5-1280-ownership-selected.webp) |
+| 1280 after Save Rabbit | W3-2 one-press save toast, no warning | [saved-one-press](./personal-barn-b5-1280-saved-one-press.webp) |
+| 1280 Herd search, empty | W3-1 search placeholder with `Ear Number` | [herd-search-empty](./personal-barn-b5-1280-herd-search-empty.webp) |
+| 1280 Herd search, found | W3-1 search by `B5-1280` finds `B5 Kit 1280` | [herd-found](./personal-barn-b5-1280-herd-found.webp) |
 
-![Add Rabbit at 390 with Ear Number label, placeholder and visible Doe](./personal-barn-b5-390-add-rabbit-empty.png)
-![Add Rabbit at 390 filled with only Name and Ear Number](./personal-barn-b5-390-add-rabbit-filled.png)
-![Add Rabbit at 390 after one Save Rabbit press: saved toast, no warning](./personal-barn-b5-390-saved-one-press.png)
-![Herd search at 390 with Ear Number placeholder](./personal-barn-b5-390-herd-search-empty.png)
-![Herd search at 390 finds B5 Kit 390](./personal-barn-b5-390-herd-found.png)
-![Add Rabbit at 1280 with Ear Number label, placeholder and visible Doe](./personal-barn-b5-1280-add-rabbit-empty.png)
-![Ownership row at 1280 with Owned visibly selected](./personal-barn-b5-1280-ownership-selected.png)
-![Herd search at 1280 finds B5 Kit 1280](./personal-barn-b5-1280-herd-found.png)
+![Add Rabbit at 390 with Ear Number label, placeholder and visible Doe](./personal-barn-b5-390-add-rabbit-empty.webp)
+![Add Rabbit at 390 filled with only Name and Ear Number](./personal-barn-b5-390-add-rabbit-filled.webp)
+![Add Rabbit at 390 after one Save Rabbit press: saved toast, no warning](./personal-barn-b5-390-saved-one-press.webp)
+![Herd search at 390 with Ear Number placeholder](./personal-barn-b5-390-herd-search-empty.webp)
+![Herd search at 390 finds B5 Kit 390](./personal-barn-b5-390-herd-found.webp)
+![Add Rabbit at 1280 with Ear Number label, placeholder and visible Doe](./personal-barn-b5-1280-add-rabbit-empty.webp)
+![Ownership row at 1280 with Owned visibly selected](./personal-barn-b5-1280-ownership-selected.webp)
+![Herd search at 1280 finds B5 Kit 1280](./personal-barn-b5-1280-herd-found.webp)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

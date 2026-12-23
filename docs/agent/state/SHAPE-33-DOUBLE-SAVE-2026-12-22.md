@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `SHAPE-33-DOUBLE-SAVE-1`, idle shape 33 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: "Save twice fast; submit the same form twice. Done when no duplicate row appears, or the duplicate is a defect with its check." Look-only job: no app code, test or ceiling changed.
 **Base:** fresh `AskKim/A3-5` `origin/main` `441c3c9d78e52eb47d9186f3b34a9a58b32a0961`.
-**Keeper build walked:** local `npm run build` (base `/`), entry `assets/index-DeBcePwy.js`, `builtAt` `2026-12-22T17:43:24.881Z`, `commit` `441c3c9d`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4638.06 KiB, served on loopback `http://127.0.0.1:3001/`.
+**Keeper build walked:** local `npm run build` (base `/`), entry `assets/index-DeBcePwy.js`, `builtAt` `2026-12-22T17:43:24.881Z`, `commit` `441c3c9d`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4638.06 KiB, served on loopback `http://127.0.0.1:3001/`. The walk ran on commit `441c3c9d` before merge `46aad3621`.
 **Browser:** Playwright 1.65.2, headless Chromium 159. At 390 × 844: Android phone UA, touch on, mobile on, DPR 2. At 1280 × 900: desktop viewport.
 **Workspace:** fresh profile per width, seeded through Getting Started with `Add your first animal` (empty Rabbit workspace), then three animals added through Add Rabbit: **Bramble DS-1 (Buck), Clover DS-2 (Doe), Delete Me DL-1 (Doe)**. Baseline Herd `Active (3)`, `Archived (0)`; Import/Export `All Records 3 animals · 0 breedings`.
 **Screenshots:** `docs/agent/state/SHAPE-33-DOUBLE-SAVE-2026-12-22/` (12 files).
@@ -48,24 +48,24 @@ All files are in `docs/agent/state/SHAPE-33-DOUBLE-SAVE-2026-12-22/`.
 
 | File | Shows |
 | --- | --- |
-| `01-baseline-herd-390.png`, `01-baseline-herd-1280.png` | Baseline herd with 3 animals: Bramble DS-1, Clover DS-2, Delete Me DL-1. |
-| `02-add-animal-390.png`, `02-add-animal-1280.png` | After double tap on Save Rabbit: Herd `Active (4)`, toast `Quick Tap Rabbit (QT-1) saved.`, one QT-1 row. |
-| `03-breeding-390.png`, `03-breeding-1280.png` | After double tap on Log Rabbit Breeding: ledger `(1)`, one Clover × Bramble row, notice `Logged Clover × Bramble and scheduled 6 tasks.` |
-| `04-weight-390.png`, `04-weight-1280.png` | After double tap on Save Entry: `Weights & Care Journal (1 entry)`, one `Weight Check 5 lb 5 oz` row. |
-| `05-import-390.png`, `05-import-1280.png` | After double tap on Merge 1 Animal Into This App: import complete status, `All Records 5 animals · 1 breeding`. |
-| `06-delete-390.png`, `06-delete-1280.png` | After double tap on confirm Delete its details: `Delete Me moved to Deleted...` notice. |
+| `01-baseline-herd-390.webp`, `01-baseline-herd-1280.webp` | Baseline herd with 3 animals: Bramble DS-1, Clover DS-2, Delete Me DL-1. |
+| `02-add-animal-390.webp`, `02-add-animal-1280.webp` | After double tap on Save Rabbit: Herd `Active (4)`, toast `Quick Tap Rabbit (QT-1) saved.`, one QT-1 row. |
+| `03-breeding-390.webp`, `03-breeding-1280.webp` | After double tap on Log Rabbit Breeding: ledger `(1)`, one Clover × Bramble row, notice `Logged Clover × Bramble and scheduled 6 tasks.` |
+| `04-weight-390.webp`, `04-weight-1280.webp` | After double tap on Save Entry: `Weights & Care Journal (1 entry)`, one `Weight Check 5 lb 5 oz` row. |
+| `05-import-390.webp`, `05-import-1280.webp` | After double tap on Merge 1 Animal Into This App: import complete status, `All Records 5 animals · 1 breeding`. |
+| `06-delete-390.webp`, `06-delete-1280.webp` | After double tap on confirm Delete its details: `Delete Me moved to Deleted...` notice. |
 
-![390 × 844: after double tap on Save Rabbit, one Quick Tap Rabbit row and Active (4)](./SHAPE-33-DOUBLE-SAVE-2026-12-22/02-add-animal-390.png)
+![390 × 844: after double tap on Save Rabbit, one Quick Tap Rabbit row and Active (4)](./SHAPE-33-DOUBLE-SAVE-2026-12-22/02-add-animal-390.webp)
 
-![1280 × 900: after double tap on Save Rabbit, four animals with one QT-1 row](./SHAPE-33-DOUBLE-SAVE-2026-12-22/02-add-animal-1280.png)
+![1280 × 900: after double tap on Save Rabbit, four animals with one QT-1 row](./SHAPE-33-DOUBLE-SAVE-2026-12-22/02-add-animal-1280.webp)
 
-![390 × 844: after double tap on Log Rabbit Breeding, one breeding row](./SHAPE-33-DOUBLE-SAVE-2026-12-22/03-breeding-390.png)
+![390 × 844: after double tap on Log Rabbit Breeding, one breeding row](./SHAPE-33-DOUBLE-SAVE-2026-12-22/03-breeding-390.webp)
 
-![1280 × 900: after double tap on Save Entry, one weight row](./SHAPE-33-DOUBLE-SAVE-2026-12-22/04-weight-1280.png)
+![1280 × 900: after double tap on Save Entry, one weight row](./SHAPE-33-DOUBLE-SAVE-2026-12-22/04-weight-1280.webp)
 
-![390 × 844: after double tap on import confirm, one import completion and 5 animals](./SHAPE-33-DOUBLE-SAVE-2026-12-22/05-import-390.png)
+![390 × 844: after double tap on import confirm, one import completion and 5 animals](./SHAPE-33-DOUBLE-SAVE-2026-12-22/05-import-390.webp)
 
-![1280 × 900: after double tap on delete confirm, the deleted notice](./SHAPE-33-DOUBLE-SAVE-2026-12-22/06-delete-1280.png)
+![1280 × 900: after double tap on delete confirm, the deleted notice](./SHAPE-33-DOUBLE-SAVE-2026-12-22/06-delete-1280.webp)
 
 ### Not checked
 

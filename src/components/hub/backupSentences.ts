@@ -13,6 +13,8 @@
  * hub's hook out of the recovery dialog's chunk.
  */
 
+import { BACKUP_MISMATCH_REFUSAL } from '../../domain/backupIntegrity';
+
 /** The promise every backup refusal makes: nothing was touched, and here is the next try. */
 const NOTHING_CHANGED = 'Nothing in your records was changed. Try that file again, or pick another backup.';
 /** The same promise without the next step, shared so the refusal sentences stay one copy. */
@@ -146,6 +148,9 @@ export function describeUnreadableBackup(
   jsonText: string | null,
   cause?: unknown
 ): string {
+  if (cause instanceof Error && cause.message === BACKUP_MISMATCH_REFUSAL) {
+    return BACKUP_MISMATCH_REFUSAL;
+  }
   const olderSchema = describeOlderSchemaRefusal(fileName, cause);
   if (olderSchema) return olderSchema;
   const newerSchema = describeNewerSchemaRefusal(fileName, cause);
@@ -195,6 +200,9 @@ export function describeFailedRestore(fileName: string, cause?: unknown): string
     /contains only animal photos|photos\/manifest\.json without herd tables/i.test(cause.message)
   ) {
     return `"${fileName}" holds only animal photos, so it cannot replace your records. Use Merge (.JSON / .ZIP) to add its photos.${NOTHING_CHANGED_TEXT}`;
+  }
+  if (cause instanceof Error && cause.message === BACKUP_MISMATCH_REFUSAL) {
+    return BACKUP_MISMATCH_REFUSAL;
   }
   return `"${fileName}" could not be restored. ${NOTHING_CHANGED}`;
 }

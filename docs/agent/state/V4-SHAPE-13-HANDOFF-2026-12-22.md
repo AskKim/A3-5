@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `SHAPE-13-HANDOFF-1` — idle work shape 13 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: "Handoff between two devices or two people. Done when the file says what arrives, what is missing, and where it stops." Look job only: no app code, no test, no ceiling, no plan status changed.
 **Base:** fresh `AskKim/A3-5` `origin/main` `26ba4a3c6981ec7b19de760b3bca95a1d353af42` (`26ba4a3c`), read 2026-12-22.
-**Build stamp (keeper build, base `/`):** `assets/index-B47DhEmj.js`, `commit: 26ba4a3c`, `builtAt: 2026-12-22T16:23:52.091Z`, `appVersion: 0.1.0-alpha.4`, `dev: false`. `npm run build` precache: 125 entries / 4,638.53 KiB. Served from a copy of `dist/` at `http://127.0.0.1:3011/`.
+**Build stamp (keeper build, base `/`):** `assets/index-B47DhEmj.js`, `commit: 26ba4a3c`, `builtAt: 2026-12-22T16:23:52.091Z`, `appVersion: 0.1.0-alpha.4`, `dev: false`. `npm run build` precache: 125 entries / 4,638.53 KiB. Served from a copy of `dist/` at `http://127.0.0.1:3011/`. The walk ran on commit `26ba4a3c` before merge `f396b4223`.
 **Browser:** headless Chromium 159 (`chromium_headless_shell-1255`) at **390 × 844** and **1280 × 900**, fresh persistent browser profile (separate user-data folder) for each device and each path; 0 console errors and 0 page errors at both widths.
 
 ## PART 1 — FOR HUMANS
@@ -81,53 +81,53 @@ Every mismatch and stop named above has a screenshot at both widths. All 66 file
 
 | File | Width | Shows |
 | --- | --- | --- |
-| `01-a-maple-before-390.png` / `01-a-maple-before-1280.png` | 390 × 844 / 1280 × 900 | A: Maple Kit with 1 photo, 2 parents, before the care log |
-| `02-a-maple-care-390.png` / `02-a-maple-care-1280.png` | 390 × 844 / 1280 × 900 | A: Maple Kit after the care log (`1 entry`) |
-| `03-a-breeding-390.png` / `03-a-breeding-1280.png` | 390 × 844 / 1280 × 900 | A: `Willow Doe × Alder Buck · Bred` with note |
-| `04-a-tasks-390.png` / `04-a-tasks-1280.png` | 390 × 844 / 1280 × 900 | A: Tasks `Give fresh hay` linked to Maple Kit |
-| `05-a-herd-390.png` / `05-a-herd-1280.png` | 390 × 844 / 1280 × 900 | A: Herd `Active (3)`, `Archived (1)` |
-| `06-a-hub-390.png` / `06-a-hub-1280.png` | 390 × 844 / 1280 × 900 | A: Import/Export hub counts before export |
-| `07-a-zip-saved-390.png` / `07-a-zip-saved-1280.png` | 390 × 844 / 1280 × 900 | A: ZIP saved notice `4 animals · 1 photo file · 6.3 KB` |
-| `07-a-json-saved-390.png` / `07-a-json-saved-1280.png` | 390 × 844 / 1280 × 900 | A: JSON saved notice `4 animals, 1 embedded photo` |
-| `07-a-csv-saved-390.png` / `07-a-csv-saved-1280.png` | 390 × 844 / 1280 × 900 | A: CSV saved notice `4 animal row(s)` |
-| `10-b-zip-preview-390.png` / `10-b-zip-preview-1280.png` | 390 × 844 / 1280 × 900 | B: ZIP Backup check preview (4 / 3 active / 1 archived, 1 photo · 560 B) |
-| `11-b-zip-result-390.png` / `11-b-zip-result-1280.png` | 390 × 844 / 1280 × 900 | B: ZIP restored card and hub counts |
-| `12-b-zip-hub-390.png` / `12-b-zip-hub-1280.png` | 390 × 844 / 1280 × 900 | B: hub `4 animals · 1 breeding`, `1 photo · 560 B` |
-| `13-b-zip-herd-390.png` / `13-b-zip-herd-1280.png` | 390 × 844 / 1280 × 900 | B: Herd `Active (3)`, `Archived (1)` |
-| `14-b-zip-archived-390.png` / `14-b-zip-archived-1280.png` | 390 × 844 / 1280 × 900 | B: Archived filter shows Old Birch |
-| `15-b-zip-maple-390.png` / `15-b-zip-maple-1280.png` | 390 × 844 / 1280 × 900 | B: Maple Kit with 1 photo, 2 parents, notes |
-| `16-b-zip-breeding-390.png` / `16-b-zip-breeding-1280.png` | 390 × 844 / 1280 × 900 | B: breeding ledger with the pairing |
-| `17-b-zip-tasks-390.png` / `17-b-zip-tasks-1280.png` | 390 × 844 / 1280 × 900 | B: Tasks `Give fresh hay` linked to Maple Kit + Tidy chore |
-| `10-b-json-preview-390.png` / `10-b-json-preview-1280.png` | 390 × 844 / 1280 × 900 | B: JSON Backup check preview (1 photo · 561 B) |
-| `11-b-json-result-390.png` / `11-b-json-result-1280.png` | 390 × 844 / 1280 × 900 | B: JSON restored card and hub counts |
-| `12-b-json-hub-390.png` / `12-b-json-hub-1280.png` | 390 × 844 / 1280 × 900 | B: hub `4 animals · 1 breeding`, `1 photo · 561 B` |
-| `13-b-json-herd-390.png` / `13-b-json-herd-1280.png` | 390 × 844 / 1280 × 900 | B: Herd `Active (3)`, `Archived (1)` |
-| `14-b-json-archived-390.png` / `14-b-json-archived-1280.png` | 390 × 844 / 1280 × 900 | B: Archived filter shows Old Birch |
-| `15-b-json-maple-390.png` / `15-b-json-maple-1280.png` | 390 × 844 / 1280 × 900 | B: Maple Kit with 1 photo, 2 parents, notes |
-| `16-b-json-breeding-390.png` / `16-b-json-breeding-1280.png` | 390 × 844 / 1280 × 900 | B: breeding ledger with the pairing |
-| `17-b-json-tasks-390.png` / `17-b-json-tasks-1280.png` | 390 × 844 / 1280 × 900 | B: Tasks `Give fresh hay` linked to Maple Kit + Tidy chore |
-| `20-b-csv-review-390.png` / `20-b-csv-review-1280.png` | 390 × 844 / 1280 × 900 | B: CSV review panel `4 animals · 3 active · 1 archived`, Merge button |
-| `21-b-csv-receipt-390.png` / `21-b-csv-receipt-1280.png` | 390 × 844 / 1280 × 900 | B: CSV import receipt `4 new animals`, `0 breedings, 0 care journal entries` |
-| `22-b-csv-herd-390.png` / `22-b-csv-herd-1280.png` | 390 × 844 / 1280 × 900 | B: Herd after CSV `Active (3)`, `Archived (1)` |
-| `23-b-csv-archived-390.png` / `23-b-csv-archived-1280.png` | 390 × 844 / 1280 × 900 | B: Archived filter shows Old Birch after CSV |
-| `24-b-csv-maple-390.png` / `24-b-csv-maple-1280.png` | 390 × 844 / 1280 × 900 | B: Maple Kit after CSV, `Animal Photos (0)` and `+ Add Photos` |
-| `25-b-csv-breeding-390.png` / `25-b-csv-breeding-1280.png` | 390 × 844 / 1280 × 900 | B: breeding ledger empty (`0` records) |
-| `26-b-csv-tasks-390.png` / `26-b-csv-tasks-1280.png` | 390 × 844 / 1280 × 900 | B: Tasks shows only B's `Tidy app data` |
-| `27-b-csv-hub-390.png` / `27-b-csv-hub-1280.png` | 390 × 844 / 1280 × 900 | B: hub `4 animals · 0 breedings`, `0 photos · 0 B` |
+| `01-a-maple-before-390.webp` / `01-a-maple-before-1280.webp` | 390 × 844 / 1280 × 900 | A: Maple Kit with 1 photo, 2 parents, before the care log |
+| `02-a-maple-care-390.webp` / `02-a-maple-care-1280.webp` | 390 × 844 / 1280 × 900 | A: Maple Kit after the care log (`1 entry`) |
+| `03-a-breeding-390.webp` / `03-a-breeding-1280.webp` | 390 × 844 / 1280 × 900 | A: `Willow Doe × Alder Buck · Bred` with note |
+| `04-a-tasks-390.webp` / `04-a-tasks-1280.webp` | 390 × 844 / 1280 × 900 | A: Tasks `Give fresh hay` linked to Maple Kit |
+| `05-a-herd-390.webp` / `05-a-herd-1280.webp` | 390 × 844 / 1280 × 900 | A: Herd `Active (3)`, `Archived (1)` |
+| `06-a-hub-390.webp` / `06-a-hub-1280.webp` | 390 × 844 / 1280 × 900 | A: Import/Export hub counts before export |
+| `07-a-zip-saved-390.webp` / `07-a-zip-saved-1280.webp` | 390 × 844 / 1280 × 900 | A: ZIP saved notice `4 animals · 1 photo file · 6.3 KB` |
+| `07-a-json-saved-390.webp` / `07-a-json-saved-1280.webp` | 390 × 844 / 1280 × 900 | A: JSON saved notice `4 animals, 1 embedded photo` |
+| `07-a-csv-saved-390.webp` / `07-a-csv-saved-1280.webp` | 390 × 844 / 1280 × 900 | A: CSV saved notice `4 animal row(s)` |
+| `10-b-zip-preview-390.webp` / `10-b-zip-preview-1280.webp` | 390 × 844 / 1280 × 900 | B: ZIP Backup check preview (4 / 3 active / 1 archived, 1 photo · 560 B) |
+| `11-b-zip-result-390.webp` / `11-b-zip-result-1280.webp` | 390 × 844 / 1280 × 900 | B: ZIP restored card and hub counts |
+| `12-b-zip-hub-390.webp` / `12-b-zip-hub-1280.webp` | 390 × 844 / 1280 × 900 | B: hub `4 animals · 1 breeding`, `1 photo · 560 B` |
+| `13-b-zip-herd-390.webp` / `13-b-zip-herd-1280.webp` | 390 × 844 / 1280 × 900 | B: Herd `Active (3)`, `Archived (1)` |
+| `14-b-zip-archived-390.webp` / `14-b-zip-archived-1280.webp` | 390 × 844 / 1280 × 900 | B: Archived filter shows Old Birch |
+| `15-b-zip-maple-390.webp` / `15-b-zip-maple-1280.webp` | 390 × 844 / 1280 × 900 | B: Maple Kit with 1 photo, 2 parents, notes |
+| `16-b-zip-breeding-390.webp` / `16-b-zip-breeding-1280.webp` | 390 × 844 / 1280 × 900 | B: breeding ledger with the pairing |
+| `17-b-zip-tasks-390.webp` / `17-b-zip-tasks-1280.webp` | 390 × 844 / 1280 × 900 | B: Tasks `Give fresh hay` linked to Maple Kit + Tidy chore |
+| `10-b-json-preview-390.webp` / `10-b-json-preview-1280.webp` | 390 × 844 / 1280 × 900 | B: JSON Backup check preview (1 photo · 561 B) |
+| `11-b-json-result-390.webp` / `11-b-json-result-1280.webp` | 390 × 844 / 1280 × 900 | B: JSON restored card and hub counts |
+| `12-b-json-hub-390.webp` / `12-b-json-hub-1280.webp` | 390 × 844 / 1280 × 900 | B: hub `4 animals · 1 breeding`, `1 photo · 561 B` |
+| `13-b-json-herd-390.webp` / `13-b-json-herd-1280.webp` | 390 × 844 / 1280 × 900 | B: Herd `Active (3)`, `Archived (1)` |
+| `14-b-json-archived-390.webp` / `14-b-json-archived-1280.webp` | 390 × 844 / 1280 × 900 | B: Archived filter shows Old Birch |
+| `15-b-json-maple-390.webp` / `15-b-json-maple-1280.webp` | 390 × 844 / 1280 × 900 | B: Maple Kit with 1 photo, 2 parents, notes |
+| `16-b-json-breeding-390.webp` / `16-b-json-breeding-1280.webp` | 390 × 844 / 1280 × 900 | B: breeding ledger with the pairing |
+| `17-b-json-tasks-390.webp` / `17-b-json-tasks-1280.webp` | 390 × 844 / 1280 × 900 | B: Tasks `Give fresh hay` linked to Maple Kit + Tidy chore |
+| `20-b-csv-review-390.webp` / `20-b-csv-review-1280.webp` | 390 × 844 / 1280 × 900 | B: CSV review panel `4 animals · 3 active · 1 archived`, Merge button |
+| `21-b-csv-receipt-390.webp` / `21-b-csv-receipt-1280.webp` | 390 × 844 / 1280 × 900 | B: CSV import receipt `4 new animals`, `0 breedings, 0 care journal entries` |
+| `22-b-csv-herd-390.webp` / `22-b-csv-herd-1280.webp` | 390 × 844 / 1280 × 900 | B: Herd after CSV `Active (3)`, `Archived (1)` |
+| `23-b-csv-archived-390.webp` / `23-b-csv-archived-1280.webp` | 390 × 844 / 1280 × 900 | B: Archived filter shows Old Birch after CSV |
+| `24-b-csv-maple-390.webp` / `24-b-csv-maple-1280.webp` | 390 × 844 / 1280 × 900 | B: Maple Kit after CSV, `Animal Photos (0)` and `+ Add Photos` |
+| `25-b-csv-breeding-390.webp` / `25-b-csv-breeding-1280.webp` | 390 × 844 / 1280 × 900 | B: breeding ledger empty (`0` records) |
+| `26-b-csv-tasks-390.webp` / `26-b-csv-tasks-1280.webp` | 390 × 844 / 1280 × 900 | B: Tasks shows only B's `Tidy app data` |
+| `27-b-csv-hub-390.webp` / `27-b-csv-hub-1280.webp` | 390 × 844 / 1280 × 900 | B: hub `4 animals · 0 breedings`, `0 photos · 0 B` |
 
 Key frames, embedded:
 
-![390 × 844: B ZIP Backup check preview with 4 animals and 1 photo 560 B](handoff-shape13-2026-12-22/10-b-zip-preview-390.png)
+![390 × 844: B ZIP Backup check preview with 4 animals and 1 photo 560 B](handoff-shape13-2026-12-22/10-b-zip-preview-390.webp)
 
-![390 × 844: B ZIP restore result card and hub counts](handoff-shape13-2026-12-22/11-b-zip-result-390.png)
+![390 × 844: B ZIP restore result card and hub counts](handoff-shape13-2026-12-22/11-b-zip-result-390.webp)
 
-![390 × 844: B Maple Kit after CSV with Animal Photos (0)](handoff-shape13-2026-12-22/24-b-csv-maple-390.png)
+![390 × 844: B Maple Kit after CSV with Animal Photos (0)](handoff-shape13-2026-12-22/24-b-csv-maple-390.webp)
 
-![390 × 844: B CSV import receipt](handoff-shape13-2026-12-22/21-b-csv-receipt-390.png)
+![390 × 844: B CSV import receipt](handoff-shape13-2026-12-22/21-b-csv-receipt-390.webp)
 
-![390 × 844: B Archived filter after CSV shows Old Birch](handoff-shape13-2026-12-22/23-b-csv-archived-390.png)
+![390 × 844: B Archived filter after CSV shows Old Birch](handoff-shape13-2026-12-22/23-b-csv-archived-390.webp)
 
-![1280 × 900: B Maple Kit after ZIP restore with 1 photo and both parents](handoff-shape13-2026-12-22/15-b-zip-maple-1280.png)
+![1280 × 900: B Maple Kit after ZIP restore with 1 photo and both parents](handoff-shape13-2026-12-22/15-b-zip-maple-1280.webp)
 
 ### Next job this walk revealed
 

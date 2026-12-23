@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `RESTORE-KEEPS-OFFLOADED-1`, from shape 41 (`SHAPE-41-FIRE-DRILL-2026-12-22.md`), work order `AskKim/staging` `plans/workorder-restore-keeps-offloaded.yaml`.
 **Base:** `AskKim/A3-5` `origin/main` `af27f8112`, merged with `origin/main` `c954138d6`.
-**Build stamp (walk):** keeper build (`npm run build`, base `/`): entry `assets/index-CGwD_aQz.js`, `builtAt` `2026-12-22T19:30:54.489Z`, `commit` `28d27c59`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4639.75 KiB; `verify:chunks` measured 4642 KiB (under the unchanged 133 entries / 4643 KiB keeper ceiling).
+**Build stamp (walk):** keeper build (`npm run build`, base `/`): entry `assets/index-CGwD_aQz.js`, `builtAt` `2026-12-22T19:30:54.489Z`, `commit` `28d27c59`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4639.75 KiB; `verify:chunks` measured 4642 KiB (under the unchanged 133 entries / 4643 KiB keeper ceiling). The walk ran on commit `28d27c59` before merge `ea31285fd`.
 **Date of every reading below:** 2026-12-22.
 **Devices:** Playwright 1.65.2, headless Chromium **159.0.8154.6**, local keeper build served on loopback `http://127.0.0.1:3011/` (not a phone or installed PWA). At **390 × 844**: Android 14 Pixel 8 user agent, mobile and touch on, DPR 2. At **1280 × 900**: desktop viewport, DPR 1. Fresh persistent browser profile per width. App console errors and page errors: **0** at both widths.
 
@@ -79,59 +79,59 @@ Before the fix, shape 41 saw `Offloaded animals (1 · 1 animal)` become `Offload
 
 ### Screenshots — 390 × 844
 
-![390: seeded Herd — Active (1), Archived (1), Active hides 1 archived](./RESTORE-KEEPS-OFFLOADED-2026-12-22-01-seeded-herd-390.png)
+![390: seeded Herd — Active (1), Archived (1), Active hides 1 archived](./RESTORE-KEEPS-OFFLOADED-2026-12-22-01-seeded-herd-390.webp)
 
-![390: seeded Hub — Offloaded animals (1 · 1 animal)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-02-seeded-hub-390.png)
+![390: seeded Hub — Offloaded animals (1 · 1 animal)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-02-seeded-hub-390.webp)
 
-![390: seeded Offloaded animals modal with Restore Drill Retired (RB-003), 1 photo and 1 care log](./RESTORE-KEEPS-OFFLOADED-2026-12-22-03-seeded-offloaded-modal-390.png)
+![390: seeded Offloaded animals modal with Restore Drill Retired (RB-003), 1 photo and 1 care log](./RESTORE-KEEPS-OFFLOADED-2026-12-22-03-seeded-offloaded-modal-390.webp)
 
-![390: ZIP warm restore result — 3 animals (1 active, 1 archived, 1 offloaded) and 3 photos](./RESTORE-KEEPS-OFFLOADED-2026-12-22-04-zip-warm-result-390.png)
+![390: ZIP warm restore result — 3 animals (1 active, 1 archived, 1 offloaded) and 3 photos](./RESTORE-KEEPS-OFFLOADED-2026-12-22-04-zip-warm-result-390.webp)
 
-![390: Herd after ZIP warm restore — Active (1), Archived (1)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-05-zip-warm-herd-390.png)
+![390: Herd after ZIP warm restore — Active (1), Archived (1)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-05-zip-warm-herd-390.webp)
 
-![390: Hub after ZIP warm restore — Offloaded animals (1 · 1 animal)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-06-zip-warm-hub-390.png)
+![390: Hub after ZIP warm restore — Offloaded animals (1 · 1 animal)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-06-zip-warm-hub-390.webp)
 
-![390: Offloaded animals modal after ZIP warm restore — same animal, photo and care log](./RESTORE-KEEPS-OFFLOADED-2026-12-22-07-zip-warm-offloaded-modal-390.png)
+![390: Offloaded animals modal after ZIP warm restore — same animal, photo and care log](./RESTORE-KEEPS-OFFLOADED-2026-12-22-07-zip-warm-offloaded-modal-390.webp)
 
-![390: JSON warm restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-08-json-warm-result-390.png)
+![390: JSON warm restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-08-json-warm-result-390.webp)
 
-![390: Offloaded animals modal after JSON warm restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-09-json-warm-offloaded-modal-390.png)
+![390: Offloaded animals modal after JSON warm restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-09-json-warm-offloaded-modal-390.webp)
 
-![390: ZIP cold restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-10-zip-cold-result-390.png)
+![390: ZIP cold restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-10-zip-cold-result-390.webp)
 
-![390: Offloaded animals modal after ZIP cold restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-11-zip-cold-offloaded-modal-390.png)
+![390: Offloaded animals modal after ZIP cold restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-11-zip-cold-offloaded-modal-390.webp)
 
-![390: JSON cold restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-12-json-cold-result-390.png)
+![390: JSON cold restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-12-json-cold-result-390.webp)
 
-![390: Offloaded animals modal after JSON cold restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-13-json-cold-offloaded-modal-390.png)
+![390: Offloaded animals modal after JSON cold restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-13-json-cold-offloaded-modal-390.webp)
 
 ### Screenshots — 1280 × 900
 
-![1280: seeded Herd — Active (1), Archived (1)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-01-seeded-herd-1280.png)
+![1280: seeded Herd — Active (1), Archived (1)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-01-seeded-herd-1280.webp)
 
-![1280: seeded Hub — Offloaded animals (1 · 1 animal)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-02-seeded-hub-1280.png)
+![1280: seeded Hub — Offloaded animals (1 · 1 animal)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-02-seeded-hub-1280.webp)
 
-![1280: seeded Offloaded animals modal with Restore Drill Retired (RB-003)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-03-seeded-offloaded-modal-1280.png)
+![1280: seeded Offloaded animals modal with Restore Drill Retired (RB-003)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-03-seeded-offloaded-modal-1280.webp)
 
-![1280: ZIP warm restore result — 3 animals (1 active, 1 archived, 1 offloaded) and 3 photos](./RESTORE-KEEPS-OFFLOADED-2026-12-22-04-zip-warm-result-1280.png)
+![1280: ZIP warm restore result — 3 animals (1 active, 1 archived, 1 offloaded) and 3 photos](./RESTORE-KEEPS-OFFLOADED-2026-12-22-04-zip-warm-result-1280.webp)
 
-![1280: Herd after ZIP warm restore — Active (1), Archived (1)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-05-zip-warm-herd-1280.png)
+![1280: Herd after ZIP warm restore — Active (1), Archived (1)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-05-zip-warm-herd-1280.webp)
 
-![1280: Hub after ZIP warm restore — Offloaded animals (1 · 1 animal)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-06-zip-warm-hub-1280.png)
+![1280: Hub after ZIP warm restore — Offloaded animals (1 · 1 animal)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-06-zip-warm-hub-1280.webp)
 
-![1280: Offloaded animals modal after ZIP warm restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-07-zip-warm-offloaded-modal-1280.png)
+![1280: Offloaded animals modal after ZIP warm restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-07-zip-warm-offloaded-modal-1280.webp)
 
-![1280: JSON warm restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-08-json-warm-result-1280.png)
+![1280: JSON warm restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-08-json-warm-result-1280.webp)
 
-![1280: Offloaded animals modal after JSON warm restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-09-json-warm-offloaded-modal-1280.png)
+![1280: Offloaded animals modal after JSON warm restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-09-json-warm-offloaded-modal-1280.webp)
 
-![1280: ZIP cold restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-10-zip-cold-result-1280.png)
+![1280: ZIP cold restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-10-zip-cold-result-1280.webp)
 
-![1280: Offloaded animals modal after ZIP cold restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-11-zip-cold-offloaded-modal-1280.png)
+![1280: Offloaded animals modal after ZIP cold restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-11-zip-cold-offloaded-modal-1280.webp)
 
-![1280: JSON cold restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-12-json-cold-result-1280.png)
+![1280: JSON cold restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-12-json-cold-result-1280.webp)
 
-![1280: Offloaded animals modal after JSON cold restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-13-json-cold-offloaded-modal-1280.png)
+![1280: Offloaded animals modal after JSON cold restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-13-json-cold-offloaded-modal-1280.webp)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

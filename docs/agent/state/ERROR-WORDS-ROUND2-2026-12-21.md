@@ -41,15 +41,15 @@ Guard test: `src/domain/__tests__/keeperFailureSentences.test.ts` scans keeper s
 
 **390 wide walk.** Headless Chromium at 390x844 over `dist/` (base `/`), fresh sample herd. Screenshots in `docs/agent/state/`:
 
-- `ew2-390-01-scanned-animal-not-found.png`
-- `ew2-390-02-kindling-no-rows.png`
-- `ew2-390-03-weather-location-http.png`
-- `ew2-390-04-weather-location-timeout.png`
-- `ew2-390-05-weather-forecast-http.png`
-- `ew2-390-06-weather-forecast-incomplete.png`
-- `ew2-390-07-weather-forecast-timeout.png`
-- `ew2-390-08-offload-nothing-selected.png` — follow-up: sample rabbit saved as Sold, then Herd `Offload photos and logs`; shows the exact sentence `No Active or Archived animals are selected to offload. Select at least one.`
-- `ew2-390-09-restore-verification-failure.png` — follow-up: rolling backup `Restore` → `Confirm Restore` after an injected post-write verification mismatch; top of screen shows `Could not restore rolling snapshot. Nothing was saved; try again.`
+- `ew2-390-01-scanned-animal-not-found.webp`
+- `ew2-390-02-kindling-no-rows.webp`
+- `ew2-390-03-weather-location-http.webp`
+- `ew2-390-04-weather-location-timeout.webp`
+- `ew2-390-05-weather-forecast-http.webp`
+- `ew2-390-06-weather-forecast-incomplete.webp`
+- `ew2-390-07-weather-forecast-timeout.webp`
+- `ew2-390-08-offload-nothing-selected.webp` — follow-up: sample rabbit saved as Sold, then Herd `Offload photos and logs`; shows the exact sentence `No Active or Archived animals are selected to offload. Select at least one.`
+- `ew2-390-09-restore-verification-failure.webp` — follow-up: rolling backup `Restore` → `Confirm Restore` after an injected post-write verification mismatch; top of screen shows `Could not restore rolling snapshot. Nothing was saved; try again.`
 
 All seven first-walk screens showed their new sentence. Screens 08 and 09 were taken with browser-only fault injection on the settled keeper build; no source changed after landing. All nine had `scrollWidth = clientWidth = 390` and no page errors.
 

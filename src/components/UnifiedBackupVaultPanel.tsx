@@ -39,7 +39,7 @@ import { ModuleBadge } from './ModuleBadgeInspector';
 
 const ROLLING_BACKUP_KIND_LABEL = 'Backup Copy (Fallback)';
 const RESTORE_REPLACES_NOTICE =
-  'Restoring replaces all records on this device with the backup. It does not merge. A Backup Copy of your current workspace is saved first in Local Backups.';
+  'Restoring replaces all records on this device with the backup. It does not merge. A Backup Copy of your current workspace is saved first in Local Backups when there are records to save.';
 
 function restoreBackupButtonName(kindLabel: string, timestampIso: string, byteSize: number): string {
   return `Restore ${kindLabel} from ${new Date(timestampIso).toLocaleString('en-US')}, ${formatByteSizePure(byteSize)}`;

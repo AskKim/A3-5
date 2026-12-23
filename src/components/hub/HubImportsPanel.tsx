@@ -23,11 +23,6 @@ import type {
 import { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import { ExternalImporterPanel } from '../ExternalImporterPanel';
-import { StarterCsvTemplateButton } from '../external-importer/ArchiveStagingSection';
-import {
-  describeExternalImportFailure,
-  downloadStarterCsvTemplateFile,
-} from '../external-importer/useExternalImporterBindings';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { PedigreeOcrScannerPanel } from '../PedigreeOcrScannerPanel';
 import { countLabel, HUB_MUTED_TEXT_CLASS, HUB_SAGE_ICON_CLASS, HUB_SHRINK_ICON_CLASS } from './HubHeader';
@@ -201,22 +196,6 @@ export function HubImportsPanel({
   const [ownExportStaged, setOwnExportStaged] = useState(false);
   const [showAllDroppedAnimals, setShowAllDroppedAnimals] = useState(false);
   const [showAllMatchedPhotos, setShowAllMatchedPhotos] = useState(false);
-  const [starterTemplateNotice, setStarterTemplateNotice] = useState<string | null>(null);
-  const [starterTemplateError, setStarterTemplateError] = useState<string | null>(null);
-
-  // The same download and notice as 2B, beside the Import Herd (.CSV) door that takes the sheet.
-  const handleDownloadStarterCsvTemplate = async () => {
-    setStarterTemplateError(null);
-    setStarterTemplateNotice(null);
-    try {
-      setStarterTemplateNotice(
-        await downloadStarterCsvTemplateFile('', activeSpeciesName, snapshot)
-      );
-    } catch (err: unknown) {
-      // The keeper reads this failure in the 2A alert sentence below; nothing else is logged here.
-      setStarterTemplateError(describeExternalImportFailure('template', '', err));
-    }
-  };
   const importAlertRef = useRef<HTMLDivElement | null>(null);
   const lastImportErrorRef = useRef<string | null>(importError);
   useEffect(() => {
@@ -480,54 +459,26 @@ export function HubImportsPanel({
                   e.target.value = '';
                 }}
               />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:col-span-2">
-                <button
-                  type="button"
-                  disabled={restoreCommitLock.isSubmitting}
-                  onClick={() => nativeCsvFileRef.current?.click()}
-                  className={HUB_CLASS_1}
-                >
-                  <Upload className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
-                  <span>Import Herd (.CSV)</span>
-                </button>
-                <StarterCsvTemplateButton
-                  onDownload={() => {
-                    void handleDownloadStarterCsvTemplate();
-                  }}
-                  className={HUB_CLASS_1}
-                />
-              </div>
+              <button
+                type="button"
+                disabled={restoreCommitLock.isSubmitting}
+                onClick={() => nativeCsvFileRef.current?.click()}
+                className={HUB_CLASS_1}
+              >
+                <Upload className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
+                <span>Import Herd (.CSV)</span>
+              </button>
             </>
           )}
         </div>
-
-        {starterTemplateError && (
-          <div
-            role="alert"
-            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)]"
-          >
-            {starterTemplateError}
-          </div>
-        )}
-
-        {starterTemplateNotice && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/60 text-xs font-medium text-[var(--workspace-ink)]"
-          >
-            {starterTemplateNotice}
-          </div>
-        )}
 
         {csvImportEnabled && (
           <p className={HUB_MUTED_TEXT_CLASS}>
             <strong>Import Herd (.CSV)</strong> reads only the 41-column Herd (.CSV) this app
             writes in <strong>01 · System Backup</strong>. It opens in the review panel below before
             anything is written. Kintracs, ZooEasy, Hutch, Everbreed, CattleMax and other
-            programs’ spreadsheets stay in <strong>2B</strong> below. The 15-column{' '}
-            <strong>Download Starter CSV Template</strong> file goes in <strong>2B</strong> below,
-            not here.
+            programs’ spreadsheets stay in <strong>2B</strong> below. The 15-column starter
+            template downloads in <strong>2B</strong> below.
           </p>
         )}
 
@@ -664,6 +615,17 @@ export function HubImportsPanel({
                 )}
               </div>
             </div>
+
+            {restoreInspection.fileWarnings && restoreInspection.fileWarnings.length > 0 && (
+              <div
+                role="status"
+                className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] text-[var(--workspace-ink)] space-y-1"
+              >
+                {restoreInspection.fileWarnings.map((warning, idx) => (
+                  <p key={`${idx}-${warning}`}>{warning}</p>
+                ))}
+              </div>
+            )}
 
             {restoreInspection.preBirthDateWarnings.length > 0 && (
               <div className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] space-y-1">

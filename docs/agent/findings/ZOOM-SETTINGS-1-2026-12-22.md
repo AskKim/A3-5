@@ -30,15 +30,15 @@ Nine controls lost text inside their box; all nine fit inside the page. The five
 
 | # | Control | What happened | Before | After |
 | --- | --- | --- | --- | --- |
-| 1 | Street Address | Hint `e.g. 1420 Meadow Lane` cut (78 > 45 px) | ![Street Address hint cut at 390 px 200%](zoom-settings-1-2026-12-22/before-390-200-01-street-address.png) | ![Street Address hint readable](zoom-settings-1-2026-12-22/after-390-200-street-address.png) |
-| 2 | City / State / Region | Hint `e.g. Willamette Valley, OR` cut (84 > 45 px) | ![City hint cut](zoom-settings-1-2026-12-22/before-390-200-02-city-state-region.png) | fixed |
-| 3 | Phone Number | Hint `(555) 123-4567` cut (50 > 45 px) | ![Phone hint cut](zoom-settings-1-2026-12-22/before-390-200-03-phone-number.png) | fixed |
-| 4 | Inquiry Email | Hint `breeder@example.com` cut (79 > 45 px) | ![Email hint cut](zoom-settings-1-2026-12-22/before-390-200-04-inquiry-email.png) | fixed |
-| 5 | Website / Public Link | Hint `https://myrabbitry.github.io` cut (93 > 45 px) | ![Website hint cut](zoom-settings-1-2026-12-22/before-390-200-05-website-public-link.png) | fixed |
-| 6 | Pinned Startup Landing Page | Selected text `All-Species Home Page (Summary Cards)` cut (138 > 87 px) | ![Pinned Startup select cut](zoom-settings-1-2026-12-22/before-390-200-06-pinned-startup-landing-page.png) | ![Pinned Startup select readable](zoom-settings-1-2026-12-22/after-390-200-pinned-startup.png) |
-| 7 | Image Optimization Profile | Selected text `1280px · Crisp & Lean — ~85–150 KB / pho…` cut (146 > 83 px) | ![Image Optimization select cut](zoom-settings-1-2026-12-22/before-390-200-07-image-optimization-profile.png) | ![Image Optimization select readable](zoom-settings-1-2026-12-22/after-390-200-image-profile.png) |
-| 8 | Google OAuth Client ID (Web application) | Hint `1234-abcd.apps.googleusercontent.com` cut (140 > 49 px) | ![Google OAuth hint cut](zoom-settings-1-2026-12-22/before-390-200-08-google-oauth-client-id-web-applica.png) | fixed |
-| 9 | Pairing order | Selected text `Either — read the sexes` cut (76 > 65 px) | ![Pairing order select cut](zoom-settings-1-2026-12-22/before-390-200-09-pairing-ordereither-read-the-sexes.png) | fixed |
+| 1 | Street Address | Hint `e.g. 1420 Meadow Lane` cut (78 > 45 px) | ![Street Address hint cut at 390 px 200%](zoom-settings-1-2026-12-22/before-390-200-01-street-address.webp) | ![Street Address hint readable](zoom-settings-1-2026-12-22/after-390-200-street-address.webp) |
+| 2 | City / State / Region | Hint `e.g. Willamette Valley, OR` cut (84 > 45 px) | ![City hint cut](zoom-settings-1-2026-12-22/before-390-200-02-city-state-region.webp) | fixed |
+| 3 | Phone Number | Hint `(555) 123-4567` cut (50 > 45 px) | ![Phone hint cut](zoom-settings-1-2026-12-22/before-390-200-03-phone-number.webp) | fixed |
+| 4 | Inquiry Email | Hint `breeder@example.com` cut (79 > 45 px) | ![Email hint cut](zoom-settings-1-2026-12-22/before-390-200-04-inquiry-email.webp) | fixed |
+| 5 | Website / Public Link | Hint `https://myrabbitry.github.io` cut (93 > 45 px) | ![Website hint cut](zoom-settings-1-2026-12-22/before-390-200-05-website-public-link.webp) | fixed |
+| 6 | Pinned Startup Landing Page | Selected text `All-Species Home Page (Summary Cards)` cut (138 > 87 px) | ![Pinned Startup select cut](zoom-settings-1-2026-12-22/before-390-200-06-pinned-startup-landing-page.webp) | ![Pinned Startup select readable](zoom-settings-1-2026-12-22/after-390-200-pinned-startup.webp) |
+| 7 | Image Optimization Profile | Selected text `1280px · Crisp & Lean — ~85–150 KB / pho…` cut (146 > 83 px) | ![Image Optimization select cut](zoom-settings-1-2026-12-22/before-390-200-07-image-optimization-profile.webp) | ![Image Optimization select readable](zoom-settings-1-2026-12-22/after-390-200-image-profile.webp) |
+| 8 | Google OAuth Client ID (Web application) | Hint `1234-abcd.apps.googleusercontent.com` cut (140 > 49 px) | ![Google OAuth hint cut](zoom-settings-1-2026-12-22/before-390-200-08-google-oauth-client-id-web-applica.webp) | fixed |
+| 9 | Pairing order | Selected text `Either — read the sexes` cut (76 > 65 px) | ![Pairing order select cut](zoom-settings-1-2026-12-22/before-390-200-09-pairing-ordereither-read-the-sexes.webp) | fixed |
 
 ### 390 px and 400%
 
@@ -46,27 +46,27 @@ At 98 CSS px the section card and field padding left only 4–26 px for text, so
 
 | # | Control | What happened | Before | After |
 | --- | --- | --- | --- | --- |
-| 1 | Farm / Rabbitry Name | Value `My Workspace` cut (49 > −26 px) | ![Farm name cut](zoom-settings-1-2026-12-22/before-390-400-01-farm-rabbitry-name.png) | ![Farm name readable](zoom-settings-1-2026-12-22/after-390-400-farm-name.png) |
-| 2 | Breeder Name (for Pedigrees) | Hint cut (67 > −26 px) | ![Breeder name cut](zoom-settings-1-2026-12-22/before-390-400-02-breeder-name-for-pedigrees.png) | fixed |
-| 3 | Street Address | Hint cut (78 > −24 px) | ![Street Address cut](zoom-settings-1-2026-12-22/before-390-400-03-street-address.png) | ![Street Address readable](zoom-settings-1-2026-12-22/after-390-400-street-address.png) |
-| 4 | City / State / Region | Hint cut (84 > −24 px) | ![City cut](zoom-settings-1-2026-12-22/before-390-400-04-city-state-region.png) | fixed |
-| 5 | ZIP / Postal Code | Hint cut (34 > −24 px) | ![ZIP cut](zoom-settings-1-2026-12-22/before-390-400-05-zip-postal-code.png) | fixed |
-| 6 | Country | Hint cut (43 > −24 px) | ![Country cut](zoom-settings-1-2026-12-22/before-390-400-06-country.png) | fixed |
-| 7 | Phone Number | Hint cut (50 > −24 px) | ![Phone cut](zoom-settings-1-2026-12-22/before-390-400-07-phone-number.png) | fixed |
-| 8 | Inquiry Email | Hint cut (79 > −24 px) | ![Email cut](zoom-settings-1-2026-12-22/before-390-400-08-inquiry-email.png) | fixed |
-| 9 | Website / Public Link | Hint cut (93 > −24 px) | ![Website cut](zoom-settings-1-2026-12-22/before-390-400-09-website-public-link.png) | fixed |
-| 10 | Default Primary Species | Selected text `Rabbit` cut (22 > −10 px) | ![Default species cut](zoom-settings-1-2026-12-22/before-390-400-10-default-primary-species.png) | fixed |
-| 11 | Pinned Startup Landing Page | Selected text cut (138 > −10 px) | ![Pinned Startup cut](zoom-settings-1-2026-12-22/before-390-400-11-pinned-startup-landing-page.png) | ![Pinned Startup readable](zoom-settings-1-2026-12-22/after-390-400-pinned-startup.png) |
-| 12 | Report Currency | Selected text `USD ($)` cut (29 > −10 px) | ![Report Currency cut](zoom-settings-1-2026-12-22/before-390-400-12-report-currency.png) | fixed |
-| 13 | Image Optimization Profile | Selected text cut (146 > −14 px) | ![Image Optimization cut](zoom-settings-1-2026-12-22/before-390-400-13-image-optimization-profile.png) | fixed |
-| 14 | Close device capability notice | Ran off the right edge to 99 px on a 98 px page and cut by the page clip | ![Close device capability notice off the page](zoom-settings-1-2026-12-22/before-390-400-14-close-device-capability-notice.png) | ![Close button inside the page](zoom-settings-1-2026-12-22/after-390-400-close-device.png) |
-| 15 | Theme preset `Original Woodland & Copper` | Name and description cut (16 / 2 px) | ![Original Woodland preset cut](zoom-settings-1-2026-12-22/before-390-400-15-original-woodland-copperdeep-moss-.png) | ![Original Woodland preset readable](zoom-settings-1-2026-12-22/after-390-400-theme-preset.png) |
-| 16 | Theme preset `Heritage Red` | Name and description cut (15 / 2 px) | ![Heritage Red preset cut](zoom-settings-1-2026-12-22/before-390-400-16-heritage-redrich-rufus-mahogany-ac.png) | fixed |
-| 17 | Theme preset `Harvest Meadow & Ochre` | Name and description cut (18 / 2 px) | ![Harvest Meadow preset cut](zoom-settings-1-2026-12-22/before-390-400-17-harvest-meadow-ochrewarm-golden-oc.png) | fixed |
-| 18 | Theme preset `Homestead Espresso & Sage` | Name and description cut (18 / 2 px) | ![Homestead Espresso preset cut](zoom-settings-1-2026-12-22/before-390-400-18-homestead-espresso-sagewarm-walnut.png) | fixed |
-| 19 | Google OAuth Client ID (Web application) | Hint cut (140 > −24 px) | ![Google OAuth hint cut](zoom-settings-1-2026-12-22/before-390-400-19-google-oauth-client-id-web-applica.png) | fixed |
-| 20 | Entries name animals by | Selected text `Animal name` cut (42 > −16 px) | ![Entries name animals by cut](zoom-settings-1-2026-12-22/before-390-400-20-entries-name-animals-byanimal-name.png) | ![Entries name animals by readable](zoom-settings-1-2026-12-22/after-390-400-entries-name-by.png) |
-| 21 | Pairing order | Selected text cut (76 > −16 px) | ![Pairing order cut](zoom-settings-1-2026-12-22/before-390-400-21-pairing-ordereither-read-the-sexes.png) | fixed |
+| 1 | Farm / Rabbitry Name | Value `My Workspace` cut (49 > −26 px) | ![Farm name cut](zoom-settings-1-2026-12-22/before-390-400-01-farm-rabbitry-name.webp) | ![Farm name readable](zoom-settings-1-2026-12-22/after-390-400-farm-name.webp) |
+| 2 | Breeder Name (for Pedigrees) | Hint cut (67 > −26 px) | ![Breeder name cut](zoom-settings-1-2026-12-22/before-390-400-02-breeder-name-for-pedigrees.webp) | fixed |
+| 3 | Street Address | Hint cut (78 > −24 px) | ![Street Address cut](zoom-settings-1-2026-12-22/before-390-400-03-street-address.webp) | ![Street Address readable](zoom-settings-1-2026-12-22/after-390-400-street-address.webp) |
+| 4 | City / State / Region | Hint cut (84 > −24 px) | ![City cut](zoom-settings-1-2026-12-22/before-390-400-04-city-state-region.webp) | fixed |
+| 5 | ZIP / Postal Code | Hint cut (34 > −24 px) | ![ZIP cut](zoom-settings-1-2026-12-22/before-390-400-05-zip-postal-code.webp) | fixed |
+| 6 | Country | Hint cut (43 > −24 px) | ![Country cut](zoom-settings-1-2026-12-22/before-390-400-06-country.webp) | fixed |
+| 7 | Phone Number | Hint cut (50 > −24 px) | ![Phone cut](zoom-settings-1-2026-12-22/before-390-400-07-phone-number.webp) | fixed |
+| 8 | Inquiry Email | Hint cut (79 > −24 px) | ![Email cut](zoom-settings-1-2026-12-22/before-390-400-08-inquiry-email.webp) | fixed |
+| 9 | Website / Public Link | Hint cut (93 > −24 px) | ![Website cut](zoom-settings-1-2026-12-22/before-390-400-09-website-public-link.webp) | fixed |
+| 10 | Default Primary Species | Selected text `Rabbit` cut (22 > −10 px) | ![Default species cut](zoom-settings-1-2026-12-22/before-390-400-10-default-primary-species.webp) | fixed |
+| 11 | Pinned Startup Landing Page | Selected text cut (138 > −10 px) | ![Pinned Startup cut](zoom-settings-1-2026-12-22/before-390-400-11-pinned-startup-landing-page.webp) | ![Pinned Startup readable](zoom-settings-1-2026-12-22/after-390-400-pinned-startup.webp) |
+| 12 | Report Currency | Selected text `USD ($)` cut (29 > −10 px) | ![Report Currency cut](zoom-settings-1-2026-12-22/before-390-400-12-report-currency.webp) | fixed |
+| 13 | Image Optimization Profile | Selected text cut (146 > −14 px) | ![Image Optimization cut](zoom-settings-1-2026-12-22/before-390-400-13-image-optimization-profile.webp) | fixed |
+| 14 | Close device capability notice | Ran off the right edge to 99 px on a 98 px page and cut by the page clip | ![Close device capability notice off the page](zoom-settings-1-2026-12-22/before-390-400-14-close-device-capability-notice.webp) | ![Close button inside the page](zoom-settings-1-2026-12-22/after-390-400-close-device.webp) |
+| 15 | Theme preset `Original Woodland & Copper` | Name and description cut (16 / 2 px) | ![Original Woodland preset cut](zoom-settings-1-2026-12-22/before-390-400-15-original-woodland-copperdeep-moss-.webp) | ![Original Woodland preset readable](zoom-settings-1-2026-12-22/after-390-400-theme-preset.webp) |
+| 16 | Theme preset `Heritage Red` | Name and description cut (15 / 2 px) | ![Heritage Red preset cut](zoom-settings-1-2026-12-22/before-390-400-16-heritage-redrich-rufus-mahogany-ac.webp) | fixed |
+| 17 | Theme preset `Harvest Meadow & Ochre` | Name and description cut (18 / 2 px) | ![Harvest Meadow preset cut](zoom-settings-1-2026-12-22/before-390-400-17-harvest-meadow-ochrewarm-golden-oc.webp) | fixed |
+| 18 | Theme preset `Homestead Espresso & Sage` | Name and description cut (18 / 2 px) | ![Homestead Espresso preset cut](zoom-settings-1-2026-12-22/before-390-400-18-homestead-espresso-sagewarm-walnut.webp) | fixed |
+| 19 | Google OAuth Client ID (Web application) | Hint cut (140 > −24 px) | ![Google OAuth hint cut](zoom-settings-1-2026-12-22/before-390-400-19-google-oauth-client-id-web-applica.webp) | fixed |
+| 20 | Entries name animals by | Selected text `Animal name` cut (42 > −16 px) | ![Entries name animals by cut](zoom-settings-1-2026-12-22/before-390-400-20-entries-name-animals-byanimal-name.webp) | ![Entries name animals by readable](zoom-settings-1-2026-12-22/after-390-400-entries-name-by.webp) |
+| 21 | Pairing order | Selected text cut (76 > −16 px) | ![Pairing order cut](zoom-settings-1-2026-12-22/before-390-400-21-pairing-ordereither-read-the-sexes.webp) | fixed |
 
 ### 1280 px and 200% / 400%
 

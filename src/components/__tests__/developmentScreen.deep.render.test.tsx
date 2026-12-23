@@ -529,7 +529,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
     expect(deviceCapability.refreshDetection).toHaveBeenCalledTimes(2);
   });
 
-  it('says at the switch which five paths can still use the network under Manual Offline Mode', () => {
+  it('says at the switch what can still use the network under Manual Offline Mode', () => {
     renderConsole();
     openWorkspace(/Runtime & Sync/);
 
@@ -538,15 +538,12 @@ describe('DevelopmentScreen runtime workspaces', () => {
     );
     expect(
       notice.getByText(
-        /Manual Offline Mode holds the app's own checks\. These five can still use the network while it is on:/
+        /Manual Offline Mode holds the app's own checks\. These can still use the network while it is on:/
       )
     ).toBeTruthy();
     expect(notice.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'The first paper pedigree or feed-tag scan downloads the scan engine if this phone does not have it yet.',
-      "Every page open asks the app's server for a newer page before it uses the copy on this phone.",
-      "The app's offline helper (the service worker) downloads its own files when it first installs.",
-      "The app's offline helper (the service worker) can update itself in the background.",
-      'Outside links, sign-in pages, and shares sent to the app.',
+      'With a newer build, the browser still downloads the new offline helper.',
+      'The app shows a notice after that download.',
     ]);
     expect(notice.getByText('Use airplane mode when nothing may leave the phone.')).toBeTruthy();
   });

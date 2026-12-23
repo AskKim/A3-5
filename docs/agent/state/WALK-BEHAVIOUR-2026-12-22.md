@@ -31,7 +31,7 @@ Measured in the dev app at 390 × 844 with the sample Rabbit herd, after adding 
 
 ### Measurements after
 
-Measured in the dev app at 390 × 844 with the same sample Rabbit herd and baseline test animal, on the code commit `192392e5a`.
+Measured in the dev app at 390 × 844 with the same sample Rabbit herd and baseline test animal, on the code commit `192392e5a`. The walk ran on commit `192392e5a` before merge `44b967569`.
 
 | Check | 390 × 844 after |
 | --- | --- |
@@ -50,7 +50,7 @@ None. No keeper sentence was added or changed, so nothing is waiting on Bea.
 - Focused tests: 5 files / 86 tests PASS (`breedPicker.test.tsx`, `breedPickerArms.render.test.tsx`, `breedPickerFocusOrder.test.tsx`, `moduleGating.render.test.tsx`, `pedigreeExplorer.render.test.tsx`).
 - `npm run lint`: PASS.
 - `npm run verify:gates`: PASS.
-- `npm run verify:bundle-budget`: PASS both directions, no ceiling raised.
+- `npm run verify:bundle-budget`: PASS both directions, no ceiling raised (measured on commit `192392e5a` before merge `44b967569`).
   - Dev preview build, base `/A3-5/`: 115 chunks / 673 edges / 134 entries / 4955 KiB precache, boot 23 chunks / 1203 KiB.
   - Keeper build, base `/`: 107 chunks / 627 edges / 127 entries / 4642 KiB precache of the unchanged 4643 KiB ceiling (1 KiB under), boot 23 chunks / 1200 KiB. No ceiling was raised.
 - Code commit `192392e5a`, with the docs commit carrying this page, the index rows and the wire entry.

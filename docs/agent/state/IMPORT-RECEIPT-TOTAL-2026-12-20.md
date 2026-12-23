@@ -47,8 +47,8 @@ nor tag, and one row with seven cells (an unquoted comma in Notes) was imported 
 same receipt text above, no horizontal overflow at 390 (`scrollWidth` 380, `clientWidth` 380), and
 0 console errors. Screenshots:
 
-- 1280: [`1280-mixed-messy-receipt.png`](./import-receipt-total-2026-12-20/1280-mixed-messy-receipt.png)
-- 390: [`390-mixed-messy-receipt.png`](./import-receipt-total-2026-12-20/390-mixed-messy-receipt.png)
+- 1280: [`1280-mixed-messy-receipt.webp`](./import-receipt-total-2026-12-20/1280-mixed-messy-receipt.webp)
+- 390: [`390-mixed-messy-receipt.webp`](./import-receipt-total-2026-12-20/390-mixed-messy-receipt.webp)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

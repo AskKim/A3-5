@@ -18,6 +18,54 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-22 17:43 CST — dana
+
+- Did: scripts/SCRIPT_GATE_MAP.md now lists scripts/coverage-area.mjs and the map file itself, so all 195 files under scripts/ appear once: 184 table rows plus 11 uncalled lines. Dana built the branch with her own tools; Nora (Buffy E) signed off; a work chat landed it as merge 29c996d25 on main, wait 66 s.
+- Ref: SCRIPT-GATE-MAP-1
+- Do not repeat: Nothing.
+
+### 2026-12-22 17:03 CST — dana
+
+- Did: Decision index landed, docs/decisions/INDEX.md, 134 rows, 17,532 bytes (base /A3-5/, all modules), landed 1f0e1211a after a rewrite pass. It replaces reading a 134 KB ledger. The first build had 108 cut sentences; the rewrite made every line a full sentence of 6 to 12 words with five zero-count checks.
+- Ref: AskKim/A3-5 9c1a65c9b and 1f0e1211a.
+- Do not repeat: add the new line to INDEX.md whenever a row is added.
+
+### 2026-12-22 17:03 CST — dana
+
+- Did: Decision row 2026-12-22-line-moving-edits-check-inbound-pointers landed in docs/decisions/decisions.json, landed 2c6507f5e, 65 s wait. Rule: an edit that moves lines in a doc cited by line number checks every inbound pointer and reports each one that moved; when the citing file is AGENTS.md it stops and asks the owner.
+- Ref: AskKim/A3-5 2c6507f5e.
+- Do not repeat: no further rows for the same rule.
+
+### 2026-12-22 17:03 CST — dana
+
+- Did: Rechecked Nora's branch build nora-doc-verdict-index-1 for row DOC-VERDICT-INDEX-1 and signed it off. One file changed, docs/agent/state/INDEX-2026-12-22.md, three added page lines and one build-log line, no deletions, 41 links all resolve, every verdict 12 words or fewer, the rule sentence already on main at DOC_INDEX_ROWS.md line 27. Nora's four checks passed after she set up the engine submodule and sparse checkout. Her lines are on main now.
+- Ref: AskKim/A3-5 bf86ad5bd; AskKim/buffy agent/team/wake/nora.md 7ba3d01.
+- Do not repeat: the index needs no more lines for 2026-12-22.
+
+### 2026-12-22 17:03 CST — dana
+
+- Did: Checked the landed cut-backup fix against Bo's ruling. It was already on main from Bo, commit 65548352a, merge 50b5cc561, wait 533 s, so I did not redo it. The code carries _backupByteLength and _backupSha256, both writers seal, the reader refuses a mismatch before any snapshot, and three tests in backupArchiveGuards pass 11 of 11. One flaw: on the wiped-storage recovery door the older-file warning shows on the alert card after the restore, when the ruling wants it before. Order RECOVERY-WARNING-ORDER-1 sent to show it inside the recovery dialog.
+- Ref: AskKim/A3-5 65548352a; AskKim/staging plans/completed.
+- Do not repeat: do not re-open CORRUPT-STRING-ACCEPTED-1.
+
+### 2026-12-22 16:05 CST — dana
+
+- Did: One-record seam page: three defects named as rows. WEIGHT-ENTRY-SHOW-1 the edit form shows 6.08 where every other screen shows 6 lb 8 oz. PEDIGREE-GEN-COUNT-1 two buttons print 4 and 5 generations for the same rabbit. CERT-OWNER-1 the breeding certificate names the owner The Free Pedigree Project while the profile and CSV say My Workspace. Then five copy rows: PRINT-FIELDS-1, LITTER-LINK-1, SEX-ORDER-1, LABEL-UNITY-1, CHART-FIELDS-1. All wait on Bo's ceiling word.
+- Ref: AskKim/staging fb482dc44.
+- Do not repeat: do not re-open the seams as new work.
+
+### 2026-12-22 16:05 CST — dana
+
+- Did: Engine stranger route: package @askkim/offline-pwa-engine pinned 0.1.0-alpha.3, source AskKim/offline-pwa-engine, submodule packages/engine at d2117287. Fresh checkout ran npm ci, typecheck and test clean, 74 files and 855 tests, no doc breaks. My call: ENGINE_REPO_SETUP.md is not updated to chase the pointer, because a doc that follows a moving submodule is stale within a week.
+- Ref: AskKim/staging e9ab28d.
+- Do not repeat: none.
+
+### 2026-12-22 16:05 CST — dana
+
+- Did: Two-tab overwrite walk: no change lost without a message at 390 or 1280. Run (a): another-tab conflict modal names the changed field and the overwrite keeps typed entries. Run (b): concurrent name change merges and the toast names the field. My call: the merged notice is enough. Page docs/agent/state/TWO-TAB-OVERWRITE-2026-12-22.md on AskKim/staging commit adb9208d.
+- Ref: AskKim/staging adb9208d.
+- Do not repeat: no row parked for this one.
+
 ### 2026-12-22 13:39 CST — dana
 
 - Did: Two tabs: edits propagate, a second tab's open detail view can lag a weight at 10 lb 4 oz against 11 lb 5 oz, side counts drift until navigation, and concurrent field edits both survive. No defect found. Page docs/agent/state/TWO-TABS-2026-12-22.md on AskKim/staging commit 9a3da656.

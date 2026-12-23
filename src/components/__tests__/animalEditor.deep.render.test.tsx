@@ -574,7 +574,9 @@ describe('AnimalEditorModal cross-tab edits', () => {
   it('keeps typed entries when another tab changed the same field, then loads theirs on request', async () => {
     const conflict = new ConcurrentEditConflictError(
       [{ field: 'tattoo', label: 'Tattoo / Ear Tag' }],
-      makeAnimal('a-kit', { name: 'Clover Two', tattoo: 'CLOVER-2' })
+      makeAnimal('a-kit', { name: 'Clover Two', tattoo: 'CLOVER-2' }),
+      undefined,
+      { mergedRemoteFields: [{ field: 'weightGrams', label: 'Weight' }] }
     );
     let rejectSave!: (error: Error) => void;
     const saveAttempt = new Promise<string | null>((_, reject) => {
@@ -596,7 +598,9 @@ describe('AnimalEditorModal cross-tab edits', () => {
     await expect(saveAttempt).rejects.toBe(conflict);
 
     expect(await screen.findByText('This animal changed in another tab.')).toBeTruthy();
-    expect(screen.getByRole('alert').textContent).toContain('Tattoo / Ear Tag');
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Changed here too: Tattoo / Ear Tag, Weight.'
+    );
     // Each button has its own line, and the typing is still there before reload.
     expect(screen.getByRole('alert').textContent).toContain(
       'Reload This Animal throws away what you typed and loads the saved copy.'

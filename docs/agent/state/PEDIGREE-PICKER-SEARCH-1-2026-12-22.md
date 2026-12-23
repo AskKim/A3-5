@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Job:** `PEDIGREE-PICKER-SEARCH-1` from shape 22 (`AskKim/staging` `plans/workorder-pedigree-picker-search.yaml` at `0eeadeb4a9`).
 **Base:** fresh `AskKim/A3-5` `origin/main` `0deee8e66`.
 **Code commit:** `24445160e` (code and tests); docs commit carries this state page, its index rows and the wire entry; landed through the Merge Train.
-**Build walked:** local keeper build (`npm run build`, base `/`), entry `assets/index-BotZkb4v.js`, `builtAt` `2026-12-22T17:13:41.747Z`, `commit` `0deee8e6`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4637.68 KiB (budget 125 entries / 4640 KiB of the unchanged 4643 KiB ceiling).
+**Build walked:** local keeper build (`npm run build`, base `/`), entry `assets/index-BotZkb4v.js`, `builtAt` `2026-12-22T17:13:41.747Z`, `commit` `0deee8e6`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4637.68 KiB (budget 125 entries / 4640 KiB of the unchanged 4643 KiB ceiling). The walk ran on commit `0deee8e6` before merge `4a5036f13`.
 **Herd walked:** **1,500 animals** (1,035 active, 465 archived) from `docs/fixtures/mock-herds/stonebridge-rabbitry-large.json` (Stonebridge Rabbitry, 3,716,286 B), loaded into a fresh browser profile with the seed shape from `docs/agent/memory-map/seed.mjs` (fixture JSON written to IndexedDB `pedigree_local_db` → `sqlite_files` → `pedigree_fallback_json` with scripts blocked, then the keeper boot built its own SQLite image).
 **Browser:** Playwright 1.65.2, headless Chromium 159, served on loopback `http://127.0.0.1:3001/`. At 390 × 844: Android phone UA, touch on, mobile on, DPR 2. At 1280 × 900: desktop viewport. Fresh persistent profile seeded per width; 0 app console errors or page errors after seeding.
 
@@ -37,8 +37,8 @@ One per width, in `docs/agent/state/PEDIGREE-PICKER-SEARCH-1-2026-12-22/`:
 
 | File | Shows |
 | --- | --- |
-| `pedigree-picker-search-390.png` | 390 × 844 touch: search field with `SB-0205`, one matching option under `ACTIVE HERD`, summary chip `Stonebridge Rabbitry Alder Breezy (SB-0205)` and the 4-generation chart below. |
-| `pedigree-picker-search-1280.png` | 1280 × 900 desktop: search field with `SB-0205`, one matching option, summary chip and chart. |
+| `pedigree-picker-search-390.webp` | 390 × 844 touch: search field with `SB-0205`, one matching option under `ACTIVE HERD`, summary chip `Stonebridge Rabbitry Alder Breezy (SB-0205)` and the 4-generation chart below. |
+| `pedigree-picker-search-1280.webp` | 1280 × 900 desktop: search field with `SB-0205`, one matching option, summary chip and chart. |
 
 ## PART 2 — FOR AI / DEVELOPERS
 

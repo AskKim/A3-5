@@ -447,6 +447,8 @@ export function AnimalEditorModal({
   }, [submitGuardError]);
   const [concurrentConflict, setConcurrentConflict] = useState<{
     conflictingFields: AnimalConcurrentConflictField[];
+    mergedRemoteFields: AnimalConcurrentConflictField[];
+    overwriteFields: AnimalConcurrentConflictField[];
     remoteAnimal: Animal | null;
     message: string;
     reloadOnly: boolean;
@@ -1059,6 +1061,8 @@ export function AnimalEditorModal({
         if (err instanceof ConcurrentEditConflictError) {
           setConcurrentConflict({
             conflictingFields: err.conflictingFields,
+            mergedRemoteFields: err.mergedRemoteFields,
+            overwriteFields: err.overwriteFields,
             remoteAnimal: err.remoteAnimal,
             message: err.message,
             reloadOnly: err.reloadOnly,
@@ -1914,7 +1918,7 @@ export function AnimalEditorModal({
                       <p className="text-[var(--workspace-muted)] leading-relaxed">
                         Changed here too:{' '}
                         <strong>
-                          {concurrentConflict.conflictingFields.map((f) => f.label).join(', ')}
+                          {concurrentConflict.overwriteFields.map((f) => f.label).join(', ')}
                         </strong>
                         .
                       </p>

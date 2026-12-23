@@ -113,6 +113,7 @@
     "verify:wake-cards": "tsx scripts/verify-wake-cards.ts",
     "verify:landing-tree": "tsx scripts/verify-landing-tree.ts",
     "verify:coverage": "tsx scripts/coverage-scope.ts",
+    "coverage:area": "node scripts/coverage-area.mjs",
     "coverage:domain": "COVERAGE_AREA=domain vitest run src/domain --coverage && node -e \"console.log('[coverage:domain] the domain shard is green: its tests pass and its coverage is in coverage/shards/domain/ — reported, not enforced, because verify:coverage is the gate and only the whole suite can judge a floor.')\"",
     "coverage:components": "COVERAGE_AREA=components vitest run src/components --coverage && node -e \"console.log('[coverage:components] the components shard is green: its tests pass and its coverage is in coverage/shards/components/ — reported, not enforced, because verify:coverage is the gate and only the whole suite can judge a floor.')\"",
     "coverage:storage": "COVERAGE_AREA=storage vitest run src/storage --coverage && node -e \"console.log('[coverage:storage] the storage shard is green: its tests pass and its coverage is in coverage/shards/storage/ — reported, not enforced, because verify:coverage is the gate and only the whole suite can judge a floor.')\"",

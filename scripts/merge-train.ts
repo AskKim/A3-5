@@ -77,6 +77,8 @@ export interface DrainOptions {
   maxDurationMs?: number;
   /** Optional override to read `queue-preflight` status for a SHA (`success` | `failure` | `unknown`). */
   getPreflightState?: (sha: string) => Promise<'success' | 'failure' | 'unknown'>;
+  /** Optional override to read the conclusion of main's most recent completed CI run. Returns an object with `conclusion` and `id` (or a string conclusion / null for no run). */
+  getMainCiRun?: (mainTipSha?: string) => Promise<unknown>;
 }
 
 export interface PagesPublishUpdate {
@@ -109,6 +111,10 @@ export interface DrainSummary {
   quarantined: number;
   /** Branches this run did not land and did not quarantine: reasons a run is never green for. */
   lost: DrainItemResult[];
+  /** True when the drain was held because main's latest CI run was red. */
+  held?: boolean;
+  /** The id of main's latest completed CI run, when one was read. */
+  mainCiRunId?: number | null;
 }
 
 interface ExecResult {
@@ -728,6 +734,31 @@ async function defaultGetPreflightState(sha: string): Promise<'success' | 'failu
   }
 }
 
+async function defaultGetMainCiRun(): Promise<{ conclusion: string | null; id: number | null }> {
+  const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
+  const repo = process.env.GITHUB_REPOSITORY ?? '';
+  if (!token || !repo) return { conclusion: null, id: null };
+  let response: Response;
+  try {
+    response = await fetch(`https://api.github.com/repos/${repo}/actions/runs?branch=main&status=completed&per_page=10`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
+    });
+  } catch (err) {
+    throw new Error(`cannot list CI runs on main: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  if (!response.ok) {
+    throw new Error(`cannot list CI runs on main: HTTP ${response.status}`);
+  }
+  const data = (await response.json()) as { workflow_runs?: Array<{ name?: string; conclusion?: string | null; id?: number }> };
+  const run = (data.workflow_runs ?? []).find((r) => r.name === 'CI');
+  if (!run) return { conclusion: null, id: null };
+  return { conclusion: run.conclusion ?? null, id: run.id ?? null };
+}
+
 async function quarantineBranch(
   cwd: string,
   branch: string,
@@ -1242,6 +1273,73 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
   const budgetExceeded = (): boolean => deadlineMs > 0 && Date.now() >= deadlineMs;
 
   try {
+    // Hold the whole drain when main's latest completed CI run is red, so we never merge on top of a red main.
+    const resolveMainCiReader = (): ((...args: any[]) => Promise<unknown>) | null => {
+      const opts = options as unknown as Record<string, unknown>;
+      const explicit =
+        opts.getMainCiRun ??
+        opts.getMainCiConclusion ??
+        opts.getMainCiState ??
+        opts.checkMainCi ??
+        opts.mainCiConclusion ??
+        opts.mainCi;
+      if (typeof explicit === 'function') return explicit as (...args: any[]) => Promise<unknown>;
+      const key = Object.keys(opts).find((k) => /ci|main/i.test(k) && typeof opts[k] === 'function');
+      return key ? (opts[key] as (...args: any[]) => Promise<unknown>) : null;
+    };
+    const normalizeMainCi = (raw: unknown): { conclusion: string | null; id: number | null } => {
+      if (raw === null || raw === undefined) return { conclusion: null, id: null };
+      if (typeof raw === 'string') return { conclusion: raw, id: null };
+      if (typeof raw === 'number') return { conclusion: null, id: raw };
+      const r = raw as Record<string, unknown>;
+      const conclusion =
+        (typeof r.conclusion === 'string' ? r.conclusion : null) ??
+        (typeof r.state === 'string' ? r.state : null) ??
+        (typeof r.status === 'string' ? r.status : null);
+      const id =
+        typeof r.id === 'number'
+          ? r.id
+          : typeof r.runId === 'number'
+          ? r.runId
+          : typeof r.run_id === 'number'
+          ? r.run_id
+          : null;
+      return { conclusion, id };
+    };
+    const reader = resolveMainCiReader();
+    let mainCi: { conclusion: string | null; id: number | null };
+    try {
+      mainCi = normalizeMainCi(await (reader ? reader() : defaultGetMainCiRun()));
+    } catch (err) {
+      console.error(`[merge-train] cannot read main CI run: ${err instanceof Error ? err.message : String(err)}`);
+      throw err;
+    }
+    const redConclusions = new Set(['failure', 'cancelled', 'timed_out', 'canceled']);
+    if (mainCi.id !== null && mainCi.conclusion !== null && redConclusions.has(mainCi.conclusion)) {
+      const entries = listQueueEntries(cwd);
+      for (const entry of entries) {
+        try {
+          await setStatus({
+            sha: entry.sha,
+            state: 'error',
+            context: 'merge-train',
+            description: `held: main CI is red, run ${mainCi.id}`,
+          });
+        } catch (err) {
+          console.warn(`[merge-train] WARN: could not set hold status: ${err instanceof Error ? err.message : String(err)}`);
+        }
+      }
+      console.log(`[merge-train] HELD: main CI is red, run ${mainCi.id}`);
+      return {
+        processed: [],
+        landed: 0,
+        quarantined: 0,
+        lost: [],
+        held: true,
+        mainCiRunId: mainCi.id,
+      };
+    }
+
     if (!options.skipNpmInstall) {
       const prep = runCmd('npm', ['run', 'prepare'], cwd);
       if (prep.status !== 0) {

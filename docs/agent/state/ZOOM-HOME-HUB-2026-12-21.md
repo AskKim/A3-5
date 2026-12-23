@@ -26,21 +26,21 @@ Method: keeper build (`npm run build`, base `/`), served from `dist/` on a local
 
 | Control | Setting | Measured result | Screenshot |
 | --- | --- | --- | --- |
-| `Open All species Memo Pad` | 100% [390] | box 12–226, 214 × 44, inside, centre hit, press opened `/memo/` | `zoom-home-hub-2026-12-21-100-hub.png`, `...-100-memo.png`, `...-100-allmemo.png` |
-| `Open Hub` | 100% [390] | box 168–257, 89 × 44, inside, centre hit, press opened `/dashboard/` | `zoom-home-hub-2026-12-21-100-hub.png` |
-| `View Breeding Record` | 100% [390] | box 205–344, 139 × 44, inside, centre hit, press opened `/breeding/` | `zoom-home-hub-2026-12-21-100-hub.png` |
-| `Open Memo Pad` | 100% [390] | box 193–298, 105 × 44, inside, centre hit, press opened `/memo/` | `zoom-home-hub-2026-12-21-100-memo.png` |
-| `Close Rabbit memo reminder` | 100% [390] | box 302–346, 44 × 44, inside, centre hit | `zoom-home-hub-2026-12-21-100-memo.png` |
-| `Open All species Memo Pad` | 200% [195] | box 12–183, 171 × 54.7, inside, centre hit, press opened `/memo/` | `zoom-home-hub-2026-12-21-200-allmemo.png` |
-| `Open Hub` | 200% [195] | box 21–98, 77 × 44, inside, centre hit, press opened `/dashboard/` | `zoom-home-hub-2026-12-21-200-hub.png` |
-| `View Breeding Record` | 200% [195] | box 28–155, 127 × 44, inside, centre hit, press opened `/breeding/` | `zoom-home-hub-2026-12-21-200-hub.png` |
-| `Open Memo Pad` | 200% [195] | box 28–125, 97 × 44, inside, centre hit, press opened `/memo/` | `zoom-home-hub-2026-12-21-200-memo.png` |
-| `Close Rabbit memo reminder` | 200% [195] | box 28–72, 44 × 44, inside, centre hit | `zoom-home-hub-2026-12-21-200-memo.png` |
-| `Open All species Memo Pad` | 400% [98] | box 12–86, 74 × 84, inside, centre hit, press opened `/memo/` | `zoom-home-hub-2026-12-21-400-allmemo.png` |
-| `Open Hub` | 400% [98] | box 21–77, 56 × 44, inside, centre hit, press opened `/dashboard/` | `zoom-home-hub-2026-12-21-400-hub.png` |
-| `View Breeding Record` | 400% [98] | box 28–72, 44 × 81.3, inside, centre hit, press opened `/breeding/` | `zoom-home-hub-2026-12-21-400-hub.png` |
-| `Open Memo Pad` | 400% [98] | box 28–72, 44 × 54, inside, centre hit, press opened `/memo/` | `zoom-home-hub-2026-12-21-400-memo.png` |
-| `Close Rabbit memo reminder` | 400% [98] | box 28–72, 44 × 44, inside, centre hit, press removed the reminder (remaining 0) | `zoom-home-hub-2026-12-21-400-memo.png` |
+| `Open All species Memo Pad` | 100% [390] | box 12–226, 214 × 44, inside, centre hit, press opened `/memo/` | `zoom-home-hub-2026-12-21-100-hub.webp`, `...-100-memo.webp`, `...-100-allmemo.webp` |
+| `Open Hub` | 100% [390] | box 168–257, 89 × 44, inside, centre hit, press opened `/dashboard/` | `zoom-home-hub-2026-12-21-100-hub.webp` |
+| `View Breeding Record` | 100% [390] | box 205–344, 139 × 44, inside, centre hit, press opened `/breeding/` | `zoom-home-hub-2026-12-21-100-hub.webp` |
+| `Open Memo Pad` | 100% [390] | box 193–298, 105 × 44, inside, centre hit, press opened `/memo/` | `zoom-home-hub-2026-12-21-100-memo.webp` |
+| `Close Rabbit memo reminder` | 100% [390] | box 302–346, 44 × 44, inside, centre hit | `zoom-home-hub-2026-12-21-100-memo.webp` |
+| `Open All species Memo Pad` | 200% [195] | box 12–183, 171 × 54.7, inside, centre hit, press opened `/memo/` | `zoom-home-hub-2026-12-21-200-allmemo.webp` |
+| `Open Hub` | 200% [195] | box 21–98, 77 × 44, inside, centre hit, press opened `/dashboard/` | `zoom-home-hub-2026-12-21-200-hub.webp` |
+| `View Breeding Record` | 200% [195] | box 28–155, 127 × 44, inside, centre hit, press opened `/breeding/` | `zoom-home-hub-2026-12-21-200-hub.webp` |
+| `Open Memo Pad` | 200% [195] | box 28–125, 97 × 44, inside, centre hit, press opened `/memo/` | `zoom-home-hub-2026-12-21-200-memo.webp` |
+| `Close Rabbit memo reminder` | 200% [195] | box 28–72, 44 × 44, inside, centre hit | `zoom-home-hub-2026-12-21-200-memo.webp` |
+| `Open All species Memo Pad` | 400% [98] | box 12–86, 74 × 84, inside, centre hit, press opened `/memo/` | `zoom-home-hub-2026-12-21-400-allmemo.webp` |
+| `Open Hub` | 400% [98] | box 21–77, 56 × 44, inside, centre hit, press opened `/dashboard/` | `zoom-home-hub-2026-12-21-400-hub.webp` |
+| `View Breeding Record` | 400% [98] | box 28–72, 44 × 81.3, inside, centre hit, press opened `/breeding/` | `zoom-home-hub-2026-12-21-400-hub.webp` |
+| `Open Memo Pad` | 400% [98] | box 28–72, 44 × 54, inside, centre hit, press opened `/memo/` | `zoom-home-hub-2026-12-21-400-memo.webp` |
+| `Close Rabbit memo reminder` | 400% [98] | box 28–72, 44 × 44, inside, centre hit, press removed the reminder (remaining 0) | `zoom-home-hub-2026-12-21-400-memo.webp` |
 
 Before this fix on `712710efa` at 400%: `Open All species Memo Pad` reached 113–? and was cut; `Open Hub` sat 41–131; `View Breeding Record` sat 54–192; `Open Memo Pad` sat 52–158; `Close Rabbit memo reminder` sat 162–190 outside the 98 px page (finding numbers). All five are now inside the page at 390 px at 100%, 200% and 400%, and each press target is at least 44 × 44 px. `document.documentElement.scrollWidth` equalled the viewport width at every setting (390, 195, 98).
 
@@ -67,7 +67,7 @@ The species hub task row and `Species` select fixed in `docs/agent/state/ZOOM-HU
 | `src/components/HomeSpeciesScreen.tsx` | Adds layout-only classes `hs-card`, `hs-head`, `hs-actions`, `hs-reorder`, `hs-box`, `hs-alert`, `hs-memo`, `hs-memo-actions`, `hs-allmemo`. No handler, label, order or state change. |
 | `src/index.css` | New `@media (max-width: 24rem)` block: `.hs-card` padding `0.5rem`, `.hs-box` padding `0.375rem`, wrap for `.hs-allmemo`, `.hs-head`, `.hs-actions`, `.hs-alert`, `.hs-memo`, `.hs-memo-actions`, `.hs-reorder`; full-width title and action rows; 44 px minimum width and height plus `padding-inline: 0.25rem` on `.hs-actions button`, `.hs-alert > button`, `.hs-memo-actions button`, `.hs-reorder button`; `.hs-allmemo` full width, 44 px tall, centred, `padding-inline: 0.25rem`. |
 | `src/components/__tests__/homeSpeciesScreenFlows.render.test.tsx` | One red-first test: card and row classes are present and the high-zoom CSS wraps the rows and keeps 44 px targets. |
-| `docs/agent/state/zoom-home-hub-2026-12-21-{100,200,400}-{hub,memo,allmemo}.png` | Nine browser screenshots from keeper entry `assets/index-C57ZI-Mh.js`. |
+| `docs/agent/state/zoom-home-hub-2026-12-21-{100,200,400}-{hub,memo,allmemo}.webp` | Nine browser screenshots from keeper entry `assets/index-C57ZI-Mh.js`. |
 
 **Keeper boot bytes (base `/`, keeper direction, `readBootClosure`, cap 1,242,112 B = 1213 KiB, unchanged).**
 

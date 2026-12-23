@@ -27,18 +27,18 @@ Method: keeper build (`npm run build`, base `/`, keeper direction), served from 
 
 | Screen / control | Setting | Measured result | Screenshot |
 | --- | --- | --- | --- |
-| Home `Details` | 100% [390] | box 254.3–313, 58.7 × 44, on page, centre hit, label 57/57 not cut | `home-device-100.png` |
-| Home `Close device capability notice` | 100% [390] | box 321–365, 44 × 44, on page, centre hit | `home-device-100.png` |
-| Home `Details` | 200% [195] | box 59.3–118, 58.7 × 44, on page, centre hit, label 57/57 not cut | `home-device-200.png` |
-| Home `Close device capability notice` | 200% [195] | box 126–170, 44 × 44, on page, centre hit | `home-device-200.png` |
-| Home `Details` | 400% [98] | box 17–81, 64 × 44, on page, centre hit, label 62/62 not cut; press opened the full card and removed the row | `home-device-400.png` |
-| Home `Close device capability notice` | 400% [98] | box 17–81, 64 × 44, on page, centre hit; press removed the notice (row count 0), notice restored after the walk | `home-close-400.png` |
-| Tasks `Back to Rabbit Hub` | 100% [390] | box 12–192.3, 180.3 × 44, on page, centre hit, text 128/128 not cut; press opened `/dashboard/` (`Species Hub`) | `tasks-back-100.png` |
-| Tasks `Last` filter select | 100% [390] | select 235.5–317.5, 82 × 44, on page, centre hit, `Last` 22/22, selected `35 days` 59.6 in 66 content; chose `60 days` (61.1 in 66) | `tasks-last-100.png` |
-| Tasks `Back to Rabbit Hub` | 200% [195] | box 12–164.8, 152.8 × 44, on page, centre hit, text 101/101 not cut; press opened `/dashboard/` | `tasks-back-200.png` |
-| Tasks `Last` filter select | 200% [195] | select 51.4–98.4, 47 × 44, on page, centre hit, `Last` 22/22, selected `35 days` 26.1 in 31 content; chose `60 days` (26.7 in 31) | `tasks-last-200.png` |
-| Tasks `Back to Rabbit Hub` | 400% [98] | box 12–86, 74 × 71.4, on page, centre hit, label wraps 64/64 not cut; press opened `/dashboard/` | `tasks-back-400.png` |
-| Tasks `Last` filter select | 400% [98] | label 99.4–167.9, select 17–81, 64 × 44, on page, centre hit, `Last` 22/22, selected `35 days` 26.1 in 40 content; chose `60 days` (26.7 in 40) | `tasks-last-400.png` |
+| Home `Details` | 100% [390] | box 254.3–313, 58.7 × 44, on page, centre hit, label 57/57 not cut | `home-device-100.webp` |
+| Home `Close device capability notice` | 100% [390] | box 321–365, 44 × 44, on page, centre hit | `home-device-100.webp` |
+| Home `Details` | 200% [195] | box 59.3–118, 58.7 × 44, on page, centre hit, label 57/57 not cut | `home-device-200.webp` |
+| Home `Close device capability notice` | 200% [195] | box 126–170, 44 × 44, on page, centre hit | `home-device-200.webp` |
+| Home `Details` | 400% [98] | box 17–81, 64 × 44, on page, centre hit, label 62/62 not cut; press opened the full card and removed the row | `home-device-400.webp` |
+| Home `Close device capability notice` | 400% [98] | box 17–81, 64 × 44, on page, centre hit; press removed the notice (row count 0), notice restored after the walk | `home-close-400.webp` |
+| Tasks `Back to Rabbit Hub` | 100% [390] | box 12–192.3, 180.3 × 44, on page, centre hit, text 128/128 not cut; press opened `/dashboard/` (`Species Hub`) | `tasks-back-100.webp` |
+| Tasks `Last` filter select | 100% [390] | select 235.5–317.5, 82 × 44, on page, centre hit, `Last` 22/22, selected `35 days` 59.6 in 66 content; chose `60 days` (61.1 in 66) | `tasks-last-100.webp` |
+| Tasks `Back to Rabbit Hub` | 200% [195] | box 12–164.8, 152.8 × 44, on page, centre hit, text 101/101 not cut; press opened `/dashboard/` | `tasks-back-200.webp` |
+| Tasks `Last` filter select | 200% [195] | select 51.4–98.4, 47 × 44, on page, centre hit, `Last` 22/22, selected `35 days` 26.1 in 31 content; chose `60 days` (26.7 in 31) | `tasks-last-200.webp` |
+| Tasks `Back to Rabbit Hub` | 400% [98] | box 12–86, 74 × 71.4, on page, centre hit, label wraps 64/64 not cut; press opened `/dashboard/` | `tasks-back-400.webp` |
+| Tasks `Last` filter select | 400% [98] | label 99.4–167.9, select 17–81, 64 × 44, on page, centre hit, `Last` 22/22, selected `35 days` 26.1 in 40 content; chose `60 days` (26.7 in 40) | `tasks-last-400.webp` |
 
 `document.documentElement.scrollWidth` equalled the viewport width at every setting on both screens (390, 195, 98).
 
@@ -66,7 +66,7 @@ Method: keeper build (`npm run build`, base `/`, keeper direction), served from 
 | `src/index.css` | New `@media (max-width: 8rem)` block: `.dc-row` wraps with `gap: 0.25rem; padding: 0.25rem`; `.dc-details, .dc-close` `flex: 1 1 100%; min-width: 44px; min-height: 44px; padding-inline: 0.25rem`; `.dc-details` `white-space: normal`; `[data-back-control]` `max-width: 100%; min-width: 44px; min-height: 44px; flex-wrap: wrap; white-space: normal; padding-inline: 0.25rem` with `[data-back-control] > span` `min-width: 0; overflow-wrap: anywhere`; `.tick-window` `flex: 1 1 100%; flex-wrap: wrap; max-width: 100%; min-height: 44px; padding-inline: 0.25rem`; `#breeding-tick-sheet-window` `width: 100%; max-width: 100%; min-width: 44px; min-height: 44px; padding-inline: 0.25rem`. |
 | `src/components/__tests__/DeviceCapabilityCard.test.tsx` | New red-first test `ZOOM-HOME-DEVICE-CARD-1`: row, button classes and the 8rem CSS rules. |
 | `src/components/__tests__/tasksScreen.render.test.tsx` | New red-first test `ZOOM-TASKS-CONTROLS-1`: `data-back-control`, the `Last` label `.tick-window` and the 8rem CSS rules. |
-| `docs/agent/state/zoom-device-tasks-2026-12-21/*.png` | Ten browser screenshots from keeper entry `assets/index-6rF3e7hE.js` (100/200/400 for each place, plus `home-close-400.png`). |
+| `docs/agent/state/zoom-device-tasks-2026-12-21/*.webp` | Ten browser screenshots from keeper entry `assets/index-6rF3e7hE.js` (100/200/400 for each place, plus `home-close-400.webp`). |
 
 **Keeper boot bytes (base `/`, keeper direction, `readBootClosure`, cap 1,242,112 B unchanged).**
 

@@ -18,10 +18,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | # | Before (local `2e1f2ed5`) | After (local `cdb94a8e9`) |
 | --- | --- | --- |
-| 1 | ![Sample workspace before export at 390](backup-round-trip-1-2026-12-22/before-export-390.png) | ![Backup saved notice and counts after restore at 390](backup-round-trip-1-2026-12-22/after-restore-390.png) |
-| 2 | ![Sample workspace before export at 1280](backup-round-trip-1-2026-12-22/before-export-1280.png) | ![Restore result card and counts after restore at 1280](backup-round-trip-1-2026-12-22/after-restore-1280.png) |
-| 3 | ![Refusal sentence with old words at 390](backup-round-trip-1-2026-12-22/before-fix-refusal-390.png) | ![Refusal sentence with fixed words at 390](backup-round-trip-1-2026-12-22/refusal-390.png) |
-| 4 | ![Refusal sentence with old words at 1280](backup-round-trip-1-2026-12-22/before-fix-refusal-1280.png) | ![Refusal sentence with fixed words at 1280](backup-round-trip-1-2026-12-22/refusal-1280.png) |
+| 1 | ![Sample workspace before export at 390](backup-round-trip-1-2026-12-22/before-export-390.webp) | ![Backup saved notice and counts after restore at 390](backup-round-trip-1-2026-12-22/after-restore-390.webp) |
+| 2 | ![Sample workspace before export at 1280](backup-round-trip-1-2026-12-22/before-export-1280.webp) | ![Restore result card and counts after restore at 1280](backup-round-trip-1-2026-12-22/after-restore-1280.webp) |
+| 3 | ![Refusal sentence with old words at 390](backup-round-trip-1-2026-12-22/before-fix-refusal-390.webp) | ![Refusal sentence with fixed words at 390](backup-round-trip-1-2026-12-22/refusal-390.webp) |
+| 4 | ![Refusal sentence with old words at 1280](backup-round-trip-1-2026-12-22/before-fix-refusal-1280.webp) | ![Refusal sentence with fixed words at 1280](backup-round-trip-1-2026-12-22/refusal-1280.webp) |
 
 ## PART 1 — FOR HUMANS
 
@@ -86,7 +86,7 @@ The header still read `293 animals · 3 breedings · 1 species · 8 tasks` and `
 
 | # | Finding | 390 / 1280 | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| 1 | **BACKUP-REFUSAL-GRAMMAR** — Every refused restore or import ended with `Nothing in your records were changed.` The plural subject takes `was`, and the same refusal is shared by every refused file. | Both widths. Refusal of `not-a-backup.json` showed the old words before the fix. | Before `before-fix-refusal-390.png`, `before-fix-refusal-1280.png`; after `refusal-390.png`, `refusal-1280.png` | **Fixed** in `cdb94a8e9`. Tests changed first (red: `importRestorePlainSentences.test.tsx` failed 4 tests), then the shared constant `NOTHING_CHANGED_TEXT` in `src/components/hub/backupSentences.ts`, the CSV refusal in `src/components/ImportExportHubScreen.tsx` and the Help text in `src/components/HelpDocumentationModal.tsx` now read `Nothing in your records was changed.` Seen in the rebuilt keeper build at both widths. |
+| 1 | **BACKUP-REFUSAL-GRAMMAR** — Every refused restore or import ended with `Nothing in your records were changed.` The plural subject takes `was`, and the same refusal is shared by every refused file. | Both widths. Refusal of `not-a-backup.json` showed the old words before the fix. | Before `before-fix-refusal-390.webp`, `before-fix-refusal-1280.webp`; after `refusal-390.webp`, `refusal-1280.webp` | **Fixed** in `cdb94a8e9`. Tests changed first (red: `importRestorePlainSentences.test.tsx` failed 4 tests), then the shared constant `NOTHING_CHANGED_TEXT` in `src/components/hub/backupSentences.ts`, the CSV refusal in `src/components/ImportExportHubScreen.tsx` and the Help text in `src/components/HelpDocumentationModal.tsx` now read `Nothing in your records was changed.` Seen in the rebuilt keeper build at both widths. |
 
 ### Checked and clean (no defect reported)
 

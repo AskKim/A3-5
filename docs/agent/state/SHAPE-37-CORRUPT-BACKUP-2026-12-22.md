@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `SHAPE-37-CORRUPT-BACKUP-1`, idle shape 37 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: "A deliberately corrupted backup: one byte cut, then the tail cut. Done when both are refused cleanly and nothing is half imported." Look-only job: no app code, test or ceiling changed.
 **Base:** fresh `AskKim/A3-5` `origin/main` `da219dd7868413633512977b8aa503d1724105b9`.
-**Keeper build walked:** local `npm run build` (base `/`), entry `assets/index-B7wzlKmp.js`, `builtAt` `2026-12-22T17:21:24.095Z`, `commit` `da219dd7`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4637.60 KiB, served on loopback `http://127.0.0.1:3001/`.
+**Keeper build walked:** local `npm run build` (base `/`), entry `assets/index-B7wzlKmp.js`, `builtAt` `2026-12-22T17:21:24.095Z`, `commit` `da219dd7`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4637.60 KiB, served on loopback `http://127.0.0.1:3001/`. The walk ran on commit `da219dd7` before merge `c0fc5f7ba`.
 **Browser:** Playwright 1.65.2, headless Chromium 159. At 390 × 844: Android phone UA, touch on, mobile on, DPR 2. At 1280 × 900: desktop viewport. Fresh persistent profile per width, seeded through Getting Started with the default sample herd: **293 animals (11 active, 282 archived), 3 breedings, 8 tasks, 1 photo**.
 **Backups taken:** real app downloads from the seeded 390 herd: `Timestamped Full Backup (.JSON)` → `pedigree-full-backup-2026-12-22-172525.json` (595,168 B), status `Saved pedigree-full-backup-2026-12-22-172525.json to your browser's Downloads folder (293 animals, 1 embedded photo).`; `Complete Backup (.ZIP)` → `pedigree-archive-2026-12-22-172527.zip` (30,146 B), status `Saved pedigree-archive-2026-12-22-172527.zip to your browser's Downloads folder (293 animals · 1 photo file · 29.4 KB).`
 **Screenshots:** `docs/agent/state/SHAPE-37-CORRUPT-BACKUP-2026-12-22/` (11 files).
@@ -38,24 +38,24 @@ Before every attempt and after every attempt, at both widths:
 
 ### Screenshots
 
-All files are in `docs/agent/state/SHAPE-37-CORRUPT-BACKUP-2026-12-22/`; each broken file has a `-390.png` and a `-1280.png`.
+All files are in `docs/agent/state/SHAPE-37-CORRUPT-BACKUP-2026-12-22/`; each broken file has a `-390.webp` and a `-1280.webp`.
 
 | File(s) | Shows |
 | --- | --- |
-| `baseline-header-390.png`, `baseline-header-1280.png` | Used workspace before the attempts: `All Records 293 animals · 3 breedings`, `1 species · 8 tasks`, `Stored Photos 1 photo · 313 B`. |
-| `backups-saved-390.png` | Real Complete Backup (.ZIP) saved confirmation from the seeded herd. |
-| `zip-mid-byte-390.png`, `zip-mid-byte-1280.png` | Refusal for `broken-zip-mid-byte.zip`. |
-| `zip-tail-390.png`, `zip-tail-1280.png` | Refusal for `broken-zip-tail.zip`. |
-| `json-mid-byte-390.png`, `json-mid-byte-1280.png` | Refusal for `broken-json-mid-byte.json`. |
-| `json-tail-390.png`, `json-tail-1280.png` | Refusal for `broken-json-tail.json`. |
+| `baseline-header-390.webp`, `baseline-header-1280.webp` | Used workspace before the attempts: `All Records 293 animals · 3 breedings`, `1 species · 8 tasks`, `Stored Photos 1 photo · 313 B`. |
+| `backups-saved-390.webp` | Real Complete Backup (.ZIP) saved confirmation from the seeded herd. |
+| `zip-mid-byte-390.webp`, `zip-mid-byte-1280.webp` | Refusal for `broken-zip-mid-byte.zip`. |
+| `zip-tail-390.webp`, `zip-tail-1280.webp` | Refusal for `broken-zip-tail.zip`. |
+| `json-mid-byte-390.webp`, `json-mid-byte-1280.webp` | Refusal for `broken-json-mid-byte.json`. |
+| `json-tail-390.webp`, `json-tail-1280.webp` | Refusal for `broken-json-tail.json`. |
 
-![390 × 844: refused ZIP with one middle byte cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/zip-mid-byte-390.png)
+![390 × 844: refused ZIP with one middle byte cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/zip-mid-byte-390.webp)
 
-![1280 × 900: refused ZIP with the tail cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/zip-tail-1280.png)
+![1280 × 900: refused ZIP with the tail cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/zip-tail-1280.webp)
 
-![390 × 844: refused JSON with one middle byte cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/json-mid-byte-390.png)
+![390 × 844: refused JSON with one middle byte cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/json-mid-byte-390.webp)
 
-![1280 × 900: refused JSON with the tail cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/json-tail-1280.png)
+![1280 × 900: refused JSON with the tail cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/json-tail-1280.webp)
 
 ### Plain words for the owner
 

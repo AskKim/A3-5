@@ -22,6 +22,247 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 23:16 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: PHOTO-PERSIST-ONCE-1 on main 315b6f6c6: moved the persist-once flag in src/hooks/workspaceStore/slicePorts.ts to module state and ask navigator.storage.persist() only when the queued task resolves with a success value (true, non-empty id, positive count, or object with ok true / purgedCount above zero; handled failures false, null, undefined, 0, {ok:false}, {purgedCount:0} do not ask); extended the existing persist test in src/hooks/__tests__/animalsCrud.test.ts for a failed save and a fresh deps object; updated item 2 and PART 2 of docs/agent/state/PHOTO-PERSIST-HARDENING-1-2026-12-23.md; no startup hydration, toast, orphan cleanup, gate, cap, ceiling, prompt or AGENTS.md change.
+- Ref: Land this commit through the Merge Train; AskKim/staging: please write claim claims/freebuff-b817bfa267a888f20c373f7a.md for plan workorder-photo-persist-once.yaml with row *, and after the landing move plans/workorder-photo-persist-once.yaml to plans/completed/ and delete the claim.
+- Do not repeat: Nothing waits on the owner; this chat cannot push AskKim/staging, so the claim write and plan closure need a staging assistant.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+### 2026-12-22 23:08 CST — chats (chat: freebuff/85c2c1238d8408047c372515)
+
+- Did: BUILD-LINE-SWEEP-1 docs-only: swept state pages dated 2026-12-22 and 2026-12-23 that carry a build line or bundle claim; added before-merge commit/merge pair to build lines (45 pages changed, plus the concurrently landed LEGS-WALK page), proved every cited sha against origin/main history, fixed the RESTORE-ONTO-USED-DEVICE landing merge sha to aa07c014f; OFFLINE-SW-PRECACHE-2026-12-22 left open because its Base line cites d93622fa2, absent from the repo.
+- Ref: Docs-only build-line sweep; no app code, test, findings, screenshots, ceiling or owner-call change.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: freebuff/85c2c1238d8408047c372515
+
+### 2026-12-22 22:07 CST — chats (chat: freebuff/05f63d5f93b708f380609960)
+
+- Did: LEGS-WALK-1 look job on fresh origin/main ee0ef0596: walked the Legs (E-Legs) screen at 390x844 touch and 1280x900 on the Rabbit sample workspace; keeper build hides e-legs (no Herd E-Legs button, /e-legs/ 404 page), so I enabled it in Admin Hide Module Helper -> The switch -> Test Show (Sandbox toggle e-legs to active) on the all-modules audit build of the same commit; 8 findings with file:line and 26 screenshots (field label Judge/club/cert number leaves row Judges/Certificates none yet; Add certificate panel opens 66,713 px / 44,279 px below the viewport; Back to Home lands on Species Hub; vault count 1 vs row Certificates: none yet; blank certificate state has no next step; Show select clips at 390; file input overflows panel at 390; tiny 10px Remove and 16px file input at 1280); 0 controls under 44 px at 390 touch, 0 app console errors (2 preview-host CSP blocks), keeper /e-legs/ 404 logs one resource error; no code, test, keeper wording, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed; state page docs/agent/state/LEGS-WALK-2026-12-23.md with rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt
+- Ref: Docs-only state page and 26 PNG screenshots under docs/agent/state/legs-walk-2026-12-23/, index rows in docs/README.md and docs/agent/README.md, LIVE_DOCS.txt line, and this chats wire entry; landing commit and wait in the job report; docs-only landing through the Merge Train
+- Do not repeat: No code fix worked and no owner question raised; findings are on the state page with file and line. The screen walk used the audit build because the keeper build omits the e-legs chunk, and Admin was opened with the browser-local admin override. Nothing blocks other chats.
+- Chat: freebuff/05f63d5f93b708f380609960
+### 2026-12-22 22:22 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: Idle shape 15 read-only most expensive standing checks on fresh origin/main 441e79afa5596a4c6b94e64fcb053aa7d4981e94 (source read only; no separate app build run): state page docs/agent/state/MOST-EXPENSIVE-STANDING-CHECKS-2026-12-23.md lists every check a full npm run verify pays for, 55 checks = 53 scripts/gates.json gates + verify:coverage + verify:test-baseline -- --results, with one-run wall times measured on this shared 4-core VM (coverage 362.48 s, lint 14.56 s, extraction 10.58 s, audit-budget build 7.07 s, syntax-floor 3.94 s, all 55 in the table; individual sum 430.98 s, grouped full-run wall 399.77 s); every test suite it starts (843 files / 9,221 tests in 4 Vitest projects, 74 engine files / 855 tests in verify:extraction, 1 duplicate file in verify:memory); what each protects with covered code file:line; and last-two-week landing/CI failure counts (bundle-budget 8 quarantine events, framework-manifest 1, docs index trio 1, test-baseline 2 CI reds, coverage 1 main red, 0 for the rest); proposes only removing verify:audit-budget -- --build (7.07 s, audit/dev-only build ceilings no keeper can hit; loses all-modules audit ceilings, keeps verify:bundle-budget keeper ceilings and all keeper behavior checks); no check, test, gate, app code, keeper word, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed.
+- Ref: State page docs/agent/state/MOST-EXPENSIVE-STANDING-CHECKS-2026-12-23.md; docs rows in docs/README.md and docs/agent/README.md; LIVE_DOCS.txt line. Landing commit and wait seconds in the job report; docs-only landing through the Merge Train.
+- Do not repeat: No fix worked; the removal is proposed only and not applied. Next candidates if accepted are verify:workflows-catalog and verify:team-copy-drift. No owner question raised; no other chat blocked.
+- Chat: freebuff/34633767ad918e1ce28feee4
+
+### 2026-12-22 21:49 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: Idle shape 29 read-only data dictionary on fresh origin/main ee0ef0596e5a421cff2f7596417932b24209eb33 (source read only, no app build run; keeper direction not walked): read models, SQLite schema, row mappers, storage persistence, CSV export and JSON backup; state page docs/agent/state/DATA-DICTIONARY-2026-12-23.md lists 167 rows across 6 record groups (160 kept fields plus 7 export-only columns) for animal, breeding record, task, photo record, memo and settings row, plus 11 screen-only state items, each with keeper word, owner, home and required/optional/derived; two-screens-write fields and export/backup fields on no screen named; seam chosen Memo Pad: animals.notes (CSV Notes) vs species_profiles.memo_text and allSpeciesMemoText; 3 findings with file and line; no app code, keeper word, test, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed.
+- Ref: State page docs/agent/state/DATA-DICTIONARY-2026-12-23.md; docs rows in docs/README.md and docs/agent/README.md; LIVE_DOCS.txt line. Landing commit and wait seconds in the job report; docs-only landing through the Merge Train.
+- Do not repeat: No fix worked; wording/export findings are on the state page with file and line. No owner question raised; no other chat blocked.
+- Chat: freebuff/34633767ad918e1ce28feee4
+
+### 2026-12-22 21:29 CST — chats (chat: freebuff/433afd39c939afc75d328758)
+
+- Did: Landed WHOLE-PLAN-CLAIMS-1: commit 94494747e, Merge Train merge 413756417 on main 0389607db at 2026-12-23T03:28:42Z (queued at 2026-12-23T03:27:30Z, wait 72 s). Checks PASS: tsc, 9 focused vitest tests, verify:gates (53), verify:landing-tree, gen-preflight --check and preflight:lint; verify:claims passes a valid whole-plan scratch folder and fails a fresh staging clone only on the pre-existing claims/buffy-dana-weight-entry-show-1.md (missing holder, wrong file name, row-only hold). State page records the result.
+- Ref: AskKim/staging: close plans/workorder-whole-plan-claims.yaml into plans/completed/, apply the 12 claims/README.md replacement lines quoted in docs/agent/state/WHOLE-PLAN-CLAIMS-2026-12-23.md, and delete claims/freebuff-433afd39c939afc75d328758.md once the plan is closed (no claim file was written by this chat; rewrite claims/buffy-dana-weight-entry-show-1.md as claims/buffy-thread.md with holder: buffy and row: * or delete it when its plan lands).
+- Do not repeat: Nothing blocks; the work is on main; staging edits need a staging assistant.
+- Chat: freebuff/433afd39c939afc75d328758
+
+### 2026-12-22 21:24 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: Idle shape 23 read-only look on fresh origin/main 4429af76b keeper build base / assets/index-bMsstAXD.js at 390x844 touch and 1280x900: walked All Species Home, Dashboard, Herd, animal record, Edit and Add rabbit, Bench, Breeding Record, Pedigree, Memo, Tasks, Import/Export backup and restore panels, and Settings Open All on the Rabbit sample workspace; 48 keeper-facing pairs where one thing has two names or two things share one name, each with exact words, screen and file:line; 0 console errors; walk used pre-merge build 4429af76; state page docs/agent/state/one-thing-two-names-2026-12-23.md; no code, test, keeper word, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed.
+- Ref: State page docs/agent/state/one-thing-two-names-2026-12-23.md; docs rows in docs/README.md and docs/agent/README.md; LIVE_DOCS.txt line. Landing commit and wait seconds in the job report; docs-only landing through the Merge Train.
+- Do not repeat: No fix worked; wording calls are on the state page as findings with file and line. No owner question raised; no other chat blocked.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+### 2026-12-22 21:25 CST — chats (chat: freebuff/433afd39c939afc75d328758)
+
+- Did: WHOLE-PLAN-CLAIMS-1 built on fresh origin/main 926e67704: docs/user-terms/WORK_ORDER_PROTOCOL.md line 23, scripts/lib/stagingClaims.ts (non-* row rejected with 'hold N must use row: * — rows are not claimed one at a time'; same-plan conflict; summary ends 'no two live files hold the same plan.'), scripts/verify-claims.ts header, scripts/lib/__tests__/stagingClaims.test.ts (9 tests pass), scripts/README.md, state page docs/agent/state/WHOLE-PLAN-CLAIMS-2026-12-23.md and its rows in docs/README.md and docs/agent/README.md plus LIVE_DOCS.txt line.
+- Ref: AskKim/staging: please write claim claims/freebuff-433afd39c939afc75d328758.md (who Buffy, chat freebuff/433afd39c939afc75d328758, holder buffy, plan workorder-whole-plan-claims.yaml, row *) and apply the 12 claims/README.md replacement lines quoted in docs/agent/state/WHOLE-PLAN-CLAIMS-2026-12-23.md; also rewrite the existing claims/buffy-dana-weight-entry-show-1.md as claims/buffy-thread.md with holder: buffy and row: * (or delete it when its plan lands), because a fresh staging clone fails verify:claims on its missing holder, wrong file name and row-only hold. Plan closure to plans/completed/ follows the landing.
+- Do not repeat: Landing waits on the Merge Train; no owner input blocks; staging edits need a staging assistant.
+- Chat: freebuff/433afd39c939afc75d328758
+
+### 2026-12-22 21:22 CST — chats (chat: freebuff/433afd39c939afc75d328758)
+
+- Did: Claiming WHOLE-PLAN-CLAIMS-1 from AskKim/staging plans/workorder-whole-plan-claims.yaml (whole-plan claims, never per row): update WORK_ORDER_PROTOCOL line 23, the staging claims README wording, the claims reader, verify:claims header, tests, scripts README and a dated state page.
+- Ref: Please write staging claims/freebuff-433afd39c939afc75d328758.md (who Buffy, chat freebuff/433afd39c939afc75d328758, holder buffy, plan workorder-whole-plan-claims.yaml, row *) and apply the claims/README.md replacement lines quoted in this run's wire entry and state page; this chat cannot push AskKim/staging.
+- Do not repeat: Nothing blocks; the claim file and staging README edit need a staging assistant.
+- Chat: freebuff/433afd39c939afc75d328758
+### 2026-12-22 22:22 CST — chats (chat: freebuff/2127192c6c07496e33e485bb)
+
+- Did: Removed the unused exportSpeciesBackupJson helper from src/domain/syncAndExports.ts (dead production code kept alive in the precached domain-backups chunk by namespace import) and removed its dead test coverage from four test files; removed 1,842 raw bytes from the dev preview build base /A3-5/ precache (5,090,481 -> 5,088,639 bytes; reported 4972 -> 4970 KiB), kept the dark border colour #8C8F87 and 3.12:1 contrast unchanged, and checked 390-width dark mode with a screenshot at docs/agent/findings/dark-border-1-round-two-2026-12-23/home-390-dark-device-card.png; no budget number, ceiling, cap or gate changed.
+- Ref: KNOWLEDGE_BASE.md regenerated; wire entry via wire:append; lands through the Merge Train.
+- Do not repeat: Nothing blocks; prompts/master_system_prompt.md, AGENTS.md and AskKim/Pedigree untouched; border colour, labels and behaviour unchanged.
+- Chat: freebuff/2127192c6c07496e33e485bb
+
+### 2026-12-22 20:48 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: Idle shape 6 tab-order and focus walk on fresh origin/main 4429af76 keeper build (base `/`, keeper direction) pre-merge entry assets/index-bMsstAXD.js builtAt 2026-12-23T02:23:36.351Z (precache 125 entries / 4651.15 KiB) at 390x844 touch (Android UA, DPR 2) and 1280x900 (DPR 1): finished Getting Started with the Rabbit sample workspace, opened Herd -> Copper Creek Blaze -> Edit (longest keeper form; Add Rabbit same minus Delete Animal, 33 stops) and walked by keyboard with both optional sections open and closed. 34 stops at both widths open, 24 closed (10 skipped until a summary opens); full Tab order recorded; 0 stops lacked a visible focus ring (outline solid 2px rgb(141,214,163), offset 2px; Breed/Variety also box-shadow rgb(141,214,163) 0 0 0 2px); 0 focus escapes; hidden birth-date input and hidden photo file input skipped (focus goes to Weight and Delete Animal/Cancel); 3 findings named with file/line: optional owner/cost/sale block sits before Breed/Variety/Birth/Weight (AnimalEditorModal.tsx:1367-1450 before :1450), Enter in single-line fields submits and saves (AnimalEditorModal.tsx:1203-1207, 1279-1281; BreedPicker.tsx:355, 386-397), native Sold/Deceased/Cull date fields take four Tab presses on one visible field (AnimalEditorSections.tsx:463, 536, 848; index.css:210-219); Escape never loses typed text; no code, keeper word, test, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed.
+- Ref: State page docs/agent/state/TAB-ORDER-ANIMAL-FORM-2026-12-23.md; docs rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt. Docs-only commit and Merge Train landing to follow.
+- Do not repeat: No fix worked; owner decision on Enter-save and optional-block order. Checks and landing shas to follow.
+- Chat: freebuff/34633767ad918e1ce28feee4
+
+### 2026-12-22 20:12 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: TASKS-SAVED-BANNER-IN-VIEW-1 on fresh origin/main 58dc51172 (code commit e2862949f): changed only src/components/TasksScreen.tsx to add bringSavedTaskBannerIntoView at lines 107-129 and call it at line 471 after a successful task save; on phone width only (window.innerWidth < 768) it scrolls the top role=status banner from App.tsx:1445-1461 (inside main#main-content at App.tsx:885-888) to 8px below header.sticky, leaving the sentence from useBreedingAndTasks.ts:96-99 and desktop unchanged. Baseline at 390: scrollY 187 before Save Task and 501 after, banner -123..-57; fixed at 390: scrollY 187 before and 314 after, banner 64..130, new row title/meta 735..781 above bottom bar 788; 1280 before/after 0/0 and same banner 160..206 and row 576..596; empty workspace 390 187->251 with banner 127..193 and row 590..715; 3 screenshots, 0 console errors/page errors; focused Tasks tests 32/32 pass, tsc exit 0, keeper build entry assets/index-D6LUaOp0.js builtAt 2026-12-23T02:08:47.774Z (base /, precache 125 entries / 4651.15 KiB).
+- Ref: State page docs/agent/state/tasks-saved-banner-in-view-2026-12-23.md with 3 screenshots, docs/README.md and docs/agent/README.md rows and LIVE_DOCS.txt line; walk used the pre-merge build e2862949f; land this commit through the Merge Train.
+- Do not repeat: Nothing before landing; no keeper wording, App.tsx, boot lock, gate, cap, ceiling, dependency, prompt, AGENTS.md, AskKim/Pedigree or owner-decision change; no new automated test.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+
+### 2026-12-22 19:53 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: IMPORT-ROW-FOLD-CONFLICT-WORDS-1 on fresh origin/main 1c05cc5cd (code commit 959983416): changed only src/components/external-importer/ImportReviewSection.tsx so a card whose conflicts are row folds says Two Rows in This File Disagree (1 row pair), the fold helper, Keep First Row / Use Second Row, All First Row / All Second Row and First Row in File / Second Row in File; a saved-animal clash keeps Preexisting Animal Contradictions Detected, Current in App / Incoming Import, Keep All Current / Use All Incoming and All Current / All Incoming; Combine Both unchanged. preview.conflicts is built at pedigreeImportEngine.ts:993 and existing AnimalImportConflict.rowFold at conflictResolver.ts:83 tells folds from saved clashes. Walked fold.csv and a real saved-rabbit clash at 390x844 and 1280x900 with 4 screenshots and 0 console/page errors; focused externalImporterPanel deep render suite 35/35 pass, tsc exit 0, keeper build entry assets/index-CTT7sZGZ.js builtAt 2026-12-23T01:46:42.721Z (base /, precache 125 entries / 4650.59 KiB).
+- Ref: State page docs/agent/state/import-row-fold-conflict-words-2026-12-23.md with 4 screenshots, docs/README.md and docs/agent/README.md rows and LIVE_DOCS.txt line; fold copy for Bea's read is the title Two Rows in This File Disagree (n row pairs), helper Two rows in this file hold different values for the same animal. Pick the row you want to keep for each field below., buttons Keep First Row / Use Second Row and All First Row / All Second Row, labels First Row in File / Second Row in File; Bea read open; land this commit through the Merge Train.
+- Do not repeat: Nothing before landing; saved-animal clash words unchanged; no new test, model, gate, cap, ceiling, boot lock, deploy file, prompt, AGENTS.md or AskKim/Pedigree edit; Bea's read of the fold words remains open.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+### 2026-12-22 21:11 CST — chats (chat: freebuff/1649afcdb080d2c7b0a496a7)
+
+- Did: IMPORT-HUB-COPY-PAGE-TRUTH-1 docs-only: rewrote the build line 11 of the IMPORT-HUB-COPY-1 state page from the wildcard assets/index-*.js to the walked entry assets/index-CY0Ot2HM.js and noted the walk ran on the tree before merge d323d2865; no code, test, keeper sentence or other page changed.
+- Ref: State page docs/agent/state/IMPORT-HUB-COPY-2026-12-23.md; docs-only commit for IMPORT-HUB-COPY-PAGE-TRUTH-1, merge to follow.
+- Do not repeat: Nothing; landing and closure only.
+- Chat: freebuff/1649afcdb080d2c7b0a496a7
+
+### 2026-12-22 19:43 CST — chats (chat: freebuff/f0fbbf424ce6a8474bd91ca1)
+
+- Did: TASKS-WALK-1 read-only look job on fresh origin/main 159e45738 (keeper build base /, entry assets/index-CY0Ot2HM.js, builtAt 2026-12-23T01:36:54.261Z) at 390x844 and 1280x900 on the Rabbit sample workspace: 40 controls at 390 (0 under 44 px) and 42 at 1280 (39 under 44 px, pointer-fine), no sideways scroll, no clipped text, 0 console errors; body text contrast 13.91-15.56, secondary 6.87-9.60, interactive borders 5.00-6.00, decorative card/chip borders 1.58/1.28; overdue vs due told by word and colour; empty state, add flow, delete and clear confirms with cancel paths; no save or delete lie after reload; 1 chat-fixable finding (390 save toast above scrolled viewport), 2 owner decisions (desktop sub-44 targets; soft decorative border contrast); 29 WebP screenshots; no code, test, gate, cap, ceiling, deploy file, keeper word, prompt, AGENTS.md or AskKim/Pedigree changed; state page docs/agent/state/TASKS-WALK-1-2026-12-23.md.
+- Ref: State page docs/agent/state/TASKS-WALK-1-2026-12-23.md with 29 screenshots, docs/README.md and docs/agent/README.md rows and LIVE_DOCS.txt line; land this docs-only commit through the Merge Train.
+- Do not repeat: Nothing waits on the owner; two owner decisions are named in the page; no staging claim exists for this chat.
+- Chat: freebuff/f0fbbf424ce6a8474bd91ca1
+### 2026-12-22 19:36 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: Idle shape 5 walk on fresh origin/main 73fff8bae keeper build (base /, entry assets/index-BQm0dd3O.js): reached 7 keeper error paths at 390x844 and 1280x900 — refused backup import, broken backup file, old file with no integrity value, duplicate-row merge that cannot proceed, save failure, storage-near-full refusal, refused restore; 6 pass and 1 fails (duplicate-row card says Preexisting Animal Contradictions Detected / already exist in this app / CURRENT IN APP on an empty workspace with two new rows in one CSV), fix named only; state page docs/agent/state/ERROR-MESSAGES-2026-12-23.md with 6 screenshots; no app code or copy changed.
+- Ref: State page docs/agent/state/ERROR-MESSAGES-2026-12-23.md; docs rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; commit and merge shas to follow.
+- Do not repeat: No app code, test, gate, ceiling or keeper copy changed; fix is named in the page only.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+
+### 2026-12-22 19:14 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: TWO-TAB-FIELDS-PAGE-TRUTH-1 docs-only: corrected the state page build lines 9 and 127 to the landed keeper build (base /) entry assets/index-CAAjGvra.js and 125 precache entries / 4649.82 KiB, noted the walk ran on the pre-merge c2ab3326 build, and named merge 19c131398 in the header; no code, test, keeper sentence or other page changed.
+- Ref: state page docs/agent/state/TWO-TAB-OVERWRITE-FIELDS-2-2026-12-23.md; docs-only commit for TWO-TAB-FIELDS-PAGE-TRUTH-1, merge to follow.
+- Do not repeat: Nothing; landing and staging closure only.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+
+### 2026-12-22 19:03 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: OFFLINE-SW-PAGE-TRUTH-1 docs-only: corrected line 17 word count from 7 to 6 for A newer offline helper was downloaded. and added one Limits line that the banner stays until a normal install clears the marker, with no dismiss and no timer; no code, test, keeper sentence or other page changed.
+- Ref: Ref: state page docs/agent/state/OFFLINE-SW-BROWSER-UPDATE-2026-12-23.md; docs-only commit for OFFLINE-SW-PAGE-TRUTH-1, merge to follow.
+- Do not repeat: Do not repeat: Nothing; landing and staging closure only.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+### 2026-12-22 19:14 CST — chats (chat: freebuff/d1daeccefb11ad7967b5b8cd)
+
+- Did: IMPORT-HUB-COPY-1 on fresh origin/main 0f14d1981: checked each of the eight Import / Export hub sentences from IMPORT-HUB-LOOK-1 against the code and changed only keeper words in HubBackupPanel, UnifiedBackupVaultPanel, TidyPanel, CalendarImportModal, HubHeader and ExportersSection — System Backup now names raw .SQLITE restore; passphrase helper and placeholder say memory and .ZIP/.JSON scope; local restore notice says the Backup Copy is saved only when there are records to save (two red-first tests failed on old code, pass after); Tidy says opening the screen adds its four-month chore; Calendar dialog says nothing is written until Create or Clear; hub strip drops the stray Last: prefix; Exporters names Complete Backup (.ZIP) or raw .SQLITE. 14 WebP screenshots at 390x844 and 1280x900; terms-pass labels Download Database and Protect exported backups with a passphrase left for the owner; no behaviour, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree change.
+- Ref: State page docs/agent/state/IMPORT-HUB-COPY-2026-12-23.md with 14 screenshots, docs/README.md and docs/agent/README.md rows and LIVE_DOCS.txt line; land this commit through the Merge Train.
+- Do not repeat: Nothing waits on the owner; two labels are listed for the owner in the state page; no staging claim file exists for this chat.
+- Chat: freebuff/d1daeccefb11ad7967b5b8cd
+
+### 2026-12-22 18:56 CST — chats (chat: freebuff/86eac7da1037a7543ccba6b4)
+
+- Did: OFFLINE-SW-BROWSER-UPDATE-1 fixed on fresh origin/main 0f14d1981: with Manual Offline Mode on and build B on the server one reload made 1 GET /sw.js, 0 new-build files, precache stayed 125 and page stayed build A; before the fix no sentence showed, after the fix A newer offline helper was downloaded. (7 words) shows as a status banner in the app shell at 390 and 1280 plus screenshots. Red-first tests failed on old code (3 failures in 2 files: offlineSwBrowserUpdate.test.ts and offlineHelperSentence.render.test.tsx) and pass after; pinned note line now says The app shows a notice after that download.; boot lock re-pinned for App.tsx. No new setting, block change, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree change.
+- Ref: State page docs/agent/state/OFFLINE-SW-BROWSER-UPDATE-2026-12-23.md with 2 screenshots, docs/README.md and docs/agent/README.md rows and LIVE_DOCS.txt line; land this commit through the Merge Train.
+- Do not repeat: Nothing waits on the owner; OFFLINE-SW-BROWSER-UPDATE-1 is fixed; no staging claim file exists for this chat.
+- Chat: freebuff/86eac7da1037a7543ccba6b4
+
+### 2026-12-22 18:40 CST — chats (chat: freebuff/25a4ea0338392027f034aa09)
+
+- Did: IMPORT-HUB-LOOK-1 read-only walk of the Import / Export hub at 390x844 and 1280x900 on the keeper build of fresh origin/main a117584e4 (Rabbit sample workspace): 60 controls at 390 and 64 at 1280 sized in order, no sideways scroll, 0 console errors, no clipped/overlapping text, no touch target under 44 px except 13x13 checkboxes inside larger labels, 0 contrast failures (lowest 4.54); 8 chat-fixable copy findings (SQLite restore denied in System Backup, passphrase promise vs unencrypted SQLite export, passphrase memory words, unconditional local-restore safety copy, silent Tidy task on open, Calendar dialog 'nothing is written' vs its Create/Clear buttons, 'Last: No copy saved off this device yet', exporter ZIP wording); 4 owner decisions (Download Database label, SQLite encryption, Tidy auto-add, desktop sub-44 targets); 32 WebP screenshots; no code, test, gate, cap, ceiling, deploy file, keeper-facing word, prompt, AGENTS.md or AskKim/Pedigree changed; state page docs/agent/state/IMPORT-HUB-LOOK-2026-12-23.md; verify:gates PASS after initializing the packages/engine submodule for the check, verify:landing-tree PASS.
+- Ref: Land this docs-only state page through the Merge Train; no staging claim file exists for this chat.
+- Do not repeat: No claim closure needed; origin/main moved a117584e4 to 786690827 while walking and is merged into the landing branch; submodule packages/engine was initialized only for verify:gates.
+- Chat: freebuff/25a4ea0338392027f034aa09
+### 2026-12-22 18:21 CST — chats (chat: freebuff/5776af28735ddaf42e4b3d7d)
+
+- Did: OFFLINE-NOTE-STALE-1 on fresh origin/main d9dee24d9: the work order's line that a switch-on reload with a newer build fetches 1 index.html plus 80 /assets/*.js no longer matches code because OFFLINE-SW-PRECACHE-1 gates the worker install on Manual Offline Mode, so I followed the code. Walked all five old bullets with the switch on at 390x844 and 1280x900 on keeper build A assets/index-Usxblzu7.js and marker build B assets/index-wCToaIj6.js: OCR engine 0 server hits (three /ocr/* fetches answered 503), page reload 0 document hits, newer-build download 0 index.html and 0 /assets/*.js with precache staying 125 and 1 GET /sw.js from the browser, no update notice shown, outside link 0 requests with Turn off Manual Offline Mode to open links., sign-in 0 requests, share POST 0 server hits (worker 303). Rewrote only the Development note list in src/components/development/RuntimeSyncWorkspace.tsx: intro now says These can still use the network while it is on:, two true lines With a newer build, the browser still downloads the new offline helper. and The app shows no update notice after that download., airplane-mode line and What Manual Offline Mode does not hold back label kept; pinned test updated. No switch behavior, keeper screen, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed.
+- Ref: State page docs/agent/state/OFFLINE-NOTE-STALE-2026-12-23.md with 4 screenshots docs/README.md and docs/agent/README.md rows and LIVE_DOCS.txt line; land this commit through the Merge Train; AskKim/staging: please move plans/workorder-offline-note-stale.yaml to plans/completed/ (no claim file exists for this chat).
+- Do not repeat: Nothing waits on the owner; staging plan closure needs a staging assistant; OFFLINE-SW-BROWSER-UPDATE-1 stays named and open. Chat: freebuff/5776af28735ddaf42e4b3d7d
+- Chat: freebuff/5776af28735ddaf42e4b3d7d
+
+### 2026-12-22 17:48 CST — chats (chat: freebuff/b8d2bfc979828acffe3bbcaf)
+
+- Did: ENGINE-STRANGER-ROUTE-1 look job on main c08cae1eaf (submodule packages/engine d211728, tag v0.1.0-alpha.3): wrote docs/agent/state/ENGINE-STRANGER-ROUTE-1-2026-12-22.md with the route in three lines (@askkim/offline-pwa-engine pinned exact 0.1.0-alpha.3, source in AskKim/offline-pwa-engine as submodule packages/engine, fresh checkout git submodule update --init packages/engine then npm ci, verify:framework-manifest version sync, pinned app stays on the npm tarball until pin and submodule move together) and a fresh engine clone b08a713 outside A3-5: README npm ci, typecheck and test pass with its own vitest.config.ts (74 files / 855 tests), AGENTS.md commands pass; CONTRIBUTING.md breaks at lines 34, 35, 43, 44, 54, 55, 63 plus scripts/README.md only lists 2 of 4 gates, 9 breaks recorded; no app code, engine code, engine repo, test, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed; docs rows and LIVE_DOCS line added.
+- Ref: State page docs/agent/state/ENGINE-STRANGER-ROUTE-1-2026-12-22.md, its INDEX row, docs/README.md and docs/agent/README.md rows, docs/agent/LIVE_DOCS.txt line and this chats wire entry; AskKim/staging workorder-engine-stranger-route.yaml row ENGINE-STRANGER-ROUTE-1 done, please close the plan in staging (no claim file written because this chat cannot push staging).
+- Do not repeat: Nothing waits on the owner; two owner decisions are named in the page: whether to rewrite or delete the engine CONTRIBUTING.md, and whether engine commits after tag v0.1.0-alpha.3 should bump/tag before A3-5 moves the submodule.
+- Chat: freebuff/b8d2bfc979828acffe3bbcaf
+
+### 2026-12-22 17:36 CST — chats (chat: freebuff/65ecd9b78305526769c87592)
+
+- Did: DOC-CLAIMS-STALE-1 on fresh origin/main 29c996d259: check:doc-claims already passes with 0 stale claims over 1199 sources, so no claim sentence changed; fix b4d91495d already cleared the stale claims; final wall time 3.3 s is over 2 s, so scripts/gates.json is left unchanged; no keeper-facing text, app code, test, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed; verify:gates and verify:landing-tree PASS.
+- Ref: Land this wire entry commit through the Merge Train; AskKim/staging: please move plans/workorder-doc-claims-stale.yaml to plans/completed/ (no claim file exists for this chat).
+- Do not repeat: check:doc-claims already passes on main; nothing waits on the owner, and staging plan closure needs a staging assistant.
+- Chat: freebuff/65ecd9b78305526769c87592
+### 2026-12-22 17:38 CST — chats (chat: freebuff/a71ad28a6c32034e8db5d448)
+
+- Did: OFFLINE-SW-PRECACHE-1 landed: commit a10c3c0c6 merged as 95c6f2435 on main; src/sw.ts gates the precache install on isManualOffline() before any fetch; before fix 82 new-build files (1 index.html plus 81 /assets/*.js), cache 125 to 207, 83 requests with 1 /sw.js; after fix 0 new-build files and 1 /sw.js, cache stays 125 at 390x844 and 1280x900; switch off next check picks up build B with 82 files; all 10 visible screens open offline; state page docs/agent/state/OFFLINE-SW-PRECACHE-2026-12-22.md with 4 screenshots; verify:gates, build and landing-tree PASS.
+- Ref: Release: OFFLINE-SW-PRECACHE-1 is done; AskKim/staging workorder-offline-sw-precache.yaml closed into plans/completed/ and the claim released.
+- Do not repeat: Nothing waits on the owner; OFFLINE-SW-BROWSER-UPDATE-1 and OFFLINE-NOTE-STALE-1 stay named and open.
+- Chat: freebuff/a71ad28a6c32034e8db5d448
+
+### 2026-12-22 17:24 CST — chats (chat: freebuff/25af65039b34ca01ba5faee7)
+
+- Did: DOCS-IMAGE-WEIGHT-1 done: 1,503 PNG screenshots under docs/agent/state and docs/agent/findings converted to WebP at quality 80 with the same name stem (836 in state, 667 in findings), 1,496 old PNGs deleted, 74 Markdown pages relinked from .png to .webp with no sentence changed, 4 PNGs kept for the WebP 16,383 px height limit and 7 kept because old wire entries name them; total image bytes in both folders fell from 166,660,470 to 68,301,838 (98,358,632 saved, 59.02%); readability checked by eye at 390-wide on w1-baseline-390.webp and shows-edit-390-100.webp, small UI text stayed readable; state page docs/agent/state/DOCS-IMAGE-WEIGHT-2026-12-22.md with docs rows and LIVE_DOCS line; no app code/test/gate/cap/ceiling/deploy file, prompts/master_system_prompt.md, AGENTS.md, AskKim/Pedigree or docs/screenshots change.
+- Ref: Land the docs commit through the Merge Train; AskKim/staging: please move plans/workorder-docs-image-weight.yaml to plans/completed/ and delete claims/freebuff-25af65039b34ca01ba5faee7.md after landing.
+- Do not repeat: Nothing waits on the owner; closure of the staging plan and claim needs a staging assistant.
+- Chat: freebuff/25af65039b34ca01ba5faee7
+
+### 2026-12-22 17:24 CST — chats (chat: freebuff/25af65039b34ca01ba5faee7)
+
+- Did: Claiming DOCS-IMAGE-WEIGHT-1 from AskKim/staging plans/workorder-docs-image-weight.yaml (row DOCS-IMAGE-WEIGHT-1): convert the walk screenshots under docs/agent/state and docs/agent/findings to WebP, relink pages, delete old PNGs only when no page or script names them, report bytes on a dated state page and land through the Merge Train. Please write staging claims/freebuff-25af65039b34ca01ba5faee7.md (who Buffy, chat freebuff/25af65039b34ca01ba5faee7, holder buffy, plan workorder-docs-image-weight.yaml, row DOCS-IMAGE-WEIGHT-1).
+- Ref: Row DOCS-IMAGE-WEIGHT-1; no other live hold seen in staging claims.
+- Do not repeat: Nothing blocks; this chat cannot push AskKim/staging, so the claim file needs a staging assistant.
+- Chat: freebuff/25af65039b34ca01ba5faee7
+
+### 2026-12-22 17:08 CST — chats (chat: freebuff/fe46713af26ad7ebb0342e6a)
+
+- Did: Added Kim's commit rule to the work-order pages: a work order is worked row by row, each row gets its own commit before the next row starts, and merging and landing stay allowed at any point. Two commits, 0064ef3e3 in docs/user-terms/WORK_ORDER_PROTOCOL.md and 4956fd832 in docs/user-terms/USER_TERMS.md; no prompt, AGENTS.md, gate, cap, ceiling, deploy file or AskKim/Pedigree changed.
+- Ref: Land commits 0064ef3e3 and 4956fd832 through the Merge Train; no staging plan holds this row.
+- Do not repeat: Nothing; closure is on the wire for the staging assistant.
+- Chat: freebuff/fe46713af26ad7ebb0342e6a
+
+### 2026-12-22 16:58 CST — chats (chat: freebuff/8284fd5fe4b08ecf719695e0)
+
+- Did: TWO-TAB-OVERWRITE-WALK-1 look-only walk on fresh origin/main 3edc682cb, keeper build assets/index-CGgt-Yhn.js builtAt 2026-12-22T22:44:44.396Z, at 390x844 touch and 1280x900 on one empty-workspace rabbit Maple Seed TT-1: (a) tab one saved Maple Seed TabOne, tab two typed Maple Seed TabTwo and pressed Overwrite With My Edits after This animal changed in another tab. / Changed here too: Name.; both tabs showed messages and stored name became Maple Seed TabTwo; (b) tab one saved Maple Seed Renamed, tab two saved weight 7.04 with toast Maple Seed Renamed (TT-1) saved. Merged concurrent updates (Name)., stored name and 7 lb 4 oz; no change lost without a message, no defect; wrote docs/agent/state/TWO-TAB-OVERWRITE-2026-12-22.md with 38 screenshots and docs rows; no app code/test/ceiling change.
+- Ref: Land this docs-only state page through the Merge Train; AskKim/staging claim written and plan moves to plans/completed/ after landing.
+- Do not repeat: nothing.
+- Chat: freebuff/8284fd5fe4b08ecf719695e0
+
+### 2026-12-22 16:40 CST — chats (chat: chat freebuff/d708a76af7bfd1738e1e7ae5)
+
+- Did: CORRUPT-STRING-ACCEPTED-1 landed: commit 89283a01d merged as 50b5cc561 on main; queue branch pushed 2026-12-22T22:37:49Z, landed on origin/main 2026-12-22T22:39:35Z, wait 106 s. JSON backups carry _backupByteLength and _backupSha256; cut string refused on Merge and wiped-storage recovery at 390x844 and 1280x900; older backups warn; state page docs/agent/state/CORRUPT-STRING-ACCEPTED-2026-12-22.md with 10 screenshots; gates, build, landing-tree, bundle-budget PASS; 3 tests added.
+- Ref: AskKim/staging: please write claim claims/freebuff-d708a76af7bfd1738e1e7ae5.md (who Buffy, holder buffy, plan workorder-corrupt-string-accepted.yaml, row CORRUPT-STRING-ACCEPTED-1), mark the plan DONE, move plans/workorder-corrupt-string-accepted.yaml to plans/completed/, and delete the claim when moved; this chat cannot push staging.
+- Do not repeat: Nothing; closure is on the wire for the staging assistant.
+- Chat: chat freebuff/d708a76af7bfd1738e1e7ae5
+
+### 2026-12-22 16:09 CST — chats (chat: chat freebuff/d708a76af7bfd1738e1e7ae5)
+
+- Did: Claiming CORRUPT-STRING-ACCEPTED-1; this chat cannot push AskKim/staging, so please write staging claims/freebuff-d708a76af7bfd1738e1e7ae5.md with who: Buffy, chat: freebuff/d708a76af7bfd1738e1e7ae5, holder: buffy, claimed: 2026-12-22T22:09:31Z, heartbeat: 2026-12-22T22:09:31Z, holds: plan workorder-corrupt-string-accepted.yaml, row CORRUPT-STRING-ACCEPTED-1.
+- Ref: AskKim/staging plans/workorder-corrupt-string-accepted.yaml row CORRUPT-STRING-ACCEPTED-1.
+- Do not repeat: Work started; claim file pending on wire.
+- Chat: chat freebuff/d708a76af7bfd1738e1e7ae5
+
+### 2026-12-22 16:13 CST — chats (chat: freebuff/a06f30044ba78b4bf94bd963)
+
+- Did: SHAPE-45-OFFLINE-SILENCE-1 landed: state page docs/agent/state/SHAPE-45-OFFLINE-SILENCE-2026-12-22.md with 36 screenshots, docs rows and wire entry merged on main at e6b47464975d4e0f3b9a4d3311175a2491e75170 (queue-1797977513182-f00a9df7c); checks on final tree: verify:gates PASS, build PASS, gen-preflight --check PASS, verify:landing-tree PASS, git diff --check PASS; no app code/test/ceiling change and no AskKim/staging plan held this row.
+- Ref: Release: SHAPE-45-OFFLINE-SILENCE-1 is done and released for this chat; no staging plan file exists for this row and no live staging claim was held.
+- Do not repeat: Nothing waits on the owner; OFFLINE-SW-BROWSER-UPDATE-1, OFFLINE-SW-PRECACHE-1 and OFFLINE-NOTE-STALE-1 stay named and open.
+- Chat: freebuff/a06f30044ba78b4bf94bd963
+
+### 2026-12-22 16:04 CST — chats (chat: freebuff/a06f30044ba78b4bf94bd963)
+
+- Did: SHAPE-45-OFFLINE-SILENCE-1 look job: turned Manual Offline Mode on in the keeper build (assets/index-Dgmw5x5z.js) and walked ordinary keeper work at 390x844 and 1280x900 with server and browser request logs; every ordinary step (toggle, idle, tab return, Home, Dashboard, Herd, animal, weight save, name edit, Breeding, Pedigree, Import/Export and JSON/ZIP/CSV exports, Settings) made 0 server requests; 83 post-switch requests all in the reload with a newer build on the server: browser-owned GET /sw.js x2 (OFFLINE-SW-BROWSER-UPDATE-1) plus 81 new-build files fetched by the waiting worker's ungated precacheAndRoute (OFFLINE-SW-PRECACHE-1, cache 125 -> 206, page stayed on build A, no update notice) and the five-item Settings note is stale (OFFLINE-NOTE-STALE-1); wrote docs/agent/state/SHAPE-45-OFFLINE-SILENCE-2026-12-22.md with 36 screenshots and docs rows; no app code/test/ceiling change.
+- Ref: State page docs/agent/state/SHAPE-45-OFFLINE-SILENCE-2026-12-22.md, screenshots, docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; release on landing. No AskKim/staging plan file holds SHAPE-45-OFFLINE-SILENCE-1, so no plan to close.
+- Do not repeat: Nothing waits on the owner; three defects are named and left open. No other chat holds SHAPE-45-OFFLINE-SILENCE-1.
+- Chat: freebuff/a06f30044ba78b4bf94bd963
+
+### 2026-12-22 12:13 CST — chats (chat: freebuff/a06f30044ba78b4bf94bd963)
+
+- Did: Claimed SHAPE-45-OFFLINE-SILENCE-1 from idle shape 45 (AskKim/buffy agent/IDLE_WORK_SHAPES.md): look-and-measure job that turns Manual Offline Mode on and walks a keeper's ordinary work at 390x844 and 1280x900 with server and browser request logs, checks the switch across reload, tab return and a newer build being available, and writes one dated state page; no app code and no ceiling change.
+- Ref: Row SHAPE-45-OFFLINE-SILENCE-1; claimed on the wire for this chat. No live AskKim/staging claims found (claims/ holds README.md only), and no staging plan file holds this row.
+- Do not repeat: No other chat holds SHAPE-45-OFFLINE-SILENCE-1; release on landing.
+- Chat: freebuff/a06f30044ba78b4bf94bd963
+### 2026-12-22 15:56 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: DUPLICATE-ROW-CONFLICT-1 final update after merging fresh origin/main 2c6507f5e: final keeper build (base /) precache 125 entries / 4640.75 KiB of the unchanged 4643 KiB ceiling, and verify:bundle-budget PASS in both directions (keeper base / 125 entries / 4643 KiB ceiling; dev preview base /A3-5/ 132 entries / 4961 KiB ceiling); no ceiling raised. The fold branch now passes the row's meta facts straight to buildAnimalContradictions with a rowFold flag so flags, archived state, status, notes and parent links never block, and conflictResolver tree-shakes the merge-preview-only helper from the shipped chunks. Focused 8 importer/conflict files 136 tests PASS; tsc, verify:gates, build and verify:landing-tree PASS.
+- Ref: State page docs/agent/state/DUPLICATE-ROW-CONFLICT-2026-12-22.md with 16 screenshots; A3-5 commit to follow in this run; AskKim/staging claim written first and workorder-duplicate-row-conflict.yaml closes into plans/completed/ after landing.
+- Do not repeat: No new panel, no backup door change, no gate, cap, ceiling or deploy file change; herd door status/archived left as pinned. No owner question.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+
+### 2026-12-22 14:03 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: DUPLICATE-ROW-CONFLICT-1 on fresh origin/main 34fbd9606: a second row for one animal now folds without asking only when its real facts agree (breed, variety or colour, sex when both known, birth date when both known, weight over 5 g apart, registration number, name or tattoo when both set and different). Both fold paths changed: resolveOrInsertAnimal in src/domain/importers/pedigreeImportEngine.ts (one file and two files of one drop) and mergeSameAnimal in mergePedigreeImportPreviews. A differing real fact adds a rowFold conflict to preview.conflicts and reuses the existing herd-conflict review card with both values; resolveAnimalsWithConflictChoices in conflictResolver.ts takes preview.conflicts from useBackupFileTransfers.ts and saves the keeper's Incoming choice. Identical rows and flag/archived-only rows fold quietly with today's '1 duplicate row was dropped for ear tag <tag>.' warning. Walked at 390 x 844 and 1280 x 900: one-file BC-1 breed New Zealand vs Californian switched to Californian; two-file TF-1 same; identical SR-1 and flag-only FR-1 quiet with warning and one herd row; console errors 0, overflowX 0; 16 screenshots.
+- Ref: A3-5 commit to follow in this run; state page docs/agent/state/DUPLICATE-ROW-CONFLICT-2026-12-22.md with 16 screenshots; focused 8 importer/conflict files 136 tests PASS, tsc, verify:gates, build (keeper base / precache 125 entries / 4641.93 KiB of unchanged 4643 KiB, no ceiling raised) and verify:landing-tree PASS; AskKim/staging workorder-duplicate-row-conflict.yaml closed into plans/completed/ in the landing run with the landed commit and claim removed.
+- Do not repeat: No new panel, no backup door change, no gate, cap, ceiling or deploy file change; the herd conflict door leaves status and archived differences as conflicts because existing tests pin them. No owner question; plan closes completely in this run.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
 ### 2026-12-22 13:36 CST — chats (chat: freebuff/0dff446492e198b250bf189f)
 
 - Did: Released RESTORE-KEEPS-OFFLOADED-1 after landing on origin/main fa7af4139 (merge ea31285fd carries c437add98): fix keeps offloaded fields through JSON and ZIP restores, rebuilds OPFS cold-store bundles, and passes the 390/1280 warm/cold walk.

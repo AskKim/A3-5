@@ -4,9 +4,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Reads the per-chat claim files in `AskKim/staging` `claims/` and fails when
- * two live files hold the same row. It names both files. A work-chat claim holds for 8 hours after
- * its heartbeat and a Buffy claim holds for 1 hour; a claim past its own hold is printed as
- * TAKEABLE and does not fail. Not in `gates.json`: run it with `npm run verify:claims`, or
+ * two live files hold the same plan. It names both files. A hold must use `row: *`; rows are never
+ * claimed one at a time. A work-chat claim holds for 8 hours after its heartbeat and a Buffy claim
+ * holds for 1 hour; a claim past its own hold is printed as TAKEABLE and does not fail. Not in
+ * `gates.json`: run it with `npm run verify:claims`, or
  * `npm run verify:claims -- --dir <folder>` to read another claims folder.
  *
  * PART 2 — FOR AI / DEVELOPERS:

@@ -105,6 +105,30 @@ function statusWordFor(task: WorkspaceTask, todayIso: string): string {
   return '';
 }
 
+/**
+ * Phone only: after Save Task, bring the app's top status banner below the sticky header. On a
+ * phone the form sits far below the banner, so closing it would leave the confirmation above the
+ * viewport. Leave desktop scroll alone.
+ */
+function bringSavedTaskBannerIntoView(title: string): void {
+  if (typeof window === 'undefined' || window.innerWidth >= 768) return;
+  const move = () => {
+    const banner = Array.from(document.querySelectorAll<HTMLElement>('[role="status"]')).find(
+      (node) => node.textContent?.includes(`Task ${title} saved.`)
+    );
+    if (!banner) return;
+    const header = document.querySelector<HTMLElement>('header.sticky');
+    const offset = (header?.getBoundingClientRect().height ?? 0) + 8;
+    const top = Math.max(0, banner.getBoundingClientRect().top + window.scrollY - offset);
+    window.scrollTo({ top, left: 0, behavior: 'auto' });
+  };
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => requestAnimationFrame(move));
+  } else {
+    move();
+  }
+}
+
 export function TasksScreen({
   activeData,
   settings,
@@ -444,6 +468,7 @@ export function TasksScreen({
           setTaskDueIso(todayDateIso());
         }
         closeTaskForm();
+        bringSavedTaskBannerIntoView(title);
       }
     });
   };

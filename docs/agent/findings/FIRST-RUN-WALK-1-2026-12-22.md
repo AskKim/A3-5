@@ -15,8 +15,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | # | Before (base `e0de835ac`) | After (`10257b55c` keeper build) |
 | --- | --- | --- |
-| 1 | ![First-run step 1 with a sage focus box around the title at 390](first-run-walk-1-2026-12-22/390-01-step1-before.png) | ![First-run step 1 without the focus box at 390](first-run-walk-1-2026-12-22/390-01-step1-after.png) |
-| 1 | ![First-run step 1 with a sage focus box around the title at 1280](first-run-walk-1-2026-12-22/1280-01-step1-before.png) | ![First-run step 1 without the focus box at 1280](first-run-walk-1-2026-12-22/1280-01-step1-after.png) |
+| 1 | ![First-run step 1 with a sage focus box around the title at 390](first-run-walk-1-2026-12-22/390-01-step1-before.webp) | ![First-run step 1 without the focus box at 390](first-run-walk-1-2026-12-22/390-01-step1-after.webp) |
+| 1 | ![First-run step 1 with a sage focus box around the title at 1280](first-run-walk-1-2026-12-22/1280-01-step1-before.webp) | ![First-run step 1 without the focus box at 1280](first-run-walk-1-2026-12-22/1280-01-step1-after.webp) |
 
 ## PART 1 — FOR HUMANS
 
@@ -24,7 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | # | Finding | 390 / 1280 | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| 1 | **FIRST-RUN-FOCUS-RING** — The first-run welcome title (`h1#page-title`, “Welcome to The Free Pedigree Project”) was focused on first paint. That matched `:focus-visible`, so the global sage focus rule drew a 2 px green box around the whole title as soon as a new keeper opened the app. The heading is not interactive; it stays focused for screen readers and should not draw a box. | Both. Measured at 390: `document.activeElement === h1`, `outline solid 2px rgb(141, 214, 163)`. At 1280: same. After: `active false`, `outline none`, and moving to step 2 still focuses `Choose your species`. | Before `390-01-step1-before.png`, `1280-01-step1-before.png`; after `390-01-step1-after.png`, `1280-01-step1-after.png` | **Fixed** in `10257b55c`, landed in merge `4137ccfd2`. Seen in the local keeper browser at 390 and 1280. |
+| 1 | **FIRST-RUN-FOCUS-RING** — The first-run welcome title (`h1#page-title`, “Welcome to The Free Pedigree Project”) was focused on first paint. That matched `:focus-visible`, so the global sage focus rule drew a 2 px green box around the whole title as soon as a new keeper opened the app. The heading is not interactive; it stays focused for screen readers and should not draw a box. | Both. Measured at 390: `document.activeElement === h1`, `outline solid 2px rgb(141, 214, 163)`. At 1280: same. After: `active false`, `outline none`, and moving to step 2 still focuses `Choose your species`. | Before `390-01-step1-before.webp`, `1280-01-step1-before.webp`; after `390-01-step1-after.webp`, `1280-01-step1-after.webp` | **Fixed** in `10257b55c`, landed in merge `4137ccfd2`. Seen in the local keeper browser at 390 and 1280. |
 
 ### What changed
 
@@ -38,16 +38,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 2. Step 2 “Choose your species” listed all 11 species with sample counts filling in (Rabbit `Sample herd: 293 animals · 327 records`), Rabbit ticked, `1 of 11 selected. At least one species is required.` Pressed `Continue`.
 3. Step 3 “Choose how to start” showed `Explore with a sample herd` marked `RECOMMENDED` with `293 sample animals · 327 sample records across 1 species.` The `Finish setup` button stayed disabled while the count was pending, then enabled; pressed it.
 4. Landed on the first screen: `Willow Bend Rabbitry — All Species` (Home), sample-data banner `Sample data: 327 records across 1 species`, `Open Rabbit herd` and `Remove sample data — choose a species or all`, the Rabbit card with `Open Hub`, the sample due-soon task, `Open Import / Export` and the Week Ahead strip.
-5. **Install prompt:** the bar above the title reads `Menu → Install app` (the Android menu fallback; headless Chromium has no `beforeinstallprompt`). The 44 px button's `title` and the note shown when it is tapped read: “Open the browser menu and choose Install app (or Add to Home screen → Install). Installing helps Chrome keep your herd and works offline. The browser can still clear its storage, so keep an exported backup.” **So the prompt does not say installing keeps the herd safe when the browser clears its data — it says the opposite, that the browser can still clear its storage and the keeper should keep an exported backup.** That is honest and matches the first-run clear notice; no false promise was found and nothing was changed. Screenshots `390-04-first-screen.png` (bar) and `390-05-install-tap.png` (note).
-6. Closed the tab and opened a new tab in the same profile at `/`: the app opened on `Willow Bend Rabbitry — All Species` with no setup screen (`setupVisible 0`), same sample banner and cards. Screenshot `390-06-reopen.png`.
-7. Also opened `Been here before?` at 390: the Welcome back panel with three 44 px answers and `I'm new — set me up`; that link returned to step 1 with focus back on `Been here before?` (`390-07-been-here-before.png`).
-8. Also finished setup once with `Add your first animal` at 390 (farm `Bluebell Farm`): landed on an empty Home with `Workspace ready. Register your first animal when you are.`, the optional `Load a sample herd` card and `Start your herd`; reopening showed `Bluebell Farm — All Species` with no setup screen (`390-08-empty-workspace.png`).
+5. **Install prompt:** the bar above the title reads `Menu → Install app` (the Android menu fallback; headless Chromium has no `beforeinstallprompt`). The 44 px button's `title` and the note shown when it is tapped read: “Open the browser menu and choose Install app (or Add to Home screen → Install). Installing helps Chrome keep your herd and works offline. The browser can still clear its storage, so keep an exported backup.” **So the prompt does not say installing keeps the herd safe when the browser clears its data — it says the opposite, that the browser can still clear its storage and the keeper should keep an exported backup.** That is honest and matches the first-run clear notice; no false promise was found and nothing was changed. Screenshots `390-04-first-screen.webp` (bar) and `390-05-install-tap.webp` (note).
+6. Closed the tab and opened a new tab in the same profile at `/`: the app opened on `Willow Bend Rabbitry — All Species` with no setup screen (`setupVisible 0`), same sample banner and cards. Screenshot `390-06-reopen.webp`.
+7. Also opened `Been here before?` at 390: the Welcome back panel with three 44 px answers and `I'm new — set me up`; that link returned to step 1 with focus back on `Been here before?` (`390-07-been-here-before.webp`).
+8. Also finished setup once with `Add your first animal` at 390 (farm `Bluebell Farm`): landed on an empty Home with `Workspace ready. Register your first animal when you are.`, the optional `Load a sample herd` card and `Start your herd`; reopening showed `Bluebell Farm — All Species` with no setup screen (`390-08-empty-workspace.webp`).
 
 **First run, clean profile, 1280 × 900 desktop:**
 
 1. Same wizard steps with the same labels and counts; the first screen is `Willow Bend Rabbitry — All Species`.
 2. No install banner appeared at 1280 in headless Chromium desktop (the shell only offers it when the browser can prompt, or on iOS/Android), so there is no desktop install prompt to read in this walk.
-3. Closed the tab and reopened: same first screen, setup not shown. Screenshot `1280-06-reopen.png`.
+3. Closed the tab and reopened: same first screen, setup not shown. Screenshot `1280-06-reopen.webp`.
 
 **Console and layout:** 0 console errors or warnings and 0 page errors at both sizes across the wizard and the reopen. No sideways page scroll (`documentElement.scrollWidth` 390 at 390 and 1280 at 1280). The only element whose `scrollWidth` exceeded its box was the visually hidden `.skip-link`; the Home sort hint `Use ↑ ↓ arrows (or drag a card) to sort` fits (right edge 378 of 390). All wizard buttons and fields are at least 44 px tall at 390. No step failed to advance and no button was dead.
 
@@ -87,11 +87,11 @@ On the fix commit and the merged tree:
 - The global `:focus-visible` rule in `src/index.css` is unlayered and outranks a Tailwind `focus:outline-none` utility on the heading, so the fix skips the programmatic focus on step 1 rather than trying to hide the outline.
 
 **Reproduction of before state (fresh Chromium context, base build `assets/index-o4dFj3n3.js`, `http://127.0.0.1:3000/`):**
-- 390 × 844 touch: `document.activeElement === document.getElementById('page-title')`, computed outline `solid 2px rgb(141, 214, 163)`, `matches(':focus-visible')` true. Screenshot `390-01-step1-before.png`.
-- 1280 × 900: same values. Screenshot `1280-01-step1-before.png`.
+- 390 × 844 touch: `document.activeElement === document.getElementById('page-title')`, computed outline `solid 2px rgb(141, 214, 163)`, `matches(':focus-visible')` true. Screenshot `390-01-step1-before.webp`.
+- 1280 × 900: same values. Screenshot `1280-01-step1-before.webp`.
 
 **After state (base build `assets/index-gqp9TaMQ.js` from `10257b55c`, same viewports):**
-- 390 × 844 touch and 1280 × 900: `document.activeElement` is not the heading, computed outline `none 3px` (no box drawn). Screenshots `390-01-step1-after.png`, `1280-01-step1-after.png`.
+- 390 × 844 touch and 1280 × 900: `document.activeElement` is not the heading, computed outline `none 3px` (no box drawn). Screenshots `390-01-step1-after.webp`, `1280-01-step1-after.webp`.
 - The full wizard re-run on that build advanced step 1 → 2 → 3, finished on `Willow Bend Rabbitry — All Species`, reopened without setup, with 0 console errors at both widths.
 
 **Limits:** The Cloud browser panel's signed host returned the private-preview 403 page from this chat, so the walk ran in local headless Chromium against the local keeper build, with Android Chrome UA + touch emulation at 390 × 844 and desktop Chromium at 1280 × 900. The desktop install prompt was not shown by headless Chromium (no `beforeinstallprompt`), so it was not read; the Android menu fallback prompt and its tap note were read at 390.

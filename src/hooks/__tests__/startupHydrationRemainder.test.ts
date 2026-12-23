@@ -31,7 +31,7 @@ const rollingBackup = {
 
 const loadAllSyncConflictsFromIdb = vi.fn(async () => [] as never[]);
 const deleteSyncConflictsFromIdb = vi.fn(async (_ids: string[]) => {});
-const requestPersistentStorage = vi.fn();
+const checkStorageStatus = vi.fn();
 
 vi.mock('../../storage/storageProtection', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../storage/storageProtection')>();
@@ -39,7 +39,7 @@ vi.mock('../../storage/storageProtection', async (importOriginal) => {
     ...actual,
     listRollingSnapshotBackups: vi.fn(async () => [rollingBackup]),
     loadRollingSnapshotBackup: vi.fn(async () => makeEmptySnapshot()),
-    requestPersistentStorage: () => requestPersistentStorage(),
+    checkStorageStatus: () => checkStorageStatus(),
   };
 });
 
@@ -108,8 +108,8 @@ beforeEach(() => {
   loadAllSyncConflictsFromIdb.mockReset();
   loadAllSyncConflictsFromIdb.mockResolvedValue([]);
   deleteSyncConflictsFromIdb.mockClear();
-  requestPersistentStorage.mockReset();
-  requestPersistentStorage.mockResolvedValue({ persisted: true });
+  checkStorageStatus.mockReset();
+  checkStorageStatus.mockResolvedValue({ persisted: true });
 });
 
 describe('resolveStartupLanding — a link that names a pen or a chore', () => {
@@ -207,7 +207,7 @@ describe('useStartupHydration — the deferred tidy-up after first paint', () =>
   });
 
   it('survives a failed persistence probe without blanking the storage status', async () => {
-    requestPersistentStorage.mockRejectedValue(new Error('denied'));
+    checkStorageStatus.mockRejectedValue(new Error('denied'));
 
     const { deps, setters } = makeDeps(stubAdapter(makeEmptySnapshot()));
     renderHook(() => useStartupHydration(deps as never));
