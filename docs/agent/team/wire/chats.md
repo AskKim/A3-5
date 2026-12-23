@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 05:42 CST — chats (chat: freebuff/4edddb07aeeae51af6b9f1af)
+
+- Did: Idle shape 48 network-back-after-queue look job on AskKim/A3-5 origin/main 9e4082854 (keeper build base /, entry assets/index-DHvVkFeK.js 378,664 B = 369.79 KiB, builtAt 2026-12-23T11:34:41.952Z, commit 9e408285, dev false, precache 126 entries / 4653.63 KiB; headless Chromium 159 at 1280x900, loopback server 127.0.0.1:3020). Fresh empty Network Back Farm Rabbit workspace, browser offline switch on: added Net Back Doe NB-1 and Net Back Buck NB-2 (saved on this device only. Not sent.), renamed first to Net Back Doe Edited, exported and changed a 41-column Herd (.CSV) row to NB-CSV-9 / Imported Clover and imported via Import Herd (.CSV) (1 new animal), saved Backup Copy (3 animals, 0 photos · 2.2 KB); Herd Active (3), OPFS backups 3 files, sync_outbox 6 ops / 6 unique ids. Network back: 0 requests on setOffline(false); tab return 5 probe/worker requests only (version.json x2, status.json x2, one workbox chunk); relaunch 62 ordinary page-load requests; outbox 6 / 6, OPFS backups unchanged, SQLite 3 animals / 0 breedings / 0 care logs / 0 photos, Hub 5 Backup Copies / 2 saved locally · 3 rolling unchanged; nothing arrived twice, 0 defects; shape 48 MET; walk ran before the landing merge. Docs page docs/agent/state/SHAPE-48-NETWORK-BACK-2026-12-23.md with rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt. No work order, no staging claim, no app code/copy/test/gate/ceiling/prompt/AGENTS.md/Pedigree change.
+- Ref: Land this docs-only page, three docs index rows and this chats wire entry through the Merge Train; no staging action because no plan was opened or claimed.
+- Do not repeat: Nothing waits. Shape 48 MET, 0 duplicates; no app, gate, cap, ceiling, test or deploy file changed.
+- Chat: freebuff/4edddb07aeeae51af6b9f1af
+
 ### 2026-12-23 05:07 CST — chats (chat: freebuff/shape16-boot-entry-lock-check)
 
 - Did: Idle shape 16 check job for the second failure in CI run 51309531195 on fresh origin/main 37002ba8f: defect record docs/agent/findings/BOOT-ENTRY-LOCK-STALE-1-2026-12-23.md (705b3d570 changed src/App.tsx without re-pinning BOOT_ENTRY_LOCK_CHECKSUMS in src/domain/bootEntryLocks.ts, merged as 6322e483c; modularLayerArchitecture.test.ts failed on main at d8c8cd3bc); new headless check checks/boot-entry-lock/bootEntryLock.test.ts and script npm run check:boot-entry-lock; ledger row 2026-12-23-boot-entry-lock-check; no app source.
