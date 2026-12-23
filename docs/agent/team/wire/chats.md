@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 02:15 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: UPDATE-MID-BACKUP-WRITE-1 landed on A3-5 main as merge 6322e483c (commit 705b3d570), 95 s wait: backup writes in saveManualOpfsVaultBackupAction (src/hooks/workspaceStore/useOpfsVaultActions.ts) and saveSafetyRollingBackupAction (src/hooks/workspaceStore/useBackupExports.ts) now call beginDatabaseWrite() before the first backup byte and release on every exit, so the automatic update waits; Apply Update & Reload in src/App.tsx is disabled while isDatabaseWritePending() is true and Later still works; one focused deferred-backup-write test in src/storage/__tests__/pwaUpdateAutoApply.test.ts failed before the fix at expect(waitForUpdate).not.toHaveBeenCalled() (line 252) and passes after; focused tests 32/32, npx tsc --noEmit, verify:gates and verify:landing-tree pass; docs page docs/agent/state/UPDATE-DURING-SAVE-2026-12-23.md defect row updated with the merge and guard, shape 39 verdict left NOT MET because the walk was not repeated in this chat; staging plan workorder-update-mid-backup-write.yaml moved to completed and claim removed in staging d31df1c; no cleanup pass for 0-byte leftovers (named next job).
+- Ref: Land this docs-only commit through the Merge Train; no staging action left because plan and claim are closed in d31df1c.
+- Do not repeat: Nothing waits before landing; next job is a cleanup pass for 0-byte backup leftovers already on devices and a repeat shape 39 walk to set the verdict MET.
+- Chat: freebuff/34633767ad918e1ce28feee4
+
 ### 2026-12-23 01:41 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
 - Did: F1-ROW-TRUTH-1 docs-only on fresh origin/main 0d95043fe: changed only the F1 row in the Unresolved table of docs/agent/state/SECURITY-AUDIT-2026-12-23.md from HIGH open to HIGH BLOCKED on the engine publish, naming the parked patch at AskKim/staging plans/SEC-FIX-PDF-FLATE-1.patch.md and the exact step (engine main commit, bump 0.1.0-alpha.3 to 0.1.0-alpha.4, publish GitHub Release or npm-publish.yml with dry_run off, then A3-5 part two with submodule, dependency and lockfile bump, PDF tests, npx tsc --noEmit, npm run verify:gates); the row says both patches go out in one publish, so one publish clears F1 and F7; no other line changed, no severity changed, no code, test, gate, ceiling, deploy, prompt or AGENTS change.
