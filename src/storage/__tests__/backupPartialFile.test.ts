@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: A backup that fails while writing should leave no half file behind.
- * A 0-byte leftover from an earlier failed backup should disappear on the next successful backup,
- * but an ordinary boot should change nothing in `/backups`.
+ * A 0-byte leftover from an earlier failed backup disappears on the next open (or the next
+ * successful backup); a file with bytes is never removed.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Focused checks for `BACKUP-PARTIAL-FILE-1`.
@@ -20,9 +20,9 @@ import {
   listOpfsVaultBackups,
   saveOpfsVaultBackup,
   setOpfsRootResolverForTest,
+  sweepOrphanedZeroByteVaultFilesOnBoot,
 } from '../opfsStorage';
 import { resetOpfsProbesForTests } from '../opfsTempStream';
-import { WebSqliteAdapter } from '../webSqliteAdapter';
 import { createInMemoryOpfsMock } from './support/inMemoryOpfs';
 
 vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
@@ -61,6 +61,19 @@ async function seedZeroByteFile(root: OpfsMock, fileName: string): Promise<void>
   const handle = await dir.getFileHandle(fileName, { create: true });
   if (!handle.createWritable) throw new Error('Mock file handle cannot create a writable');
   const writable = await handle.createWritable();
+  await writable.close();
+}
+
+async function seedFileWithBytes(
+  root: OpfsMock,
+  fileName: string,
+  bytes: Uint8Array
+): Promise<void> {
+  const dir = await root.rootHandle.getDirectoryHandle('backups', { create: true });
+  const handle = await dir.getFileHandle(fileName, { create: true });
+  if (!handle.createWritable) throw new Error('Mock file handle cannot create a writable');
+  const writable = await handle.createWritable();
+  await writable.write(bytes);
   await writable.close();
 }
 
@@ -147,19 +160,21 @@ describe('BACKUP-PARTIAL-FILE-1', () => {
     expect(listed.some((entry) => entry.fileName === next!.fileName)).toBe(true);
   });
 
-  it('leaves /backups unchanged on boot', async () => {
+  it('clears a 0-byte manual-vault leftover on the next open and keeps a file with bytes', async () => {
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
     const stale = 'manual-vault-202612230000000-000000.vault.zip';
+    const withBytes = 'manual-vault-202612230000001-111111.vault.zip';
     await seedZeroByteFile(mock, stale);
+    await seedFileWithBytes(mock, withBytes, new TextEncoder().encode('cut later, has bytes'));
 
-    const adapter = new WebSqliteAdapter('backup-partial-boot');
-    await adapter.initialize({ initialSeed: 'empty' });
-    await listOpfsVaultBackups();
+    const removed = await sweepOrphanedZeroByteVaultFilesOnBoot();
 
+    expect(removed).toBe(1);
     const files = backupsFiles(mock);
-    expect(files.has(stale)).toBe(true);
-    expect(files.get(stale)!.bytes.byteLength).toBe(0);
+    expect(files.has(stale)).toBe(false);
+    expect(files.has(withBytes)).toBe(true);
+    expect(files.get(withBytes)!.bytes.byteLength).toBeGreaterThan(0);
     expect(files.has('vault-index.json')).toBe(false);
   });
 });

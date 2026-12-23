@@ -46,6 +46,7 @@ import {
 import {
   markPriorUseSentinelFromSnapshot,
   sweepOrphanedOpfsTmpOnBoot,
+  sweepOrphanedZeroByteVaultFilesOnBoot,
   type WipedStorageRecoveryContext,
 } from '../../storage/opfsStorage';
 import { stripPhotoDataUrlsFromSnapshot } from '../../storage/photoHydration';
@@ -257,6 +258,7 @@ export async function loadStartupWorkspace(
     const schemaNotice = adapter.getNewerSchemaNotice?.() ?? null;
     if (!wiped?.detected) {
       void sweepOrphanedOpfsTmpOnBoot();
+      void sweepOrphanedZeroByteVaultFilesOnBoot();
       markPriorUseSentinelFromSnapshot(initial);
     } else {
       void deps.refreshVaultAndColdStore();

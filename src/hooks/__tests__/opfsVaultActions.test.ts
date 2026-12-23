@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { VaultBackupMetadata } from '../../domain/backupVault';
+import { INTERRUPTED_ACTION_NOTICES } from '../../domain/interruptedActionNotice';
 import type { WorkspaceSnapshot } from '../../domain/models';
+import {
+  PENDING_KEEPER_ACTION_STORAGE_KEY,
+  readInterruptedActionNotice,
+} from '../workspaceStore/pendingKeeperAction';
 import {
   deleteOpfsVaultBackupAction,
   describeOpfsVaultBackup,
@@ -196,6 +201,43 @@ describe('saveManualOpfsVaultBackupAction', () => {
     await expect(saveManualOpfsVaultBackupAction(deps)).resolves.toBeNull();
     expect(port.saveRollingSnapshotBackup).not.toHaveBeenCalled();
     expect(deps.notify).not.toHaveBeenCalled();
+  });
+
+  it('clears the backup marker on a save and leaves it for the next open when the write is cut or refused', async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, String(value));
+      },
+      removeItem: (key: string) => {
+        store.delete(key);
+      },
+      clear: () => store.clear(),
+    });
+    try {
+      const saved = makeDeps();
+      await saveManualOpfsVaultBackupAction(saved.deps);
+      expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+
+      const quota = Object.assign(new Error('quota exceeded'), { name: 'QuotaExceededError' });
+      const port = makePort({ saveOpfsVaultBackup: vi.fn(async () => Promise.reject(quota)) });
+      const cut = makeDeps({ storage: port });
+      await expect(saveManualOpfsVaultBackupAction(cut.deps)).resolves.toBeNull();
+
+      expect(
+        JSON.parse(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY) ?? '{}')
+      ).toMatchObject({ v: 1, action: 'backup' });
+      expect(readInterruptedActionNotice(cut.deps.snapshot!)).toBe(
+        'Your last backup did not finish. Nothing was changed. Open Recovery & Backups and save again.'
+      );
+      expect(INTERRUPTED_ACTION_NOTICES.backup).toBe(
+        'Your last backup did not finish. Nothing was changed. Open Recovery & Backups and save again.'
+      );
+      expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('reports a full-storage OPFS refusal as a failure, with no success toast or backup record', async () => {

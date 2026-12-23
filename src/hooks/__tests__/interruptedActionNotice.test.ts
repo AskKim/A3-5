@@ -49,7 +49,7 @@ describe('interrupted action notices', () => {
       import:
         'Your last import did not finish. Nothing was changed. Open Import / Export and import the file again.',
       backup:
-        'Your last backup did not finish. Nothing was changed. Open Import / Export and download the backup again.',
+        'Your last backup did not finish. Nothing was changed. Open Recovery & Backups and save again.',
     });
     expect(isInterruptedActionNotice(INTERRUPTED_ACTION_NOTICES.save)).toBe(true);
     expect(isInterruptedActionNotice(INTERRUPTED_ACTION_NOTICES.import)).toBe(true);

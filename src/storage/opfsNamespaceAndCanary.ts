@@ -460,6 +460,51 @@ export async function enforceVaultRetention(
     .filter((i) => keepSet.has(i.key))
     .sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
 }
+const ORPHANED_ZERO_BYTE_VAULT_FILE = /^(manual-vault|pre-upgrade)-.*\.vault\.zip$/;
+
+async function clearOrphanedZeroByteVaultFiles(
+  backupsDir: OpfsDirectoryHandle,
+  existing: readonly VaultBackupMetadata[]
+): Promise<number> {
+  let removed = 0;
+  for (const entry of await listDirEntries(backupsDir)) {
+    if (
+      'getFile' in entry.handle &&
+      ORPHANED_ZERO_BYTE_VAULT_FILE.test(entry.name) &&
+      !existing.some((item) => item.key === entry.name) &&
+      (await entry.handle.getFile()).size === 0
+    ) {
+      if (await removeOpfsEntrySafe(backupsDir, entry.name)) removed += 1;
+    }
+  }
+  return removed;
+}
+
+/**
+ * Boot sweep for a tab cut mid-backup: removes stray 0-byte manual-vault/pre-upgrade files that are
+ * not in the vault index. A file with bytes is never removed. Runs on the next app open alongside
+ * the `/tmp` orphan sweep.
+ */
+export async function sweepOrphanedZeroByteVaultFilesOnBoot(): Promise<number> {
+  if (!isOpfsSupported()) return 0;
+  try {
+    return await withOpfsNamespaceLock('backups', async () => {
+      const backupsDir = await getOpfsSubdir('backups', false);
+      if (!backupsDir) return 0;
+      const existing = await readVaultIndex(backupsDir);
+      return clearOrphanedZeroByteVaultFiles(backupsDir, existing);
+    });
+  } catch (err) {
+    logDiagnosticEvent({
+      level: 'warn',
+      category: 'storage',
+      message: 'Boot sweep of orphaned 0-byte backup files failed',
+      error: err,
+    });
+    return 0;
+  }
+}
+
 export async function saveOpfsVaultBackup(
   snapshot: WorkspaceSnapshot,
   options: {
@@ -491,16 +536,7 @@ export async function saveOpfsVaultBackup(
     const compressed = policy.compressVaultBackups;
     const fileName = buildVaultFileName(options.kind, createdAtIso, compressed);
     const existing = await readVaultIndex(backupsDir);
-    for (const entry of await listDirEntries(backupsDir)) {
-      if (
-        'getFile' in entry.handle &&
-        /^(manual-vault|pre-upgrade)-/.test(entry.name) &&
-        !existing.some((item) => item.key == entry.name) &&
-        !(await entry.handle.getFile()).size
-      ) {
-        await removeOpfsEntrySafe(backupsDir, entry.name);
-      }
-    }
+    await clearOrphanedZeroByteVaultFiles(backupsDir, existing);
 
     const backupVault = await import('../domain/backupVault');
     const envelopeInput = {
