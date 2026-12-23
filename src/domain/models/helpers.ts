@@ -134,11 +134,6 @@ export function setCoreLastKnownGoodMs(ms: number | null | undefined): void {
     typeof ms === 'number' && Number.isFinite(ms) && ms > 0 ? Math.round(ms) : null;
 }
 
-function lastKnownGoodDateIso(): string | null {
-  return coreLastKnownGoodMs === null
-    ? null
-    : localDateIsoFromDate(new Date(coreLastKnownGoodMs));
-}
 
 /**
  * Returns the current UTC epoch milliseconds adjusted for any recorded server clock skew.
@@ -204,9 +199,10 @@ export function recordDateRefusalMessage(
   birthDateIso: string,
   todayIso: string = todayDateIso()
 ): string | null {
-  const goodDay = lastKnownGoodDateIso();
-  const boundTodayIso =
-    goodDay && YMD_DATE.test(todayIso) && todayIso > goodDay ? goodDay : todayIso;
+  const goodDay = coreLastKnownGoodMs
+    ? localDateIsoFromDate(new Date(coreLastKnownGoodMs))
+    : null;
+  const boundTodayIso = goodDay && todayIso > goodDay ? goodDay : todayIso;
   const record = YMD_DATE.test(recordDateIso!) ? recordDateIso! : boundTodayIso;
   if (YMD_DATE.test(birthDateIso) && record < birthDateIso) {
     return `That date is before this animal's birth date of ${birthDateIso}. Pick a later date.`;
