@@ -57,7 +57,7 @@ export function ConfirmDeletePrompt({
     >
       <span
         role="alert"
-        className="flex-1 min-w-[180px] text-[11px] font-medium text-[var(--workspace-danger)]"
+        className="flex-1 min-w-[180px] text-base font-medium text-[var(--workspace-danger)]"
       >
         {message}
       </span>
@@ -65,7 +65,7 @@ export function ConfirmDeletePrompt({
         type="button"
         disabled={busy}
         onClick={onConfirm}
-        className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold disabled:opacity-60"
+        className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-base font-semibold disabled:opacity-60"
       >
         {busy ? 'Deleting…' : confirmLabel}
       </button>
@@ -74,7 +74,7 @@ export function ConfirmDeletePrompt({
         type="button"
         disabled={busy}
         onClick={onCancel}
-        className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px] disabled:opacity-60"
+        className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-base disabled:opacity-60"
       >
         {cancelLabel}
       </button>

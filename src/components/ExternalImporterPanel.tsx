@@ -54,7 +54,7 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
           role="status"
           aria-live="polite"
           aria-label="Import receipt"
-          className="p-4 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs space-y-2"
+          className="p-4 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-base space-y-2"
         >
           <div className="font-semibold text-[var(--workspace-ink)]">
             Import receipt — {importReceipt.platformName}
@@ -98,7 +98,7 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
           <button
             type="button"
             onClick={dismissImportReceipt}
-            className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
+            className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)]"
           >
             Close receipt
           </button>

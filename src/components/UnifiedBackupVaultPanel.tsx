@@ -187,11 +187,11 @@ export function UnifiedBackupVaultPanel({
     <div className="space-y-4 border-t border-[var(--workspace-border)] pt-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-[var(--workspace-ink)] flex items-center gap-2">
+          <h3 className="text-base font-semibold text-[var(--workspace-ink)] flex items-center gap-2">
             <HardDrive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             <span>Local Backups ({totalEntries})</span>
           </h3>
-          <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
+          <p className="text-base text-[var(--workspace-muted)] mt-0.5">
             {opfsSupported
               ? `Kept in this browser: up to ${tierPolicy.monthlyCap} monthly, ${tierPolicy.preUpgradeCap} before an upgrade and ${tierPolicy.manualCap} manual Backup Copies, plus ${tierPolicy.rollingIdbCap} rolling Backup Copies${tierPolicy.dehydrateMirrorPhotos ? ' without full photos' : ''}.`
               : `This browser has no local file storage; up to ${tierPolicy.rollingIdbCap} IndexedDB fallback Backup Copies are kept. Download a full backup export to keep a copy off this device.`}{' '}
@@ -204,7 +204,7 @@ export function UnifiedBackupVaultPanel({
           <button
             type="button"
             onClick={onOpenColdStoreModal}
-            className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Archive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>
@@ -222,7 +222,7 @@ export function UnifiedBackupVaultPanel({
       {pruneSyncWarning && (
         <div
           role="alert"
-          className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs flex items-start justify-between gap-2.5"
+          className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base flex items-start justify-between gap-2.5"
         >
           <div className="flex items-start gap-2 min-w-0">
             <AlertTriangle
@@ -235,7 +235,7 @@ export function UnifiedBackupVaultPanel({
                   ? 'Expiring Local Backups Retained Pending Sync'
                   : 'Aging Local Backups Pruned Without Sync Copy'}
               </div>
-              <p className="text-[11px] text-[var(--workspace-muted)]">{pruneSyncWarning.message}</p>
+              <p className="text-base text-[var(--workspace-muted)]">{pruneSyncWarning.message}</p>
             </div>
           </div>
           {onDismissPruneWarning && (
@@ -243,7 +243,7 @@ export function UnifiedBackupVaultPanel({
               type="button"
               onClick={onDismissPruneWarning}
               aria-label="Dismiss prune warning"
-              className="min-h-[44px] min-w-[44px] sm:min-h-[30px] sm:min-w-[30px] rounded-lg hover:bg-[var(--workspace-surface)]/70 flex items-center justify-center shrink-0"
+              className="min-h-[44px] min-w-[44px] rounded-lg hover:bg-[var(--workspace-surface)]/70 flex items-center justify-center shrink-0"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -252,14 +252,14 @@ export function UnifiedBackupVaultPanel({
       )}
 
       {/* Pre-Prune External Backup Sync Folder */}
-      <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
+      <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-base">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="space-y-0.5 min-w-0 flex-1">
             <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
               <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Sync folder for extra backups</span>
             </div>
-            <p id="vault-sync-availability-reason" className="text-[11px] text-[var(--workspace-muted)]">
+            <p id="vault-sync-availability-reason" className="text-base text-[var(--workspace-muted)]">
               {!opfsSupported
                 ? 'Disabled: local file storage is unavailable in this browser version. Rolling backups remain saved in this browser; download Timestamped Backup (.JSON) copies manually.'
                 : backupSyncStatus?.supported
@@ -271,7 +271,7 @@ export function UnifiedBackupVaultPanel({
             {opfsSupported && backupSyncStatus?.configured && (
               <div
                 aria-live="polite"
-                className="text-[11px] font-mono text-[var(--workspace-muted)] pt-0.5"
+                className="text-base font-mono text-[var(--workspace-muted)] pt-0.5"
               >
                 Permission:{' '}
                 <span className="text-[var(--workspace-ink)] font-semibold">
@@ -305,7 +305,7 @@ export function UnifiedBackupVaultPanel({
                           setSyncBusy(false);
                         }
                       }}
-                      className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-50"
+                      className="min-h-[44px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold whitespace-nowrap disabled:opacity-50"
                     >
                       Re-authorize Folder
                     </button>
@@ -322,7 +322,7 @@ export function UnifiedBackupVaultPanel({
                           setSyncBusy(false);
                         }
                       }}
-                      className="min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
+                      className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
                     >
                       <RefreshCw className="w-3 h-3" aria-hidden="true" />
                       Sync Backups Now
@@ -340,7 +340,7 @@ export function UnifiedBackupVaultPanel({
                           setSyncBusy(false);
                         }
                       }}
-                      className="min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] whitespace-nowrap disabled:opacity-50"
+                      className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] whitespace-nowrap disabled:opacity-50"
                     >
                       Disconnect
                     </button>
@@ -359,7 +359,7 @@ export function UnifiedBackupVaultPanel({
                         setSyncBusy(false);
                       }
                     }}
-                    className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
+                    className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
                   >
                     <FolderSync className="w-3.5 h-3.5" aria-hidden="true" />
                     Connect Backup Folder
@@ -371,7 +371,7 @@ export function UnifiedBackupVaultPanel({
                 type="button"
                 disabled
                 aria-describedby="vault-sync-availability-reason"
-                className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap opacity-55 cursor-not-allowed"
+                className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] text-base font-semibold inline-flex items-center gap-1.5 whitespace-nowrap opacity-55 cursor-not-allowed"
               >
                 <FolderSync className="w-3.5 h-3.5" aria-hidden="true" />
                 Connect Backup Folder
@@ -390,13 +390,13 @@ export function UnifiedBackupVaultPanel({
           value={noteInput}
           maxLength={120}
           onChange={(e) => setNoteInput(e.target.value)}
-          className="flex-1 min-w-0 min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+          className="flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base"
         />
         <button
           type="button"
           disabled={savingVault}
           onClick={() => void handleSaveSnapshot()}
-          className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 sm:shrink-0"
+          className="min-h-[44px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 sm:shrink-0"
         >
           <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>{savingVault ? 'Saving Local Backup...' : 'Save Local Backup Now'}</span>
@@ -421,12 +421,12 @@ export function UnifiedBackupVaultPanel({
           disabled={!opfsSupported || openingBackupFile}
           aria-describedby="open-backup-copy-hint"
           onClick={() => openBackupFileRef.current?.click()}
-          className="min-h-[42px] max-w-full px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 whitespace-nowrap sm:shrink-0"
+          className="min-h-[44px] max-w-full px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 whitespace-nowrap sm:shrink-0"
         >
           <Upload className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>{openingBackupFile ? 'Checking Backup Copy...' : 'Open Backup Copy from Device'}</span>
         </button>
-        <p id="open-backup-copy-hint" className="text-[11px] text-[var(--workspace-muted)]">
+        <p id="open-backup-copy-hint" className="text-base text-[var(--workspace-muted)]">
           Opens a downloaded Backup Copy (.zip) from this device. It checks the whole file before anything is saved.
         </p>
       </div>
@@ -435,14 +435,14 @@ export function UnifiedBackupVaultPanel({
         <div
           role="alert"
           aria-live="polite"
-          className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)]"
+          className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base text-[var(--workspace-ink)]"
         >
           {vaultError}
         </div>
       )}
 
       {totalEntries === 0 ? (
-        <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
+        <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base text-[var(--workspace-muted)]">
           No local backups saved yet. Save a manual Backup Copy anytime or edit records to trigger
           automatic rolling &amp; monthly Backup Copies.
         </div>
@@ -456,17 +456,17 @@ export function UnifiedBackupVaultPanel({
             return (
               <div
                 key={`opfs:${item.key}`}
-                className="px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
+                className="px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-base"
               >
                 <div className="min-w-0 space-y-0.5">
                   <div className="font-medium text-[var(--workspace-ink)] flex flex-wrap items-center gap-x-1.5">
                     <span>{VAULT_KIND_LABELS[item.kind]}</span>
                     <span className="text-[var(--workspace-muted)]">·</span>
-                    <span className="text-[11px] text-[var(--workspace-muted)] tabular-nums shrink-0 sm:font-mono">
+                    <span className="text-base text-[var(--workspace-muted)] tabular-nums shrink-0 sm:font-mono">
                       {new Date(item.createdAtIso).toLocaleString('en-US')}
                     </span>
                   </div>
-                  <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+                  <div className="text-base font-mono tabular-nums text-[var(--workspace-muted)]">
                     Local backup · v{item.schemaVersion} · {item.animalCount} animal
                     {item.animalCount === 1 ? '' : 's'} ·{' '}
                     {item.photoCount} photo{item.photoCount === 1 ? '' : 's'} ·{' '}
@@ -478,21 +478,21 @@ export function UnifiedBackupVaultPanel({
                 <div className="flex flex-wrap items-center gap-1.5 max-w-full">
                   {isConfirmRestore ? (
                     <>
-                      <p className="basis-full min-w-0 max-w-full break-words text-[11px] text-[var(--workspace-ink)]">
+                      <p className="basis-full min-w-0 max-w-full break-words text-base text-[var(--workspace-ink)]">
                         {RESTORE_REPLACES_NOTICE}
                       </p>
                       <button
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleRestoreOpfs(item.key)}
-                        className="min-h-[44px] sm:min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold whitespace-nowrap disabled:opacity-50"
+                        className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-base font-semibold whitespace-nowrap disabled:opacity-50"
                       >
                         {isBusy ? 'Restoring...' : 'Confirm Restore'}
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmRestoreKey(null)}
-                        className="min-h-[44px] sm:min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
+                        className="min-h-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base"
                       >
                         Cancel
                       </button>
@@ -514,7 +514,7 @@ export function UnifiedBackupVaultPanel({
                         type="button"
                         onClick={() => void onDownloadOpfsBackup(item.key)}
                         aria-label={`Download ${item.fileName}`}
-                        className="min-h-[44px] sm:min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+                        className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
                       >
                         <Download className="w-3.5 h-3.5" aria-hidden="true" />
                         Download
@@ -530,7 +530,7 @@ export function UnifiedBackupVaultPanel({
                           setConfirmDeleteKey(null);
                           setConfirmRestoreKey(`opfs:${item.key}`);
                         }}
-                        className="min-h-[44px] sm:min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+                        className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         Restore
@@ -542,7 +542,7 @@ export function UnifiedBackupVaultPanel({
                           setConfirmDeleteKey(`opfs:${item.key}`);
                         }}
                         aria-label={`Delete backup ${item.fileName}`}
-                        className="min-h-[44px] min-w-[44px] sm:min-h-[40px] sm:min-w-[40px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
+                        className="min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -561,17 +561,17 @@ export function UnifiedBackupVaultPanel({
             return (
               <div
                 key={`idb:${rb.key}`}
-                className="px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
+                className="px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-base"
               >
                 <div className="min-w-0 space-y-0.5">
                   <div className="font-medium text-[var(--workspace-ink)] flex flex-wrap items-center gap-x-1.5">
                     <span>{ROLLING_BACKUP_KIND_LABEL}</span>
                     <span className="text-[var(--workspace-muted)]">·</span>
-                    <span className="text-[11px] text-[var(--workspace-muted)] tabular-nums shrink-0 sm:font-mono">
+                    <span className="text-base text-[var(--workspace-muted)] tabular-nums shrink-0 sm:font-mono">
                       {new Date(rb.savedAtIso).toLocaleString('en-US')}
                     </span>
                   </div>
-                  <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+                  <div className="text-base font-mono tabular-nums text-[var(--workspace-muted)]">
                     IndexedDB Fallback · {rb.animalCount} animal
                     {rb.animalCount === 1 ? '' : 's'} · {rb.photoCount ?? 0} photo
                     {(rb.photoCount ?? 0) === 1 ? '' : 's'} ·{' '}
@@ -582,21 +582,21 @@ export function UnifiedBackupVaultPanel({
                 <div className="flex flex-wrap items-center gap-1.5 max-w-full">
                   {isConfirmRestore ? (
                     <>
-                      <p className="basis-full min-w-0 max-w-full break-words text-[11px] text-[var(--workspace-ink)]">
+                      <p className="basis-full min-w-0 max-w-full break-words text-base text-[var(--workspace-ink)]">
                         {RESTORE_REPLACES_NOTICE}
                       </p>
                       <button
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleRestoreRolling(rb.key)}
-                        className="min-h-[44px] sm:min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold whitespace-nowrap disabled:opacity-50"
+                        className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-base font-semibold whitespace-nowrap disabled:opacity-50"
                       >
                         {isBusy ? 'Restoring...' : 'Confirm Restore'}
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmRestoreKey(null)}
-                        className="min-h-[44px] sm:min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
+                        className="min-h-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base"
                       >
                         Cancel
                       </button>
@@ -624,7 +624,7 @@ export function UnifiedBackupVaultPanel({
                           setConfirmDeleteKey(null);
                           setConfirmRestoreKey(`idb:${rb.key}`);
                         }}
-                        className="min-h-[44px] sm:min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+                        className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         Restore
@@ -636,7 +636,7 @@ export function UnifiedBackupVaultPanel({
                           setConfirmDeleteKey(`idb:${rb.key}`);
                         }}
                         aria-label={`Delete IndexedDB Backup Copy ${rb.savedAtIso}`}
-                        className="min-h-[44px] min-w-[44px] sm:min-h-[40px] sm:min-w-[40px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
+                        className="min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
