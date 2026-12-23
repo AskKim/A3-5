@@ -93,6 +93,7 @@
     "check:worker-update": "tsx scripts/check-worker-update.ts",
     "check:clock-skew-offline": "vitest run --config checks/clock-skew-offline/vitest.config.ts",
     "check:schema-change-bump": "vitest run --config checks/schema-change-bump/vitest.config.ts",
+    "check:boot-entry-lock": "vitest run --config checks/boot-entry-lock/vitest.config.ts",
     "verify:sweep-hygiene": "tsx scripts/verify-sweep-hygiene.ts",
     "verify:pages-publication": "tsx scripts/verify-pages-publication.ts",
     "verify:dev-preview-admin": "tsx scripts/verify-dev-preview-admin.ts",

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 05:07 CST — chats (chat: freebuff/shape16-boot-entry-lock-check)
+
+- Did: Idle shape 16 check job for the second failure in CI run 51309531195 on fresh origin/main 37002ba8f: defect record docs/agent/findings/BOOT-ENTRY-LOCK-STALE-1-2026-12-23.md (705b3d570 changed src/App.tsx without re-pinning BOOT_ENTRY_LOCK_CHECKSUMS in src/domain/bootEntryLocks.ts, merged as 6322e483c; modularLayerArchitecture.test.ts failed on main at d8c8cd3bc); new headless check checks/boot-entry-lock/bootEntryLock.test.ts and script npm run check:boot-entry-lock; ledger row 2026-12-23-boot-entry-lock-check; no app source.
+- Ref: Check fails on a repo copy at d8c8cd3bc (exit 1, stale=1, src/App.tsx expected 7b6cbce3f023 received fd2db0ec9f53, verdict=FAIL) and passes on clean main copy 37002ba8f (exit 0, stale=0, verdict=PASS). Defect already fixed on main by d15e4f5de, merged in 2e1d6672b. Nothing gates the check yet.
+- Do not repeat: Do not add the check to scripts/gates.json, the Merge Train or .github without the owner's word; proposed gate edit is in the finding page; next job is gating both local checks pre-merge and deciding whether the boot-lock test should also require the EXTRACTION_INVENTORY.md §0.2 hashes.
+- Chat: freebuff/shape16-boot-entry-lock-check
+
 ### 2026-12-23 05:00 CST — chats (chat: freebuff/shape16-schema-version-bump-check)
 
 - Did: Idle shape 16 check job on the red-main cause from landing CLOCK-SKEW-UNSEEN-OFFLINE-1 on fresh origin/main 48d2e5d54: defect record docs/agent/findings/SCHEMA-CHANGE-NO-VERSION-BUMP-1-2026-12-23.md (bad commit b9d9060d3 merged as d8c8cd3bc; CI run 51309531195 job schema-guard / check-migration failed because src/storage/webSqliteAdapter.ts changed in WebSqliteAdapter.persistToDiskLocked with no SQLITE_SCHEMA_VERSION bump in src/storage/webSqliteSchema.ts); new headless check checks/schema-change-bump/schemaChangeBump.test.ts and script npm run check:schema-change-bump; ledger row 2026-12-23-schema-change-bump-check; no app source.
