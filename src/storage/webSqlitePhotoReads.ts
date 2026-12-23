@@ -204,7 +204,8 @@ import { queryObjectsFromDb } from './sqliteSnapshotReaders';
 
     if (!entryIds) {
       const rows = queryObjectsFromDb(db, 
-        'SELECT id, receipt_photo_data_url, receipt_photo_thumbnail_data_url FROM ledger_entries'
+        'SELECT id, receipt_photo_data_url, receipt_photo_thumbnail_data_url FROM ledger_entries',
+        'live'
       );
       for (const r of rows) {
         const id = String(r.id || '');
