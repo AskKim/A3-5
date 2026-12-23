@@ -211,7 +211,7 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
               type="button"
               disabled={!snapshot || backupBusy || busy}
               onClick={() => void handleDownloadBackup()}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+              className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               {backupBusy ? 'Preparing backup...' : 'Download a backup first'}
@@ -243,7 +243,7 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
               autoComplete="off"
               spellCheck={false}
               disabled={busy}
-              className="w-full min-h-[40px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-danger)] font-mono text-xs"
+              className="w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-danger)] font-mono text-xs"
             />
           </div>
 
@@ -252,7 +252,7 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
               type="button"
               disabled={!canErase}
               onClick={() => void handleErase()}
-              className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40"
+              className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
               {busy ? 'Erasing...' : 'Erase everything, permanently'}
@@ -262,7 +262,7 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
               type="button"
               disabled={busy}
               onClick={cancelConfirm}
-              className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold disabled:opacity-50"
+              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold disabled:opacity-50"
             >
               Cancel
             </button>
