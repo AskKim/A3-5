@@ -1407,6 +1407,38 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Shared header at 390 px and 400% zoom (98 px page): the right-hand action group wraps onto its
+   own lines so the Admin button and the Settings button stay fully inside the viewport instead of
+   being cut off by the header's overflow clip. */
+@media (max-width: 8rem) {
+  .safe-area-header > div:last-child {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
+
+/* Prompts Directory at 390 px and 400% zoom (98 px page): trim the section and card padding and
+   stack each prompt's View Source / Hide Source button under the row at full card width so its
+   label wraps instead of collapsing into a clipped narrow column. */
+@media (max-width: 8rem) {
+  .prompts-directory > header,
+  .prompts-directory > section {
+    padding: 0.15rem;
+  }
+
+  .prompts-directory article {
+    padding: 0.15rem;
+  }
+
+  .prompts-directory .prompt-source-toggle {
+    width: 100%;
+    padding-inline: 0.15rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
 /* Settings screen at 390 px and 200% zoom (195 px page): trim the section padding and the field
    padding, and shrink the select value and input hint text so the contact hints, the startup and
    image-preset selects and the Google OAuth hint fit inside their fields. */
