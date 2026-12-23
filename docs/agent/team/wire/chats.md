@@ -62,6 +62,12 @@ marker, newest first.
 - Ref: Please write staging claims/freebuff-433afd39c939afc75d328758.md (who Buffy, chat freebuff/433afd39c939afc75d328758, holder buffy, plan workorder-whole-plan-claims.yaml, row *) and apply the claims/README.md replacement lines quoted in this run's wire entry and state page; this chat cannot push AskKim/staging.
 - Do not repeat: Nothing blocks; the claim file and staging README edit need a staging assistant.
 - Chat: freebuff/433afd39c939afc75d328758
+### 2026-12-22 22:22 CST — chats (chat: freebuff/2127192c6c07496e33e485bb)
+
+- Did: Removed the unused exportSpeciesBackupJson helper from src/domain/syncAndExports.ts (dead production code kept alive in the precached domain-backups chunk by namespace import) and removed its dead test coverage from four test files; removed 1,842 raw bytes from the dev preview build base /A3-5/ precache (5,090,481 -> 5,088,639 bytes; reported 4972 -> 4970 KiB), kept the dark border colour #8C8F87 and 3.12:1 contrast unchanged, and checked 390-width dark mode with a screenshot at docs/agent/findings/dark-border-1-round-two-2026-12-23/home-390-dark-device-card.png; no budget number, ceiling, cap or gate changed.
+- Ref: KNOWLEDGE_BASE.md regenerated; wire entry via wire:append; lands through the Merge Train.
+- Do not repeat: Nothing blocks; prompts/master_system_prompt.md, AGENTS.md and AskKim/Pedigree untouched; border colour, labels and behaviour unchanged.
+- Chat: freebuff/2127192c6c07496e33e485bb
 
 ### 2026-12-22 20:48 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
