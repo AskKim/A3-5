@@ -15,23 +15,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 The app's main import and storage defenses held up: CSV and JSON backups cap bytes and rows and reject prototype keys, ZIP archives cap entries and bytes and reject zip bombs, SQLite restore checks the file header and app identity and keeps the old database if the import fails, and no imported string reaches a render sink unsandboxed or unsanitized. The remaining risk is chiefly **memory exhaustion from a hostile file on a keeper's device**, not stolen data:
 
 - a **PDF scan bomb** can expand a small PDF stream to gigabytes before the 8 MB output check (`HIGH`);
-- a **photo bomb** is fully decoded before its dimensions are checked (`MED`);
-- **ICS calendar** files have no size or event cap and are parsed synchronously on the main thread (`MED`);
+- a **photo bomb** is now refused by its header dimensions before decode (`src/storage/webImageOptimizer.ts:428-430`, fixed in merge `d35f060b2`) (`MED`);
+- **ICS calendar** files over 2 MB, 10,000 lines or 1,000 events are now refused before parsing or rendering (`src/components/CalendarImportModal.tsx:98-100`, fixed in merge `d35f060b2`) (`MED`);
 - **SQLite and JSON restores** load every row with no row-count ceiling (`MED`, `MED`);
-- passphrase exports use **PBKDF2 at 210,000 / 100,000 iterations**, below the prompt's 310,000 floor (`MED`);
+- passphrase exports now default to **PBKDF2 at 600,000 iterations** (`src/domain/encryptedExport.ts:25`, fixed in merge `2c4cbf4c6`); the engine's generic 100,000 default is unchanged and unused by passphrase exports (`MED`);
 - a forged ZIP header can make an entry silently truncate (`LOW`);
 - two third-party GitHub Actions are tag-pinned, not SHA-pinned (`LOW`), against an existing owner no-SHA-pinning decision;
 - the native Android backup vault is still plaintext, already documented (`INFO`).
 
-**Counts by severity: CRIT 0 · HIGH 1 · MED 4 · LOW 2 · INFO 1.**
+**Counts by severity: CRIT 0 · HIGH 1 · MED 5 · LOW 2 · INFO 1.**
 
 ### The five worst in plain words
 
 1. **A small PDF can blow up memory (`HIGH`).** The PDF scanner inflates compressed page streams first and asks how large they are only afterwards. A tiny file can expand to gigabytes and freeze or crash the app.
    Explain it like I'm 5: a tiny suitcase that keeps unfolding into a giant balloon, and we only check its size after it has filled the room.
-2. **A photo is unpacked before we check its size (`MED`).** The photo picker asks the browser to decode the whole picture first, then checks its width, height and total pixels. A small file with huge dimensions can exhaust memory before the refusal.
+2. **A photo is unpacked before we check its size (`MED`) — fixed.** The photo picker asks the browser to decode the whole picture first, then checks its width, height and total pixels. A small file with huge dimensions can exhaust memory before the refusal. It is fixed: header dimensions are checked before decode (`src/storage/webImageOptimizer.ts:428-430`, fixed in merge `d35f060b2`).
    Explain it like I'm 5: we open the giant present before reading the label that says it is too big.
-3. **A calendar file has no size cap (`MED`).** The `.ics` picker reads the whole file, splits and parses every line synchronously, and renders all events with no byte or event limit. A huge or crafted calendar can hang the screen.
+3. **A calendar file has no size cap (`MED`) — fixed.** The `.ics` picker reads the whole file, splits and parses every line synchronously, and renders all events with no byte or event limit. A huge or crafted calendar can hang the screen. It is fixed: files over 2 MB, 10,000 lines or 1,000 events are refused before parsing (`src/components/CalendarImportModal.tsx:98-100`, fixed in merge `d35f060b2`).
    Explain it like I'm 5: someone can hand us a calendar scroll that never ends, and we read every line before saying stop.
 4. **A SQLite backup can hold millions of tiny rows (`MED`).** The byte cap is 250 MB, but the preview and restore read every table into memory row by row with no row ceiling. A hostile database can make the preview run out of memory before the keeper confirms anything.
    Explain it like I'm 5: the box is allowed to weigh 250 pounds, but inside it is a million tiny marbles we try to hold at once.
