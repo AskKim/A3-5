@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/one-thing-two-names-2026-12-23.md; docs rows in docs/README.md and docs/agent/README.md; LIVE_DOCS.txt line. Landing commit and wait seconds in the job report; docs-only landing through the Merge Train.
 - Do not repeat: No fix worked; wording calls are on the state page as findings with file and line. No owner question raised; no other chat blocked.
 - Chat: freebuff/b817bfa267a888f20c373f7a
+### 2026-12-22 20:48 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: Idle shape 6 tab-order and focus walk on fresh origin/main 4429af76 keeper build (base `/`, keeper direction) pre-merge entry assets/index-bMsstAXD.js builtAt 2026-12-23T02:23:36.351Z (precache 125 entries / 4651.15 KiB) at 390x844 touch (Android UA, DPR 2) and 1280x900 (DPR 1): finished Getting Started with the Rabbit sample workspace, opened Herd -> Copper Creek Blaze -> Edit (longest keeper form; Add Rabbit same minus Delete Animal, 33 stops) and walked by keyboard with both optional sections open and closed. 34 stops at both widths open, 24 closed (10 skipped until a summary opens); full Tab order recorded; 0 stops lacked a visible focus ring (outline solid 2px rgb(141,214,163), offset 2px; Breed/Variety also box-shadow rgb(141,214,163) 0 0 0 2px); 0 focus escapes; hidden birth-date input and hidden photo file input skipped (focus goes to Weight and Delete Animal/Cancel); 3 findings named with file/line: optional owner/cost/sale block sits before Breed/Variety/Birth/Weight (AnimalEditorModal.tsx:1367-1450 before :1450), Enter in single-line fields submits and saves (AnimalEditorModal.tsx:1203-1207, 1279-1281; BreedPicker.tsx:355, 386-397), native Sold/Deceased/Cull date fields take four Tab presses on one visible field (AnimalEditorSections.tsx:463, 536, 848; index.css:210-219); Escape never loses typed text; no code, keeper word, test, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed.
+- Ref: State page docs/agent/state/TAB-ORDER-ANIMAL-FORM-2026-12-23.md; docs rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt. Docs-only commit and Merge Train landing to follow.
+- Do not repeat: No fix worked; owner decision on Enter-save and optional-block order. Checks and landing shas to follow.
+- Chat: freebuff/34633767ad918e1ce28feee4
 
 ### 2026-12-22 20:12 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 
@@ -42,6 +48,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/import-row-fold-conflict-words-2026-12-23.md with 4 screenshots, docs/README.md and docs/agent/README.md rows and LIVE_DOCS.txt line; fold copy for Bea's read is the title Two Rows in This File Disagree (n row pairs), helper Two rows in this file hold different values for the same animal. Pick the row you want to keep for each field below., buttons Keep First Row / Use Second Row and All First Row / All Second Row, labels First Row in File / Second Row in File; Bea read open; land this commit through the Merge Train.
 - Do not repeat: Nothing before landing; saved-animal clash words unchanged; no new test, model, gate, cap, ceiling, boot lock, deploy file, prompt, AGENTS.md or AskKim/Pedigree edit; Bea's read of the fold words remains open.
 - Chat: freebuff/b817bfa267a888f20c373f7a
+### 2026-12-22 21:11 CST — chats (chat: freebuff/1649afcdb080d2c7b0a496a7)
+
+- Did: IMPORT-HUB-COPY-PAGE-TRUTH-1 docs-only: rewrote the build line 11 of the IMPORT-HUB-COPY-1 state page from the wildcard assets/index-*.js to the walked entry assets/index-CY0Ot2HM.js and noted the walk ran on the tree before merge d323d2865; no code, test, keeper sentence or other page changed.
+- Ref: State page docs/agent/state/IMPORT-HUB-COPY-2026-12-23.md; docs-only commit for IMPORT-HUB-COPY-PAGE-TRUTH-1, merge to follow.
+- Do not repeat: Nothing; landing and closure only.
+- Chat: freebuff/1649afcdb080d2c7b0a496a7
 
 ### 2026-12-22 19:43 CST — chats (chat: freebuff/f0fbbf424ce6a8474bd91ca1)
 

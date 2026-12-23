@@ -739,7 +739,7 @@ describe('restore preview and commit', () => {
     const showAll = within(region).getByRole('button', { name: /Show all 3440 names/i });
     expect(showAll.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(showAll);
-    expect(within(region).getByRole('button', { name: /Show fewer names/i }).getAttribute('aria-expanded')).toBe('true');
+    expect((await within(region).findByRole('button', { name: /Show fewer names/i })).getAttribute('aria-expanded')).toBe('true');
     expect(region.textContent).toContain('Dropped Animal 3440');
     expect(region.textContent).toContain(
       'A Backup Copy of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
