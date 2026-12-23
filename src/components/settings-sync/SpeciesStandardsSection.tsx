@@ -250,7 +250,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                           type="checkbox"
                           checked={includePhotoOnPedigree}
                           onChange={(e) => setIncludePhotoOnPedigree(e.target.checked)}
-                          className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
+                          className="accent-[var(--workspace-sage)]"
                         />
                         <span className="text-[var(--workspace-ink)]">
                           Include animal&apos;s primary photo on printed .HTM / PDF pedigrees

@@ -182,7 +182,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                         type="checkbox"
                         checked={showHomeSummaryGrid}
                         onChange={(e) => setShowHomeSummaryGrid(e.target.checked)}
-                        className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
+                        className="accent-[var(--workspace-sage)]"
                       />
                       <span className="text-[var(--workspace-ink)]">
                         Show condensed 4-square summary strip on Home and Species pages
@@ -193,7 +193,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                         type="checkbox"
                         checked={showShowBreederTerms !== false}
                         onChange={(e) => setShowShowBreederTerms(e.target.checked)}
-                        className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
+                        className="accent-[var(--workspace-sage)]"
                       />
                       <span className="text-[var(--workspace-ink)]">
                         Show show-breeder terms (ARBA)
