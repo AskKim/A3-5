@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `RESTORE-KEEPS-OFFLOADED-1`, from shape 41 (`SHAPE-41-FIRE-DRILL-2026-12-22.md`), work order `AskKim/staging` `plans/workorder-restore-keeps-offloaded.yaml`.
 **Base:** `AskKim/A3-5` `origin/main` `af27f8112`, merged with `origin/main` `c954138d6`.
-**Build stamp (walk):** keeper build (`npm run build`, base `/`): entry `assets/index-CGwD_aQz.js`, `builtAt` `2026-12-22T19:30:54.489Z`, `commit` `28d27c59`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4639.75 KiB; `verify:chunks` measured 4642 KiB (under the unchanged 133 entries / 4643 KiB keeper ceiling).
+**Build stamp (walk):** keeper build (`npm run build`, base `/`): entry `assets/index-CGwD_aQz.js`, `builtAt` `2026-12-22T19:30:54.489Z`, `commit` `28d27c59`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4639.75 KiB; `verify:chunks` measured 4642 KiB (under the unchanged 133 entries / 4643 KiB keeper ceiling). The walk ran on commit `28d27c59` before merge `ea31285fd`.
 **Date of every reading below:** 2026-12-22.
 **Devices:** Playwright 1.65.2, headless Chromium **159.0.8154.6**, local keeper build served on loopback `http://127.0.0.1:3011/` (not a phone or installed PWA). At **390 × 844**: Android 14 Pixel 8 user agent, mobile and touch on, DPR 2. At **1280 × 900**: desktop viewport, DPR 1. Fresh persistent browser profile per width. App console errors and page errors: **0** at both widths.
 

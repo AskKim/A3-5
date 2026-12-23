@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `CORRUPT-BACKUP-OTHER-DOORS-1` (work order saved by Nora in `AskKim/staging` `plans/workorder-corrupt-backup-other-doors.yaml`). Look-and-measure only: no app code, no test, gate, cap, ceiling, chunk budget, boot lock or deploy change.
 **Base:** fresh `AskKim/A3-5` `origin/main` `779f6718e` at the start (detached, clean) for the walk and the keeper build below; rebased for landing on `origin/main` `3d3d916fe` after main moved during the job (other chats landed commits on top of `779f6718e`, including app commits after the measured build). Branch `freebuff/bc46d79ffddda1f9a9b81b5b`. State page and docs index rows only.
-**Build:** keeper build `npm run build`; `dist/build.json` → `commit: 779f6718`, `entry: assets/index-C9g8QJ2Z.js`, `builtAt: 2026-12-22T18:06:00.742Z`, `dev: false`, app version `0.1.0-alpha.4`. Served at `http://127.0.0.1:4173`.
+**Build:** keeper build `npm run build`; `dist/build.json` → `commit: 779f6718`, `entry: assets/index-C9g8QJ2Z.js`, `builtAt: 2026-12-22T18:06:00.742Z`, `dev: false`, app version `0.1.0-alpha.4`. Served at `http://127.0.0.1:4173`. The walk ran on commit `779f6718` before merge `f781753c5`.
 **Browser:** Playwright Chromium 159.0.8154.6 (headless), viewport 390 × 844 and 1280 × 900. Every run used a new browser context and finished onboarding with the Rabbit sample herd before the door was used.
 
 ## PART 1 — FOR HUMANS

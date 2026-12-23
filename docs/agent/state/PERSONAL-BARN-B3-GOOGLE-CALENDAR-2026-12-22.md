@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `HANDOFF-B-B3` — close W1-1, W1-2 and W1-4 from `PERSONAL-BARN-BASELINE-2026-12-22.md`; W1-3 remains blocked on Kim's Google OAuth client ID.
 **Base:** fresh `AskKim/A3-5` `origin/main` `971606555246217c4d558c2fa65adf12b7150982` (workspace branch `freebuff/8ffb67e69a63cf4e6a3c0fc3`).
-**Build walked:** keeper build (base `/`), entry `assets/index-DKjQ9pKJ.js`, sha256 prefix `8ebebec14efe`. Console errors: 0. Page `scrollWidth` = client width at both widths (390/390 and 1280/1280).
+**Build walked:** keeper build (base `/`), entry `assets/index-DKjQ9pKJ.js`, sha256 prefix `8ebebec14efe`. Console errors: 0. The walk ran on commit `b2611b2ed` before merge `64e514e41`. Page `scrollWidth` = client width at both widths (390/390 and 1280/1280).
 **Outcome:** W1-1, W1-2 and W1-4 are closed. W1-3 is still blocked because no Google OAuth client ID ships. Steps after connect were **not** walked and are not claimed.
 
 ## PART 1 — FOR HUMANS

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 23:08 CST — chats (chat: freebuff/85c2c1238d8408047c372515)
+
+- Did: BUILD-LINE-SWEEP-1 docs-only: swept state pages dated 2026-12-22 and 2026-12-23 that carry a build line or bundle claim; added before-merge commit/merge pair to build lines (45 pages changed), proved every cited sha against origin/main history, fixed the RESTORE-ONTO-USED-DEVICE landing merge sha to aa07c014f; OFFLINE-SW-PRECACHE-2026-12-22 left open because its Base line cites d93622fa2, absent from the repo.
+- Ref: Docs-only build-line sweep; no app code, test, findings, screenshots, ceiling or owner-call change.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: freebuff/85c2c1238d8408047c372515
+
 ### 2026-12-22 22:22 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
 - Did: Idle shape 15 read-only most expensive standing checks on fresh origin/main 441e79afa5596a4c6b94e64fcb053aa7d4981e94 (source read only; no separate app build run): state page docs/agent/state/MOST-EXPENSIVE-STANDING-CHECKS-2026-12-23.md lists every check a full npm run verify pays for, 55 checks = 53 scripts/gates.json gates + verify:coverage + verify:test-baseline -- --results, with one-run wall times measured on this shared 4-core VM (coverage 362.48 s, lint 14.56 s, extraction 10.58 s, audit-budget build 7.07 s, syntax-floor 3.94 s, all 55 in the table; individual sum 430.98 s, grouped full-run wall 399.77 s); every test suite it starts (843 files / 9,221 tests in 4 Vitest projects, 74 engine files / 855 tests in verify:extraction, 1 duplicate file in verify:memory); what each protects with covered code file:line; and last-two-week landing/CI failure counts (bundle-budget 8 quarantine events, framework-manifest 1, docs index trio 1, test-baseline 2 CI reds, coverage 1 main red, 0 for the rest); proposes only removing verify:audit-budget -- --build (7.07 s, audit/dev-only build ceilings no keeper can hit; loses all-modules audit ceilings, keeps verify:bundle-budget keeper ceilings and all keeper behavior checks); no check, test, gate, app code, keeper word, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed.

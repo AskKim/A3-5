@@ -6,9 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Shape:** 35 of `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md` — restore a backup onto a device that already has a workspace. Done when the app says before it acts whether it merges, overwrites or refuses.
 **Base:** fresh `AskKim/A3-5` `origin/main` `948b88430`; branch `freebuff/36af88d2ec2dae65f666cebf`.
-**Keeper build measured:** `assets/index-Ao_o4Bhq.js` (commit `948b88430`, built `2026-12-22T17:17:31.952Z`, 125 precache entries, 4637.60 KiB).
+**Keeper build measured:** `assets/index-Ao_o4Bhq.js` (commit `948b88430`, built `2026-12-22T17:17:31.952Z`, 125 precache entries, 4637.60 KiB). The walk ran on commit `948b88430` before merge `aa07c014f`.
 **Method:** local keeper build served by `npx vite preview`; Chromium at 390 × 844 and 1280 × 900; real Import/Export controls and file inputs. Source workspace **Willow Bend** held Clover (`WB-1`, Doe) and Bramble (`WB-2`, Buck). Used device **Maple Hill** held Hazel (`MH-1`, Doe) and Juniper (`MH-2`, Buck). Backups were real app downloads from Willow Bend: `source-wb.zip` (3,932 B), `source-wb.json` (8,143 B), `source-wb.sqlite` (323,584 B). Each restore case started from a freshly wiped origin and a fresh Getting Started run, so no earlier restore coloured the next one.
-**Landing:** commit `a31a73fcf` (ready `2026-12-22T17:35:42Z`) landed on `origin/main` as merge `938a1269f` at `2026-12-22T17:36:54Z`, wait 67 s.
+**Landing:** commit `a31a73fcf` (ready `2026-12-22T17:35:42Z`) landed on `origin/main` as merge `aa07c014f` at `2026-12-22T17:36:54Z`, wait 67 s.
 **Outcome:** the app says **overwrite** before it acts, in all three formats and at both widths, on an empty workspace and on a used one. It does not merge and does not refuse a valid backup. The old herd does not survive the replace; the card says a Backup Copy is saved first, and Local Backups grew from 3 copies to 5 after the ZIP replace. A same-name plus same-tattoo record from another workspace is **not** merged silently by a restore: the merge door adds it, flags both rows with Conflict Alert, and says so. That silent-match path lives in the spreadsheet/CSV importer and is not reachable from the JSON/ZIP/SQLite backup restore doors.
 
 ## PART 1 — FOR HUMANS

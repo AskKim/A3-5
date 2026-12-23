@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `STARTER-TEMPLATE-2A-1` (work order `plans/workorder-starter-template-2a.yaml` in `AskKim/staging`). The hub must never offer a starter template in 2A that `Import Herd (.CSV)` in 2A refuses.
 **Base:** fresh `AskKim/A3-5` `origin/main` `5e650c467` (the commit that raised the precache ceilings by 12 KiB: keeper 4643 → 4655 KiB, dev preview 4961 → 4973 KiB). Branch `freebuff/bc46d79ffddda1f9a9b81b5b`. No gate, cap, ceiling, chunk budget, boot lock or deploy file changed.
-**Build:** keeper build `npm run build`; `dist/build.json` → `commit: 5e650c46`, `entry: assets/index-ClgyGL1B.js`, `builtAt: 2026-12-22T21:47:48.960Z`, `dev: false`, app version `0.1.0-alpha.4`. Precache measured `125 entries (4639.17 KiB)` against the 4655 KiB keeper ceiling.
+**Build:** keeper build `npm run build`; `dist/build.json` → `commit: 5e650c46`, `entry: assets/index-ClgyGL1B.js`, `builtAt: 2026-12-22T21:47:48.960Z`, `dev: false`, app version `0.1.0-alpha.4`. Precache measured `125 entries (4639.17 KiB)` against the 4655 KiB keeper ceiling. The walk ran on commit `5e650c46` before merge `e114e40ce`.
 **Browser:** Playwright Chromium (headless), viewport 390 × 844 and 1280 × 900, fresh context per width, served from `dist/` with the service worker blocked. Each run finished Getting Started with the Rabbit sample herd, then opened `?route=importExport`.
 
 ## PART 1 — FOR HUMANS

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `SHAPE-40-BAD-PHOTO-1` — idle work shape 40 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: "A file that is not an image, and one that is huge, added as a photo. Done when neither breaks the record." Look job only: no app code, test, ceiling or plan status changed.
 **Base:** fresh `AskKim/A3-5` `origin/main` `0ea0b12bbdc54afb872135ced802189bc23f63a3` (`0ea0b12b`), read 2026-12-22.
-**Build stamp (keeper build, base `/`):** `assets/index-DnN-q4U4.js`, `commit: 0ea0b12b`, `builtAt: 2026-12-22T17:32:08.670Z`, `appVersion: 0.1.0-alpha.4`, `dev: false`. `npm run build` precache: 125 entries / 4,638.06 KiB. Served from a copy of `dist/` at `http://127.0.0.1:3011/`.
+**Build stamp (keeper build, base `/`):** `assets/index-DnN-q4U4.js`, `commit: 0ea0b12b`, `builtAt: 2026-12-22T17:32:08.670Z`, `appVersion: 0.1.0-alpha.4`, `dev: false`. `npm run build` precache: 125 entries / 4,638.06 KiB. Served from a copy of `dist/` at `http://127.0.0.1:3011/`. The walk ran on commit `0ea0b12b` before merge `cc83ce3a7`.
 **Browser:** headless Chromium 159 (`chromium_headless_shell-1255`) at **390 × 844** and **1280 × 900**, fresh persistent browser profile per width; 0 console errors at both widths.
 
 ## PART 1 — FOR HUMANS

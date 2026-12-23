@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `PHOTO-UPLOAD-REFUSAL-1` from shape 40 (`AskKim/staging` `plans/workorder-photo-upload-refusal.yaml` at `e09ec04206`).
 **Base:** fresh `AskKim/A3-5` `origin/main` `cc83ce3a7`.
-**Build walked:** local keeper build (`npm run build`, base `/`), entry `assets/index-Cka8tFxz.js`, `builtAt` `2026-12-22T17:49:21.274Z`, `commit` `cc83ce3a`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4638.12 KiB.
+**Build walked:** local keeper build (`npm run build`, base `/`), entry `assets/index-Cka8tFxz.js`, `builtAt` `2026-12-22T17:49:21.274Z`, `commit` `cc83ce3a`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4638.12 KiB. The walk ran on commit `cc83ce3a` before merge `940aa3875`.
 **Browser:** Playwright headless Chromium 159, fresh persistent profile per width, served from `/tmp/serve` (copy of `dist/`) at `http://127.0.0.1:3011/`. At 390 × 844 touch and 1280 × 900; 0 console errors at both widths.
 
 ## PART 1 — FOR HUMANS

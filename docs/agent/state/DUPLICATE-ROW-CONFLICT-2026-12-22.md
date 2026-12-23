@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Job:** `DUPLICATE-ROW-CONFLICT-1` (Kim's silent-merge call, 2026-12-22) — two rows for one animal fold without asking only when their real facts agree.
 **Base:** fresh `AskKim/A3-5` `origin/main` `34fbd9606`.
 **Branch:** `freebuff/e94068b7902311c0b27aa7cc`.
-**Build walked:** keeper build (base `/`), final `npm run build` PASS, PWA precache 125 entries / 4640.75 KiB of the unchanged 4643 KiB ceiling; `npm run verify:bundle-budget` PASS in both directions (keeper base `/` 125 entries / 4643 KiB of the unchanged 4643 KiB ceiling; dev preview base `/A3-5/` 132 entries / 4961 KiB of the unchanged 4961 KiB ceiling). Chromium through Playwright, fresh browser context per width, console errors 0.
+**Build walked:** keeper build (base `/`), final `npm run build` PASS, PWA precache 125 entries / 4640.75 KiB of the unchanged 4643 KiB ceiling; `npm run verify:bundle-budget` PASS in both directions (keeper base `/` 125 entries / 4643 KiB of the unchanged 4643 KiB ceiling; dev preview base `/A3-5/` 132 entries / 4961 KiB of the unchanged 4961 KiB ceiling). Chromium through Playwright, fresh browser context per width, console errors 0. The walk ran on commit `ff4c9cb7e` before merge `174aad37b`.
 **Outcome:** a differing real fact now shows both values in the review and the keeper chooses, in one file and across two files of one drop. Identical rows and rows differing only in a flag fold quietly with today's warning. A new row against the herd with no real-fact contradiction still merges silently.
 
 ## PART 1 — FOR HUMANS
