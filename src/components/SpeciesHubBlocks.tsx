@@ -561,7 +561,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                             type="button"
                             aria-pressed={taskFilter === 'open'}
                             onClick={() => setTaskFilter('open')}
-                            className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                            className={`min-h-[24px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                               taskFilter === 'open'
                                 ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                                 : 'text-[var(--workspace-muted)]'
@@ -573,7 +573,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                             type="button"
                             aria-pressed={taskFilter === 'completed'}
                             onClick={() => setTaskFilter('completed')}
-                            className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                            className={`min-h-[24px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                               taskFilter === 'completed'
                                 ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                                 : 'text-[var(--workspace-muted)]'
