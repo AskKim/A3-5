@@ -52,7 +52,7 @@ import { stripPhotoDataUrlsFromSnapshot } from '../../storage/photoHydration';
 import {
   listRollingSnapshotBackups,
   loadRollingSnapshotBackup,
-  requestPersistentStorage,
+  checkStorageStatus,
   type StorageProtectionStatus,
 } from '../../storage/storageProtection';
 import type { StorageAdapter } from '../../storage/storageAdapter';
@@ -343,7 +343,7 @@ async function runDeferredStartupProbes(
 ): Promise<void> {
   void deps.refreshVaultAndColdStore();
 
-  void requestPersistentStorage()
+  void checkStorageStatus()
     .then((persistedStatus) => {
       if (isMounted()) deps.setStorageStatus(persistedStatus);
     })
