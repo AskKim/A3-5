@@ -442,7 +442,6 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     setIsLoading,
     setWipedRecoveryContext,
     setErrorMessage,
-    setStartupSchemaNotice,
     setStatusMessage,
     setPedigreeGenerations,
     setActiveSpeciesName,

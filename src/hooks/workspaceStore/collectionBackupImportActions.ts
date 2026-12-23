@@ -46,7 +46,6 @@ import { isOpfsSupported, saveOpfsColdBundle } from '../../storage/opfsStorage';
 export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
   const {
     adapterRef,
-    snapshot,
     snapshotRef,
     saveSafetyRollingBackup,
     notify,

@@ -161,8 +161,6 @@ export function useSyncActions(deps: SyncActionsDeps) {
     reportPersistenceFailure,
     enqueueStoreMutation,
     nextEntityRev,
-    allocateNextLogicalCounter,
-    recordOutboxOps,
   } = deps;
 
   const deltaSyncDeps = [
