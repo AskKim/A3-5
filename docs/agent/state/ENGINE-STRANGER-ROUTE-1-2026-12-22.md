@@ -18,9 +18,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ### Fresh checkout result
 
-In a fresh clone of `AskKim/offline-pwa-engine` outside A3-5, the README's Quick Verification line (`README.md:39`: `npm ci && npm run typecheck && npm run test`) passes:
+In a fresh clone of `AskKim/offline-pwa-engine` (the other repository, outside A3-5), the README's Quick Verification line (`README.md:39`: `npm ci && npm run typecheck && npm run test`) passes:
 
-- `npm ci` exit 0 (109 packages).
+- In that other repository, `npm ci` exit 0 (109 packages).
 - `npm run typecheck` exit 0 (no errors).
 - `npm run test` exit 0, with its own `vitest.config.ts`: 74 test files, 855 tests passed.
 - Also passed: `npm run test:coverage` (exit 0), `npm run verify:gates` (exit 0, all four scripts), `npm run verify` (exit 0).
