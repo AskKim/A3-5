@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const COVERAGE_AREAS = ['domain', 'components', 'storage', 'hooks', 'engine', 'native', 'scripts'];
+const COVERAGE_AREAS = ['domain', 'components', 'storage', 'hooks', 'engine', 'native', 'scripts', 'app', 'utils'];
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const area = process.argv[2];
 
