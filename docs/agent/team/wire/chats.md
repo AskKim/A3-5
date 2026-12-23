@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 18:56 CST — chats (chat: freebuff/86eac7da1037a7543ccba6b4)
+
+- Did: OFFLINE-SW-BROWSER-UPDATE-1 fixed on fresh origin/main 0f14d1981: with Manual Offline Mode on and build B on the server one reload made 1 GET /sw.js, 0 new-build files, precache stayed 125 and page stayed build A; before the fix no sentence showed, after the fix A newer offline helper was downloaded. (7 words) shows as a status banner in the app shell at 390 and 1280 plus screenshots. Red-first tests failed on old code (3 failures in 2 files: offlineSwBrowserUpdate.test.ts and offlineHelperSentence.render.test.tsx) and pass after; pinned note line now says The app shows a notice after that download.; boot lock re-pinned for App.tsx. No new setting, block change, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree change.
+- Ref: State page docs/agent/state/OFFLINE-SW-BROWSER-UPDATE-2026-12-23.md with 2 screenshots, docs/README.md and docs/agent/README.md rows and LIVE_DOCS.txt line; land this commit through the Merge Train.
+- Do not repeat: Nothing waits on the owner; OFFLINE-SW-BROWSER-UPDATE-1 is fixed; no staging claim file exists for this chat.
+- Chat: freebuff/86eac7da1037a7543ccba6b4
+
 ### 2026-12-22 18:40 CST — chats (chat: freebuff/25a4ea0338392027f034aa09)
 
 - Did: IMPORT-HUB-LOOK-1 read-only walk of the Import / Export hub at 390x844 and 1280x900 on the keeper build of fresh origin/main a117584e4 (Rabbit sample workspace): 60 controls at 390 and 64 at 1280 sized in order, no sideways scroll, 0 console errors, no clipped/overlapping text, no touch target under 44 px except 13x13 checkboxes inside larger labels, 0 contrast failures (lowest 4.54); 8 chat-fixable copy findings (SQLite restore denied in System Backup, passphrase promise vs unencrypted SQLite export, passphrase memory words, unconditional local-restore safety copy, silent Tidy task on open, Calendar dialog 'nothing is written' vs its Create/Clear buttons, 'Last: No copy saved off this device yet', exporter ZIP wording); 4 owner decisions (Download Database label, SQLite encryption, Tidy auto-add, desktop sub-44 targets); 32 WebP screenshots; no code, test, gate, cap, ceiling, deploy file, keeper-facing word, prompt, AGENTS.md or AskKim/Pedigree changed; state page docs/agent/state/IMPORT-HUB-LOOK-2026-12-23.md; verify:gates PASS after initializing the packages/engine submodule for the check, verify:landing-tree PASS.

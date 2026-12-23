@@ -64,6 +64,8 @@ const APPLY_UPDATE_OFFLINE_MESSAGE = 'Go online, then try again.';
 export interface PwaUpdateState {
   updateAvailable: boolean;
   offlineReady: boolean;
+  /** Browser downloaded a newer helper while Manual Offline Mode held the app's own checks. */
+  offlineHelperDownloaded: boolean;
   applying: boolean;
   applyError: string | null;
   dismissed: boolean;
@@ -102,6 +104,7 @@ const listeners = new Set<() => void>();
 let currentState: PwaUpdateState = {
   updateAvailable: false,
   offlineReady: false,
+  offlineHelperDownloaded: false,
   applying: false,
   applyError: null,
   dismissed: false,
@@ -128,7 +131,11 @@ let applyTimeoutTimer: ReturnType<typeof setTimeout> | null = null;
 let teardownIdleWatchers: (() => void) | null = null;
 let autoUpdateReloadPending = false;
 let deferredReloadFn: (() => void) | null = null;
+let offlineHelperMarkerTimer: ReturnType<typeof setTimeout> | null = null;
 const AUTO_APPLY_RETRY_MS = 250;
+const OFFLINE_HELPER_MARKER_CACHE = 'pedigree-manual-offline';
+const OFFLINE_HELPER_MARKER_FILE = '__offline-helper-downloaded';
+const OFFLINE_HELPER_MARKER_RECHECK_MS = 2_000;
 
 function notify(): void {
   for (const listener of listeners) {
@@ -205,6 +212,10 @@ export function resetPwaUpdateManagerForTests(): void {
   }
   clearAutoApplyTimers();
   clearApplyTimeout();
+  if (offlineHelperMarkerTimer !== null) {
+    clearTimeout(offlineHelperMarkerTimer);
+    offlineHelperMarkerTimer = null;
+  }
   if (teardownIdleWatchers) {
     teardownIdleWatchers();
     teardownIdleWatchers = null;
@@ -220,6 +231,7 @@ export function resetPwaUpdateManagerForTests(): void {
   currentState = {
     updateAvailable: false,
     offlineReady: false,
+    offlineHelperDownloaded: false,
     applying: false,
     applyError: null,
     dismissed: false,
@@ -652,6 +664,7 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
     startServiceWorker(registerSWImpl);
   } else {
     deferredRegisterSW = registerSWImpl;
+    watchOfflineHelperDownload();
   }
   ensureIdleWatchers();
   const stopSchemaWatcher = subscribeDatabaseReloadRequired(() => {
@@ -663,6 +676,61 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
     stopSchemaWatcher();
   };
   if (isDatabaseReloadRequired()) markPreUpgradeBackupVerified(currentState.preUpgradeBackupVerified);
+}
+
+function markOfflineHelperDownloaded(): void {
+  if (getEffectiveOnlineStatus() || currentState.offlineHelperDownloaded) return;
+  setState({ offlineHelperDownloaded: true });
+}
+
+/**
+ * OFFLINE-SW-BROWSER-UPDATE-1: with Manual Offline Mode on the browser still checks `/sw.js` for the
+ * existing registration. `initPwaUpdater` does not register the worker then, so nothing watched that
+ * registration. The worker records a marker in its small cache before the deferred install throws;
+ * this side reads the marker and also watches the existing registration, so a download seen before
+ * or after the page booted sets the keeper sentence.
+ */
+function watchOfflineHelperDownload(): void {
+  const markerKey = () =>
+    new URL(
+      OFFLINE_HELPER_MARKER_FILE,
+      typeof document !== 'undefined' && document.baseURI ? document.baseURI : 'http://localhost/'
+    ).toString();
+  const checkMarker = async (): Promise<void> => {
+    if (typeof caches === 'undefined' || typeof caches.match !== 'function') return;
+    try {
+      const hit = await caches.match(markerKey(), { cacheName: OFFLINE_HELPER_MARKER_CACHE });
+      if (hit) markOfflineHelperDownloaded();
+    } catch {
+      // Cache Storage unavailable: the registration watcher below still covers a live page.
+    }
+  };
+  void checkMarker();
+  if (offlineHelperMarkerTimer === null) {
+    offlineHelperMarkerTimer = setTimeout(() => {
+      offlineHelperMarkerTimer = null;
+      void checkMarker();
+    }, OFFLINE_HELPER_MARKER_RECHECK_MS);
+  }
+  const sw =
+    typeof navigator !== 'undefined'
+      ? (navigator.serviceWorker as
+          | {
+              getRegistration?: () => Promise<ServiceWorkerRegistration | undefined>;
+            }
+          | undefined)
+      : undefined;
+  if (!sw?.getRegistration) return;
+  void sw
+    .getRegistration()
+    .then((registration) => {
+      if (!registration) return;
+      if (registration.installing) markOfflineHelperDownloaded();
+      registration.addEventListener?.('updatefound', () => {
+        markOfflineHelperDownloaded();
+      });
+    })
+    .catch(() => undefined);
 }
 
 function startServiceWorker(registerSWImpl: RegisterSwFn): void {
