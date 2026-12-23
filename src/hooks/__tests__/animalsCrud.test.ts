@@ -503,6 +503,63 @@ describe('deleteAnimalsBatchAction', () => {
   });
 });
 
+describe('deleteAnimalsBatchAction orphan photos', () => {
+  it('frees orphan photos and toasts the count', async () => {
+    const snap = {
+      animals: [animal({ id: 'a1' })],
+      animalPhotos: [
+        { id: 'p1', animalId: 'a1' },
+        { id: 'p2', animalId: 'orphan' },
+      ],
+      settings: { autoOffloadRetiredToOpfs: false },
+    } as unknown as WorkspaceSnapshot;
+    const { deps } = makeDeps({
+      snapshotRef: { current: snap },
+      adapter: {
+        saveAnimal: vi.fn(async () => {}),
+        saveAnimalPhotosBatch: vi.fn(async () => {}),
+        saveAnimalsBatch: vi.fn(async () => {}),
+        saveBreeding: vi.fn(async () => {}),
+        deleteAnimalsBatch: vi.fn(async () => {}),
+        deleteAnimalPhotosBatch: vi.fn(async () => {}),
+      } as unknown as AnimalsCrudDeps['adapter'],
+    });
+    // override snapshotRef (makeDeps default overrides)
+    deps.snapshotRef = { current: snap } as unknown as AnimalsCrudDeps['snapshotRef'];
+
+    await deleteAnimalsBatchAction(deps, ['a1']);
+
+    expect(deps.forgetPhoto).toHaveBeenCalledWith('p1');
+    expect(deps.forgetPhoto).toHaveBeenCalledWith('p2');
+    expect(deps.notify).toHaveBeenCalledWith('Freed 2 unused photos.');
+  });
+});
+
+describe('persist on first save', () => {
+  it('calls navigator.storage.persist once when it exists', async () => {
+    const persistMock = vi.fn(async () => true);
+    const original = navigator.storage;
+    Object.defineProperty(navigator, 'storage', {
+      value: { persist: persistMock },
+      configurable: true,
+    });
+    try {
+      const { deps } = makeDeps({});
+      const draft = {
+        name: '  New Doe  ',
+        tattoo: ' T9 ',
+        species: 'Rabbit',
+        sex: 'Female',
+      } as unknown as AnimalSaveDraft;
+      await saveAnimalAction(deps, draft);
+      await saveAnimalAction(deps, draft);
+      expect(persistMock).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(navigator, 'storage', { value: original, configurable: true });
+    }
+  });
+});
+
 describe('deleteAnimalAction', () => {
   it('delegates to the batch delete using the animal id', async () => {
     const { deps } = makeDeps();

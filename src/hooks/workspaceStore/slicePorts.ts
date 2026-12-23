@@ -102,7 +102,22 @@ export function runMutation<T>(
   ports: Pick<SliceCorePorts, 'enqueueStoreMutation'>,
   task: () => Promise<T>
 ): Promise<T> {
-  return ports.enqueueStoreMutation(task);
+  const promise = ports.enqueueStoreMutation(task);
+  promise
+    .then(() => {
+      const p = ports as Pick<SliceCorePorts, 'enqueueStoreMutation'> & {
+        _persistRequested?: boolean;
+      };
+      if (p._persistRequested) return;
+      p._persistRequested = true;
+      if (typeof navigator === 'undefined' || !navigator.storage) return;
+      if (typeof navigator.storage.persist !== 'function') return;
+      void navigator.storage.persist();
+    })
+    .catch(() => {
+      // Ignore; a failed save does not earn a persistence request.
+    });
+  return promise;
 }
 
 /** The error every slice throws when its write runs before the storage adapter is attached. */

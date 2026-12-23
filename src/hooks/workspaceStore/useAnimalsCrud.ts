@@ -56,6 +56,8 @@ export interface AnimalsCrudAdapter {
   saveAnimalsBatch(animals: Animal[]): Promise<void>;
   saveBreeding(breeding: BreedingRecord): Promise<void>;
   deleteAnimalsBatch(ids: string[]): Promise<void>;
+  deleteAnimalPhoto?(id: string): Promise<void>;
+  deleteAnimalPhotosBatch?(ids: string[]): Promise<void>;
   syncFromPersistedStorageIfStale?: () => Promise<boolean>;
 }
 
@@ -583,10 +585,29 @@ export async function deleteAnimalsBatchAction(
         ops.push(...diffEntityFieldsToOperations({ ...opBase, entityType: 'animal', previous: a, next: stub }));
       }
 
-      for (const photo of snap.animalPhotos ?? []) {
-        if (ids.has(photo.animalId)) {
-          deps.forgetPhoto(photo.id);
+      // Free photos that are now unused: deleted animals' photos plus any other orphans.
+      // Count comes from the pure pruner so the keeper sees one toast only when something was freed.
+      let freedPhotoCount = 0;
+      const removedPhotoIds: string[] = [];
+      try {
+        const { removeOrphanPhotosFromSnapshotPure } = await import('../../domain/photoMaintenance');
+        const probeAnimals = (snap.animals ?? []).filter((a) => !ids.has(a.id));
+        const probe = { ...snap, animals: probeAnimals } as WorkspaceSnapshot;
+        const pruneResult = removeOrphanPhotosFromSnapshotPure(probe);
+        if (pruneResult.removedCount > 0) {
+          freedPhotoCount = pruneResult.removedCount;
+          removedPhotoIds.push(...pruneResult.removedPhotoIds);
+          if (deps.adapter.deleteAnimalPhotosBatch) {
+            await deps.adapter.deleteAnimalPhotosBatch(pruneResult.removedPhotoIds);
+          } else if (deps.adapter.deleteAnimalPhoto) {
+            for (const pid of pruneResult.removedPhotoIds) {
+              await deps.adapter.deleteAnimalPhoto(pid);
+            }
+          }
+          for (const pid of pruneResult.removedPhotoIds) deps.forgetPhoto(pid);
         }
+      } catch {
+        // Ignore pruner failure; delete already succeeded.
       }
 
       if (deps.selectedAnimalId && ids.has(deps.selectedAnimalId)) deps.clearSelectedAnimal();
@@ -600,6 +621,9 @@ export async function deleteAnimalsBatchAction(
           `Deleted on this device only. Not sent. ${deletedMessage}`
         )
       );
+      if (freedPhotoCount > 0) {
+        deps.notify(`Freed ${freedPhotoCount} unused photos.`);
+      }
       return true;
     } catch (err) {
       deps.reportPersistenceFailure('delete selected animal(s)', err);
