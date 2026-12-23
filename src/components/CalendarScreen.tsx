@@ -174,7 +174,7 @@ export function CalendarScreen({
             <CalendarDays className="w-5 h-5 text-[var(--workspace-sage)]" aria-hidden="true" />
             Calendar — {speciesProfile.name}
           </h1>
-          <p className="text-xs text-[var(--workspace-muted)]">
+          <p className="text-base text-[var(--workspace-muted)]">
             Shows and entry deadlines, open tasks, and breedings, on one month. Reading only — each
             record is changed on its own screen.
           </p>
@@ -182,7 +182,7 @@ export function CalendarScreen({
         <button
           type="button"
           onClick={onBackToHub}
-          className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+          className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-base font-semibold inline-flex items-center gap-1.5"
         >
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
           Back to Home
@@ -203,7 +203,7 @@ export function CalendarScreen({
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </button>
-          <span className="px-3 text-xs font-semibold font-display min-w-[122px] text-center">
+          <span className="px-3 text-base font-semibold font-display min-w-[122px] text-center">
             {model.monthLabel}
           </span>
           <button
@@ -222,7 +222,7 @@ export function CalendarScreen({
             setMonthKey(today.slice(0, 7));
             setSelectedDateIso(today);
           }}
-          className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
+          className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium"
         >
           Today
         </button>
@@ -238,7 +238,7 @@ export function CalendarScreen({
               type="button"
               aria-pressed={view === entry.id}
               onClick={() => setView(entry.id)}
-              className={`min-h-[32px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 ${
+              className={`min-h-[32px] px-3 rounded-lg text-base font-semibold inline-flex items-center gap-1.5 ${
                 view === entry.id
                   ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                   : 'text-[var(--workspace-muted)]'
@@ -258,7 +258,7 @@ export function CalendarScreen({
           type="button"
           aria-pressed={showMoonPhases}
           onClick={() => setShowMoonPhases((value) => !value)}
-          className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium"
+          className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base font-medium"
         >
           Moon Phases
         </button>
@@ -266,13 +266,13 @@ export function CalendarScreen({
           type="button"
           aria-pressed={showHolidays}
           onClick={() => setShowHolidays((value) => !value)}
-          className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium"
+          className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base font-medium"
         >
           Holidays
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums">
+      <div className="flex flex-wrap items-center gap-2 text-base font-mono tabular-nums">
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
           Events: <strong>{model.eventCount}</strong>
         </span>
@@ -308,7 +308,7 @@ export function CalendarScreen({
             {selectedCell ? (
               <>
                 <div className="border-b border-[var(--workspace-border)] pb-2">
-                  <div className="text-[11px] uppercase tracking-wide text-[var(--workspace-muted)] font-semibold">
+                  <div className="text-base uppercase tracking-wide text-[var(--workspace-muted)] font-semibold">
                     Selected date
                   </div>
                   <h2 className="font-display text-base font-semibold">
@@ -316,7 +316,7 @@ export function CalendarScreen({
                   </h2>
                 </div>
                 {showMoonPhases && (
-                  <div className="text-xs text-[var(--workspace-muted)]">
+                  <div className="text-base text-[var(--workspace-muted)]">
                     {selectedCell.moonPhase.emoji} {selectedCell.moonPhase.label}
                     {selectedCell.moonPhase.isPrimaryQuarterDay ? ' ★' : ''}
                   </div>
@@ -326,7 +326,7 @@ export function CalendarScreen({
                     {selectedCell.holidays.map((holiday) => (
                       <span
                         key={holiday.id}
-                        className="px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                        className="px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base"
                       >
                         {holiday.name}
                       </span>
@@ -334,7 +334,7 @@ export function CalendarScreen({
                   </div>
                 )}
                 {selectedCell.events.length === 0 ? (
-                  <p className="text-xs text-[var(--workspace-muted)] italic">
+                  <p className="text-base text-[var(--workspace-muted)] italic">
                     Nothing dated for {speciesProfile.name} on this day. Add a show, task, or
                     breeding to put it on the calendar.
                   </p>
@@ -343,20 +343,20 @@ export function CalendarScreen({
                     {selectedCell.events.map((event) => (
                       <div
                         key={event.id}
-                        className={`p-2.5 rounded-lg border text-xs space-y-0.5 ${getEventToneClasses(
+                        className={`p-2.5 rounded-lg border text-base space-y-0.5 break-words ${getEventToneClasses(
                           event.tone,
                           event.completed
                         )}`}
                       >
                         <div>{renderEventName(event)}</div>
-                        <div className="text-[11px] opacity-85">{event.subtitle}</div>
+                        <div className="text-base opacity-85">{event.subtitle}</div>
                       </div>
                     ))}
                   </div>
                 )}
               </>
             ) : (
-              <p className="text-xs text-[var(--workspace-muted)]">Select a day.</p>
+              <p className="text-base text-[var(--workspace-muted)]">Select a day.</p>
             )}
           </aside>
         </div>
@@ -366,26 +366,26 @@ export function CalendarScreen({
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl divide-y divide-[var(--workspace-border)]"
         >
           {agendaEvents.length === 0 ? (
-            <p className="p-5 text-sm text-[var(--workspace-muted)]">
+            <p className="p-5 text-base text-[var(--workspace-muted)]">
               Nothing dated in {model.monthLabel} for {speciesProfile.name}. Add a show, task, or
               breeding to put it on the calendar.
             </p>
           ) : (
             agendaEvents.map((event) => (
               <div key={event.id} className="p-3 sm:px-4 flex flex-wrap items-start gap-2.5">
-                <span className="font-mono text-[11px] text-[var(--workspace-muted)] tabular-nums min-w-[92px]">
+                <span className="font-mono text-base text-[var(--workspace-muted)] tabular-nums min-w-[118px]">
                   {formatReadableDate(event.dateIso)}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div
-                    className={`inline-flex px-1.5 py-0.5 rounded border text-[11px] ${getEventToneClasses(
+                    className={`inline-flex max-w-full whitespace-normal break-words px-1.5 py-0.5 rounded border text-base ${getEventToneClasses(
                       event.tone,
                       event.completed
                     )}`}
                   >
                     {renderEventName(event)}
                   </div>
-                  <div className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                  <div className="text-base text-[var(--workspace-muted)] mt-0.5 break-words">
                     {event.subtitle}
                   </div>
                 </div>
