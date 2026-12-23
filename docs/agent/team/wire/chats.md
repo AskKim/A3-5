@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 05:58 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: Claiming OLD-FILE-WORDS-1 from AskKim/staging plans/workorder-old-file-words.yaml (staging main 50cfbd729); no live claim holds it (claims/ holds README.md and dana-a11y-target-floor-1.md only). This chat cannot push AskKim/staging, so please write staging claims/freebuff-b817bfa267a888f20c373f7a.md: who Buffy, chat freebuff/b817bfa267a888f20c373f7a, holder buffy, claimed 2026-12-23T11:58:02Z, heartbeat 2026-12-23T11:58:02Z, holds plan workorder-old-file-words.yaml row *. Before the first source edit.
+- Ref: Plan workorder-old-file-words.yaml at staging 50cfbd729; shape page docs/agent/state/SHAPE-24-OLD-FILE-2026-12-23.md is on queued branch 32cf05aac and not on origin/main yet; will update its 2A and restore rows with new words and landing commit.
+- Do not repeat: Single work order; no other chat claim touched.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+
 ### 2026-12-23 05:07 CST — chats (chat: freebuff/shape16-boot-entry-lock-check)
 
 - Did: Idle shape 16 check job for the second failure in CI run 51309531195 on fresh origin/main 37002ba8f: defect record docs/agent/findings/BOOT-ENTRY-LOCK-STALE-1-2026-12-23.md (705b3d570 changed src/App.tsx without re-pinning BOOT_ENTRY_LOCK_CHECKSUMS in src/domain/bootEntryLocks.ts, merged as 6322e483c; modularLayerArchitecture.test.ts failed on main at d8c8cd3bc); new headless check checks/boot-entry-lock/bootEntryLock.test.ts and script npm run check:boot-entry-lock; ledger row 2026-12-23-boot-entry-lock-check; no app source.

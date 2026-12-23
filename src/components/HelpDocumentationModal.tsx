@@ -143,7 +143,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'Before anything changes, the app refuses these files and leaves your records as they were. It says one clear sentence that names the reason:',
       '',
-      '- an older backup it cannot upgrade: `"old.json" was written by an older version of the app (schema v1), and this build cannot open it because there is no upgrade path. Nothing in your records was changed. Pick another backup.`',
+      '- an older backup it cannot open as a backup: `"old.json" was written by an older version of the app (schema v1), and this build cannot open it as a backup. If it holds an animal list or an ancestor list, Import from a file in 2B can read it. Nothing in your records were changed.`',
       '- a newer backup: `"newer.json" was written by a newer version of the app (schema v99; this build reads up to v6). Update the app, then open the file again. Nothing in your records was changed.`',
       '- a file that is not a backup from this app: `"not-a-backup.json" is not a backup file from this app. Choose a .JSON, .ZIP or .SQLITE backup. Nothing in your records was changed.`',
       '- a CSV spreadsheet at a backup door: `"herd.csv" is a spreadsheet, not an app backup. The app\'s 41-column Herd export goes in Import Herd (.CSV) in 2A. The 15-column starter template and other programs\' spreadsheets belong in section 2B below. Or pick the app\'s own JSON/ZIP/SQLITE backup. Nothing in your records was changed.`',
