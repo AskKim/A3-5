@@ -29,7 +29,7 @@ import { SETTINGS_SECTION_IDS } from './settingsSyncTypes';
 
 /** One shared class string for the Developer and Admin troubleshooting buttons, kept in warning colours. */
 const TROUBLESHOOTING_BUTTON_CLASS =
-  'min-h-[40px] px-3.5 py-1.5 rounded-xl border border-dashed border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-xs font-semibold text-[var(--workspace-ink)]';
+  'min-h-[44px] px-3.5 py-1.5 rounded-xl border border-dashed border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-xs font-semibold text-[var(--workspace-ink)]';
 
 export type SettingsOverviewPanelProps = Pick<
   SettingsSyncBindings,
@@ -109,7 +109,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
               type="button"
               onClick={handleToggleOpenAll}
               aria-pressed={isEverythingOpen}
-              className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs ${
+              className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs ${
                 isEverythingOpen
                   ? 'border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-ink)]'
                   : 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95'
@@ -140,7 +140,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
               onClick={() => toggleSubunit('top_overview')}
               aria-expanded={subunitOpen.top_overview}
               aria-controls={`${baseId}-top-overview-panel`}
-              className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors"
+              className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors"
               title={
                 subunitOpen.top_overview
                   ? 'Collapse top quick links & status'
@@ -173,7 +173,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                   <button
                     type="button"
                     onClick={() => onOpenImportExportHub('all')}
-                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs"
+                    className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs"
                     title="Open Import/Export"
                   >
                     <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -185,7 +185,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                   <button
                     type="button"
                     onClick={() => onOpenHealthReference('all')}
-                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
+                    className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
                     title="Open Health Reference Wikis & Local Vet PDFs"
                   >
                     <HeartPulse className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
@@ -197,7 +197,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                   <button
                     type="button"
                     onClick={onOpenHelpDocs}
-                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] hover:bg-[var(--workspace-sage-tint)]/80 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
+                    className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] hover:bg-[var(--workspace-sage-tint)]/80 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
                     title="Open In-App Help & Species Guides"
                   >
                     <BookOpen className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
@@ -208,7 +208,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                 <button
                   type="button"
                   onClick={handleOpenAboutTrigger}
-                  className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
+                  className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
                   title="About The Free Pedigree Project (version, licence and where your records stay)"
                 >
                   <Info className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
@@ -351,7 +351,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
           <button
             type="button"
             onClick={() => setSavedNotice(null)}
-            className="text-[var(--workspace-on-sage)]/80 hover:text-[var(--workspace-on-sage)] p-1"
+            className="text-[var(--workspace-on-sage)]/80 hover:text-[var(--workspace-on-sage)] inline-flex min-h-[44px] min-w-[44px] items-center justify-center"
             aria-label="Dismiss confirmation"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -371,7 +371,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
           <button
             type="button"
             onClick={() => setSavedError(null)}
-            className="p-1 hover:opacity-80"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center hover:opacity-80"
             aria-label="Dismiss save error"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -409,7 +409,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
             <button
               type="button"
               onClick={() => onOpenImportExportHub('backup')}
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 hover:opacity-95"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 hover:opacity-95"
             >
               <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
               Open Import/Export
