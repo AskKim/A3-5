@@ -95,6 +95,43 @@ export interface CalendarImportApplyRow {
 }
 
 const ICS_READ_TIMEOUT_MS = 30_000;
+export const MAX_ICS_FILE_BYTES = 2 * 1024 * 1024;
+export const MAX_ICS_LINES = 10_000;
+export const MAX_ICS_EVENTS = 1_000;
+
+function icsFileSizeRefusal(fileName: string): string {
+  return `“${fileName}” is over the 2 MB calendar file limit. Pick a smaller .ics calendar file.`;
+}
+
+function icsLineRefusal(fileName: string): string {
+  return `“${fileName}” has over 10,000 lines, so it was not opened. Pick a smaller .ics calendar file.`;
+}
+
+function icsEventRefusal(fileName: string): string {
+  return `“${fileName}” has over 1,000 events, so it was not opened. Pick a smaller .ics calendar file.`;
+}
+
+function icsTextCapRefusal(text: string, fileName: string): string | null {
+  if (!text) return null;
+  let lines = 1;
+  let events = 0;
+  let lineStart = 0;
+  for (let i = 0; i <= text.length; i += 1) {
+    const atEnd = i === text.length;
+    const code = atEnd ? -1 : text.charCodeAt(i);
+    if (!atEnd && code !== 10 && code !== 13) continue;
+    if (text.slice(lineStart, i).trim().toUpperCase() === 'BEGIN:VEVENT') {
+      events += 1;
+      if (events > MAX_ICS_EVENTS) return icsEventRefusal(fileName);
+    }
+    if (atEnd) break;
+    if (code === 13 && text.charCodeAt(i + 1) === 10) i += 1;
+    lines += 1;
+    if (lines > MAX_ICS_LINES) return icsLineRefusal(fileName);
+    lineStart = i + 1;
+  }
+  return null;
+}
 
 interface CalendarImportModalProps {
   open: boolean;
@@ -197,14 +234,22 @@ export function CalendarImportModal({
     );
 
   const seedLabel = initialIcsText ? 'Sample calendar' : initialEvents ? 'Google Calendar' : '';
+  const seedRefusal = (() => {
+    if (!seedLabel) return null;
+    if (initialIcsText) {
+      if (initialIcsText.length > MAX_ICS_FILE_BYTES) return icsFileSizeRefusal(seedLabel);
+      return icsTextCapRefusal(initialIcsText, seedLabel);
+    }
+    if (initialEvents && initialEvents.length > MAX_ICS_EVENTS) return icsEventRefusal(seedLabel);
+    return null;
+  })();
 
-  const [sourceEvents, setSourceEvents] = useState<CalendarImportEventInput[]>(() =>
-    initialIcsText
-      ? eventsFromIcs(initialIcsText)
-      : initialEvents
-        ? eventsFromSource(initialEvents)
-        : []
-  );
+  const [sourceEvents, setSourceEvents] = useState<CalendarImportEventInput[]>(() => {
+    if (seedRefusal) return [];
+    if (initialIcsText) return eventsFromIcs(initialIcsText);
+    if (initialEvents) return eventsFromSource(initialEvents);
+    return [];
+  });
   const [dateWindow, setDateWindow] = useState<CalendarImportDateWindow>(() =>
     calendarImportDateWindowPreset('recent', today)
   );
@@ -218,9 +263,11 @@ export function CalendarImportModal({
   const [clearBusy, setClearBusy] = useState(false);
   const [clearMessage, setClearMessage] = useState('');
   const [readBusy, setReadBusy] = useState<string | null>(null);
-  const [readError, setReadError] = useState<string | null>(null);
+  const [readError, setReadError] = useState<string | null>(seedRefusal);
   const [emptyCalendarKind, setEmptyCalendarKind] = useState<EmptyCalendarKind | null>(() =>
-    initialIcsText && eventsFromIcs(initialIcsText).length === 0 ? emptyCalendarKindFor(initialIcsText) : null
+    !seedRefusal && initialIcsText && sourceEvents.length === 0
+      ? emptyCalendarKindFor(initialIcsText)
+      : null
   );
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const readRequestId = useRef(0);
@@ -243,14 +290,16 @@ export function CalendarImportModal({
   useEffect(() => {
     if (!open) return;
     const seeded = Boolean(initialIcsText || initialEvents);
-    const seededEvents = !seeded
+    const seededEvents = seedRefusal
       ? []
       : initialIcsText
         ? eventsFromIcs(initialIcsText)
         : eventsFromSource(initialEvents ?? []);
     setSourceEvents(seededEvents);
     setEmptyCalendarKind(
-      initialIcsText && seededEvents.length === 0 ? emptyCalendarKindFor(initialIcsText) : null
+      initialIcsText && !seedRefusal && seededEvents.length === 0
+        ? emptyCalendarKindFor(initialIcsText)
+        : null
     );
     setDateWindow(calendarImportDateWindowPreset('recent', today));
     setFileName(seeded ? (initialIcsText ? 'Sample calendar' : 'Google Calendar') : '');
@@ -262,7 +311,7 @@ export function CalendarImportModal({
     setClearMessage('');
     readRequestId.current += 1;
     setReadBusy(null);
-    setReadError(null);
+    setReadError(seedRefusal);
     // eventsFromIcs/eventsFromSource close over animals/settings; re-seeding on every render of those
     // would wipe manual picks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -594,13 +643,18 @@ export function CalendarImportModal({
     if (!file) return;
     const requestId = ++readRequestId.current;
     setFileName(file.name);
-    setReadBusy(file.name);
-    setReadError(null);
     setPicks({});
     setChoices({});
     setClearMessage('');
     setEmptyCalendarKind(null);
     setSourceEvents([]);
+    if (file.size > MAX_ICS_FILE_BYTES) {
+      setReadBusy(null);
+      setReadError(icsFileSizeRefusal(file.name));
+      return;
+    }
+    setReadBusy(file.name);
+    setReadError(null);
     let timedOut = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
@@ -614,6 +668,16 @@ export function CalendarImportModal({
         }),
       ]);
       if (requestId !== readRequestId.current) return;
+      const refusal =
+        text.length > MAX_ICS_FILE_BYTES
+          ? icsFileSizeRefusal(file.name)
+          : icsTextCapRefusal(text, file.name);
+      if (refusal) {
+        setReadError(refusal);
+        setSourceEvents([]);
+        setEmptyCalendarKind(null);
+        return;
+      }
       const entries = eventsFromIcs(text);
       setSourceEvents(entries);
       setEmptyCalendarKind(entries.length === 0 ? emptyCalendarKindFor(text) : null);

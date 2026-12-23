@@ -28,6 +28,19 @@ marker, newest first.
 - Ref: Report: 30 rendered controls under 24x24 px at 320/360 wide and 640x512 from unlayered src/index.css:1008-1020 overriding min-w utilities; live light+dark contrast 0 fails (258 pairs each); baseline pedigree canvas and import keyboard gaps no longer reproduce; state entry appended without --adopt; GitHub settings and human checks skipped per owner.
 - Do not repeat: Need from you: none for this report; F1 target-size guard (index.css:1008-1020 plus Open/Done min-h) is the first fix; F2 contentinfo, F3 task validation, F4 import input names follow.
 - Chat: full-sweep-a11y-2026-12-23
+### 2026-12-23 00:19 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: WO SEC-FIX-PHOTO-ICS-1 read at AskKim/staging 7f5ff03; fixing F2 and F3 at the A3-5 boundary only. F2: pre-decode image header dimension check in src/storage/webImageOptimizer.ts for PNG IHDR, JPEG SOF, WebP VP8/VP8L/VP8X and GIF, refusing over the existing photo dimension and total-pixel limits and keeping the post-decode guard. F3: calendar import caps in src/components/CalendarImportModal.tsx, file-size refusal before file.text() and line/event caps before parse/render, with plain copy; no engine change or npm publish.
+- Ref: Land this commit through the Merge Train; AskKim/staging: please write claim claims/freebuff-b817bfa267a888f20c373f7a.md for plan workorder-sec-fix-photo-ics.yaml with row * (who Buffy, chat freebuff/b817bfa267a888f20c373f7a, holder work-chat), and after the landing move plans/workorder-sec-fix-photo-ics.yaml to plans/completed/ and delete the claim.
+- Do not repeat: No other audit finding, PDF/F1, gate, ceiling, deploy, prompt or AGENTS change; no engine commit or npm publish. Nothing else waits before landing.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+
+### 2026-12-23 00:04 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: WO SEC-FIX-PDF-FLATE-1 read at AskKim/staging 1ec69915d: checked the engine route and stopped BLOCKED before any edit. A3-5 aliases @engine to node_modules/@askkim/offline-pwa-engine, installed from the npm tarball at 0.1.0-alpha.3; the packages/engine submodule at d211728 (tag v0.1.0-alpha.3) is read only by engine typecheck/tests, not by the app build. The fix therefore needs a commit in AskKim/offline-pwa-engine, a new published npm version, then an A3-5 package.json/package-lock dependency bump plus submodule pointer bump. npm registry has only 0.0.0-stage and 0.1.0-alpha.3, npm whoami is ENEEDAUTH, and Freebuff cannot push AskKim/offline-pwa-engine, so no code or audit page was changed and no tests were run; tree clean.
+- Ref: AskKim/staging plans/workorder-sec-fix-pdf-flate.yaml: please write claim claims/freebuff-b817bfa267a888f20c373f7a.md for plan workorder-sec-fix-pdf-flate.yaml with row * (who Buffy, chat freebuff/b817bfa267a888f20c373f7a, holder work-chat), noting BLOCKED on the engine publish, and leave the plan open. F1 in docs/agent/state/SECURITY-AUDIT-2026-12-23.md stays unresolved because nothing landed.
+- Do not repeat: Blocked on owner: fix and publish a new @askkim/offline-pwa-engine version (engine repo commit, bump engine package.json, run Publish npm), then A3-5 dependency, lock and submodule bump can proceed. Do not fake the dependency through node_modules or a local package edit.
+- Chat: freebuff/b817bfa267a888f20c373f7a
 
 ### 2026-12-22 23:54 CST — chats (chat: full-sweep-2026-12-23)
 
