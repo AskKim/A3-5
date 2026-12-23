@@ -11,7 +11,11 @@
 import type { ComponentProps } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CalendarImportModal } from '../CalendarImportModal';
+import {
+  CalendarImportModal,
+  MAX_ICS_EVENTS,
+  MAX_ICS_FILE_BYTES,
+} from '../CalendarImportModal';
 import { createEmptyAnimal, type SpeciesProfile, type WorkspaceTask } from '../../domain/models';
 import { makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
@@ -143,6 +147,49 @@ describe('CalendarImportModal file refusals', () => {
     expect(alert.textContent).toBe(
       'Could not read “broken.ics”. Choose another calendar file, or check that this one is a .ics export.'
     );
+  });
+
+  it('refuses an oversized calendar file before reading and a calendar with too many events', async () => {
+    const { view } = renderModal();
+    const input = view.container.querySelector('#calendar-import-file') as HTMLInputElement;
+    const oversized = new File(['x'], 'huge.ics', { type: 'text/calendar' });
+    Object.defineProperty(oversized, 'size', {
+      configurable: true,
+      value: MAX_ICS_FILE_BYTES + 1,
+    });
+    const oversizedText = vi.fn(() => Promise.resolve('BEGIN:VCALENDAR'));
+    Object.defineProperty(oversized, 'text', {
+      configurable: true,
+      value: oversizedText,
+    });
+
+    fireEvent.change(input, { target: { files: [oversized] } });
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      '“huge.ics” is over the 2 MB calendar file limit. Pick a smaller .ics calendar file.'
+    );
+    expect(oversizedText).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: /Create \d+ pairing/ })).toBeNull();
+
+    const manyEvents = ['BEGIN:VCALENDAR', 'VERSION:2.0'];
+    for (let i = 0; i <= MAX_ICS_EVENTS; i += 1) {
+      manyEvents.push(
+        'BEGIN:VEVENT',
+        `UID:e-${i}`,
+        'SUMMARY:RAB - bred Copper Creek Buck x Daisy',
+        'DTSTART;VALUE=DATE:20261203',
+        'END:VEVENT'
+      );
+    }
+    manyEvents.push('END:VCALENDAR');
+    const heavy = new File([manyEvents.join('\r\n')], 'heavy.ics', { type: 'text/calendar' });
+
+    fireEvent.change(input, { target: { files: [heavy] } });
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toBe(
+        '“heavy.ics” has over 1,000 events, so it was not opened. Pick a smaller .ics calendar file.'
+      )
+    );
+    expect(screen.queryByRole('button', { name: /Create \d+ pairing/ })).toBeNull();
   });
 
   it('reports a slow calendar file instead of waiting forever', async () => {
