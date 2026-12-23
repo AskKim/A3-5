@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-23
 **Job:** `IMPORT-HUB-LOOK-1` (read-only look job; no work order claimed).
 **Base:** fresh `AskKim/A3-5` `origin/main` `a117584e4` (`a117584e43a2e3a1c73be73f1224065e690b87b8`). Branch `freebuff/25a4ea0338392027f034aa09`. No code, test, gate, cap, ceiling, deploy file, keeper-facing word, `prompts/master_system_prompt.md`, `AGENTS.md` or `AskKim/Pedigree` changed.
-**Build:** keeper `npm run build`; `dist/build.json` → `commit: a117584e`, `entry: assets/index-Dtn7uwzn.js`, `builtAt: 2026-12-23T00:22:06.056Z`, `dev: false`; precache `125 entries (4647.02 KiB)`.
+**Build:** keeper `npm run build`; `dist/build.json` → `commit: a117584e`, `entry: assets/index-Dtn7uwzn.js`, `builtAt: 2026-12-23T00:22:06.056Z`, `dev: false`; precache `125 entries (4647.02 KiB)`. The walk ran on commit `a117584e` before merge `0f14d1981`.
 **Browser:** Playwright 1.65.2 Chromium headless, keeper `dist/` served at `http://127.0.0.1:3008`, service workers blocked. Two fresh contexts: 390 × 844 touch (DPR 2) and 1280 × 900 (DPR 1). Each finished Getting Started with the Rabbit sample workspace (293 animals: 11 active / 282 archived; 3 breedings; 8 tasks; 1 photo), then opened `?route=importExport`. Rendered theme was the dark workspace theme. Console errors: 0 at 390, 0 at 1280. Page width: `scrollWidth 390 / innerWidth 390` and `1280 / 1280` (no sideways scroll).
 
 ## PART 1 — FOR HUMANS

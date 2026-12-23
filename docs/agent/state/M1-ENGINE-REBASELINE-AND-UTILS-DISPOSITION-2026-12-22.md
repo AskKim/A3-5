@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** V4 engine prep row `M1` (`scripts/audit-layers.ts + src/utils/ | M1 re-baseline & utils protocol-vs-meaning disposition`) — measure-and-record only. No source or test edit, no file move, no boot-lock change.
 **Tip sha:** `fcc0c93b283ee494dc541f4c9f57fb04f75f5ead` (`origin/main` at branch start; read-only branch `m1-rebaseline`; submodule `packages/engine` at `99f8df2cf727d8065fcbd942a5ea7be1649b47a1`).
-**Build stamp:** keeper build built from this tip into `dist/` at base `/`: `assets/index-B1jYOY82.js`, `commit: fcc0c93b`, `builtAt: 2026-12-22T09:54:46.484Z`, `appVersion: 0.1.0-alpha.4`, `dev: false`.
+**Build stamp:** keeper build built from this tip into `dist/` at base `/`: `assets/index-B1jYOY82.js`, `commit: fcc0c93b`, `builtAt: 2026-12-22T09:54:46.484Z`, `appVersion: 0.1.0-alpha.4`, `dev: false`. The build and measurement ran on commit `fcc0c93b` before merge `63f728107`.
 **Plan row:** read only from `AskKim/staging` `plans/completed/handoff-v4-engine-extraction.yaml`; no edit. The row still reads `[TODO]`. Its plan `next_action` says M1, M2 and M4 still read `[TODO]` even though the cutover landed, so each must be re-checked against main.
 
 ## PART 1 — FOR HUMANS

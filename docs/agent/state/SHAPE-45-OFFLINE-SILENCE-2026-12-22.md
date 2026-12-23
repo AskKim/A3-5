@@ -3,7 +3,7 @@
 **State page for:** `SHAPE-45-OFFLINE-SILENCE-1` (idle shape 45).
 **Kind:** look-and-measure. No app code, test, gate, cap, ceiling, chunk budget, boot lock or deploy file changed.
 **Base:** fresh `origin/main` `b06a01825` (branch `freebuff/a06f30044ba78b4bf94bd963`).
-**Keeper build A:** base `/`, entry `assets/index-Dgmw5x5z.js`, `builtAt` `2026-12-22T18:13:15.788Z`, commit `b06a0182`, appVersion `0.1.0-alpha.4`, `dev:false`, precache 125 entries / 4638.65 KiB.
+**Keeper build A:** base `/`, entry `assets/index-Dgmw5x5z.js`, `builtAt` `2026-12-22T18:13:15.788Z`, commit `b06a0182`, appVersion `0.1.0-alpha.4`, `dev:false`, precache 125 entries / 4638.65 KiB. The walk ran on commit `b06a0182` before merge `e6b474649`.
 **Newer build B:** scratch marker build made in `$HOME/scratch/tree-b` without touching the repo. Only visible change: `src/hooks/workspaceStore/workspaceRoutes.ts` title `Settings (second build)`. Entry `assets/index-BVb60wVZ.js`, `builtAt` `2026-12-22T18:15:29.998Z`, `commit: unknown`, precache 125 entries / 4638.67 KiB.
 **Browser:** headless Chromium 159 with a fresh persistent profile per width. Local static server on `127.0.0.1:3011` with an active-build switch (`a`/`b`) and a JSON request log.
 **Screenshots:** `docs/agent/state/offline-silence-2026-12-22/` (36 files, 18 per width).

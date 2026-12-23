@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 23:08 CST — chats (chat: freebuff/85c2c1238d8408047c372515)
+
+- Did: BUILD-LINE-SWEEP-1 docs-only: swept state pages dated 2026-12-22 and 2026-12-23 that carry a build line or bundle claim; added before-merge commit/merge pair to build lines (45 pages changed, plus the concurrently landed LEGS-WALK page), proved every cited sha against origin/main history, fixed the RESTORE-ONTO-USED-DEVICE landing merge sha to aa07c014f; OFFLINE-SW-PRECACHE-2026-12-22 left open because its Base line cites d93622fa2, absent from the repo.
+- Ref: Docs-only build-line sweep; no app code, test, findings, screenshots, ceiling or owner-call change.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: freebuff/85c2c1238d8408047c372515
+
 ### 2026-12-22 22:07 CST — chats (chat: freebuff/05f63d5f93b708f380609960)
 
 - Did: LEGS-WALK-1 look job on fresh origin/main ee0ef0596: walked the Legs (E-Legs) screen at 390x844 touch and 1280x900 on the Rabbit sample workspace; keeper build hides e-legs (no Herd E-Legs button, /e-legs/ 404 page), so I enabled it in Admin Hide Module Helper -> The switch -> Test Show (Sandbox toggle e-legs to active) on the all-modules audit build of the same commit; 8 findings with file:line and 26 screenshots (field label Judge/club/cert number leaves row Judges/Certificates none yet; Add certificate panel opens 66,713 px / 44,279 px below the viewport; Back to Home lands on Species Hub; vault count 1 vs row Certificates: none yet; blank certificate state has no next step; Show select clips at 390; file input overflows panel at 390; tiny 10px Remove and 16px file input at 1280); 0 controls under 44 px at 390 touch, 0 app console errors (2 preview-host CSP blocks), keeper /e-legs/ 404 logs one resource error; no code, test, keeper wording, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed; state page docs/agent/state/LEGS-WALK-2026-12-23.md with rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt

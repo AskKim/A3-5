@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `CORRUPT-STRING-ACCEPTED-1` (`AskKim/staging` `plans/workorder-corrupt-string-accepted.yaml`). Claim file requested on the wire; this chat cannot push `AskKim/staging`.
 **Base:** `AskKim/A3-5` `origin/main` `555e6e2b5`; landed on `origin/main` as merge `50b5cc561` (`89283a01d`), queue pushed `2026-12-22T22:37:49Z`, landed `2026-12-22T22:39:35Z`, wait 106 s.
-**Build:** keeper build `npm run build`; `dist/build.json` entry `assets/index-Bj9tF0Fv.js`, `builtAt` `2026-12-22T22:12:49.629Z`, `commit` `555e6e2b`, app version `0.1.0-alpha.4`.
+**Build:** keeper build `npm run build`; `dist/build.json` entry `assets/index-Bj9tF0Fv.js`, `builtAt` `2026-12-22T22:12:49.629Z`, `commit` `555e6e2b`, app version `0.1.0-alpha.4`. The walk ran on commit `555e6e2b` before merge `50b5cc561`.
 
 ## PART 1 — FOR HUMANS
 

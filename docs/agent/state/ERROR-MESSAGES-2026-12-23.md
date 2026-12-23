@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-23
 **Job:** idle work shape 5 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md` — every error message a keeper can reach. No work order and no claim: the queue had no open row for this chat (`plans/` holds only Dana's MVP importer row). Read-only walk and docs page; no app code, copy, test, gate, ceiling, prompt or deploy file changed.
 **Base:** fresh `AskKim/A3-5` `origin/main` `73fff8ba` (`73fff8bae`), branch `freebuff/b817bfa267a888f20c373f7a`.
-**Build walked:** keeper build from that tree, `dist/build.json`: entry `assets/index-BQm0dd3O.js`, `builtAt` `2026-12-23T01:20:19.851Z`, `commit` `73fff8ba`, `appVersion` `0.1.0-alpha.4`, `dev: false`; PWA precache `125 entries` / `4649.82 KiB`. Served at loopback `http://127.0.0.1:3031/`.
+**Build walked:** keeper build from that tree, `dist/build.json`: entry `assets/index-BQm0dd3O.js`, `builtAt` `2026-12-23T01:20:19.851Z`, `commit` `73fff8ba`, `appVersion` `0.1.0-alpha.4`, `dev: false`; PWA precache `125 entries` / `4649.82 KiB`. Served at loopback `http://127.0.0.1:3031/`. The walk ran on commit `73fff8ba` before merge `1c05cc5cd`.
 **Browser:** Playwright headless Chromium, fresh browser context for every path at every width. 390 × 844: Android phone UA, touch on, mobile on, DPR 2. 1280 × 900: desktop viewport, DPR 1. Each run started on the built app, finished Getting Started on an empty Rabbit workspace (`My Workspace`), and recorded 0 console errors and 0 page errors.
 
 ## PART 1 — FOR HUMANS

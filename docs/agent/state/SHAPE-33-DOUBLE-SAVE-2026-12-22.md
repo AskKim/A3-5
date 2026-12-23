@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-22
 **Job:** `SHAPE-33-DOUBLE-SAVE-1`, idle shape 33 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: "Save twice fast; submit the same form twice. Done when no duplicate row appears, or the duplicate is a defect with its check." Look-only job: no app code, test or ceiling changed.
 **Base:** fresh `AskKim/A3-5` `origin/main` `441c3c9d78e52eb47d9186f3b34a9a58b32a0961`.
-**Keeper build walked:** local `npm run build` (base `/`), entry `assets/index-DeBcePwy.js`, `builtAt` `2026-12-22T17:43:24.881Z`, `commit` `441c3c9d`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4638.06 KiB, served on loopback `http://127.0.0.1:3001/`.
+**Keeper build walked:** local `npm run build` (base `/`), entry `assets/index-DeBcePwy.js`, `builtAt` `2026-12-22T17:43:24.881Z`, `commit` `441c3c9d`, `appVersion` `0.1.0-alpha.4`, `dev` `false`, PWA precache 125 entries / 4638.06 KiB, served on loopback `http://127.0.0.1:3001/`. The walk ran on commit `441c3c9d` before merge `46aad3621`.
 **Browser:** Playwright 1.65.2, headless Chromium 159. At 390 × 844: Android phone UA, touch on, mobile on, DPR 2. At 1280 × 900: desktop viewport.
 **Workspace:** fresh profile per width, seeded through Getting Started with `Add your first animal` (empty Rabbit workspace), then three animals added through Add Rabbit: **Bramble DS-1 (Buck), Clover DS-2 (Doe), Delete Me DL-1 (Doe)**. Baseline Herd `Active (3)`, `Archived (0)`; Import/Export `All Records 3 animals · 0 breedings`.
 **Screenshots:** `docs/agent/state/SHAPE-33-DOUBLE-SAVE-2026-12-22/` (12 files).

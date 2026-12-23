@@ -27,7 +27,7 @@ edited. `scripts/chunk-budget.json` is untouched.
 - `KNOWLEDGE_BASE.md`: regenerated with `npm run knowledge:write` (test line count moved by the
   added test lines).
 
-## Numbers (keeper build, base `/`, fresh `origin/main` `0721316b2`)
+## Numbers (keeper build, base `/`, fresh `origin/main` `0721316b2`; after numbers on commit `ae1331646` before merge `e9e355683`)
 
 | Measure | Before | After |
 |---|---|---|
