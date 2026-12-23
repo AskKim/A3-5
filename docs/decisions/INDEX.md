@@ -148,3 +148,4 @@ This is a hand-kept index of `decisions.json` for reading.
 - 2026-12-22-line-moving-edits-check-inbound-pointers : Line-moving edits must check inbound pointers; the main rule file asks first.
 - 2026-12-23-clock-skew-unseen-offline-pending-check : Checks that fail on today's code stay out of the gates and the known-red list until their fix lands.
 - 2026-12-23-schema-change-bump-check : Schema-guarded storage changes need a schema version bump; the local check mirrors CI and is not gated yet.
+- 2026-12-23-boot-entry-lock-check : Boot file edits must re-pin the boot-entry lock in the same landing; the local check is not gated yet.

@@ -1915,6 +1915,15 @@
       "level": "soft",
       "status": "active",
       "where": "checks/schema-change-bump/schemaChangeBump.test.ts"
+    },
+    {
+      "id": "2026-12-23-boot-entry-lock-check",
+      "decidedOn": "2026-12-23",
+      "decision": "An edit to src/App.tsx, src/main.tsx or index.html must re-pin BOOT_ENTRY_LOCK_CHECKSUMS in src/domain/bootEntryLocks.ts in the same landing; a local check mirrors the boot-lock test and is not gated yet.",
+      "why": "Commit 705b3d570 changed src/App.tsx and did not re-pin the lock (pin 7b6cbce3 vs actual fd2db0ec), so CI run 51309531195 failed the modularLayerArchitecture boot-lock test on main at d8c8cd3bc, and main stayed red about 23 min until d15e4f5de merged in 2e1d6672b. No local gate runs the boot-lock test before merge; npm run check:boot-entry-lock catches the stale pin locally, and gating it needs the owner's word.",
+      "level": "soft",
+      "status": "active",
+      "where": "checks/boot-entry-lock/bootEntryLock.test.ts"
     }
   ]
 }
