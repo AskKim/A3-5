@@ -38,7 +38,7 @@ export const eLegsRoute = {
       speciesProfile={activeSpeciesData.speciesProfile}
       settings={snapshot.settings}
       today={todayDateIso()}
-      onBackToHub={() => navigate('dashboard')}
+      onBackToHub={() => navigate('home')}
       onOpenAnimal={(animalId) => {
         store.setSelectedAnimalId(animalId);
         navigate('herd');
