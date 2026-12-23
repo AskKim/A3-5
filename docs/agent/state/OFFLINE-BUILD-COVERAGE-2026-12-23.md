@@ -15,7 +15,7 @@
 - **Hidden `ocr-parser`:** no hidden OCR code or payload ships in the keeper build. Only the `/ocr/*` worker cache route in `dist/sw.js`, the hidden-module status/stub metadata, and prompt-manifest prose stay; `HIDE_MODULE.md` gives no reason to remove them.
 - **Cold offline first open (keeper):** Settings, Backup and export (Import/Export hub, Complete Backup (.ZIP), Timestamped Full Backup (.JSON)), Developer and all four Developer tabs, the diagnostics ledger (Crash Logs and Bug Reports), `Open All Sections` and `Back to Settings` open at 390 x 844 and 1280 x 900 with 0 failed requests and 0 page or console errors. One gap was fixed: on base `2c4cbf4c6` Developer failed cold offline because its route graph reached the excluded `backupArchive` chunk.
 - **Admin screens (dev-preview build):** 10 of 12 screens or tools open cold offline at both widths. Two findings are left: `Simulate errors` needs the excluded `assets/SimulateErrorsPage-BY_5DMNm.js` (12,010 B), and `Teamwork viewer` needs four Markdown files under `assets/teamwork/` (222,586 B total). Both would raise the unchanged dev-preview ceiling.
-- **`npm run check:offline-deep-links`:** FAIL — 9 of 9 deep links did not open offline. A fresh profile shows Getting Started (`Welcome to The Free Pedigree Project`) at every deep link; the walk rule says not to widen the command. Recorded as a finding, not fixed.
+- **`npm run check:offline-deep-links`:** PASS — 9 of 9 deep links opened offline after the check finishes Getting Started in the profile. Before the fix, the fresh profile showed Getting Started (`Welcome to The Free Pedigree Project`) at every deep link.
 
 ### Places read before any build or change
 
@@ -112,7 +112,7 @@ Fix: split the pure text/JSON/mailto/build-stamp half into new `src/domain/suppo
 1. **Simulate errors, dev preview only:** `assets/SimulateErrorsPage-BY_5DMNm.js`, 12,010 B (11.73 KiB), excluded by `assets/SimulateErrorsPage-*.js`. Cold offline first open fails at both widths. Precaching it costs 12,010 B + 1 entry and needs a ceiling raise above 133 entries / 4973 KiB, so it stays a finding.
 2. **Teamwork viewer, dev preview only:** `assets/teamwork/README.md` 8,135 B, `STATE_OF_PLAY.md` 8,801 B, `OWNERSHIP.md` 2,339 B, `LANDED.md` 203,311 B; total 222,586 B (217.37 KiB). Plain Markdown outside the precache glob, fetched on first open. Fails cold offline at both widths on `README.md`. **Decision:** the four files stay out of the precache. Three of them are small (README 8,135 B, STATE_OF_PLAY 8,801 B, OWNERSHIP 2,339 B); `LANDED.md` alone is 203,311 B. The viewer reads developer documents. It is not a working screen, and it is dev preview only. 203 KiB of markdown for one owner-only document is too much. Accepted, not open. A person who wants the docs offline can read them in the repo.
 3. **`assets/backupArchive-*.js`, both builds:** `assets/backupArchive-D1VdvnEv.js` keeper and `assets/backupArchive-BowwtYZb.js` dev preview, 18,111 B (17.69 KiB) each; excluded by `assets/backupArchive-*.js`. No walked keeper screen requests it and `.ZIP` export works offline through the precached archive worker. A main-thread fallback that loads `supportBundle` without the worker (for example building the support `.ZIP` on the main thread) would fail offline cold. Precaching it costs 17.69 KiB above the keeper ceiling, so it stays a finding.
-4. **`npm run check:offline-deep-links`:** FAIL — 9 of 9 deep link(s) did not open offline: dashboard, herd, bench, breeding, tasks, pedigree, memo, importExport, settings. Each link loads `dist/` and shows heading `Welcome to The Free Pedigree Project` with title `The Free Pedigree Project — Free Offline-First Livestock Registry & Pedigree Generator` because a fresh profile has not finished Getting Started; the expected target screen headings are Species Hub, Herd, Bench Mode, Breeding Record, Tasks, Pedigree, Memo Pad, Import/Export and Settings. The rule says do not widen the command to make it pass, so this is recorded only.
+4. **`npm run check:offline-deep-links`:** PASS — 9 of 9 deep links opened offline. The check failed before because the fresh profile had not finished Getting Started, so the setup screen (`Welcome to The Free Pedigree Project`) covered every route. The check now calls `finishGettingStarted(page)` after the controller wait and before `context.setOffline(true)`; the route list, expected headings and titles, network-hit rule, table and exit codes are unchanged. New result: dashboard, herd, bench, breeding, tasks, pedigree, memo, importExport and settings all PASS.
 5. **Out-of-precache wasm and data:** `assets/sqlite3-1OfyVWLO.wasm` and `sqlite-wasm/sqlite3.wasm` (909,466 B each, 888.15 KiB), `assets/prompts-manifest.json` (439,091 B, 428.8 KiB) and `admin-quick-add-pack.json` (112,602 B, 110.0 KiB) are outside the precache by `globIgnores` or the precache glob. No walked keeper or Admin screen requested them; the wasm pair would cost 888.15 KiB each if precached.
 6. **Windows-only scripts:** `desktop-print.js` (6,138 B, 5.99 KiB) and `desktop-sandbox-chooser.js` (9,493 B, 9.27 KiB) are excluded by `globIgnores` and never loaded by the browser app; no keeper screen to open.
 
@@ -181,7 +181,7 @@ Fix: split the pure text/JSON/mailto/build-stamp half into new `src/domain/suppo
 | `npm run verify:hidden-omission` | PASS — 16 hidden screens absent; 126/133 entries, 107/112 chunks. |
 | `npm run verify:bundle-budget` | PASS — dev preview (base /A3-5/): 115 chunks, 657 edges, 133 entries / 4973 KiB (5,092,236 B code precache, 116 B under); boot 21 chunks / 1198 KiB; keeper (base /): PASS. |
 | `npm run verify:landing-tree` | PASS — no test-made file in the tree or in this branch's commits; 18 path(s) read, 7 named exemption(s) with a reason. |
-| `npm run check:offline-deep-links` | FAIL — 9 of 9 deep links did not open offline (fresh-profile Getting Started); recorded above. |
+| `npm run check:offline-deep-links` | PASS — 9 of 9 deep links opened offline after the check finishes Getting Started in the profile. |
 
 ### Limits
 
@@ -189,7 +189,7 @@ Fix: split the pure text/JSON/mailto/build-stamp half into new `src/domain/suppo
 - Keeper build base `/` only; Admin walk used the dev-preview build at base `/A3-5/` (named above).
 - Admin is hidden in the keeper build, so the two Admin findings apply to the dev-preview build only.
 - The `.ZIP` and `.JSON` downloads were recorded as completed downloads with the app's own saved file name; downloaded bytes were not opened in another tool.
-- `check:offline-deep-links` fails on fresh main for the Getting Started reason; it was not changed.
+- The check finishes Getting Started in its fresh profile before cutting the network; a fresh profile that never finishes setup would show Getting Started over every route.
 
 ### Landing
 

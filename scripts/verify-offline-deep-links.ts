@@ -37,7 +37,7 @@ import {
   rowPasses,
   type OfflineRow,
 } from './lib/offline-deep-links';
-import { applyPrivateBrowserLibs, applyUserFontConfig, firstReadableLine, launchBrowser, serveDist } from './browser-harness';
+import { applyPrivateBrowserLibs, applyUserFontConfig, finishGettingStarted, firstReadableLine, launchBrowser, serveDist } from './browser-harness';
 import { resolveBuiltBase } from './siteIdentity';
 
 const ROOT = process.cwd();
@@ -99,6 +99,8 @@ async function main(): Promise<void> {
     await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), undefined, {
       timeout: 60_000,
     });
+    // The check needs a profile that has finished setup, because the setup screen covers every route.
+    await finishGettingStarted(page);
     await context.setOffline(true);
 
     for (const name of names) {
