@@ -652,10 +652,14 @@ export function AnimalEditorModal({
         try {
           const opt = await getImageOptimizerPort().optimizeImageFile(file, activePreset.id);
           next.push(opt);
-        } catch {
+        } catch (err) {
           // Recorded in failures list surfaced to user after batch completes.
+          // A pixel-limit refusal already names the real problem; keep its words.
+          const reason = err instanceof Error ? err.message : '';
           failures.push(
-            `Could not prepare "${file.name}" as a photo. Choose a JPG, PNG, or WebP image and try again.`
+            reason.includes('too large to add')
+              ? reason
+              : `Could not prepare "${file.name}" as a photo. Choose a JPG, PNG, or WebP image and try again.`
           );
         }
       }
