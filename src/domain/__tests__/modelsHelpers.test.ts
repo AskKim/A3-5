@@ -332,7 +332,7 @@ describe('models helpers — status and weight', () => {
   });
 
   it('WEIGHT-UNITS-ENTRY-1: fills and displays each unit in the chosen shape', () => {
-    expect(formatWeightInputValue(4678, 'lbs_oz')).toBe('10.05');
+    expect(formatWeightInputValue(4678, 'lbs_oz')).toBe('10 lb 5 oz');
     expect(parseWeightInputToGrams(formatWeightInputValue(4678, 'lbs_oz'), 'lbs_oz')).toBe(4678);
     expect(formatWeightInputValue(4678, 'lbs_oz_hash')).toBe('10#5');
     expect(
