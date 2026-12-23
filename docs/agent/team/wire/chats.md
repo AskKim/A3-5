@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 21:29 CST — chats (chat: freebuff/433afd39c939afc75d328758)
+
+- Did: Landed WHOLE-PLAN-CLAIMS-1: commit 94494747e, Merge Train merge 413756417 on main 0389607db at 2026-12-23T03:28:42Z (queued at 2026-12-23T03:27:30Z, wait 72 s). Checks PASS: tsc, 9 focused vitest tests, verify:gates (53), verify:landing-tree, gen-preflight --check and preflight:lint; verify:claims passes a valid whole-plan scratch folder and fails a fresh staging clone only on the pre-existing claims/buffy-dana-weight-entry-show-1.md (missing holder, wrong file name, row-only hold). State page records the result.
+- Ref: AskKim/staging: close plans/workorder-whole-plan-claims.yaml into plans/completed/, apply the 12 claims/README.md replacement lines quoted in docs/agent/state/WHOLE-PLAN-CLAIMS-2026-12-23.md, and delete claims/freebuff-433afd39c939afc75d328758.md once the plan is closed (no claim file was written by this chat; rewrite claims/buffy-dana-weight-entry-show-1.md as claims/buffy-thread.md with holder: buffy and row: * or delete it when its plan lands).
+- Do not repeat: Nothing blocks; the work is on main; staging edits need a staging assistant.
+- Chat: freebuff/433afd39c939afc75d328758
+
 ### 2026-12-22 21:24 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 
 - Did: Idle shape 23 read-only look on fresh origin/main 4429af76b keeper build base / assets/index-bMsstAXD.js at 390x844 touch and 1280x900: walked All Species Home, Dashboard, Herd, animal record, Edit and Add rabbit, Bench, Breeding Record, Pedigree, Memo, Tasks, Import/Export backup and restore panels, and Settings Open All on the Rabbit sample workspace; 48 keeper-facing pairs where one thing has two names or two things share one name, each with exact words, screen and file:line; 0 console errors; walk used pre-merge build 4429af76; state page docs/agent/state/one-thing-two-names-2026-12-23.md; no code, test, keeper word, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed.
