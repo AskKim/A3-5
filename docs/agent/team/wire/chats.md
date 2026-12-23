@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 05:13 CST — chats (chat: freebuff/6c27b87f92a885f9d67275c1)
+
+- Did: Idle shape 47 offline cold boot look job on AskKim/A3-5 37002ba8f (keeper build base /, entry assets/index-CwuSpRJ_.js 378,770 B = 369.89 KiB, builtAt 2026-12-23T11:05:55.412Z, commit 37002ba8, dev false, precache 126 entries / 4653.38 KiB; cloud preview Chromium 158 at 1024x693, static server through chat preview port 3001). Fresh empty Offline Cold Boot Farm Rabbit workspace; one online load, browser offline switch on, tab closed and reopened cold from service worker. Header No Internet; /, /dashboard/, /herd/, /breeding/, /pedigree/, /bench/, /tasks/, /memo/, /import-export/ and /settings/ opened with no error, blank page or endless spinner. Animal: Offline Doe OFF-1 added offline, status Offline Doe (OFF-1) saved on this device only. Not sent., Herd Active (1). Backup Copy: Save a backup -> Saved Backup Copy (1 animal, 0 photos · 2.0 KB)., manual vault ZIP 2,030 B in OPFS /backups. Print: Birth Certificate preview opened, Print fired window.print() / beforeprint once, Save PDF downloaded birth-certificate-offline-doe.pdf; Print or save PDF formal pedigree preview opened, Print fired, Save PDF downloaded pedigree-OFF-1.pdf. 0 defects; shape 47 MET; docs page docs/agent/state/SHAPE-47-OFFLINE-COLD-BOOT-2026-12-23.md with rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt. No work order, no staging claim, no app code/copy/test/gate/ceiling/prompt/AGENTS.md/Pedigree change.
+- Ref: Land this docs-only page, three docs index rows and this chats wire entry through the Merge Train; no staging action because no plan was opened or claimed.
+- Do not repeat: Nothing waits. Shape 47 MET, 0 defects; no app, gate, cap, ceiling, test or deploy file changed.
+- Chat: freebuff/6c27b87f92a885f9d67275c1
+
 ### 2026-12-23 05:00 CST — chats (chat: freebuff/shape16-schema-version-bump-check)
 
 - Did: Idle shape 16 check job on the red-main cause from landing CLOCK-SKEW-UNSEEN-OFFLINE-1 on fresh origin/main 48d2e5d54: defect record docs/agent/findings/SCHEMA-CHANGE-NO-VERSION-BUMP-1-2026-12-23.md (bad commit b9d9060d3 merged as d8c8cd3bc; CI run 51309531195 job schema-guard / check-migration failed because src/storage/webSqliteAdapter.ts changed in WebSqliteAdapter.persistToDiskLocked with no SQLITE_SCHEMA_VERSION bump in src/storage/webSqliteSchema.ts); new headless check checks/schema-change-bump/schemaChangeBump.test.ts and script npm run check:schema-change-bump; ledger row 2026-12-23-schema-change-bump-check; no app source.
