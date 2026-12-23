@@ -281,7 +281,7 @@ export function SpeciesMemoScreen({
               id="page-title"
               className="font-display text-2xl sm:text-3xl font-semibold tracking-tight"
             >
-              {targetName} Memo Pad
+              Memo Pad
             </h1>
             <p className="text-xs text-[var(--workspace-muted)]">
               {isAllSpecies

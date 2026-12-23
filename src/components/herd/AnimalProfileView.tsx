@@ -1448,7 +1448,7 @@ export function AnimalProfileView({
 
     {activeAnimal.notes && (
       <div className="border-t border-[var(--workspace-border)] pt-4 text-xs text-[var(--workspace-muted)]">
-        <strong className="text-[var(--workspace-ink)]">Memo Pad:</strong> {activeAnimal.notes}
+        <strong className="text-[var(--workspace-ink)]">Rabbit Note:</strong> {activeAnimal.notes}
       </div>
     )}
   </div>

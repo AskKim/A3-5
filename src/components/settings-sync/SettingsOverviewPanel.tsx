@@ -80,7 +80,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
           <div className="space-y-1.5 min-w-0 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--workspace-muted)]">
               <Settings className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span>App Configuration &amp; Master Preferences</span>
+              <span>Preferences</span>
               <span aria-hidden="true">·</span>
               <span className="font-semibold text-[var(--workspace-ink)]">v{PEDIGREE_APP_CONFIG.metadata.appVersion}</span>
               <span aria-hidden="true">·</span>
@@ -93,7 +93,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
               id="page-title"
               className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--workspace-ink)]"
             >
-              Settings &amp; Preferences
+              Settings
             </h1>
 
             <p className="text-xs sm:text-sm text-[var(--workspace-muted)] leading-relaxed">
