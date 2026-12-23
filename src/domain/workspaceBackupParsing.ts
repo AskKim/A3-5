@@ -194,9 +194,9 @@ export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBac
     );
   }
 
-  if (Object.values(raw).some((v) => Array.isArray(v) && v.length > 25_000)) {
+  if (Object.values(raw).some((v) => (v as { length?: number } | null)?.length! > 25_000)) {
     throw new Error(
-      'File "backup.json" is too large: a list is over 25,000 entries. Check the file.'
+      'File "backup.json" is too large: over 25,000 entries. Check it.'
     );
   }
   return { raw, declaredSchemaVersion };

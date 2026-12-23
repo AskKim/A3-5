@@ -91,7 +91,7 @@ export function queryObjectsFromDb(
     while (stmt.step()) {
       if (rows.length >= 25_000) {
         throw new Error(
-          'File "database.sqlite" is too large: a table is over 25,000 rows. Check the file.'
+          'File "database.sqlite" is too large: over 25,000 rows. Check it.'
         );
       }
       rows.push(stmt.getAsObject());

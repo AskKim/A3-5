@@ -169,7 +169,7 @@ describe('sqliteSnapshotReaders', () => {
     }
     try {
       expect(() => readSnapshotFromDatabase(overDb, undefined, deps)).toThrow(
-        /is too large: a table is over 25,000 rows/
+        /is too large: over 25,000 rows\. Check it\./
       );
     } finally {
       overDb.close();

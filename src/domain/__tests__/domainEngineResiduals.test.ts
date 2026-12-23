@@ -930,7 +930,7 @@ describe('workspaceBackupParsing — residual sanitiser arms', () => {
         [collection]: Array.from({ length: 25_001 }, () => ({})),
       };
       expect(() => parseWorkspaceBackupJson(JSON.stringify(body), makeSettings())).toThrow(
-        /File "backup.json" is too large: a list is over 25,000 entries/
+        /File "backup.json" is too large: over 25,000 entries\. Check it\./
       );
     }
 
