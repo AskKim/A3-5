@@ -31,7 +31,7 @@ import {
 import { runDestructiveRestore } from './restoreOrchestrator';
 import type { SliceRestorePorts } from './slicePorts';
 import { runMutation } from './slicePorts';
-import { saveRollingSnapshotBackup } from '../../storage/storageProtection';
+import { clearStorageFullKnown, saveRollingSnapshotBackup } from '../../storage/storageProtection';
 import { beginDatabaseWrite } from '../../storage/databaseChange';
 import { downloadBlobDirect } from '@utils/webFileActions';
 
@@ -105,21 +105,24 @@ const resolveStorage = (deps: OpfsVaultDeps): OpfsVaultStoragePort =>
 
 /**
  * Save a manual vault snapshot. Returns the OPFS metadata when it was written there, or `null`
- * when the browser has no OPFS and the rolling IndexedDB vault is the only destination.
+ * when the browser has no OPFS and the rolling IndexedDB vault is the only destination. An OPFS
+ * refusal or missing write is reported as a failure, never as a fallback success.
  */
 export async function saveManualOpfsVaultBackupAction(
   deps: OpfsVaultDeps,
   note?: string
 ): Promise<VaultBackupMetadata | null> {
   if (!deps.snapshot) return null;
+  const action = 'save backup snapshot';
   try {
     const hydrated = await deps.hydrateSnapshotForExport(deps.snapshot);
     const storage = resolveStorage(deps);
+    const opfsSupported = storage.isOpfsSupported();
     const finish = beginDatabaseWrite();
     try {
       const [, opfsRes, nativeRes] = await Promise.allSettled([
         storage.saveRollingSnapshotBackup(hydrated),
-        storage.isOpfsSupported()
+        opfsSupported
           ? storage.saveOpfsVaultBackup(hydrated, {
               kind: 'manual',
               note: note?.trim() || 'Manual Backup Copy saved',
@@ -133,25 +136,28 @@ export async function saveManualOpfsVaultBackupAction(
       if (mirroredNative) {
         void deps.refreshStorageStatus();
       }
-      if (meta) {
-        await deps.recordBackupExport('json', meta.fileName);
-        deps.notify(
-          `Saved Backup Copy (${meta.animalCount} animal${meta.animalCount === 1 ? '' : 's'}, ${meta.photoCount} photo${meta.photoCount === 1 ? '' : 's'} · ${formatByteSizePure(meta.byteSize)}).`
+      if (opfsSupported && meta === null) {
+        deps.reportPersistenceFailure(
+          action,
+          opfsRes.status === 'rejected' ? opfsRes.reason : new Error()
         );
-        return meta;
+        return null;
       }
-      await deps.recordBackupExport('json', 'rolling-local-snapshot');
+      await deps.recordBackupExport('json', meta ? meta.fileName : 'rolling-local-snapshot');
+      clearStorageFullKnown();
       deps.notify(
-        mirroredNative
-          ? 'Saved Backup Copy to rolling browser storage and the Android app backup.'
-          : 'Saved Backup Copy to rolling browser storage (local file storage is unavailable in this browser).'
+        meta
+          ? `Saved Backup Copy (${meta.animalCount} animal${meta.animalCount === 1 ? '' : 's'}, ${meta.photoCount} photo${meta.photoCount === 1 ? '' : 's'} · ${formatByteSizePure(meta.byteSize)}).`
+          : mirroredNative
+            ? 'Saved Backup Copy to rolling browser storage and the Android app backup.'
+            : 'Saved Backup Copy to rolling browser storage (local file storage is unavailable in this browser).'
       );
-      return null;
+      return meta || null;
     } finally {
       finish();
     }
   } catch (err) {
-    deps.reportPersistenceFailure('save backup snapshot', err);
+    deps.reportPersistenceFailure(action, err);
     throw err;
   }
 }
