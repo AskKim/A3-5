@@ -302,6 +302,16 @@ describe('SettingsAndSyncScreen preference flows', () => {
     expect(screen.getByRole('button', { name: /Open All \(6 closed\)/ })).toBeTruthy();
   });
 
+  it('hides the expand-all control when every section is open and the top panel is hidden', () => {
+    renderScreen();
+
+    fireEvent.click(screen.getByRole('button', { name: /Open All \(6 closed\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Hide Top Panel/ }));
+
+    expect(screen.queryByRole('button', { name: /Open All|Collapse All/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Show Top Panel/ })).toBeTruthy();
+  });
+
   it('hides and re-shows the top overview panel', () => {
     renderScreen();
     expect(screen.getByText('Quick Launchers & System Tools')).toBeTruthy();

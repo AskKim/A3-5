@@ -27,7 +27,6 @@ import { PEDIGREE_APP_CONFIG } from '@app/ModuleHider';
 import { BackControl } from '../BackControl';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
-import { SETTINGS_SECTION_IDS } from './settingsSyncTypes';
 
 /** One shared class string for the Developer and Admin troubleshooting buttons, kept in warning colours. */
 const TROUBLESHOOTING_BUTTON_CLASS =
@@ -69,6 +68,7 @@ export type SettingsOverviewPanelProps = Pick<
 
 export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
   const { activeJumpSection, backupStatus, baseId, handleToggleOpenAll, isEverythingOpen, jumpToSection, onBackToWorkspace, onOpenImportExportHub, openSectionCount, savedError, savedNotice, sectionJumpItems, setSavedError, setSavedNotice, subunitOpen, toggleSubunit, totalVaultCount } = props;
+  const closedSectionCount = sectionJumpItems.length - openSectionCount;
 
   return (
     <>
@@ -106,7 +106,8 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
 
           {/* Open All + Top Subunit Collapse Controls near Title */}
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
+            {(isEverythingOpen || closedSectionCount > 0) && (
+              <button
                 type="button"
                 onClick={handleToggleOpenAll}
                 aria-pressed={isEverythingOpen}
@@ -130,11 +131,12 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
                   <>
                     <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>
-                      Open All ({SETTINGS_SECTION_IDS.length - openSectionCount} closed)
+                      Open All ({closedSectionCount} closed)
                     </span>
                   </>
                 )}
-            </button>
+              </button>
+            )}
 
             <button
               type="button"
