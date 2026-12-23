@@ -462,6 +462,18 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     const noAnimals = withoutField(makeEmptySnapshot(), 'animals');
     expect(hasWorkspaceDataToProtect(noAnimals)).toBe(false);
     expect(hasWorkspaceDataToProtect(withoutField(makeEmptySnapshot(), 'settings'))).toBe(false);
+    const tidyOnly = makeEmptySnapshot({
+      tasks: [
+        { id: 'task-tidy-1', title: 'Tidy app data', completed: false } as unknown as WorkspaceSnapshot['tasks'][number],
+      ],
+    });
+    expect(hasWorkspaceDataToProtect(tidyOnly)).toBe(false);
+    const keeperTask = makeEmptySnapshot({
+      tasks: [
+        { id: 'task-keeper-1', title: 'Weigh the herd', completed: false } as unknown as WorkspaceSnapshot['tasks'][number],
+      ],
+    });
+    expect(hasWorkspaceDataToProtect(keeperTask)).toBe(true);
     expect(computeBackupContentFingerprint(withoutField(makeEmptySnapshot(), 'settings'))).toMatch(
       /^[0-9a-f]{16}$/
     );
