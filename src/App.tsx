@@ -106,13 +106,13 @@ const APP_ALERT_BODY =
 const APP_TERRACOTTA_STACK_BANNER =
   "w-full bg-(--workspace-terracotta-tint) border border-(--workspace-terracotta) text-(--workspace-ink) rounded-xl px-4 py-3 text-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3";
 const APP_ALERT_BUTTON =
-  "min-h-11 sm:min-h-8 px-2.5 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-surface) text-[11px] font-medium hover:bg-(--workspace-subtle) whitespace-nowrap";
+  "min-h-11 px-2.5 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-surface) text-[11px] font-medium hover:bg-(--workspace-subtle) whitespace-nowrap";
 const APP_TERRACOTTA_ROW_BANNER =
   "bg-(--workspace-terracotta-tint) border border-(--workspace-terracotta) text-(--workspace-ink) rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3";
 const APP_LINK_BUTTON =
-  "min-h-11 sm:min-h-8 px-2 text-[11px] underline";
+  "min-h-11 px-2 text-[11px] underline";
 const APP_FOOTER_LINK =
-  "inline-flex items-center gap-1 min-h-6 hover:text-(--workspace-ink) underline underline-offset-2";
+  "inline-flex items-center gap-1 min-h-11 hover:text-(--workspace-ink) underline underline-offset-2";
 const APP_MUTED_NOTE =
   "text-[11px] text-(--workspace-muted) break-words";
 const APP_ALERT_TEXT_BLOCK =
@@ -879,7 +879,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               aria-keyshortcuts="s"
               title="Settings (Shortcut: S)"
               aria-label="Settings"
-              className="min-h-11 sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border border-(--workspace-border) hover:bg-(--workspace-subtle)"
+              className="min-h-11 px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border border-(--workspace-border) hover:bg-(--workspace-subtle)"
             >
               <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               Settings
@@ -1134,7 +1134,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                             ? "Close the active editor dialog first to protect unsaved changes"
                             : "Activate waiting update and reload cleanly"
                         }
-                        className="min-h-11 sm:min-h-8 max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="min-h-11 max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {pwaUpdate.applying
                           ? "Applying Update..."
@@ -1186,7 +1186,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       <button
                         type="button"
                         onClick={() => openImportExportHub("backup")}
-                        className="min-h-11 sm:min-h-8 max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
+                        className="min-h-11 max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
                       >
                         Open Backups
                       </button>
@@ -1238,7 +1238,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         <button
                           type="button"
                           onClick={() => openImportExportHub("sync")}
-                          className="min-h-11 sm:min-h-8 max-w-full px-3 py-1 rounded-lg bg-(--workspace-terracotta-button) text-white text-[11px] font-semibold"
+                          className="min-h-11 max-w-full px-3 py-1 rounded-lg bg-(--workspace-terracotta-button) text-white text-[11px] font-semibold"
                         >
                           Review Cloud Sync
                         </button>
@@ -1284,7 +1284,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                               ),
                             )
                           }
-                          className="min-h-11 sm:min-h-8 px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
+                          className="min-h-11 px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
                         >
                           {vaultBannerLock.isSubmitting
                             ? "Saving..."
@@ -1294,7 +1294,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       <button
                         type="button"
                         onClick={() => openImportExportHub("backup")}
-                        className={`min-h-11 sm:min-h-8 px-3 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap ${
+                        className={`min-h-11 px-3 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap ${
                           store.opfsSupported
                             ? "border border-(--workspace-border) bg-(--workspace-surface) hover:bg-(--workspace-subtle)"
                             : "bg-(--workspace-sage) text-(--workspace-on-sage)"
@@ -1336,14 +1336,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                             mod.markVetDocsBackedUpNow();
                           });
                         }}
-                        className="min-h-11 sm:min-h-8 px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold whitespace-nowrap"
+                        className="min-h-11 px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold whitespace-nowrap"
                       >
                         Mark Backed Up Today
                       </button>
                       <button
                         type="button"
                         onClick={() => setHealthReferenceSection("pdfs")}
-                        className="min-h-11 sm:min-h-8 px-3 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-surface) hover:bg-(--workspace-subtle) text-[11px] font-semibold whitespace-nowrap"
+                        className="min-h-11 px-3 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-surface) hover:bg-(--workspace-subtle) text-[11px] font-semibold whitespace-nowrap"
                       >
                         Open Vet PDF Folder
                       </button>
@@ -1388,7 +1388,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <button
                     type="button"
                     onClick={() => setDismissedClockDriftBanner(true)}
-                    className="min-h-11 sm:min-h-8 px-2.5 text-[11px] underline whitespace-nowrap shrink-0"
+                    className="min-h-11 px-2.5 text-[11px] underline whitespace-nowrap shrink-0"
                   >
                     Dismiss
                   </button>
@@ -1431,7 +1431,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         <button
                           type="button"
                           onClick={() => openImportExportHub("backup")}
-                          className="min-h-11 sm:min-h-8 max-w-full px-3 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-canvas) text-[11px] font-semibold hover:bg-(--workspace-subtle)"
+                          className="min-h-11 max-w-full px-3 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-canvas) text-[11px] font-semibold hover:bg-(--workspace-subtle)"
                         >
                           Open Backups &amp; Compatibility
                         </button>
@@ -1460,7 +1460,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     type="button"
                     onClick={store.clearStatusMessage}
                     aria-label="Dismiss save notice"
-                    className="inline-flex items-center min-h-6 underline text-[11px] shrink-0"
+                    className="inline-flex items-center justify-center min-h-11 min-w-11 underline text-[11px] shrink-0"
                   >
                     Dismiss
                   </button>

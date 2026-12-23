@@ -19,7 +19,7 @@ const CHECKS: ReadonlyArray<{ file: string; control: string; pattern: RegExp }> 
   {
     file: 'src/App.tsx',
     control: 'Dismiss save notice',
-    pattern: /aria-label="Dismiss save notice"[\s\S]{0,120}className="[^"]*min-h-6[^"]*"/,
+    pattern: /aria-label="Dismiss save notice"[\s\S]{0,120}className="[^"]*min-h-11[^"]*"/,
   },
   {
     file: 'src/App.tsx',
@@ -77,7 +77,7 @@ describe('desktop 24 px target sizes (A11Y-P2-DESKTOP-TARGETS-1)', () => {
 
   it('keeps the shared footer link class at 24 px', () => {
     const app = read('src/App.tsx');
-    expect(app).toMatch(/const APP_FOOTER_LINK =[\s\S]{0,120}min-h-6/);
+    expect(app).toMatch(/const APP_FOOTER_LINK =[\s\S]{0,120}min-h-11/);
     expect(app.match(/className=\{APP_FOOTER_LINK\}/g) ?? []).toHaveLength(2);
   });
 

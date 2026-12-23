@@ -87,7 +87,7 @@ export function ActiveSpeciesSwitcher({
             }
             onSelectSpecies(e.target.value);
           }}
-          className="min-h-[38px] min-w-0 px-3 py-1.5 rounded-lg bg-(--workspace-canvas) border border-(--workspace-border) text-xs font-semibold"
+          className="min-h-11 min-w-0 px-3 py-1.5 rounded-lg bg-(--workspace-canvas) border border-(--workspace-border) text-xs font-semibold"
         >
           {speciesProfiles.map((sp) => (
             <option key={sp.id} value={sp.name}>
