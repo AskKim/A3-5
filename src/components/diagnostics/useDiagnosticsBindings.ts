@@ -26,7 +26,7 @@ import {
   buildErrorLogsJson,
   buildSupportMailtoHref,
   formatSupportReportText,
-} from '../../domain/supportBundle';
+} from '../../domain/supportBundleText';
 import { formatTimestampedBackupSlug } from '../../domain/syncAndExports';
 import {
   getDiagnosticsPort,

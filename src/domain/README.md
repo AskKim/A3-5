@@ -149,6 +149,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `developmentGuardrails.ts` | The safety rules the developer screens must follow. |
 | `suggestionsBacklog.ts` | Reading, tidying and exporting the idea backlog. |
 | `supportBundle.ts` | Packing logs (and optionally data) into one support file. |
+| `supportBundleText.ts` | Pure text, JSON, e-mail and build-stamp strings for the support report; keeps the backup archive import off the Developer route. |
 | `themePalette.ts` | The colour palette and custom-colour maths. |
 | `upgradeGate.ts` | Evaluating the published version/status manifests before an update installs. |
 | `sampleData.ts` | Example animals for trying the app safely. |
