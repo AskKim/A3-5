@@ -381,6 +381,43 @@ describe('ELegsScreen leg ledger', () => {
     expect(draft.enteredAnimalIds).toEqual([animal.id]);
   });
 
+  it('brings the Add certificate panel into view, focuses its first field, and returns to the row after saving', async () => {
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      setImageOptimizerPort(fakeOptimizer());
+      setSandboxModuleOverride('e-legs', 'active');
+      const animal = animalFixture('animal-cert-view', 'Pip');
+      const show = showFixture({
+        id: 'show-cert-view',
+        name: 'State Show',
+        enteredAnimalIds: [animal.id],
+      });
+      const { onSaveShow } = renderELegs({ animals: [animal], shows: [show] });
+
+      const addButton = screen.getByRole('button', { name: 'Add certificate' }) as HTMLButtonElement;
+      fireEvent.click(addButton);
+      const panel = await screen.findByRole('region', { name: 'Add an E-Leg certificate' });
+      const showSelect = screen.getByLabelText('Show') as HTMLSelectElement;
+      await waitFor(() => expect(document.activeElement).toBe(showSelect));
+      expect(scrollIntoView.mock.contexts).toContain(panel);
+
+      fireEvent.change(screen.getByLabelText('Certificate photos'), {
+        target: { files: [new File(['cert'], 'cert.png', { type: 'image/png' })] },
+      });
+      await screen.findByRole('button', { name: 'Remove' });
+      fireEvent.click(screen.getByRole('button', { name: 'Save certificate' }));
+
+      await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(document.activeElement).toBe(addButton));
+      expect(scrollIntoView.mock.contexts).toContain(addButton);
+      expect(screen.queryByRole('region', { name: 'Add an E-Leg certificate' })).toBeNull();
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    }
+  });
+
   it('does not let an animal in no show add a certificate', () => {
     setSandboxModuleOverride('e-legs', 'active');
     const animal = animalFixture('animal-cert-none', 'Pip');

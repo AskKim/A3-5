@@ -20,7 +20,7 @@
  * and adding one are gated behind the `e-legs` module; the route cannot mount while the module is
  * hidden.
  */
-import { useCallback, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Award, Loader2, Plus, Upload } from 'lucide-react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
@@ -188,6 +188,17 @@ export function ELegsScreen({
   const [uploadBusy, setUploadBusy] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const uploadPanelRef = useRef<HTMLElement | null>(null);
+  const uploadShowSelectRef = useRef<HTMLSelectElement | null>(null);
+  const addCertButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  // The upload panel renders after the whole ledger, so opening it must bring the panel into
+  // view and put focus in its first field instead of leaving the keeper at the row.
+  useEffect(() => {
+    if (!uploadAnimalId) return;
+    uploadShowSelectRef.current?.focus({ preventScroll: true });
+    uploadPanelRef.current?.scrollIntoView?.({ block: 'center' });
+  }, [uploadAnimalId]);
 
   const closeLightbox = useCallback(() => setLightbox(null), []);
   const lightboxRef = useAccessibleDialog({
@@ -373,6 +384,10 @@ export function ELegsScreen({
     });
     if (saved) {
       closeUpload();
+      // Saving closes the panel at the bottom; return the keeper to this animal's row.
+      const rowButton = addCertButtonRefs.current[animalId];
+      rowButton?.focus({ preventScroll: true });
+      rowButton?.scrollIntoView?.({ block: 'center' });
     } else {
       setUploadError('The certificate was not saved. Try again.');
     }
@@ -527,6 +542,9 @@ export function ELegsScreen({
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
+                        ref={(node) => {
+                          addCertButtonRefs.current[row.animal.id] = node;
+                        }}
                         onClick={() => openUpload(row)}
                         disabled={enteredShowsFor(row.animal.id).length === 0}
                         className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
@@ -600,6 +618,7 @@ export function ELegsScreen({
 
       {uploadAnimalId && uploadShow && (
         <section
+          ref={uploadPanelRef}
           aria-label="Add an E-Leg certificate"
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-3"
         >
@@ -619,6 +638,7 @@ export function ELegsScreen({
           <label className="text-[11px] font-semibold flex flex-col gap-1">
             Show
             <select
+              ref={uploadShowSelectRef}
               value={uploadShowId}
               onChange={(event) => setUploadShowId(event.target.value)}
               className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"

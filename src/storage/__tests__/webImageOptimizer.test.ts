@@ -230,6 +230,21 @@ describe('optimizeImageBlob guards', () => {
     expect(mocks.decode).not.toHaveBeenCalled();
   });
 
+  it('rejects a tiny image whose header declares oversized dimensions before decoding', async () => {
+    const png = new Uint8Array(24);
+    png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 0);
+    png.set([0x00, 0x00, 0x00, 0x0d], 8);
+    png.set([0x49, 0x48, 0x44, 0x52], 12);
+    png.set([0x00, 0x00, 0x61, 0xa8], 16);
+    png.set([0x00, 0x00, 0x61, 0xa8], 20);
+    await expect(
+      optimizeImageBlob(new Blob([png], { type: 'image/png' }), 'bomb.png')
+    ).rejects.toThrow(
+      'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
+    );
+    expect(mocks.decode).not.toHaveBeenCalled();
+  });
+
   it('names HEIC when the decoder cannot read the photo', async () => {
     mocks.decode.mockImplementationOnce(
       async (_blob: Blob, options: { buildError: () => Error }) => {
