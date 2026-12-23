@@ -357,3 +357,4 @@ docs/agent/findings/FORM-WALK-390-2026-12-22.md — live reader: dated read-only
 docs/agent/state/INDEX-2026-12-22.md — live reader: dated index of the 2026-12-22 state pages, one line and verdict each
 docs/decisions/INDEX.md — live reader: short index of the decision ledger, one line per row; kept in A3-5 by the no-reader-docs plan Tier 2
 docs/agent/state/WHOLE-PLAN-CLAIMS-2026-12-23.md — live reader: dated WHOLE-PLAN-CLAIMS-1 state page for one whole-plan claim rule, the row-only rejection line, the tests and the staging README replacement lines; indexed in docs/README.md and docs/agent/README.md
+docs/agent/state/PHOTO-PERSIST-HARDENING-1-2026-12-23.md — live reader: dated PHOTO-PERSIST-HARDENING-1 state page for orphan photo cleanup on delete and browser storage persist at first save, with Bo's ruled toast strings `Removed N unused photos.` and `Removed 1 unused photo.` and no toast at zero; indexed in docs/README.md and docs/agent/README.md
