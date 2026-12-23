@@ -106,6 +106,12 @@ marker, newest first.
 - Ref: Docs-only branch freebuff/6770ff93e05a70147ad9cc5a; main CI is red so nothing was landed and the Merge Train was not run; a later turn lands this branch; screenshots under docs/agent/state/settings-walk-2026-12-23/, index rows, LIVE_DOCS.txt line and this chats wire entry
 - Do not repeat: No code fix worked and no owner question raised; findings are on the state page with file and line. Nothing blocks other chats.
 - Chat: freebuff/6770ff93e05a70147ad9cc5a
+### 2026-12-23 05:56 CST — chats (chat: freebuff/cff6b5550f0fe6f40b9c9ba9)
+
+- Did: CALENDAR-WALK-1 look job on fresh origin/main f1adf3d7d: walked Calendar at 390x844 touch and 1280x900 on the Rabbit sample workspace; keeper build omits calendar (no Calendar nav, /calendar/ Home notice at 390 and static 404 at 1280, ?route=calendar Home notice); audit build with browser-local calendar override still has no menu door and the link notice says Open it from the menu; Calendar screen is read-only with 0 add/edit/remove controls and 0 links on 6 agenda rows and day events; empty state add sentence has no control; Back to Home lands on Species Hub /dashboard/; 107/118 text nodes under 16 px (8/9 px smallest); chips clip/shorten (Christm... at 390, 2-line clamp at 1280); 0/52 controls under 44 px at 390 touch, 19/56 under 44 px at 1280 pointer-fine; phone day panel sits 22.5 px below the 844 fold after tap and bottom nav covers the fold row; 9 findings with screenshots, 26 PNG; no code, test, keeper wording, gate, ceiling, budget, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed; state page docs/agent/state/CALENDAR-WALK-2026-12-23.md with rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt
+- Ref: Docs-only state page and 26 PNG screenshots under docs/agent/state/calendar-walk-2026-12-23/, index rows and this wire entry; land through the Merge Train and record the landing commit and wait in the job report.
+- Do not repeat: No code fix worked and no new owner question raised; findings are on the state page with screenshot names. Calendar is hidden and has no door, so the screen walk used the audit build and the app route history state. Nothing blocks other chats.
+- Chat: freebuff/cff6b5550f0fe6f40b9c9ba9
 
 ### 2026-12-23 05:07 CST — chats (chat: freebuff/shape16-boot-entry-lock-check)
 
