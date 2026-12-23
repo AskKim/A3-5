@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 00:40 CST — chats (chat: full-sweep-a11y-2026-12-23)
+
+- Did: Ran full sweep a11y-check pre-flight on fresh origin/main a636e57d2 (report only, docs only), wrote docs/agent/state/A11Y-PREFLIGHT-2026-12-23.md and prompts/preflight/uni/reports/a11y-check.md: 0 CRIT, 1 HIGH, 1 MED, 2 LOW, 1 INFO, score 72/100, regressed 1, known-open 2.
+- Ref: Report: 30 rendered controls under 24x24 px at 320/360 wide and 640x512 from unlayered src/index.css:1008-1020 overriding min-w utilities; live light+dark contrast 0 fails (258 pairs each); baseline pedigree canvas and import keyboard gaps no longer reproduce; state entry appended without --adopt; GitHub settings and human checks skipped per owner.
+- Do not repeat: Need from you: none for this report; F1 target-size guard (index.css:1008-1020 plus Open/Done min-h) is the first fix; F2 contentinfo, F3 task validation, F4 import input names follow.
+- Chat: full-sweep-a11y-2026-12-23
+
 ### 2026-12-22 23:54 CST — chats (chat: full-sweep-2026-12-23)
 
 - Did: Ran full sweep release-depth security audit at origin/main 626699ea8 (docs only), wrote docs/agent/state/SECURITY-AUDIT-2026-12-23.md: 0 CRIT, 1 HIGH, 4 MED, 2 LOW, 1 INFO.
