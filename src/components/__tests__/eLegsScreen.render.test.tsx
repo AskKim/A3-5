@@ -430,7 +430,60 @@ describe('ELegsScreen leg ledger', () => {
 
     const button = screen.getByRole('button', { name: 'Add certificate' }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
-    expect(screen.getByText('Enter this animal in a show before adding a certificate.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Enter this animal in a show on the Shows screen, then add its certificate here.'
+      )
+    ).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Add an E-Leg certificate' })).toBeNull();
+  });
+
+  it('counts the header certificates to match the certificate numbers on the rows', () => {
+    const animal = animalFixture('animal-cert-header', 'Ferris');
+    renderELegs({
+      animals: [animal],
+      shows: [
+        showFixture({
+          id: 'show-cert-header',
+          name: 'Autumn Show',
+          enteredAnimalIds: [animal.id],
+          results: [
+            resultFixture(animal.id, {
+              eLegAttachments: [
+                {
+                  id: 'att-header-1',
+                  fileName: 'cert.webp',
+                  mimeType: 'image/webp',
+                  width: 10,
+                  height: 10,
+                  storedBytes: 900,
+                  thumbnailDataUrl: PNG_1X1,
+                  dataUrl: PNG_1X1,
+                  addedAtIso: '2026-12-01T00:00:00.000Z',
+                },
+              ],
+            }),
+          ],
+        }),
+      ],
+    });
+
+    expect(screen.getByText(/Certificates: none yet/)).toBeTruthy();
+    expect(
+      screen.getByText(/1 animal · 0 at 3 legs or more · 0 certificates in the vault/)
+    ).toBeTruthy();
+  });
+
+  it('tells the keeper the next step when the certificate vault is empty', () => {
+    setSandboxModuleOverride('e-legs', 'active');
+    const animal = animalFixture('animal-cert-empty', 'Pip');
+    renderELegs({ animals: [animal] });
+
+    expect(screen.getByText('No E-Leg certificates stored.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Enter this animal in a show on the Shows screen, then add its certificate here.'
+      )
+    ).toBeTruthy();
   });
 });

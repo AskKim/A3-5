@@ -231,7 +231,7 @@ export function ELegsScreen({
   );
 
   const gcCount = rows.filter((row) => row.effectiveLegs >= row.legsTarget).length;
-  const certificateCount = rows.reduce((sum, row) => sum + row.attachments.length, 0);
+  const certificateCount = rows.reduce((sum, row) => sum + row.certificateNumbers.length, 0);
 
   const openLogForm = (animalId: string) => {
     setLoggingAnimalId(animalId);
@@ -554,7 +554,7 @@ export function ELegsScreen({
                       </button>
                       {enteredShowsFor(row.animal.id).length === 0 && (
                         <p className="text-[11px] text-[var(--workspace-muted)]">
-                          Enter this animal in a show before adding a certificate.
+                          Enter this animal in a show on the Shows screen, then add its certificate here.
                         </p>
                       )}
                     </div>
