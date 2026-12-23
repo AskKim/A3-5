@@ -32,6 +32,8 @@ can see when the script and the page have drifted apart.
    line is the ceiling; the first `budget —` line is the dev-preview build, and the next is the keeper build.
 5. Never type a number into a plan or a wire entry. Quote the command and let the reader run it.
 
+**A walk's requests:** count requests the server received, not browser events. Walk through the keeper's own screens at 390 x 844 and 1280 x 900, never by calling a raw link or fetch from outside the app; name any external page the walk opened.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 ### The table

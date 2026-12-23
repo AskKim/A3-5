@@ -16,12 +16,18 @@ import {
   parseBackupArchiveInput,
 } from '../backupArchive';
 import {
+  DEFAULT_PBKDF2_ITERATIONS,
   ENCRYPTED_ENVELOPE_FORMAT,
   EncryptedPayloadEnvelope,
   tryExtractEncryptedEnvelopeFromZip,
   tryParseEncryptedEnvelopeJson,
   wrapEncryptedZipContainer,
 } from '../encryptedExport';
+import {
+  decryptTextWithPassphrase,
+  encryptTextWithPassphrase,
+  supportsPassphraseCrypto,
+} from '../../storage/passphraseCrypto';
 import {
   buildDeterministicGoogleCalendarEventId,
   buildGoogleCalendarEventPayload,
@@ -743,6 +749,27 @@ describe('Stage B pure domain features (IMP-023)', () => {
 
       const plainZip = buildCompleteBackupZipArchive(makeEmptySnapshot());
       expect(tryExtractEncryptedEnvelopeFromZip(plainZip.bytes, 'plain.zip')).toBeNull();
+    });
+
+    it('writes the raised PBKDF2 count for a new export and still opens a file written at 210,000', async () => {
+      if (!supportsPassphraseCrypto()) {
+        return;
+      }
+
+      expect(DEFAULT_PBKDF2_ITERATIONS).toBe(600_000);
+
+      const fresh = await encryptTextWithPassphrase('{"ok":true}', 'sec-fix-pass', {
+        payloadKind: 'json_backup',
+      });
+      expect(fresh.iterations).toBe(600_000);
+      expect(await decryptTextWithPassphrase(fresh, 'sec-fix-pass')).toBe('{"ok":true}');
+
+      const legacy = await encryptTextWithPassphrase('{"old":true}', 'sec-fix-pass', {
+        payloadKind: 'json_backup',
+        iterations: 210_000,
+      });
+      expect(legacy.iterations).toBe(210_000);
+      expect(await decryptTextWithPassphrase(legacy, 'sec-fix-pass')).toBe('{"old":true}');
     });
   });
 });

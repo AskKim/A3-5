@@ -71,6 +71,33 @@ describe("webSqliteSchema", () => {
     expect(readSqliteUserVersion(db)).toBe(SQLITE_SCHEMA_VERSION);
   });
 
+  it("quotes an imported previous-key column name so a crafted name still restores and a normal name still works", () => {
+    const restoreColumns = (previousKeyColumn: string): string[] => {
+      const localDb = new SQL.Database();
+      try {
+        localDb.exec(PEDIGREE_SQLITE_SCHEMA);
+        const quotedOldName = `"${previousKeyColumn.replace(/"/g, '""')}"`;
+        localDb.run(
+          `ALTER TABLE animals RENAME COLUMN offloaded_cold_key TO ${quotedOldName};`,
+        );
+        applySchemaMigrations(localDb);
+        return (
+          localDb.exec("PRAGMA table_info(animals)")[0].values as unknown[][]
+        ).map((row) => String(row[1]));
+      } finally {
+        localDb.close();
+      }
+    };
+
+    const craftedColumns = restoreColumns('offloaded_bad";x_key');
+    expect(craftedColumns).toContain("offloaded_cold_key");
+    expect(craftedColumns).not.toContain('offloaded_bad";x_key');
+
+    const normalColumns = restoreColumns("offloaded_old_key");
+    expect(normalColumns).toContain("offloaded_cold_key");
+    expect(normalColumns).not.toContain("offloaded_old_key");
+  });
+
   it("refuses a database written by a newer build", () => {
     db.run(`PRAGMA user_version = ${SQLITE_SCHEMA_VERSION + 5}`);
     expect(() => assertDatabaseNotFromFuture(db)).toThrow(

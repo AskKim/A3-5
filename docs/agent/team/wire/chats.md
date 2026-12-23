@@ -36,6 +36,12 @@ marker, newest first.
 - Do not repeat: Read-only report; no fix, no test, no gate or ceiling change. Nothing else waits before landing.
 - Chat: freebuff/b817bfa267a888f20c373f7a
 
+### 2026-12-23 00:40 CST — chats (chat: full-sweep-a11y-2026-12-23)
+
+- Did: Ran full sweep a11y-check pre-flight on fresh origin/main a636e57d2 (report only, docs only), wrote docs/agent/state/A11Y-PREFLIGHT-2026-12-23.md and prompts/preflight/uni/reports/a11y-check.md: 0 CRIT, 1 HIGH, 1 MED, 2 LOW, 1 INFO, score 72/100, regressed 1, known-open 2.
+- Ref: Report: 30 rendered controls under 24x24 px at 320/360 wide and 640x512 from unlayered src/index.css:1008-1020 overriding min-w utilities; live light+dark contrast 0 fails (258 pairs each); baseline pedigree canvas and import keyboard gaps no longer reproduce; state entry appended without --adopt; GitHub settings and human checks skipped per owner.
+- Do not repeat: Need from you: none for this report; F1 target-size guard (index.css:1008-1020 plus Open/Done min-h) is the first fix; F2 contentinfo, F3 task validation, F4 import input names follow.
+- Chat: full-sweep-a11y-2026-12-23
 ### 2026-12-23 00:19 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 
 - Did: WO SEC-FIX-PHOTO-ICS-1 read at AskKim/staging 7f5ff03; fixing F2 and F3 at the A3-5 boundary only. F2: pre-decode image header dimension check in src/storage/webImageOptimizer.ts for PNG IHDR, JPEG SOF, WebP VP8/VP8L/VP8X and GIF, refusing over the existing photo dimension and total-pixel limits and keeping the post-decode guard. F3: calendar import caps in src/components/CalendarImportModal.tsx, file-size refusal before file.text() and line/event caps before parse/render, with plain copy; no engine change or npm publish.

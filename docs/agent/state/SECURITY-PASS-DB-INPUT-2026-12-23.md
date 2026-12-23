@@ -20,7 +20,7 @@ The deeper read found **no new CRIT or HIGH**. The database open/restore guards 
   Explain it like I'm 5: one photo is copied into thousands of albums before anyone asks how many albums there are.
 - **LOW — `?emergency_reset=true` clears caches and unregisters the service worker without confirmation (`public/boot/guard.js`).** The URL parameter runs `purgeSwAndCachesPreservingDb`; herd data in IndexedDB/SQLite survives, but the offline cache is deleted and all CacheStorage keys — including the parked shared-file inbox — are wiped. A keeper who opens a crafted link loses offline access and any not-yet-imported shared files.
   Explain it like I'm 5: a secret word in the link empties the backpack's snack pocket and throws away the offline map, while the photo album in the safe stays safe.
-- **INFO — an imported SQLite column name still goes into `ALTER TABLE` unquoted (`webSqliteSchema.ts`).** I tested it with `sql.js`: a crafted column name makes the migration statement fail before any swap and no second statement runs, so no injection into the keeper's database was demonstrated. Quoting or allow-listing the identifier is still the right hardening.
+- **INFO — an imported SQLite column name went into `ALTER TABLE` unquoted at this pass's base (`webSqliteSchema.ts`).** I tested it with `sql.js`: a crafted column name makes the migration statement fail before any swap and no second statement runs, so no injection into the keeper's database was demonstrated. **Fixed on main by another chat before this page landed:** commit `eae6795c4` / merge `e5fdf9629` now quotes the identifier, and `SECURITY-AUDIT-2026-12-23.md` records the fix; this pass made no fix.
 
 **New findings this pass: CRIT 0 · HIGH 0 · MED 2 · LOW 1 · INFO 1.**
 
@@ -71,10 +71,10 @@ None new. The known HIGH from last night's page remains F1 (`packages/engine/src
 
 #### INFO — 1
 
-- **INFO — imported SQLite schema column name is interpolated unquoted into `ALTER TABLE`.**
+- **INFO — imported SQLite schema column name was interpolated unquoted into `ALTER TABLE` at base `6a8e7ec78`.**
   `src/storage/webSqliteSchema.ts:199-207` (`previousKeyColumn` from `PRAGMA table_info(animals)` at `:199-201`, raw `db.run` at `:203`); callers `src/storage/webSqliteAdapter.ts:1343-1344` and `:1376-1394`.
   **Proof:** a crafted SQLite backup can define a column named `offloaded_..._key` with quotes/semicolons; Node `sql.js` probe with `offloaded_x_key TO offloaded_cold_key; DROP TABLE workspace_settings; --_key` returned `no such column` and left `workspace_settings` unchanged, because `db.run` prepares one statement and rejects the malformed identifier before any swap. Migration runs on the temp DB before the live DB is replaced (`webSqliteAdapter.ts:1371-1416`), so no keeper-store injection was demonstrated.
-  **Smallest fix:** quote the identifier with doubled quotes (or allow-list it against `/^[a-z0-9_]+$/` and use a fixed constant) before building the `ALTER TABLE` string; let malformed names fail the import cleanly with the existing rollback.
+  **Fixed on main before this page landed:** `eae6795c4` (merge `e5fdf9629`) quotes the imported SQLite identifier and adds `webSqliteSchema.test.ts` coverage; `SECURITY-AUDIT-2026-12-23.md` records the fix. No fix was made by this pass. Smallest remaining hardening (if reopened): keep the identifier quoted and validate it against `/^[a-z0-9_]+$/` before building the `ALTER TABLE` string.
 
 ### Carried forward from `SECURITY-AUDIT-2026-12-23.md` (not recounted above)
 
