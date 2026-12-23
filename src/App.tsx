@@ -879,7 +879,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               aria-keyshortcuts="s"
               title="Settings (Shortcut: S)"
               aria-label="Settings"
-              className="min-h-11 px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border border-(--workspace-border) hover:bg-(--workspace-subtle)"
+              className="min-h-11 sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border border-(--workspace-border) hover:bg-(--workspace-subtle)"
             >
               <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               Settings
