@@ -259,7 +259,7 @@ describe('saving a litter outcome without the optional fields', () => {
     expect(shifted).toHaveLength(1);
     expect(shifted[0].dueDateIso > '2026-01-05').toBe(true);
     expect(deps.notify).toHaveBeenCalledWith(
-      expect.stringContaining('shifted 1 post-birth task to 2026-01-30')
+      expect.stringContaining('shifted 1 post-birth task to Jan 30, 2026')
     );
   });
 

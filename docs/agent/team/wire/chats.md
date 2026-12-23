@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/TASKS-WALK-1-2026-12-23.md with 29 screenshots, docs/README.md and docs/agent/README.md rows and LIVE_DOCS.txt line; land this docs-only commit through the Merge Train.
 - Do not repeat: Nothing waits on the owner; two owner decisions are named in the page; no staging claim exists for this chat.
 - Chat: freebuff/f0fbbf424ce6a8474bd91ca1
+### 2026-12-22 19:36 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: Idle shape 5 walk on fresh origin/main 73fff8bae keeper build (base /, entry assets/index-BQm0dd3O.js): reached 7 keeper error paths at 390x844 and 1280x900 — refused backup import, broken backup file, old file with no integrity value, duplicate-row merge that cannot proceed, save failure, storage-near-full refusal, refused restore; 6 pass and 1 fails (duplicate-row card says Preexisting Animal Contradictions Detected / already exist in this app / CURRENT IN APP on an empty workspace with two new rows in one CSV), fix named only; state page docs/agent/state/ERROR-MESSAGES-2026-12-23.md with 6 screenshots; no app code or copy changed.
+- Ref: State page docs/agent/state/ERROR-MESSAGES-2026-12-23.md; docs rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; commit and merge shas to follow.
+- Do not repeat: No app code, test, gate, ceiling or keeper copy changed; fix is named in the page only.
+- Chat: freebuff/b817bfa267a888f20c373f7a
 
 ### 2026-12-22 19:14 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 
