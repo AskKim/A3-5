@@ -477,7 +477,7 @@ export async function saveOpfsVaultBackup(
     if (!backupsDir) return null;
 
     let markerFile = '';
-    let preUpgradeMarker = '';
+    let preUpgradeMarker: string | undefined;
     if (options.img) {
       markerFile = `p${options.from}`;
       preUpgradeMarker = sha256HexPure(options.img);
@@ -490,65 +490,67 @@ export async function saveOpfsVaultBackup(
     const createdAtIso = nowIsoUtc();
     const compressed = policy.compressVaultBackups;
     const fileName = buildVaultFileName(options.kind, createdAtIso, compressed);
+    const existing = await readVaultIndex(backupsDir);
+    for (const entry of await listDirEntries(backupsDir)) {
+      if (
+        'getFile' in entry.handle &&
+        /^(manual-vault|pre-upgrade)-/.test(entry.name) &&
+        !existing.some((item) => item.key == entry.name) &&
+        !(await entry.handle.getFile()).size
+      ) {
+        await removeOpfsEntrySafe(backupsDir, entry.name);
+      }
+    }
 
-    let envelopeCreatedBy = options.appVersion || APP_SCHEMA_BUILD_TAG;
-    let schemaVersion = CURRENT_BACKUP_SCHEMA_VERSION;
-    let checksumSha256 = '';
-    let envelopeNote: string | undefined;
-    let byteSize = 0;
-
-    const {
-      createVaultBackupJsonStream,
-      serializeCompressedVaultBackupZip,
-    } = await import('../domain/backupVault');
+    const backupVault = await import('../domain/backupVault');
     const envelopeInput = {
       kind: options.kind,
       createdAtIso,
-      createdByAppVersion: envelopeCreatedBy,
+      createdByAppVersion: options.appVersion || APP_SCHEMA_BUILD_TAG,
       note: options.note,
     };
-    if (compressed) {
-      const { envelope, zipBytes } = serializeCompressedVaultBackupZip(snapshot, envelopeInput);
-      await writeFileToOpfsDir(backupsDir, fileName, zipBytes);
-      envelopeCreatedBy = envelope.createdByAppVersion;
-      schemaVersion = envelope._schemaVersion;
-      checksumSha256 = envelope.checksumSha256;
-      envelopeNote = envelope.note;
-      byteSize = zipBytes.byteLength;
-    } else {
-      // Stream the envelope straight to disk: the snapshot is hashed and written chunk by
-      // chunk, so no full serialized copy of a photo-bearing workspace is held in memory.
-      const stream = createVaultBackupJsonStream(snapshot, envelopeInput);
-      await writeChunksToOpfsDir(backupsDir, fileName, stream.chunks);
-      envelopeCreatedBy = stream.envelope.createdByAppVersion;
-      schemaVersion = stream.envelope._schemaVersion;
-      checksumSha256 = stream.envelope.checksumSha256;
-      envelopeNote = stream.envelope.note;
-      byteSize = stream.byteSize;
+    let envelope!: ReturnType<typeof backupVault.serializeCompressedVaultBackupZip>['envelope'];
+    let byteSize!: number;
+    try {
+      if (compressed) {
+        const built = backupVault.serializeCompressedVaultBackupZip(snapshot, envelopeInput);
+        await writeFileToOpfsDir(backupsDir, fileName, built.zipBytes);
+        envelope = built.envelope;
+        byteSize = built.zipBytes.byteLength;
+      } else {
+        // Stream the envelope straight to disk: the snapshot is hashed and written chunk by
+        // chunk, so no full serialized copy of a photo-bearing workspace is held in memory.
+        const stream = backupVault.createVaultBackupJsonStream(snapshot, envelopeInput);
+        await writeChunksToOpfsDir(backupsDir, fileName, stream.chunks);
+        envelope = stream.envelope;
+        byteSize = stream.byteSize;
+      }
+    } catch (error) {
+      await removeOpfsEntrySafe(backupsDir, fileName);
+      throw error;
     }
 
     const meta: VaultBackupMetadata = {
       key: fileName,
       fileName,
       kind: options.kind,
-      schemaVersion,
+      schemaVersion: envelope._schemaVersion,
       createdAtIso,
-      createdByAppVersion: envelopeCreatedBy,
+      createdByAppVersion: envelope.createdByAppVersion,
       workspaceName: snapshot.settings.workspaceName || 'My Workspace',
       animalCount: snapshot.animals.length,
-      photoCount: (snapshot.animalPhotos ?? []).length,
+      photoCount: (snapshot.animalPhotos || []).length,
       speciesCount: snapshot.speciesProfiles.length,
       byteSize,
-      checksumSha256,
+      checksumSha256: envelope.checksumSha256,
       source: 'opfs',
-      note: envelopeNote,
+      note: envelope.note,
       compressed,
     };
 
-    const existing = await readVaultIndex(backupsDir);
     const nextList = await enforceVaultRetention(
       backupsDir,
-      [meta, ...existing.filter((i) => i.key !== meta.key)],
+      [meta, ...existing.filter((i) => i.key != meta.key)],
       policy,
       options.beforePrune
     );
