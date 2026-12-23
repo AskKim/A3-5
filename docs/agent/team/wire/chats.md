@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 01:41 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: F1-ROW-TRUTH-1 docs-only on fresh origin/main 0d95043fe: changed only the F1 row in the Unresolved table of docs/agent/state/SECURITY-AUDIT-2026-12-23.md from HIGH open to HIGH BLOCKED on the engine publish, naming the parked patch at AskKim/staging plans/SEC-FIX-PDF-FLATE-1.patch.md and the exact step (engine main commit, bump 0.1.0-alpha.3 to 0.1.0-alpha.4, publish GitHub Release or npm-publish.yml with dry_run off, then A3-5 part two with submodule, dependency and lockfile bump, PDF tests, npx tsc --noEmit, npm run verify:gates); the row says both patches go out in one publish, so one publish clears F1 and F7; no other line changed, no severity changed, no code, test, gate, ceiling, deploy, prompt or AGENTS change.
+- Ref: Land this docs-only commit through the Merge Train; no staging plan was opened by this chat and no claim file is needed; staging assistant: please close the plan if one is open for this row.
+- Do not repeat: Nothing waits before landing; Kim's engine publish unblocks both F1 and F7.
+- Chat: freebuff/34633767ad918e1ce28feee4
+
 ### 2026-12-23 00:41 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 
 - Did: Built SECURITY-PASS-1 report-only page docs/agent/state/SECURITY-PASS-DB-INPUT-2026-12-23.md on origin/main 6a8e7ec78: new findings CRIT 0 / HIGH 0 / MED 2 / LOW 1 / INFO 1 — CSV whole-row cell explosion before row/overflow checks, ZIP photo manifest unbounded duplicate image reconstruction, unconfirmed emergency_reset URL purging all caches including share inbox, and unquoted imported SQLite column identifier (sql.js probe showed clean migration failure, no injection); database open/restore guards, render sinks/URLs, share-target origin checks, worker/native/LAN entries, OPFS/local-sync paths and parser caps read with no new finding; links SECURITY-AUDIT-2026-12-23 and carries F1/F4/F5/F7 open; docs indexes updated; no source, test, gate, prompt or AGENTS change.
