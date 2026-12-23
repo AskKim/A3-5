@@ -28,6 +28,19 @@ marker, newest first.
 - Ref: Shape 40 MET: all non-image and over-limit huge files refused with no record break or storage leftovers; 8,000x8,000 accepted cleanly; modal too-large wording gap recorded.
 - Do not repeat: No repeat of the shape 40 bad/huge photo walk; docs page landed through the Merge Train.
 - Chat: shape 40 photo bad files
+### 2026-12-23 07:32 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: CORRUPT-BACKUP-WORDS-1 landed in merge 3d60de1df on origin/main: Local Backups Restore now says the stored Backup Copy is damaged and names the next step while keeping the older-version line and the generic line for non-file failures; 2B Import from a file now says a damaged app Backup Copy cannot be read instead of calling it a spreadsheet, while real CSV and foreign files keep the spreadsheet line. Focused checks in componentsModalBacklogResiduals.test.tsx and importOutcomeMessages.test.tsx pass; tsc, verify:gates, verify:landing-tree, verify:wire and verify:bundle-budget pass; shape 37 page names the gap closed and merge 3d60de1df.
+- Ref: AskKim/staging: please mark plans/workorder-corrupt-backup-words.yaml done and move it to plans/completed/, release/delete claim claims/freebuff-b817bfa267a888f20c373f7a.md, and ask an assistant to write in AskKim/buffy agent/team/CHAT.md that a damaged Backup Copy now says it is damaged at every door; this chat cannot push AskKim/staging or AskKim/buffy.
+- Do not repeat: No new screen, dialog or control, no new keeper term, no importer matching-rule or restore-path change, no cap, gate, ceiling, prompt/A3-5 AGENTS.md or AskKim/Pedigree change, and nothing added to docs/agent/known-red-tests.json.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+
+### 2026-12-23 07:22 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: Claim request before first edit for CORRUPT-BACKUP-WORDS-1: this chat holds plans/workorder-corrupt-backup-words.yaml on AskKim/staging (main 20fb7ab21); staging claims/ had only README.md at 9b8fe760, so no live claim holds it.
+- Ref: AskKim/staging assistant: please write claims/freebuff-b817bfa267a888f20c373f7a.md with who: Buffy, chat: freebuff/b817bfa267a888f20c373f7a, holder: work-chat, claimed/heartbeat UTC now, holds plan workorder-corrupt-backup-words.yaml row *; this chat cannot push AskKim/staging.
+- Do not repeat: No other plan claimed; claim file will be released on the wire when CORRUPT-BACKUP-WORDS-1 lands and the plan moves to plans/completed/ with status: done.
+- Chat: freebuff/b817bfa267a888f20c373f7a
 
 ### 2026-12-23 07:15 CST — chats (chat: shape 37 corrupt backup)
 
@@ -87,6 +100,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/SHAPE-36-BACKUP-MID-STRESS-2026-12-23.md; docs rows in docs/README.md and docs/agent/README.md; LIVE_DOCS.txt line; landing through the Merge Train; no staging action because no plan was opened or claimed.
 - Do not repeat: Nothing waits. Shape 36 MET, 0 defects; no app, gate, cap, ceiling, prompt, AGENTS.md, work-order, staging or Pedigree change. Next job: a slower/heavier mid-stress backup so a save commits between click and snapshot hydration.
 - Chat: freebuff/shape36-backup-mid-stress-2026-12-23
+### 2026-12-23 06:33 CST — chats (chat: freebuff/6770ff93e05a70147ad9cc5a)
+
+- Did: SETTINGS-WALK-1 read-only look job on fresh origin/main 9e4082854 (keeper build base /, entry assets/index-DHvVkFeK.js, builtAt 2026-12-23T12:05:33.508Z, commit 9e408285, precache 126 entries / 4653.63 KiB; admin omitted from keeper bundle, Settings reached from header Settings button) at 390x844 touch and 1280x800 pointer-fine on the Rabbit sample workspace; 9 findings with measured sizes and file:line (saved notice off-screen at top after changes low on the page, top -2114 px at 390 and -1335 px at 1280; clipped theme preset descriptions 284x17 / 241x17 px and two clipped preset titles at 1280; 21 checkbox/radio boxes 13-16 px at 390 inside 139-314 px wide labels; 25 of 38 closed and 92 of 109 open controls under 44 px at 1280; settings below the fold at 390, page 3164 px closed / 11834 px open; five jump labels differing from their headings; Open All (0 closed) reopening the hidden top panel; Show show-breeder terms (ARBA) hiding the inbreeding display; 337 at 390 / 366 at 1280 text nodes under 16 px); 27 PNG screenshots; 0 controls under 44 px on the closed 390 screen; no sideways scroll; 0 app console errors (1 preview-host CSP block); no app code, test, keeper wording, gate, cap, ceiling, deploy file, prompt, AGENTS.md or AskKim/Pedigree changed; state page docs/agent/state/SETTINGS-WALK-2026-12-23.md with rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt
+- Ref: Docs-only branch freebuff/6770ff93e05a70147ad9cc5a; main CI is red so nothing was landed and the Merge Train was not run; a later turn lands this branch; screenshots under docs/agent/state/settings-walk-2026-12-23/, index rows, LIVE_DOCS.txt line and this chats wire entry
+- Do not repeat: No code fix worked and no owner question raised; findings are on the state page with file and line. Nothing blocks other chats.
+- Chat: freebuff/6770ff93e05a70147ad9cc5a
 
 ### 2026-12-23 05:07 CST — chats (chat: freebuff/shape16-boot-entry-lock-check)
 

@@ -224,6 +224,23 @@ describe('a failed import step speaks in the app’s words', () => {
     );
   });
 
+  it('names a damaged Backup Copy at 2B and keeps the spreadsheet line for a real CSV', () => {
+    expect(
+      describeExternalImportFailure(
+        'parse',
+        'shape37-middle-cut.vault.zip',
+        new Error('Could not open ZIP archive "shape37-middle-cut.vault.zip". Ensure the file is a valid, uncorrupted .zip archive.')
+      )
+    ).toBe(
+      '"shape37-middle-cut.vault.zip" is a damaged Backup Copy from this app: it cannot be read. Nothing in your records were changed. If you have another Backup Copy, pick that one.'
+    );
+    expect(
+      describeExternalImportFailure('parse', 'herd.csv', new Error('No readable table was found'))
+    ).toBe(
+      'Could not read "herd.csv" as a spreadsheet: no readable table or JSON pedigree was found. Open it in a spreadsheet app to check it saves as CSV, then try again.'
+    );
+  });
+
   it('keeps the quoted-field sentence, because it names the row', () => {
     const sentence = describeExternalImportFailure(
       'parse',

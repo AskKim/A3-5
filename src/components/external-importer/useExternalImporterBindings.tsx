@@ -140,6 +140,9 @@ export function describeExternalImportFailure(
     case 'stage':
       return `Could not read ${named} from this device. Pick the file again, or copy it to this device first.`;
     case 'parse':
+      if (/\.vault\.zip$|^pedigree-(?:full-|pre-upgrade-|recovery-)?backup-.*\.(?:json|zip)$|^pedigree-(?:archive|photos)-.*\.zip$/i.test(fileName)) {
+        return `${named} is a damaged Backup Copy from this app: it cannot be read. Nothing in your records were changed. If you have another Backup Copy, pick that one.`;
+      }
       return `Could not read ${named} as a spreadsheet: no readable table or JSON pedigree was found. Open it in a spreadsheet app to check it saves as CSV, then try again.`;
     case 'template':
       return 'Could not save the starter spreadsheet to this device. Try the download again.';
