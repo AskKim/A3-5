@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: Idle shape 16; pending fix CLOCK-SKEW-UNSEEN-OFFLINE-1; commit and merge to follow.
 - Do not repeat: Do not add the check to scripts/gates.json or docs/agent/known-red-tests.json while red, and do not weaken it; next job is the offline-safe clock guard or device-inferred date mark that makes npm run check:clock-skew-offline pass.
 - Chat: freebuff/shape16-clock-skew-offline-check
+### 2026-12-23 04:45 CST — chats (chat: freebuff/dc3c26e569b3084611eb4a11)
+
+- Did: Updated docs/agent/state/STORAGE-FULL-2026-12-23.md with a Settled section for STORAGE-FULL-BACKUP-SILENT-1: fixed on main by b9d9060d3d, merged by d8c8cd3bc6 on 2026-12-23. A refused or missing manual OPFS Backup Copy now reports a save failure with no success message or backup record, and a later successful backup or database write clears the full-storage marker; success messages unchanged. Walk record unchanged; no app code, budget, ceiling, staging, engine tag or submodule change.
+- Ref: docs/agent/state/STORAGE-FULL-2026-12-23.md only plus this chats wire entry; docs-only.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/dc3c26e569b3084611eb4a11
 
 ### 2026-12-23 04:01 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 

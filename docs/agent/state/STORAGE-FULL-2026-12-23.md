@@ -21,6 +21,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Done-when verdict (shape 31): MET as a whole after merge `d8c8cd3bc` (commit `b9d9060d3`, work order `STORAGE-FULL-BACKUP-SILENT-1`).** Run 1 (`Add Rabbit`) and Run 3 (photo fail, free space, retry) meet shape 31: the app says what happened, keeps what it had, gives a working way out, and the retry succeeds after freeing space. Run 2 (`Save a backup`) now also meets it: `saveManualOpfsVaultBackupAction` reports a supported-OPFS refusal or missing write through `reportPersistenceFailure('save backup snapshot', err)` instead of showing the rolling-storage success toast, so the keeper sees the full-storage banner and `Open Recovery & Backups`; a later successful backup or database write clears the full-storage marker and banner, a relaunch after that shows no stale banner, and a fresh quota failure still shows it. The original walk observation below (before the fix) found the silent partial failure that the work order fixed.
 
+### Settled
+
+- `STORAGE-FULL-BACKUP-SILENT-1` is fixed on main. Fixed in commit `b9d9060d3d`; merged by `d8c8cd3bc6` on 2026-12-23.
+- A refused or missing manual OPFS Backup Copy now reports a save failure, so the keeper sees the full-storage banner and no success message. A later successful backup or database write clears the full-storage marker. The success messages are unchanged.
+
 ### Run 1 — fill storage, then `Add Rabbit` and save
 
 | Step | What happened | What the keeper sees |
