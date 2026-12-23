@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 07:32 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: CORRUPT-BACKUP-WORDS-1 landed in merge 3d60de1df on origin/main: Local Backups Restore now says the stored Backup Copy is damaged and names the next step while keeping the older-version line and the generic line for non-file failures; 2B Import from a file now says a damaged app Backup Copy cannot be read instead of calling it a spreadsheet, while real CSV and foreign files keep the spreadsheet line. Focused checks in componentsModalBacklogResiduals.test.tsx and importOutcomeMessages.test.tsx pass; tsc, verify:gates, verify:landing-tree, verify:wire and verify:bundle-budget pass; shape 37 page names the gap closed and merge 3d60de1df.
+- Ref: AskKim/staging: please mark plans/workorder-corrupt-backup-words.yaml done and move it to plans/completed/, release/delete claim claims/freebuff-b817bfa267a888f20c373f7a.md, and ask an assistant to write in AskKim/buffy agent/team/CHAT.md that a damaged Backup Copy now says it is damaged at every door; this chat cannot push AskKim/staging or AskKim/buffy.
+- Do not repeat: No new screen, dialog or control, no new keeper term, no importer matching-rule or restore-path change, no cap, gate, ceiling, prompt/A3-5 AGENTS.md or AskKim/Pedigree change, and nothing added to docs/agent/known-red-tests.json.
+- Chat: freebuff/b817bfa267a888f20c373f7a
+
 ### 2026-12-23 07:22 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 
 - Did: Claim request before first edit for CORRUPT-BACKUP-WORDS-1: this chat holds plans/workorder-corrupt-backup-words.yaml on AskKim/staging (main 20fb7ab21); staging claims/ had only README.md at 9b8fe760, so no live claim holds it.
