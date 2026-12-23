@@ -236,7 +236,9 @@ export async function saveAnimalAction(
           );
           return null;
         }
-        throw new ConcurrentEditConflictError(mergeResult.conflictingFields, previous);
+        throw new ConcurrentEditConflictError(mergeResult.conflictingFields, previous, undefined, {
+          mergedRemoteFields: mergeResult.mergedRemoteFields,
+        });
       }
       if (mergeResult.status === 'merged') {
         animal = mergeResult.mergedAnimal;
