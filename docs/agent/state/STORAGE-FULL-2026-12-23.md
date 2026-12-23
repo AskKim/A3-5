@@ -21,6 +21,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Done-when verdict (shape 31): NOT MET as a whole.** Run 1 (`Add Rabbit`) and Run 3 (photo fail, free space, retry) meet shape 31: the app says what happened, keeps what it had, gives a working way out, and the retry succeeds after freeing space. Run 2 (`Save a backup`) does **not** meet it: the manual local Backup Copy write failed at full storage and the app did not say the save failed. It showed a success toast blaming unavailable local file storage and offered no way out; the rolling fallback copy was saved and the local backup was not.
 
+### Settled
+
+- `STORAGE-FULL-BACKUP-SILENT-1` is fixed on main. Fixed in commit `b9d9060d3d`; merged by `d8c8cd3bc6` on 2026-12-23.
+- A refused or missing manual OPFS Backup Copy now reports a save failure, so the keeper sees the full-storage banner and no success message. A later successful backup or database write clears the full-storage marker. The success messages are unchanged.
+
 ### Run 1 — fill storage, then `Add Rabbit` and save
 
 | Step | What happened | What the keeper sees |
