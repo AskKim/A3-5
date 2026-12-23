@@ -9,7 +9,7 @@
  * unimported modules, so their filter tabs, section toggles and preference writes actually execute.
  */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HealthReferencePanel } from '../HealthReferencePanel';
 import { SettingsAndSyncScreen } from '../SettingsAndSyncScreen';
@@ -122,7 +122,7 @@ describe('SettingsAndSyncScreen', () => {
     });
     try {
       renderSettings({ onOpenImportExportHub: vi.fn() });
-      fireEvent.click(screen.getByRole('button', { name: 'Jump to Backup, Install & Shortcuts' }));
+      fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings section navigation' })).getByRole('button', { name: /Backup, Install/i }));
 
       const apk = screen.getByRole('button', { name: /Android APK — not ready/ }) as HTMLButtonElement;
       expect(apk.disabled).toBe(true);
@@ -147,7 +147,7 @@ describe('SettingsAndSyncScreen', () => {
     const openWindow = vi.spyOn(window, 'open').mockImplementation(() => null);
     try {
       renderSettings({ onOpenImportExportHub: vi.fn() });
-      fireEvent.click(screen.getByRole('button', { name: 'Jump to Backup, Install & Shortcuts' }));
+      fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings section navigation' })).getByRole('button', { name: /Backup, Install/i }));
       fireEvent.click(screen.getByRole('button', { name: /See release builds/ }));
 
       expect(openExternalUrl).toHaveBeenCalledWith(
@@ -173,7 +173,7 @@ describe('SettingsAndSyncScreen', () => {
     const openWindow = vi.spyOn(window, 'open').mockImplementation(() => null);
     try {
       renderSettings({ onOpenImportExportHub: vi.fn() });
-      fireEvent.click(screen.getByRole('button', { name: 'Jump to Backup, Install & Shortcuts' }));
+      fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings section navigation' })).getByRole('button', { name: /Backup, Install/i }));
       fireEvent.click(screen.getByRole('button', { name: /See release builds/ }));
 
       expect(openExternalUrl).not.toHaveBeenCalled();
@@ -219,7 +219,7 @@ describe('SettingsAndSyncScreen', () => {
   it('expands the storage section from the section jump list', () => {
     renderSettings();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Jump to Device Storage, Photos & Memory' }));
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings section navigation' })).getByRole('button', { name: /Storage, Photos & Memory/i }));
     expect(screen.getByText(/SQLite \+ IndexedDB/)).toBeTruthy();
   });
 });
