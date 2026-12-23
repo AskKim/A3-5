@@ -13,6 +13,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **New failure line.** A hold that names a row instead of the whole plan fails with `claims/<file>: hold 1 must use row: * — rows are not claimed one at a time`.
 
+**Checks run.** `npx tsc --noEmit`; `npx vitest run scripts/lib/__tests__/stagingClaims.test.ts` (9 tests); `npm run verify:gates` (53 gates, including `verify:decisions`); `npm run verify:landing-tree`; `node prompts/preflight/uni/scripts/gen-preflight.mjs --check`; `npm run preflight:lint` — all PASS. `verify:coverage` (CI-owned) and browser walks (no keeper-visible UI change) were not run.
+
+**Landed.** Commit `94494747e`, Merge Train merge `413756417` on `main` `0389607db` at 2026-12-23T03:28:42Z; queued at 2026-12-23T03:27:30Z, wait 72 s.
+
 **Check results.** `scripts/lib/__tests__/stagingClaims.test.ts`: 9 tests pass. A scratch one-file whole-plan folder passes: `[verify:claims] PASS — read 1 claim file(s): 1 live hold(s), 0 takeable; no two live files hold the same plan.` Against a fresh `AskKim/staging` clone at `1b1ffe1` the check fails on one existing claim file, `claims/buffy-dana-weight-entry-show-1.md`, with three problems: missing `holder`, the file name does not match `chat: buffy thread`, and the row-only hold. A staging assistant should rewrite it as `claims/buffy-thread.md` with `holder: buffy` and `row: *` (or delete it when that plan lands).
 
 **Staging `claims/README.md` replacement lines for the staging assistant (apply on the wire):**
