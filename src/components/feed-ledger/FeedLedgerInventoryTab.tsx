@@ -112,7 +112,7 @@ export function FeedLedgerInventoryTab({
       {activeTab === 'inventory' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="relative flex-1 min-w-[220px] max-w-md">
+            <div className="relative flex-1 min-w-0 sm:min-w-[220px] max-w-md">
               <Search
                 className="w-4 h-4 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"

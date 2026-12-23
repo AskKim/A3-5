@@ -78,7 +78,7 @@ export function CrmWorkspace({ bindings }: { bindings: CrmBindings }) {
 
           {/* Search & Tab Filter Controls */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative flex-1 min-w-[200px]">
+            <div className="relative flex-1 min-w-0 sm:min-w-[200px]">
               <Search
                 className="w-4 h-4 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2"
                 aria-hidden="true"
