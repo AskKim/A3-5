@@ -124,18 +124,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 702 TypeScript/TSX/CSS files, 251,947 lines.
-- **Tests:** 839 test files, 253,945 lines, run by Vitest.
+- **Source files:** 702 TypeScript/TSX/CSS files, 251,950 lines.
+- **Tests:** 839 test files, 253,946 lines, run by Vitest.
 - **Module split:** 702 non-test modules — 9 reusable framework modules (engine, features, reusable utils) and 693 content-specific modules.
 - **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 317 | 113,040 |
-| `src/domain/` | 186 | 79,488 |
+| `src/domain/` | 186 | 79,489 |
 | `src/storage/` | 48 | 23,309 |
 | `src/hooks/` | 74 | 19,558 |
-| `src/app/` | 62 | 8,768 |
+| `src/app/` | 62 | 8,770 |
 | `src/utils/` | 9 | 2,349 |
 | `src/index.css/` | 1 | 1,715 |
 | `src/App.tsx/` | 1 | 1,632 |
@@ -221,7 +221,7 @@ and `?route=` deep link all disappear together.
 
 **Route table (generated).**
 
-The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 25 routes exist; 14 accept an outside `?route=` link.
+The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 25 routes exist; 15 accept an outside `?route=` link.
 
 A route that is not deep-linkable is reachable by in-app navigation only: a `?route=` for it (or for an id that does not exist) resolves to the dashboard. A `hidden` module loses its route, navigation item, shortcut and deep link together, and the build stops emitting its screen module.
 
@@ -236,7 +236,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
 | `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 42 |
 | `shows` | Shows & Events | yes | hidden | `src/components/routes/shows.tsx` | 48 |
-| `calendar` | Calendar | no | hidden | `src/components/routes/calendar.tsx` | 46 |
+| `calendar` | Calendar | yes | hidden | `src/components/routes/calendar.tsx` | 46 |
 | `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
 | `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
 | `economics` | Economics & 4-H Ledger | yes | hidden | `src/components/routes/economics.tsx` | 43 |

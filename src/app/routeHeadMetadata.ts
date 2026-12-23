@@ -22,9 +22,9 @@
  * drift, which is why the duplication is safe.
  *
  * A route opens at an address only when the build emitted a page for it: `home` is the landing page
- * and the deep-linkable names have `dist/<name>/`. A screen with no page of its own (Genetics,
- * Calendar and the rest) keeps the landing address as its canonical, because the site root is where
- * that screen really lives.
+ * and the deep-linkable names have `dist/<name>/`. A screen with no page of its own (Genetics and
+ * the rest) keeps the landing address as its canonical, because the site root is where that screen
+ * really lives.
  */
 
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../domain/deepLinkRoutes';
@@ -57,6 +57,8 @@ const ROUTE_DESCRIPTIONS: Readonly<Record<(typeof DEEP_LINKABLE_ROUTE_NAMES)[num
       'Track show entries, placements, awards, judge notes and E-Leg certificates for every animal in the herd, offline.',
     'e-legs':
       'Follow each animal’s show legs toward a Grand Championship, with judges, certificate numbers and certificate photos in one ledger.',
+    calendar:
+      'Shows, chores and breedings on one month, read by date and species, with no record changed from this screen.',
     pedigree:
       'Build three- to six-generation pedigree trees and calculate the Wright coefficient of inbreeding from recorded parentage.',
     economics:
