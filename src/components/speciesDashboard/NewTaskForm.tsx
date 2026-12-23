@@ -28,6 +28,7 @@ export interface NewTaskFormProps {
   speciesProfile: SpeciesProfile;
   activeAnimals: Animal[];
   taskTitle: string;
+  err?: [boolean?, Dispatch<SetStateAction<boolean>>?];
   setTaskTitle: Dispatch<SetStateAction<string>>;
   titleInputRef?: RefObject<HTMLInputElement | null>;
   taskCategory: TaskCategory;
@@ -47,6 +48,7 @@ export function NewTaskForm({
   speciesProfile,
   activeAnimals,
   taskTitle,
+  err: [taskTitleError, setTaskTitleError] = [] as [boolean?, Dispatch<SetStateAction<boolean>>?],
   setTaskTitle,
   titleInputRef,
   taskCategory,
@@ -71,11 +73,16 @@ export function NewTaskForm({
                           Task title
                           <input
                             ref={titleInputRef}
-                            type="text"
                             required
+                            aria-invalid={taskTitleError}
+                            aria-describedby={taskTitleError ? 'err' : undefined}
+                            onInvalid={() => setTaskTitleError && setTaskTitleError(true)}
                             placeholder={`e.g. Check water line or ${speciesProfile.femaleLabel.toLowerCase()} condition`}
                             value={taskTitle}
-                            onChange={(e) => setTaskTitle(e.target.value)}
+                            onChange={(e) => {
+                              setTaskTitle(e.target.value);
+                              if (setTaskTitleError) setTaskTitleError(false);
+                            }}
                             className="block w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                           />
                         </label>
@@ -89,6 +96,11 @@ export function NewTaskForm({
                           />
                         </label>
                       </div>
+                      {taskTitleError && (
+                        <p id="err" role="alert">
+                          Task title is required.
+                        </p>
+                      )}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <label className={TASK_FIELD_LABEL_CLASS}>
                           Task category
