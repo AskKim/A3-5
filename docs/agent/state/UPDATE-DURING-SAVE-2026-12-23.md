@@ -73,7 +73,7 @@ While the database write was held in Run 2, the update card stayed on screen wit
 
 ### Build line check
 
-The walk used the **pre-merge build** of base `0d95043fe`, entry `assets/index-B-XmO-z6.js` (built before the landing merge). The landing commit is docs-only and does not change the app bundle; the merge on `origin/main` adds only this page, its index rows and the wire entry.
+The walk used the **pre-merge build** of base `0d95043fe`, entry `assets/index-B-XmO-z6.js` (built before the landing merge). A fresh build of the landed tree (`9b1028fff`, docs-only merge of this page, its index rows and the wire entry) gives `dist/build.json` `entry: assets/index-DA7vAink.js`, `commit: 9b1028ff`, `builtAt: 2026-12-23T07:44:51.125Z`, `dev: false`, precache 125 entries / 4652.94 KiB; the only source difference is the commit stamp baked into the bundle, so the walked bundle is not byte-identical to the landed build.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -119,4 +119,4 @@ In `src/hooks/workspaceStore/useOpfsVaultActions.ts:109` (`saveManualOpfsVaultBa
 
 ### Checks and landing
 
-Docs-only change: this page, its rows in `docs/README.md`, `docs/agent/README.md`, `docs/agent/LIVE_DOCS.txt`, and one `chats` wire entry; no plan opened, so nothing for the staging assistant to close. `npm run verify:gates`, `npm run verify:landing-tree`, and `node prompts/preflight/uni/scripts/gen-preflight.mjs --check` run on the landing tree. Scratch files `/tmp/uds*` and the local server stopped after the walk.
+Docs-only change: this page, its rows in `docs/README.md`, `docs/agent/README.md`, `docs/agent/LIVE_DOCS.txt`, and one `chats` wire entry; no plan opened, so nothing for the staging assistant to close. `npm run verify:gates`, `npm run verify:landing-tree`, and `node prompts/preflight/uni/scripts/gen-preflight.mjs --check` passed on the landing tree. Landed on `origin/main` as `9b1028fff`; its docs-only CI checks `Classify changed paths`, `Validate Workflows, Protected Folders & Architecture`, `preflight`, `lint-workflows`, and `schema-guard` passed, while `Test, Typecheck & Build` and `Build & Size Checks` were skipped for a docs-only change. Scratch files `/tmp/uds*` and the local server were stopped after the walk; the landed-tree build was done in a temporary worktree and removed.
