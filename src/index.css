@@ -72,8 +72,8 @@
   --workspace-canvas: #f2e9da;
   --workspace-surface: #faf5eb;
   --workspace-subtle: #e6dac6;
-  --workspace-border: #cfc0a8;
-  /* SC 1.4.11: interactive boundaries need 3:1; the softer border token stays for dividers. */
+  --workspace-border: #81796f;
+  /* SC 1.4.11: card, chip and interactive boundaries need 3:1. */
   --workspace-control-border: #81796f;
   --workspace-ink: #241e18;
   /* 4.56:1 on canvas, 4.07:1 on the sage/peach tints (SC 1.4.3 AA). */
@@ -108,7 +108,7 @@
   --workspace-canvas: #0f1611;
   --workspace-surface: #172219;
   --workspace-subtle: #212f24;
-  --workspace-border: #2e4032;
+  --workspace-border: #8c8f87;
   --workspace-control-border: #8c8f87;
   --workspace-ink: #efece4;
   --workspace-muted: #aeafa7;

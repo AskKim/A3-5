@@ -118,6 +118,20 @@ describe('theme contrast pins', () => {
     expect(darkBlock).toContain('--workspace-control-border: #8c8f87;');
   });
 
+  it('TASKS-CONTRAST-1 keeps the card and chip border at 3:1 on surface and subtle in both themes', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const vars = resolveThemeCssVariables(mode);
+      for (const bg of ['--workspace-surface', '--workspace-subtle']) {
+        expect(contrastRatio(vars['--workspace-border'], vars[bg])).toBeGreaterThanOrEqual(3);
+      }
+    }
+    const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
+    const rootBlock = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')));
+    const darkBlock = css.slice(css.indexOf('.dark {'), css.indexOf('}', css.indexOf('.dark {')));
+    expect(rootBlock).toContain('--workspace-border: #81796f;');
+    expect(darkBlock).toContain('--workspace-border: #8c8f87;');
+  });
+
   it('routes the named buttons and default placeholders through the pinned tokens', () => {
     const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
     expect(css).toMatch(/input::placeholder,[\s\S]*?color:\s*var\(--workspace-placeholder\)/);
