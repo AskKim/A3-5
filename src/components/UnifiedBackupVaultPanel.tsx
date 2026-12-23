@@ -408,7 +408,7 @@ export function UnifiedBackupVaultPanel({
           ref={openBackupFileRef}
           type="file"
           aria-label="Downloaded Backup Copy file"
-          accept=".vault.zip,.zip,application/zip"
+          accept=".zip,application/zip"
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -427,7 +427,7 @@ export function UnifiedBackupVaultPanel({
           <span>{openingBackupFile ? 'Checking Backup Copy...' : 'Open Backup Copy from Device'}</span>
         </button>
         <p id="open-backup-copy-hint" className="text-[11px] text-[var(--workspace-muted)]">
-          Opens a downloaded .vault.zip from this device. It checks the whole file before anything is saved.
+          Opens a downloaded Backup Copy file from this device. It checks the whole file before anything is saved.
         </p>
       </div>
 
