@@ -28,6 +28,7 @@ import { hydrateSnapshotWithPhotoDataUrls, stripPhotoDataUrlsFromSnapshot } from
 import { getAdjustedNowIsoUtc, getAdjustedNowMs, saveRollingSnapshotBackup } from '../../storage/storageProtection';
 import { resolveEffectiveSnoozedUntilMs } from './backupReminder';
 import { isOpfsSupported, saveOpfsVaultBackup } from '../../storage/opfsStorage';
+import { beginDatabaseWrite } from '../../storage/databaseChange';
 import type { IPlatformBridge } from '@engine/bridge';
 import type { clearPhotoCache } from './usePhotoCache';
 
@@ -170,6 +171,7 @@ export async function saveSafetyRollingBackupAction(
   note?: string
 ): Promise<void> {
   const hydrated = await hydrateSnapshotForExportAction(deps, targetSnapshot);
+  const finish = beginDatabaseWrite();
   await Promise.allSettled([
     saveRollingSnapshotBackup(hydrated),
     isOpfsSupported()
@@ -179,7 +181,7 @@ export async function saveSafetyRollingBackupAction(
         })
       : Promise.resolve(null),
     mirrorSnapshotToNativeVaultIfWrappedAction(deps, hydrated, 'pre_reset'),
-  ]);
+  ]).then(finish, finish);
   deps.refreshVaultAndColdStore();
 }
 

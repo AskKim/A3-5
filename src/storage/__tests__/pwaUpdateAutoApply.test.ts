@@ -59,12 +59,20 @@ vi.mock('../opfsTempStream', async (importOriginal) => {
 });
 
 import { writeDatabaseBytes, resetDatabaseStoreForTests } from '../databaseStore';
+import { saveOpfsVaultBackup } from '../opfsStorage';
 import {
   applyPwaUpdateNow,
+  attachControllerChangeReloadGuard,
   initPwaUpdater,
   resetPwaUpdateManagerForTests,
 } from '../pwaUpdateManager';
 import { resetConnectivityStateForTests } from '../storageProtection';
+import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import {
+  saveManualOpfsVaultBackupAction,
+  type OpfsVaultDeps,
+  type OpfsVaultStoragePort,
+} from '../../hooks/workspaceStore/useOpfsVaultActions';
 
 function deferredWrite(): () => void {
   let resolve!: () => void;
@@ -75,6 +83,41 @@ function deferredWrite(): () => void {
   return () => {
     world.writeGate = null;
     resolve();
+  };
+}
+
+function backupDeps(): OpfsVaultDeps {
+  const snapshot = { ...makeEmptySnapshot(), animals: [makeAnimal('a1')] };
+  const storage: OpfsVaultStoragePort = {
+    isOpfsSupported: () => true,
+    saveRollingSnapshotBackup: async () => undefined,
+    saveOpfsVaultBackup,
+    loadOpfsVaultBackup: async () => null,
+    readOpfsVaultBackupBlob: async () => null,
+    deleteOpfsVaultBackup: async () => true,
+    downloadBlobDirect: async () => undefined,
+  };
+  return {
+    notify: vi.fn(),
+    reportPersistenceFailure: vi.fn(),
+    snapshot,
+    snapshotRef: { current: snapshot },
+    wipedRecoveryDetected: false,
+    opfsVaultBackups: [],
+    hydrateSnapshotForExport: vi.fn(async (value) => value),
+    saveSafetyRollingBackup: vi.fn(async () => undefined),
+    mirrorToNativeVault: vi.fn(async () => false),
+    replaceSnapshot: vi.fn(async () => undefined),
+    clearPhotoCache: vi.fn(),
+    clearLocalSyncAndBackupReminderState: vi.fn(async () => undefined),
+    clearWipedRecoveryContext: vi.fn(),
+    setActiveSpeciesName: vi.fn(),
+    reloadFromAdapter: vi.fn(async () => undefined),
+    refreshVaultAndColdStore: vi.fn(async () => undefined),
+    refreshStorageStatus: vi.fn(),
+    recordBackupExport: vi.fn(async () => undefined),
+    enqueueStoreMutation: vi.fn(async (task: () => Promise<unknown>) => task()) as unknown as OpfsVaultDeps['enqueueStoreMutation'],
+    storage,
   };
 }
 
@@ -182,6 +225,42 @@ describe('automatic update waits for database writes and dialogs (UPDATE-RELOAD-
     await vi.waitFor(() => {
       expect(dialogCase.waitForUpdate).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
     });
+  });
+
+  it('waits for a backup write to finish, then applies the waiting update', async () => {
+    const { waitForUpdate, triggerWaiting } = setupAutoUpdater();
+    const controllerListeners: Array<() => void> = [];
+    const reload = vi.fn();
+    attachControllerChangeReloadGuard(
+      {
+        controller: {},
+        addEventListener: (_event: 'controllerchange', fn: () => void) => {
+          controllerListeners.push(fn);
+        },
+      },
+      reload
+    );
+    const releaseWrite = deferredWrite();
+    const backup = saveManualOpfsVaultBackupAction(backupDeps());
+    await vi.waitFor(() => expect(world.writeStarted).toBe(true));
+
+    triggerWaiting();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+
+    // The backup file is still closing: no worker swap, no reload and no apply yet.
+    expect(world.writeFinished).toBe(false);
+    expect(waitForUpdate).not.toHaveBeenCalled();
+    expect(reload).not.toHaveBeenCalled();
+
+    releaseWrite();
+    await backup;
+
+    await vi.waitFor(() => {
+      expect(waitForUpdate).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
+    });
+    expect(reload).not.toHaveBeenCalled();
+    controllerListeners[0]();
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it('keeps manual Apply Update & Reload applying at once while a dialog and write are open', async () => {
