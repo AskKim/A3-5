@@ -120,7 +120,6 @@ import {
   isIndexedDbBlockedError,
 } from './storageProbes';
 import {
-  clearStorageFullKnown,
   getAdjustedNowIsoUtc,
   isQuotaExceededError,
   listRollingSnapshotBackups,
@@ -852,7 +851,6 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         writerTabId: this.tabId,
         reason,
       });
-      clearStorageFullKnown();
     } catch (err) {
       if (!this.backingStore && !isQuotaExceededError(err) && isIndexedDbBlockedError(err)) {
         this.ephemeralMode = true;
