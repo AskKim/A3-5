@@ -237,6 +237,15 @@ describe('the route renders', () => {
     expect(owner?.getAttribute('data-module-owner')).toBe('e-legs');
   });
 
+  it('sends the E-Legs Back to Home control to Home, not the Species Hub', async () => {
+    renderRoute('e-legs', workspace.context);
+
+    const back = await screen.findByRole('button', { name: /Back to Home/ }, lazyRouteWait);
+    vi.mocked(workspace.context.navigate).mockClear();
+    fireEvent.click(back);
+    expect(workspace.context.navigate).toHaveBeenCalledWith('home');
+  });
+
   it('mounts the tasks screen with the active species and its module owner', async () => {
     const { container } = renderRoute('tasks', workspace.context);
 
