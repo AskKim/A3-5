@@ -1090,4 +1090,84 @@ describe('merge-train FIFO queue drainer', () => {
     expect(git(fx.bare, ['show', 'main:src/pf-good-2.ts'])).toContain('g2 = 2');
     expect(() => git(fx.bare, ['show', 'main:src/pf-bad.ts'])).toThrow();
   });
+  it('holds the drain when main CI is red, leaving queue branches in place', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'b1', baseSha]);
+    writeFile(fx.dev, 'src/held.ts', 'export const held = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'held']);
+    const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/queue-1000-${sha.slice(0, 7)}`]);
+
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+      getMainCiRun: async () => ({ conclusion: 'failure', id: 42 }),
+    });
+
+    expect(summary.held).toBe(true);
+    expect(summary.mainCiRunId).toBe(42);
+    expect(summary.landed).toBe(0);
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*'])).not.toBe('');
+  });
+
+  it('proceeds normally when main CI is green', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'b1', baseSha]);
+    writeFile(fx.dev, 'src/green.ts', 'export const green = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'green']);
+    const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/queue-1000-${sha.slice(0, 7)}`]);
+
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+      getMainCiRun: async () => ({ conclusion: 'success', id: 7 }),
+    });
+
+    expect(summary.held).not.toBe(true);
+    expect(summary.landed).toBe(1);
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*'])).toBe('');
+  });
+
+  it('proceeds when there is no completed CI run on main', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'b1', baseSha]);
+    writeFile(fx.dev, 'src/none.ts', 'export const none = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'none']);
+    const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/queue-1000-${sha.slice(0, 7)}`]);
+
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+      getMainCiRun: async () => ({ conclusion: null, id: null }),
+    });
+
+    expect(summary.held).not.toBe(true);
+    expect(summary.landed).toBe(1);
+  });
 });
