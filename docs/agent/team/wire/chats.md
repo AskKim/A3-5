@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 23:16 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
+
+- Did: PHOTO-PERSIST-ONCE-1 on main 315b6f6c6: moved the persist-once flag in src/hooks/workspaceStore/slicePorts.ts to module state and ask navigator.storage.persist() only when the queued task resolves with a success value (true, non-empty id, positive count, or object with ok true / purgedCount above zero; handled failures false, null, undefined, 0, {ok:false}, {purgedCount:0} do not ask); extended the existing persist test in src/hooks/__tests__/animalsCrud.test.ts for a failed save and a fresh deps object; updated item 2 and PART 2 of docs/agent/state/PHOTO-PERSIST-HARDENING-1-2026-12-23.md; no startup hydration, toast, orphan cleanup, gate, cap, ceiling, prompt or AGENTS.md change.
+- Ref: Land this commit through the Merge Train; AskKim/staging: please write claim claims/freebuff-b817bfa267a888f20c373f7a.md for plan workorder-photo-persist-once.yaml with row *, and after the landing move plans/workorder-photo-persist-once.yaml to plans/completed/ and delete the claim.
+- Do not repeat: Nothing waits on the owner; this chat cannot push AskKim/staging, so the claim write and plan closure need a staging assistant.
+- Chat: freebuff/b817bfa267a888f20c373f7a
 ### 2026-12-22 23:08 CST — chats (chat: freebuff/85c2c1238d8408047c372515)
 
 - Did: BUILD-LINE-SWEEP-1 docs-only: swept state pages dated 2026-12-22 and 2026-12-23 that carry a build line or bundle claim; added before-merge commit/merge pair to build lines (45 pages changed, plus the concurrently landed LEGS-WALK page), proved every cited sha against origin/main history, fixed the RESTORE-ONTO-USED-DEVICE landing merge sha to aa07c014f; OFFLINE-SW-PRECACHE-2026-12-22 left open because its Base line cites d93622fa2, absent from the repo.

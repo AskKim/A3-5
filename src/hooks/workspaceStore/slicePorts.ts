@@ -97,21 +97,25 @@ export function loadOffThreadWorkerClient() {
   return import('../../storage/offThreadWorkerClient');
 }
 
-/** Runs one queued write. Every slice reaches the queue through this one name. */
+/** One browser session asks for persistent storage at most once, after the first save that succeeded. */
+let persistAsked = false;
+
+/**
+ * Runs one queued write. Every slice reaches the queue through this one name. Handled failures
+ * resolve with a falsy value, `{ ok: false }` or `{ purgedCount: 0 }`; they do not ask for persist.
+ */
 export function runMutation<T>(
   ports: Pick<SliceCorePorts, 'enqueueStoreMutation'>,
   task: () => Promise<T>
 ): Promise<T> {
   const promise = ports.enqueueStoreMutation(task);
   promise
-    .then(() => {
-      const p = ports as Pick<SliceCorePorts, 'enqueueStoreMutation'> & {
-        _persistRequested?: boolean;
-      };
-      if (p._persistRequested) return;
-      p._persistRequested = true;
+    .then((result) => {
+      const value = result as { ok?: boolean; purgedCount?: number } | null | undefined;
+      if (persistAsked || !value || value.ok === false || value.purgedCount === 0) return;
       if (typeof navigator === 'undefined' || !navigator.storage) return;
       if (typeof navigator.storage.persist !== 'function') return;
+      persistAsked = true;
       void navigator.storage.persist();
     })
     .catch(() => {

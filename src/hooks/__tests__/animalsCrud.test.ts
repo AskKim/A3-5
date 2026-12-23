@@ -563,15 +563,23 @@ describe('persist on first save', () => {
       configurable: true,
     });
     try {
-      const { deps } = makeDeps({});
       const draft = {
         name: '  New Doe  ',
         tattoo: ' T9 ',
         species: 'Rabbit',
         sex: 'Female',
       } as unknown as AnimalSaveDraft;
-      await saveAnimalAction(deps, draft);
-      await saveAnimalAction(deps, draft);
+      const failed = makeDeps({});
+      (failed.deps.adapter.saveAnimal as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('disk full')
+      );
+      await expect(saveAnimalAction(failed.deps, draft)).resolves.toBeNull();
+      expect(persistMock).not.toHaveBeenCalled();
+
+      const first = makeDeps({});
+      const second = makeDeps({});
+      await saveAnimalAction(first.deps, draft);
+      await saveAnimalAction(second.deps, draft);
       expect(persistMock).toHaveBeenCalledTimes(1);
     } finally {
       Object.defineProperty(navigator, 'storage', { value: original, configurable: true });
