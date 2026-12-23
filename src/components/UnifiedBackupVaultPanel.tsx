@@ -22,9 +22,10 @@ import {
   RefreshCw,
   RotateCcw,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { VAULT_KIND_LABELS, VaultBackupMetadata } from '../domain/backupVault';
 import {
   DeviceCapabilityTierNumber,
@@ -36,6 +37,7 @@ import type { OpfsPruneSyncWarning } from '../app/ports/opfsStorage';
 import type { RollingBackupMeta } from '../app/ports/storageProtection';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import { ModuleBadge } from './ModuleBadgeInspector';
+import { importDownloadedOpfsVaultBackupAction } from '../hooks/workspaceStore/importDownloadedBackupCopy';
 
 const ROLLING_BACKUP_KIND_LABEL = 'Backup Copy (Fallback)';
 const RESTORE_REPLACES_NOTICE =
@@ -97,6 +99,9 @@ export function UnifiedBackupVaultPanel({
   const [confirmRestoreKey, setConfirmRestoreKey] = useState<string | null>(null);
   const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
   const [vaultError, setVaultError] = useState<string | null>(null);
+  const [openedBackup, setOpenedBackup] = useState<VaultBackupMetadata | null>(null);
+  const [openingBackupFile, setOpeningBackupFile] = useState(false);
+  const openBackupFileRef = useRef<HTMLInputElement | null>(null);
   const tierPolicy = getTierStoragePolicy(deviceTier);
 
   const handleSaveSnapshot = async () => {
@@ -136,6 +141,28 @@ export function UnifiedBackupVaultPanel({
     }
   };
 
+  const handleOpenBackupCopyFile = async (file: File | undefined) => {
+    if (!file) return;
+    setVaultError(null);
+    setOpeningBackupFile(true);
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const imported = await importDownloadedOpfsVaultBackupAction(bytes, file.name);
+      setOpenedBackup(imported);
+      setConfirmDeleteKey(null);
+      setConfirmRestoreKey(`opfs:${imported.key}`);
+    } catch (err: unknown) {
+      // Surfaced to user via setVaultError.
+      setVaultError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Could not open this Backup Copy from this device. Nothing in your records were changed.'
+      );
+    } finally {
+      setOpeningBackupFile(false);
+    }
+  };
+
   const handleRestoreRolling = async (key: string) => {
     setVaultError(null);
     setBusyKey(key);
@@ -150,7 +177,11 @@ export function UnifiedBackupVaultPanel({
     }
   };
 
-  const totalEntries = opfsBackups.length + rollingBackups.length;
+  const shownOpfsBackups =
+    openedBackup && !opfsBackups.some((backup) => backup.key === openedBackup.key)
+      ? [openedBackup, ...opfsBackups]
+      : opfsBackups;
+  const totalEntries = shownOpfsBackups.length + rollingBackups.length;
 
   return (
     <div className="space-y-4 border-t border-[var(--workspace-border)] pt-4">
@@ -372,6 +403,34 @@ export function UnifiedBackupVaultPanel({
         </button>
       </div>
 
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+        <input
+          ref={openBackupFileRef}
+          type="file"
+          aria-label="Downloaded Backup Copy file"
+          accept=".zip,application/zip"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            void handleOpenBackupCopyFile(file);
+          }}
+        />
+        <button
+          type="button"
+          disabled={!opfsSupported || openingBackupFile}
+          aria-describedby="open-backup-copy-hint"
+          onClick={() => openBackupFileRef.current?.click()}
+          className="min-h-[42px] max-w-full px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 whitespace-nowrap sm:shrink-0"
+        >
+          <Upload className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>{openingBackupFile ? 'Checking Backup Copy...' : 'Open Backup Copy from Device'}</span>
+        </button>
+        <p id="open-backup-copy-hint" className="text-[11px] text-[var(--workspace-muted)]">
+          Opens a downloaded Backup Copy (.zip) from this device. It checks the whole file before anything is saved.
+        </p>
+      </div>
+
       {vaultError && (
         <div
           role="alert"
@@ -389,7 +448,7 @@ export function UnifiedBackupVaultPanel({
         </div>
       ) : (
         <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-hidden">
-          {opfsBackups.map((item) => {
+          {shownOpfsBackups.map((item) => {
             const isConfirmRestore = confirmRestoreKey === `opfs:${item.key}`;
             const isConfirmDelete = confirmDeleteKey === `opfs:${item.key}`;
             const isBusy = busyKey === item.key;
@@ -444,6 +503,7 @@ export function UnifiedBackupVaultPanel({
                       busy={isBusy}
                       onConfirm={() => {
                         setConfirmDeleteKey(null);
+                        if (openedBackup?.key === item.key) setOpenedBackup(null);
                         void onDeleteOpfsBackup(item.key);
                       }}
                       onCancel={() => setConfirmDeleteKey(null)}

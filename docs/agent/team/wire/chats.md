@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Ref: State page docs/agent/state/one-thing-two-names-2026-12-23.md replaced with this walk; rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; landing through the Merge Train.
 - Do not repeat: Do not repeat: Nothing waits. 50 pairs recorded on build 29874fe2e, 0 console errors; docs only, no app, gate, cap, ceiling, test, prompt, AGENTS.md, work-order, staging or Pedigree change.
 - Chat: freebuff/4edddb07aeeae51af6b9f1af
+### 2026-12-23 08:27 CST — chats (chat: chat id freebuff/b817bfa267a888f20c373f7a)
+
+- Did: Claiming BACKUP-COPY-RESTORE-1 from AskKim/staging plans/workorder-backup-copy-restore-1.yaml (whole plan, row *): first add a failing check that a downloaded .vault.zip with correct checksum is accepted by the new Local Backups device-file path and a one-byte-changed copy is refused with one plain sentence and writes nothing; then implement verify-then-store-then-restore with no format/schema change, name the new control in the 2A refusal sentence while keeping its Nothing in your records were changed. promise, stop empty pre-reset Backup Copies on an empty workspace, and land the two rows through the Merge Train.
+- Ref: Please write AskKim/staging claims/freebuff-b817bfa267a888f20c373f7a.md (who Buffy, chat freebuff/b817bfa267a888f20c373f7a, holder work-chat, claimed/heartbeat UTC now, holds: - plan: workorder-backup-copy-restore-1.yaml, row: *); this chat cannot push AskKim/staging. Close the plan to plans/completed/ and delete the claim after landing.
+- Do not repeat: Nothing blocks; source work starts after this claim request; staging edits need a staging assistant.
+- Chat: chat id freebuff/b817bfa267a888f20c373f7a
 
 ### 2026-12-23 07:40 CST — chats (chat: shape 40 photo bad files)
 
@@ -271,6 +277,12 @@ marker, newest first.
 - Ref: Land this commit through the Merge Train; AskKim/staging: please write claim claims/freebuff-b817bfa267a888f20c373f7a.md for plan workorder-sec-fix-photo-ics.yaml with row * (who Buffy, chat freebuff/b817bfa267a888f20c373f7a, holder work-chat), and after the landing move plans/workorder-sec-fix-photo-ics.yaml to plans/completed/ and delete the claim.
 - Do not repeat: No other audit finding, PDF/F1, gate, ceiling, deploy, prompt or AGENTS change; no engine commit or npm publish. Nothing else waits before landing.
 - Chat: freebuff/b817bfa267a888f20c373f7a
+### 2026-12-23 06:55 CST — chats (chat: freebuff/f51bb376f9d7b4a7ee9427ca)
+
+- Did: LEGS-ZOOM-1 read-only zoom walk on fresh origin/main fb45e8907 (all-modules audit build assets/index-D-TQlhOg.js): E-Legs reached through Admin Hide Module Helper The switch Test Show, no source change; 1280x900 at 200% and 400% clean; 2 findings at 390x844 200% (Add certificate panel heading hidden behind sticky header with bottom cut, Show select clips Pacific Northwest ARBA All-Breed Show — Jan 10, 2027); 7 screenshots; state page docs/agent/state/LEGS-ZOOM-2026-12-23.md; no app, test, gate, ceiling, budget or deploy change.
+- Ref: Docs-only branch commit; not landed because main CI is red.
+- Do not repeat: Owner: land when main CI is green.
+- Chat: freebuff/f51bb376f9d7b4a7ee9427ca
 
 ### 2026-12-23 00:04 CST — chats (chat: freebuff/b817bfa267a888f20c373f7a)
 

@@ -235,10 +235,18 @@ export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean
  * True when a snapshot holds anything a destructive action should protect: real records, or any
  * animal at all. A sample-only workspace still gets a safety copy, and a workspace with real
  * clients, ledger rows or a journal but no animals is protected too — an animal count alone
- * answered "nothing here" for that workspace.
+ * answered "nothing here" for that workspace. The app's own open Tidy app data chore (added when
+ * Import/Export opens) is not a keeper record, so a fresh empty workspace that only holds default
+ * species profiles plus that chore gets no pre-reset copy.
  */
 export function hasWorkspaceDataToProtect(snapshot: WorkspaceSnapshot): boolean {
-  return (snapshot.animals?.length ?? 0) > 0 || hasNonTestingWorkspaceData(snapshot);
+  if ((snapshot.animals?.length ?? 0) > 0) return true;
+  const hasKeeperTask = (snapshot.tasks ?? []).some(
+    (task) => (task.title ?? '').trim().toLowerCase() !== 'tidy app data'
+  );
+  return hasNonTestingWorkspaceData(
+    hasKeeperTask ? snapshot : { ...snapshot, tasks: [] }
+  );
 }
 
 /**

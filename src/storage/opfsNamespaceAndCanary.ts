@@ -597,6 +597,29 @@ export async function saveOpfsVaultBackup(
     return meta;
   });
 }
+/**
+ * Writes already-verified downloaded Backup Copy bytes under their own file name into OPFS
+ * `/backups` and records the matching index row. The caller verifies the envelope before this
+ * function runs, so a refused file never reaches the directory.
+ */
+export async function importOpfsVaultBackup(
+  bytes: Uint8Array,
+  meta: VaultBackupMetadata
+): Promise<VaultBackupMetadata | null> {
+  return withOpfsNamespaceLock('backups', async () => {
+    const backupsDir = await getOpfsSubdir('backups', true);
+    if (!backupsDir) return null;
+    const existing = await readVaultIndex(backupsDir);
+    await writeFileToOpfsDir(backupsDir, meta.fileName, bytes);
+    const next = [
+      meta,
+      ...existing.filter((item) => item.key !== meta.key && item.fileName !== meta.fileName),
+    ];
+    await writeVaultIndex(backupsDir, next);
+    return meta;
+  });
+}
+
 // ---------------------------------------------------------------------------
 // 4. Idle Background Export Canary (`/tmp/canary-probe.json`)
 // ---------------------------------------------------------------------------

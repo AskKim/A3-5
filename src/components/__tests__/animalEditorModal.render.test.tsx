@@ -530,6 +530,32 @@ describe('AnimalEditorModal photos', () => {
     );
     expect(screen.queryByText(/Staged/)).toBeNull();
   });
+
+  it('shows the too-large refusal and keeps the type sentence for a text file', async () => {
+    optimizer.optimizeImageFile.mockImplementation(async (file: File) => {
+      if (file.name === 'huge-dims-16385.png') {
+        throw new Error(
+          'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
+        );
+      }
+      throw new Error(`Unsupported or unreadable image format (${file.name}). Try JPG, PNG, or WebP.`);
+    });
+    const { view } = renderEditor();
+
+    fireEvent.change(photoInput(view), {
+      target: { files: [fileOf('huge-dims-16385.png', 55_392)] },
+    });
+    expect((await screen.findByRole('alert', {}, { timeout: 5_000 })).textContent).toBe(
+      'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
+    );
+
+    fireEvent.change(photoInput(view), { target: { files: [fileOf('notes.txt', 64)] } });
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Could not prepare "notes.txt" as a photo. Choose a JPG, PNG, or WebP image and try again.'
+      )
+    );
+  });
 });
 
 describe('AnimalEditorModal save failures', () => {
