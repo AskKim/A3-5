@@ -76,6 +76,11 @@ export interface SnapshotReaderDeps {
   safeParseJson: SafeParseSqliteJsonFn;
 }
 
+/**
+ * Cap on rows any one table may hold in a snapshot read (preview or restore). 25,000 is far
+ * above a real herd — hundreds to a few thousand animals, with tens of thousands of history rows
+ * at most — and far below a phone-breaking count: a 250 MB file of tiny rows can hold millions.
+ */
 export function queryObjectsFromDb(
   db: Database,
   sql: string
@@ -84,6 +89,11 @@ export function queryObjectsFromDb(
   const rows: Record<string, unknown>[] = [];
   try {
     while (stmt.step()) {
+      if (rows.length >= 25_000) {
+        throw new Error(
+          'File "database.sqlite" is too large: a table is over 25,000 rows. Check the file.'
+        );
+      }
       rows.push(stmt.getAsObject());
     }
     return rows;
@@ -139,22 +149,23 @@ export function readSnapshotFromDatabase(
   const ctx = createSqliteRowMapperContext(deps.safeParseJson);
 
   const safeTableQuery = (tableName: string, sql: string): Record<string, unknown>[] => {
+    let exists = false;
     try {
       const existsStmt = db.prepare(
         "SELECT name FROM sqlite_master WHERE type='table' AND name=? LIMIT 1"
       );
-      let exists = false;
       try {
         existsStmt.bind([tableName]);
         exists = existsStmt.step();
       } finally {
         existsStmt.free();
       }
-      return exists ? runQuery(sql) : [];
     } catch {
       // Absence is the answer: missing legacy table returns empty rows.
       return [];
     }
+    // A cap refusal is a refusal of the whole file, never an empty table.
+    return exists ? runQuery(sql) : [];
   };
 
   const mappedSettings = mapSettingsRow(runQuery('SELECT * FROM workspace_settings LIMIT 1')[0], ctx);

@@ -6,7 +6,7 @@
  */
 
 import path from 'node:path';
-import initSqlJs, { type Database } from 'sql.js';
+import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { SafeParseSqliteJsonFn } from '../sqliteRowMappers';
 import {
@@ -65,10 +65,11 @@ function insertAnimal(db: Database, id: string, name: string, genotypeJson: stri
 }
 
 describe('sqliteSnapshotReaders', () => {
+  let SQL: SqlJsStatic;
   let db: Database;
 
   beforeAll(async () => {
-    const SQL = await initSqlJs({
+    SQL = await initSqlJs({
       locateFile: () => path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
     });
     db = new SQL.Database();
@@ -146,6 +147,35 @@ describe('sqliteSnapshotReaders', () => {
 
     const mapped = mapAnimalRow(rows[0], safeParseJson);
     expect(mapped.id).toBe('a1');
+  });
+
+  it('refuses a table with one row over the cap, and still reads a normal snapshot', () => {
+    const overDb = new SQL.Database();
+    overDb.run(PEDIGREE_SQLITE_SCHEMA);
+    const total = 25_001;
+    const chunk = 250;
+    for (let start = 0; start < total; start += chunk) {
+      const end = Math.min(total, start + chunk);
+      const placeholders: string[] = [];
+      const params: string[] = [];
+      for (let i = start; i < end; i++) {
+        placeholders.push("(?, 'Rabbit', ?, 'A', 1, '', '2025-01-01', '2025-01-01')");
+        params.push(`c${i}`, `Cage ${i}`);
+      }
+      overDb.run(
+        `INSERT INTO cages (id, species, label, section, capacity, notes, created_at, updated_at) VALUES ${placeholders.join(', ')}`,
+        params
+      );
+    }
+    try {
+      expect(() => readSnapshotFromDatabase(overDb, undefined, deps)).toThrow(
+        /is too large: a table is over 25,000 rows/
+      );
+    } finally {
+      overDb.close();
+    }
+
+    expect(readSnapshotFromDatabase(db, undefined, deps).animals).toHaveLength(2);
   });
 
   it('streams a whole-table read in bounded batches instead of accumulating every row', () => {
