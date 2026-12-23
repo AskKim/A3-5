@@ -288,6 +288,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                       key={item.id}
                       type="button"
                       onClick={() => jumpToSection(item.id)}
+                      aria-label={`Jump to ${item.label}`}
                       aria-current={activeJumpSection === item.id ? 'true' : undefined}
                       className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 text-left transition-colors ${
                         isOpen
