@@ -115,53 +115,51 @@ export async function saveManualOpfsVaultBackupAction(
 ): Promise<VaultBackupMetadata | null> {
   if (!deps.snapshot) return null;
   const action = 'save backup snapshot';
+  const finish = beginDatabaseWrite();
   try {
     await (await loadPendingKeeperAction()).b('backup', deps.snapshot);
     const hydrated = await deps.hydrateSnapshotForExport(deps.snapshot);
     const storage = resolveStorage(deps);
     const opfsSupported = storage.isOpfsSupported();
-    const finish = beginDatabaseWrite();
-    try {
-      const [, opfsRes, nativeRes] = await Promise.allSettled([
-        storage.saveRollingSnapshotBackup(hydrated),
-        opfsSupported
-          ? storage.saveOpfsVaultBackup(hydrated, {
-              kind: 'manual',
-              note: note?.trim() || 'Manual Backup Copy saved',
-            })
-          : Promise.resolve(null),
-        deps.mirrorToNativeVault(hydrated),
-      ]);
-      const meta = opfsRes.status === 'fulfilled' ? opfsRes.value : null;
-      const mirroredNative = nativeRes.status === 'fulfilled' && nativeRes.value;
-      await deps.refreshVaultAndColdStore();
-      if (mirroredNative) {
-        void deps.refreshStorageStatus();
-      }
-      if (opfsSupported && meta === null) {
-        deps.reportPersistenceFailure(
-          action,
-          opfsRes.status === 'rejected' ? opfsRes.reason : new Error()
-        );
-        return null;
-      }
-      await deps.recordBackupExport('json', meta ? meta.fileName : 'rolling-local-snapshot');
-      await (await loadPendingKeeperAction()).c();
-      clearStorageFullKnown();
-      deps.notify(
-        meta
-          ? `Saved Backup Copy (${meta.animalCount} animal${meta.animalCount === 1 ? '' : 's'}, ${meta.photoCount} photo${meta.photoCount === 1 ? '' : 's'} · ${formatByteSizePure(meta.byteSize)}).`
-          : mirroredNative
-            ? 'Saved Backup Copy to rolling browser storage and the Android app backup.'
-            : 'Saved Backup Copy to rolling browser storage (local file storage is unavailable in this browser).'
-      );
-      return meta || null;
-    } finally {
-      finish();
+    const [, opfsRes, nativeRes] = await Promise.allSettled([
+      storage.saveRollingSnapshotBackup(hydrated),
+      opfsSupported
+        ? storage.saveOpfsVaultBackup(hydrated, {
+            kind: 'manual',
+            note: note?.trim() || 'Manual Backup Copy saved',
+          })
+        : Promise.resolve(null),
+      deps.mirrorToNativeVault(hydrated),
+    ]);
+    const meta = opfsRes.status === 'fulfilled' ? opfsRes.value : null;
+    const mirroredNative = nativeRes.status === 'fulfilled' && nativeRes.value;
+    await deps.refreshVaultAndColdStore();
+    if (mirroredNative) {
+      void deps.refreshStorageStatus();
     }
+    if (opfsSupported && meta === null) {
+      deps.reportPersistenceFailure(
+        action,
+        opfsRes.status === 'rejected' ? opfsRes.reason : new Error()
+      );
+      return null;
+    }
+    await deps.recordBackupExport('json', meta ? meta.fileName : 'rolling-local-snapshot');
+    await (await loadPendingKeeperAction()).c();
+    clearStorageFullKnown();
+    deps.notify(
+      meta
+        ? `Saved Backup Copy (${meta.animalCount} animal${meta.animalCount === 1 ? '' : 's'}, ${meta.photoCount} photo${meta.photoCount === 1 ? '' : 's'} · ${formatByteSizePure(meta.byteSize)}).`
+        : mirroredNative
+          ? 'Saved Backup Copy to rolling browser storage and the Android app backup.'
+          : 'Saved Backup Copy to rolling browser storage (local file storage is unavailable in this browser).'
+    );
+    return meta || null;
   } catch (err) {
     deps.reportPersistenceFailure(action, err);
     throw err;
+  } finally {
+    finish();
   }
 }
 
