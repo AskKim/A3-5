@@ -796,12 +796,11 @@ export default defineConfig(() => {
             // ceiling stays 4,639 KiB; the boot closure is unchanged.
             'assets/backupArchive-*.js',
             // The Admin Simulate errors page is a dev-preview-only test tool, loaded lazily from
-            // AdminScreen and never part of a keeper build. It stays out of the precache so the
-            // rescue Admin chunk keeps the install budget; a keeper build omits the chunk whole.
-            'assets/SimulateErrorsPage-*.js',
+            // AdminScreen and never part of a keeper build. It is precached so the screen opens
+            // cold offline in the dev preview; a keeper build omits the chunk whole.
             // The sync conflict harness is a dev-only tool behind `?devHarness=1`, not linked
             // from any screen. It is lazy-loaded on demand and never needed for an offline open,
-            // so it stays out of the precache like SimulateErrorsPage.
+            // so it stays out of the precache.
             'assets/SyncConflictHarnessPanel-*.js',
             // Service-worker registration glue is imported only when the app is online (offline
             // boot defers registration until the network returns), so the worker fetches it on
