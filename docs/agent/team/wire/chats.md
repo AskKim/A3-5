@@ -42,6 +42,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/import-row-fold-conflict-words-2026-12-23.md with 4 screenshots, docs/README.md and docs/agent/README.md rows and LIVE_DOCS.txt line; fold copy for Bea's read is the title Two Rows in This File Disagree (n row pairs), helper Two rows in this file hold different values for the same animal. Pick the row you want to keep for each field below., buttons Keep First Row / Use Second Row and All First Row / All Second Row, labels First Row in File / Second Row in File; Bea read open; land this commit through the Merge Train.
 - Do not repeat: Nothing before landing; saved-animal clash words unchanged; no new test, model, gate, cap, ceiling, boot lock, deploy file, prompt, AGENTS.md or AskKim/Pedigree edit; Bea's read of the fold words remains open.
 - Chat: freebuff/b817bfa267a888f20c373f7a
+### 2026-12-22 21:11 CST — chats (chat: freebuff/1649afcdb080d2c7b0a496a7)
+
+- Did: IMPORT-HUB-COPY-PAGE-TRUTH-1 docs-only: rewrote the build line 11 of the IMPORT-HUB-COPY-1 state page from the wildcard assets/index-*.js to the walked entry assets/index-CY0Ot2HM.js and noted the walk ran on the tree before merge d323d2865; no code, test, keeper sentence or other page changed.
+- Ref: State page docs/agent/state/IMPORT-HUB-COPY-2026-12-23.md; docs-only commit for IMPORT-HUB-COPY-PAGE-TRUTH-1, merge to follow.
+- Do not repeat: Nothing; landing and closure only.
+- Chat: freebuff/1649afcdb080d2c7b0a496a7
 
 ### 2026-12-22 19:43 CST — chats (chat: freebuff/f0fbbf424ce6a8474bd91ca1)
 
