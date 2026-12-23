@@ -67,6 +67,8 @@ The same SQLite snapshot was read before and after every one of the 10 attempts 
 
 **Shape 37: MET.** Both damaged files — one byte removed from the middle, and the tail removed — were refused at all five doors. Nothing was half imported. The herd was identical before and after every attempt (3 animals, 1 parent-linked animal, 1 photo; same DB sha256), OPFS files were untouched, and no temp file, lock or next-open marker was left behind. **Wording gaps (not half-import defects):** Local Backups Restore gives only a generic retry/pick-another sentence and does not say the stored Backup Copy is damaged; 2B Import from a file calls the damaged Backup Copy a spreadsheet and suggests a spreadsheet app instead of naming the damaged backup and the actable next step.
 
+**CORRUPT-BACKUP-WORDS-1:** both wording gaps are closed in landing merge `3d60de1df`: Local Backups Restore now names the damaged Backup Copy and the next step (`Could not restore this Backup Copy: the file is damaged and cannot be read. Nothing was saved. If you have another Backup Copy, pick that one.`), and 2B Import from a file now names a damaged Backup Copy instead of a spreadsheet (`"<name>" is a damaged Backup Copy from this app: it cannot be read. Nothing in your records were changed. If you have another Backup Copy, pick that one.`); real CSV and foreign files keep the spreadsheet line.
+
 ### Limits
 
 - One desktop headless Chromium at 1280 × 900, one scratch profile; not a phone, installed PWA, Firefox, Safari or Android WebView.
