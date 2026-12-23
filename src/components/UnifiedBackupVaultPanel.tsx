@@ -35,7 +35,6 @@ import { BackupSyncStatus } from '../app/ports/localSyncChannels';
 import type { OpfsPruneSyncWarning } from '../app/ports/opfsStorage';
 import type { RollingBackupMeta } from '../app/ports/storageProtection';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
-import { describeOlderVersionVaultRestoreFailure } from './hub/backupSentences';
 import { ModuleBadge } from './ModuleBadgeInspector';
 
 const ROLLING_BACKUP_KIND_LABEL = 'Backup Copy (Fallback)';
@@ -122,9 +121,11 @@ export function UnifiedBackupVaultPanel({
       setConfirmRestoreKey(null);
     } catch (err: unknown) {
       // Surfaced to user via setVaultError.
+      const oldVersion = err instanceof Error ? /older version of the app \(schema v(\d+)/.exec(err.message) : null;
       setVaultError(
-        describeOlderVersionVaultRestoreFailure(err) ??
-          'Could not restore this Backup Copy. Try again, or pick another backup.'
+        oldVersion
+          ? `Could not restore this Backup Copy: it was written by an older version (schema v${oldVersion[1]}). If it holds an animal list, Import from a file in 2B can read it. Nothing was saved.`
+          : 'Could not restore this Backup Copy. Try again, or pick another backup.'
       );
     } finally {
       setBusyKey(null);

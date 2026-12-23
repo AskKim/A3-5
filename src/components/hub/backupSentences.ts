@@ -38,18 +38,6 @@ function describeOlderSchemaRefusal(fileName: string, cause: unknown): string | 
 }
 
 /**
- * A Local Backups restore of a file written by an older version names the version reason and the
- * 2B import route, instead of sending the keeper back to the same file. Other failures keep the
- * generic restore sentence.
- */
-export function describeOlderVersionVaultRestoreFailure(cause: unknown): string | null {
-  if (!(cause instanceof Error)) return null;
-  const match = /written by an older version of the app \(schema v(\d+)/i.exec(cause.message);
-  if (!match) return null;
-  return `Could not restore this Backup Copy: it was written by an older version (schema v${match[1]}). If it holds an animal list, Import from a file in 2B can read it. Nothing was saved.`;
-}
-
-/**
  * The newer-build refusal: the file is whole and this build is the old one, so the next step is an
  * update, never another copy of the same file.
  */
