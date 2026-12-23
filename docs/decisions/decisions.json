@@ -1906,6 +1906,15 @@
       "level": "soft",
       "status": "active",
       "where": "checks/clock-skew-offline/clockSkewUnseenOffline.test.ts"
+    },
+    {
+      "id": "2026-12-23-schema-change-bump-check",
+      "decidedOn": "2026-12-23",
+      "decision": "A change to a schema-guarded storage file must change the schema version in src/storage/webSqliteSchema.ts; a local check mirrors the CI schema-guard rule on a git range and is not gated yet.",
+      "why": "Landing b9d9060d3 (merged as d8c8cd3bc) added clearStorageFullKnown() to src/storage/webSqliteAdapter.ts without bumping SQLITE_SCHEMA_VERSION, so CI run 51309531195 failed schema-guard / check-migration after merge and main was red about 23 min. No local gate runs that rule; npm run check:schema-change-bump catches the same diff locally, and gating it needs the owner's word.",
+      "level": "soft",
+      "status": "active",
+      "where": "checks/schema-change-bump/schemaChangeBump.test.ts"
     }
   ]
 }
