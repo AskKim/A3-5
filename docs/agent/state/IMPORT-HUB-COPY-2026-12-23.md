@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Base:** fresh `origin/main` `0f14d1981` (branch `freebuff/d1daeccefb11ad7967b5b8cd`; engine submodule `d2117287456...`).
 **Files changed:** `src/components/hub/HubBackupPanel.tsx`, `src/components/UnifiedBackupVaultPanel.tsx`, `src/components/hub/TidyPanel.tsx`, `src/components/CalendarImportModal.tsx`, `src/components/hub/HubHeader.tsx`, `src/components/importExport/ExportersSection.tsx`.
 **Tests changed:** one new red-first test in `src/components/__tests__/hubBackupPanel.render.test.tsx` and one in `src/components/__tests__/componentsModalBacklogResiduals.test.tsx`. Both failed on the old code (2 failed, 43 passed in the two files) and pass after the fix.
-**Keeper build:** base `/`, entry `assets/index-*.js`, `npm run build` PASS, precache 125 entries (4650.19 KiB) of the unchanged 4655 KiB ceiling.
+**Keeper build:** base `/`, entry `assets/index-CY0Ot2HM.js` (walk ran on the tree before merge `d323d2865`), `npm run build` PASS, precache 125 entries (4650.19 KiB) of the unchanged 4655 KiB ceiling.
 **Browser:** Playwright 1.65.2 Chromium headless (`scripts/setup-browser-libs.sh`), keeper `dist/` served at `http://127.0.0.1:3000`, service workers blocked. Two fresh contexts: 390 × 844 touch (DPR 2) and 1280 × 900 (DPR 1). Each finished Getting Started with the Rabbit sample workspace, then opened `?route=importExport`. Console errors: 0 at 390, 0 at 1280.
 **Screenshots:** `docs/agent/state/import-hub-copy-2026-12-23/` (14 WebP files, 7 per width).
 

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-22 21:11 CST — chats (chat: freebuff/1649afcdb080d2c7b0a496a7)
+
+- Did: IMPORT-HUB-COPY-PAGE-TRUTH-1 docs-only: rewrote the build line 11 of the IMPORT-HUB-COPY-1 state page from the wildcard assets/index-*.js to the walked entry assets/index-CY0Ot2HM.js and noted the walk ran on the tree before merge d323d2865; no code, test, keeper sentence or other page changed.
+- Ref: State page docs/agent/state/IMPORT-HUB-COPY-2026-12-23.md; docs-only commit for IMPORT-HUB-COPY-PAGE-TRUTH-1, merge to follow.
+- Do not repeat: Nothing; landing and closure only.
+- Chat: freebuff/1649afcdb080d2c7b0a496a7
+
 ### 2026-12-22 19:43 CST — chats (chat: freebuff/f0fbbf424ce6a8474bd91ca1)
 
 - Did: TASKS-WALK-1 read-only look job on fresh origin/main 159e45738 (keeper build base /, entry assets/index-CY0Ot2HM.js, builtAt 2026-12-23T01:36:54.261Z) at 390x844 and 1280x900 on the Rabbit sample workspace: 40 controls at 390 (0 under 44 px) and 42 at 1280 (39 under 44 px, pointer-fine), no sideways scroll, no clipped text, 0 console errors; body text contrast 13.91-15.56, secondary 6.87-9.60, interactive borders 5.00-6.00, decorative card/chip borders 1.58/1.28; overdue vs due told by word and colour; empty state, add flow, delete and clear confirms with cancel paths; no save or delete lie after reload; 1 chat-fixable finding (390 save toast above scrolled viewport), 2 owner decisions (desktop sub-44 targets; soft decorative border contrast); 29 WebP screenshots; no code, test, gate, cap, ceiling, deploy file, keeper word, prompt, AGENTS.md or AskKim/Pedigree changed; state page docs/agent/state/TASKS-WALK-1-2026-12-23.md.
