@@ -88,6 +88,7 @@ store may gain a wiring call and a key, never a body.
 | `useSpeciesDataActions.ts` | Whole-snapshot species actions that are not backup or migration: seeding, the three purges, clear-keeping-species and factory reset. |
 | `useTaskCalendarActions.ts` | Chore writes, .ICS export and Google Calendar connect/sync/fallback. |
 | `useCloudSyncActions.ts` | Cloud app-folder settings patch, token adoption, disconnect, PKCE start. |
+| `importDownloadedBackupCopy.ts` | Lazy device-file opener for Local Backups: verifies a whole `.vault.zip` checksum before storing bytes under their own name; refuses cut, edited or wrong-kind files in one plain sentence; kept out of boot so the entry chunk stays under its ceiling. |
 | `useOpfsVaultActions.ts` | Save, describe, download, delete, restore-by-key. |
 | `useRollingBackupActions.ts` | Rolling IndexedDB snapshot restore and delete. |
 | `useOpfsColdOffload.ts` | Move animals out of the live barn into a zipped cold-store bundle, and back. |

@@ -98,6 +98,7 @@ export {
   EXPORT_CANARY_INTERVAL_MS,
   clearOpfsPruneSyncWarning,
   dumpIndexedDbDatabaseToOpfs,
+  importOpfsVaultBackup,
   dumpRawRecordsToOpfsRecoveryBackup,
   inspectOpfsNamespaces,
   isVersionError,

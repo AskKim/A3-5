@@ -7,17 +7,17 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 798
+- **Total Non-Test Source Modules:** 799
 - **Reusable Framework (non-content-specific):** 106 (13.3%)
   - Engine Foundation (`src/engine/`): 60
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 692 (86.7%)
+- **Content-Specific Modules:** 693 (86.7%)
   - Domain Engines (`src/domain/`): 186
   - App Composition & Configs (`src/app/`): 62
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 73
+  - State Store Hook (`src/hooks/`): 74
   - UI Screens & Modals (`src/components/`): 317
   - Root Entry & Styles (`src/`): 5
 
@@ -159,7 +159,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (692)
+## 2. Content-Specific Modules (693)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (186)
 
@@ -478,7 +478,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (73)
+### Content-Specific State Controller Hook (`src/hooks/`) (74)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -499,6 +499,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/collectionLogActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/deepLinkRouteNotice.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/entityCrudController.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/importDownloadedBackupCopy.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/logBreedingActionLazy.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/paintBeforeWrite.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/pendingKeeperAction.ts` | Content-specific application state hook. |
