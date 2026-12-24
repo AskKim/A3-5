@@ -93,6 +93,37 @@ describe('verify-indexability', () => {
     );
   });
 
+  it('flags a non-page artifact above 50 KB that robots.txt does not block', () => {
+    const dir = makeDist();
+    fs.writeFileSync(path.join(dir, 'big-pack.json'), 'x'.repeat(60 * 1024));
+    fs.writeFileSync(path.join(dir, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /assets/prompts-manifest.json\n');
+    const { problems } = verifyIndexability(dir, '/');
+    expect(
+      problems.some(
+        (problem) => problem.includes('big-pack.json') && problem.includes('not blocked in every robots.txt')
+      )
+    ).toBe(true);
+  });
+
+  it('accepts a large non-page artifact blocked in every robots group', () => {
+    const dir = makeDist();
+    fs.writeFileSync(path.join(dir, 'big-pack.json'), 'x'.repeat(60 * 1024));
+    fs.writeFileSync(
+      path.join(dir, 'robots.txt'),
+      [
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /big-pack.json',
+        '',
+        'User-agent: GPTBot',
+        'Allow: /',
+        'Disallow: /big-pack.json',
+      ].join('\n')
+    );
+    const { problems } = verifyIndexability(dir, '/');
+    expect(problems.some((problem) => problem.includes('big-pack.json'))).toBe(false);
+  });
+
   it('flags a 404 page without a phone viewport meta', () => {
     const dir = makeDist();
     fs.writeFileSync(
