@@ -255,7 +255,10 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     await connectGoogleCalendarNow();
   };
 
-  const readUpcomingGoogleEvents = async () => {
+  const runGoogleCalendarAction = async (
+    fallback: string,
+    action: (token: string) => Promise<void>
+  ) => {
     const token = getGoogleCalendarAccessToken();
     if (!token) {
       setGoogleEventsError('Connect Google Calendar first.');
@@ -264,19 +267,24 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setGoogleEventsBusy(true);
     setGoogleEventsError(null);
     try {
+      await action(token);
+    } catch (err) {
+      // Reported in the panel below the button, which is the only place the owner reads it.
+      setGoogleEventsError(formatGoogleCalendarError(err, fallback));
+    } finally {
+      setGoogleEventsBusy(false);
+    }
+  };
+
+  const readUpcomingGoogleEvents = () =>
+    runGoogleCalendarAction('Could not read Google Calendar.', async (token) => {
       const events = await fetchUpcomingGoogleCalendarEvents({
         accessToken: token,
         calendarId: calendarSync.googleCalendarId,
         days: 14,
       });
       setGoogleEvents(events);
-    } catch (err) {
-      // Reported in the panel below the button, which is the only place the owner reads it.
-      setGoogleEventsError(formatGoogleCalendarError(err, 'Could not read Google Calendar.'));
-    } finally {
-      setGoogleEventsBusy(false);
-    }
-  };
+    });
 
   // Reviewing the fetched entries is click-only and offline: the events already in memory become
   // review rows through the same matcher an `.ics` file uses, and no request is made here.
@@ -297,16 +305,9 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
 
   const reviewGoogleCalendarEvents = () => reviewGoogleCalendarEventsFrom(googleEvents);
 
-  const downloadGoogleCalendarIcs = async () => {
-    const token = getGoogleCalendarAccessToken();
-    if (!token) {
-      setGoogleEventsError('Connect Google Calendar first.');
-      return;
-    }
-    setGoogleEventsBusy(true);
-    setGoogleEventsError(null);
-    setGoogleCalendarNotice(null);
-    try {
+  const downloadGoogleCalendarIcs = () =>
+    runGoogleCalendarAction('Could not download Google Calendar.', async (token) => {
+      setGoogleCalendarNotice(null);
       const data = await fetchAllGoogleCalendarData({ accessToken: token });
       setGoogleEvents(toGoogleEventSummaries(data.events));
       const ics = buildGoogleCalendarIcsExport({ events: data.events });
@@ -323,35 +324,16 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
           data.events.length === 1 ? '' : 's'
         } as an .ics file.`
       );
-    } catch (err) {
-      // Reported in the panel below the button, which is the only place the owner reads it.
-      setGoogleEventsError(formatGoogleCalendarError(err, 'Could not download Google Calendar.'));
-    } finally {
-      setGoogleEventsBusy(false);
-    }
-  };
+    });
 
-  const importGoogleCalendarEvents = async () => {
-    const token = getGoogleCalendarAccessToken();
-    if (!token) {
-      setGoogleEventsError('Connect Google Calendar first.');
-      return;
-    }
-    setGoogleEventsBusy(true);
-    setGoogleEventsError(null);
-    setGoogleCalendarNotice(null);
-    try {
+  const importGoogleCalendarEvents = () =>
+    runGoogleCalendarAction('Could not read Google Calendar.', async (token) => {
+      setGoogleCalendarNotice(null);
       const data = await fetchAllGoogleCalendarData({ accessToken: token });
       const summaries = toGoogleEventSummaries(data.events);
       setGoogleEvents(summaries);
       reviewGoogleCalendarEventsFrom(summaries);
-    } catch (err) {
-      // Reported in the panel below the button, which is the only place the owner reads it.
-      setGoogleEventsError(formatGoogleCalendarError(err, 'Could not read Google Calendar.'));
-    } finally {
-      setGoogleEventsBusy(false);
-    }
-  };
+    });
 
   const openDatedTasks = tasksEnabled
     ? selectOpenTasks(snapshot.tasks, { requireRealDueDate: true })
@@ -614,60 +596,47 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     savePreferencePatch(identityPreferencePatch());
   };
 
-  const savePreferredUnit = (value: WeightUnit) => {
-    setPreferredUnit(value);
-    savePreferencePatch({ preferredUnit: value });
-  };
+  const makeSaver =
+    <T,>(setValue: (value: T) => void, toPatch: (value: T) => Partial<WorkspaceSettings>) =>
+    (value: T) => {
+      setValue(value);
+      savePreferencePatch(toPatch(value));
+    };
 
-  const saveCurrencyCode = (value: string) => {
-    setCurrencyCode(value);
-    savePreferencePatch({ currencyCode: normalizeCurrencyCode(value, 'USD') });
-  };
-
-  const saveDefaultSpecies = (value: string) => {
-    setDefaultSpecies(value);
-    savePreferencePatch({ defaultSpecies: value });
-  };
-
-  const savePinnedLandingSpecies = (value: string) => {
-    setPinnedLandingSpecies(value);
-    savePreferencePatch({ pinnedLandingSpecies: value });
-  };
-
-  const saveDefaultGenerations = (value: 3 | 4 | 5 | 6) => {
-    setDefaultGenerations(value);
-    savePreferencePatch({ defaultGenerations: value });
-  };
-
-  const saveImageOptimizationPreset = (value: ImageOptimizationPresetId) => {
-    setImageOptimizationPreset(value);
-    savePreferencePatch({ imageOptimizationPreset: value });
-  };
-
-  const saveShowHomeSummaryGrid = (value: boolean) => {
-    setShowHomeSummaryGrid(value);
-    savePreferencePatch({ showHomeSummaryGrid: value });
-  };
-
-  const saveIncludePhotoOnPedigree = (value: boolean) => {
-    setIncludePhotoOnPedigree(value);
-    savePreferencePatch({ includePhotoOnPedigree: value });
-  };
-
-  const saveShowShowBreederTerms = (value: boolean) => {
-    setShowShowBreederTerms(value);
-    savePreferencePatch({ showShowBreederTerms: value });
-  };
-
-  const saveAutoOffloadRetiredToOpfs = (value: boolean) => {
-    setAutoOffloadRetiredToOpfs(value);
-    savePreferencePatch({ autoOffloadRetiredToOpfs: value });
-  };
-
-  const saveEnableJudgeNotebook = (value: boolean) => {
-    setEnableJudgeNotebook(value);
-    savePreferencePatch({ enableJudgeNotebook: value });
-  };
+  const savePreferredUnit = makeSaver<WeightUnit>(setPreferredUnit, (value) => ({
+    preferredUnit: value,
+  }));
+  const saveCurrencyCode = makeSaver<string>(setCurrencyCode, (value) => ({
+    currencyCode: normalizeCurrencyCode(value, 'USD'),
+  }));
+  const saveDefaultSpecies = makeSaver<string>(setDefaultSpecies, (value) => ({
+    defaultSpecies: value,
+  }));
+  const savePinnedLandingSpecies = makeSaver<string>(setPinnedLandingSpecies, (value) => ({
+    pinnedLandingSpecies: value,
+  }));
+  const saveDefaultGenerations = makeSaver<3 | 4 | 5 | 6>(setDefaultGenerations, (value) => ({
+    defaultGenerations: value,
+  }));
+  const saveImageOptimizationPreset = makeSaver<ImageOptimizationPresetId>(
+    setImageOptimizationPreset,
+    (value) => ({ imageOptimizationPreset: value })
+  );
+  const saveShowHomeSummaryGrid = makeSaver<boolean>(setShowHomeSummaryGrid, (value) => ({
+    showHomeSummaryGrid: value,
+  }));
+  const saveIncludePhotoOnPedigree = makeSaver<boolean>(setIncludePhotoOnPedigree, (value) => ({
+    includePhotoOnPedigree: value,
+  }));
+  const saveShowShowBreederTerms = makeSaver<boolean>(setShowShowBreederTerms, (value) => ({
+    showShowBreederTerms: value,
+  }));
+  const saveAutoOffloadRetiredToOpfs = makeSaver<boolean>(setAutoOffloadRetiredToOpfs, (value) => ({
+    autoOffloadRetiredToOpfs: value,
+  }));
+  const saveEnableJudgeNotebook = makeSaver<boolean>(setEnableJudgeNotebook, (value) => ({
+    enableJudgeNotebook: value,
+  }));
 
   const handleSavePreferences = (e: React.FormEvent) => {
     e.preventDefault();
@@ -741,65 +710,50 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     report();
   };
 
+  const colorPickerBase: Array<{
+    suffix: 'Primary' | 'Accent' | 'Male' | 'Canvas' | 'Surface';
+    label: string;
+    hint: string;
+    darkLabel?: string;
+    darkHint?: string;
+  }> = [
+    {
+      suffix: 'Primary',
+      label: 'Primary Action Fill',
+      hint: 'Main buttons & active lineage outlines',
+    },
+    {
+      suffix: 'Accent',
+      label: 'Warm Copper / Dam Chip',
+      hint: 'Selected filter chips, nav tabs & Dam line',
+    },
+    {
+      suffix: 'Male',
+      label: 'Sire / Male Accent',
+      hint: 'Sire pedigree Bezier curves & male tags',
+    },
+    {
+      suffix: 'Canvas',
+      label: 'Parchment Background',
+      hint: 'Warm outer page background',
+      darkLabel: 'Page Background',
+      darkHint: 'Deep outer page background',
+    },
+    {
+      suffix: 'Surface',
+      label: 'Card & Panel Surface',
+      hint: 'Elevated cards, header & modals',
+    },
+  ];
   const colorPickersForMode: Array<{
     key: keyof CustomThemeColors;
     label: string;
     hint: string;
-  }> = isDark
-    ? [
-        {
-          key: 'darkPrimary',
-          label: 'Primary Action Fill',
-          hint: 'Main buttons & active lineage outlines',
-        },
-        {
-          key: 'darkAccent',
-          label: 'Warm Copper / Dam Chip',
-          hint: 'Selected filter chips, nav tabs & Dam line',
-        },
-        {
-          key: 'darkMale',
-          label: 'Sire / Male Accent',
-          hint: 'Sire pedigree Bezier curves & male tags',
-        },
-        {
-          key: 'darkCanvas',
-          label: 'Page Background',
-          hint: 'Deep outer page background',
-        },
-        {
-          key: 'darkSurface',
-          label: 'Card & Panel Surface',
-          hint: 'Elevated cards, header & modals',
-        },
-      ]
-    : [
-        {
-          key: 'lightPrimary',
-          label: 'Primary Action Fill',
-          hint: 'Main buttons & active lineage outlines',
-        },
-        {
-          key: 'lightAccent',
-          label: 'Warm Copper / Dam Chip',
-          hint: 'Selected filter chips, nav tabs & Dam line',
-        },
-        {
-          key: 'lightMale',
-          label: 'Sire / Male Accent',
-          hint: 'Sire pedigree Bezier curves & male tags',
-        },
-        {
-          key: 'lightCanvas',
-          label: 'Parchment Background',
-          hint: 'Warm outer page background',
-        },
-        {
-          key: 'lightSurface',
-          label: 'Card & Panel Surface',
-          hint: 'Elevated cards, header & modals',
-        },
-      ];
+  }> = colorPickerBase.map(({ suffix, label, hint, darkLabel, darkHint }) => ({
+    key: `${isDark ? 'dark' : 'light'}${suffix}`,
+    label: isDark ? darkLabel ?? label : label,
+    hint: isDark ? darkHint ?? hint : hint,
+  }));
 
   const totalWorkspaceRecords =
     snapshot.animals.length +
@@ -844,36 +798,35 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     hasShortcuts: true,
     hasHealth: isAppRouteEnabled('healthReference') && Boolean(onOpenHealthReference),
   }).heading;
+  const jumpIcon = (Icon: typeof CalendarPlus) => (
+    <Icon className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+  );
   const sectionJumpItems = ([
-    {
-      id: 'identity',
-      label: 'Farm & Breeder Identity',
-      icon: <Sliders className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
-    },
+    { id: 'identity', label: 'Farm & Breeder Identity', icon: jumpIcon(Sliders) },
     {
       id: 'species_standards',
       label: 'Species & Pedigree Standards',
-      icon: <Sparkles className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
+      icon: jumpIcon(Sparkles),
     },
     {
       id: 'appearance',
       label: 'Appearance & Custom Color Studio',
-      icon: <Palette className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
+      icon: jumpIcon(Palette),
     },
     {
       id: 'calendar',
       label: 'Calendar Integration & Task Alarms',
-      icon: <CalendarPlus className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
+      icon: jumpIcon(CalendarPlus),
     },
     {
       id: 'storage_memory',
       label: 'Device Storage, Photos & Memory',
-      icon: <HardDrive className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
+      icon: jumpIcon(HardDrive),
     },
     {
       id: 'backup_install_shortcuts',
       label: backupSectionHeading,
-      icon: <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
+      icon: jumpIcon(FolderSync),
     },
   ] as Array<{ id: SettingsSectionId; label: string; icon: React.ReactNode }>).filter(
     (item) => item.id !== 'calendar' || calendarModuleEnabled

@@ -120,7 +120,7 @@ function biggestEmittedChunk(): string | null {
 }
 
 /** Said beside every budget refusal: the measurement is the branch on the merged tree, not alone. */
-export const BUDGET_MEASUREMENT_NOTE =
+const BUDGET_MEASUREMENT_NOTE =
   'The numbers are measured on the branch as it stands on the merged tree; a branch measured alone can read lower.';
 
 /** The count name a verify-chunks failure describes, for the direction being measured. */
@@ -255,7 +255,7 @@ function checkDirection(direction: BudgetDirection, repository: string, reuseDis
   return 1;
 }
 
-export function verifyBundleBudget(
+function verifyBundleBudget(
   repository = repositoryName(),
   directions: readonly BudgetDirection[] = budgetDirections(repository),
   reuseKeeperDist = false

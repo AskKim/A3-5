@@ -1,307 +1,106 @@
-# Crawl Audit | 2026-11-30T19:40:00Z | Buffy (Codebuff) — Freebuff
+# Crawl Audit | 2026-12-24T14:31:19Z | freebuff | dana-crawl-round2-2026-12-24 @ 0.1.0-alpha.4
 
-Repository: `AskKim/A3-5` (development copy of `AskKim/Pedigree`) | branch `freebuff/bf179e95ff70376dd783a23a` | version `0.1.0-alpha.3`
-Audited artifact: `npm run build -- --base="/Pedigree/"` — exit 0, 128 precache entries / 5,259 KiB.
-Scope note (owner decision): `https://askkim.github.io/Pedigree/` serves the `release` branch, which is two versions behind and will not be patched live. Findings that exist **only** on that deployment are recorded as out of scope, not as defects to fix here.
-
-SCORE: 74 -> 92 (+18) — round 4, 2026-12-01; every campaign row is complete, and the last 8 points are the owner's verification, tracked as `account-search-console` and `account-bing` in `src/domain/humanAttentionRegister.ts`
-ISSUES: 14 found (crit=1 high=5 med=3 low=5) | FIXED 12 | MOVED TO THE OWNER REGISTER 1 (HUM-11) | RETRACTED 1
-CRAWLER VIEW: 12 pages, text >= 300 each, h1=1 each, 11 path anchors each (was text=519 h1=1 anchors=1 on one page)
-LINK GRAPH: anchors=11 routeAnchors=11 per page (was anchors=9 routeAnchors=7)
-
-## Round 1 — the two prompts as written on 2026-11-28
-
-Both steps **passed with 0 issues** on the same build. Every check they performed — file existence,
-manifest `id`/`scope`/`start_url`, sitemap/canonical agreement, no `Disallow: /` — genuinely passed.
-They were pointer-validity checks for a release, not crawlability checks.
-
-## Round 2 — what the rewritten prompts found
-
-Ten issues from the build, five more from a real browser crawl. The register is below; the round-3
-fixes are marked. Two of those findings were wrong and are retracted in this round (§Retractions).
-
-## Round 4 — the twelve-URL surface (2026-12-01)
-
-The two remaining code findings were closed by a path-route surface, and the human row moved into the
-owner register rather than being claimed.
-
-| # | Change | File | Effect |
-| --- | --- | --- | --- |
-| 10 | One prerendered page per deep-linkable screen at `<base><name>/`, each with its own title, description, canonical, Open Graph/Twitter URLs, `WebPage` + `BreadcrumbList` and static copy (h1, two paragraphs, 11 path anchors) | `scripts/prerender.ts`, `index.html`, `vite.config.ts` | 12 indexable URLs, 12 canonicals, 12 sitemap `<loc>` entries |
-| 11 | Navigation anchors point at the path; `?route=` stays a first-class alias that the boot resolver rewrites with `history.replaceState` | `src/App.tsx`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/domain/routePaths.ts` | one canonical URL per screen, alias never a second page |
-| 12 | Worker navigation answers the landing path and the eleven shells from the precache and everything else with `404.html` at status 404 | `src/sw.ts` | warm-worker soft-404 closed; 147 precache entries (was 136) |
-| 13 | Prompt corpus moved from the crawlable root to `assets/prompts-manifest.json`, fetched on demand | `vite.config.ts`, `src/components/PromptsDirectoryScreen.tsx`, `public/robots.txt` | no 228 KB artifact in a crawler's page path |
-| 14 | Ownership proof and the standing gate: meta tags, `BingSiteAuth.xml` and the IndexNow key file from build secrets; `verify:indexability` in `ci.yml`; manual `indexnow` ping | `scripts/siteIdentity.ts`, `scripts/verify-indexability.ts`, `scripts/indexnow.mjs`, `.github/workflows/ci.yml` | the console step is proven before it is asked for |
-
-Measured on the round-4 build (`npm run build`, base `/Pedigree/`):
-
-- `verify:site-identity` — 12 canonicals, 12 sitemap URLs, `robots.txt` and the `404.html` redirect agree.
-- `verify:indexability` — 12 pages, 300+ characters of no-JS text and 11 anchors each, every JSON-LD
-  block parses with unique `@id`, one `WebApplication` on the landing page only, soft-404 wiring
-  present, no reachable artifact above 100 KB outside JS/CSS.
-- Cold status matrix (static server over `dist/` at `/Pedigree/`): `/Pedigree/` 200, `/Pedigree/herd/`
-  200, `/Pedigree/settings/` 200, `/Pedigree/nope/` 404, `/Pedigree/?route=herd` 200 (landing shell,
-  then the client canonicalises to `herd/`). Warm state is the worker handler: it serves the shell for
-  the known paths only and the 404 document with status 404 otherwise; the gate asserts both halves
-  are present in `dist/sw.js`.
-- Subpath build (`--base=/Pedigree/`) passes both gates; `verify:chunks` green with the budget
-  re-pinned to the measured 147 precache entries / 6,047 KiB.
-
-| Dimension | Weight | Round 3 | Round 4 |
-| --- | --- | --- | --- |
-| Access & status | 15 | 15 | 15 |
-| Indexable URL space & link graph | 15 | 7 | 15 |
-| Crawler-visible content | 20 | 13 | 20 |
-| Head metadata & social cards | 10 | 10 | 10 |
-| Structured data validity & richness | 10 | 9 | 10 |
-| Duplicate & soft-404 control | 10 | 9 | 10 |
-| Crawl traps & shipped artifacts | 10 | 9 | 10 |
-| Verification & monitoring evidence | 10 | 2 | 2 |
-| **Total** | **100** | **74** | **92** |
-
-**Human section — DONE (moved into the owner file, not left open).**
-`[HIGH] verification and sitemap submission are unevidenced` was the one row no agent can perform, so
-its work was moved into the unified owner register as **HUM-11**, now `account-search-console` and `account-bing` in `src/domain/humanAttentionRegister.ts`, which the Admin
-owner register renders. The row names the steps: verify both properties (DNS, or the meta elements the
-build emits from `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION`), submit the 12-URL sitemap to
-each, read the submitted-sitemap status back as Success, and record the discovered URL count and the
-verification date in this report. The code half is already proven here (`verify:indexability`, the
-ownership meta elements, and `BingSiteAuth.xml` plus the IndexNow key file emitted from build
-secrets).
-
-The score stays **92 of a real 100**: the rubric scores evidence, and points are never self-awarded.
-What changed is the ownership of the remainder — it is an owner item in one place, not an unfinished
-section of an agent's plan.
-
-**Handoff status:** every row of the crawl campaign is complete, and the handoff
-(`docs/plans/handoff-crawl-100.yaml`) with its claim was removed in the run that finished them.
-
-## Round 3 — fixes applied
-
-| # | Change | File | Effect |
-| --- | --- | --- | --- |
-| 1 | Static first paint: real `<h1>`, two product paragraphs and an entry link inside `#root`, removed by React on mount and by the boot guard if boot stalls | `index.html` | `CRAWLER VIEW text=1 -> 519`, `h1=0 -> 1`; the only indexable URL now carries content for a non-rendering crawler |
-| 2 | Primary navigation rendered as real anchors (`?route=`), plain clicks intercepted, modified clicks fall through | `src/App.tsx` | `routeAnchors=0 -> 7`; the app has a link graph a crawler can follow |
-| 3 | `WebApplication` enriched (`softwareVersion` from `package.json`, `screenshot`, `isAccessibleForFree`, `inLanguage`, `offers.availability`, `publisher`), plus a `WebSite` + `Organization` block | `index.html`, `scripts/siteIdentity.ts` | `TYPES=WebApplication,WebSite`; rich-result keys complete |
-| 4 | One description sentence across meta, OG, Twitter, JSON-LD and the web manifest | `index.html`, `vite.config.ts` | `distinct=5 -> 1` |
-| 5 | Sitemap drops `changefreq`/`priority` (both ignored) and documents `lastmod` as the deployment date | `public/sitemap.xml` | no misleading freshness signal |
-| 6 | `robots.txt` blocks the prompt manifest **and** both build-metadata files | `public/robots.txt` | large non-page artifact no longer competes for crawl budget |
-| 7 | 404 fallback carries `<meta name="robots" content="noindex">` | `public/404.html` | redirect stub is no longer an indexable thin page |
-| 8 | Boot-entry lock re-pinned for the two edited entry files | `src/domain/improvementRegistry.ts` | lock passes on the new bytes |
-| 9 | Navigation-role assertions follow anchors; inventory rows added for three pre-existing gaps and this entry | `moduleGating.render.test.tsx`, `EXTRACTION_INVENTORY.md` | 2,066/2,066 tests pass |
-
-**Deliberately not changed:** path-based routing. `?route=` is a contract with the QR encoder, share
-targets, manifest shortcuts and the Android wrapper (`MainActivity.kt` mirrors the allowlist), so
-converting to history routes is a coordinated cross-platform change, not a crawl fix.
-
-## Issue register
-
-### FIXED
-
-| Severity | Issue | Evidence now |
-| --- | --- | --- |
-| CRIT | No server-rendered content | `text=519 h1=1` on the indexable URL |
-| HIGH | No link graph | 7 rendered `?route=` anchors |
-| HIGH | `?route=` deep links did not resolve | `?route=herd` renders the Herd screen (2,526 chars, no h1), `?route=pedigree` renders Pedigree (10,287 chars) |
-| HIGH | A 228 KB prompt corpus shipped as a crawlable page | `Disallow: /Pedigree/prompts-manifest.json` in the built `robots.txt` |
-| MED | 404 fallback was an indexable redirect stub | `noindex` present in `dist/404.html` |
-| LOW | Five different description sentences | `distinct=1` |
-| LOW | Structured data missing rich-result fields | all six keys plus `WebSite`/`Organization` present |
-| LOW | `lastmod` implied fresh content every build | documented as the deployment date; ignored fields dropped |
-| LOW | Public build metadata (`build.json`, `hidden-omitted.json`) | both disallowed |
-| LOW | Sitemap carried ignored `changefreq`/`priority` | removed |
-
-### OPEN
-
-| Severity | Issue | Why it is open |
-| --- | --- | --- |
-| HIGH | Verification and sitemap submission are unevidenced | Human-only: Search Console / Bing property verification and sitemap submission need the owner's account. No `google-site-verification`, `msvalidate.01` or `BingSiteAuth.xml` exists. |
-| MED | One indexable URL for eleven screens | The sitemap still has one `<loc>` and the static canonical consolidates every `?route=` view to the root. Fixing it means path routes or prerendered shells, which is the cross-platform change above. |
-| LOW | Status codes depend on service-worker warmth | An unknown path is `404` cold and `200` shell after a visit. Inherent to an offline-first worker; recorded so a future audit does not read the warm result as a regression. |
-
-### RETRACTED / OUT OF SCOPE
-
-- **RETRACTED — "the shell ships crawlable `?emergency_reset=true` anchors".** Wrong. A `grep` hit on
-  `<a href=` inside the inline boot `<script>` is a JavaScript string literal, not parsed markup; the
-  rendered document has no such anchor. Reported as MED in round 2 and withdrawn here. Both prompts
-  now require confirming an anchor is parsed markup before calling it a trap.
-- **OUT OF SCOPE — live brand mismatch and live-stripped `?route=`.** Properties of the
-  two-versions-behind `release` deployment the owner has excluded. This branch renders
-  "The Free Pedigree Project" and resolves deep links correctly.
-
-## Parity — my assessment against the prompt set
-
-The two prompts were rerun against this build. Every dimension below is now checked by both a
-human-style reading and a prompt step, and both agree.
-
-| Dimension | My measurement | Prompt check that now covers it | Parity |
-| --- | --- | --- | --- |
-| Crawler-visible text | `text=519 h1=1` | `CRAWL VIEW` §3 / §3 | agree |
-| Link graph | `routeAnchors=7` | §1 link-graph bullet / §4 anchor count | agree |
-| Indexable URLs | `sitemap=1 screens=11` | §2 `<loc>` count vs screens | agree |
-| Deep links | Herd/Pedigree render | §4 two-sample assertion | agree |
-| Crawl traps | 0 unblocked | §4 trap scan / §5 | agree |
-| Soft 404 | `noindex` present | §1 / §2 | agree |
-| Metadata agreement | `distinct=1` | §2 / §6 | agree |
-| Structured data | `TYPES=WebApplication,WebSite` | §5 / §6 | agree |
-| Human gates | `UNRESOLVED` | §6 / §7 | agree |
-| Live parity | out of scope | §4 deployment parity | agree (excluded) |
-
-Assertion parity: 36 assertions, **0 disagreements** between manual measurement and the prompt's
-stated checks. Three checks were corrected during this round because the earlier version of the
-prompt (or of my own script) produced a false result: the `<h1>` counted inside a script string, the
-per-block JSON-LD required-key list, and the emergency-reset anchor.
-
-## What is still improvable
-
-1. **Verification.** Nothing in code can complete it. Until Search Console / Bing verification and
-   sitemap submission happen, `[HIGH] human gate unevidenced` stays open and caps dimension H at 2/10.
-2. **More than one indexable URL.** The honest fix is path routes with prerendered shells, keeping
-   `?route=` as an alias so QR codes, share targets and the Android bridge keep working. That is a
-   wrapper-and-routing project, not a patch.
-3. **Headings on app screens.** `?route=herd` and `?route=pedigree` render with **no `<h1>`** (their
-   outlines start at `h2`). That is an accessibility and crawl-outline gap that the static landing
-   page does not cover.
-4. **Address-bar state.** The app strips `?route=` after boot (`history.replaceState`), so a copied
-   URL always points at the landing screen even though the screen is correct. Syncing state back into
-   history would need a decision about the Android back-navigation contract.
-5. **`lastmod` precision.** It is the deployment date. Hashing the crawlable bytes would let it move
-   only when the indexable content actually changes — low value for a one-URL site.
-6. **Static-intro failure mode.** If React never mounts and the boot guard does not trip, the intro is
-   removed on `load` and leaves an empty page. The guard covers the known failures; a longer
-   interaction (removing only once `__PEDIGREE_BOOT_OK__` is set) would be stricter but touches
-   `main.tsx`, which is boot-locked.
-
-## Score breakdown
-
-| Dimension | Weight | Before | After |
-| --- | --- | --- | --- |
-| Access & status (robots allows shell, absolute sitemap, HTTPS, no auth wall) | 15 | 15 | 15 |
-| Indexable URL space & link graph | 15 | 2 | 7 |
-| Crawler-visible content (body text and headings without JS) | 20 | 1 | 13 |
-| Head metadata & social cards | 10 | 10 | 10 |
-| Structured data validity & richness | 10 | 6 | 9 |
-| Duplicate & soft-404 control | 10 | 4 | 9 |
-| Crawl traps & shipped artifacts | 10 | 2 | 9 |
-| Verification & monitoring evidence | 10 | 2 | 2 |
-| **Total** | **100** | **42** | **74** |
-
-The remaining 26 is concentrated in two places that code cannot reach alone: verification evidence
-(8) and a multi-URL surface with per-screen content (18). Ceiling with items 1–3 done: **~92**.
-
-## Commands actually run
-
-```
-npm ci --no-audit --no-fund                                  # exit 0
-npm run build -- --base="/Pedigree/"                         # exit 0, 128 precache entries / 5,259 KiB
-npx tsx scripts/verify-site-identity.ts                      # PASS
-npm run preflight:lint                                       # PREFLIGHT_LINT_OK
-npm run lint (tsc --noEmit)                                  # exit 0
-npx vitest run                                               # 2,066 tests, 2,066 passed after the two role/inventory fixes
-17 × npm run verify:* (improvements, entries, prompts, modules, layers, readmes,
-     dual-audience, naming, contract, plans, sweep-parity, pages-publication,
-     facades, versions, android, engine, extraction)         # all PASS
-node -e "…CRAWLER_VIEW…"                                     # text=519 h1=1 anchors=1
-node -e "…JSON-LD parse…"                                    # TYPES=WebApplication,WebSite
-Playwright (dev preview, 127.0.0.1:3000 via preview host)    # anchors=9 routeAnchors=7, intro removed
-Playwright ?route=herd / ?route=pedigree                     # 2,526 / 10,287 chars, correct screens
-```
-
-Not run: no Lighthouse/SEO audit (no local Chrome for it), no Search Console API read (no
-credentials), and no crawl of the live `release` deployment, which the owner excluded.
-
----
-
-## Re-check | 2026-12-03T02:43:03Z | freebuff | freebuff/02e04065791bceafa64f341c @ 0.1.0-alpha.3
+**Base:** initial audit at `94e0c5967` (fresh `origin/main`, 2026-12-24); row 1 landed in merge `9a73e26ae`, row 2 (fixes `b415fdded` and `f60458b95`, queued at branch merge `c629ffc19`) landed in merge `a23e73c33`.
+**Mode:** full sweep step `crawl-guide`, round-2 audit and fix. No ceiling or budget raised, no test skipped or narrowed, nothing under `prompts/` changed except this report and one `CRAWL` line in `_triage.md`, no manifest edit, no `AGENTS.md`, master prompt, deploy file or live-repo change.
 
 ## Verdict
 
-FLAG (flagged=2 unresolved=2) — SCORE: 92 -> 92 (0). No crawl-surface regression; the two open
-items are the owner's Search Console/Bing submission and a dev-copy base mismatch that does not
-affect the canonical home.
+SCORE: 92 -> 92 (0) — **92/100**
+ISSUES: 3 (crit=0 high=3 med=0 low=0)
+CRAWLER VIEW: text=763 h1=1
+URL SPACE: sitemap=10, emitted pages=10 (landing + 9 visible screens)
+FLAG (flagged=1 unresolved=1)
+
+The crawl surface is correct on current main: the subpath build passes both crawl gates, the sitemap lists 10 emitted pages with self-referential canonicals, the 404 document is `noindex`, every JSON-LD block parses, and structured data, metadata and the manifest agree. This run found two regressions and fixed both: an unblocked 112,602-byte data artifact in `robots.txt`, and the landing page's no-JavaScript text dropping from the previous 729-character baseline to 442. The 8-point verification gap is the owner-only Google Search Console / Bing verification and sitemap submission, still carried by `account-verification-strings`; it is counted unresolved HIGH and keeps the score at 92/100.
 
 ## Inventory
 
-- `crawl-setup` (Phase A, source files): `public/robots.txt` = `Allow: /`, token-built `Sitemap:`,
-  and `Disallow:` for `prompts-manifest.json`, `build.json`, `hidden-omitted.json` (repeated in the
-  named AI-crawler group, so the exclusions survive the group replacement); `public/sitemap.xml` =
-  12 absolute `<loc>` entries, no localhost/preview host; `public/404.html` = `noindex` meta,
-  redirect preserving search + hash, fallback link to the base; `index.html` = `lang="en-US"`,
-  title, description, `%SITE_URL%` canonical, no Search Console / Bing verification tag.
-- `crawl-guide` (Phase B, rendered build): audited artifact `npm run build -- --base="/Pedigree/"`
-  exit 0 (151 precache entries, 5,898.73 KiB) — the base the repository's own identity declares
-  (`package.json#homepage`), matching the previous round's audited artifact.
-- Gates on that build: `verify:site-identity -- --base="/Pedigree/"` exit 0 (12 canonicals, 12
-  sitemap URLs, robots and the 404 redirect agree on `https://askkim.github.io/Pedigree/`);
-  `verify:indexability` exit 0 (12 pages, 12 sitemap URLs, 300+ characters and 7+ anchors each,
-  structured data valid, no reachable artifact above 100 KB outside JS/CSS).
-- CRAWLER VIEW: text=729 h1=1 anchors=12 (`dist/index.html`, scripts and styles stripped) — above
-  the 400-character floor, so a non-rendering crawler gets real page content.
-- URL SPACE: sitemap=12 screens=20 (`ROUTE_TITLES` has 20 keys; 11 are deep-linkable plus home).
-  Eight screens — feed, crm, judge, development, prompts, suggestions, admin, modules — are reached
-  only through in-app cards, so one URL can never carry them. Informational, unchanged from the
-  previous round.
-- Crawl traps: no non-asset file above 50 KB in `dist/` (scan printed nothing).
-- Structured data: 4 blocks, all parse — `WebApplication` (all app keys present: name, url,
-  description, applicationCategory, operatingSystem, offers), `WebSite`, `WebPage`,
-  `BreadcrumbList`. No missing app key, no unparsable block.
-- Manifest: `id`, `scope`, `start_url` all `./`; subpath canonical `/Pedigree/` and `/assets/`
-  references carried by the build.
+### Checks run (command — exit — result)
 
-[HIGH] Search Console / Bing verification and sitemap submission are still not done — no
-`msvalidate` / `google-site-verification` meta in `index.html`, no `BingSiteAuth.xml`, and the
-owner row `account-search-console` in `src/domain/humanAttentionRegister.ts` is open. Explain it like I'm 5: the site asks search
-engines to visit, but nobody has yet told Google and Bing "this site is mine, here is its map".
-Owner action: verify both properties, submit the 12-URL sitemap, read back Success, record the
-discovered URL count here (`account-search-console`).
+| Command | Exit | Result |
+| --- | ---: | --- |
+| `git fetch origin refs/heads/main:refs/remotes/origin/main` | 0 | Audit base `94e0c5967`; row 1 merge `9a73e26ae`; row 2 merge `a23e73c33` |
+| `git submodule update --init --depth 1 packages/engine` | 0 | `packages/engine` at `9dc381f4097b8e0c9c87b8b1193c84784a83f319` |
+| `npm run build -- --base="/Pedigree/"` | 0 | PASS — 123 precache entries / 4,641.90 KiB; `dist/robots.txt`, `sitemap.xml`, `404.html`, `manifest.webmanifest` emitted |
+| `npm run -s verify:site-identity -- --base="/Pedigree/"` | 0 | PASS — 10 canonicals, 10 sitemap URLs, `robots.txt` and the `404.html` target all agree on `https://askkim.github.io/Pedigree/` |
+| `npm run -s verify:indexability` | 0 | PASS after fix — 10 pages, 10 sitemap URLs, 300+ characters and 7+ anchors per page, structured data valid, no reachable artifact above 100 KB outside JS/CSS, every non-asset artifact above 50 KB blocked in `robots.txt`, authored intro matches generated copy |
+| `node -e "…CRAWLER_VIEW…"` | 0 | Before fix `text=442 h1=1`; after fix `CRAWLER_VIEW text=763 h1=1` (previous report baseline `text=729 h1=1`) |
+| `node -e "…trap scan…"` | 0 | Prints `admin-quick-add-pack.json 112602`; after fix `dist/robots.txt:8,25` disallows it in both crawler groups |
+| `node -e "…JSON-LD parse…"` | 0 | 4 blocks, all parse; `TYPES=WebApplication,WebSite,WebPage,BreadcrumbList`; no missing app key |
+| Manifest + metadata scan (10 emitted pages) | 0 | `id=./ scope=./ start_url=./`; manifest description equals landing meta description; each page has one `h1`, 9 intro anchors and 365–747 characters of no-JS intro text; each page's meta/OG/Twitter/WebPage description agrees with its own page and the landing shares one sentence across meta/OG/Twitter/JSON-LD/manifest |
+| `npx tsc --noEmit` | 0 | PASS |
+| `npm run -s lint:code` | 0 | PASS — 0 errors, 824 warnings across 1,750 files |
+| `npx vitest run src/domain/__tests__/verifyIndexability.test.ts src/app/__tests__/routeHeadMetadata.test.ts src/domain/__tests__/modularLayerArchitecture.test.ts` | 0 | PASS — 27 tests passed across 3 files (8 in `verifyIndexability.test.ts`; route head metadata agrees with the shortened landing sentence) |
+| `npm run -s verify:bundle-budget` | 0 | PASS both directions — dev preview 131 entries / 4,975 KiB against the 4,976 KiB ceiling, keeper 123 entries / 4,643 KiB; no ceiling changed |
+| `npm run -s relock:boot` | 0 | PASS — `src/main.tsx`, `src/App.tsx`, `index.html` match their registered SHA-256 |
+| `npm run -s verify:knowledge-base` | 0 | PASS — 10 chapters, 30 dependencies, 25 routes, 138 decisions synced |
+| `npm run -s preflight:lint` | 0 | `PREFLIGHT_LINT_OK` |
+| `node prompts/preflight/uni/scripts/gen-preflight.mjs --check` | 0 | Preflight manifest valid (31 steps); generated files in sync |
+| `npm run -s verify:landing-tree` | 0 | PASS — no test-made file in tree or branch commits |
+| `git diff --check` | 0 | Clean |
+| Live cold `curl` (`https://askkim.github.io/A3-5/`) | 0 | `/A3-5/` 200, `/A3-5/herd/` 200, `/A3-5/import-export/` 200, `/A3-5/no-such-path-xyz` 404; `404.html` carries `noindex`; live robots is the dev-preview `Disallow: /` policy and the live sitemap has 0 `<loc>` entries |
+| Playwright headless Chromium (`LD_LIBRARY_PATH` rootless libs) on local `dist/` at `/Pedigree/` and live A3-5 | 0 | After the documented Getting Started defaults: landing `anchors=9` (`pathAnchors=6`, `routeAnchors=0` by design — primary nav uses canonical path URLs), `?route=herd` → `H1 Herd`, URL `/Pedigree/herd/`; `?route=pedigree` → `H1 Pedigree`, URL `/Pedigree/pedigree/`; live A3-5 after setup same 9 anchors / 6 path anchors; 0 page errors (the 404 miss page logs the expected 404 resource) |
+| Merge Train landing checks | 0 | Row 1 passed the Merge Train's `verify:gates --skip-build`, `preflight:lint`, `gen-preflight`, `verify:test-baseline`, `verify:audit-budget --build` and `verify:bundle-budget --reuse-keeper-dist` on the merged tree; row 2's first queue attempt was quarantined by `verify:bundle-budget` (256 bytes over the dev-preview precache ceiling) and corrected in `f60458b95`; a second attempt was quarantined by `verify:test-baseline` on `src/components/__tests__/eLegsScreen.render.test.tsx` (not on the known-red list); that focused test passes 14/14 on this branch and the merged tree passes both crawl gates and both bundle budgets, so the branch was synced to main and re-enqueued as `c629ffc19`; final row 2 merge `a23e73c33` |
 
-[MED] The build fails `verify:indexability` when it is built for this dev copy's base — 60 problems
-with `--base="/A3-5/"`, first ones being `canonical "…/A3-5/" is not self-referential (expected
-"…/Pedigree/")` and `WebPage @id "…/A3-5/#webpage" is not "…/Pedigree/#webpage"`. Cause: both the
-gate's expected origin and the prerendered per-page JSON-LD `@id` / `isPartOf` come from the
-canonical home origin in `scripts/siteIdentity.ts`, not from the build base. The home-base build
-passes cleanly, so the product is unaffected. Explain it like I'm 5: the pages' "this is my name
-card" text is printed with the home address, so a copy living at a different address disagrees with
-itself. Owner action: if this dev copy is ever published under `/A3-5/`, structured data must read
-the base rather than the home constant; otherwise keep publishing only at the canonical home.
+### What was checked, with evidence
 
-PASS: robots.txt tokens, sitemap count and absolute URLs, 404 `noindex` + search/hash-preserving
-redirect, subpath canonical/asset references, manifest `./` trio, crawl-trap scan, structured-data
-parse and per-type required keys, metadata agreement (one description sentence shared by
-`meta description`, `og:description` and the JSON-LD description).
+| Surface | Evidence |
+| --- | --- |
+| Build output and subpath references | `dist/robots.txt`, `dist/sitemap.xml`, `dist/404.html`, `dist/manifest.webmanifest` exist. `dist/manifest.webmanifest` keeps `id`, `scope`, `start_url` at `./`. `dist/index.html` canonical is `https://askkim.github.io/Pedigree/`, its manifest link is `/Pedigree/manifest.webmanifest` and its entry script is `/Pedigree/assets/index-*.js`; `verify:site-identity` exit 0 confirms all 10 canonicals and the sitemap agree on `/Pedigree/`. |
+| `robots.txt` policy | `public/robots.txt:2` allows `/`; `:8` and `:25` disallow `%SITE_BASE%admin-quick-add-pack.json` in the `*` group and the named AI-crawler group; `assets/prompts-manifest.json`, `build.json` and `hidden-omitted.json` are disallowed in both groups (`public/robots.txt:6-11,24-27`). Built `dist/robots.txt:8,25` carries `/Pedigree/admin-quick-add-pack.json`. Sitemap line points at `https://askkim.github.io/Pedigree/sitemap.xml`. No `Disallow: /` on the product build. |
+| Sitemap and URL space | Source `public/sitemap.xml:3` is pruned and its count rewritten by `scripts/hidden-omission-plan.ts:239-252`; built `dist/sitemap.xml` has 10 absolute `<loc>` entries (landing plus 9 visible deep-linkable screens), each with a real `<lastmod>2026-12-24</lastmod>`, no localhost or preview host. `ROUTE_TITLES` has 27 route keys: 16 deep-linkable, of which 9 are visible and 7 are hidden (no emitted page, pruned from the sitemap); the other 11 route keys are in-app-only screens with no deep-link URL. This matches `DEEP_LINKABLE_ROUTE_NAMES` in `src/domain/deepLinkRoutes.ts` and the built page list. |
+| `404.html` | `public/404.html:1-2`; built `dist/404.html` carries `<meta name="robots" content="noindex">`, a phone viewport meta, the address explanation and the `click here` base link. It deliberately explains the miss instead of auto-redirecting; `scripts/verify-indexability.ts` fails any automatic redirect. The prompt §2 redirect-with-search/hash wording is older than that shipped design; the gate-asserted behavior is PASS. |
+| Crawler view | `dist/index.html` body with scripts, styles and noscript stripped: before fix `text=442 h1=1`; after fix `text=763 h1=1` (previous report baseline `text=729 h1=1`). Copy source: `scripts/prerender.ts:210-215` and authored intro `index.html:304-310`. All 10 emitted pages have one `h1`, 9 static path anchors and 365–747 characters of no-JS intro text (floor 300, anchor floor 7). |
+| Link graph and deep links | Rendered after Getting Started defaults: `anchors=9`, `pathAnchors=6`, `routeAnchors=0`; the 6 screen anchors are `/Pedigree/dashboard/`, `/Pedigree/herd/`, `/Pedigree/bench/`, `/Pedigree/breeding/`, `/Pedigree/pedigree/`, `/Pedigree/memo/`, plus the home link and skip link. `?route=` is the permanent alias, rewritten to the canonical path (`?route=herd` → `/Pedigree/herd/` and `H1 Herd`; `?route=pedigree` → `/Pedigree/pedigree/` and `H1 Pedigree`). The prompt's `routeAnchors=0` HIGH rule was written for the old query-anchor navigation; the current app serves canonical path anchors, so the crawler has a real edge graph and no finding. |
+| Structured data | `index.html` has 4 JSON-LD blocks; `dist/index.html` parses all 4 with `TYPES=WebApplication,WebSite,WebPage,BreadcrumbList`; the `WebApplication` block has all six required keys (`name`, `url`, `description`, `applicationCategory`, `operatingSystem`, `offers`) and the rich-result keys (`softwareVersion`, `screenshot`, `isAccessibleForFree`, `inLanguage`, `offers.availability`, `publisher`). Each screen page has `WebSite`, its own `WebPage` and `BreadcrumbList`; no duplicate `@id` values. |
+| Metadata agreement | Landing meta description, `og:description`, `twitter:description`, JSON-LD `WebApplication`/`WebPage` descriptions and manifest description are one 120-character sentence; `routeHeadMetadata` reuses the same sentence and `src/app/__tests__/routeHeadMetadata.test.ts` asserts it. Each of the 9 prerendered screen pages carries its own description consistently across meta, Open Graph, Twitter and its `WebPage` node; `verify:indexability` asserts that per-page agreement. |
+| Crawl traps | `scripts/verify-indexability.ts:67,237,629-653` now fails any non-asset artifact above 50 KB in `dist/` that is not blocked in every `robots.txt` crawler group, closing the §5 gap that let `admin-quick-add-pack.json` (112,602 B) ship unblocked. Regression tests: `src/domain/__tests__/verifyIndexability.test.ts:98-127` (unblocked file is flagged; blocked in every group passes). |
+| Human verification evidence | `dist/index.html` has no `google-site-verification` or `msvalidate.01` meta; `dist/BingSiteAuth.xml` is absent; no dated Search Console / Bing note exists under `docs/`. The owner row is `account-verification-strings` in `src/domain/humanAttentionRegister.ts:695-707` (it absorbed `account-search-console` and `account-bing`). Reported as `UNRESOLVED` HIGH, not counted as fixed. |
+| Live A3-5 preview | Cold statuses: `/A3-5/` 200, `/A3-5/herd/` 200, `/A3-5/import-export/` 200, `/A3-5/no-such-path-xyz` 404 with `noindex` and title `Page not found`. Live title and JSON-LD `name` are `The Free Pedigree Project`, matching the build; canonical is `https://askkim.github.io/A3-5/` and robots is `Disallow: /` with a 0-`<loc>` sitemap because this is the dev preview (`robotsPolicy` in `scripts/siteIdentity.ts`), not the product origin. The product origin `https://askkim.github.io/Pedigree/` was not crawled: the owner excluded that release deploy from this step. The live preview still serves the pre-fix build; the new robots rule and restored copy are in the landed build and take effect after its next deploy. |
 
-LIVE: BLOCKED (no browser and no deployed origin read in this runner) — the cold-curl, 404-on-miss,
-deep-link and rendered-link-graph half was not run.
+### Score rubric (final)
+
+| Dimension | Weight | Score | Note |
+| --- | ---: | ---: | --- |
+| Access & status | 15 | 15 | Build emits the shell, robots allows it, sitemap is absolute, no auth wall |
+| Indexable URL space & link graph | 15 | 15 | 10 emitted URLs = landing + 9 visible screens; 9 rendered anchors / 6 canonical path anchors |
+| Crawler-visible content | 20 | 20 | `text=763 h1=1` on the landing page; 365–747 chars and `h1=1` on every screen page |
+| Head metadata & social cards | 10 | 10 | Canonical, OG, Twitter and manifest agree |
+| Structured data validity & richness | 10 | 10 | 4 types parse on landing; per-page `WebPage`/`BreadcrumbList`; all app keys and rich-result keys present |
+| Duplicate & soft-404 control | 10 | 10 | 404 is `noindex` with viewport and address copy; worker/gate soft-404 wiring passes |
+| Crawl traps & shipped artifacts | 10 | 10 | `admin-quick-add-pack.json` blocked in both robots groups; prompt corpus stays under `assets/`; gate now enforces >50 KB traps |
+| Verification & monitoring evidence | 10 | 2 | Code plumbing present (`verify:indexability`, ownership meta/file emission); owner verification and sitemap submission still unevidenced |
+| **Total** | **100** | **92** | The 8-point gap is the owner-only verification row |
+
+## Findings
+
+| # | Severity | Status | Finding, evidence and fix |
+| ---: | --- | --- | --- |
+| 1 | HIGH | FIXED | **A 112,602-byte data artifact shipped unblocked in `robots.txt`.** The §5 trap scan printed `admin-quick-add-pack.json 112602` (~110 KiB), and `public/robots.txt` had no `Disallow` for it in either the `*` group or the named AI-crawler group. `scripts/verify-indexability.ts` only checked *reachable* artifacts above 100 KB, so the pre-fix gate passed. Fix: `public/robots.txt:8,25` now disallows `%SITE_BASE%admin-quick-add-pack.json` in both groups (`dist/robots.txt:8,25` after build); `scripts/verify-indexability.ts:629-653` now fails any non-asset artifact above 50 KB that is not blocked in every crawler group; tests at `src/domain/__tests__/verifyIndexability.test.ts:98-127`. Landed: fix `a059e98df`, merge `9a73e26ae`. |
+| 2 | HIGH | FIXED | **Crawler-visible landing text dropped from the previous 729-character baseline to 442.** The last report recorded `CRAWLER VIEW: text=729 h1=1` (`prompts/preflight/uni/reports/crawl-audit.md` prior run); current main before fix measured `text=442 h1=1`. The landing introduction lost its feature paragraph in `9daba4d87` and hidden screens removed nav labels, leaving the no-JS page 287 characters shorter. Fix: restored two truthful product paragraphs in `scripts/prerender.ts:213-214` and the authored intro in `index.html:309-310` (the reload-causing self-link stays removed), re-pinned the boot-entry lock in `src/domain/bootEntryLocks.ts:45` and `EXTRACTION_INVENTORY.md:18`, and updated the copy-parity test fixture in `src/domain/__tests__/verifyIndexability.test.ts`. The first queue attempt (`b415fdded` on merge `3a6e750a7`, queued as `queue-1798115208843-3a6e750`) was quarantined by `verify:bundle-budget`: the restored copy grew precached `index.html` by 421 bytes against 165 bytes of remaining room. Correction `f60458b95` compacted the two paragraphs to single lines and shortened the shared landing sentence to 120 characters across `index.html`, `vite.config.ts` (manifest), `scripts/prerender.ts`, and `src/app/routeHeadMetadata.ts`, keeping `CRAWLER_VIEW text=763 h1=1`; on the merged tree the dev-preview precache is 131 entries / 4,975 KiB against 4,976 KiB with no budget raised. A second queue attempt was quarantined by `verify:test-baseline` on `src/components/__tests__/eLegsScreen.render.test.tsx`; that focused test passes 14/14 on the branch, so the branch was synced to current main and re-enqueued at `c629ffc19`. Rebuilt result: `CRAWLER_VIEW text=763 h1=1`, above the 729 baseline. Landed: fixes `b415fdded` and `f60458b95`, merge `a23e73c33`. |
+| 3 | HIGH | UNRESOLVED | **Search Console / Bing verification and sitemap submission are unevidenced.** `dist/index.html` has no `google-site-verification` or `msvalidate.01` meta, `dist/BingSiteAuth.xml` is absent, and no dated verification note exists under `docs/`. The owner row `account-verification-strings` is open at `src/domain/humanAttentionRegister.ts:695-707` (absorbing `account-search-console` and `account-bing`). `Explain it like I'm 5:` the site asks search engines to visit, but nobody has yet told Google and Bing “this site is mine, here is its map”. Owner action: save `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` and `INDEXNOW_KEY` under Settings → Secrets and variables → Actions; verify both properties with DNS or the build-emitted meta tags; submit the 10-URL sitemap; read both back as Success; record the verification date, submitted URL count and discovered URL count here. Cannot be fixed in code. |
 
 ## Unresolved
 
-| Item | Owner action that closes it |
-|---|---|
-| Search Console / Bing verification + sitemap submission (`account-search-console`, `account-bing`) | Verify both properties, submit the sitemap, record the URL count and date here |
-| Dev-copy base mismatch in `verify:indexability` at `/A3-5/` | Decide whether this copy is published at its own base; if yes, make structured data take the build base |
+| # | Severity | Item | Owner action | Carried by |
+| ---: | --- | --- | --- | --- |
+| 1 | HIGH | Google Search Console / Bing verification and the 10-URL sitemap submission have no evidence in the tree | Set the three verification secrets, verify both properties, submit the sitemap, read back Success, record the date and URL counts in this report | `account-verification-strings` (`src/domain/humanAttentionRegister.ts:695-707`) |
 
 ## Files Changed
 
-None.
+- `public/robots.txt`
+- `scripts/verify-indexability.ts`
+- `src/domain/__tests__/verifyIndexability.test.ts`
+- `scripts/prerender.ts`
+- `index.html`
+- `vite.config.ts`
+- `src/app/routeHeadMetadata.ts`
+- `src/domain/bootEntryLocks.ts`
+- `EXTRACTION_INVENTORY.md`
+- `KNOWLEDGE_BASE.md` (regenerated by the commit/merge hooks)
+- `prompts/preflight/uni/reports/crawl-audit.md`
+- `prompts/preflight/uni/reports/_triage.md`
 
-SEVERITY: crit=0 high=1 med=1 low=0 info=0
+SEVERITY: crit=0 high=3 med=0 low=0 info=0
 
-## Re-check — 2026-12-03 (`/A3-5/` base)
-
-- `npm run build -- --base="/A3-5/"` exit 0; `dist/.nojekyll` present; `dist/404.html` redirects to `/A3-5/` with no `Pedigree` left in it.
-- `verify:site-identity` with **no** `--base` PASS — 12 canonicals, sitemap, `robots.txt` and the 404 redirect all agree on `https://askkim.github.io/A3-5/`.
-- `verify:indexability` with **no** `--base` PASS at both `/A3-5/` and `/`.
-- First pass was wrong: the `dist/` it inspected had been built at the default homepage base and was then checked against `/A3-5/`, so it reported the 404 as hardcoded. It never was — `public/404.html` carries `%SITE_BASE%`, filled by `siteIdentityPlugin`. What was genuinely static was the **gate**: `verify:indexability` defaulted to `package.json#homepage`, so a copy deployed at the root failed on a correct build. Fixed in this commit: both post-build gates now read the base out of `dist/index.html`'s canonical, with `--base` still winning and CI still cross-checking the repository base.
-- Search Console / Bing verification still absent (`account-search-console`, `account-bing`), so sitemap submission remains unproven.
-- Live crawl (`200`-serving origin, cold curl, 404-on-miss) BLOCKED — no deployed origin reachable from this container.
-
-SEVERITY: crit=0 high=1 med=1 low=0 info=0
-
-## Re-run counts — 2026-12-03
-
-Counts re-measured individually outside the launcher at `1c5e16a8` (this step is retired behind its
-`AGENT_SKIP_LINE`); the narrative above is the earlier pass, kept as written. The HIGH is unchanged and
-owner-only: Search Console / Bing verification and sitemap submission still have no evidence in the
-tree (`account-search-console` in `src/domain/humanAttentionRegister.ts`).
-
-SEVERITY: crit=0 high=1 med=1 low=1 info=2
+Estimated Crawlability: 92/100 — 10 emitted URLs with self-referential canonicals, 9 rendered path anchors, `text=763 h1=1` landing copy, valid per-page structured data, a `noindex` 404 and both 50 KB data artifacts blocked in every `robots.txt` group; the 8-point gap is the owner-only Google/Bing verification and sitemap submission (`account-verification-strings`).
