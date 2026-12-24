@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The one-word marker the app puts on a reload that must not come back from the
- * old stored copy, plus the two message names the page and the offline worker use to clear it.
+ * old stored copy, plus the pure helpers page and worker share. App-specific keys and message names
+ * live in `src/domain/freshShellReloadKeys.ts`.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Defect IMP-618, part A. A route chunk the deploy removed leaves the page unable to open that
@@ -20,17 +21,11 @@
 /** The query parameter a recovery reload carries. */
 export const FRESH_RELOAD_PARAM = 'fresh';
 
-/** Session key that says this page already spent its one recovery reload. */
-export const FRESH_RELOAD_STORAGE_KEY = 'pedigree_fresh_reload_ts';
+/** App-neutral session key used when the host configures no key of its own. */
+export const DEFAULT_FRESH_RELOAD_STORAGE_KEY = 'fresh_reload_ts';
 
 /** How long a spent recovery reload stays spent. After this, a later deploy can recover again. */
 const FRESH_RELOAD_MAX_AGE_MS = 5 * 60 * 1000;
-
-/** Page → worker: drop the precache this shell would answer from. */
-export const FRESH_PRECACHE_REQUEST = 'PEDIGREE_REFRESH_PRECACHE';
-
-/** Worker → page: the precache has been dropped; `cleared` names how many caches went. */
-export const FRESH_PRECACHE_DONE = 'PEDIGREE_REFRESH_PRECACHE_DONE';
 
 /** True when a navigation address carries the recovery marker. */
 export function isFreshReloadSearch(search: string): boolean {

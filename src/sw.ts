@@ -42,11 +42,8 @@ import {
 import { HIDDEN_MODULE_IDS, isRouteVisibleWithHidden } from './app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from './domain/deepLinkRoutes';
 import { planOfflineNavigation } from './domain/swNavigationPlan';
-import {
-  FRESH_PRECACHE_DONE,
-  FRESH_PRECACHE_REQUEST,
-  isFreshReloadSearch,
-} from './utils/freshShellReload';
+import { FRESH_PRECACHE_DONE, FRESH_PRECACHE_REQUEST } from './domain/freshShellReloadKeys';
+import { isFreshReloadSearch } from './utils/freshShellReload';
 
 interface ServiceWorkerFetchEventLike extends Event {
   request: Request;
