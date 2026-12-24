@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 04:54 CST — chats (chat: print-date-local-day-1)
+
+- Did: Built PRINT-DATE-LOCAL-DAY-1: printed certificate and pedigree dates now use formatReadableDate(todayDateIso()) (local keeper day) instead of formatReadableDate(nowIsoUtc().slice(0,10)) in src/domain/alternativeCertificates.ts:241,511, pdf/breedingCertificatePdf.ts:316, pdf/pedigreePdf.ts:493, pdf/petBirthCertificatePdf.ts:229, syncExportBuilders.ts:440, shareablePedigreeCard.ts:323, batchPrint.ts:603,855,1032. Re-walked 390x844 keeper build with willow-bend fixture at Chicago Dec 31 2026 4 PM CST, Dubai Jan 1 2027 6 AM GST, Honolulu Dec 31 2026 10 PM HST: previews, downloaded HTML and PDF outputs all matched local day; before at Honolulu was Issued Jan 1 2027 and Generated Jan 1 2027, after is Issued Dec 31 2026 and Generated Dec 31 2026 · Wright COI: 0.00% (Outcross). R2 decided no build: buildVaultFileName keeps UTC stamp. State page docs/agent/state/PRINT-DATE-LOCAL-DAY-1-2026-12-24.md with 6 PNG screenshots; lint + 23 focused tests pass; docs only.
+- Ref: AskKim/staging assistant: after this landing, move plans/workorder-print-date-local-day-1.yml to plans/completed/ and delete claims/freebuff-f569c04eca10332333d56a9a.md; state rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt.
+- Do not repeat: No other plan touched; R2 vault file name left as UTC by decision; no stored stamp, receipt, calendar cell or task date changed.
+- Chat: print-date-local-day-1
+
+### 2026-12-24 04:45 CST — chats (chat: print-date-local-day-1)
+
+- Did: Claim request before first edit for PRINT-DATE-LOCAL-DAY-1: this chat holds plans/workorder-print-date-local-day-1.yml on AskKim/staging e400116; claims/ holds only freebuff-2a197340348428f1905b4e57.md and freebuff-b817bfa267a888f20c373f7a.md, neither holding this plan, so no live claim holds it. This chat cannot push AskKim/staging.
+- Ref: AskKim/staging assistant: please write claims/freebuff-f569c04eca10332333d56a9a.md with who: Buffy, chat: freebuff/f569c04eca10332333d56a9a, holder: work-chat, claimed/heartbeat UTC now, holds plan workorder-print-date-local-day-1.yml row *; after landing move the plan to plans/completed/ and delete the claim.
+- Do not repeat: Single work order PRINT-DATE-LOCAL-DAY-1; no other claim touched; source work starts after this claim request.
+- Chat: print-date-local-day-1
+
 ### 2026-12-24 04:38 CST — chats (chat: shape 34 date-time-zone walk)
 
 - Did: AR shape 34 date/time-zone look job on AskKim/A3-5 origin/main 403c5a66a (keeper build base /, entry assets/index-C3mXRedC.js 378,801 B sha256 100ad308…, builtAt 2026-12-24T10:02:33.024Z, commit 403c5a66, appVersion 0.1.0-alpha.4, dev false, sw.js 40,039 B, PWA precache 123 entries / 4641.88 KiB; Playwright 1.65.2 headless Chromium 159 at 390x844 DPR 2 mobile/touch, persistent profile, loopback 127.0.0.1:3014, serviceWorkers block, 0 page errors; restored willow-bend-rabbitry-200.json: 200 animals, 62 breedings, 259 tasks, 5 photos): America/Chicago Dec 31 2026 4:00 PM CST → Asia/Dubai Jan 1 2027 6:00 AM GST → Pacific/Honolulu Dec 31 2026 10:00 PM HST (UTC Jan 1 2027); stored DOB 2023-11-16, breeding 2026-08-21 / 2026-09-21 / 2026-09-21 / 2026-11-02, existing task due 2026-12-29, seeded calendar entry 2026-12-31, new task Shape 34 Date Check due 2027-01-01 added in Dubai; done-when verdict MET and every moved date listed; stored date-only dates did not move; Add Task defaults 2026-12-31 → 2027-01-01 → 2026-12-31, task status Today/Due words, calendar Dec 2026/Jan 2027/Dec 2026, backup local receipt labels and export names moved correctly; defect PRINT-DATE-UTC-DAY-1: certificate Issued and pedigree Generated read Jan 1 2027 in Honolulu local Dec 31 2026 (worst drift +1 day) from nowIsoUtc().slice(0,10) at alternativeCertificates.ts:511, syncExportBuilders.ts:440, breedingCertificatePdf.ts:316, pedigreePdf.ts:493; 32 PNG screenshots; docs only

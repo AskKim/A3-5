@@ -35,7 +35,7 @@ import {
   formatReadableDate,
   getSpeciesParentLabels,
   normalizeCurrencyCode,
-  nowIsoUtc,
+  todayDateIso,
   SpeciesProfile,
 } from '../models';
 import {
@@ -313,7 +313,7 @@ export function buildBreedingCertificatePdfBytes(
 
   drawLine(left, 726, right, 726, cellBorderRgb, 0.6);
   drawText(left, 738, contactLine || workspaceName, 'F1', 8, mutedInkRgb);
-  const issued = `Issued ${formatReadableDate(nowIsoUtc().slice(0, 10))}`;
+  const issued = `Issued ${formatReadableDate(todayDateIso())}`;
   drawText(right - estimateTextWidthPt(toWinAnsi(issued), 8, false), 738, issued, 'F1', 8, mutedInkRgb);
 
   const stream = encodeAsciiBytes(draw.ops.join('\n'));
