@@ -77,3 +77,4 @@ CLICK-THROUGH: PASS (high=0, med=0, score 100) — 2026-12-24 -> prompts/preflig
 
 SPAGHETTI: FLAG (3 HIGH) — 2026-12-24 -> prompts/preflight/uni/reports/spaghetti-audit.md
 PLATFORM: FLAG (high=2, med=0, score 80) — 2026-12-24 -> prompts/preflight/uni/reports/platform-audit.md
+SECURITY: PASS (0 CRIT, 0 HIGH) — 2026-12-24 -> prompts/preflight/uni/reports/security-check.md
