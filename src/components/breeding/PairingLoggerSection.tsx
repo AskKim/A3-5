@@ -32,6 +32,7 @@ import {
 } from '../../app/moduleHiderIds';
 
 import type { BreedingBindings } from './useBreedingBindings';
+import { RecordField } from '../RecordField';
 
 export type PairingLoggerSectionProps = Pick<
   BreedingBindings,
@@ -389,13 +390,11 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
           </div>
 
           <div className="grid grid-cols-1 gap-4">
-            <div>
-              <label
-                htmlFor={`${baseId}-bred-date`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-              >
-                Breeding Date
-              </label>
+            <RecordField
+              htmlFor={`${baseId}-bred-date`}
+              labelClassName="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+              label={<>Breeding Date</>}
+            >
               <input
                 id={`${baseId}-bred-date`}
                 type="date"
@@ -404,15 +403,13 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                 onChange={(e) => setBredDateIso(e.target.value)}
                 className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
-            </div>
+            </RecordField>
 
-            <div>
-              <label
-                htmlFor={`${baseId}-status`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-              >
-                Initial Status
-              </label>
+            <RecordField
+              htmlFor={`${baseId}-status`}
+              labelClassName="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+              label={<>Initial Status</>}
+            >
               <select
                 id={`${baseId}-status`}
                 value={status}
@@ -431,18 +428,16 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   </option>
                 ))}
               </select>
-            </div>
+            </RecordField>
           </div>
 
           {economicsOn && (
             <div className="grid grid-cols-1 gap-4">
-              <div>
-                <label
-                  htmlFor={`${baseId}-fee-direction`}
-                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-                >
-                  Stud / Service Fee (Optional)
-                </label>
+              <RecordField
+                htmlFor={`${baseId}-fee-direction`}
+                labelClassName="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                label={<>Stud / Service Fee (Optional)</>}
+              >
                 <select
                   id={`${baseId}-fee-direction`}
                   aria-label="Stud or service fee direction"
@@ -456,16 +451,14 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                     Service Fee Paid (Outside {speciesProfile.maleLabel})
                   </option>
                 </select>
-              </div>
+              </RecordField>
 
               {serviceFeeDirection !== 'none' && (
-                <div>
-                  <label
-                    htmlFor={`${baseId}-fee-amount`}
-                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-                  >
-                    Fee Amount ({resolvedCurrency})
-                  </label>
+                <RecordField
+                  htmlFor={`${baseId}-fee-amount`}
+                  labelClassName="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                  label={<>Fee Amount ({resolvedCurrency})</>}
+                >
                   <input
                     id={`${baseId}-fee-amount`}
                     type="number"
@@ -477,7 +470,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                     onFocus={(e) => e.currentTarget.select()}
                     className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
                   />
-                </div>
+                </RecordField>
               )}
             </div>
           )}
