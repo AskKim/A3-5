@@ -20,7 +20,7 @@
  * The reset is pressed through the Settings page's own button and typed phrase. The pass condition is
  * the app's own first-run heading plus every detonated marker gone. Cache Storage is checked for the
  * detonated entry, not for emptiness: the freshly loaded app registers its worker and precaches its
- * own build again, which is correct behaviour for a clean install, not a survivor.
+ * own build again, which is correct behavior for a clean install, not a survivor.
  *
  * Service workers are blocked in this context: the harness serves `dist/` from a stripped base path,
  * so the worker's own scope check does not describe the deploy host. The wipe still deletes Cache

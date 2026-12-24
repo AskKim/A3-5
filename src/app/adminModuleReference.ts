@@ -14,7 +14,7 @@
  * only documents the consequence, including `MODULE_HIDER_BEHAVIOUR` — what hiding removes at
  * runtime and what it removes from the next build.
  *
- * The behaviour contract lives here rather than in `ModuleHider.ts` on purpose (IMP-295): it is
+ * The behavior contract lives here rather than in `ModuleHider.ts` on purpose (IMP-295): it is
  * prose, and `ModuleHider.ts` is in the boot chunk. Admin is a lazy route, so the words ship with
  * the page that shows them and cost the shell nothing.
  *
@@ -49,10 +49,10 @@ import type { AppModuleRegistration, ModuleCategory, ModuleStatus } from '@engin
 type ModuleEvidence = 'tested' | 'untested' | 'nothing';
 
 /** Who ran a check outside the automated suite. */
-export type ModuleCheckAuthor = 'ai' | 'human';
+type ModuleCheckAuthor = 'ai' | 'human';
 
 /** One confirmation that a module was exercised by something other than its suite. */
-export interface ModuleCheck {
+interface ModuleCheck {
   readonly by: ModuleCheckAuthor;
   /** Who did it, kept so the chart names the checker rather than an anonymous tick. */
   readonly who: string;
@@ -72,7 +72,7 @@ export interface ModuleCheck {
 export type ModuleHideEffect = 'screen' | 'launcher' | 'none';
 
 /** One row of human copy for a registered module. */
-export interface ModuleReference {
+interface ModuleReference {
   readonly id: AppModuleId;
   /** Short human name for the chart. */
   readonly title: string;
@@ -129,7 +129,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   },
   documentation: {
     id: 'documentation',
-    title: 'Documentation & species guides',
+    title: 'Documentation & Species Guides',
     summary:
       'The in-app guides for everyday workflows and each species. The guides are not written yet, so the section ships hidden and no door opens it.',
     suite: 'src/components/__tests__/HelpDocumentationModal.test.tsx',
@@ -361,7 +361,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   // ── Content: screens and feature packs ─────────────────────────────────────────────────
   dashboard: {
     id: 'dashboard',
-    title: 'Species dashboard',
+    title: 'Species Dashboard',
     summary:
       'The per-species start screen: pregnancies due, today’s tasks, ready-to-breed animals and quick actions.',
     suite: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
@@ -372,7 +372,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   },
   herd: {
     id: 'herd',
-    title: 'Herd registry',
+    title: 'Herd Registry',
     summary:
       'Every animal for the active species: search, filters, sorting, bulk archive and the animal care page.',
     suite: 'src/components/__tests__/herdRegistry.render.test.tsx',
@@ -405,7 +405,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   },
   growth: {
     id: 'growth',
-    title: 'Growth & survival lab',
+    title: 'Growth & Survival Lab',
     summary:
       'Comparative weight-at-age curves, rate of gain (ADG) charts, target curves and litter survival rankings.',
     suite: 'src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx',
@@ -416,7 +416,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   },
   pedigree: {
     id: 'pedigree',
-    title: 'Pedigree explorer',
+    title: 'Pedigree Explorer',
     summary:
       'Interactive ancestry tree with inbreeding coefficients, ancestor drilling and printable pedigrees.',
     suite: 'src/components/__tests__/pedigreeExplorer.render.test.tsx',
@@ -435,7 +435,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   },
   feed: {
     id: 'feed',
-    title: 'Feed ledger',
+    title: 'Feed Ledger',
     summary:
       'Feed batches, allocations and cost per animal, with inventory tracking and consumption history.',
     suite: 'src/components/__tests__/feedLedger.render.test.tsx',
@@ -446,7 +446,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   },
   economics: {
     id: 'economics',
-    title: 'Economics & 4-H ledger',
+    title: 'Economics & 4-H Ledger',
     summary:
       'Income and expenses, per-animal profitability, processing schedules and the youth project book.',
     suite: 'src/components/__tests__/economicsLedger.render.test.tsx',
@@ -457,7 +457,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   },
   crm: {
     id: 'crm',
-    title: 'Client CRM & waitlist',
+    title: 'Client CRM & Waitlist',
     summary:
       'Buyer contacts, waitlist entries and reservations, so a litter can be spoken for before it is born.',
     suite: 'src/components/__tests__/clientCrm.deep.render.test.tsx',
@@ -490,7 +490,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   },
   journal: {
     id: 'journal',
-    title: 'Personal journal',
+    title: 'Personal Journal',
     summary: 'Dated journal entries per species, attached to animals when it matters.',
     suite: 'src/components/__tests__/journalScreen.deep.render.test.tsx',
     evidence: 'tested',
@@ -500,7 +500,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   },
   judge: {
     id: 'judge',
-    title: "Judge's notebook",
+    title: "Judge's Notebook",
     summary:
       'Show judging: clubs, assignments and expenses, kept separate from the herd economics ledger.',
     suite: 'src/components/__tests__/judgeNotebook.render.test.tsx',
@@ -565,7 +565,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   },
   healthReference: {
     id: 'healthReference',
-    title: 'Health library',
+    title: 'Health Library',
     summary:
       'The offline health reference wikis and locally stored vet PDFs, opened from the animal page, the dashboard and Settings.',
     suite: 'src/domain/__tests__/healthReference.test.ts',

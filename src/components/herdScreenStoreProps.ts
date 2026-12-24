@@ -16,7 +16,7 @@
  * rather than forty flat attributes.
  *
  * The wiring is a verbatim move out of `App.tsx`, `void` prefixes and the `undefined` second argument
- * of `saveAnimal` included: this is a seam, not a behaviour change.
+ * of `saveAnimal` included: this is a seam, not a behavior change.
  */
 import type { WorkspaceSnapshot } from '../domain/models';
 import type { SpeciesMigrationOptions } from '../domain/speciesMigration';
@@ -35,7 +35,7 @@ import type {
 } from '../hooks/workspaceStore/storeFacades';
 
 /** The facade groups the shell hands the herd registry. */
-export type HerdScreenStoreSources = WorkspaceStoreAnimalFacade &
+type HerdScreenStoreSources = WorkspaceStoreAnimalFacade &
   WorkspaceStorePhotoFacade &
   WorkspaceStoreBackupFacade &
   WorkspaceStoreDataFacade &
@@ -102,7 +102,7 @@ interface HerdScreenStorePropsSources {
 }
 
 /** What the herd registry takes: the store door, the loaded snapshot and the shell's callbacks. */
-export interface HerdScreenStoreProps {
+interface HerdScreenStoreProps {
   store: HerdScreenStore;
   snapshot: WorkspaceSnapshot;
   activeData: ActiveSpeciesData;

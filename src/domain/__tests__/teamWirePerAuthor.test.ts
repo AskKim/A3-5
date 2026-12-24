@@ -130,7 +130,7 @@ describe('the wire keeps one file per author', () => {
     expect(rebuilt).not.toContain('a gist nobody wrote');
   });
 
-  it('refuses to write into another author’s file', () => {
+  it('the wire refuses to write into another author’s file', () => {
     const root = makeWire();
     const before = read(root, `${WIRE_DIR}/bo.md`);
 

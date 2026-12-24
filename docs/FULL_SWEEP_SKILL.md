@@ -84,7 +84,7 @@ rolled-up issue table. Previewing it (a dry run, a lint, a context probe) is a p
 run, and must not be reported as the launcher having passed.
 - Those steps are prose prompts for an agent, not programs: no script can execute them, so the
 sweep performs the work and the logger only records it. Never tick a step complete without its
-severity or finding counts, and never summarise a nonzero count away.
+severity or finding counts, and never summarize a nonzero count away.
 - The launcher's own record — its state file, its step reports and its self-rewrites — is the
 sweep's output. Editing source to make it pass is still forbidden.
 - A state file keyed to a branch may belong to another branch or run; say so instead of accepting

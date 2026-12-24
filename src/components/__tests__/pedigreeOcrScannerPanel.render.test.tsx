@@ -330,7 +330,7 @@ describe('PedigreeOcrScannerPanel — slot editing and staging', () => {
     chooseFile();
     await screen.findByText('Scanned Pedigree Photo');
 
-    const nameInputs = screen.getAllByPlaceholderText('Animal name...');
+    const nameInputs = screen.getAllByPlaceholderText('Animal Name');
     fireEvent.change(nameInputs[0], { target: { value: 'Bluebell' } });
     fireEvent.change(nameInputs[1], { target: { value: 'Thistle' } });
 
@@ -372,7 +372,7 @@ describe('PedigreeOcrScannerPanel — slot editing and staging', () => {
     fireEvent.click(attach);
     expect(attach.checked).toBe(false);
 
-    fireEvent.change(screen.getAllByPlaceholderText('Animal name...')[0], {
+    fireEvent.change(screen.getAllByPlaceholderText('Animal Name')[0], {
       target: { value: 'Bluebell' },
     });
     fireEvent.click(await stageReady());

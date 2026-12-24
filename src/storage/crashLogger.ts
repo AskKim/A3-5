@@ -27,9 +27,8 @@ import {
   emitAsyncErrorToast,
   getCurrentDiagnosticRoute,
   getDiagnosticConfig,
-  inMemoryDebugEntries,
+  appendInMemoryDebugEntry,
   isMemoryLikeError,
-  MAX_IN_MEMORY_DEBUG_ENTRIES,
   MEMORY_POLL_INTERVAL_MS,
   HEARTBEAT_INTERVAL_MS,
   notifySubscribers,
@@ -146,10 +145,7 @@ export function logDiagnosticEvent(params: {
 
   if (params.level === 'debug') {
     // Verbose samples live in memory only: not the localStorage ring, not the 500-entry ledger.
-    inMemoryDebugEntries.push(entry);
-    while (inMemoryDebugEntries.length > MAX_IN_MEMORY_DEBUG_ENTRIES) {
-      inMemoryDebugEntries.shift();
-    }
+    appendInMemoryDebugEntry(entry);
     notifySubscribers();
     return entry;
   }

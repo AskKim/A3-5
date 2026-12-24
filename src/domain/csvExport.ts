@@ -143,7 +143,7 @@ export const HERD_ROSTER_CSV_HEADERS = [
 
 /**
  * True when the header row is the app's own herd-roster export, in any column order.
- * Used only by the preview UI to recognise its own file; column matching still uses the mapper.
+ * Used only by the preview UI to recognize its own file; column matching still uses the mapper.
  */
 export function isHerdRosterCsvHeaders(headers: readonly string[]): boolean {
   if (headers.length !== HERD_ROSTER_CSV_HEADERS.length) return false;

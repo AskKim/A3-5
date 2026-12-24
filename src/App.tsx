@@ -784,7 +784,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       {import.meta.env.DEV && <DevBuildBanner />}
 
         {/* 3-Zone Top Navigation Bar */}
-        <header className="sticky top-0 z-30 min-h-14 safe-area-top safe-area-header w-full bg-(--workspace-surface)/95 backdrop-blur-md border-b border-(--workspace-border) flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
+        <header className="sticky top-0 z-(--z-chrome) min-h-14 safe-area-top safe-area-header w-full bg-(--workspace-surface)/95 backdrop-blur-md border-b border-(--workspace-border) flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
           {/* Zone 1: Single-line Brand Wordmark */}
           <a
             href={routeHrefFor("home", import.meta.env.BASE_URL)}
@@ -1532,11 +1532,17 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
               {/* Active Screen Viewport */}
               {route === ROUTES.home ? (
-                <Suspense
-                  fallback={<RouteLoadingFallback label={ROUTE_LABELS.home} />}
+                <RouteErrorBoundary
+                  routeKey={`${route}:${activeSpeciesName}`}
+                  routeLabel={ROUTE_LABELS.home}
+                  onNavigateHome={() => setRoute(ROUTES.home)}
                 >
-                  {ROUTE_VIEWS.home.render(routeContext)}
-                </Suspense>
+                  <Suspense
+                    fallback={<RouteLoadingFallback label={ROUTE_LABELS.home} />}
+                  >
+                    {ROUTE_VIEWS.home.render(routeContext)}
+                  </Suspense>
+                </RouteErrorBoundary>
               ) : (
                 <RouteErrorBoundary
                   routeKey={`${route}:${activeSpeciesName}`}
@@ -1602,7 +1608,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-16 md:bottom-5 right-4 z-40 pointer-events-none bg-(--workspace-surface) border border-(--workspace-sage) text-(--workspace-ink) shadow-lg rounded-xl px-3.5 py-2 text-xs font-medium flex items-center gap-2"
+            className="fixed bottom-16 md:bottom-5 right-4 z-(--z-toast) pointer-events-none bg-(--workspace-surface) border border-(--workspace-sage) text-(--workspace-ink) shadow-lg rounded-xl px-3.5 py-2 text-xs font-medium flex items-center gap-2"
           >
             <kbd className="px-1.5 py-0.5 rounded bg-(--workspace-sage-tint) border border-(--workspace-sage)/40 font-mono text-[11px] font-semibold text-(--workspace-sage)">
               {shortcutToast.key}

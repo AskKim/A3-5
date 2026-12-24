@@ -57,7 +57,7 @@ const DATABASE_OPFS_NAMESPACE = 'db';
 export const DATABASE_FILE_NAME = 'pedigree_master.sqlite';
 
 /** A swap file left in `/db` by an interrupted write. Kept only when the primary is unreadable. */
-export const DATABASE_SWAP_FILE_NAME = `${DATABASE_FILE_NAME}.crswap`;
+const DATABASE_SWAP_FILE_NAME = `${DATABASE_FILE_NAME}.crswap`;
 
 /**
  * The last complete image, kept beside the file on a browser whose OPFS write truncates in place.
@@ -69,7 +69,7 @@ const DATABASE_PREVIOUS_FILE_NAME = `${DATABASE_FILE_NAME}.previous`;
 export const DATABASE_MIGRATION_MARKER = 'migration.json';
 
 /** A save that did not hold. `stage` says where it stopped. Never swallowed. */
-export type DatabaseSaveStage = 'write' | 'verify' | 'restore';
+type DatabaseSaveStage = 'write' | 'verify' | 'restore';
 
 export class DatabaseSaveError extends Error {
   readonly stage: DatabaseSaveStage;
@@ -92,7 +92,7 @@ export class DatabaseSaveError extends Error {
 }
 
 /** What one committed save reports. */
-export interface DatabaseWriteReceipt {
+interface DatabaseWriteReceipt {
   readonly lane: DatabaseLane;
   readonly bytes: number;
   readonly reason: string;
@@ -100,7 +100,7 @@ export interface DatabaseWriteReceipt {
 }
 
 /** What the migration did this session. */
-export type DatabaseMigrationOutcome = 'none' | 'copied' | 'already-migrated' | 'failed';
+type DatabaseMigrationOutcome = 'none' | 'copied' | 'already-migrated' | 'failed';
 
 export interface DatabaseOpenResult {
   readonly lane: DatabaseLane;

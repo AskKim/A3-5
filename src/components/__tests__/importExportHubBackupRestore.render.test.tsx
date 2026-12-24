@@ -401,7 +401,7 @@ describe('backup downloads', () => {
     }
   });
 
-  it('writes the records-only JSON without photos', async () => {
+  it('downloads the records-only JSON without photos from the hub backup section', async () => {
     renderHub();
 
     fireEvent.click(screen.getByRole('button', { name: /Database Only \(\.JSON, Skip Photos\)/i }));

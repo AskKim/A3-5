@@ -47,7 +47,7 @@ import type { SpeciesProfile } from '../../domain/models';
 type ProcessingSummary = ReturnType<typeof evaluateProcessingSummary>;
 
 /**
- * Names the youth organisations whose project books are switched on: `4-H`, `FFA`, both joined
+ * Names the youth organizations whose project books are switched on: `4-H`, `FFA`, both joined
  * with ` / `, or an empty string when neither switch is on.
  */
 export function formatYouthBooksLabel(youth4hEnabled: boolean, youthFfaEnabled: boolean): string {
@@ -56,7 +56,7 @@ export function formatYouthBooksLabel(youth4hEnabled: boolean, youthFfaEnabled: 
     .join(' / ');
 }
 
-export interface EconomicsHeaderBarProps {
+interface EconomicsHeaderBarProps {
   actionNotice: string | null;
   activeTab: EconomicsTab;
   handleExportLedgerCsv: () => Promise<void>;
@@ -107,7 +107,7 @@ export function EconomicsHeaderBar({
   speciesProfile,
   youthProjectBooks,
 }: EconomicsHeaderBarProps) {
-  // 4-H and FFA books are separate switches; each one lists only its own organisation, and the tab
+  // 4-H and FFA books are separate switches; each one lists only its own organization, and the tab
   // disappears when neither is on.
   const youth4hEnabled = isAppRouteEnabled('youth-4h-books');
   const youthFfaEnabled = isAppRouteEnabled('youth-ffa-books');

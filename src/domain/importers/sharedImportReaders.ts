@@ -19,7 +19,7 @@ import {
   parseFlexibleWeightToGrams,
 } from '@engine/codecs/archiveAndCsvUtils';
 
-export interface ImportReadCounts {
+interface ImportReadCounts {
   badWeights: number;
   namelessAnimals: number;
   blankedDates: number;

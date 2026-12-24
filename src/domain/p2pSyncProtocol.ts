@@ -168,7 +168,7 @@ export function decodeP2pSignalToken(rawToken: string): P2pSignalEnvelope {
 
 /**
  * Extracts the SHA-256 DTLS certificate fingerprint a WebRTC description carries in its
- * `a=fingerprint:sha-256` line, normalised to lowercase hex without separators. Returns `null` when
+ * `a=fingerprint:sha-256` line, normalized to lowercase hex without separators. Returns `null` when
  * the description carries no usable SHA-256 fingerprint.
  */
 export function extractSdpDtlsFingerprint(sdp: string): string | null {

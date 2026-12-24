@@ -14,7 +14,7 @@
  * 100% pure TypeScript with ZERO browser DOM (`window`, `document`) dependencies.
  */
 
-import { escapeSafeHtml } from './inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, escapeSafeHtml } from './inputSanitization';
 import {
   Animal,
   WorkspaceSettings,
@@ -24,6 +24,7 @@ import {
   ShowAnimalResult,
   ShowEvent,
   SpeciesProfile,
+  YMD_DATE,
 } from './models';
 import { calendarMonthsBetweenIso } from './woolFiber';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
@@ -65,7 +66,7 @@ export function buildShowDocumentFileName(show: ShowEvent, kind: 'entry-form' | 
   const slug = (show.name || show.id || 'show')
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(SLUG_NON_ALNUM_PATTERN, '-')
     .replace(/^-+|-+$/g, '');
   const datePart = show.eventDateIso ? `-${show.eventDateIso}` : '';
   return `${kind}-${slug || 'show'}${datePart}.htm`;
@@ -83,7 +84,7 @@ export function suggestShowClassLabel(
     return animal.status === 'Junior' ? 'Junior' : 'Open / Verify';
   }
   const refDate =
-    showDateIso && /^\d{4}-\d{2}-\d{2}$/.test(showDateIso) ? showDateIso : todayDateIso();
+    showDateIso && YMD_DATE.test(showDateIso) ? showDateIso : todayDateIso();
   const months = calendarMonthsBetweenIso(animal.birthDateIso, refDate);
   if (months === null || months < 0) {
     return 'Open / Verify';

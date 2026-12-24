@@ -308,7 +308,7 @@ describe('HerdScreen strong residuals — selection and care entry', () => {
     // Left blank (and therefore non-positive) on all three score fields.
     fireEvent.change(screen.getByLabelText('Body condition score'), { target: { value: '' } });
     fireEvent.change(screen.getByLabelText('FAMACHA eye score'), { target: { value: '' } });
-    fireEvent.change(screen.getByLabelText('Fecal egg count (EPG)'), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText('Fecal Egg Count (EPG)'), { target: { value: '' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
 
     await waitFor(() => expect(harness.addCareLog).toHaveBeenCalledTimes(1));

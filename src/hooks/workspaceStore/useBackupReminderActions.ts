@@ -27,7 +27,7 @@ import { runMutation } from './slicePorts';
 export type BackupExportFormat = 'zip' | 'sqlite' | 'json';
 
 export interface BackupReminderActionDeps {
-  /** Serialises writes through the store's single write queue. */
+  /** Serializes writes through the store's single write queue. */
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
   /** Writes settings into the live snapshot; the caller owns revisions, outbox and notifications. */
   updateSettingsInternal: (

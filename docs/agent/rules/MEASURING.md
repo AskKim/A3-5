@@ -205,7 +205,7 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:layers` | Comment-stripped non-test `src/**` scanned for static/dynamic imports, aliases and DOM globals | text-with-a-reason | Layer and DOM boundaries are rules on shipped source; the regex import scan is static, not a build graph. |
 | `verify:engine` | `tsc -p tsconfig.engine.json --noEmit` | config-loaded | Compiler reads its own config. |
 | `verify:boot-shims` | `JSON.parse` of `tsconfig.json`; boot file import surface and boot-lock SHA-256 | config-loaded + text-with-a-reason | The lock checksum and boot import surface are the rules. |
-| `verify:framework-manifest` | `JSON.parse` of `src/engine/package.framework.json`; scans `src/**` import specifiers for `@engine`/`@features`/`react` | config-loaded + text-with-a-reason | The manifest is the artefact; the source import scan is a regex pass. |
+| `verify:framework-manifest` | `JSON.parse` of `packages/engine/package.json`; scans `src/**` import specifiers for `@engine`/`@features`/`react` | config-loaded + text-with-a-reason | The manifest is the artefact; the source import scan is a regex pass. |
 | `verify:extraction` | `JSON.parse` of `tsconfig.engine.json`; scans engine/features/utils imports | config-loaded + text-with-a-reason | The foreign-import list is the rule; regex import scan. |
 | `verify:android` | Reads Gradle `.kts`, `AndroidManifest.xml`, workflow YAML and scripts for literal needles and hashes | text-with-a-reason | Those files are the wrapper artefacts; literal needles are brittle to an equivalent Gradle rewrite. |
 | `verify:windows-installer` | Reads workflow YAML, Tauri JSON and Rust sources for literal needles and regexes | text-with-a-reason | Those files are the installer artefacts; literal needles are brittle to a rewrite. |
@@ -243,9 +243,9 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:sweep-hygiene` | Scans `scripts/` for fixed `/tmp` paths; reads `.nvmrc`, `.npmrc` and `engines.node` | not a shipped fact | Tooling environment. |
 | `verify:pages-publication` | Reads deploy workflow YAML, guard script and `scripts/merge-train.ts` source text | text-with-a-reason | The deploy workflow and train script are the publish artefacts; an equivalent train refactor can break its source-text leg. |
 | `verify:decisions` | `JSON.parse` of `decisions.json` and `package.json`; active gated rows check `requiredSubstrings`/`forbiddenSubstrings` on the named file | text-with-a-reason | The ledger is the contract; an invariant that points at source or config is a literal text check by design. |
-| `verify:import-field-label` | Runs `pedigreeCellMeta.test.ts` against the real ancestor-cell parser | build-derived | Executes the importer's behaviour. |
-| `verify:import-plain-sentences` | Runs `importRestorePlainSentences.test.tsx` against the real modal and hub | build-derived | Executes the components' behaviour. |
-| `verify:import-empty-review` | Runs `csvNoNameColumnSentence.test.ts` against the real importer | build-derived | Executes the importer's behaviour. |
+| `verify:import-field-label` | Runs `pedigreeCellMeta.test.ts` against the real ancestor-cell parser | build-derived | Executes the importer's behavior. |
+| `verify:import-plain-sentences` | Runs `importRestorePlainSentences.test.tsx` against the real modal and hub | build-derived | Executes the components' behavior. |
+| `verify:import-empty-review` | Runs `csvNoNameColumnSentence.test.ts` against the real importer | build-derived | Executes the importer's behavior. |
 | `verify:audit-budget -- --build` | Builds audit and release trees, measures `dist/` sizes, `JSON.parse` of `chunk-budget.json` | build-derived | Decides from built output and a loaded budget. |
 
 No gate in the list now decides a shipped fact from parsed config text without one of these labels.

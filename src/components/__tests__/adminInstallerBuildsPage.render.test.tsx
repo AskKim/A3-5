@@ -261,7 +261,7 @@ describe('AdminInstallerBuildsPage', () => {
     expect(within(alert).getByRole('button', { name: 'Check again' })).toBeTruthy();
   });
 
-  it('returns to Admin from the back button', async () => {
+  it('AdminInstallerBuildsPage returns to Admin from the back button', async () => {
     installFixture();
     const onBackToAdmin = vi.fn();
     render(<AdminInstallerBuildsPage onBackToAdmin={onBackToAdmin} />);

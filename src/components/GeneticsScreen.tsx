@@ -29,7 +29,7 @@ import { PairingComparisonMatrix } from './PairingComparisonMatrix';
 import { CoatExplorerSandbox } from './CoatExplorerSandbox';
 import { SampleDataModuleNote } from './SampleDataModuleNote';
 
-export interface GeneticsScreenProps {
+interface GeneticsScreenProps {
   activeData: ActiveSpeciesData;
   onBackToHub: () => void;
   /** The pairing matrix hands a chosen mating to the breeding lab, which owns the pairing logger. */

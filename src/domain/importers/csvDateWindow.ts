@@ -22,7 +22,7 @@ export interface CsvDateWindow {
 
 export type CsvDateWindowChoice = 'all' | 'recent' | 'wider' | 'custom';
 
-export type CsvDateWindowPreset = 'recent' | 'wider';
+type CsvDateWindowPreset = 'recent' | 'wider';
 
 /** The recent preset (4 months back, 3 ahead) and the wider preset (12 months back, 3 ahead). */
 export function csvDateWindowPreset(

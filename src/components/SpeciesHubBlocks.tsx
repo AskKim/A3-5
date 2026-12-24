@@ -893,6 +893,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                               <TaskRowActions
                                 task={baseTask}
                                 displayTitle={displayTitle}
+                                deleteDisabled={isRowBusy}
                                 onExport={
                                   baseTask.dueDateIso && isAppRouteEnabled('ics-calendar')
                                     ? () => onExportTaskToCalendar(baseTask)
@@ -909,7 +910,9 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                   if (palpationChoiceTaskId === t.id) {
                                     setPalpationChoiceTaskId(null);
                                   }
-                                  store.deleteTask(t.id);
+                                  void taskToggleLock.runKeyLocked(t.id, () =>
+                                    store.deleteTask(t.id)
+                                  );
                                 }}
                               />
                             </div>

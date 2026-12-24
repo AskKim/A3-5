@@ -28,6 +28,7 @@ import {
   type WorkspaceSnapshot,
   type WorkspaceSettings,
   getCoreClockSkewMs,
+  nowEpochMs,
 } from '../domain/models';
 import type {
   SupportBundleBuildParams,
@@ -39,6 +40,7 @@ import type {
   ArchiveWorkerResponse,
   OpfsTempZipBuildResult,
 } from './archiveAndImport.worker';
+import { UI_YIELD_MS } from '@utils/timingConstants';
 import { registerFreezeLifecycleListener } from './backgroundFreezeCoordinator';
 import { logDiagnosticEvent } from './crashLogger';
 import {
@@ -198,7 +200,7 @@ function getOrCreateWorker(): Worker | null {
 
 async function yieldToUiFrame(): Promise<void> {
   await new Promise<void>((resolve) => {
-    setTimeout(resolve, 0);
+    setTimeout(resolve, UI_YIELD_MS);
   });
 }
 
@@ -208,7 +210,7 @@ function runInWorker<TResult>(
   const worker = getOrCreateWorker();
   if (!worker) return null;
 
-  const id = `job-${++jobCounter}-${Date.now().toString(36)}`;
+  const id = `job-${++jobCounter}-${nowEpochMs().toString(36)}`;
   const payload: ArchiveWorkerRequest = {
     ...buildPayload(id),
     clockSkewMs: getCoreClockSkewMs(),

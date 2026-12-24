@@ -33,7 +33,7 @@ import {
 
 import type { BreedingBindings } from './useBreedingBindings';
 
-export type PairingLoggerSectionProps = Pick<
+type PairingLoggerSectionProps = Pick<
   BreedingBindings,
   | 'archivedCount'
   | 'archivedDamSelection'
@@ -88,7 +88,7 @@ export type PairingLoggerSectionProps = Pick<
 
 /**
  * Input class for a quick-typed parent: neutral until the user types, terracotta (the validation
- * colour) only once a name is present and the animal really will be added as Needs Attention.
+ * color) only once a name is present and the animal really will be added as Needs Attention.
  */
 function quickParentInputClass(isBlank: boolean): string {
   const border = isBlank
@@ -535,9 +535,9 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
 
           {autoCascade && previewTasks.length > 0 && (
             <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1 text-xs">
-              {previewTasks.map((pt, i) => (
+              {previewTasks.map((pt) => (
                 <div
-                  key={i}
+                  key={pt.id}
                   className="flex items-start justify-between gap-3 text-[var(--workspace-muted)] font-mono tabular-nums"
                 >
                   <span className="min-w-0 break-words font-sans text-[var(--workspace-ink)]">

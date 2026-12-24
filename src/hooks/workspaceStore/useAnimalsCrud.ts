@@ -7,7 +7,7 @@
  *
  * Animal create/update/archive/delete, extracted from `useWorkspaceStore` as a sub-hook.
  *
- * These four actions share one shape: serialise through `enqueueStoreMutation`, read the committed
+ * These four actions share one shape: serialize through `enqueueStoreMutation`, read the committed
  * snapshot, build revisioned rows, write rows and outbox operations together, reload, then toast.
  * Keeping them together is what makes the invariants visible — every animal row that changes gets a
  * `_rev` bump and a matching outbox operation, and a destructive delete writes a safety snapshot
@@ -41,6 +41,7 @@ import {
   normalizeRufusLevel,
   reconcileCarrierTraitLists,
   selectOpenTasks,
+  YMD_DATE,
 } from '../../domain/models';
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
@@ -110,7 +111,7 @@ export async function saveAnimalAction(
       : undefined;
     const birthDateIso = cleanDraft.birthDateIso;
     const lateParents =
-      !birthDateIso || !/^\d{4}-\d{2}-\d{2}$/.test(birthDateIso)
+      !birthDateIso || !YMD_DATE.test(birthDateIso)
         ? []
         : (
             [
@@ -120,7 +121,7 @@ export async function saveAnimalAction(
           ).flatMap(([role, id]) => {
             const parent = id ? latestSnapshot?.animals.find((a) => a.id === id) : undefined;
             return parent?.birthDateIso &&
-              /^\d{4}-\d{2}-\d{2}$/.test(parent.birthDateIso) &&
+              YMD_DATE.test(parent.birthDateIso) &&
               parent.birthDateIso > birthDateIso
               ? [`${role}${parent.name.trim() ? ` ${parent.name.trim()}` : ''} (born ${parent.birthDateIso})`]
               : [];
@@ -407,7 +408,7 @@ export async function archiveAnimalsAction(
     }
 
     if (updatedBatch.length === 0) {
-      deps.notify(`Already in ${archived ? 'Archived' : 'Active herd'}.`);
+      deps.notify(`Already in ${archived ? 'Archived' : 'Active Herd'}.`);
       return;
     }
 
@@ -441,7 +442,7 @@ export async function archiveAnimalsAction(
         localSaveNotice(
           archived
             ? `Moved ${updatedBatch.length} animal${updatedBatch.length === 1 ? '' : 's'} to Archived (retained for pedigrees).`
-            : `Moved ${updatedBatch.length} animal${updatedBatch.length === 1 ? '' : 's'} back to Active herd. Details cleared by a delete stay cleared.`
+            : `Moved ${updatedBatch.length} animal${updatedBatch.length === 1 ? '' : 's'} back to Active Herd. Details cleared by a delete stay cleared.`
         ) + (archived ? choreNote : '')
       );
     } catch (err) {
@@ -451,7 +452,7 @@ export async function archiveAnimalsAction(
 }
 
 /**
- * The record left in place of a deleted animal (DEF-DEL-INUSE): name, sex, colour, tattoo, birth date,
+ * The record left in place of a deleted animal (DEF-DEL-INUSE): name, sex, color, tattoo, birth date,
  * registration number, GC number, breed and the parent links a pedigree reads upward. No legs, no show
  * title, no notes, and nothing invented: a value that was never entered stays blank.
  */
@@ -489,6 +490,7 @@ function describeDeletedAnimals(
   ids: ReadonlySet<string>
 ): string {
   const names = doomed.filter((a) => ids.has(a.id)).map((a) => a.name?.trim() || 'unnamed');
+  if (names.length === 0) return 'No animals were moved to Deleted.';
   const one = names.length < 2;
   const list =
     names.length > 3

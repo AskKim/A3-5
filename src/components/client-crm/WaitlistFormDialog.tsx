@@ -42,7 +42,7 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
             onBackdropDismiss={() => {
               if (!waitlistSubmitLock.isSubmitting) {setWaitlistDraft(null);};
             }}
-            className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+            className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
           >
             <form
               onSubmit={(e) => void handleSaveWaitlistForm(e)}
@@ -149,9 +149,9 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
                     }
                     className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   >
-                    {WAITLIST_INTENTS.map((i) => (
-                      <option key={i} value={i}>
-                        {i}
+                    {WAITLIST_INTENTS.map((intent) => (
+                      <option key={intent} value={intent}>
+                        {intent}
                       </option>
                     ))}
                   </select>

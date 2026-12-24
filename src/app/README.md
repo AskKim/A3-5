@@ -47,7 +47,7 @@ folder's own rules below say what may import what.
 | `adminModuleReference.ts` | Human copy for the Admin module chart: what each registered module does, what hiding it actually removes, and the suite that drives it. Keyed by `AppModuleId`, so a registry change fails the typecheck until the chart describes it. |
 | `animalCsvConfig.ts` | The animal column schema and field mappings the CSV importer and exporter are configured with. |
 | `pedigreeOcrSummary.ts` | The pedigree card's six OCR fields — name, tattoo, birth date, registration number, breed, weight — as rules over the generic extractor in `@features/ocr-parser`. Its own module so the boot wiring does not import the hidden OCR module: load it at the click that runs a scan. |
-| `animalProfileSchema.ts` | The animal record schema: required fields, validation and the serialised profile shape. |
+| `animalProfileSchema.ts` | The animal record schema: required fields, validation and the serialized profile shape. |
 | `PlatformBridgeContext.tsx` | React context that gives every screen the platform bridge without threading it through props. |
 
 `ports/` is the boundary components are allowed to use for store and platform access, so a screen can

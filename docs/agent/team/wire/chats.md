@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 00:17 CST — chats (chat: chat id freebuff/b817bfa267a888f20c373f7a)
+
+- Did: SHAPE22-SIRE-SEARCH-1: Breeding Record active Sire and Dam pickers now always use SearchableParentPicker; dropped native select fallback and kept archived/mismatch/missing labels, blank Select a Buck/Doe option and Clear. 1,500-animal fixture 1,035 active/465 archived walked at 390x844 and 1280x900: Sire active SB-0225 3 taps + 7 keys (was native select 793 options, target 340); 3-letter Rus finds target in 7 options, picked one tap 3 taps + 3 keys; keyboard Rus + ArrowDown x2 + Enter picks target; Dam Ald 3 taps + 3 keys, Include Archived (465) count 396->524 available and archived SB-0099 chip; no-result sentence unchanged; 0 console/page errors. Focused tests 199/199 pass; tsc, verify:gates, build, verify:chunks green; 0 keeper sentence changes.
+- Ref: No other picker, Herd order, gate, ceiling, sample herd or deploy file changed. Landing through Merge Train.
+- Do not repeat: Nothing waits.
+- Chat: chat id freebuff/b817bfa267a888f20c373f7a
+
+### 2026-12-23 23:08 CST — chats (chat: chat id freebuff/256d78ac86e0811519639223)
+
+- Did: Recorded the ENGINE_ALIAS_SPLIT mismatch on fresh origin/main 58bb1cdf68 with submodule packages/engine at 54dd577: added a two-line comment above the deep binaryEncoding import in src/storage/cloudAppFolderSync.ts and a dated findings page docs/agent/findings/ENGINE_ALIAS_SPLIT_2026-12-23.md with the three alias mappings, the 0.1.0-alpha.3 pin, the missing toBase64Url export, and the measured failing proof (tsc TS2305, 7 failed focused tests); indexed the page in docs/README.md, docs/agent/README.md and LIVE_DOCS.txt.
+- Ref: Docs and one code comment only; no import, dependency version, gate, test, AGENTS.md, prompt, budget, ceiling, deploy file or other repo changed; import stays on the deep relative path.
+- Do not repeat: Nothing waits.
+- Chat: chat id freebuff/256d78ac86e0811519639223
+
 ### 2026-12-23 21:30 CST — chats (chat: chat id freebuff/c2d20ad6acec7a638c32a876)
 
 - Did: Fixed the last PART 2 bullet of docs/agent/state/REMAINING_WORK.md: the five V4 engine prep sets in AskKim/staging plans/completed/ (v4-engine-prep-set-1-of-5-boundary-hooks.md through -5-of-5-route-descriptors.md) are done, the prep came before the V4 engine extraction, and the extraction waited for the move to V4 (0.1.0-alpha.4), where the project is now. Evidence checked: the five prep plan files; staging plans/v4-engine-prep-SET-CLOSED.md (checked 2026-12-21 6:15pm); decisions row 2026-12-20-v4-engine-public-surfaces (five surfaces before repo extraction); V4-M6-EXTRACTION-CLOSEOUT-2026-12-22.md and handoff-v4-boot-lock-shims-and-cutover.yaml (M5 cutover 2026-12-22, M6 closeout 2026-12-22); handoff-v4-engine-extraction.yaml (target alpha.4 or later, do not start while alpha.3 unreleased); package.json alpha.4 bump 2026-12-21. Prep commits merged 2026-12-20; extraction cutover and closeout landed 2026-12-22. Docs only.

@@ -11,8 +11,8 @@
  */
 import { sha256HexPure } from '@engine/primitives/crypto';
 
-export const BACKUP_BYTE_LENGTH_FIELD = '_backupByteLength';
-export const BACKUP_SHA256_FIELD = '_backupSha256';
+const BACKUP_BYTE_LENGTH_FIELD = '_backupByteLength';
+const BACKUP_SHA256_FIELD = '_backupSha256';
 
 /** Exact keeper sentence for a backup whose saved check does not match its contents. */
 export const BACKUP_MISMATCH_REFUSAL =
@@ -22,7 +22,7 @@ export const BACKUP_MISMATCH_REFUSAL =
 export const BACKUP_UNSEALED_WARNING =
   'This backup was made before the app could check that a backup is complete, so it cannot tell whether this file was cut short. Check what it brings back before you rely on it.';
 
-export type BackupIntegrityState = 'sealed' | 'unsealed' | 'mismatch';
+type BackupIntegrityState = 'sealed' | 'unsealed' | 'mismatch';
 
 function bodyWithoutIntegrity<T extends Record<string, unknown>>(payload: T): Record<string, unknown> {
   const copy: Record<string, unknown> = { ...payload };

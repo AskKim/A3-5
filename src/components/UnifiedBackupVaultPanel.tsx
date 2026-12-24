@@ -620,6 +620,7 @@ export function UnifiedBackupVaultPanel({
                           rb.savedAtIso,
                           rb.byteSize
                         )}
+                        disabled={isBusy}
                         onClick={() => {
                           setConfirmDeleteKey(null);
                           setConfirmRestoreKey(`idb:${rb.key}`);

@@ -6,11 +6,12 @@
  * PART 2 — FOR AI / DEVELOPERS: A `Pick` of `PrintPreviewBindings` over the modal's untouched toolbar markup; every handler is the modal's own.
  */
 import { Check, Copy, Download, FileDown, Loader2, Mail, Printer, Share2, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { BRIEF_FEEDBACK_MS } from '@utils/timingConstants';
 import { copyTextWithFallback } from '@utils/webFileActions';
 import { getDiagnosticsPort } from '../../app/ports/diagnostics';
 import type { PrintPreviewBindings } from './printPreviewTypes';
 
-export type PreviewToolbarProps = Pick<
+type PreviewToolbarProps = Pick<
   PrintPreviewBindings,
   | 'applyZoomCentered'
   | 'canShareHtml'
@@ -239,7 +240,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                       copiedSummaryTimerRef.current = window.setTimeout(() => {
                         copiedSummaryTimerRef.current = null;
                         if (isMountedRef.current) setCopiedSummary(false);
-                      }, 1800);
+                      }, BRIEF_FEEDBACK_MS);
                     }
                   } catch (err: unknown) {
                     const detail =
@@ -284,6 +285,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
             )}
             <button
               type="button"
+              disabled={fileActionBusy !== null}
               onClick={handlePrint}
               title="Open the system print dialog to print on paper or save as PDF"
               className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-1.5"

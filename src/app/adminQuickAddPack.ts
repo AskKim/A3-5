@@ -23,7 +23,7 @@ export interface QuickAddPackCache {
   put(key: string, response: Response): Promise<void>;
 }
 
-export interface AdminQuickAddPack {
+interface AdminQuickAddPack {
   readonly version: 1;
   readonly photos: AdminQuickAddPhoto[];
 }

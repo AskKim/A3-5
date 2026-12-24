@@ -16,7 +16,7 @@ import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import type { JudgeTabId } from './judgeNotebookTypes';
 import type { Dispatch, SetStateAction } from 'react';
 
-export interface JudgeClubsTabProps {
+interface JudgeClubsTabProps {
   actionLock: ReturnType<typeof useAsyncKeyedLock>;
   activeTab: JudgeTabId;
   clubSearch: string;

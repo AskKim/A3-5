@@ -35,7 +35,7 @@
  *     Markdown links and explicit `docs/...md` paths in `docs/agent/rules/*.md`, skipping fenced
  *     blocks, wildcard/placeholder paths and external URLs (`checkRuleNamedPages`).
  *
- * Reporting follows `scripts/cleanup-failed-branches.ts`: ONE rolling issue labelled
+ * Reporting follows `scripts/cleanup-failed-branches.ts`: ONE rolling issue labeled
  * `doc-index-check`, marked `<!-- doc-index-check -->`, edited in place when open and opened only
  * when none exists. Clean runs update the same issue with a clean report. `--dry-run` prints the
  * issue body and changes nothing. Exit code is 0 after a normal run (findings are report content,
@@ -52,20 +52,20 @@ export const ISSUE_MARKER = '<!-- doc-index-check -->';
 export const ISSUE_LABEL = 'doc-index-check';
 export const ISSUE_TITLE = 'Doc index check';
 
-export type FindingKind =
+type FindingKind =
   | 'missing-agent-row'
   | 'missing-docs-row'
   | 'stale-row'
   | 'missing-rule-page'
   | 'tool-error';
 
-export interface DocIndexFinding {
+interface DocIndexFinding {
   kind: FindingKind;
   path: string;
   message: string;
 }
 
-export interface DocIndexReport {
+interface DocIndexReport {
   checkedAt: string;
   baseTip: string;
   statePages: string[];
@@ -74,7 +74,7 @@ export interface DocIndexReport {
   findings: DocIndexFinding[];
 }
 
-export interface RunCheckOptions {
+interface RunCheckOptions {
   root: string;
   checkedAt?: string;
   baseTip?: string;

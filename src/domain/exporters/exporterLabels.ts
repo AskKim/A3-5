@@ -7,7 +7,7 @@
  * format lists it twice, and a heading that names a format the exporter cannot make is wrong.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Finding 6 of `docs/agent/findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md`. The Formal
+ * Finding 6 of `AskKim/buffy` `agent/archive/findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md`. The Formal
  * Pedigree card read `Formal Pedigree (.HTM / PDF)` with a `.HTM` badge and a button
  * `Export Formal Pedigree (.HTM / PDF) (.HTM)`: the extension was listed twice, and PDF is not a file
  * this exporter makes — the browser's print dialog makes it.

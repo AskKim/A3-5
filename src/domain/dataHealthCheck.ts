@@ -428,7 +428,7 @@ function detectDateOrderIssues(
     if (born && on && on < born) {
       earlyLog++;
       const type = safeStr(l.type).trim();
-      const label = type === 'Weight Check' ? 'Weigh-in' : type || 'Care log';
+      const label = type === 'Weight Check' ? 'Weigh-in' : type || 'Care Log';
       const species = safeStr(animal && animal.species).trim() || 'animal';
       earlyLogExamples.push(
         `${label} ${on} for ${animalLabel(animal, 'Unnamed animal')} (${species} born ${born}).`
@@ -846,7 +846,7 @@ export function repairWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthRe
   for (const [animalId, list] of photosByAnimal.entries()) {
     // Repair is where corrupt rows end up, so a photo that arrived without `sortOrder` or
     // `createdAt` (older schema, hand-edited import) is ordered by its defaults instead of throwing
-    // `undefined.localeCompare` — the analyse pass never reads those fields, so nothing warned first.
+    // `undefined.localeCompare` — the analyze pass never reads those fields, so nothing warned first.
     list.sort(
       (a, b) =>
         (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0) ||

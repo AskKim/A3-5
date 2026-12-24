@@ -21,7 +21,7 @@ import {
 } from '@features/ocr-parser';
 
 /** The summary fields a scanned pedigree card is read for. */
-export type PedigreeOcrSummaryField =
+type PedigreeOcrSummaryField =
   | 'name'
   | 'tattoo'
   | 'birthDateIso'

@@ -42,7 +42,7 @@ import {
 export type { InitialWorkspaceMode };
 
 /** What the Getting Started screen (and the Home sample strip) needs to decide what to show. */
-export interface SetupState {
+interface SetupState {
   /** True when the workspace holds no real records — empty or sample-only. */
   isPristineWorkspace: boolean;
   /** Seeded sample records still present, summed per species the same way the badges count them. */
@@ -166,7 +166,7 @@ export function collectSampleSpeciesNames(snapshot: WorkspaceSnapshot): string[]
 }
 
 /** Whether a sample herd fits the device's recommended record budget. */
-export interface SampleSizeBudget {
+interface SampleSizeBudget {
   overBudget: boolean;
   /** Records the sample herd adds beyond the budget; 0 when it fits or no budget exists. */
   excessRecords: number;

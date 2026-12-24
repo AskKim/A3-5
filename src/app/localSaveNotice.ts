@@ -7,7 +7,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * App-layer helper shared by store actions and UI screens. It reuses `getEffectiveOnlineStatus()`
- * from `src/storage/storageProtection` and never copies the connectivity rule.
+ * from `src/storage/storageProtection.ts` and never copies the connectivity rule.
  */
 import {
   clearStorageFullKnown,
@@ -15,7 +15,7 @@ import {
 } from '../storage/storageProtection';
 
 /** The online and offline forms of one save notice, both taken from the same rule. */
-export interface LocalSaveNoticeStates {
+interface LocalSaveNoticeStates {
   online: string;
   offline: string;
 }

@@ -170,7 +170,7 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
       await purgePrecacheCaches();
     },
     // IMP-618: the one action a stale route chunk offers is the app's own update path — the same
-    // function the "Update ready" card calls — so the fix is one behaviour, not two.
+    // function the "Update ready" card calls — so the fix is one behavior, not two.
     onApplyUpdate: async () => {
       await applyPwaUpdateNow();
     },

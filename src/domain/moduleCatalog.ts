@@ -10,7 +10,7 @@
  * Purpose:
  *   Provides a deterministic classifier and formatter that splits all non-test source modules
  *   into two clear groups:
- *   1. Reusable Framework / Non-Content-Specific Modules (`src/engine/`, `src/features/`, `src/utils/`)
+ *   1. Reusable Framework / Non-Content-Specific Modules (`packages/engine/src/engine/`, `packages/engine/src/features/`, `src/utils/`)
  *   2. Content-Specific Modules (`src/domain/`, `src/app/`, `src/storage/`, `src/native/`,
  *      `src/hooks/`, `src/components/`, and app entry files)
  *
@@ -59,8 +59,8 @@ interface ModuleCatalogReport {
 }
 
 export const MODULE_SUBCATEGORY_LABELS: Record<ModuleSubCategory, string> = {
-  'engine-foundation': 'Engine Foundation (`src/engine/`, `@engine/*`)',
-  'non-content-feature': 'Non-Content-Specific Feature Modules (`src/features/`, `@features/*`)',
+  'engine-foundation': 'Engine Foundation (`packages/engine/src/engine/`, `@engine/*`)',
+  'non-content-feature': 'Non-Content-Specific Feature Modules (`packages/engine/src/features/`, `@features/*`)',
   'reusable-utility': 'Reusable Content-Free UI & Runtime Utilities (`src/utils/`)',
   'domain-engine': 'Domain Engines & Compatibility Facades (`src/domain/`)',
   'app-wiring': 'Application Composition & Configs (`src/app/`, `@app/*`)',

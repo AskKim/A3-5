@@ -19,6 +19,7 @@
  * - Offline Manufacturer Emergency Directory & Lot Traceability lookup across pens/litters.
  */
 
+import { useState } from 'react';
 import {
   FeedDirectoryCategory,
 } from '../../domain/feedManufacturerDirectory';
@@ -40,7 +41,7 @@ import {
 
 import type { FeedLedgerBindings } from './useFeedLedgerBindings';
 
-export type FeedLedgerBiosecurityTabProps = Pick<
+type FeedLedgerBiosecurityTabProps = Pick<
   FeedLedgerBindings,
   | 'activeData'
   | 'activeTab'
@@ -96,6 +97,7 @@ export function FeedLedgerBiosecurityTab({
   speciesProfile,
   summary,
 }: FeedLedgerBiosecurityTabProps) {
+  const [confirmingPurge, setConfirmingPurge] = useState(false);
   return (
     <>
       {/* TAB 3: BIOSECURITY, LOT TRACEABILITY & MANUFACTURER DIRECTORY */}
@@ -117,25 +119,59 @@ export function FeedLedgerBiosecurityTab({
                 </p>
               </div>
 
-              <button
-                type="button"
-                disabled={
-                  purgeSubmitLock.isSubmitting ||
-                  purgeWindowDays === 0 ||
-                  summary.purgeEligibleCandidates.length === 0
-                }
-                aria-busy={purgeSubmitLock.isSubmitting}
-                onClick={() =>
-                  void purgeSubmitLock.runLocked(() =>
-                    onRunBiosecurityPurge({ windowDays: purgeWindowDays })
-                  )
-                }
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-45 shrink-0"
-              >
-                {purgeSubmitLock.isSubmitting
-                  ? 'Purging...'
-                  : `Purge Eligible Tag Photos Now (${summary.purgeEligibleCandidates.length})`}
-              </button>
+              {!confirmingPurge ? (
+                <button
+                  type="button"
+                  disabled={
+                    purgeSubmitLock.isSubmitting ||
+                    purgeWindowDays === 0 ||
+                    summary.purgeEligibleCandidates.length === 0
+                  }
+                  aria-busy={purgeSubmitLock.isSubmitting}
+                  onClick={() => setConfirmingPurge(true)}
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-45 shrink-0"
+                >
+                  {purgeSubmitLock.isSubmitting
+                    ? 'Purging...'
+                    : `Purge Eligible Tag Photos Now (${summary.purgeEligibleCandidates.length})`}
+                </button>
+              ) : (
+                <div
+                  role="group"
+                  aria-label="Confirm tag-photo purge"
+                  className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs"
+                >
+                  <p className="text-[var(--workspace-ink)]">
+                    Purge {summary.purgeEligibleCandidates.length} indexed tag photo
+                    {summary.purgeEligibleCandidates.length === 1 ? '' : 's'}? Lot numbers, mill
+                    codes and OCR text stay in the ledger. This cannot be undone.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={purgeSubmitLock.isSubmitting}
+                      aria-busy={purgeSubmitLock.isSubmitting}
+                      onClick={() => {
+                        setConfirmingPurge(false);
+                        void purgeSubmitLock.runLocked(() =>
+                          onRunBiosecurityPurge({ windowDays: purgeWindowDays })
+                        );
+                      }}
+                      className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold disabled:opacity-45"
+                    >
+                      {purgeSubmitLock.isSubmitting ? 'Purging...' : 'Confirm Purge'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={purgeSubmitLock.isSubmitting}
+                      onClick={() => setConfirmingPurge(false)}
+                      className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div

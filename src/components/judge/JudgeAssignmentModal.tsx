@@ -18,7 +18,7 @@ import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { MileageLog } from '../../domain/models';
 
-export interface JudgeAssignmentModalProps {
+interface JudgeAssignmentModalProps {
   assignmentDialogRef: RefObject<HTMLDivElement | null>;
   assignmentError: string | null;
   assignmentForm: AssignmentFormState;
@@ -57,7 +57,7 @@ export function JudgeAssignmentModal({
     dialogRef={assignmentDialogRef}
     ariaLabelledBy={`${baseId}-assign-title`}
     onBackdropDismiss={closeAssignmentModal}
-    className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+    className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
   >
     <form
       onSubmit={(e) => void handleSubmitAssignment(e)}
@@ -514,7 +514,7 @@ export function JudgeAssignmentModal({
           {assignmentForm.feePaid && (
             <input
               type="date"
-              aria-label="Fee paid date"
+              aria-label="Fee Paid Date"
               value={assignmentForm.feePaidDateIso}
               onChange={(e) =>
                 setAssignmentForm((prev) => ({ ...prev, feePaidDateIso: e.target.value }))

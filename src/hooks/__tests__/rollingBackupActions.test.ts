@@ -101,7 +101,7 @@ describe('restoreRollingBackupAction', () => {
     expect(deps.replaceSnapshot).not.toHaveBeenCalled();
   });
 
-  it('reports and rethrows a restore failure', async () => {
+  it('restoreRollingBackupAction reports and rethrows a restore failure', async () => {
     const err = new Error('idb read');
     const port = makePort({ loadRollingSnapshotBackup: vi.fn(async () => Promise.reject(err)) });
     const { deps } = makeDeps({ storage: port });

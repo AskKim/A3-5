@@ -346,8 +346,15 @@ export function SurvivalParentPerformancePanel({
             return (
               <tr
                 key={key}
+                tabIndex={0}
                 onClick={() => setExpandedParentKey(key)}
-                className={`cursor-pointer transition-colors ${
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setExpandedParentKey(key);
+                  }
+                }}
+                className={`cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)] ${
                   isActive
                     ? 'bg-[var(--workspace-sage-tint)]/60'
                     : 'hover:bg-[var(--workspace-subtle)]/35'

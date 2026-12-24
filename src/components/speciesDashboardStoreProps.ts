@@ -45,7 +45,7 @@ import type {
 } from '../hooks/workspaceStore/storeFacades';
 
 /** The facade groups the shell hands the dashboard. */
-export type SpeciesDashboardStoreSources =
+type SpeciesDashboardStoreSources =
   Omit<WorkspaceStoreShellFacade, 'snapshot' | 'activeSpeciesData'> &
     WorkspaceStoreAnimalFacade &
     WorkspaceStorePhotoFacade &

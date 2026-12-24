@@ -13,7 +13,16 @@
  * Standardized as BCP 47 (`en-US`) so UI copy, formatting, and future translation
  * packs share one explicit regional baseline.
  */
+/** Shared shape test for a strict `YYYY-MM-DD` calendar-date string. */
+export const YMD_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
 export const APP_LOCALE = 'en-US' as const;
+
+/** Shared sessionStorage key: Home/Dashboard leave the species name; HerdScreen opens the register form once. */
+export const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
+
+/** Shared sessionStorage key: the Dashboard leaves a breeding id; the breeding screen opens that pairing. */
+export const EDIT_PAIRING_SESSION_KEY = 'pedigree:edit-pairing';
 /** Language subtag of `APP_LOCALE`, for `lang` attributes and Intl calls. */
 const APP_LANGUAGE_CODE = 'en' as const;
 /** Region subtag of `APP_LOCALE`. */
@@ -22,7 +31,7 @@ const APP_REGION_CODE = 'US' as const;
 type SupportedAppLocale = typeof APP_LOCALE;
 
 /** Human-readable description of the authored locale. */
-export interface AppLocaleMetadata {
+interface AppLocaleMetadata {
   locale: SupportedAppLocale;
   baseLanguage: string;
   region: string;
@@ -72,7 +81,7 @@ export function extractBaseLanguageCode(tag: string): string {
   return normalized.split('-')[0] ?? '';
 }
 
-/** Sex as stored on a record; species-specific words normalise into it. */
+/** Sex as stored on a record; species-specific words normalize into it. */
 export type BiologicalSex = 'Male' | 'Female' | 'Unknown';
 
 /** Data conflicts a breeder can dismiss on one animal. */

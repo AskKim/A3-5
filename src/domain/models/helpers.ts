@@ -11,6 +11,7 @@
 import { ouncesFromGrams } from '@engine/primitives/weightUnits';
 import { randomHexToken } from '@engine/primitives/randomToken';
 import { localDateIsoFromDate } from '@engine/primitives/localDate';
+import { SLUG_NON_ALNUM_PATTERN } from '../inputSanitization';
 import {
   type AnimalStatus,
   type BiologicalSex,
@@ -22,6 +23,7 @@ import {
   type TaskCategory,
   type TaskPriority,
   type WeightUnit,
+  YMD_DATE,
   normalizeWeightUnit,
 } from './primitives';
 import {
@@ -152,7 +154,7 @@ export function nowIsoUtc(): string {
 /**
  * Coerces the `_rev` / `createdAt` / `updatedAt` stamps every persisted record carries: a finite
  * non-negative revision is floored, and a missing timestamp falls back to `fallbackIso`. Spread
- * the result into a normalised record instead of copying these three lines into each normaliser.
+ * the result into a normalized record instead of copying these three lines into each normaliser.
  */
 export function normalizeRecordStamps(
   obj: Record<string, unknown>,
@@ -190,9 +192,6 @@ export function todayDateIso(): string {
  * sentence to show beside the action, or null when the date is fine. Blank or malformed dates
  * fall back to today, matching the Bench plan's own date fallback.
  */
-/** Shared shape test for a `YYYY-MM-DD` calendar-date string. */
-export const YMD_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
 export function recordDateRefusalMessage(
   recordDateIso: string | undefined,
   birthDateIso: string,
@@ -846,7 +845,7 @@ export function normalizeAnimalStatus(
     if (/\b(?:junior|weanling|nursing|jr)\b/.test(s)) {
       return 'Junior';
     }
-    // `Kit` was never recognised here, so every kit read back from the database fell through to the
+    // `Kit` was never recognized here, so every kit read back from the database fell through to the
     // `Active` default and the Kits chip counted zero.
     if (/\bkit\b/.test(s)) {
       return 'Kit';
@@ -1120,7 +1119,7 @@ export function resolveSpeciesProfile(
   }
 
   return {
-    id: `species-${clean.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    id: `species-${clean.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-')}`,
     name: clean,
     gestationDays: 30,
     rebreedDaysAfterBirth: 30,

@@ -32,7 +32,7 @@ import {
   StickyNote,
   X,
 } from 'lucide-react';
-import React, { useId, useMemo, useState } from 'react';
+import React, { useId, useMemo, useRef, useState } from 'react';
 import {
   buildWithdrawalByAnimalMap,
   evaluateSpeciesActiveWithdrawalsAlert,
@@ -44,6 +44,8 @@ import {
 } from '../domain/alerts';
 import { buildMultiSpeciesAgenda, formatSystemTaskTitle } from '../domain/calendarExport';
 import { isAppRouteEnabled } from '../app/ModuleHider';
+import { FIRST_ANIMAL_DOOR_KEY } from '../domain/models';
+import { getSafeSessionStorage } from '../app/ports/storageProbes';
 import {
   WorkspaceSnapshot,
   WorkspaceSettings,
@@ -63,19 +65,12 @@ import type { BackupStatusEvaluation } from '../domain/backupStatus';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
 
-/**
- * The one-shot ask the herd screen reads when it opens. The first-animal card below is the only
- * writer; the herd screen removes the ask as it reads it, so the register form opens once and every
- * later visit to an empty herd keeps its own Register button (keeper walk finding 2, 2026-12-14).
- */
-const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
-
 interface HomeSpeciesScreenProps {
   snapshot?: WorkspaceSnapshot;
   onOpenSpecies: (speciesName: string, route?: WorkspaceRoute) => void;
   onMoveSpeciesCard: (speciesId: string, direction: 'up' | 'down' | 'top') => void;
   onReorderSpeciesCards: (orderedIds: string[]) => void;
-  onSaveWorkspaceName: (name: string) => void;
+  onSaveWorkspaceName: (name: string) => void | Promise<unknown>;
   onHideSummaryGrid: () => void;
   onIgnoreTaskAlerts: (taskIds: string[]) => void;
   onClearTaskAlertGroup: (speciesName: string, groupSignature: string | string[]) => void;
@@ -145,6 +140,23 @@ export function HomeSpeciesScreen({
   // named the workspace for the keeper.
   const [onboardingWorkspaceName, setOnboardingWorkspaceName] = useState<string>('');
   const [backupSaving, setBackupSaving] = useState(false);
+  const [savingFarmName, setSavingFarmName] = useState(false);
+  const [blockedFarmNameKey, setBlockedFarmNameKey] = useState<string | null>(null);
+  const lastFarmNameSaveRef = useRef<{ key: string; at: number } | null>(null);
+  const farmNameKey = onboardingWorkspaceName.trim() || 'My Workspace';
+  const submitFarmName = (name: string) => {
+    const now = Date.now();
+    const last = lastFarmNameSaveRef.current;
+    if (savingFarmName || (last && last.key === name && now - last.at < 400)) return;
+    lastFarmNameSaveRef.current = { key: name, at: now };
+    setBlockedFarmNameKey(name);
+    window.setTimeout(() => setBlockedFarmNameKey((cur) => (cur === name ? null : cur)), 400);
+    const result = onSaveWorkspaceName(name);
+    if (result && typeof (result as Promise<unknown>).then === 'function') {
+      setSavingFarmName(true);
+      void Promise.resolve(result).finally(() => setSavingFarmName(false));
+    }
+  };
   const backupStatus = backupStatusProp ?? store?.backupStatus ?? null;
   const opfsSupported = opfsSupportedProp ?? store?.opfsSupported ?? false;
   const onSaveVaultBackup =
@@ -406,7 +418,7 @@ export function HomeSpeciesScreen({
             onClick={() => {
               const speciesName = snapshot.speciesProfiles[0].name;
               try {
-                window.sessionStorage.setItem(FIRST_ANIMAL_DOOR_KEY, speciesName);
+                getSafeSessionStorage()?.setItem(FIRST_ANIMAL_DOOR_KEY, speciesName);
               } catch {
                 // Blocked storage: the herd keeps its own Register button, so nothing is lost.
               }
@@ -523,7 +535,7 @@ export function HomeSpeciesScreen({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              onSaveWorkspaceName(onboardingWorkspaceName.trim() || 'My Workspace');
+              submitFarmName(farmNameKey);
             }}
             className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
           >
@@ -541,7 +553,9 @@ export function HomeSpeciesScreen({
             <div className="flex flex-wrap items-center gap-2 max-w-full">
               <button
                 type="submit"
-                className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+                disabled={savingFarmName || blockedFarmNameKey === farmNameKey}
+                aria-busy={savingFarmName || blockedFarmNameKey === farmNameKey}
+                className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
               >
                 <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Save Farm Name</span>
@@ -1230,7 +1244,7 @@ export function HomeSpeciesScreen({
               className="hs-allmemo min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
             >
               <StickyNote className="w-4 h-4" aria-hidden="true" />
-              Open All species Memo Pad
+              Open All Species Memo Pad
             </button>
           )}
         </div>

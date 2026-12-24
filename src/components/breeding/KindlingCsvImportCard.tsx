@@ -13,7 +13,7 @@ import { generateUuid, type Animal, type BreedingRecord } from '../../domain/mod
 import { planKindlingImport } from '../../domain/importers/kindlingCsvImport';
 import type { KindlingImportSkip } from '../../domain/importers/kindlingCsvImport';
 
-export interface KindlingImportResult {
+interface KindlingImportResult {
   imported: number;
   existing: number;
   skipped: KindlingImportSkip[];
