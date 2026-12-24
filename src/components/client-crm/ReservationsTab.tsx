@@ -55,7 +55,7 @@ export function ReservationsTab({ bindings }: { bindings: Pick<
                   <button
                     type="button"
                     onClick={() => openNewReservationModal()}
-                    className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
                   >
                     <Plus className="w-4 h-4" aria-hidden="true" />
                     Create First Reservation
@@ -113,7 +113,7 @@ export function ReservationsTab({ bindings }: { bindings: Pick<
                               <button
                                 type="button"
                                 onClick={() => onOpenAnimal(linkedAnimal.id)}
-                                className="inline-flex items-center gap-1 text-[var(--workspace-sage)] hover:underline font-medium"
+                                className="min-h-[44px] inline-flex items-center gap-1 text-[var(--workspace-sage)] hover:underline font-medium"
                               >
                                 {linkedAnimal.name}
                                 <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -165,7 +165,7 @@ export function ReservationsTab({ bindings }: { bindings: Pick<
                             <button
                               type="button"
                               onClick={() => openRecordPaymentModal(res)}
-                              className="min-h-[34px] px-3 py-1 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1"
+                              className="min-h-[44px] px-3 py-1 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1"
                             >
                               <DollarSign className="w-3.5 h-3.5" aria-hidden="true" />
                               Record Payment
@@ -174,7 +174,7 @@ export function ReservationsTab({ bindings }: { bindings: Pick<
                           <button
                             type="button"
                             onClick={() => setPrintAgreementRes(res)}
-                            className="min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+                            className="min-h-[44px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
                           >
                             <Printer className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                             Sales Agreement
@@ -183,7 +183,7 @@ export function ReservationsTab({ bindings }: { bindings: Pick<
                             <button
                               type="button"
                               onClick={() => openCompleteSaleModal(res)}
-                              className="min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-sage)]/60 bg-[var(--workspace-sage-tint)] hover:brightness-105 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
+                              className="min-h-[44px] px-3 py-1 rounded-xl border border-[var(--workspace-sage)]/60 bg-[var(--workspace-sage-tint)] hover:brightness-105 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                               Complete Sale
@@ -195,7 +195,7 @@ export function ReservationsTab({ bindings }: { bindings: Pick<
                           <button
                             type="button"
                             onClick={() => openEditReservationModal(res)}
-                            className="min-h-[34px] px-2.5 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
+                            className="min-h-[44px] px-2.5 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
                           >
                             <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                             Edit
@@ -205,7 +205,7 @@ export function ReservationsTab({ bindings }: { bindings: Pick<
                             onClick={() =>
                               handleDeleteWithConfirm(deleteKey, () => onDeleteReservation(res.id))
                             }
-                            className={`min-h-[34px] px-2.5 py-1 rounded-xl border text-xs font-medium inline-flex items-center gap-1 ${
+                            className={`min-h-[44px] px-2.5 py-1 rounded-xl border text-xs font-medium inline-flex items-center gap-1 ${
                               pendingDeleteKey === deleteKey
                                 ? 'border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-semibold'
                                 : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]'

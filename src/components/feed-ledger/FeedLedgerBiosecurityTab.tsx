@@ -231,7 +231,7 @@ export function FeedLedgerBiosecurityTab({
                   key={item.lotNumber}
                   type="button"
                   onClick={() => setLotTraceQuery(item.lotNumber)}
-                  className={`min-h-[36px] px-2.5 py-1 rounded-lg border font-mono text-xs ${
+                  className={`min-h-[44px] px-2.5 py-1 rounded-lg border font-mono text-xs ${
                     item.recallFlagged
                       ? 'border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-danger)] font-semibold'
                       : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] hover:border-[var(--workspace-sage)]'
@@ -329,7 +329,7 @@ export function FeedLedgerBiosecurityTab({
                                 key={a.id}
                                 type="button"
                                 onClick={() => onOpenAnimal(a.id)}
-                                className="text-[var(--workspace-sage)] font-semibold hover:underline"
+                                className="min-h-[44px] inline-flex items-center text-[var(--workspace-sage)] font-semibold hover:underline"
                               >
                                 {a.name}
                               </button>
@@ -382,7 +382,7 @@ export function FeedLedgerBiosecurityTab({
                   onChange={(e) =>
                     setDirCategory(e.target.value as FeedDirectoryCategory | 'all')
                   }
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                  className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 >
                   <option value="all">All Categories</option>
                   <option value="manufacturer">Manufacturers</option>
@@ -390,7 +390,7 @@ export function FeedLedgerBiosecurityTab({
                   <option value="community_watch">Feed Watch</option>
                 </select>
 
-                <label className="inline-flex items-center gap-1.5 text-xs text-[var(--workspace-muted)] cursor-pointer select-none px-2">
+                <label className="inline-flex items-center gap-1.5 min-h-[44px] text-xs text-[var(--workspace-muted)] cursor-pointer select-none px-2">
                   <input
                     type="checkbox"
                     checked={dirSpeciesOnly}
@@ -428,7 +428,7 @@ export function FeedLedgerBiosecurityTab({
                     <div className="flex flex-wrap items-center gap-2">
                       <a
                         href={telHref}
-                        className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-mono font-semibold inline-flex items-center gap-1.5 hover:opacity-95"
+                        className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-mono font-semibold inline-flex items-center gap-1.5 hover:opacity-95"
                       >
                         <Phone className="w-3.5 h-3.5" aria-hidden="true" />
                         {entry.hotlinePhone}
@@ -436,7 +436,7 @@ export function FeedLedgerBiosecurityTab({
                       <button
                         type="button"
                         onClick={() => void handleCopyPhone(entry.id, entry.hotlinePhone)}
-                        className="min-h-[36px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 font-medium"
+                        className="min-h-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 font-medium"
                       >
                         {copied ? (
                           <>
@@ -465,7 +465,7 @@ export function FeedLedgerBiosecurityTab({
                         href={entry.qualityReportUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1"
+                        className="min-h-[44px] text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1"
                       >
                         Report Quality Issue
                         <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -474,7 +474,7 @@ export function FeedLedgerBiosecurityTab({
                         href={entry.recallWatchUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[var(--workspace-terracotta)] hover:underline inline-flex items-center gap-1"
+                        className="min-h-[44px] text-[var(--workspace-terracotta)] hover:underline inline-flex items-center gap-1"
                       >
                         Recall &amp; Safety Watch
                         <ExternalLink className="w-3 h-3" aria-hidden="true" />

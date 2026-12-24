@@ -770,31 +770,6 @@ export function DevelopmentScreen({
             All built-in schemas ready
           </span>
         </div>
-
-        {false && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-            {([] as any[]).map((target) => (
-              <div
-                key={target.id}
-                className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-dashed border-[var(--workspace-border)] space-y-1.5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[var(--workspace-ink)]">{target.name}</span>
-                  <span className="font-mono text-[10px] text-[var(--workspace-muted)]">
-                    {target.formatExtension} · Registered Slot
-                  </span>
-                </div>
-                <p className="text-[11px] text-[var(--workspace-muted)]">{target.description}</p>
-                {target.schemaFields && (
-                  <p className="text-[10px] font-mono text-[var(--workspace-muted)]">
-                    Columns: {target.schemaFields.join(' · ')}
-                  </p>
-                )}
-                <p className="text-[11px] text-[var(--workspace-sage)]">{target.compatibilityNote}</p>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );
