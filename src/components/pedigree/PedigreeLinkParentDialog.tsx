@@ -52,7 +52,7 @@ import type { PedigreeScreenModel } from './pedigreeTypes';
  * PART 2 — FOR AI / DEVELOPERS: the accessible assign-parent dialog — candidate list, archived toggle, search, inline create form and the dialog footer. Moved verbatim from `PedigreeScreen`; every value it
  * reads arrives through the Pick below, so the markup and its class names are unchanged.
  */
-export type PedigreeLinkParentDialogProps = Pick<
+type PedigreeLinkParentDialogProps = Pick<
   PedigreeScreenModel,
   | 'allAnimals'
   | 'animals'

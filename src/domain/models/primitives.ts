@@ -28,7 +28,7 @@ const APP_REGION_CODE = 'US' as const;
 type SupportedAppLocale = typeof APP_LOCALE;
 
 /** Human-readable description of the authored locale. */
-export interface AppLocaleMetadata {
+interface AppLocaleMetadata {
   locale: SupportedAppLocale;
   baseLanguage: string;
   region: string;

@@ -495,7 +495,7 @@ export type JournalColorCategory =
   | 'slate';
 
 /** Display metadata for a journal category. */
-export interface JournalCategoryMeta {
+interface JournalCategoryMeta {
   id: JournalColorCategory;
   label: string;
   hexAccent: string;

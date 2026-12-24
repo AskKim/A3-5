@@ -13,7 +13,7 @@ import { clampPreviewZoom } from '@features/document-export/printStagePresenters
 import { computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
 
 /** The refs and zoom callbacks the preview's gestures drive. */
-export interface PreviewGestureDeps {
+interface PreviewGestureDeps {
   iframeRef: React.MutableRefObject<HTMLIFrameElement | null>;
   viewportRef: React.MutableRefObject<HTMLDivElement | null>;
   sizerRef: React.MutableRefObject<HTMLDivElement | null>;

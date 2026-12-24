@@ -56,7 +56,7 @@ export function formatYouthBooksLabel(youth4hEnabled: boolean, youthFfaEnabled: 
     .join(' / ');
 }
 
-export interface EconomicsHeaderBarProps {
+interface EconomicsHeaderBarProps {
   actionNotice: string | null;
   activeTab: EconomicsTab;
   handleExportLedgerCsv: () => Promise<void>;

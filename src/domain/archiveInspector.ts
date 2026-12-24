@@ -32,7 +32,7 @@ interface ArchiveSpeciesSummaryItem {
   photoBytes: number;
 }
 
-export interface RestoreDroppedAnimal {
+interface RestoreDroppedAnimal {
   id: string;
   name: string;
   registrationNumber: string;

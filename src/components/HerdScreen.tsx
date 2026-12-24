@@ -163,7 +163,7 @@ const WoolHarvestPanel = lazyNamedRoute<
   ComponentProps<typeof import('./WoolHarvestPanel')['WoolHarvestPanel']>
 >(() => import('./WoolHarvestPanel'), 'WoolHarvestPanel', 'Wool & Fiber Panel');
 
-export const HERD_PAGE_SIZE = 50;
+const HERD_PAGE_SIZE = 50;
 
 interface HerdScreenProps {
   store: HerdScreenStore;

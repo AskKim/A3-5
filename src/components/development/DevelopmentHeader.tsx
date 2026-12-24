@@ -17,7 +17,7 @@ import { CURRENT_APP_VERSION } from '../../domain/upgradeGate';
 import { ArrowLeftRight, BookOpen, ChevronDown, ChevronUp, Lightbulb, Terminal } from 'lucide-react';
 import { BackControl } from '../BackControl';
 
-export interface DevelopmentHeaderProps extends Pick<DevelopmentScreenProps, 'engineName' | 'onBackToSettings' | 'onOpenImportExportHub' | 'onOpenPromptsDirectory' | 'onOpenSuggestionsBacklog'> {
+interface DevelopmentHeaderProps extends Pick<DevelopmentScreenProps, 'engineName' | 'onBackToSettings' | 'onOpenImportExportHub' | 'onOpenPromptsDirectory' | 'onOpenSuggestionsBacklog'> {
   connectivity: ReturnType<typeof useConnectivityStatus>;
   isEverythingOpen: boolean;
   handleToggleAllPanels: () => void;

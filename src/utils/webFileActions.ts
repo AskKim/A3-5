@@ -16,7 +16,7 @@
 import { readBlobAsArrayBuffer } from './es2018Shims';
 
 /** Native container hooks used instead of a browser download. */
-export interface NativeExportBridge {
+interface NativeExportBridge {
   isNativeWrapper(): boolean;
   exportOrShareBinary(req: {
     filename: string;
@@ -48,7 +48,7 @@ interface WebFileOpfsTempHooks {
 }
 
 /** Overridable runtime hooks for OPFS staging and iOS detection. */
-export interface WebFileRuntimeHooks {
+interface WebFileRuntimeHooks {
   onDiagnosticEvent?: (entry: {
     level: 'info' | 'warn' | 'error';
     category: 'runtime' | 'storage' | 'memory';
@@ -130,7 +130,7 @@ function reportNativeExportFailure(filename: string, providerError?: string): ne
 export type FileShareOutcome = 'shared' | 'downloaded' | 'cancelled';
 
 /** Why a share request fell back to a normal download. */
-export type ShareDownloadFallbackReason = 'too_large' | 'unavailable' | 'failed';
+type ShareDownloadFallbackReason = 'too_large' | 'unavailable' | 'failed';
 
 /**
  * Chromium's Web Share limit: one request shares at most 50 MiB of files in total. Safari can

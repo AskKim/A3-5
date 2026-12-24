@@ -67,7 +67,7 @@ const panelCanvas =
   'p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs';
 const mutedSmall = 'text-[11px] text-[var(--workspace-muted)]';
 
-export type LitterOutcomeModalProps = Pick<
+type LitterOutcomeModalProps = Pick<
   BreedingBindings,
   | 'baseId'
   | 'closeOutcomeModal'

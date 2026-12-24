@@ -42,7 +42,7 @@ import {
 
 import type { FeedLedgerBindings } from './useFeedLedgerBindings';
 
-export type FeedLedgerBatchModalProps = Pick<
+type FeedLedgerBatchModalProps = Pick<
   FeedLedgerBindings,
   | 'batchBrandInputRef'
   | 'batchDialogRef'

@@ -18,7 +18,7 @@ import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { MileageLog } from '../../domain/models';
 
-export interface JudgeAssignmentModalProps {
+interface JudgeAssignmentModalProps {
   assignmentDialogRef: RefObject<HTMLDivElement | null>;
   assignmentError: string | null;
   assignmentForm: AssignmentFormState;

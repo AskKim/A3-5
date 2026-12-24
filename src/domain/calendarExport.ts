@@ -913,7 +913,7 @@ export function buildMultiSpeciesAgenda(params: {
 }
 
 /** One event with full start/end values, as a fetched calendar supplies it. */
-export interface GenericIcsEventInput {
+interface GenericIcsEventInput {
   readonly uid?: string;
   readonly title: string;
   readonly description?: string;
@@ -926,7 +926,7 @@ export interface GenericIcsEventInput {
   readonly endDateTime?: string;
 }
 
-export interface GenericIcsEventExportOptions {
+interface GenericIcsEventExportOptions {
   readonly calendarName?: string;
   readonly prodId?: string;
   readonly uidDomain?: string;

@@ -49,7 +49,7 @@ export function moveItemInOrder<T>(
 }
 
 /** The one adapter call these actions need; the store's full `StorageAdapter` satisfies it. */
-export interface SpeciesOrderingAdapterPort {
+interface SpeciesOrderingAdapterPort {
   saveSpeciesProfilesBatch(profiles: SpeciesProfile[]): Promise<void>;
 }
 

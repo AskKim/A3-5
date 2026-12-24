@@ -35,7 +35,7 @@ const EMPTY_SECTIONS = [
   'Wool',
 ] as const;
 
-export interface EvansXmlWriteOptions {
+interface EvansXmlWriteOptions {
   /** The species to write; the export is one species per file. */
   speciesName?: string;
 }

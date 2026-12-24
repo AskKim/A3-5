@@ -12,7 +12,7 @@ import type {
   ExternalImporterBindings,
 } from './useExternalImporterBindings';
 
-export type ExternalImporterHeaderProps = Pick<
+type ExternalImporterHeaderProps = Pick<
   ExternalImporterBindings,
   | 'importer'
 > & { isOwnExport?: boolean };

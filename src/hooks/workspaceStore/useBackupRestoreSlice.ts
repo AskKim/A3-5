@@ -27,7 +27,7 @@ import { useSyncActions, type SyncActionsDeps } from './useSyncActions';
  *
  * Everything `useSyncActions` reads, plus the three keys only the file-transfer hook needs.
  */
-export type BackupRestoreSliceDeps = SyncActionsDeps &
+type BackupRestoreSliceDeps = SyncActionsDeps &
   Pick<BackupFileTransfersDeps, 'writeQueueRef' | 'saveSafetyRollingBackup' | 'setImportConflictAlert'> & {
     /** The tab-close handler reads this ref, so the seam keeps it current. */
     scheduleBackgroundCloudSyncRef: MutableRefObject<() => void>;

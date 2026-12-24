@@ -33,7 +33,7 @@ const HUB_CLASS_1 =
 const HUB_CLASS_4 =
   'text-base text-[var(--workspace-muted)]';
 
-export interface HubBackupPanelProps {
+interface HubBackupPanelProps {
   activeDeviceTier: DeviceCapabilityTierNumber;
   allPhotos: AnimalPhoto[];
   archiveExportLock: ReturnType<typeof useAsyncSubmitLock>;

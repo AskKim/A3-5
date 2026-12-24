@@ -226,7 +226,7 @@ export async function downloadOfflineIcsForTasksAction(
   return ics.eventCount;
 }
 
-export interface BreedingAndTasks extends Breeding {
+interface BreedingAndTasks extends Breeding {
   saveTask: (
     taskDraft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
   ) => Promise<boolean>;

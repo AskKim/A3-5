@@ -46,7 +46,7 @@
  */
 
 /** A file that must still say something, for the claim above it to still be true. */
-export interface HumanRegisterEvidence {
+interface HumanRegisterEvidence {
   /** Repository-relative path the gate reads. */
   readonly path: string;
   /** Text the file must still contain. */

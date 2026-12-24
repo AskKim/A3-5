@@ -43,7 +43,7 @@ import type { FeedLedgerBindings } from './useFeedLedgerBindings';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { SampleDataModuleNote } from '../SampleDataModuleNote';
 
-export type FeedLedgerInventoryTabProps = Pick<
+type FeedLedgerInventoryTabProps = Pick<
   FeedLedgerBindings,
   | 'activeTab'
   | 'allocationCountByBatchId'

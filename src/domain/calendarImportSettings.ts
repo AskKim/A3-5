@@ -26,10 +26,10 @@
  */
 
 /** Which animal string the calendar entry is expected to contain. */
-export type CalendarImportIdentifierField = 'name' | 'tattoo' | 'full';
+type CalendarImportIdentifierField = 'name' | 'tattoo' | 'full';
 
 /** Which way round a pairing is written: `sire x dam`, `dam x sire`, or "try both". */
-export type CalendarImportPairOrder = 'either' | 'sire-first' | 'dam-first';
+type CalendarImportPairOrder = 'either' | 'sire-first' | 'dam-first';
 
 export interface CalendarImportSettings {
   /** Normalised species name -> 2–3 character code. One code per species, one species per code. */

@@ -44,14 +44,14 @@ import {
   type CalendarImportSettings,
 } from './calendarImportSettings';
 
-export type CalendarImportRowStatus =
+type CalendarImportRowStatus =
   | 'matched'
   | 'species-unknown'
   | 'animal-unmatched'
   | 'unparsed';
 
 /** The plain kind of skip, so a file with no pairings can say why each kind stayed behind. */
-export type CalendarImportSkipKind =
+type CalendarImportSkipKind =
   | 'not-a-pairing'
   | 'missing-title'
   | 'unreadable-date'
@@ -100,7 +100,7 @@ export interface CalendarImportDateWindow {
   toIso: string;
 }
 
-export type CalendarImportDateWindowPreset = 'recent' | 'wider';
+type CalendarImportDateWindowPreset = 'recent' | 'wider';
 
 /**
  * The keeper's calendar day for an entry date.
@@ -180,7 +180,7 @@ export function countCalendarImportEventsLeftOut(
   ).length;
 }
 
-export interface CalendarEventTitleParts {
+interface CalendarEventTitleParts {
   code: string;
   sireQuery: string;
   damQuery: string;

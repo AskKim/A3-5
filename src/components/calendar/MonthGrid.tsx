@@ -91,7 +91,7 @@ export function shortEventLabel(event: BreedingCalendarEvent): string {
   return EVENT_SHORT_LABELS[event.kind];
 }
 
-export interface MonthGridProps {
+interface MonthGridProps {
   /** One month's weeks, from `buildBreedingCalendarMonth`. */
   weeks: BreedingCalendarDayCell[][];
   /** The day the caller highlights, `YYYY-MM-DD`. */

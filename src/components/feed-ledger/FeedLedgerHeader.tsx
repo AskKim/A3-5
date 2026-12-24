@@ -34,7 +34,7 @@ import {
 
 import type { FeedLedgerBindings } from './useFeedLedgerBindings';
 
-export type FeedLedgerHeaderProps = Pick<
+type FeedLedgerHeaderProps = Pick<
   FeedLedgerBindings,
   | 'activeTab'
   | 'feedAllocations'

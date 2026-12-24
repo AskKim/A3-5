@@ -59,7 +59,7 @@ const PWA_UPDATE_POLICY_KEY = 'pedigree_pwa_update_policy_v1';
 export const UPDATE_NOTICE_REARM_MS = 6 * 60 * 60 * 1000;
 
 export const APPLY_UPDATE_TIMEOUT_MS = 10_000;
-export const UPDATE_CHECK_TIMEOUT_MS = 8_000;
+const UPDATE_CHECK_TIMEOUT_MS = 8_000;
 const APPLY_UPDATE_FAILED_MESSAGE = 'Update did not finish. Try again.';
 const APPLY_UPDATE_OFFLINE_MESSAGE = 'Go online, then try again.';
 

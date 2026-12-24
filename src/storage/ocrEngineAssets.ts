@@ -20,13 +20,13 @@
 const OCR_ASSET_BASE = `${import.meta.env.BASE_URL}ocr/`;
 
 /** Same-origin worker script (was `cdn.jsdelivr.net/npm/tesseract.js@v7.../worker.min.js`). */
-export const OCR_WORKER_PATH = `${OCR_ASSET_BASE}worker.min.js`;
+const OCR_WORKER_PATH = `${OCR_ASSET_BASE}worker.min.js`;
 
 /** Same-origin WASM core; the LSTM SIMD build matches the `best_int` English data below. */
-export const OCR_CORE_PATH = `${OCR_ASSET_BASE}tesseract-core-simd-lstm.wasm.js`;
+const OCR_CORE_PATH = `${OCR_ASSET_BASE}tesseract-core-simd-lstm.wasm.js`;
 
 /** Directory holding `eng.traineddata.gz`; tesseract appends `/<lang>.traineddata.gz`. */
-export const OCR_LANG_PATH = OCR_ASSET_BASE.replace(/\/$/, '');
+const OCR_LANG_PATH = OCR_ASSET_BASE.replace(/\/$/, '');
 
 /**
  * Paths every `createWorker` call must pass. Spreading this object is the whole point: a call site

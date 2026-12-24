@@ -12,7 +12,7 @@ import { Animal, BiologicalSex } from '../models';
 import { getSpeciesPack } from '../models/speciesPack.interface';
 
 /** How a locus is inherited. */
-export type InheritanceMode = 'autosomal' | 'x_linked' | 'incomplete_dominant' | 'codominant';
+type InheritanceMode = 'autosomal' | 'x_linked' | 'incomplete_dominant' | 'codominant';
 
 /** One coat-colour locus and the alleles it accepts. */
 export interface LocusDefinition {
@@ -24,7 +24,7 @@ export interface LocusDefinition {
 }
 
 /** One selectable option inside a variety preset. */
-export interface VarietyPresetOption {
+interface VarietyPresetOption {
   locus: string;
   suggestedAlleles: string;
   label: string;

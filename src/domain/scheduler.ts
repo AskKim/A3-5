@@ -43,7 +43,7 @@ interface TaskEscalationEvaluation {
   urgencyScore: number; // higher = more urgent
 }
 
-export interface SchedulerSummary {
+interface SchedulerSummary {
   totalOpenCount: number;
   overdueCount: number;
   escalatedCount: number;
@@ -74,7 +74,7 @@ export interface GanttBarItem {
   isInWindow: boolean;
 }
 
-export interface GanttLane {
+interface GanttLane {
   laneId: string;
   label: string;
   subtitle: string;

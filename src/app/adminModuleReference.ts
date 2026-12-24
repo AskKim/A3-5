@@ -49,10 +49,10 @@ import type { AppModuleRegistration, ModuleCategory, ModuleStatus } from '@engin
 type ModuleEvidence = 'tested' | 'untested' | 'nothing';
 
 /** Who ran a check outside the automated suite. */
-export type ModuleCheckAuthor = 'ai' | 'human';
+type ModuleCheckAuthor = 'ai' | 'human';
 
 /** One confirmation that a module was exercised by something other than its suite. */
-export interface ModuleCheck {
+interface ModuleCheck {
   readonly by: ModuleCheckAuthor;
   /** Who did it, kept so the chart names the checker rather than an anonymous tick. */
   readonly who: string;
@@ -72,7 +72,7 @@ export interface ModuleCheck {
 export type ModuleHideEffect = 'screen' | 'launcher' | 'none';
 
 /** One row of human copy for a registered module. */
-export interface ModuleReference {
+interface ModuleReference {
   readonly id: AppModuleId;
   /** Short human name for the chart. */
   readonly title: string;

@@ -13,7 +13,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { DEVELOPER_CONSOLE_TABS, DeveloperConsoleTabId } from '../../domain/developmentGuardrails';
 
-export interface ConsoleWorkspaceTabsProps {
+interface ConsoleWorkspaceTabsProps {
   /** Prefix for the tab and panel ids, so each tab names the panel it opens. */
   baseId: string;
   activeTab: DeveloperConsoleTabId;

@@ -615,7 +615,7 @@ export const ARBA_RABBIT_BREEDS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** ARBA cavy registration varieties, one row per breed in the guide (13 breeds). */
-export const ARBA_CAVY_BREEDS: Readonly<Record<string, readonly string[]>> = {
+const ARBA_CAVY_BREEDS: Readonly<Record<string, readonly string[]>> = {
   Abyssinian: [
     'Self',
     'Agouti',

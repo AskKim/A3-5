@@ -50,7 +50,7 @@ export type ShowLegRecordResult =
   | { ok: true; legCount: number }
   | { ok: false; reason: string };
 
-export interface HerdCareJournalProps {
+interface HerdCareJournalProps {
   activeAnimal: Animal;
   activeAnimalLogs: CareLog[];
   weightPoints: CareLog[];

@@ -28,7 +28,7 @@ import type { FeedLedgerBindings } from './useFeedLedgerBindings';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { SampleDataModuleNote } from '../SampleDataModuleNote';
 
-export type FeedLedgerAllocationsTabProps = Pick<
+type FeedLedgerAllocationsTabProps = Pick<
   FeedLedgerBindings,
   | 'activeAnimals'
   | 'activeData'

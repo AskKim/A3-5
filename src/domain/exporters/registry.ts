@@ -1059,7 +1059,7 @@ export function getExternalExporterById(
   ).getById(id);
 }
 
-export interface ExporterPluginDescriptor {
+interface ExporterPluginDescriptor {
   readonly id: string;
   readonly label: string;
   readonly extensions: readonly string[];

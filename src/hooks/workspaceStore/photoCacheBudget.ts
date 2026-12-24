@@ -11,7 +11,7 @@
  * `src/hooks/workspaceStore/*`, while the hook keeps state and wiring.
  */
 
-export interface PhotoCacheBudget {
+interface PhotoCacheBudget {
   maxEntries: number;
   maxBytes: number;
 }

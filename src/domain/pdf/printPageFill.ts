@@ -25,7 +25,7 @@
  */
 import { estimateTextWidthPt, toWinAnsi, wrapPdfLines } from './pdfPrimitives';
 
-export interface PdfTextFit {
+interface PdfTextFit {
   /** The Helvetica size the lines are drawn at, between the requested size and the floor. */
   size: number;
   lines: string[];
@@ -70,7 +70,7 @@ export function fitPdfTextToBox(
   };
 }
 
-export interface PrintPageFill {
+interface PrintPageFill {
   /** The one flexible gap, grown so the last measured block ends on the bottom band. */
   gap: number;
   /** Top edge of each measured block, in the same order they were given. */

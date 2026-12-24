@@ -19,7 +19,7 @@ import { EAR_NUMBER_UNIQUENESS_EXAMPLES } from '../../domain/models';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogScrollBody, DialogShell } from '../DialogShell';
 
-export interface EarNumberCollisionDialogProps {
+interface EarNumberCollisionDialogProps {
   tattoo: string;
   level: EarNumberUniquenessLevel;
   collisions: Animal[];

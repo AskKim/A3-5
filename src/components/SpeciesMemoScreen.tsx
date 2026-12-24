@@ -43,7 +43,7 @@ import {
   toggleMemoChecklistLine,
 } from '../domain/speciesMemo';
 
-export type MemoScope = 'species' | 'all';
+type MemoScope = 'species' | 'all';
 
 const ALL_SPECIES_MEMO_ID = '__all-species-memo__';
 const ALL_SPECIES_MEMO_OPTION = '__all-species__';

@@ -15,7 +15,7 @@ import type { WorkspaceRoute } from '../../hooks/workspaceStore/workspaceRoutes'
 import { formatReadableDate } from '../../domain/models';
 import { evaluateFeedInventorySummary, isFeedBatchLowStock } from '../../domain/feedInventory';
 
-export interface SpeciesFeedBlockProps {
+interface SpeciesFeedBlockProps {
   feedBatches: FeedBatch[];
   feedSummary: ReturnType<typeof evaluateFeedInventorySummary>;
   speciesName: string;

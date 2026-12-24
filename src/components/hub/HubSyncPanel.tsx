@@ -27,7 +27,7 @@ import { SaveFailureNotice } from '../SaveFailureNotice';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { SyncConflictSide } from '../../hooks/workspaceStore/useSyncConflictResolution';
 
-export interface HubSyncPanelProps {
+interface HubSyncPanelProps {
   BULK_RESOLVE_LOCK_KEY: string;
   baseId: string;
   cloudSyncBusy: boolean;

@@ -86,7 +86,7 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock
 
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 
-export interface BreedingPairingSubmitParams {
+interface BreedingPairingSubmitParams {
   sire?: Animal;
   quickSireName?: string;
   dam?: Animal;

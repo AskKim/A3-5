@@ -274,7 +274,7 @@ export function hexToPdfRgb(hex: string): [number, number, number] {
   ];
 }
 
-export interface PdfThemeColors {
+interface PdfThemeColors {
   primaryRgb: [number, number, number];
   accentRgb: [number, number, number];
   sireRgb: [number, number, number];

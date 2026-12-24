@@ -44,7 +44,7 @@ import type { PedigreeScreenModel } from './pedigreeTypes';
  * PART 2 — FOR AI / DEVELOPERS: the scrollable pinch-to-zoom Bezier canvas — node cards, genotype and flag overlays, connector paths, branch expanders, the lazy-loading skeletons and the subject card. Moved verbatim from `PedigreeScreen`; every value it
  * reads arrives through the Pick below, so the markup and its class names are unchanged.
  */
-export type PedigreeCanvasProps = Pick<
+type PedigreeCanvasProps = Pick<
   PedigreeScreenModel,
   | 'applyZoomCentered'
   | 'branchViewport'

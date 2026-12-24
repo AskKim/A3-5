@@ -11,7 +11,7 @@
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 
-export type DiagnosticsRetentionCardProps = Pick<
+type DiagnosticsRetentionCardProps = Pick<
   DiagnosticsBindings,
   | 'config'
   | 'handleRetentionChange'
