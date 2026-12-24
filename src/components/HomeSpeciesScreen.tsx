@@ -815,6 +815,9 @@ export function HomeSpeciesScreen({
                                 .slice(0, 2)
                                 .map((item) => `${item.breeding.damName} (${item.timingLabel})`)
                                 .join(' · ')}
+                              {arrivingAlert.items.length > 2
+                                ? ` +${arrivingAlert.items.length - 2} more`
+                                : ''}
                             </div>
                           </div>
                         </div>

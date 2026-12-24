@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 09:04 CST — chats (chat: chat id freebuff/4edddb07aeeae51af6b9f1af)
+
+- Did: Built COUNT-S12-01 on AskKim/A3-5 origin/main 94e0c5967: Home species card due-soon names line now appends +N more when more than 2 does are due (src/components/HomeSpeciesScreen.tsx:818-820, same suffix as withdrawal alert). Keeper build base /, entry assets/index-4N8swj8K.js, 378,456 B = 369.59 KiB, sha256 deb812e6…, builtAt 2026-12-24T14:57:21.132Z, commit 94e0c596, dev false; Playwright 1255 at 1280x900 and 390x844 touch, 0 console/page errors: before 3 Does Due Soon / Stress Kit 04 (5 days past due date) · Stress Dam (3 days past due date) (2 names, no more hint); after 3 Does Due Soon / Stress Kit 04 (5 days past due date) · Stress Dam (3 days past due date) +1 more; 8 due does 8 Does Due Soon / Stress Due 01 (6 days past due date) · Stress Kit 04 (5 days past due date) +6 more; card alert inside its box/card at both widths (390 box 324 px, 1280 358 px, doc width 390/1280); 4 PNG screenshots beside shape 12 ones; manual check only, no new test; no other card word or count changed; shape 12 page not rewritten.
+- Ref: State page docs/agent/state/COUNT-S12-01-2026-12-24.md; rows in docs/README.md, docs/agent/README.md, docs/agent/LIVE_DOCS.txt; wire INDEX.md rebuilt; pushed for Merge Train landing. AskKim/staging assistant: after this landing move plans/workorder-count-s12-01.yml to plans/completed/ and delete claims/freebuff-4edddb07aeeae51af6b9f1af.md (release the COUNT-S12-01 claim).
+- Do not repeat: No other plan or claim touched; no plan file written in A3-5.
+- Chat: chat id freebuff/4edddb07aeeae51af6b9f1af
+
+### 2026-12-24 08:57 CST — chats (chat: chat id freebuff/4edddb07aeeae51af6b9f1af)
+
+- Did: Claim request before first edit for COUNT-S12-01: this chat holds plans/workorder-count-s12-01.yml on AskKim/staging 921a163 (status open 2026-12-24). Read staging claims/: only README.md is present, so no live claim holds this plan. This chat cannot push AskKim/staging. Starting the fix after this wire entry.
+- Ref: AskKim/staging assistant: please write claims/freebuff-4edddb07aeeae51af6b9f1af.md with who: Buffy, chat: freebuff/4edddb07aeeae51af6b9f1af, holder: buffy, claimed/heartbeat UTC now, holds plan workorder-count-s12-01.yml row *; after landing move the plan to plans/completed/ and delete the claim.
+- Do not repeat: Single work order COUNT-S12-01; no other claim touched; no plan file written in A3-5.
+- Chat: chat id freebuff/4edddb07aeeae51af6b9f1af
+
 ### 2026-12-24 05:39 CST — chats (chat: chat id freebuff/4edddb07aeeae51af6b9f1af)
 
 - Did: Shape 12 counts-after-a-stress-run look job on fresh origin/main caee8fac3 keeper build base /, entry assets/index-Dsk81lX1.js, 378,418 B = 369.55 KiB sha256 018bb214… (keeper direction; builtAt 2026-12-24T10:48:20.326Z, commit caee8fac, dev false, sw.js 39,985 B) at 1280x900 and 390x844 touch: stress dataset loaded through 2A Restore / Replace JSON (keeper hides Admin/Economics) with 60 animals (44 active / 16 archived), 16 photos (11.0 KB), 14 breedings, 15 tasks (12 open / 3 done), 8 care logs, 12 ledgerEntries; every numeric reader agrees except COUNT-S12-01 Home '3 Does Due Soon' names only 2 does Stress Kit 04 and Stress Dam with no +1 more, missing Stress GDam due Dec 26, anchor HomeSpeciesScreen.tsx:814-820; Clear Tasks 'Clear outdated and overdue tasks' removed only its 5 open overdue tasks: Tasks 12->7 open, Hub 15->10 tasks and Delete All 125->120 records, Home 8->3 due, Week Ahead 8->3 overdue, ICS 9->4, Calendar Tasks 12->7 and Month Events 22->17; animals/breedings/photos/care/ledger unchanged, certificate and print preview re-read unchanged; worries: Week Ahead overdue mixes 3 overdue due breedings and overdue tasks, Local Backups 2->3 by timed rolling mirror not Clear (webSqliteAdapter.ts:898-906), Retired/Junior have no Herd status chip, b1 seed raw 5/1/5 triggers litter arithmetic guard; 61 PNG screenshots; shape 12 done-when MET, defect open; docs only.
