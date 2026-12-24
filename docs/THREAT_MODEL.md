@@ -81,7 +81,10 @@ renderer). Those strings are written to a Blob, an `open()` document or a print 
 the live DOM — which is what keeps the surface small.
 
 - **Measured budget: 6 `innerHTML` / `dangerouslySetInnerHTML` occurrences across 4 non-test files**
-  (`PrintPreviewModal.tsx` ×2, `MarkdownLite.tsx`, `suggestionsBacklog.ts`).
+  (`PrintPreviewModal.tsx` ×3 — two reads at `:691` and one write at `:740`, `desktop-print.js` at
+  `:65` (sanitised template parse), and one prose comment each in `MarkdownLite.tsx` and
+  `suggestionsBacklog.ts`). The live writes are `PrintPreviewModal.tsx:740`
+  (`sanitizePrintStageHtml`) and `desktop-print.js:65` (same sanitizer rules plus a DOM scrub).
 - **The budget may not grow without an entry here that names the file and the escaping used.**
 - Every sink that receives an owner-entered or imported string must escape it. A sink that
   interpolates raw text into generated HTML is a HIGH finding.

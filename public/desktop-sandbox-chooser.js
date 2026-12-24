@@ -76,7 +76,7 @@
     }
     if (askCheckbox) askCheckbox.checked = Boolean(state.askOnLaunch);
 
-    listEl.innerHTML = '';
+    while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
     var items = state.sandboxes || [];
     items.forEach(function (entry) {
       var row = document.createElement('div');

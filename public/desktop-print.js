@@ -84,7 +84,7 @@
         }
       }
     }
-    root.innerHTML = '';
+    while (root.firstChild) root.removeChild(root.firstChild);
     root.appendChild(fragment);
   }
 
