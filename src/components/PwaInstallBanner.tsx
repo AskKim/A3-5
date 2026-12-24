@@ -23,6 +23,7 @@
 import { Download, X } from 'lucide-react';
 import { useState } from 'react';
 import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
+import { getSafeLocalStorage } from '../app/ports/storageProbes';
 import {
   ANDROID_INSTALL_MENU_LINE,
   ANDROID_INSTALL_PROMPT_LINE,
@@ -35,8 +36,10 @@ const INSTALL_OFFER_DISMISSED_KEY = 'pedigree.installOffer.dismissed.v1';
 /** True when this browser already dismissed the install offer, or when storage cannot be read. */
 export function isInstallOfferDismissed(): boolean {
   if (typeof window === 'undefined') return false;
+  const ls = getSafeLocalStorage();
+  if (!ls) return false;
   try {
-    return window.localStorage.getItem(INSTALL_OFFER_DISMISSED_KEY) === '1';
+    return ls.getItem(INSTALL_OFFER_DISMISSED_KEY) === '1';
   } catch {
     // Storage is unavailable (private browsing, a WebView): show the offer rather than fail boot.
     return false;
@@ -46,8 +49,10 @@ export function isInstallOfferDismissed(): boolean {
 /** Remembers the dismissal, so the offer does not return in another shape. */
 export function rememberInstallOfferDismissed(): void {
   if (typeof window === 'undefined') return;
+  const ls = getSafeLocalStorage();
+  if (!ls) return;
   try {
-    window.localStorage.setItem(INSTALL_OFFER_DISMISSED_KEY, '1');
+    ls.setItem(INSTALL_OFFER_DISMISSED_KEY, '1');
   } catch {
     // Private browsing or a full quota: the offer returns next launch instead of throwing.
   }

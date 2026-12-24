@@ -44,6 +44,7 @@ import {
 } from '../domain/alerts';
 import { buildMultiSpeciesAgenda, formatSystemTaskTitle } from '../domain/calendarExport';
 import { isAppRouteEnabled } from '../app/ModuleHider';
+import { FIRST_ANIMAL_DOOR_KEY } from '../domain/models';
 import {
   WorkspaceSnapshot,
   WorkspaceSettings,
@@ -62,13 +63,6 @@ import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDe
 import type { BackupStatusEvaluation } from '../domain/backupStatus';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
-
-/**
- * The one-shot ask the herd screen reads when it opens. The first-animal card below is the only
- * writer; the herd screen removes the ask as it reads it, so the register form opens once and every
- * later visit to an empty herd keeps its own Register button (keeper walk finding 2, 2026-12-14).
- */
-const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
 
 interface HomeSpeciesScreenProps {
   snapshot?: WorkspaceSnapshot;
