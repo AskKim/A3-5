@@ -261,7 +261,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                         <input
                           id={`${baseId}-breederLocation`}
                           type="text"
-                          placeholder="e.g. Willamette Valley, OR"
+                          placeholder="e.g. Anytown, ST"
                           value={breederLocation}
                           onChange={(e) => setBreederLocation(e.target.value)}
                           onBlur={saveIdentityPreferences}
@@ -280,7 +280,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           <input
                             id={`${baseId}-breederZip`}
                             type="text"
-                            placeholder="e.g. 97301"
+                            placeholder="e.g. 00000"
                             value={breederZip}
                             onChange={(e) => setBreederZip(e.target.value)}
                           onBlur={saveIdentityPreferences}

@@ -51,7 +51,7 @@ describe('judgeNotebook — normalizers, conflicts, financials, exports & contra
       roleTitle: 'Show Secretary',
       email: 'sec@example.org',
       phone: '555-0101',
-      cityState: 'Ames, IA',
+      cityState: 'Anytown, ST',
       venueName: 'Fairgrounds Pavilion',
       notes: 'Double open & youth',
     });
