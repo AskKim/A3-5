@@ -12,7 +12,7 @@ import {
   isOpfsSupported,
   readOpfsPruneSyncWarning,
   OpfsDirectoryHandle,
-  resetOpfsProbesForTests,
+  resetPedigreeOpfsProbesForTests,
   runOpfsExportCanary,
   setOpfsRootResolverForTest,
   shouldRunExportCanary,
@@ -75,7 +75,7 @@ function corruptCanaryReads(transform: (text: string) => string) {
 
 afterEach(() => {
   setOpfsRootResolverForTest(null);
-  resetOpfsProbesForTests();
+  resetPedigreeOpfsProbesForTests();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });

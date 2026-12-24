@@ -31,7 +31,7 @@ import {
   buildNormalizedTablesFromEntry,
   classifyHerdBossTable,
   createMissingSpeciesProfile,
-  deterministicEntityId,
+  herdBossEntityId,
   normalizeSpeciesName,
   type HerdBossEntryParseError,
   type NormalizedTable,
@@ -284,7 +284,7 @@ const ensureCageLocation = (species: string, labelRaw: string, sectionRaw = 'Imp
       );
       if (existingCage) return;
       cagesByKey.set(key, {
-        id: deterministicEntityId('cage', species, label),
+        id: herdBossEntityId('cage', species, label),
         species,
         label,
         section: sectionRaw,
@@ -313,7 +313,7 @@ const resolveOrCreateAncestor = (
       }
 
       // Synthesize a clean Reference / Foundation Ancestor so zero pedigree history is lost
-      const ancId = deterministicEntityId('ancestor', species, `${expectedSex}-${cleanRef}`);
+      const ancId = herdBossEntityId('ancestor', species, `${expectedSex}-${cleanRef}`);
       if (ancId === disallowSelfId) return '';
 
       if (!animalsById.has(ancId)) {

@@ -247,7 +247,7 @@ function parseArchived(storageArea: string | undefined): boolean | undefined {
   return undefined;
 }
 
-function animalLabel(recordNumber: number, animal: EvansAnimal): string {
+function evansAnimalRecordLabel(recordNumber: number, animal: EvansAnimal): string {
   const details = [`CID ${animal.key}`];
   if (animal.name !== undefined) details.push(`name "${animal.name}"`);
   if (animal.earNumber !== undefined) details.push(`ear number "${animal.earNumber}"`);
@@ -395,7 +395,7 @@ export function parseEvansXml(source: string): EvansParseResult {
           recordNumber,
           recordKey: key,
           field: 'Ear_Num/Name',
-          message: `${animalLabel(recordNumber, animal)} has no ear number and no name.`,
+          message: `${evansAnimalRecordLabel(recordNumber, animal)} has no ear number and no name.`,
         });
       }
       drafts.push({ animal, recordNumber });
@@ -419,7 +419,7 @@ export function parseEvansXml(source: string): EvansParseResult {
           recordKey: animal.key,
           field: 'SireKey',
           key: animal.sireKey,
-          message: `${animalLabel(recordNumber, animal)} has a SireKey "${animal.sireKey}" that resolves to no animal in this file.`,
+          message: `${evansAnimalRecordLabel(recordNumber, animal)} has a SireKey "${animal.sireKey}" that resolves to no animal in this file.`,
         });
       } else if (sire.name !== undefined) {
         animal.sireName = sire.name;
@@ -435,7 +435,7 @@ export function parseEvansXml(source: string): EvansParseResult {
           recordKey: animal.key,
           field: 'DamKey',
           key: animal.damKey,
-          message: `${animalLabel(recordNumber, animal)} has a DamKey "${animal.damKey}" that resolves to no animal in this file.`,
+          message: `${evansAnimalRecordLabel(recordNumber, animal)} has a DamKey "${animal.damKey}" that resolves to no animal in this file.`,
         });
       } else if (dam.name !== undefined) {
         animal.damName = dam.name;

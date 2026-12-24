@@ -88,7 +88,7 @@ function findLikelyNameMatch(
   return `${params.name} matches ${best.name}. Same name${sameTattoo ? ' · tattoo agrees' : ''}${sameBirthDate ? ' · birth date agrees' : ''}${sameName.length > 1 ? ` · ${sameName.length} share this name` : ''}.`;
 }
 
-export function deterministicEntityId(prefix: string, species: string, seed: string): string {
+export function pedigreeImportEntityId(prefix: string, species: string, seed: string): string {
   const sSlug = slugifySegment(species, 'item');
   const cleanSeed = seed.trim().toLowerCase();
   return `${prefix}-${sSlug}-${fnv1a32Base36(cleanSeed)}`;
@@ -688,7 +688,7 @@ export function createPedigreeImportState(
       }
 
       const seedBase = meta.tattoo || meta.registrationNumber || meta.name || seedHint;
-      let detId = deterministicEntityId('univ', species, seedBase);
+      let detId = pedigreeImportEntityId('univ', species, seedBase);
       let preexisting = findPreexistingAnimalMatch(existingSnapshot.animals, {
         species,
         candidateDeterministicId: detId,
@@ -728,7 +728,7 @@ export function createPedigreeImportState(
         (likelyReason && existingSnapshot.animals.some((a) => a.id === detId))
       ) {
         preexisting = null;
-        detId = deterministicEntityId('univ', species, `${seedBase}::${seedHint}${n++ ? `::${n}` : ''}`);
+        detId = pedigreeImportEntityId('univ', species, `${seedBase}::${seedHint}${n++ ? `::${n}` : ''}`);
       }
 
       const finalId = preexisting ? preexisting.animal.id : detId;
@@ -876,7 +876,7 @@ function buildImportedShowEvent(
       award.toLowerCase() === opt.label.toLowerCase()
   )?.code;
   return {
-    id: deterministicEntityId('show', animal?.species || 'item', `${animalId}::${hint.showName}`),
+    id: pedigreeImportEntityId('show', animal?.species || 'item', `${animalId}::${hint.showName}`),
     // The importer resolves (and so creates) the species before it reads a row, hence the fallback.
     species: animal?.species || 'Rabbit',
     name: hint.showName,

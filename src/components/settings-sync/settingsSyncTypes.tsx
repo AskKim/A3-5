@@ -7,7 +7,7 @@
  *
  * The shared settings types and pure helpers used by `SettingsAndSyncScreen.tsx` and its panels:
  * `ANDROID_APK_RELEASES_URL`, `SettingsSubunitId`, `SettingsSectionId`, `SETTINGS_SECTION_IDS`,
- * `createDefaultSubunitOpenMap`, `BackupInstallShortcutsLabelFlags`,
+ * `createDefaultSettingsSectionOpenMap`, `BackupInstallShortcutsLabelFlags`,
  * `buildBackupInstallShortcutsLabels`, `WEIGHT_UNIT_LABELS`, `detectSmartInstallEnvironment` and
  * `SettingsAndSyncScreenProps`.
  */
@@ -53,7 +53,7 @@ export const SETTINGS_SECTION_IDS: readonly SettingsSectionId[] = [
   'backup_install_shortcuts',
 ];
 
-export function createDefaultSubunitOpenMap(): Record<SettingsSubunitId, boolean> {
+export function createDefaultSettingsSectionOpenMap(): Record<SettingsSubunitId, boolean> {
   return {
     top_overview: true,
     identity: false,

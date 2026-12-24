@@ -182,7 +182,7 @@ function emptyCalendarKindFor(text: string): EmptyCalendarKind {
   return /\bBEGIN:VCALENDAR\b/i.test(text) ? 'calendar-no-events' : 'not-calendar';
 }
 
-function animalLabel(animal: Animal | undefined): string {
+function formatCalendarAnimalLabel(animal: Animal | undefined): string {
   if (!animal) return '';
   const tattoo = animal.tattoo ? ` · ${animal.tattoo}` : '';
   return `${animal.name || '(unnamed)'}${tattoo}`;
@@ -1081,8 +1081,8 @@ export function CalendarImportModal({
                     {choice === 'herd' &&
                       (matched ? (
                         <p className="text-[11px] text-[var(--workspace-muted)]">
-                          {row.speciesName}: {animalLabel(animalsById.get(rowConfirmedSire(row)))} ×{' '}
-                          {animalLabel(animalsById.get(rowConfirmedDam(row)))}
+                          {row.speciesName}: {formatCalendarAnimalLabel(animalsById.get(rowConfirmedSire(row)))} ×{' '}
+                          {formatCalendarAnimalLabel(animalsById.get(rowConfirmedDam(row)))}
                         </p>
                       ) : row.speciesName ? (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1100,7 +1100,7 @@ export function CalendarImportModal({
                                   <option value="">Choose an animal…</option>
                                   {speciesAnimals.map((animal) => (
                                     <option key={animal.id} value={animal.id}>
-                                      {animalLabel(animal)}
+                                      {formatCalendarAnimalLabel(animal)}
                                     </option>
                                   ))}
                                 </select>

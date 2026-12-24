@@ -47,7 +47,7 @@ export interface RollingBackupDeps extends SliceRestorePorts {
   storage?: RollingBackupStoragePort;
 }
 
-const resolveStorage = (deps: RollingBackupDeps): RollingBackupStoragePort =>
+const resolveRollingBackupStorage = (deps: RollingBackupDeps): RollingBackupStoragePort =>
   deps.storage ?? ROLLING_BACKUP_STORAGE_PORT;
 
 async function restoreRollingBackupUnqueued(
@@ -78,7 +78,7 @@ async function restoreRollingBackupUnqueued(
         `Restored Backup Copy: ${formatAnimalCountsByHerd(snapshot.animals)}.`,
     },
     async () => {
-      const snap = await resolveStorage(deps).loadRollingSnapshotBackup(key);
+      const snap = await resolveRollingBackupStorage(deps).loadRollingSnapshotBackup(key);
       return snap ? { snapshot: snap } : null;
     }
   );
@@ -94,7 +94,7 @@ export async function deleteRollingBackupAction(
   deps: RollingBackupDeps,
   key: string
 ): Promise<void> {
-  const removed = await resolveStorage(deps).deleteRollingSnapshotBackup(key);
+  const removed = await resolveRollingBackupStorage(deps).deleteRollingSnapshotBackup(key);
   await deps.refreshVaultAndColdStore();
   if (!removed) {
     deps.reportPersistenceFailure('delete rolling backup', 'Delete failed.');
