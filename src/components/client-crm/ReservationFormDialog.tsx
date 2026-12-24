@@ -16,7 +16,7 @@ import type { CrmBindings } from './crmTypes';
 import { CrmOptionList } from './CrmOptionList';
 import { RESERVATION_STATUSES, ReservationStatus } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
-import { ModalFooterActions } from '../ModalFooterActions';
+import { DialogFooter } from '../DialogFooter';
 import { X } from 'lucide-react';
 
 export function ReservationFormDialog({ bindings }: { bindings: Pick<
@@ -351,10 +351,11 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                 </label>
               </div>
 
-              <ModalFooterActions
-                topPadding
+              <DialogFooter
+                className="flex justify-end gap-2 pt-2"
                 onCancel={() => setReservationDraft(null)}
                 isSubmitting={reservationSubmitLock.isSubmitting}
+                busyLabel="Saving..."
                 submitLabel="Save Reservation"
               />
             </form>

@@ -46,6 +46,14 @@ const SPECIES_PULSE_TITLE_CLASS =
   'block text-xs font-bold text-[var(--workspace-ink)] leading-tight';
 const SPECIES_PULSE_TEXT_GROUP_CLASS =
   'inline-flex items-center gap-2.5 min-w-0';
+const SPECIES_PULSE_SAGE_BADGE_CLASS =
+  'w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0';
+const SPECIES_PULSE_LABEL_CLASS =
+  'block text-[11px] text-[var(--workspace-muted)] leading-tight';
+const SPECIES_PULSE_MONO_LABEL_CLASS =
+  'block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums';
+const SPECIES_PULSE_ARROW_CLASS =
+  'w-4 h-4 text-[var(--workspace-muted)] shrink-0';
 
 interface SpeciesPulseStripProps {
   /** Whether the strip is shown at all (`settings.showHomeSummaryGrid !== false`). */
@@ -171,14 +179,14 @@ export function SpeciesPulseStrip({
               className="bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors shadow-sm"
             >
               <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0">
+                <span className={SPECIES_PULSE_SAGE_BADGE_CLASS}>
                   <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
                   <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Bench Mode
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
+                  <span className={SPECIES_PULSE_LABEL_CLASS}>
                     Fast row weights, BCS &amp; trims
                   </span>
                 </span>
@@ -194,14 +202,14 @@ export function SpeciesPulseStrip({
               className="bg-[var(--workspace-sage-tint)] border-2 border-[var(--workspace-sage)] hover:brightness-105 rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-all shadow-sm"
             >
               <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0">
+                <span className={SPECIES_PULSE_SAGE_BADGE_CLASS}>
                   <StickyNote className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
                   <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Memo Pad
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
+                  <span className={SPECIES_PULSE_LABEL_CLASS}>
                     Open the permanent Memo Pad
                   </span>
                 </span>
@@ -224,12 +232,12 @@ export function SpeciesPulseStrip({
                   <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Personal Journal
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
+                  <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
                     {activeData.journalEntries.length} entr{activeData.journalEntries.length === 1 ? 'y' : 'ies'}
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
             </button>
             )}
 
@@ -247,7 +255,7 @@ export function SpeciesPulseStrip({
                   <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Feed &amp; Lot Ledger
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
+                  <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
                     {feedSummary.activeBatches} active lot{feedSummary.activeBatches === 1 ? '' : 's'}
                     {feedSummary.recallFlaggedBatches.length > 0
                       ? ` · ${feedSummary.recallFlaggedBatches.length} flagged`
@@ -255,7 +263,7 @@ export function SpeciesPulseStrip({
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
             </button>
             )}
 
@@ -273,12 +281,12 @@ export function SpeciesPulseStrip({
                   <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Economics &amp; 4-H Ledger
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
+                  <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
                     {activeData.ledgerEntries.length} ledger · {activeData.processingLogs.length} yield · {activeData.youthProjectBooks.length} 4-H
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
             </button>
             )}
 
@@ -296,7 +304,7 @@ export function SpeciesPulseStrip({
                   <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Client CRM &amp; Deposits
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
+                  <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
                     {crmSummary.activeWaitlistCount} waitlist · {crmSummary.activeReservationsCount} holds
                     {crmSummary.overdueReminderCount + crmSummary.dueSoonReminderCount > 0
                       ? ` · ${crmSummary.overdueReminderCount + crmSummary.dueSoonReminderCount} due`
@@ -304,7 +312,7 @@ export function SpeciesPulseStrip({
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
             </button>
             )}
 
@@ -322,12 +330,12 @@ export function SpeciesPulseStrip({
                     <span className={SPECIES_PULSE_TITLE_CLASS}>
                       Judge&apos;s Notebook
                     </span>
-                    <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
+                    <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
                       {activeData.judgeAssignments.length} show{activeData.judgeAssignments.length === 1 ? '' : 's'} · {activeData.judgeClubs.length} club{activeData.judgeClubs.length === 1 ? '' : 's'}
                     </span>
                   </span>
                 </span>
-                <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+                <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
               </button>
             )}
 
@@ -345,12 +353,12 @@ export function SpeciesPulseStrip({
                   <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Printable Binder
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
+                  <span className={SPECIES_PULSE_LABEL_CLASS}>
                     Print, PDF or .HTM book
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
             </button>
             )}
 
@@ -369,12 +377,12 @@ export function SpeciesPulseStrip({
                     <span className={SPECIES_PULSE_TITLE_CLASS}>
                       Health Wikis &amp; Vet PDFs
                     </span>
-                    <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
+                    <span className={SPECIES_PULSE_LABEL_CLASS}>
                       Care guides &amp; local PDF folder
                     </span>
                   </span>
                 </span>
-                <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+                <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -388,14 +396,14 @@ export function SpeciesPulseStrip({
             className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors shadow-sm"
           >
             <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
-              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0">
+              <span className={SPECIES_PULSE_SAGE_BADGE_CLASS}>
                 <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
                 <span className={SPECIES_PULSE_TITLE_CLASS}>
                   Bench Mode
                 </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
+                <span className={SPECIES_PULSE_LABEL_CLASS}>
                   Fast row weights, BCS &amp; trims
                 </span>
               </span>
@@ -418,12 +426,12 @@ export function SpeciesPulseStrip({
                 <span className={SPECIES_PULSE_TITLE_CLASS}>
                   Feed &amp; Lot Ledger
                 </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
+                <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
                   {feedSummary.activeBatches} active lot{feedSummary.activeBatches === 1 ? '' : 's'}
                 </span>
               </span>
             </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+            <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
           </button>
           )}
 
@@ -441,12 +449,12 @@ export function SpeciesPulseStrip({
                 <span className={SPECIES_PULSE_TITLE_CLASS}>
                   Economics &amp; 4-H Ledger
                 </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
+                <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
                   {activeData.ledgerEntries.length} ledger · {activeData.youthProjectBooks.length} 4-H
                 </span>
               </span>
             </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+            <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
           </button>
           )}
 
@@ -464,7 +472,7 @@ export function SpeciesPulseStrip({
                 <span className={SPECIES_PULSE_TITLE_CLASS}>
                   Client CRM &amp; Deposits
                 </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
+                <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
                   {crmSummary.activeWaitlistCount} waitlist · {crmSummary.activeReservationsCount} holds
                   {crmSummary.overdueReminderCount + crmSummary.dueSoonReminderCount > 0
                     ? ` · ${crmSummary.overdueReminderCount + crmSummary.dueSoonReminderCount} due`
@@ -472,7 +480,7 @@ export function SpeciesPulseStrip({
                 </span>
               </span>
             </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+            <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
           </button>
           )}
 
@@ -490,12 +498,12 @@ export function SpeciesPulseStrip({
                 <span className={SPECIES_PULSE_TITLE_CLASS}>
                   Printable Binder
                 </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
+                <span className={SPECIES_PULSE_LABEL_CLASS}>
                   Print, PDF or .HTM book
                 </span>
               </span>
             </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+            <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
           </button>
           )}
 
@@ -506,14 +514,14 @@ export function SpeciesPulseStrip({
             className="w-full sm:w-auto max-w-full bg-[var(--workspace-sage-tint)] border-2 border-[var(--workspace-sage)] hover:brightness-105 rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-all shadow-sm"
           >
             <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
-              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0">
+              <span className={SPECIES_PULSE_SAGE_BADGE_CLASS}>
                 <StickyNote className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
                 <span className={SPECIES_PULSE_TITLE_CLASS}>
                   Memo Pad
                 </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
+                <span className={SPECIES_PULSE_LABEL_CLASS}>
                   Open the permanent Memo Pad
                 </span>
               </span>
@@ -536,12 +544,12 @@ export function SpeciesPulseStrip({
                 <span className={SPECIES_PULSE_TITLE_CLASS}>
                   Personal Journal
                 </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
+                <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
                   {activeData.journalEntries.length} entr{activeData.journalEntries.length === 1 ? 'y' : 'ies'}
                 </span>
               </span>
             </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+            <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
           </button>
           )}
 
@@ -559,12 +567,12 @@ export function SpeciesPulseStrip({
                   <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Judge&apos;s Notebook
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
+                  <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
                     {activeData.judgeAssignments.length} show{activeData.judgeAssignments.length === 1 ? '' : 's'}
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
             </button>
           )}
 
@@ -583,12 +591,12 @@ export function SpeciesPulseStrip({
                   <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Health Wikis &amp; Vet PDFs
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
+                  <span className={SPECIES_PULSE_LABEL_CLASS}>
                     Care guides &amp; local PDF folder
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
             </button>
           )}
         </div>

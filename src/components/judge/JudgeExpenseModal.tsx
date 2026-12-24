@@ -13,7 +13,7 @@ import { X } from 'lucide-react';
 import { FormEvent } from 'react';
 import { JUDGE_EXPENSE_CATEGORIES, JudgeAssignment, JudgeExpenseCategory } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
-import { ModalFooterActions } from '../ModalFooterActions';
+import { DialogFooter } from '../DialogFooter';
 import { JudgeModalNotesField } from './JudgeModalNotesField';
 import type { ExpenseFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
@@ -259,10 +259,12 @@ export function JudgeExpenseModal({
         />
       </div>
 
-      <ModalFooterActions
-        variant="judge"
+      <DialogFooter
+        className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--workspace-border)]"
+        size="md"
         onCancel={closeExpenseModal}
         isSubmitting={submitLock.isSubmitting}
+        busyLabel="Saving..."
         submitLabel="Save Expense"
       />
     </form>

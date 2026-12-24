@@ -139,6 +139,7 @@ import {
   AnimalEditorCullPanel,
   AnimalEditorLineageParents,
 } from './herd/AnimalEditorSections';
+import { RecordField } from './RecordField';
 
 export const parseMoneyToCents = (raw: string): number => {
   const parsed = Number.parseFloat(raw.trim());
@@ -1550,13 +1551,11 @@ export function AnimalEditorModal({
               </div>
             </div>
 
-            <div>
-              <label
-                htmlFor={`${baseId}-weight`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Weight
-              </label>
+            <RecordField
+              htmlFor={`${baseId}-weight`}
+              labelClassName={FIELD_LABEL_CLASS}
+              label={<>Weight</>}
+            >
               <WeightField
                 id={`${baseId}-weight`}
                 value={weightInput}
@@ -1583,16 +1582,14 @@ export function AnimalEditorModal({
                   {weightError}
                 </p>
               )}
-            </div>
+            </RecordField>
 
             {showsEnabled && (
-              <div>
-                <label
-                  htmlFor={`${baseId}-legs`}
-                  className={FIELD_LABEL_CLASS}
-                >
-                  Show Legs Won
-                </label>
+              <RecordField
+                htmlFor={`${baseId}-legs`}
+                labelClassName={FIELD_LABEL_CLASS}
+                label={<>Show Legs Won</>}
+              >
                 <input
                   id={`${baseId}-legs`}
                   type="number"
@@ -1616,7 +1613,7 @@ export function AnimalEditorModal({
                     {legsFieldError}
                   </p>
                 )}
-              </div>
+              </RecordField>
             )}
           </div>
 
@@ -1690,13 +1687,11 @@ export function AnimalEditorModal({
           </ModuleOwned>
 
 <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div>
-              <label
-                htmlFor={`${baseId}-reg`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Registration #
-              </label>
+            <RecordField
+              htmlFor={`${baseId}-reg`}
+              labelClassName={FIELD_LABEL_CLASS}
+              label={<>Registration #</>}
+            >
               <input
                 id={`${baseId}-reg`}
                 type="text"
@@ -1704,15 +1699,13 @@ export function AnimalEditorModal({
                 onChange={(e) => setRegistrationNumber(e.target.value)}
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
-            </div>
+            </RecordField>
             {showsEnabled && (
-            <div>
-              <label
-                htmlFor={`${baseId}-gc`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Grand Champion #
-              </label>
+            <RecordField
+              htmlFor={`${baseId}-gc`}
+              labelClassName={FIELD_LABEL_CLASS}
+              label={<>Grand Champion #</>}
+            >
               <input
                 id={`${baseId}-gc`}
                 type="text"
@@ -1734,15 +1727,13 @@ export function AnimalEditorModal({
                   {grandChampionFieldError}
                 </p>
               )}
-            </div>
+            </RecordField>
             )}
-            <div>
-              <label
-                htmlFor={`${baseId}-breeder`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Breeder
-              </label>
+            <RecordField
+              htmlFor={`${baseId}-breeder`}
+              labelClassName={FIELD_LABEL_CLASS}
+              label={<>Breeder</>}
+            >
               <input
                 id={`${baseId}-breeder`}
                 type="text"
@@ -1750,14 +1741,12 @@ export function AnimalEditorModal({
                 onChange={(e) => setBreederName(e.target.value)}
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               />
-            </div>
-            <div>
-              <label
-                htmlFor={`${baseId}-owner`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Owner
-              </label>
+            </RecordField>
+            <RecordField
+              htmlFor={`${baseId}-owner`}
+              labelClassName={FIELD_LABEL_CLASS}
+              label={<>Owner</>}
+            >
               <input
                 id={`${baseId}-owner`}
                 type="text"
@@ -1765,16 +1754,14 @@ export function AnimalEditorModal({
                 onChange={(e) => setOwnerName(e.target.value)}
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               />
-            </div>
+            </RecordField>
           </div>
 
-          <div>
-            <label
-              htmlFor={`${baseId}-notes`}
-              className={FIELD_LABEL_CLASS}
-            >
-              Rabbit Note
-            </label>
+          <RecordField
+            htmlFor={`${baseId}-notes`}
+            labelClassName={FIELD_LABEL_CLASS}
+            label={<>Rabbit Note</>}
+          >
             <textarea
               id={`${baseId}-notes`}
               rows={2}
@@ -1782,7 +1769,7 @@ export function AnimalEditorModal({
               onChange={(e) => setNotes(e.target.value)}
               className="w-full px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
             />
-          </div>
+          </RecordField>
 
             </div>
           </details>
