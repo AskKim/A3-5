@@ -1057,7 +1057,8 @@ export function usePedigreeScreenBindings({
         ? { colWidth: 198, cardWidth: 170, cardHeight: 56, rowPitch: 64, compact: true }
         : drawnGenerations === 4
         ? {
-            colWidth: 235,
+            // 320 px card column pitch: one full card plus the + Gen 4+ toggle, snapped whole.
+            colWidth: Math.abs(innerWidth - 320) < 65 ? 295 : 235,
             cardWidth: 198,
             cardHeight: isArbaFlagOverlayActive ? 88 : 78,
             rowPitch: isArbaFlagOverlayActive ? 98 : 88,

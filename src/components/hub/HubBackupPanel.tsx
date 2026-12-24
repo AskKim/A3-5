@@ -276,7 +276,7 @@ export function HubBackupPanel({
               type="checkbox"
               checked={encryptBackupExport}
               onChange={(e) => setEncryptBackupExport(e.target.checked)}
-              className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+              className="shrink-0 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
             />
             <Lock className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>Protect exported backups with a passphrase</span>
@@ -353,7 +353,7 @@ export function HubBackupPanel({
             type="checkbox"
             checked={excludeSampleDataFromBackups}
             onChange={(e) => setExcludeSampleDataFromBackups(e.target.checked)}
-            className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+            className="mt-0.5 shrink-0 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
           />
           <span>
             Leave sample animals and sample data out of backups

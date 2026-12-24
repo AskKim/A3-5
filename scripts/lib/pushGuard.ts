@@ -9,8 +9,8 @@
  * `scripts/cleanup-failed-branches.ts`. The regex is the single definition of a valid name.
  */
 
-export const QUEUE_BRANCH_PATTERN = /^queue-\d+-[0-9a-f]{7,40}$/;
-export const FAILED_BRANCH_PATTERN = /^failed-\d+-[0-9a-f]{7,40}$/;
+const QUEUE_BRANCH_PATTERN = /^queue-\d+-[0-9a-f]{7,40}$/;
+const FAILED_BRANCH_PATTERN = /^failed-\d+-[0-9a-f]{7,40}$/;
 const SHA_PATTERN = /^[0-9a-f]{7,40}$/;
 
 export function isValidQueueBranchName(name: string): boolean {

@@ -21,7 +21,7 @@ import path from 'node:path';
 import { ENGINE_DIR, FEATURES_DIR, UTILS_DIR } from './framework-paths';
 
 /** Directories whose modules are held to one direction; relative to the repository root. */
-export const MODULE_CYCLE_DIRS = [
+const MODULE_CYCLE_DIRS = [
   ENGINE_DIR,
   'src/domain',
   FEATURES_DIR,

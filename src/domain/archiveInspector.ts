@@ -67,6 +67,8 @@ export interface PreRestoreArchiveInspection {
   duplicateTattooCount: number;
   parentSexMismatchCount: number;
   healthIssueCount: number;
+  /** One plain line per health check that found something, largest count first. Empty when nothing was found. */
+  healthIssueLines?: string[];
   /** Dates saved before the animal or parent birth date, named for the keeper; the data stays. */
   preBirthDateWarnings: string[];
   /** Keeper-facing warnings carried by the file reader, shown before the confirm button. */
@@ -271,6 +273,10 @@ export function inspectSnapshotBeforeRestorePure(
     duplicateTattooCount,
     parentSexMismatchCount,
     healthIssueCount: healthReport.totalIssueCount,
+    healthIssueLines: healthReport.issues
+      .filter((issue) => issue.count > 0)
+      .sort((a, b) => b.count - a.count)
+      .map((issue) => issue.title),
     preBirthDateWarnings,
     fileWarnings: options?.fileWarnings ?? [],
     transferShape: options?.transferShape ?? null,
