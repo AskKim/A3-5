@@ -52,7 +52,7 @@ export function normalizeJudgeClubContact(raw: unknown): JudgeClubContact | null
   const clubName = sanitizeSingleLineText(obj.clubName || '', 160);
   if (!id || !clubName) return null;
 
-  const species = sanitizeSingleLineText(obj.species || 'Rabbit', 80) || 'Rabbit';
+  const species = sanitizeSingleLineText(obj.species || 'Rabbit', 100) || 'Rabbit';
   const ts = nowIsoUtc();
   return {
     id,
@@ -77,7 +77,7 @@ export function normalizeJudgeAssignment(raw: unknown): JudgeAssignment | null {
   const showName = sanitizeSingleLineText(obj.showName || '', 180);
   if (!id || !showName) return null;
 
-  const species = sanitizeSingleLineText(obj.species || 'Rabbit', 80) || 'Rabbit';
+  const species = sanitizeSingleLineText(obj.species || 'Rabbit', 100) || 'Rabbit';
   const showDateIso = cleanDateIso(obj.showDateIso, todayDateIso());
   const rawEnd = cleanDateIso(obj.endDateIso, '');
   const endDateIso = rawEnd && rawEnd >= showDateIso ? rawEnd : '';
@@ -103,7 +103,7 @@ export function normalizeJudgeAssignment(raw: unknown): JudgeAssignment | null {
     sanctioningBody: sanitizeSingleLineText(obj.sanctioningBody || 'ARBA', 80) || 'ARBA',
     showDateIso,
     endDateIso,
-    location: sanitizeSingleLineText(obj.location || '', 160),
+    location: sanitizeSingleLineText(obj.location || '', 200),
     venueAddress: sanitizeSingleLineText(obj.venueAddress || '', 220),
     assignmentRole: sanitizeSingleLineText(obj.assignmentRole || '', 140),
     breedsAssigned: sanitizeSingleLineText(obj.breedsAssigned || '', 240),
@@ -137,10 +137,10 @@ export function normalizeJudgeExpense(raw: unknown): JudgeExpense | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const obj = raw as Record<string, unknown>;
   const id = typeof obj.id === 'string' && obj.id.trim() ? obj.id.trim().slice(0, 120) : '';
-  const description = sanitizeSingleLineText(obj.description || '', 180);
+  const description = sanitizeSingleLineText(obj.description || '', 220);
   if (!id || !description) return null;
 
-  const species = sanitizeSingleLineText(obj.species || 'Rabbit', 80) || 'Rabbit';
+  const species = sanitizeSingleLineText(obj.species || 'Rabbit', 100) || 'Rabbit';
   const rawAmt = Number(obj.amountCents);
   const amountCents = Number.isFinite(rawAmt) && rawAmt >= 0 ? Math.round(rawAmt) : 0;
   const ts = nowIsoUtc();

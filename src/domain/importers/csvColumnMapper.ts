@@ -461,9 +461,9 @@ export function resolveCsvColumnAssignments(
     const sampleValues: string[] = [];
     if (isSafeRecordKey(header)) {
       for (let i = 0; i < rows.length && sampleValues.length < 3; i++) {
-        const raw = (rows[i]?.[header] || '').trim();
-        if (!raw) continue;
-        const cleanSample = sanitizeSingleLineText(raw, 48);
+        const sampleText = (rows[i]?.[header] || '').trim();
+        if (!sampleText) continue;
+        const cleanSample = sanitizeSingleLineText(sampleText, 48);
         if (cleanSample && !sampleValues.includes(cleanSample)) {
           sampleValues.push(cleanSample);
         }

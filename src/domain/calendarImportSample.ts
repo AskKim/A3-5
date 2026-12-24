@@ -20,6 +20,7 @@
  * used placeholder names). `blocked` names the state and `calendarImportSampleGuidance` is the one
  * place its keeper-facing sentence lives, so the review dialog and the Settings panel cannot drift.
  */
+import { escapeIcsText } from '@engine/codecs/textFormats';
 import type { Animal, SpeciesProfile } from './models';
 import {
   normalizeCalendarImportSettings,
@@ -60,15 +61,6 @@ export function calendarImportSampleGuidance(reason?: CalendarImportSampleBlocke
     return 'Add an animal first. The sample is built from your own herd, and no animal in this species can be matched yet. Open the Herd page and add one.';
   }
   return '';
-}
-
-/** RFC 5545 text escape: backslash, semicolon, comma and newline. */
-function escapeIcsText(value: string): string {
-  return value
-    .replace(/\\/g, '\\\\')
-    .replace(/;/g, '\\;')
-    .replace(/,/g, '\\,')
-    .replace(/\r?\n/g, '\\n');
 }
 
 /** A believable near miss: two neighbouring letters swapped, or a trailing letter if too short. */
