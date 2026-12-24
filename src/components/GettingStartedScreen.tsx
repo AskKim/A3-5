@@ -82,7 +82,7 @@ export const FIRST_RUN_CLEAR_NOTICE =
  * farm) and why (it appears on the dashboard and printed pedigrees), using only what the Name field
  * and its helper text support.
  */
-export const STEP_ONE_EXPLANATION =
+const STEP_ONE_EXPLANATION =
   'Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings.';
 
 function speciesKey(name: string): string {

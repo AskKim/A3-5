@@ -41,8 +41,8 @@ import {
 } from './shareTargetInbox';
 
 /** Caps for the share inbox; `src/sw.ts` passes its own copies so the pinned invariants hold. */
-export const SHARE_INBOX_MAX_FILE_BYTES = 150 * 1024 * 1024;
-export const SHARE_INBOX_MAX_TOTAL_BYTES = 300 * 1024 * 1024;
+const SHARE_INBOX_MAX_FILE_BYTES = 150 * 1024 * 1024;
+const SHARE_INBOX_MAX_TOTAL_BYTES = 300 * 1024 * 1024;
 
 /**
  * Overhead a multipart body carries beside its files: boundaries, part headers and the form fields.

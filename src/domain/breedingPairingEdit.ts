@@ -14,7 +14,6 @@ import {
   normalizeServiceFeeDirection,
   resolveSpeciesProfile,
 } from './models';
-export { buildQuickParentAnimal };
 import {
   generateCascadedTasksForBreeding,
   resolveEffectiveSpeciesProfileForBreeding,

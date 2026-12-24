@@ -159,7 +159,7 @@ function minifyBuiltHtmlPlugin(): Plugin {
   };
 }
 
-export function stripDevSourceMapTrailer(text: string): string {
+function stripDevSourceMapTrailer(text: string): string {
   let out = text;
   const inlineJsIdx = out.lastIndexOf('//# sourceMappingURL=data:');
   if (inlineJsIdx !== -1) {
