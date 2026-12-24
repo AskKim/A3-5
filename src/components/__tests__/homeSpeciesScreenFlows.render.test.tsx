@@ -535,6 +535,34 @@ describe('HomeSpeciesScreen — agenda', () => {
   });
 });
 
+describe('HomeSpeciesScreen — Week Ahead calendar buttons', () => {
+  it('opens the existing Google Calendar sync dialog for the Week Ahead tasks', () => {
+    const setPendingCalendarSync = vi.fn();
+    renderHome({
+      store: { setPendingCalendarSync } as unknown as NonNullable<HomeProps['store']>,
+    });
+    const google = screen.getByRole('button', { name: 'Google Calendar (2)' });
+    fireEvent.click(google);
+    expect(setPendingCalendarSync).toHaveBeenCalledWith({
+      tasks: expect.any(Array),
+      filenameHint: 'workspace-all-species-next-7d-agenda',
+    });
+    expect(setPendingCalendarSync.mock.calls[0][0].tasks).toHaveLength(2);
+  });
+
+  it('disables the Google Calendar button when there are no dated tasks to send', () => {
+    const setPendingCalendarSync = vi.fn();
+    renderHome({
+      snapshot: baseSnapshot({ tasks: [] }),
+      store: { setPendingCalendarSync } as unknown as NonNullable<HomeProps['store']>,
+    });
+    const google = screen.getByRole('button', { name: 'Google Calendar (0)' });
+    expect(google).toHaveProperty('disabled', true);
+    fireEvent.click(google);
+    expect(setPendingCalendarSync).not.toHaveBeenCalled();
+  });
+});
+
 describe('HomeSpeciesScreen — card alerts', () => {
   it('shows a medication withdrawal hold and routes to the herd or dismisses it', () => {
     const { handlers } = renderHome();
@@ -773,8 +801,9 @@ describe('HomeSpeciesScreen — card alerts', () => {
       screen.getByRole('button', { name: 'Open All Species Memo Pad' }).className
     ).toContain('hs-allmemo');
     const css = fs.readFileSync('src/index.css', 'utf8');
-    expect(css).toMatch(/@media \(max-width: 24rem\)\s*\{[\s\S]*?\.hs-allmemo,[\s\S]*?flex-wrap:\s*wrap/);
+    expect(css).toMatch(/@media \(max-width: 13rem\)\s*\{[\s\S]*?\.hs-allmemo,[\s\S]*?flex-wrap:\s*wrap/);
     expect(css).toMatch(/\.hs-actions button,[^{]*\.hs-memo-actions button,[^{]*\{[^}]*min-width:\s*44px/);
+    expect(css).toMatch(/\.hs-name\s*\{[^}]*font-size:\s*18px/);
   });
 
   it('reminds the owner of memo notes, with open and dismiss', () => {
@@ -900,9 +929,14 @@ describe('HomeSpeciesScreen — All Species header order (ALLSPECIES-HEADER-ORDE
     const children = Array.from(root.children);
     expect(children.indexOf(intro)).toBe(children.indexOf(titleSection) + 1);
     expect(children.indexOf(titleSection)).toBeLessThan(children.indexOf(intro));
-    expect(children.indexOf(intro)).toBeLessThan(children.indexOf(notices));
+    expect(children.indexOf(weekAhead)).toBe(children.indexOf(intro) + 1);
+    expect(children.indexOf(intro)).toBeLessThan(children.indexOf(weekAhead));
+    expect(children.indexOf(weekAhead)).toBeLessThan(children.indexOf(notices));
     expect(children.indexOf(notices)).toBeLessThan(children.indexOf(livestock));
-    expect(children.indexOf(livestock)).toBeLessThan(children.indexOf(weekAhead));
+    const hideStrip = screen.getByRole('button', { name: 'Hide strip' });
+    expect(
+      hideStrip.compareDocumentPosition(weekAhead) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     for (const child of children) {
       expect((child as HTMLElement).style.order).toBe('');
     }
