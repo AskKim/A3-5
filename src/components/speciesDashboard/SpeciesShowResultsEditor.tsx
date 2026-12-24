@@ -98,7 +98,7 @@ export function SpeciesShowResultsEditor({
                             onClick={() =>
                               setShowAnimalIds((prev) => prev.filter((id) => id !== animalId))
                             }
-                            className="text-base text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] underline"
+                            className="inline-flex items-center min-h-[44px] min-w-[44px] text-base text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] underline"
                           >
                             Remove from Show
                           </button>
@@ -116,7 +116,7 @@ export function SpeciesShowResultsEditor({
                                 classPlacement: e.target.value,
                               }))
                             }
-                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+                            className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
                           />
                           <input
                             type="text"
@@ -129,7 +129,7 @@ export function SpeciesShowResultsEditor({
                                 judgeName: e.target.value,
                               }))
                             }
-                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+                            className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
                           />
                         </div>
 
@@ -144,7 +144,7 @@ export function SpeciesShowResultsEditor({
                                 aria-pressed={selected}
                                 title={opt.label}
                                 onClick={() => toggleAnimalShowAward(animalId, opt.code)}
-                                className={`min-h-[28px] px-2 py-0.5 rounded-lg border font-mono text-base font-semibold transition-colors ${
+                                className={`min-h-[44px] min-w-[44px] px-2 py-0.5 rounded-lg border font-mono text-base font-semibold transition-colors ${
                                   selected
                                     ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-transparent'
                                     : 'bg-[var(--workspace-surface)] border-[var(--workspace-border)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -179,7 +179,7 @@ export function SpeciesShowResultsEditor({
                                   ),
                                 }))
                               }
-                              className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                              className="w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
                             />
                           </div>
                           <div>
@@ -206,7 +206,7 @@ export function SpeciesShowResultsEditor({
                                       : undefined,
                                 }));
                               }}
-                              className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                              className="w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
                             />
                           </div>
                           <div>
@@ -227,7 +227,7 @@ export function SpeciesShowResultsEditor({
                                   legCertificateNumber: e.target.value,
                                 }))
                               }
-                              className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
+                              className="w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
                             />
                           </div>
                         </div>
@@ -253,7 +253,7 @@ export function SpeciesShowResultsEditor({
                               E-Leg Certificate Vault ({res.eLegAttachments.length}/
                               {MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT})
                             </span>
-                            <label className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-base font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                            <label className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-base font-semibold inline-flex items-center gap-1.5 cursor-pointer">
                               {isUploading ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                               ) : (
@@ -321,7 +321,7 @@ export function SpeciesShowResultsEditor({
                                           ),
                                         }))
                                       }
-                                      className="w-full min-h-[28px] px-2 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base"
+                                      className="w-full min-h-[44px] px-2 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base"
                                     />
                                     <div className="text-base text-[var(--workspace-muted)] font-mono truncate">
                                       {att.width}×{att.height} ·{' '}
@@ -339,7 +339,7 @@ export function SpeciesShowResultsEditor({
                                         ),
                                       }))
                                     }
-                                    className="min-h-[30px] min-w-[30px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
+                                    className="min-h-[44px] min-w-[44px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
                                   >
                                     <X className="w-3.5 h-3.5" />
                                   </button>

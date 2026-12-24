@@ -519,7 +519,7 @@ export function ShowsScreen({
         <button
           type="button"
           onClick={onBackToHub}
-          className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+          className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
         >
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
           Back to {speciesProfile.name} Hub
@@ -680,7 +680,7 @@ export function ShowsScreen({
                         : prev
                     )
                   }
-                  className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base"
+                  className="min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base"
                 >
                   <option value="entry_form">Show Entry Form</option>
                   <option value="remark_cards">Show Remark Cards</option>
@@ -700,7 +700,7 @@ export function ShowsScreen({
                         : prev
                     )
                   }
-                  className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base"
+                  className="min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base"
                 >
                   <option value="Open">Open</option>
                   <option value="Youth">Youth</option>
@@ -720,7 +720,7 @@ export function ShowsScreen({
                     )
                   }
                   placeholder="Exhibitor Name"
-                  className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base w-36"
+                  className="min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base w-36"
                 />
               </label>
 
@@ -739,7 +739,7 @@ export function ShowsScreen({
                         )
                       }
                       placeholder="secretary@club.org"
-                      className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base w-44"
+                      className="min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base w-44"
                     />
                   </label>
                   <label className="flex flex-col gap-0.5">
@@ -755,11 +755,11 @@ export function ShowsScreen({
                         )
                       }
                       placeholder="e.g. 5.00"
-                      className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base w-24"
+                      className="min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base w-24"
                     />
                   </label>
                   {woolModuleVisible && (
-                    <label className="inline-flex items-center gap-1.5 min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] cursor-pointer">
+                    <label className="inline-flex items-center gap-1.5 min-h-[44px]! px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={showDocPreview.includeFurWool}
@@ -787,7 +787,7 @@ export function ShowsScreen({
                           : prev
                       )
                     }
-                    className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base"
+                    className="min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base"
                   >
                     <option value="4up">4-Up Letter Sheet</option>
                     <option value="1up">1-Up (4x6 Index / Thermal)</option>

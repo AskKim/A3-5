@@ -136,7 +136,7 @@ export function SpeciesShowsList({
                                 type="button"
                                 onClick={() => onOpenShowDocumentPreview(s, 'entry_form')}
                                 title="Preview, print, or email ARBA Show Entry Form"
-                                className="min-h-[34px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex flex-wrap items-center gap-1"
+                                className="min-h-[44px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex flex-wrap items-center gap-1"
                               >
                                 <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                                 <span>Entry Form</span>
@@ -145,7 +145,7 @@ export function SpeciesShowsList({
                                 type="button"
                                 onClick={() => onOpenShowDocumentPreview(s, 'remark_cards')}
                                 title="Print 4-up or 1-up Show Remark Cards"
-                                className="min-h-[34px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex flex-wrap items-center gap-1"
+                                className="min-h-[44px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex flex-wrap items-center gap-1"
                               >
                                 <Printer className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                                 <span>Remark Cards</span>
@@ -153,7 +153,7 @@ export function SpeciesShowsList({
                               <button
                                 type="button"
                                 onClick={() => onEditShow(s)}
-                                className="min-h-[34px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex flex-wrap items-center gap-1"
+                                className="min-h-[44px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex flex-wrap items-center gap-1"
                               >
                                 <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>Results</span>
@@ -170,7 +170,7 @@ export function SpeciesShowsList({
                                   onDeleteShow(s.id);
                                 }}
                                 aria-label={`Remove ${s.name}`}
-                                className="min-h-[34px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex flex-wrap items-center gap-1 text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
+                                className="min-h-[44px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex flex-wrap items-center gap-1 text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
                               >
                                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>Remove</span>
@@ -211,7 +211,7 @@ export function SpeciesShowsList({
                                       <button
                                         type="button"
                                         onClick={() => onOpenAnimal(animalId)}
-                                        className="font-semibold text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)] underline text-left inline-flex items-center min-h-[24px] py-0.5 -my-0.5 shw-e"
+                                        className="font-semibold text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)] underline text-left inline-flex items-center min-h-[44px] min-w-[44px] py-0.5 -my-0.5 shw-e"
                                       >
                                         {animal
                                           ? `${animal.name}${animal.tattoo ? ` (${animal.tattoo})` : ''}`

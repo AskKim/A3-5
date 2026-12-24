@@ -44,7 +44,7 @@ export function SpeciesShowEditorHeader({
         disabled={isSubmitting}
         onClick={onClose}
         aria-label="Close show editor"
-        className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
+        className="min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
       >
         <X className="w-4 h-4" />
       </button>

@@ -80,7 +80,7 @@ export function SpeciesShowFieldsGrid({
                     placeholder="e.g. Heartland Fall Classic Double Open"
                     value={showName}
                     onChange={(e) => setShowName(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </div>
                 <div>
@@ -97,7 +97,7 @@ export function SpeciesShowFieldsGrid({
                     placeholder="City, State"
                     value={showLocation}
                     onChange={(e) => setShowLocation(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </div>
                 <div>
@@ -112,7 +112,7 @@ export function SpeciesShowFieldsGrid({
                     required
                     value={showSanction}
                     onChange={(e) => setShowSanction(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   >
                     {SHOW_SANCTIONS.map((s) => (
                       <option key={s} value={s}>
@@ -139,7 +139,7 @@ export function SpeciesShowFieldsGrid({
                     }}
                     aria-invalid={showDateError ? true : undefined}
                     aria-describedby={showDateError ? `${baseId}-modal-show-date-error` : undefined}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
+                    className="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                   />
                   {showDateError && (
                     <p
@@ -163,7 +163,7 @@ export function SpeciesShowFieldsGrid({
                     type="date"
                     value={showDeadlineIso}
                     onChange={(e) => setShowDeadlineIso(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
+                    className="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -179,7 +179,7 @@ export function SpeciesShowFieldsGrid({
                     placeholder="Coop numbers, travel logistics, or secretary contacts"
                     value={showNotes}
                     onChange={(e) => setShowNotes(e.target.value)}
-                    className="w-full min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </div>
               </div>
@@ -191,7 +191,7 @@ export function SpeciesShowFieldsGrid({
                     Show String * ({showAnimalIds.length} entered)
                   </span>
                   {animals.length > activeAnimals.length && (
-                    <label className="inline-flex items-center gap-1.5 text-base text-[var(--workspace-muted)] cursor-pointer">
+                    <label className="inline-flex items-center gap-1.5 min-h-[44px]! min-w-[44px] text-base text-[var(--workspace-muted)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={showIncludeArchivedEntries}
@@ -215,7 +215,7 @@ export function SpeciesShowFieldsGrid({
                       return (
                         <label
                           key={a.id}
-                          className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-[var(--workspace-subtle)] cursor-pointer"
+                          className="flex items-center gap-2 min-h-[44px]! px-2 py-1 rounded-lg hover:bg-[var(--workspace-subtle)] cursor-pointer"
                         >
                           <input
                             type="checkbox"
