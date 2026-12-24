@@ -494,6 +494,25 @@ describe('merge-train FIFO queue drainer', () => {
     expect(verdict.lines.join('\n')).not.toContain('NOT GREEN');
   });
 
+  it('marks a drain that held every branch as not green and names the held branch', () => {
+    const heldItem = {
+      branch: 'queue-1000-held',
+      incomingSha: '11111111',
+      outcome: 'held' as const,
+      reason: 'held: main CI is red',
+    };
+    const verdict = summariseRun({
+      processed: [heldItem],
+      landed: 0,
+      quarantined: 0,
+      lost: [],
+      held: true,
+    });
+
+    expect(verdict.exitCode).toBe(1);
+    expect(verdict.lines.join('\n')).toContain('held 1 branch(es) while main CI is red: queue-1000-held');
+  });
+
   it.each([
     {
       relPath: 'docs/README.md',
