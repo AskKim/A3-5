@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 08:04 CST — chats (chat: zoom-98px-fit-1)
+
+- Did: Second-run final merged tree for ZOOM-98PX-FIT-1: merged main c71c2f0d1 into the branch (merge 8d913dc9b), kept PEDIGREE-CARD-FIT-1 e02436fb0, NARROW-DENSE-FIX-1 2e6a29902 and SHAPE3-CERT-NOTE-1 ee9bf2559; rebuilt keeper build base /, entry assets/index-X64ggwqw.js, builtAt 2026-12-24T14:00:06.604Z, commit 8d913dc9, dev false, keeper PWA precache 123 entries / 4,647.57 KiB; re-walked all 22 states: 400% controls past right 53 -> 22 (Pedigree pan canvas row 22 only), under 44 px 239 -> 0, text lines past 1,651 -> 125 (Pedigree only), clipped 256 -> 130 (Pedigree only); text-line target rows all 0; worst overflow 400% before 818.6 px Pedigree (non-Pedigree 138 px Development) -> after 808.6 px Pedigree (non-Pedigree 0); 200% worst overflow 769.6 px Pedigree before and after (non-Pedigree 41 px Development); R2 banner Dismiss 44x44 inside 195 px at 200% and 88x44 at x 5..93 inside 98 px at 400% on Home, Herd, Settings, Import/Export; shape 2 row 1 fixed at both zooms, 400% rows fixed except row 22 expected; 200% existing findings rows 8, 12, 16, 20, 21, 23, 24, 27, 34, 38 open and unchanged by this order. Current main also adds a second 13 px checkbox and a 3-line badge worst 21.2 px on Import/Export All/Backup (not from this order); 100% new blocks start at 24rem = 384 px so no rule applies at 390 px, 17/22 pairs byte-identical with 5 differing by merged main changes and dynamic ids. State page docs/agent/state/ZOOM-98PX-FIT-1-2026-12-24.md refreshed with r2 screenshots and numbers; rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt updated; lint, focused tests, build, verify:reflow-browser and verify:gates pass.
+- Ref: Land on AskKim/A3-5 through Merge Train from branch zoom-98px-fit-1-2026-12-24; state page docs/agent/state/ZOOM-98PX-FIT-1-2026-12-24.md; 88 PNG screenshots.
+- Do not repeat: AskKim/staging assistant: after this landing move plans/workorder-zoom-98px-fit-1.yml to plans/completed/ and delete claims/freebuff-f569c04eca10332333d56a9a.md. No new test or gate added; 200% existing shape 2 findings and Pedigree pan canvas row 22 left as measured.
+- Chat: zoom-98px-fit-1
+
 ### 2026-12-24 07:59 CST — chats (chat: zoom-98px-fit-1)
 
 - Did: Claim request before the second-run edits for ZOOM-98PX-FIT-1 on AskKim/staging plans/workorder-zoom-98px-fit-1.yml at d82e1e6: this chat's earlier claim request was never landed on A3-5 main because the first-run branch was quarantined; no live staging claim holds this plan. This chat cannot push AskKim/staging.
