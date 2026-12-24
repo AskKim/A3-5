@@ -16,6 +16,7 @@
 
 import { utf8StringToBytes } from '@engine/binaryEncoding';
 import { escapeIcsText, foldIcsContentLines, formatIcsAlarmTrigger } from '@engine/codecs/textFormats';
+import { formatUtcStamp } from '../../packages/engine/src/engine/codecs/icsStamp';
 import { sha256HexPure } from '@engine/primitives/crypto';
 import {
   escapeRegExp,
@@ -100,21 +101,6 @@ function formatLocalFloatingDateTime(
   const hh = String(hour).padStart(2, '0');
   const mm = String(minute).padStart(2, '0');
   return `${compact}T${hh}${mm}00`;
-}
-
-// Duplicate of the module-internal `formatUtcStamp` at
-// `packages/engine/src/features/ics-calendar/icsBuilder.ts:58`; the engine does not export it, so
-// this copy stays local until the engine makes it public.
-function formatUtcStamp(isoUtc: string): string {
-  const d = new Date(isoUtc);
-  if (Number.isNaN(d.getTime())) {
-    return '20260101T000000Z';
-  }
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return (
-    `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}` +
-    `T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`
-  );
 }
 
 /**
