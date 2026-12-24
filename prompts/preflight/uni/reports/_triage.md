@@ -64,3 +64,5 @@ AGENT-OPT: SCORE 93/100 | FLAG (0 HIGH) — 2026-12-24 -> prompts/preflight/uni/
 engine-hygiene: FLAG (flagged=7 unresolved=8; crit=0 high=0 med=2 low=5 info=1) — 2026-12-23 -> prompts/preflight/uni/reports/engine-hygiene.md
 SPAGHETTI: FLAG (3 HIGH) — 2026-12-24 -> prompts/preflight/uni/reports/spaghetti-audit.md
 MEMORY: FLAG (crit=0 warn=1) — 2026-12-24 -> prompts/preflight/uni/reports/memory-audit.md
+
+hardening: FLAG (1 CRIT, 2 HIGH, 6 MED, 3 LOW; score 55) — 2026-12-24 -> prompts/preflight/uni/reports/hardening-audit.md
