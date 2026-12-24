@@ -432,9 +432,16 @@ body:has([data-g]) [aria-label='Settings'] {
     .font-display.text-sm,
     kbd,
     span.rounded-md,
-    .rounded-lg.font-mono
+    .rounded-lg.font-mono,
+    .readable-keep
   ) {
   font-size: 1rem;
+}
+
+/* Wrapped checkbox labels on a readable screen keep a 44 px tap target at every pointer type. */
+.readable-screen label:has(> input[type='checkbox']) {
+  min-height: 44px;
+  min-width: 44px;
 }
 
 @layer utilities {

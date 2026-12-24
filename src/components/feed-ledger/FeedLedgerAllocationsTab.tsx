@@ -135,7 +135,7 @@ export function FeedLedgerAllocationsTab({
                 <button
                   type="button"
                   onClick={openNewBatchModal}
-                  className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold"
+                  className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold"
                 >
                   Log Feed Purchase
                 </button>
@@ -215,7 +215,7 @@ export function FeedLedgerAllocationsTab({
                         )}
                       </select>
                     </label>
-                    <label className="inline-flex items-start gap-2 text-xs text-[var(--workspace-muted)] cursor-pointer select-none">
+                    <label className="inline-flex items-start gap-2 min-h-[44px] text-xs text-[var(--workspace-muted)] cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={syncLinkedCageFeed}
@@ -390,7 +390,7 @@ export function FeedLedgerAllocationsTab({
                             <button
                               type="button"
                               onClick={() => onOpenAnimal(al.targetId)}
-                              className="font-semibold text-[var(--workspace-sage)] hover:underline text-left"
+                              className="min-h-[44px] inline-flex items-center font-semibold text-[var(--workspace-sage)] hover:underline text-left"
                             >
                               {al.targetLabel}
                             </button>
@@ -399,7 +399,7 @@ export function FeedLedgerAllocationsTab({
                               {al.targetLabel}
                             </span>
                           )}
-                          <span className="text-[10.5px] uppercase tracking-wider text-[var(--workspace-muted)]">
+                          <span className="text-base uppercase tracking-wider text-[var(--workspace-muted)]">
                             ({al.targetType})
                           </span>
                         </div>
@@ -421,7 +421,7 @@ export function FeedLedgerAllocationsTab({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteAllocId(al.id)}
-                          className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:border-[var(--workspace-danger)] hover:text-[var(--workspace-danger)] text-[11px] font-medium shrink-0"
+                          className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:border-[var(--workspace-danger)] hover:text-[var(--workspace-danger)] text-[11px] font-medium shrink-0"
                         >
                           Remove
                         </button>
