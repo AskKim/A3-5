@@ -7,12 +7,12 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 799
-- **Reusable Framework (non-content-specific):** 106 (13.3%)
+- **Total Non-Test Source Modules:** 800
+- **Reusable Framework (non-content-specific):** 107 (13.4%)
   - Engine Foundation (`src/engine/`): 60
   - Non-Content Features (`src/features/`): 30
-  - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 693 (86.7%)
+  - Reusable Utilities (`src/utils/`): 17
+- **Content-Specific Modules:** 693 (86.6%)
   - Domain Engines (`src/domain/`): 187
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
@@ -34,7 +34,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (106)
+## 1. Reusable Framework / Non-Content-Specific Modules (107)
 
 ### Engine Foundation (`packages/engine/src/engine/`, `@engine/*`) (60)
 
@@ -136,7 +136,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/viewport/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/viewport/zoomFocalPoint.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 
-### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (16)
+### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (17)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -149,6 +149,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/utils/lazyRoute.tsx` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/perfTiming.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/staleShell.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
+| `src/utils/timingConstants.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useAccessibleDialog.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useActionNotice.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useAsyncSubmitLock.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |

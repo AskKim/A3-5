@@ -22,6 +22,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { HEAVY_SECTION_SCAN_DELAY_MS } from '@utils/timingConstants';
 import type { AppModuleId, AppModuleStatus } from '../app/moduleHiderIds';
 import {
   CONTENT_MODULE_IDS,
@@ -404,7 +405,7 @@ function HeavySectionHighlighter({ routeId }: { readonly routeId: string }) {
     };
 
     markHeavy();
-    const timer = window.setTimeout(markHeavy, 250);
+    const timer = window.setTimeout(markHeavy, HEAVY_SECTION_SCAN_DELAY_MS);
     return () => {
       window.clearTimeout(timer);
       clearMarks();

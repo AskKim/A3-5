@@ -39,6 +39,7 @@ import type {
   ArchiveWorkerResponse,
   OpfsTempZipBuildResult,
 } from './archiveAndImport.worker';
+import { UI_YIELD_MS } from '@utils/timingConstants';
 import { registerFreezeLifecycleListener } from './backgroundFreezeCoordinator';
 import { logDiagnosticEvent } from './crashLogger';
 import {
@@ -198,7 +199,7 @@ function getOrCreateWorker(): Worker | null {
 
 async function yieldToUiFrame(): Promise<void> {
   await new Promise<void>((resolve) => {
-    setTimeout(resolve, 0);
+    setTimeout(resolve, UI_YIELD_MS);
   });
 }
 

@@ -25,6 +25,7 @@ import {
   VersionManifest,
 } from '../domain/upgradeGate';
 import { freshReloadNowMs, withFreshReloadMarker } from '@utils/freshShellReload';
+import { NETWORK_RECOVERY_RECHECK_MS } from '@utils/timingConstants';
 import {
   FRESH_PRECACHE_DONE,
   FRESH_PRECACHE_REQUEST,
@@ -497,7 +498,7 @@ function scheduleNetworkRecoveryRecheck(fetchFn: typeof fetch): void {
     if (getConnectivitySnapshot().reason !== 'captive_or_unreachable') return;
     // fetchJsonNoStore catches every network failure, so this timer promise does not reject.
     void fetchUpgradeGateDecision({ fetchImpl: fetchFn });
-  }, 5_000);
+  }, NETWORK_RECOVERY_RECHECK_MS);
 }
 
 async function fetchJsonNoStore(

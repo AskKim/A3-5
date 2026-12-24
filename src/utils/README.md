@@ -17,6 +17,7 @@ into storage or the domain to get its work done.
 | `lazyRoute.tsx` | Route-level code splitting: `lazyNamedRoute`, `RouteLoadingFallback`, chunk-reload recovery and `RouteErrorBoundary`. |
 | `perfTiming.ts` | Labeled duration ring (last 50 samples) for restores, offloads and exports; never throws into the operation it measures. The app-wide recorder runs only in development builds (inert in production), and the destructive restore is its one caller today. |
 | `staleShell.ts` | Load-time stale-copy check: compares this shell's compiled build stamp and entry chunk with the deployed `/build.json`, so a route can say "this copy is older" instead of failing on a chunk the deploy removed (IMP-618). |
+| `timingConstants.ts` | Named millisecond waits shared by two or more modules, such as the UI yield, brief feedback, zoom sync and copy confirmation delays (audit 78). |
 | `useAccessibleDialog.ts` | Shared modal behavior: focus restore on close, `Tab` trapping inside the topmost dialog, `Escape` handling, initial focus. |
 | `useActionNotice.ts` | One placed success/error notice: readable minimum time, dismiss, scroll/busy pause, and errors that stay until dismissed. |
 | `useAsyncSubmitLock.ts` | Synchronous ref-based double-submit guard plus `useAsyncKeyedLock` for per-row actions, with `try/finally` release. |

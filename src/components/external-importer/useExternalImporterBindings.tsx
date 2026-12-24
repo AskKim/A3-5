@@ -16,6 +16,7 @@ import {
 import {
   readBlobAsArrayBuffer,
 } from '@utils/es2018Shims';
+import { COPY_CONFIRMATION_MS } from '@utils/timingConstants';
 import { loadPendingKeeperAction } from '../../hooks/workspaceStore/pendingKeeperActionLazy';
 import {
   analyzeWorkspaceAnimalConflicts,
@@ -783,7 +784,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       copiedReportTimerRef.current = setTimeout(() => {
         copiedReportTimerRef.current = null;
         setCopiedReport(false);
-      }, 2500);
+      }, COPY_CONFIRMATION_MS);
       return;
     }
     setCopiedReport(false);
