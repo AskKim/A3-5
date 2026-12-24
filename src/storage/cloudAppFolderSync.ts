@@ -50,6 +50,7 @@ import type { NativeOAuthRedirectResult } from '@engine/bridge/nativeOAuth';
 const NATIVE_OAUTH_REDIRECT_URI = 'org.askkim.wrapper.oauth:/oauth2redirect';
 import type { DeviceCapabilityTierNumber } from '../domain/deviceCapability';
 import { isValidSyncOperation } from '../domain/inputSanitization';
+import { isLoopbackOAuthRedirectUri } from '../utils/loopbackOAuthRedirect';
 import { WorkspaceSnapshot } from '../domain/models';
 import { nowEpochMs } from '../domain/models/helpers';
 import { SyncOperation } from '../domain/syncOutbox';
@@ -627,21 +628,6 @@ function isAndroidWrapperHost(): boolean {
   return Boolean(native && typeof native.postMessage === 'function');
 }
 
-function isLoopbackCloudOAuthRedirectUri(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return (
-      url.protocol === 'http:' &&
-      url.hostname === '127.0.0.1' &&
-      /^[1-9]\d{0,4}$/.test(url.port) &&
-      Number(url.port) <= 65535
-    );
-  } catch {
-    // Capability probe: an unparsable configured URI is ignored and the page URI is used.
-    return false;
-  }
-}
-
 /** Vite's deployment base with one leading and trailing slash: `/`, `/subpath/` or `/A3-5/`. */
 function webOAuthRedirectPath(): string {
   const raw = import.meta.env?.BASE_URL;
@@ -671,7 +657,7 @@ export function resolveCloudOAuthRedirectUri(): string {
       typeof host.__PEDIGREE_DESKTOP_CONFIG__?.oauthLoopbackRedirectUri === 'string'
         ? host.__PEDIGREE_DESKTOP_CONFIG__.oauthLoopbackRedirectUri.trim()
         : '';
-    if (configured && isLoopbackCloudOAuthRedirectUri(configured)) return configured;
+    if (configured && isLoopbackOAuthRedirectUri(configured)) return configured;
   }
   // Sign-in can start from `/subpath/settings/` or `/subpath/import-export/`; every browser
   // route returns to the registered deployment URL for this build.

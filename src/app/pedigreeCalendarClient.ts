@@ -15,6 +15,7 @@
  */
 
 import { detectDesktopShellType, type DesktopHostLike } from '@engine/bridge/desktopBridgeAdapter';
+import { isLoopbackOAuthRedirectUri } from '../utils/loopbackOAuthRedirect';
 import {
   createGoogleCalendarTransport,
   GOOGLE_CALENDAR_OAUTH_SCOPES,
@@ -99,22 +100,6 @@ export type {
   GoogleCalendarPushResult,
   GoogleCalendarUser,
 };
-
-/** True only for a loopback IPv4 callback with an explicit port. */
-function isLoopbackOAuthRedirectUri(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return (
-      url.protocol === 'http:' &&
-      url.hostname === '127.0.0.1' &&
-      /^[1-9]\d{0,4}$/.test(url.port) &&
-      Number(url.port) <= 65535
-    );
-  } catch {
-    // Capability probe: an unparsable configured URI is ignored and the page URI is used.
-    return false;
-  }
-}
 
 /** Vite's deployment base with one leading and trailing slash: `/`, `/subpath/` or `/A3-5/`. */
 function webOAuthRedirectPath(): string {

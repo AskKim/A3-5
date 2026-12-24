@@ -22,6 +22,7 @@ import {
   WorkspaceSettings,
   CURRENT_BACKUP_SCHEMA_VERSION,
   collectSampleManagedAnimalIds,
+  countLabel,
   isAnimalArchived,
   isAnimalInHerd,
   isSampleTestingId,
@@ -437,10 +438,6 @@ export function countPlatformImportAddedRecords(
   return pairs.reduce((total, [b, a]) => total + countAddedRows(b, a), 0);
 }
 
-function countOf(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
 /**
  * The sentence a keeper reads after a merge. Every number is something the write added, and every
  * zero names what it is zero of in the words the screens use (`care journal`, not `logs`), so a
@@ -454,27 +451,27 @@ export function describePlatformImportComplete(
   if (gained.animals === 0 && matchedExisting > 0) {
     const extra: string[] = [];
     if (gained.parentLinks > 0) {
-      extra.push(countOf(gained.parentLinks, 'parent link', 'parent links'));
+      extra.push(countLabel(gained.parentLinks, 'parent link', 'parent links'));
     }
     if (gained.weights > 0) {
-      extra.push(`${countOf(gained.weights, 'weight', 'weights')} saved on the animals`);
+      extra.push(`${countLabel(gained.weights, 'weight', 'weights')} saved on the animals`);
     }
-    if (gained.breedings > 0) extra.push(countOf(gained.breedings, 'breeding', 'breedings'));
+    if (gained.breedings > 0) extra.push(countLabel(gained.breedings, 'breeding', 'breedings'));
     if (gained.careJournalEntries > 0) {
-      extra.push(countOf(gained.careJournalEntries, 'care journal entry', 'care journal entries'));
+      extra.push(countLabel(gained.careJournalEntries, 'care journal entry', 'care journal entries'));
     }
     return (
-      `${platformName} import complete: ${countOf(matchedExisting, 'row', 'rows')} ` +
+      `${platformName} import complete: ${countLabel(matchedExisting, 'row', 'rows')} ` +
       `matched to animals already in your herd; no new animals added` +
       `${extra.length > 0 ? `; ${extra.join(', ')}` : ''}`
     );
   }
   return (
-    `${platformName} import complete: ${countOf(gained.animals, 'new animal', 'new animals')} ` +
-    `(${countOf(gained.parentLinks, 'parent link', 'parent links')}), ` +
-    `${countOf(gained.weights, 'weight', 'weights')} saved on the animals, ` +
-    `${countOf(gained.breedings, 'breeding', 'breedings')}, ` +
-    `${countOf(gained.careJournalEntries, 'care journal entry', 'care journal entries')}`
+    `${platformName} import complete: ${countLabel(gained.animals, 'new animal', 'new animals')} ` +
+    `(${countLabel(gained.parentLinks, 'parent link', 'parent links')}), ` +
+    `${countLabel(gained.weights, 'weight', 'weights')} saved on the animals, ` +
+    `${countLabel(gained.breedings, 'breeding', 'breedings')}, ` +
+    `${countLabel(gained.careJournalEntries, 'care journal entry', 'care journal entries')}`
   );
 }
 

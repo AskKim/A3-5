@@ -19,21 +19,12 @@ import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BREEDING_STATUSES,
   BreedingStatus,
-  formatBreedingStatusForSpecies,
   formatCurrencyCents,
+  keeperBreedingStatus,
   formatReadableDate,
 } from '../../domain/models';
 
 import type { BreedingBindings } from './useBreedingBindings';
-
-function keeperBreedingStatus(
-  status: BreedingStatus,
-  speciesProfile: Parameters<typeof formatBreedingStatusForSpecies>[1]
-): string {
-  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
-  if (status === 'Missed') return 'Missed or slipped';
-  return formatBreedingStatusForSpecies(status, speciesProfile);
-}
 
 const sageButton =
   'min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 whitespace-nowrap';

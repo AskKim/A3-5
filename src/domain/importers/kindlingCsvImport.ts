@@ -12,7 +12,7 @@
  */
 
 import type { Animal, BreedingRecord } from '../models';
-import { kindlingBeforeParentBirthMessage } from '../models/helpers';
+import { countValue as count, kindlingBeforeParentBirthMessage } from '../models/helpers';
 
 interface KindlingImportRow {
   line: number;
@@ -81,7 +81,6 @@ function readRows(raw: string): string[] {
 }
 
 const norm = (value: string) => value.trim().toLowerCase();
-const count = (value: string | undefined) => Math.max(0, Math.round(Number(value) || 0));
 
 /**
  * Parses the kindling CSV. `animalIndex` is the whole herd; dam and sire are matched by name

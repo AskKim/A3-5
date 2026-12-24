@@ -19,6 +19,8 @@
  * Only the action label is kept here: the label -> area table lives in the lazy component, so this
  * module — which sits in the boot chunk with the store — stays a few hundred bytes.
  */
+import { notifyListeners } from '../utils/notifyListeners';
+
 export interface SaveFailureNotice {
   /** The action that failed, as the banner names it. Kept for diagnostics and tests. */
   action: string;
@@ -26,10 +28,6 @@ export interface SaveFailureNotice {
 
 let notice: SaveFailureNotice | null = null;
 const listeners = new Set<() => void>();
-
-function notifyListeners(): void {
-  for (const listener of listeners) listener();
-}
 
 export function subscribeSaveFailureNotice(listener: () => void): () => void {
   listeners.add(listener);
@@ -46,12 +44,12 @@ export function getSaveFailureNotice(): SaveFailureNotice | null {
 /** Called by the store's persistence-failure reporter; replaces any notice already showing. */
 export function recordSaveFailure(actionLabel: string): void {
   notice = { action: actionLabel };
-  notifyListeners();
+  notifyListeners(listeners);
 }
 
 /** Called when a later save succeeds, and when the banner's Dismiss is used. */
 export function clearSaveFailureNotice(): void {
   if (notice === null) return;
   notice = null;
-  notifyListeners();
+  notifyListeners(listeners);
 }

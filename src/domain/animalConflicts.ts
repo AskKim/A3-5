@@ -29,6 +29,7 @@ import {
   applyAnimalNamePrefix,
   generateUuid,
   isSameSpecies,
+  normalizeBreedKey as normalizeTattooKey,
   normalizeEarNumberUniqueness,
   normalizeIgnoredConflicts,
   nowIsoUtc,
@@ -85,10 +86,6 @@ export interface ImportConflictFlagResult {
   duplicateTattooAnimalCount: number;
   parentSexMismatchAnimalCount: number;
   alertMessage: string | null;
-}
-
-function normalizeTattooKey(raw: string | undefined | null): string {
-  return (raw || '').trim().toLowerCase();
 }
 
 /** One ear-number collision question, answered at the level the species chose. */

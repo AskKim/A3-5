@@ -12,7 +12,7 @@
  * and lazy-loaded by the save action so it stays off the boot bundle.
  */
 
-import type { Animal } from './models';
+import { countValue, type Animal } from './models';
 
 interface LitterKitCountResult {
   liveBornCount: number;
@@ -28,9 +28,6 @@ interface LitterKitCountResult {
   /** The number of kit records to hold, or null when the keeper must answer first. */
   recordCount: number | null;
 }
-
-const countValue = (raw: number | undefined): number =>
-  Math.max(0, Math.round(Number(raw) || 0));
 
 /** Counts a litter's own records already marked Deceased, never including stillborn records. */
 export function countDiedLitterKits(kits: Animal[]): number {

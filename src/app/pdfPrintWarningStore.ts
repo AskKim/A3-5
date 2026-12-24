@@ -13,6 +13,7 @@
  * answers `false`: a document never loses a character without someone saying yes.
  */
 import type { PdfPrintIssue } from '../domain/pdfPrintability';
+import { notifyListeners } from '../utils/notifyListeners';
 
 interface PendingPdfPrintWarning {
   issues: PdfPrintIssue[];
@@ -21,10 +22,6 @@ interface PendingPdfPrintWarning {
 let pending: PendingPdfPrintWarning | null = null;
 let pendingResolve: ((proceed: boolean) => void) | null = null;
 const listeners = new Set<() => void>();
-
-function notify(): void {
-  for (const listener of listeners) listener();
-}
 
 export function subscribePdfPrintWarning(listener: () => void): () => void {
   listeners.add(listener);
@@ -55,7 +52,7 @@ export function requestPdfPrintConfirmation(issues: PdfPrintIssue[]): Promise<bo
     pendingResolve(false);
   }
   pending = { issues };
-  notify();
+  notifyListeners(listeners);
   return new Promise<boolean>((resolve) => {
     pendingResolve = resolve;
   });
@@ -65,6 +62,6 @@ export function resolvePdfPrintWarning(proceed: boolean): void {
   const resolve = pendingResolve;
   pending = null;
   pendingResolve = null;
-  notify();
+  notifyListeners(listeners);
   resolve?.(proceed);
 }
