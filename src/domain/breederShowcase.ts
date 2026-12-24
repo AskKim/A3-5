@@ -125,16 +125,16 @@ export function buildBreederShowcaseFileName(
   return `${workspaceSlug}${spSlug}-for-sale-showcase-${dateSlug}.html`;
 }
 
-function sanitizeSafeEmail(raw: string | undefined): string {
-  const clean = sanitizeSingleLineText(raw || '', 160).replace(/[\s<>"'()\\]/g, '');
+function sanitizeSafeEmail(rawEmail: string | undefined): string {
+  const clean = sanitizeSingleLineText(rawEmail || '', 160).replace(/[\s<>"'()\\]/g, '');
   if (!clean || !clean.includes('@') || clean.startsWith('@') || clean.endsWith('@')) {
     return '';
   }
   return clean;
 }
 
-function sanitizeSafeTelHref(raw: string | undefined): { display: string; href: string } {
-  const display = sanitizeSingleLineText(raw || '', 80);
+function sanitizeSafeTelHref(rawPhone: string | undefined): { display: string; href: string } {
+  const display = sanitizeSingleLineText(rawPhone || '', 80);
   if (!display) return { display: '', href: '' };
   const telChars = display.replace(/[^0-9+().\- ]/g, '').trim();
   const digits = telChars.replace(/\D/g, '');
@@ -274,7 +274,7 @@ export function buildBreederShowcaseResult(
   const pageTitle = sanitizeSingleLineText(
     options.title ||
       (scopedSpecies ? `${workspaceTitle} — ${scopedSpecies} Available Stock` : `${workspaceTitle} — Available Stock Showcase`),
-    180
+    200
   );
 
   const safeAppBaseUrl = sanitizeSafeExternalHttpUrl(options.appBaseUrl || '');

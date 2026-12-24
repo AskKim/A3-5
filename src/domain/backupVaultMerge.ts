@@ -612,7 +612,7 @@ export function extractColdIndexMetadataOnly(
 
   return {
     coldKey: sanitizeSingleLineText(String(parsed.coldKey || ''), 160) || 'archive',
-    fileName: sanitizeSingleLineText(fileName, 180) || 'herd.cold.zip',
+    fileName: sanitizeSingleLineText(fileName, 260) || 'herd.cold.zip',
     createdAtIso: sanitizeSingleLineText(String(parsed.createdAtIso || ts), 64) || ts,
     schemaVersion: declaredSchemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
     byteSize: zipBytes.byteLength,
@@ -739,7 +739,7 @@ export function unpackColdStoreBundle(
     refusedPhotos.push({ archivePath, fileName: archiveFileName, reason });
   for (let i = 0; i < rawManifest.length; i++) {
     const entry = rawManifest[i] as Record<string, unknown> | null | undefined;
-    const archivePath = sanitizeSingleLineText(String(entry?.archivePath || ''), 300);
+    const archivePath = sanitizeSingleLineText(String(entry?.archivePath || ''), 400);
     if (!archivePath || !entry?.animalId) continue;
     const imgBytes = unzipped[archivePath];
     // A row that names no file is not a photo; say so rather than dropping it in silence.
