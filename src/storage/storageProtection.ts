@@ -1102,13 +1102,18 @@ export function usePWAInstall() {
 
   const promptInstall = useCallback(async (): Promise<'accepted' | 'dismissed' | 'unavailable'> => {
     if (!deferredPrompt) return 'unavailable';
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      setDeferredPrompt(null);
-      setIsInstalled(true);
+    try {
+      await deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        setDeferredPrompt(null);
+        setIsInstalled(true);
+      }
+      return outcome;
+    } catch {
+      // The browser can refuse or withdraw the prompt; callers must get a value, not a stray rejection.
+      return 'unavailable';
     }
-    return outcome;
   }, [deferredPrompt]);
 
   return {
