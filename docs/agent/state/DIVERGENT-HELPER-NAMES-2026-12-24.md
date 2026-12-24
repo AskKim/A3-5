@@ -83,7 +83,14 @@ This pass, one small batch per commit:
 - `npm run verify:gates`: PASS (53 gates, after fixing the owner-register anchor and the
   offline Calendar message string that a rename touched).
 - `npm run verify:bundle-budget` (base `/A3-5/` dev preview and base `/` keeper): PASS with no
-  budget number edited — dev preview 113 chunks / 614 static edges, 130 entries / 4979 of
-  4982 KiB, largest code chunk 369 of 371 KiB, boot 18 chunks / 1199 KiB; keeper 105 chunks /
-  568 edges, 122 entries / 4647 of 4655 KiB, largest 368 KiB, boot 18 chunks / 1196 KiB.
+  budget number edited. After merging `origin/main` `dfd770c7d`: dev preview 113 chunks / 616
+  static edges, 130 entries / 4980 of 4982 KiB, largest code chunk 370 of 371 KiB, boot 18
+  chunks / 1201 KiB; keeper 105 chunks / 569 edges, 122 entries / 4648 of 4655 KiB, largest
+  369 KiB, boot 18 chunks / 1198 KiB. (Before that merge the same build measured 130 / 4979 KiB
+  and 122 / 4647 KiB.)
+- Merge of `origin/main` `dfd770c7d` into the branch (`e4c1ac92d`): one conflict in
+  `src/storage/factoryWipe.ts`, resolved to main's 10 s timeout and blocked comment with this
+  branch's renamed `resolveFactoryWipe`. After the merge: `npx tsc --noEmit` PASS,
+  `verify:gates` PASS, `factoryWipe.test.ts` 6/6 pass, full unit suite 9357 of 9358 tests pass
+  (852 of 853 files; the same unrelated `eLegsScreen` `scrollIntoView` timing flake under load).
 - `npm run scan:duplicate-helpers`: COUNT 1 (`detectCurrentDeviceTier` facade).
