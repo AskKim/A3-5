@@ -4,39 +4,86 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Divergent helper names — state page
 
 **Last-Edited Timestamp:** 2026-12-24
-**Branch:** `spaghetti/divergent-helper-names-2026-12-24` from fresh `origin/main` `561d65faa`
-**Job:** open [LOW] row in `prompts/preflight/uni/reports/spaghetti-audit.md`: helper names defined in two files with different bodies.
+**Branch:** `spaghetti/divergent-helper-names-2026-12-24` from fresh `origin/main` `9e0d66e05`, `packages/engine` submodule at `b0d65fc8`
+**Job:** open [LOW] row in `prompts/preflight/uni/reports/spaghetti-audit.md`: helper names defined in two or more non-test files with different bodies.
 
 ## PART 1 — FOR HUMANS
 
-The audit reported 34 helper names with two behaviours. On fresh `main` the scan found 31. Every app-side pair now has one name for one behaviour, or one shared implementation behind a thin facade. Three engine-only pairs stay open for the engine repo. All proofs pass and no budget number was edited.
+The audit row says 34 helper names and the brief says today's main reports 29. On fresh
+`origin/main` `9e0d66e05`, `npm run scan:duplicate-helpers -- --details` reports **COUNT 62**.
+This branch works through all 62:
+
+- Same behaviour under a different layout: `requireAdapter` (17 files) now lives once in
+  `src/domain/models/helpers.ts` with a test; the three fixed two-digit `pad` copies now have
+  identical body text.
+- Different behaviour: every other group was renamed so one name means one behaviour, with
+  callers and tests updated and public entry points kept.
+- Facades kept on purpose: `detectCurrentDeviceTier` (app port delegates to the storage
+  optimizer, pinned by `src/app/__tests__/imageOptimizerTierParity.test.ts`) and the
+  engine/storage facades the earlier pass on this branch kept.
+- Re-scan on the branch: **COUNT 1** (`detectCurrentDeviceTier`).
+
+Three engine-submodule pairs (`escapeCsvCell`, `gfMultiply`, `shouldMaskFlip`) were listed by
+the earlier broader scan that also read `packages/engine/src/`; they need a change in
+`AskKim/offline-pwa-engine`, which cannot be pushed from here.
+
+The findings page is `docs/agent/findings/DIVERGENT-HELPER-NAMES-2026-12-24.md`: one row per
+one of the 62 names on main, with its files and body count.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-## What changed
+### Commits on this branch
 
-- `docs/agent/findings/DIVERGENT_HELPER_NAMES_2026-12-24.md` lists every divergent helper group on fresh `main` with file:line and bodies. Fresh scan found **31** groups, not 34 (the audit was on `f44dddfa3`).
-- Different-behaviour helpers renamed so one name means one thing (callers and tests updated; public entry points kept):
-  - `KeeperActionField` → `RecoveryKeeperActionField`, `readKeeperAction` → `readRecoveryKeeperAction` (Wiped recovery dialog; also uses `safeUnzipArchiveStrict`).
-  - `addDaysIso` → `compactDayOffsetIso`; `animalLabel` → `evansAnimalRecordLabel` / `formatCalendarAnimalLabel`; `diffCalendarDaysIso` → `calendarDaysBetweenOrNaN`; `canonicalize` (backupStatus) → `canonicalizeFingerprintValue`; `formatBytes` (StorageStressPage) → `formatStressBytes`.
-  - `createDefaultSubunitOpenMap` → `createDefaultSettingsSectionOpenMap`; `deterministicEntityId` → `herdBossEntityId` / `pedigreeImportEntityId`.
-  - `markOfflineHelperDownloaded` → `cacheOfflineHelperMarker` / `markOfflineHelperStateDownloaded`; `notify` → `notifyPwaUpdateSubscribers` / `notifyPdfPrintWarningSubscribers`; `publish` → `publishSimulatedFaults`.
-  - `resolveStorage` → `resolveRouteStorage` / `resolveOpfsVaultStorage` / `resolveRollingBackupStorage` (a merge from main removed `useOpfsColdOffload`'s `resolveStorage` before landing).
-  - `safeUnzipArchive` domain wrapper → `safeUnzipArchiveStrict`; `resetOpfsProbesForTests` app wrapper → `resetPedigreeOpfsProbesForTests`; lazy `logBreedingAction` export → `lazyBreeding` (public `useBreeding.logBreedingAction` unchanged).
-- Same-behaviour pairs stay as one name over one implementation: app facades delegate to the shared engine/lazy helper (`detectCurrentDeviceTier`, `getSafeLocalStorage`, `getSafeSessionStorage`, `probeBroadcastChannelSupport`, `purgeOpfsTmp`, `readTempOpfsFileAsBlob`, `registerIndexedDbOpfsDumper`, `supportsLanWebRtcP2p`, `triggerIndexedDbOpfsDump`, `withCrossTabLock`, `writeTempOpfsFile`, `writeTempOpfsFileStreamed`, `logBreedingAction`). `src/app/__tests__/imageOptimizerTierParity.test.ts` pins the tier delegation.
-- Re-scan after edits: **15** names remain — the same-behaviour facades above plus 3 engine-internal pairs.
+Earlier pass on the same branch (already pushed before this pass):
 
-## Left open (engine submodule)
+- `68717a247` docs(findings): list divergent helper names on fresh main
+- `6566723ec` refactor(helpers): give each divergent helper one name or one body
+- `deee9ed20` chore(bundle): shorten the lazy breeding export to fit the dev preview chunk
+- `26874cfbe` docs: add divergent helper names state page and chats wire entry
+- `a2435d44a` merge of `origin/main` `9e0d66e05`
+- `78c5e5c13`, `97dba614b` docs updates
 
-`packages/engine` is `AskKim/offline-pwa-engine`; this workspace has no push credentials for it. These engine-only pairs are documented in the findings page and need an engine repo change:
-- `escapeCsvCell` (csvCells 20k cap vs csvExporter 32k cap)
-- `gfMultiply` (bitwise vs log/exp, equivalent GF(256))
-- `shouldMaskFlip` (same 8 masks)
+This pass, one small batch per commit:
 
-## Proof
+- `94a1c8632` merge same-behaviour `requireAdapter` into `src/domain/models/helpers.ts`
+  (17 workspaceStore modules; `modelsHelpers.test.ts` pins return and throw).
+- `729e6560a` rename divergent domain helpers: `ensureLane`, `finiteNum`/`finiteNonNeg`
+  (backup and wool copies), `norm`, `count`, `push`, `at`, `refuse`, `skip`, `pad`; harmonise
+  the three two-digit `pad` bodies.
+- `fe33bfe71` rename divergent local UI/PDF helpers: `measure`, `move`, `load`, `sync`,
+  `push`, `renderCard`, `renderAlleleOptions`, `openSaveFailureWarning`, and the PDF
+  `drawLine`/`drawRect`/`drawText` copies.
+- `0c5db09f8` rename divergent closures and gesture handlers: `add`, `count`, `run`, `finish`,
+  `finishReject`, `clearOutdatedTasks`, `recordShowLeg`, pinch/touch/wheel handlers; export
+  the kindling closer as `closeKindlingCheckChoresForPairing`.
+- `9750dddd4` rename per-screen `handle*` callbacks and the two importer `ensureSpecies`
+  state helpers; propagate prop/type keys to child components and tests.
+- `075139b5c` findings page at the job path, doc index rows, owner-register anchor fix.
+
+### Proof
 
 - `npx tsc --noEmit`: PASS.
-- Focused tests (including `imageOptimizerTierParity`, `duplicateCodeSingletons`, `herdBossNormalization`, `domainImporterBacklogResiduals`, `backupArchiveGuards`, `opfsTempStream`, `identitySection.render`): PASS.
-- Full unit suite (`npx vitest run`, after merging main `9e0d66e05`): PASS.
-- `npm run verify:gates`: PASS.
-- `npm run verify:bundle-budget`: PASS both directions after merging main `9e0d66e05`; dev preview base `/A3-5/` 130 entries / 4979 KiB of 4982, largest code chunk 370 KiB of 371; keeper base `/` 122 entries / 4647 KiB of 4655, largest 369 KiB. The entry was first trimmed by renaming the lazy breeding export to `lazyBreeding`; no budget number edited.
+- Focused tests along the batches: `modelsHelpers`, `scheduler`, `backupVault`,
+  `backupVaultMergeRefusals`, `calendarImportApply`, `pedigreeImportEngineRefusals`,
+  `databaseStore`, `backupArchiveGuards`, `pdfExporter`, `pdfDocument`,
+  `alternativeCertificates`, `pdfPrimitives`, `breedPicker`, `adminInstallerBuildsPage`,
+  `lostAndFoundPage`, `animalEditorGeneticsSection` (render + states),
+  `coatExplorerSandboxFlows`, `gettingStarted`, `lostAndFound`,
+  `componentsBindingBacklogResiduals`, `componentsBindingResiduals`,
+  `importCommitSectionCounts`, `importOutcomeMessages`, `calendarImportModal`,
+  `dataHealthCheck`, `importedAnimalCompleteness`, `capturedIdeasStore`, `factoryWipe`,
+  `pwaUpdateManager`, `sqliteIdbPersistenceArms`, `humanAttentionRegisterPage`,
+  `taskCalendarActionsResiduals`: PASS.
+- Full unit suite (`npx vitest run`): first run 850 of 852 files / 9351 of 9353 tests
+  passed; the two failures were this pass's own and are fixed and re-run green
+  (`humanAttentionRegisterPage.render`, `taskCalendarActionsResiduals`). Second run: 851 of
+  852 files / 9352 of 9353 tests passed; the one failure was
+  `eLegsScreen.render.test.tsx` (a `scrollIntoView` timing assertion under load, in a screen
+  this branch does not touch), which passes 3 of 3 standalone runs.
+- `npm run verify:gates`: PASS (53 gates, after fixing the owner-register anchor and the
+  offline Calendar message string that a rename touched).
+- `npm run verify:bundle-budget` (base `/A3-5/` dev preview and base `/` keeper): PASS with no
+  budget number edited — dev preview 113 chunks / 614 static edges, 130 entries / 4979 of
+  4982 KiB, largest code chunk 369 of 371 KiB, boot 18 chunks / 1199 KiB; keeper 105 chunks /
+  568 edges, 122 entries / 4647 of 4655 KiB, largest 368 KiB, boot 18 chunks / 1196 KiB.
+- `npm run scan:duplicate-helpers`: COUNT 1 (`detectCurrentDeviceTier` facade).

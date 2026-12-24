@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 16:18 CST — chats (chat: spaghetti divergent helper names 2026-12-24)
+
+- Did: Finished the divergent helper names row on fresh origin/main 9e0d66e05: the scan reported 62 groups (not 34 or 29). Merged the same-behaviour requireAdapter into one shared helper with a test, harmonised the three two-digit pad bodies, renamed the different-behaviour helpers per behaviour with callers and tests updated and public entry points kept, kept the detectCurrentDeviceTier facade with its parity test; re-scan leaves COUNT 1.
+- Ref: Branch spaghetti/divergent-helper-names-2026-12-24; findings docs/agent/findings/DIVERGENT-HELPER-NAMES-2026-12-24.md and state docs/agent/state/DIVERGENT-HELPER-NAMES-2026-12-24.md; tsc, focused tests, full unit suite (one unrelated eLegsScreen timing flake passes 3/3 alone), verify:gates and verify:bundle-budget pass; dev preview (base `/A3-5/`) 130 entries / 4979 of 4982 KiB; keeper (base `/`) 122 entries / 4647 of 4655 KiB; no budget number edited.
+- Do not repeat: 3 engine-only pairs (escapeCsvCell, gfMultiply, shouldMaskFlip) stay open in AskKim/offline-pwa-engine because the submodule cannot be pushed from here; need an engine repo PR/publish. detectCurrentDeviceTier stays a two-file facade by design.
+- Chat: spaghetti divergent helper names 2026-12-24
+
 ### 2026-12-24 14:53 CST — chats (chat: spaghetti divergent helper names 2026-12-24)
 
 - Did: Resolved the divergent helper names row on fresh origin/main 561d65faa: wrote docs/agent/findings/DIVERGENT_HELPER_NAMES_2026-12-24.md (31 groups, not 34), renamed different-behaviour helpers so each name means one thing (callers and tests updated; public entry points kept), kept same-behaviour app facades as thin wrappers over the shared implementation, and kept the dev preview inside budget by shortening the lazy breeding export to lazyBreeding.
