@@ -60,10 +60,17 @@ describe('purgePrecacheCaches — clearing a build the origin replaced', () => {
     await expect(purgePrecacheCaches()).resolves.toBe(0);
   });
 
-  it('deletes only the workbox and precache caches and reports how many went', async () => {
+  it('deletes only this deployment precache caches and reports how many went', async () => {
     const deleted: string[] = [];
+    vi.stubGlobal('location', { origin: 'https://askkim.github.io' });
     vi.stubGlobal('caches', {
-      keys: async () => ['workbox-precache-v2', 'keeper-runtime-precache', 'keeper-data'],
+      keys: async () => [
+        'workbox-precache-v2-https://askkim.github.io/',
+        'workbox-precache-v2-https://askkim.github.io/A3-5/',
+        'keeper-runtime-precache',
+        'keeper-data',
+      ],
+      open: async () => ({ keys: async () => [], delete: async () => false }),
       delete: async (key: string) => {
         deleted.push(key);
         return true;
@@ -71,7 +78,12 @@ describe('purgePrecacheCaches — clearing a build the origin replaced', () => {
     });
 
     await expect(purgePrecacheCaches()).resolves.toBe(2);
-    expect(deleted).toEqual(['workbox-precache-v2', 'keeper-runtime-precache']);
+    expect(deleted).toEqual([
+      'workbox-precache-v2-https://askkim.github.io/',
+      'keeper-runtime-precache',
+    ]);
+    // The sibling deployment precache on the same origin survives.
+    expect(deleted).not.toContain('workbox-precache-v2-https://askkim.github.io/A3-5/');
     expect(deleted).not.toContain('keeper-data');
   });
 });

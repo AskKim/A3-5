@@ -32,8 +32,10 @@ import {
 import { isMemoryLikeError, logDiagnosticEvent } from './crashLogger';
 import { detectCurrentDeviceCapability } from './deviceCapabilityDetector';
 import {
+  assertNoFactoryWipeSince,
   getCurrentTabId,
   publishCrossTabDbCommit,
+  readWipeTombstoneId,
   withCrossTabLock,
 } from './localSyncChannels';
 import {
@@ -188,6 +190,8 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
   private newerSchemaNotice: string | null = null;
   private loadedEpoch = 0;
   private ephemeralMode = false;
+  /** Wipe tombstone this tab booted with; a different one at save time means another tab erased. */
+  private readonly wipeTombstoneIdAtBoot = readWipeTombstoneId();
 
   constructor(
     private readonly tabId: string = getCurrentTabId(),
@@ -791,6 +795,8 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     reason?: string
   ): Promise<void> {
     if (this.backingStore?.isFollower?.()) return;
+    // Another tab erased this deployment after this tab booted: saving would resurrect it.
+    assertNoFactoryWipeSince(this.wipeTombstoneIdAtBoot);
     if (this.ephemeralMode || (!this.backingStore && !getSafeIndexedDb())) {
       this.ephemeralMode = true;
       this.loadedEpoch = this.loadedEpoch + 1;

@@ -181,7 +181,7 @@ describe('the "Update ready" card is the route out of a stale shell (IMP-618)', 
       onLine: true,
       serviceWorker: {
         addEventListener: () => undefined,
-        getRegistrations: async () => [{ unregister }],
+        getRegistrations: async () => [{ scope: `${window.location.origin}/`, unregister }],
       },
     });
     vi.stubGlobal('caches', {
