@@ -152,12 +152,12 @@ function StructuredDataDemo() {
           (node) => (node.textContent ?? '').trim()
         );
         if (live) setState({ status: 'ready', blocks });
-      } catch (error) {
-        // The panel shows the reason to the reader, so nothing is logged twice here.
+      } catch {
+        // Keep raw browser error text out of the panel; show a plain reason instead.
         if (live) {
           setState({
             status: 'error',
-            message: error instanceof Error ? error.message : 'The page could not be read.',
+            message: 'Check your connection and try again.',
           });
         }
       }
