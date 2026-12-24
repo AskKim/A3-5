@@ -12,7 +12,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -54,7 +54,9 @@ function fixture(current: unknown, base: unknown | null, vitest: unknown): strin
   // The report names the repo root; move those paths inside the fixture root so the gate reads
   // the ids the same way it will in CI.
   const localReport = JSON.parse(JSON.stringify(vitest)) as { testResults?: { name: string }[] };
-  for (const suite of localReport.testResults ?? []) suite.name = suite.name.replace(ROOT, dir);
+  if (Array.isArray(localReport.testResults)) {
+    for (const suite of localReport.testResults) suite.name = suite.name.replace(ROOT, dir);
+  }
   writeFileSync(join(dir, LIST_REL), JSON.stringify(current, null, 2));
   writeFileSync(join(dir, 'report.json'), JSON.stringify(localReport, null, 2));
   if (base !== null) writeFileSync(join(dir, 'base.json'), JSON.stringify(base, null, 2));
@@ -104,5 +106,23 @@ describe('verify:test-baseline comparator', () => {
     const res = run(dir, 'missing-base.json');
     expect(res.status).toBe(0);
     expect(res.stdout).toContain('SEEDING');
+  });
+
+  it('blocks a report with no testResults instead of reading it as zero failures', () => {
+    for (const broken of [{}, { testResults: [] }, { testResults: 'not-an-array' }]) {
+      const res = run(fixture({ tests: [] }, { tests: [] }, broken));
+      expect(res.status).toBe(2);
+      expect(res.stdout).toContain('BLOCKED');
+      expect(res.stdout).toContain('has no testResults');
+    }
+  });
+
+  it('blocks and names the file when the vitest JSON report is missing', () => {
+    const dir = fixture({ tests: [] }, { tests: [] }, report('a sample'));
+    rmSync(join(dir, 'report.json'));
+    const res = run(dir);
+    expect(res.status).toBe(2);
+    expect(res.stdout).toContain('BLOCKED');
+    expect(res.stdout).toContain('cannot read the vitest JSON report at report.json');
   });
 });
