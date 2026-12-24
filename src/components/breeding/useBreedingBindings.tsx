@@ -308,14 +308,18 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     }
   }, [males, females, sireId, damId, archivedSireSelection, archivedDamSelection]);
 
-  useSpeciesReset(speciesProfile.name, () => {
-    setEditingPairingId(null);
+  const clearParentSelection = (clearQuickSire: boolean, clearQuickDam: boolean) => {
     setSireId('');
     setDamId('');
     setQuickAddSire(males.length === 0);
-    setQuickSireName('');
+    if (clearQuickSire) setQuickSireName('');
     setQuickAddDam(females.length === 0);
-    setQuickDamName('');
+    if (clearQuickDam) setQuickDamName('');
+  };
+
+  useSpeciesReset(speciesProfile.name, () => {
+    setEditingPairingId(null);
+    clearParentSelection(true, true);
     setLedgerQuery('');
     setLedgerStatusFilter('all');
   });
@@ -360,12 +364,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
 
   const cancelEditPairing = useCallback(() => {
     setEditingPairingId(null);
-    setSireId('');
-    setDamId('');
-    setQuickAddSire(males.length === 0);
-    setQuickSireName('');
-    setQuickAddDam(females.length === 0);
-    setQuickDamName('');
+    clearParentSelection(true, true);
     setBredDateIso(todayDateIso());
     setStatus('Bred');
     setServiceFeeDirection('none');
@@ -784,18 +783,9 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       setServiceFeeInput('');
       // Clear the logged pair, date and status too, so the next tap logs a new pairing instead of
       // a duplicate of the one just saved.
-      setSireId('');
-      setDamId('');
+      clearParentSelection(usingQuickSire, usingQuickDam);
       setBredDateIso(todayDateIso());
       setStatus('Bred');
-      if (usingQuickSire) {
-        setQuickSireName('');
-      }
-      setQuickAddSire(males.length === 0);
-      if (usingQuickDam) {
-        setQuickDamName('');
-      }
-      setQuickAddDam(females.length === 0);
     });
     return result;
   };
@@ -902,15 +892,20 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setOutAddKitsToHerd(next);
   };
 
+  const clearOffspringReview = () => {
+    setOutConflictError(null);
+    setOutOffspringDrafts([]);
+    setOutOverrideInput('');
+  };
+
   const syncOffspringDraftCount = (rawValue: string) => {
     setOutRegisterCount(rawValue);
-    setOutConflictError(null);
     const parsed = Math.min(16, Math.max(0, Math.round(Number(rawValue) || 0)));
     if (!editingRecord || parsed === 0) {
-      setOutOffspringDrafts([]);
-      setOutOverrideInput('');
+      clearOffspringReview();
       return;
     }
+    setOutConflictError(null);
     const existingKits = listBreedingLitterKits(editingRecord, animals);
     setOutOffspringDrafts((prev) =>
       buildLitterDraftRows(editingRecord, rawValue, prev, existingKits)
@@ -922,13 +917,15 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     if (!editingRecord) return;
     if (!outAddKitsToHerd) {
       setOutRegisterCount('0');
-      setOutConflictError(null);
-      setOutOffspringDrafts([]);
-      setOutOverrideInput('');
+      clearOffspringReview();
       return;
     }
     syncOffspringDraftCount(String(outKitCount.recordCount ?? outKitCount.expectedKitCount));
   }, [outKitCount.recordCount, outKitCount.expectedKitCount, outAddKitsToHerd, editingRecord?.id]);
+
+  const rejectOutcome = (message: string): void => {
+    setOutConflictError(message);
+  };
 
   const submitOutcome = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -950,29 +947,17 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     // A litter cannot arrive before the pairing that made it, and a due date cannot land before the
     // day of breeding. Neither can happen, so both refuse the save instead of warning.
     const kindlingDateError = kindlingBeforeBreedingError(editingRecord.bredDateIso, outBirthIso);
-    if (kindlingDateError) {
-      setOutConflictError(kindlingDateError);
-      return;
-    }
+    if (kindlingDateError) return rejectOutcome(kindlingDateError);
     // A kindling cannot be dated after today: that would invent a future birth date for the kits.
     const kindlingFutureError = kindlingAfterTodayError(outBirthIso, todayDateIso());
-    if (kindlingFutureError) {
-      setOutConflictError(kindlingFutureError);
-      return;
-    }
+    if (kindlingFutureError) return rejectOutcome(kindlingFutureError);
     const projectedDueError = dueBeforeBredError(
       editingRecord.bredDateIso,
       outUltrasoundProjectedDueIso
     );
-    if (projectedDueError) {
-      setOutConflictError(projectedDueError);
-      return;
-    }
+    if (projectedDueError) return rejectOutcome(projectedDueError);
     const weaningDateError = weaningBeforeKindlingError(outBirthIso, outWeanedDateIso);
-    if (weaningDateError) {
-      setOutConflictError(weaningDateError);
-      return;
-    }
+    if (weaningDateError) return rejectOutcome(weaningDateError);
     if (outKitCount.needsAnswer) return;
     await outcomeSubmitLock.runLocked(async () => {
       // The ticked box means one animal per kit the single litter count rule decides. Stillborn
