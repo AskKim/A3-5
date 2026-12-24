@@ -12,8 +12,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ### Count
 
-- Recomputed runtime exports with **no file importing them**: **175**.
-- **Removed: 135** symbols.
+- Recomputed runtime exports with **no file importing them** on base `9a73e26ae`: **175**.
+- **Removed: 136** symbols (135 from that base, plus one new strict dead export that merged `origin/main` `c5bf82b04` brought into `src/storage/databaseStore.ts`).
   - 124 un-exported (removed the `export` keyword only; the code stays and still runs).
   - 5 deleted because nothing used them inside their own file either.
   - 6 removed from dead re-export statements.
@@ -27,7 +27,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | 1 | `a9693f80a` | 112 | 110 script symbols un-exported (44 files); deleted unused `readCliBase` (`scripts/siteIdentity.ts`) and `fontFailureHint` (`scripts/browser-harness.ts`). |
 | 2 | `826d8a9bc` | 23 | 14 app/domain/hook/config symbols un-exported; deleted unused `PHOTO_MEASURED_LADDER_NOTE`, `PHOTO_LADDER_WAITING_TEXT` (`src/app/ports/imageOptimizer.ts`) and `HUMAN_REGISTER_ITEM_IDS` (`src/domain/humanAttentionRegister.ts`); removed 6 dead re-exports (`buildQuickParentAnimal`, `normalizeClearedCarrierList`, `EVANS_XML_PLATFORM_ID`, `EVANS_XML_PLATFORM_NAME`, `DB_WRITE_LOCK_NAME`, `PEDIGREE_SQLITE_SCHEMA`). |
 
-`KNOWLEDGE_BASE.md` was regenerated with `npm run knowledge:write` and committed alone in `31b0a9bd8`.
+| 3 | `ae78a420b` | 1 | Un-exported `DATABASE_LANE_EPOCH_FILE_NAME` after merging `origin/main` `c5bf82b04`; it is read only inside `src/storage/databaseStore.ts`. |
+
+`KNOWLEDGE_BASE.md` was regenerated with `npm run knowledge:write` and committed alone in `31b0a9bd8` (the base sweep; the later un-export does not change line counts).
 
 ### Kept — 40 symbols
 
@@ -51,10 +53,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - The engine submodule (`packages/engine`) has no write path from this cloud chat. Its runtime dead exports were already gone on current main; the 4 remaining candidates are kept above, not removed.
 - No removal broke a caller. `tsc`, `oxlint`, the focused tests after each batch, the full unit suite, `verify:gates` and both bundle-budget directions passed.
-- No budget number was edited. Dev preview measured 4,976 KiB of the 4,982 KiB ceiling; keeper 4,644 KiB of 4,655 KiB. No code cut was needed.
+- No budget number was edited. On base `9a73e26ae` dev preview measured 4,976 KiB of the 4,982 KiB ceiling and keeper 4,644 KiB of 4,655 KiB; after merging `origin/main` `c5bf82b04` the final tree measured dev preview 4,981 KiB of 4,982 KiB and keeper 4,649 KiB of 4,655 KiB. No code cut was needed.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
 - **Method:** Babel parser AST pass over 1,922 `.ts`/`.tsx` files; alias resolution for `@engine/*`, `@features/*`, `@domain/*`, `@app/*`, `@utils/*`, `@/` and `@askkim/offline-pwa-engine/*`; module-level `import()`, namespace imports, string mentions and identifier reads collected as keep hints.
 - **Candidates:** 3,594 runtime exports; 175 had zero importers in any other file. All 175 were classified: 135 removed, 40 kept.
-- **Verification:** `npm run lint` (`tsc --noEmit`) pass; `npm run lint:code` (oxlint) 0 errors; focused tests pass per batch; `npm test` 849 files / 9,324 tests pass; `npm run verify:gates` pass; `npm run verify:bundle-budget -- --build` pass both directions; `verify:decisions` pass.
+- **Verification:** `npm run lint` (`tsc --noEmit`) pass; `npm run lint:code` (oxlint) 0 errors; focused tests pass per batch; `npm test` 852 files / 9,348 tests pass on the merged tree (`849 / 9,324` before the merge); `npm run verify:gates` pass on both trees; `npm run verify:bundle-budget -- --build` pass both directions; `verify:decisions` pass.
