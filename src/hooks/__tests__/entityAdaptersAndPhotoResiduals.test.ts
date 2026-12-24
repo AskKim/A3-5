@@ -763,19 +763,19 @@ describe('opfs vault actions', () => {
     expect(formatRestoreMigrationNote(3, 3)).toBe('');
   });
 
-  it('writes a manual snapshot to OPFS and records the export', async () => {
+  it('writes a manual snapshot to OPFS without recording a JSON export', async () => {
     const { deps } = vaultDeps();
     const meta = await saveManualOpfsVaultBackupAction(deps, '  Note  ');
 
     expect(meta?.key).toBe('vault-1');
-    expect(deps.recordBackupExport).toHaveBeenCalledWith('json', 'pedigree-vault.json');
+    expect(deps.recordBackupExport).not.toHaveBeenCalled();
     expect(String((deps.notify as ReturnType<typeof vi.fn>).mock.calls[0][0])).toContain('Saved Backup Copy');
   });
 
   it('falls back to the rolling vault when OPFS is unavailable, with and without the native mirror', async () => {
     const { deps } = vaultDeps({ storage: vaultPort({ isOpfsSupported: vi.fn(() => false) }) });
     await expect(saveManualOpfsVaultBackupAction(deps)).resolves.toBeNull();
-    expect(deps.recordBackupExport).toHaveBeenCalledWith('json', 'rolling-local-snapshot');
+    expect(deps.recordBackupExport).not.toHaveBeenCalled();
     expect(String((deps.notify as ReturnType<typeof vi.fn>).mock.calls[0][0])).toContain('local file storage is unavailable');
 
     const mirrored = vaultDeps({
