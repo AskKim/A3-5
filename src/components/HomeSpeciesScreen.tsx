@@ -405,9 +405,93 @@ export function HomeSpeciesScreen({
         </div>
       </section>
 
+      {/* Secondary workspace intro and summary. It sits directly after the title header and
+          pre-alpha notice, above the start-herd card, notices and species cards, so
+          "Choose a livestock species below..." reads true and Tab moves down the page in order. */}
+      <section className="space-y-3.5">
+        <div className="space-y-1.5 max-w-2xl">
+          <div className="space-y-0.5">
+            <p className="text-xs text-[var(--workspace-muted)]">
+              The Free Pedigree Project &mdash; Multi-Species Management System
+            </p>
+            <p className="text-xs text-[var(--workspace-muted)]">
+              100% local app ownership — offline-first with zero cloud lock-in.
+            </p>
+          </div>
+          <p className="text-sm text-[var(--workspace-muted)]">
+            Choose a livestock species below to open its isolated workspace hub, manage records, or
+            reorder cards to match your daily task route.
+          </p>
+          {isAppRouteEnabled('memo') && onOpenAllSpeciesMemo && (
+            <button
+              type="button"
+              onClick={onOpenAllSpeciesMemo}
+              className="hs-allmemo min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
+            >
+              <StickyNote className="w-4 h-4" aria-hidden="true" />
+              Open All Species Memo Pad
+            </button>
+          )}
+        </div>
+
+        {/* Ultra-Compact Optional 4-Metric Summary Bar */}
+        {showSummaryGrid && (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div
+              className={`flex-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 ${
+                breedingEnabled && tasksEnabled
+                  ? 'md:grid-cols-4'
+                  : breedingEnabled || tasksEnabled
+                    ? 'md:grid-cols-3'
+                    : 'md:grid-cols-2'
+              } gap-1`}
+            >
+              <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
+                <span className="text-[11px] text-[var(--workspace-muted)] truncate">Species</span>
+                <span className="font-mono text-xs font-semibold tabular-nums">
+                  {snapshot.speciesProfiles.length}
+                </span>
+              </div>
+              {breedingEnabled && (
+                <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-[var(--workspace-muted)] truncate">Gestations</span>
+                  <span className="font-mono text-xs font-semibold tabular-nums">
+                    {activeGestations}
+                  </span>
+                </div>
+              )}
+              {tasksEnabled && (
+                <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-[var(--workspace-muted)] truncate">
+                    Open Tasks
+                  </span>
+                  <span className="font-mono text-xs font-semibold tabular-nums">
+                    {openTasks}
+                  </span>
+                </div>
+              )}
+              <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
+                <span className="text-[11px] text-[var(--workspace-muted)] truncate">Startup</span>
+                <span className="text-[11px] font-semibold truncate">
+                  {pinnedName ? `${pinnedName}` : 'Home'}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onHideSummaryGrid}
+              className="self-end sm:self-center inline-flex items-center justify-center min-h-[32px] min-w-fit px-2.5 py-1 rounded-lg text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
+            >
+              Hide strip
+            </button>
+          </div>
+        )}
+      </section>
+
       {/*
         EMPTY-HOME-CTA-1: on an empty herd, raise the one action above the notices so the
-        "Register your first animal" button is visible without scrolling at 390 x 844.
+        "Register your first animal" button is visible without scrolling at 390 x 844. The intro
+        and summary stay above it and still leave the button on the first screen.
       */}
       {snapshot.animals.length === 0 &&
         snapshot.speciesProfiles.length > 0 &&
@@ -569,9 +653,10 @@ export function HomeSpeciesScreen({
       )}
 
 
-      {/* Reorderable Species Hub Cards Grid. It sits after the title, notices and first-run doors,
-          with Add Species and Import/Export below the cards at every width (ALLSPECIES-HEADER-ORDER-1).
-          DOM order matches the visual order so keyboard focus does not jump around the page. */}
+      {/* Reorderable Species Hub Cards Grid. It sits below the title, intro and summary, start-herd
+          card, notices and first-run doors, with Add Species and Import/Export below the cards at
+          every width (ALLSPECIES-HEADER-ORDER-1). DOM order matches the visual order so keyboard
+          focus does not jump around the page. */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-xl font-semibold">
@@ -1228,88 +1313,6 @@ export function HomeSpeciesScreen({
           )}
         </section>
       )}
-
-      {/* Secondary workspace intro and summary. It sits below the species cards so the title,
-          notices, cards and Add Species button read in that order at every width. */}
-      <section className="space-y-3.5">
-        <div className="space-y-1.5 max-w-2xl">
-          <div className="space-y-0.5">
-            <p className="text-xs text-[var(--workspace-muted)]">
-              The Free Pedigree Project &mdash; Multi-Species Management System
-            </p>
-            <p className="text-xs text-[var(--workspace-muted)]">
-              100% local app ownership — offline-first with zero cloud lock-in.
-            </p>
-          </div>
-          <p className="text-sm text-[var(--workspace-muted)]">
-            Choose a livestock species below to open its isolated workspace hub, manage records, or
-            reorder cards to match your daily task route.
-          </p>
-          {isAppRouteEnabled('memo') && onOpenAllSpeciesMemo && (
-            <button
-              type="button"
-              onClick={onOpenAllSpeciesMemo}
-              className="hs-allmemo min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
-            >
-              <StickyNote className="w-4 h-4" aria-hidden="true" />
-              Open All Species Memo Pad
-            </button>
-          )}
-        </div>
-
-        {/* Ultra-Compact Optional 4-Metric Summary Bar */}
-        {showSummaryGrid && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div
-              className={`flex-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 ${
-                breedingEnabled && tasksEnabled
-                  ? 'md:grid-cols-4'
-                  : breedingEnabled || tasksEnabled
-                    ? 'md:grid-cols-3'
-                    : 'md:grid-cols-2'
-              } gap-1`}
-            >
-              <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[var(--workspace-muted)] truncate">Species</span>
-                <span className="font-mono text-xs font-semibold tabular-nums">
-                  {snapshot.speciesProfiles.length}
-                </span>
-              </div>
-              {breedingEnabled && (
-                <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-[var(--workspace-muted)] truncate">Gestations</span>
-                  <span className="font-mono text-xs font-semibold tabular-nums">
-                    {activeGestations}
-                  </span>
-                </div>
-              )}
-              {tasksEnabled && (
-                <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-[var(--workspace-muted)] truncate">
-                    Open Tasks
-                  </span>
-                  <span className="font-mono text-xs font-semibold tabular-nums">
-                    {openTasks}
-                  </span>
-                </div>
-              )}
-              <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[var(--workspace-muted)] truncate">Startup</span>
-                <span className="text-[11px] font-semibold truncate">
-                  {pinnedName ? `${pinnedName}` : 'Home'}
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onHideSummaryGrid}
-                              className="self-end sm:self-center inline-flex items-center justify-center min-h-[32px] min-w-fit px-2.5 py-1 rounded-lg text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
-              >
-                Hide strip
-              </button>
-          </div>
-        )}
-      </section>
     </div>
   );
 }
