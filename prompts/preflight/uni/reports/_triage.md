@@ -74,3 +74,4 @@ A11Y: FLAG (regressed=0, known-open=2, score 97) — 2026-12-24 -> prompts/prefl
 
 CRAWL: FLAG (1 HIGH open, 0 MED, score 92) — 2026-12-24 -> prompts/preflight/uni/reports/crawl-audit.md
 CLICK-THROUGH: PASS (high=0, med=0, score 100) — 2026-12-24 -> prompts/preflight/uni/reports/click-through.md
+PLATFORM: FLAG (high=2, med=0, score 80) — 2026-12-24 -> prompts/preflight/uni/reports/platform-audit.md
