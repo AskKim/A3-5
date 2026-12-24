@@ -285,7 +285,7 @@ const CUSTOM_SPECIES_DEFAULTS: Record<
     offspringLabel: 'Hoglet',
   },
 };
-export function deterministicEntityId(prefix: string, species: string, rawKey: string): string {
+export function herdBossEntityId(prefix: string, species: string, rawKey: string): string {
   return `hb-${prefix}-${slugifySegment(species, '')}-${slugifySegment(rawKey, '')}`;
 }
 

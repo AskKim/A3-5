@@ -55,7 +55,7 @@ const install = () => {
 
 afterEach(() => {
   facade.setOpfsRootResolverForTest(null);
-  facade.resetOpfsProbesForTests();
+  facade.resetPedigreeOpfsProbesForTests();
 });
 
 describe('storage/opfsTempStream facade', () => {
@@ -97,7 +97,7 @@ describe('storage/opfsTempStream facade', () => {
     const hijacked = await facade.writeTempOpfsFile('probe', 'x', 'bin');
     expect(hijacked?.fileName).toContain('zzzzzzzz');
 
-    facade.resetOpfsProbesForTests();
+    facade.resetPedigreeOpfsProbesForTests();
     facade.setOpfsRootResolverForTest(async () => makeRoot().dir);
     const restored = await facade.writeTempOpfsFile('probe', 'x', 'bin');
     expect(restored?.fileName).not.toContain('zzzzzzzz');

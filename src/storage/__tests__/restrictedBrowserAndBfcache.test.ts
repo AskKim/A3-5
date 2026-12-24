@@ -24,7 +24,7 @@ import {
 import {
   getActiveOpfsHandleCount,
   OpfsCloseableHandle,
-  resetOpfsProbesForTests,
+  resetPedigreeOpfsProbesForTests,
   trackActiveOpfsHandle,
 } from '../opfsTempStream';
 import {
@@ -88,7 +88,7 @@ function makeTestAnimal(id: string, name: string): Animal {
 
 afterEach(() => {
   resetBackgroundFreezeCoordinatorForTests();
-  resetOpfsProbesForTests();
+  resetPedigreeOpfsProbesForTests();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });

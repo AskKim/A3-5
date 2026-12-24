@@ -101,7 +101,7 @@ export interface OpfsVaultDeps extends SliceRestorePorts {
   storage?: OpfsVaultStoragePort;
 }
 
-const resolveStorage = (deps: OpfsVaultDeps): OpfsVaultStoragePort =>
+const resolveOpfsVaultStorage = (deps: OpfsVaultDeps): OpfsVaultStoragePort =>
   deps.storage ?? OPFS_VAULT_STORAGE_PORT;
 
 /**
@@ -119,7 +119,7 @@ export async function saveManualOpfsVaultBackupAction(
   try {
     await (await loadPendingKeeperAction()).b('backup', deps.snapshot);
     const hydrated = await deps.hydrateSnapshotForExport(deps.snapshot);
-    const storage = resolveStorage(deps);
+    const storage = resolveOpfsVaultStorage(deps);
     const opfsSupported = storage.isOpfsSupported();
     const [rollingRes, opfsRes, nativeRes] = await Promise.allSettled([
       storage.saveRollingSnapshotBackup(hydrated),
@@ -222,7 +222,7 @@ export async function restoreOpfsVaultBackupUnqueued(
       },
     },
     async () => {
-      const loaded = await resolveStorage(deps).loadOpfsVaultBackup(
+      const loaded = await resolveOpfsVaultStorage(deps).loadOpfsVaultBackup(
         key,
         deps.snapshotRef.current?.settings
       );
@@ -244,7 +244,7 @@ export async function downloadOpfsVaultBackupAction(
   deps: OpfsVaultDeps,
   key: string
 ): Promise<void> {
-  const storage = resolveStorage(deps);
+  const storage = resolveOpfsVaultStorage(deps);
   const res = await storage.readOpfsVaultBackupBlob(key);
   if (!res) {
     deps.notify('Could not read that backup file. Reload and try again.');
@@ -261,7 +261,7 @@ export async function deleteOpfsVaultBackupAction(
   deps: OpfsVaultDeps,
   key: string
 ): Promise<void> {
-  const removed = await resolveStorage(deps).deleteOpfsVaultBackup(key);
+  const removed = await resolveOpfsVaultStorage(deps).deleteOpfsVaultBackup(key);
   await deps.refreshVaultAndColdStore();
   if (!removed) {
     deps.reportPersistenceFailure('delete backup snapshot', 'Delete failed.');

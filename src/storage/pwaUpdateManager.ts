@@ -145,7 +145,7 @@ const OFFLINE_HELPER_MARKER_CACHE = MANUAL_OFFLINE_CACHE_NAME;
 const OFFLINE_HELPER_MARKER_FILE = '__offline-helper-downloaded';
 const OFFLINE_HELPER_MARKER_RECHECK_MS = 2_000;
 
-function notify(): void {
+function notifyPwaUpdateSubscribers(): void {
   for (const listener of listeners) {
     listener();
   }
@@ -153,7 +153,7 @@ function notify(): void {
 
 function setState(patch: Partial<PwaUpdateState>): void {
   currentState = { ...currentState, ...patch };
-  notify();
+  notifyPwaUpdateSubscribers();
 }
 
 export function getPwaUpdateState(): PwaUpdateState {
@@ -728,7 +728,7 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
   if (isDatabaseReloadRequired()) markPreUpgradeBackupVerified(currentState.preUpgradeBackupVerified);
 }
 
-function markOfflineHelperDownloaded(): void {
+function markOfflineHelperStateDownloaded(): void {
   if (getEffectiveOnlineStatus() || currentState.offlineHelperDownloaded) return;
   setState({ offlineHelperDownloaded: true });
 }
@@ -750,7 +750,7 @@ function watchOfflineHelperDownload(): void {
     if (typeof caches === 'undefined' || typeof caches.match !== 'function') return;
     try {
       const hit = await caches.match(markerKey(), { cacheName: OFFLINE_HELPER_MARKER_CACHE });
-      if (hit) markOfflineHelperDownloaded();
+      if (hit) markOfflineHelperStateDownloaded();
     } catch {
       // Cache Storage unavailable: the registration watcher below still covers a live page.
     }
@@ -775,9 +775,9 @@ function watchOfflineHelperDownload(): void {
     .getRegistration()
     .then((registration) => {
       if (!registration) return;
-      if (registration.installing) markOfflineHelperDownloaded();
+      if (registration.installing) markOfflineHelperStateDownloaded();
       registration.addEventListener?.('updatefound', () => {
-        markOfflineHelperDownloaded();
+        markOfflineHelperStateDownloaded();
       });
     })
     .catch(() => undefined);

@@ -70,7 +70,7 @@ export interface OpfsColdOffloadDeps {
   storage?: OpfsColdStorePort;
 }
 
-const resolveStorage = (deps: OpfsColdOffloadDeps): OpfsColdStorePort =>
+const resolveOpfsColdStorage = (deps: OpfsColdOffloadDeps): OpfsColdStorePort =>
   deps.storage ?? OPFS_COLD_STORE_PORT;
 
 /** Offload without touching the mutation queue; only call from code that already holds it. */
@@ -79,7 +79,7 @@ export async function offloadAnimalsToColdStoreUnqueued(
   animalIds: string[]
 ): Promise<OpfsOffloadResult | null> {
   if (animalIds.length === 0) return null;
-  const storage = resolveStorage(deps);
+  const storage = resolveOpfsColdStorage(deps);
   if (!storage.isOpfsSupported()) {
     deps.notify(
       'This browser cannot store offloaded animals, so Sold and Deceased stay in Herd → Archived. Use a newer browser.'

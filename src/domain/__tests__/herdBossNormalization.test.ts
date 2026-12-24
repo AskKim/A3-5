@@ -10,7 +10,7 @@ import {
   buildNormalizedTablesFromEntry,
   classifyHerdBossTable,
   createMissingSpeciesProfile,
-  deterministicEntityId,
+  herdBossEntityId,
   formatCustomSpeciesDisplayName,
   hasAnyColumn,
   normalizeSpeciesName,
@@ -26,8 +26,8 @@ const entry = (text: string, entryPath = 'animals.csv') =>
 
 describe('herdBoss normalization', () => {
   it('builds stable, slugged entity ids and title-cases custom species names', () => {
-    expect(deterministicEntityId('animal', 'Rabbit', 'A 1')).toBe('hb-animal-rabbit-a-1');
-    expect(deterministicEntityId('animal', 'Rabbit', 'A 1')).toBe(deterministicEntityId('animal', 'Rabbit', 'A 1'));
+    expect(herdBossEntityId('animal', 'Rabbit', 'A 1')).toBe('hb-animal-rabbit-a-1');
+    expect(herdBossEntityId('animal', 'Rabbit', 'A 1')).toBe(herdBossEntityId('animal', 'Rabbit', 'A 1'));
     expect(formatCustomSpeciesDisplayName('  new   zealand  ')).toBe('New Zealand');
     expect(formatCustomSpeciesDisplayName('McNab Dog')).toBe('McNab Dog');
     expect(formatCustomSpeciesDisplayName('')).toBe('Rabbit');

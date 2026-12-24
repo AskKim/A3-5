@@ -59,7 +59,7 @@ import type {
 import {
   buildPedigreeImportPreview,
   createPedigreeImportState,
-  deterministicEntityId,
+  pedigreeImportEntityId,
   normalizeSexLoose,
   parseAncestorTextLines,
   type PedigreeImportState,
@@ -738,7 +738,7 @@ function stageZipPhotos(
     counts.set(owner.id, index + 1);
     const already = (existingSnapshot.animalPhotos ?? []).filter((p) => p.animalId === owner.id);
     staged.push({
-      id: deterministicEntityId('photo', owner.species, `${owner.id}-${index}-${image.baseName}`),
+      id: pedigreeImportEntityId('photo', owner.species, `${owner.id}-${index}-${image.baseName}`),
       species: owner.species,
       animalId: owner.id,
       animalName: owner.name,

@@ -50,7 +50,7 @@ import {
   isZipMagicBytes,
   MAX_JSON_BACKUP_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
-  safeUnzipArchive,
+  safeUnzipArchiveStrict,
   sanitizePlainText,
   sanitizeSafeRasterImageDataUrl,
   sanitizeSingleLineText,
@@ -1214,7 +1214,7 @@ export function parseBackupArchiveInput(
     };
   }
 
-  const unzipped = safeUnzipArchive(bytes, { archiveName: fileName || 'backup.zip' });
+  const unzipped = safeUnzipArchiveStrict(bytes, { archiveName: fileName || 'backup.zip' });
 
   const ts = nowIsoUtc();
   const manifestBytes = findEntryCaseInsensitive(unzipped, 'photos/manifest.json');

@@ -28,7 +28,7 @@ import {
 } from './slicePorts';
 import type { BreedingDeps, LogBreedingParams } from './breedingTypes';
 
-export async function logBreedingAction(
+export async function runLogBreedingActionLazy(
   deps: BreedingDeps,
   params: LogBreedingParams
 ): Promise<boolean> {

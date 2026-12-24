@@ -119,7 +119,7 @@ const ALLOWED_CUSTOM_COLOR_KEYS: ReadonlyArray<keyof CustomThemeColors> = [
  * App-side ZIP reader: keeps the engine's size, entry and decompression limits, then enforces the
  * §6 archive path rule so no extracted entry can escape the archive root.
  */
-export function safeUnzipArchive(
+export function safeUnzipArchiveStrict(
   bytes: Uint8Array,
   options: SafeUnzipOptions = {}
 ): Record<string, Uint8Array> {
