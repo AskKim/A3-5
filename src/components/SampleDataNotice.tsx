@@ -30,7 +30,7 @@ import { ChevronDown, Database, Sparkles, Trash2 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { countSpeciesTestingRecords, type WorkspaceSnapshot } from '../domain/models';
 import { evaluateSetupState } from '../domain/onboarding';
-import { countEditedSampleAnimals, isSampleRecordAnimal, isSampleTestingId } from '../domain/models';
+import { countEditedSampleAnimals, editedSampleAnimalsSentence } from '../domain/models';
 
 /** Arrow, Home and End step over the enabled menu items, wrapping like the BreedPicker pattern. */
 function stepMenuIndex(
@@ -213,17 +213,11 @@ export function SampleDataNotice({
   };
 
   const canRemove = Boolean(onRemoveAllSampleData || onRemoveSpeciesSampleData);
-  // An animal the keeper has saved is theirs, so the prompt says how many the removal keeps.
-  const editedAnimalsKept = (speciesName?: string) =>
-    speciesName
-      ? countEditedSampleAnimals(snapshot, speciesName)
-      : snapshot.animals.filter((a) => isSampleTestingId(a.id) && !isSampleRecordAnimal(a)).length;
+  // Edited sample animals are removed too, so the prompt warns how many edits go with them.
+  const editedAnimalsRemoved = (speciesName?: string) =>
+    countEditedSampleAnimals(snapshot, speciesName);
   const onlySample = 'Only sample data is removed — your own and imported records are not touched.';
   const reloadHint = ' You can load the sample herd again later if you want it back.';
-  const keptSentence = (count: number) =>
-    count > 0
-      ? ` ${count} edited animal${count === 1 ? '' : 's'} kept.`
-      : '';
 
   const runBusyAction = async (action: () => void | Promise<void>, note?: string) => {
     if (busy) return;
@@ -420,8 +414,8 @@ export function SampleDataNotice({
           >
             <p className="text-xs text-[var(--workspace-ink)]">
               {confirming === 'all'
-                ? `Remove ${setup.sampleRecordCount.toLocaleString()} sample records (${setup.sampleAnimalCount.toLocaleString()} sample animals) across ${speciesCount} species? ${onlySample}${keptSentence(editedAnimalsKept())}${reloadHint}`
-                : `Remove ${(perSpecies.find((row) => row.name === confirming)?.count ?? 0).toLocaleString()} sample records in ${confirming}? ${onlySample}${keptSentence(editedAnimalsKept(confirming))}${reloadHint}`}
+                ? `Remove ${setup.sampleRecordCount.toLocaleString()} sample records (${setup.sampleAnimalCount.toLocaleString()} sample animals) across ${speciesCount} species? ${onlySample}${editedSampleAnimalsSentence(editedAnimalsRemoved())}${reloadHint}`
+                : `Remove ${(perSpecies.find((row) => row.name === confirming)?.count ?? 0).toLocaleString()} sample records in ${confirming}? ${onlySample}${editedSampleAnimalsSentence(editedAnimalsRemoved(confirming))}${reloadHint}`}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <button

@@ -20,6 +20,7 @@ import {
 
 import {
   cleanWorkspacePersonName,
+  collectSampleManagedAnimalIds,
   Animal,
   doesAnimalNeedAttention,
   getSpeciesIdentifierLabels,
@@ -45,6 +46,7 @@ import { AnimalEditorModal } from './../AnimalEditorModal';
 
 import { PrintPreviewModal } from './../PrintPreviewModal';
 import { DialogShell } from './../DialogShell';
+import { SampleParentWarning } from './../SampleParentWarning';
 
 import type { PedigreeScreenModel } from './pedigreeTypes';
 
@@ -98,6 +100,9 @@ type PedigreeLinkParentDialogProps = Pick<
 export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
   const { allAnimals, animals, archivedLinkCount, cages, careLogs, creatingParentSlot, familyPortraitPhotosByAnimalId, generations, herdById, hydratedSubjectPhoto, includeArchivedInLink, lazyAncestorsById, linkSearchQuery, linkingDialogRef, linkingSlot, onSaveAnimal, onUpdateBreederLogo, pedigreeDocMode, pedigreePrintOptions, printIncludePhoto, setCreatingParentSlot, setFamilyPortraitPhotosByAnimalId, setHydratedSubjectPhoto, setIncludeArchivedInLink, setLinkSearchQuery, setLinkingSlot, setPedigreeDocMode, setPedigreePrintOptions, setPrintIncludePhoto, setShowPrintModal, settings, showPrintModal, shows, speciesProfile, speciesProfiles, subject, subjectPrimaryPhoto, visibleLinkCandidates, woolHarvests } = props;
   const parentLabels = getSpeciesParentLabels(speciesProfile);
+  const sampleManagedIds = collectSampleManagedAnimalIds(allAnimals);
+  const childIsSample = linkingSlot ? sampleManagedIds.has(linkingSlot.childAnimalId) : false;
+  const hasSampleCandidate = visibleLinkCandidates.some((cand) => sampleManagedIds.has(cand.id));
   return (
     <>
       {/* Link Existing or Create New Parent Modal */}
@@ -147,6 +152,8 @@ export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
               </div>
             )}
 
+            {!childIsSample && hasSampleCandidate && <SampleParentWarning />}
+
             {visibleLinkCandidates.length === 0 ? (
               <p className="text-sm text-[var(--workspace-muted)]">
                 {includeArchivedInLink && linkSearchQuery.trim()
@@ -179,6 +186,7 @@ export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
                   >
                     <span className="font-medium truncate">
                       {cand.name}
+                      {sampleManagedIds.has(cand.id) ? ' [Sample]' : ''}
                       {isAnimalArchived(cand) ? ' [Archived]' : ''}
                       {doesAnimalNeedAttention(cand) ? ' [Needs Attention]' : ''}
                     </span>

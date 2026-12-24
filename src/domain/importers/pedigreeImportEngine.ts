@@ -42,6 +42,8 @@ import {
   AnimalImportConflict,
   AnimalImportLikelyMatch,
   buildAnimalContradictions,
+  mergeSampleParentImpacts,
+  sampleParentImpactFor,
   findPreexistingAnimalMatch,
   PreexistingAnimalMatch,
   rowFoldConflict,
@@ -1017,6 +1019,12 @@ export function buildPedigreeImportPreview(
     // keys its rows by animal id.
     for (const rowConflict of foldConflicts.values()) conflicts.push(rowConflict);
 
+    const sampleParentImpact = sampleParentImpactFor(
+      existingSnapshot.animals,
+      animalsById.values(),
+      speciesDetectedSet
+    );
+
     const reportLines: string[] = [
       `Importer: ${descriptor.name}`,
       `Files (${archiveNames.length}): ${archiveNames.join(', ')}`,
@@ -1043,6 +1051,7 @@ export function buildPedigreeImportPreview(
       duplicateRowsDropped: state.duplicateRowCount,
       warnings: [
         ...warnings,
+        ...(sampleParentImpact ? [sampleParentImpact.warning] : []),
         // A re-import whose animals are all here adds nothing — unless those matches are unedited
         // sample records: those are replaced, so "nothing new" would be false.
         ...(animalsById.size > 0 &&
@@ -1073,6 +1082,7 @@ export function buildPedigreeImportPreview(
       csvTables,
       csvDateWindowLeftOutCount: state.csvDateWindowLeftOutCount,
       unresolvedParentLinks,
+      sampleParentImpact,
       schemaDiagnosticReport: reportLines.join('\n'),
     };
 
@@ -1178,6 +1188,10 @@ export function mergePedigreeImportPreviews(
     }
   }
   const likelyMatches = [...(base.likelyMatches ?? []), ...(extra.likelyMatches ?? [])];
+  const sampleParentImpact = mergeSampleParentImpacts([
+    base.sampleParentImpact,
+    extra.sampleParentImpact,
+  ]);
 
   return {
     platformId: base.platformId,
@@ -1204,6 +1218,7 @@ export function mergePedigreeImportPreviews(
     matchedExistingAnimalsCount:
       base.matchedExistingAnimalsCount + extra.matchedExistingAnimalsCount,
     ...(likelyMatches.length > 0 ? { likelyMatches } : {}),
+    sampleParentImpact,
     conflicts: Array.from(conflictsByAnimal.values()),
     parentLinksResolved: base.parentLinksResolved + extra.parentLinksResolved,
     placeholderAncestorsCreated:
