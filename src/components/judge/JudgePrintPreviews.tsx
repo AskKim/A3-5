@@ -11,6 +11,7 @@
  */
 import { buildJudgeContractFileName } from '../../domain/judgeNotebook';
 import { JudgeAssignment } from '../../domain/models';
+import { SLUG_NON_ALNUM_PATTERN } from '../../domain/inputSanitization';
 import { PrintPreviewModal } from '../PrintPreviewModal';
 import type { JudgeNotebookSummary } from '../../domain/judgeNotebook';
 import type { Dispatch, SetStateAction } from 'react';
@@ -53,7 +54,7 @@ export function JudgePrintPreviews({
 {printSummaryOpen && (
   <PrintPreviewModal
     title={`Judge's Notebook Summary (${summary.yearLabel})`}
-    filename={`judge-notebook-summary-${speciesProfile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${summary.yearLabel.replace(/\s+/g, '-').toLowerCase()}.htm`}
+    filename={`judge-notebook-summary-${speciesProfile.name.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-')}-${summary.yearLabel.replace(/\s+/g, '-').toLowerCase()}.htm`}
     htmlContent={annualSummaryHtml}
     onClose={() => setPrintSummaryOpen(false)}
   />

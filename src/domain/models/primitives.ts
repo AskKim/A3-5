@@ -13,6 +13,9 @@
  * Standardized as BCP 47 (`en-US`) so UI copy, formatting, and future translation
  * packs share one explicit regional baseline.
  */
+/** Shared shape test for a strict `YYYY-MM-DD` calendar-date string. */
+export const YMD_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
 export const APP_LOCALE = 'en-US' as const;
 
 /** Shared sessionStorage key: Home/Dashboard leave the species name; HerdScreen opens the register form once. */

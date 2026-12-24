@@ -11,6 +11,7 @@
 import { ouncesFromGrams } from '@engine/primitives/weightUnits';
 import { randomHexToken } from '@engine/primitives/randomToken';
 import { localDateIsoFromDate } from '@engine/primitives/localDate';
+import { SLUG_NON_ALNUM_PATTERN } from '../inputSanitization';
 import {
   type AnimalStatus,
   type BiologicalSex,
@@ -22,6 +23,7 @@ import {
   type TaskCategory,
   type TaskPriority,
   type WeightUnit,
+  YMD_DATE,
   normalizeWeightUnit,
 } from './primitives';
 import {
@@ -190,9 +192,6 @@ export function todayDateIso(): string {
  * sentence to show beside the action, or null when the date is fine. Blank or malformed dates
  * fall back to today, matching the Bench plan's own date fallback.
  */
-/** Shared shape test for a `YYYY-MM-DD` calendar-date string. */
-export const YMD_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
 export function recordDateRefusalMessage(
   recordDateIso: string | undefined,
   birthDateIso: string,
@@ -1120,7 +1119,7 @@ export function resolveSpeciesProfile(
   }
 
   return {
-    id: `species-${clean.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    id: `species-${clean.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-')}`,
     name: clean,
     gestationDays: 30,
     rebreedDaysAfterBirth: 30,

@@ -45,6 +45,7 @@ import {
   parseDollarsToCents,
   todayDateIso,
 } from '../domain/models';
+import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
@@ -329,7 +330,7 @@ export function MileageTaxPanel({
       clients: clientContacts,
       currencyCode,
     });
-    const slug = speciesProfile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const slug = speciesProfile.name.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
     const yr = yearFilter === 'all' ? 'all-years' : yearFilter;
     await downloadTextFile(`${slug}-mileage-tax-${yr}.csv`, csv, 'text/csv;charset=utf-8');
   };
@@ -1059,7 +1060,7 @@ export function MileageTaxPanel({
           htmlContent={reportHtml}
           filename={`${speciesProfile.name
             .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')}-mileage-tax-${yearFilter}.html`}
+            .replace(SLUG_NON_ALNUM_PATTERN, '-')}-mileage-tax-${yearFilter}.html`}
           onClose={() => setPrintOpen(false)}
         />
       )}

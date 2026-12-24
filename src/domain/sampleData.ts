@@ -50,6 +50,7 @@ import {
   SpeciesProfile,
   todayDateIso,
 } from './models';
+import { SLUG_NON_ALNUM_PATTERN } from './inputSanitization';
 import { calculatePairingCoi } from './pedigreeCalculator';
 import { generateCascadedTasksForBreeding } from './taskMaster';
 
@@ -603,7 +604,7 @@ export function buildSampleDataForSpecies(
   const today = referenceTodayIso || todayDateIso();
   const matchedSpec = SPECIES_SEED_SPECS.find((s) => isSameSpecies(s.species, speciesName));
   const matchedPreset = PREDEFINED_SPECIES_PRESETS.find((p) => isSameSpecies(p.name, speciesName));
-  const speciesSlug = speciesName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const speciesSlug = speciesName.trim().toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
   const secondBreed =
     SECOND_BREED_BY_SPECIES[speciesSlug] ??
     matchedPreset?.exampleBreeds.find((breed) => !isSameSpecies(breed, matchedSpec?.breed ?? '')) ??
@@ -651,7 +652,7 @@ export function buildSampleDataForSpecies(
   };
 
   const secondBreedVariety = spec.secondBreedVariety ?? spec.varietyB;
-  const slug = spec.species.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const slug = spec.species.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
 
   // Age ladder. Every mating in the set must be one a breeder would accept: a dam bred before her
   // first heat, or a cria calving at 70 days old, is a false record even when the dates add up.

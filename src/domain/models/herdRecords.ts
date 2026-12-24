@@ -25,6 +25,7 @@ import type {
   TaskPriority,
   UltrasoundResult,
 } from './primitives';
+import { YMD_DATE } from './primitives';
 
 export interface Animal {
   id: string;
@@ -195,7 +196,7 @@ export function normalizeLitterWeightMilestones(raw: unknown): LitterWeightMiles
     const id = seenIds.has(rawId) ? `${rawId}-${i + 1}` : rawId;
     seenIds.add(id);
     const dateIso =
-      typeof obj.dateIso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(obj.dateIso.trim())
+      typeof obj.dateIso === 'string' && YMD_DATE.test(obj.dateIso.trim())
         ? obj.dateIso.trim()
         : undefined;
     const label =

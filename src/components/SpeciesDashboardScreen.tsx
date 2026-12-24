@@ -65,6 +65,7 @@ import {
   countOpenTasks,
   isTaskOpen,
 } from '../domain/models';
+import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
 
 import { countSpeciesNonTestingRecords } from '../domain/models';
 import {
@@ -465,7 +466,7 @@ export function SpeciesDashboardScreen({
       const single = cageCardPrintState.animals[0];
       const safeName = (single.tattoo || single.name || 'animal')
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-');
+        .replace(SLUG_NON_ALNUM_PATTERN, '-');
       return {
         mode: 'single' as const,
         withQr: cageCardPrintState.withQr,

@@ -17,7 +17,7 @@
  * 100% pure TypeScript with ZERO browser DOM (`window`, `document`) dependencies.
  */
 
-import { escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
 import {
   Animal,
   WorkspaceSettings,
@@ -101,7 +101,7 @@ export function buildPetBirthCertificateFileName(animal: Animal): string {
   const slug = (animal.name || animal.tattoo || animal.id || 'pet')
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(SLUG_NON_ALNUM_PATTERN, '-')
     .replace(/^-+|-+$/g, '');
   return `birth-certificate-${slug || 'pet'}.htm`;
 }
@@ -260,7 +260,7 @@ export function buildBreedingCertificateFileName(breeding: BreedingRecord): stri
   const slug = `${breeding.sireName || 'sire'}-x-${breeding.damName || 'dam'}-${breeding.bredDateIso || 'service'}`
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(SLUG_NON_ALNUM_PATTERN, '-')
     .replace(/^-+|-+$/g, '');
   return `breeding-certificate-${slug || breeding.id}.htm`;
 }

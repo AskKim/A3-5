@@ -20,6 +20,7 @@ import type {
   ShowEvent,
   WorkspaceTask,
 } from './herdRecords';
+import { YMD_DATE } from './primitives';
 
 export type LedgerEntryType = 'expense' | 'income';
 
@@ -240,7 +241,7 @@ export function normalizeYouthProjectFeedLogs(raw: unknown): YouthProjectFeedLog
     const obj = entry as Record<string, unknown>;
     const feedType = typeof obj.feedType === 'string' ? obj.feedType.trim().slice(0, 120) : '';
     const dateIso =
-      typeof obj.dateIso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(obj.dateIso.trim())
+      typeof obj.dateIso === 'string' && YMD_DATE.test(obj.dateIso.trim())
         ? obj.dateIso.trim()
         : '';
     const qtyNum = Number(obj.quantity);

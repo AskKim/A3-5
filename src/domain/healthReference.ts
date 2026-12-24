@@ -12,7 +12,7 @@
  * species resolution, and reminder math remain unit-testable and portable.
  */
 
-import { sanitizeSafeExternalHttpUrl, sanitizeSingleLineText } from './inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, sanitizeSafeExternalHttpUrl, sanitizeSingleLineText } from './inputSanitization';
 import {
   APP_LOCALE,
   extractBaseLanguageCode,
@@ -502,7 +502,7 @@ export function normalizeRestrictedWikiSources(raw: unknown): RestrictedWikiSour
         ? rawId
         : `restricted-custom-${name
             .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
+            .replace(SLUG_NON_ALNUM_PATTERN, '-')
             .replace(/^-+|-+$/g, '') || 'source'}`;
 
     // Never overwrite or downgrade built-in restricted entries
@@ -672,7 +672,7 @@ export function normalizePreferredWikiSources(raw: unknown): PreferredWikiSource
         : `preferred-custom-${
             name
               .toLowerCase()
-              .replace(/[^a-z0-9]+/g, '-')
+              .replace(SLUG_NON_ALNUM_PATTERN, '-')
               .replace(/^-+|-+$/g, '') || 'source'
           }`;
 

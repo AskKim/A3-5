@@ -10,6 +10,8 @@
  * recorded in `AskKim/buffy` `agent/archive/state/species-age-bounds-1-2026-12-19.md`.
  */
 
+import { YMD_DATE } from './primitives';
+
 /** Species keys are lowercase letters only: 'Guinea Pig' -> 'guineapig', 'Swine / Pig' -> 'swinepig'. */
 export const SPECIES_AGE_BOUNDS: Readonly<Record<string, number>> = {
   rabbit: 19,
@@ -59,7 +61,7 @@ export function speciesAgeWarning(
   status?: string,
   todayIso: string = new Date().toISOString().slice(0, 10)
 ): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDateIso)) return null;
+  if (!YMD_DATE.test(birthDateIso)) return null;
   const born = Date.parse(`${birthDateIso}T00:00:00Z`);
   const today = Date.parse(`${todayIso}T00:00:00Z`);
   const active = status === 'Active' ? ' It is Active.' : '';
