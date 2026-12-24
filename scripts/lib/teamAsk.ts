@@ -55,7 +55,7 @@ export const ASK_INDEX_PATH = `${ASK_DIR}/INDEX.md`;
 export const ASK_AUTHORS = PERSON_AUTHORS;
 /** The clock and plain-text helpers are the wire's, reused so both channels read a stamp the same way. */
 export { centralStamp, isCentralClock, isWireAuthor, oneLine, resolveAuthor, WireRefusal } from './teamWire';
-export type AskAuthor = (typeof ASK_AUTHORS)[number];
+type AskAuthor = (typeof ASK_AUTHORS)[number];
 
 /** Where an entry is inserted: after this line, newest first, with the older entries below it. */
 export const ASK_MARKER = '<!-- ask:entries -->';
@@ -63,7 +63,7 @@ export const ASK_MARKER = '<!-- ask:entries -->';
 const ENTRY_HEADING = /^###\s+(.+)$/;
 const FENCE = /^\s*```/;
 
-export interface AskEntry {
+interface AskEntry {
   /** Repo-relative path of the file the entry lives in. */
   file: string;
   /** 1-based line of the heading. */
@@ -82,7 +82,7 @@ export interface AskEntry {
   answers: string;
 }
 
-export interface AskFile {
+interface AskFile {
   author: AskAuthor;
   /** Repo-relative path, posix. */
   file: string;
@@ -427,7 +427,7 @@ export function checkAskIndex(root: string = process.cwd()): { problems: string[
   };
 }
 
-export interface AskAppendRequest {
+interface AskAppendRequest {
   root?: string;
   /** The author writing. Must be on the roster, lowercase. */
   author: string;

@@ -244,6 +244,13 @@ describe('backupVault envelopes, schema migration & root validation', () => {
     expect(() =>
       migrateAndValidateBackupEnvelope(JSON.stringify({ ...envelope, checksumSha256: '' }))
     ).toThrow(/missing its SHA-256 checksum/i);
+    // A stamp-less envelope is not an old v3 file either, so stripping its stamp and checksum
+    // must not slip past the check as an unverifiable legacy payload.
+    expect(() =>
+      migrateAndValidateBackupEnvelope(
+        JSON.stringify({ ...envelope, _schemaVersion: undefined, checksumSha256: '' })
+      )
+    ).toThrow(/missing its SHA-256 checksum/i);
   });
 
   it('refuses a vault envelope stamped for a newer schema', () => {

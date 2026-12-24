@@ -28,6 +28,11 @@ import {
 import React, { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useIdeasBacklogPort } from '../app/ports/ideasBacklog';
 import {
+  STORAGE_FULL_BANNER_MESSAGE,
+  isQuotaExceededError,
+  writeStorageFullKnown,
+} from '../app/ports/storageProtection';
+import {
   BacklogSection,
   buildCapturedIdeasJsonExport,
   buildCapturedIdeasMarkdownExport,
@@ -143,6 +148,11 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
       } catch (err) {
         // Surfaced to user via setFormError when still mounted.
         if (!isMountedRef.current) return;
+        if (isQuotaExceededError(err)) {
+          writeStorageFullKnown();
+          setFormError(STORAGE_FULL_BANNER_MESSAGE);
+          return;
+        }
         setFormError(
           err instanceof Error
             ? err.message
@@ -359,6 +369,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
   const [ideasLoaded, setIdeasLoaded] = useState(false);
   const [ideasError, setIdeasError] = useState<string | null>(null);
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSectionId, setSelectedSectionId] = useState<string>('all');
@@ -738,7 +749,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
               <button
                 type="button"
                 disabled={exportLock.isSubmitting}
-                onClick={() => void handleClearIdeas()}
+                onClick={() => setConfirmClear(true)}
                 className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-terracotta)] inline-flex items-center justify-center gap-1.5 disabled:opacity-45"
               >
                 <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -747,6 +758,39 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
             )}
           </div>
         </div>
+
+        {confirmClear && (
+          <div
+            role="group"
+            aria-label="Confirm clearing captured ideas"
+            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs"
+          >
+            <p className="text-[var(--workspace-ink)]">
+              Clear all {capturedIdeas.length} pending captured idea
+              {capturedIdeas.length === 1 ? '' : 's'}? This cannot be undone.
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={exportLock.isSubmitting}
+                onClick={() => {
+                  setConfirmClear(false);
+                  void handleClearIdeas();
+                }}
+                className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold disabled:opacity-45"
+              >
+                Confirm Clear All
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmClear(false)}
+                className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
 
         {!ideasLoaded ? (
           <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">

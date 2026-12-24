@@ -120,7 +120,7 @@ export function ColdStoreModal({
       dialogRef={dialogRef}
       ariaLabelledBy="archived-herds-modal-title"
       onBackdropDismiss={onClose}
-      className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+      className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-90vh flex flex-col overflow-hidden focus:outline-none">
         <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-[var(--workspace-border)]">

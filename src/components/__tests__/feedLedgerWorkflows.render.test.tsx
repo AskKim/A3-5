@@ -509,6 +509,7 @@ describe('FeedLedgerScreen purge policy', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Purge Eligible Tag Photos Now/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Purge' }));
     await waitFor(() =>
       expect(spies.onRunBiosecurityPurge).toHaveBeenCalledWith({ windowDays: 60 })
     );

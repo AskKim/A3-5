@@ -150,8 +150,8 @@ describe('GettingStartedScreen', () => {
     const trigger = screen.getByRole('button', { name: 'Been here before?' });
     const card = screen.getByText(STEP_ONE_EXPLANATION).closest('div');
 
-    expect(trigger.closest('header')).toBeTruthy();
-    expect(card).toBeTruthy();
+    expect(trigger.closest('header')?.textContent).toMatch(/The Free Pedigree Project/);
+    expect(card?.textContent).toContain(STEP_ONE_EXPLANATION);
     expect(
       trigger.compareDocumentPosition(card as Node) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();

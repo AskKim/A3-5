@@ -287,7 +287,7 @@ describe('SampleDataNotice removal menu', () => {
 
     fireEvent.mouseDown(screen.getByRole('menu'));
 
-    expect(screen.queryByRole('menu')).toBeTruthy();
+    expect(within(screen.getByRole('menu')).getAllByRole('menuitem').length).toBeGreaterThan(0);
   });
 
   it('names the removal in progress and clears it when the removal ends', async () => {

@@ -161,7 +161,7 @@ function syncMarker(): void {
       'left:50%',
       'bottom:12px',
       'transform:translateX(-50%)',
-      'z-index:9999',
+      'z-index:var(--z-fault)',
       'max-width:calc(100vw - 24px)',
       'display:flex',
       'flex-wrap:wrap',

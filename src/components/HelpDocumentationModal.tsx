@@ -578,7 +578,7 @@ export function HelpDocumentationModal({ onClose }: HelpDocumentationModalProps)
       dialogRef={modalRef}
       onBackdropDismiss={onClose}
       ariaLabelledBy="help-docs-modal-title"
-      className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+      className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl flex flex-col overflow-hidden focus:outline-none">
         {/* Header */}

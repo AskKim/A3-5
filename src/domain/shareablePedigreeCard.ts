@@ -17,6 +17,7 @@
  */
 
 import { buildPedigreeSubjectGenetics } from './carrierGenetics';
+import { PEDIGREE_CARD_BREAKPOINT_PX } from './styleTokens';
 import { SLUG_NON_ALNUM_PATTERN, escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
 import {
   Animal,
@@ -299,7 +300,7 @@ export function generateShareablePedigreeCardHtml(
   .notice { margin-top: 8px; font-size: 10px; color: ${theme.mutedInkHex}; }
   .footer { margin-top: 12px; padding-top: 8px; border-top: 1px solid ${theme.cellBorderHex}; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 10.5px; color: ${theme.mutedInkHex}; }
   .footer strong { color: ${theme.primaryHex}; }
-  @media (max-width: 560px) {
+  @media (max-width: ${PEDIGREE_CARD_BREAKPOINT_PX}px) {
     .tree-grid { grid-template-columns: 1fr; }
   }
   @media print {

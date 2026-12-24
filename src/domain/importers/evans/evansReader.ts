@@ -146,7 +146,7 @@ interface EvansParseResult {
  * The app's CSV import field names, with every field optional so an absent Evans value stays
  * absent. `key`, parent keys/names and `storageArea` travel beside the CSV fields for part 2 linking.
  */
-export interface EvansImportAnimal {
+interface EvansImportAnimal {
   key: string;
   name?: string;
   tattoo?: string;

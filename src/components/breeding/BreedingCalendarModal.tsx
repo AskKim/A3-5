@@ -48,7 +48,7 @@ export function BreedingCalendarModal({
       dialogRef={dialogRef}
       ariaLabelledBy={titleId}
       onBackdropDismiss={onClose}
-      className="fixed inset-0 kb-overlay z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+      className="fixed inset-0 kb-overlay z-(--z-modal) flex items-center justify-center bg-black/50 backdrop-blur-sm"
     >
       <div className="w-full max-w-5xl kb-sheet-90vh flex flex-col rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)]">

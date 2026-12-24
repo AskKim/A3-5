@@ -59,7 +59,7 @@ export interface CommitStatusUpdate {
   description: string;
 }
 
-export interface DrainOptions {
+interface DrainOptions {
   cwd: string;
   /** Override GitHub commit status reporting (used by tests; defaults to GitHub REST API when token is set). */
   setCommitStatus?: (update: CommitStatusUpdate) => Promise<void>;
@@ -97,9 +97,9 @@ export interface PagesPublishUpdate {
  * and it makes the run non-green.
  * `held` — main CI is red and this branch did not clear the red; the branch stays queued, not quarantined.
  */
-export type DrainOutcome = 'landed' | 'already-landed' | 'quarantined' | 'unverified' | 'held';
+type DrainOutcome = 'landed' | 'already-landed' | 'quarantined' | 'unverified' | 'held';
 
-export interface DrainItemResult {
+interface DrainItemResult {
   branch: string;
   incomingSha: string;
   outcome: DrainOutcome;
@@ -108,7 +108,7 @@ export interface DrainItemResult {
   reason?: string;
 }
 
-export interface DrainSummary {
+interface DrainSummary {
   processed: DrainItemResult[];
   landed: number;
   quarantined: number;
@@ -1653,7 +1653,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
   };
 }
 
-export interface RunVerdict {
+interface RunVerdict {
   /** 0 only when every branch the run touched landed or was already on `main`. */
   exitCode: 0 | 1;
   /** One line per fact the run page must carry, in order. */
