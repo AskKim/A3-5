@@ -66,3 +66,4 @@ SPAGHETTI: FLAG (3 HIGH) — 2026-12-24 -> prompts/preflight/uni/reports/spaghet
 MEMORY: FLAG (crit=0 warn=1) — 2026-12-24 -> prompts/preflight/uni/reports/memory-audit.md
 
 hardening: FLAG (1 CRIT, 2 HIGH, 6 MED, 3 LOW; score 55) — 2026-12-24 -> prompts/preflight/uni/reports/hardening-audit.md
+REGRESSION: FLAG (crit=0, high=1, score 88) — 2026-12-24 -> prompts/preflight/uni/reports/regression-audit.md
