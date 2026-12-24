@@ -346,7 +346,7 @@ export function ModuleOwnershipPointerPill({ fallbackRouteId }: ModuleOwnershipP
       data-pinned={pinned ? 'true' : 'false'}
       aria-hidden="true"
       style={{ left: `${x + 12}px`, top: `${y + 12}px` }}
-      className={`pointer-events-none fixed z-50 max-w-80 truncate rounded-full border px-2.5 py-1 font-mono text-[10px] font-semibold shadow-md ${colourClass}`}
+      className={`pointer-events-none fixed z-(--z-modal) max-w-80 truncate rounded-full border px-2.5 py-1 font-mono text-[10px] font-semibold shadow-md ${colourClass}`}
     >
       <span>{info.elementLabel}</span>
       {info.panelLabel ? <span>{` › ${info.panelLabel}`}</span> : null}
@@ -445,10 +445,10 @@ export function ModuleBadge({ moduleId, placement = 'panel' }: ModuleBadgeProps)
 
   const position =
     placement === 'screen'
-      ? 'fixed left-2 bottom-24 z-40 sm:bottom-2'
+      ? 'fixed left-2 bottom-24 z-(--z-toast) sm:bottom-2'
       : placement === 'inline'
         ? ''
-        : 'absolute right-1 top-1 z-10';
+        : 'absolute right-1 top-1 z-(--z-raised)';
 
   return (
     <>

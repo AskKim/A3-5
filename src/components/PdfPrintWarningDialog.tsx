@@ -42,7 +42,7 @@ export function PdfPrintWarningDialog() {
   const fields = new Set(issues.map((issue) => issue.field)).size;
 
   return (
-    <div className="fixed inset-0 kb-overlay z-[70] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div className="fixed inset-0 kb-overlay z-(--z-critical) bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
       <DialogShell
         dialogRef={dialogRef}
         ariaLabelledBy="pdf-print-warning-title"
