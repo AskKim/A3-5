@@ -66,7 +66,7 @@ const NOT_KEEPER_COPY: Record<string, string> = {
   'Nothing in your records was changed.': 'shared tail of a refusal sentence that names the next try',
   'Not saved.': 'sticky line next to the Open the warning button (A4)',
   // Keeper-facing info and success notes, not refusals.
-  'Saved Backup Copy to rolling browser storage (local file storage is unavailable in this browser).':
+  'Saved Backup Copy to browser storage (local file storage unavailable here).':
     'success notice with a note',
   'Could not reach Google Calendar —': 'prefix joined with a next step by the caller',
   'Google session unavailable —': 'prefix joined with a next step by the caller',

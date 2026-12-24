@@ -62,7 +62,7 @@ export interface SpeciesDataActionsDeps extends SliceCorePorts {
   adapterRef: MutableRefObject<SpeciesDataAdapterPort | null>;
   /** Rendered snapshot, used by the export path exactly as the store did. */
   snapshot: WorkspaceSnapshot | null;
-  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<void>;
+  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<unknown>;
   photoCacheRef: PhotoCacheRef;
   selectedAnimalId: string | null;
   pedigreeAnimalId: string | null;

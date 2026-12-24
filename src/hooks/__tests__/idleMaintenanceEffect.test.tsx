@@ -150,7 +150,7 @@ describe('the idle maintenance effect', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it('swallows a backup that fails for any other reason and still probes the canary', async () => {
+  it('surfaces a monthly backup that fails and still probes the canary', async () => {
     saveBackupMock.mockRejectedValueOnce(new Error('disk full'));
     const overrides = deps();
     const { callbacks } = mountIdle(overrides);
@@ -160,7 +160,24 @@ describe('the idle maintenance effect', () => {
     });
 
     expect(runCanaryMock).toHaveBeenCalled();
-    expect(overrides.setExportCanaryWarning).not.toHaveBeenCalled();
+    expect(overrides.setExportCanaryWarning).toHaveBeenCalledWith(
+      "This app's storage in this browser is full. Free some space, or export a backup first."
+    );
+  });
+
+  it('surfaces a monthly backup that resolves without landing a copy', async () => {
+    saveBackupMock.mockResolvedValueOnce(null);
+    const overrides = deps();
+    const { callbacks } = mountIdle(overrides);
+
+    await act(async () => {
+      await callbacks.run();
+    });
+
+    expect(overrides.refreshVaultAndColdStore).not.toHaveBeenCalled();
+    expect(overrides.setExportCanaryWarning).toHaveBeenCalledWith(
+      "This app's storage in this browser is full. Free some space, or export a backup first."
+    );
   });
 
   it('surfaces an unreadable canary with its reason, or with the fallback sentence', async () => {
