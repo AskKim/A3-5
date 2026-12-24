@@ -396,7 +396,9 @@ export function HerdListCard({
                     </div>
 
                     <div className="text-right shrink-0 font-mono tabular-nums">
-                      <div className="text-xs font-medium">
+                      {/* `font-semibold`: when the mono face is unavailable at 320 px, the
+                          fallback at weight 500 measures 0 px high; 600 still renders. */}
+                      <div className="text-xs font-semibold">
                         {formatWeight(a.weightGrams, effectiveWeightUnit)}
                       </div>
                       <div className="text-[11px] text-[var(--workspace-muted)]">
