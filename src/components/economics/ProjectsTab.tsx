@@ -26,7 +26,6 @@ import {
 } from '../../domain/economicsLedger';
 
 import {
-  WorkspaceSettings,
   formatCurrencyCents,
   formatReadableDate,
   todayDateIso,

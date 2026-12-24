@@ -30,7 +30,6 @@ import {
   formatSexForSpecies,
   getSpeciesIdentifierLabels,
   getSpeciesParentLabels,
-  isAnimalArchived,
   normalizeOwnershipType,
   todayDateIso,
 } from '../../domain/models';

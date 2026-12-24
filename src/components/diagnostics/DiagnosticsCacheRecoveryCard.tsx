@@ -9,7 +9,6 @@
  * a `Pick<DiagnosticsBindings, …>` slice of the panel's bindings and renders only.
  */
 import {
-  Download,
   RefreshCw,
   RotateCcw,
 } from 'lucide-react';
