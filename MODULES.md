@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 806
+- **Total Non-Test Source Modules:** 808
 - **Reusable Framework (non-content-specific):** 109 (13.5%)
   - Engine Foundation (`src/engine/`): 61
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 18
-- **Content-Specific Modules:** 697 (86.5%)
+- **Content-Specific Modules:** 699 (86.5%)
   - Domain Engines (`src/domain/`): 188
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 75
-  - UI Screens & Modals (`src/components/`): 319
+  - UI Screens & Modals (`src/components/`): 321
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -162,7 +162,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (697)
+## 2. Content-Specific Modules (699)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (188)
 
@@ -562,7 +562,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (319)
+### Content-Specific UI Screens & Modals (`src/components/`) (321)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -658,6 +658,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/diagnostics/diagnosticsTypes.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/diagnostics/useDiagnosticsBindings.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/DiagnosticsAndSupportPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/DialogFooter.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/DialogShell.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/EconomicsHeaderBar.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/EconomicsModals.tsx` | Content-specific React screen, panel, or modal component. |
@@ -732,6 +733,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/hub/useHubBackupActions.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/useHubImportActions.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/HubCardHeader.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/HubPageHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HumanAttentionRegisterPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ImageCompressionNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/importExport/ExportersSection.tsx` | Content-specific React screen, panel, or modal component. |
@@ -756,7 +758,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/MarkdownLite.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MileageTaxPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MobileBottomNav.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/ModalFooterActions.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ModuleBadgeInspector.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ModuleMaintenanceSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ModuleOwned.tsx` | Content-specific React screen, panel, or modal component. |
@@ -787,6 +788,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/PrintPreviewModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PromptsDirectoryScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PwaInstallBanner.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/RecordField.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ReportsScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/RouteHeading.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/admin.tsx` | Content-specific React screen, panel, or modal component. |

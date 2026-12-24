@@ -22,7 +22,7 @@ import { makeAnimal } from '../../domain/__tests__/testFixtures';
 import { resetDatabaseChangeForTests } from '../databaseChange';
 import { resetDatabaseStoreForTests } from '../databaseStore';
 import {
-  resetOpfsProbesForTests,
+  resetPedigreeOpfsProbesForTests,
   setOpfsRootResolverForTest,
 } from '../opfsTempStream';
 import { createSqlJsStatic } from '../webSqliteRuntime';
@@ -106,7 +106,7 @@ async function makeDatabaseImage(
   version: 18 | 19 = 18
 ): Promise<Uint8Array> {
   const seedRoot = createInMemoryOpfsMock();
-  resetOpfsProbesForTests();
+  resetPedigreeOpfsProbesForTests();
   setOpfsRootResolverForTest(async () => seedRoot.rootHandle);
   resetDatabaseStoreForTests();
   resetDatabaseChangeForTests();
@@ -142,7 +142,7 @@ async function boot(root: OpfsMock, label: string): Promise<WebSqliteAdapter> {
 }
 
 beforeEach(() => {
-  resetOpfsProbesForTests();
+  resetPedigreeOpfsProbesForTests();
   resetDatabaseStoreForTests();
   resetDatabaseChangeForTests();
   installFreshIndexedDb();

@@ -31,6 +31,7 @@ import {
   shouldCreateMonthlyOpfsBackup,
   shouldRunExportCanary,
 } from '../../storage/opfsStorage';
+import { STORAGE_FULL_BANNER_MESSAGE } from '../../storage/storageProtection';
 
 export interface IdleMaintenanceDeps {
   isLoading: boolean;
@@ -113,16 +114,22 @@ export function useIdleMaintenance(deps: IdleMaintenanceDeps): void {
                 note: 'Scheduled 30-day automatic backup',
               });
               void mirrorSnapshotToNativeVaultIfWrapped(hydrated, 'monthly');
-              if (saved && !cancelled) {
-                void refreshVaultAndColdStore();
-              }
+              // A monthly backup that did not land must not fail silently: throw into the
+              // warning surface below, same as the export canary.
+              if (!saved) throw new Error('monthly backup');
+              if (!cancelled) void refreshVaultAndColdStore();
             }
           }
         } catch (bgErr) {
           if (bgErr instanceof BackgroundPausedError) {
             return;
           }
-          // Non-fatal background monthly backup check
+          // Non-fatal for the app, but not silent for the keeper: surface it like the canary.
+          if (!cancelled) {
+            setExportCanaryWarning(
+              STORAGE_FULL_BANNER_MESSAGE
+            );
+          }
         }
 
         if (cancelled) return;

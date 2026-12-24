@@ -124,20 +124,20 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 708 TypeScript/TSX/CSS files, 253,004 lines.
-- **Tests:** 841 test files, 255,364 lines, run by Vitest.
-- **Module split:** 708 non-test modules — 11 reusable framework modules (engine, features, reusable utils) and 697 content-specific modules.
+- **Source files:** 710 TypeScript/TSX/CSS files, 253,651 lines.
+- **Tests:** 844 test files, 255,975 lines, run by Vitest.
+- **Module split:** 710 non-test modules — 11 reusable framework modules (engine, features, reusable utils) and 699 content-specific modules.
 - **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 319 | 113,470 |
-| `src/domain/` | 188 | 79,766 |
-| `src/storage/` | 48 | 23,456 |
-| `src/hooks/` | 75 | 19,708 |
-| `src/app/` | 61 | 8,696 |
+| `src/components/` | 321 | 113,592 |
+| `src/domain/` | 188 | 79,975 |
+| `src/storage/` | 48 | 23,604 |
+| `src/hooks/` | 75 | 19,723 |
+| `src/app/` | 61 | 8,698 |
 | `src/utils/` | 11 | 2,442 |
-| `src/index.css/` | 1 | 1,729 |
+| `src/index.css/` | 1 | 1,880 |
 | `src/App.tsx/` | 1 | 1,638 |
 | `src/native/` | 1 | 1,399 |
 | `src/sw.ts/` | 1 | 574 |
@@ -152,15 +152,15 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | --- | --- | --- |
 | Engine foundation (`packages/engine/src/engine/`) | 0 | 0.0% |
 | Non-content features (`packages/engine/src/features/`) | 0 | 0.0% |
-| Reusable utilities (`packages/engine/src/utils/`) | 11 | 1.6% |
-| Domain engines (`src/domain/`) | 188 | 26.6% |
+| Reusable utilities (`packages/engine/src/utils/`) | 11 | 1.5% |
+| Domain engines (`src/domain/`) | 188 | 26.5% |
 | App composition (`src/app/`) | 61 | 8.6% |
 | Storage adapters (`src/storage/`) | 48 | 6.8% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 75 | 10.6% |
-| UI screens (`src/components/`) | 319 | 45.1% |
+| UI screens (`src/components/`) | 321 | 45.2% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 708 | 100% |
+| **Total** | 710 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1376,11 +1376,11 @@ Every package in `package.json` is listed below with the reason it is there and 
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
-| `@askkim/offline-pwa-engine` | `0.1.0-alpha.3` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
+| `@askkim/offline-pwa-engine` | `0.1.0-alpha.4` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@sqlite.org/sqlite-wasm` | `^3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `^0.8.4` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 196 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 272 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.89.0` | 197 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 274 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1581,10 +1581,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 138 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 139 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-24 | The app keeps the v0.1.0-alpha.1 warm theme look: the alpha-1 derived tones (soft warm borders, muted text and terracotta text in both themes), the Appearance color pickers shown open on Settings, and a readable color picker in dark mode. Where an accessibility or contrast check fails on these alpha-1 tones, the palette wins and that check is commented out with a note naming this row. |
 | 2026-12-23 | While main CI is red, the Merge Train tests queue branches in FIFO order, at most 3 per pass, putting branches it already tested without clearing the red after untested ones so a branch beyond the cap gets its turn on the next pass. A branch that makes `verify:test-baseline` pass on the merged tree lands after its own gates pass; an unrelated branch stays queued with a plain held status. The main CI reader reads the completed CI run for the current main tip, never a stale or cancelled run from an older tip. |
 | 2026-12-23 | An edit to src/App.tsx, src/main.tsx or index.html must re-pin BOOT_ENTRY_LOCK_CHECKSUMS in src/domain/bootEntryLocks.ts in the same landing; a local check mirrors the boot-lock test and is not gated yet. |
 | 2026-12-23 | A change to a schema-guarded storage file must change the schema version in src/storage/webSqliteSchema.ts; a local check mirrors the CI schema-guard rule on a git range and is not gated yet. |
@@ -1596,7 +1597,6 @@ usually a scar.
 | 2026-12-22 | The file read pathway a work chat follows carries no Buffy-specific terms and no Buffy-only file calls. Buffy is the owner's overseer assistant, not a work chat; the overseer has extra files and words a work chat does not need. A platform's own delta file, such as `FREEBUFF.md`, still carries its platform's terms. |
 | 2026-12-22 | A work chat's file read list names each file once. A repeat stands only where a platform explicitly requires it, or where it is explicitly proven unavoidable. |
 | 2026-12-22 | No file call in `AGENTS.md`, or in any reading-list page a work chat follows from it, loops. Following the calls never leads back to a page already read on that path. The stated possible exception is `GEMINI.md`, for its platform-specific issue. |
-| 2026-12-22 | `AGENTS.md` carries no Freebuff file call except `FREEBUFF.md`. Any other Freebuff page is reached through `FREEBUFF.md`, never named directly in `AGENTS.md`. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

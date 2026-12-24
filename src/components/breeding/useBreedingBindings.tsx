@@ -248,14 +248,11 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     [includeArchivedParents, speciesProfile]
   );
 
-  const males = useMemo(
-    () => animals.filter((a) => a.sex === 'Male' && isParentCandidate(a)),
-    [animals, isParentCandidate]
-  );
-  const females = useMemo(
-    () => animals.filter((a) => a.sex === 'Female' && isParentCandidate(a)),
-    [animals, isParentCandidate]
-  );
+  const parentCandidates = (sex: 'Male' | 'Female') =>
+    animals.filter((a) => a.sex === sex && isParentCandidate(a));
+
+  const males = useMemo(() => parentCandidates('Male'), [animals, isParentCandidate]);
+  const females = useMemo(() => parentCandidates('Female'), [animals, isParentCandidate]);
 
   // No silent default: a blank pair is the honest first-run state, because a wrong sire writes the
   // wrong father into the record and its chores. `canSubmitBreeding` keeps the submit button
@@ -276,18 +273,15 @@ export function useBreedingBindings(props: BreedingScreenProps) {
 
   // A parent picked while "Include Archived" was on stays selected (and labeled) after the
   // toggle goes off. Dropping it would silently re-point the form at a different animal.
+  const archivedSelection = (id: string, sex: 'Male' | 'Female', candidates: Animal[]): Animal | null =>
+    animals.find((a) => a.id === id && a.sex === sex && !candidates.some((c) => c.id === a.id)) ?? null;
+
   const archivedSireSelection = useMemo(
-    () =>
-      animals.find(
-        (a) => a.id === sireId && a.sex === 'Male' && !males.some((m) => m.id === a.id)
-      ) ?? null,
+    () => archivedSelection(sireId, 'Male', males),
     [animals, males, sireId]
   );
   const archivedDamSelection = useMemo(
-    () =>
-      animals.find(
-        (a) => a.id === damId && a.sex === 'Female' && !females.some((f) => f.id === a.id)
-      ) ?? null,
+    () => archivedSelection(damId, 'Female', females),
     [animals, females, damId]
   );
 
@@ -308,14 +302,18 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     }
   }, [males, females, sireId, damId, archivedSireSelection, archivedDamSelection]);
 
-  useSpeciesReset(speciesProfile.name, () => {
-    setEditingPairingId(null);
+  const clearParentSelection = (clearQuickSire: boolean, clearQuickDam: boolean) => {
     setSireId('');
     setDamId('');
     setQuickAddSire(males.length === 0);
-    setQuickSireName('');
+    if (clearQuickSire) setQuickSireName('');
     setQuickAddDam(females.length === 0);
-    setQuickDamName('');
+    if (clearQuickDam) setQuickDamName('');
+  };
+
+  useSpeciesReset(speciesProfile.name, () => {
+    setEditingPairingId(null);
+    clearParentSelection(true, true);
     setLedgerQuery('');
     setLedgerStatusFilter('all');
   });
@@ -360,12 +358,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
 
   const cancelEditPairing = useCallback(() => {
     setEditingPairingId(null);
-    setSireId('');
-    setDamId('');
-    setQuickAddSire(males.length === 0);
-    setQuickSireName('');
-    setQuickAddDam(females.length === 0);
-    setQuickDamName('');
+    clearParentSelection(true, true);
     setBredDateIso(todayDateIso());
     setStatus('Bred');
     setServiceFeeDirection('none');
@@ -597,31 +590,29 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const selectedSire = !usingQuickSire && sireId ? herdById.get(sireId) : undefined;
   const selectedDam = !usingQuickDam && damId ? herdById.get(damId) : undefined;
 
-  const effectiveSire = useMemo<Animal | undefined>(() => {
-    if (!usingQuickSire) return selectedSire;
-    const trimmed = quickSireName.trim();
+  const quickParent = (
+    usingQuick: boolean, selected: Animal | undefined, rawName: string, id: string, sex: 'Male' | 'Female'
+  ): Animal | undefined => {
+    if (!usingQuick) return selected;
+    const trimmed = rawName.trim();
     if (!trimmed) return undefined;
     return createEmptyAnimal({
-      id: '__quick_sire__',
+      id,
       name: trimmed,
       species: speciesProfile.name,
-      sex: 'Male',
+      sex,
       needsAttention: true,
     });
-  }, [usingQuickSire, selectedSire, quickSireName, speciesProfile.name]);
+  };
 
-  const effectiveDam = useMemo<Animal | undefined>(() => {
-    if (!usingQuickDam) return selectedDam;
-    const trimmed = quickDamName.trim();
-    if (!trimmed) return undefined;
-    return createEmptyAnimal({
-      id: '__quick_dam__',
-      name: trimmed,
-      species: speciesProfile.name,
-      sex: 'Female',
-      needsAttention: true,
-    });
-  }, [usingQuickDam, selectedDam, quickDamName, speciesProfile.name]);
+  const effectiveSire = useMemo<Animal | undefined>(
+    () => quickParent(usingQuickSire, selectedSire, quickSireName, '__quick_sire__', 'Male'),
+    [usingQuickSire, selectedSire, quickSireName, speciesProfile.name]
+  );
+  const effectiveDam = useMemo<Animal | undefined>(
+    () => quickParent(usingQuickDam, selectedDam, quickDamName, '__quick_dam__', 'Female'),
+    [usingQuickDam, selectedDam, quickDamName, speciesProfile.name]
+  );
 
   const coiAnalysis = useMemo(() => {
     if (!selectedSire || !selectedDam) return null;
@@ -633,15 +624,10 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     return simulatePairingGenetics(selectedSire, selectedDam, speciesProfile.name);
   }, [selectedSire, selectedDam, speciesProfile.name]);
 
-  const sireProvenance = useMemo(() => {
-    if (!selectedSire) return null;
-    return analyzeAlleleProvenance(selectedSire, herdById, animals, speciesProfile.name);
-  }, [selectedSire, herdById, animals, speciesProfile.name]);
-
-  const damProvenance = useMemo(() => {
-    if (!selectedDam) return null;
-    return analyzeAlleleProvenance(selectedDam, herdById, animals, speciesProfile.name);
-  }, [selectedDam, herdById, animals, speciesProfile.name]);
+  const provenanceFor = (animal: Animal | undefined) =>
+    animal ? analyzeAlleleProvenance(animal, herdById, animals, speciesProfile.name) : null;
+  const sireProvenance = useMemo(() => provenanceFor(selectedSire), [selectedSire, herdById, animals, speciesProfile.name]);
+  const damProvenance = useMemo(() => provenanceFor(selectedDam), [selectedDam, herdById, animals, speciesProfile.name]);
 
   const pairingCarrierRisks = useMemo(() => {
     if (!selectedSire || !selectedDam) return [];
@@ -784,18 +770,9 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       setServiceFeeInput('');
       // Clear the logged pair, date and status too, so the next tap logs a new pairing instead of
       // a duplicate of the one just saved.
-      setSireId('');
-      setDamId('');
+      clearParentSelection(usingQuickSire, usingQuickDam);
       setBredDateIso(todayDateIso());
       setStatus('Bred');
-      if (usingQuickSire) {
-        setQuickSireName('');
-      }
-      setQuickAddSire(males.length === 0);
-      if (usingQuickDam) {
-        setQuickDamName('');
-      }
-      setQuickAddDam(females.length === 0);
     });
     return result;
   };
@@ -902,15 +879,20 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setOutAddKitsToHerd(next);
   };
 
+  const clearOffspringReview = () => {
+    setOutConflictError(null);
+    setOutOffspringDrafts([]);
+    setOutOverrideInput('');
+  };
+
   const syncOffspringDraftCount = (rawValue: string) => {
     setOutRegisterCount(rawValue);
-    setOutConflictError(null);
     const parsed = Math.min(16, Math.max(0, Math.round(Number(rawValue) || 0)));
     if (!editingRecord || parsed === 0) {
-      setOutOffspringDrafts([]);
-      setOutOverrideInput('');
+      clearOffspringReview();
       return;
     }
+    setOutConflictError(null);
     const existingKits = listBreedingLitterKits(editingRecord, animals);
     setOutOffspringDrafts((prev) =>
       buildLitterDraftRows(editingRecord, rawValue, prev, existingKits)
@@ -922,13 +904,15 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     if (!editingRecord) return;
     if (!outAddKitsToHerd) {
       setOutRegisterCount('0');
-      setOutConflictError(null);
-      setOutOffspringDrafts([]);
-      setOutOverrideInput('');
+      clearOffspringReview();
       return;
     }
     syncOffspringDraftCount(String(outKitCount.recordCount ?? outKitCount.expectedKitCount));
   }, [outKitCount.recordCount, outKitCount.expectedKitCount, outAddKitsToHerd, editingRecord?.id]);
+
+  const rejectOutcome = (message: string): void => {
+    setOutConflictError(message);
+  };
 
   const submitOutcome = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -950,29 +934,17 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     // A litter cannot arrive before the pairing that made it, and a due date cannot land before the
     // day of breeding. Neither can happen, so both refuse the save instead of warning.
     const kindlingDateError = kindlingBeforeBreedingError(editingRecord.bredDateIso, outBirthIso);
-    if (kindlingDateError) {
-      setOutConflictError(kindlingDateError);
-      return;
-    }
+    if (kindlingDateError) return rejectOutcome(kindlingDateError);
     // A kindling cannot be dated after today: that would invent a future birth date for the kits.
     const kindlingFutureError = kindlingAfterTodayError(outBirthIso, todayDateIso());
-    if (kindlingFutureError) {
-      setOutConflictError(kindlingFutureError);
-      return;
-    }
+    if (kindlingFutureError) return rejectOutcome(kindlingFutureError);
     const projectedDueError = dueBeforeBredError(
       editingRecord.bredDateIso,
       outUltrasoundProjectedDueIso
     );
-    if (projectedDueError) {
-      setOutConflictError(projectedDueError);
-      return;
-    }
+    if (projectedDueError) return rejectOutcome(projectedDueError);
     const weaningDateError = weaningBeforeKindlingError(outBirthIso, outWeanedDateIso);
-    if (weaningDateError) {
-      setOutConflictError(weaningDateError);
-      return;
-    }
+    if (weaningDateError) return rejectOutcome(weaningDateError);
     if (outKitCount.needsAnswer) return;
     await outcomeSubmitLock.runLocked(async () => {
       // The ticked box means one animal per kit the single litter count rule decides. Stillborn

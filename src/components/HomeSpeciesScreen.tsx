@@ -65,6 +65,12 @@ import type { BackupStatusEvaluation } from '../domain/backupStatus';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
 
+const AGENDA_EXPORT_BUTTON_CLASS =
+  'min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-45 whitespace-nowrap';
+
+const HOME_SUMMARY_CELL_CLASS =
+  'grow min-h-[28px] px-1 sm:px-2.5 py-1 rounded-lg flex items-center justify-between gap-0.5 sm:gap-1.5 text-left hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)]';
+
 interface HomeSpeciesScreenProps {
   snapshot?: WorkspaceSnapshot;
   onOpenSpecies: (speciesName: string, route?: WorkspaceRoute) => void;
@@ -144,6 +150,8 @@ export function HomeSpeciesScreen({
   const [onboardingWorkspaceName, setOnboardingWorkspaceName] = useState<string>('');
   const [backupSaving, setBackupSaving] = useState(false);
   const [savingFarmName, setSavingFarmName] = useState(false);
+  const [summaryPicker, setSummaryPicker] = useState<'gestations' | 'tasks' | null>(null);
+  const speciesHeadingRef = useRef<HTMLHeadingElement>(null);
   const [blockedFarmNameKey, setBlockedFarmNameKey] = useState<string | null>(null);
   const lastFarmNameSaveRef = useRef<{ key: string; at: number } | null>(null);
   const farmNameKey = onboardingWorkspaceName.trim() || 'My Workspace';
@@ -206,17 +214,56 @@ export function HomeSpeciesScreen({
   // A chore stays on Home after its animal is sold, archived or deleted; the row marks the animal.
   const activeTasks = snapshot.tasks;
 
-  const activeGestations = useMemo(
+  const activeGestationRecords = useMemo(
     () =>
       snapshot.breedings.filter((b) =>
         ['Planned', 'Bred', 'Palpated Positive'].includes(b.status)
-      ).length,
+      ),
     [snapshot.breedings]
   );
+  const activeGestations = activeGestationRecords.length;
   const openTasks = useMemo(
     () => countOpenTasks(activeTasks),
     [activeTasks]
   );
+  // The summary strip counts the whole workspace, so each metric also records which species hold
+  // the records it counts. One species opens its screen directly; several offer a species choice.
+  const gestationSpeciesRows = useMemo(
+    () =>
+      snapshot.speciesProfiles
+        .map((sp) => ({
+          name: sp.name,
+          count: activeGestationRecords.filter((b) => b.species === sp.name).length,
+        }))
+        .filter((row) => row.count > 0),
+    [snapshot.speciesProfiles, activeGestationRecords]
+  );
+  const taskSpeciesRows = useMemo(
+    () =>
+      snapshot.speciesProfiles
+        .map((sp) => ({
+          name: sp.name,
+          count: countOpenTasks(activeTasks.filter((t) => t.species === sp.name)),
+        }))
+        .filter((row) => row.count > 0),
+    [snapshot.speciesProfiles, activeTasks]
+  );
+  const pickerRows =
+    summaryPicker === 'gestations' ? gestationSpeciesRows : summaryPicker === 'tasks' ? taskSpeciesRows : [];
+  const fallbackSpeciesName = snapshot.speciesProfiles[0]?.name;
+  const gestationTargetName = gestationSpeciesRows[0]?.name ?? fallbackSpeciesName;
+  const taskTargetName = taskSpeciesRows[0]?.name ?? fallbackSpeciesName;
+  const openSummaryTarget = (kind: 'gestations' | 'tasks') => {
+    const rows = kind === 'gestations' ? gestationSpeciesRows : taskSpeciesRows;
+    if (rows.length > 1) {
+      setSummaryPicker((cur) => (cur === kind ? null : kind));
+      return;
+    }
+    setSummaryPicker(null);
+    const target = rows[0]?.name ?? fallbackSpeciesName;
+    if (target) onOpenSpecies(target, kind === 'gestations' ? 'breeding' : 'tasks');
+    else speciesHeadingRef.current?.focus();
+  };
   // Chores are the `tasks` module's records, and every home control below opens that screen. With
   // the module hidden the list cannot be reached, so its count and its due/overdue alert leave the
   // home screen too instead of advertising a screen that is switched off.
@@ -381,8 +428,74 @@ export function HomeSpeciesScreen({
     setDragOverSpeciesId(null);
   };
 
+  const exportableTasks = agenda.exportableTasks;
+  const exportableCount = exportableTasks.length;
+  const agendaFilenameHint = agendaSpeciesFilter
+    ? `${agendaSpeciesFilter}-next-${agendaHorizonDays}d-agenda`
+    : `workspace-all-species-next-${agendaHorizonDays}d-agenda`;
+
+  const summaryItems: Array<{
+    key: string;
+    label: string;
+    value: number | string;
+    name: string;
+    onClick: () => void;
+    expanded?: boolean | undefined;
+    shrink?: boolean;
+  }> = [
+    {
+      key: 'species',
+      label: 'Species',
+      value: snapshot.speciesProfiles.length,
+      name: `Species: ${snapshot.speciesProfiles.length}, open species list`,
+      onClick: () => speciesHeadingRef.current?.focus(),
+    },
+    ...(breedingEnabled
+      ? [
+          {
+            key: 'gestations',
+            label: 'Gestations',
+            value: activeGestations,
+            name:
+              gestationSpeciesRows.length > 1
+                ? `Gestations: ${activeGestations}, choose species to open Breeding Record`
+                : gestationTargetName
+                  ? `Gestations: ${activeGestations}, open ${gestationTargetName} Breeding Record`
+                  : `Gestations: ${activeGestations}, open species list`,
+            onClick: () => openSummaryTarget('gestations'),
+            expanded: gestationSpeciesRows.length > 1 ? summaryPicker === 'gestations' : undefined,
+          },
+        ]
+      : []),
+    ...(tasksEnabled
+      ? [
+          {
+            key: 'tasks',
+            label: 'Open Tasks',
+            value: openTasks,
+            name:
+              taskSpeciesRows.length > 1
+                ? `Open Tasks: ${openTasks}, choose species to open Tasks`
+                : taskTargetName
+                  ? `Open Tasks: ${openTasks}, open ${taskTargetName} Tasks`
+                  : `Open Tasks: ${openTasks}, open species list`,
+            onClick: () => openSummaryTarget('tasks'),
+            expanded: taskSpeciesRows.length > 1 ? summaryPicker === 'tasks' : undefined,
+          },
+        ]
+      : []),
+    {
+      key: 'startup',
+      label: 'Startup',
+      value: pinnedName || 'Home',
+      name: `Startup: ${pinnedName || 'Home'}, open startup setting in Settings`,
+      onClick: () => onOpenSettings?.(),
+      shrink: true,
+    },
+  ];
+
   return (
-    <div className="readable-screen flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       {/* Workspace title header. The page title comes first, then the pre-alpha notice. (ALLSPECIES-HEADER-ORDER-1) */}
       <section className="space-y-3.5">
         <div className="space-y-1.5 max-w-2xl">
@@ -405,9 +518,294 @@ export function HomeSpeciesScreen({
         </div>
       </section>
 
+      {/* Secondary workspace intro and summary. It sits directly after the title header and
+          pre-alpha notice, above the start-herd card, notices and species cards, so
+          "Choose a livestock species below..." reads true and Tab moves down the page in order. */}
+      <section className="space-y-3.5">
+        <div className="space-y-1.5 max-w-2xl">
+          <div className="space-y-0.5">
+            <p className="text-xs text-[var(--workspace-muted)]">
+              The Free Pedigree Project &mdash; Multi-Species Management System
+            </p>
+            <p className="text-xs text-[var(--workspace-muted)]">
+              100% local app ownership — offline-first with zero cloud lock-in.
+            </p>
+          </div>
+          <p className="text-sm text-[var(--workspace-muted)]">
+            Choose a livestock species below to open its isolated workspace hub, manage records, or
+            reorder cards to match your daily task route.
+          </p>
+          {isAppRouteEnabled('memo') && onOpenAllSpeciesMemo && (
+            <button
+              type="button"
+              onClick={onOpenAllSpeciesMemo}
+              className="hs-allmemo min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
+            >
+              <StickyNote className="w-4 h-4" aria-hidden="true" />
+              Open All Species Memo Pad
+            </button>
+          )}
+        </div>
+
+        {/* Ultra-Compact Optional 4-Metric Summary Bar. Each item is a control that opens the
+            screen or section where those records are seen. Flex-wrap, not a grid: the narrow-screen
+            reflow rule turns every grid-cols track into one column, which stacked the four items as
+            four rows on a 360 px phone. */}
+        {showSummaryGrid && (
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+            <div className="flex-1 min-w-0 space-y-1.5">
+              <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-0.5 py-1 flex flex-wrap items-stretch gap-0.5 sm:gap-1">
+                {summaryItems.map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={item.onClick}
+                    aria-label={item.name}
+                    aria-expanded={item.expanded}
+                    className={`${HOME_SUMMARY_CELL_CLASS} ${item.shrink ? 'shrink min-w-0' : 'shrink-0'}`}
+                  >
+                    <span className="text-[11px] text-[var(--workspace-muted)] whitespace-nowrap">
+                      {item.label}
+                    </span>
+                    <span
+                      className={
+                        item.shrink
+                          ? 'text-[11px] font-semibold truncate'
+                          : 'font-mono text-xs font-semibold tabular-nums'
+                      }
+                    >
+                      {item.value}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {summaryPicker && pickerRows.length > 1 && (
+                <div
+                  role="group"
+                  aria-label={summaryPicker === 'gestations' ? 'Open Breeding Record by species' : 'Open Tasks by species'}
+                  className="flex flex-wrap items-center gap-1.5 px-0.5 text-[11px]"
+                >
+                  <span className="text-[var(--workspace-muted)]">
+                    {summaryPicker === 'gestations' ? 'Breeding Record for:' : 'Tasks for:'}
+                  </span>
+                  {pickerRows.map((row) => (
+                    <button
+                      key={row.name}
+                      type="button"
+                      onClick={() => {
+                        setSummaryPicker(null);
+                        onOpenSpecies(row.name, summaryPicker === 'gestations' ? 'breeding' : 'tasks');
+                      }}
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] font-medium"
+                    >
+                      {row.name} ({row.count})
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={onHideSummaryGrid}
+              className="self-end sm:self-center inline-flex items-center justify-center min-h-[32px] min-w-fit px-2.5 py-1 rounded-lg text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
+            >
+              Hide strip
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Multi-Species Week-Ahead Workspace Agenda (All Added Species) */}
+      {tasksEnabled && snapshot.speciesProfiles.length > 0 && (
+        <section
+          aria-label="Week Ahead — Next 7 Days"
+          className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden"
+        >
+          <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setAgendaOpen((prev) => !prev)}
+              aria-expanded={agendaOpen}
+              aria-label={`Week Ahead — Next ${agendaHorizonDays} Days`}
+              className="flex items-center gap-2 text-left min-w-0 min-h-6"
+            >
+              <CalendarDays className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+              <span className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)]">
+                Week Ahead &mdash; Next {agendaHorizonDays} Days
+              </span>
+              <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+                {agenda.items.length === 0
+                  ? 'Clear'
+                  : `${agenda.overdueCount > 0 ? `${agenda.overdueCount} overdue · ` : ''}${agenda.todayCount} today · ${agenda.upcomingCount} upcoming`}
+              </span>
+              {agendaOpen ? (
+                <ChevronUp className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+              )}
+            </button>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {onExportTasksToCalendar && isAppRouteEnabled('ics-calendar') && (
+                <button
+                  disabled={!exportableCount}
+                  onClick={() => onExportTasksToCalendar(exportableTasks, agendaFilenameHint)}
+                  className={AGENDA_EXPORT_BUTTON_CLASS}
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Export calendar (.ICS) ({exportableCount})
+                </button>
+              )}
+              {store && isAppRouteEnabled('ics-calendar') && (
+                <button
+                  disabled={!exportableCount}
+                  onClick={() =>
+                    store.setPendingCalendarSync({
+                      tasks: exportableTasks,
+                      filenameHint: agendaFilenameHint,
+                    })
+                  }
+                  className={AGENDA_EXPORT_BUTTON_CLASS}
+                >
+                  <CalendarDays className="w-3.5 h-3.5" />
+                  Google Calendar ({exportableCount})
+                </button>
+              )}
+            </div>
+          </div>
+
+          {agendaOpen && (
+            <div className="px-4 pb-4 pt-2 border-t border-[var(--workspace-border)] space-y-3 bg-[var(--workspace-canvas)]/45">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setAgendaHorizonDays(7)}
+                    aria-pressed={agendaHorizonDays === 7}
+                    className={`min-h-[30px] px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
+                      agendaHorizonDays === 7
+                        ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]'
+                        : 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border-[var(--workspace-border)]'
+                    }`}
+                  >
+                    Next 7 Days
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAgendaHorizonDays(14)}
+                    aria-pressed={agendaHorizonDays === 14}
+                    className={`min-h-[30px] px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
+                      agendaHorizonDays === 14
+                        ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]'
+                        : 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border-[var(--workspace-border)]'
+                    }`}
+                  >
+                    Next 14 Days
+                  </button>
+                </div>
+
+                {snapshot.speciesProfiles.length > 1 && (
+                  <select
+                    aria-label="Filter agenda by added species"
+                    value={agendaSpeciesFilter}
+                    onChange={(e) => setAgendaSpeciesFilter(e.target.value)}
+                    className="min-h-[30px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                  >
+                    <option value="">All Added Species ({snapshot.speciesProfiles.length})</option>
+                    {snapshot.speciesProfiles.map((sp) => (
+                      <option key={sp.id} value={sp.name}>
+                        {sp.name} Only
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+
+              {agenda.items.length === 0 ? (
+                <div className="py-4 text-center text-xs text-[var(--workspace-muted)]">
+                  {agendaHorizonDays === 7
+                    ? 'No tasks or expected births scheduled within the next 7 days. Switch to Next 14 Days above, or add a task in Tasks.'
+                    : 'No tasks or expected births scheduled within the next 14 days. Add a task in Tasks to see it here.'}
+                </div>
+              ) : (
+                <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-hidden">
+                  {agenda.items.map((item) => (
+                    <li
+                      key={item.id}
+                      className="px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                    >
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        {item.kind === 'task' && item.task && onToggleTaskCompleted ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (item.task) onToggleTaskCompleted(item.task);
+                            }}
+                            aria-label={`Complete task ${item.title}`}
+                            title="Mark task completed"
+                            className="w-6 h-6 mt-0.5 rounded border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] flex items-center justify-center shrink-0"
+                          />
+                        ) : (
+                          <Baby
+                            className="w-4 h-4 mt-0.5 text-[var(--workspace-sage)] shrink-0"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <div className="font-semibold text-[var(--workspace-ink)] break-words whitespace-normal">
+                            {item.title}
+                          </div>
+                          <div className="text-[11px] text-[var(--workspace-muted)]">
+                            <span
+                              className={`font-mono font-medium mr-1.5 ${
+                                item.isOverdue
+                                  ? 'text-[var(--workspace-danger)]'
+                                  : item.isDueToday
+                                    ? 'text-[var(--workspace-terracotta)]'
+                                    : 'text-[var(--workspace-ink)]'
+                              }`}
+                            >
+                              {item.dueDateIso}
+                              {item.isOverdue
+                                ? ' (Overdue)'
+                                : item.isDueToday
+                                  ? ' (Today)'
+                                  : ''}
+                            </span>
+                            &middot; {item.subtitle}
+                          </div>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onOpenSpecies(
+                            item.species,
+                            item.kind === 'birth'
+                              ? 'breeding'
+                              : dashboardEnabled
+                                ? 'dashboard'
+                                : 'tasks'
+                          )
+                        }
+                        className="self-start sm:self-center min-h-[28px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap shrink-0"
+                      >
+                        Open {item.species}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
       {/*
         EMPTY-HOME-CTA-1: on an empty herd, raise the one action above the notices so the
-        "Register your first animal" button is visible without scrolling at 390 x 844.
+        "Register your first animal" button is visible without scrolling at 390 x 844. The intro
+        and summary stay above it and still leave the button on the first screen.
       */}
       {snapshot.animals.length === 0 &&
         snapshot.speciesProfiles.length > 0 &&
@@ -506,8 +904,8 @@ export function HomeSpeciesScreen({
           onRemoveSampleAnimals={onRemoveAllSampleData}
         />
 
-        {/* Device Capability Onboarding & Low-Memory Protection Box */}
-        {deviceCapability && (
+        {/* Device Capability Onboarding & Low-Memory Protection Box: shown with Getting Started only. */}
+        {deviceCapability && showOnboarding && (
           <DeviceCapabilityCard
             location="home"
             controller={deviceCapability}
@@ -569,12 +967,17 @@ export function HomeSpeciesScreen({
       )}
 
 
-      {/* Reorderable Species Hub Cards Grid. It sits after the title, notices and first-run doors,
-          with Add Species and Import/Export below the cards at every width (ALLSPECIES-HEADER-ORDER-1).
-          DOM order matches the visual order so keyboard focus does not jump around the page. */}
+      {/* Reorderable Species Hub Cards Grid. It sits below the title, intro and summary, start-herd
+          card, notices and first-run doors, with Add Species and Import/Export below the cards at
+          every width (ALLSPECIES-HEADER-ORDER-1). DOM order matches the visual order so keyboard
+          focus does not jump around the page. */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-xl font-semibold">
+          <h2
+            ref={speciesHeadingRef}
+            tabIndex={-1}
+            className="font-display text-xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] rounded"
+          >
             Species ({snapshot.speciesProfiles.length})
           </h2>
           <span className="text-xs text-[var(--workspace-muted)]">
@@ -659,7 +1062,7 @@ export function HomeSpeciesScreen({
                               type="button"
                               onClick={() => onOpenSpecies(sp.name, 'dashboard')}
                               aria-label={`Open ${sp.name} hub`}
-                              className="rounded text-left text-inherit font-inherit max-w-full min-w-[24px] min-h-[24px] px-1 -mx-1 inline-flex items-center hover:opacity-80 focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] cursor-pointer break-words"
+                              className="hs-name rounded text-left text-inherit font-inherit max-w-full min-w-[24px] min-h-[24px] px-1 -mx-1 inline-flex items-center hover:opacity-80 focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] cursor-pointer break-words"
                             >
                               {sp.name}
                             </button>
@@ -815,6 +1218,9 @@ export function HomeSpeciesScreen({
                                 .slice(0, 2)
                                 .map((item) => `${item.breeding.damName} (${item.timingLabel})`)
                                 .join(' · ')}
+                              {arrivingAlert.items.length > 2
+                                ? ` +${arrivingAlert.items.length - 2} more`
+                                : ''}
                             </div>
                           </div>
                         </div>
@@ -1046,267 +1452,6 @@ export function HomeSpeciesScreen({
         </div>
       </section>
 
-      {/* Multi-Species Week-Ahead Workspace Agenda (All Added Species) */}
-      {tasksEnabled && snapshot.speciesProfiles.length > 0 && (
-        <section
-          aria-label="Week Ahead — Next 7 Days"
-          className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden"
-        >
-          <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => setAgendaOpen((prev) => !prev)}
-              aria-expanded={agendaOpen}
-              aria-label={`Week Ahead — Next ${agendaHorizonDays} Days`}
-              className="flex items-center gap-2 text-left min-w-0 min-h-6"
-            >
-              <CalendarDays className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)]">
-                Week Ahead &mdash; Next {agendaHorizonDays} Days
-              </span>
-              <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
-                {agenda.items.length === 0
-                  ? 'Clear'
-                  : `${agenda.overdueCount > 0 ? `${agenda.overdueCount} overdue · ` : ''}${agenda.todayCount} today · ${agenda.upcomingCount} upcoming`}
-              </span>
-              {agendaOpen ? (
-                <ChevronUp className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-              ) : (
-                <ChevronDown className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-              )}
-            </button>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {onExportTasksToCalendar && isAppRouteEnabled('ics-calendar') && (
-                <button
-                  type="button"
-                  disabled={agenda.exportableTasks.length === 0}
-                  onClick={() =>
-                    onExportTasksToCalendar(
-                      agenda.exportableTasks,
-                      agendaSpeciesFilter
-                        ? `${agendaSpeciesFilter}-next-${agendaHorizonDays}d-agenda`
-                        : `workspace-all-species-next-${agendaHorizonDays}d-agenda`
-                    )
-                  }
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-45 whitespace-nowrap"
-                >
-                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                  Export calendar (.ICS) ({agenda.exportableTasks.length})
-                </button>
-              )}
-            </div>
-          </div>
-
-          {agendaOpen && (
-            <div className="px-4 pb-4 pt-2 border-t border-[var(--workspace-border)] space-y-3 bg-[var(--workspace-canvas)]/45">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setAgendaHorizonDays(7)}
-                    aria-pressed={agendaHorizonDays === 7}
-                    className={`min-h-[30px] px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
-                      agendaHorizonDays === 7
-                        ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]'
-                        : 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border-[var(--workspace-border)]'
-                    }`}
-                  >
-                    Next 7 Days
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAgendaHorizonDays(14)}
-                    aria-pressed={agendaHorizonDays === 14}
-                    className={`min-h-[30px] px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
-                      agendaHorizonDays === 14
-                        ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]'
-                        : 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border-[var(--workspace-border)]'
-                    }`}
-                  >
-                    Next 14 Days
-                  </button>
-                </div>
-
-                {snapshot.speciesProfiles.length > 1 && (
-                  <select
-                    aria-label="Filter agenda by added species"
-                    value={agendaSpeciesFilter}
-                    onChange={(e) => setAgendaSpeciesFilter(e.target.value)}
-                    className="min-h-[30px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
-                  >
-                    <option value="">All Added Species ({snapshot.speciesProfiles.length})</option>
-                    {snapshot.speciesProfiles.map((sp) => (
-                      <option key={sp.id} value={sp.name}>
-                        {sp.name} Only
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-
-              {agenda.items.length === 0 ? (
-                <div className="py-4 text-center text-xs text-[var(--workspace-muted)]">
-                  {agendaHorizonDays === 7
-                    ? 'No tasks or expected births scheduled within the next 7 days. Switch to Next 14 Days above, or add a task in Tasks.'
-                    : 'No tasks or expected births scheduled within the next 14 days. Add a task in Tasks to see it here.'}
-                </div>
-              ) : (
-                <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-hidden">
-                  {agenda.items.map((item) => (
-                    <li
-                      key={item.id}
-                      className="px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
-                    >
-                      <div className="flex items-start gap-2.5 min-w-0">
-                        {item.kind === 'task' && item.task && onToggleTaskCompleted ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (item.task) onToggleTaskCompleted(item.task);
-                            }}
-                            aria-label={`Complete task ${item.title}`}
-                            title="Mark task completed"
-                            className="w-6 h-6 mt-0.5 rounded border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] flex items-center justify-center shrink-0"
-                          />
-                        ) : (
-                          <Baby
-                            className="w-4 h-4 mt-0.5 text-[var(--workspace-sage)] shrink-0"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <div className="min-w-0">
-                          <div className="font-semibold text-[var(--workspace-ink)] break-words whitespace-normal">
-                            {item.title}
-                          </div>
-                          <div className="text-[11px] text-[var(--workspace-muted)]">
-                            <span
-                              className={`font-mono font-medium mr-1.5 ${
-                                item.isOverdue
-                                  ? 'text-[var(--workspace-danger)]'
-                                  : item.isDueToday
-                                    ? 'text-[var(--workspace-terracotta)]'
-                                    : 'text-[var(--workspace-ink)]'
-                              }`}
-                            >
-                              {item.dueDateIso}
-                              {item.isOverdue
-                                ? ' (Overdue)'
-                                : item.isDueToday
-                                  ? ' (Today)'
-                                  : ''}
-                            </span>
-                            &middot; {item.subtitle}
-                          </div>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onOpenSpecies(
-                            item.species,
-                            item.kind === 'birth'
-                              ? 'breeding'
-                              : dashboardEnabled
-                                ? 'dashboard'
-                                : 'tasks'
-                          )
-                        }
-                        className="self-start sm:self-center min-h-[28px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap shrink-0"
-                      >
-                        Open {item.species}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* Secondary workspace intro and summary. It sits below the species cards so the title,
-          notices, cards and Add Species button read in that order at every width. */}
-      <section className="space-y-3.5">
-        <div className="space-y-1.5 max-w-2xl">
-          <div className="space-y-0.5">
-            <p className="text-xs text-[var(--workspace-muted)]">
-              The Free Pedigree Project &mdash; Multi-Species Management System
-            </p>
-            <p className="text-xs text-[var(--workspace-muted)]">
-              100% local app ownership — offline-first with zero cloud lock-in.
-            </p>
-          </div>
-          <p className="text-sm text-[var(--workspace-muted)]">
-            Choose a livestock species below to open its isolated workspace hub, manage records, or
-            reorder cards to match your daily task route.
-          </p>
-          {isAppRouteEnabled('memo') && onOpenAllSpeciesMemo && (
-            <button
-              type="button"
-              onClick={onOpenAllSpeciesMemo}
-              className="hs-allmemo min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
-            >
-              <StickyNote className="w-4 h-4" aria-hidden="true" />
-              Open All Species Memo Pad
-            </button>
-          )}
-        </div>
-
-        {/* Ultra-Compact Optional 4-Metric Summary Bar */}
-        {showSummaryGrid && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div
-              className={`flex-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 ${
-                breedingEnabled && tasksEnabled
-                  ? 'md:grid-cols-4'
-                  : breedingEnabled || tasksEnabled
-                    ? 'md:grid-cols-3'
-                    : 'md:grid-cols-2'
-              } gap-1`}
-            >
-              <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[var(--workspace-muted)] truncate">Species</span>
-                <span className="font-mono text-xs font-semibold tabular-nums">
-                  {snapshot.speciesProfiles.length}
-                </span>
-              </div>
-              {breedingEnabled && (
-                <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-[var(--workspace-muted)] truncate">Gestations</span>
-                  <span className="font-mono text-xs font-semibold tabular-nums">
-                    {activeGestations}
-                  </span>
-                </div>
-              )}
-              {tasksEnabled && (
-                <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-[var(--workspace-muted)] truncate">
-                    Open Tasks
-                  </span>
-                  <span className="font-mono text-xs font-semibold tabular-nums">
-                    {openTasks}
-                  </span>
-                </div>
-              )}
-              <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[var(--workspace-muted)] truncate">Startup</span>
-                <span className="text-[11px] font-semibold truncate">
-                  {pinnedName ? `${pinnedName}` : 'Home'}
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={onHideSummaryGrid}
-                              className="self-end sm:self-center inline-flex items-center justify-center min-h-[32px] min-w-fit px-2.5 py-1 rounded-lg text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
-              >
-                Hide strip
-              </button>
-          </div>
-        )}
-      </section>
     </div>
   );
 }

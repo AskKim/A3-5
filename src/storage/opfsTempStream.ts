@@ -66,7 +66,7 @@ export {
   type StreamedOpfsTempFileResult,
 } from '@engine/storage/opfsStream';
 
-export function resetOpfsProbesForTests(): void {
+export function resetPedigreeOpfsProbesForTests(): void {
   resetOpfsProbesForTestsCore();
   configureOpfsIdGenerator(generateUuid);
   configureOpfsNamespacePrefix(getStorageNamespacePrefix());

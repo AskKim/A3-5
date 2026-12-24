@@ -41,10 +41,8 @@ import {
   shouldRunAutomatedCloudSync,
   tripCloudQuotaCircuitBreaker,
 } from '../domain/cloudAppFolderSync';
-// Deep path on purpose: the `@engine` alias resolves to the pinned npm package, which has no
-// `toBase64Url`; the `packages/engine` submodule does. See docs/agent/findings/ENGINE_ALIAS_SPLIT_2026-12-23.md.
-import { toBase64Url } from '../../packages/engine/src/engine/binaryEncoding';
 import type { NativeOAuthRedirectResult } from '@engine/bridge/nativeOAuth';
+import { toBase64Url } from '@engine/binaryEncoding';
 
 /** Mirrors the Android wrapper's custom scheme; `npm run verify:android` checks all copies agree. */
 const NATIVE_OAUTH_REDIRECT_URI = 'org.askkim.wrapper.oauth:/oauth2redirect';

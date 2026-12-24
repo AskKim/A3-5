@@ -277,7 +277,7 @@ async function persistManualOffline(on: boolean): Promise<void> {
 /** OFFLINE-SW-BROWSER-UPDATE-1: the page cannot see a deferred install after the fact, so the
  * new helper leaves a marker in its own small cache before it throws. The page reads it and tells the
  * keeper a newer offline helper was downloaded. */
-async function markOfflineHelperDownloaded(): Promise<void> {
+async function cacheOfflineHelperMarker(): Promise<void> {
   try {
     const cache = await caches.open(MANUAL_OFFLINE_CACHE);
     await cache.put(
@@ -320,7 +320,7 @@ self.addEventListener('install', (event) => {
   installEvent.waitUntil(
     (async () => {
       if (await isManualOffline()) {
-        await markOfflineHelperDownloaded();
+        await cacheOfflineHelperMarker();
         throw new Error('Manual Offline Mode: precache install deferred');
       }
       await clearOfflineHelperDownloaded();

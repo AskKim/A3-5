@@ -1,15 +1,16 @@
-# Backup Check — 2026-12-24T08:49:49Z — freebuff — freebuff/e7e1770682ef472fb1e8c1f7 @ 0ac2a1c55
+# Backup Check — 2026-12-24T20:13:00Z — freebuff — preflight-alpha4-sweep-2026-12-24 @ 6344e6f86
 
 **Base:** `1a9685afeccdaea0c57e81dd1ee94727483b6abf` (fresh `origin/main`, 2026-12-24T06:34:29Z).
 **Fix tip:** `0ac2a1c550eee46141bcf338fc58b0c30682990c` (fresh `origin/main`, 2026-12-24T08:48Z; four fix landings below).
-**Engine pin:** submodule `packages/engine` at `54dd577aaaf69415da44c7e938c781c168c4a64f` (`v0.1.0-alpha.3-1-g54dd577`); npm dependency `@askkim/offline-pwa-engine` `0.1.0-alpha.3`.
-**Mode:** full sweep step `backup-check`, round-2 audit and fix. No ceiling or budget raised, no test skipped or narrowed, nothing under `prompts/` changed except this report, no manifest edit, no `AGENTS.md`, master prompt, deploy file or live-repo change.
+**Re-verification tip:** `6344e6f865fde7bcca049154734b336d575f09d1` (fresh `origin/main`, 2026-12-24T19:40Z; alpha.4 sweep re-run).
+**Engine pin:** submodule `packages/engine` at `b0d65fc8cdcb10beeda46da257a0f30b87661b22` (`v0.1.0-alpha.4`); npm dependency `@askkim/offline-pwa-engine` `0.1.0-alpha.4`.
+**Mode:** full sweep step `backup-check`, round-2 audit and fix, re-verified at the alpha.4 tip. No ceiling or budget raised, no test skipped or narrowed, nothing under `prompts/` changed except this report, no manifest edit, no `AGENTS.md`, master prompt, deploy file or live-repo change.
 
 ## Verdict
 
 SCORE: 92/100 — PASS (flagged=0 unresolved=0)
 
-The core protections hold on current main: sealed JSON backups refuse a one-byte cut inside a value, current-schema and un-stamped vault envelopes refuse a missing or wrong SHA-256, the vault loader verifies the checksum before restore, SQLite restore rolls back its working copy on a rejected image, and all three restore paths put the previous workspace back when a post-read step fails. All four findings are fixed on main: every restore door checks the size cap before reading, refusal copy keeps the size limit and failed-restore reason, and post-replace failures roll back in every path. The three browser/device round trips remain `UNVERIFIED` in this headless run and are carried by `HUM-3`; engine F7 remains an external limit.
+The core protections hold on current main: sealed JSON backups refuse a one-byte cut inside a value, current-schema and un-stamped vault envelopes refuse a missing or wrong SHA-256, the vault loader verifies the checksum before restore, SQLite restore rolls back its working copy on a rejected image, and all three restore paths put the previous workspace back when a post-read step fails. All four findings are fixed on main: every restore door checks the size cap before reading, refusal copy keeps the size limit and failed-restore reason, and post-replace failures roll back in every path. The three browser/device round trips remain `UNVERIFIED` in this headless run and are carried by `HUM-3`. Engine F7 is now fixed in `@askkim/offline-pwa-engine` 0.1.0-alpha.4: `safeUnzipArchive` checks each entry's declared size while streaming and refuses a declared/actual mismatch.
 
 Score rule: start at 100, minus 6 per open MED finding, minus 8 while the three device round trips are `UNVERIFIED` (carried by `HUM-3`, not counted as findings).
 
@@ -30,6 +31,9 @@ Score rule: start at 100, minus 6 per open MED finding, minus 8 while the three 
 | `npm run verify:landing-tree` | 0 | PASS — no test-made file in the tree or branch commits |
 | `npm run preflight:lint` | 0 | `PREFLIGHT_LINT_OK` |
 | `git diff --check` | 0 | Clean |
+| Re-verify @ `6344e6f86`: `npx vitest run src/domain/__tests__/backupVault.test.ts src/domain/__tests__/backupArchive.test.ts src/domain/__tests__/backupArchiveGuards.test.ts src/storage/__tests__/durabilityKillPoints.test.ts src/hooks/__tests__/restoreOrchestrator.test.ts src/hooks/__tests__/backupImportController.test.ts src/hooks/__tests__/backupFileTransfers.test.ts src/hooks/__tests__/backupCopyRestore.test.ts src/storage/__tests__/snapshotRestoreRoundTrip.test.ts` | 0 | 9 files, 113 tests passed |
+| Re-verify @ `6344e6f86`: `npx vitest run src/storage/__tests__/opfsVaultCorruption.test.ts src/storage/__tests__/opfsStorageSalvage.test.ts src/storage/__tests__/passphraseAndClockSkew.test.ts src/hooks/__tests__/safetyBackupGating.test.ts src/hooks/__tests__/backupExports.test.ts src/hooks/__tests__/backupExportsResiduals.test.ts src/domain/__tests__/backupVault.test.ts src/domain/__tests__/backupArchiveGuards.test.ts` | 0 | 8 files, 86 tests passed |
+| Re-verify @ `6344e6f86`: `npx tsc --noEmit` | 0 | PASS |
 
 ### What was checked, with evidence
 
@@ -37,18 +41,18 @@ Score rule: start at 100, minus 6 per open MED finding, minus 8 while the three 
 | --- | --- |
 | JSON backup seal writer | `src/domain/syncAndExports.ts:809,881` calls `sealBackupPayload`; `src/domain/backupIntegrity.ts:38-67` hashes the compact body and stores `_backupByteLength` / `_backupSha256`. |
 | JSON backup seal reader | `src/domain/syncAndExports.ts:967-974` calls `checkedBackupPayload` before mapping rows; a mismatch throws `BACKUP_MISMATCH_REFUSAL` (`src/domain/backupIntegrity.ts:18-20`). Older files with neither field still load with `BACKUP_UNSEALED_WARNING` (`src/domain/backupIntegrity.ts:23-24`), shown before restore. |
-| Cut/corrupt JSON and ZIP | A sealed JSON one-byte cut is refused by `src/domain/__tests__/backupArchiveGuards.test.ts` (`CORRUPT-STRING-ACCEPTED-1`); damaged ZIP open errors become the plain archive refusal in `src/components/hub/backupSentences.ts:118-125`; a corrupt `photos/manifest.json` throws in `src/domain/backupArchive.ts:1096-1104`. File/wrong-product/schema refusals are mapped by `src/components/hub/backupSentences.ts:25-144,145-190`. |
+| Cut/corrupt JSON and ZIP | A sealed JSON one-byte cut is refused by `src/domain/__tests__/backupArchiveGuards.test.ts` (`CORRUPT-STRING-ACCEPTED-1`); damaged ZIP open errors become the plain archive refusal in `src/components/hub/backupSentences.ts:111-118`; a corrupt `photos/manifest.json` throws in `src/domain/backupArchive.ts:1223-1279`. File/wrong-product/schema refusals are mapped by `src/components/hub/backupSentences.ts:25-190`. `safeUnzipArchive` in engine alpha.4 refuses any entry whose actual decompressed size differs from its declared size (`packages/engine/src/engine/primitives/sanitization.ts:186-310`). |
 | Vault checksum on write | `src/domain/backupVault.ts:178-190` hashes `JSON.stringify(snapshot)` for the envelope; `src/domain/backupVault.ts:44-70` streams the same text for chunked writes; `src/domain/backupVault.ts:386-415` compresses the same envelope. |
-| Vault checksum on load | `src/domain/backupVault.ts:610-635` requires a checksum for current-schema and un-stamped envelopes, recomputes it over `rawSnapshot`, and throws `Vault backup checksum verification failed — the file may be truncated or corrupted.` on mismatch; `src/storage/opfsStorage.ts:284-290` loads OPFS backups through `deserializeVaultBackupPayload` → `migrateAndValidateBackupEnvelope`; `src/domain/backupVault.ts:462-501` checks the downloaded `.vault.zip` checksum before it is stored. |
+| Vault checksum on load | `src/domain/backupVault.ts:610-629` requires a checksum for current-schema and un-stamped envelopes, recomputes it over `rawSnapshot`, and throws `Vault backup checksum verification failed — the file may be truncated or corrupted.` on mismatch; `src/storage/opfsStorage.ts:296-297` loads OPFS backups through `deserializeVaultBackupPayload` → `migrateAndValidateBackupEnvelope`; `src/domain/backupVault.ts:432-470` checks the downloaded `.vault.zip` checksum before it is stored. |
 | Checksum-verified load path in tests | `src/domain/__tests__/backupVault.test.ts` (13 tests) covers round-trip, cut field, stripped checksum, tampered snapshot, older schema and corrupt `.vault.zip`; `src/hooks/__tests__/backupCopyRestore.test.ts` covers a one-byte-changed downloaded copy refused without a write. |
-| SQLite restore guard and rollback | `src/storage/webSqliteAdapter.ts:1367-1438` validates the header, identity and schema before swapping the working database; a failed load or persist restores `previousDb` and closes the rejected copy (`:1406-1434`). `src/storage/__tests__/durabilityKillPoints.test.ts` (19 tests) covers write/persist kill points and malformed/cut SQLite refusal. |
+| SQLite restore guard and rollback | `src/storage/webSqliteAdapter.ts:1433-1482` validates the header, identity and schema before swapping the working database; a failed load or persist restores `previousDb` and closes the rejected copy (`:1471-1480`); snapshot replacement also restores the pre-replacement database on a refused persist (`:1199-1248`). `src/storage/__tests__/durabilityKillPoints.test.ts` (19 tests) covers write/persist kill points and malformed/cut SQLite refusal. |
 | Destructive restore ordering and verification | `src/hooks/workspaceStore/restoreOrchestrator.ts` writes the safety snapshot, clears the photo cache, strips backup bookkeeping, replaces, reads back committed rows, compares row counts and stated values, and puts the loaded current snapshot back on verification mismatch or any post-replace failure; `backupImportController.ts` and `useBackupFileTransfers.ts` also roll back after a post-replace or post-import failure. `src/hooks/__tests__/restoreOrchestrator.test.ts` (17 tests) plus `backupImportController.test.ts` and `backupFileTransfers.test.ts` cover count/checksum rollback and post-replace failures. |
-| Size caps and user message | Caps are `MAX_JSON_BACKUP_BYTES = 150 MB`, `MAX_ZIP_ARCHIVE_BYTES = 250 MB`, `MAX_SQLITE_DB_BYTES = 250 MB` (`packages/engine/src/engine/primitives/sanitization.ts:24,30,40`); `validateUploadFileSize` names the file, actual size, limit and kind (`:71-93`). The Hub checks before reading (`src/components/hub/useHubBackupActions.ts:558-566,763-771`), the recovery dialog checks before reading (`src/components/WipedStorageRecoveryModal.tsx:243-275`), the Admin rescue pick checks before reading (`src/components/AdminScreen.tsx`), and the downloaded Backup Copy checks before reading (`src/components/UnifiedBackupVaultPanel.tsx`). Findings 1 and 2 are fixed below. |
+| Size caps and user message | Caps are `MAX_JSON_BACKUP_BYTES = 150 MB`, `MAX_ZIP_ARCHIVE_BYTES = 250 MB`, `MAX_SQLITE_DB_BYTES = 250 MB` (`packages/engine/src/engine/primitives/sanitization.ts:24,30,40`); `validateUploadFileSize` names the file, actual size, limit and kind (`:71-93`). The Hub checks before reading (`src/components/hub/useHubBackupActions.ts:566-567,771`), the recovery dialog checks before reading (`src/components/WipedStorageRecoveryModal.tsx:245,258,272`), the Admin rescue pick checks before reading (`src/components/AdminScreen.tsx:261-262`), and the downloaded Backup Copy checks before reading (`src/components/UnifiedBackupVaultPanel.tsx:150-151`). Findings 1 and 2 are fixed below. |
 | Export/import round trips in tests | `src/domain/__tests__/backupArchive.test.ts`, `backupArchiveArms.test.ts`, `backupFieldRoundTrip.test.ts`, `src/storage/__tests__/snapshotRestoreRoundTrip.test.ts` cover archive build/parse, species-scoped and streamed archives, photo round trip and SQLite row round trip. |
 
-### Known external limit (not re-scored here)
+### Engine F7 — fixed in `@askkim/offline-pwa-engine` 0.1.0-alpha.4
 
-- `security-audit-deep.md` F7 remains open in `packages/engine/src/engine/primitives/sanitization.ts:214-263`: `safeUnzipArchive` still uses `unzipSync` and trusts each ZIP entry's declared `originalSize`, so a forged entry size can clip or hide bytes. The patch is parked on the engine publish and cannot land in A3-5 alone (app imports `@askkim/offline-pwa-engine@0.1.0-alpha.3`). No A3-5 ceiling changed here. The JSON-main and vault checksum checks still catch changed backup payloads; photo binaries inside a forged ZIP are the remaining exposure.
+- `packages/engine/src/engine/primitives/sanitization.ts:186-310` `safeUnzipArchive` now streams each entry, refuses an entry whose actual decompressed size exceeds its declared size or differs at end of entry, and caps entries, entry bytes and total uncompressed bytes. The app-side wrapper (`src/domain/inputSanitization.ts:122-131`) still rejects absolute, drive-letter, `..` and NUL entry paths. The streaming writer (`src/domain/backupArchive.ts:664-946`, fix `cb3354a85`) emits real sizes in local headers so alpha.4 reads its archives. No A3-5 ceiling changed; JSON-main and vault checksum checks remain unchanged.
 
 ### Browser/device paths not exercised
 
@@ -84,7 +88,6 @@ Final tip after the four landings: `0ac2a1c550eee46141bcf338fc58b0c30682990c`. `
 | Full backup archive export → import round trip (animals, photos, breeding records, barn tasks) | UNVERIFIED (headless) | HUM-3 |
 | CSV export → importer preview, zero unexplained conflicts | UNVERIFIED (headless) | HUM-3 |
 | OPFS vault restore + encrypted-archive decrypt with the same passphrase; wiped-storage canary | UNVERIFIED (headless) | HUM-3 |
-| Engine F7 — `safeUnzipArchive` trusts declared entry sizes in `packages/engine/src/engine/primitives/sanitization.ts` | OPEN (external engine publish) | `security-audit-deep.md` F7 |
 
 ## Files Changed
 
@@ -97,4 +100,4 @@ Final tip after the four landings: `0ac2a1c550eee46141bcf338fc58b0c30682990c`. `
 
 SEVERITY: crit=0 high=0 med=0 low=0 info=0
 
-Estimated Backup & Restore: 92/100 — all four findings are fixed and verified; the score is capped 8 points while the three device round trips remain `UNVERIFIED` (HUM-3), and engine F7 remains an external publish item.
+Estimated Backup & Restore: 92/100 — all four findings are fixed and verified; engine F7 is fixed in 0.1.0-alpha.4; the score is capped 8 points while the three device round trips remain `UNVERIFIED` (HUM-3).

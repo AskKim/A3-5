@@ -28,7 +28,7 @@ import {
   readImportBirthDate,
   readImportWeight,
 } from './sharedImportReaders';
-import { deterministicEntityId, parseHerdBossAnimalStatus, parseHerdBossSex, pickCell } from './herdBossNormalization';
+import { herdBossEntityId, parseHerdBossAnimalStatus, parseHerdBossSex, pickCell } from './herdBossNormalization';
 import { parseGenotypeString } from '../geneticsEngine';
 import { type HerdBossImportRunState } from './herdBossRunState';
 
@@ -123,7 +123,7 @@ function pushInlineWeightCareLogs(
 ): void {
   if (birthGrams > 0) {
     careLogs.push({
-      id: deterministicEntityId('care', speciesName, `${stableSeed}-birth-wt`),
+      id: herdBossEntityId('care', speciesName, `${stableSeed}-birth-wt`),
       species: speciesName,
       animalId,
       dateIso: birthDateIso || todayDateIso(),
@@ -138,7 +138,7 @@ function pushInlineWeightCareLogs(
   }
   if (weanGrams > 0) {
     careLogs.push({
-      id: deterministicEntityId('care', speciesName, `${stableSeed}-wean-wt`),
+      id: herdBossEntityId('care', speciesName, `${stableSeed}-wean-wt`),
       species: speciesName,
       animalId,
       dateIso: birthDateIso ? addDaysIso(birthDateIso, weanDaysAfterBirth) : todayDateIso(),
@@ -463,7 +463,7 @@ for (const item of classifiedTables) {
         if (baseNotes) extraMetaParts.push(baseNotes);
 
         const stableSeed = extId || combinedTattoo || regNum || `${displayName}-${birthDateIso || rowIdx}`;
-        const candidateDeterministicId = deterministicEntityId('animal', sp.name, stableSeed);
+        const candidateDeterministicId = herdBossEntityId('animal', sp.name, stableSeed);
 
         // Check if this animal already exists in the workspace within the same species!
         const preexistingMatch = findPreexistingAnimalMatch(existingSnapshot.animals, {

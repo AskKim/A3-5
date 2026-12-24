@@ -35,7 +35,7 @@ import {
   PlatformImportPreview,
   StagedImportedPhoto
 } from './importerTypes';
-import { deterministicEntityId, pickCell } from './herdBossNormalization';
+import { herdBossEntityId, pickCell } from './herdBossNormalization';
 import {
   HERDBOSS_PLATFORM_ID,
   HERDBOSS_PLATFORM_NAME,
@@ -118,7 +118,7 @@ function importWeightRows(
           ]);
 
           careLogs.push({
-            id: deterministicEntityId(
+            id: herdBossEntityId(
               'weight',
               matchedAnimal.species,
               `${matchedAnimal.id}-${dateIso}-${grams}-${idx}`
@@ -218,7 +218,7 @@ function importTreatmentRows(
           const logType: CareLogType = isHoofOrShear ? 'Grooming & Hoof' : 'Health / Vet';
 
           careLogs.push({
-            id: deterministicEntityId(
+            id: herdBossEntityId(
               'treat',
               matchedAnimal.species,
               `${matchedAnimal.id}-${dateIso}-${medName || idx}`
@@ -381,7 +381,7 @@ function importBreedingRows(
               : '');
 
           breedings.push({
-            id: deterministicEntityId(
+            id: herdBossEntityId(
               'breeding',
               spName,
               `${sireId || sireToken}-${damId || damToken}-${effectiveBredIso}-${idx}`
@@ -445,7 +445,7 @@ function importNotesTaskRows(
 
           if (matchedAnimal && (body || title)) {
             careLogs.push({
-              id: deterministicEntityId(
+              id: herdBossEntityId(
                 'note',
                 matchedAnimal.species,
                 `${matchedAnimal.id}-${dateIso}-${idx}`
@@ -469,7 +469,7 @@ function importNotesTaskRows(
               'status',
             ]).toLowerCase();
             tasks.push({
-              id: deterministicEntityId('task', sp.name, `${title || body}-${dateIso}-${idx}`),
+              id: herdBossEntityId('task', sp.name, `${title || body}-${dateIso}-${idx}`),
               species: sp.name,
               title: title || body.slice(0, 80),
               category: 'Other',
@@ -510,7 +510,7 @@ function importShowRows(
             'notes',
           ]);
           shows.push({
-            id: deterministicEntityId('show', sp.name, `${showName}-${eventDateIso}-${idx}`),
+            id: herdBossEntityId('show', sp.name, `${showName}-${eventDateIso}-${idx}`),
             species: sp.name,
             name: showName,
             location,
@@ -702,7 +702,7 @@ for (const [animalId, queuedList] of queuedImagesByAnimal.entries()) {
 
       ordered.forEach((q, idx) => {
         if (!q.entry.imageBytes) return;
-        const photoId = deterministicEntityId(
+        const photoId = herdBossEntityId(
           'photo',
           ownerAnimal.species,
           `${ownerAnimal.id}-${idx}-${q.entry.baseName}`

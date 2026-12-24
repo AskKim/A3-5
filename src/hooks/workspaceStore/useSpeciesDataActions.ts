@@ -49,6 +49,7 @@ import {
   type SliceCorePorts,
 } from './slicePorts';
 import { clearPhotoCache, forgetPhoto } from './usePhotoCache';
+import type { WorkspaceRoute } from './workspaceRoutes';
 
 type PhotoCacheRef = Parameters<typeof forgetPhoto>[0];
 
@@ -61,7 +62,7 @@ export interface SpeciesDataActionsDeps extends SliceCorePorts {
   adapterRef: MutableRefObject<SpeciesDataAdapterPort | null>;
   /** Rendered snapshot, used by the export path exactly as the store did. */
   snapshot: WorkspaceSnapshot | null;
-  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<void>;
+  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<unknown>;
   photoCacheRef: PhotoCacheRef;
   selectedAnimalId: string | null;
   pedigreeAnimalId: string | null;
@@ -75,7 +76,7 @@ export interface SpeciesDataActionsDeps extends SliceCorePorts {
   recordBackupExport: (format: BackupExportFormat, fileName?: string) => Promise<void>;
   setPedigreeGenerations: (depth: PedigreeGenerationDepth) => void;
   setActiveSpeciesName: (name: string) => void;
-  setRoute: (route: 'home') => void;
+  setRoute: (route: WorkspaceRoute) => void;
 }
 
 /** Drops the cached photo bytes for every photo the new snapshot no longer contains. */
@@ -656,6 +657,14 @@ export async function completeGettingStartedAction(
       if (choice.mode !== 'import' && speciesProfiles[0]) {
         deps.setActiveSpeciesName(speciesProfiles[0].name);
       }
+      // First run holds every launch on Home while the wizard is open. Once setup closes, open the
+      // deep-linked screen the held launch asked for; otherwise stay on Home.
+      const pending =
+        typeof window !== 'undefined' && window.history.state
+          ? (window.history.state as { pendingSetupRoute?: WorkspaceRoute }).pendingSetupRoute
+          : null;
+      deps.setRoute(pending ?? 'home');
+      if (pending) window.history.state.pendingSetupRoute = null;
       deps.notify(
         choice.mode === 'sample'
           ? `Workspace ready — sample herds loaded for ${nextSnapshot.speciesProfiles

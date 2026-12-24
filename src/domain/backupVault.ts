@@ -16,14 +16,14 @@
 import { gunzipSync, strFromU8, strToU8, zipSync } from 'fflate';
 import { formatTagMatches } from './formatTags';
 
-import { utf8StringToBytes } from '@engine/binaryEncoding';
+import { latin1StringToBytes, utf8StringToBytes } from '@engine/binaryEncoding';
 import { createSha256Stream, sha256HexTextStream } from '@engine/primitives/crypto';
 import { iterateJsonTextChunks } from '@engine/primitives/jsonStream';
 import {
   isZipMagicBytes,
   MAX_JSON_BACKUP_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
-  safeUnzipArchive,
+  safeUnzipArchiveStrict,
   sanitizeSingleLineText,
   validateUploadFileSize,
 } from './inputSanitization';
@@ -59,9 +59,7 @@ export { isZipMagicBytes };
  */
 export function decodeBase64GzipJson<T>(base64Gzip: string): T {
   try {
-    const binary = atob(base64Gzip);
-    const bytes = new Uint8Array(binary.length);
-    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    const bytes = latin1StringToBytes(atob(base64Gzip));
     return JSON.parse(strFromU8(gunzipSync(bytes))) as T;
   } catch {
     throw new Error('Encoded gzip JSON data could not be read.');
@@ -408,7 +406,7 @@ export function extractVaultJsonTextFromPayload(
     if (!sizeCheck.ok) {
       throw new Error(sizeCheck.error);
     }
-    const unzipped = safeUnzipArchive(payload, {
+    const unzipped = safeUnzipArchiveStrict(payload, {
       archiveName: fileName || 'vault-backup.zip',
       entryFilter: (entryPath) =>
         entryPath === VAULT_ZIP_ENTRY_NAME || entryPath.toLowerCase().endsWith('.json'),
@@ -455,7 +453,7 @@ export function verifyDownloadedVaultBackupZip(
   if (!sizeCheck.ok) refuse(sizeCheck.error);
   let unzipped: Record<string, Uint8Array> | null = null;
   try {
-    unzipped = safeUnzipArchive(bytes, {
+    unzipped = safeUnzipArchiveStrict(bytes, {
       archiveName: cleanName,
       entryFilter: (entryPath) => entryPath === VAULT_ZIP_ENTRY_NAME,
     });

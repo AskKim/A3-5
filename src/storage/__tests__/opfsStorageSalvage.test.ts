@@ -54,7 +54,7 @@ import {
   readOpfsVaultBackupBlob,
   readOpfsVaultBackupRawJson,
   readPriorUseSentinel,
-  resetOpfsProbesForTests,
+  resetPedigreeOpfsProbesForTests,
   saveOpfsColdBundle,
   saveOpfsVaultBackup,
   setOpfsRootResolverForTest,
@@ -146,7 +146,7 @@ const SAMPLE_SNAPSHOT: WorkspaceSnapshot = (() => {
 
 afterEach(() => {
   setOpfsRootResolverForTest(null);
-  resetOpfsProbesForTests();
+  resetPedigreeOpfsProbesForTests();
   clearOpfsPruneSyncWarning();
   clearPriorUseSentinel();
   vi.unstubAllGlobals();
@@ -184,7 +184,7 @@ describe('opfsStorage vault readers, monthly cadence and archive reads', () => {
     expect(await readOpfsVaultBackupBlob('no-such-vault')).toBeNull();
 
     setOpfsRootResolverForTest(null);
-    resetOpfsProbesForTests();
+    resetPedigreeOpfsProbesForTests();
     expect(await shouldCreateMonthlyOpfsBackup()).toBe(false);
   });
 
@@ -507,7 +507,7 @@ describe('opfsStorage pre-reset salvage dump and namespace diagnostics', () => {
     expect(report.inspectedAtIso).toBeTruthy();
 
     setOpfsRootResolverForTest(null);
-    resetOpfsProbesForTests();
+    resetPedigreeOpfsProbesForTests();
     const unsupported = await inspectOpfsNamespaces();
     expect(unsupported.supported).toBe(false);
     expect(unsupported.totalFiles).toBe(0);

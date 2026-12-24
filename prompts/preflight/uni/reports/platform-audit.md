@@ -1,38 +1,41 @@
 <!-- SPDX-FileCopyrightText: 2024-2026 AskKim -->
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-# Platform Audit | 2026-12-03T13:01:54Z | Buffy (Codebuff, Freebuff) | freebuff/c6d4b256055330dd8245c665@114da462
-SCORE: 70
-HOST: BROWSER: BLOCKED (playwright installed, no Chromium binary and no ~/.cache/ms-playwright) | build not produced by this step | port none
-MATRIX: full=UNVERIFIED no-opfs=UNVERIFIED no-bridge=UNVERIFIED
-UPDATE: none (0 tags in this tree) -> 114da462 | controller=UNVERIFIED caches=UNVERIFIED stale=UNVERIFIED
-NATIVE: back=UNVERIFIED (static: BackNavigationBridge on onBackPressedDispatcher) print=UNVERIFIED (static: PrintBridge registered) ios-routing=UNVERIFIED (contract docs only, no Swift shell in tree)
+# Platform Audit | 2026-12-24T20:31:24Z | freebuff | preflight-alpha4-sweep-2026-12-24@6344e6f86
+SCORE: 80
+HOST: Chromium (Playwright headless shell 1255) | build 8136746 bytes | port ephemeral loopback (browser-harness serveDist)
+MATRIX: full=opfs no-opfs=indexeddb no-bridge=ok
+UPDATE: 0 tags -> 6344e6f86 | controller=UNVERIFIED caches=UNVERIFIED stale=UNVERIFIED
+NATIVE: back=modals-priority-10/5-then-route-0-LIFO print=fallback ios-routing=missing (contracts only, no Swift host)
 
 ## Verdict
 
-`SCORE: 70` — FLAG (flagged=3 unresolved=3). The static rows re-read on this tip: the wrapper still refuses `addJavascriptInterface`, and the iOS routing row is still contract-only. Every row that needs a running browser or a device is BLOCKED here, not passed; the last measured browser result is quoted as prior evidence with its own tip and date.
+FLAG (flagged=2 unresolved=2). Three capability paths were driven in a fresh headless Chromium profile on the built `dist/` (8,136,746 bytes; engine `@askkim/offline-pwa-engine` 0.1.0-alpha.4): full browser selected OPFS (`/db/pedigree_master.sqlite`, `/db/lane-epoch.json` and `/backups` written in OPFS), OPFS-absent selected IndexedDB (`navigator.storage.getDirectory` removed before boot; no OPFS entries, `pedigree_local_db` in IndexedDB), and bridge-absent kept the browser path intact with no `window.pedigreeNative` / `window.AndroidBridge`. In all three paths Getting Started finished, a rabbit named `Platform Probe` with a 1x1 PNG photo saved and survived a reload, and `Timestamped Full Backup (.JSON)` produced a Blob download (8,373 bytes). Zero page errors, zero console errors and zero off-origin requests in each path. Two HIGH rows remain unverified: no release tag exists in this checkout, so an installed-client upgrade from a previous release could not be driven; and no Apple `WKWebView` host exists in this tree (only `apple-wrapper/` / `ios-wrapper/` contract documents), so native SQLite routing cannot be proven. Both are `UNVERIFIED`, never a pass.
 
 ## Inventory
 
-**Host and build.** No Chromium or Firefox binary exists in this runner (`node_modules/.bin/playwright` is present, `~/.cache/ms-playwright` is absent) and `dist/` is not built in this step, so no capability path was driven and no build size or port is claimed. Per the step's own rule, §3–§5 are `UNVERIFIED`, never `PASS`.
+**Host and build.** `npm run build` exit 0 (precache 122 entries, 4645.04 KiB); `dist/` 8,136,746 bytes (185 files). Served from a loopback HTTP server (`scripts/browser-harness.ts` `serveDist`) with headless Chromium via Playwright, rootless browser libraries from `~/.local/pw-libs`, viewport 1280x900, service workers blocked in these probes. The served build was copied to a scratch folder before probing; the probe wrote nothing in the tree.
 
-**Capability matrix** (`path engine export errors`): none driven this run. Prior evidence, measured 2026-12-03 on `bae76063` before main moved: `full engine=opfs export=blob errors=0`, `no-opfs engine=indexeddb errors=0`, `no-bridge ok`. That is history, not this tip's result.
+**Capability matrix (driven this run).** `full engine=opfs export=blob errors=0`; `no-opfs engine=indexeddb export=blob errors=0`; `no-bridge engine=opfs export=blob errors=0` (`navigator.share` absent in desktop Chromium; export used the Blob download route; photo staged as `Staged 1 photo`, and the rabbit plus photo survived reload on all three). `window.AndroidBridge` and `window.pedigreeNative` were undefined on the browser paths. After Getting Started finished, the app landed on the Home (`All Species`) screen in all three paths.
 
-**Installed-client upgrade.** `git tag` lists nothing in this working copy, so there is still no previous released build to install and move forward from; `controllerchange`, the version string and precache ownership remain unmeasured rather than assumed green.
+**Installed-client upgrade.** `git tag -l` in this checkout lists only a local tag `main`, and `git ls-remote --tags origin` lists no tags, so there is no previous released revision to install and move forward from: `controller=UNVERIFIED caches=UNVERIFIED stale=UNVERIFIED`. `npm run check:worker-update` was not re-attempted this run; the 16:51Z attempt failed while building its second copy in `/tmp/worker-update-*` (ENOENT `dist/hidden-omitted.json`). That is a tool-environment failure, not a pass and not a product failure.
 
-**Native shell, static read on `114da462`.** `MainActivity.kt` still rejects `addJavascriptInterface` (line 449) and delivers every bridge call through one `WebViewCompat.addWebMessageListener` gated on `isMainFrame && sourceOrigin == activeOrigin`. The Kotlin surface has grown from the two classes the last report named to six — `FileAndExportBridge`, `PrintBridge`, `ExternalNavigationBridge`, `ReminderScheduleBridge`, `IncomingFileBridge`, `BackNavigationBridge` — all registered from `MainActivity` and dispatched over that one origin-locked channel: binary frames only land on a pre-declared `PendingBinaryTarget` (`EXPORT`, `VAULT`, otherwise dropped with a diagnostic warning). `android-wrapper/README.md:16` still documents back navigation, SAF file picker/share, native printing, external link handoff and vault mirroring, so reminder scheduling and incoming-file handling are additions to that documented list.
+**Native shell, static read.** `MainActivity.kt` still rejects `addJavascriptInterface` (only comments at lines 61 and 458) and registers one origin-locked `window.pedigreeNative` listener via `WebViewCompat.addWebMessageListener` (`MainActivity.kt:459-473`), checking `isMainFrame && sourceOrigin == activeOrigin`. Six bridges are wired: `FileAndExportBridge`, `PrintBridge`, `ExternalNavigationBridge`, `ReminderScheduleBridge`, `IncomingFileBridge`, `BackNavigationBridge`. Back order (`src/App.tsx:252-303`, `src/hooks/useWorkspaceStore.ts:660`, `src/native/pedigreeBridge.ts:361-405`): app-level modals at priority 10 (LIFO), dialog fallback at priority 5 (Escape route), then route unwind at priority 0; highest priority runs first and equal priority runs LIFO; `BackNavigationBridge.kt:26-31` sends `NATIVE_BACK`, waits 250 ms, and falls back to WebView history / exit toast.
 
-**iOS.** `ios-wrapper/` still holds only `BRIDGE_CONTRACT.md` and `README.md`; no `WKWebView` implementation and no native SQLite routing code exists to inspect, so AGENTS §4.2's mandatory routing cannot be confirmed for a shell that is not in this tree.
+**Print and fallback.** Browser export fell back to a Blob download (8,373-byte JSON) on all three paths; `PrintBridge.kt` renders an offscreen JavaScript-disabled WebView and hands it to Android `PrintManager`. Native print text was not driven on a device.
+
+**iOS / WebKit routing.** `ios-wrapper/` is a placeholder and `apple-wrapper/` holds `BRIDGE_CONTRACT.md`, `README.md` and `WKWebViewSQLiteContract.md` only; no Swift `WKWebView` host or native SQLite routing code exists in this tree, so AGENTS §4.2 cannot be confirmed on this VM and is recorded `missing (contracts only)`.
 
 ## Unresolved
 
-- **[HIGH] Installed-client upgrade unverified** — 0 tags in this tree, so there is no older build to install and watch move forward. `Explain it like I'm 5:` we cannot check that an installed copy picks up the new version when there is no older version to install. Owner action: fetch a tagged release into a worktree (or run this row on a device holding the last build) and re-run §4.
-- **[MED] iOS shell is contract-only** — `ios-wrapper/` documents the bridge but ships no `WKWebView`, so §4.2 routing is unimplemented or out of tree. `Explain it like I'm 5:` the iPhone instructions exist but the iPhone code they describe does not. Owner action: say whether an iOS shell is planned; if it ships it needs the native-SQLite routing row before release.
-- **[INFO] Native bridge set grew past the documented list** — six bridges now, with `ReminderScheduleBridge` and the incoming-file handler absent from `android-wrapper/README.md:16`. All share the one origin-locked WebMessage channel and no freely callable JS interface was added, so this is a documentation gap, not an exposure. Owner action: add the two bridges to the README's bridge list.
-- **UNVERIFIED (browser, this runner):** all three capability paths, export fallback and service-worker registration — needs a Chromium binary (`npx playwright install chromium`, ~150 MB) or the cloud browser.
-- **UNVERIFIED (device, `HUM-3`):** backup-vault encryption and restore, print output inside the wrapper, TalkBack/focus pass — needs an emulator, signing key or device.
+- **[HIGH] Installed-client upgrade unverified** — 0 release tags in this checkout and on the remote, so no previous released build exists to install and update; `check:worker-update` could not build its second copy here. Owner action: fetch a tagged release into a worktree (or run on a device holding the last build) and re-run §4.
+- **[HIGH] iOS/WebKit native SQLite routing unverified** — `apple-wrapper/` and `ios-wrapper/` are contract documents only; no Swift host ships in this tree to show the mandatory native SQLite route. Owner action: ship or point to the Apple host implementation and run its routing row before an Apple release.
+- **[INFO] Native bridge documentation gap** — six bridges are wired in `MainActivity.kt`; `android-wrapper/README.md:16` names back navigation, file picker/share, printing, external link handoff and vault mirroring, but omits `ReminderScheduleBridge` and `IncomingFileBridge`. Owner action: add the two bridges to that list.
+- **[INFO] Native vault encryption/restore round trip UNVERIFIED (HUM-3)** — owner device check; not claimed here.
+- **[INFO] TalkBack / focus pass inside the WebView UNVERIFIED (HUM-3)** — needs a person on a device.
+- **[INFO] On-device native print output and back-button behavior UNVERIFIED (HUM-3)** — static code read only; no emulator or device here.
 
 ## Files Changed
 
-- `prompts/preflight/uni/reports/platform-audit.md` (this report)
+`prompts/preflight/uni/reports/platform-audit.md`; `prompts/preflight/uni/reports/_triage.md` (one line appended). No source, wrapper, asset, gate or config edit.
 
-SEVERITY: crit=0 high=1 med=1 low=0 info=1
+SEVERITY: crit=0 high=2 med=0 low=0 info=4

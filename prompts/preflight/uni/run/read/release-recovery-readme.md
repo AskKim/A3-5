@@ -15,7 +15,7 @@ If it prints `ready=no`, that is not a crash: it means one of the three ways bac
 ## Part 2: Technical Reference
 
 - **Read-only plan.** One write only: `prompts/preflight/uni/reports/release-recovery.md`. No workflow, tag, version file, changelog or `release` branch is touched; the step never dispatches a workflow or unpublishes a site.
-- **Anchors are measured, not recalled:** the previous site SHA comes from the Pages workflow's last successful run (or `HUMAN-ONLY` with the Actions page), the previous version from `git show <sha>:public/version.json`, the previous APK from `gradle.properties` at that SHA, and the last tag from `git tag --sort=-v:refname`.
+- **Anchors are measured, not recalled:** the previous site SHA comes from the Pages workflow's last successful run (or `HUMAN-ONLY` with the Actions page), the previous version from `git show <sha>:public/version.json`, the previous APK from `android-wrapper/wrapper.properties` at that SHA, and the last tag from `git tag --sort=-v:refname`.
 - **Routes are forward-only where the platform is:** tags are immutable by ruleset, so a "fix" is a new patch (`versionCode` + 1, new `changelogs/<n>.txt`), never a moved tag. The site route is a revert plus republish, or an owner unpublish; the APK route is a new artefact with a higher `versionCode` signed by the recorded certificate.
 - **Hotfix plan:** branch from the last good tag or from `dev_branch`, name the base SHA, and require `release-check-p1`/`p2` on the hotfix commit before its tag is dispatched.
 - **Not a human gate:** it never blocks the tail. Its owner actions are listed in the report and mirrored by the `HUM-13` row that `release-plan` declares.

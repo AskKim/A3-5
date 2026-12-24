@@ -71,13 +71,6 @@ interface SampleEstimate {
 const STEP_LABELS = ['Farm', 'Species', 'Start'] as const;
 
 /**
- * The one plain sentence a keeper sees on the first screen when their browser data has been
- * cleared. It never promises recovery and never claims a backup exists.
- */
-export const FIRST_RUN_CLEAR_NOTICE =
-  "If the browser cleared this site's data, your records on this device are gone, and you can load them back only from a backup you exported and saved outside this browser.";
-
-/**
  * The one plain sentence under the step 1 heading. It says what the step asks for (a name for the
  * farm) and why (it appears on the dashboard and printed pedigrees), using only what the Name field
  * and its helper text support.
@@ -258,11 +251,9 @@ export function GettingStartedScreen({
   const defaultMode: 'sample' | 'empty' =
     sampleOverBudget || sampleUnmeasurable ? 'empty' : 'sample';
   const acceptDefaultLabel =
-    step === 1
-      ? `Keep ${DEFAULT_WORKSPACE_NAME}`
-      : step === 2
-        ? `Keep ${defaultSpeciesNames(profiles)[0]}`
-        : defaultMode === 'empty'
+    step === 1 || step === 2
+      ? 'Keep default'
+      : defaultMode === 'empty'
           ? 'Finish with empty workspace'
           : 'Finish with sample herd';
   const acceptDefaultDisabled =
@@ -380,51 +371,45 @@ export function GettingStartedScreen({
             short steps and the app is ready.
           </p>
         )}
-        {step === 1 && !welcomeBackOpen && (
-          <>
+        <p className="sr-only" aria-live="polite">
+          {`Step ${step} of 3. ${step - 1} done.`}
+        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <ol
+            aria-label="Steps"
+            className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--workspace-muted)]"
+          >
+            {STEP_LABELS.map((label, index) => {
+              const number = (index + 1) as 1 | 2 | 3;
+              const state = number === step ? 'current' : number < step ? 'done' : 'todo';
+              return (
+                <li
+                  key={label}
+                  aria-current={state === 'current' ? 'step' : undefined}
+                  className={state === 'current' ? 'font-semibold text-[var(--workspace-ink)]' : ''}
+                >
+                  {state === 'done' ? <Check className="inline w-3 h-3 mr-1" aria-hidden="true" /> : null}
+                  {number}. {label}
+                  <span className="sr-only">
+                    {state === 'current' ? ' — current' : state === 'done' ? ' — done' : ' — next'}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          {step === 1 && !welcomeBackOpen && (
             <button
               ref={welcomeBackTriggerRef}
               type="button"
               data-welcome-back-trigger=""
               aria-controls="welcome-back-panel"
               onClick={() => setWelcomeBackOpen(true)}
-              className="min-h-[44px] inline-flex items-center text-xs font-semibold underline underline-offset-2 text-[var(--workspace-sage)]"
+              className="ml-auto min-h-[44px] inline-flex shrink-0 items-center text-xs font-semibold underline underline-offset-2 text-[var(--workspace-sage)]"
             >
               Been here before?
             </button>
-            <p
-              data-first-run-clear-notice=""
-              className="text-xs leading-relaxed text-[var(--workspace-ink)] bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3 py-2 max-w-2xl"
-            >
-              {FIRST_RUN_CLEAR_NOTICE}
-            </p>
-          </>
-        )}
-        <p className="sr-only" aria-live="polite">
-          {`Step ${step} of 3. ${step - 1} done.`}
-        </p>
-        <ol
-          aria-label="Steps"
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--workspace-muted)]"
-        >
-          {STEP_LABELS.map((label, index) => {
-            const number = (index + 1) as 1 | 2 | 3;
-            const state = number === step ? 'current' : number < step ? 'done' : 'todo';
-            return (
-              <li
-                key={label}
-                aria-current={state === 'current' ? 'step' : undefined}
-                className={state === 'current' ? 'font-semibold text-[var(--workspace-ink)]' : ''}
-              >
-                {state === 'done' ? <Check className="inline w-3 h-3 mr-1" aria-hidden="true" /> : null}
-                {number}. {label}
-                <span className="sr-only">
-                  {state === 'current' ? ' — current' : state === 'done' ? ' — done' : ' — next'}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
+          )}
+        </div>
       </header>
 
       {welcomeBackOpen ? (

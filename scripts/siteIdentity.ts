@@ -80,11 +80,6 @@ function readProcessEnv(): EnvBag {
   return runtime.process?.env ?? {};
 }
 
-function readProcessArgv(): string[] {
-  const runtime = globalThis as unknown as { process?: { argv?: string[] } };
-  return runtime.process?.argv ?? [];
-}
-
 function normalizeBasePath(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed || trimmed === '.' || trimmed === './') return '/';
