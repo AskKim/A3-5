@@ -51,7 +51,8 @@ vi.mock('../opfsTempStream', () => {
   const keyOf = (dir: FakeDir, name: string): string => `${dir.__namespace}/${name}`;
   return {
     isOpfsSupported: () => world.opfsSupported,
-    getOpfsSubdir: async (namespace: string): Promise<FakeDir> => ({ __namespace: namespace }),
+    getOpfsSubdir: async (namespace: string): Promise<FakeDir | null> =>
+      world.opfsSupported ? { __namespace: namespace } : null,
     readOpfsFileBytes: async (dir: FakeDir, name: string): Promise<Uint8Array | null> => {
       const stored = world.opfsFiles.get(keyOf(dir, name));
       if (!stored) return null;
@@ -88,6 +89,7 @@ vi.mock('../opfsTempStream', () => {
 
 vi.mock('../sqliteIdbPersistence', () => ({
   IDB_PRIMARY_KEY: 'pedigree_master.sqlite',
+  IDB_WRITE_EPOCH_KEY: 'pedigree_write_epoch',
   idbGet: async (key: string): Promise<unknown> => world.idbFiles.get(key),
   idbSet: async (key: string, value: unknown): Promise<void> => {
     // A stored copy is copied on the way in, as a real store cannot be mutated by its writer.
@@ -231,5 +233,86 @@ describe('databaseStore — one owner, one save path', () => {
       true
     );
     expect(areDatabaseBytesEqual(await readDatabaseBytes(), saved)).toBe(true);
+  });
+});
+
+describe('databaseStore — lane freshness (audit #1 finding #2)', () => {
+  it('does not roll back to the stale OPFS copy after a session wrote to IndexedDB', async () => {
+    const oldImage = bytes(1, 1, 1, 1);
+    const newImage = bytes(2, 2, 2, 2, 2);
+    await openDatabaseStore();
+    await writeDatabaseBytes(oldImage, 'opfs-session');
+
+    // OPFS unavailable for one session: the newer herd lands in IndexedDB.
+    resetDatabaseStoreForTests();
+    world.opfsSupported = false;
+    const idbSession = await openDatabaseStore();
+    expect(idbSession.lane).toBe('indexeddb');
+    await writeDatabaseBytes(newImage, 'indexeddb-session');
+
+    // OPFS returns: the newer IndexedDB image wins and heals the OPFS copy.
+    resetDatabaseStoreForTests();
+    world.opfsSupported = true;
+    await openDatabaseStore();
+    expect(areDatabaseBytesEqual(await readDatabaseBytes(), newImage)).toBe(true);
+    expect(areDatabaseBytesEqual(world.opfsFiles.get(dbKey()), newImage)).toBe(true);
+  });
+
+  it('keeps the newer OPFS copy when IndexedDB still holds an older one', async () => {
+    const oldImage = bytes(3, 3, 3);
+    const newImage = bytes(4, 4, 4, 4);
+    world.opfsSupported = false;
+    await openDatabaseStore();
+    await writeDatabaseBytes(oldImage, 'indexeddb-session');
+
+    resetDatabaseStoreForTests();
+    world.opfsSupported = true;
+    await openDatabaseStore();
+    await writeDatabaseBytes(newImage, 'opfs-session');
+
+    resetDatabaseStoreForTests();
+    await openDatabaseStore();
+    expect(areDatabaseBytesEqual(await readDatabaseBytes(), newImage)).toBe(true);
+  });
+
+  it('reset clears both lanes, so neither copy resurrects', async () => {
+    world.opfsSupported = false;
+    await openDatabaseStore();
+    await writeDatabaseBytes(bytes(5, 5, 5), 'indexeddb-session');
+
+    resetDatabaseStoreForTests();
+    world.opfsSupported = true;
+    await openDatabaseStore();
+    await writeDatabaseBytes(bytes(6, 6, 6, 6), 'opfs-session');
+    expect(world.idbFiles.has(IDB_PRIMARY_KEY)).toBe(true);
+
+    await clearDatabaseBytes('reset');
+    expect(world.opfsFiles.has(dbKey())).toBe(false);
+    expect(world.idbFiles.has(IDB_PRIMARY_KEY)).toBe(false);
+    expect(await readDatabaseBytes()).toBeNull();
+
+    resetDatabaseStoreForTests();
+    world.opfsSupported = false;
+    await openDatabaseStore();
+    expect(await readDatabaseBytes()).toBeNull();
+  });
+
+  it('a reset made while OPFS is unavailable still wins when OPFS returns', async () => {
+    await openDatabaseStore();
+    await writeDatabaseBytes(bytes(7, 7, 7), 'opfs-session');
+
+    resetDatabaseStoreForTests();
+    world.opfsSupported = false;
+    await openDatabaseStore();
+    await writeDatabaseBytes(bytes(8, 8, 8, 8), 'indexeddb-session');
+    await clearDatabaseBytes('reset');
+    // The stale OPFS copy could not be reached during the reset.
+    expect(world.opfsFiles.has(dbKey())).toBe(true);
+
+    resetDatabaseStoreForTests();
+    world.opfsSupported = true;
+    await openDatabaseStore();
+    expect(await readDatabaseBytes()).toBeNull();
+    expect(world.opfsFiles.has(dbKey())).toBe(false);
   });
 });
