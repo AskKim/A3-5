@@ -207,7 +207,7 @@ export const LANDING_PAGE_COPY: PrerenderPageCopy = Object.freeze({
   title:
     'The Free Pedigree Project — Free Offline-First Livestock Registry & Pedigree Generator',
   description:
-    'Free, open-source, offline-first multi-species livestock registry, pedigree generator, task manager, and Wright COI genetics lab. Works 100% offline with local SQLite.',
+    'Free, open-source, offline-first livestock registry and pedigree generator with Wright COI genetics. Works 100% offline.',
   paragraphs: [
     'A free, open-source livestock registry and pedigree generator that runs entirely on your own device. Keep herd records, breeding dates, tasks and printed pedigrees for rabbits, goats, sheep, swine and cattle in local storage — no account and no cloud.',
     'It calculates Wright coefficients of inbreeding across three to six generations, predicts coat color genetics, cascades care tasks from breeding dates, and prints pedigree certificates and cage cards.',

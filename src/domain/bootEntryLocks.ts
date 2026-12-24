@@ -42,5 +42,5 @@ export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   // Re-pinned 2026-12-23 for `3eafda625` (fix: add error reasons, JSON guards and timer cleanup from audits 14/15/33/35/59): that commit added comments in App.tsx; same three files remain locked.
   // Re-pinned 2026-12-24 for the audit-79 home route error boundary; same three files remain locked.
   'src/App.tsx': '38d8e7277fd1be7bc7387731285b9c870634cd064bf7e856fd710c7deda02cd0',
-  'index.html': '0b17c113c3323a065c25a67d9ad8ea23acad41e8c11436c16f628b5fbbdfe548',
+  'index.html': 'f1315fbddec105706f5aa28cccb939499e606b475bc0e91fdda43d6b79f041c2',
 };
