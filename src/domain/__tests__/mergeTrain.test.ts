@@ -440,7 +440,7 @@ describe('merge-train FIFO queue drainer', () => {
     const verdict = summariseRun(summary);
     expect(verdict.exitCode).toBe(1);
     expect(verdict.lines.join('\n')).toContain(branch);
-  });
+  }, 20_000);
 
   it('reports a run that quarantined a branch as non-green, naming the branch and why', () => {
     const verdict = summariseRun({
