@@ -128,7 +128,7 @@ export function sanitizeShowELegAttachment(raw: unknown): ShowELegAttachment | n
 
   return {
     id: rawId && isSafeRecordKey(rawId) ? rawId : generateUuid(),
-    fileName: sanitizeSingleLineText(obj.fileName || 'e-leg-certificate', 180) || 'e-leg-certificate',
+    fileName: sanitizeSingleLineText(obj.fileName || 'e-leg-certificate', 260) || 'e-leg-certificate',
     mimeType: sanitizeSingleLineText(obj.mimeType || 'image/webp', 80) || 'image/webp',
     width: finiteNonNegInt(obj.width, 32_768),
     height: finiteNonNegInt(obj.height, 32_768),

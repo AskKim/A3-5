@@ -1044,7 +1044,7 @@ export function buildGenericIcsCalendarFromEvents(
       startKey = `T${start.value}`;
     }
 
-    const summary = sanitizeSingleLineText(event.title || 'Calendar Event', 180) || 'Calendar Event';
+    const summary = sanitizeSingleLineText(event.title || 'Calendar Event', 200) || 'Calendar Event';
     const suppliedUid = sanitizeSingleLineText(event.uid || '', 500);
     const uid =
       suppliedUid || `${sha256HexPure(`${event.title}:${startKey}`).slice(0, 16)}@${uidDomain}`;

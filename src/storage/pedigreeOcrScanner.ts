@@ -425,7 +425,7 @@ export async function scanPedigreeDocumentFile(
     onProgress?: (stageLabel: string, progressPct?: number) => void;
   }
 ): Promise<PedigreeScanSessionResult> {
-  const safeName = sanitizeSingleLineText(file.name || 'pedigree-scan', 160) || 'pedigree-scan';
+  const safeName = sanitizeSingleLineText(file.name || 'pedigree-scan', 180) || 'pedigree-scan';
   const fallbackSpecies = options?.fallbackSpecies || 'Rabbit';
   const preferredUnit = options?.preferredUnit ?? 'lbs_oz';
   // Admin simulation only. Vite folds this block out of a keeper build.
