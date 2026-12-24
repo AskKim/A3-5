@@ -199,7 +199,7 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:fixtures` | Reads the import-samples README table and folder | not a shipped fact | Fixture provenance only. |
 | `verify:active-adapter` | Comment-stripped `src/` and `scripts/` source scanned for import specifiers | text-with-a-reason | The one-adapter import boundary is a source rule; regex import scans can miss a re-export hop. |
 | `audit:docs -- --check` | Reads READMEs, docs rows, `package.json` scripts | not a shipped fact | Documentation audit. |
-| `verify:inventory` | Reads `EXTRACTION_INVENTORY.md` and `MODULES.md`, compares counts with `moduleCatalog` | not a shipped fact | Documentation counts. |
+| `verify:inventory` | Reads `EXTRACTION_INVENTORY.md` and `MODULES.md`, compares heading and `**Status:**` sentence counts with `moduleCatalog`, and checks the Status engine pin against the `packages/engine` submodule commit | not a shipped fact | Documentation counts. |
 | `verify:readmes` | Walks folders, reads README text | not a shipped fact | README coverage. |
 | `verify:structure` | Reads `.github/structure.txt` and lists `.github/**` | not a shipped fact | Repository map. |
 | `verify:layers` | Comment-stripped non-test `src/**` scanned for static/dynamic imports, aliases and DOM globals | text-with-a-reason | Layer and DOM boundaries are rules on shipped source; the regex import scan is static, not a build graph. |
