@@ -34,7 +34,7 @@ export function SpeciesShowEditorHeader({
               : `Log ${speciesName} Show, Results & E-Legs`}
           </span>
         </h3>
-        <p className="text-xs text-[var(--workspace-muted)]">
+        <p className="text-base text-[var(--workspace-muted)]">
           Record class placements, BOB/BOS/BIS/GCH awards, judge notes, earned legs/points, and
           compressed E-Leg certificates.
         </p>

@@ -71,7 +71,7 @@ export function SpeciesShowFooter({
                           'entry_form'
                         )
                       }
-                      className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                      className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex items-center gap-1.5"
                     >
                       <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                       Entry Form
@@ -97,7 +97,7 @@ export function SpeciesShowFooter({
                           'remark_cards'
                         )
                       }
-                      className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                      className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex items-center gap-1.5"
                     >
                       <Printer className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                       Remark Cards
@@ -110,7 +110,7 @@ export function SpeciesShowFooter({
                   type="button"
                   disabled={showSubmitLock.isSubmitting}
                   onClick={closeShowEditor}
-                  className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium disabled:opacity-50"
+                  className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -118,7 +118,7 @@ export function SpeciesShowFooter({
                   type="submit"
                   disabled={showSubmitLock.isSubmitting || Boolean(showPhotoBusyAnimalId)}
                   aria-busy={showSubmitLock.isSubmitting}
-                  className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
+                  className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
                 >
                   {showSubmitLock.isSubmitting && (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />

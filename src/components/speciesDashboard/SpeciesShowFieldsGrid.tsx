@@ -80,7 +80,7 @@ export function SpeciesShowFieldsGrid({
                     placeholder="e.g. Heartland Fall Classic Double Open"
                     value={showName}
                     onChange={(e) => setShowName(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </div>
                 <div>
@@ -145,7 +145,7 @@ export function SpeciesShowFieldsGrid({
                     <p
                       id={`${baseId}-modal-show-date-error`}
                       role="alert"
-                      className="mt-1 text-[11px] font-medium text-[var(--workspace-danger)]"
+                      className="mt-1 text-base font-medium text-[var(--workspace-danger)]"
                     >
                       {showDateError}
                     </p>
@@ -191,7 +191,7 @@ export function SpeciesShowFieldsGrid({
                     Show String * ({showAnimalIds.length} entered)
                   </span>
                   {animals.length > activeAnimals.length && (
-                    <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--workspace-muted)] cursor-pointer">
+                    <label className="inline-flex items-center gap-1.5 text-base text-[var(--workspace-muted)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={showIncludeArchivedEntries}
@@ -231,7 +231,7 @@ export function SpeciesShowFieldsGrid({
                             <span className="font-medium">{a.name}</span>
                             {a.tattoo ? ` (${a.tattoo})` : ''}
                             {wEval?.isActive && (
-                              <span className="text-[10.5px] font-medium text-[var(--workspace-terracotta)] ml-1 font-mono">
+                              <span className="text-base font-medium text-[var(--workspace-terracotta)] ml-1 font-mono">
                                 · Hold {formatReadableDate(wEval.clearDateIso)}
                               </span>
                             )}
