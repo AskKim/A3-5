@@ -228,13 +228,25 @@ jobs:
           rm -rf public/splash public/screenshots
           rm -f public/desktop-print.html public/desktop-print.js public/desktop-sandbox-chooser.html public/desktop-sandbox-chooser.js
 
-          # Drop packages/engine and .gitmodules from the lean snapshot: the app resolves
-          # @askkim/offline-pwa-engine from node_modules via package.json (`npm ci`), keeping
-          # the lean snapshot well under AI Studio's 1,000-file cap.
-          rm -rf packages .gitmodules
+          # Keep only the submodule's engine layer and drop the rest of packages/ and
+          # .gitmodules. The app resolves @askkim/offline-pwa-engine from node_modules via
+          # package.json (`npm ci`), but three deep imports still reach the submodule copy
+          # directly (see docs/agent/findings/ENGINE_ALIAS_SPLIT_2026-12-23.md); the engine
+          # layer alone is ~60 files, so the snapshot stays well under AI Studio's 1,000-file cap.
+          if [ -d packages/engine/src/engine ]; then
+            ENGINE_STAGE="$(mktemp -d)"
+            cp -R packages/engine/src/engine "${ENGINE_STAGE}/engine"
+            rm -rf packages
+            mkdir -p packages/engine/src
+            mv "${ENGINE_STAGE}/engine" packages/engine/src/engine
+            rm -rf "$ENGINE_STAGE"
+          else
+            rm -rf packages
+          fi
+          rm -f .gitmodules
 
-          find src -type d -name '__tests__' -prune -exec rm -rf {} + 2>/dev/null || true
-          find src -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' -o -name 'README.md' \) -delete 2>/dev/null || true
+          find src packages/engine -type d -name '__tests__' -prune -exec rm -rf {} + 2>/dev/null || true
+          find src packages/engine -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' -o -name 'README.md' \) -delete 2>/dev/null || true
 
           FILE_COUNT=$(find . -maxdepth 10 -not -path './.git/*' -not -path './.git' -not -type d | wc -l | tr -d ' ')
           EXPECTED_SNAPSHOT_COUNT=$((FILE_COUNT + 1))
