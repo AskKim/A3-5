@@ -12,6 +12,32 @@ The return shape is a contract. `src/hooks/__tests__/storeContract.keys.json` fr
 `docs/contracts/store-contract.md` records why it changes, and `npm run verify:contract` fails
 when the two disagree.
 
+## 2026-12-24 split: store wiring modules
+
+The remaining store hook body was moved out of `useWorkspaceStore.ts` into small modules by job,
+leaving the hook as the adapter handle plus the frozen 211-key return literal:
+
+| File | Owns |
+| --- | --- |
+| `storeTypes.ts` | `ActiveSpeciesData` and the inferred `StoreState` shape. |
+| `useStoreRefs.ts` | The store's refs: ancestor cache, cold-store key set, snapshot mirror, write queue, silent-reload hook, maintenance flag and cold-offload callback. |
+| `useStoreShellState.ts` | Shell state: connectivity clock, device id, loading/snapshot, photo cache, memory-pressure effect, route history, selections, Google Calendar state and notices. |
+| `useStorePanelState.ts` | Panel state: storage status, sync operations/conflicts, backup reminders, vault listings, wipe-recovery context, export canary, prune warnings and cloud sync state. |
+| `useStoreState.ts` | Combines the refs, shell state and panel state with the adapter/bridge handles into one `StoreState` bundle. |
+| `useStorePersistence.ts` | `useSyncOutbox`, the serial write queue, `notify`, failure reporting, outbox recording and the local sync-state reset. |
+| `useStoreServices.ts` | Wire-up of `useStorageStatus` and `useWorkspaceShellEffects`. |
+| `useWorkspaceHistory.ts` | Address-bar writer, route history effects, popstate listener, `stepBack` and native back handler. |
+| `useStoreStartup.ts` | Wire-up of `useStartupHydration`. |
+| `useWorkspaceNavigation.ts` | Species navigation callbacks, `useSpeciesSelection`, `activeSpeciesData`, `useBackupExports` and the shared `restorePorts`. |
+| `useStoreLookupAndReload.ts` | `usePedigreeLookup`, `useSnapshotReload`, the `sliceCorePorts` memo and `useIdleMaintenance`. |
+| `useSpeciesSliceWiring.ts` | Wire-up of settings, alert dismissals, backup reminders, species profile/writes, ordering, backup/migration and species data actions. |
+| `useHusbandrySliceWiring.ts` | Wire-up of entity adapters, breeding/tasks, task calendar, care logs and show/feed actions. |
+| `useCollectionSliceWiring.ts` | Wire-up of `useCollectionActions`. |
+| `useSyncSliceWiring.ts` | Wire-up of sync conflicts, cloud sync, rolling backup, OPFS vault and cold offload. |
+| `useRecoverySliceWiring.ts` | Wire-up of `useBackupRestoreSlice` and `useDiagnosticsMaintenance`. |
+| `useStoreNotices.ts` | Notice actions, `clearErrorMessage`, `locateConflictsInHerd`, `handleSetPedigreeGenerations` and `bannerMessage`. |
+| `useWorkspaceStoreRuntime.ts` | Calls the modules in the original hook order and returns named groups for the public return literal. |
+
 ## The boundary (the split is closed)
 
 The series ended on 2026-11-30 at 1,790 lines; the 2026-12-01 slices — the sync outbox, the shared port bundles and the OAuth-callback effect — left it at
