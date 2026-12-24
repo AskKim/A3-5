@@ -237,6 +237,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       }, 5000);
       return () => clearInterval(interval);
     }
+    return undefined;
   }, []);
   const [route, setRoute] = useState<WorkspaceRoute>('home');
   const [memoScope, setMemoScope] = useState<'species' | 'all'>('species');
