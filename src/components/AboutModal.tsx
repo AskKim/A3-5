@@ -53,6 +53,7 @@ export function AboutModal({
   const isOnline = useConnectivityStatus().navigatorOnline;
   const [linkNotice, setLinkNotice] = React.useState<string | null>(null);
   const privacyHref = staticFileHrefFor('privacy.html', import.meta.env.BASE_URL || '/');
+  const noticesHref = staticFileHrefFor('THIRD_PARTY_NOTICES.txt', import.meta.env.BASE_URL || '/');
 
   if (!isOpen) return null;
 
@@ -269,7 +270,21 @@ export function AboutModal({
           </p>
         )}
 
-        <p className="text-center text-[11px]">
+        <p className="text-center text-[11px] flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+          <a
+            href="https://github.com/AskKim/Pedigree"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[var(--workspace-muted)] underline underline-offset-2 hover:text-[var(--workspace-ink)]"
+          >
+            Source code
+          </a>
+          <a
+            href={noticesHref}
+            className="text-[var(--workspace-muted)] underline underline-offset-2 hover:text-[var(--workspace-ink)]"
+          >
+            Third-party notices
+          </a>
           <a
             href={privacyHref}
             className="text-[var(--workspace-muted)] underline underline-offset-2 hover:text-[var(--workspace-ink)]"
