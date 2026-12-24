@@ -2739,14 +2739,15 @@
       "completed_at": "2026-12-24T20:49:53Z",
       "touched_files": [
         "prompts/preflight/uni/reports/a11y-check.md",
-        "prompts/preflight/uni/reports/_triage.md"
+        "prompts/preflight/uni/reports/_triage.md",
+        "docs/preflight-state.json"
       ],
       "severity": {
         "crit": 0,
         "high": 0,
         "med": 0,
         "low": 0,
-        "info": 1
+        "info": 0
       }
     },
     {
