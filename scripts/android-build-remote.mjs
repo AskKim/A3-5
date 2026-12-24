@@ -148,17 +148,18 @@ async function listArtifacts(runId) {
   const response = await fetch(`${API}/repos/${repo}/actions/runs/${runId}/artifacts`, { headers: authedHeaders });
   if (!response.ok) {
     console.error(`Cannot list artifacts: HTTP ${response.status}`);
-    return;
+    return false;
   }
   const body = await response.json();
   if (!body.artifacts?.length) {
     console.log('No artifacts attached to this run.');
-    return;
+    return true;
   }
   for (const artifact of body.artifacts) {
     console.log(`  artifact: ${artifact.name} (${artifact.size_in_bytes} bytes, expired=${artifact.expired})`);
     console.log(`    download: ${artifact.archive_download_url}`);
   }
+  return true;
 }
 
 await dispatchRun();
@@ -166,5 +167,6 @@ const run = await findRun();
 const finished = await waitForRun(run.id);
 
 console.log(`Run ${finished.conclusion}: ${finished.html_url}`);
-if (hasFlag('--artifacts')) await listArtifacts(finished.id);
-process.exit(finished.conclusion === 'success' ? 0 : 1);
+let artifactsOk = true;
+if (hasFlag('--artifacts')) artifactsOk = await listArtifacts(finished.id);
+process.exit(finished.conclusion === 'success' && artifactsOk ? 0 : 1);
