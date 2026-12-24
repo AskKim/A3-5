@@ -1690,10 +1690,10 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'Reply with one word: `Link` or `Heading` (or `Keep`). Then the affected screens follow your answer.',
         doneWhen: 'You have answered S1 with one word, and the affected screens match your answer.',
         tier: 'soft',
-        note: 'OWNER-CALLS-2026-12-23 row S1; raised at one-thing-two-names-2026-12-23.md:39; touches src/components/settings-sync/useSettingsSyncBindings.tsx:841; src/components/settings-sync/SpeciesStandardsSection.tsx:75',
+        note: 'OWNER-CALLS-2026-12-23 row S1; raised at one-thing-two-names-2026-12-23.md:39; touches src/components/settings-sync/useSettingsViewDerived.tsx:841; src/components/settings-sync/SpeciesStandardsSection.tsx:75',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S1 |' },
-          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Species & Pedigree Standards' },
+          { path: 'src/components/settings-sync/useSettingsViewDerived.tsx', contains: 'Species & Pedigree Standards' },
         ],
       },
       {
@@ -1705,10 +1705,10 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'Reply with one word: `Link` or `Heading` (or `Keep`). Then the affected screens follow your answer.',
         doneWhen: 'You have answered S2 with one word, and the affected screens match your answer.',
         tier: 'soft',
-        note: 'OWNER-CALLS-2026-12-23 row S2; raised at one-thing-two-names-2026-12-23.md:40; touches src/components/settings-sync/useSettingsSyncBindings.tsx:846; src/components/settings-sync/AppearanceSection.tsx:64',
+        note: 'OWNER-CALLS-2026-12-23 row S2; raised at one-thing-two-names-2026-12-23.md:40; touches src/components/settings-sync/useSettingsViewDerived.tsx:846; src/components/settings-sync/AppearanceSection.tsx:64',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S2 |' },
-          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Appearance' },
+          { path: 'src/components/settings-sync/useSettingsViewDerived.tsx', contains: 'Appearance' },
         ],
       },
       {
@@ -1720,10 +1720,10 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'Reply with one word: `Link` or `Heading` (or `Keep`). Then the affected screens follow your answer.',
         doneWhen: 'You have answered S3 with one word, and the affected screens match your answer.',
         tier: 'soft',
-        note: 'OWNER-CALLS-2026-12-23 row S3; raised at one-thing-two-names-2026-12-23.md:41; touches src/components/settings-sync/useSettingsSyncBindings.tsx:851; src/components/settings-sync/CalendarSection.tsx:123',
+        note: 'OWNER-CALLS-2026-12-23 row S3; raised at one-thing-two-names-2026-12-23.md:41; touches src/components/settings-sync/useSettingsViewDerived.tsx:851; src/components/settings-sync/CalendarSection.tsx:123',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S3 |' },
-          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Calendar Integration & Task Alarms' },
+          { path: 'src/components/settings-sync/useSettingsViewDerived.tsx', contains: 'Calendar Integration & Task Alarms' },
         ],
       },
       {
@@ -1735,10 +1735,10 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'Reply with one word: `Link` or `Heading` (or `Keep`). Then the affected screens follow your answer.',
         doneWhen: 'You have answered S4 with one word, and the affected screens match your answer.',
         tier: 'soft',
-        note: 'OWNER-CALLS-2026-12-23 row S4; raised at one-thing-two-names-2026-12-23.md:42; touches src/components/settings-sync/useSettingsSyncBindings.tsx:856; src/components/settings-sync/StorageMemorySection.tsx:72',
+        note: 'OWNER-CALLS-2026-12-23 row S4; raised at one-thing-two-names-2026-12-23.md:42; touches src/components/settings-sync/useSettingsViewDerived.tsx:856; src/components/settings-sync/StorageMemorySection.tsx:72',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S4 |' },
-          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Device Storage, Photos & Memory' },
+          { path: 'src/components/settings-sync/useSettingsViewDerived.tsx', contains: 'Device Storage, Photos & Memory' },
         ],
       },
       {
@@ -1750,10 +1750,10 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'Reply with one word: `Link` or `Heading` (or `Keep`). Then the affected screens follow your answer.',
         doneWhen: 'You have answered S5 with one word, and the affected screens match your answer.',
         tier: 'soft',
-        note: 'OWNER-CALLS-2026-12-23 row S5; raised at one-thing-two-names-2026-12-23.md:43; touches src/components/settings-sync/useSettingsSyncBindings.tsx:861; src/components/settings-sync/BackupInstallShortcutsSection.tsx:103; src/components/settings-sync/settingsSyncTypes.tsx:96-117',
+        note: 'OWNER-CALLS-2026-12-23 row S5; raised at one-thing-two-names-2026-12-23.md:43; touches src/components/settings-sync/useSettingsViewDerived.tsx:861; src/components/settings-sync/BackupInstallShortcutsSection.tsx:103; src/components/settings-sync/settingsSyncTypes.tsx:96-117',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S5 |' },
-          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'backupSectionHeading' },
+          { path: 'src/components/settings-sync/useSettingsViewDerived.tsx', contains: 'backupSectionHeading' },
         ],
       },
       {

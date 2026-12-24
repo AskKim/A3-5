@@ -352,6 +352,14 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `settings-sync/DesktopSandboxSection.tsx` | Settings subunit (Tauri desktop shell only): create, switch, rename, back up and delete named record sandboxes and toggle ask-on-launch. |
 | `settings-sync/settingsSyncTypes.tsx` | The settings screen's props interface, section ids, unit labels and the pure module-scope helpers the panels share. |
 | `settings-sync/useSettingsSyncBindings.tsx` | Every hook, handler, probe, lock and reset-phrase gate behind the settings screen, returned as typed bindings the panels take a slice of. |
+| `settings-sync/useCalendarImportBindings.ts` | Calendar sync settings, calendar import state and the open task list for the settings screen. |
+| `settings-sync/useGoogleCalendarBindings.ts` | Google Calendar token, event preview and import state and handlers for the settings screen. |
+| `settings-sync/usePreferenceFormState.ts` | Preference form state, settings sync effect and theme colour controls for the settings screen. |
+| `settings-sync/usePreferenceSaveHandlers.ts` | Save notices and the preference save handlers for the settings screen. |
+| `settings-sync/useBreederLogoHandlers.ts` | Breeder logo upload and remove handlers for the settings screen. |
+| `settings-sync/useSettingsSectionNavigation.ts` | Open/closed section state, the open-all toggle and jump-to-section for the settings screen. |
+| `settings-sync/useSettingsViewDerived.tsx` | Install probes, photo and record totals, jump items, storage summary and view helpers for the settings screen. |
+| `settings-sync/assembleSettingsSyncBindings.ts` | Joins the props and every settings sub-hook part into the one settings bindings object. |
 | `settings-sync/HealthReferenceCards.tsx` | The health reference wiki cards section (condition cards, treatment protocols, and species-specific health guidance) extracted from `HealthReferencePanel`. |
 | `feed-ledger/FeedLedgerHeader.tsx` | The feed ledger header: back-to-hub link, title block, export and recall actions, the biosecurity recall banner, the KPI strip and the three section tabs. |
 | `feed-ledger/FeedLedgerInventoryTab.tsx` | The inventory tab: search, filter chips, feed batch cards with mill lot rows, stock progress, tag-photo lifecycle status, the inline recall editor and the card actions. |

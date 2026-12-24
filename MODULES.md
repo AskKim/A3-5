@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 800
-- **Reusable Framework (non-content-specific):** 106 (13.3%)
+- **Total Non-Test Source Modules:** 808
+- **Reusable Framework (non-content-specific):** 106 (13.1%)
   - Engine Foundation (`src/engine/`): 60
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 694 (86.8%)
+- **Content-Specific Modules:** 702 (86.9%)
   - Domain Engines (`src/domain/`): 187
   - App Composition & Configs (`src/app/`): 62
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 74
-  - UI Screens & Modals (`src/components/`): 317
+  - UI Screens & Modals (`src/components/`): 325
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -159,7 +159,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (694)
+## 2. Content-Specific Modules (702)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (187)
 
@@ -558,7 +558,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (317)
+### Content-Specific UI Screens & Modals (`src/components/`) (325)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -833,6 +833,14 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/settings-sync/SpeciesStandardsSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/StorageMemorySection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/useSettingsSyncBindings.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/settings-sync/useCalendarImportBindings.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/settings-sync/useGoogleCalendarBindings.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/settings-sync/usePreferenceFormState.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/settings-sync/usePreferenceSaveHandlers.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/settings-sync/useBreederLogoHandlers.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/settings-sync/useSettingsSectionNavigation.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/settings-sync/useSettingsViewDerived.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/settings-sync/assembleSettingsSyncBindings.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/SettingsAndSyncScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settingsScreenStoreProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/ShellModals.tsx` | Content-specific React screen, panel, or modal component. |
