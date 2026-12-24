@@ -153,7 +153,7 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
   }
 }
 
-function StatusBadge({ status }: { status: AppModuleStatus }) {
+export function StatusBadge({ status }: { status: 'active' | 'hidden' }) {
   return status === 'hidden' ? (
     <span
       className={`${BADGE_CLASS} border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-danger)]`}

@@ -188,6 +188,27 @@ function reconcileBreedingLinkedTasks(args: {
   return { updatedTasks, createdTasks, removedTaskIds, shiftedCount };
 }
 
+export function buildQuickParentAnimal(
+  rawName: string,
+  sex: 'Male' | 'Female',
+  speciesName: string,
+  ts: string
+): Animal {
+  return {
+    ...createEmptyAnimal({
+      id: generateUuid(),
+      name: rawName.trim(),
+      species: speciesName,
+      sex,
+      needsAttention: true,
+      notes: 'Quick-added during breeding entry — review and complete record details.',
+      _rev: 1,
+      createdAt: ts,
+      updatedAt: ts,
+    }),
+  };
+}
+
 /**
  * Edit an existing pairing: same record id, recomputed due date and COI, and its pending linked
  * chores shifted in place. Never creates a second breeding record and never duplicates a chore.
@@ -206,29 +227,15 @@ export default async function updateBreedingPairingAction(
     const sp = resolveSpeciesProfile(targetSpeciesName, currentSnapshot.speciesProfiles);
     const ts = deps.nowIsoUtc();
 
-    const buildQuickParent = (rawName: string, sex: 'Male' | 'Female'): Animal => ({
-      ...createEmptyAnimal({
-        id: generateUuid(),
-        name: rawName.trim(),
-        species: sp.name,
-        sex,
-        needsAttention: true,
-        notes: 'Quick-added during breeding entry — review and complete record details.',
-        _rev: 1,
-        createdAt: ts,
-        updatedAt: ts,
-      }),
-    });
-
     const newlyCreatedParents: Animal[] = [];
     let resolvedSire = params.sire;
     if (!resolvedSire && params.quickSireName?.trim()) {
-      resolvedSire = buildQuickParent(params.quickSireName, 'Male');
+      resolvedSire = buildQuickParentAnimal(params.quickSireName, 'Male', sp.name, ts);
       newlyCreatedParents.push(resolvedSire);
     }
     let resolvedDam = params.dam;
     if (!resolvedDam && params.quickDamName?.trim()) {
-      resolvedDam = buildQuickParent(params.quickDamName, 'Female');
+      resolvedDam = buildQuickParentAnimal(params.quickDamName, 'Female', sp.name, ts);
       newlyCreatedParents.push(resolvedDam);
     }
     if (!resolvedSire || !resolvedDam || !params.bredDateIso) return false;

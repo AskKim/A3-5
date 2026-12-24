@@ -26,7 +26,7 @@ import {
 
 import type { BreedingBindings } from './useBreedingBindings';
 
-function keeperBreedingStatus(
+export function keeperBreedingStatus(
   status: BreedingStatus,
   speciesProfile: Parameters<typeof formatBreedingStatusForSpecies>[1]
 ): string {

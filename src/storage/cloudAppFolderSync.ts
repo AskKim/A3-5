@@ -136,7 +136,8 @@ export function getCloudSyncMemoryToken(provider: CloudSyncProvider): string | n
 }
 
 export function hasCloudSyncMemoryToken(provider: CloudSyncProvider): boolean {
-  return typeof memoryTokensByProvider[provider] === 'string' && memoryTokensByProvider[provider]!.length > 0;
+  const token = memoryTokensByProvider[provider];
+  return typeof token === 'string' && token.length > 0;
 }
 
 export function clearCloudSyncMemoryToken(provider?: CloudSyncProvider): void {
@@ -342,23 +343,30 @@ async function assertCloudResponseOk(
   throw new CloudSyncTransportError(provider, classification);
 }
 
+function requireCloudSyncToken(
+  provider: CloudSyncProvider,
+  getAccessToken: () => string | null,
+  reason: string
+): string {
+  const token = getAccessToken();
+  if (!token) {
+    throw new CloudSyncTransportError(provider, {
+      status: 401,
+      kind: 'auth_expired_401',
+      isQuotaBreakerTrigger: false,
+      isAuthExpired: true,
+      breakerStatusCode: null,
+      reason,
+    });
+  }
+  return token;
+}
+
 export function createGoogleDriveAppFolderTransport(
   getAccessToken: () => string | null = () => getCloudSyncMemoryToken('google_drive')
 ): CloudSyncTransport {
-  const requireToken = () => {
-    const token = getAccessToken();
-    if (!token) {
-      throw new CloudSyncTransportError('google_drive', {
-        status: 401,
-        kind: 'auth_expired_401',
-        isQuotaBreakerTrigger: false,
-        isAuthExpired: true,
-        breakerStatusCode: null,
-        reason: 'Google Drive AppFolder access token is missing.',
-      });
-    }
-    return token;
-  };
+  const requireToken = () =>
+    requireCloudSyncToken('google_drive', getAccessToken, 'Google Drive AppFolder access token is missing.');
 
   return {
     provider: 'google_drive',
@@ -501,20 +509,8 @@ export function createGoogleDriveAppFolderTransport(
 export function createOneDriveAppRootTransport(
   getAccessToken: () => string | null = () => getCloudSyncMemoryToken('onedrive')
 ): CloudSyncTransport {
-  const requireToken = () => {
-    const token = getAccessToken();
-    if (!token) {
-      throw new CloudSyncTransportError('onedrive', {
-        status: 401,
-        kind: 'auth_expired_401',
-        isQuotaBreakerTrigger: false,
-        isAuthExpired: true,
-        breakerStatusCode: null,
-        reason: 'OneDrive AppRoot access token is missing.',
-      });
-    }
-    return token;
-  };
+  const requireToken = () =>
+    requireCloudSyncToken('onedrive', getAccessToken, 'OneDrive AppRoot access token is missing.');
 
   return {
     provider: 'onedrive',

@@ -179,6 +179,15 @@ export function computeFeedAllocationCostCents(
 /**
  * Computes net profit/loss margins per individual animal within a species.
  */
+function isDateInRange(d: string | undefined, from: string, to: string): boolean {
+  if (!from && !to) return true;
+  const clean = (d || '').trim();
+  if (!clean) return false;
+  if (from && clean < from) return false;
+  if (to && clean > to) return false;
+  return true;
+}
+
 export function computeAnimalProfitMargins(params: {
   animals: readonly Animal[];
   breedings: readonly BreedingRecord[];
@@ -192,14 +201,7 @@ export function computeAnimalProfitMargins(params: {
   const { animals, breedings, ledgerEntries, feedBatches, feedAllocations, processingLogs } = params;
   const from = (params.dateFromIso || '').trim();
   const to = (params.dateToIso || '').trim();
-  const inRange = (d: string | undefined) => {
-    if (!from && !to) return true;
-    const clean = (d || '').trim();
-    if (!clean) return false;
-    if (from && clean < from) return false;
-    if (to && clean > to) return false;
-    return true;
-  };
+  const inRange = (d: string | undefined) => isDateInRange(d, from, to);
 
   const batchById = new Map(feedBatches.map((b) => [b.id, b]));
   const rows: AnimalProfitMarginRow[] = [];
@@ -322,14 +324,7 @@ export function computeLitterProfitMargins(params: {
   const { animals, breedings, ledgerEntries, feedBatches, feedAllocations, processingLogs } = params;
   const from = (params.dateFromIso || '').trim();
   const to = (params.dateToIso || '').trim();
-  const inRange = (d: string | undefined) => {
-    if (!from && !to) return true;
-    const clean = (d || '').trim();
-    if (!clean) return false;
-    if (from && clean < from) return false;
-    if (to && clean > to) return false;
-    return true;
-  };
+  const inRange = (d: string | undefined) => isDateInRange(d, from, to);
 
   const batchById = new Map(feedBatches.map((b) => [b.id, b]));
   const rows: LitterProfitMarginRow[] = [];
@@ -447,14 +442,7 @@ export function evaluateSpeciesEconomicsSummary(params: {
   const currencyCode = normalizeCurrencyCode(params.currencyCode, 'USD');
   const from = (params.dateFromIso || '').trim();
   const to = (params.dateToIso || '').trim();
-  const inRange = (d: string | undefined) => {
-    if (!from && !to) return true;
-    const clean = (d || '').trim();
-    if (!clean) return false;
-    if (from && clean < from) return false;
-    if (to && clean > to) return false;
-    return true;
-  };
+  const inRange = (d: string | undefined) => isDateInRange(d, from, to);
 
   let animalSalesRevenueCents = 0;
   let animalPurchaseCostsCents = 0;

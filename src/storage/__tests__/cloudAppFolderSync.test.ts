@@ -4,6 +4,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMemoryLocalStorage as createMemoryStorage } from './support/memoryLocalStorage';
 import {
   CloudDeltaChunkBundle,
   CloudRemoteFileEntry,
@@ -39,30 +40,6 @@ vi.mock('../crashLogger', async (importOriginal) => {
 const logDiagnosticEventMock = vi.mocked(logDiagnosticEvent);
 
 type FetchArgs = [string, RequestInit | undefined];
-
-function createMemoryStorage(): Storage {
-  const map = new Map<string, string>();
-  return {
-    get length() {
-      return map.size;
-    },
-    clear() {
-      map.clear();
-    },
-    getItem(key: string) {
-      return map.has(key) ? map.get(key)! : null;
-    },
-    key(index: number) {
-      return Array.from(map.keys())[index] ?? null;
-    },
-    removeItem(key: string) {
-      map.delete(key);
-    },
-    setItem(key: string, value: string) {
-      map.set(key, String(value));
-    },
-  };
-}
 
 describe('storage/cloudAppFolderSync — memory-only tokens, chunk checkpoints & 403/507 breaker', () => {
   let memoryLocalStorage: Storage;
