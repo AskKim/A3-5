@@ -43,14 +43,33 @@ import {
 } from './herdBossRunState';
 // PASS 3: breedings, weights, treatments/care, notes/tasks and shows.
 export function importSecondaryRecords(state: HerdBossImportRunState): void {
-  const { animalsById, breedings, careLogs, classifiedTables, ensureSpecies, findAnimalByAnyToken, queueBinaryImageForAnimal, recordDeferredImageForAnimal, resolveImageEntry, resolveOrCreateAncestor, shows, tasks, ts, workingSpeciesProfiles } = state;
-  let deferredManifestRowCount = state.deferredManifestRowCount;
-  let missingPhotoZipRefsCount = state.missingPhotoZipRefsCount;
+  const mediaCounters = {
+    deferredManifestRowCount: state.deferredManifestRowCount,
+    missingPhotoZipRefsCount: state.missingPhotoZipRefsCount,
+  };
 // PASS 3: Process Breedings, Weights, Treatments/Care, Notes/Tasks, and Shows across both ZIPs
-    for (const item of classifiedTables) {
-      const { table, classification, usedCols } = item;
+  for (const item of state.classifiedTables) {
+    const { table, classification, usedCols } = item;
 
-      if (classification === 'weights') {
+    if (classification === 'weights') importWeightRows(state, table, usedCols);
+    else if (classification === 'treatments_care') importTreatmentRows(state, table, usedCols);
+    else if (classification === 'breedings') importBreedingRows(state, table, usedCols);
+    else if (classification === 'notes_tasks') importNotesTaskRows(state, table, usedCols);
+    else if (classification === 'shows') importShowRows(state, table, usedCols);
+    else if (classification === 'media_manifest') {
+      importMediaManifestRows(state, table, usedCols, mediaCounters);
+    }
+  }
+  state.deferredManifestRowCount = mediaCounters.deferredManifestRowCount;
+  state.missingPhotoZipRefsCount = mediaCounters.missingPhotoZipRefsCount;
+}
+
+function importWeightRows(
+  state: HerdBossImportRunState,
+  table: HerdBossImportRunState['classifiedTables'][number]['table'],
+  usedCols: Set<string>
+): void {
+  const { animalsById, careLogs, findAnimalByAnyToken, ts } = state;
         table.rows.forEach((row, idx) => {
           const rawSpecies = pickCell(row, table.normHeaderMap, usedCols, ['species', 'animaltype']);
           const animalToken = pickCell(row, table.normHeaderMap, usedCols, [
@@ -122,7 +141,14 @@ export function importSecondaryRecords(state: HerdBossImportRunState): void {
             mutableAnimal.weightGrams = grams;
           }
         });
-      } else if (classification === 'treatments_care') {
+}
+
+function importTreatmentRows(
+  state: HerdBossImportRunState,
+  table: HerdBossImportRunState['classifiedTables'][number]['table'],
+  usedCols: Set<string>
+): void {
+  const { careLogs, findAnimalByAnyToken, ts } = state;
         table.rows.forEach((row, idx) => {
           const rawSpecies = pickCell(row, table.normHeaderMap, usedCols, ['species', 'animaltype']);
           const animalToken = pickCell(row, table.normHeaderMap, usedCols, [
@@ -209,7 +235,14 @@ export function importSecondaryRecords(state: HerdBossImportRunState): void {
             updatedAt: ts,
           });
         });
-      } else if (classification === 'breedings') {
+}
+
+function importBreedingRows(
+  state: HerdBossImportRunState,
+  table: HerdBossImportRunState['classifiedTables'][number]['table'],
+  usedCols: Set<string>
+): void {
+  const { breedings, ensureSpecies, findAnimalByAnyToken, resolveOrCreateAncestor, ts, workingSpeciesProfiles } = state;
         table.rows.forEach((row, idx) => {
           const rawSpecies = pickCell(row, table.normHeaderMap, usedCols, ['species', 'animaltype']);
           const sireToken = pickCell(row, table.normHeaderMap, usedCols, [
@@ -373,7 +406,14 @@ export function importSecondaryRecords(state: HerdBossImportRunState): void {
             updatedAt: ts,
           });
         });
-      } else if (classification === 'notes_tasks') {
+}
+
+function importNotesTaskRows(
+  state: HerdBossImportRunState,
+  table: HerdBossImportRunState['classifiedTables'][number]['table'],
+  usedCols: Set<string>
+): void {
+  const { careLogs, ensureSpecies, findAnimalByAnyToken, tasks, ts } = state;
         table.rows.forEach((row, idx) => {
           const rawSpecies = pickCell(row, table.normHeaderMap, usedCols, ['species', 'animaltype']);
           const animalToken = pickCell(row, table.normHeaderMap, usedCols, [
@@ -444,7 +484,14 @@ export function importSecondaryRecords(state: HerdBossImportRunState): void {
             });
           }
         });
-      } else if (classification === 'shows') {
+}
+
+function importShowRows(
+  state: HerdBossImportRunState,
+  table: HerdBossImportRunState['classifiedTables'][number]['table'],
+  usedCols: Set<string>
+): void {
+  const { ensureSpecies, shows, ts } = state;
         table.rows.forEach((row, idx) => {
           const rawSpecies = pickCell(row, table.normHeaderMap, usedCols, ['species', 'animaltype']);
           const sp = ensureSpecies(rawSpecies, table.baseName);
@@ -476,9 +523,17 @@ export function importSecondaryRecords(state: HerdBossImportRunState): void {
             updatedAt: ts,
           });
         });
-      } else if (classification === 'media_manifest') {
+}
+
+function importMediaManifestRows(
+  state: HerdBossImportRunState,
+  table: HerdBossImportRunState['classifiedTables'][number]['table'],
+  usedCols: Set<string>,
+  counters: { deferredManifestRowCount: number; missingPhotoZipRefsCount: number }
+): void {
+  const { findAnimalByAnyToken, queueBinaryImageForAnimal, recordDeferredImageForAnimal, resolveImageEntry } = state;
         table.rows.forEach((row, idx) => {
-          deferredManifestRowCount++;
+          counters.deferredManifestRowCount++;
           const rawSpecies = pickCell(row, table.normHeaderMap, usedCols, ['species', 'animaltype']);
           const animalToken = pickCell(row, table.normHeaderMap, usedCols, [
             'animalid',
@@ -547,24 +602,90 @@ export function importSecondaryRecords(state: HerdBossImportRunState): void {
             if (matchedEntry) {
               queueBinaryImageForAnimal(matchedAnimal.id, matchedEntry, caption, preferPrimary);
             } else {
-              missingPhotoZipRefsCount++;
+              counters.missingPhotoZipRefsCount++;
               recordDeferredImageForAnimal(matchedAnimal.id, fileLabel || `photo-${idx + 1}`);
             }
           }
         });
-      }
-    }
-  state.deferredManifestRowCount = deferredManifestRowCount;
-  state.missingPhotoZipRefsCount = missingPhotoZipRefsCount;
 }
 
 // Photo staging, the QA diagnostics and the preview handed back to the caller.
 export function stagePhotosAndFinishImport(state: HerdBossImportRunState): PlatformImportPreview {
-  const { animalsById, archiveNames, breedings, cagesByKey, careLogs, claimedImagePaths, classifiedTables, deferredManifestRowCount, deferredMediaSampleNames, diagnostics, entryParseErrors, existingSnapshot, findAnimalByAnyToken, imageArchiveEntries, inlinePhotoRefs, matchedExistingByAnimalId, newSpeciesProfiles, options, parentLinksResolved, perAnimalImages, placeholderAncestorsCreated, queueBinaryImageForAnimal, queuedImagesByAnimal, recordDeferredImageForAnimal, resolveImageEntry, shows, speciesDetectedSet, tasks, warnings, workingSpeciesProfiles } = state;
+  const {
+    animalsById,
+    archiveNames,
+    breedings,
+    cagesByKey,
+    careLogs,
+    deferredManifestRowCount,
+    deferredMediaSampleNames,
+    diagnostics,
+    matchedExistingByAnimalId,
+    newSpeciesProfiles,
+    parentLinksResolved,
+    placeholderAncestorsCreated,
+    shows,
+    speciesDetectedSet,
+    tasks,
+    warnings,
+  } = state;
   let deferredMediaBytes = state.deferredMediaBytes;
   let deferredMediaCount = state.deferredMediaCount;
   let missingPhotoZipRefsCount = state.missingPhotoZipRefsCount;
-// Resolve inline photo columns collected during Pass 1
+  missingPhotoZipRefsCount += queueInlinePhotoRefs(state);
+  const deferredMedia = { deferredMediaCount, deferredMediaBytes };
+  queueUnmatchedArchiveImages(state, deferredMedia);
+  deferredMediaCount = deferredMedia.deferredMediaCount;
+  deferredMediaBytes = deferredMedia.deferredMediaBytes;
+  const { stagedPhotos, stagedPhotosRawBytes } = buildStagedPhotos(state);
+  const animalsWithMultipleImagesCount = countAnimalsWithMultipleImages(state);
+  const conflicts = buildPreexistingAnimalConflicts(state);
+  collectTableDiagnostics(state);
+  appendImportWarnings(state, missingPhotoZipRefsCount, stagedPhotos.length, deferredMediaCount);
+  const schemaDiagnosticReport = buildSchemaDiagnosticReport(
+    state,
+    stagedPhotos.length,
+    stagedPhotosRawBytes,
+    animalsWithMultipleImagesCount,
+    conflicts,
+    missingPhotoZipRefsCount,
+    deferredMediaCount,
+    deferredMediaBytes
+  );
+  return {
+    platformId: HERDBOSS_PLATFORM_ID,
+    platformName: HERDBOSS_PLATFORM_NAME,
+    archiveNames,
+    diagnostics,
+    stagedPhotos,
+    stagedPhotosRawBytes,
+    missingPhotoZipRefsCount,
+    deferredMediaCount,
+    deferredMediaBytes,
+    deferredMediaSampleNames,
+    deferredManifestRowCount,
+    animalsWithMultipleImagesCount,
+    warnings,
+    speciesDetected: Array.from(speciesDetectedSet),
+    newSpeciesProfiles,
+    animals: Array.from(animalsById.values()),
+    matchedExistingAnimalsCount: matchedExistingByAnimalId.size,
+    conflicts,
+    parentLinksResolved,
+    placeholderAncestorsCreated,
+    cages: Array.from(cagesByKey.values()),
+    breedings,
+    tasks,
+    careLogs,
+    shows,
+    schemaDiagnosticReport,
+  };
+}
+
+// Resolve inline photo columns collected during Pass 1.
+function queueInlinePhotoRefs(state: HerdBossImportRunState): number {
+  const { inlinePhotoRefs, resolveImageEntry, queueBinaryImageForAnimal, recordDeferredImageForAnimal } = state;
+  let missingPhotoZipRefsCount = 0;
     for (const inlineRef of inlinePhotoRefs) {
       const matchedEntry = resolveImageEntry(
         inlineRef.rawPhotoRef,
@@ -583,8 +704,16 @@ export function stagePhotosAndFinishImport(state: HerdBossImportRunState): Platf
         recordDeferredImageForAnimal(inlineRef.animalId, inlineRef.rawPhotoRef);
       }
     }
+  return missingPhotoZipRefsCount;
+}
+
 // Match any remaining binary ZIP image entries (e.g. `photos/1042/side.jpg` or `OR-101_2.jpg`)
-    // directly to animals so multi-image folders/prefixes import even without a CSV manifest.
+// directly to animals so multi-image folders/prefixes import even without a CSV manifest.
+function queueUnmatchedArchiveImages(
+  state: HerdBossImportRunState,
+  media: { deferredMediaCount: number; deferredMediaBytes: number }
+): void {
+  const { imageArchiveEntries, claimedImagePaths, findAnimalByAnyToken, queueBinaryImageForAnimal, deferredMediaSampleNames } = state;
     for (const imgEntry of imageArchiveEntries) {
       const entryKey = `${imgEntry.archiveName}::${imgEntry.entryPath}`;
       if (claimedImagePaths.has(entryKey)) continue;
@@ -625,14 +754,21 @@ export function stagePhotosAndFinishImport(state: HerdBossImportRunState): Platf
         queueBinaryImageForAnimal(matched.id, imgEntry, '', false);
       } else {
         // Unmatched orphan image in ZIP
-        deferredMediaCount++;
-        deferredMediaBytes += imgEntry.sizeBytes;
+        media.deferredMediaCount++;
+        media.deferredMediaBytes += imgEntry.sizeBytes;
         if (deferredMediaSampleNames.length < 6) {
           deferredMediaSampleNames.push(imgEntry.entryPath);
         }
       }
     }
-// Materialize `stagedPhotos` ordered per animal with deterministic IDs
+}
+
+// Materialize `stagedPhotos` ordered per animal with deterministic IDs.
+function buildStagedPhotos(state: HerdBossImportRunState): {
+  stagedPhotos: StagedImportedPhoto[];
+  stagedPhotosRawBytes: number;
+} {
+  const { animalsById, queuedImagesByAnimal, existingSnapshot } = state;
     const stagedPhotos: StagedImportedPhoto[] = [];
 let stagedPhotosRawBytes = 0;
 const existingPhotosList = existingSnapshot.animalPhotos ?? [];
@@ -675,6 +811,11 @@ for (const [animalId, queuedList] of queuedImagesByAnimal.entries()) {
         });
       });
     }
+  return { stagedPhotos, stagedPhotosRawBytes };
+}
+
+function countAnimalsWithMultipleImages(state: HerdBossImportRunState): number {
+  const { perAnimalImages, options, animalsById } = state;
 let animalsWithMultipleImagesCount = 0;
 for (const [animalId, imgSet] of perAnimalImages.entries()) {
       if (imgSet.size >= 2) {
@@ -691,7 +832,12 @@ for (const [animalId, imgSet] of perAnimalImages.entries()) {
         }
       }
     }
+  return animalsWithMultipleImagesCount;
+}
+
 // Build preexisting animal contradiction items now that all Sire/Dam, Weight, and Note fields are resolved!
+function buildPreexistingAnimalConflicts(state: HerdBossImportRunState): AnimalImportConflict[] {
+  const { existingSnapshot, animalsById, matchedExistingByAnimalId, workingSpeciesProfiles } = state;
     const allKnownAnimalsById = new Map<string, Animal>();
 for (const ex of existingSnapshot.animals) {
       allKnownAnimalsById.set(ex.id, ex);
@@ -723,7 +869,12 @@ for (const [animalId, match] of matchedExistingByAnimalId.entries()) {
         });
       }
     }
-// Build table diagnostics & QA schema report (privacy-safe: filenames, row counts, and column headers only!)
+  return conflicts;
+}
+
+// Build table diagnostics & QA schema report (privacy-safe: filenames, row counts, and column headers only!).
+function collectTableDiagnostics(state: HerdBossImportRunState): void {
+  const { classifiedTables, diagnostics } = state;
     for (const { table, classification, usedCols } of classifiedTables) {
       const matchedColumns = table.headers.filter((h) => usedCols.has(h));
       const unmappedColumns = table.headers.filter((h) => !usedCols.has(h));
@@ -737,6 +888,15 @@ for (const [animalId, match] of matchedExistingByAnimalId.entries()) {
         unmappedColumns,
       });
     }
+}
+
+function appendImportWarnings(
+  state: HerdBossImportRunState,
+  missingPhotoZipRefsCount: number,
+  stagedPhotoCount: number,
+  deferredMediaCount: number
+): void {
+  const { entryParseErrors, warnings, animalsById, breedings, careLogs, deferredMediaSampleNames, imageArchiveEntries, deferredManifestRowCount } = state;
 if (entryParseErrors.length > 0) {
       const first = entryParseErrors[0];
       const where = `${first.entryPath} (${first.archiveName})`;
@@ -746,7 +906,7 @@ if (entryParseErrors.length > 0) {
           : `${entryParseErrors.length} entries could not be read: ${where}. Every other entry was still imported.`
       );
     }
-if (animalsById.size === 0 && breedings.length === 0 && careLogs.length === 0 && stagedPhotos.length === 0) {
+if (animalsById.size === 0 && breedings.length === 0 && careLogs.length === 0 && stagedPhotoCount === 0) {
       if (deferredMediaSampleNames.some((n) => /\.(?:xlsx?|docx?|pdf|sqlite3?|db)$/i.test(n))) {
         warnings.push(
           'Detected binary spreadsheet, document, or database files (.xlsx, .xls, .pdf, .docx, or .sqlite) with no CSV/JSON animal tables. Export your herd as CSV/UTF-8 CSV or switch to the "Spreadsheet or backup file".'
@@ -765,11 +925,24 @@ if (animalsById.size === 0 && breedings.length === 0 && careLogs.length === 0 &&
         `Detected ${missingPhotoZipRefsCount} animal photo reference(s) in your CSV data, but no image files are staged yet. Add the companion HerdBoss Photos .ZIP above if you'd like to import & optimize those photos automatically.`
       );
     }
+}
+
+function buildSchemaDiagnosticReport(
+  state: HerdBossImportRunState,
+  stagedPhotoCount: number,
+  stagedPhotosRawBytes: number,
+  animalsWithMultipleImagesCount: number,
+  conflicts: AnimalImportConflict[],
+  missingPhotoZipRefsCount: number,
+  deferredMediaCount: number,
+  deferredMediaBytes: number
+): string {
+  const { archiveNames, matchedExistingByAnimalId, perAnimalImages, diagnostics } = state;
 const reportLines: string[] = [
       `Importer: ${HERDBOSS_PLATFORM_NAME}`,
       `Archives (${archiveNames.length}): ${archiveNames.join(', ')}`,
       `Existing Animals Matched: ${matchedExistingByAnimalId.size} (${conflicts.length} with data contradictions)`,
-      `Matched Animal Photos Staged for Optimization: ${stagedPhotos.length} (${stagedPhotosRawBytes} raw bytes)`,
+      `Matched Animal Photos Staged for Optimization: ${stagedPhotoCount} (${stagedPhotosRawBytes} raw bytes)`,
       `Animals With Detected Photos: ${perAnimalImages.size} (${animalsWithMultipleImagesCount} with 2+ photos)`,
       `Missing Companion Photo ZIP References: ${missingPhotoZipRefsCount}`,
       `Unmatched/Non-Image Media Skipped: ${deferredMediaCount} (${deferredMediaBytes} bytes)`,
@@ -781,32 +954,5 @@ const reportLines: string[] = [
           }`
       ),
     ];
-return {
-      platformId: HERDBOSS_PLATFORM_ID,
-      platformName: HERDBOSS_PLATFORM_NAME,
-      archiveNames,
-      diagnostics,
-      stagedPhotos,
-      stagedPhotosRawBytes,
-      missingPhotoZipRefsCount,
-      deferredMediaCount,
-      deferredMediaBytes,
-      deferredMediaSampleNames,
-      deferredManifestRowCount,
-      animalsWithMultipleImagesCount,
-      warnings,
-      speciesDetected: Array.from(speciesDetectedSet),
-      newSpeciesProfiles,
-      animals: Array.from(animalsById.values()),
-      matchedExistingAnimalsCount: matchedExistingByAnimalId.size,
-      conflicts,
-      parentLinksResolved,
-      placeholderAncestorsCreated,
-      cages: Array.from(cagesByKey.values()),
-      breedings,
-      tasks,
-      careLogs,
-      shows,
-      schemaDiagnosticReport: reportLines.join('\n'),
-    };
+  return reportLines.join('\n');
 }

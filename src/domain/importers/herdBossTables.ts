@@ -32,10 +32,8 @@ import { deterministicEntityId, parseHerdBossAnimalStatus, parseHerdBossSex, pic
 import { parseGenotypeString } from '../geneticsEngine';
 import { type HerdBossImportRunState } from './herdBossRunState';
 
-// PASS 1: process `cages_groups` and `animals` first so every primary animal is indexed.
-export function importPrimaryTables(state: HerdBossImportRunState): void {
-  const { animalLookup, animalsById, cagesByKey, careLogs, classifiedTables, ensureCageLocation, ensureSpecies, existingSnapshot, inlinePhotoRefs, matchedExistingByAnimalId, pendingLineage, registerLookupToken, ts } = state;
-  const readCounts = createImportReadCounts();
+function importCageGroupRows(state: HerdBossImportRunState): void {
+  const { cagesByKey, classifiedTables, ensureCageLocation, ensureSpecies } = state;
 // PASS 1: Process `cages_groups` and `animals` tables first so all primary animals are indexed
     for (const item of classifiedTables) {
       if (item.classification !== 'cages_groups') continue;
@@ -72,6 +70,315 @@ export function importPrimaryTables(state: HerdBossImportRunState): void {
         }
       }
     }
+}
+
+type ClassifiedHerdBossTable = HerdBossImportRunState['classifiedTables'][number];
+type HerdBossTableRow = ClassifiedHerdBossTable['table']['rows'][number];
+
+interface PrimaryAnimalFields {
+  speciesName: string;
+  extId: string;
+  primaryTag: string;
+  tattooField: string;
+  combinedTattoo: string;
+  eid: string;
+  scrapie: string;
+  rawName: string;
+  displayName: string;
+  breed: string;
+  variety: string;
+  sex: Animal['sex'];
+  castratedNote: string | undefined;
+  rawStatus: string;
+  soldDate: string;
+  deathDate: string;
+  refFlag: string;
+  archivedFlag: string;
+  activeFlag: string;
+  status: Animal['status'];
+  birthDateIso: string;
+  bestWeightGrams: number;
+  regNum: string;
+  gcNum: string;
+  genotypeRaw: string;
+  rufusLevel: ReturnType<typeof normalizeRufusLevel>;
+  location: string;
+  breederName: string;
+  rawOwner: string;
+  baseNotes: string;
+  stableSeed: string;
+}
+
+function buildPrimaryAnimalRecord(
+  state: HerdBossImportRunState,
+  fields: PrimaryAnimalFields
+): { animalId: string; animal: Animal } {
+  const { existingSnapshot, matchedExistingByAnimalId, ts } = state;
+  const {
+    speciesName,
+    extId,
+    primaryTag,
+    tattooField,
+    combinedTattoo,
+    eid,
+    scrapie,
+    rawName,
+    displayName,
+    breed,
+    variety,
+    sex,
+    castratedNote,
+    rawStatus,
+    soldDate,
+    deathDate,
+    refFlag,
+    archivedFlag,
+    activeFlag,
+    status,
+    birthDateIso,
+    bestWeightGrams,
+    regNum,
+    gcNum,
+    genotypeRaw,
+    rufusLevel,
+    location,
+    breederName,
+    rawOwner,
+    baseNotes,
+    stableSeed,
+  } = fields;
+
+  const extraMetaParts: string[] = [];
+  if (castratedNote) extraMetaParts.push(castratedNote);
+  if (primaryTag && tattooField && primaryTag !== tattooField) {
+    extraMetaParts.push(`Tag: ${primaryTag}, Tattoo: ${tattooField}`);
+  }
+  if (eid && eid !== combinedTattoo) extraMetaParts.push(`EID/RFID: ${eid}`);
+  if (scrapie && scrapie !== combinedTattoo) extraMetaParts.push(`Scrapie: ${scrapie}`);
+  if (baseNotes) extraMetaParts.push(baseNotes);
+
+  const candidateDeterministicId = deterministicEntityId('animal', speciesName, stableSeed);
+
+  // Check if this animal already exists in the workspace within the same species!
+  const preexistingMatch = findPreexistingAnimalMatch(existingSnapshot.animals, {
+    species: speciesName,
+    candidateDeterministicId,
+    externalId: extId,
+    tattoo: combinedTattoo,
+    registrationNumber: regNum,
+    name: rawName || combinedTattoo,
+    birthDateIso,
+  });
+
+  const animalId = preexistingMatch ? preexistingMatch.animal.id : candidateDeterministicId;
+  if (preexistingMatch) {
+    matchedExistingByAnimalId.set(animalId, preexistingMatch);
+  }
+
+  const ownerName = rawOwner || (preexistingMatch ? '' : existingSnapshot.settings.workspaceName);
+
+  const hasExplicitStatusSignal = Boolean(
+    rawStatus || soldDate || deathDate || refFlag || archivedFlag || activeFlag
+  );
+  const resolvedStatus = hasExplicitStatusSignal
+    ? status
+    : preexistingMatch?.animal.status || status;
+  const detectedArchived =
+    resolvedStatus === 'Archived' ||
+    resolvedStatus === 'Deceased' ||
+    resolvedStatus === 'Sold' ||
+    resolvedStatus === 'Retired' ||
+    /^(?:1|true|yes|y|archived|inactive|ref|reference)$/i.test(refFlag) ||
+    /^(?:1|true|yes|y|archived)$/i.test(archivedFlag) ||
+    /^(?:0|false|no|n|inactive)$/i.test(activeFlag) ||
+    /^(?:archived|inactive|culled|harvested|butchered|dead|died|sold|pet|gone|retired|reference)$/i.test(
+      rawStatus
+    );
+
+  const animal: Animal = {
+    id: animalId,
+    tattoo: combinedTattoo,
+    name: displayName,
+    species: speciesName,
+    breed,
+    variety,
+    sex,
+    status: resolvedStatus,
+    archived: hasExplicitStatusSignal
+      ? detectedArchived
+      : Boolean(preexistingMatch?.animal.archived),
+    birthDateIso,
+    weightGrams: bestWeightGrams,
+    genotype: parseGenotypeString(genotypeRaw, speciesName),
+    genotypeRaw,
+    ...(rufusLevel ? { rufusLevel } : {}),
+    registrationNumber: regNum,
+    grandChampionNumber: gcNum,
+    legsCount: preexistingMatch?.animal.legsCount || 0,
+    cageLocation: location,
+    breederName,
+    ownerName,
+    sireId: '',
+    damId: '',
+    notes: extraMetaParts.join(' · '),
+    createdAt: preexistingMatch?.animal.createdAt || ts,
+    updatedAt: ts,
+  };
+  return { animalId, animal };
+}
+
+function collectInlinePhotoRefs(
+  table: ClassifiedHerdBossTable['table'],
+  usedCols: Set<string>,
+  row: HerdBossTableRow,
+  animalId: string,
+  animalHintTokens: string[],
+  inlinePhotoRefs: HerdBossImportRunState['inlinePhotoRefs']
+): void {
+  for (const [normKey, actualHeader] of table.normHeaderMap.entries()) {
+    if (
+      /^(?:photo|photos|image|images|picture|pictures|pic|pics|avatar|profilephoto|primaryphoto|attachment|attachments)\d*(?:url|file|path|name)?$/.test(
+        normKey
+      )
+    ) {
+      usedCols.add(actualHeader);
+      const rawCell = (row[actualHeader] || '').trim();
+      if (rawCell && !/^(?:none|null|false|0|n\/a)$/i.test(rawCell)) {
+        const isPrimaryCol = /^(?:avatar|profilephoto|primaryphoto|photo1|image1)$/.test(normKey);
+        const refs = rawCell
+          .split(/[;|\n]+|,\s*(?=(?:https?:\/\/|[\w./-]+\.[a-z0-9]{2,5}\b))/i)
+          .map((t) => t.trim())
+          .filter(Boolean);
+        refs.forEach((refItem, refIdx) => {
+          inlinePhotoRefs.push({
+            animalId,
+            tokens: animalHintTokens,
+            rawPhotoRef: refItem,
+            preferPrimary: isPrimaryCol && refIdx === 0,
+          });
+        });
+      }
+    }
+  }
+}
+
+function pushInlineWeightCareLogs(
+  careLogs: HerdBossImportRunState['careLogs'],
+  speciesName: string,
+  animalId: string,
+  stableSeed: string,
+  birthDateIso: string,
+  weanDaysAfterBirth: number,
+  birthGrams: number,
+  weanGrams: number,
+  ts: string
+): void {
+  if (birthGrams > 0) {
+    careLogs.push({
+      id: deterministicEntityId('care', speciesName, `${stableSeed}-birth-wt`),
+      species: speciesName,
+      animalId,
+      dateIso: birthDateIso || todayDateIso(),
+      type: 'Weight Check',
+      title: 'Birth Weight (HerdBoss)',
+      weightGrams: birthGrams,
+      showLegEarned: false,
+      notes: '',
+      createdAt: ts,
+      updatedAt: ts,
+    });
+  }
+  if (weanGrams > 0) {
+    careLogs.push({
+      id: deterministicEntityId('care', speciesName, `${stableSeed}-wean-wt`),
+      species: speciesName,
+      animalId,
+      dateIso: birthDateIso ? addDaysIso(birthDateIso, weanDaysAfterBirth) : todayDateIso(),
+      type: 'Weight Check',
+      title: 'Weaning Weight (HerdBoss)',
+      weightGrams: weanGrams,
+      showLegEarned: false,
+      notes: '',
+      createdAt: ts,
+      updatedAt: ts,
+    });
+  }
+}
+
+function queuePrimaryLineageRefs(
+  table: ClassifiedHerdBossTable['table'],
+  usedCols: Set<string>,
+  row: HerdBossTableRow,
+  pendingLineage: HerdBossImportRunState['pendingLineage'],
+  ctx: { animalId: string; species: string; breed: string }
+): void {
+  const sireRef = pickCell(row, table.normHeaderMap, usedCols, [
+    'sireid',
+    'sire',
+    'siretag',
+    'sirevisualtag',
+    'sirename',
+    'sireregistrationnumber',
+    'father',
+    'fatherid',
+  ]);
+  const damRef = pickCell(row, table.normHeaderMap, usedCols, [
+    'damid',
+    'dam',
+    'damtag',
+    'damvisualtag',
+    'damname',
+    'damregistrationnumber',
+    'geneticdam',
+    'birthdam',
+    'mother',
+    'motherid',
+  ]);
+  const patGrandsire = pickCell(row, table.normHeaderMap, usedCols, [
+    'siresire',
+    'siressire',
+    'paternalgrandsire',
+    'siresireid',
+  ]);
+  const patGranddam = pickCell(row, table.normHeaderMap, usedCols, [
+    'siredam',
+    'siresdam',
+    'paternalgranddam',
+    'siredamid',
+  ]);
+  const matGrandsire = pickCell(row, table.normHeaderMap, usedCols, [
+    'damsire',
+    'damssire',
+    'maternalgrandsire',
+    'damsireid',
+  ]);
+  const matGranddam = pickCell(row, table.normHeaderMap, usedCols, [
+    'damdam',
+    'damsdam',
+    'maternalgranddam',
+    'damdamid',
+  ]);
+
+  if (sireRef || damRef) {
+    pendingLineage.push({
+      animalId: ctx.animalId,
+      species: ctx.species,
+      breed: ctx.breed,
+      sireRef,
+      damRef,
+      paternalGrandsireRef: patGrandsire,
+      paternalGranddamRef: patGranddam,
+      maternalGrandsireRef: matGrandsire,
+      maternalGranddamRef: matGranddam,
+    });
+  }
+}
+
+function importPrimaryAnimalRows(
+  state: HerdBossImportRunState,
+  readCounts: ReturnType<typeof createImportReadCounts>
+): void {
+  const { animalsById, careLogs, classifiedTables, ensureCageLocation, ensureSpecies, inlinePhotoRefs, pendingLineage, registerLookupToken, ts } = state;
 for (const item of classifiedTables) {
       if (item.classification !== 'animals') continue;
       const { table, usedCols } = item;
@@ -298,84 +605,40 @@ for (const item of classifiedTables) {
           'remarks',
         ]);
 
-        const extraMetaParts: string[] = [];
-        if (castratedNote) extraMetaParts.push(castratedNote);
-        if (primaryTag && tattooField && primaryTag !== tattooField) {
-          extraMetaParts.push(`Tag: ${primaryTag}, Tattoo: ${tattooField}`);
-        }
-        if (eid && eid !== combinedTattoo) extraMetaParts.push(`EID/RFID: ${eid}`);
-        if (scrapie && scrapie !== combinedTattoo) extraMetaParts.push(`Scrapie: ${scrapie}`);
-        if (baseNotes) extraMetaParts.push(baseNotes);
-
         const stableSeed = extId || combinedTattoo || regNum || `${displayName}-${birthDateIso || rowIdx}`;
-        const candidateDeterministicId = deterministicEntityId('animal', sp.name, stableSeed);
-
-        // Check if this animal already exists in the workspace within the same species!
-        const preexistingMatch = findPreexistingAnimalMatch(existingSnapshot.animals, {
-          species: sp.name,
-          candidateDeterministicId,
-          externalId: extId,
-          tattoo: combinedTattoo,
-          registrationNumber: regNum,
-          name: rawName || combinedTattoo,
-          birthDateIso,
-        });
-
-        const animalId = preexistingMatch ? preexistingMatch.animal.id : candidateDeterministicId;
-        if (preexistingMatch) {
-          matchedExistingByAnimalId.set(animalId, preexistingMatch);
-        }
-
-        const ownerName =
-          rawOwner || (preexistingMatch ? '' : existingSnapshot.settings.workspaceName);
-
-        const hasExplicitStatusSignal = Boolean(
-          rawStatus || soldDate || deathDate || refFlag || archivedFlag || activeFlag
-        );
-        const resolvedStatus = hasExplicitStatusSignal
-          ? status
-          : preexistingMatch?.animal.status || status;
-        const detectedArchived =
-          resolvedStatus === 'Archived' ||
-          resolvedStatus === 'Deceased' ||
-          resolvedStatus === 'Sold' ||
-          resolvedStatus === 'Retired' ||
-          /^(?:1|true|yes|y|archived|inactive|ref|reference)$/i.test(refFlag) ||
-          /^(?:1|true|yes|y|archived)$/i.test(archivedFlag) ||
-          /^(?:0|false|no|n|inactive)$/i.test(activeFlag) ||
-          /^(?:archived|inactive|culled|harvested|butchered|dead|died|sold|pet|gone|retired|reference)$/i.test(
-            rawStatus
-          );
-
-        const animal: Animal = {
-          id: animalId,
-          tattoo: combinedTattoo,
-          name: displayName,
-          species: sp.name,
+        const { animalId, animal } = buildPrimaryAnimalRecord(state, {
+          speciesName: sp.name,
+          extId,
+          primaryTag,
+          tattooField,
+          combinedTattoo,
+          eid,
+          scrapie,
+          rawName,
+          displayName,
           breed,
           variety,
           sex,
-          status: resolvedStatus,
-          archived: hasExplicitStatusSignal
-            ? detectedArchived
-            : Boolean(preexistingMatch?.animal.archived),
+          castratedNote,
+          rawStatus,
+          soldDate,
+          deathDate,
+          refFlag,
+          archivedFlag,
+          activeFlag,
+          status,
           birthDateIso,
-          weightGrams: bestWeightGrams,
-          genotype: parseGenotypeString(genotypeRaw, sp.name),
+          bestWeightGrams,
+          regNum,
+          gcNum,
           genotypeRaw,
-          ...(rufusLevel ? { rufusLevel } : {}),
-          registrationNumber: regNum,
-          grandChampionNumber: gcNum,
-          legsCount: preexistingMatch?.animal.legsCount || 0,
-          cageLocation: location,
+          rufusLevel,
+          location,
           breederName,
-          ownerName,
-          sireId: '',
-          damId: '',
-          notes: extraMetaParts.join(' · '),
-          createdAt: preexistingMatch?.animal.createdAt || ts,
-          updatedAt: ts,
-        };
+          rawOwner,
+          baseNotes,
+          stableSeed,
+        });
 
         if (animalsById.has(animalId)) {
           state.warnings.push(importDuplicateRowWarning(combinedTattoo || extId));
@@ -397,132 +660,36 @@ for (const item of classifiedTables) {
         const animalHintTokens = [extId, primaryTag, tattooField, combinedTattoo, rawName].filter(
           Boolean
         );
-        for (const [normKey, actualHeader] of table.normHeaderMap.entries()) {
-          if (
-            /^(?:photo|photos|image|images|picture|pictures|pic|pics|avatar|profilephoto|primaryphoto|attachment|attachments)\d*(?:url|file|path|name)?$/.test(
-              normKey
-            )
-          ) {
-            usedCols.add(actualHeader);
-            const rawCell = (row[actualHeader] || '').trim();
-            if (rawCell && !/^(?:none|null|false|0|n\/a)$/i.test(rawCell)) {
-              const isPrimaryCol = /^(?:avatar|profilephoto|primaryphoto|photo1|image1)$/.test(
-                normKey
-              );
-              const refs = rawCell
-                .split(/[;|\n]+|,\s*(?=(?:https?:\/\/|[\w./-]+\.[a-z0-9]{2,5}\b))/i)
-                .map((t) => t.trim())
-                .filter(Boolean);
-              refs.forEach((refItem, refIdx) => {
-                inlinePhotoRefs.push({
-                  animalId,
-                  tokens: animalHintTokens,
-                  rawPhotoRef: refItem,
-                  preferPrimary: isPrimaryCol && refIdx === 0,
-                });
-              });
-            }
-          }
-        }
+        collectInlinePhotoRefs(table, usedCols, row, animalId, animalHintTokens, inlinePhotoRefs);
 
         // Record inline birth/weaning weights as CareLogs if present
-        if (birthGrams > 0) {
-          careLogs.push({
-            id: deterministicEntityId('care', sp.name, `${stableSeed}-birth-wt`),
-            species: sp.name,
-            animalId,
-            dateIso: birthDateIso || todayDateIso(),
-            type: 'Weight Check',
-            title: 'Birth Weight (HerdBoss)',
-            weightGrams: birthGrams,
-            showLegEarned: false,
-            notes: '',
-            createdAt: ts,
-            updatedAt: ts,
-          });
-        }
-        if (weanGrams > 0) {
-          careLogs.push({
-            id: deterministicEntityId('care', sp.name, `${stableSeed}-wean-wt`),
-            species: sp.name,
-            animalId,
-            dateIso: birthDateIso ? addDaysIso(birthDateIso, sp.weanDaysAfterBirth) : todayDateIso(),
-            type: 'Weight Check',
-            title: 'Weaning Weight (HerdBoss)',
-            weightGrams: weanGrams,
-            showLegEarned: false,
-            notes: '',
-            createdAt: ts,
-            updatedAt: ts,
-          });
-        }
+        pushInlineWeightCareLogs(
+          careLogs,
+          sp.name,
+          animalId,
+          stableSeed,
+          birthDateIso,
+          sp.weanDaysAfterBirth,
+          birthGrams,
+          weanGrams,
+          ts
+        );
 
         // Capture Sire & Dam + optional Grandsire/Granddam columns for Pass 2 resolution
-        const sireRef = pickCell(row, table.normHeaderMap, usedCols, [
-          'sireid',
-          'sire',
-          'siretag',
-          'sirevisualtag',
-          'sirename',
-          'sireregistrationnumber',
-          'father',
-          'fatherid',
-        ]);
-        const damRef = pickCell(row, table.normHeaderMap, usedCols, [
-          'damid',
-          'dam',
-          'damtag',
-          'damvisualtag',
-          'damname',
-          'damregistrationnumber',
-          'geneticdam',
-          'birthdam',
-          'mother',
-          'motherid',
-        ]);
-        const patGrandsire = pickCell(row, table.normHeaderMap, usedCols, [
-          'siresire',
-          'siressire',
-          'paternalgrandsire',
-          'siresireid',
-        ]);
-        const patGranddam = pickCell(row, table.normHeaderMap, usedCols, [
-          'siredam',
-          'siresdam',
-          'paternalgranddam',
-          'siredamid',
-        ]);
-        const matGrandsire = pickCell(row, table.normHeaderMap, usedCols, [
-          'damsire',
-          'damssire',
-          'maternalgrandsire',
-          'damsireid',
-        ]);
-        const matGranddam = pickCell(row, table.normHeaderMap, usedCols, [
-          'damdam',
-          'damsdam',
-          'maternalgranddam',
-          'damdamid',
-        ]);
-
-        if (sireRef || damRef) {
-          pendingLineage.push({
-            animalId,
-            species: sp.name,
-            breed,
-            sireRef,
-            damRef,
-            paternalGrandsireRef: patGrandsire,
-            paternalGranddamRef: patGranddam,
-            maternalGrandsireRef: matGrandsire,
-            maternalGranddamRef: matGranddam,
-          });
-        }
+        queuePrimaryLineageRefs(table, usedCols, row, pendingLineage, {
+          animalId,
+          species: sp.name,
+          breed,
+        });
       });
       if (dateCounts.blankedDates || dateCounts.guessedDates) {
         state.warnings.push(importDateWarning(table.baseName, dateCounts.blankedDates, dateCounts.guessedDates));
       }
     }
+}
+
+function importPedigreeLinkRows(state: HerdBossImportRunState): void {
+  const { animalLookup, animalsById, classifiedTables, ensureSpecies, pendingLineage } = state;
 // Also process standalone `pedigree_links` tables if HerdBoss exported one separately
     for (const item of classifiedTables) {
       if (item.classification !== 'pedigree_links') continue;
@@ -567,6 +734,14 @@ for (const item of classifiedTables) {
         }
       }
     }
+}
+
+// PASS 1: process `cages_groups` and `animals` first so every primary animal is indexed.
+export function importPrimaryTables(state: HerdBossImportRunState): void {
+  const readCounts = createImportReadCounts();
+  importCageGroupRows(state);
+  importPrimaryAnimalRows(state, readCounts);
+  importPedigreeLinkRows(state);
   appendImportReadWarnings(state.warnings, readCounts);
 }
 
