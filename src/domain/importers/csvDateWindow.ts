@@ -12,8 +12,7 @@
  * entry with no date.
  */
 
-import { parseIsoDateParts } from '../models';
-import { calendarImportDateWindowPreset } from '../calendarImportMatching';
+import { calendarDateWindowPreset, parseIsoDateParts } from '../models';
 
 /** The inclusive calendar-day window a CSV import keeps. Both edges are inclusive. */
 export interface CsvDateWindow {
@@ -30,7 +29,7 @@ export function csvDateWindowPreset(
   preset: CsvDateWindowPreset,
   referenceIso?: string
 ): CsvDateWindow {
-  return calendarImportDateWindowPreset(preset, referenceIso);
+  return calendarDateWindowPreset(preset, referenceIso);
 }
 
 /**

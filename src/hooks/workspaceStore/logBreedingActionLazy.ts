@@ -14,7 +14,7 @@ import type {
   BreedingRecord,
   WorkspaceTask,
 } from '../../domain/models';
-import { YMD_DATE } from '../../domain/models';
+import { buildQuickParentAnimal, YMD_DATE } from '../../domain/models';
 import type { SnapshotWritePatch } from './snapshotWritePatch';
 import { applySnapshotWritePatch } from './snapshotWritePatch';
 import type { SyncOperation } from '../../domain/syncOutbox';
@@ -27,7 +27,6 @@ import {
   runMutation,
 } from './slicePorts';
 import type { BreedingDeps, LogBreedingParams } from './breedingTypes';
-import { buildQuickParentAnimal } from '../../domain/breedingPairingEdit';
 
 export async function logBreedingAction(
   deps: BreedingDeps,

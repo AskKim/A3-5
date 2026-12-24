@@ -10,11 +10,11 @@
 import type { Animal, BreedingRecord, WorkspaceSnapshot, WorkspaceTask } from './models';
 import {
   addDaysIso,
-  createEmptyAnimal,
-  generateUuid,
+  buildQuickParentAnimal,
   normalizeServiceFeeDirection,
   resolveSpeciesProfile,
 } from './models';
+export { buildQuickParentAnimal };
 import {
   generateCascadedTasksForBreeding,
   resolveEffectiveSpeciesProfileForBreeding,
@@ -186,27 +186,6 @@ function reconcileBreedingLinkedTasks(args: {
   }
 
   return { updatedTasks, createdTasks, removedTaskIds, shiftedCount };
-}
-
-export function buildQuickParentAnimal(
-  rawName: string,
-  sex: 'Male' | 'Female',
-  speciesName: string,
-  ts: string
-): Animal {
-  return {
-    ...createEmptyAnimal({
-      id: generateUuid(),
-      name: rawName.trim(),
-      species: speciesName,
-      sex,
-      needsAttention: true,
-      notes: 'Quick-added during breeding entry — review and complete record details.',
-      _rev: 1,
-      createdAt: ts,
-      updatedAt: ts,
-    }),
-  };
 }
 
 /**
