@@ -1,15 +1,17 @@
-# CI Health Audit — 2026-12-24T11:05:00Z — freebuff — freebuff/ci-health-round2 @ 0.1.0-alpha.4
+# CI Health Audit — 2026-12-24T20:19:00Z — freebuff — preflight-alpha4-sweep-2026-12-24 @ 6344e6f86 — 0.1.0-alpha.4
 
-**Base:** `9247d5e0076c37dafb3c46692d1489660522ca67` (fresh `origin/main`, 2026-12-24T11:03Z).
+**Base:** `9247d5e0076c37dafb3c46692d1489660522ca67` (round-2 audit base, 2026-12-24T11:03Z); this sweep re-check is at `6344e6f865fde7bcca049154734b336d575f09d1` (fresh `origin/main`, 2026-12-24T19:40Z).
 **Code fix tips:** `5f10ca872ace9b2102c42d294218a8ea3fd15d6e` (Merge Train/gates fixes) and `d7083d54e7e223fe9866b63927224c51f1c70759` (jsdom wait timeout).
-**Engine pin:** submodule `packages/engine` at `9dc381f4097b8e0c9c87b8b1193c84784a83f319` (`v0.1.0-alpha.3-4-g9dc381f`).
-**Mode:** full sweep step `ci-guide`, round-2 audit and fix. No ceiling or budget raised, no test skipped or narrowed, nothing under `prompts/` changed except this report and its one `_triage.md` line, no manifest edit, no `AGENTS.md`, master prompt or deploy file changed. No manual live-repo or ruleset setting change; code fixes landed through the Merge Train.
+**Engine pin:** submodule `packages/engine` at `b0d65fc8cdcb10beeda46da257a0f30b87661b22` (`v0.1.0-alpha.4`); npm dependency `@askkim/offline-pwa-engine` `0.1.0-alpha.4`.
+**Mode:** full sweep step `ci-guide`, round-2 audit and fix, re-checked at the alpha.4 sweep tip. No ceiling or budget raised, no test skipped or narrowed, nothing under `prompts/` changed except this report and its one `_triage.md` line, no manifest edit, no `AGENTS.md`, master prompt or deploy file changed. No manual live-repo or ruleset setting change; code fixes landed through the Merge Train.
 
 ## Verdict
 
 **SCORE: 100/100 — PASS (flagged=0 unresolved=0, fixed=8)**
 
 All 8 scored findings are fixed on `main`. The two HIGH defects that let red unit tests reach `main` are closed: the Merge Train now runs the whole-suite known-red baseline before moving `main`, and its red-main reader uses only the current main tip instead of an older cancelled or failed run. Held branches remain queued, are retried with rotation past the 3-branch cap, are no longer reported as quarantined, and a held drain is no longer green. The baseline gate fails closed on a missing or malformed report, the dev-preview bundle budget now measures the deploy's OAuth-id size, and jsdom waits tolerate full-suite load instead of quarantining clean branches on a timing flake. One external owner setting remains an observation, not a scored source defect: ruleset `Main` has no `required_status_checks` rule.
+
+Sweep re-check at `6344e6f86`: the remote workflows on that sha are all completed success (`Repo Guardrails & Workflow Validation`, `Preflight CI`, `CI`, `CodeQL`); `docs/agent/known-red-tests.json` is still empty; the three scripts touched after round 2 (`merge-train.ts`, `verify-bundle-budget.ts`, `verify-test-baseline.ts`) changed only by unexporting helpers, with no behaviour change; `verify:chunks` PASS (568 static edges, 122 precache entries, 18 boot chunks, 0 new circular imports), `verify:knowledge-base` PASS, `verify:landing-tree` PASS, `preflight:lint` and `gen-preflight --check` PASS.
 
 Score rule: start at 100, minus 12 per open HIGH, minus 6 per open MED, minus 3 per open LOW; all 8 findings are fixed and verified.
 
@@ -21,6 +23,9 @@ Score rule: start at 100, minus 12 per open HIGH, minus 6 per open MED, minus 3 
 | --- | ---: | --- |
 | `git fetch origin refs/heads/main:refs/remotes/origin/main` | 0 | `origin/main` = `9247d5e0076c37dafb3c46692d1489660522ca67` |
 | `npm run verify:test-baseline` | 0 | PASS — 9,322 tests ran, none failed, list unchanged (empty); run on the repaired branch tip before the jsdom timeout commit |
+| Remote workflow status for `6344e6f86` (GitHub API, `head_sha` filter) | 0 | 4 runs, all completed success: Repo Guardrails & Workflow Validation, Preflight CI, CI, CodeQL |
+| `npm run -s verify:chunks` at `6344e6f86` | 0 | PASS — 568 static edges, 122 precache entries, 18 boot chunks, 0 new circular chunk imports |
+| `npm run -s verify:knowledge-base` / `verify:landing-tree` / `gen-preflight --check` at `6344e6f86` | 0 | PASS — 10 chapters, 30 dependencies, 25 routes, 138 decisions; landing tree clean; manifest valid (31 steps), generated files in sync |
 | `npx vitest run src/domain/__tests__/mergeTrain.test.ts src/domain/__tests__/testBaseline.test.ts src/domain/__tests__/bundleBudgetGate.test.ts src/domain/__tests__/landStatusFreshness.test.ts src/domain/__tests__/landBatch.test.ts src/domain/__tests__/landBranchGuard.test.ts` | 0 | 6 files, 67 tests passed |
 | `npx vitest run src/domain/__tests__/mergeTrain.test.ts` | 0 | 39 tests passed, including new rotation, baseline-step, current-tip and held-verdict cases |
 | `npx vitest run src/components/__tests__/coldStoreKeeperWords.test.ts src/components/__tests__/componentsBindingBacklogResiduals.test.tsx src/components/__tests__/componentsModalBacklogResiduals.test.tsx src/components/__tests__/importExportHubBackupRestore.render.test.tsx` | 0 | 4 files, 175 tests passed while confirming the live red main fix |
@@ -87,6 +92,8 @@ The old report was a build-smoke snapshot, not a Merge Train audit: it described
 | Repository-wide flake-rate ledger absent; observed focused samples only | Observation | Future CI telemetry |
 
 ## Files Changed
+
+Sweep re-check (2026-12-24T20:19Z): `prompts/preflight/uni/reports/ci-health.md` only; no source, script, workflow, gate or config file changed. The round-2 fix landings below are the files that changed for the findings.
 
 - `scripts/merge-train.ts` — fast baseline step, baseline failure text, current-tip CI selection, red-main rotation, held NOT GREEN verdict, tests and generated decision/knowledge files (`KNOWLEDGE_BASE.md`, `docs/agent/rules/AGENT_READING_MAP.md`).
 - `scripts/land.ts`, `src/domain/__tests__/landStatusFreshness.test.ts` — held status is waiting, not quarantine.
