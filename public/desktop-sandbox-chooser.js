@@ -76,7 +76,7 @@
     }
     if (askCheckbox) askCheckbox.checked = Boolean(state.askOnLaunch);
 
-    listEl.innerHTML = '';
+    listEl.textContent = '';
     var items = state.sandboxes || [];
     items.forEach(function (entry) {
       var row = document.createElement('div');
