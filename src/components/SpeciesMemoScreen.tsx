@@ -21,7 +21,6 @@ import {
   CheckSquare,
   Eye,
   Heading2,
-  Info,
   Italic,
   List,
   Pencil,
@@ -58,7 +57,6 @@ interface SpeciesMemoScreenProps {
   ) => Promise<void> | void;
   onBackToHub: () => void;
   onOpenJournal?: () => void;
-  onOpenBackupHub?: () => void;
   /** Every species pad offered in the scope dropdown, beside the All species entry. */
   speciesProfiles?: readonly Pick<SpeciesProfile, 'id' | 'name'>[];
   /** Which pad is showing: the active species pad or the shared All species pad. */
@@ -98,7 +96,6 @@ export function SpeciesMemoScreen({
   onSaveMemo,
   onBackToHub,
   onOpenJournal,
-  onOpenBackupHub,
   speciesProfiles,
   memoScope = 'species',
   onSelectMemoScope,
@@ -643,32 +640,6 @@ export function SpeciesMemoScreen({
           </span>
         </div>
       </section>
-
-      <aside className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)]/70 px-4 py-2.5 flex items-start gap-2.5 text-xs text-[var(--workspace-muted)]">
-        <Info className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-muted)]" aria-hidden="true" />
-        <p className="leading-relaxed">
-                      Memo Pad entries are saved on this device. Keep your own backup copy
-          {onOpenBackupHub ? (
-            <>
-              {': '}
-              <button
-                type="button"
-                onClick={() => {
-                  flushSaveNow(true);
-                  onOpenBackupHub();
-                }}
-                className="font-semibold text-[var(--workspace-sage)] underline underline-offset-2 hover:opacity-80"
-              >
-                Open Import/Export
-              </button>
-              .
-            </>
-          ) : (
-            '.'
-          )}
-        </p>
-      </aside>
-
     </div>
   );
 }
