@@ -72,8 +72,8 @@ describe('verify:inventory Status sentence', () => {
     const result = runInventory(['--doc', file]);
     expect(result.code).not.toBe(0);
     expect(result.output).toContain('Status framework says 106 but the catalog says 109');
-    expect(result.output).toContain('Status content says 693 but the catalog says 697');
-    expect(result.output).toContain('Status total says 799 but the catalog says 806');
+    expect(result.output).toContain('Status content says 696 but the catalog says 700');
+    expect(result.output).toContain('Status total says 802 but the catalog says 809');
     expect(result.output).toContain('Status engine pin is d211728 but the packages/engine submodule is at');
   });
 
