@@ -25,7 +25,7 @@ marker, newest first.
 ### 2026-12-24 14:53 CST — chats (chat: spaghetti divergent helper names 2026-12-24)
 
 - Did: Resolved the divergent helper names row on fresh origin/main 561d65faa: wrote docs/agent/findings/DIVERGENT_HELPER_NAMES_2026-12-24.md (31 groups, not 34), renamed different-behaviour helpers so each name means one thing (callers and tests updated; public entry points kept), kept same-behaviour app facades as thin wrappers over the shared implementation, and kept the dev preview inside budget by shortening the lazy breeding export to lazyBreeding.
-- Ref: Branch spaghetti/divergent-helper-names-2026-12-24; findings and state pages DIVERGENT-HELPER-NAMES-2026-12-24.md; tsc, focused tests, full vitest run 852 files / 9345 tests, verify:gates, verify:bundle-budget all pass (dev preview base /A3-5/ 130 entries / 4980 of 4982 KiB, largest 371 of 371 KiB; keeper base / 122 entries / 4648 KiB); no budget image or number edited.
+- Ref: Branch spaghetti/divergent-helper-names-2026-12-24; findings and state pages DIVERGENT-HELPER-NAMES-2026-12-24.md; tsc, focused tests, full vitest run 852 files / 9345 tests, verify:gates, verify:bundle-budget all pass (after merging main 9e0d66e05: dev preview base /A3-5/ 130 entries / 4979 of 4982 KiB, largest 370 of 371 KiB; keeper base / 122 entries / 4647 KiB); no budget image or number edited.
 - Do not repeat: 3 engine-only pairs (escapeCsvCell, gfMultiply, shouldMaskFlip) stay open in AskKim/offline-pwa-engine because the submodule cannot be pushed from here; need an engine repo PR/publish. Do not re-run the findings scan on f44dddfa3.
 - Chat: spaghetti divergent helper names 2026-12-24
 

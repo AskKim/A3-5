@@ -37,6 +37,6 @@ The audit reported 34 helper names with two behaviours. On fresh `main` the scan
 
 - `npx tsc --noEmit`: PASS.
 - Focused tests (including `imageOptimizerTierParity`, `duplicateCodeSingletons`, `herdBossNormalization`, `domainImporterBacklogResiduals`, `backupArchiveGuards`, `opfsTempStream`, `identitySection.render`): PASS.
-- Full unit suite (`npx vitest run`): PASS.
+- Full unit suite (`npx vitest run`, after merging main `9e0d66e05`): PASS.
 - `npm run verify:gates`: PASS.
-- `npm run verify:bundle-budget`: PASS both directions; dev preview 130 entries / 4980 KiB of 4982, largest code chunk 371 KiB of 371 (entry shortened by renaming the lazy breeding export to `lazyBreeding`); keeper 122 entries / 4648 KiB of 4655, largest 370 KiB. No budget number edited.
+- `npm run verify:bundle-budget`: PASS both directions after merging main `9e0d66e05`; dev preview base `/A3-5/` 130 entries / 4979 KiB of 4982, largest code chunk 370 KiB of 371; keeper base `/` 122 entries / 4647 KiB of 4655, largest 369 KiB. The entry was first trimmed by renaming the lazy breeding export to `lazyBreeding`; no budget number edited.
