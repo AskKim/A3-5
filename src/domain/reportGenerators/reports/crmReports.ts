@@ -11,7 +11,7 @@
  * `ReportBody`, so `buildReportBody`'s one-line-per-case dispatch is untouched.
  */
 import { ReportRow } from '../reportTypes';
-import { Animal, formatCurrencyCents, formatReadableDate, isSameSpecies } from '../../models';
+import { formatCurrencyCents, formatReadableDate, isSameSpecies } from '../../models';
 import { evaluateReservationFinancials, formatPreferredContactLabel } from '../../clientCrm';
 import { isIsoWithinRange } from '../reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
