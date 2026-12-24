@@ -31,22 +31,7 @@ import {
 
 export { base64ToBytesPure, binaryToDataUrl, bytesToBase64Pure, dataUrlToBinary };
 
-// Kept local because the pinned npm engine package does not export it; the body matches the
-// submodule's opfsStream helper, so the lean AI Studio snapshot builds without `packages/`.
-function sliceUtf16Safe(
-  text: string,
-  start: number,
-  maxChars: number
-): { slice: string; nextOffset: number } {
-  let end = Math.min(text.length, start + maxChars);
-  if (end < text.length && end > start) {
-    const lastCode = text.charCodeAt(end - 1);
-    if (lastCode >= 0xd800 && lastCode <= 0xdbff) {
-      end = Math.min(text.length, end + 1);
-    }
-  }
-  return { slice: text.slice(start, end), nextOffset: end };
-}
+import { sliceUtf16Safe } from '@engine/storage/opfsStream';
 import {
   isSvgImageInput,
   isZipMagicBytes,
@@ -638,13 +623,13 @@ function crc32Update(crc: number, bytes: Uint8Array): number {
 }
 
 interface ZipEntryRecord {
-  nameBytes: Uint8Array;
+  nb: Uint8Array;
   flags: number;
   compression: 0 | 8;
   crc: number;
-  compressedSize: number;
-  uncompressedSize: number;
-  localOffset: number;
+  cs: number;
+  uncs: number;
+  lo: number;
 }
 
 function writeZipU16(view: DataView, offset: number, value: number): void {
@@ -665,14 +650,14 @@ function writeZipU32(view: DataView, offset: number, value: number): void {
  */
 class StreamingZipWriter {
   private readonly entries: ZipEntryRecord[] = [];
-  private readonly dosTime: number;
-  private readonly dosDate: number;
+  private readonly tm: number;
+  private readonly dd: number;
   private offset = 0;
 
   constructor(private readonly emit: (chunk: Uint8Array) => Promise<void> | void) {
     const now = new Date();
-    this.dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
-    this.dosDate =
+    this.tm = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    this.dd =
       ((Math.max(1980, now.getFullYear()) - 1980) << 9) |
       ((now.getMonth() + 1) << 5) |
       now.getDate();
@@ -684,99 +669,99 @@ class StreamingZipWriter {
     await this.emit(chunk);
   }
 
-  private async finishEntry(
+  private async fe(
     entryPath: string,
     compression: 0 | 8,
     crc: number,
-    uncompressedSize: number,
+    uncs: number,
     dataChunks: Uint8Array[],
-    compressedSize: number
+    cs: number
   ): Promise<void> {
-    const nameBytes = strToU8(entryPath);
-    if (nameBytes.byteLength > 0xffff) {
-      throw new Error('ZIP entry name is too long for the archive format.');
+    const nb = strToU8(entryPath);
+    if (nb.byteLength > 0xffff) {
+      throw new Error('ZIP entry name too long.');
     }
-    const flags = nameBytes.byteLength !== entryPath.length ? 0x0800 : 0;
-    const localOffset = this.offset;
-    const local = new Uint8Array(30 + nameBytes.byteLength);
+    const flags = nb.byteLength !== entryPath.length ? 0x0800 : 0;
+    const lo = this.offset;
+    const local = new Uint8Array(30 + nb.byteLength);
     const view = new DataView(local.buffer);
     writeZipU32(view, 0, 0x04034b50);
     writeZipU16(view, 4, 20);
     writeZipU16(view, 6, flags);
     writeZipU16(view, 8, compression);
-    writeZipU16(view, 10, this.dosTime);
-    writeZipU16(view, 12, this.dosDate);
+    writeZipU16(view, 10, this.tm);
+    writeZipU16(view, 12, this.dd);
     writeZipU32(view, 14, crc);
-    writeZipU32(view, 18, compressedSize);
-    writeZipU32(view, 22, uncompressedSize);
-    writeZipU16(view, 26, nameBytes.byteLength);
+    writeZipU32(view, 18, cs);
+    writeZipU32(view, 22, uncs);
+    writeZipU16(view, 26, nb.byteLength);
     writeZipU16(view, 28, 0);
-    local.set(nameBytes, 30);
+    local.set(nb, 30);
     await this.write(local);
     for (const chunk of dataChunks) await this.write(chunk);
     this.entries.push({
-      nameBytes,
+      nb,
       flags,
       compression,
       crc,
-      compressedSize,
-      uncompressedSize,
-      localOffset,
+      cs,
+      uncs,
+      lo,
     });
   }
 
-  async addStored(entryPath: string, bytes: Uint8Array): Promise<void> {
+  async as(entryPath: string, bytes: Uint8Array): Promise<void> {
     const crc = crc32Update(0, bytes);
-    await this.finishEntry(entryPath, 0, crc, bytes.byteLength, [bytes], bytes.byteLength);
+    await this.fe(entryPath, 0, crc, bytes.byteLength, [bytes], bytes.byteLength);
   }
 
-  async addDeflated(
+  async ad(
     entryPath: string,
     feed: (push: (chunk: Uint8Array, final?: boolean) => void) => Promise<void> | void
   ): Promise<void> {
     const chunks: Uint8Array[] = [];
     let crc = 0;
-    let uncompressedSize = 0;
+    let uncs = 0;
     await feed((chunk) => {
       if (chunk.byteLength === 0) return;
       crc = crc32Update(crc, chunk);
-      uncompressedSize += chunk.byteLength;
+      uncs += chunk.byteLength;
       chunks.push(chunk);
     });
-    const raw = new Uint8Array(uncompressedSize);
+    const raw = new Uint8Array(uncs);
     let at = 0;
     for (const chunk of chunks) {
       raw.set(chunk, at);
       at += chunk.byteLength;
     }
     const compressed = deflateSync(raw, { level: 6 });
-    await this.finishEntry(entryPath, 8, crc, uncompressedSize, [compressed], compressed.byteLength);
+    await this.fe(entryPath, 8, crc, uncs, [compressed], compressed.byteLength);
   }
 
   async finish(): Promise<void> {
     const centralOffset = this.offset;
     let centralSize = 0;
     for (const entry of this.entries) {
-      const header = new Uint8Array(46 + entry.nameBytes.byteLength);
+      const header = new Uint8Array(46 + entry.nb.byteLength);
       const view = new DataView(header.buffer);
       writeZipU32(view, 0, 0x02014b50);
       writeZipU16(view, 4, 20);
       writeZipU16(view, 6, 20);
       writeZipU16(view, 8, entry.flags);
       writeZipU16(view, 10, entry.compression);
-      writeZipU16(view, 12, this.dosTime);
-      writeZipU16(view, 14, this.dosDate);
+      writeZipU16(view, 12, this.tm);
+      writeZipU16(view, 14, this.dd);
       writeZipU32(view, 16, entry.crc);
-      writeZipU32(view, 20, entry.compressedSize);
-      writeZipU32(view, 24, entry.uncompressedSize);
-      writeZipU16(view, 28, entry.nameBytes.byteLength);
+      writeZipU32(view, 20, entry.cs);
+      writeZipU32(view, 24, entry.uncs);
+      writeZipU16(view, 28, entry.nb.byteLength);
       writeZipU16(view, 30, 0);
       writeZipU16(view, 32, 0);
       writeZipU16(view, 34, 0);
       writeZipU16(view, 36, 0);
       writeZipU32(view, 38, 0);
-      writeZipU32(view, 42, entry.localOffset);
-      header.set(entry.nameBytes, 46);
+      writeZipU32(view, 42, entry.lo);
+      header.set(entry.nb, 46);
       centralSize += header.byteLength;
       await this.write(header);
     }
@@ -803,7 +788,7 @@ async function pushTextToZipDeflate(
   entryPath: string,
   text: string
 ): Promise<void> {
-  await zip.addDeflated(entryPath, (push) => {
+  await zip.ad(entryPath, (push) => {
     if (text.length <= ZIP_TEXT_SLICE_CHARS) {
       push(strToU8(text), true);
       return;
@@ -822,7 +807,7 @@ async function pushJsonGeneratorToZipDeflate(
   entryPath: string,
   chunks: Generator<string, void, unknown>
 ): Promise<void> {
-  await zip.addDeflated(entryPath, (push) => {
+  await zip.ad(entryPath, (push) => {
     let curr = chunks.next();
     if (curr.done) {
       push(new Uint8Array(0), true);
@@ -851,7 +836,7 @@ async function pushPhotoManifestToZipDeflate(
   const headerJson = JSON.stringify(headerObj, null, 2);
   const prefix = headerJson.slice(0, -1).trimEnd() + ',\n';
 
-  await zip.addDeflated('photos/manifest.json', (push) => {
+  await zip.ad('photos/manifest.json', (push) => {
     if (manifest.length === 0) {
       push(strToU8(prefix + '  "photos": []\n}'), true);
       return;
@@ -908,7 +893,7 @@ async function streamArchivePhotoEntries(
     );
 
     const storedBytesLen = decoded.bytes.byteLength;
-    await zip.addStored(archivePath, decoded.bytes);
+    await zip.as(archivePath, decoded.bytes);
 
     totalImageBinaryBytes += storedBytesLen;
     uniqueAnimalsWithPhotos.add(photo.animalId);
