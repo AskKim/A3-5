@@ -7,11 +7,10 @@
  * word there instead of showing a title cut in half.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * `src/components/__tests__/monthGridLayout.render.test.tsx` — the phone-width contract of the shared
- * `MonthGrid`. jsdom has no layout, so the assertions are on the classes that decide layout: the
- * 560 px floor must be `sm`-only, and a pill must carry both a short phone label and the full title
- * for the wider grid. The measured proof lives in the plan (`docs/plans/workorder-breeding-calendar-
- * phone-month.yaml`) and in the browser runs it records.
+ * `src/components/__tests__/monthGridLayout.render.test.tsx` — the narrow-width contract of the
+ * shared `MonthGrid`. jsdom has no layout, so the assertions are on the classes that decide layout:
+ * the grid keeps a floor wide enough for 16 px chips at every width, and every chip wraps its full
+ * words with no truncation, ellipsis or line clamp.
  */
 
 import { cleanup, render, screen } from '@testing-library/react';
@@ -130,31 +129,31 @@ describe('day cell names', () => {
 });
 
 describe('phone month grid', () => {
-  it('keeps the 560 px floor for wide screens only', () => {
+  it('keeps a grid floor wide enough for 16 px chips at every width', () => {
     renderWeek([]);
-    const grid = document.querySelector('div.min-w-0');
+    const grid = document.querySelector('div.min-w-\\[760px\\]');
     expect(grid).not.toBeNull();
-    expect(grid?.className).toContain('sm:min-w-[560px]');
-    expect(grid?.className).not.toMatch(/(^|\s)min-w-\[560px\]/);
+    expect(grid?.className).toContain('min-w-[760px]');
+    expect(grid?.className).not.toContain('min-w-[560px]');
   });
 
-  it('shows one word on a phone and the full title on a wider grid, with the rest in a tooltip', () => {
+  it('shows the full title once, wrapping with no truncation or line clamp', () => {
     const due = event({});
     renderWeek([due]);
 
-    const shortLabel = screen.getAllByText('Due').find((node) => node.closest('[title]'));
-    expect(shortLabel).toBeTruthy();
-    expect(shortLabel?.className).toContain('sm:hidden');
-
     const fullTitle = screen.getByText(due.title);
-    expect(fullTitle.className).toContain('hidden');
-    expect(fullTitle.className).toContain('sm:inline');
+    expect(screen.getAllByText(due.title)).toHaveLength(1);
+    expect(fullTitle.className).not.toContain('hidden');
 
-    const pill = fullTitle.parentElement;
-    expect(pill?.getAttribute('title')).toBe(`${due.title} — ${due.subtitle}`);
+    const pill = fullTitle;
+    expect(pill.getAttribute('title')).toBe(`${due.title} — ${due.subtitle}`);
+    expect(pill.className).toContain('break-words');
+    expect(pill.className).not.toContain('truncate');
+    expect(pill.className).not.toContain('line-clamp');
+    expect(pill.className).not.toContain('whitespace-nowrap');
   });
 
-  it('keeps a one-word holiday label on one line and lets a multi-word label wrap at spaces', () => {
+  it('wraps one-word and multi-word holiday labels inside their chip instead of clipping them', () => {
     const christmas = dayCell(25, []);
     christmas.holidays = [
       { id: 'christmas-2026', dateIso: '2026-12-25', name: 'Christmas Day', shortLabel: 'Christmas', category: 'holiday' },
@@ -172,13 +171,20 @@ describe('phone month grid', () => {
         temperatureUnit="F"
       />
     );
-    const oneWordChip = screen.getByText('Christmas');
-    expect(oneWordChip.className).toContain('whitespace-nowrap');
-    expect(oneWordChip.className).toContain('text-ellipsis');
-    expect(oneWordChip.getAttribute('title')).toBe('Christmas Day');
-    const cell = oneWordChip.closest('button');
-    expect(cell?.getAttribute('aria-label')).toBe('Fri, 25 December 2026, Christmas Day, no events');
-    const multiWordChip = screen.getByText('Winter Solstice');
-    expect(multiWordChip.className).not.toContain('whitespace-nowrap');
+    for (const [label, title, aria] of [
+      ['Christmas', 'Christmas Day', 'Fri, 25 December 2026, Christmas Day, no events'],
+      ['Winter Solstice', 'Winter Solstice', null],
+    ] as const) {
+      const chip = screen.getByText(label);
+      expect(chip.className).toContain('break-words');
+      expect(chip.className).not.toContain('whitespace-nowrap');
+      expect(chip.className).not.toContain('text-ellipsis');
+      expect(chip.className).not.toContain('line-clamp');
+      expect(chip.getAttribute('title')).toBe(title);
+      if (aria) {
+        const cell = chip.closest('button');
+        expect(cell?.getAttribute('aria-label')).toBe(aria);
+      }
+    }
   });
 });

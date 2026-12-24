@@ -783,18 +783,6 @@ body:has([data-g]) [aria-label='Settings'] {
   overflow-wrap: anywhere;
 }
 
-/* Phone stacked tree: card names and detail lines wrap instead of being cut with an ellipsis.
-   Type size and the 44 px touch target stay, and the card row grows taller. The sideways desktop
-   canvas cards are outside .ped-t and keep their truncation. */
-@media (max-width: 40rem) {
-  .ped-t .ped-name,
-  .ped-t .ped-id {
-    white-space: normal;
-    overflow: visible;
-    overflow-wrap: anywhere;
-  }
-}
-
 /* Print preview and birth certificate dialogs: every button keeps a 44 px wide target and the
    certificate option inputs keep a 44 px tall target at normal and high zoom. */
 .print-preview-panel button,
@@ -843,22 +831,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .shw-a {
     width: 100%;
-  }
-
-  .ped-t .ped-anc {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ped-t .ped-name,
-  .ped-t .ped-id {
-    white-space: normal;
-    overflow: visible;
-    overflow-wrap: anywhere;
-  }
-
-  .ped-t .ped-name {
-    min-width: 44px;
-    min-height: 44px;
   }
 
   .safe-area-header {
@@ -1224,24 +1196,9 @@ body:has([data-g]) [aria-label='Settings'] {
     flex: 1 1 100%;
   }
 
-  .ped-t,
-  .ped-t .ped-card,
   .ap section,
   .ap details > div {
     padding: 4px;
-  }
-
-  .ped-t .ped-top {
-    flex-wrap: wrap;
-    gap: 0.15rem;
-  }
-
-  .ped-t .ped-rel {
-    flex: 0 0 100%;
-  }
-
-  .ped-t .ped-name {
-    flex: 1 1 100%;
   }
 
   .safe-area-header {
