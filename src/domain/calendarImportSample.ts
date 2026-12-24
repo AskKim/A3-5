@@ -74,7 +74,7 @@ function misspellOnce(name: string): string {
   return 'Example Doe';
 }
 
-function addDaysIso(days: number): string {
+function compactDayOffsetIso(days: number): string {
   const date = new Date();
   date.setDate(date.getDate() + days);
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -112,10 +112,10 @@ export function buildCalendarImportSample(input: CalendarImportSampleInput): Cal
   const typo = misspellOnce(damName);
 
   const events: Array<{ uid: string; summary: string; date: string }> = [
-    { uid: 'sample-match', summary: `${code} - bred ${sireName} x ${damName}`, date: addDaysIso(3) },
-    { uid: 'sample-near-miss', summary: `${code} - bread ${sireName} x ${typo}`, date: addDaysIso(10) },
-    { uid: 'sample-unknown-code', summary: `ZZZ - bred ${sireName} x ${damName}`, date: addDaysIso(16) },
-    { uid: 'sample-not-a-pairing', summary: 'Vet visit - notes from the calendar', date: addDaysIso(18) },
+    { uid: 'sample-match', summary: `${code} - bred ${sireName} x ${damName}`, date: compactDayOffsetIso(3) },
+    { uid: 'sample-near-miss', summary: `${code} - bread ${sireName} x ${typo}`, date: compactDayOffsetIso(10) },
+    { uid: 'sample-unknown-code', summary: `ZZZ - bred ${sireName} x ${damName}`, date: compactDayOffsetIso(16) },
+    { uid: 'sample-not-a-pairing', summary: 'Vet visit - notes from the calendar', date: compactDayOffsetIso(18) },
   ];
 
   const lines = [

@@ -19,7 +19,7 @@ import {
   isSvgImageInput,
   MAX_JSON_BACKUP_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
-  safeUnzipArchive,
+  safeUnzipArchiveStrict,
   sanitizePlainText,
   sanitizeSafeRasterImageDataUrl,
   sanitizeSingleLineText,
@@ -548,7 +548,7 @@ export function extractColdIndexMetadataOnly(
     throw new Error(sizeCheck.error);
   }
 
-  const unzipped = safeUnzipArchive(zipBytes, {
+  const unzipped = safeUnzipArchiveStrict(zipBytes, {
     archiveName: fileName || 'herd.cold.zip',
     entryFilter: (entryPath) => entryPath === 'cold-store-bundle.json',
   });
@@ -671,7 +671,7 @@ export function unpackColdStoreBundle(
     throw new Error(sizeCheck.error);
   }
 
-  const unzipped = safeUnzipArchive(zipBytes, { archiveName: 'herd.cold.zip' });
+  const unzipped = safeUnzipArchiveStrict(zipBytes, { archiveName: 'herd.cold.zip' });
   const bundleEntry = unzipped['cold-store-bundle.json'];
   if (!bundleEntry) {
     throw new Error(COLD_STORE_MISSING_METADATA_MESSAGE);

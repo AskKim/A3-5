@@ -22,7 +22,7 @@ import {
   setOpfsRootResolverForTest,
   sweepOrphanedZeroByteVaultFilesOnBoot,
 } from '../opfsStorage';
-import { resetOpfsProbesForTests } from '../opfsTempStream';
+import { resetPedigreeOpfsProbesForTests } from '../opfsTempStream';
 import { createInMemoryOpfsMock } from './support/inMemoryOpfs';
 
 vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
@@ -78,7 +78,7 @@ async function seedFileWithBytes(
 }
 
 beforeEach(() => {
-  resetOpfsProbesForTests();
+  resetPedigreeOpfsProbesForTests();
   resetDatabaseStoreForTests();
   resetDatabaseChangeForTests();
   installFreshIndexedDb();

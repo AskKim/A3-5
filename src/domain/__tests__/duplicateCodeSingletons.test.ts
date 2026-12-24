@@ -91,16 +91,14 @@ describe('R1 duplicate code singletons', () => {
     expect(declaring('isValidYmdIso')).toEqual(['src/domain/models/helpers.ts']);
 
     const dayDiffAdapters = [
-      { file: 'src/domain/alerts.ts', name: 'diffCalendarDaysIso' },
+      { file: 'src/domain/alerts.ts', name: 'calendarDaysBetweenOrNaN' },
       { file: 'src/domain/woolFiber.ts', name: 'computeDaysBetweenDateIso' },
       { file: 'src/domain/growthAnalytics.ts', name: 'diffCalendarDaysSigned' },
       { file: 'src/domain/reportGenerators/reportHelpers.ts', name: 'diffDaysIso' },
     ];
     expect(declaring('diffYmdDays')).toEqual([]);
-    expect(declaring('diffCalendarDaysIso')).toEqual([
-      'src/domain/alerts.ts',
-      'src/domain/models/helpers.ts',
-    ]);
+    expect(declaring('diffCalendarDaysIso')).toEqual(['src/domain/models/helpers.ts']);
+    expect(declaring('calendarDaysBetweenOrNaN')).toEqual(['src/domain/alerts.ts']);
     for (const { file, name } of dayDiffAdapters) {
       const source = sources.find((candidate) => candidate.path === file);
       expect(source, file).toBeDefined();

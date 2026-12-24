@@ -104,3 +104,36 @@ The crawl surface is correct on current main: the subpath build passes both craw
 SEVERITY: crit=0 high=3 med=0 low=0 info=0
 
 Estimated Crawlability: 92/100 — 10 emitted URLs with self-referential canonicals, 9 rendered path anchors, `text=763 h1=1` landing copy, valid per-page structured data, a `noindex` 404 and both 50 KB data artifacts blocked in every `robots.txt` group; the 8-point gap is the owner-only Google/Bing verification and sitemap submission (`account-verification-strings`).
+
+## Re-check | 2026-12-24T20:38:00Z | freebuff | preflight-alpha4-sweep-2026-12-24 @ 0.1.0-alpha.4
+
+SCORE: 92 -> 92 (0)
+ISSUES: 3 (crit=0 high=3 med=0 low=0)
+CRAWLER VIEW: text=763 h1=1
+URL SPACE: sitemap=10 screens=10
+
+## Verdict
+
+FLAG (flagged=1 unresolved=1). Re-run at `origin/main` `6344e6f86` (alpha.4): nothing regressed since the 14:31Z round-2 report. The subpath build exits 0 (122 precache entries / 4,646.15 KiB); `verify:site-identity -- --base="/Pedigree/"` exit 0 (10 canonicals, 10 sitemap URLs, robots.txt and 404.html agree on `https://askkim.github.io/Pedigree/`); `verify:indexability` exit 0 (10 pages, 10 sitemap URLs, 300+ characters and 7+ anchors per page, structured data valid, every non-asset artifact above 50 KB blocked). Only the owner-only Search Console / Bing verification row remains unresolved.
+
+## Inventory
+
+- **Build and manifests:** `dist/robots.txt`, `sitemap.xml`, `404.html`, `manifest.webmanifest` emitted. Manifest keeps `id=./`, `scope=./`, `start_url=./`. Root build restored after the check (exit 0, 122 entries / 4,645.04 KiB, dist 8,136,746 bytes).
+- **Crawler view:** `CRAWLER_VIEW text=763 h1=1`, same as the previous 763 baseline.
+- **Trap scan:** `admin-quick-add-pack.json 112602`; blocked in `dist/robots.txt:8,25` in both crawler groups; `assets/prompts-manifest.json`, `build.json` and `hidden-omitted.json` also disallowed in both groups.
+- **Structured data:** 4 blocks, all parse; `TYPES=WebApplication,WebSite,WebPage,BreadcrumbList`; `WebApplication` has all six required keys and no missing app key.
+- **Metadata agreement:** landing meta description, `og:description`, `twitter:description`, JSON-LD descriptions and manifest description are the same one 120-character sentence: `Free, open-source, offline-first livestock registry and pedigree generator with Wright COI genetics. Works 100% offline.`
+- **Live A3-5 preview:** cold `curl` gives `/A3-5/` 200, `/A3-5/herd/` 200, `/A3-5/no-such-path-xyz` 404; live robots is the dev-preview `Disallow: /` policy.
+- **Human verification evidence:** `dist/index.html` has no `google-site-verification` or `msvalidate.01` meta; `dist/BingSiteAuth.xml` is absent; no dated Search Console / Bing note exists under `docs/`. Still the `account-verification-strings` owner row.
+
+## Unresolved
+
+| # | Severity | Item | Owner action | Carried by |
+| --- | --- | --- | --- | --- |
+| 1 | HIGH | Google Search Console / Bing verification and the 10-URL sitemap submission have no evidence in the tree | Set the three verification secrets, verify both properties, submit the sitemap, read back Success, record the date and URL counts in this report | `account-verification-strings` (`src/domain/humanAttentionRegister.ts:695-707`) |
+
+## Files Changed
+
+`prompts/preflight/uni/reports/crawl-audit.md`, `prompts/preflight/uni/reports/_triage.md`. No source, asset, gate, config or deploy file changed.
+
+SEVERITY: crit=0 high=3 med=0 low=0 info=0

@@ -73,7 +73,7 @@ import {
   SETTINGS_SECTION_IDS,
   STORAGE_FULL_SETTINGS_SUMMARY,
   buildBackupInstallShortcutsLabels,
-  createDefaultSubunitOpenMap,
+  createDefaultSettingsSectionOpenMap,
   detectSmartInstallEnvironment,
 } from './settingsSyncTypes';
 import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
@@ -341,7 +341,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
 
   // Collapsible subunit state: only top_overview is open by default
   const [subunitOpen, setSubunitOpen] = useState<Record<SettingsSubunitId, boolean>>(
-    createDefaultSubunitOpenMap
+    createDefaultSettingsSectionOpenMap
   );
 
   const toggleSubunit = useCallback((id: SettingsSubunitId) => {
@@ -354,7 +354,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
 
   const handleToggleOpenAll = useCallback(() => {
     if (isEverythingOpen) {
-      setSubunitOpen(createDefaultSubunitOpenMap());
+      setSubunitOpen(createDefaultSettingsSectionOpenMap());
     } else {
       setSubunitOpen({
         top_overview: true,

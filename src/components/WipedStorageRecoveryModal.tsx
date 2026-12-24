@@ -24,7 +24,7 @@ import {
   MAX_JSON_BACKUP_BYTES,
   MAX_SQLITE_DB_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
-  safeUnzipArchive,
+  safeUnzipArchiveStrict,
   validateUploadFileSize,
 } from '../domain/inputSanitization';
 import { strFromU8 } from 'fflate';
@@ -38,9 +38,9 @@ import { DialogShell } from './DialogShell';
 import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
 import { describeFailedRestore, describeUnreadableBackup } from './hub/backupSentences';
 
-const readKeeperAction = () =>
+const readRecoveryKeeperAction = () =>
   (document.getElementById('keeper-action') as HTMLTextAreaElement).value;
-function KeeperActionField() {
+function RecoveryKeeperActionField() {
   return (
     <label>
       What were you doing?
@@ -84,7 +84,7 @@ type PendingUpload =
 function olderBackupWarning(fileName: string, jsonText: string | null, zipBytes: Uint8Array | null): string | null {
   try {
     if (zipBytes) {
-      const unzipped = safeUnzipArchive(zipBytes, { archiveName: fileName });
+      const unzipped = safeUnzipArchiveStrict(zipBytes, { archiveName: fileName });
       for (const [key, val] of Object.entries(unzipped)) {
         if (key.replace(/\\/g, '/').toLowerCase().endsWith('pedigree-backup.json')) {
           const { raw } = parseWorkspaceBackupHeader(strFromU8(val));
@@ -420,13 +420,13 @@ export function WipedStorageRecoveryModal({
         </div>
 
         <div className={`p-3 rounded-xl border ${CL0} space-y-2 text-xs`}>
-          <KeeperActionField />
+          <RecoveryKeeperActionField />
           <button
             type="button"
             onClick={() =>
               void reportAction?.(
                 'pedigree-storage-recovery',
-                readKeeperAction()
+                readRecoveryKeeperAction()
               )?.catch(() => setErrorMsg('Could not export the report. Try again.'))
             }
             className="min-h-[40px] underline"

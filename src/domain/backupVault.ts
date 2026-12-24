@@ -23,7 +23,7 @@ import {
   isZipMagicBytes,
   MAX_JSON_BACKUP_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
-  safeUnzipArchive,
+  safeUnzipArchiveStrict,
   sanitizeSingleLineText,
   validateUploadFileSize,
 } from './inputSanitization';
@@ -406,7 +406,7 @@ export function extractVaultJsonTextFromPayload(
     if (!sizeCheck.ok) {
       throw new Error(sizeCheck.error);
     }
-    const unzipped = safeUnzipArchive(payload, {
+    const unzipped = safeUnzipArchiveStrict(payload, {
       archiveName: fileName || 'vault-backup.zip',
       entryFilter: (entryPath) =>
         entryPath === VAULT_ZIP_ENTRY_NAME || entryPath.toLowerCase().endsWith('.json'),
@@ -453,7 +453,7 @@ export function verifyDownloadedVaultBackupZip(
   if (!sizeCheck.ok) refuse(sizeCheck.error);
   let unzipped: Record<string, Uint8Array> | null = null;
   try {
-    unzipped = safeUnzipArchive(bytes, {
+    unzipped = safeUnzipArchiveStrict(bytes, {
       archiveName: cleanName,
       entryFilter: (entryPath) => entryPath === VAULT_ZIP_ENTRY_NAME,
     });

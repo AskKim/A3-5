@@ -298,8 +298,8 @@ function photoPayloadFingerprint(id: string, payload: string): string {
 }
 
 /** Canonical JSON: keys sorted, bookkeeping fields dropped, so equal data always reads equal. */
-function canonicalize(value: unknown, key: string): unknown {
-  if (Array.isArray(value)) return value.map((item) => canonicalize(item, key));
+function canonicalizeFingerprintValue(value: unknown, key: string): unknown {
+  if (Array.isArray(value)) return value.map((item) => canonicalizeFingerprintValue(item, key));
   if (value && typeof value === 'object') {
     const record = value as Record<string, unknown>;
     const out: Record<string, unknown> = {};
@@ -311,7 +311,7 @@ function canonicalize(value: unknown, key: string): unknown {
       out[childKey] =
         PHOTO_PAYLOAD_KEYS.has(childKey) && typeof child === 'string'
           ? `sha:${photoPayloadFingerprint(id, child)}`
-          : canonicalize(child, childKey);
+          : canonicalizeFingerprintValue(child, childKey);
     }
     return out;
   }
@@ -353,9 +353,9 @@ function canonicalBackupContent(snapshot: WorkspaceSnapshot): string {
     name,
     [...rows]
       .sort((a, b) => String(a.id ?? '').localeCompare(String(b.id ?? '')))
-      .map((row) => canonicalize(row, name)),
+      .map((row) => canonicalizeFingerprintValue(row, name)),
   ]);
-  return JSON.stringify([ordered, canonicalize(snapshot.settings ?? {}, 'settings')]);
+  return JSON.stringify([ordered, canonicalizeFingerprintValue(snapshot.settings ?? {}, 'settings')]);
 }
 
 /** Hashes `canonicalBackupContent`; see that function for what a fingerprint covers. */

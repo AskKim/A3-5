@@ -122,6 +122,39 @@ describe('release track precondition', () => {
     expect(historyLength(dir)).toBe(before + 1);
   });
 
+  it('reads the branch and version from the working tree, not the ledger stamp', () => {
+    const dir = fixture();
+    const state = JSON.parse(readFileSync(join(dir, STATE_REL), 'utf8')) as Record<string, unknown>;
+    state.active_branch = 'old-branch';
+    state.target_version = '0.0.0-old';
+    writeFileSync(join(dir, STATE_REL), JSON.stringify(state, null, 2));
+    mkdirSync(join(dir, 'android-wrapper'), { recursive: true });
+    writeFileSync(
+      join(dir, 'android-wrapper/wrapper.properties'),
+      `pedigree.wrapper.versionName=${VERSION}\n`
+    );
+    spawnSync('git', ['init', '-q'], { cwd: dir });
+    spawnSync('git', ['checkout', '-q', '-b', BRANCH], { cwd: dir });
+    spawnSync('git', ['config', 'user.email', 'test@example.com'], { cwd: dir });
+    spawnSync('git', ['config', 'user.name', 'Test'], { cwd: dir });
+    spawnSync('git', ['add', '-A'], { cwd: dir });
+    spawnSync('git', ['commit', '-q', '-m', 'fixture'], { cwd: dir });
+
+    const res = run(dir, LOG, [
+      '--step',
+      'release-plan',
+      '--status',
+      'failed',
+      '--platform',
+      'freebuff',
+      '--adopt',
+      '--error',
+      'fixture',
+    ]);
+
+    expect(res.status, res.stderr).toBe(0);
+  });
+
   it('does not block a sweep step: the precondition belongs to the release track only', () => {
     const dir = fixture(['modularity-check']);
     const res = run(dir, LOG, [
