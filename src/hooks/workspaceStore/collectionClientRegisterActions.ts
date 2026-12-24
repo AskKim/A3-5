@@ -12,7 +12,7 @@
  * belongs to here, not to the composer.
  */
 
-import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
+import { requireAdapter } from '../../domain/models/helpers';
 import type { CollectionActionsDeps } from './collectionActionDeps';
 
 import {
@@ -350,8 +350,3 @@ export function useCollectionClientRegisterActions(deps: CollectionActionsDeps) 
   };
 }
 
-function requireAdapter<T>(ref: { current: T | null }): T {
-  const adapter = ref.current;
-  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
-  return adapter;
-}

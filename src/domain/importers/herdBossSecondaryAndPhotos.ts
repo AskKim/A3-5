@@ -242,7 +242,7 @@ function importBreedingRows(
   table: HerdBossImportRunState['classifiedTables'][number]['table'],
   usedCols: Set<string>
 ): void {
-  const { breedings, ensureSpecies, findAnimalByAnyToken, resolveOrCreateAncestor, ts, workingSpeciesProfiles } = state;
+  const { breedings, ensureHerdBossSpecies, findAnimalByAnyToken, resolveOrCreateAncestor, ts, workingSpeciesProfiles } = state;
         table.rows.forEach((row, idx) => {
           const rawSpecies = pickCell(row, table.normHeaderMap, usedCols, ['species', 'animaltype']);
           const sireToken = pickCell(row, table.normHeaderMap, usedCols, [
@@ -277,7 +277,7 @@ function importBreedingRows(
           const spName =
             matchedDam?.species ||
             matchedSire?.species ||
-            ensureSpecies(rawSpecies, table.baseName).name;
+            ensureHerdBossSpecies(rawSpecies, table.baseName).name;
           const spProfile = resolveSpeciesProfile(spName, workingSpeciesProfiles);
 
           const bredDateIso = normalizeFlexibleDateIso(
@@ -413,7 +413,7 @@ function importNotesTaskRows(
   table: HerdBossImportRunState['classifiedTables'][number]['table'],
   usedCols: Set<string>
 ): void {
-  const { careLogs, ensureSpecies, findAnimalByAnyToken, tasks, ts } = state;
+  const { careLogs, ensureHerdBossSpecies, findAnimalByAnyToken, tasks, ts } = state;
         table.rows.forEach((row, idx) => {
           const rawSpecies = pickCell(row, table.normHeaderMap, usedCols, ['species', 'animaltype']);
           const animalToken = pickCell(row, table.normHeaderMap, usedCols, [
@@ -462,7 +462,7 @@ function importNotesTaskRows(
               updatedAt: ts,
             });
           } else if (title || body) {
-            const sp = ensureSpecies(rawSpecies, table.baseName);
+            const sp = ensureHerdBossSpecies(rawSpecies, table.baseName);
             const completedRaw = pickCell(row, table.normHeaderMap, usedCols, [
               'completed',
               'done',
@@ -491,10 +491,10 @@ function importShowRows(
   table: HerdBossImportRunState['classifiedTables'][number]['table'],
   usedCols: Set<string>
 ): void {
-  const { ensureSpecies, shows, ts } = state;
+  const { ensureHerdBossSpecies, shows, ts } = state;
         table.rows.forEach((row, idx) => {
           const rawSpecies = pickCell(row, table.normHeaderMap, usedCols, ['species', 'animaltype']);
-          const sp = ensureSpecies(rawSpecies, table.baseName);
+          const sp = ensureHerdBossSpecies(rawSpecies, table.baseName);
           const showName =
             pickCell(row, table.normHeaderMap, usedCols, ['showname', 'name', 'event', 'fair']) ||
             'Imported Show';

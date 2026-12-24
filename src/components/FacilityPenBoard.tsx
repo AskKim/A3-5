@@ -161,7 +161,7 @@ export function FacilityPenBoard({
     return out;
   }, [boardModel.sections]);
 
-  const handleSaveEditedCage = async (cage: CageLocation) => {
+  const savePenEditedCage = async (cage: CageLocation) => {
     if (!editDraft || !editDraft.label.trim()) return;
     await actionLock.runKeyLocked(`edit:${cage.id}`, async () => {
       const feedStockRemaining = parseOptionalPosNum(editDraft.feedStockRemaining);
@@ -226,7 +226,7 @@ export function FacilityPenBoard({
     });
   };
 
-  const handleConfirmOverCapacityAssign = async () => {
+  const confirmPenCageAssign = async () => {
     if (!pendingCageAssignConfirm || !onAssignAnimalToCage) return;
     const { cageId, cageLabel: targetLabel, animalId } = pendingCageAssignConfirm;
     await actionLock.runKeyLocked(`assign:${cageId}`, async () => {
@@ -315,8 +315,8 @@ export function FacilityPenBoard({
       handleLogMaintenanceDone={handleLogMaintenanceDone}
       handleAdjustFeedStock={handleAdjustFeedStock}
       handleQuickAssign={handleQuickAssign}
-      handleConfirmOverCapacityAssign={handleConfirmOverCapacityAssign}
-      handleSaveEditedCage={handleSaveEditedCage}
+      confirmPenCageAssign={confirmPenCageAssign}
+      savePenEditedCage={savePenEditedCage}
     />
   );
 

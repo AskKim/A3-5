@@ -33,13 +33,13 @@ import {
   type MemoryStorageAdapter,
 } from './support/memoryStorageAdapter';
 
-const channels = vi.hoisted(() => ({ handlers: [] as Array<() => void> }));
+const channels = vi.hoisted(() => ({ handlers: [] as Array<(event: import('../../storage/localSyncChannels').CrossTabDbCommitEvent) => void> }));
 
 vi.mock('../../storage/localSyncChannels', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../storage/localSyncChannels')>();
   return {
     ...actual,
-    subscribeCrossTabDbCommits: (handler: () => void) => {
+    subscribeCrossTabDbCommits: (handler: (event: import('../../storage/localSyncChannels').CrossTabDbCommitEvent) => void) => {
       channels.handlers.push(handler);
       return () => {
         const index = channels.handlers.indexOf(handler);
@@ -339,7 +339,7 @@ describe('cross-tab and recovery signals at boot', () => {
 
     adapter.seed(remaining);
     await act(async () => {
-      channels.handlers.forEach((handler) => handler());
+      channels.handlers.forEach((handler) => handler({ epoch: 1, writerTabId: 'other-tab', committedAtIso: '2026-01-01T00:00:00.000Z' }));
     });
 
     await waitFor(() =>

@@ -58,11 +58,11 @@ type CalendarView = 'month' | 'agenda';
 /**
  * After a day tap, bring the chosen day's panel fully into view. On a phone the panel sits below
  * the month grid, so a tap near the fold would leave its bottom off-screen. Stay still when the
- * panel is already whole on screen, so desktop does not move.
+ * panel is already whole on screen, so desktop does not repositionCalendarPanel.
  */
 function bringSelectedDayPanelIntoView(panel: HTMLElement | null): void {
   if (typeof window === 'undefined' || !panel) return;
-  const move = () => {
+  const repositionCalendarPanel = () => {
     const rect = panel.getBoundingClientRect();
     const header = document.querySelector<HTMLElement>('header.sticky');
     const headerRect = header?.getBoundingClientRect();
@@ -79,9 +79,9 @@ function bringSelectedDayPanelIntoView(panel: HTMLElement | null): void {
     window.scrollTo({ top: Math.max(0, window.scrollY + delta), left: 0, behavior: 'auto' });
   };
   if (typeof requestAnimationFrame === 'function') {
-    requestAnimationFrame(() => requestAnimationFrame(move));
+    requestAnimationFrame(() => requestAnimationFrame(repositionCalendarPanel));
   } else {
-    move();
+    repositionCalendarPanel();
   }
 }
 

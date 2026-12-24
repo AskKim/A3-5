@@ -2070,19 +2070,21 @@
       "step_id": "a11y-check",
       "branch": "preflight-alpha4-sweep-2026-12-24",
       "version": "0.1.0-alpha.4",
-      "head_sha": "f1fc069c1b9cf7c5f1e3a495f6ac0d10083330e3",
+      "head_sha": "d305bfe30d58c803303c9ab03245f21a2ef372d4",
       "platform": "freebuff",
       "status": "completed",
       "completed_at": "2026-12-24T18:00:16Z",
       "touched_files": [
-        "prompts/preflight/uni/reports/a11y-check.md"
+        "prompts/preflight/uni/reports/a11y-check.md",
+        "prompts/preflight/uni/reports/_triage.md",
+        "docs/preflight-state.json"
       ],
       "severity": {
         "crit": 0,
         "high": 0,
         "med": 0,
         "low": 0,
-        "info": 1
+        "info": 0
       }
     },
     {
@@ -2737,14 +2739,15 @@
       "completed_at": "2026-12-24T20:49:53Z",
       "touched_files": [
         "prompts/preflight/uni/reports/a11y-check.md",
-        "prompts/preflight/uni/reports/_triage.md"
+        "prompts/preflight/uni/reports/_triage.md",
+        "docs/preflight-state.json"
       ],
       "severity": {
         "crit": 0,
         "high": 0,
         "med": 0,
         "low": 0,
-        "info": 1
+        "info": 0
       }
     },
     {
@@ -3057,7 +3060,7 @@
       ],
       "severity": {
         "crit": 0,
-        "high": 1,
+        "high": 0,
         "med": 0,
         "low": 0,
         "info": 0

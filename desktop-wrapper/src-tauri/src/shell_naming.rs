@@ -115,7 +115,7 @@ mod tests {
 
     #[test]
     fn win_filenames_1_strips_path_components_and_separators() {
-        assert_eq!(safe_file_name(r"C:\Users\kim\exports\pedigree.htm"), "pedigree.htm");
+        assert_eq!(safe_file_name(r"C:\Users\tester\exports\pedigree.htm"), "pedigree.htm");
         assert_eq!(safe_file_name("../../etc/passwd"), "passwd");
         assert_eq!(safe_file_name(r"folder\report.zip"), "report.zip");
     }

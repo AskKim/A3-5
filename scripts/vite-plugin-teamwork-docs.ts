@@ -12,7 +12,7 @@
  *
  * Sources: `docs/agent/team/README.md` is this repo's copy;
  * `src/app/adminDocs/team/` holds the copies of `AskKim/buffy` `agent/team/STATE_OF_PLAY.md`,
- * `OWNERSHIP.md` and `LANDED.md` (AskKim/buffy `main` `67837c0a6d9410c70edfdc363489bb7c354b38c8`) because the viewer is built and
+ * `OWNERSHIP.md` and `LANDED.md` (AskKim/buffy `main` `7ee2f02946128451db387f27bfad51cb5643c898`) because the viewer is built and
  * served from this repo.
  *
  * The files are emitted as `assets/teamwork/<name>.md`, not bundled into the Admin chunk: the text
@@ -26,7 +26,7 @@ import type { Plugin } from 'vite';
 import { hiddenModuleIdsForBuild, isRouteVisibleWithHidden } from '../src/app/moduleHiderIds.ts';
 
 /** The files the Teamwork viewer lists, in display order. */
-export const TEAMWORK_DOC_FILES: readonly { readonly id: string; readonly source: string }[] = [
+const TEAMWORK_DOC_FILES: readonly { readonly id: string; readonly source: string }[] = [
   { id: 'README', source: 'docs/agent/team/README.md' },
   { id: 'STATE_OF_PLAY', source: 'src/app/adminDocs/team/STATE_OF_PLAY.md' },
   { id: 'OWNERSHIP', source: 'src/app/adminDocs/team/OWNERSHIP.md' },

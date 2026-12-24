@@ -18,7 +18,7 @@
  * Wiring: docs/WIRING_GUIDE.md § 1 — receives the adapter and bridge, hands each slice its ports.
  */
 
-import { ADAPTER_NOT_READY_MESSAGE } from '../domain/models/helpers';
+import { requireAdapter } from '../domain/models/helpers';
 
 import {
   useCallback,
@@ -335,12 +335,12 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   } = useSyncOutbox({ syncOperationsRef, setSyncOperations });
 
   const enqueueStoreMutation = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
-    const run = async () =>
+    const runQueuedWrite = async () =>
       runWithLogicalCounterLock(async () => {
         await syncStaleAndReload(requireAdapter(adapterRef), reloadFromAdapterSilentlyRef.current);
         return task();
       });
-    const next = writeQueueRef.current.then(run, run);
+    const next = writeQueueRef.current.then(runQueuedWrite, runQueuedWrite);
     // Keep queue chain alive even if an individual write rejects
     writeQueueRef.current = next.then(
       () => undefined,
@@ -1640,8 +1640,3 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 /** Public shape of the store context value; keeps the decomposition honest at the type level. */
 export type WorkspaceStore = ReturnType<typeof useWorkspaceStore>;
 
-function requireAdapter<T>(ref: { current: T | null }): T {
-  const adapter = ref.current;
-  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
-  return adapter;
-}

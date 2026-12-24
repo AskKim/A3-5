@@ -20,7 +20,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const ROOT_DIR = process.cwd();
+const ROOT_DIR = process.cwd();
 
 /**
  * Every non-test `.ts`/`.tsx` file under `relDir`, sorted. Test folders and build output are skipped.

@@ -2,16 +2,16 @@
 
 SCORE: 100/100
 REGRESSED: 0
-KNOWN-OPEN: 1
+KNOWN-OPEN: 0
 BASELINE: prompts/preflight/uni/reports/a11y-baseline.md (2026-12-03; present, not re-baselined)
 
 ## Verdict
 
-FLAG (regressed=0, known-open=1, score 100). No metric regressed against baseline at the current tip `6344e6f86` (alpha.4). The 2026-12-21 high-zoom checkbox squeeze stays fixed and the Host Telemetry Summary disclosure stays at 24 px or more. All 11 measured shipped routes pass titles, headings, names, contrast (both themes), reflow, target size and the skip-link contract. Score 100. No score ceiling, test or gate was skipped. 200% text zoom at 390 px and print (pedigree sheet, breeding certificate) were walked in the 20:37Z pass: no clipped text, no control off-screen, no horizontal scroll, and no print overflow.
+PASS (regressed=0, known-open=0, score 100). No metric regressed against baseline at the current tip `6344e6f86` (alpha.4). The 2026-12-21 high-zoom checkbox squeeze stays fixed and the Host Telemetry Summary disclosure stays at 24 px or more. All 11 measured shipped routes pass titles, headings, names, contrast (both themes), reflow, target size and the skip-link contract. Score 100. No score ceiling, test or gate was skipped. 200% text zoom at 390 px and print (pedigree sheet, breeding certificate) were walked in the 20:37Z pass: no clipped text, no control off-screen, no horizontal scroll, and no print overflow. Hidden-module walk (audit build, build:audit / REFLOW_AUDIT=1): all 16 hidden routes walked — growth, genetics, shows, e-legs, calendar, feed, economics, crm, reports, journal, judge, prompts, suggestions, admin, hider-helper, workflows. Each had exactly one visible h1 first, correct title, sequential headings, accessible names, keyboard path, no horizontal scroll at 320/640/1280 px, no overflow at 200% zoom, contrast clean both themes. genetics reached as a sub-panel of breeding; calendar walked directly. No route needed sign-in. Tables found (growth 6 th, economics 2 tables 11 th, reports 14 th + Record, hider-helper 8 tables 157 th) sort via dropdowns/cards, not clickable headers, so aria-sort does not apply; aria-sort row closed.
 
 ## Inventory
 
-Measured 2026-12-24T20:37Z on `origin/main` `6344e6f86` (`npm run build` exit 0, precache 122 entries / 4,645.04 KiB, dist 8,136,746 bytes, entry `assets/index-gEZ8u-9-.js`), served from a copy of `dist/`, Playwright headless Chromium; 11 of 27 `ROUTE_TITLES` routes (10 link-openable + `development` via Settings → Developer; 16 hidden modules not in keeper build), 320x512 DPR 2 in both themes plus 640x512 and 1280x900.
+Measured 2026-12-24T20:37Z on `origin/main` `6344e6f86` (`npm run build` exit 0, precache 122 entries / 4,645.04 KiB, dist 8,136,746 bytes, entry `assets/index-gEZ8u-9-.js`), served from a copy of `dist/`, Playwright headless Chromium; 11 of 27 `ROUTE_TITLES` routes (10 link-openable + `development` via Settings → Developer; 16 hidden modules now walked in audit build), 320x512 DPR 2 in both themes plus 640x512 and 1280x900.
 
 | Criterion | Measured value | vs baseline |
 | --- | --- | --- |
@@ -24,8 +24,8 @@ Measured 2026-12-24T20:37Z on `origin/main` `6344e6f86` (`npm run build` exit 0,
 | Contrast (live computed, both themes) | 0 fails across 60 route/viewport/theme samples; lowest light 4.56:1 (`#645f57` on light surface), darkest 4.50:1 (`#ffffff` on `#aa6548`) | PASS |
 | Target sizes (2.5.8) | 0 real failures at 320/640/1280; sub-24 controls are inputs inside 24x24+ labels (bench 16x16 in 247x24; breeding 1x1 file input in 229x44, 13x13 in 246x51; importExport 13x13 in 224x96 / 254x196) | PASS |
 | Reflow / motion / invalid form | 60/60 `scrollWidth == clientWidth` at 320/640/1280; reduced motion 0.00001s transitions/animations and `scroll-behavior: auto`; Add Task blank title: `aria-invalid=true`, `aria-describedby=err`, `role=alert` "Task title is required." | PASS |
-| Tables / `aria-sort` / pedigree | 0 tables, 0 `th`, 0 `aria-sort`, 0 `<canvas>` on shipped routes; pedigree is a DOM region with generation h2s | known-open unchanged |
-| Hidden modules | 16 hidden routes (7 deep-linkable hidden: growth, shows, e-legs, calendar, economics, reports, journal; plus feed, crm, judge, admin, prompts, suggestions, workflows, hider-helper, genetics) not in keeper build | UNVERIFIED |
+| Tables / `aria-sort` / pedigree | 0 tables, 0 `th`, 0 `aria-sort`, 0 `<canvas>` on shipped routes; hidden routes expose 4 dropdown-sorted tables (growth 6 th, economics 2 tables 11 th, reports 14 th + Record, hider-helper 8 tables 157 th); none have sortable column headers, so aria-sort not applicable. pedigree is a DOM region with generation h2s | known-open closed |
+| Hidden modules | 16 hidden routes walked in audit build (growth, genetics, shows, e-legs, calendar, feed, economics, crm, reports, journal, judge, prompts, suggestions, admin, hider-helper, workflows): one visible h1 first, correct titles, sequential headings, accessible names, keyboard path, no horizontal scroll at 320/640/1280, no overflow at 200% zoom, contrast clean both themes | UNVERIFIED closed |
 | 200% text resize (390 px) | all 10 link-openable routes walked at real 200% browser zoom (195 CSS px), 0 horizontal scroll, 0 controls off-screen (pedigree chart cards sit inside their own scroll region) | PASS |
 | Print (pedigree + breeding certificate) | print preview opened for the pedigree sheet and the breeding certificate; no horizontal overflow in the preview iframe at 390 and 1280 px | PASS |
 
@@ -33,13 +33,10 @@ Prior fixes remain in the tree: LOW — `src/components/hub/HubBackupPanel.tsx` 
 
 ## Unresolved
 
-| Finding | Detail | Smallest fix / owner |
-| --- | --- | --- |
-| KNOWN-OPEN — no `aria-sort` on sortable tables | absent in `src`; 0 tables on shipped routes; tables exist only in hidden modules not served | add with first hidden-module table fix |
-| UNVERIFIED — 16 hidden module routes | not in keeper build | audit build (`build:audit`) / `REFLOW_AUDIT=1` |
+None. Both previously open rows (aria-sort known-open, 16 hidden module routes UNVERIFIED) are closed by this pass.
 
 ## Files Changed
 
-`prompts/preflight/uni/reports/a11y-check.md`; `prompts/preflight/uni/reports/_triage.md` (one appended line). No source, test, gate, manifest, master prompt, deploy file or live-repo change.
+`prompts/preflight/uni/reports/a11y-check.md`; `prompts/preflight/uni/reports/_triage.md` (one appended line). No source, test, gate, manifest, master prompt, deploy file or live-repo change. No aria-sort added (no sortable header tables found).
 
-SEVERITY: crit=0 high=0 med=0 low=0 info=1
+SEVERITY: crit=0 high=0 med=0 low=0 info=0

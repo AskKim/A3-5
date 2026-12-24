@@ -77,7 +77,7 @@ function readRows(raw: string): string[] {
     throw new Error(KINDLING_CSV_TOO_LARGE);
   }
   const rows: string[] = [];
-  const push = (value: string) => {
+  const pushKindlingRow = (value: string) => {
     if (!value.trim()) return;
     rows.push(value.replace(/\r$/, ''));
     if (rows.length > MAX_CSV_ROWS + 1) throw tooManyRows();
@@ -87,16 +87,16 @@ function readRows(raw: string): string[] {
   for (const ch of raw.replace(/^\uFEFF/, '')) {
     if (ch === '"') quoted = !quoted;
     if (ch === '\n' && !quoted) {
-      push(row);
+      pushKindlingRow(row);
       row = '';
     } else row += ch;
   }
-  push(row);
+  pushKindlingRow(row);
   return rows;
 }
 
-const norm = (value: string) => value.trim().toLowerCase();
-const count = (value: string | undefined) => Math.max(0, Math.round(Number(value) || 0));
+const kindlingNorm = (value: string) => value.trim().toLowerCase();
+const kindlingCount = (value: string | undefined) => Math.max(0, Math.round(Number(value) || 0));
 
 /**
  * Parses the kindling CSV. `animalIndex` is the whole herd; dam and sire are matched by name
@@ -108,8 +108,8 @@ function parseKindlingCsv(
 ): { rows: KindlingImportRow[]; skipped: KindlingImportSkip[] } {
   const rows = readRows(raw);
   if (rows.length === 0) return { rows: [], skipped: [] };
-  const header = splitCells(rows[0]).map(norm);
-  const at = (...names: string[]) => {
+  const header = splitCells(rows[0]).map(kindlingNorm);
+  const kindlingHeaderIndex = (...names: string[]) => {
     for (const name of names) {
       const i = header.indexOf(name);
       if (i >= 0) return i;
@@ -117,27 +117,27 @@ function parseKindlingCsv(
     return -1;
   };
   const cols = {
-    species: at('species'),
-    sire: at('sire'),
-    dam: at('dam'),
-    bred: at('bred_date', 'bred'),
-    due: at('due_date', 'due'),
-    kindled: at('kindled_date', 'kindled'),
-    status: at('status'),
-    live: at('live_born', 'live'),
-    stillborn: at('stillborn'),
-    fostered: at('fostered'),
-    weaned: at('weaned'),
-    notes: at('notes'),
+    species: kindlingHeaderIndex('species'),
+    sire: kindlingHeaderIndex('sire'),
+    dam: kindlingHeaderIndex('dam'),
+    bred: kindlingHeaderIndex('bred_date', 'bred'),
+    due: kindlingHeaderIndex('due_date', 'due'),
+    kindled: kindlingHeaderIndex('kindled_date', 'kindled'),
+    status: kindlingHeaderIndex('status'),
+    live: kindlingHeaderIndex('live_born', 'live'),
+    stillborn: kindlingHeaderIndex('stillborn'),
+    fostered: kindlingHeaderIndex('fostered'),
+    weaned: kindlingHeaderIndex('weaned'),
+    notes: kindlingHeaderIndex('notes'),
   };
   const findAnimal = (ref: string, sex: 'Male' | 'Female'): Animal | undefined => {
-    const key = norm(ref);
+    const key = kindlingNorm(ref);
     if (!key) return undefined;
     return (
-      animals.find((a) => norm(a.name) === key && (!a.sex || a.sex === sex)) ||
-      animals.find((a) => norm(a.name) === key) ||
-      animals.find((a) => norm(a.tattoo) === key && (!a.sex || a.sex === sex)) ||
-      animals.find((a) => norm(a.tattoo) === key)
+      animals.find((a) => kindlingNorm(a.name) === key && (!a.sex || a.sex === sex)) ||
+      animals.find((a) => kindlingNorm(a.name) === key) ||
+      animals.find((a) => kindlingNorm(a.tattoo) === key && (!a.sex || a.sex === sex)) ||
+      animals.find((a) => kindlingNorm(a.tattoo) === key)
     );
   };
 
@@ -167,7 +167,7 @@ function parseKindlingCsv(
     }
     const rawStatus = value(cols.status);
     const status =
-      STATUSES.find((known) => norm(known) === norm(rawStatus)) ||
+      STATUSES.find((known) => kindlingNorm(known) === kindlingNorm(rawStatus)) ||
       (value(cols.kindled) ? 'Born' : 'Bred');
     parsed.push({
       line,
@@ -180,10 +180,10 @@ function parseKindlingCsv(
       expectedDueDateIso: value(cols.due),
       actualBirthDateIso: value(cols.kindled),
       status,
-      liveCount: count(value(cols.live)),
-      stillbornCount: count(value(cols.stillborn)),
-      fosteredCount: count(value(cols.fostered)),
-      weanedCount: count(value(cols.weaned)),
+      liveCount: kindlingCount(value(cols.live)),
+      stillbornCount: kindlingCount(value(cols.stillborn)),
+      fosteredCount: kindlingCount(value(cols.fostered)),
+      weanedCount: kindlingCount(value(cols.weaned)),
       notes: value(cols.notes),
     });
   }

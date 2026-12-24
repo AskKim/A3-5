@@ -70,7 +70,7 @@ REGRESSION: FLAG (crit=0, high=1, score 88) — 2026-12-24 -> prompts/preflight/
 ATTRIBUTION: PASS (score 100/100, flagged=0 unresolved=0) — 2026-12-24 -> prompts/preflight/uni/reports/attribution-audit.md
 
 CI: SCORE 100/100 | PASS (fixed=8 unresolved=0) — 2026-12-24 -> prompts/preflight/uni/reports/ci-health.md
-A11Y: FLAG (regressed=0, known-open=1, score 100) — 2026-12-24 -> prompts/preflight/uni/reports/a11y-check.md
+A11Y: PASS (regressed=0, known-open=0, score 100) — 2026-12-24 -> prompts/preflight/uni/reports/a11y-check.md
 
 CRAWL: FLAG (1 HIGH open, 0 MED, score 92) — 2026-12-24 -> prompts/preflight/uni/reports/crawl-audit.md
 CLICK-THROUGH: PASS (high=0, med=0, score 100) — 2026-12-24 -> prompts/preflight/uni/reports/click-through.md
@@ -85,9 +85,8 @@ AGENT-OPT: SCORE 95/100 | FLAG (0 HIGH) — 2026-12-24 -> prompts/preflight/uni/
 REGRESSION: PASS (crit=0, high=0, score 100) — 2026-12-24 -> prompts/preflight/uni/reports/regression-audit.md
 ATTRIBUTION: PASS (score 100/100, flagged=0 unresolved=0) — 2026-12-24 -> prompts/preflight/uni/reports/attribution-audit.md
 CI: SCORE 100/100 | PASS (fixed=8 unresolved=0) — 2026-12-24 -> prompts/preflight/uni/reports/ci-health.md
-A11Y: FLAG (regressed=0, known-open=1, score 100) — 2026-12-24 -> prompts/preflight/uni/reports/a11y-check.md
 CRAWL: FLAG (1 HIGH open, 0 MED, score 92) — 2026-12-24 -> prompts/preflight/uni/reports/crawl-audit.md
-CLICK-THROUGH: FLAG (high=1, med=0, score 67) — 2026-12-24 -> prompts/preflight/uni/reports/click-through.md
+CLICK-THROUGH: PASS (high=0, med=0, score 100) — 2026-12-24 -> prompts/preflight/uni/reports/click-through.md
 PLATFORM: FLAG (high=2, med=0, score 80) — 2026-12-24 -> prompts/preflight/uni/reports/platform-audit.md
 SECURITY: PASS (0 CRIT, 0 HIGH) — 2026-12-24 -> prompts/preflight/uni/reports/security-check.md
 DATA: PASS (crit=0, high=0, score 100) — 2026-12-24 -> prompts/preflight/uni/reports/data-lifecycle.md

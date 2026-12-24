@@ -63,8 +63,8 @@ interface FacilityPenCardProps {
   handleLogMaintenanceDone: (cage: CageLocation) => Promise<void>;
   handleAdjustFeedStock: (cage: CageLocation, delta: number) => Promise<void>;
   handleQuickAssign: (cage: CageLocation, animalId: string) => Promise<void>;
-  handleConfirmOverCapacityAssign: () => Promise<void>;
-  handleSaveEditedCage: (cage: CageLocation) => Promise<void>;
+  confirmPenCageAssign: () => Promise<void>;
+  savePenEditedCage: (cage: CageLocation) => Promise<void>;
 }
 
 export function FacilityPenCard({
@@ -89,8 +89,8 @@ export function FacilityPenCard({
   handleLogMaintenanceDone,
   handleAdjustFeedStock,
   handleQuickAssign,
-  handleConfirmOverCapacityAssign,
-  handleSaveEditedCage,
+  confirmPenCageAssign,
+  savePenEditedCage,
 }: FacilityPenCardProps) {
     const { cage, occupancy, maintenance, feed, unitType, openLinkedTasks } = pen;
     const feedEnabled = isAppRouteEnabled('feed');
@@ -382,7 +382,7 @@ export function FacilityPenCard({
             setEditingCageId={setEditingCageId}
             feedBatches={feedBatches}
             actionLock={actionLock}
-            handleSaveEditedCage={handleSaveEditedCage}
+            savePenEditedCage={savePenEditedCage}
           />
         )}
 
@@ -397,7 +397,7 @@ export function FacilityPenCard({
           actionLock={actionLock}
           handleQuickAssign={handleQuickAssign}
           pendingConfirm={pendingConfirm}
-          handleConfirmOverCapacityAssign={handleConfirmOverCapacityAssign}
+          confirmPenCageAssign={confirmPenCageAssign}
           setPendingCageAssignConfirm={setPendingCageAssignConfirm}
         />
       </article>

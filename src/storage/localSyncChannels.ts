@@ -22,6 +22,7 @@ import { SyncConflictEntry, SyncOperation } from '../domain/syncOutbox';
 import { registerFreezeLifecycleListener } from './backgroundFreezeCoordinator';
 import { logDiagnosticEvent } from './crashLogger';
 import { getSafeIndexedDb, getSafeLocalStorage } from './storageProbes';
+import { scopeStorageKey } from './storageNamespace';
 import { getAdjustedNowIsoUtc } from './storageProtection';
 
 import {
@@ -77,14 +78,16 @@ export type {
 const MAX_SYNC_CONFLICT_ENTRIES = 200;
 /** Review rows returned to a caller: the retention cap is also the read cap, so a legacy store cannot hand back an unbounded list. */
 const MAX_SYNC_CONFLICT_REVIEW_ROWS = MAX_SYNC_CONFLICT_ENTRIES;
-export const LOGICAL_COUNTER_LOCK_NAME = 'pedigree_logical_counter_v1';
+export const LOGICAL_COUNTER_LOCK_NAME = scopeStorageKey('pedigree_logical_counter_v1');
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
 
 export { runTrackedTx };
 export type { RunTrackedTxOptions } from '@engine/storage/trackedTransaction';
 
-export const TAB_SYNC_CHANNEL_NAME = 'pedigree_tab_sync_v1';
-export const DB_WRITE_EPOCH_LS_KEY = 'pedigree.dbWriteEpoch.v1';
+// Deployment-scoped: preview and live share one origin, and a commit (or wipe) in one must
+// never reload a tab of the other (audit #1 findings 5 and 6).
+export const TAB_SYNC_CHANNEL_NAME = scopeStorageKey('pedigree_tab_sync_v1');
+export const DB_WRITE_EPOCH_LS_KEY = scopeStorageKey('pedigree.dbWriteEpoch.v1');
 
 const CURRENT_TAB_ID = `tab-${generateUuid()}`;
 
@@ -120,6 +123,73 @@ export function subscribeCrossTabDbCommits(
   options?: { selfTabId?: string }
 ): () => void {
   return pedigreeTabCommitBus.subscribe(onRemoteCommit, options);
+}
+
+/**
+ * Factory-wipe tombstone (audit #1 finding 6). When one tab erases everything, other open tabs
+ * must not save the erased herd back: the erasing tab leaves this deployment-scoped marker and
+ * shouts a factory-wipe commit on the bus above; other tabs reload to first-run, and a tab that
+ * missed the shout is refused at its next save. The marker is the one key a wipe leaves behind:
+ * a tab records the id it booted with, and only a different id blocks it, so the fresh install
+ * after a wipe saves normally.
+ */
+export const WIPE_TOMBSTONE_STORAGE_KEY = scopeStorageKey('pedigree.wipeTombstone.v1');
+
+/** Sends this tab to the deployment's landing path, where a wiped install shows first-run. */
+export function reloadAfterFactoryWipe(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.location.replace(import.meta.env.BASE_URL || '/');
+  } catch {
+    // Navigation refused: plain reload still lands on first-run.
+    window.location.reload();
+  }
+}
+
+/** The current tombstone id, or null when this deployment has never been wiped here. */
+export function readWipeTombstoneId(): string | null {
+  try {
+    return getSafeLocalStorage()?.getItem(WIPE_TOMBSTONE_STORAGE_KEY) || null;
+  } catch {
+    // Unreadable storage reads as no tombstone; the broadcast still stops other tabs.
+    return null;
+  }
+}
+
+/**
+ * Leaves the tombstone and tells the other tabs. Called before anything is deleted, so a tab
+ * that is about to save is stopped first and the deletes are not racing a resurrection.
+ */
+export function writeWipeTombstone(): string {
+  const id = `${Date.now()}-${Math.random()}`;
+  try {
+    getSafeLocalStorage()?.setItem(WIPE_TOMBSTONE_STORAGE_KEY, id);
+  } catch {
+    // A storage area that refuses the marker still gets the broadcast below.
+  }
+  // The cross-tab commit bus carries the shout (BroadcastChannel + storage event, deployment
+  // -scoped, self-filtered). A timestamp epoch outranks every real write epoch, so no tab's
+  // dedup can drop it; the tombstone key above is what a tab that missed it is stopped by.
+  publishCrossTabDbCommit({ epoch: Date.now(), reason: 'factory-wipe' });
+  // The bus wrote its epoch key to shout; the tombstone is the only key a wipe leaves behind.
+  try {
+    getSafeLocalStorage()?.removeItem(DB_WRITE_EPOCH_LS_KEY);
+  } catch {
+    // A refused removal leaves a harmless epoch marker, never herd data.
+  }
+  return id;
+}
+
+/**
+ * Refuses a save from a tab that booted before a wipe. `seenId` is the tombstone id recorded
+ * when the tab's adapter was created; a different current id means the data this tab holds was
+ * erased in another tab, so saving would resurrect it.
+ */
+export function assertNoFactoryWipeSince(seenId: string | null): void {
+  const current = readWipeTombstoneId();
+  if (!current || current === seenId) return;
+  reloadAfterFactoryWipe();
+  throw new Error('Not saved: erased in another tab.');
 }
 
 

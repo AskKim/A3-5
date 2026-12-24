@@ -137,12 +137,12 @@ export function describeImportApplied(summary: PlatformImportApplySummary | null
     return `Import worked. ${platform} is in your herd now.`;
   }
   const gained: string[] = [];
-  const add = (count: number, one: string, many: string) => {
+  const addGainedCount = (count: number, one: string, many: string) => {
     if (count > 0) gained.push(`${count.toLocaleString()} ${count === 1 ? one : many}`);
   };
-  add(summary.animalCount, 'animal', 'animals');
-  add(summary.weightCount, 'weight', 'weights');
-  add(summary.recordCount, 'record', 'records');
+  addGainedCount(summary.animalCount, 'animal', 'animals');
+  addGainedCount(summary.weightCount, 'weight', 'weights');
+  addGainedCount(summary.recordCount, 'record', 'records');
   if (gained.length === 0) {
     return 'Import worked. Every row in this file already exists in your herd.';
   }

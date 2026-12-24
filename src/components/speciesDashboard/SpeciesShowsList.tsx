@@ -40,20 +40,20 @@ function showDeleteLossMessage(show: ShowEvent): string | null {
   const pointEntries = results.filter((r) => (r.pointsEarned ?? 0) > 0).length;
   const showNotes = (show.notes || '').trim().length > 0 ? 1 : 0;
   const parts: string[] = [];
-  const push = (count: number, singular: string, plural: string) => {
+  const pushCountPart = (count: number, singular: string, plural: string) => {
     if (count > 0) parts.push(`${count} ${count === 1 ? singular : plural}`);
   };
-  push(placements, 'placement', 'placements');
-  push(awards, 'award', 'awards');
-  push(judges, 'judge', 'judges');
-  push(judgeNotes, 'judge note', 'judge notes');
-  push(legs, 'leg', 'legs');
-  push(certificateNumbers, 'certificate number', 'certificate numbers');
-  push(certificates, 'certificate', 'certificates');
-  push(pointEntries, 'points entry', 'points entries');
-  push(showNotes, 'show note', 'show notes');
+  pushCountPart(placements, 'placement', 'placements');
+  pushCountPart(awards, 'award', 'awards');
+  pushCountPart(judges, 'judge', 'judges');
+  pushCountPart(judgeNotes, 'judge note', 'judge notes');
+  pushCountPart(legs, 'leg', 'legs');
+  pushCountPart(certificateNumbers, 'certificate number', 'certificate numbers');
+  pushCountPart(certificates, 'certificate', 'certificates');
+  pushCountPart(pointEntries, 'points entry', 'points entries');
+  pushCountPart(showNotes, 'show note', 'show notes');
   if (parts.length === 0 && results.length > 0) {
-    push(results.length, 'show result', 'show results');
+    pushCountPart(results.length, 'show result', 'show results');
   }
   if (parts.length === 0) return null;
   const list =
