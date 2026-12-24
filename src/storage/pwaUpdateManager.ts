@@ -41,6 +41,7 @@ import {
   subscribeDatabaseWriteState,
 } from './databaseChange';
 import { getSafeLocalStorage } from './storageProbes';
+import { clearDeploymentWorkerAndCaches } from './storageNamespace';
 import {
   getAdjustedNowIsoUtc,
   getConnectivitySnapshot,
@@ -645,19 +646,17 @@ export async function checkForPwaUpdateNow(options?: {
 }
 
 /**
- * Unregister every service worker for this origin and delete every cache it owns, so the next
- * reload asks the network for the new build. Best-effort: the caller decides how to report a
- * blocked browser.
+ * Unregister this deployment's service worker and delete its precaches, so the next reload asks
+ * the network for the new build. A sibling deployment on the same origin is left alone
+ * (audit #1 finding 5). Best-effort: the caller decides how to report a blocked browser.
  */
 export async function unregisterServiceWorkersAndClearCaches(): Promise<void> {
-  const registrations = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
-  await Promise.all(registrations.map((registration) => registration.unregister()));
-  const cacheNames = (await globalThis.caches?.keys?.()) ?? [];
-  await Promise.all(cacheNames.map((name) => globalThis.caches.delete(name)));
+  await clearDeploymentWorkerAndCaches();
 }
 
 /**
- * Drop this origin's Workbox precache and runtime caches, returning how many were removed.
+ * Drop this deployment's Workbox precache and runtime-cache entries, returning how many caches
+ * were removed. The worker stays registered; only its build output goes.
  *
  * A chunk that has vanished means the page is running a build the origin replaced. Reloading is not
  * enough on its own when the replacement service worker also failed to install (its precache fetch
@@ -666,16 +665,7 @@ export async function unregisterServiceWorkersAndClearCaches(): Promise<void> {
  * caches hold build output only — keeper data lives in SQLite/IndexedDB — so clearing them is safe.
  */
 export async function purgePrecacheCaches(): Promise<number> {
-  if (typeof caches === 'undefined') return 0;
-  try {
-    const keys = await caches.keys();
-    const targets = keys.filter((key) => /workbox|precache/i.test(key));
-    await Promise.all(targets.map((key) => caches.delete(key)));
-    return targets.length;
-  } catch {
-    // Best-effort cleanup: cache purge failure returns 0.
-    return 0;
-  }
+  return (await clearDeploymentWorkerAndCaches(false))[0];
 }
 
 export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
@@ -874,11 +864,7 @@ export interface ApplyPwaUpdateOptions {
 async function reloadOntoFreshShell(options?: ApplyPwaUpdateOptions): Promise<boolean> {
   const unregister =
     options?.unregisterImpl ??
-    (async (): Promise<number> => {
-      const registrations = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
-      await Promise.all(registrations.map((registration) => registration.unregister()));
-      return registrations.length;
-    });
+    (async () => (await clearDeploymentWorkerAndCaches())[1]);
   try {
     await unregister();
   } catch {

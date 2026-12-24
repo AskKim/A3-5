@@ -29,8 +29,13 @@ import {
   setOpfsRootResolverForTest,
 } from '../opfsStorage';
 import { createInMemoryOpfsMock } from './support/inMemoryOpfs';
-import { FACTORY_WIPE_DATABASE_NAMES, wipeAppOriginStorage } from '../factoryWipe';
+import {
+  FACTORY_WIPE_DATABASE_NAMES,
+  isOwnDeploymentStorageName,
+  wipeAppOriginStorage,
+} from '../factoryWipe';
 import { scopeStorageKey } from '../storageNamespace';
+import { WIPE_TOMBSTONE_STORAGE_KEY } from '../localSyncChannels';
 
 const LOCAL_DB = scopeStorageKey('pedigree_local_db');
 const LOGS_DB = scopeStorageKey('pedigree_diagnostics_v1');
@@ -144,7 +149,9 @@ describe('the factory wipe empties every store this origin holds', () => {
     // The stores themselves, read from outside the report.
     expect(await databaseWasDeleted(LOCAL_DB)).toBe(true);
     expect(await databaseWasDeleted(LOGS_DB)).toBe(true);
-    expect(localStorage.length).toBe(0);
+    // Only the wipe tombstone remains: it is what stops another open tab resurrecting the herd.
+    expect(localStorage.length).toBe(1);
+    expect(localStorage.getItem(WIPE_TOMBSTONE_STORAGE_KEY)).not.toBeNull();
     expect(sessionStorage.length).toBe(0);
     expect(await opfsEntryNames(testRoot(opfs))).toEqual([]);
 
@@ -215,5 +222,157 @@ describe('the stored workspace is really gone', () => {
 
     expect(await databaseWasDeleted(LOCAL_DB)).toBe(true);
     expect(await opfsEntryNames(testRoot(opfs))).toEqual([]);
+  });
+});
+
+describe('the wipe is scoped to this deployment (audit #1 finding 5)', () => {
+  it('own-name predicate: prefixed deployment owns only its prefix, live owns only unprefixed', () => {
+    // Preview at /A3-5/: its own names carry the prefix; live Pedigree names must survive.
+    expect(isOwnDeploymentStorageName('a3-5__pedigree_local_db', 'a3-5__')).toBe(true);
+    expect(isOwnDeploymentStorageName('pedigree_local_db', 'a3-5__')).toBe(false);
+    expect(isOwnDeploymentStorageName('pedigree.bootLog.v1', 'a3-5__')).toBe(false);
+    expect(isOwnDeploymentStorageName('other__pedigree_local_db', 'a3-5__')).toBe(false);
+    // Live at /Pedigree/ (unprefixed): sibling prefixed names must survive.
+    expect(isOwnDeploymentStorageName('pedigree_local_db', '')).toBe(true);
+    expect(isOwnDeploymentStorageName('a3-5__pedigree_local_db', '')).toBe(false);
+    expect(isOwnDeploymentStorageName('someone-elses-db', '')).toBe(false);
+  });
+
+  it('sibling prefixed database, keys, OPFS entries, cache and worker survive; own data is gone', async () => {
+    const opfs = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => opfs.rootHandle);
+    const root = testRoot(opfs);
+
+    // Own (unprefixed, this test's deployment) and sibling (/A3-5/ preview) data side by side,
+    // as on askkim.github.io where both deployments share one origin.
+    await seedDatabase(LOCAL_DB, 'sqlite_files', 'k', 'own');
+    await seedDatabase('a3-5__pedigree_local_db', 'sqlite_files', 'k', 'sibling-herd');
+    await seedOpfs(root);
+    const siblingDb = await root.getDirectoryHandle('a3-5__db', { create: true });
+    await siblingDb.getFileHandle('pedigree_master.sqlite', { create: true });
+    localStorage.setItem(scopeStorageKey('pedigree.bootLog.v1'), 'own');
+    localStorage.setItem('a3-5__pedigree.bootLog.v1', 'sibling');
+    localStorage.setItem('unrelated-app-key', 'not ours');
+    sessionStorage.setItem(scopeStorageKey('pedigree_emergency_trace_v1'), 'own');
+    sessionStorage.setItem('a3-5__pedigree_emergency_trace_v1', 'sibling');
+
+    const origin = window.location.origin;
+    const ownScope = `${origin}/`;
+    const siblingScope = `${origin}/A3-5/`;
+    const unregistered: string[] = [];
+    const cacheEntries = new Map<string, Set<string>>([
+      [`workbox-precache-v2-${ownScope}`, new Set([`${ownScope}assets/index.js`])],
+      [`workbox-precache-v2-${siblingScope}`, new Set([`${siblingScope}assets/index.js`])],
+      // Shared runtime cache name: only this deployment's entries may go.
+      ['diagnostics-chunks', new Set([`${ownScope}assets/diag.js`, `${siblingScope}assets/diag.js`])],
+    ]);
+    const serviceWorker = {
+      getRegistrations: async () =>
+        [ownScope, siblingScope].map((scope) => ({
+          scope,
+          unregister: async () => {
+            unregistered.push(scope);
+            return true;
+          },
+        })),
+    };
+    Object.defineProperty(window.navigator, 'serviceWorker', {
+      configurable: true,
+      value: serviceWorker,
+    });
+    const cachesMock = {
+      keys: async () => Array.from(cacheEntries.keys()),
+      delete: async (name: string) => cacheEntries.delete(name),
+      open: async (name: string) => ({
+        keys: async () =>
+          Array.from(cacheEntries.get(name) ?? []).map((url) => ({ url }) as Request),
+        delete: async (request: Request) => cacheEntries.get(name)?.delete(request.url) ?? false,
+      }),
+    };
+    Object.defineProperty(globalThis, 'caches', { configurable: true, value: cachesMock });
+
+    try {
+      const report = await wipeAppOriginStorage();
+
+      expect(report.failures).toEqual([]);
+      // Own data gone.
+      expect(await databaseWasDeleted(LOCAL_DB)).toBe(true);
+      expect(localStorage.getItem(scopeStorageKey('pedigree.bootLog.v1'))).toBeNull();
+      expect(sessionStorage.getItem(scopeStorageKey('pedigree_emergency_trace_v1'))).toBeNull();
+      expect(report.databasesDeleted).not.toContain('a3-5__pedigree_local_db');
+      // Sibling deployment untouched.
+      expect(await databaseWasDeleted('a3-5__pedigree_local_db')).toBe(false);
+      expect(localStorage.getItem('a3-5__pedigree.bootLog.v1')).toBe('sibling');
+      expect(localStorage.getItem('unrelated-app-key')).toBe('not ours');
+      expect(sessionStorage.getItem('a3-5__pedigree_emergency_trace_v1')).toBe('sibling');
+      expect(await opfsEntryNames(root)).toEqual(['a3-5__db']);
+      expect(unregistered).toEqual([ownScope]);
+      expect(cacheEntries.has(`workbox-precache-v2-${ownScope}`)).toBe(false);
+      expect(cacheEntries.has(`workbox-precache-v2-${siblingScope}`)).toBe(true);
+      expect(Array.from(cacheEntries.get('diagnostics-chunks') ?? [])).toEqual([
+        `${siblingScope}assets/diag.js`,
+      ]);
+      // The tombstone is left behind for other tabs of this deployment.
+      expect(localStorage.getItem(WIPE_TOMBSTONE_STORAGE_KEY)).not.toBeNull();
+    } finally {
+      Object.defineProperty(globalThis, 'caches', { configurable: true, value: undefined });
+      Object.defineProperty(window.navigator, 'serviceWorker', {
+        configurable: true,
+        value: undefined,
+      });
+      indexedDB.deleteDatabase('a3-5__pedigree_local_db');
+    }
+  });
+});
+
+describe('the wipe holds the database write lock (audit #1 finding 6)', () => {
+  it('deletes nothing when another tab holds the write lock, then wipes once it can', async () => {
+    const opfs = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => opfs.rootHandle);
+    await seedDatabase(LOCAL_DB, 'sqlite_files', 'k', 'own');
+    localStorage.setItem(scopeStorageKey('pedigree.bootLog.v1'), 'own');
+
+    const lockNames: string[] = [];
+    Object.defineProperty(window.navigator, 'locks', {
+      configurable: true,
+      value: {
+        request: async (name: string) => {
+          lockNames.push(name);
+          throw new Error('AbortError: lock request timed out');
+        },
+      },
+    });
+    try {
+      const refused = await wipeAppOriginStorage();
+      expect(lockNames).toEqual([scopeStorageKey('pedigree_db_write_v1')]);
+      expect(refused.failures.join(' ')).toMatch(/is saving/i);
+      expect(refused.databasesDeleted).toEqual([]);
+      // Nothing was erased, but the tombstone already told other tabs to stop.
+      expect(await databaseWasDeleted(LOCAL_DB)).toBe(false);
+      expect(localStorage.getItem(scopeStorageKey('pedigree.bootLog.v1'))).toBe('own');
+      expect(localStorage.getItem(WIPE_TOMBSTONE_STORAGE_KEY)).not.toBeNull();
+
+      Object.defineProperty(window.navigator, 'locks', {
+        configurable: true,
+        value: {
+          request: async (
+            name: string,
+            _options: unknown,
+            callback: () => Promise<unknown>
+          ) => {
+            lockNames.push(name);
+            return callback();
+          },
+        },
+      });
+      const wiped = await wipeAppOriginStorage();
+      expect(wiped.failures).toEqual([]);
+      expect(await databaseWasDeleted(LOCAL_DB)).toBe(true);
+    } finally {
+      Object.defineProperty(window.navigator, 'locks', {
+        configurable: true,
+        value: undefined,
+      });
+    }
   });
 });
