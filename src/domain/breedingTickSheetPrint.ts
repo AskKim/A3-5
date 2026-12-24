@@ -26,6 +26,7 @@ import {
   addDaysIso,
   formatReadableDate,
   todayDateIso,
+  YMD_DATE,
   type Animal,
   type BreedingRecord,
 } from './models';
@@ -113,7 +114,7 @@ export function isBreedingInTickWindow(
   windowDays: number
 ): boolean {
   const bred = (bredDateIso || '').trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(bred)) return false;
+  if (!YMD_DATE.test(bred)) return false;
   const cutoff = addDaysIso(printedOnIso, -windowDays);
   if (!cutoff) return false;
   return bred >= cutoff && bred <= printedOnIso;

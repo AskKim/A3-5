@@ -62,6 +62,7 @@ import {
   JournalStarRating,
   todayDateIso,
 } from '../domain/models';
+import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
 import {
   applyMemoFormatAction,
   MAX_SPECIES_MEMO_CHARS,
@@ -372,13 +373,13 @@ export function JournalScreen({
       speciesProfile.name,
       animals
     );
-    const slug = speciesProfile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const slug = speciesProfile.name.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
     await downloadTextFile(`${slug}-journal-${todayDateIso()}.md`, md, 'text/markdown;charset=utf-8');
   };
 
   const handleExportCsv = async () => {
     const csv = exportJournalCsv(filteredEntries, animals);
-    const slug = speciesProfile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const slug = speciesProfile.name.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
     await downloadTextFile(`${slug}-journal-${todayDateIso()}.csv`, csv, 'text/csv;charset=utf-8');
   };
 
@@ -1257,7 +1258,7 @@ export function JournalScreen({
           htmlContent={printableHtml}
           filename={`${speciesProfile.name
             .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')}-personal-journal.html`}
+            .replace(SLUG_NON_ALNUM_PATTERN, '-')}-personal-journal.html`}
           onClose={() => setPrintOpen(false)}
         />
       )}

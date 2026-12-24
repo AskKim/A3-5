@@ -97,6 +97,9 @@ export {
   slugifySegment,
 } from '@engine/primitives/sanitization';
 
+/** One run of characters outside `a-z` and `0-9`, the separator a slug replaces with `-`. */
+export const SLUG_NON_ALNUM_PATTERN = /[^a-z0-9]+/g;
+
 const ALLOWED_CUSTOM_COLOR_KEYS: ReadonlyArray<keyof CustomThemeColors> = [
   'lightPrimary',
   'lightAccent',

@@ -17,7 +17,7 @@
  */
 
 import { buildPedigreeSubjectGenetics } from './carrierGenetics';
-import { escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
 import {
   Animal,
   WorkspaceSettings,
@@ -61,7 +61,7 @@ export function buildShareablePedigreeCardFileName(subject: Animal): string {
   const raw = (subject.tattoo || subject.name || subject.id || 'animal')
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(SLUG_NON_ALNUM_PATTERN, '-')
     .replace(/^-+|-+$/g, '');
   return `pedigree-card-${raw || 'animal'}.html`;
 }

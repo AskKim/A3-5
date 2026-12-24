@@ -41,6 +41,7 @@ import {
   normalizeRufusLevel,
   reconcileCarrierTraitLists,
   selectOpenTasks,
+  YMD_DATE,
 } from '../../domain/models';
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
@@ -110,7 +111,7 @@ export async function saveAnimalAction(
       : undefined;
     const birthDateIso = cleanDraft.birthDateIso;
     const lateParents =
-      !birthDateIso || !/^\d{4}-\d{2}-\d{2}$/.test(birthDateIso)
+      !birthDateIso || !YMD_DATE.test(birthDateIso)
         ? []
         : (
             [
@@ -120,7 +121,7 @@ export async function saveAnimalAction(
           ).flatMap(([role, id]) => {
             const parent = id ? latestSnapshot?.animals.find((a) => a.id === id) : undefined;
             return parent?.birthDateIso &&
-              /^\d{4}-\d{2}-\d{2}$/.test(parent.birthDateIso) &&
+              YMD_DATE.test(parent.birthDateIso) &&
               parent.birthDateIso > birthDateIso
               ? [`${role}${parent.name.trim() ? ` ${parent.name.trim()}` : ''} (born ${parent.birthDateIso})`]
               : [];

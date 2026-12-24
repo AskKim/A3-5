@@ -37,6 +37,7 @@
 import type { Animal, BreedingStatus, SpeciesProfile } from './models';
 import { parseIsoDateParts, shiftIsoDateByMonths } from './models';
 import { todayDateIso } from './models';
+import { SLUG_NON_ALNUM_PATTERN } from './inputSanitization';
 import {
   calendarImportFallbackSpecies,
   normalizeCalendarImportSettings,
@@ -267,7 +268,7 @@ export function calendarTitleBreedingStatus(summary: string): BreedingStatus {
 export function normalizeAnimalQueryKey(raw: string): string {
   return raw
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(SLUG_NON_ALNUM_PATTERN, ' ')
     .trim();
 }
 

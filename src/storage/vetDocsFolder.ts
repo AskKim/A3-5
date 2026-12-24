@@ -38,7 +38,7 @@ import {
   VetDocsFolderMeta,
   VetDocsReminderIntervalDays,
 } from '../domain/healthReference';
-import { sanitizeSingleLineText, validateUploadFileSize } from '../domain/inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, sanitizeSingleLineText, validateUploadFileSize } from '../domain/inputSanitization';
 import { nowEpochMs } from '../domain/models';
 import {
   deleteNamedDirectoryHandleFromIdb,
@@ -220,7 +220,7 @@ export function addCustomRestrictedWikiSource(input: {
   const slug =
     effectiveName
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
+      .replace(SLUG_NON_ALNUM_PATTERN, '-')
       .replace(/^-+|-+$/g, '') || 'source';
   const id = `restricted-custom-${slug}`;
 
@@ -343,7 +343,7 @@ export function addCustomPreferredWikiSource(input: {
   const slug =
     effectiveName
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
+      .replace(SLUG_NON_ALNUM_PATTERN, '-')
       .replace(/^-+|-+$/g, '') || 'source';
   const id = `preferred-custom-${slug}`;
 

@@ -29,6 +29,7 @@ import {
   isSameSpecies,
   nowIsoUtc,
   todayDateIso,
+  YMD_DATE,
 } from './models';
 import { bumpRecordRevision } from './syncOutbox';
 
@@ -292,7 +293,7 @@ export function buildBenchCommitPlan(
   }
 
   const dateIso =
-    typeof draft.dateIso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(draft.dateIso.trim())
+    typeof draft.dateIso === 'string' && YMD_DATE.test(draft.dateIso.trim())
       ? draft.dateIso.trim()
       : todayDateIso();
   const cleanNotes = typeof draft.notes === 'string' ? draft.notes.trim() : '';

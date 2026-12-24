@@ -38,6 +38,7 @@ import {
   WEIGHT_UNIT_OPTIONS,
   WeightUnit,
 } from '../domain/models';
+import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
 import { describeMilestoneOffset } from '../domain/taskMaster';
 import { listEarNumberClashGroups } from '../domain/animalConflicts';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
@@ -389,7 +390,7 @@ export function SpeciesEditorModal({
         .map((b) => b.trim())
         .filter(Boolean);
 
-      const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const slug = cleanName.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-').replace(/^-|-$/g, '');
       const ts = nowIsoUtc();
 
       const saved = await onSave({
