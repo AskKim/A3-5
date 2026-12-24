@@ -78,8 +78,10 @@ interface DrainOptions {
   maxDurationMs?: number;
   /** Optional override to read `queue-preflight` status for a SHA (`success` | `failure` | `unknown`). */
   getPreflightState?: (sha: string) => Promise<'success' | 'failure' | 'unknown'>;
-  /** Optional override to read the conclusion of main's most recent completed CI run. Returns an object with `conclusion` and `id` (or a string conclusion / null for no run). */
+  /** Optional override to read the conclusion of the completed CI run for the current main tip. Returns an object with `conclusion` and `id` (or a string conclusion / null for no run). */
   getMainCiRun?: (mainTipSha?: string) => Promise<unknown>;
+  /** Optional override to read the latest `merge-train` commit status description for a SHA (used to rotate red-main branches). */
+  getMergeTrainStatusDescription?: (sha: string) => Promise<string>;
   /** Override the unit-suite baseline check that lets a branch land while main CI is red (used by tests). */
   runRedMainCheck?: (cwd: string) => { ok: boolean; detail: string };
 }
@@ -529,11 +531,35 @@ export function isNonBundlePath(relPath: string): boolean {
   return !normalized.includes('/') && normalized.endsWith('.md');
 }
 
-interface CheckStep {
+export interface CheckStep {
   label: string;
   cmd: string;
   args: string[];
   env?: Record<string, string>;
+}
+
+/** One line that names the failing test id (or the BLOCKED cause) rather than only the failure count. */
+export function summariseTestBaselineFailure(combined: string): string {
+  const failing = combined
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith('x '))
+    .map((line) => line.slice(2).trim())
+    .filter(Boolean);
+  if (failing.length > 0) {
+    const more = failing.length > 1 ? ` (+${failing.length - 1} more)` : '';
+    return `not on known-red list: ${failing[0]}${more}`;
+  }
+  const line = combined
+    .split('\n')
+    .map((candidate) => candidate.trim())
+    .find((candidate) => /\[verify:test-baseline\] (?:FAIL|BLOCKED)/.test(candidate));
+  if (line) return line.replace(/^\[verify:test-baseline\]\s*/, '');
+  const first = combined
+    .split('\n')
+    .map((candidate) => candidate.trim())
+    .find(Boolean);
+  return first ?? 'verify:test-baseline failed without a message';
 }
 
 function runCheckSteps(cwd: string, steps: readonly CheckStep[]): { ok: boolean; detail: string } {
@@ -548,6 +574,12 @@ function runCheckSteps(cwd: string, steps: readonly CheckStep[]): { ok: boolean;
       // failed branch and 140 characters is the whole budget here.
       if (step.label === 'verify:bundle-budget') {
         return { ok: false, detail: summariseBudgetFailure(combined).slice(0, 140) };
+      }
+      if (step.label === 'verify:test-baseline') {
+        return {
+          ok: false,
+          detail: `verify:test-baseline: ${summariseTestBaselineFailure(combined)}`.slice(0, 140),
+        };
       }
       const firstLine =
         combined
@@ -592,21 +624,33 @@ export function needsExtractionCheck(changedFiles: readonly string[]): boolean {
   });
 }
 
-function defaultRunFastChecks(
-  cwd: string,
-  context?: { docsOnly?: boolean; skipExtraction?: boolean }
-): { ok: boolean; detail: string } {
+/** The fast checks for one accepted tree: static gates, preflight, then the unit suite baseline (unless docs-only). */
+export function fastCheckSteps(context?: { docsOnly?: boolean; skipExtraction?: boolean }): CheckStep[] {
   const gateArgs = ['run', 'verify:gates', '--', '--skip-build'];
   if (context?.docsOnly) gateArgs.push('--docs-only');
   else if (context?.skipExtraction) gateArgs.push('--skip-extraction');
-  return runCheckSteps(cwd, [
+  const steps: CheckStep[] = [
     // Fast static gates per batch; `verify:audit-budget -- --build` is deferred to once per drain.
     // `MERGE_INTEGRITY_SINCE=origin/main` audits only the new merges in `origin/main..HEAD`
     // (dropping `verify:merge-integrity` from ~285s of full Dec-2 history rescan to <1s).
     { label: 'verify:gates', cmd: 'npm', args: gateArgs, env: { MERGE_INTEGRITY_SINCE: 'origin/main' } },
     { label: 'preflight:lint', cmd: 'npm', args: ['run', 'preflight:lint'] },
     { label: 'gen-preflight', cmd: 'node', args: ['prompts/preflight/uni/scripts/gen-preflight.mjs'] },
-  ]);
+  ];
+  // A source/script branch can break a unit test while every static gate stays green. Running the
+  // same whole-suite baseline CI runs stops the Clear All / keeper sentence-list reds from reaching
+  // main; docs-only diffs cannot change any test result and skip the expensive suite.
+  if (!context?.docsOnly) {
+    steps.push({ label: 'verify:test-baseline', cmd: 'npm', args: ['run', 'verify:test-baseline'] });
+  }
+  return steps;
+}
+
+function defaultRunFastChecks(
+  cwd: string,
+  context?: { docsOnly?: boolean; skipExtraction?: boolean }
+): { ok: boolean; detail: string } {
+  return runCheckSteps(cwd, fastCheckSteps(context));
 }
 
 /**
@@ -767,18 +811,39 @@ async function defaultGetPreflightState(sha: string): Promise<'success' | 'failu
   }
 }
 
-async function defaultGetMainCiRun(): Promise<{ conclusion: string | null; id: number | null }> {
+export interface MainCiRunRow {
+  name?: string;
+  status?: string;
+  conclusion?: string | null;
+  id?: number;
+  head_sha?: string;
+}
+
+/** Read only the latest completed CI run for the current main tip; an older tip's red/cancelled run is not main's state. */
+export function selectMainCiRun(
+  runs: readonly MainCiRunRow[],
+  mainTipSha: string
+): { conclusion: string | null; id: number | null } {
+  const run = runs.find(
+    (candidate) => candidate.name === 'CI' && candidate.head_sha === mainTipSha && candidate.status === 'completed'
+  );
+  if (!run) return { conclusion: null, id: null };
+  return { conclusion: run.conclusion ?? null, id: run.id ?? null };
+}
+
+async function defaultGetMainCiRun(mainTipSha: string): Promise<{ conclusion: string | null; id: number | null }> {
   // Unit tests run inside the Merge Train job, which carries GH_TOKEN and GITHUB_REPOSITORY.
   // Never let a tested drain read the real repository's CI state unless a test injects the reader.
-  if (isTestOrProbeRuntime()) return { conclusion: null, id: null };
+  if (isTestOrProbeRuntime() || !mainTipSha) return { conclusion: null, id: null };
   const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
   const repo = process.env.GITHUB_REPOSITORY ?? '';
   if (!token || !repo) return { conclusion: null, id: null };
   let response: Response;
   try {
-    // Read every recent run, not only `status=completed`: an in-progress re-run must not hide the
-    // completed red run behind it and lift the hold by accident.
-    response = await fetch(`https://api.github.com/repos/${repo}/actions/runs?branch=main&per_page=10`, {
+    // Read every recent run, not only `status=completed`: an in-progress re-run of this tip must
+    // not hide its completed red run behind it and lift the hold by accident. Filtering by the
+    // current main tip keeps a cancelled or failed run from an older tip from holding the train.
+    response = await fetch(`https://api.github.com/repos/${repo}/actions/runs?branch=main&per_page=100`, {
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: 'application/vnd.github+json',
@@ -791,12 +856,34 @@ async function defaultGetMainCiRun(): Promise<{ conclusion: string | null; id: n
   if (!response.ok) {
     throw new Error(`cannot list CI runs on main: HTTP ${response.status}`);
   }
-  const data = (await response.json()) as {
-    workflow_runs?: Array<{ name?: string; status?: string; conclusion?: string | null; id?: number }>;
-  };
-  const run = (data.workflow_runs ?? []).find((r) => r.name === 'CI' && r.status === 'completed');
-  if (!run) return { conclusion: null, id: null };
-  return { conclusion: run.conclusion ?? null, id: run.id ?? null };
+  const data = (await response.json()) as { workflow_runs?: MainCiRunRow[] };
+  return selectMainCiRun(data.workflow_runs ?? [], mainTipSha);
+}
+
+/** Latest `merge-train` status text for a SHA; `''` when none or the API cannot be read. */
+async function defaultGetMergeTrainStatusDescription(sha: string): Promise<string> {
+  if (isTestOrProbeRuntime()) return '';
+  const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
+  const repo = process.env.GITHUB_REPOSITORY ?? '';
+  if (!token || !repo) return '';
+  try {
+    const response = await fetch(
+      `https://api.github.com/repos/${repo}/commits/${sha}/statuses?per_page=100`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+        },
+      }
+    );
+    if (!response.ok) return '';
+    const statuses = (await response.json()) as Array<{ context?: string; description?: string }>;
+    return statuses.find((status) => status.context === 'merge-train')?.description ?? '';
+  } catch {
+    // Rotation is an ordering hint only; an unreadable status falls back to FIFO and is not a gate.
+    return '';
+  }
 }
 
 async function quarantineBranch(
@@ -1309,7 +1396,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
   const budgetExceeded = (): boolean => deadlineMs > 0 && Date.now() >= deadlineMs;
 
   try {
-    // Hold the whole drain when main's latest completed CI run is red, so we never merge on top of a red main.
+    // Hold the whole drain when the current main tip's completed CI run is red, so we never merge on top of a red main.
     const resolveMainCiReader = (): ((...args: any[]) => Promise<unknown>) | null => {
       const opts = options as unknown as Record<string, unknown>;
       const explicit =
@@ -1344,8 +1431,11 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     };
     const reader = resolveMainCiReader();
     let mainCi: { conclusion: string | null; id: number | null };
+    let mainTipSha = '';
     try {
-      mainCi = normalizeMainCi(await (reader ? reader() : defaultGetMainCiRun()));
+      gitOrThrow(cwd, ['fetch', 'origin', 'main']);
+      mainTipSha = gitOrThrow(cwd, ['rev-parse', 'origin/main']);
+      mainCi = normalizeMainCi(await (reader ? reader(mainTipSha) : defaultGetMainCiRun(mainTipSha)));
     } catch (err) {
       console.error(`[merge-train] cannot read main CI run: ${err instanceof Error ? err.message : String(err)}`);
       throw err;
@@ -1359,7 +1449,27 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       let landedFix: string | null = null;
       const RED_MAIN_MAX_BRANCHES = 3;
       let redBranchesTested = 0;
-      for (const entry of entries) {
+      // Put branches already tested without clearing the red after untested ones, so the cap of 3
+      // per pass rotates through the queue instead of testing the same first 3 on every pass.
+      const getStatusDescription = options.getMergeTrainStatusDescription ?? defaultGetMergeTrainStatusDescription;
+      const priorStatuses = new Map<string, string>();
+      await Promise.all(
+        entries.map(async (entry) => {
+          let description = '';
+          try {
+            description = await getStatusDescription(entry.sha);
+          } catch {
+            // Unknown prior status keeps FIFO order; rotation is an optimization, not a gate.
+          }
+          priorStatuses.set(entry.branch, description);
+        })
+      );
+      const orderedEntries = [...entries].sort((a, b) => {
+        const aTested = priorStatuses.get(a.branch)?.includes('does not fix the red:') ? 1 : 0;
+        const bTested = priorStatuses.get(b.branch)?.includes('does not fix the red:') ? 1 : 0;
+        return aTested - bTested;
+      });
+      for (const entry of orderedEntries) {
         if (landedFix !== null) {
           redResults.push(
             await holdBranch(entry.branch, entry.sha, `already fixed by ${landedFix}; wait for main CI to go green`)
