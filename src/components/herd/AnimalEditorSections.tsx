@@ -51,6 +51,8 @@ const EDITOR_INPUT40_MONO_CLASS = 'w-full min-h-[40px] px-3 py-1.5 rounded-lg bg
 const EDITOR_INPUT40_CLASS = 'w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm';
 const EDITOR_INPUT38_CLASS = 'w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm';
 const EDITOR_SEGMENT_GROUP_CLASS = 'grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]';
+// The ownership labels are longer than the equal grid tracks at 390 px, so this row wraps instead.
+const EDITOR_OWNERSHIP_GROUP_CLASS = 'flex flex-wrap gap-1.5 p-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]';
 const EDITOR_SECTION_CARD_CLASS = 'p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3';
 const EDITOR_CHECK_ACCENT_CLASS = 'mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-terracotta)]';
 const EDITOR_CHECK_SAGE_CLASS = 'mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]';
@@ -377,7 +379,7 @@ export function AnimalEditorOwnershipFields({
               <div
                 role="group"
                 aria-labelledby={`${baseId}-ownership-label`}
-                className={EDITOR_SEGMENT_GROUP_CLASS}
+                className={EDITOR_OWNERSHIP_GROUP_CLASS}
               >
                 {OWNERSHIP_TYPES.map((opt) => (
                   <button
@@ -385,7 +387,7 @@ export function AnimalEditorOwnershipFields({
                     type="button"
                     aria-pressed={ownershipType === opt.value}
                     onClick={() => setOwnershipType(opt.value)}
-                    className={`min-h-[36px] px-2 py-1 rounded-md text-xs font-medium transition-colors truncate ${
+                    className={`min-h-[36px] flex-auto px-2 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                       ownershipType === opt.value
                         ? EDITOR_ACTIVE_FILL_CLASS
                         : 'hover:bg-[var(--workspace-subtle)]'

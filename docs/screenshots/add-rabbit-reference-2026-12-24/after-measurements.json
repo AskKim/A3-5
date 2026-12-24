@@ -1,0 +1,194 @@
+[
+  {
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "docScrollWidth": 390,
+    "htmlDark": false,
+    "bodyBg": "rgb(242, 233, 218)",
+    "groupWidth": 290,
+    "buttonWidths": [
+      {
+        "text": "Owned",
+        "w": 79.7,
+        "scrollW": 80,
+        "clientW": 80
+      },
+      {
+        "text": "Reference",
+        "w": 103.7,
+        "scrollW": 104,
+        "clientW": 104
+      },
+      {
+        "text": "Outside",
+        "w": 84.7,
+        "scrollW": 85,
+        "clientW": 85
+      }
+    ],
+    "reference": {
+      "buttonWidth": 103.7,
+      "scrollWidth": 104,
+      "clientWidth": 104,
+      "textWidth": 81,
+      "textHeight": 21,
+      "fontSize": "16px",
+      "whiteSpace": "normal",
+      "overflow": "visible",
+      "textOverflow": "clip",
+      "clipped": false
+    },
+    "outsideControls": [],
+    "width": 390,
+    "theme": "light",
+    "errors": [],
+    "sectionShot": "screenshots/add-rabbit-reference-2026-12-24/after-390-light-section.png",
+    "viewportShot": "screenshots/add-rabbit-reference-2026-12-24/after-390-light-viewport.png"
+  },
+  {
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "docScrollWidth": 390,
+    "htmlDark": true,
+    "bodyBg": "rgb(15, 22, 17)",
+    "groupWidth": 290,
+    "buttonWidths": [
+      {
+        "text": "Owned",
+        "w": 79.7,
+        "scrollW": 80,
+        "clientW": 80
+      },
+      {
+        "text": "Reference",
+        "w": 103.7,
+        "scrollW": 104,
+        "clientW": 104
+      },
+      {
+        "text": "Outside",
+        "w": 84.7,
+        "scrollW": 85,
+        "clientW": 85
+      }
+    ],
+    "reference": {
+      "buttonWidth": 103.7,
+      "scrollWidth": 104,
+      "clientWidth": 104,
+      "textWidth": 81,
+      "textHeight": 21,
+      "fontSize": "16px",
+      "whiteSpace": "normal",
+      "overflow": "visible",
+      "textOverflow": "clip",
+      "clipped": false
+    },
+    "outsideControls": [],
+    "width": 390,
+    "theme": "dark",
+    "errors": [],
+    "sectionShot": "screenshots/add-rabbit-reference-2026-12-24/after-390-dark-section.png",
+    "viewportShot": "screenshots/add-rabbit-reference-2026-12-24/after-390-dark-viewport.png"
+  },
+  {
+    "viewport": {
+      "w": 1280,
+      "h": 900
+    },
+    "docScrollWidth": 1280,
+    "htmlDark": false,
+    "bodyBg": "rgb(242, 233, 218)",
+    "groupWidth": 450.65625,
+    "buttonWidths": [
+      {
+        "text": "Owned",
+        "w": 133.2,
+        "scrollW": 133,
+        "clientW": 133
+      },
+      {
+        "text": "Reference",
+        "w": 157.2,
+        "scrollW": 157,
+        "clientW": 157
+      },
+      {
+        "text": "Outside",
+        "w": 138.2,
+        "scrollW": 138,
+        "clientW": 138
+      }
+    ],
+    "reference": {
+      "buttonWidth": 157.2,
+      "scrollWidth": 157,
+      "clientWidth": 157,
+      "textWidth": 81,
+      "textHeight": 21,
+      "fontSize": "16px",
+      "whiteSpace": "normal",
+      "overflow": "visible",
+      "textOverflow": "clip",
+      "clipped": false
+    },
+    "outsideControls": [],
+    "width": 1280,
+    "theme": "light",
+    "errors": [],
+    "sectionShot": "screenshots/add-rabbit-reference-2026-12-24/after-1280-light-section.png",
+    "viewportShot": "screenshots/add-rabbit-reference-2026-12-24/after-1280-light-viewport.png"
+  },
+  {
+    "viewport": {
+      "w": 1280,
+      "h": 900
+    },
+    "docScrollWidth": 1280,
+    "htmlDark": true,
+    "bodyBg": "rgb(15, 22, 17)",
+    "groupWidth": 450.65625,
+    "buttonWidths": [
+      {
+        "text": "Owned",
+        "w": 133.2,
+        "scrollW": 133,
+        "clientW": 133
+      },
+      {
+        "text": "Reference",
+        "w": 157.2,
+        "scrollW": 157,
+        "clientW": 157
+      },
+      {
+        "text": "Outside",
+        "w": 138.2,
+        "scrollW": 138,
+        "clientW": 138
+      }
+    ],
+    "reference": {
+      "buttonWidth": 157.2,
+      "scrollWidth": 157,
+      "clientWidth": 157,
+      "textWidth": 81,
+      "textHeight": 21,
+      "fontSize": "16px",
+      "whiteSpace": "normal",
+      "overflow": "visible",
+      "textOverflow": "clip",
+      "clipped": false
+    },
+    "outsideControls": [],
+    "width": 1280,
+    "theme": "dark",
+    "errors": [],
+    "sectionShot": "screenshots/add-rabbit-reference-2026-12-24/after-1280-dark-section.png",
+    "viewportShot": "screenshots/add-rabbit-reference-2026-12-24/after-1280-dark-viewport.png"
+  }
+]
