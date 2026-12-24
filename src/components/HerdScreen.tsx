@@ -52,6 +52,7 @@ import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import { bindHerdScreenActions } from './herdScreenStoreProps';
 import type { HerdScreenStore } from './herdScreenStoreProps';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { FIRST_ANIMAL_DOOR_KEY } from '../domain/models';
 import { AnimalProfileView } from './herd/AnimalProfileView';
 import type { ShowLegRecordResult } from './herd/HerdCareJournal';
 import { LegEntryButton } from './herd/LegEntryButton';
@@ -161,9 +162,6 @@ const SpeciesMigrationModal = lazyNamedRoute<
 const WoolHarvestPanel = lazyNamedRoute<
   ComponentProps<typeof import('./WoolHarvestPanel')['WoolHarvestPanel']>
 >(() => import('./WoolHarvestPanel'), 'WoolHarvestPanel', 'Wool & Fiber Panel');
-
-/** The one-shot ask the Home first-animal card leaves for this screen (see its twin there). */
-const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
 
 const HERD_PAGE_SIZE = 50;
 

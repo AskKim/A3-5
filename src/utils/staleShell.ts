@@ -28,7 +28,7 @@
  */
 
 import {
-  FRESH_RELOAD_STORAGE_KEY,
+  DEFAULT_FRESH_RELOAD_STORAGE_KEY,
   freshReloadNowMs,
   isFreshReloadMarkerRecent,
   withFreshReloadMarker,
@@ -135,10 +135,13 @@ export function resetStaleShellForTests(): void {
  * The marker is written just before the reload and survives it, so a copy that lands on a fresh
  * shell never reloads twice; a copy that fails again shows the calm notice instead of a loop.
  */
-export function freshReloadPending(nowMs: number = freshReloadNowMs()): boolean {
+export function freshReloadPending(
+  nowMs: number = freshReloadNowMs(),
+  storageKey: string = DEFAULT_FRESH_RELOAD_STORAGE_KEY
+): boolean {
   try {
     const storage = globalThis.sessionStorage;
-    return isFreshReloadMarkerRecent(storage?.getItem(FRESH_RELOAD_STORAGE_KEY) ?? null, nowMs);
+    return isFreshReloadMarkerRecent(storage?.getItem(storageKey) ?? null, nowMs);
   } catch {
     // Storage blocked: the reload is allowed, and the failed route memo still stops a loop.
     return false;
@@ -146,18 +149,23 @@ export function freshReloadPending(nowMs: number = freshReloadNowMs()): boolean 
 }
 
 /** Records the one recovery reload this page is allowed, before the reload happens. */
-export function markFreshReloadPending(nowMs: number = freshReloadNowMs()): void {
+export function markFreshReloadPending(
+  nowMs: number = freshReloadNowMs(),
+  storageKey: string = DEFAULT_FRESH_RELOAD_STORAGE_KEY
+): void {
   try {
-    globalThis.sessionStorage?.setItem(FRESH_RELOAD_STORAGE_KEY, String(nowMs));
+    globalThis.sessionStorage?.setItem(storageKey, String(nowMs));
   } catch {
     // Storage blocked: the reload still goes ahead.
   }
 }
 
 /** Forgets the spent reload once a route loads again, so a later deploy can recover too. */
-export function clearFreshReloadPending(): void {
+export function clearFreshReloadPending(
+  storageKey: string = DEFAULT_FRESH_RELOAD_STORAGE_KEY
+): void {
   try {
-    globalThis.sessionStorage?.removeItem(FRESH_RELOAD_STORAGE_KEY);
+    globalThis.sessionStorage?.removeItem(storageKey);
   } catch {
     // Storage blocked: nothing to clear.
   }

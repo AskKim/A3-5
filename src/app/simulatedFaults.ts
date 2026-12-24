@@ -138,9 +138,14 @@ function dispatchWindowEvent(name: 'online' | 'offline'): void {
   }
 }
 
+function handleStopSimulatedFaultsClick(): void {
+  stopAllSimulatedFaults();
+}
+
 function syncMarker(): void {
   if (typeof document === 'undefined' || !document.body) return;
   if (active.size === 0) {
+    markerElement?.removeEventListener('click', handleStopSimulatedFaultsClick);
     markerElement?.remove();
     markerElement = null;
     document.querySelectorAll(`[${MARKER_ATTR}]`).forEach((element) => element.remove());
@@ -190,7 +195,7 @@ function syncMarker(): void {
     'font:600 12px/1.2 system-ui, sans-serif',
     'cursor:pointer',
   ].join(';');
-  stop.addEventListener('click', () => stopAllSimulatedFaults());
+  stop.addEventListener('click', handleStopSimulatedFaultsClick);
   markerElement.append(label, stop);
 }
 

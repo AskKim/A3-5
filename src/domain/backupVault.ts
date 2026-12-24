@@ -58,10 +58,14 @@ export { isZipMagicBytes };
  * @returns The parsed JSON value.
  */
 export function decodeBase64GzipJson<T>(base64Gzip: string): T {
-  const binary = atob(base64Gzip);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
-  return JSON.parse(strFromU8(gunzipSync(bytes))) as T;
+  try {
+    const binary = atob(base64Gzip);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    return JSON.parse(strFromU8(gunzipSync(bytes))) as T;
+  } catch {
+    throw new Error('Encoded gzip JSON data could not be read.');
+  }
 }
 
 /** Kinds of vault backup the app can write. */
@@ -539,7 +543,12 @@ export function migrateAndValidateBackupEnvelope(
     if (!sizeCheck.ok) {
       throw new Error(sizeCheck.error);
     }
-    rawObj = JSON.parse(rawInput);
+    try {
+      rawObj = JSON.parse(rawInput);
+    } catch {
+      // Keep SyntaxError so callers still classify this as a cut-short file, with clear words.
+      throw new SyntaxError('Backup file is not valid JSON.');
+    }
   } else {
     rawObj = rawInput;
   }

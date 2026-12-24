@@ -41,6 +41,8 @@ import {
   shouldRunAutomatedCloudSync,
   tripCloudQuotaCircuitBreaker,
 } from '../domain/cloudAppFolderSync';
+// Deep path on purpose: the `@engine` alias resolves to the pinned npm package, which has no
+// `toBase64Url`; the `packages/engine` submodule does. See docs/agent/findings/ENGINE_ALIAS_SPLIT_2026-12-23.md.
 import { toBase64Url } from '../../packages/engine/src/engine/binaryEncoding';
 import type { NativeOAuthRedirectResult } from '@engine/bridge/nativeOAuth';
 

@@ -284,6 +284,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
             )}
             <button
               type="button"
+              disabled={fileActionBusy !== null}
               onClick={handlePrint}
               title="Open the system print dialog to print on paper or save as PDF"
               className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-1.5"

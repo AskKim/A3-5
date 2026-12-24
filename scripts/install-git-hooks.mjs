@@ -52,6 +52,7 @@ const read = (key) => {
   try {
     return git('config', '--get', key);
   } catch {
+    // An unset git key exits 1: treat it as empty so the hook installs it.
     return '';
   }
 };

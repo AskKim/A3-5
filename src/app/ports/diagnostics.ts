@@ -6,8 +6,8 @@
  * PART 2 — FOR AI / DEVELOPERS:
  * Diagnostics capability port.
  *
- * The error boundaries and the async-error toast host reached straight into `src/storage/crashLogger`,
- * `backgroundFreezeCoordinator` and `offThreadWorkerClient`. Error boundaries are class components, so
+ * The error boundaries and the async-error toast host reached straight into `src/storage/crashLogger.ts`,
+ * `backgroundFreezeCoordinator.ts` and `offThreadWorkerClient.ts`. Error boundaries are class components, so
  * a React context would not reach their render/catch paths; the port is therefore a module-level
  * injectable: the storage implementation is active by default, and a test (or another host shell) can
  * swap in its own with `setDiagnosticsPort` and restore it with `resetDiagnosticsPort`.

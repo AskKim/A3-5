@@ -186,7 +186,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const adapterRef = useRef<StorageAdapter | null>(options?.storageAdapter ?? null);
   if (!adapterRef.current) {
     adapterRef.current = createPedigreeDomainStorageAdapter({ bridge: activeBridge });
-    // Publish the handle the Admin Storage Stress port reads (`src/storage/activeWorkspaceAdapter`),
+    // Publish the handle the Admin Storage Stress port reads (`src/storage/activeWorkspaceAdapter.ts`),
     // so that page reaches the open adapter without a new key in the store every cold start pays
     // for. Nothing else may import that module (`npm run verify:active-adapter`).
     setActiveWorkspaceAdapter(adapterRef.current);

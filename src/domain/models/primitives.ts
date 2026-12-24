@@ -14,6 +14,12 @@
  * packs share one explicit regional baseline.
  */
 export const APP_LOCALE = 'en-US' as const;
+
+/** Shared sessionStorage key: Home/Dashboard leave the species name; HerdScreen opens the register form once. */
+export const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
+
+/** Shared sessionStorage key: the Dashboard leaves a breeding id; the breeding screen opens that pairing. */
+export const EDIT_PAIRING_SESSION_KEY = 'pedigree:edit-pairing';
 /** Language subtag of `APP_LOCALE`, for `lang` attributes and Intl calls. */
 const APP_LANGUAGE_CODE = 'en' as const;
 /** Region subtag of `APP_LOCALE`. */

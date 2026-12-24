@@ -8,7 +8,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Pure @domain data and helpers, zero DOM. Source of the data and its rules:
- * `docs/arba-breeds-and-varieties-2026.md` (owner-supplied and owner-approved 2026-12-11).
+ * `AskKim/buffy` `arba-breeds-and-varieties-2026.md` (owner-supplied and owner-approved 2026-12-11).
  *
  * ARBA registers a broken animal as `Broken <colour>`, so broke is a prefix rule, not a fixed list:
  * the arrays below keep only what the guide names, and `suggestVarietiesForBreed` derives

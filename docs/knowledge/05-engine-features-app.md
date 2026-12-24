@@ -9,10 +9,10 @@ actually does.
 
 Think of the code as a toolbox, a set of appliances, and one kitchen.
 
-- The **toolbox** (`src/engine/`) holds general tools: hashing, encryption, ZIP and CSV handling, QR
+- The **toolbox** (`packages/engine/src/engine/`) holds general tools: hashing, encryption, ZIP and CSV handling, QR
   codes, browser storage adapters, platform bridges, sync primitives. Nothing in it mentions animals.
   It could be given to another project unchanged.
-- The **appliances** (`src/features/`) are self-contained jobs — read a spreadsheet, write a
+- The **appliances** (`packages/engine/src/features/`) are self-contained jobs — read a spreadsheet, write a
   spreadsheet, build a print document, make a calendar file, read a scanned page, decide which
   reminders are due. They are told what the columns mean by the caller, so they do not know what a
   "litter" is either.
@@ -25,7 +25,7 @@ the eventual extraction of the toolbox a move rather than a rewrite.
 
 ### PART 2 — FOR AI / DEVELOPERS
 
-#### `src/engine/` — Layer 1
+#### `packages/engine/src/engine/` — Layer 1
 
 Import rule: `@engine/*` may import `@engine/*` and nothing else. No livestock term may appear in a
 filename or an identifier; `verify:layers`, `verify:naming` and
@@ -65,7 +65,7 @@ that the normal build would hide.
 
 **Post-V4 engine extensibility (`CONTRIBUTING_VISION.md`).** Generic machinery—QR encoding/decoding/budgeting, OCR/Tesseract plumbing, and Quick-Entry action slot contracts—belongs in `@engine/*` (zero livestock terms) so Full Pedigree, Mini/Express, and future bolt-on modules share one implementation; stage new plugin contracts after V4 extraction lands.
 
-#### `src/features/` — Layer 2
+#### `packages/engine/src/features/` — Layer 2
 
 Each folder is an engine with one public entry. No sibling imports, no React, no domain vocabulary.
 `featureModule.interface.ts` defines the optional `IFeatureModule` lifecycle (`metadata`, `initialize`,
@@ -158,31 +158,31 @@ names its modules) and `npm run verify:dual-audience` (every module header has b
 - **Relative cross-boundary leaks and missing barrels:** Content and test modules still carry 21
   relative filesystem imports (`../engine/...`, `../../engine/...`, `../features/ics-calendar/icsReader`)
   across `src/components/`, `src/domain/`, `src/native/` and `src/storage/`, which `verify:layers`
-  allows today because they resolve to lower layers but which break as soon as `src/engine/` and
-  `src/features/` move to a package. Seven barrel/audit gaps also remain pre-split:
-  `src/engine/storage/index.ts` omits `trackedTransaction.ts`; `src/engine/codecs/index.ts` omits
-  `csvCells.ts`; `src/engine/render/` has no `index.ts` barrel and is omitted from
+  allows today because they resolve to lower layers but which break as soon as `packages/engine/src/engine/` and
+  `packages/engine/src/features/` move to a package. Seven barrel/audit gaps also remain pre-split:
+  `packages/engine/src/engine/storage/index.ts` omits `trackedTransaction.ts`; `packages/engine/src/engine/codecs/index.ts` omits
+  `csvCells.ts`; `packages/engine/src/engine/render/` has no `index.ts` barrel and is omitted from
   `EXTRACTABLE_CORE_FILES` / `PURE_ZERO_DOM_CORE_FILES` in `modularLayerArchitecture.test.ts`;
-  `src/engine/index.ts` omits `./render` and full `./codecs`; `src/features/ics-calendar/index.ts`
-  omits `icsReader.ts`; `src/features/viewport/` has no `index.ts` barrel; and `src/features/index.ts`
+  `packages/engine/src/engine/index.ts` omits `./render` and full `./codecs`; `packages/engine/src/features/ics-calendar/index.ts`
+  omits `icsReader.ts`; `packages/engine/src/features/viewport/` has no `index.ts` barrel; and `packages/engine/src/features/index.ts`
   omits `reminders` and `viewport`.
 - **Decision invariants that move with the framework: none, audited 2026-12-12.** Of the 77 rows in
   `docs/decisions/decisions.json`, 24 carry `invariants[].filePath` entries, and not one of them names a
-  file under `src/engine/` or `src/features/`. So the repository move needs no decision edit before it
+  file under `packages/engine/src/engine/` or `packages/engine/src/features/`. So the repository move needs no decision edit before it
   happens: every gated invariant points at `scripts/`, `docs/` or a Pedigree-layer file, and those stay
   where they are. Re-run this audit before the move — a new `[gated]` decision that pins an engine file
   would have to move its `filePath`, and `verify:decisions` is the gate that would notice a path that is
   gone.
 - **Protocol versus meaning (`2026-12-07-split-by-protocol-not-by-read-write`):** Stateless format
   writers and protocol transports belong in the framework even when they write. The dependency-free PDF
-  1.4 writer (`src/engine/render/pdfWriter.ts`, re-exported by the `@domain` shims, with the generation
+  1.4 writer (`packages/engine/src/engine/render/pdfWriter.ts`, re-exported by the `@domain` shims, with the generation
   column titles `GEN_COLUMN_TITLES` and `formatAncestorLabel` staying in `src/domain/pdf/pdfPrimitives.ts`)
   pairs with `@engine/primitives/pdfDocumentExtractor.ts` inside `@engine/render/`. Likewise, the
   stateless PKCE + Google Calendar v3 REST transport lives in `@features/google-calendar`, while the
   build-time `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` variable, the `'cpcal_'` state prefix, session keys,
   redirect URI, online check and in-memory token stay in `@app/pedigreeCalendarClient.ts`. The
   extracted framework stays free of Vite build globals and app session state.
-- **Host-to-engine contract alignment:** `FeatureLifecycleContext` (`src/features/featureModule.interface.ts`)
+- **Host-to-engine contract alignment:** `FeatureLifecycleContext` (`packages/engine/src/features/featureModule.interface.ts`)
   needs optional `diagnostics?: IDiagnosticSink` and `eventBus?: IEngineEventBus` slots;
   `AppModuleRegistration` / `AppRouteDescriptor` in `@engine/primitives/appConfig.ts` must model
   optional parent ownership (`ownerId?: string`, cycle-safe, matching `MODULE_OWNERS`) and shell routes

@@ -80,6 +80,7 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 import { useSpeciesReset } from '../../hooks/useSpeciesReset';
 
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { EDIT_PAIRING_SESSION_KEY } from '../../domain/models';
 
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 
@@ -378,8 +379,8 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     consumedPreselectedBreedingRef.current = true;
     let targetId: string | null = null;
     try {
-      targetId = window.sessionStorage.getItem('pedigree:edit-pairing');
-      if (targetId) window.sessionStorage.removeItem('pedigree:edit-pairing');
+      targetId = window.sessionStorage.getItem(EDIT_PAIRING_SESSION_KEY);
+      if (targetId) window.sessionStorage.removeItem(EDIT_PAIRING_SESSION_KEY);
     } catch {
       // Blocked storage: no pairing target; the breeding page opens at the top as before.
       targetId = null;

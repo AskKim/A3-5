@@ -685,7 +685,7 @@ describe('client contacts and the waitlist', () => {
         clientKind: 'companion' as ClientContact['clientKind'],
         tags: ['  show  ', 'SHOW', 'pet', '  '],
         email: '  ada@example.com ',
-        cityState: '  Denver, CO  ',
+        cityState: '  Anytown, ST  ',
       })
     );
 
@@ -697,7 +697,7 @@ describe('client contacts and the waitlist', () => {
       clientKind: 'pet_buyer',
       tags: ['show', 'SHOW', 'pet'],
       email: 'ada@example.com',
-      cityState: 'Denver, CO',
+      cityState: 'Anytown, ST',
     });
     expect(h.notify).toHaveBeenCalledWith('Saved client contact: Buyer.');
   });

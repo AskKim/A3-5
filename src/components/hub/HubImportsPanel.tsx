@@ -220,6 +220,13 @@ export function HubImportsPanel({
   const mergeButtonRef = useRef<HTMLButtonElement | null>(null);
   const replaceButtonRef = useRef<HTMLButtonElement | null>(null);
   const nativeCsvFileRef = useRef<HTMLInputElement | null>(null);
+  const ocrScrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (ocrScrollTimerRef.current !== null) clearTimeout(ocrScrollTimerRef.current);
+    },
+    []
+  );
   const cancelInspection = () => {
     const mode = pendingRestoreInspection?.mode;
     setPendingRestoreInspection(null);
@@ -877,7 +884,9 @@ export function HubImportsPanel({
         onStagePreviewToImportQueue={(staged) => {
           setStagedOcrPreview(staged);
           if (typeof document !== 'undefined') {
-            setTimeout(() => {
+            if (ocrScrollTimerRef.current !== null) clearTimeout(ocrScrollTimerRef.current);
+            ocrScrollTimerRef.current = setTimeout(() => {
+              ocrScrollTimerRef.current = null;
               document
                 .getElementById('external-platform-importer')
                 ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });

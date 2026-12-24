@@ -138,7 +138,13 @@ export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBac
   if (!sizeCheck.ok) {
     throw new Error(sizeCheck.error);
   }
-  const raw = JSON.parse(text);
+  let raw: Record<string, unknown>;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    // Keep SyntaxError so the UI still calls this a cut-short file, with clear words.
+    throw new SyntaxError('Backup file is not valid JSON.');
+  }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw new Error('Backup file is not a valid JSON object.');
   }

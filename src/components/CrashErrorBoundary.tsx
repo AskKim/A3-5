@@ -125,10 +125,18 @@ export async function loadBestAvailableSnapshotForSupport(
   try {
     const adapter = createPedigreeDomainStorageAdapter();
     const initPromise = adapter.initialize({ lightweightPhotos: !includePhotos });
-    const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('Support snapshot adapter init timeout')), 8000)
-    );
-    return { snapshot: await Promise.race([initPromise, timeoutPromise]), omissionReason: null };
+    let initTimeoutId: ReturnType<typeof setTimeout> | undefined;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      initTimeoutId = setTimeout(
+        () => reject(new Error('Support snapshot adapter init timeout')),
+        8000
+      );
+    });
+    try {
+      return { snapshot: await Promise.race([initPromise, timeoutPromise]), omissionReason: null };
+    } finally {
+      if (initTimeoutId !== undefined) clearTimeout(initTimeoutId);
+    }
   } catch (adapterError) {
     // Captured in failure for rolling-backup fallback and support bundle.
     failure = adapterError;

@@ -82,6 +82,7 @@ import { WebSqliteAdapter } from '../storage/webSqliteAdapter';
 import { scopeStorageKey } from '../storage/storageNamespace';
 import { resolveOAuthRedirectUri } from '@engine/bridge/nativeOAuth';
 import { configureLazyRouteDefaults } from '@utils/lazyRoute';
+import { FRESH_RELOAD_STORAGE_KEY } from '../domain/freshShellReloadKeys';
 import {
   applyPwaUpdateNow,
   checkForPwaUpdateNow,
@@ -155,6 +156,7 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
   configureLazyRouteDefaults({
     reloadSessionKey: 'pedigree_chunk_reload_ts',
     pendingBootSessionKey: 'pedigree_pending_boot_ts',
+    freshReloadStorageKey: FRESH_RELOAD_STORAGE_KEY,
     onDiagnosticEvent: (entry) => logDiagnosticEvent(entry),
     onCleanSessionExit: () => markCleanSessionExit(),
     onReactCrash: (error, stack) => recordReactCrash(error, stack),

@@ -535,9 +535,9 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
 
           {autoCascade && previewTasks.length > 0 && (
             <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1 text-xs">
-              {previewTasks.map((pt, i) => (
+              {previewTasks.map((pt) => (
                 <div
-                  key={i}
+                  key={pt.id}
                   className="flex items-start justify-between gap-3 text-[var(--workspace-muted)] font-mono tabular-nums"
                 >
                   <span className="min-w-0 break-words font-sans text-[var(--workspace-ink)]">

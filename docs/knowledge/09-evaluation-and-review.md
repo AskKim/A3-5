@@ -79,7 +79,7 @@ npm wrapper; neither affects the build, which succeeded.
    must never be hand-edited. The owner queue is hand-authored and gated instead. This knowledge base
    follows the same pattern.
 5. **One merged test tripped its own layer gate (real, fixed).** A test that arrived with
-   `origin/main` in `src/features/ics-calendar/__tests__/icsLineFolding.test.ts` imported its subject
+   `origin/main` in `packages/engine/src/features/ics-calendar/__tests__/icsLineFolding.test.ts` imported its subject
    through `'../icsBuilder'`. The cross-feature rule in `alpha3ModularWiring.test.ts` forbids every
    `../` import from a feature (except the shared `featureModule.interface`), so the check reported a
    sibling-feature import that was really the feature's own builder. The import now uses the feature's

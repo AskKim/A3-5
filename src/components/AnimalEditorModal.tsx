@@ -1337,8 +1337,9 @@ export function AnimalEditorModal({
               <button
                 ref={duplicateTattooSaveAnywayRef}
                 type="button"
+                disabled={submitLock.isSubmitting}
                 onClick={() => void checkCapacityThenSave()}
-                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)]"
+                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
               >
                 Save anyway
               </button>

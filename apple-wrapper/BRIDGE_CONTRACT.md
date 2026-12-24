@@ -48,7 +48,7 @@ window.__platformBridgeStorageReceive({
 
 ## 4. Conformance
 
-The JavaScript half of this contract is executable: `src/engine/bridge/__tests__/bridgeConformance.test.ts`
+The JavaScript half of this contract is executable: `packages/engine/src/engine/bridge/__tests__/bridgeConformance.test.ts`
 pins the request/reply frames against a fake native host (Android two-frame `BEGIN_BINARY_TRANSFER` with
 the pre-116 `base64Data` fallback, `OPEN_EXTERNAL_URL`, the iOS `NATIVE_STORAGE_OP` round-trip with
 out-of-order and post-timeout replies, and back-button priority), while `src/native/__tests__/pedigreeBridge.test.ts`

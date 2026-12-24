@@ -7,7 +7,7 @@
  *
  * One generous per-species maximum plausible age table. Bounds sit above the oldest documented
  * animal for the species, so real long-lived animals pass; only impossible ages warn. Sources are
- * recorded in docs/agent/state/species-age-bounds-1-2026-12-19.md.
+ * recorded in `AskKim/buffy` `agent/archive/state/species-age-bounds-1-2026-12-19.md`.
  */
 
 /** Species keys are lowercase letters only: 'Guinea Pig' -> 'guineapig', 'Swine / Pig' -> 'swinepig'. */

@@ -180,7 +180,20 @@ export function getLastPressureBand(): MemoryPressureBand {
 }
 let lastPressureLoggedMs = 0;
 let retentionSweepInFlight = false;
-export const inMemoryDebugEntries: DiagnosticLogEntry[] = [];
+const inMemoryDebugEntries: DiagnosticLogEntry[] = [];
+
+/** Adds one debug entry to the in-memory ring, capped at the newest MAX_IN_MEMORY_DEBUG_ENTRIES. */
+export function appendInMemoryDebugEntry(entry: DiagnosticLogEntry): void {
+  inMemoryDebugEntries.push(entry);
+  while (inMemoryDebugEntries.length > MAX_IN_MEMORY_DEBUG_ENTRIES) {
+    inMemoryDebugEntries.shift();
+  }
+}
+
+/** A copy of the in-memory debug entries, so callers cannot mutate the shared ring. */
+export function getInMemoryDebugEntries(): DiagnosticLogEntry[] {
+  return [...inMemoryDebugEntries];
+}
 
 const subscribers = new Set<() => void>();
 const asyncToastSubscribers = new Set<(notices: AsyncErrorNotice[]) => void>();

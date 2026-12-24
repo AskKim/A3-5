@@ -116,7 +116,7 @@ async function resetWorker(page) {
         return { workers: (await navigator.serviceWorker.getRegistrations()).length, caches: (await caches.keys()).length };
       });
     } catch {
-      await page.waitForLoadState('domcontentloaded').catch(() => {});
+      await page.waitForLoadState('domcontentloaded').catch(() => { /* Best-effort walk step: continue the walk. */ });
       await page.waitForTimeout(1500);
     }
   }
@@ -129,11 +129,11 @@ async function dismissOffers(page) {
   // The wiped-storage offer confirms in two steps: "Reload Sample Data", then "Confirm ...".
   for (const name of ['Dismiss install offer', 'Reload Sample Data']) {
     const b = page.getByRole('button', { name });
-    if (await b.count()) await b.first().click({ timeout: 5000 }).catch(() => {});
+    if (await b.count()) await b.first().click({ timeout: 5000 }).catch(() => { /* Best-effort walk step: continue the walk. */ });
     await page.waitForTimeout(800);
   }
   const confirm = page.getByRole('button', { name: 'Confirm Reload Sample Data' });
-  if (await confirm.count()) await confirm.first().click({ timeout: 5000 }).catch(() => {});
+  if (await confirm.count()) await confirm.first().click({ timeout: 5000 }).catch(() => { /* Best-effort walk step: continue the walk. */ });
   await page.waitForTimeout(1500);
 }
 
@@ -192,14 +192,14 @@ async function seed(page, origin) {
       .evaluate(() => (document.body.innerText.match(/Calculating sample herd size…[^\n]*/) ?? ['no row text'])[0])
       .catch(() => 'no page');
     record('sample-estimate', false, `still pending after 60s (${row}); seeding empty instead; console: ${consoleLines.slice(-3).join(' | ') || 'quiet'}`);
-    await page.locator('input[name="getting-started-mode"][value="empty"]').check({ timeout: 10000 }).catch(() => {});
+    await page.locator('input[name="getting-started-mode"][value="empty"]').check({ timeout: 10000 }).catch(() => { /* Best-effort walk step: continue the walk. */ });
   } else {
     await page.locator('input[name="getting-started-mode"][value="sample"]').check({ timeout: 20000 });
     const over = page.getByRole('button', { name: 'Keep only the smallest sample herd' });
-    if (await over.count()) await over.first().click({ timeout: 10000 }).catch(() => {});
+    if (await over.count()) await over.first().click({ timeout: 10000 }).catch(() => { /* Best-effort walk step: continue the walk. */ });
   }
   await btn('Finish setup').click({ timeout: 30000 });
-  await heading.waitFor({ state: 'detached', timeout: 45000 }).catch(() => {});
+  await heading.waitFor({ state: 'detached', timeout: 45000 }).catch(() => { /* Best-effort walk step: continue the walk. */ });
   return true;
 }
 
@@ -244,11 +244,11 @@ async function finishSetup(page, origin, mode) {
         null,
         { timeout: 60000 }
       )
-      .catch(() => {});
+      .catch(() => { /* Best-effort walk step: continue the walk. */ });
   }
   await radio.check({ timeout: 20000 });
   const over = page.getByRole('button', { name: 'Keep only the smallest sample herd' });
-  if ((await over.count()) > 0) await over.first().click({ timeout: 10000 }).catch(() => {});
+  if ((await over.count()) > 0) await over.first().click({ timeout: 10000 }).catch(() => { /* Best-effort walk step: continue the walk. */ });
   const finishName = mode === 'import' ? 'Finish and open Import' : 'Finish setup';
   const finish = page.getByRole('button', { name: new RegExp(`^${finishName}$`) });
   const finishBtn = finish.first();
@@ -294,9 +294,9 @@ async function herdNumbers(page, origin) {
   await page.goto(origin + '/herd/', { waitUntil: 'domcontentloaded' });
   if (!(await waitForApp(page))) return null;
   await dismissOffers(page);
-  await page.getByRole('textbox', { name: /Search .* by name/ }).first().waitFor({ state: 'visible', timeout: 25000 }).catch(() => {});
+  await page.getByRole('textbox', { name: /Search .* by name/ }).first().waitFor({ state: 'visible', timeout: 25000 }).catch(() => { /* Best-effort walk step: continue the walk. */ });
   const search = page.getByRole('textbox', { name: /Search .* by name/ }).first();
-  if (await search.count()) await search.fill('', { timeout: 10000 }).catch(() => {});
+  if (await search.count()) await search.fill('', { timeout: 10000 }).catch(() => { /* Best-effort walk step: continue the walk. */ });
   await page.waitForTimeout(1500);
   const words = await page.evaluate(() => (document.querySelector('main')?.innerText ?? document.body.innerText).replace(/\s+/g, ' ').slice(0, 220)).catch(() => 'unreadable');
   return { firestorms: await firestorms(page), adds: await addControls(page), words, path: new URL(page.url()).pathname };
@@ -343,7 +343,7 @@ async function checkWipedRecovery(page, origin) {
   await page.evaluate(async () => {
     for (const db of await indexedDB.databases()) indexedDB.deleteDatabase(db.name);
     for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
-  }).catch(() => {});
+  }).catch(() => { /* Best-effort walk step: continue the walk. */ });
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(3000);
   const before = await firestorms(page);
@@ -352,14 +352,14 @@ async function checkWipedRecovery(page, origin) {
     record('wiped-recovery', false, `no "Reload Sample Data" offer after a wipe — ${before} animal row(s) on screen`);
     return;
   }
-  await first.click({ timeout: 15000 }).catch(() => {});
+  await first.click({ timeout: 15000 }).catch(() => { /* Best-effort walk step: continue the walk. */ });
   await page.waitForTimeout(1200);
   const confirm = page.getByRole('button', { name: 'Confirm Reload Sample Data' }).first();
   if (!(await confirm.count())) {
     record('wiped-recovery', false, 'the offer never showed its "Confirm Reload Sample Data" step');
     return;
   }
-  await confirm.click({ timeout: 15000 }).catch(() => {});
+  await confirm.click({ timeout: 15000 }).catch(() => { /* Best-effort walk step: continue the walk. */ });
   const herd = await herdNumbers(page, origin);
   if (!herd) return;
   const shell = await page.evaluate(() => !!document.querySelector('.pedigree-static-intro')).catch(() => true);
@@ -373,7 +373,7 @@ async function checkWipedRecovery(page, origin) {
 /** Press Continue until the wizard says it is on step `n`; a press before the step is ready is lost. */
 async function advance(page, n) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    await page.getByRole('button', { name: /^Continue$/ }).first().click({ timeout: 10000 }).catch(() => {});
+    await page.getByRole('button', { name: /^Continue$/ }).first().click({ timeout: 10000 }).catch(() => { /* Best-effort walk step: continue the walk. */ });
     const ok = await page
       .waitForFunction((k) => document.body.innerText.includes(`Step ${k} of 3`), n, { timeout: 5000 })
       .then(() => true)
@@ -399,7 +399,7 @@ async function openAnimal(page, origin, name) {
   if (!(await waitForApp(page))) return;
   await dismissOffers(page);
   const search = page.getByRole('textbox', { name: /Search .* by name/ }).first();
-  if (await search.count()) await search.fill(name, { timeout: 15000 }).catch(() => {});
+  if (await search.count()) await search.fill(name, { timeout: 15000 }).catch(() => { /* Best-effort walk step: continue the walk. */ });
   await page.waitForTimeout(1200);
   const row = page.getByRole('button', { name: new RegExp(name) }).first();
   await row.waitFor({ state: 'visible', timeout: 25000 });
@@ -494,9 +494,9 @@ async function checkSecondLitter(page, origin) {
 async function checkCertificate(page, origin) {
   await openAnimal(page, origin, 'Copper Creek Firestorm');
   const downloadPromise = page.waitForEvent('download', { timeout: 25000 }).catch(() => null);
-  await page.getByRole('button', { name: /\.HTM \/ PDF/ }).first().click({ timeout: 15000 }).catch(() => {});
+  await page.getByRole('button', { name: /\.HTM \/ PDF/ }).first().click({ timeout: 15000 }).catch(() => { /* Best-effort walk step: continue the walk. */ });
   await page.waitForTimeout(2500);
-  await page.getByRole('button', { name: /Download \.HTM|Download PDF|\.HTM/ }).last().click({ timeout: 10000 }).catch(() => {});
+  await page.getByRole('button', { name: /Download \.HTM|Download PDF|\.HTM/ }).last().click({ timeout: 10000 }).catch(() => { /* Best-effort walk step: continue the walk. */ });
   const download = await downloadPromise;
   const file = download ? await download.path() : null;
   const size = file && fs.existsSync(file) ? fs.statSync(file).size : 0;
@@ -532,7 +532,7 @@ const main = async () => {
     try {
       await page.reload({ waitUntil: 'domcontentloaded' });
     } catch {
-      await page.goto(origin + '/', { waitUntil: 'domcontentloaded' }).catch(() => {});
+      await page.goto(origin + '/', { waitUntil: 'domcontentloaded' }).catch(() => { /* Best-effort walk step: continue the walk. */ });
     }
     await page.waitForTimeout(3000);
     await dismissOffers(page);
@@ -551,12 +551,12 @@ const main = async () => {
     if (wanted('setup-import')) await checkSetupImport(origin);
     if (wanted('wiped-recovery')) await checkWipedRecovery(page, origin);
   } catch (error) {
-    await page.waitForLoadState('domcontentloaded').catch(() => {});
+    await page.waitForLoadState('domcontentloaded').catch(() => { /* Best-effort walk step: continue the walk. */ });
     const where = await page.evaluate(() => `${location.pathname} :: ${(document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 120)}`).catch(() => 'no page');
     record('run', false, `${String(error).split('\n')[0].slice(0, 120)} @ ${where}`);
   } finally {
     console.log(`worker ${reset.workers}, caches ${reset.caches}, profile ${PROFILE}`);
-    await context.close().catch(() => {});
+    await context.close().catch(() => { /* Best-effort walk step: continue the walk. */ });
     server.close();
   }
   const bad = results.filter((r) => !r.ok);
