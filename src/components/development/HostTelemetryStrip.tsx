@@ -43,7 +43,7 @@ export function HostTelemetryStrip({ assessment, snapshot, storageStatus, opfsSu
           aria-expanded={subunitOpen.telemetry}
           aria-controls={`${baseId}-telemetry-panel`}
           onClick={() => toggleSubunit('telemetry')}
-          className="w-full text-left flex items-center justify-between gap-3 group"
+          className="w-full text-left flex items-center justify-between gap-3 group min-h-[24px]"
         >
           <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-[var(--workspace-ink)]">
