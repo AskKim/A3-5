@@ -36,7 +36,7 @@ import type { RollingBackupMeta } from '../app/ports/storageProtection';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
-import { describeUnreadableBackup } from './hub/backupSentences';
+import { describeFailedRestore, describeUnreadableBackup } from './hub/backupSentences';
 
 const readKeeperAction = () =>
   (document.getElementById('keeper-action') as HTMLTextAreaElement).value;
@@ -303,13 +303,7 @@ export function WipedStorageRecoveryModal({
     } catch (err) {
       // Surfaced to user via setErrorMsg. The same plain sentence the other restore doors use.
       setPendingUpload(null);
-      setErrorMsg(
-        describeUnreadableBackup(
-          upload.fileName,
-          upload.kind === 'json' ? upload.jsonText : null,
-          err
-        )
-      );
+      setErrorMsg(describeFailedRestore(upload.fileName, err));
     } finally {
       setBusyAction(null);
       setWipedNote(null);

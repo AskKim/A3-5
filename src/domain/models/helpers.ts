@@ -1729,3 +1729,9 @@ export function safeNonNegNumber(
 export function chartXAt(count: number, idx: number, padLeft: number, plotWidth: number): number {
   return count === 1 ? padLeft + plotWidth / 2 : padLeft + (idx / (count - 1)) * plotWidth;
 }
+
+/** Compare key for breed, variety and tattoo text: trimmed, lowercase. */
+export function normalizeBreedKey(value: string | undefined | null): string {
+  return (value || '').trim().toLowerCase();
+}
+
