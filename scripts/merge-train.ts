@@ -50,6 +50,7 @@ import {
   assertPushAllowedInTestOrProbe,
   failedBranchNameFor,
   isValidQueueBranchName,
+  isTestOrProbeRuntime,
 } from './lib/pushGuard.ts';
 
 export interface CommitStatusUpdate {
@@ -662,6 +663,8 @@ function defaultRunBuildChecks(cwd: string): { ok: boolean; detail: string } {
  * train is running in (`GITHUB_REPOSITORY`), never another one.
  */
 async function defaultPublishPages(update: PagesPublishUpdate): Promise<void> {
+  // Same test-runtime guard as the CI reader: tests inject publishPages when they exercise it.
+  if (isTestOrProbeRuntime()) return;
   const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
   const repo = process.env.GITHUB_REPOSITORY ?? '';
   const workflow = path.join(process.cwd(), '.github', 'workflows', 'deploy-pages.yml');
@@ -765,6 +768,9 @@ async function defaultGetPreflightState(sha: string): Promise<'success' | 'failu
 }
 
 async function defaultGetMainCiRun(): Promise<{ conclusion: string | null; id: number | null }> {
+  // Unit tests run inside the Merge Train job, which carries GH_TOKEN and GITHUB_REPOSITORY.
+  // Never let a tested drain read the real repository's CI state unless a test injects the reader.
+  if (isTestOrProbeRuntime()) return { conclusion: null, id: null };
   const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
   const repo = process.env.GITHUB_REPOSITORY ?? '';
   if (!token || !repo) return { conclusion: null, id: null };
