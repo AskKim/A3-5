@@ -204,7 +204,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
   const [clearOutdatedMessage, setClearOutdatedMessage] = useState('');
   const outdatedTasks = useMemo(() => selectOutdatedTasks(tasks, today), [tasks, today]);
   const outdatedLabel = `${outdatedTasks.length} outdated ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
-  const clearOutdatedTasks = async () => {
+  const clearHubOutdatedTasks = async () => {
     if (outdatedTasks.length === 0 || clearOutdatedBusy) return;
     setClearOutdatedBusy(true);
     setClearOutdatedMessage('');
@@ -597,7 +597,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       <div className="flex flex-wrap gap-2">
                         <button
                           type="button"
-                          onClick={() => void clearOutdatedTasks()}
+                          onClick={() => void clearHubOutdatedTasks()}
                           disabled={clearOutdatedBusy}
                           className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold disabled:opacity-60"
                         >

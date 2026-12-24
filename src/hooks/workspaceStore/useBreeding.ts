@@ -128,7 +128,7 @@ async function closeKindlingChores(
   ops: SyncOperation[],
   skipTaskId?: string
 ): Promise<number> {
-  return (await import('./closeKindlingCheckChoresLazy')).run(deps, snapshot, breeding, ts, ops, skipTaskId);
+  return (await import('./closeKindlingCheckChoresLazy')).closeKindlingCheckChoresForPairing(deps, snapshot, breeding, ts, ops, skipTaskId);
 }
 
 /** Save a litter outcome, optionally registering junior records and shifting post-birth chores. */

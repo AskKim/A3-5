@@ -44,7 +44,7 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
       return;
     }
     let settled = false;
-    const finish = (cb: () => void) => {
+    const resolveLegacyDb = (cb: () => void) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
@@ -58,7 +58,7 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
       }
     };
     const timer = setTimeout(() => {
-      finish(() => {
+      resolveLegacyDb(() => {
         logDiagnosticEvent({
           level: 'warn',
           category: 'storage',
@@ -83,7 +83,7 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
             dbName,
             'Primary IndexedDB schema upgrade failed'
           ).catch(() => { /* Best-effort recovery dump: the upgrade error goes to the caller. */ });
-          finish(() => reject(upgradeErr));
+          resolveLegacyDb(() => reject(upgradeErr));
         }
       };
       req.onblocked = () => {
@@ -100,7 +100,7 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
           closeLateConnection(req.result);
           return;
         }
-        finish(() => resolve(req.result));
+        resolveLegacyDb(() => resolve(req.result));
       };
       req.onerror = () => {
         const err = req.error || new Error('IndexedDB open failed.');
@@ -110,11 +110,11 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
             'Primary IndexedDB VersionError on open'
           ).catch(() => { /* Best-effort recovery dump: the open error is rejected to the caller. */ });
         }
-        finish(() => reject(err));
+        resolveLegacyDb(() => reject(err));
       };
     } catch (err) {
-      // Propagates IDB open error via finish(reject).
-      finish(() => reject(err));
+      // Propagates IDB open error via resolveLegacyDb(reject).
+      resolveLegacyDb(() => reject(err));
     }
   });
 }

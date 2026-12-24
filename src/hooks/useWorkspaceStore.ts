@@ -335,12 +335,12 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   } = useSyncOutbox({ syncOperationsRef, setSyncOperations });
 
   const enqueueStoreMutation = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
-    const run = async () =>
+    const runQueuedWrite = async () =>
       runWithLogicalCounterLock(async () => {
         await syncStaleAndReload(requireAdapter(adapterRef), reloadFromAdapterSilentlyRef.current);
         return task();
       });
-    const next = writeQueueRef.current.then(run, run);
+    const next = writeQueueRef.current.then(runQueuedWrite, runQueuedWrite);
     // Keep queue chain alive even if an individual write rejects
     writeQueueRef.current = next.then(
       () => undefined,

@@ -115,16 +115,16 @@ export function importMergeSummaryLines(
     addedRows(before.judgeAssignments ?? [], after.judgeAssignments ?? []) +
     addedRows(before.judgeExpenses ?? [], after.judgeExpenses ?? []);
 
-  const count = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+  const formatCountLabel = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
   const lines: string[] = [];
   if (added > 0) {
     const parts: string[] = [];
-    if (animalsAdded > 0) parts.push(count(animalsAdded, 'animal'));
-    if (breedingsAdded > 0) parts.push(count(breedingsAdded, 'breeding'));
-    if (tasksAdded > 0) parts.push(count(tasksAdded, 'task'));
+    if (animalsAdded > 0) parts.push(formatCountLabel(animalsAdded, 'animal'));
+    if (breedingsAdded > 0) parts.push(formatCountLabel(breedingsAdded, 'breeding'));
+    if (tasksAdded > 0) parts.push(formatCountLabel(tasksAdded, 'task'));
     const other = added - animalsAdded - breedingsAdded - tasksAdded;
-    if (other > 0) parts.push(count(other, 'other record'));
-    lines.push(`Imported ${count(added, 'record')}${parts.length > 0 ? `: ${parts.join(', ')}` : ''}.`);
+    if (other > 0) parts.push(formatCountLabel(other, 'other record'));
+    lines.push(`Imported ${formatCountLabel(added, 'record')}${parts.length > 0 ? `: ${parts.join(', ')}` : ''}.`);
   } else {
     lines.push('No new records — these were already here.');
   }
@@ -150,16 +150,16 @@ export function importMergeSummaryLines(
   ).length;
 
   const skipped: string[] = [];
-  if (unreadableRows > 0) skipped.push(count(unreadableRows, 'unreadable row'));
-  if (merged.animalsKeptNewer > 0) skipped.push(count(merged.animalsKeptNewer, 'duplicate id'));
+  if (unreadableRows > 0) skipped.push(formatCountLabel(unreadableRows, 'unreadable row'));
+  if (merged.animalsKeptNewer > 0) skipped.push(formatCountLabel(merged.animalsKeptNewer, 'duplicate id'));
   if (skipped.length > 0) lines.push(`Skipped ${skipped.join(', ')}.`);
   // These landed, so calling them skipped would be a lie: they are here and flagged instead.
   if (duplicateTattoos > 0) {
-    lines.push(`${count(duplicateTattoos, 'duplicate tattoo')} imported and flagged for review.`);
+    lines.push(`${formatCountLabel(duplicateTattoos, 'duplicate tattoo')} imported and flagged for review.`);
   }
   if (merged.animalsUpdated > 0) {
     lines.push(
-      `The file's copy was newer for ${count(merged.animalsUpdated, 'animal')}, so it replaced the copy here.`
+      `The file's copy was newer for ${formatCountLabel(merged.animalsUpdated, 'animal')}, so it replaced the copy here.`
     );
   }
   return lines;

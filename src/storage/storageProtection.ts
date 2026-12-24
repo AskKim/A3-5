@@ -264,7 +264,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
       reject(new Error('Rolling backup open timeout'));
     }, ROLLING_IDB_TIMEOUT_MS);
 
-    const finishReject = (err: unknown) => {
+    const rejectRollingBackupDb = (err: unknown) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
@@ -285,7 +285,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
             dbName,
             'Rolling backup schema upgrade failed'
           );
-          finishReject(upgradeErr);
+          rejectRollingBackupDb(upgradeErr);
         }
       };
       req.onblocked = () => {
@@ -316,11 +316,11 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
             'Rolling backup IndexedDB VersionError'
           );
         }
-        finishReject(err);
+        rejectRollingBackupDb(err);
       };
     } catch (err) {
       // Propagates IDB open failure via finishReject.
-      finishReject(err);
+      rejectRollingBackupDb(err);
     }
   });
 }

@@ -225,7 +225,7 @@ export function SampleDataNotice({
       ? ` ${count} edited animal${count === 1 ? '' : 's'} kept.`
       : '';
 
-  const run = async (action: () => void | Promise<void>, note?: string) => {
+  const runBusyAction = async (action: () => void | Promise<void>, note?: string) => {
     if (busy) return;
     setBusy(true);
     setBusyNote(note ?? null);
@@ -263,7 +263,7 @@ export function SampleDataNotice({
           disabled={busy}
           onClick={() => {
             setLoadChooserOpen(false);
-            void run(() => onLoadSampleData?.([speciesName]), loadNote(1));
+            void runBusyAction(() => onLoadSampleData?.([speciesName]), loadNote(1));
           }}
           className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-subtle)] text-left text-xs font-semibold text-[var(--workspace-ink)] transition-colors hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)] active:translate-y-px active:bg-[var(--workspace-border)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] disabled:opacity-50"
         >
@@ -428,7 +428,7 @@ export function SampleDataNotice({
                 type="button"
                 disabled={busy}
                 onClick={() =>
-                  void run(
+                  void runBusyAction(
                     () =>
                       confirming === 'all'
                         ? onRemoveAllSampleData?.()

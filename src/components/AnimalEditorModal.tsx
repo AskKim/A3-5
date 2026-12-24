@@ -176,14 +176,14 @@ function joinIsoDateParts(parts: { month: string; day: string; year: string }): 
 function describeDeletedAnimal(name: string, usage: AnimalUsage | null, weightGrams: number): string {
   const cleared: string[] = [];
   const linked: string[] = [];
-  const add = (target: string[], count: number, one: string, many: string) => {
+  const addUsageCount = (target: string[], count: number, one: string, many: string) => {
     if (count > 0) target.push(`${count} ${count === 1 ? one : many}`);
   };
-  add(cleared, usage?.photos ?? 0, 'photo', 'photos');
-  add(cleared, usage?.careRecords ?? 0, 'care log', 'care logs');
-  add(cleared, weightGrams > 0 ? 1 : 0, 'weight', 'weights');
-  add(linked, usage?.breedingRecords ?? 0, 'breeding record', 'breeding records');
-  add(linked, usage?.ledgerEntries ?? 0, 'expense record', 'expense records');
+  addUsageCount(cleared, usage?.photos ?? 0, 'photo', 'photos');
+  addUsageCount(cleared, usage?.careRecords ?? 0, 'care log', 'care logs');
+  addUsageCount(cleared, weightGrams > 0 ? 1 : 0, 'weight', 'weights');
+  addUsageCount(linked, usage?.breedingRecords ?? 0, 'breeding record', 'breeding records');
+  addUsageCount(linked, usage?.ledgerEntries ?? 0, 'expense record', 'expense records');
   const descendants = (usage?.activePedigrees ?? 0) + (usage?.archivedPedigrees ?? 0);
   const below =
     descendants > 0

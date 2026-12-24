@@ -661,7 +661,7 @@ export function HerdScreen({
     if (missingIds.length === 0) return;
 
     let cancelled = false;
-    const run = async () => {
+    const hydrateShowcasePhotos = async () => {
       try {
         if (store.loadAnimalPhotoDataUrlsBatch) {
           const loaded = await store.loadAnimalPhotoDataUrlsBatch(missingIds);
@@ -683,7 +683,7 @@ export function HerdScreen({
         // Keep thumbnails cleanly if hydration fails
       }
     };
-    void run();
+    void hydrateShowcasePhotos();
     return () => {
       cancelled = true;
     };
@@ -1178,7 +1178,7 @@ export function HerdScreen({
     });
   };
 
-  const recordShowLeg = async (): Promise<ShowLegRecordResult> => {
+  const recordHerdShowLeg = async (): Promise<ShowLegRecordResult> => {
     if (!activeAnimal) {
       return { ok: false, reason: 'No animal is open. The leg was not added.' };
     }
@@ -1366,7 +1366,7 @@ export function HerdScreen({
             logNotes,
             editingCareLogId,
             onEditCareLog: startEditCareLog,
-            onRecordShowLeg: recordShowLeg,
+            onRecordShowLeg: recordHerdShowLeg,
             logTitle,
             logType,
             logUltrasoundFetalCount,
