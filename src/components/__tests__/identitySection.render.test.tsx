@@ -18,7 +18,7 @@ import { createRef } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IdentitySection, type IdentitySectionProps } from '../settings-sync/IdentitySection';
-import { createDefaultSubunitOpenMap } from '../settings-sync/settingsSyncTypes';
+import { createDefaultSettingsSectionOpenMap } from '../settings-sync/settingsSyncTypes';
 import {
   clearSandboxModuleOverrides,
   resetSandboxModuleOverridesCache,
@@ -55,7 +55,7 @@ function makeProps(overrides: Partial<IdentitySectionProps> = {}): IdentitySecti
     setShowcaseTagline: vi.fn(),
     setWorkspaceName: vi.fn(),
     showcaseTagline: '',
-    subunitOpen: { ...createDefaultSubunitOpenMap(), identity: true },
+    subunitOpen: { ...createDefaultSettingsSectionOpenMap(), identity: true },
     toggleSubunit: vi.fn(),
     workspaceName: 'Copper Creek Rabbitry',
     ...overrides,
@@ -79,7 +79,7 @@ describe('IdentitySection', () => {
     const props = renderSection({
       workspaceName: '',
       breederName: '',
-      subunitOpen: { ...createDefaultSubunitOpenMap(), identity: false },
+      subunitOpen: { ...createDefaultSettingsSectionOpenMap(), identity: false },
     });
 
     expect(screen.getByRole('heading', { level: 2, name: 'Farm & Breeder Identity' })).toBeTruthy();

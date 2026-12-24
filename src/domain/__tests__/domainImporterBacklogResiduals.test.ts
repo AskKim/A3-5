@@ -15,7 +15,7 @@
 import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import {
-  deterministicEntityId,
+  pedigreeImportEntityId,
   detectSpeciesFromText,
   mergePedigreeImportPreviews,
   normalizeSexLoose,
@@ -177,11 +177,11 @@ describe('small importer helpers', () => {
   });
 
   it('makes a deterministic id and a missing species profile', () => {
-    expect(deterministicEntityId('animal', 'Rabbit', 'OR-1')).toBe(
-      deterministicEntityId('animal', 'Rabbit', 'OR-1')
+    expect(pedigreeImportEntityId('animal', 'Rabbit', 'OR-1')).toBe(
+      pedigreeImportEntityId('animal', 'Rabbit', 'OR-1')
     );
-    expect(deterministicEntityId('animal', 'Rabbit', 'OR-1')).not.toBe(
-      deterministicEntityId('animal', 'Rabbit', 'OR-2')
+    expect(pedigreeImportEntityId('animal', 'Rabbit', 'OR-1')).not.toBe(
+      pedigreeImportEntityId('animal', 'Rabbit', 'OR-2')
     );
     const profile = createMissingSpeciesProfile('Alpaca', 0, '2026-01-01T00:00:00.000Z');
     expect(profile.name).toBe('Alpaca');

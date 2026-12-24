@@ -361,7 +361,7 @@ function yieldToUi(): Promise<void> {
   });
 }
 
-function formatBytes(bytes: number | null): string {
+function formatStressBytes(bytes: number | null): string {
   if (bytes === null || !Number.isFinite(bytes)) return 'not reported';
   return formatStorageStressBytes(bytes);
 }
@@ -376,7 +376,7 @@ function describeEstimateChange(bytes: number | null): string {
     return 'not reported by this browser before and after';
   }
   if (bytes === 0) return 'no change in the browser estimate';
-  return `${formatBytes(Math.abs(bytes))} ${bytes > 0 ? 'up' : 'down'} in the browser estimate`;
+  return `${formatStressBytes(Math.abs(bytes))} ${bytes > 0 ? 'up' : 'down'} in the browser estimate`;
 }
 
 function formatDuration(ms: number): string {
@@ -421,7 +421,7 @@ function describeCounts(counts: StorageStressCounts): string {
     'en-US'
   )} litters · ${counts.weighIns.toLocaleString('en-US')} weigh-ins · ${counts.photos.toLocaleString(
     'en-US'
-  )} photos (${formatBytes(counts.photos * counts.photoBytes)} decoded · ${formatBytes(
+  )} photos (${formatStressBytes(counts.photos * counts.photoBytes)} decoded · ${formatStressBytes(
     storedPhotoTextBytes(counts)
   )} stored as text)`;
 }
@@ -1544,7 +1544,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             browser:{' '}
             {edgeReport.bytesOnDisk === null
               ? 'not reported by this browser.'
-              : `${formatBytes(edgeReport.bytesOnDisk)} from navigator.storage.estimate().`}
+              : `${formatStressBytes(edgeReport.bytesOnDisk)} from navigator.storage.estimate().`}
           </p>
           <p className={CLS_4}>
             Bytes written counts every batch&apos;s write, and each batch rewrites the whole
@@ -1653,13 +1653,13 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               <strong>Space this app uses in this browser:</strong>{' '}
               {report.estimateUnsupported
                 ? 'not reported by this browser.'
-                : `${formatBytes(report.bytesOnDisk)} from navigator.storage.estimate(). It is the whole site's footprint, not this set's, and it can stay flat or go down between sizes.`}
+                : `${formatStressBytes(report.bytesOnDisk)} from navigator.storage.estimate(). It is the whole site's footprint, not this set's, and it can stay flat or go down between sizes.`}
             </li>
             <li>
               <strong>Bytes written by this run (includes rewrites):</strong>{' '}
               {formatStorageStressBytes(report.bytesWritten)} of database writes.{' '}
               {promisedPhotoBytes !== null
-                ? `That covers the ${formatBytes(promisedPhotoBytes)} of decoded photo bytes this set writes (about ${formatBytes(
+                ? `That covers the ${formatStressBytes(promisedPhotoBytes)} of decoded photo bytes this set writes (about ${formatStressBytes(
                     promisedPhotoTextBytes ?? 0
                   )} as base64 text in the database).`
                 : ''}{' '}

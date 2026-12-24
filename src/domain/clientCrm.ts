@@ -12,7 +12,7 @@
  * All monetary amounts are integer cents; all calendar dates are pure ISO `YYYY-MM-DD` strings.
  */
 
-import { AnimalWithdrawalEvaluation, diffCalendarDaysIso } from './alerts';
+import { AnimalWithdrawalEvaluation, calendarDaysBetweenOrNaN } from './alerts';
 import { escapeCsvCell, UTF8_BOM } from './csvExport';
 import { escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
 import {
@@ -266,7 +266,7 @@ export function evaluateCrmFollowUpReminders(params: {
 
     // 1. Deposit due / overdue reminder
     if (fin.depositRemainingCents > 0 && res.depositDueDateIso) {
-      const delta = diffCalendarDaysIso(todayIso, res.depositDueDateIso);
+      const delta = calendarDaysBetweenOrNaN(todayIso, res.depositDueDateIso);
       if (Number.isFinite(delta) && delta <= depositLeadDays) {
         const isOverdue = delta < 0;
         const kind: CrmReminderKind = isOverdue ? 'deposit_overdue' : 'deposit_due_soon';
@@ -303,7 +303,7 @@ export function evaluateCrmFollowUpReminders(params: {
 
     // 2. Inquiry hold expiration reminder (when deposit isn't yet satisfied)
     if (!fin.isDepositSatisfied && res.holdExpiresDateIso) {
-      const delta = diffCalendarDaysIso(todayIso, res.holdExpiresDateIso);
+      const delta = calendarDaysBetweenOrNaN(todayIso, res.holdExpiresDateIso);
       if (Number.isFinite(delta) && delta <= holdLeadDays) {
         const urgency: CrmReminderUrgency =
           delta < 0 ? 'overdue' : delta === 0 ? 'due_soon' : 'upcoming';
@@ -335,7 +335,7 @@ export function evaluateCrmFollowUpReminders(params: {
 
     // 3. Balance due reminder
     if (fin.balanceRemainingCents > 0 && res.balanceReminderDateIso) {
-      const delta = diffCalendarDaysIso(todayIso, res.balanceReminderDateIso);
+      const delta = calendarDaysBetweenOrNaN(todayIso, res.balanceReminderDateIso);
       if (Number.isFinite(delta) && delta <= depositLeadDays) {
         const urgency: CrmReminderUrgency =
           delta < 0 ? 'overdue' : delta === 0 ? 'due_soon' : 'upcoming';
@@ -368,7 +368,7 @@ export function evaluateCrmFollowUpReminders(params: {
 
     // 4. Scheduled pickup / delivery reminder
     if (res.pickupScheduledDateIso) {
-      const delta = diffCalendarDaysIso(todayIso, res.pickupScheduledDateIso);
+      const delta = calendarDaysBetweenOrNaN(todayIso, res.pickupScheduledDateIso);
       if (Number.isFinite(delta) && delta <= pickupLeadDays) {
         const urgency: CrmReminderUrgency =
           delta < 0 ? 'overdue' : delta <= 1 ? 'due_soon' : 'upcoming';
@@ -410,7 +410,7 @@ export function evaluateCrmFollowUpReminders(params: {
     }
     if (!ACTIVE_WAITLIST_STATUSES.has(w.status)) continue;
     if (w.followUpDateIso) {
-      const delta = diffCalendarDaysIso(todayIso, w.followUpDateIso);
+      const delta = calendarDaysBetweenOrNaN(todayIso, w.followUpDateIso);
       if (Number.isFinite(delta) && delta <= waitlistLeadDays) {
         const buyerName = resolveBuyerName(w.clientId, w.clientName);
         const urgency: CrmReminderUrgency =
