@@ -830,10 +830,11 @@ describe('HomeSpeciesScreen — All Species header order (ALLSPECIES-HEADER-ORDE
       .closest('section') as HTMLElement;
 
     const children = Array.from(root.children);
-    expect(children.indexOf(titleSection)).toBeLessThan(children.indexOf(notices));
+    expect(children.indexOf(intro)).toBe(children.indexOf(titleSection) + 1);
+    expect(children.indexOf(titleSection)).toBeLessThan(children.indexOf(intro));
+    expect(children.indexOf(intro)).toBeLessThan(children.indexOf(notices));
     expect(children.indexOf(notices)).toBeLessThan(children.indexOf(livestock));
     expect(children.indexOf(livestock)).toBeLessThan(children.indexOf(weekAhead));
-    expect(children.indexOf(weekAhead)).toBeLessThan(children.indexOf(intro));
     for (const child of children) {
       expect((child as HTMLElement).style.order).toBe('');
     }
