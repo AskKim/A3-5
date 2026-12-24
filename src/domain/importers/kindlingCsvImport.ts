@@ -13,6 +13,7 @@
 
 import type { Animal, BreedingRecord } from '../models';
 import { kindlingBeforeParentBirthMessage } from '../models/helpers';
+import { MAX_CSV_ROWS, MAX_CSV_TEXT_BYTES } from '../inputSanitization';
 
 interface KindlingImportRow {
   line: number;
@@ -66,17 +67,30 @@ function splitCells(line: string): string[] {
 
 /** Reads a whole file: a quoted cell may hold a line break, so rows are joined, not split blindly. */
 function readRows(raw: string): string[] {
+  if (new TextEncoder().encode(raw).byteLength > MAX_CSV_TEXT_BYTES) {
+    throw new Error('This kindling CSV is too large to import. Split it into smaller files and try again.');
+  }
   const rows: string[] = [];
   let row = '';
   let quoted = false;
   for (const ch of raw.replace(/^\uFEFF/, '')) {
     if (ch === '"') quoted = !quoted;
     if (ch === '\n' && !quoted) {
-      if (row.trim()) rows.push(row.replace(/\r$/, ''));
+      if (row.trim()) {
+        rows.push(row.replace(/\r$/, ''));
+        if (rows.length > MAX_CSV_ROWS + 1) {
+          throw new Error(`This kindling CSV has more than ${MAX_CSV_ROWS.toLocaleString('en-US')} rows. Split it into smaller files and try again.`);
+        }
+      }
       row = '';
     } else row += ch;
   }
-  if (row.trim()) rows.push(row.replace(/\r$/, ''));
+  if (row.trim()) {
+    rows.push(row.replace(/\r$/, ''));
+    if (rows.length > MAX_CSV_ROWS + 1) {
+      throw new Error(`This kindling CSV has more than ${MAX_CSV_ROWS.toLocaleString('en-US')} rows. Split it into smaller files and try again.`);
+    }
+  }
   return rows;
 }
 

@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KindlingCsvImportCard } from '../KindlingCsvImportCard';
 import { makeAnimal } from '../../../domain/__tests__/testFixtures';
 import type { BreedingRecord } from '../../../domain/models';
+import { MAX_CSV_TEXT_BYTES } from '../../../domain/inputSanitization';
 
 const HEADER =
   'Species,Sire,Dam,Bred_Date,Due_Date,Kindled_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes';
@@ -56,6 +57,49 @@ describe('KindlingCsvImportCard', () => {
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onSave.mock.calls[0][0]).toHaveLength(1);
     expect(screen.getByRole('status').textContent).toContain('Row 3: sire "Rocket" is not in the herd.');
+  });
+
+  it('shows a failed save as an error and does not leave an earlier success showing', async () => {
+    const animals = [
+      makeAnimal('buck', { species: 'Rabbit', name: 'Buck', sex: 'Male' }),
+      makeAnimal('doe', { species: 'Rabbit', name: 'Doe', sex: 'Female' }),
+    ];
+    const onSave = vi.fn(async () => {
+      throw new Error('disk full');
+    });
+    const csv = [
+      HEADER,
+      'Rabbit,Buck,Doe,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
+    ].join('\r\n');
+
+    render(<KindlingCsvImportCard animals={animals} breedings={[]} onSave={onSave} />);
+    fireEvent.change(screen.getByLabelText(/Choose Litter Records Spreadsheet/), {
+      target: { files: [fileWithText(csv)] },
+    });
+
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('disk full'));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('refuses an oversized kindling CSV before reading its text', async () => {
+    const animals = [
+      makeAnimal('buck', { species: 'Rabbit', name: 'Buck', sex: 'Male' }),
+      makeAnimal('doe', { species: 'Rabbit', name: 'Doe', sex: 'Female' }),
+    ];
+    const onSave = vi.fn(async (_records: BreedingRecord[]) => {});
+    const text = vi.fn(async () => HEADER);
+    const file = new File(['x'], 'huge.csv', { type: 'text/csv' });
+    Object.defineProperty(file, 'size', { value: MAX_CSV_TEXT_BYTES + 1 });
+    Object.defineProperty(file, 'text', { value: text });
+
+    render(<KindlingCsvImportCard animals={animals} breedings={[]} onSave={onSave} />);
+    fireEvent.change(screen.getByLabelText(/Choose Litter Records Spreadsheet/), {
+      target: { files: [file] },
+    });
+
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('too large'));
+    expect(text).not.toHaveBeenCalled();
+    expect(onSave).not.toHaveBeenCalled();
   });
 
   it('imports a kindling CSV when crypto.randomUUID is missing', async () => {
