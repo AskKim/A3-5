@@ -289,7 +289,7 @@ describe('ShowsScreen show editor', () => {
       target: { value: '  Spring Classic  ' },
     });
     fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
-      target: { value: 'Springfield, IL' },
+      target: { value: 'Anytown, ST' },
     });
     tickAnimalCheckbox('Rosie');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
@@ -327,7 +327,7 @@ describe('ShowsScreen show editor', () => {
       target: { value: '   ' },
     });
     fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
-      target: { value: 'Springfield, IL' },
+      target: { value: 'Anytown, ST' },
     });
     tickAnimalCheckbox('Rosie');
     fireEvent.click(within(dialog).getByRole('button', { name: 'BOB' }));
@@ -349,7 +349,7 @@ describe('ShowsScreen show editor', () => {
       target: { value: 'County Fair Empty' },
     });
     fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
-      target: { value: 'Shelbyville, IL' },
+      target: { value: 'Sampleton, ST' },
     });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
 
@@ -427,7 +427,7 @@ describe('ShowsScreen show editor', () => {
       target: { value: 'Fall Double Open' },
     });
     fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
-      target: { value: 'Springfield, IL' },
+      target: { value: 'Anytown, ST' },
     });
     tickAnimalCheckbox('Hazel');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
@@ -531,7 +531,7 @@ function openShowEditorFor(animalName: string): HTMLElement {
     target: { value: 'E-Leg Classic' },
   });
   fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
-    target: { value: 'Springfield, IL' },
+    target: { value: 'Anytown, ST' },
   });
   tickAnimalCheckbox(animalName);
   return dialog;
@@ -781,7 +781,7 @@ describe('ShowsScreen document preview over the show editor', () => {
       target: { value: 'Layer Classic' },
     });
     fireEvent.change(within(editor).getByLabelText('Location / Fairgrounds *'), {
-      target: { value: 'Springfield, IL' },
+      target: { value: 'Anytown, ST' },
     });
     tickAnimalCheckbox('Rosie');
     fireEvent.click(within(editor).getByRole('button', { name: 'Entry Form' }));
@@ -819,7 +819,7 @@ describe('ShowsScreen future show dates', () => {
       target: { value: 'Future Classic' },
     });
     fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
-      target: { value: 'Springfield, IL' },
+      target: { value: 'Anytown, ST' },
     });
     fireEvent.change(within(dialog).getByLabelText('Event Date *'), {
       target: { value: addDaysIso(todayDateIso(), 5) },
@@ -843,7 +843,7 @@ describe('ShowsScreen future show dates', () => {
       target: { value: 'Spring Preview' },
     });
     fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
-      target: { value: 'Springfield, IL' },
+      target: { value: 'Anytown, ST' },
     });
     fireEvent.change(within(dialog).getByLabelText('Event Date *'), {
       target: { value: addDaysIso(todayDateIso(), 30) },

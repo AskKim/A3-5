@@ -722,8 +722,8 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
       workspaceName: 'Meadowbrook Rabbitry',
       breederName: 'Kim Breeder',
       breederAddress: '100 Workspace Ln',
-      breederLocation: 'Boise, ID',
-      breederZip: '83702',
+      breederLocation: 'Anytown, ST',
+      breederZip: '00000',
     });
     const rabbitProfile = makeSpeciesProfile('Rabbit');
 
@@ -765,12 +765,12 @@ describe('blank write-in footer spacing', () => {
     workspaceName: 'Meadowbrook Rabbitry',
     breederName: 'Kim Breeder',
     breederAddress: '100 Workspace Ln',
-    breederLocation: 'Boise, ID',
-    breederZip: '83702',
+    breederLocation: 'Anytown, ST',
+    breederZip: '00000',
     breederPhone: '555-0100',
   });
   const profile = makeSpeciesProfile('Rabbit');
-  const contact = '100 Workspace Ln, Boise, ID 83702';
+  const contact = '100 Workspace Ln, Anytown, ST 00000';
 
   /** Reads every text baseline the builder draws, as a distance from the top of the page. */
   function textBaselines(pdf: string): { pageHeight: number; rows: Array<{ text: string; yTop: number }> } {
@@ -843,12 +843,12 @@ describe('populated pedigree footer spacing', () => {
     workspaceName: 'Meadowbrook Rabbitry',
     breederName: 'Kim Breeder',
     breederAddress: '100 Workspace Ln',
-    breederLocation: 'Boise, ID',
-    breederZip: '83702',
+    breederLocation: 'Anytown, ST',
+    breederZip: '00000',
     breederPhone: '555-0100',
   });
   const profiles = [makeSpeciesProfile('Rabbit')];
-  const contact = '100 Workspace Ln, Boise, ID 83702';
+  const contact = '100 Workspace Ln, Anytown, ST 00000';
   const sire = makeAnimal('s1', { name: 'Copper King', sex: 'Male', genotypeRaw: 'A_ B_ C_' });
   const dam = makeAnimal('d1', { name: 'Ruby Queen', sex: 'Female', genotypeRaw: 'A_ b_ C_' });
   const kit = makeAnimal('k1', {

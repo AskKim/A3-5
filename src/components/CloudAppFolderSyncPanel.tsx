@@ -76,6 +76,7 @@ export function CloudAppFolderSyncPanel({
   const [showTokenInput, setShowTokenInput] = useState(false);
   const [showPkceForm, setShowPkceForm] = useState(false);
   const [pkceClientId, setPkceClientId] = useState(settings.customOAuthClientId || '');
+  const [pkceBusy, setPkceBusy] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [localFeedback, setLocalFeedback] = useState<string | null>(null);
 
@@ -108,17 +109,20 @@ export function CloudAppFolderSyncPanel({
 
   const handleStartPkce = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!onStartPkce) return;
+    if (!onStartPkce || pkceBusy) return;
     setLocalError(null);
     if (!connectivity.isEffectivelyOnline) {
       setLocalError('No connection. Reconnect, then press Connect to try again.');
       return;
     }
+    setPkceBusy(true);
     try {
       await onStartPkce(settings.provider, pkceClientId);
     } catch (err) {
       // Surfaced to user via setLocalError.
       setLocalError(err instanceof Error ? err.message : 'Could not launch OAuth PKCE redirect.');
+    } finally {
+      setPkceBusy(false);
     }
   };
 
@@ -405,11 +409,13 @@ export function CloudAppFolderSyncPanel({
                           value={pkceClientId}
                           onChange={(e) => setPkceClientId(e.target.value)}
                           placeholder={`Your ${providerInfo.label} OAuth2 Client ID`}
+                          aria-label="OAuth2 Client ID"
                           className="flex-1 min-w-[200px] min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono"
                         />
                         <button
                           type="submit"
-                          className="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
+                          disabled={pkceBusy}
+                          className="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-60"
                         >
                           Authorize via PKCE
                         </button>

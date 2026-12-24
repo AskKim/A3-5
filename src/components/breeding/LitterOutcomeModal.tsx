@@ -878,7 +878,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                     const rowConflict = litterTattooConflicts.find((c) => c.rowIndex === idx);
                     return (
                       <div
-                        key={idx}
+                        key={row.index}
                         className={`grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center p-2 rounded-lg border ${
                           rowConflict
                             ? 'bg-[var(--workspace-terracotta-tint)]/70 border-[var(--workspace-terracotta)]'

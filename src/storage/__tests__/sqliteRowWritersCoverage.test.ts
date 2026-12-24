@@ -188,7 +188,7 @@ describe('upsertSettingsRow', () => {
       breederPhone: ' 555 ',
       breederAddress: ' 1 Road ',
       breederLocation: ' Town ',
-      breederZip: ' 04401 ',
+      breederZip: ' 00000 ',
       breederCountry: ' US ',
       breederWebsite: ' https://x.test ',
       showcaseTagline: ' Tag ',

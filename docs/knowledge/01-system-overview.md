@@ -61,9 +61,9 @@ hard-codes `base: '/'` and `0.0.0.0:3000` so an import never prompts for configu
 
 **Shape of the source tree.** Four boundaries, enforced by `verify:layers` and the isolated typechecks:
 
-1. `src/engine/` (`@engine/*`) — content-agnostic primitives, codecs, bridges, storage contracts and
+1. `packages/engine/src/engine/` (`@engine/*`) — content-agnostic primitives, codecs, bridges, storage contracts and
    sync. It contains zero livestock vocabulary and may only import itself.
-2. `src/features/` (`@features/*`) — self-contained engines (CSV import/export, backup vault, document
+2. `packages/engine/src/features/` (`@features/*`) — self-contained engines (CSV import/export, backup vault, document
    export, ICS calendar, OCR parsing, reminders) that take their vocabulary from the caller. No
    sibling-feature imports, no React, no domain imports.
 3. `src/domain/` (`@domain/*`) — the livestock and pedigree rules: records, genetics, COI, calendars,

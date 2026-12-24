@@ -170,6 +170,8 @@ export {
   type SqliteSchemaAlterColumn,
 } from './webSqliteSchema';
 
+const SQLITE_WASM_UNAVAILABLE_MESSAGE = 'SQLite WebAssembly engine is not available in this browser.';
+
 /** Tables the migration-failure rescue streams out, in this order, when no snapshot can be read. */
 const SALVAGE_TABLE_NAMES = ['animals', 'species_profiles'] as const;
 
@@ -606,7 +608,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
             reason: migErr instanceof Error ? migErr.message : 'SQLite schema migration failure',
             ...(salvagedSnapshot ? { salvagedSnapshot } : {}),
             ...(salvagedSnapshot ? {} : { storeBatches: this.streamSalvageStoreBatches() }),
-          }).catch(() => {});
+          }).catch(() => { /* Best-effort recovery dump: the migration error is rethrown. */ });
           throw migErr;
         }
 
@@ -690,7 +692,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
 
       if (isVersionError(err)) {
         await dumpIndexedDbDatabaseToOpfs(IDB_DB_NAME, 'Primary SQLite IndexedDB VersionError').catch(
-          () => {}
+          () => { /* Best-effort dump: the original open error is already reported. */ }
         );
       }
 
@@ -900,7 +902,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         void saveRollingSnapshotBackup(snap, {
           maxRollingBackups: policy.rollingIdbCap,
           dehydratePhotos: policy.dehydrateMirrorPhotos,
-        }).catch(() => {});
+        }).catch(() => { /* Non-fatal background rolling backup: the mirror save already runs. */ });
       }
     } catch {
       // Non-fatal background mirror error
@@ -1365,7 +1367,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       this.SQL = await createSqlJsStatic();
     }
     if (!this.SQL) {
-      throw new Error('SQLite WebAssembly engine is not available in this browser.');
+      throw new Error(SQLITE_WASM_UNAVAILABLE_MESSAGE);
     }
     const tempDb = new this.SQL.Database(bytes);
     try {
@@ -1396,7 +1398,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         this.SQL = await createSqlJsStatic();
       }
       if (!this.SQL) {
-        throw new Error('SQLite WebAssembly engine is not available in this browser.');
+        throw new Error(SQLITE_WASM_UNAVAILABLE_MESSAGE);
       }
       const headerCheck = validateSqliteFileHeader(bytes);
       if (!headerCheck.ok) {

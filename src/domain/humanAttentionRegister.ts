@@ -1975,7 +1975,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'Reply with one word: `Notes` (rename the animal note to match the CSV), `Memo` (rename the CSV column), or `Keep`. Then the affected screens follow your answer.',
         doneWhen: 'You have answered A10 with one word, and the affected screens match your answer.',
         tier: 'soft',
-        note: 'OWNER-CALLS-2026-12-23 row A10; raised at DATA-DICTIONARY-2026-12-23.md:253; one-thing-two-names-2026-12-23.md:73; touches src/components/AnimalEditorModal.tsx:1771; src/components/herd/AnimalProfileView.tsx:1451; src/components/herd/csvExport.ts:145; src/components/SpeciesMemoScreen.tsx:284; src/components/SpeciesEditorModal.tsx:401-402; src/domain/storage/sqliteSchema.ts:36-37',
+        note: 'OWNER-CALLS-2026-12-23 row A10; raised at DATA-DICTIONARY-2026-12-23.md:253; one-thing-two-names-2026-12-23.md:73; touches src/components/AnimalEditorModal.tsx:1771; src/components/herd/AnimalProfileView.tsx:1451; src/domain/csvExport.ts:145; src/components/SpeciesMemoScreen.tsx:284; src/components/SpeciesEditorModal.tsx:401-402; src/storage/sqliteSchema.ts:36-37',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| A10 |' },
           { path: 'src/components/AnimalEditorModal.tsx', contains: 'Rabbit Note' },
@@ -2004,7 +2004,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'Reply with one word: `Save` or `Move`. Then the affected screens follow your answer.',
         doneWhen: 'You have answered A12 with one word, and the affected screens match your answer.',
         tier: 'soft',
-        note: 'OWNER-CALLS-2026-12-23 row A12; raised at TAB-ORDER-ANIMAL-FORM-2026-12-23.md:106, :82; touches src/components/AnimalEditorModal.tsx:1203-1207, :1279-1281, :1487-1524; src/components/herd/BreedPicker.tsx:355, :386-397',
+        note: 'OWNER-CALLS-2026-12-23 row A12; raised at TAB-ORDER-ANIMAL-FORM-2026-12-23.md:106, :82; touches src/components/AnimalEditorModal.tsx:1203-1207, :1279-1281, :1487-1524; src/components/BreedPicker.tsx:355, :386-397',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| A12 |' },
         ],
@@ -2164,7 +2164,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'Reply with one word: `Add` or `Keep`. Then the affected screens follow your answer.',
         doneWhen: 'You have answered D1 with one word, and the affected screens match your answer.',
         tier: 'soft',
-        note: 'OWNER-CALLS-2026-12-23 row D1; raised at DATA-DICTIONARY-2026-12-23.md:254; touches src/domain/models/herdRecords.ts:71; src/components/herd/AnimalEditorSections.tsx:808-809; src/components/herd/AnimalProfileView.tsx:609; src/components/herd/csvExport.ts:137-139, :264-266',
+        note: 'OWNER-CALLS-2026-12-23 row D1; raised at DATA-DICTIONARY-2026-12-23.md:254; touches src/domain/models/herdRecords.ts:71; src/components/herd/AnimalEditorSections.tsx:808-809; src/components/herd/AnimalProfileView.tsx:609; src/domain/csvExport.ts:137-139, :264-266',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| D1 |' },
           { path: 'src/domain/models/herdRecords.ts', contains: 'cullKind' },

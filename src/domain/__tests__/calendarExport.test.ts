@@ -117,7 +117,7 @@ function makeShow(overrides: Partial<ShowEvent> = {}): ShowEvent {
     id: 'show-1',
     species: 'Rabbit',
     name: 'Copper Creek Fall Show',
-    location: 'Augusta, ME',
+    location: 'Anytown, ST',
     sanctioningBody: 'ARBA',
     eventDateIso: '2026-11-21',
     entryDeadlineIso: '',
@@ -587,7 +587,7 @@ describe('calendarExport (.ics + VALARM)', () => {
       'SUMMARY:Copper Creek Fall Show [Rabbit]'
     );
     const unfolded = withoutDeadline!.icsContent.replace(/\r\n[ ]/g, '');
-    expect(unfolded).toContain('Location: Augusta');
+    expect(unfolded).toContain('Location: Anytown');
     // The app honours `taskId` at boot but has no route that opens a show, so a show event carries
     // no URL rather than a link that would only land the reader on the dashboard.
     expect(withoutDeadline!.icsContent).not.toContain('URL;VALUE=URI:');

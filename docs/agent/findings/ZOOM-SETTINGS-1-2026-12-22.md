@@ -31,7 +31,7 @@ Nine controls lost text inside their box; all nine fit inside the page. The five
 | # | Control | What happened | Before | After |
 | --- | --- | --- | --- | --- |
 | 1 | Street Address | Hint `e.g. 1420 Meadow Lane` cut (78 > 45 px) | ![Street Address hint cut at 390 px 200%](zoom-settings-1-2026-12-22/before-390-200-01-street-address.webp) | ![Street Address hint readable](zoom-settings-1-2026-12-22/after-390-200-street-address.webp) |
-| 2 | City / State / Region | Hint `e.g. Willamette Valley, OR` cut (84 > 45 px) | ![City hint cut](zoom-settings-1-2026-12-22/before-390-200-02-city-state-region.webp) | fixed |
+| 2 | City / State / Region | Hint `e.g. Anytown, ST` cut (84 > 45 px) | ![City hint cut](zoom-settings-1-2026-12-22/before-390-200-02-city-state-region.webp) | fixed |
 | 3 | Phone Number | Hint `(555) 123-4567` cut (50 > 45 px) | ![Phone hint cut](zoom-settings-1-2026-12-22/before-390-200-03-phone-number.webp) | fixed |
 | 4 | Inquiry Email | Hint `breeder@example.com` cut (79 > 45 px) | ![Email hint cut](zoom-settings-1-2026-12-22/before-390-200-04-inquiry-email.webp) | fixed |
 | 5 | Website / Public Link | Hint `https://myrabbitry.github.io` cut (93 > 45 px) | ![Website hint cut](zoom-settings-1-2026-12-22/before-390-200-05-website-public-link.webp) | fixed |

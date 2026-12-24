@@ -146,7 +146,13 @@ export function serializeAnimalProfiles(profiles: Animal[]): string {
 }
 
 export function deserializeAnimalProfiles(rawJson: string): Animal[] {
-  const parsed = JSON.parse(rawJson) as unknown;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson) as unknown;
+  } catch {
+    // Keep the SyntaxError type the callers classify on, with the archive refusal sentence.
+    throw new SyntaxError('Unrecognized animal profile archive format');
+  }
   if (Array.isArray(parsed)) {
     return parsed
       .filter((item): item is Partial<Animal> => Boolean(item && typeof item === 'object'))

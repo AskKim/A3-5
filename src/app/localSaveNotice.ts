@@ -7,7 +7,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * App-layer helper shared by store actions and UI screens. It reuses `getEffectiveOnlineStatus()`
- * from `src/storage/storageProtection` and never copies the connectivity rule.
+ * from `src/storage/storageProtection.ts` and never copies the connectivity rule.
  */
 import {
   clearStorageFullKnown,

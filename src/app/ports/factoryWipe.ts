@@ -9,7 +9,7 @@
  * App port for the factory wipe (`@app/ports/factoryWipe`).
  *
  * `verify:layers` refuses a component that imports the storage layer, so the two buttons reach the
- * wipe through here. There is one implementation (`src/storage/factoryWipe`), one report and one
+ * wipe through here. There is one implementation (`src/storage/factoryWipe.ts`), one report and one
  * reload rule: a later placement adds a button, not a second wipe.
  *
  * The reload goes to the build's base path with no query and no hash. The app's routes live in the

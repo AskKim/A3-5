@@ -58,7 +58,7 @@ Those three lines sit at three different heights. That is the first gap.
    the whole system, so an 8 GB Mac is as tight as a phone. Safari and every iOS browser report
    neither memory signal: `navigator.deviceMemory` and `performance.memory` are absent there. A Mac
    running Chrome or Edge exposes them, and the detector uses whichever is present. With no memory
-   figure, desktop goes straight to tier 5 (`src/engine/primitives/deviceCapabilityTiers.ts:406-415`),
+   figure, desktop goes straight to tier 5 (`packages/engine/src/engine/primitives/deviceCapabilityTiers.ts:406-415`),
    which means the **biggest** photo cache, 24 photos and 16 MB; tablet and phone fall back to the
    iOS/Android version instead. The biggest cache is handed out exactly where nothing was measured.
    Severity: **Medium**, and the fix is small: unknown should mean a middle tier, with a keeper
@@ -92,7 +92,7 @@ you add a web API call anywhere in `src/`.
 | Floor | Value | Owner file | What it decides |
 | --- | --- | --- | --- |
 | Syntax | `es2018, chrome68, safari12, firefox63, edge79` | `vite.config.ts` (`build.target`, `cssTarget`) | What the bundle's syntax can run on |
-| Warning | ios 15, safari 15, chrome 95, firefox 102, android 10 | `src/engine/primitives/deviceCapabilityProfile.ts` | What the app calls "older" and warns about |
+| Warning | ios 15, safari 15, chrome 95, firefox 102, android 10 | `packages/engine/src/engine/primitives/deviceCapabilityProfile.ts` | What the app calls "older" and warns about |
 | CSS | safari 16.4, chrome 111, firefox 128 (`@property`, `color-mix()`) | Tailwind CSS 4, a dependency | What the generated utilities actually style |
 
 `npm run verify:browser-floor` (`scripts/verify-browser-floor.ts`) asserts floors 1 and 2 still match
@@ -103,7 +103,7 @@ gap closes, a leftover acknowledgement fails as stale.
 
 Each machine-readable floor has one exported name the build or app and the gate both import:
 `BUILD_SYNTAX_TARGETS` and `BUILD_CSS_TARGETS` in `scripts/buildTargets.ts` (used by `vite.config.ts`)
-and `BROWSER_WARNING_FLOORS` in `src/engine/primitives/deviceCapabilityProfile.ts` (used by
+and `BROWSER_WARNING_FLOORS` in `packages/engine/src/engine/primitives/deviceCapabilityProfile.ts` (used by
 `assessGenericBrowserCompatibility()`). The gate reads no config or source text, so an equivalent
 rewrite of either file keeps the same answer.
 
@@ -132,7 +132,7 @@ an API. The current state, checked on 2026-12-17:
   `String.prototype.at` and `String.prototype.replaceAll`. That is the ES-method floor.
 - `structuredClone` appears in tests and in `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md`
   only, never in shipped code. Do not introduce it without a fallback; it is Chrome 98 / Safari 15.4.
-- `navigator.locks` (Chrome 69, Safari 15.4) is used in `src/engine/storage/crossTabSync.ts` behind a
+- `navigator.locks` (Chrome 69, Safari 15.4) is used in `packages/engine/src/engine/storage/crossTabSync.ts` behind a
   probe with a timeout and a fallback path.
 - `requestIdleCallback` (absent in Safari entirely) has a 3.5 s timer fallback, covered by
   `src/hooks/__tests__/idleMaintenanceEffect.test.tsx`.
@@ -144,8 +144,8 @@ an API. The current state, checked on 2026-12-17:
 - `ResizeObserver` (Chrome 64, Safari 13.1) is guarded by an existence test at
   `src/utils/useVirtualWindow.ts:223`; the painter simply does not observe on an older engine.
 - `showOpenFilePicker` (Chrome 86) is capability-tested in
-  `src/engine/bridge/platformBridge.ts:211` before use. `showSaveFilePicker` is only named in the
-  interface comment at `src/engine/bridge/platformBridge.interface.ts:53` and is not used.
+  `packages/engine/src/engine/bridge/platformBridge.ts:211` before use. `showSaveFilePicker` is only named in the
+  interface comment at `packages/engine/src/engine/bridge/platformBridge.interface.ts:53` and is not used.
 
 So the discipline is real, and it is a habit, not a gate. That is the hole.
 
@@ -198,7 +198,7 @@ holding a large allocation.
 across the whole system, so an 8 GB Mac is as tight as a phone. Worse, Safari and every iOS browser
 report neither memory signal: `navigator.deviceMemory` and `performance.memory` are absent there. A
 Mac running Chrome or Edge exposes them, and the detector uses whichever is present. With no memory
-figure, desktop goes straight to tier 5 (`src/engine/primitives/deviceCapabilityTiers.ts:406-415`),
+figure, desktop goes straight to tier 5 (`packages/engine/src/engine/primitives/deviceCapabilityTiers.ts:406-415`),
 which `getPhotoCacheBudgetForTier` (`src/hooks/workspaceStore/photoCacheBudget.ts`) maps to the
 **largest** cache: 24 photos, 16 MiB; tablet and phone fall back to the iOS/Android version instead.
 Its own comment admits it: a non-finite probe "falls through to the largest budget". So the biggest

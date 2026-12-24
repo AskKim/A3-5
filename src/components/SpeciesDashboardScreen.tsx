@@ -26,6 +26,7 @@ import React, { ComponentProps, useEffect, useId, useMemo, useState } from 'reac
 import { isAppRouteEnabled } from '@app/ModuleHider';
 
 import { lazyNamedRoute } from '@utils/lazyRoute';
+import { EDIT_PAIRING_SESSION_KEY, FIRST_ANIMAL_DOOR_KEY } from '../domain/models';
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
 
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
@@ -112,11 +113,6 @@ const HUB_BLOCK_MODULE_IDS: Partial<Record<SpeciesHubBlockId, string>> = {
 };
 
 const EMPTY_WITHDRAWAL_MAP = new Map<string, AnimalWithdrawalEvaluation>();
-/**
- * The one-shot ask the herd screen reads when it opens, shared with the Home first-animal door.
- * It is removed as it is read, so the register form opens once and a later visit keeps its own door.
- */
-const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
 const EMPTY_SYNC_CONFLICTS: SyncConflictEntry[] = [];
 const NO_CONFLICT_REVIEW = async () => {};
 
@@ -909,7 +905,7 @@ export function SpeciesDashboardScreen({
     onDismissSyncConflict,
     onEditBreeding: (breedingId: string) => {
       try {
-        window.sessionStorage.setItem('pedigree:edit-pairing', breedingId);
+        window.sessionStorage.setItem(EDIT_PAIRING_SESSION_KEY, breedingId);
       } catch {
         // Blocked storage: open the breeding page without a preselected row.
       }
