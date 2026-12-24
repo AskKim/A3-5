@@ -1344,7 +1344,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run workflows:write` | `tsx scripts/workflow-catalog.ts --write` |
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
-| `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts` |
+| `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts checks` |
 | `npm run scan:duplicate-helpers` | `tsx scripts/scan-duplicate-helpers.ts` |
 | `npm run verify` | `npm run verify:gates && npm run verify:coverage && npm run verify:test-baseline -- --results coverage/vitest-report.json` |
 | `npm run measure` | `tsx scripts/measure.ts` |
