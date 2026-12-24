@@ -22,7 +22,7 @@ import {
   RotateCcw,
   ShieldAlert,
 } from 'lucide-react';
-import React, { useId, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import {
   CLOUD_SYNC_PROVIDER_DESCRIPTORS,
   CloudSyncProvider,
@@ -79,6 +79,19 @@ export function CloudAppFolderSyncPanel({
   const [pkceBusy, setPkceBusy] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [localFeedback, setLocalFeedback] = useState<string | null>(null);
+  const [blockedConnectKey, setBlockedConnectKey] = useState<string | null>(null);
+  const lastConnectRef = useRef<{ key: string; at: number } | null>(null);
+  const connectKey = tokenInput.trim();
+  const submitConnectToken = (e: React.FormEvent) => {
+    e.preventDefault();
+    const now = Date.now();
+    const last = lastConnectRef.current;
+    if (last && last.key === connectKey && now - last.at < 400) return;
+    lastConnectRef.current = { key: connectKey, at: now };
+    setBlockedConnectKey(connectKey);
+    window.setTimeout(() => setBlockedConnectKey((cur) => (cur === connectKey ? null : cur)), 400);
+    handleConnectToken(e);
+  };
 
   const storagePercent =
     storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
@@ -349,7 +362,7 @@ export function CloudAppFolderSyncPanel({
               </div>
             ) : (
               <div className="space-y-3">
-                <form onSubmit={handleConnectToken} className="space-y-2">
+                <form onSubmit={submitConnectToken} className="space-y-2">
                   <div className="flex items-center gap-2">
                     <label htmlFor={`${baseId}-cloud-token`} className="sr-only">
                       Memory-Only OAuth Access Token
@@ -383,7 +396,9 @@ export function CloudAppFolderSyncPanel({
                     </button>
                     <button
                       type="submit"
-                      className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold whitespace-nowrap shrink-0"
+                      disabled={blockedConnectKey === connectKey}
+                      aria-busy={blockedConnectKey === connectKey}
+                      className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold whitespace-nowrap shrink-0 disabled:opacity-60"
                     >
                       Connect Token
                     </button>

@@ -515,6 +515,7 @@ interface RouteErrorBoundaryState {
   retryNonce: number;
   /** The route this boundary last rendered; a change clears a caught error on the next render. */
   routeKey: string;
+  updateReloading: boolean;
 }
 
 declare global {
@@ -534,6 +535,7 @@ export class RouteErrorBoundary extends React.Component<
       error: null,
       retryNonce: 0,
       routeKey: props.routeKey,
+      updateReloading: false,
     };
   }
 
@@ -582,6 +584,12 @@ export class RouteErrorBoundary extends React.Component<
     activeChunkReloadDefaults.onReactCrash(error, info.componentStack || '');
   }
 
+  private handleApplyUpdateClick = () => {
+    if (this.state.updateReloading) return;
+    this.setState({ updateReloading: true });
+    applyUpdateThenReload();
+  };
+
   render(): React.ReactNode {
     if (!this.state.hasError) {
       return <React.Fragment key={this.state.retryNonce}>{this.props.children}</React.Fragment>;
@@ -610,7 +618,9 @@ export class RouteErrorBoundary extends React.Component<
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={applyUpdateThenReload}
+              disabled={this.state.updateReloading}
+              aria-busy={this.state.updateReloading}
+              onClick={this.handleApplyUpdateClick}
               className={CB1}
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />

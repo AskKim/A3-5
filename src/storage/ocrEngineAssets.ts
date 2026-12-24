@@ -32,6 +32,12 @@ const OCR_LANG_PATH = OCR_ASSET_BASE.replace(/\/$/, '');
  * Paths every `createWorker` call must pass. Spreading this object is the whole point: a call site
  * that forgets one key silently falls back to the CDN default, which is the finding this prevents.
  */
+/**
+ * Longest time one OCR worker may run before the scan falls back to manual entry.
+ * 25 s covers a full pedigree layout scan; a feed tag that takes longer fails soft to manual entry.
+ */
+export const OCR_WORKER_TIMEOUT_MS = 25_000;
+
 export const OCR_ENGINE_PATHS = {
   workerPath: OCR_WORKER_PATH,
   corePath: OCR_CORE_PATH,

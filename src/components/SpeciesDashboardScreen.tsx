@@ -27,6 +27,7 @@ import { isAppRouteEnabled } from '@app/ModuleHider';
 
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { EDIT_PAIRING_SESSION_KEY, FIRST_ANIMAL_DOOR_KEY } from '../domain/models';
+import { getSafeSessionStorage } from '../app/ports/storageProbes';
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
 
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
@@ -749,7 +750,7 @@ export function SpeciesDashboardScreen({
               type="button"
               onClick={() => {
                 try {
-                  window.sessionStorage.setItem(FIRST_ANIMAL_DOOR_KEY, speciesProfile.name);
+                  getSafeSessionStorage()?.setItem(FIRST_ANIMAL_DOOR_KEY, speciesProfile.name);
                 } catch {
                   // Blocked storage: the herd opens as before and keeps its own Register button.
                 }
@@ -901,7 +902,7 @@ export function SpeciesDashboardScreen({
     onDismissSyncConflict,
     onEditBreeding: (breedingId: string) => {
       try {
-        window.sessionStorage.setItem(EDIT_PAIRING_SESSION_KEY, breedingId);
+        getSafeSessionStorage()?.setItem(EDIT_PAIRING_SESSION_KEY, breedingId);
       } catch {
         // Blocked storage: open the breeding page without a preselected row.
       }

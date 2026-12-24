@@ -39,6 +39,7 @@ import {
   BiologicalSex,
   formatWeight,
   PREDEFINED_SPECIES_PRESETS,
+  nowEpochMs,
 } from '../domain/models';
 import {
   PedigreeScanSessionResult,
@@ -259,7 +260,7 @@ export function PedigreeOcrScannerPanel({
     setScanError(null);
     setStagedSuccessMessage(null);
     const blankSlots = createEmptyPedigreeOcrSlots('');
-    blankSlots[0].included = true;
+    if (blankSlots[0]) blankSlots[0].included = true;
     const manualSession: PedigreeScanSessionResult = {
       status: 'no_text_found',
       sourceFileName: 'manual-paper-pedigree.txt',
@@ -329,7 +330,7 @@ export function PedigreeOcrScannerPanel({
           ? activePage.attachablePhoto
           : undefined,
     });
-    const stagedKey = `ocr-${Date.now()}-${session.sourceFileName}`;
+    const stagedKey = `ocr-${nowEpochMs()}-${session.sourceFileName}`;
     onStagePreviewToImportQueue({ key: stagedKey, preview });
     setStagedSuccessMessage(
       `Staged ${preview.animals.length} pedigree animal${preview.animals.length === 1 ? '' : 's'} (${preview.parentLinksResolved} parent link${preview.parentLinksResolved === 1 ? '' : 's'}) to the Import Review Queue below.`
@@ -507,9 +508,9 @@ export function PedigreeOcrScannerPanel({
           )}
 
           {/* Scan Warnings */}
-          {session.warnings.map((w, i) => (
+          {session.warnings.map((w) => (
             <div
-              key={i}
+              key={w}
               className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)]"
             >
               {w}

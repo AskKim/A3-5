@@ -10,6 +10,7 @@
  * Developer screen can load it offline; the `.ZIP` builder stays in `supportBundle.ts`.
  */
 
+import { escapeRegExp } from '@engine/primitives/sanitization';
 import { formatByteSizePure } from './imageOptimizationSpec';
 import { WorkspaceSnapshot, nowIsoUtc } from './models';
 
@@ -181,10 +182,6 @@ export function redactSensitiveText(input: string): string {
     .replace(PHONE_PARENS_PATTERN, '[phone redacted]')
     .replace(PHONE_PATTERN, '[phone redacted]')
     .replace(SECRET_PATTERN, (_match, key: string, separator: string) => `${key}${separator}[secret redacted]`);
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /** Redacts device data and any workspace/breeder names quoted by an exported log. */

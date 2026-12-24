@@ -29,7 +29,7 @@ import {
   PedigreeOcrParseResult,
 } from '../domain/importers/pedigreeOcrParser';
 import { parsePedigreeOcrResult } from '../domain/importers/pedigreeOcrLayoutAndPreview';
-import { OCR_ENGINE_PATHS } from './ocrEngineAssets';
+import { OCR_ENGINE_PATHS, OCR_WORKER_TIMEOUT_MS } from './ocrEngineAssets';
 import {
   extractPedigreePdfPages,
   MAX_PDF_SCAN_BYTES,
@@ -117,7 +117,6 @@ interface WindowWithTextDetector extends Window {
 
 const OCR_MAX_DIMENSION_STANDARD_PX = 2400;
 const OCR_MAX_DIMENSION_CONSTRAINED_PX = 1800;
-const OCR_WORKER_TIMEOUT_MS = 25_000;
 
 function hasPdfMagicHeader(prefixBytes: Uint8Array): boolean {
   const limit = Math.min(prefixBytes.length, 64);
@@ -208,7 +207,7 @@ async function runTesseractBoxesWithTimeout(
   const workPromise = (async () => {
     onProgress?.('Starting local OCR engine...', 22);
     // NETWORK-GAIN-LOSS-1: load the OCR chunk inside the timed race, so a flaky signal cannot
-    // hang the scan before the 25 s timeout even starts.
+    // hang the scan before the shared OCR timeout even starts.
     const { createWorker } = await import('tesseract.js');
     const createdWorker = await createWorker('eng', 1, {
       // Same-origin worker/core/data: tesseract's jsDelivr defaults are never used.
@@ -259,7 +258,7 @@ async function runTesseractBoxesWithTimeout(
 
   const timeoutPromise = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
-      reject(new Error('Pedigree OCR timed out after 25s. Review or type slots manually.'));
+      reject(new Error(`Pedigree OCR timed out after ${OCR_WORKER_TIMEOUT_MS / 1000}s. Review or type slots manually.`));
     }, OCR_WORKER_TIMEOUT_MS);
   });
 
@@ -426,7 +425,7 @@ export async function scanPedigreeDocumentFile(
     onProgress?: (stageLabel: string, progressPct?: number) => void;
   }
 ): Promise<PedigreeScanSessionResult> {
-  const safeName = sanitizeSingleLineText(file.name || 'pedigree-scan', 160) || 'pedigree-scan';
+  const safeName = sanitizeSingleLineText(file.name || 'pedigree-scan', 180) || 'pedigree-scan';
   const fallbackSpecies = options?.fallbackSpecies || 'Rabbit';
   const preferredUnit = options?.preferredUnit ?? 'lbs_oz';
   // Admin simulation only. Vite folds this block out of a keeper build.
