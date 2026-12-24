@@ -467,7 +467,9 @@ describe('GettingStartedScreen', () => {
     );
   });
 
-  it('accepting the Records default uses the sample herd and leaves the other cards as they were', async () => {
+  // SHAPE7-ACCEPT-DEFAULT-1: the header shortcut to the sample herd must not stay once the
+  // keeper picks the add-your-own door, so a press or a key cannot load sample data by mistake.
+  it('hides the sample-herd shortcut once Add your first animal is chosen and leaves the other cards as they were', async () => {
     const { onComplete } = renderScreen();
     fireEvent.change(screen.getByLabelText(/^Name$/i), { target: { value: 'Copper Creek' } });
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
@@ -476,14 +478,16 @@ describe('GettingStartedScreen', () => {
     await waitFor(() =>
       expect((screen.getByRole('button', { name: /Finish setup/i }) as HTMLButtonElement).disabled).toBe(false)
     );
+    expect(screen.getByRole('button', { name: 'Finish with sample herd' })).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Finish with sample herd' }));
+    expect(screen.queryByRole('button', { name: 'Finish with sample herd' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Finish setup/i }));
     await waitFor(() =>
       expect(onComplete).toHaveBeenCalledWith({
         workspaceName: 'Copper Creek',
         speciesNames: ['Rabbit', 'Goat'],
-        mode: 'sample',
+        mode: 'empty',
       })
     );
   });

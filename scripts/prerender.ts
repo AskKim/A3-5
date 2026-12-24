@@ -53,7 +53,7 @@ export interface PrerenderPageCopy {
   readonly paragraphs: readonly [string, ...string[]];
 }
 
-/** Copy for the fifteen deep-linkable screens; the landing page keeps its own. */
+/** Copy for the sixteen deep-linkable screens; the landing page keeps its own. */
 export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, PrerenderPageCopy>> =
   Object.freeze({
     dashboard: {
@@ -126,6 +126,15 @@ export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, Prere
       paragraphs: [
         'The E-Legs screen shows each animal’s show legs and Grand Championship progress in one ledger, with the shows, judges and certificate numbers behind every leg.',
         'Certificate photos are stored in the local database alongside the show results, so the ledger reads the same offline and travels with a workspace backup.',
+      ],
+    },
+    calendar: {
+      title: 'Calendar',
+      description:
+        'Shows, chores and breedings on one month, read by date and species, with no record changed from this screen.',
+      paragraphs: [
+        'The Calendar screen lays a species’ month out on one grid: show dates and entry deadlines, open chores, and breedings with their due, nestbox and weaning dates, each read from records kept on this device.',
+        'Switch between month and agenda views, pick a day for its details, and open a show on its own screen while that module is on. The calendar writes nothing; each record is changed where it lives.',
       ],
     },
     pedigree: {
@@ -214,6 +223,7 @@ const ROUTE_LABELS: Readonly<Record<DeepLinkableRouteName, string>> = Object.fre
   tasks: 'Tasks',
   shows: 'Shows',
   'e-legs': 'E-Legs',
+  calendar: 'Calendar',
   pedigree: 'Pedigree',
   economics: 'Economics',
   reports: 'Reports',

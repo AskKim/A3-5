@@ -151,7 +151,7 @@ export function TaskQuickCheckoff({
               disabled={disabled}
               aria-expanded={isBirthTrayOpen}
               onClick={onToggleTray}
-              className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
+              className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
             >
               <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
               Record {birthEventLabel}
@@ -161,7 +161,7 @@ export function TaskQuickCheckoff({
               disabled={disabled}
               onClick={onMissed}
               aria-label={`Mark expected ${birthEventLabel.toLowerCase()} as missed or false`}
-              className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
+              className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
               Missed / False

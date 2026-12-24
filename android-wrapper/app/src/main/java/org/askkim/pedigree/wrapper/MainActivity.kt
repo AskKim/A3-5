@@ -959,6 +959,7 @@ class MainActivity : AppCompatActivity() {
             "tasks",
             "shows",
             "e-legs",
+            "calendar",
             "pedigree",
             "economics",
             "reports",

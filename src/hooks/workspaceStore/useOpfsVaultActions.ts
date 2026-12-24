@@ -144,7 +144,6 @@ export async function saveManualOpfsVaultBackupAction(
       );
       return null;
     }
-    await deps.recordBackupExport('json', meta ? meta.fileName : 'rolling-local-snapshot');
     await (await loadPendingKeeperAction()).c();
     clearStorageFullKnown();
     deps.notify(

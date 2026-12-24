@@ -51,7 +51,7 @@ export function SpeciesTaskListPrintButton({
         onClick={() => setPreviewOpen(true)}
         aria-haspopup="dialog"
         title="Print this list on one page for the barn"
-        className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-[var(--workspace-ink)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap hover:bg-[var(--workspace-subtle)]"
+        className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-[var(--workspace-ink)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap hover:bg-[var(--workspace-subtle)]"
       >
         <Printer className="w-3.5 h-3.5" aria-hidden="true" />
         <span>Print list</span>

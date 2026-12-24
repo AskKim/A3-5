@@ -160,7 +160,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                         <button
                           type="button"
                           onClick={() => onOpenImportExportHub('backup')}
-                          className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-95"
+                          className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-95"
                         >
                           <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Open Import/Export</span>
@@ -170,7 +170,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                         <button
                           type="button"
                           onClick={() => onOpenHealthReference('all')}
-                          className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
+                          className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
                         >
                           <HeartPulse className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                           <span>Health Wikis &amp; Vet PDFs</span>
@@ -200,7 +200,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                                 setTapLine(ANDROID_INSTALL_PROMPT_LINE);
                                 void promptInstall();
                               }}
-                              className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap hover:opacity-95 shadow-2xs"
+                              className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap hover:opacity-95 shadow-2xs"
                             >
                               Install app
                             </button>
@@ -256,7 +256,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                               <button
                                 type="button"
                                 disabled
-                                className="min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] text-[11px] font-semibold inline-flex items-center gap-1.5 opacity-60 cursor-not-allowed"
+                                className="min-h-[44px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] text-[11px] font-semibold inline-flex items-center gap-1.5 opacity-60 cursor-not-allowed"
                               >
                                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>Android APK — not ready</span>
@@ -264,7 +264,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                               <button
                                 type="button"
                                 onClick={openAndroidReleases}
-                                className="text-[11px] font-medium text-[var(--workspace-muted)] underline"
+                                className="inline-flex min-h-[44px] items-center text-[11px] font-medium text-[var(--workspace-muted)] underline"
                               >
                                 See release builds
                               </button>

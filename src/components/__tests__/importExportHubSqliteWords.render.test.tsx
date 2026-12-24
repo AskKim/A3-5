@@ -24,7 +24,7 @@ describe('Import / Export hub — SQLITE door words', () => {
 
     const line = screen.getByText(NEW_LINE);
     expect(line.textContent).toBe(NEW_LINE);
-    expect(line.className).toContain('text-[11px]');
+    expect(line.className).toContain('text-base');
     expect(sqliteButton.nextElementSibling).toBe(line);
 
     expect(container.textContent).not.toContain('Load .SQLITE File');

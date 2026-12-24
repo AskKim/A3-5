@@ -8,9 +8,9 @@
  * Workspace Preferences, Calendar Integration, Appearance Studio & Backup/Tool Launchers (`Settings`).
  * Logically organized with a default-open Top Navigation & Status Hub plus 6 collapsible subunits
  * (all defaulting to collapsed until expanded individually or via "Open All"):
- * - Top Unit (Open by default): Title, "Open All / Collapse All" control, unified Quick Launchers
- *   (Backup Hub, Health Library, Help Guides, Developer, About, Prompts), Jump-to-Section nav,
- *   and Live Status strip.
+ * - Top Unit (Open by default): Title, "Open All / Collapse All" control and the Jump-to-Section
+ *   nav. The collapsible quick launchers, troubleshooting tools and live status strip render after
+ *   the sections, below the fold.
  * 1. Farm & Breeder Details (Workspace name, Breeder name, Logo, Contact & Address with 100% Local Privacy)
  * 2. Species & Pedigree Standards (Merged Species Setup + Units, Currency & Pedigree)
  * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
@@ -28,7 +28,10 @@ import { AboutModal } from './AboutModal';
 import { useSettingsSyncBindings } from './settings-sync/useSettingsSyncBindings';
 import type { SettingsAndSyncScreenProps } from './settings-sync/settingsSyncTypes';
 export type { SettingsAndSyncScreenProps };
-import { SettingsOverviewPanel } from './settings-sync/SettingsOverviewPanel';
+import {
+  SettingsOverviewHeader,
+  SettingsOverviewTopPanel,
+} from './settings-sync/SettingsOverviewPanel';
 import { IdentitySection } from './settings-sync/IdentitySection';
 import { SpeciesStandardsSection } from './settings-sync/SpeciesStandardsSection';
 import { StorageMemorySection } from './settings-sync/StorageMemorySection';
@@ -192,7 +195,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
     <div className="settings-screen space-y-6">
       <AdminBuildStamp />
       <SaveFailureNotice scope="settings" />
-      <SettingsOverviewPanel {...bindings} />
+      <SettingsOverviewHeader {...bindings} />
 
       {/* Workspace Data: sample-data visibility and its one-click lifecycle */}
       <SampleDataNotice
@@ -219,7 +222,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
               <button
                 type="button"
                 onClick={() => onOpenImportExportHub('sync')}
-                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
+                className="min-h-[44px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
               >
                 Review Sync in Hub
               </button>
@@ -229,7 +232,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
                 type="button"
                 disabled={cloudSyncBusy}
                 onClick={() => void onResetAndRetryCloudSync()}
-                className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold disabled:opacity-55"
+                className="min-h-[44px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold disabled:opacity-55"
               >
                 Reset Breaker &amp; Retry
               </button>
@@ -294,6 +297,9 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
         </div>
 
       </form>
+
+      {/* Quick launchers, troubleshooting tools and the live status ribbon sit below the sections. */}
+      <SettingsOverviewTopPanel {...bindings} />
 
       {/* The factory reset: wipe every store in this browser, then open the first-run screen.
           One shared action, also on the Storage Stress page; it is not the developer

@@ -32,7 +32,7 @@ export function ExternalImporterHeader(props: ExternalImporterHeaderProps) {
             </span>
           </div>
           {!isOwnExport && (
-            <p className="text-xs text-[var(--workspace-muted)] mt-1">
+            <p className="text-base text-[var(--workspace-muted)] mt-1">
               {importer.summary}
             </p>
           )}

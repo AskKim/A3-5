@@ -96,7 +96,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
               <div
                 role="region"
                 aria-label="Spreadsheet Column Mapping"
-                className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)]/60 space-y-3 text-xs"
+                className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)]/60 space-y-3 text-base"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="flex items-start gap-2.5">
@@ -112,12 +112,12 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                             ? `All ${totalCols} columns are accounted for: ${matchedCols} mapped, ${rebuiltCols} rebuilt by the app.`
                             : `All ${totalCols} columns are mapped.`}
                       </div>
-                      <p className="text-[11px] text-[var(--workspace-muted)]">
+                      <p className="text-base text-[var(--workspace-muted)]">
                         The app matched what it could; leave these columns as they are unless one
                         is wrong.
                       </p>
                       {(weightHint || unmappedNames.length > 0 || rebuiltNames.length > 0) && (
-                        <p className="text-[11px] text-[var(--workspace-muted)]">
+                        <p className="text-base text-[var(--workspace-muted)]">
                           {weightHint
                             ? `Reading “${weightHint.header}” as ${
                                 weightHint.weightUnitHint === 'kg'
@@ -141,7 +141,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                     <button
                       type="button"
                       onClick={() => setCsvColumnMapping({})}
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 shrink-0"
+                      className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 shrink-0"
                     >
                       <RotateCcw className="w-3 h-3" aria-hidden="true" />
                       Reset Auto-Mapping
@@ -151,7 +151,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
 
                 {isSelfExport && (
                   <div className="p-3 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-[11px] text-[var(--workspace-ink)]">
+                    <p className="text-base text-[var(--workspace-ink)]">
                       <strong>This file is the app's own herd roster export.</strong> Use Merge{' '}
                       {preview.animals.length} {animalWord} Into This App below; the column list is still
                       here if you want to check it.
@@ -161,7 +161,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                         type="button"
                         aria-expanded={showSelfExportColumns}
                         onClick={() => setShowSelfExportColumns((v) => !v)}
-                        className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
+                        className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)]"
                       >
                         {showSelfExportColumns
                           ? `Hide ${totalCols} columns`
@@ -196,7 +196,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                         key={table.entryPath}
                         className="rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] overflow-hidden"
                       >
-                        <div className="px-3 py-2 bg-[var(--workspace-subtle)]/40 border-b border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <div className="px-3 py-2 bg-[var(--workspace-subtle)]/40 border-b border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2 text-base">
                           <span className="font-mono font-semibold text-[var(--workspace-ink)] truncate">
                             {table.entryPath}
                           </span>
@@ -249,7 +249,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                                           : 'Not mapped yet'}
                                     </span>
                                   </div>
-                                  <div className="text-[11px] text-[var(--workspace-muted)] truncate">
+                                  <div className="text-base text-[var(--workspace-muted)] truncate">
                                     {col.sampleValues.length > 0
                                       ? `Samples: ${col.sampleValues.join(' · ')}`
                                       : 'No sample values in rows'}
@@ -257,7 +257,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                                 </div>
 
                                 {isRebuilt ? (
-                                  <p className="sm:w-60 text-[11px] text-[var(--workspace-muted)]">
+                                  <p className="sm:w-60 text-base text-[var(--workspace-muted)]">
                                     {col.rebuiltByApp}
                                   </p>
                                 ) : (
@@ -272,7 +272,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                                         e.target.value
                                       )
                                     }
-                                    className="sm:w-60 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
+                                    className="sm:w-60 min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base font-medium"
                                   >
                                     <option value="">-- Ignore / Do not import --</option>
                                     <optgroup label="Animal Identity">
@@ -316,7 +316,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
             <div
               role="region"
               aria-label="Unresolved Sire and Dam Links"
-              className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)]/60 border border-[var(--workspace-terracotta)] space-y-3 text-xs"
+              className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)]/60 border border-[var(--workspace-terracotta)] space-y-3 text-base"
             >
               <div className="flex items-start gap-2.5">
                 <AlertTriangle
@@ -327,7 +327,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                   <div className="font-semibold text-[var(--workspace-ink)]">
                     Unresolved Sire / Dam Links Highlighted ({preview.unresolvedParentLinks.length})
                   </div>
-                  <p className="text-[11px] text-[var(--workspace-muted)]">
+                  <p className="text-base text-[var(--workspace-muted)]">
                     These Sire or Dam values did not match any animal row in your CSV or your
                     existing workspace herd. Check the column mapping above or choose how to handle them
                     before importing:
@@ -335,7 +335,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                 </div>
               </div>
 
-              <label className="flex items-start gap-2 cursor-pointer select-none text-[11px] font-medium text-[var(--workspace-ink)] bg-[var(--workspace-surface)]/80 px-3 py-2 rounded-lg border border-[var(--workspace-border)]">
+              <label className="flex items-start gap-2 cursor-pointer select-none text-base font-medium text-[var(--workspace-ink)] bg-[var(--workspace-surface)]/80 px-3 py-2 rounded-lg border border-[var(--workspace-border)]">
                 <input
                   type="checkbox"
                   checked={createPlaceholdersForUnlinked}
@@ -357,7 +357,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                 {preview.unresolvedParentLinks.map((link, idx) => (
                   <div
                     key={`${link.entryPath}-${link.rowNumber}-${link.role}-${idx}`}
-                    className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+                    className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-base"
                   >
                     <div className="min-w-0">
                       <span className="font-mono text-[var(--workspace-muted)] mr-1.5">
@@ -391,7 +391,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
           {previewDataIntegritySummary && (
             <div
               role="status"
-              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs flex items-start gap-2.5"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base flex items-start gap-2.5"
             >
               <AlertTriangle
                 className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
@@ -401,7 +401,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                 <div className="font-semibold text-[var(--workspace-ink)]">
                   Conflict Review Notice (Import Allowed Without Data Loss)
                 </div>
-                <p className="text-[11px] text-[var(--workspace-muted)]">
+                <p className="text-base text-[var(--workspace-muted)]">
                   Detected{' '}
                   {[
                     previewDataIntegritySummary.dupCount > 0
@@ -447,7 +447,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
               return (
                 <div
                   role="note"
-                  className="p-3.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs flex items-start gap-2.5"
+                  className="p-3.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base flex items-start gap-2.5"
                 >
                   <AlertTriangle
                     className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
@@ -457,7 +457,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                     <div className="font-semibold text-[var(--workspace-ink)]">
                       {deviceCapabilityAssessment.definition.shortLabel}: Memory Caution
                     </div>
-                    <p className="text-[11px] text-[var(--workspace-ink)]">
+                    <p className="text-base text-[var(--workspace-ink)]">
                       {workload.guidance || deviceCapabilityAssessment.definition.cautionNotice}
                     </p>
                     {importAndOptimizePhotos &&
@@ -466,7 +466,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                         <button
                           type="button"
                           onClick={() => setImportPreset('compact')}
-                          className="min-h-[30px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)]"
+                          className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base font-semibold hover:bg-[var(--workspace-subtle)]"
                         >
                           Switch Import Photos to Compact (960px)
                         </button>

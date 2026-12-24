@@ -41,7 +41,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
       type="button"
       aria-pressed={preferredUnit === option.value}
       onClick={() => setPreferredUnit(option.value)}
-      className={`min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold border ${
+      className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border ${
         preferredUnit === option.value
           ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
           : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)]'
@@ -103,7 +103,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                       <button
                         type="button"
                         onClick={() => setShowCustomSpeciesModal(true)}
-                        className="min-h-[34px] px-3 py-1 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shadow-2xs hover:opacity-95"
+                        className="min-h-[44px] px-3 py-1 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shadow-2xs hover:opacity-95"
                       >
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Add Livestock</span>
@@ -122,7 +122,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                           id={`${baseId}-defaultSpecies`}
                           value={defaultSpecies}
                           onChange={(e) => setDefaultSpecies(e.target.value)}
-                          className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
+                          className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
                         >
                           {speciesProfiles.map((sp) => (
                             <option key={sp.id} value={sp.name}>
@@ -143,7 +143,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                           id={`${baseId}-pinnedLandingSpecies`}
                           value={pinnedLandingSpecies}
                           onChange={(e) => setPinnedLandingSpecies(e.target.value)}
-                          className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
+                          className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
                         >
                           <option value="">All-Species Home Page (Summary Cards)</option>
                           {speciesProfiles.map((sp) => (
@@ -207,7 +207,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                           id={`${baseId}-currencyCode`}
                           value={currencyCode}
                           onChange={(e) => setCurrencyCode(e.target.value)}
-                          className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
+                          className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
                         >
                           <option value="USD">USD ($)</option>
                           <option value="CAD">CAD (CA$)</option>
@@ -230,7 +230,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                               type="button"
                               aria-pressed={defaultGenerations === g}
                               onClick={() => setDefaultGenerations(g)}
-                              className={`min-h-[42px] px-2 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap ${
+                              className={`min-h-[44px] px-2 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap ${
                                 defaultGenerations === g
                                   ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent shadow-2xs'
                                   : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'

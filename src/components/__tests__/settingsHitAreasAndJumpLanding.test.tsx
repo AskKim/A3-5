@@ -115,6 +115,7 @@ describe('SETTINGS-WALK-44-1 Settings targets and jump links', () => {
     expect(buttons).toHaveLength(6);
     for (const button of buttons) {
       const label = (button.textContent ?? '').replace(/\s+/g, ' ').trim();
+      expect(button.getAttribute('aria-label'), label).toBe(`Jump to ${label}`);
       fireEvent.click(button);
       expect(button.getAttribute('aria-current')).toBe('true');
       const section = Array.from(document.querySelectorAll<HTMLElement>('.settings-screen section')).find(

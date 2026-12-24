@@ -328,6 +328,23 @@ label:has(> input[type='checkbox']) {
 }
 
 /*
+ * The shell Settings button keeps its 38 px desktop look beside Admin, but its hit area is
+ * 44 x 44 px through an invisible overlay so every desktop control meets the 44 px floor.
+ */
+button[aria-label='Settings'][aria-keyshortcuts='s'] {
+  position: relative;
+}
+button[aria-label='Settings'][aria-keyshortcuts='s']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/*
  * On a touch screen every control and checkbox label meets a 44 px floor on both sides. Unlayered
  * on purpose: it must beat the layered utilities that state smaller `min-h-[34px]` sizes and the
  * flex-wrap containment guard that resets `min-width: 0` inside wrapping rows. The 24px desktop
@@ -400,6 +417,24 @@ body:has([data-g]) [aria-label='Settings'] {
   [role='alert'] {
     border-color: Mark;
   }
+}
+
+/*
+ * Readable body text on the keeper screens (All Species, Herd list, animal record): body copy,
+ * labels and control text render at 16px. Headings, unit readouts, avatar initials and badge chips
+ * keep their own size. Unlayered on purpose so it beats the layered Tailwind size utilities.
+ */
+.readable-screen :is(.text-xs, .text-sm, .text-\[11px\]):not(
+    h1, h2, h3, h4, h5, h6,
+    h1 *, h2 *, h3 *, h4 *, h5 *, h6 *,
+    .font-mono.text-sm,
+    .font-mono.text-\[11px\],
+    .font-display.text-sm,
+    kbd,
+    span.rounded-md,
+    .rounded-lg.font-mono
+  ) {
+  font-size: 1rem;
 }
 
 @layer utilities {
@@ -766,16 +801,19 @@ body:has([data-g]) [aria-label='Settings'] {
   overflow-wrap: anywhere;
 }
 
-/* Phone stacked tree: card names and detail lines wrap instead of being cut with an ellipsis.
-   Type size and the 44 px touch target stay, and the card row grows taller. The sideways desktop
-   canvas cards are outside .ped-t and keep their truncation. */
-@media (max-width: 40rem) {
-  .ped-t .ped-name,
-  .ped-t .ped-id {
-    white-space: normal;
-    overflow: visible;
-    overflow-wrap: anywhere;
-  }
+/* Reports table Open links: the visual link stays compact, and an invisible 44 x 44 hit area
+   around it meets the tap-target floor without swelling the row height. */
+.rpt-open {
+  position: relative;
+}
+.rpt-open::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }
 
 /* Print preview and birth certificate dialogs: every button keeps a 44 px wide target and the
@@ -826,22 +864,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .shw-a {
     width: 100%;
-  }
-
-  .ped-t .ped-anc {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ped-t .ped-name,
-  .ped-t .ped-id {
-    white-space: normal;
-    overflow: visible;
-    overflow-wrap: anywhere;
-  }
-
-  .ped-t .ped-name {
-    min-width: 44px;
-    min-height: 44px;
   }
 
   .safe-area-header {
@@ -1207,24 +1229,9 @@ body:has([data-g]) [aria-label='Settings'] {
     flex: 1 1 100%;
   }
 
-  .ped-t,
-  .ped-t .ped-card,
   .ap section,
   .ap details > div {
     padding: 4px;
-  }
-
-  .ped-t .ped-top {
-    flex-wrap: wrap;
-    gap: 0.15rem;
-  }
-
-  .ped-t .ped-rel {
-    flex: 0 0 100%;
-  }
-
-  .ped-t .ped-name {
-    flex: 1 1 100%;
   }
 
   .safe-area-header {
@@ -1390,6 +1397,36 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Shared header at 390 px and 400% zoom (98 px page): the right-hand action group wraps onto its
+   own lines so the Admin button and the Settings button stay fully inside the viewport instead of
+   being cut off by the header's overflow clip. */
+@media (max-width: 8rem) {
+  .safe-area-header > div:last-child {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
+
+/* Prompts Directory and the Import/Export Backup section at 390 px and 400% zoom (98 px page):
+   trim the section and card padding; stack each prompt's View Source / Hide Source button under
+   the row at full card width so its label wraps instead of collapsing into a clipped column. */
+@media (max-width: 8rem) {
+  .prompts-directory > header,
+  .prompts-directory > section,
+  .prompts-directory article,
+  #hub-section-backup {
+    padding: 0.15rem;
+  }
+
+  .prompts-directory .prompt-source-toggle {
+    width: 100%;
+    padding-inline: 0.15rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
 /* Settings screen at 390 px and 200% zoom (195 px page): trim the section padding and the field
    padding, and shrink the select value and input hint text so the contact hints, the startup and
    image-preset selects and the Google OAuth hint fit inside their fields. */
@@ -1513,6 +1550,25 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .gs-name-input::placeholder {
     font-size: 4.5px !important;
+  }
+}
+
+/* Import/Export Backup Copy at 390 px and 400% zoom (98 px page): trim the Backup row padding,
+   shrink the row text and make each action full width so no Backup Copy control or label clips at
+   the list edge. */
+@media (max-width: 8rem) {
+  .bvx .px-3\.5 {
+    padding: 0.2rem;
+  }
+
+  .bvx .text-base,
+  .bvx button {
+    font-size: 4px;
+  }
+
+  .bvx button {
+    flex: 100%;
+    padding: 0;
   }
 }
 

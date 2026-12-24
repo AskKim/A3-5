@@ -118,13 +118,13 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
           tabIndex={-1}
           className="border-t border-[var(--workspace-border)] pt-4 space-y-3.5 scroll-mt-20"
         >
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-base">
             <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
               <div className="text-[var(--workspace-muted)]">Animals &amp; Ancestors</div>
               <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">
                 {preview.animals.length}
               </div>
-              <div className="text-[11px] text-[var(--workspace-muted)]">
+              <div className="text-base text-[var(--workspace-muted)]">
                 {preview.parentLinksResolved} parent links
                 {preview.matchedExistingAnimalsCount > 0
                   ? ` · ${preview.matchedExistingAnimalsCount} matched existing animal${
@@ -139,7 +139,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
               <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">
                 {preview.breedings.length}
               </div>
-              <div className="text-[11px] text-[var(--workspace-muted)]">
+              <div className="text-base text-[var(--workspace-muted)]">
                 {preview.cages.length} groups/locations
               </div>
             </div>
@@ -151,7 +151,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
               <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">
                 {preview.animals.filter((animal) => animal.weightGrams > 0).length}
               </div>
-              <div className="text-[11px] text-[var(--workspace-muted)]">
+              <div className="text-base text-[var(--workspace-muted)]">
                 {preview.careLogs.length} care logs · {preview.tasks.length} scheduled tasks
               </div>
             </div>
@@ -161,7 +161,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
               <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">
                 {preview.stagedPhotos.length}
               </div>
-              <div className="text-[11px] text-[var(--workspace-muted)]">
+              <div className="text-base text-[var(--workspace-muted)]">
                 {preview.stagedPhotos.length > 0
                   ? `${formatByteSizePure(rawStagedPhotoBytes)} raw`
                   : preview.deferredMediaCount > 0
@@ -172,7 +172,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
           </div>
 
           {preview.speciesDetected.length > 0 && (
-            <div className="text-xs text-[var(--workspace-muted)]">
+            <div className="text-base text-[var(--workspace-muted)]">
               <strong>Species in this file:</strong>{' '}
               <span className="text-[var(--workspace-ink)]">
                 {preview.speciesDetected.join(', ')}
@@ -183,7 +183,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
           {isStarterTemplatePreview && (
             <div
               role="note"
-              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] font-medium text-[var(--workspace-ink)]"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base font-medium text-[var(--workspace-ink)]"
             >
               {STARTER_CSV_REAL_ANIMALS_SENTENCE}
             </div>
@@ -193,7 +193,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
           {replacingSampleData && (
             <div
               role="note"
-              className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[11px] text-[var(--workspace-ink)]"
+              className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-base text-[var(--workspace-ink)]"
             >
               <strong>Sample data will be replaced:</strong> importing{' '}
               {sampleReplacementRows.map((row) => row.name).join(', ')} will replace{' '}

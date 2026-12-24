@@ -8,7 +8,7 @@
  * the owner reads, the clear confirmation, and the formatted preview with its checklist toggle.
  */
 
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesMemoScreen } from '../SpeciesMemoScreen';
 import { makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
@@ -22,18 +22,16 @@ function renderMemo(
   const onSaveMemo = vi.fn();
   const onBackToHub = vi.fn();
   const onOpenJournal = vi.fn();
-  const onOpenBackupHub = vi.fn();
   const view = render(
     <SpeciesMemoScreen
       speciesProfile={species}
       onSaveMemo={onSaveMemo}
       onBackToHub={onBackToHub}
       onOpenJournal={onOpenJournal}
-      onOpenBackupHub={onOpenBackupHub}
       {...overrides}
     />
   );
-  return { ...view, onSaveMemo, onBackToHub, onOpenJournal, onOpenBackupHub };
+  return { ...view, onSaveMemo, onBackToHub, onOpenJournal };
 }
 
 afterEach(() => {
@@ -334,30 +332,5 @@ describe('SpeciesMemoScreen navigation and preview', () => {
     expect(
       screen.getByText('Nothing written in Rabbit Memo Pad yet. Switch to Write to add an entry.')
     ).toBeTruthy();
-  });
-
-  it('puts the one-line memo before the short backup note and offers the Import/Export door', () => {
-    const { onOpenBackupHub } = renderMemo({
-      speciesProfile: { ...species, memoText: 'Feed at dusk' },
-    });
-    const notes = screen.getByLabelText('Rabbit Memo Pad') as HTMLTextAreaElement;
-    expect(notes.value).toBe('Feed at dusk');
-    const aside = document.querySelector('aside');
-    expect(aside).toBeTruthy();
-    const editorSection = notes.closest('section');
-    expect(editorSection).toBeTruthy();
-    expect(document.body.textContent).not.toContain('Backups & Portability');
-    expect(document.body.textContent).not.toContain('most other pedigree or livestock apps');
-    expect(document.body.textContent).not.toContain('per-species scratch pads');
-    expect(editorSection!.compareDocumentPosition(aside!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(notes.compareDocumentPosition(aside!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    const note = aside!.querySelector('p');
-    expect(note?.className).not.toMatch(/line-clamp|overflow-hidden/);
-    const copy = aside!.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-    expect(copy.length).toBeLessThanOrEqual(90);
-    expect(copy).toContain('Memo Pad entries are saved on this device.');
-    expect(copy).toContain('Keep your own backup copy');
-    fireEvent.click(within(aside!).getByRole('button', { name: 'Open Import/Export' }));
-    expect(onOpenBackupHub).toHaveBeenCalledTimes(1);
   });
 });

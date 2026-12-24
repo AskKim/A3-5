@@ -219,7 +219,7 @@ function renderScreen(overrides: Partial<Props> = {}) {
 }
 
 function openSection(name: string) {
-  fireEvent.click(screen.getByRole('button', { name }));
+  fireEvent.click(screen.getByRole('button', { name: `Jump to ${name}` }));
 }
 
 type RecordedPort = {
@@ -302,6 +302,16 @@ describe('SettingsAndSyncScreen preference flows', () => {
     expect(screen.getByRole('button', { name: /Open All \(6 closed\)/ })).toBeTruthy();
   });
 
+  it('hides the expand-all control when every section is open and the top panel is hidden', () => {
+    renderScreen();
+
+    fireEvent.click(screen.getByRole('button', { name: /Open All \(6 closed\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Hide Top Panel/ }));
+
+    expect(screen.queryByRole('button', { name: /Open All|Collapse All/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Show Top Panel/ })).toBeTruthy();
+  });
+
   it('hides and re-shows the top overview panel', () => {
     renderScreen();
     expect(screen.getByText('Quick Launchers & System Tools')).toBeTruthy();
@@ -366,7 +376,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
   it('SETTINGS-STICKY-SAVE-1: saves units, depth and currency as each control changes', () => {
     const { onUpdateSettings } = renderScreen();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Species & Pedigree Standards' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Jump to Species & Pedigree Standards' }));
     fireEvent.click(screen.getByRole('button', { name: 'Kilograms (Metric)' }));
     expect(onUpdateSettings.mock.calls.at(-1)?.[0]).toEqual({ preferredUnit: 'kg' });
 
@@ -1258,7 +1268,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
 
   it('opens the custom species editor from the species section', () => {
     renderScreen();
-    fireEvent.click(screen.getByRole('button', { name: 'Species & Pedigree Standards' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Jump to Species & Pedigree Standards' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Add Livestock' }));
     expect(screen.getByRole('dialog', { name: 'Add Livestock Species' })).toBeTruthy();
@@ -1287,7 +1297,7 @@ describe('SettingsAndSyncScreen zoom reflow at 390 px', () => {
 describe('SettingsAndSyncScreen zoom reflow at 390 px and 400%', () => {
   it('ZOOM-SETTINGS-1: keeps Settings fields, theme presets and Storage Close on the page', () => {
     renderScreen();
-    fireEvent.click(screen.getByRole('button', { name: 'Appearance & Custom Color Studio' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Jump to Appearance & Custom Color Studio' }));
     const preset = screen.getByRole('button', { name: /Original Woodland & Copper/ });
     expect(preset.className).toContain('settings-theme-preset');
     const css = fs.readFileSync('src/index.css', 'utf8');

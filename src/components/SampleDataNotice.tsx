@@ -306,7 +306,7 @@ export function SampleDataNotice({
                 type="button"
                 disabled={busy}
                 onClick={() => onOpenSpecies(setup.sampleSpeciesNames[0])}
-                className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+                className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
               >
                 Open {setup.sampleSpeciesNames[0]} herd
               </button>
@@ -319,7 +319,7 @@ export function SampleDataNotice({
                 aria-expanded={loadChooserOpen}
                 aria-controls={loadChooserOpen ? 'sample-data-load-chooser' : undefined}
                 onClick={() => setLoadChooserOpen((open) => !open)}
-                className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+                className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
               >
                 {busy && busyNote ? 'Loading…' : 'Explore more'}
               </button>
@@ -343,7 +343,7 @@ export function SampleDataNotice({
                     setMenuOpen(true);
                   }
                 }}
-                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 Remove sample data — choose a species or all
@@ -440,7 +440,7 @@ export function SampleDataNotice({
                     )
                   )
                 }
-                className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold disabled:opacity-50"
+                className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold disabled:opacity-50"
               >
                 {busy
                   ? 'Removing…'
@@ -452,7 +452,7 @@ export function SampleDataNotice({
                 type="button"
                 disabled={busy}
                 onClick={() => setConfirming(null)}
-                className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium"
+                className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium"
               >
                 Cancel
               </button>
@@ -485,7 +485,7 @@ export function SampleDataNotice({
         aria-expanded={loadChooserOpen}
         aria-controls={loadChooserOpen ? 'sample-data-load-chooser' : undefined}
         onClick={() => setLoadChooserOpen((open) => !open)}
-        className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+        className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
       >
         {busy && busyNote ? 'Loading…' : 'Load a sample herd'}
       </button>
