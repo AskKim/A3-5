@@ -20,7 +20,6 @@
  */
 
 import { ArrowLeft, ClipboardList } from 'lucide-react';
-import React from 'react';
 
 interface RunPageProps {
   onBackToAdmin: () => void;

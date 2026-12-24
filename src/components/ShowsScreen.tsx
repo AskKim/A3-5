@@ -65,6 +65,7 @@ import {
 } from '../domain/showDocuments';
 import { getImageOptimizerPort } from '@app/ports/imageOptimizer';
 import { randomHexToken } from '@engine/primitives/randomToken';
+import { nowEpochMs } from '../domain/models/helpers';
 import type { SpeciesDashboardStore } from './speciesDashboardStoreProps';
 
 const EMPTY_WITHDRAWAL_MAP = new Map<string, AnimalWithdrawalEvaluation>();
@@ -385,7 +386,7 @@ export function ShowsScreen({
       for (const file of selected) {
         const optimized = await getImageOptimizerPort().optimizeImageFile(file, settings.imageOptimizationPreset);
         addedAttachments.push({
-          id: `eleg-${Date.now().toString(36)}-${randomHexToken(3)}`,
+          id: `eleg-${nowEpochMs().toString(36)}-${randomHexToken(3)}`,
           fileName: optimized.originalFileName || file.name || 'e-leg-certificate',
           mimeType: optimized.mimeType,
           width: optimized.width,
@@ -407,7 +408,7 @@ export function ShowsScreen({
       }
     } catch (err) {
       // Surfaced to user via setShowPhotoError.
-      setShowPhotoError(err instanceof Error ? err.message : 'Unable to process certificate image.');
+      setShowPhotoError(err instanceof Error ? err.message : 'Unable to process the certificate image.');
     } finally {
       setShowPhotoBusyAnimalId(null);
     }
@@ -556,7 +557,7 @@ export function ShowsScreen({
           onBackdropDismiss={() => {
             if (!showSubmitLock.isSubmitting) closeShowEditor();
           }}
-          className="aad-ov fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center kb-overlay overflow-y-auto scrollbar-themed"
+          className="aad-ov fixed inset-0 z-(--z-modal) bg-black/55 backdrop-blur-xs flex items-center justify-center kb-overlay overflow-y-auto scrollbar-themed"
         >
           <form
             onSubmit={submitShow}

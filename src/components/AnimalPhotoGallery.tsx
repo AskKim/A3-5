@@ -23,7 +23,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   calculateSavingsPercent,
   formatByteSizePure,
@@ -45,6 +45,7 @@ import {
   PHOTO_OFF_DEVICE_SENTENCE,
   photoOffNoticeForAssessment,
 } from '../app/ports/imageOptimizer';
+import { BRIEF_FEEDBACK_MS } from '@utils/timingConstants';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { DialogShell } from './DialogShell';
@@ -444,7 +445,7 @@ export function AnimalPhotoGallery({
       captionPulseTimerRef.current = setTimeout(() => {
         captionPulseTimerRef.current = null;
         setCaptionSavedPulse(false);
-      }, 1800);
+      }, BRIEF_FEEDBACK_MS);
     } catch {
       // Surfaced to user via setUploadError.
       setUploadError('Could not save the photo caption. Try again.');
@@ -878,7 +879,7 @@ export function AnimalPhotoGallery({
           dialogRef={lightboxDialogRef}
           ariaLabel={`${animal.name} photo viewer`}
           onBackdropDismiss={() => setLightboxOpen(false)}
-          className="fixed inset-0 kb-overlay z-50 bg-black/85 backdrop-blur-xs flex flex-col items-center justify-center"
+          className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/85 backdrop-blur-xs flex flex-col items-center justify-center"
         >
           <div
             onClick={(e) => e.stopPropagation()}

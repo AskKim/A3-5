@@ -113,7 +113,7 @@ const ALPHA_4_MILESTONES: ReleaseMilestone = {
       id: 'structural-chunk-debt',
       title: 'Structural chunk debt',
       description:
-        'Drive the allowlisted circular chunk edges and the dead store-facade layer to zero without changing runtime behaviour or the frozen store contract.',
+        'Drive the allowlisted circular chunk edges and the dead store-facade layer to zero without changing runtime behavior or the frozen store contract.',
       targetRelease: '0.1.0-alpha.4',
       status: 'completed',
       details: [
@@ -194,7 +194,7 @@ const ALPHA_5_MILESTONES: ReleaseMilestone = {
       id: 'biometric-app-lock',
       title: 'Optional biometric app lock',
       description:
-        'Off-by-default native lock in front of the WebView, with a device-credential fallback and normal entry when the prompt is unavailable or cancelled.',
+        'Off-by-default native lock in front of the WebView, with a device-credential fallback and normal entry when the prompt is unavailable or canceled.',
       targetRelease: '0.1.0-alpha.5',
       status: 'planned',
       details: ['Possibility only; privacy-sensitive users may prefer no lock at all'],

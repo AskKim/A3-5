@@ -12,7 +12,7 @@
 
 import React from 'react';
 
-export interface AnimalEditorOffloadPromptProps {
+interface AnimalEditorOffloadPromptProps {
   prompt: { animalId: string; animalName: string; status: string };
   rememberAutoOffload: boolean;
   onRememberAutoOffloadChange: (next: boolean) => void;

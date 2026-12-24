@@ -19,7 +19,7 @@ export function formatGrandChampionNumber(value?: string | null): string {
   return (value ?? '').trim();
 }
 
-export interface ShowHonorParts {
+interface ShowHonorParts {
   /** The stored number in its one display form; `''` when the animal has none. */
   grandChampionNumber: string;
   /** Subject-box field `GC #: <number>`, dropped when `legsField` already names that number. */

@@ -20,7 +20,7 @@ import { ImageCompressionNotice } from '.././ImageCompressionNotice';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 
-export type StorageMemorySectionProps = Pick<
+type StorageMemorySectionProps = Pick<
   SettingsSyncBindings,
   | 'allPhotos'
   | 'autoOffloadRetiredToOpfs'

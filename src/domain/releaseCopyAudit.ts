@@ -29,7 +29,7 @@ export interface ReleaseCopySource {
 }
 
 /** One offending line: where it is, which shape it matched, and the first 120 characters of it. */
-export interface PushTagFinding {
+interface PushTagFinding {
   readonly path: string;
   readonly line: number;
   readonly why: string;

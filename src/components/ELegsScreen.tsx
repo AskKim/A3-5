@@ -27,6 +27,7 @@ import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { getImageOptimizerPort } from '@app/ports/imageOptimizer';
 import { randomHexToken } from '@engine/primitives/randomToken';
+import { nowEpochMs } from '../domain/models/helpers';
 import { CertificateLightbox } from './speciesDashboard/CertificateLightbox';
 import {
   formatReadableDate,
@@ -321,7 +322,7 @@ export function ELegsScreen({
         added.push({
           showId: uploadShowId,
           attachment: {
-            id: `eleg-${Date.now().toString(36)}-${randomHexToken(3)}`,
+            id: `eleg-${nowEpochMs().toString(36)}-${randomHexToken(3)}`,
             fileName: optimized.originalFileName || file.name || 'e-leg-certificate',
             mimeType: optimized.mimeType,
             width: optimized.width,

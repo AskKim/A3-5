@@ -10,7 +10,7 @@ import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import { SHOW_SANCTIONS, formatReadableDate } from '../../domain/models';
 import type { Animal, SpeciesProfile } from '../../domain/models';
 
-export interface SpeciesShowFieldsGridProps {
+interface SpeciesShowFieldsGridProps {
   baseId: string;
   showName: string;
   setShowName: (value: string) => void;

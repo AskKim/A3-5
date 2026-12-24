@@ -48,7 +48,7 @@ export interface World {
   scripts: Set<string>;
   /** Every route name the app opens (`?route=` values and their slugs). */
   routeNames: Set<string>;
-  /** All text under `src/`, normalised, so a page name can be found in the code that draws it. */
+  /** All text under `src/`, normalized, so a page name can be found in the code that draws it. */
   srcText: string;
 }
 

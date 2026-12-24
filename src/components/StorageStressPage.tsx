@@ -31,6 +31,7 @@
 
 import { Activity, AlertTriangle, ArrowLeft, Download, ShieldCheck, Trash2 } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { UI_YIELD_MS } from '@utils/timingConstants';
 import {
   STORAGE_STRESS_GROWTH,
   STORAGE_STRESS_PRESETS,
@@ -77,6 +78,7 @@ import {
   type StorageStressAdapterPort,
 } from '../app/ports/storageStress';
 import { downloadTextFile } from '@utils/webFileActions';
+import { getSafeLocalStorage } from '../app/ports/storageProbes';
 import { FactoryResetPanel } from './FactoryResetPanel';
 // Plain content, edited by the owner: the outside storage tools this page only links to.
 import STORAGE_STRESS_SITES_RAW from '../app/adminDocs/storageStressSites.json?raw';
@@ -219,8 +221,9 @@ interface LastRunRecord {
  */
 function writeLastRunRecord(record: LastRunRecord): boolean {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return false;
-    window.localStorage.setItem(LAST_RUN_KEY, JSON.stringify(record));
+    const ls = getSafeLocalStorage();
+    if (!ls) return false;
+    ls.setItem(LAST_RUN_KEY, JSON.stringify(record));
     return true;
   } catch {
     // The caller turns false into the "no room for the run record" refusal on screen.
@@ -231,8 +234,9 @@ function writeLastRunRecord(record: LastRunRecord): boolean {
 /** Reads the record, or `null` when there is none or it cannot be trusted. */
 function readLastRunRecord(): LastRunRecord | null {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return null;
-    const raw = window.localStorage.getItem(LAST_RUN_KEY);
+    const ls = getSafeLocalStorage();
+    if (!ls) return null;
+    const raw = ls.getItem(LAST_RUN_KEY);
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return null;
@@ -305,7 +309,7 @@ function readOutsideTools(raw: string): { notice: string; tools: readonly Outsid
 
 /**
  * One question and two buttons, in the page rather than a browser dialog: it can be read by a
- * screen reader, cancelled, and tested. Nothing destructive runs until the keeper answers.
+ * screen reader, canceled, and tested. Nothing destructive runs until the keeper answers.
  */
 function ConfirmPress({
   question,
@@ -353,7 +357,7 @@ const NO_LOCAL_BACKUP_STORE_MESSAGE =
 /** Lets the browser paint between chunks, so a long run never looks like a hang. */
 function yieldToUi(): Promise<void> {
   return new Promise((resolve) => {
-    setTimeout(resolve, 0);
+    setTimeout(resolve, UI_YIELD_MS);
   });
 }
 

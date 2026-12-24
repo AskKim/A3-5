@@ -35,7 +35,7 @@ someone's records.
 
 ## What to expect
 
-- **Acknowledgement within 7 days**, from a person, with a rough severity and whether it is in scope.
+- **Acknowledgment within 7 days**, from a person, with a rough severity and whether it is in scope.
 - **A fix or a written mitigation plan within 30 days** for anything rated high or critical; lower
   severities are batched into the next release.
 - **Credit** in the advisory and in `IMPROVEMENTS.md` if you want it.

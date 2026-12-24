@@ -6,7 +6,7 @@
  * one file with nothing else. The store hands it what it needs and gets the same functions back.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * This is a wiring seam, not a new slice of behaviour. `useSyncActions` and `useBackupFileTransfers`
+ * This is a wiring seam, not a new slice of behavior. `useSyncActions` and `useBackupFileTransfers`
  * already hold the logic; this module owns the two dependency literals, the
  * `scheduleBackgroundCloudSync` ref hand-off and the order the two hooks run in, so
  * `useWorkspaceStore` keeps only one call. Every returned name is unchanged, which is why
@@ -27,7 +27,7 @@ import { useSyncActions, type SyncActionsDeps } from './useSyncActions';
  *
  * Everything `useSyncActions` reads, plus the three keys only the file-transfer hook needs.
  */
-export type BackupRestoreSliceDeps = SyncActionsDeps &
+type BackupRestoreSliceDeps = SyncActionsDeps &
   Pick<BackupFileTransfersDeps, 'writeQueueRef' | 'saveSafetyRollingBackup' | 'setImportConflictAlert'> & {
     /** The tab-close handler reads this ref, so the seam keeps it current. */
     scheduleBackgroundCloudSyncRef: MutableRefObject<() => void>;

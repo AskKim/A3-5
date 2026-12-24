@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Records wool and fibre harvests and scores them on the IAGARB scale, loaded only when the panel is opened.
+ * PART 1 — FOR HUMANS: Records wool and fiber harvests and scores them on the IAGARB scale, loaded only when the panel is opened.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Lazy-loaded Wool / Fiber Harvests & IAGARB 100-Point Judging Scorecard Panel.
@@ -426,7 +426,11 @@ export function WoolHarvestPanel({
         </form>
       )}
 
-      {animalWoolHarvests.length > 0 && (
+      {animalWoolHarvests.length === 0 ? (
+        <p className="text-xs text-[var(--workspace-muted)]">
+          No wool harvests recorded for this animal yet.
+        </p>
+      ) : (
         <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-surface)]">
           {animalWoolHarvests.map((wh) => {
             const total = wh.primeWeightGrams + wh.gradeWeightGrams;

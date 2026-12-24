@@ -59,7 +59,7 @@ import {
  * PART 2 — FOR AI / DEVELOPERS: the subject picker, generation depth, zoom, photo, flag and dimming controls, the population-conflict alert, the retained soft warning and the ARBA readiness banner. Moved verbatim from `PedigreeScreen`; every value it
  * reads arrives through the Pick below, so the markup and its class names are unchanged.
  */
-export type PedigreeControlsPanelProps = Pick<
+type PedigreeControlsPanelProps = Pick<
   PedigreeScreenModel,
   | 'animals'
   | 'coi'

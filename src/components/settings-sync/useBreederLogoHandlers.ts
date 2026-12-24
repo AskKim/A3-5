@@ -6,7 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: Sub-hook of `useSettingsSyncBindings` (breeder logo).
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
 import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
 import type { SettingsAndSyncScreenProps } from './settingsSyncTypes';
@@ -19,6 +19,7 @@ export function useBreederLogoHandlers(input: {
 }) {
   const { form, onUpdateSettings, triggerSavedFeedback } = input;
   const { setBreederLogoDataUrl, setLogoError, setLogoUploading } = form;
+  const [logoClearing, setLogoClearing] = useState(false);
 
   const handleUploadBreederLogo = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -50,9 +51,12 @@ export function useBreederLogoHandlers(input: {
   };
 
   const handleClearBreederLogo = () => {
+    if (logoClearing) return;
     setLogoError(null);
+    setLogoClearing(true);
     setBreederLogoDataUrl('');
     const report = (saved?: boolean) => {
+      setLogoClearing(false);
       if (saved === false) {
         setLogoError('Could not remove the logo. Free some space, then try again.');
         return;
@@ -70,5 +74,6 @@ export function useBreederLogoHandlers(input: {
   return {
     handleUploadBreederLogo,
     handleClearBreederLogo,
+    logoClearing,
   };
 }

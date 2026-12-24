@@ -18,7 +18,7 @@ import type { ExpenseFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 
-export interface JudgeExpenseModalProps {
+interface JudgeExpenseModalProps {
   baseId: string;
   closeExpenseModal: () => void;
   currencyCode: string;
@@ -53,7 +53,7 @@ export function JudgeExpenseModal({
     dialogRef={expenseDialogRef}
     ariaLabelledBy={`${baseId}-exp-title`}
     onBackdropDismiss={closeExpenseModal}
-    className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+    className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
   >
     <form
       onSubmit={(e) => void handleSubmitExpense(e)}

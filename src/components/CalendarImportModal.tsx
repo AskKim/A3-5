@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Read a calendar file in, see which chores became pairings the app recognised, and
+ * PART 1 — FOR HUMANS: Read a calendar file in, see which chores became pairings the app recognized, and
  * fix the ones it could not place — without leaving the page or losing an entry.
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -31,7 +31,7 @@
  * says what was read and why each kind of title stayed skipped, in plain words. `notice` is the
  * one-off sentence a caller shows when there is nothing to review.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   Animal,
   BreedingRecord,
@@ -96,7 +96,7 @@ export interface CalendarImportApplyRow {
 
 const ICS_READ_TIMEOUT_MS = 30_000;
 export const MAX_ICS_FILE_BYTES = 2 * 1024 * 1024;
-export const MAX_ICS_LINES = 10_000;
+const MAX_ICS_LINES = 10_000;
 export const MAX_ICS_EVENTS = 1_000;
 
 function icsFileSizeRefusal(fileName: string): string {
@@ -207,31 +207,37 @@ export function CalendarImportModal({
   const today = todayIso ?? todayDateIso();
   // One parser for both sources: a VEVENT and a fetched account entry become the same review row,
   // so a spelling the `.ics` path understands is understood here too.
-  const eventsFromSource = (events: CalendarImportSourceEvent[]): CalendarImportEventInput[] =>
-    events.map((event, index) => ({
-      eventId: event.id || `event-${index}`,
-      summary: event.summary,
-      dateIso: event.dateIso,
-      allDay: event.allDay ?? false,
-    }));
+  const eventsFromSource = useCallback(
+    (events: CalendarImportSourceEvent[]): CalendarImportEventInput[] =>
+      events.map((event, index) => ({
+        eventId: event.id || `event-${index}`,
+        summary: event.summary,
+        dateIso: event.dateIso,
+        allDay: event.allDay ?? false,
+      })),
+    []
+  );
 
-  const eventsFromIcs = (text: string): CalendarImportEventInput[] =>
-    parseIcsEntries(text).map((entry, index) =>
-      entry.kind === 'event'
-        ? {
-            eventId: entry.uid || `event-${index}`,
-            summary: entry.summary,
-            dateIso: entry.startIso,
-            allDay: entry.allDay,
-          }
-        : {
-            eventId: entry.uid || `event-${index}`,
-            summary: '',
-            dateIso: entry.startIso,
-            allDay: entry.allDay,
-            skipReason: 'This calendar entry has no title, so there is nothing to save.',
-          }
-    );
+  const eventsFromIcs = useCallback(
+    (text: string): CalendarImportEventInput[] =>
+      parseIcsEntries(text).map((entry, index) =>
+        entry.kind === 'event'
+          ? {
+              eventId: entry.uid || `event-${index}`,
+              summary: entry.summary,
+              dateIso: entry.startIso,
+              allDay: entry.allDay,
+            }
+          : {
+              eventId: entry.uid || `event-${index}`,
+              summary: '',
+              dateIso: entry.startIso,
+              allDay: entry.allDay,
+              skipReason: 'This calendar entry has no title, so there is nothing to save.',
+            }
+      ),
+    []
+  );
 
   const seedLabel = initialIcsText ? 'Sample calendar' : initialEvents ? 'Google Calendar' : '';
   const seedRefusal = (() => {
@@ -312,10 +318,8 @@ export function CalendarImportModal({
     readRequestId.current += 1;
     setReadBusy(null);
     setReadError(seedRefusal);
-    // eventsFromIcs/eventsFromSource close over animals/settings; re-seeding on every render of those
-    // would wipe manual picks.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, initialIcsText, initialEvents, today]);
+    // Re-seed only when the dialog opens or its seed inputs change, never on every render.
+  }, [open, initialIcsText, initialEvents, today, eventsFromIcs, eventsFromSource, seedRefusal]);
 
   // Focus into the dialog, a real Tab trap, Escape, the inert page behind it, and focus back to the
   // button that opened it — all from the house dialog hook, so this dialog behaves like the others.
@@ -711,7 +715,7 @@ export function CalendarImportModal({
   return (
     <DialogShell
       dialogRef={dialogRef}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+      className="fixed inset-0 z-(--z-modal) flex items-center justify-center p-4 bg-black/50"
       ariaLabelledBy="calendar-import-title"
     >
       <div className="relative w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-5 space-y-4 scrollbar-themed">

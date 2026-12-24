@@ -81,7 +81,7 @@ export function DialogShell({
   );
 }
 
-export interface DialogScrollCueState {
+interface DialogScrollCueState {
   above: boolean;
   below: boolean;
 }

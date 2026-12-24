@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The settings screen's behaviour — its state, probes, locks, save notices and
+ * PART 1 — FOR HUMANS: The settings screen's behavior — its state, probes, locks, save notices and
  * handlers — lives here, so the screen below it is only a composition of the panels it renders.
  * PART 2 — FOR AI / DEVELOPERS: IMP-597, the bindings hook behind `SettingsAndSyncScreen`. The work
  * is split into small sub-hooks in this folder, joined into the same bindings object.

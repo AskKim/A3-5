@@ -249,7 +249,7 @@ describe('HIDE-CAGES-1: species hub while cages are hidden', () => {
     renderHub();
 
     expect(screen.getByRole('heading', { name: /Rabbit Cages & Pens/i })).toBeTruthy();
-    expect(document.getElementById('species-cages-block')).toBeTruthy();
+    expect(document.getElementById('species-cages-block')?.textContent).toMatch(/Rabbit Cages & Pens/i);
     expect(screen.getByRole('group', { name: /Reorder Rabbit Cages & Pens block/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Review Cages/i })).toBeTruthy();
     expect(screen.getByText(/Cage \/ Pen Over Capacity/i)).toBeTruthy();

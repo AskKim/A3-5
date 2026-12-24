@@ -16,7 +16,7 @@
  *   3. a `.ts` / `.tsx` file a README names that exists in no source folder in the repo.
  *
  * Numbered elisions in the `part-01.ts … part-05.ts` style are expanded, because the registry README
- * legitimately summarises five files that way, and `*.test.ts(x)` citations are ignored so a README
+ * legitimately summarizes five files that way, and `*.test.ts(x)` citations are ignored so a README
  * may still point a reader at a test that lives in another layer.
  */
 import fs from 'node:fs';

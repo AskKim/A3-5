@@ -564,7 +564,7 @@ export function parseDeltaFileJson(text: string): SyncOperation[] {
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error('Selected file is not valid JSON, so it is not a valid Pedigree delta log.');
+    throw new Error('Selected file is not a valid Pedigree delta log.');
   }
   const parsedRecord =
     parsed && typeof parsed === 'object' && !Array.isArray(parsed)

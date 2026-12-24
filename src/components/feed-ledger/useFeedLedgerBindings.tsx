@@ -38,6 +38,7 @@ import {
   normalizeFeedPurgeWindowDays,
   todayDateIso,
 } from '../../domain/models';
+import { SLUG_NON_ALNUM_PATTERN } from '../../domain/inputSanitization';
 
 import {
   captureFeedTagWithPreCompressionOcr,
@@ -569,7 +570,7 @@ export function useFeedLedgerBindings({
       feedAllocations,
       settings.currencyCode || 'USD'
     );
-    const slug = speciesProfile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const slug = speciesProfile.name.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
     await downloadTextFile(`${slug}-feed-ledger-${todayDateIso()}.csv`, csv, 'text/csv');
   };
 

@@ -45,7 +45,7 @@ export interface CloudSyncClientPort {
   startPkceRedirect: typeof startCloudOAuthPkceRedirect;
 }
 
-export const CLOUD_SYNC_CLIENT_PORT: CloudSyncClientPort = {
+const CLOUD_SYNC_CLIENT_PORT: CloudSyncClientPort = {
   updatePersistedSettings: updatePersistedCloudSyncSettings,
   setMemoryToken: setCloudSyncMemoryToken,
   clearMemoryToken: clearCloudSyncMemoryToken,

@@ -61,7 +61,7 @@ export function useGoogleCalendarBindings(input: {
   // ID, a pasted short-lived token for a build that cannot redirect, and a read-only event preview.
   const [googleTokenDraft, setGoogleTokenDraft] = useState('');
   // Code drafts are kept as typed so a single character is visible while it is being entered; the
-  // settings update normalises (upper-case, 2–3 alphanumerics) when the field is left.
+  // settings update normalizes (upper-case, 2–3 alphanumerics) when the field is left.
   const [googleEvents, setGoogleEvents] = useState<GoogleCalendarEventSummary[]>([]);
   const [googleEventsBusy, setGoogleEventsBusy] = useState(false);
   const [googleEventsError, setGoogleEventsError] = useState<string | null>(null);
@@ -147,7 +147,7 @@ export function useGoogleCalendarBindings(input: {
         content: ics.icsText,
       });
       if (outcome === 'cancelled') {
-        setGoogleCalendarNotice('Google Calendar download cancelled.');
+        setGoogleCalendarNotice('Google Calendar download canceled.');
         return;
       }
       setGoogleCalendarNotice(

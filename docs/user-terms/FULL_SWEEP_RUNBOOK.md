@@ -108,7 +108,7 @@ walks the launcher's steps for its own runner and logs each one:
 1. `node prompts/preflight/uni/scripts/preflight-log.mjs --plan --platform <runner>` (read-only) prints the remaining sweep-track steps in phase order, with the prompt file and report each one owns.
 2. For each step: open its `file`, do the work it describes, write its `report`, then record it with `--step <id> --status completed --platform <runner> --severity crit=<n>,high=<n>,med=<n>,low=<n>,info=<n> --files <csv>`. A step that cannot run is recorded `skipped` or `failed` with `--error`, never dropped.
 3. `freebuff` is named in both brackets, so it runs Phase A and then Phase B in the same sitting; `ai-studio` stops before Phase B and `antigravity` skips Phase A, which is what the brackets are for.
-4. When the last Phase B step is recorded, run `npm run -s preflight:report -- --write` and print its `WART REPORT` and `WART_TOTAL` lines verbatim. Never summarise a nonzero count away, and never report a step as clean without its severity line.
+4. When the last Phase B step is recorded, run `npm run -s preflight:report -- --write` and print its `WART REPORT` and `WART_TOTAL` lines verbatim. Never summarize a nonzero count away, and never report a step as clean without its severity line.
 
 The preview (`preflight-run-context.mjs --dry-run`) stays as the pre-check that names the environment, branch and version before step 1; it is not a substitute for the run.
 

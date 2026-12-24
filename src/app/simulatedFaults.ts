@@ -25,14 +25,14 @@ export type SimulatedFaultId =
   | 'boot-panic'
   | 'render-error';
 
-export interface SimulatedFaultBridge {
+interface SimulatedFaultBridge {
   isActive: (id: string) => boolean;
   record: (id: string, detail: string) => void;
   /** Seam helper: throws the right save error when a storage fault is active. */
   saveFault: (lane: string, byteLength: number) => void;
 }
 
-export interface SimulatedFaultServices {
+interface SimulatedFaultServices {
   logDiagnosticEvent: (params: {
     level: 'warn';
     category: 'storage' | 'memory' | 'runtime' | 'lifecycle' | 'react';
@@ -161,7 +161,7 @@ function syncMarker(): void {
       'left:50%',
       'bottom:12px',
       'transform:translateX(-50%)',
-      'z-index:9999',
+      'z-index:var(--z-fault)',
       'max-width:calc(100vw - 24px)',
       'display:flex',
       'flex-wrap:wrap',
@@ -214,9 +214,6 @@ export function activateSimulatedFault(id: SimulatedFaultId): void {
 }
 
 /** Writes one SIMULATED entry when a seam actually rejects a call. */
-export function recordSimulatedFaultTrigger(id: SimulatedFaultId, detail: string): void {
-  logSimulated(id, detail);
-}
 
 /** Clears every active simulated fault, the marker and any simulated storage warning. */
 export function stopAllSimulatedFaults(): void {
@@ -231,9 +228,6 @@ export function stopAllSimulatedFaults(): void {
 }
 
 /** Test helper: the same clean state a reload gives. */
-export function resetSimulatedFaultsForTests(): void {
-  stopAllSimulatedFaults();
-}
 
 export function getActiveSimulatedFaults(): readonly SimulatedFaultId[] {
   return snapshot;
@@ -247,10 +241,6 @@ export function subscribeSimulatedFaults(listener: () => void): () => void {
 }
 
 /** Test helper: the global bridge a seam reads. */
-export function getSimulatedFaultBridge(): SimulatedFaultBridge | undefined {
-  return (globalThis as unknown as { __PEDIGREE_SIMULATED_FAULTS__?: SimulatedFaultBridge })
-    .__PEDIGREE_SIMULATED_FAULTS__;
-}
 
 // A fresh module load (a real reload, or a test resetting modules) starts empty and keeps only
 // the bridge; a marker left by an older module instance in a test is removed here.

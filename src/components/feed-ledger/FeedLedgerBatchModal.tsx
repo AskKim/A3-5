@@ -42,7 +42,7 @@ import {
 
 import type { FeedLedgerBindings } from './useFeedLedgerBindings';
 
-export type FeedLedgerBatchModalProps = Pick<
+type FeedLedgerBatchModalProps = Pick<
   FeedLedgerBindings,
   | 'batchBrandInputRef'
   | 'batchDialogRef'
@@ -100,7 +100,7 @@ export function FeedLedgerBatchModal({
           onBackdropDismiss={() => {
             if (!batchSubmitLock.isSubmitting&&!ocrProgress.busy) {setBatchModalOpen(false);};
           }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center kb-overlay"
+          className="fixed inset-0 z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center kb-overlay"
         >
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-92 flex flex-col overflow-hidden shadow-2xl">
             <div className="px-5 py-4 border-b border-[var(--workspace-border)] flex items-start justify-between gap-3">
@@ -184,6 +184,14 @@ export function FeedLedgerBatchModal({
                   </div>
                 )}
 
+                {ocrResult &&
+                  ocrResult.parsed.lotCandidates.length === 0 &&
+                  !ocrResult.warningMessage && (
+                    <p className="text-[11px] text-[var(--workspace-muted)]">
+                      No lot number was detected on that photo. Type the lot number above.
+                    </p>
+                  )}
+
                 {ocrResult && ocrResult.parsed.lotCandidates.length > 0 && (
                   <div className="space-y-1.5">
                     <div className="text-[11px] font-medium text-[var(--workspace-muted)]">
@@ -259,7 +267,7 @@ export function FeedLedgerBatchModal({
                       onClick={() => setShowRawOcrText((v) => !v)}
                       className="text-[11px] font-medium text-[var(--workspace-sage)] underline"
                     >
-                      {showRawOcrText ? 'Hide raw OCR text' : 'Inspect raw OCR text'}
+                      {showRawOcrText ? 'Hide Raw OCR Text' : 'Inspect Raw OCR Text'}
                     </button>
                     {showRawOcrText && (
                       <pre

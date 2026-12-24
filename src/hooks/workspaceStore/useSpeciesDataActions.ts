@@ -32,6 +32,7 @@ import { resolveOpeningPreviewGenerations } from '../../domain/pedigreeDepthRule
 import type { SpeciesBackupReason } from '../../domain/syncAndExports';
 import type { SpeciesMigrationOptions, SpeciesMigrationResult } from '../../domain/speciesMigration';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
+import { UI_YIELD_MS } from '@utils/timingConstants';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { BackupExportFormat } from './useBackupReminderActions';
 import {
@@ -430,7 +431,7 @@ export async function addSampleDataForSpeciesAction(
       const profile = currentSnapshot.speciesProfiles.find((sp) => isSameSpecies(sp.name, name));
       const bundle = buildSampleDataForSpecies(name, profile);
       if (bundle) bundles.push(bundle);
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => setTimeout(resolve, UI_YIELD_MS));
     }
     if (bundles.length === 0) {
       deps.notify(
@@ -522,7 +523,7 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
       const result = purgeSpeciesTestingDataPure(nextSnapshot, name);
       // One species per turn of the event loop, so a throttled phone paints the "Removing…" state
       // instead of freezing for the whole purge.
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => setTimeout(resolve, UI_YIELD_MS));
       if (result.removedTotalRecords === 0) continue;
       nextSnapshot = result.nextSnapshot;
       removedSpecies.push(name);
@@ -608,7 +609,7 @@ export async function completeGettingStartedAction(
         for (const profile of speciesProfiles) {
           const bundle = buildSampleDataForSpecies(profile.name, profile);
           if (bundle) bundles.push(bundle);
-          await new Promise((resolve) => setTimeout(resolve, 0));
+          await new Promise((resolve) => setTimeout(resolve, UI_YIELD_MS));
         }
         if (bundles.length > 0) {
           const { mergeWorkspaceSnapshots } = await loadSyncAndExports();

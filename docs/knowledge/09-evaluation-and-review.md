@@ -62,7 +62,7 @@ npm wrapper; neither affects the build, which succeeded.
    src/components/GettingStartedScreen.tsx, src/components/HerdScreen.tsx,
    src/components/SampleDataNotice.tsx`, so the dynamic import cannot move the module into its own
    chunk. It is not a bug — the module is small and boot-resident by design — but the `import()` in
-   `useSpeciesDataActions.ts` is a split that never happens. Left as-is: changing it is a behaviour-neutral
+   `useSpeciesDataActions.ts` is a split that never happens. Left as-is: changing it is a behavior-neutral
    refactor outside this request's scope, and the build already reports it.
 2. **Runtime requirement vs default image (as of this pass).** The default Node 24 produced
    `EBADENGINE` warnings on install then, because `engines.node` still required Node 26 and the

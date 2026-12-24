@@ -10,7 +10,7 @@
  */
 import type { ChangeEvent } from 'react';
 
-export interface JudgeModalNotesFieldProps {
+interface JudgeModalNotesFieldProps {
   id: string;
   value: string;
   onChange: (event: ChangeEvent<HTMLTextAreaElement>) => void;

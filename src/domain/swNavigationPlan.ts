@@ -22,9 +22,9 @@
 import { isRouteLandingPath, routeNameFromPathname } from './routePaths';
 
 /** What the worker answers with, and the route name when one applies. */
-export type OfflineNavigationPlan = 'landing' | 'shell' | 'not-found';
+type OfflineNavigationPlan = 'landing' | 'shell' | 'not-found';
 
-export interface OfflineNavigationDecision {
+interface OfflineNavigationDecision {
   readonly plan: OfflineNavigationPlan;
   /** The emitted screen whose shell answers, or null for the landing page and a miss. */
   readonly routeName: string | null;

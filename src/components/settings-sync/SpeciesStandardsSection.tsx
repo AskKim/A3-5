@@ -12,7 +12,7 @@ import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 import { WEIGHT_UNIT_LABELS } from './settingsSyncTypes';
 import { WEIGHT_UNIT_OPTIONS } from '../../domain/models';
 
-export type SpeciesStandardsSectionProps = Pick<
+type SpeciesStandardsSectionProps = Pick<
   SettingsSyncBindings,
   | 'baseId'
   | 'currencyCode'

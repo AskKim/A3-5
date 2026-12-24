@@ -418,7 +418,7 @@ describe('DEF-DEL-INUSE check: delete-counts', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete its details' }));
     expect(screen.getByRole('alert').textContent).toContain(
-      "Delete clears Bramble's details: its photos, care logs and wool harvests are removed; its weights, notes, cage, breeder, owner, genotype and legs are cleared. A deleted marker stays in Archived with the name, ID, tattoo, birth date, registration number, GC number, breed, colour, sex and parent links, so offspring and breeding rows still link to it. Restore to Active brings the marker back without the cleared details. Open tasks stay in Tasks, marked Archived."
+      "Delete clears Bramble's details: its photos, care logs and wool harvests are removed; its weights, notes, cage, breeder, owner, genotype and legs are cleared. A deleted marker stays in Archived with the name, ID, tattoo, birth date, registration number, GC number, breed, color, sex and parent links, so offspring and breeding rows still link to it. Restore to Active brings the marker back without the cleared details. Open tasks stay in Tasks, marked Archived."
     );
   });
 
@@ -616,7 +616,7 @@ describe('DEF-DEL-INUSE check: delete-confirm-copy', () => {
     expect(confirm).toContain('photos');
     expect(confirm).toContain('weights');
     expect(confirm).toContain('breeding rows');
-    expect(confirm).toContain('name, ID, tattoo, birth date, registration number, GC number, breed, colour, sex and parent links');
+    expect(confirm).toContain('name, ID, tattoo, birth date, registration number, GC number, breed, color, sex and parent links');
     expect(confirm).toContain('offspring');
     expect(confirm).not.toContain('keep only the name');
   });

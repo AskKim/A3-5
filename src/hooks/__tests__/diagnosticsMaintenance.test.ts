@@ -112,7 +112,7 @@ describe('scanDatabaseHealthAction', () => {
 });
 
 describe('analyzePhotoStorageFootprintAction', () => {
-  it('returns null when no snapshot is loaded', async () => {
+  it('analyzePhotoStorageFootprintAction returns null when no snapshot is loaded', async () => {
     const { deps } = createDeps(null);
     expect(createSliceCorePorts(deps)).toBe(deps);
     await expect(analyzePhotoStorageFootprintAction(deps)).resolves.toBeNull();
@@ -249,7 +249,7 @@ describe('reoptimizeOversizedAnimalPhotosAction', () => {
 });
 
 describe('runHealthCheckAndRepairAction', () => {
-  it('returns null when no snapshot is loaded', async () => {
+  it('runHealthCheckAndRepairAction returns null when no snapshot is loaded', async () => {
     const { deps } = createDeps(null);
     await expect(runHealthCheckAndRepairAction(deps)).resolves.toBeNull();
   });

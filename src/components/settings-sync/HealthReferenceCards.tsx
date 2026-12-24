@@ -19,7 +19,7 @@ import {
   ShieldCheck,
   WifiOff,
 } from 'lucide-react';
-import { Dispatch, FormEvent, SetStateAction } from 'react';
+import { Dispatch, FormEvent, SetStateAction, useRef, useState } from 'react';
 import {
   findMatchingPreferredWikiSource,
   HealthWikiReference,
@@ -28,7 +28,7 @@ import {
 } from '../../domain/healthReference';
 import { APP_LOCALE } from '../../domain/models';
 
-export interface HealthWikiCardsSectionProps {
+interface HealthWikiCardsSectionProps {
   readonly speciesName: string;
   readonly allowedLanguages: readonly string[];
   readonly wikiScope: 'species' | 'all';
@@ -110,6 +110,38 @@ export function HealthWikiCardsSection({
   restrictedReasonDraft,
   setRestrictedReasonDraft,
 }: HealthWikiCardsSectionProps) {
+  const preferredKey = `${preferredNameDraft}|${preferredDomainDraft}|${preferredDescDraft}`;
+  const restrictedKey = `${restrictedNameDraft}|${restrictedDomainDraft}|${restrictedReasonDraft}`;
+  const lastPreferredRef = useRef<{ key: string; at: number } | null>(null);
+  const lastRestrictedRef = useRef<{ key: string; at: number } | null>(null);
+  const [blockedPreferredKey, setBlockedPreferredKey] = useState<string | null>(null);
+  const [blockedRestrictedKey, setBlockedRestrictedKey] = useState<string | null>(null);
+  const submitPreferred = (e: FormEvent) => {
+    e.preventDefault();
+    const now = Date.now();
+    const last = lastPreferredRef.current;
+    if (last && last.key === preferredKey && now - last.at < 400) return;
+    lastPreferredRef.current = { key: preferredKey, at: now };
+    setBlockedPreferredKey(preferredKey);
+    window.setTimeout(
+      () => setBlockedPreferredKey((cur) => (cur === preferredKey ? null : cur)),
+      400
+    );
+    handleAddPreferredSource(e);
+  };
+  const submitRestricted = (e: FormEvent) => {
+    e.preventDefault();
+    const now = Date.now();
+    const last = lastRestrictedRef.current;
+    if (last && last.key === restrictedKey && now - last.at < 400) return;
+    lastRestrictedRef.current = { key: restrictedKey, at: now };
+    setBlockedRestrictedKey(restrictedKey);
+    window.setTimeout(
+      () => setBlockedRestrictedKey((cur) => (cur === restrictedKey ? null : cur)),
+      400
+    );
+    handleAddRestrictedSource(e);
+  };
   return (
     <section className="space-y-3 border-t border-[var(--workspace-border)] pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -169,6 +201,11 @@ export function HealthWikiCardsSection({
       )}
 
       <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
+        {visibleWikis.length === 0 && (
+          <p className="px-3.5 py-3 text-xs text-[var(--workspace-muted)]">
+            No health reference wiki matches this filter yet. Try All Species or add a species match.
+          </p>
+        )}
         {visibleWikis.map((ref) => {
           const preferredMatch = findMatchingPreferredWikiSource(
             ref,
@@ -253,6 +290,11 @@ export function HealthWikiCardsSection({
             </p>
 
             <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-lg bg-[var(--workspace-canvas)]">
+              {preferredSources.length === 0 && (
+                <p className="px-3 py-2 text-[11px] text-[var(--workspace-muted)]">
+                  No preferred wiki sources added yet. Add one below.
+                </p>
+              )}
               {preferredSources.map((src) => (
                 <div
                   key={src.id}
@@ -293,7 +335,7 @@ export function HealthWikiCardsSection({
             </div>
 
             <form
-              onSubmit={handleAddPreferredSource}
+              onSubmit={submitPreferred}
               className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end pt-1"
             >
               <div className="space-y-1">
@@ -350,7 +392,9 @@ export function HealthWikiCardsSection({
                 </div>
                 <button
                   type="submit"
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                  disabled={blockedPreferredKey === preferredKey}
+                  aria-busy={blockedPreferredKey === preferredKey}
+                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 disabled:opacity-60"
                 >
                   <Plus className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                   <span>Prefer</span>
@@ -396,6 +440,11 @@ export function HealthWikiCardsSection({
             </p>
 
             <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-lg bg-[var(--workspace-canvas)]">
+              {restrictedSources.length === 0 && (
+                <p className="px-3 py-2 text-[11px] text-[var(--workspace-muted)]">
+                  No restricted wiki sources added yet. Add one below.
+                </p>
+              )}
               {restrictedSources.map((src) => (
                 <div
                   key={src.id}
@@ -433,7 +482,7 @@ export function HealthWikiCardsSection({
             </div>
 
             <form
-              onSubmit={handleAddRestrictedSource}
+              onSubmit={submitRestricted}
               className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end pt-1"
             >
               <div className="space-y-1">
@@ -490,7 +539,9 @@ export function HealthWikiCardsSection({
                 </div>
                 <button
                   type="submit"
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                  disabled={blockedRestrictedKey === restrictedKey}
+                  aria-busy={blockedRestrictedKey === restrictedKey}
+                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 disabled:opacity-60"
                 >
                   <Plus className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                   <span>Restrict</span>

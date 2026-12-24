@@ -25,6 +25,7 @@ import {
 import { formatCompactCarrierDisclosure } from './carrierGenetics';
 import { formatGenotypeArray } from './geneticsEngine';
 import { formatGrandChampionNumber } from './grandChampionLabel';
+import { SHOWCASE_BREAKPOINT_PX } from './styleTokens';
 import {
   escapeSafeHtml,
   sanitizePlainText,
@@ -48,6 +49,7 @@ import {
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
   todayDateIso,
+  YMD_DATE,
 } from './models';
 import {
   buildPedigreeSlots,
@@ -120,20 +122,20 @@ export function buildBreederShowcaseFileName(
   const spSlug = speciesName?.trim()
     ? `-${sanitizeShowcaseFileSlug(speciesName ?? '', 'stock')}`
     : '';
-  const dateSlug = /^\d{4}-\d{2}-\d{2}$/.test(dateIso) ? dateIso : todayDateIso();
+  const dateSlug = YMD_DATE.test(dateIso) ? dateIso : todayDateIso();
   return `${workspaceSlug}${spSlug}-for-sale-showcase-${dateSlug}.html`;
 }
 
-function sanitizeSafeEmail(raw: string | undefined): string {
-  const clean = sanitizeSingleLineText(raw || '', 160).replace(/[\s<>"'()\\]/g, '');
+function sanitizeSafeEmail(rawEmail: string | undefined): string {
+  const clean = sanitizeSingleLineText(rawEmail || '', 160).replace(/[\s<>"'()\\]/g, '');
   if (!clean || !clean.includes('@') || clean.startsWith('@') || clean.endsWith('@')) {
     return '';
   }
   return clean;
 }
 
-function sanitizeSafeTelHref(raw: string | undefined): { display: string; href: string } {
-  const display = sanitizeSingleLineText(raw || '', 80);
+function sanitizeSafeTelHref(rawPhone: string | undefined): { display: string; href: string } {
+  const display = sanitizeSingleLineText(rawPhone || '', 80);
   if (!display) return { display: '', href: '' };
   const telChars = display.replace(/[^0-9+().\- ]/g, '').trim();
   const digits = telChars.replace(/\D/g, '');
@@ -211,7 +213,7 @@ export function buildBreederShowcaseResult(
   const { settings } = snapshot;
   const scopedSpecies = options.speciesName?.trim() || '';
   const todayIso =
-    options.todayIso && /^\d{4}-\d{2}-\d{2}$/.test(options.todayIso)
+    options.todayIso && YMD_DATE.test(options.todayIso)
       ? options.todayIso
       : todayDateIso();
   const includePhotos = options.includePhotos ?? true;
@@ -273,7 +275,7 @@ export function buildBreederShowcaseResult(
   const pageTitle = sanitizeSingleLineText(
     options.title ||
       (scopedSpecies ? `${workspaceTitle} — ${scopedSpecies} Available Stock` : `${workspaceTitle} — Available Stock Showcase`),
-    180
+    200
   );
 
   const safeAppBaseUrl = sanitizeSafeExternalHttpUrl(options.appBaseUrl || '');
@@ -836,7 +838,7 @@ export function buildBreederShowcaseResult(
   .hidden-screen { display: none; }
   .hidden-all { display: none; }
   .footer { margin-top: 22px; padding-top: 12px; border-top: 1px solid ${theme.cellBorderHex}; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 11px; color: ${theme.mutedInkHex}; }
-  @media (max-width: 600px) {
+  @media (max-width: ${SHOWCASE_BREAKPOINT_PX}px) {
     body { padding: 12px; }
     .cards-grid { grid-template-columns: 1fr; }
     .ped-grid { grid-template-columns: 1fr; }

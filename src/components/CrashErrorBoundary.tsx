@@ -38,7 +38,7 @@ import { runningShellBuildInfo } from '@utils/staleShell';
 import { downloadTextFile, shareBinaryFileOrDownload } from '@utils/webFileActions';
 import { KeeperActionField, readKeeperAction } from '@utils/keeperActionField';
 
-const SHARE_CANCELLED_MESSAGE = 'Share sheet cancelled — no file was saved.';
+const SHARE_CANCELLED_MESSAGE = 'Share sheet canceled — no file was saved.';
 const CN0 = 'bg-(--workspace-canvas,#f2e9da)';
 const CN1 = 'disabled:opacity-50';
 const CN2 = 'font-semibold';

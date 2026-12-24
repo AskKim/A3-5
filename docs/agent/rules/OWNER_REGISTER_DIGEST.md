@@ -13,7 +13,7 @@ It works on the newest `main` and never changes a file.
 It does two things:
 
 - runs `npm run verify:human-register` and `npm run owner:queue`;
-- writes one rolling GitHub issue labelled `owner-register-digest` with:
+- writes one rolling GitHub issue labeled `owner-register-digest` with:
 
   - every open row waiting on Kim, split into hard and soft, with its id and a one-line ask;
   - any row whose evidence file or anchor text no longer matches the tree;

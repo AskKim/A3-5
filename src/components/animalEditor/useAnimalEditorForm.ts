@@ -32,7 +32,7 @@ import {
 } from '../../domain/models';
 import { formatWeightInputValue } from '../../domain/models/weightInput';
 
-export interface AnimalEditorFormState {
+interface AnimalEditorFormState {
   tattoo: string;
   name: string;
   breed: string;
@@ -77,7 +77,7 @@ export interface AnimalEditorFormState {
   notes: string;
 }
 
-export interface AnimalEditorFormInit {
+interface AnimalEditorFormInit {
   initialAnimal: Animal | null;
   speciesProfile: SpeciesProfile;
   speciesAnimals: Animal[];
@@ -161,7 +161,7 @@ export function buildAnimalEditorFormState(init: AnimalEditorFormInit): AnimalEd
 
 type Setter<T> = (value: T | ((prev: T) => T)) => void;
 
-export type AnimalEditorFormSetters = {
+type AnimalEditorFormSetters = {
   setTattoo: Setter<AnimalEditorFormState['tattoo']>;
   setName: Setter<AnimalEditorFormState['name']>;
   setBreed: Setter<AnimalEditorFormState['breed']>;

@@ -89,7 +89,7 @@ describe('admin quick-add leaves a keeper build', () => {
     ]);
   });
 
-  it('is not a route or a module of its own', () => {
+  it('admin quick-add is not a route or a module of its own', () => {
     const routeIds = loadRouteSources(ROOT).map((file) => file.routeId);
     expect(routeIds).not.toContain('admin-quick-add');
     expect(HIDDEN_MODULE_IDS).not.toContain('admin-quick-add');

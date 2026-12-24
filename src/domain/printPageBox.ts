@@ -11,9 +11,9 @@
  * to it instead of overflowing onto a second page. It is pure: no DOM, no browser.
  */
 
-export type PrintPageOrientation = 'portrait' | 'landscape';
+type PrintPageOrientation = 'portrait' | 'landscape';
 
-export interface PrintPageBox {
+interface PrintPageBox {
   widthPx: number;
   heightPx: number;
 }

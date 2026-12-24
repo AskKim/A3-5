@@ -57,6 +57,7 @@ import {
   downloadBlobDirect,
   downloadTextFile,
 } from '@utils/webFileActions';
+import { BACKGROUND_CLOUD_SYNC_DELAY_MS } from '@utils/timingConstants';
 import {
   invalidateSpeciesSelectorCache,
 } from './speciesSelectors';
@@ -356,7 +357,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
       void executeCloudAppFolderSync('auto_background').catch(() => {
         // Cloud failures must never surface unhandled rejections or affect local IndexedDB writes
       });
-    }, 1800);
+    }, BACKGROUND_CLOUD_SYNC_DELAY_MS);
   }, [executeCloudAppFolderSync]);
   // Retrigger the background scheduler when effective connectivity returns: the browser online
   // event or Manual Offline Mode turning off. The existing offline check gates it, so a save made

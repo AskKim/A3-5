@@ -110,7 +110,7 @@ describe('incoming file port', () => {
     ).toBeNull();
   });
 
-  it('swaps and restores the active port', () => {
+  it('swaps and restores the active incoming file port', () => {
     const fake: IncomingFilePort = {
       isSupported: () => true,
       subscribe: () => () => undefined,

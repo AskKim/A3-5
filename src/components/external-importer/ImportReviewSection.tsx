@@ -36,7 +36,7 @@ import type {
   ExternalImporterBindings,
 } from './useExternalImporterBindings';
 
-export type ImportReviewSectionProps = Pick<
+type ImportReviewSectionProps = Pick<
   ExternalImporterBindings,
   | 'baseId'
   | 'conflictSelections'
@@ -758,9 +758,9 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                   /^(?:Nothing new (?:will be|was) added|No new animals will be added):/i.test(w)
                 )
             )
-            .map((w, i) => (
+            .map((w) => (
               <div
-                key={i}
+                key={w}
                 className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base"
               >
                 {w}

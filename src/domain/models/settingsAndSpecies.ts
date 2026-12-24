@@ -220,7 +220,7 @@ export function normalizeWeatherForecastSettings(raw?: unknown): WeatherForecast
  *   - `""` (empty string) opens on the Multi-Species Home Landing Page.
  *   - Any configured species name (e.g. `"Rabbit"`, `"Goat"`) opens directly inside that species' hub.
  */
-export type DefaultPedigreeGenerations = 3 | 4 | 5 | 6;
+type DefaultPedigreeGenerations = 3 | 4 | 5 | 6;
 /** Generation depth a pedigree view can render. */
 export type PedigreeGenerationDepth = 3 | 4 | 5 | 6 | 7 | 8;
 
@@ -482,13 +482,13 @@ export function normalizeTargetWeightCurve(raw: unknown): TargetWeightPoint[] {
 }
 
 /** How a species names an animal whose parents are two different breeds. */
-export type CrossbreedNaming = 'cross-name' | 'mutt-type';
+type CrossbreedNaming = 'cross-name' | 'mutt-type';
 
 /**
  * Per-species crossbreed rules. Optional on a profile, so a profile saved before this setting
  * existed still loads and simply takes the defaults.
  */
-export interface SpeciesCrossbreedSettings {
+interface SpeciesCrossbreedSettings {
   /** `cross-name` writes `<A> x <B>`; `mutt-type` writes the mutt breed below. */
   naming: CrossbreedNaming;
   /** The breed a mutt-named cross is listed as, e.g. `Mutt - Meat Type`. */
@@ -527,11 +527,6 @@ export function normalizeCrossbreedSettings(raw: unknown): SpeciesCrossbreedSett
 }
 
 /** The crossbreed settings to use for a profile, filling the defaults for an older record. */
-export function resolveCrossbreedSettings(
-  profile: SpeciesProfile | null | undefined
-): SpeciesCrossbreedSettings {
-  return normalizeCrossbreedSettings(profile?.crossbreed);
-}
 
 /**
  * How strictly one ear number must be unique inside a species.

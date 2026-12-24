@@ -10,7 +10,7 @@
  * Pure @domain data and helpers, zero DOM. Source of the data and its rules:
  * `AskKim/buffy` `arba-breeds-and-varieties-2026.md` (owner-supplied and owner-approved 2026-12-11).
  *
- * ARBA registers a broken animal as `Broken <colour>`, so broke is a prefix rule, not a fixed list:
+ * ARBA registers a broken animal as `Broken <color>`, so broke is a prefix rule, not a fixed list:
  * the arrays below keep only what the guide names, and `suggestVarietiesForBreed` derives
  * `Broken <base>` at read time for the breeds the guide marks as broken-capable.
  *
@@ -615,7 +615,7 @@ export const ARBA_RABBIT_BREEDS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** ARBA cavy registration varieties, one row per breed in the guide (13 breeds). */
-export const ARBA_CAVY_BREEDS: Readonly<Record<string, readonly string[]>> = {
+const ARBA_CAVY_BREEDS: Readonly<Record<string, readonly string[]>> = {
   Abyssinian: [
     'Self',
     'Agouti',
@@ -773,7 +773,7 @@ export const ARBA_CAVY_BREEDS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /**
- * Breeds whose guide line says a broken animal registers as `Broken <colour>`. Their arrays keep
+ * Breeds whose guide line says a broken animal registers as `Broken <color>`. Their arrays keep
  * only the named bases; the broken offers are derived. Havana, New Zealand and Polish list their
  * broken varieties explicitly and are therefore not in this set.
  */
@@ -803,13 +803,13 @@ function isCavySpecies(speciesName: string): boolean {
   return /guinea|cavy|cavies/i.test(speciesName);
 }
 
-/** True when the variety names a broken animal (`Broken <colour>` or bare "Broken"). */
+/** True when the variety names a broken animal (`Broken <color>` or bare "Broken"). */
 export function isBrokenVariety(variety: string): boolean {
   const value = variety.trim().toLowerCase();
   return value === 'broken' || value.startsWith('broken ');
 }
 
-/** A tri-colour variety; the guide never derives `Broken <tri-colour>`. */
+/** A tri-color variety; the guide never derives `Broken <tri-color>`. */
 function isTriColor(variety: string): boolean {
   return /tri-?colou?r/i.test(variety);
 }
@@ -840,7 +840,7 @@ export function breedSuggestionsForSpecies(
   return out;
 }
 
-/** `Broken <base>` offers for a breed's named varieties, skipping tri-colours and explicit brokens. */
+/** `Broken <base>` offers for a breed's named varieties, skipping tri-colors and explicit brokens. */
 function brokenVarietySuggestions(varieties: readonly string[]): string[] {
   const out: string[] = [];
   for (const variety of varieties) {

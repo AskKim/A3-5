@@ -32,7 +32,7 @@ Read the findings worst first. Each carries the file and line, the cost, and how
 
 Part 2 is kept verbatim below after its heading levels are demoted two levels. Part 1 is kept verbatim
 after the same heading demotion, with its link destinations rewritten to resolve from this page's
-folder. No sentence, number, `file:line` reference, command, check or date was summarised away. Date of each source: the routine is undated standing text; pass 1 is dated
+folder. No sentence, number, `file:line` reference, command, check or date was summarized away. Date of each source: the routine is undated standing text; pass 1 is dated
 2026-12-12 in its fixed findings and its ruled-out check.
 
 The archived source pages live in `AskKim/buffy` under `archive/agent/`:
@@ -107,7 +107,7 @@ line; and no decision row or ruled-out entry already settles it.
 
 **Does not count:**
 
-- A style or naming preference with no behaviour behind it.
+- A style or naming preference with no behavior behind it.
 - A feature the roadmap or a decision row defers on purpose ([`../../../ROADMAP.md`](../../../ROADMAP.md)).
 - A console error already named as tunnel or CSP noise in [`../platforms/freebuff.md`](../platforms/freebuff.md) §3.1.
 - Anything listed in [`SWEEP_RULED_OUT_AND_PHASES.md`](SWEEP_RULED_OUT_AND_PHASES.md) or closed in [`COVERAGE.md`](COVERAGE.md): link the entry, do not re-litigate it.
@@ -136,7 +136,7 @@ A fix is proved when all four hold, and the report says them in one sentence:
 - **The check** — the narrowest command that fails without the fix: a test file by name, a gate, a typecheck. Never "the full suite is green".
 - **The screen** — the route the fix changed, opened in a browser.
 - **The width** — phone and desktop (390 and 1280 unless the order names others), console open, no new error.
-- **The sentence** — one line that says what was seen. Rule: `AGENTS.md` §5.4. Shape: "Opened `/growth/` at 390 and 1280: the axis ends at 98 days under the newest point, and a single-weigh row shows a grey dash."
+- **The sentence** — one line that says what was seen. Rule: `AGENTS.md` §5.4. Shape: "Opened `/growth/` at 390 and 1280: the axis ends at 98 days under the newest point, and a single-weigh row shows a gray dash."
 
 A green gate alone is not the proof, and a screenshot with no console check is half a look.
 
@@ -227,7 +227,7 @@ cage card but a separate document — the cage card itself prints no chore count
 due-task alert and the support bundle all ask the same function. Checked on screen with the sample
 herd: the dashboard tile read `Open Chores 5`, the hub tab read `Open (5)`, and the exported Rabbit
 report DTO carried `openTasksCount: 5`. Two
-behaviours became stricter on purpose: the ICS feed and the due-task alert now ignore `2026-13-01`
+behaviors became stricter on purpose: the ICS feed and the due-task alert now ignore `2026-13-01`
 (a string that is not a day), which is what the ruled-out entry IMP-591 asked for.
 `src/domain/__tests__/openTaskRule.test.ts` holds the fixture and reads the source tree, so a twelfth
 hand-written filter fails the suite.

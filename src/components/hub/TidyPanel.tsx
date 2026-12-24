@@ -23,7 +23,7 @@ import {
 
 const TIDY_NOT_CONNECTED_MESSAGE = 'Tidy is not connected to the task list.';
 
-export interface TidyPanelProps {
+interface TidyPanelProps {
   snapshot: WorkspaceSnapshot;
   activeSpeciesName: string;
   todayIso: string;

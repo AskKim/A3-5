@@ -474,7 +474,7 @@ export function SampleDataNotice({
       <div className="flex items-start gap-2 min-w-0">
         <Database className="w-4 h-4 text-[var(--workspace-muted)] mt-0.5 shrink-0" aria-hidden="true" />
         <p className="text-xs text-[var(--workspace-muted)]">
-          Trying things out? Load a sample herd to explore the screens — it is labelled and removable
+          Trying things out? Load a sample herd to explore the screens — it is labeled and removable
           in one click.
         </p>
       </div>

@@ -40,7 +40,7 @@ const SETTINGS_CARD_CLASS =
 const LAUNCHER_BUTTON_CLASS =
   'min-h-[44px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs';
 
-export type SettingsOverviewPanelProps = Pick<
+type SettingsOverviewPanelProps = Pick<
   SettingsSyncBindings,
   | 'activeSpeciesName'
   | 'backupStatus'
@@ -206,7 +206,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
       {savedNotice && (
         <div
           role="status"
-          className="fixed bottom-20 md:bottom-5 right-3 left-3 sm:left-auto sm:w-100 z-40 p-3.5 rounded-2xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold flex items-center justify-between gap-3 shadow-md animate-in fade-in duration-200"
+          className="fixed bottom-20 md:bottom-5 right-3 left-3 sm:left-auto sm:w-100 z-(--z-toast) p-3.5 rounded-2xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold flex items-center justify-between gap-3 shadow-md animate-in fade-in duration-200"
         >
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />

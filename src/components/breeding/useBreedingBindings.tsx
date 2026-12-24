@@ -8,7 +8,7 @@
  * Moved verbatim out of `BreedingScreen` so the screen can stay a composition shell. Every hook,
  * handler, effect, probe, lock and override gate lives here and is returned as one typed bindings
  * object; the extracted panels take `Pick<BreedingBindings, …>` slices of it, so none of them owns
- * state and the behaviour stays in one place. Nothing here changed behaviour when it moved.
+ * state and the behavior stays in one place. Nothing here changed behavior when it moved.
  */
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -67,6 +67,7 @@ import {
 } from '../../domain/models/weightInput';
 
 import { calculatePairingCoi } from '../../domain/pedigreeCalculator';
+import { getSafeSessionStorage } from '../../app/ports/storageProbes';
 
 import {
   evaluateStalePostBirthTasksForBreeding,
@@ -86,7 +87,7 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock
 
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 
-export interface BreedingPairingSubmitParams {
+interface BreedingPairingSubmitParams {
   sire?: Animal;
   quickSireName?: string;
   dam?: Animal;
@@ -160,7 +161,7 @@ export interface BreedingScreenProps {
 
 /**
  * Explains the inheritance the litter creator already applies: breed from the dam then the sire,
- * colour / variety from the dam then the sire.
+ * color / variety from the dam then the sire.
  */
 function describeKitInheritance(dam?: Animal, sire?: Animal, offspringLabel = 'Kit'): string {
   const young = (offspringLabel || 'kit').trim().toLowerCase() || 'kit';
@@ -174,20 +175,20 @@ function describeKitInheritance(dam?: Animal, sire?: Animal, offspringLabel = 'K
       ? `breed from the sire (${sireBreed})`
       : '';
   const varietyPart = damVariety
-    ? `colour / variety from the dam (${damVariety})`
+    ? `color / variety from the dam (${damVariety})`
     : sireVariety
-      ? `colour / variety from the sire (${sireVariety})`
+      ? `color / variety from the sire (${sireVariety})`
       : '';
   if (breedPart && varietyPart) {
     return `Each ${young} inherits ${breedPart} and ${varietyPart}.`;
   }
   if (breedPart) {
-    return `Each ${young} inherits ${breedPart}. No colour / variety is recorded on the parents yet.`;
+    return `Each ${young} inherits ${breedPart}. No color / variety is recorded on the parents yet.`;
   }
   if (varietyPart) {
     return `Each ${young} inherits ${varietyPart}. No breed is recorded on the parents yet.`;
   }
-  return `No breed or colour / variety is recorded on the parents yet — finish these on the Herd page.`;
+  return `No breed or color / variety is recorded on the parents yet — finish these on the Herd page.`;
 }
 
 export type BreedingBindings = ReturnType<typeof useBreedingBindings>;
@@ -273,7 +274,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const [notes, setNotes] = useState<string>('');
   const resolvedCurrency = normalizeCurrencyCode(settings?.currencyCode, 'USD');
 
-  // A parent picked while "Include Archived" was on stays selected (and labelled) after the
+  // A parent picked while "Include Archived" was on stays selected (and labeled) after the
   // toggle goes off. Dropping it would silently re-point the form at a different animal.
   const archivedSireSelection = useMemo(
     () =>
@@ -379,8 +380,9 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     consumedPreselectedBreedingRef.current = true;
     let targetId: string | null = null;
     try {
-      targetId = window.sessionStorage.getItem(EDIT_PAIRING_SESSION_KEY);
-      if (targetId) window.sessionStorage.removeItem(EDIT_PAIRING_SESSION_KEY);
+      const ss = getSafeSessionStorage();
+      targetId = ss?.getItem(EDIT_PAIRING_SESSION_KEY) ?? null;
+      if (targetId) ss?.removeItem(EDIT_PAIRING_SESSION_KEY);
     } catch {
       // Blocked storage: no pairing target; the breeding page opens at the top as before.
       targetId = null;
@@ -768,7 +770,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       };
       if (editingPairing) {
         const updated = await onLogBreeding({ ...params, editBreeding: editingPairing });
-        result = updated === false ? false : true;
+        result = updated !== false;
         return;
       }
       const ok = await onLogBreeding(params);

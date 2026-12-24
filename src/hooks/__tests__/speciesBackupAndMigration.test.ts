@@ -120,7 +120,7 @@ function createDeps(snapshot: WorkspaceSnapshot | null = makeEmptySnapshot()) {
 }
 
 describe('exportTimestampedSpeciesBackupAction', () => {
-  it('does nothing when the workspace is not loaded', async () => {
+  it('exportTimestampedSpeciesBackupAction does nothing when the workspace is not loaded', async () => {
     const h = createDeps(null);
 
     await exportTimestampedSpeciesBackupAction(h.deps, 'Rabbit');

@@ -18,7 +18,7 @@ import {
   type PalpationResult,
 } from '../../domain/models';
 
-export interface TaskQuickCheckoffProps {
+interface TaskQuickCheckoffProps {
   isPalpation: boolean;
   isPalpationChoiceOpen: boolean;
   currentPalpationResult?: PalpationResult;
@@ -172,7 +172,7 @@ export function TaskQuickCheckoff({
   );
 }
 
-export interface WeaningTrayProps {
+interface WeaningTrayProps {
   idBase: string;
   taskId: string;
   isRowBusy: boolean;
@@ -262,7 +262,7 @@ export function WeaningTray({
   );
 }
 
-export interface BirthCheckoffTrayProps {
+interface BirthCheckoffTrayProps {
   birthEventLabel: string;
   idBase: string;
   taskId: string;

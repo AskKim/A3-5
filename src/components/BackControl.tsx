@@ -13,12 +13,12 @@
  * The look and the 44 px height live here only.
  */
 /** The one label rule: `Back` for the one obvious parent screen, `Back to <Place>` otherwise. */
-export function backControlLabel(place?: string | null): string {
+function backControlLabel(place?: string | null): string {
   const trimmed = place?.trim();
   return trimmed ? `Back to ${trimmed}` : 'Back';
 }
 
-export interface BackControlProps {
+interface BackControlProps {
   /** The place this returns to when it is not the screen's obvious parent. Omit for `Back`. */
   place?: string;
   onBack: () => void;
