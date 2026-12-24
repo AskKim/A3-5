@@ -87,7 +87,7 @@ export function SpeciesBreedingsBlock({
           <button
             type="button"
             onClick={onOpenBreedingLab}
-            className="min-h-[38px] max-w-full px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
+            className="min-h-[44px] max-w-full px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
           >
             Open Breeding Record
           </button>
@@ -149,7 +149,7 @@ export function SpeciesBreedingsBlock({
                     type="button"
                     onClick={() => onEditBreeding(b.id)}
                     aria-label={`Edit pairing ${pairingLabel}`}
-                    className="min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className="min-h-[44px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <Pencil className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                     Edit
