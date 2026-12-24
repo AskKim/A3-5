@@ -43,6 +43,7 @@ import { registerFreezeLifecycleListener } from '../../storage/backgroundFreezeC
 import {
   loadAllSyncConflictsFromIdb,
   loadAllSyncOperationsFromIdb,
+  reloadAfterFactoryWipe,
   subscribeCrossTabDbCommits,
 } from '../../storage/localSyncChannels';
 import {
@@ -166,6 +167,11 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
   // The highest change epoch this workspace has heard about, and the highest one already reflected
   // in the open snapshot. A save that patches the snapshot itself clears its own change event so
   // the listener does not re-read the whole database a second and third time.
+  // Read by the cross-tab subscription below, which must not re-subscribe when loading flips:
+  // it subscribes once at mount so a factory wipe is heard even during the first load, and
+  // ordinary commits are ignored until loading finishes.
+  const isLoadingRef = useRef(isLoading);
+  isLoadingRef.current = isLoading;
   const latestDatabaseEpochRef = useRef(0);
   const lastAppliedDatabaseEpochRef = useRef(0);
 
@@ -250,14 +256,20 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
     syncOperationsRef,
   ]);
 
-  // Silently reload Tab B whenever another tab commits a new IndexedDB epoch
+  // Silently reload Tab B whenever another tab commits a new IndexedDB epoch. A factory wipe
+  // in another tab is not a silent reload: drop this tab's copy and start over at first-run
+  // instead of saving the erased herd back (audit #1 finding 6).
   useEffect(() => {
-    if (isLoading) return;
-    return subscribeCrossTabDbCommits(() => {
+    return subscribeCrossTabDbCommits((event) => {
+      if (event.reason === 'factory-wipe') {
+        reloadAfterFactoryWipe();
+        return;
+      }
+      if (isLoadingRef.current) return;
       notify('Another tab changed the data.');
       void enqueueStoreMutation(() => reloadFromAdapterSilently());
     });
-  }, [isLoading, enqueueStoreMutation, notify, reloadFromAdapterSilently]);
+  }, [enqueueStoreMutation, notify, reloadFromAdapterSilently]);
 
   // One database owner, one change event. After every committed save or clear, whoever wrote it,
   // the open workspace re-reads the same copy, so Clear, Detonate, the Herd screen and the stress

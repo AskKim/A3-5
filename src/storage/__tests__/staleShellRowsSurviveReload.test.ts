@@ -93,8 +93,10 @@ describe('the workspace survives the stale-shell reload (IMP-618 A)', () => {
 
     // The recovery path: only build output may go. The keeper's rows are not in Cache Storage.
     const deleted: string[] = [];
+    vi.stubGlobal('location', { origin: 'https://askkim.github.io' });
     vi.stubGlobal('caches', {
       keys: async () => ['workbox-precache-v2', 'workbox-runtime-abc', 'pedigree-workspace-rows'],
+      open: async () => ({ keys: async () => [], delete: async () => false }),
       delete: async (key: string) => {
         deleted.push(key);
         return true;
