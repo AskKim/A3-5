@@ -2609,11 +2609,6 @@ export const HUMAN_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze(
   HUMAN_REGISTER_SECTIONS.flatMap((section) => section.items)
 );
 
-/** The ids the checkboxes write, for pruning a stored list written by an older version. */
-export const HUMAN_REGISTER_ITEM_IDS: readonly string[] = Object.freeze(
-  HUMAN_REGISTER_ITEMS.map((item) => item.id)
-);
-
 /** Rows whose next step is yours, with the tier the reader needs first. */
 export const HUMAN_REGISTER_OPEN_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
   ...HUMAN_REGISTER_ITEMS,

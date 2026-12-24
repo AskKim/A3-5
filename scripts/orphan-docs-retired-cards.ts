@@ -43,17 +43,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ISSUE_MARKER = '<!-- orphan-docs-retired-cards -->';
-export const ISSUE_LABEL = 'orphan-docs-retired-cards';
-export const ISSUE_TITLE = 'Orphan docs and retired wake cards';
+const ISSUE_LABEL = 'orphan-docs-retired-cards';
+const ISSUE_TITLE = 'Orphan docs and retired wake cards';
 
 /** The two standing index pages named in DOC_REACHABILITY_2026-12-16. */
-export const INDEX_FILES = [
+const INDEX_FILES = [
   'docs/README.md',
   'docs/agent/README.md',
 ] as const;
 
 /** The wake-card home; README.md and TEMPLATE.md are not cards. */
-export const WAKE_DIR = 'docs/agent/team/wake';
+const WAKE_DIR = 'docs/agent/team/wake';
 const WAKE_FIXED_FILES = new Set(['README.md', 'TEMPLATE.md']);
 
 /** The wire file agent chats write their live labels into. */

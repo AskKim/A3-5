@@ -49,8 +49,8 @@ import { fileURLToPath } from 'node:url';
 import { buildNpmCommand, type ProcessCommand } from './lib/processCommand';
 
 export const ISSUE_MARKER = '<!-- doc-index-check -->';
-export const ISSUE_LABEL = 'doc-index-check';
-export const ISSUE_TITLE = 'Doc index check';
+const ISSUE_LABEL = 'doc-index-check';
+const ISSUE_TITLE = 'Doc index check';
 
 type FindingKind =
   | 'missing-agent-row'

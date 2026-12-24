@@ -59,8 +59,8 @@ const REGISTER_CHECKS: readonly RegisterCheckSpec[] = [
 ];
 
 export const ISSUE_MARKER = '<!-- owner-register-digest -->';
-export const ISSUE_LABEL = 'owner-register-digest';
-export const ISSUE_TITLE = 'Owner register liveness digest';
+const ISSUE_LABEL = 'owner-register-digest';
+const ISSUE_TITLE = 'Owner register liveness digest';
 
 /** Longest one-line ask kept in the issue before it is cut with an ellipsis. */
 const MAX_ASK_LENGTH = 180;

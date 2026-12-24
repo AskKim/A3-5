@@ -131,10 +131,8 @@ import {
 } from './storageProtection';
 
 export {
-  DB_WRITE_LOCK_NAME,
   executeIdbWriteWithQuotaRecovery,
   IDB_WRITE_EPOCH_KEY,
-  PEDIGREE_SQLITE_SCHEMA,
   purgeStaleBrowserCaches,
   type PersistedWriteEpochMeta,
 };

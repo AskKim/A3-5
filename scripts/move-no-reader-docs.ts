@@ -115,7 +115,7 @@ const normalizeRepoPath = (value: string, label: string): string => {
 const absoluteOf = (root: string, relative: string): string =>
   path.join(root, ...relative.split('/'));
 
-export const walkFiles = (
+const walkFiles = (
   root: string,
   options: { extensions?: string[]; skipAbs?: string; skipDirs?: Set<string>; relativeDir?: string } = {}
 ): string[] => {
