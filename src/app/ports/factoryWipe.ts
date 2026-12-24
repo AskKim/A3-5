@@ -32,14 +32,4 @@ export function wipeEverythingInThisBrowser(): Promise<FactoryWipeReport> {
   return wipeAppOriginStorage();
 }
 
-/** Opens the app's landing path, where a cleared install shows its first-run wizard. */
-export function reloadToFirstRun(): void {
-  const env = (import.meta as ImportMeta & { env?: { BASE_URL?: string } }).env;
-  const base = env?.BASE_URL && env.BASE_URL.trim() !== '' ? env.BASE_URL : '/';
-  try {
-    window.location.replace(base);
-  } catch {
-    // A context that refuses navigation (a test harness, a native shell) gets the plain reload.
-    window.location.reload();
-  }
-}
+export { reloadAfterFactoryWipe as reloadToFirstRun } from '../../storage/localSyncChannels';

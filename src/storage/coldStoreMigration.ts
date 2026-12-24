@@ -25,8 +25,8 @@
  * most `COLD_COPY_CHUNK_BYTES` and writes it before asking for the next, so peak memory is one chunk
  * no matter how large the bundle is. Only the index (a few KiB of text) is read and written whole.
  *
- * The old folder name lives in `LEGACY_COLD_DIR` and nowhere else; `verify:cold-store` exempts this
- * file for exactly that reason. It imports only the engine OPFS helpers, so its chunk adds no edges
+ * The old folder name lives in `LEGACY_COLD_DIR` (`src/domain/coldStoreNotice.ts`) and nowhere
+ * else; `verify:cold-store` exempts that file for exactly that reason. It imports only the engine OPFS helpers, so its chunk adds no edges
  * to the boot closure and the startup call loads it on demand.
  */
 import {
@@ -37,12 +37,9 @@ import {
   removeOpfsEntrySafe,
   writeFileToOpfsDir,
 } from '@engine/storage/opfsStream';
-import { COLD_STORE_MIGRATION_FAILED_NOTICE } from '../domain/coldStoreNotice';
+import { COLD_STORE_MIGRATION_FAILED_NOTICE, LEGACY_COLD_DIR } from '../domain/coldStoreNotice';
 
-export { COLD_STORE_MIGRATION_FAILED_NOTICE };
-
-/** The one place the old storage folder is named. Every other file says the cold store. */
-export const LEGACY_COLD_DIR = 'archives';
+export { COLD_STORE_MIGRATION_FAILED_NOTICE, LEGACY_COLD_DIR };
 
 /** Derived from the constant above, so the old index name is not a second spelling of the word. */
 const LEGACY_COLD_INDEX_FILE = `${LEGACY_COLD_DIR}-index.json`;
