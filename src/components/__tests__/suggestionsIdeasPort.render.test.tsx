@@ -110,6 +110,7 @@ describe('captured ideas port', () => {
     renderScreen(port);
 
     fireEvent.click(await screen.findByRole('button', { name: /clear all|captured ideas/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Clear All/i }));
 
     const written = await waitForPortSettled<CapturedIdeaEntry[]>(clear);
     expect(written).toEqual([]);
