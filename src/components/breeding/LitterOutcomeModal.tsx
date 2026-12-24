@@ -43,15 +43,7 @@ import { ModuleOwned } from '../ModuleOwned';
 
 import type { BreedingBindings } from './useBreedingBindings';
 import { juniorAgeMonthsForSpecies, nowEpochMs } from '../../domain/models/helpers';
-
-function keeperKindlingStatus(
-  status: BreedingStatus,
-  speciesProfile: Parameters<typeof formatBreedingStatusForSpecies>[1]
-): string {
-  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
-  if (status === 'Missed') return 'Missed or slipped';
-  return formatBreedingStatusForSpecies(status, speciesProfile);
-}
+import { keeperBreedingStatus as keeperKindlingStatus } from './BreedingLedgerSection';
 
 const mutedLabel = 'block text-[var(--workspace-muted)] mb-1';
 const numInputCanvas =

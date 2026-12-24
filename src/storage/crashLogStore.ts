@@ -825,10 +825,11 @@ export async function persistEntryToIdb(entry: DiagnosticLogEntry): Promise<void
   let db: IDBDatabase | null = null;
   let untrackDb: (() => void) | null = null;
   try {
-    db = await openLogsIdb();
-    untrackDb = trackActiveIdbConnection(db);
+    const openedDb = await openLogsIdb();
+    db = openedDb;
+    untrackDb = trackActiveIdbConnection(openedDb);
     await runTrackedTx<void>(
-      db!,
+      openedDb,
       LOG_STORE_NAME,
       'readwrite',
       (tx) => {
@@ -895,10 +896,11 @@ export async function pruneExpiredDiagnosticLogs(): Promise<void> {
   let db: IDBDatabase | null = null;
   let untrackDb: (() => void) | null = null;
   try {
-    db = await openLogsIdb();
-    untrackDb = trackActiveIdbConnection(db);
+    const openedDb = await openLogsIdb();
+    db = openedDb;
+    untrackDb = trackActiveIdbConnection(openedDb);
     await runTrackedTx<void>(
-      db!,
+      openedDb,
       LOG_STORE_NAME,
       'readwrite',
       (tx) => {
@@ -955,10 +957,11 @@ export async function listDiagnosticLogs(): Promise<DiagnosticLogEntry[]> {
     let db: IDBDatabase | null = null;
     let untrackDb: (() => void) | null = null;
     try {
-      db = await openLogsIdb();
-      untrackDb = trackActiveIdbConnection(db);
+      const openedDb = await openLogsIdb();
+      db = openedDb;
+      untrackDb = trackActiveIdbConnection(openedDb);
       const idbItems = await runTrackedTx<DiagnosticLogEntry[]>(
-        db!,
+        openedDb,
         LOG_STORE_NAME,
         'readonly',
         (tx, resolve) => {
@@ -1043,10 +1046,11 @@ export async function clearAllDiagnosticLogs(): Promise<void> {
     let db: IDBDatabase | null = null;
     let untrackDb: (() => void) | null = null;
     try {
-      db = await openLogsIdb();
-      untrackDb = trackActiveIdbConnection(db);
+      const openedDb = await openLogsIdb();
+      db = openedDb;
+      untrackDb = trackActiveIdbConnection(openedDb);
       await runTrackedTx<void>(
-        db!,
+        openedDb,
         LOG_STORE_NAME,
         'readwrite',
         (tx) => {

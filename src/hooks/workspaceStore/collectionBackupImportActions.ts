@@ -85,7 +85,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
       snapshotRef,
       saveSafetyRollingBackup,
       clearPhotoCache: () => clearPhotoCache(photoCacheRef),
-      replaceSnapshot: (next) => adapterRef.current!.replaceSnapshot(next),
+      replaceSnapshot: (next) => requireAdapter(adapterRef).replaceSnapshot(next),
       clearLocalSyncAndBackupReminderState,
       clearWipedRecoveryContext: () => setWipedRecoveryContext(null),
       reloadFromAdapter,
@@ -173,7 +173,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
               parsed.photos,
               parsed.manifestEntries
             );
-            await adapterRef.current!.replaceSnapshot(photoMerge.nextSnapshot);
+            await requireAdapter(adapterRef).replaceSnapshot(photoMerge.nextSnapshot);
             await reloadFromAdapter();
             clearStorageFullKnown();
             const skippedMsg =
@@ -248,4 +248,10 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
     importJsonBackup,
     importBackupArchiveBytes,
   };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  return adapter;
 }

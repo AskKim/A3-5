@@ -54,7 +54,7 @@ export function useCollectionActions(deps: CollectionActionsDeps) {
     enqueueStoreMutation,
     snapshotRef,
     fallbackSnapshot: snapshot,
-    getAdapter: () => adapterRef.current!,
+    getAdapter: () => requireAdapter(adapterRef),
     deviceId,
     nextEntityRev,
     allocateNextLogicalCounter,
@@ -74,4 +74,10 @@ export function useCollectionActions(deps: CollectionActionsDeps) {
     ...crmReminders,
     ...backupImports,
   };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  return adapter;
 }

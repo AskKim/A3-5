@@ -10,6 +10,7 @@
  * With Manual Offline Mode off and the browser online, they still work.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { jsonResponse } from '../../utils/__tests__/jsonResponse';
 import {
   configureGoogleCalendarClient,
   consumeGoogleCalendarOAuthCallback,
@@ -33,14 +34,6 @@ const width = (window as unknown as { innerWidth?: number }).innerWidth;
 const height = (window as unknown as { innerHeight?: number }).innerHeight;
 const realLocation = window.location;
 
-function jsonResponse(body: unknown, status = 200) {
-  return {
-    ok: status >= 200 && status < 300,
-    status,
-    headers: { get: () => null },
-    json: async () => body,
-  } as unknown as Response;
-}
 
 function stubLocation(href: string) {
   const url = new URL(href);

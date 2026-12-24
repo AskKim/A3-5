@@ -1038,7 +1038,9 @@ export function SchedulerGantt({
                       {lane.linkedAnimalId && (
                         <button
                           type="button"
-                          onClick={() => onOpenAnimal(lane.linkedAnimalId!)}
+                          onClick={() => {
+                            if (lane.linkedAnimalId) onOpenAnimal(lane.linkedAnimalId);
+                          }}
                           className="text-[10px] text-[var(--workspace-sage)] underline text-left mt-0.5 truncate"
                         >
                           Open animal

@@ -911,7 +911,7 @@ export function HerdScreen({
   // Only show dedicated Animal Page when user explicitly opened an animal (`selectedAnimalId`)
   const activeAnimal = useMemo(() => {
     if (selectedAnimalId && herdById.has(selectedAnimalId)) {
-      return herdById.get(selectedAnimalId)!;
+      return herdById.get(selectedAnimalId) ?? null;
     }
     return null;
   }, [selectedAnimalId, herdById]);

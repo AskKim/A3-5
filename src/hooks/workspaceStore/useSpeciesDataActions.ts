@@ -169,7 +169,7 @@ async function seedSpeciesSampleDataAction(
           judgeExpenses: [],
         }
       );
-      await deps.adapterRef.current!.replaceSnapshot(report.snapshot);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(report.snapshot);
       await deps.reloadFromAdapter();
       deps.notify(`Loaded 6-generation testing dataset for ${speciesName}.`);
     } catch (err) {
@@ -211,7 +211,7 @@ export async function seedAllPredefinedSpeciesAction(deps: SpeciesDataActionsDep
           ? { ...sp, memoText: prevMemo.memoText, memoUpdatedAt: prevMemo.memoUpdatedAt }
           : sp;
       });
-      await deps.adapterRef.current!.replaceSnapshot(full);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(full);
       await deps.reloadFromAdapter();
       deps.notify(
         `Loaded 6-generation testing herds across all ${PREDEFINED_SPECIES_PRESETS.length} predefined species.`
@@ -249,7 +249,7 @@ export async function deleteSpeciesTestingDataAction(
     }
     try {
       await deps.saveSafetyRollingBackup(currentSnapshot);
-      await deps.adapterRef.current!.replaceSnapshot(nextSnapshot);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(nextSnapshot);
       forgetRemovedPhotos(deps, currentSnapshot, nextSnapshot);
       clearSelectionForRemovedAnimals(deps, removedAnimalIds);
       await deps.reloadFromAdapter();
@@ -283,7 +283,7 @@ export async function deleteSpeciesNonTestingDataAction(
     }
     try {
       await deps.saveSafetyRollingBackup(currentSnapshot);
-      await deps.adapterRef.current!.replaceSnapshot(nextSnapshot);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(nextSnapshot);
       forgetRemovedPhotos(deps, currentSnapshot, nextSnapshot);
       clearSelectionForRemovedAnimals(deps, removedAnimalIds);
       await deps.reloadFromAdapter();
@@ -313,7 +313,7 @@ export async function deleteAllSpeciesRecordsAction(
     }
     try {
       await deps.saveSafetyRollingBackup(currentSnapshot);
-      await deps.adapterRef.current!.replaceSnapshot(nextSnapshot);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(nextSnapshot);
       forgetRemovedPhotos(deps, currentSnapshot, nextSnapshot);
       clearSelectionForRemovedAnimals(deps, removedAnimalIds);
       await deps.reloadFromAdapter();
@@ -365,7 +365,7 @@ async function clearAllRecordsKeepSpeciesAction(
         judgeAssignments: [],
         judgeExpenses: [],
       };
-      await deps.adapterRef.current!.replaceSnapshot(empty);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(empty);
       clearPhotoCache(deps.photoCacheRef);
       await deps.clearLocalSyncAndBackupReminderState();
       deps.setSelectedAnimalId(null);
@@ -388,7 +388,7 @@ async function restoreFactoryDefaultsAction(deps: SpeciesDataActionsDeps): Promi
       }
       const { buildFullPredefinedSampleSnapshot } = await loadSampleData();
       const factorySnapshot = buildFullPredefinedSampleSnapshot();
-      await deps.adapterRef.current!.replaceSnapshot(factorySnapshot);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(factorySnapshot);
       clearPhotoCache(deps.photoCacheRef);
       await deps.clearLocalSyncAndBackupReminderState();
       deps.setSelectedAnimalId(null);
@@ -485,7 +485,7 @@ export async function addSampleDataForSpeciesAction(
           judgeExpenses: [],
         }
       );
-      await deps.adapterRef.current!.replaceSnapshot(report.snapshot);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(report.snapshot);
       await deps.reloadFromAdapter();
       const animalCount = bundles.reduce((sum, bundle) => sum + bundle.animals.length, 0);
       deps.notify(
@@ -540,7 +540,7 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
     }
     try {
       await deps.saveSafetyRollingBackup(currentSnapshot);
-      await deps.adapterRef.current!.replaceSnapshot(nextSnapshot);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(nextSnapshot);
       forgetRemovedPhotos(deps, currentSnapshot, nextSnapshot);
       clearSelectionForRemovedAnimals(deps, removedAnimalIds);
       await deps.reloadFromAdapter();
@@ -649,7 +649,7 @@ export async function completeGettingStartedAction(
         }
       }
 
-      await deps.adapterRef.current!.replaceSnapshot(nextSnapshot);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(nextSnapshot);
       await deps.reloadFromAdapter();
       if (choice.mode !== 'import' && speciesProfiles[0]) {
         deps.setActiveSpeciesName(speciesProfiles[0].name);
@@ -773,4 +773,10 @@ export function useSpeciesDataActions(deps: SpeciesDataActionsDeps): SpeciesData
     clearAllRecordsKeepSpecies,
     restoreFactoryDefaults,
   };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  return adapter;
 }

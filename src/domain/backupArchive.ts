@@ -59,6 +59,19 @@ import {
   SpeciesBackupReason,
 } from './syncAndExports';
 
+function appendTargetSpecies(
+  rawName: string | undefined,
+  targetSpeciesNames: string[],
+  seenSpecies: Set<string>
+): void {
+  const clean = (rawName || '').trim();
+  if (!clean) return;
+  const key = clean.toLowerCase();
+  if (seenSpecies.has(key)) return;
+  seenSpecies.add(key);
+  targetSpeciesNames.push(clean);
+}
+
 /** Photo manifest row inside a backup archive. */
 export interface BackupPhotoManifestEntry {
   id: string;
@@ -469,14 +482,8 @@ export function buildCompleteBackupZipFiles(
   // with ALL records (including archived/sold/deceased), photos, and all dossier sections.
   const targetSpeciesNames: string[] = [];
   const seenSpecies = new Set<string>();
-  const registerTargetSpecies = (rawName: string | undefined) => {
-    const clean = (rawName || '').trim();
-    if (!clean) return;
-    const key = clean.toLowerCase();
-    if (seenSpecies.has(key)) return;
-    seenSpecies.add(key);
-    targetSpeciesNames.push(clean);
-  };
+      const registerTargetSpecies = (rawName: string | undefined) =>
+      appendTargetSpecies(rawName, targetSpeciesNames, seenSpecies);
 
   if (filterSpecies) {
     const matched = snapshot.speciesProfiles.find((sp) => isSameSpecies(sp.name, filterSpecies));
@@ -908,14 +915,8 @@ export async function streamCompleteBackupZipArchive(
 
     const targetSpeciesNames: string[] = [];
     const seenSpecies = new Set<string>();
-    const registerTargetSpecies = (rawName: string | undefined) => {
-      const clean = (rawName || '').trim();
-      if (!clean) return;
-      const key = clean.toLowerCase();
-      if (seenSpecies.has(key)) return;
-      seenSpecies.add(key);
-      targetSpeciesNames.push(clean);
-    };
+    const registerTargetSpecies = (rawName: string | undefined) =>
+      appendTargetSpecies(rawName, targetSpeciesNames, seenSpecies);
 
     if (filterSpecies) {
       const matched = snapshot.speciesProfiles.find((sp) =>

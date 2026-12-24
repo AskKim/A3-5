@@ -235,11 +235,7 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
               </div>
             }
           >
-            <HelpDocumentationModal
-              speciesProfiles={snapshot.speciesProfiles}
-              activeSpeciesName={activeSpeciesName}
-              onClose={() => setShowHelpDocs(false)}
-            />
+            <HelpDocumentationModal onClose={() => setShowHelpDocs(false)} />
           </Suspense>
         </RouteErrorBoundary>
       )}

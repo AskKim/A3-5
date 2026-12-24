@@ -192,7 +192,8 @@ export function generateShareablePedigreeCardHtml(
     totalDeepRecorded += genSlots.length;
     const items = genSlots
       .map((sl) => {
-        const a = sl.animal!;
+        const a = sl.animal;
+        if (!a) return '';
         const lineTag = sl.slotIndex < (1 << (g - 1)) ? 'Sire Line' : 'Dam Line';
         const idStr = a.tattoo ? ` (${escapeSafeHtml(a.tattoo)})` : '';
         const varStr = a.variety ? ` &mdash; ${escapeSafeHtml(a.variety)}` : '';
