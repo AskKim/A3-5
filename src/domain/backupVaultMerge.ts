@@ -46,7 +46,7 @@ import {
 } from './models';
 import { parseWorkspaceBackupJson } from './syncAndExports';
 
-export interface ExportCanaryProbe {
+interface ExportCanaryProbe {
   format: 'pedigree-canary-v1';
   _schemaVersion: number;
   createdAtIso: string;
@@ -59,13 +59,13 @@ export interface ExportCanaryProbe {
 }
 
 /** Whether the export canary survived the round trip. */
-export interface ExportCanaryVerificationResult {
+interface ExportCanaryVerificationResult {
   ok: boolean;
   reason?: string;
 }
 
 /** Summary row describing one archived animal. */
-export interface ColdStoreAnimalSummary {
+interface ColdStoreAnimalSummary {
   id: string;
   name: string;
   tattoo: string;
@@ -114,7 +114,7 @@ export interface UnpackedColdStoreBundle {
 }
 
 /** Cold-store bundle plus the metadata written with it. */
-export interface BuiltColdBundleResult {
+interface BuiltColdBundleResult {
   coldKey: string;
   fileName: string;
   zipBytes: Uint8Array;
@@ -945,7 +945,7 @@ export function rebuildColdStoreBundlesFromRestoredSnapshot(
   return { snapshot: current, bundles, animalCount };
 }
 
-export interface ColdStoreExportMergeResult {
+interface ColdStoreExportMergeResult {
   snapshot: WorkspaceSnapshot;
   /** Cold-store animals written into the export (new records, or full records replacing a stub). */
   coldAnimalCount: number;

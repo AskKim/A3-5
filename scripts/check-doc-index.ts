@@ -52,20 +52,20 @@ export const ISSUE_MARKER = '<!-- doc-index-check -->';
 export const ISSUE_LABEL = 'doc-index-check';
 export const ISSUE_TITLE = 'Doc index check';
 
-export type FindingKind =
+type FindingKind =
   | 'missing-agent-row'
   | 'missing-docs-row'
   | 'stale-row'
   | 'missing-rule-page'
   | 'tool-error';
 
-export interface DocIndexFinding {
+interface DocIndexFinding {
   kind: FindingKind;
   path: string;
   message: string;
 }
 
-export interface DocIndexReport {
+interface DocIndexReport {
   checkedAt: string;
   baseTip: string;
   statePages: string[];
@@ -74,7 +74,7 @@ export interface DocIndexReport {
   findings: DocIndexFinding[];
 }
 
-export interface RunCheckOptions {
+interface RunCheckOptions {
   root: string;
   checkedAt?: string;
   baseTip?: string;

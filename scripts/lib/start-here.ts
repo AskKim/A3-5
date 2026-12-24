@@ -15,14 +15,14 @@
  * 2026-12-19 (`PLANS-RUN-DROP-1`).
  */
 
-export interface RepoState {
+interface RepoState {
   readonly branch: string;
   readonly head: string;
   readonly mainTip: string;
   readonly dirty: number;
 }
 
-export interface OwnerState {
+interface OwnerState {
   readonly open: number;
   readonly hard: number;
   readonly soft: number;
@@ -34,12 +34,12 @@ export interface GateState {
   readonly detail: string;
 }
 
-export interface CoverageState {
+interface CoverageState {
   readonly areas: readonly { name: string; lines: number }[];
   readonly lastRun: string | null;
 }
 
-export interface InstallState {
+interface InstallState {
   readonly keeperPrecacheKiB: number;
   readonly keeperEntries: number;
   readonly keeperBootKiB: number;

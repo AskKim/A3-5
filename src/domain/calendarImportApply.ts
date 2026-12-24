@@ -48,14 +48,14 @@ export interface CalendarImportRowAnswer {
 }
 
 /** One side of a pairing: a herd animal, or a name the title carried that the save will create. */
-export interface CalendarImportSide {
+interface CalendarImportSide {
   animalId: string;
   name: string;
   create: boolean;
 }
 
 /** A pairing ready to be written. */
-export interface CalendarImportPairing {
+interface CalendarImportPairing {
   eventId: string;
   speciesName: string;
   /** The date the entry carried, which is the due date when `dateKind` is `due`. */
@@ -69,13 +69,13 @@ export interface CalendarImportPairing {
 }
 
 /** A row that will not be written, and the plain reason it stays behind. */
-export interface CalendarImportSkippedRow {
+interface CalendarImportSkippedRow {
   eventId: string;
   summary: string;
   reason: string;
 }
 
-export interface CalendarImportPlan {
+interface CalendarImportPlan {
   pairings: CalendarImportPairing[];
   skipped: CalendarImportSkippedRow[];
 }

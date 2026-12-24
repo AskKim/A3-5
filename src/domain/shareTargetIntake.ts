@@ -72,7 +72,7 @@ export function isDeclaredShareBodyTooLarge(
 /** Message type the worker posts to open clients after every share-target POST. */
 export const SHARE_INTAKE_MESSAGE_TYPE = 'PEDIGREE_SHARE_INTAKE';
 
-export type ShareIntakeReason =
+type ShareIntakeReason =
   | 'unreadable-body'
   | 'storage-failure'
   | 'too-large'
@@ -84,7 +84,7 @@ export type ShareIntakeResult =
   | { status: 'accepted'; fileCount: number; totalBytes: number; skippedCount: number }
   | { status: 'rejected'; reason: ShareIntakeReason };
 
-export interface ShareIntakeCacheWriter {
+interface ShareIntakeCacheWriter {
   put(key: string, response: Response): Promise<void>;
 }
 
@@ -102,7 +102,7 @@ export interface ShareIntakeDeps {
   selfOrigin?: string;
 }
 
-export interface ShareIntakeLogLine {
+interface ShareIntakeLogLine {
   level: 'info' | 'warn' | 'error';
   message: string;
 }

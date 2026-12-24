@@ -59,7 +59,7 @@ export interface CommitStatusUpdate {
   description: string;
 }
 
-export interface DrainOptions {
+interface DrainOptions {
   cwd: string;
   /** Override GitHub commit status reporting (used by tests; defaults to GitHub REST API when token is set). */
   setCommitStatus?: (update: CommitStatusUpdate) => Promise<void>;
@@ -94,9 +94,9 @@ export interface PagesPublishUpdate {
  * `unverified` — the train could not prove the commit is on `main`. It is never reported as landed,
  * and it makes the run non-green.
  */
-export type DrainOutcome = 'landed' | 'already-landed' | 'quarantined' | 'unverified';
+type DrainOutcome = 'landed' | 'already-landed' | 'quarantined' | 'unverified';
 
-export interface DrainItemResult {
+interface DrainItemResult {
   branch: string;
   incomingSha: string;
   outcome: DrainOutcome;
@@ -105,7 +105,7 @@ export interface DrainItemResult {
   reason?: string;
 }
 
-export interface DrainSummary {
+interface DrainSummary {
   processed: DrainItemResult[];
   landed: number;
   quarantined: number;
@@ -1570,7 +1570,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
   };
 }
 
-export interface RunVerdict {
+interface RunVerdict {
   /** 0 only when every branch the run touched landed or was already on `main`. */
   exitCode: 0 | 1;
   /** One line per fact the run page must carry, in order. */

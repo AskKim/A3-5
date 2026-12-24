@@ -37,12 +37,12 @@ export const WIRE_DIR = 'docs/agent/team/wire';
 export const WIRE_INDEX_PATH = `${WIRE_DIR}/INDEX.md`;
 /** The people on the roster. Their names are the one thing a chat may never sign. */
 export const PERSON_AUTHORS = ['bea', 'bo', 'terry', 'jamie', 'frank', 'casey', 'dana', 'nora'] as const;
-export type PersonAuthor = (typeof PERSON_AUTHORS)[number];
+type PersonAuthor = (typeof PERSON_AUTHORS)[number];
 /** The one author file an agent chat may write to. Its entries carry a free-text chat label. */
 export const CHAT_AUTHOR = 'chats' as const;
 /** The roster. Short, lowercase, stable; the file name is the author name. */
 export const WIRE_AUTHORS = [...PERSON_AUTHORS, CHAT_AUTHOR] as const;
-export type WireAuthor = (typeof WIRE_AUTHORS)[number];
+type WireAuthor = (typeof WIRE_AUTHORS)[number];
 
 /** Names the wire used before the split. They resolve, and new entries never use them. */
 const LEGACY_AUTHOR_NAMES: Readonly<Record<string, WireAuthor>> = {
@@ -68,7 +68,7 @@ const CENTRAL = new Intl.DateTimeFormat('en-US', {
   hour12: false,
 });
 
-export interface WireEntry {
+interface WireEntry {
   /** Repo-relative path of the file the entry lives in. */
   file: string;
   /** 1-based line of the heading. */
@@ -89,7 +89,7 @@ export interface WireEntry {
   noRepeat: string;
 }
 
-export interface AuthorFile {
+interface AuthorFile {
   author: WireAuthor;
   /** Repo-relative path, posix. */
   file: string;
@@ -395,7 +395,7 @@ const BASE_NAMED = /\bbase\b[^.;\n]{0,24}`?\/[\w-]*\/?`?/i;
 const DIRECTION_NAMED = /\b(?:keeper|dev[ -]preview|all[ -]modules|audit build)\b/i;
 
 /** What the size rule found: entries that fail it, and entries written before it. */
-export interface WireSizeClaimReport {
+interface WireSizeClaimReport {
   /** A size quoted from the rule's day on with no base or no direction. These fail the gate. */
   problems: string[];
   /** A size quoted before the rule: listed for the reader, never a failure. */
@@ -545,7 +545,7 @@ export function checkWireIndex(root: string = process.cwd()): { problems: string
   };
 }
 
-export interface AppendRequest {
+interface AppendRequest {
   root?: string;
   /** The author writing. Must be on the roster, lowercase. */
   author: string;
