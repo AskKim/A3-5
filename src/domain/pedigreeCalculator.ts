@@ -20,8 +20,14 @@
  *    pedigrees or parent candidate lists of another species.
  */
 
-import { Animal, BiologicalSex, getSpeciesParentLabels, isSameSpecies, SpeciesProfile } from './models';
-import { formatAncestorLabel } from './pdf/pdfPrimitives';
+import {
+  Animal,
+  BiologicalSex,
+  formatAncestorLabel,
+  getSpeciesParentLabels,
+  isSameSpecies,
+  SpeciesProfile,
+} from './models';
 
 /** Breeding-risk band derived from a COI percentage. */
 type CoiRiskCode = 'OUTCROSS' | 'LOW' | 'MODERATE' | 'LINEBRED' | 'HIGH' | 'CYCLE';

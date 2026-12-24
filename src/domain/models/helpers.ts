@@ -35,6 +35,12 @@ import type { Animal, CareLog, WorkspaceTask } from './herdRecords';
 import type { WorkspaceSnapshot } from './ledgerAndModules';
 import { PREDEFINED_SPECIES_PRESETS } from './speciesPresets';
 
+/** Formats an ancestor for a printed pedigree sheet label. */
+export function formatAncestorLabel(animal: Animal | null | undefined, roleFallback: string): string {
+  if (!animal) return `${roleFallback} (Unknown)`;
+  return animal.tattoo ? `${animal.name} (${animal.tattoo})` : animal.name;
+}
+
 export const ANIMAL_STATUSES: AnimalStatus[] = [
   'Kit',
   'Active',
