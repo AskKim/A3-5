@@ -31,6 +31,9 @@
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Named breakpoint tokens. Raw CSS media queries keep the same where possible and match these values. */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
 }
 
 /* Self-hosted brand faces (SIL OFL 1.1): public/fonts/*.woff2, licence text in public/fonts/OFL.txt.
@@ -508,7 +511,7 @@ body:has([data-g]) [aria-label='Settings'] {
    * notch, the fixed bottom bar above the home indicator. `env()` resolves to 0 on every other
    * platform, so these utilities are no-ops on desktop and in a browser with visible toolbars.
    */
-  @media (max-width: 767px) {
+  @media (max-width: 47.9375rem) {
     /*
      * Two spellings on purpose. The `[class]` forms out-specify the `text-xs` most tags carry, which
      * is what a bare element selector loses to; the bare forms still catch a control with no class
@@ -542,7 +545,7 @@ body:has([data-g]) [aria-label='Settings'] {
     padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 48rem) {
     .safe-area-content {
       padding-bottom: 2rem;
     }
@@ -558,7 +561,7 @@ body:has([data-g]) [aria-label='Settings'] {
     bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 48rem) {
     .save-failure-line {
       bottom: 0.5rem;
     }
@@ -577,7 +580,7 @@ body:has([data-g]) [aria-label='Settings'] {
     padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 40rem) {
     .safe-area-inline,
     .safe-area-header {
       padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
@@ -679,7 +682,7 @@ body:has([data-g]) [aria-label='Settings'] {
     overscroll-behavior: contain;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 40rem) {
     .kb-overlay {
       --kb-overlay-pad: 1rem;
     }

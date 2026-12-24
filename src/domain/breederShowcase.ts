@@ -25,6 +25,7 @@ import {
 import { formatCompactCarrierDisclosure } from './carrierGenetics';
 import { formatGenotypeArray } from './geneticsEngine';
 import { formatGrandChampionNumber } from './grandChampionLabel';
+import { SHOWCASE_BREAKPOINT_PX } from './styleTokens';
 import {
   escapeSafeHtml,
   sanitizePlainText,
@@ -837,7 +838,7 @@ export function buildBreederShowcaseResult(
   .hidden-screen { display: none; }
   .hidden-all { display: none; }
   .footer { margin-top: 22px; padding-top: 12px; border-top: 1px solid ${theme.cellBorderHex}; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 11px; color: ${theme.mutedInkHex}; }
-  @media (max-width: 600px) {
+  @media (max-width: ${SHOWCASE_BREAKPOINT_PX}px) {
     body { padding: 12px; }
     .cards-grid { grid-template-columns: 1fr; }
     .ped-grid { grid-template-columns: 1fr; }
