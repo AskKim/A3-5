@@ -257,8 +257,7 @@ export async function idbDelete(key: string): Promise<void> {
       (tx) => {
         tx.objectStore(IDB_STORE_NAME).delete(key);
       },
-      undefined,
-      { settleOnFailure: () => undefined }
+      'IndexedDB delete transaction aborted.'
     );
   } finally {
     closeTrackedDb(db);
