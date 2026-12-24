@@ -18,6 +18,8 @@
  * Wiring: docs/WIRING_GUIDE.md § 1 — receives the adapter and bridge, hands each slice its ports.
  */
 
+import { ADAPTER_NOT_READY_MESSAGE } from '../domain/models/helpers';
+
 import {
   useCallback,
   useEffect,
@@ -1634,6 +1636,6 @@ export type WorkspaceStore = ReturnType<typeof useWorkspaceStore>;
 
 function requireAdapter<T>(ref: { current: T | null }): T {
   const adapter = ref.current;
-  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
   return adapter;
 }

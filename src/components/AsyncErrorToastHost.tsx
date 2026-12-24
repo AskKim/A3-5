@@ -30,6 +30,8 @@ interface AsyncErrorToastHostProps {
 
 const TOAST_BODY = "text-[11px] text-(--workspace-muted) leading-relaxed break-words";
 const TOAST_ICON = "w-4 h-4 text-(--workspace-terracotta) shrink-0 mt-0.5";
+const TOAST_TEXT_BLOCK = "min-w-0 flex-1 space-y-0.5";
+const TOAST_TITLE = "font-semibold text-(--workspace-ink)";
 
 export function AsyncErrorToastHost({
   onOpenDiagnostics,
@@ -77,8 +79,8 @@ export function AsyncErrorToastHost({
               className={TOAST_ICON}
               aria-hidden="true"
             />
-            <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="font-semibold text-(--workspace-ink)">
+            <div className={TOAST_TEXT_BLOCK}>
+              <div className={TOAST_TITLE}>
                 {job.label} Paused — Action Needed
               </div>
               <p className={TOAST_BODY}>
@@ -138,8 +140,8 @@ export function AsyncErrorToastHost({
                   aria-hidden="true"
                 />
               )}
-              <div className="min-w-0 flex-1 space-y-0.5">
-                <div className="font-semibold text-(--workspace-ink)">{notice.title}</div>
+              <div className={TOAST_TEXT_BLOCK}>
+                <div className={TOAST_TITLE}>{notice.title}</div>
                 <p className={TOAST_BODY}>
                   {notice.detail}
                 </p>

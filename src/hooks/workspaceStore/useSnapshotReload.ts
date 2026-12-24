@@ -21,6 +21,8 @@
  * 3. Both reload paths are serialized through `enqueueStoreMutation` by their callers; nothing here
  *    writes to the adapter, so a reload can never race a save.
  */
+
+import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
 import {
   useCallback,
   useEffect,
@@ -310,6 +312,6 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
 
 function requireAdapter<T>(ref: { current: T | null }): T {
   const adapter = ref.current;
-  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
   return adapter;
 }
