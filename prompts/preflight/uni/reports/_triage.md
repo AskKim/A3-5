@@ -70,3 +70,4 @@ REGRESSION: FLAG (crit=0, high=1, score 88) — 2026-12-24 -> prompts/preflight/
 ATTRIBUTION: PASS (score 100/100, flagged=0 unresolved=0) — 2026-12-24 -> prompts/preflight/uni/reports/attribution-audit.md
 
 CI: SCORE 100/100 | PASS (fixed=8 unresolved=0) — 2026-12-24 -> prompts/preflight/uni/reports/ci-health.md
+A11Y: FLAG (regressed=0, known-open=2, score 97) — 2026-12-24 -> prompts/preflight/uni/reports/a11y-check.md
