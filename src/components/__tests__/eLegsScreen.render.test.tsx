@@ -323,7 +323,7 @@ describe('ELegsScreen leg ledger', () => {
     );
     const dialog = screen.getByRole('dialog', { name: 'Wren — Autumn Show' });
     expect(dialog.className).toContain('cert-lb');
-    const title = dialog.querySelector('.min-w-0 > div.font-semibold');
+    const title = dialog.querySelector('div.text-base.font-semibold');
     expect(title?.className).not.toContain('truncate');
     expect(title?.className).toContain('break-words');
     const header = dialog.querySelector('.flex.items-center.justify-between');
