@@ -78,13 +78,13 @@ marker and are rebuilt from the digest and their platform page:
 | `.windsurfrules` | 2,391 | Devin Desktop (ex-Windsurf), Cline auto-detect |
 
 Four more files are path-scoped: each carries one directory's rules rather than the whole set, so they
-are not copies and are counted apart. **5,842 bytes**, which makes **54,854 bytes across fourteen
+are not copies and are counted apart. **6,034 bytes**, which makes **55,046 bytes across fourteen
 instruction files** in the tree:
 
 | Path-scoped rule file | Bytes | Read by |
 | --- | --- | --- |
-| `.cursor/rules/engine-and-features.mdc` | 1,650 | Cursor, scoped to the engine / features / utils paths |
-| `.github/instructions/engine-and-features.instructions.md` | 1,512 | Copilot, `applyTo` the same directories |
+| `.cursor/rules/engine-and-features.mdc` | 1,746 | Cursor, scoped to `packages/engine/src/engine/`, `packages/engine/src/features/`, and `src/utils/` |
+| `.github/instructions/engine-and-features.instructions.md` | 1,608 | Copilot, `applyTo` the same directories |
 | `.cursor/rules/android-wrapper.mdc` | 1,434 | Cursor, scoped to `android-wrapper/` |
 | `.github/instructions/android-wrapper.instructions.md` | 1,246 | Copilot, `applyTo` `android-wrapper/` |
 
@@ -127,7 +127,7 @@ Three consequences worth stating plainly.
 3. **Nothing measured was overturned.** The trim, the delta shape, the decimal cap and the retired
    `.agents/` surface are all moves the measurements argued for. The one thing the restructure did not
    touch is `trigger: glob` and skills — with no `.agents/` directory in the tree, neither is exercised
-   by the repo any more, so those rows below stay capability knowledge rather than current behaviour.
+   by the repo any more, so those rows below stay capability knowledge rather than current behavior.
 
 One defect came with it, fixed in the same landing that carries this page: `AGENTS.md` §8 said the live
 branch and Pages path stay untouched "(§11)", and there is no §11 — the headings run 0 through 8 plus
@@ -196,7 +196,7 @@ Four consequences that matter more than the table:
    so a size gate in this repo is the only warning anyone gets.
 4. **Byte counts, not character counts.** These files are dense with em dashes and typographic quotes
    (3 bytes each): `AGENTS.md` is 20,724 bytes but 20,641 characters, so a character count understates
-   the platform's number by 120.
+   the platform's number by 83.
 
 ### Freebuff, for a reader who has never run it
 
@@ -207,7 +207,7 @@ Four consequences that matter more than the table:
   summary and the reply protocol, and writes a receipt **outside the tree** — a restored or fresh
   sandbox must re-run it, and a missing receipt is not evidence the rules were never read.
 - **A second rule source is not a file:** the harness's own system prompt carries a large amount of
-  behaviour (batching, sandbox rules, one-sentence reporting) that no repository file can see or edit.
+  behavior (batching, sandbox rules, one-sentence reporting) that no repository file can see or edit.
 - **No `@` include syntax.** A pointer is a plain path the agent must decide to open, so a pointer has
   to read as an instruction ("read X before Y"), never as a bare path. Antigravity's `@filename`
   reference and its `@[label](...)` inline include have no equivalent here.
@@ -253,7 +253,7 @@ answers, with the unobservable ones named:
 
 | Question | Answer |
 | --- | --- |
-| Which rule files load? | `AGENTS.md` automatically; the master prompt and the user-terms files are read and summarised by `npm run rules:load` (sizes, hashes, ten core rules and the protocol, not their text); `GEMINI.md` and `FREEBUFF.md` are not auto-loaded, and a chat opens one only when it follows its platform-file line in `AGENTS.md` §1. |
+| Which rule files load? | `AGENTS.md` automatically; the master prompt and the user-terms files are read and summarized by `npm run rules:load` (sizes, hashes, ten core rules and the protocol, not their text); `GEMINI.md` and `FREEBUFF.md` are not auto-loaded, and a chat opens one only when it follows its platform-file line in `AGENTS.md` §1. |
 | Truncation? | Not observable from inside. A full read returns all 20,724 bytes, so a session can quote any part of it — whether the injection carried it all cannot be seen, though at 20,724 B against a 32 KiB default it now should. |
 | Rules demoted to pointers? | No such mechanism observed. |
 | Double load with `.agents/AGENTS.md`? | Not applicable to Freebuff — no such directory, and in this chat the harness loaded `AGENTS.md` on its own (2026-12-22), not `FREEBUFF.md`. Measured elsewhere: Antigravity double-loads it as a third block, AI Studio never reads it. |

@@ -29,6 +29,7 @@ import {
   applyAnimalNamePrefix,
   generateUuid,
   isSameSpecies,
+  normalizeBreedKey as normalizeTattooKey,
   normalizeEarNumberUniqueness,
   normalizeIgnoredConflicts,
   nowIsoUtc,
@@ -87,12 +88,8 @@ export interface ImportConflictFlagResult {
   alertMessage: string | null;
 }
 
-function normalizeTattooKey(raw: string | undefined | null): string {
-  return (raw || '').trim().toLowerCase();
-}
-
 /** One ear-number collision question, answered at the level the species chose. */
-export interface EarNumberCollisionQuery {
+interface EarNumberCollisionQuery {
   tattoo: string;
   sex: BiologicalSex;
   species: string;
@@ -135,7 +132,7 @@ export function findEarNumberCollisions(query: EarNumberCollisionQuery): Animal[
 }
 
 /** One shared ear number, grouped at the species' chosen level. */
-export interface EarNumberClashGroup {
+interface EarNumberClashGroup {
   tattoo: string;
   animalIds: string[];
 }
@@ -311,7 +308,14 @@ export function listBreedingStillbornRecords(
   return breeding.offspringCreated ? candidates : [];
 }
 
-export interface LitterStillbornPlan {
+function freeUniqueValue(base: string, taken: Set<string>): string {
+  let value = base;
+  for (let n = 2; taken.has(value.trim().toLowerCase()); n++) value = `${base}-${n}`;
+  taken.add(value.trim().toLowerCase());
+  return value;
+}
+
+interface LitterStillbornPlan {
   kits: Animal[];
   createdCount: number;
 }
@@ -357,12 +361,7 @@ export function planLitterStillbornRecords(params: {
   if (target <= existingStillborn.length) return { kits, createdCount };
   const takenNames = new Set(animals.map((a) => a.name.trim().toLowerCase()));
   const takenTattoos = new Set(animals.map((a) => a.tattoo.trim().toLowerCase()));
-  const freeValue = (base: string, taken: Set<string>): string => {
-    let value = base;
-    for (let n = 2; taken.has(value.trim().toLowerCase()); n++) value = `${base}-${n}`;
-    taken.add(value.trim().toLowerCase());
-    return value;
-  };
+  const freeValue = freeUniqueValue;
   const dateIso = birthDateIso || breeding.expectedDueDateIso;
   const prefix = (dam?.tattoo || speciesName.slice(0, 3).toUpperCase()).slice(0, 6);
   for (let i = existingStillborn.length + 1; i <= target; i++) {
@@ -406,7 +405,7 @@ export function planLitterStillbornRecords(params: {
   return { kits, createdCount };
 }
 
-export interface LitterKitPlan {
+interface LitterKitPlan {
   kits: Animal[];
   createdCount: number;
   updatedCount: number;
@@ -458,12 +457,7 @@ export function planLitterKitRecords(params: {
   if (effectiveCount <= 0) return { kits, createdCount, updatedCount };
   const takenNames = new Set(animals.map((a) => a.name.trim().toLowerCase()));
   const takenTattoos = new Set(animals.map((a) => a.tattoo.trim().toLowerCase()));
-  const freeValue = (base: string, taken: Set<string>): string => {
-    let value = base;
-    for (let n = 2; taken.has(value.trim().toLowerCase()); n++) value = `${base}-${n}`;
-    taken.add(value.trim().toLowerCase());
-    return value;
-  };
+  const freeValue = freeUniqueValue;
   const keepValue = (value: string, taken: Set<string>): string => {
     taken.add(value.toLowerCase());
     return value;
@@ -835,7 +829,7 @@ export function getConflictSortPriority(summary: AnimalConflictSummary | undefin
  * The animal copy an editor opened on, plus the workspace restore stamp captured at open.
  * The stamp is internal save-guard bookkeeping and is never stored on the animal row.
  */
-export type OpenedAnimalBase = Animal & {
+type OpenedAnimalBase = Animal & {
   readonly _openedAtRestoreIso?: string;
 };
 

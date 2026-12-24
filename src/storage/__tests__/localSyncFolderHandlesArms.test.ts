@@ -65,7 +65,16 @@ describe('a browser that keeps nothing', () => {
 
     const status = await getPersistedBackupSyncStatus();
 
-    expect(status).toBeTruthy();
+    expect(status).toEqual({
+      supported: false,
+      configured: false,
+      folderName: null,
+      configuredAtIso: null,
+      permissionState: 'unsupported',
+      lastPushAtIso: null,
+      lastPushFileName: null,
+      lastPushError: null,
+    });
   });
 
   it('answers with no handle when there is no local database', async () => {

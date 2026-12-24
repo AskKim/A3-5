@@ -1572,7 +1572,8 @@ describe('the crash-log store tolerates broken subscribers and storage', () => {
     }
 
     const again = emitAsyncErrorToast({ title: 'C6 signature 0', detail: 'd', severity: 'error' });
-    expect(again).toBeTruthy();
+    expect(again?.title).toBe('C6 signature 0');
+    expect(emitAsyncErrorToast({ title: 'C6 signature 0', detail: 'd', severity: 'error' })).toBeNull();
   });
 
   it('reads an empty emergency trace and survives a blocked heartbeat write', () => {

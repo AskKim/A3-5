@@ -38,10 +38,10 @@ const STOCK_SHEET_SHOW_CLASS_CHARS = 12;
 
 /**
  * The fields a line shows, in order — the one place a later "choose which fields show" option edits.
- * `required` is a field the keeper said must never vanish; a future field picker greys it on, it
+ * `required` is a field the keeper said must never vanish; a future field picker grays it on, it
  * cannot turn it off.
  */
-export interface StockSheetColumn {
+interface StockSheetColumn {
   readonly id: 'tick' | 'animal' | 'number' | 'birthDate' | 'showClass' | 'note';
   readonly label: string;
   readonly required: boolean;
@@ -57,7 +57,7 @@ export const STOCK_SHEET_COLUMNS: ReadonlyArray<StockSheetColumn> = [
 ];
 
 /** One printed line: the animal as the keeper names it, its number, its birth date. */
-export interface StockSheetRow {
+interface StockSheetRow {
   readonly id: string;
   readonly name: string;
   readonly number: string;
@@ -65,7 +65,7 @@ export interface StockSheetRow {
   readonly birthDateIso: string;
 }
 
-export interface StockSheetPrintInput {
+interface StockSheetPrintInput {
   readonly animals: readonly Animal[];
   readonly speciesName: string;
   readonly workspaceName?: string;
@@ -76,7 +76,7 @@ export interface StockSheetPrintInput {
   readonly appName?: string;
 }
 
-export interface StockSheetPrintDocument {
+interface StockSheetPrintDocument {
   readonly title: string;
   readonly filename: string;
   readonly html: string;

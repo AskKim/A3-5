@@ -294,7 +294,7 @@ mod tests {
 
     #[test]
     fn portable_never_reads_installed_legacy_ebwebview() {
-        let local = Path::new("C:/Users/Kim/AppData/Local/org.askkim.pedigree");
+        let local = Path::new("C:/Users/Example/AppData/Local/org.askkim.pedigree");
         assert_eq!(legacy_ebwebview_source(true, local), None);
         assert_eq!(
             legacy_ebwebview_source(false, local),

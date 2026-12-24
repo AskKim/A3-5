@@ -38,7 +38,7 @@ import {
   VetDocsFolderMeta,
   VetDocsReminderIntervalDays,
 } from '../domain/healthReference';
-import { sanitizeSingleLineText, validateUploadFileSize } from '../domain/inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, sanitizeSingleLineText, validateUploadFileSize } from '../domain/inputSanitization';
 import { nowEpochMs } from '../domain/models';
 import {
   deleteNamedDirectoryHandleFromIdb,
@@ -197,7 +197,7 @@ export function addCustomRestrictedWikiSource(input: {
   domain?: string;
   reason?: string;
 }): RestrictedWikiSource[] {
-  const cleanName = sanitizeSingleLineText(input.name, 120);
+  const cleanName = sanitizeSingleLineText(input.name, 180);
   const cleanDomain = input.domain ? normalizeRestrictedDomain(input.domain) : '';
   if (!cleanName && !cleanDomain) {
     return readRestrictedWikiSources();
@@ -214,13 +214,13 @@ export function addCustomRestrictedWikiSource(input: {
   }
 
   const cleanReason =
-    sanitizeSingleLineText(input.reason ?? '', 220) ||
+    sanitizeSingleLineText(input.reason ?? '', 400) ||
     'Added to workspace restricted wiki sources list.';
 
   const slug =
     effectiveName
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
+      .replace(SLUG_NON_ALNUM_PATTERN, '-')
       .replace(/^-+|-+$/g, '') || 'source';
   const id = `restricted-custom-${slug}`;
 
@@ -320,7 +320,7 @@ export function addCustomPreferredWikiSource(input: {
   domainSuffix?: string;
   description?: string;
 }): PreferredWikiSource[] {
-  const cleanName = sanitizeSingleLineText(input.name, 140);
+  const cleanName = sanitizeSingleLineText(input.name, 180);
   const cleanDomain = input.domain ? normalizeRestrictedDomain(input.domain) : '';
   const cleanSuffix = input.domainSuffix ? normalizePreferredDomainSuffix(input.domainSuffix) : '';
   if (!cleanName && !cleanDomain && !cleanSuffix) {
@@ -343,7 +343,7 @@ export function addCustomPreferredWikiSource(input: {
   const slug =
     effectiveName
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
+      .replace(SLUG_NON_ALNUM_PATTERN, '-')
       .replace(/^-+|-+$/g, '') || 'source';
   const id = `preferred-custom-${slug}`;
 
@@ -619,7 +619,7 @@ export async function connectVetDocsFolder(
     }
   }
 
-  const folderName = sanitizeSingleLineText(handle.name || 'Veterinary PDFs', 140) || 'Veterinary PDFs';
+  const folderName = sanitizeSingleLineText(handle.name || 'Veterinary PDFs', 180) || 'Veterinary PDFs';
   await saveNamedDirectoryHandleToIdb(VET_DOCS_HANDLE_KEY, handle, folderName);
 
   const scan = await scanVetDocsDirectory(handle);
@@ -710,7 +710,7 @@ export async function clearAllVetDocsFolderState(): Promise<void> {
 
 export function saveVetDocsLocationNote(note: string): VetDocsFolderMeta {
   const prev = readLocalVetDocsMeta();
-  const cleanNote = sanitizeSingleLineText(note, 180);
+  const cleanNote = sanitizeSingleLineText(note, 220);
   const nowIso = getAdjustedNowIsoUtc();
   if (!cleanNote && !prev.folderName) {
     return writeLocalVetDocsMeta(null);

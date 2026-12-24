@@ -7,7 +7,7 @@
  */
 import type { PrintPreviewBindings } from './printPreviewTypes';
 
-export type BinderOptionsPanelProps = Pick<
+type BinderOptionsPanelProps = Pick<
   PrintPreviewBindings,
   | 'binderArchivedCount'
   | 'binderPrintOptions'

@@ -11,7 +11,7 @@
  */
 
 import { Download, Loader2, Plus, Sparkles, Trash2, X } from 'lucide-react';
-import React, { useId, useMemo, useState } from 'react';
+import React, { useId, useMemo, useRef, useState } from 'react';
 import {
   Animal,
   BreedMilestoneOffsetOverride,
@@ -38,11 +38,19 @@ import {
   WEIGHT_UNIT_OPTIONS,
   WeightUnit,
 } from '../domain/models';
+import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
 import { describeMilestoneOffset } from '../domain/taskMaster';
 import { listEarNumberClashGroups } from '../domain/animalConflicts';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogScrollBody, DialogShell } from './DialogShell';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+
+const FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
+const INPUT_BASE_CLASS = 'w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm';
+const INPUT_CODE_CLASS = 'w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums';
+const SMALL_INPUT_CODE_CLASS = 'w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums';
+const FIELD_LABEL_SM_CLASS = 'block text-[11px] font-medium text-[var(--workspace-muted)] mb-1';
+const LIST_GROUP_CLASS = 'divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl';
 
 /**
  * The spoken name for a milestone's delete button.
@@ -315,7 +323,27 @@ export function SpeciesEditorModal({
     setOverrideError('');
   };
 
+  const [blockedBreedOverrideKey, setBlockedBreedOverrideKey] = useState<string | null>(null);
+  const lastBreedOverrideRef = useRef<{ key: string; at: number } | null>(null);
+  const breedOverrideKey = JSON.stringify({
+    breed: overrideBreed,
+    gestation: overrideGestation,
+    wean: overrideWean,
+    rebreed: overrideRebreed,
+    maturity: overrideMaturity,
+    offsets: overrideMilestoneOffsets,
+  });
+
   const handleSaveBreedOverride = () => {
+    const now = Date.now();
+    const last = lastBreedOverrideRef.current;
+    if (last && last.key === breedOverrideKey && now - last.at < 400) return;
+    lastBreedOverrideRef.current = { key: breedOverrideKey, at: now };
+    setBlockedBreedOverrideKey(breedOverrideKey);
+    window.setTimeout(
+      () => setBlockedBreedOverrideKey((cur) => (cur === breedOverrideKey ? null : cur)),
+      400
+    );
     const cleanBreed = overrideBreed.trim();
     if (!cleanBreed) {
       setOverrideError('Enter a breed name before saving a breed override.');
@@ -389,7 +417,7 @@ export function SpeciesEditorModal({
         .map((b) => b.trim())
         .filter(Boolean);
 
-      const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const slug = cleanName.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-').replace(/^-|-$/g, '');
       const ts = nowIsoUtc();
 
       const saved = await onSave({
@@ -448,7 +476,7 @@ export function SpeciesEditorModal({
     <DialogShell
       dialogRef={dialogRef}
       ariaLabel={isEditing ? `Configure ${initialProfile?.name}` : 'Add Livestock Species'}
-      className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+      className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh flex flex-col overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--workspace-border)]">
@@ -544,7 +572,7 @@ export function SpeciesEditorModal({
             <div>
               <label
                 htmlFor={`${baseId}-name`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Livestock / Species Name *
               </label>
@@ -566,7 +594,7 @@ export function SpeciesEditorModal({
             <div>
               <label
                 htmlFor={`${baseId}-birth-event`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Birth / Hatch Event Term
               </label>
@@ -576,7 +604,7 @@ export function SpeciesEditorModal({
                 placeholder="e.g. Foaling, Hatching, Calving, Kindling"
                 value={birthEventLabel}
                 onChange={(e) => setBirthEventLabel(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className={INPUT_BASE_CLASS}
               />
             </div>
           </div>
@@ -614,7 +642,7 @@ export function SpeciesEditorModal({
             <div>
               <label
                 htmlFor={`${baseId}-gestation`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Gestation / Incubation (Days)
               </label>
@@ -625,13 +653,13 @@ export function SpeciesEditorModal({
                 max={750}
                 value={gestationDays}
                 onChange={(e) => setGestationDays(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                className={INPUT_CODE_CLASS}
               />
             </div>
             <div>
               <label
                 htmlFor={`${baseId}-wean`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Wean / Separate (+Days)
               </label>
@@ -642,13 +670,13 @@ export function SpeciesEditorModal({
                 max={600}
                 value={weanDays}
                 onChange={(e) => setWeanDays(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                className={INPUT_CODE_CLASS}
               />
             </div>
             <div>
               <label
                 htmlFor={`${baseId}-rebreed`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Rebreed Check (+Days)
               </label>
@@ -659,13 +687,13 @@ export function SpeciesEditorModal({
                 max={600}
                 value={rebreedDays}
                 onChange={(e) => setRebreedDays(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                className={INPUT_CODE_CLASS}
               />
             </div>
             <div>
               <label
                 htmlFor={`${baseId}-maturity`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Maturity Cutoff (Days, opt.)
               </label>
@@ -677,7 +705,7 @@ export function SpeciesEditorModal({
                 placeholder={`Auto (${Math.max(28, (Number(weanDays) || 42) * 2)}d)`}
                 value={maturityDays}
                 onChange={(e) => setMaturityDays(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                className={INPUT_CODE_CLASS}
               />
             </div>
           </div>
@@ -686,7 +714,7 @@ export function SpeciesEditorModal({
             <div>
               <label
                 htmlFor={`${baseId}-junior-age`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Junior Age (Months, opt.)
               </label>
@@ -698,13 +726,13 @@ export function SpeciesEditorModal({
                 placeholder="Auto (rabbit 6, cavy 4)"
                 value={juniorAgeMonths}
                 onChange={(e) => setJuniorAgeMonths(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                className={INPUT_CODE_CLASS}
               />
             </div>
             <div>
               <label
                 htmlFor={`${baseId}-male`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Male Term
               </label>
@@ -714,13 +742,13 @@ export function SpeciesEditorModal({
                 placeholder="e.g. Stallion, Cock, Buck, Bull"
                 value={maleLabel}
                 onChange={(e) => setMaleLabel(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className={INPUT_BASE_CLASS}
               />
             </div>
             <div>
               <label
                 htmlFor={`${baseId}-female`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Female Term
               </label>
@@ -730,13 +758,13 @@ export function SpeciesEditorModal({
                 placeholder="e.g. Mare, Hen, Doe, Cow"
                 value={femaleLabel}
                 onChange={(e) => setFemaleLabel(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className={INPUT_BASE_CLASS}
               />
             </div>
             <div>
               <label
                 htmlFor={`${baseId}-offspring`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Offspring Term
               </label>
@@ -746,7 +774,7 @@ export function SpeciesEditorModal({
                 placeholder="e.g. Foal, Chick, Kid, Calf"
                 value={offspringLabel}
                 onChange={(e) => setOffspringLabel(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className={INPUT_BASE_CLASS}
               />
             </div>
           </div>
@@ -755,7 +783,7 @@ export function SpeciesEditorModal({
             <div>
               <label
                 htmlFor={`${baseId}-breeds`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Common Breeds / Varieties (comma-separated, optional)
               </label>
@@ -765,14 +793,14 @@ export function SpeciesEditorModal({
                 placeholder="e.g. Quarter Horse, Morgan, Arabian"
                 value={breedsCsv}
                 onChange={(e) => setBreedsCsv(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className={INPUT_BASE_CLASS}
               />
             </div>
 
             <div>
               <label
                 htmlFor={`${baseId}-prefix`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Optional Default Animal Name Prefix
               </label>
@@ -782,7 +810,7 @@ export function SpeciesEditorModal({
                 placeholder="e.g. Copper Creek or Farm Prefix (editable per animal)"
                 value={defaultAnimalPrefix}
                 onChange={(e) => setDefaultAnimalPrefix(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className={INPUT_BASE_CLASS}
               />
               <p className="text-[11px] text-[var(--workspace-muted)] mt-1">
                 Pre-fills new animal names if omitted; breeders can clear or override it anytime.
@@ -792,7 +820,7 @@ export function SpeciesEditorModal({
             <div className="sm:col-span-2">
               <label
                 htmlFor={`${baseId}-unit`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Species Weight Unit Override
               </label>
@@ -800,7 +828,7 @@ export function SpeciesEditorModal({
                 id={`${baseId}-unit`}
                 value={preferredUnit}
                 onChange={(e) => setPreferredUnit(e.target.value as WeightUnit | '')}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className={INPUT_BASE_CLASS}
               >
                 <option value="">Use main setting</option>
                 {WEIGHT_UNIT_OPTIONS.map((opt) => (
@@ -862,7 +890,7 @@ export function SpeciesEditorModal({
                     No current clashes at this level.
                   </p>
                 ) : (
-                  <ul className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl">
+                  <ul className={LIST_GROUP_CLASS}>
                     {earNumberClashes.map((clash) => (
                       <li
                         key={clash.tattoo}
@@ -918,7 +946,7 @@ export function SpeciesEditorModal({
             </div>
 
             {milestones.length > 0 && (
-              <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl">
+              <div className={LIST_GROUP_CLASS}>
                 {milestones.map((m, idx) => (
                   <div
                     key={`${m.label}-${idx}`}
@@ -1063,7 +1091,7 @@ export function SpeciesEditorModal({
             </div>
 
             {breedOverrides.length > 0 && (
-              <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl">
+              <div className={LIST_GROUP_CLASS}>
                 {breedOverrides.map((ov) => {
                   const summaryParts: string[] = [];
                   if (ov.gestationDays !== undefined) summaryParts.push(`Gestation ${ov.gestationDays}d`);
@@ -1128,7 +1156,7 @@ export function SpeciesEditorModal({
                 <div className="sm:col-span-2">
                   <label
                     htmlFor={`${baseId}-override-breed`}
-                    className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                    className={FIELD_LABEL_SM_CLASS}
                   >
                     Breed / Variety Name
                   </label>
@@ -1156,7 +1184,7 @@ export function SpeciesEditorModal({
                 <div>
                   <label
                     htmlFor={`${baseId}-override-gestation`}
-                    className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                    className={FIELD_LABEL_SM_CLASS}
                   >
                     Gestation (d)
                   </label>
@@ -1168,14 +1196,14 @@ export function SpeciesEditorModal({
                     placeholder={`${gestationDays || 31}d`}
                     value={overrideGestation}
                     onChange={(e) => setOverrideGestation(e.target.value)}
-                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
+                    className={SMALL_INPUT_CODE_CLASS}
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor={`${baseId}-override-wean`}
-                    className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                    className={FIELD_LABEL_SM_CLASS}
                   >
                     Wean (+d)
                   </label>
@@ -1187,14 +1215,14 @@ export function SpeciesEditorModal({
                     placeholder={`${weanDays || 42}d`}
                     value={overrideWean}
                     onChange={(e) => setOverrideWean(e.target.value)}
-                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
+                    className={SMALL_INPUT_CODE_CLASS}
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor={`${baseId}-override-rebreed`}
-                    className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                    className={FIELD_LABEL_SM_CLASS}
                   >
                     Rebreed (+d)
                   </label>
@@ -1206,7 +1234,7 @@ export function SpeciesEditorModal({
                     placeholder={`${rebreedDays || 28}d`}
                     value={overrideRebreed}
                     onChange={(e) => setOverrideRebreed(e.target.value)}
-                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
+                    className={SMALL_INPUT_CODE_CLASS}
                   />
                 </div>
               </div>
@@ -1215,7 +1243,7 @@ export function SpeciesEditorModal({
                 <div>
                   <label
                     htmlFor={`${baseId}-override-maturity`}
-                    className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                    className={FIELD_LABEL_SM_CLASS}
                   >
                     Maturity Cutoff (d, opt.)
                   </label>
@@ -1271,8 +1299,10 @@ export function SpeciesEditorModal({
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
+                  disabled={blockedBreedOverrideKey === breedOverrideKey}
+                  aria-busy={blockedBreedOverrideKey === breedOverrideKey}
                   onClick={handleSaveBreedOverride}
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
+                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 disabled:opacity-60"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Save Breed Override

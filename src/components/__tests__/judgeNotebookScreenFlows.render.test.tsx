@@ -47,7 +47,7 @@ const club = (overrides: Partial<JudgeClubContact> & Pick<JudgeClubContact, 'id'
   roleTitle: 'Show Secretary',
   email: 'dana@example.com',
   phone: '555-0100',
-  cityState: 'Springfield, IL',
+  cityState: 'Anytown, ST',
   venueName: 'Fairgrounds Hall',
   notes: '',
   createdAt: TS,
@@ -64,7 +64,7 @@ const assignment = (
   sanctioningBody: 'ARBA',
   showDateIso: '2026-12-15',
   endDateIso: '',
-  location: 'Springfield, IL',
+  location: 'Anytown, ST',
   venueAddress: '100 Fair Way',
   assignmentRole: 'All-Breed Open & Youth',
   breedsAssigned: 'Holland Lop',
@@ -282,7 +282,7 @@ describe('JudgeNotebookScreen editor details', () => {
     });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Hotel / Lodging Provided by Host Club' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Judging Fee Paid' }));
-    fireEvent.change(screen.getByLabelText('Fee paid date'), { target: { value: '2026-11-05' } });
+    fireEvent.change(screen.getByLabelText('Fee Paid Date'), { target: { value: '2026-11-05' } });
     fireEvent.change(screen.getByLabelText('Contract Terms & Provisions'), {
       target: { value: 'Fee net 30 days' },
     });

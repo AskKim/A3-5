@@ -13,7 +13,7 @@
  *
  * A read-only operator surface, reached from the Quick Launchers at the top of Settings:
  * - Admin tools it hosts today: the Prompts Directory, the Suggestion Backlog and the Module
- *   reference, each an existing screen opened as its own route so their back behaviour and lazy
+ *   reference, each an existing screen opened as its own route so their back behavior and lazy
  *   chunks are unchanged. They follow the `admin` module (`MODULE_OWNERS`), so this page is only a
  *   list of doors.
  * - The human attention register opens in place (`HumanAttentionRegisterPage`) rather than as a
@@ -35,6 +35,11 @@ import { Activity, AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, Clipboard
 import React, { Suspense, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
+import {
+  MAX_JSON_BACKUP_BYTES,
+  MAX_ZIP_ARCHIVE_BYTES,
+  validateUploadFileSize,
+} from '../domain/inputSanitization';
 // The operator pages under `src/app/adminDocs/` and the owner register rows ride the compressed
 // `virtual:admin-data` payload (`@app/adminData`): prose and data cost far less in the precache
 // gzipped than as plain strings in this chunk.
@@ -218,10 +223,11 @@ export function AdminScreen({
           'The workspace is not ready to back up yet. Wait for the app to finish opening, then try again.'
         );
       }
+      const hydrateSnapshotForExport = store?.hydrateSnapshotForExport;
       const result = await saveBackupNowAction({
         liveSnapshot: snapshot,
-        hydrateSnapshotForExport: store?.hydrateSnapshotForExport
-          ? () => store.hydrateSnapshotForExport!(snapshot)
+        hydrateSnapshotForExport: hydrateSnapshotForExport
+          ? () => hydrateSnapshotForExport(snapshot)
           : undefined,
       });
       await store?.recordBackupExport?.('json', result.filename);
@@ -249,9 +255,20 @@ export function AdminScreen({
     setBackupFeedback(null);
     try {
       const lower = file.name.toLowerCase();
-      if (lower.endsWith('.zip') || lower.endsWith('.pedigree')) {
+      const isArchive = lower.endsWith('.zip') || lower.endsWith('.pedigree');
+      const sizeCheck = validateUploadFileSize(
+        file.name,
+        file.size,
+        isArchive ? MAX_ZIP_ARCHIVE_BYTES : MAX_JSON_BACKUP_BYTES,
+        isArchive ? 'a ZIP' : 'a JSON'
+      );
+      if (!sizeCheck.ok) {
+        setBackupError(`${sizeCheck.error} Nothing in your records was changed.`);
+        return;
+      }
+      if (isArchive) {
         if (!store?.importBackupArchiveBytes) {
-          throw new Error('The workspace is not ready to restore an archive yet.');
+          throw new Error('The workspace is not ready to restore a backup yet.');
         }
         const buf = await readBlobAsArrayBuffer(file);
         const summary = await store.importBackupArchiveBytes(new Uint8Array(buf), file.name, 'replace');
@@ -492,13 +509,13 @@ export function AdminScreen({
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <AdminToolCard
-            label="Prompts directory"
+            label="Prompts Directory"
             blurb="The system instructions and prompts this project keeps, with their status and purpose."
             icon={FileCode2}
             onClick={onOpenPrompts}
           />
           <AdminToolCard
-            label="Suggestion backlog"
+            label="Suggestion Backlog"
             blurb="The owner's scratch pad of ideas, worked one entry at a time between releases. Moves with this page when the admin module is hidden."
             icon={Lightbulb}
             tone="terracotta"
@@ -613,7 +630,7 @@ export function AdminScreen({
           ariaLabelledBy="admin-doc-title"
           onBackdropDismiss={() => setOpenDoc(null)}
           tabIndex={undefined}
-          className="fixed inset-0 kb-overlay-lg z-50 flex items-start justify-center overflow-hidden bg-black/40"
+          className="fixed inset-0 kb-overlay-lg z-(--z-modal) flex items-start justify-center overflow-hidden bg-black/40"
         >
           <div
             className={`${CARD_CLASS} w-full max-w-3xl kb-sheet-85vh overflow-y-auto scrollbar-themed`}

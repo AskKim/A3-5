@@ -49,7 +49,7 @@ const COLD_STORE_EXEMPT_PREFIXES = [
 
 const MAX_LINE_TEXT = 160;
 
-export interface LineHit {
+interface LineHit {
   line: number;
   text: string;
 }

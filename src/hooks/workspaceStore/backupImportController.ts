@@ -13,7 +13,7 @@
  * bookkeeping, replace the snapshot, reset sync state and recovery context, reload. The sources
  * differ only in how they decode bytes and in their toast copy, so the install order lives here once.
  *
- * Callers stay responsible for: serialising the import through `enqueueStoreMutation`, decoding their
+ * Callers stay responsible for: serializing the import through `enqueueStoreMutation`, decoding their
  * own format (plus the photos-only archive special case), their success toasts and error reporting.
  */
 import type { ImportConflictFlagResult } from '../../domain/animalConflicts';
@@ -157,12 +157,18 @@ export async function installImportedSnapshot(
       animals: flagRes.animals,
     });
     await ports.replaceSnapshot(nextSnapshot);
-    await ports.clearLocalSyncAndBackupReminderState();
-    ports.clearWipedRecoveryContext();
-    await ports.reloadFromAdapter();
-    const replaceNotes = joinNotes(flagRes.alertMessage, skippedNote, warningNote);
-    surfaceConflictAlert(flagRes, joinNotes(skippedNote, warningNote));
-    return { snapshot: nextSnapshot, alertMessage: replaceNotes };
+    try {
+      await ports.clearLocalSyncAndBackupReminderState();
+      ports.clearWipedRecoveryContext();
+      await ports.reloadFromAdapter();
+      const replaceNotes = joinNotes(flagRes.alertMessage, skippedNote, warningNote);
+      surfaceConflictAlert(flagRes, joinNotes(skippedNote, warningNote));
+      return { snapshot: nextSnapshot, alertMessage: replaceNotes };
+    } catch (err) {
+      await ports.replaceSnapshot(currentSnapshot);
+      await ports.reloadFromAdapter();
+      throw new Error(`${err};put back`);
+    }
   }
 
   const { mergeWorkspaceSnapshots } = await loadSyncAndExports();

@@ -14,7 +14,7 @@ import { formatCurrencyCents, JudgeAssignment, JudgeClubContact } from '../../do
 import type { JudgeTabId } from './judgeNotebookTypes';
 import type { Dispatch, SetStateAction } from 'react';
 
-export interface JudgeContractsTabProps {
+interface JudgeContractsTabProps {
   activeTab: JudgeTabId;
   currencyCode: string;
   handleOpenEditAssignment: (assignment: JudgeAssignment) => void;

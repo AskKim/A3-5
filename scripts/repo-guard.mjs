@@ -151,8 +151,11 @@ if (base === '' && process.env.GITHUB_BASE_REF) {
     execFileSync('git', ['fetch', '--no-tags', '--depth=1', 'origin', ref], { stdio: 'ignore' });
     execFileSync('git', ['rev-parse', '--verify', `origin/${ref}^{commit}`], { stdio: 'ignore' });
     base = `origin/${ref}`;
-  } catch {
-    base = '';
+  } catch (error) {
+    fail(
+      2,
+      `could not fetch or resolve pull request base branch "${ref}"; refusing to guess a base from HEAD~1: ${String(error)}`
+    );
   }
 }
 if (base === '') {
@@ -160,6 +163,7 @@ if (base === '') {
     execFileSync('git', ['rev-parse', '--verify', 'HEAD~1^{commit}'], { stdio: 'ignore' });
     base = 'HEAD~1';
   } catch {
+    // No HEAD~1: leave the base empty so the diff guard is skipped.
     base = '';
   }
 }

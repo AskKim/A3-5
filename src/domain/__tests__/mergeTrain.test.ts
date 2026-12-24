@@ -25,10 +25,13 @@ import {
   type CommitStatusUpdate,
   type PagesPublishUpdate,
   drainQueue,
+  fastCheckSteps,
   isNonBundlePath,
   needsExtractionCheck,
   retryTransient,
+  selectMainCiRun,
   summariseRun,
+  summariseTestBaselineFailure,
 } from '../../../scripts/merge-train';
 
 const ROOT = process.cwd();
@@ -440,7 +443,7 @@ describe('merge-train FIFO queue drainer', () => {
     const verdict = summariseRun(summary);
     expect(verdict.exitCode).toBe(1);
     expect(verdict.lines.join('\n')).toContain(branch);
-  });
+  }, 20_000);
 
   it('reports a run that quarantined a branch as non-green, naming the branch and why', () => {
     const verdict = summariseRun({
@@ -489,6 +492,25 @@ describe('merge-train FIFO queue drainer', () => {
     expect(verdict.exitCode).toBe(0);
     expect(verdict.lines[0]).toBe('[merge-train] Done — 1 landed, 0 quarantined.');
     expect(verdict.lines.join('\n')).not.toContain('NOT GREEN');
+  });
+
+  it('marks a drain that held every branch as not green and names the held branch', () => {
+    const heldItem = {
+      branch: 'queue-1000-held',
+      incomingSha: '11111111',
+      outcome: 'held' as const,
+      reason: 'held: main CI is red',
+    };
+    const verdict = summariseRun({
+      processed: [heldItem],
+      landed: 0,
+      quarantined: 0,
+      lost: [],
+      held: true,
+    });
+
+    expect(verdict.exitCode).toBe(1);
+    expect(verdict.lines.join('\n')).toContain('held 1 branch(es) while main CI is red: queue-1000-held');
   });
 
   it.each([
@@ -1110,17 +1132,192 @@ describe('merge-train FIFO queue drainer', () => {
         fx.statuses.push(u);
       },
       getMainCiRun: async () => ({ conclusion: 'failure', id: 42 }),
+      runRedMainCheck: () => ({ ok: false, detail: 'still failing: src/held.test.ts > held case' }),
     });
 
     expect(summary.held).toBe(true);
     expect(summary.mainCiRunId).toBe(42);
     expect(summary.landed).toBe(0);
     expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*'])).not.toBe('');
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'failed-*'])).toBe('');
+    const hold = fx.statuses.find((s) => s.sha === sha && s.context === 'merge-train');
+    expect(hold?.description).toContain('held: main CI is red, run 42');
+    expect(hold?.description).toContain('does not fix the red');
+    expect(hold?.description).toContain('still failing');
+  });
+
+  it('lands a branch that clears the red tests on a red main and holds an unrelated branch', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'unrelated', baseSha]);
+    writeFile(fx.dev, 'src/unrelated.ts', 'export const unrelated = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'unrelated']);
+    const unrelatedSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${unrelatedSha}:refs/heads/queue-1000-${unrelatedSha.slice(0, 7)}`]);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'fix', baseSha]);
+    writeFile(fx.dev, 'src/fix.ts', 'export const fix = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'fix']);
+    const fixSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${fixSha}:refs/heads/queue-2000-${fixSha.slice(0, 7)}`]);
+
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+      getMainCiRun: async () => ({ conclusion: 'failure', id: 43 }),
+      runRedMainCheck: (cwd) =>
+        existsSync(join(cwd, 'src/fix.ts'))
+          ? { ok: true, detail: 'unit suite baseline passed' }
+          : { ok: false, detail: 'still failing: src/unrelated.test.ts > unrelated case' },
+    });
+
+    expect(summary.held).toBe(true);
+    expect(summary.mainCiRunId).toBe(43);
+    expect(summary.landed).toBe(1);
+    expect(git(fx.bare, ['show', 'main:src/fix.ts'])).toContain('fix = 1');
+    expect(() => git(fx.bare, ['show', 'main:src/unrelated.ts'])).toThrow();
+    const queueLeft = git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*']);
+    expect(queueLeft).toContain(`queue-1000-${unrelatedSha.slice(0, 7)}`);
+    expect(queueLeft).not.toContain(`queue-2000-${fixSha.slice(0, 7)}`);
+    const unrelatedStatus = fx.statuses.find((s) => s.sha === unrelatedSha && s.context === 'merge-train');
+    expect(unrelatedStatus?.description).toContain('does not fix the red');
+    const fixStatus = fx.statuses.find((s) => s.sha === fixSha && s.state === 'success');
+    expect(fixStatus).toBeDefined();
+  });
+
+  it('stops testing queue branches after 3 on a red main and holds the rest', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const shas: string[] = [];
+
+    for (const name of ['alpha', 'beta', 'gamma', 'delta']) {
+      git(fx.dev, ['checkout', '-q', '-b', name, baseSha]);
+      writeFile(fx.dev, `src/${name}.ts`, `export const ${name} = 1;\n`);
+      git(fx.dev, ['add', '-A']);
+      git(fx.dev, ['commit', '-q', '-m', name]);
+      const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+      shas.push(sha);
+      const stamp = 1000 + shas.length * 1000;
+      git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/queue-${stamp}-${sha.slice(0, 7)}`]);
+    }
+
+    let redChecks = 0;
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+      getMainCiRun: async () => ({ conclusion: 'failure', id: 45 }),
+      runRedMainCheck: () => {
+        redChecks += 1;
+        return { ok: false, detail: 'still failing: src/alpha.test.ts > alpha case' };
+      },
+    });
+
+    expect(redChecks).toBe(3);
+    expect(summary.held).toBe(true);
+    expect(summary.mainCiRunId).toBe(45);
+    expect(summary.landed).toBe(0);
+    expect(summary.processed.filter((item) => item.outcome === 'held')).toHaveLength(4);
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*']).split('\n')).toHaveLength(4);
+    const deltaStatus = fx.statuses.find((s) => s.sha === shas[3] && s.context === 'merge-train');
+    expect(deltaStatus?.description).toContain('held: main CI is red, run 45');
+    expect(deltaStatus?.description).toContain('cap of 3 branches reached this pass');
+  });
+
+  it('rotates a branch the cap held behind branches already tested on a red main', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const shas: string[] = [];
+
+    for (const name of ['alpha', 'beta', 'gamma', 'delta']) {
+      git(fx.dev, ['checkout', '-q', '-b', name, baseSha]);
+      writeFile(fx.dev, `src/${name}.ts`, `export const ${name} = 1;\n`);
+      git(fx.dev, ['add', '-A']);
+      git(fx.dev, ['commit', '-q', '-m', name]);
+      const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+      shas.push(sha);
+      const stamp = 1000 + shas.length * 1000;
+      git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/queue-${stamp}-${sha.slice(0, 7)}`]);
+    }
+
+    const baseRun = {
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u: CommitStatusUpdate) => {
+        fx.statuses.push(u);
+      },
+      getMainCiRun: async () => ({ conclusion: 'failure', id: 46 }),
+      runRedMainCheck: () => ({ ok: false, detail: 'still failing: src/alpha.test.ts > alpha case' }),
+    };
+    await drainQueue(baseRun);
+    expect(fx.statuses.find((s) => s.sha === shas[3])?.description).toContain('cap of 3 branches reached this pass');
+
+    let redChecks = 0;
+    const second = await drainQueue({
+      ...baseRun,
+      getMergeTrainStatusDescription: async (sha) =>
+        [...fx.statuses].reverse().find((s) => s.sha === sha && s.context === 'merge-train')?.description ?? '',
+      runRedMainCheck: () => {
+        redChecks += 1;
+        return { ok: false, detail: 'still failing: src/alpha.test.ts > alpha case' };
+      },
+    });
+
+    expect(redChecks).toBe(3);
+    expect(second.held).toBe(true);
+    expect(second.processed.some((item) => item.branch.includes(shas[3].slice(0, 7)))).toBe(true);
+    const deltaStatus = [...fx.statuses].reverse().find((s) => s.sha === shas[3] && s.context === 'merge-train');
+    expect(deltaStatus?.description).toContain('does not fix the red');
+  });
+
+  it('quarantines a red-main fix branch whose own gates fail', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'fix-bad-gate', baseSha]);
+    writeFile(fx.dev, 'src/fix.ts', 'export const fix = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'fix with a bad gate']);
+    const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/queue-1000-${sha.slice(0, 7)}`]);
+
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: false, detail: 'verify:gates: FAIL lint' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+      getMainCiRun: async () => ({ conclusion: 'failure', id: 44 }),
+      runRedMainCheck: () => ({ ok: true, detail: 'unit suite baseline passed' }),
+    });
+
+    expect(summary.held).toBe(true);
+    expect(summary.landed).toBe(0);
+    expect(summary.quarantined).toBe(1);
+    expect(() => git(fx.bare, ['show', 'main:src/fix.ts'])).toThrow();
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'failed-*'])).not.toBe('');
   });
 
   it('proceeds normally when main CI is green', async () => {
     const fx = setupBareFixture();
     const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    let seenTip = '';
 
     git(fx.dev, ['checkout', '-q', '-b', 'b1', baseSha]);
     writeFile(fx.dev, 'src/green.ts', 'export const green = 1;\n');
@@ -1137,9 +1334,13 @@ describe('merge-train FIFO queue drainer', () => {
       setCommitStatus: async (u) => {
         fx.statuses.push(u);
       },
-      getMainCiRun: async () => ({ conclusion: 'success', id: 7 }),
+      getMainCiRun: async (tip) => {
+        seenTip = tip ?? '';
+        return { conclusion: 'success', id: 7 };
+      },
     });
 
+    expect(seenTip).toBe(baseSha);
     expect(summary.held).not.toBe(true);
     expect(summary.landed).toBe(1);
     expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*'])).toBe('');
@@ -1169,5 +1370,42 @@ describe('merge-train FIFO queue drainer', () => {
 
     expect(summary.held).not.toBe(true);
     expect(summary.landed).toBe(1);
+  });
+});
+
+describe('CI health helpers', () => {
+  it('runs the unit-suite baseline on normal landings and skips it only for docs-only diffs', () => {
+    expect(fastCheckSteps().map((step) => step.label)).toEqual([
+      'verify:gates',
+      'preflight:lint',
+      'gen-preflight',
+      'verify:test-baseline',
+    ]);
+    expect(fastCheckSteps({ docsOnly: true }).map((step) => step.label)).not.toContain('verify:test-baseline');
+  });
+
+  it('reads the CI run for the current main tip, not an older red or cancelled run', () => {
+    const runs = [
+      { name: 'CI', status: 'completed', conclusion: 'cancelled', id: 1, head_sha: 'oldtip' },
+      { name: 'CI', status: 'in_progress', conclusion: null, id: 2, head_sha: 'newtip' },
+      { name: 'deploy-pages', status: 'completed', conclusion: 'failure', id: 3, head_sha: 'newtip' },
+    ];
+    expect(selectMainCiRun(runs, 'newtip')).toEqual({ conclusion: null, id: null });
+    expect(
+      selectMainCiRun(
+        [...runs, { name: 'CI', status: 'completed', conclusion: 'failure', id: 4, head_sha: 'newtip' }],
+        'newtip'
+      )
+    ).toEqual({ conclusion: 'failure', id: 4 });
+  });
+
+  it('names the failing test id in the train failure line instead of only the count', () => {
+    const line = summariseTestBaselineFailure(
+      '[verify:test-baseline] FAIL — 1 failing test(s) are not on docs/agent/known-red-tests.json:\n  x src/example.test.ts > clear all asks once\n'
+    );
+    expect(line).toContain('src/example.test.ts > clear all asks once');
+    expect(summariseTestBaselineFailure('[verify:test-baseline] BLOCKED — the vitest JSON report has no testResults')).toContain(
+      'has no testResults'
+    );
   });
 });

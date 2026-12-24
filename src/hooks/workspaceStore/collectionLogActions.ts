@@ -11,6 +11,8 @@
  * keeps its identity rules and its dependency array untouched. Add a new action to the family it
  * belongs to here, not to the composer.
  */
+
+import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
 import type { CollectionActionsDeps } from './collectionActionDeps';
 
 import {
@@ -30,9 +32,6 @@ import {
   normalizeWoolHarvest,
 } from '../../domain/woolFiber';
 
-import {
-  getAdjustedNowIsoUtc,
-} from '../../storage/storageProtection';
 
 import {
   deleteEntityRecord,
@@ -65,7 +64,7 @@ export function useCollectionLogActions(deps: CollectionActionsDeps) {
               },
               harvest.species || activeSpeciesNameRef.current || 'Rabbit'
             ),
-          persist: (harvest) => adapterRef.current!.saveWoolHarvest(harvest),
+          persist: (harvest) => requireAdapter(adapterRef).saveWoolHarvest(harvest),
           describe: (harvest) =>
             `Saved wool harvest (${
               harvest.primeWeightGrams + harvest.gradeWeightGrams
@@ -86,7 +85,7 @@ export function useCollectionLogActions(deps: CollectionActionsDeps) {
         {
           entityType: 'woolHarvest',
           readRows: (snap) => snap?.woolHarvests,
-          remove: (harvestId) => adapterRef.current!.deleteWoolHarvest(harvestId),
+          remove: (harvestId) => requireAdapter(adapterRef).deleteWoolHarvest(harvestId),
           message: 'Wool harvest record deleted.',
           failureLabel: 'delete wool harvest',
         },
@@ -110,7 +109,7 @@ export function useCollectionLogActions(deps: CollectionActionsDeps) {
               ...base,
               species: trip.species || activeSpeciesNameRef.current || 'Rabbit',
             }),
-          persist: (trip) => adapterRef.current!.saveMileageLog(trip),
+          persist: (trip) => requireAdapter(adapterRef).saveMileageLog(trip),
           describe: (trip) => `Saved mileage trip (${trip.miles.toFixed(1)} mi on ${trip.dateIso}).`,
           failureLabel: () => 'save mileage trip',
         },
@@ -128,7 +127,7 @@ export function useCollectionLogActions(deps: CollectionActionsDeps) {
         {
           entityType: 'mileageLog',
           readRows: (snap) => snap?.mileageLogs,
-          remove: (tripId) => adapterRef.current!.deleteMileageLog(tripId),
+          remove: (tripId) => requireAdapter(adapterRef).deleteMileageLog(tripId),
           message: 'Mileage trip deleted.',
           failureLabel: 'delete mileage trip',
         },
@@ -152,7 +151,7 @@ export function useCollectionLogActions(deps: CollectionActionsDeps) {
               ...base,
               species: entry.species || activeSpeciesNameRef.current || 'Rabbit',
             }),
-          persist: (entry) => adapterRef.current!.saveJournalEntry(entry),
+          persist: (entry) => requireAdapter(adapterRef).saveJournalEntry(entry),
           describe: (entry) => `Saved journal entry "${entry.title}".`,
           failureLabel: () => 'save journal entry',
         },
@@ -170,7 +169,7 @@ export function useCollectionLogActions(deps: CollectionActionsDeps) {
         {
           entityType: 'journalEntry',
           readRows: (snap) => snap?.journalEntries,
-          remove: (entryId) => adapterRef.current!.deleteJournalEntry(entryId),
+          remove: (entryId) => requireAdapter(adapterRef).deleteJournalEntry(entryId),
           message: 'Journal entry deleted.',
           failureLabel: 'delete journal entry',
         },
@@ -187,4 +186,10 @@ export function useCollectionLogActions(deps: CollectionActionsDeps) {
     saveJournalEntry,
     deleteJournalEntry,
   };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
+  return adapter;
 }

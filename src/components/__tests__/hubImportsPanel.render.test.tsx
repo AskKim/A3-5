@@ -484,7 +484,7 @@ describe('HubImportsPanel', () => {
     expect(firstWarning.compareDocumentPosition(confirm) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('stays out of the way when another section is active', () => {
+  it('HubImportsPanel stays out of the way when another section is active', () => {
     const { container } = renderHub({ section: 'backup' });
     expect(container.querySelector('#hub-section-imports')).toBeNull();
   });

@@ -11,7 +11,7 @@
  * keeps the same guards and formatting.
  */
 import type React from 'react';
-import { AlertTriangle, Search, ShieldAlert, Tag } from 'lucide-react';
+import { AlertTriangle, ShieldAlert, Tag } from 'lucide-react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -33,7 +33,7 @@ import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import type { HerdStatusFilter } from './useHerdFilterState';
 
-export interface HerdListCardProps {
+interface HerdListCardProps {
   allShownChecked: boolean;
   animals: Animal[];
   carrierAnalysisById: Map<string, AnimalCarrierLineageAnalysis>;
@@ -107,8 +107,8 @@ export function HerdListCard({
             : animals.length === 0
             ? `No ${speciesName} in your herd yet. Add the first one to start.`
             : query.trim()
-            ? `No ${speciesName} animals match this filter.`
-            : `No ${speciesName} animals match this filter. Change the Herd status, sex, age or breed filter above, or press Reset Herd Filters to see all ${speciesName}s.`}
+            ? `No ${speciesName} animals match this filter. Change the search, or clear it to see all your ${speciesName}s.`
+            : `No ${speciesName} animals match this filter. Change the Herd Status, sex, age or breed filter above, or press Reset Herd Filters to see all ${speciesName}s.`}
         </p>
         {animals.length > 0 && query.trim() && (
           <button
@@ -396,7 +396,9 @@ export function HerdListCard({
                     </div>
 
                     <div className="text-right shrink-0 font-mono tabular-nums">
-                      <div className="text-xs font-medium">
+                      {/* `font-semibold`: when the mono face is unavailable at 320 px, the
+                          fallback at weight 500 measures 0 px high; 600 still renders. */}
+                      <div className="text-xs font-semibold">
                         {formatWeight(a.weightGrams, effectiveWeightUnit)}
                       </div>
                       <div className="text-[11px] text-[var(--workspace-muted)]">

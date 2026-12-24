@@ -22,6 +22,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { HEAVY_SECTION_SCAN_DELAY_MS } from '@utils/timingConstants';
 import type { AppModuleId, AppModuleStatus } from '../app/moduleHiderIds';
 import {
   CONTENT_MODULE_IDS,
@@ -30,6 +31,7 @@ import {
   getSandboxModuleOverrides,
   subscribeSandboxModuleOverrides,
 } from '../app/moduleHiderIds';
+import { getSafeLocalStorage } from '../app/ports/storageProbes';
 
 /** One versioned key: a stale value is ignored on read rather than migrated. */
 export const MODULE_BADGE_STORAGE_KEY = 'pedigree.moduleBadges.v1';
@@ -57,8 +59,9 @@ function createBooleanPreference(storageKey: string) {
   const read = (): boolean => {
     if (cached !== null) return cached;
     try {
-      if (typeof window === 'undefined' || !window.localStorage) return false;
-      cached = window.localStorage.getItem(storageKey) === '1';
+      const ls = getSafeLocalStorage();
+      if (!ls) return false;
+      cached = ls.getItem(storageKey) === '1';
       return cached;
     } catch {
       // Absence is the answer: blocked or corrupt storage reads as off.
@@ -68,9 +71,8 @@ function createBooleanPreference(storageKey: string) {
   const set = (enabled: boolean): void => {
     cached = enabled;
     try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        window.localStorage.setItem(storageKey, enabled ? '1' : '0');
-      }
+      const ls = getSafeLocalStorage();
+      if (ls) ls.setItem(storageKey, enabled ? '1' : '0');
     } catch {
       // Local-only preference; ignore blocked storage.
     }
@@ -344,7 +346,7 @@ export function ModuleOwnershipPointerPill({ fallbackRouteId }: ModuleOwnershipP
       data-pinned={pinned ? 'true' : 'false'}
       aria-hidden="true"
       style={{ left: `${x + 12}px`, top: `${y + 12}px` }}
-      className={`pointer-events-none fixed z-50 max-w-80 truncate rounded-full border px-2.5 py-1 font-mono text-[10px] font-semibold shadow-md ${colourClass}`}
+      className={`pointer-events-none fixed z-(--z-modal) max-w-80 truncate rounded-full border px-2.5 py-1 font-mono text-[10px] font-semibold shadow-md ${colourClass}`}
     >
       <span>{info.elementLabel}</span>
       {info.panelLabel ? <span>{` › ${info.panelLabel}`}</span> : null}
@@ -404,7 +406,7 @@ function HeavySectionHighlighter({ routeId }: { readonly routeId: string }) {
     };
 
     markHeavy();
-    const timer = window.setTimeout(markHeavy, 250);
+    const timer = window.setTimeout(markHeavy, HEAVY_SECTION_SCAN_DELAY_MS);
     return () => {
       window.clearTimeout(timer);
       clearMarks();
@@ -443,10 +445,10 @@ export function ModuleBadge({ moduleId, placement = 'panel' }: ModuleBadgeProps)
 
   const position =
     placement === 'screen'
-      ? 'fixed left-2 bottom-24 z-40 sm:bottom-2'
+      ? 'fixed left-2 bottom-24 z-(--z-toast) sm:bottom-2'
       : placement === 'inline'
         ? ''
-        : 'absolute right-1 top-1 z-10';
+        : 'absolute right-1 top-1 z-(--z-raised)';
 
   return (
     <>

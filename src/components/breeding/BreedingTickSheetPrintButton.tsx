@@ -15,7 +15,7 @@
  */
 
 import { Printer } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Animal, BreedingRecord, WorkspaceSettings } from '../../domain/models';
 import {
   BREEDING_TICK_WINDOW_DAYS_DEFAULT,
@@ -26,7 +26,7 @@ import {
 } from '../../domain/breedingTickSheetPrint';
 import { PrintPreviewModal } from '../PrintPreviewModal';
 
-export interface BreedingTickSheetPrintButtonProps {
+interface BreedingTickSheetPrintButtonProps {
   /** The species breedings; the builder keeps the ones inside the chosen window. */
   breedings: BreedingRecord[];
   speciesName: string;

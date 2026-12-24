@@ -71,6 +71,14 @@ import {
   runSqliteTransaction,
   writeRowsInTransaction,
 } from './sqliteMutationHelpers';
+import { logDiagnosticEvent } from './crashLogger';
+import { createSqlJsStatic } from './webSqliteRuntime';
+
+/** Older browsers the boot guard still accepts have no structuredClone; JSON is enough for the fallback. */
+function cloneFallbackSnapshot(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
+  if (typeof structuredClone === 'function') return structuredClone(snapshot);
+  return JSON.parse(JSON.stringify(snapshot)) as WorkspaceSnapshot;
+}
 
 
 export abstract class WebSqliteEntityWrites {
@@ -82,6 +90,56 @@ export abstract class WebSqliteEntityWrites {
     mutate: () => void,
     mirrorSnapshot?: WorkspaceSnapshot
   ): Promise<void>;
+
+  /**
+   * Runs one entity write and puts the in-memory copy back when the disk write is refused. A row
+   * left in memory after a refused save would otherwise ride along with the next successful save.
+   */
+  private async withLockedWriteAndRollback(
+    reason: string,
+    mutate: () => void,
+    mirrorSnapshot?: WorkspaceSnapshot
+  ): Promise<void> {
+    let beforeImage: Uint8Array | null = null;
+    let beforeFallback: WorkspaceSnapshot | null = null;
+    try {
+      await this.withLockedWrite(
+        reason,
+        () => {
+          beforeImage = this.db ? this.db.export() : null;
+          beforeFallback =
+            !this.db && this.fallbackSnapshot ? cloneFallbackSnapshot(this.fallbackSnapshot) : null;
+          mutate();
+        },
+        mirrorSnapshot
+      );
+    } catch (err) {
+      if (beforeImage) {
+        try {
+          const SQL = await createSqlJsStatic();
+          const restored = new SQL.Database(beforeImage);
+          if (this.db) {
+            try {
+              this.db.close();
+            } catch {
+              // Ignore close error on the refused write's in-memory database
+            }
+          }
+          this.db = restored;
+        } catch (restoreErr) {
+          logDiagnosticEvent({
+            level: 'error',
+            category: 'storage',
+            message: 'Failed to put the in-memory database back after a refused save',
+            error: restoreErr,
+          });
+        }
+      } else if (beforeFallback) {
+        this.fallbackSnapshot = beforeFallback;
+      }
+      throw err;
+    }
+  }
 
   private upsertFallbackList<T extends { id: string }>(
     list: T[] | undefined,
@@ -107,7 +165,7 @@ export abstract class WebSqliteEntityWrites {
     sqliteWrite: (db: Database, value: T) => void,
     fallbackWrite: (snap: WorkspaceSnapshot, value: T) => void
   ): Promise<void> {
-    await this.withLockedWrite(reason, () => {
+    await this.withLockedWriteAndRollback(reason, () => {
       if (this.db) {
         sqliteWrite(this.db, item);
       } else if (this.fallbackSnapshot) {
@@ -123,7 +181,7 @@ export abstract class WebSqliteEntityWrites {
     fallbackWrite: (snap: WorkspaceSnapshot, values: T[]) => void
   ): Promise<void> {
     if (items.length === 0) return;
-    await this.withLockedWrite(reason, () => {
+    await this.withLockedWriteAndRollback(reason, () => {
       if (this.db) {
         writeRowsInTransaction(this.db, items, sqliteWrite);
       } else if (this.fallbackSnapshot) {
@@ -137,7 +195,7 @@ export abstract class WebSqliteEntityWrites {
     sqliteDelete: (db: Database) => void,
     fallbackDelete: (snap: WorkspaceSnapshot) => void
   ): Promise<void> {
-    await this.withLockedWrite(reason, () => {
+    await this.withLockedWriteAndRollback(reason, () => {
       if (this.db) {
         sqliteDelete(this.db);
       } else if (this.fallbackSnapshot) {
@@ -147,7 +205,7 @@ export abstract class WebSqliteEntityWrites {
   }
 
   async saveSettings(settings: WorkspaceSettings): Promise<void> {
-    await this.withLockedWrite('saveSettings', () => {
+    await this.withLockedWriteAndRollback('saveSettings', () => {
       if (this.db) {
         upsertSettingsRow(this.db, settings);
       } else if (this.fallbackSnapshot) {
@@ -224,12 +282,14 @@ export abstract class WebSqliteEntityWrites {
         db.run('DELETE FROM animal_photos WHERE animal_id = ?', [id]);
         db.run('DELETE FROM care_logs WHERE animal_id = ?', [id]);
         db.run('DELETE FROM wool_harvests WHERE animal_id = ?', [id]);
+        db.run('DELETE FROM animal_reservations WHERE animal_id = ?', [id]);
       },
       (snap) => {
         snap.animals = snap.animals.filter((a) => a.id !== id);
         snap.animalPhotos = (snap.animalPhotos || []).filter((p) => p.animalId !== id);
         snap.careLogs = snap.careLogs.filter((l) => l.animalId !== id);
         snap.woolHarvests = (snap.woolHarvests || []).filter((w) => w.animalId !== id);
+        snap.animalReservations = (snap.animalReservations || []).filter((r) => r.animalId !== id);
       }
     );
   }
@@ -237,13 +297,14 @@ export abstract class WebSqliteEntityWrites {
   async deleteAnimalsBatch(ids: string[]): Promise<void> {
     if (ids.length === 0) return;
     const idSet = new Set(ids);
-    await this.withLockedWrite('deleteAnimalsBatch', () => {
+    await this.withLockedWriteAndRollback('deleteAnimalsBatch', () => {
       if (this.db) {
         deleteRowsForIds(this.db, ids, () => [
           'DELETE FROM animals WHERE id = ?',
           'DELETE FROM animal_photos WHERE animal_id = ?',
           'DELETE FROM care_logs WHERE animal_id = ?',
           'DELETE FROM wool_harvests WHERE animal_id = ?',
+          'DELETE FROM animal_reservations WHERE animal_id = ?',
         ]);
       } else if (this.fallbackSnapshot) {
         this.fallbackSnapshot.animals = this.fallbackSnapshot.animals.filter((a) => !idSet.has(a.id));
@@ -256,6 +317,9 @@ export abstract class WebSqliteEntityWrites {
         this.fallbackSnapshot.woolHarvests = (this.fallbackSnapshot.woolHarvests || []).filter(
           (w) => !idSet.has(w.animalId)
         );
+        this.fallbackSnapshot.animalReservations = (
+          this.fallbackSnapshot.animalReservations || []
+        ).filter((r) => !r.animalId || !idSet.has(r.animalId));
       }
     });
   }
@@ -299,7 +363,7 @@ export abstract class WebSqliteEntityWrites {
   async deleteAnimalPhotosBatch(ids: string[]): Promise<void> {
     if (ids.length === 0) return;
     const idSet = new Set(ids);
-    await this.withLockedWrite('deleteAnimalPhotosBatch', () => {
+    await this.withLockedWriteAndRollback('deleteAnimalPhotosBatch', () => {
       if (this.db) {
         deleteRowsForIds(this.db, ids, () => ['DELETE FROM animal_photos WHERE id = ?']);
       } else if (this.fallbackSnapshot) {
@@ -346,7 +410,7 @@ export abstract class WebSqliteEntityWrites {
     tasks: WorkspaceTask[],
     mirrorSnapshot?: WorkspaceSnapshot
   ): Promise<void> {
-    await this.withLockedWrite(
+    await this.withLockedWriteAndRollback(
       'saveBreedingWithTasks',
       () => {
         if (this.db) {
@@ -382,10 +446,14 @@ export abstract class WebSqliteEntityWrites {
       (db) => {
         db.run('DELETE FROM breedings WHERE id = ?', [id]);
         db.run('DELETE FROM workspace_tasks WHERE linked_breeding_id = ?', [id]);
+        db.run('DELETE FROM animal_reservations WHERE breeding_id = ?', [id]);
       },
       (snap) => {
         snap.breedings = snap.breedings.filter((b) => b.id !== id);
         snap.tasks = snap.tasks.filter((t) => t.linkedBreedingId !== id);
+        snap.animalReservations = (snap.animalReservations || []).filter(
+          (r) => r.breedingId !== id
+        );
       }
     );
   }
@@ -394,11 +462,12 @@ export abstract class WebSqliteEntityWrites {
   async deleteBreedingsBatch(ids: string[]): Promise<void> {
     if (ids.length === 0) return;
     const idSet = new Set(ids);
-    await this.withLockedWrite('deleteBreedingsBatch', () => {
+    await this.withLockedWriteAndRollback('deleteBreedingsBatch', () => {
       if (this.db) {
         deleteRowsForIds(this.db, ids, () => [
           'DELETE FROM breedings WHERE id = ?',
           'DELETE FROM workspace_tasks WHERE linked_breeding_id = ?',
+          'DELETE FROM animal_reservations WHERE breeding_id = ?',
         ]);
       } else if (this.fallbackSnapshot) {
         this.fallbackSnapshot.breedings = this.fallbackSnapshot.breedings.filter(
@@ -407,6 +476,9 @@ export abstract class WebSqliteEntityWrites {
         this.fallbackSnapshot.tasks = this.fallbackSnapshot.tasks.filter(
           (t) => !t.linkedBreedingId || !idSet.has(t.linkedBreedingId)
         );
+        this.fallbackSnapshot.animalReservations = (
+          this.fallbackSnapshot.animalReservations || []
+        ).filter((r) => !r.breedingId || !idSet.has(r.breedingId));
       }
     });
   }
@@ -436,7 +508,7 @@ export abstract class WebSqliteEntityWrites {
   async deleteTasksBatch(ids: string[]): Promise<void> {
     if (ids.length === 0) return;
     const idSet = new Set(ids);
-    await this.withLockedWrite('deleteTasksBatch', () => {
+    await this.withLockedWriteAndRollback('deleteTasksBatch', () => {
       if (this.db) {
         deleteRowsForIds(this.db, ids, () => ['DELETE FROM workspace_tasks WHERE id = ?']);
       } else if (this.fallbackSnapshot) {
@@ -460,7 +532,7 @@ export abstract class WebSqliteEntityWrites {
     animal?: Animal,
     mirrorSnapshot?: WorkspaceSnapshot
   ): Promise<void> {
-    await this.withLockedWrite(
+    await this.withLockedWriteAndRollback(
       'saveCareLogWithAnimal',
       () => {
         if (this.db) {

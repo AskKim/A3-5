@@ -15,6 +15,7 @@
  */
 
 import { detectDesktopShellType, type DesktopHostLike } from '@engine/bridge/desktopBridgeAdapter';
+import { isLoopbackOAuthRedirectUri } from '../utils/loopbackOAuthRedirect';
 import {
   createGoogleCalendarTransport,
   GOOGLE_CALENDAR_OAUTH_SCOPES,
@@ -29,6 +30,7 @@ import {
   type GoogleCalendarUser,
 } from '@features/google-calendar';
 import { shareTextFileOrDownload } from '@utils/webFileActions';
+import { getSafeSessionStorage } from './ports/storageProbes';
 import {
   buildGenericIcsCalendarFromEvents,
   buildGoogleCalendarEventPayload,
@@ -99,22 +101,6 @@ export type {
   GoogleCalendarUser,
 };
 
-/** True only for a loopback IPv4 callback with an explicit port. */
-function isLoopbackOAuthRedirectUri(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return (
-      url.protocol === 'http:' &&
-      url.hostname === '127.0.0.1' &&
-      /^[1-9]\d{0,4}$/.test(url.port) &&
-      Number(url.port) <= 65535
-    );
-  } catch {
-    // Capability probe: an unparsable configured URI is ignored and the page URI is used.
-    return false;
-  }
-}
-
 /** Vite's deployment base with one leading and trailing slash: `/`, `/subpath/` or `/A3-5/`. */
 function webOAuthRedirectPath(): string {
   const raw = import.meta.env?.BASE_URL;
@@ -129,7 +115,7 @@ function webOAuthRedirectPath(): string {
  * injects one, otherwise the Android wrapper's custom scheme when app wiring says so, otherwise
  * this build's origin and deployment base. A browser build is unchanged.
  */
-export function resolveGoogleCalendarRedirectUri(
+function resolveGoogleCalendarRedirectUri(
   host: DesktopHostLike | undefined = typeof window !== 'undefined'
     ? (window as unknown as DesktopHostLike)
     : undefined
@@ -182,9 +168,15 @@ const googleCalendarTransport = createGoogleCalendarTransport({
   pendingSessionKey: GOOGLE_CALENDAR_PKCE_PENDING_SS_KEY,
   consentedSessionKey: GOOGLE_CALENDAR_CONSENTED_SS_KEY,
   silentFailedSessionKey: GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY,
-  readSessionItem: (key) => window.sessionStorage.getItem(key),
-  writeSessionItem: (key, value) => window.sessionStorage.setItem(key, value),
-  removeSessionItem: (key) => window.sessionStorage.removeItem(key),
+  readSessionItem: (key) => getSafeSessionStorage()?.getItem(key) ?? null,
+  writeSessionItem: (key, value) => {
+    const ss = getSafeSessionStorage();
+    if (!ss) throw new Error('Session storage is blocked here');
+    ss.setItem(key, value);
+  },
+  removeSessionItem: (key) => {
+    getSafeSessionStorage()?.removeItem(key);
+  },
   readLocationHref: () => (typeof window === 'undefined' ? null : window.location.href),
   replaceLocationUrl: (nextUrl) => {
     window.history.replaceState({}, '', nextUrl);

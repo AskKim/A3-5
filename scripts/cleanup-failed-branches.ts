@@ -38,7 +38,7 @@
  *   - Dry-run mode never deletes and never edits the rolling issue.
  *
  * Reporting: the summary is appended to `GITHUB_STEP_SUMMARY` when set, printed to stdout, and (on
- * a real run) written to one open issue labelled `failed-branch-cleanup` whose body carries the
+ * a real run) written to one open issue labeled `failed-branch-cleanup` whose body carries the
  * marker `<!-- failed-branch-cleanup -->`. An existing open issue is edited in place; a new one is
  * opened only when none exists.
  */
@@ -80,6 +80,8 @@ export interface CleanupSummary {
   unmerged: CleanupItemResult[];
   /** Every kept branch that is not counted in `unmerged`. */
   otherKept: CleanupItemResult[];
+  /** Failures that made the branch list or remote unreadable; a non-empty list is not a clean run. */
+  errors: string[];
 }
 
 export interface CleanupOptions {
@@ -427,8 +429,13 @@ function inspectBranch(
 
 export async function cleanupFailedBranches(options: CleanupOptions): Promise<CleanupSummary> {
   const cwd = path.resolve(options.cwd);
-  const originUrl = git(cwd, ['remote', 'get-url', 'origin']).stdout.trim();
-  assertPushAllowedInTestOrProbe(originUrl);
+  const errors: string[] = [];
+  const remote = git(cwd, ['remote', 'get-url', 'origin']);
+  if (remote.status !== 0) {
+    errors.push(`could not read the origin remote URL: ${(remote.stderr || remote.stdout).trim()}`);
+  } else {
+    assertPushAllowedInTestOrProbe(remote.stdout.trim());
+  }
   const dryRun = options.dryRun ?? false;
   const minAgeHours = options.minAgeHours ?? 24;
   const baseBranch = options.baseBranch ?? 'main';
@@ -442,8 +449,9 @@ export async function cleanupFailedBranches(options: CleanupOptions): Promise<Cl
   try {
     branches = listFailedBranches(cwd);
   } catch (err) {
-    console.warn(
-      `[cleanup-failed-branches] WARN: could not list failed-* branches; keeping everything: ${
+    // Reading the branch list failed; record the error so the CLI exits non-zero instead of reporting a clean run.
+    errors.push(
+      `could not list failed-* branches; keeping everything: ${
         err instanceof Error ? err.message : String(err)
       }`
     );
@@ -495,10 +503,11 @@ export async function cleanupFailedBranches(options: CleanupOptions): Promise<Cl
     wouldDelete,
     unmerged,
     otherKept,
+    errors,
   };
 
   const publish = options.publishReport ?? (dryRun ? undefined : defaultPublishReport);
-  if (publish) await publish(summary);
+  if (publish && errors.length === 0) await publish(summary);
   return summary;
 }
 
@@ -515,6 +524,12 @@ function main(): void {
       const summaryFile = process.env.GITHUB_STEP_SUMMARY;
       if (summaryFile) {
         fs.appendFileSync(summaryFile, `${formatCleanupReport(summary)}\n`, 'utf8');
+      }
+      if (summary.errors.length > 0) {
+        for (const error of summary.errors) console.error(`[cleanup-failed-branches] FAIL: ${error}`);
+        console.error('[cleanup-failed-branches] FAIL — cleanup could not read the remote or branch list; reporting a failed run.');
+        process.exitCode = 1;
+        return;
       }
       if (dryRun) {
         console.log('[cleanup-failed-branches] Dry run complete; nothing was deleted and the rolling issue was not changed.');

@@ -20,15 +20,23 @@ interface DevBuildState {
   readonly commit: string;
   readonly repoHead: string;
   readonly repoDirty: boolean;
+  readonly offline?: boolean;
 }
 
 const BUILT_COMMIT = String(import.meta.env.VITE_BUILD_COMMIT ?? 'unknown');
+const DEV_BANNER_CLASS = 'w-full bg-(--workspace-terracotta-tint) text-(--workspace-ink) border-b border-(--workspace-terracotta) px-3 py-1.5 text-[11px] font-medium flex flex-wrap items-center gap-x-2 gap-y-1';
 
 export function DevBuildBanner() {
   const [state, setState] = useState<DevBuildState | null>(null);
 
   useEffect(() => {
     let live = true;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setState({ dev: true, commit: '', repoHead: '', repoDirty: false, offline: true });
+      return () => {
+        live = false;
+      };
+    }
     fetch('/build.json', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((body: Partial<DevBuildState> | null) => {
@@ -50,6 +58,20 @@ export function DevBuildBanner() {
 
   if (!state) return null;
 
+  if (state.offline) {
+    return (
+      <div
+        role="status"
+        className={DEV_BANNER_CLASS}
+      >
+        <span className="font-mono font-semibold">dev build</span>
+        <span className="text-(--workspace-muted)">
+          offline — cannot check whether the repo moved on
+        </span>
+      </div>
+    );
+  }
+
   // The label is the bare commit (IMP-618 C dropped the old suffix); older dev manifests still
   // carry it, so strip it before comparing.
   const pageSha = state.commit.replace(/\+dirty$/, '');
@@ -67,7 +89,7 @@ export function DevBuildBanner() {
   return (
     <div
       role="status"
-      className="w-full bg-(--workspace-terracotta-tint) text-(--workspace-ink) border-b border-(--workspace-terracotta) px-3 py-1.5 text-[11px] font-medium flex flex-wrap items-center gap-x-2 gap-y-1"
+      className={DEV_BANNER_CLASS}
     >
       <span className="font-mono font-semibold">dev build</span>
       <span className="font-mono">uncommitted changes</span>

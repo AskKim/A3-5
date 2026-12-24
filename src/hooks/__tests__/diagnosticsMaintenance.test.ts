@@ -112,7 +112,7 @@ describe('scanDatabaseHealthAction', () => {
 });
 
 describe('analyzePhotoStorageFootprintAction', () => {
-  it('returns null when no snapshot is loaded', async () => {
+  it('analyzePhotoStorageFootprintAction returns null when no snapshot is loaded', async () => {
     const { deps } = createDeps(null);
     expect(createSliceCorePorts(deps)).toBe(deps);
     await expect(analyzePhotoStorageFootprintAction(deps)).resolves.toBeNull();
@@ -249,7 +249,7 @@ describe('reoptimizeOversizedAnimalPhotosAction', () => {
 });
 
 describe('runHealthCheckAndRepairAction', () => {
-  it('returns null when no snapshot is loaded', async () => {
+  it('runHealthCheckAndRepairAction returns null when no snapshot is loaded', async () => {
     const { deps } = createDeps(null);
     await expect(runHealthCheckAndRepairAction(deps)).resolves.toBeNull();
   });
@@ -281,7 +281,7 @@ describe('resetDatabaseConnectionAction', () => {
       throw new Error('connection lost');
     };
 
-    await resetDatabaseConnectionAction(deps);
+    await expect(resetDatabaseConnectionAction(deps)).rejects.toThrow('connection lost');
 
     expect(failures).toHaveLength(1);
     expect(failures[0]?.[0]).toBe('reset database connection');
@@ -335,7 +335,9 @@ describe('purgeCorruptedCachesAndRecoverAction', () => {
 
     expect(result.backupFilename).toBeNull();
     expect(result.cachesCleared).toBe(3);
+    expect(result.backupFailed).toBe(true);
     expect(notices.join(' ')).toContain('Purged 3 browser cache(s)');
+    expect(notices.join(' ')).toContain('Pre-purge backup failed');
   });
 
   it('rebuilds a clean database, clears selections and keeps a retained backup', async () => {
@@ -357,6 +359,7 @@ describe('purgeCorruptedCachesAndRecoverAction', () => {
       cachesCleared: 3,
       serviceWorkersUnregistered: 1,
       backupFilename: null,
+      backupFailed: false,
     });
     expect(notices.join(' ')).toContain('rebuilt local DB cleanly');
   });

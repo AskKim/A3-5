@@ -21,7 +21,11 @@ import { UniversalPedigreeImporter } from '../../domain/importers/universalPedig
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { assertSchemaNotFromFuture } from '../../domain/models/helpers';
 import { parseWorkspaceBackupHeader } from '../../domain/workspaceBackupParsing';
-import { safeUnzipArchive, validateSqliteFileHeader } from '@engine/primitives/sanitization';
+import {
+  safeUnzipArchive,
+  validateSqliteFileHeader,
+  validateUploadFileSize,
+} from '@engine/primitives/sanitization';
 import { WipedStorageRecoveryModal } from '../WipedStorageRecoveryModal';
 import { describeFailedRestore, describeUnreadableBackup } from '../hub/useHubBackupActions';
 
@@ -286,7 +290,70 @@ describe('every refused backup file names its own reason', () => {
     );
   });
 
-  it('sends a photos-only ZIP at restore to the Merge door instead of trying it again', () => {
+  it('keeps the size limit and next step for an over-cap ZIP or JSON backup', () => {
+    const zipText = describeUnreadableBackup(
+      'big.zip',
+      null,
+      new Error(
+        'ZIP archive "big.zip" contains more than 10,000 entries and was rejected to prevent resource exhaustion.'
+      )
+    );
+    expect(zipText).toContain('contains more than 10,000 entries');
+    expect(zipText).toContain('Nothing in your records was changed.');
+    expect(zipText).not.toContain('no backup header');
+
+    const tooBig = validateUploadFileSize(
+      'huge.json',
+      155 * 1024 * 1024,
+      150 * 1024 * 1024,
+      'a JSON backup file'
+    );
+    if (tooBig.ok) throw new Error('the oversized JSON was accepted');
+    const jsonText = describeUnreadableBackup(
+      'huge.json',
+      '{"animals":[]}',
+      new Error(tooBig.error)
+    );
+    expect(jsonText).toContain('over the 150 MB limit for a JSON backup file');
+    expect(jsonText).toContain('Nothing in your records was changed.');
+    expect(jsonText).not.toContain('no backup header');
+  });
+
+  it('names a failed restore instead of calling the read file unreadable', () => {
+    const text = describeUnreadableBackup(
+      'backup.json',
+      '{"animals":[]}',
+      new Error('Restore verification failed; your previous workspace was put back')
+    );
+    expect(text).toContain('could not be restored');
+    expect(text).toContain('Your previous workspace was put back.');
+    expect(text).not.toContain('no backup header');
+  });
+
+  it('shows a failed restore sentence on the recovery screen after a read backup fails to restore', async () => {
+    const onImportJsonReplace = vi.fn(async () => {
+      throw new Error('Restore verification failed; your previous workspace was put back');
+    });
+    render(
+      <WipedStorageRecoveryModal
+        context={CONTEXT}
+        {...handlers()}
+        onImportJsonReplace={onImportJsonReplace}
+      />
+    );
+
+    const file = new File([LOGIN_PAGE], 'backup.html.json', { type: 'application/json' });
+    fireEvent.change(screen.getByLabelText('Choose a backup file to recover from'), {
+      target: { files: [file] },
+    });
+
+    await waitFor(() => expect(alertText()).not.toBe(''));
+    expect(alertText()).toContain('could not be restored');
+    expect(alertText()).toContain('Your previous workspace was put back.');
+    expect(alertText()).not.toContain('no backup header');
+  });
+
+  it('names the Merge door for a photos-only ZIP at restore', () => {
     const text = describeFailedRestore(
       'photos-only.zip',
       new Error(

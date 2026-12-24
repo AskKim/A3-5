@@ -257,10 +257,10 @@ export function validatePwaUpdatePolicyOverride(value: unknown):
  * Sanitizes and validates an optional support recipient email input to prevent
  * header/mailto injection or malformed characters.
  */
-export function validateSupportRecipientEmail(raw: unknown):
+export function validateSupportRecipientEmail(rawEmail: unknown):
   | { ok: true; email: string }
   | { ok: false; error: string } {
-  const cleaned = sanitizeSingleLineText(raw, 160);
+  const cleaned = sanitizeSingleLineText(rawEmail, 160);
   if (!cleaned) {
     return { ok: true, email: '' };
   }

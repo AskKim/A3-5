@@ -775,12 +775,15 @@ export default defineConfig(() => {
             // stale or offline installed copy can open them; the unrelated hidden modules below
             // stay excluded.
             // The OCR engine (worker + WASM core + English data, ~6.8 MiB) is fetched on first scan
-            // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`; precaching it would make
-            // every visitor download a feature most never open.
+            // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`. Audit 17 checked
+            // precaching it: the keeper build measures 4644 KiB against the 4655 KiB ceiling, so
+            // even the 109 KiB worker alone breaks the budget. It stays out and works offline from
+            // the first scan onward through the runtime cache.
             'ocr/**',
             // S1: the OPFS SAH-pool SQLite wasm binary is served same-origin from `public/sqlite-wasm/`
-            // for the lazy pool driver. The driver is still unreachable at runtime, so the ~888 KiB
-            // binary stays out of the precache and the install budget is unchanged.
+            // for the lazy pool driver. The driver is still unreachable at runtime, and the SQLite
+            // binary the app does load (`assets/sql-wasm-*.wasm`, sql.js) is matched by the precache
+            // glob already. The ~888 KiB binary stays out of the precache.
             'sqlite-wasm/**',
             // S5: the OPFS SAH-pool driver chunk and its @sqlite.org/sqlite-wasm payload load only
             // through `await import()` after the capability probe succeeds, so they stay out of the
@@ -1243,7 +1246,7 @@ export default defineConfig(() => {
                 // edges and one boot chunk after SEAM-11-2 routed every GC display through it.
                 // The engine modules match both their physical path and `@engine/*` outside `src/engine/`
                 // (V4 B7), so extraction cannot hoist extra boot chunks.
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync|grandChampionLabel|deepLinkRoutes)\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$/,
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync|grandChampionLabel|deepLinkRoutes)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$/, 
                 includeDependenciesRecursively: false,
                 priority: 11,
               },

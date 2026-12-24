@@ -9,7 +9,7 @@ Both paired repositories exist now. Nothing on this page asks you to create them
 
 | Repository | URL | What it holds |
 | --- | --- | --- |
-| Engine | <https://github.com/AskKim/offline-pwa-engine> | The standalone framework: `src/engine/`, `src/features/`, the extractable `src/utils/` files and the `react/` hooks. This app mounts it as the submodule `packages/engine` at `84b4146`. |
+| Engine | <https://github.com/AskKim/offline-pwa-engine> | The standalone framework: `packages/engine/src/engine/`, `packages/engine/src/features/`, the extractable `src/utils/` files and the `react/` hooks. This app mounts it as the submodule `packages/engine` at `84b4146`. |
 | Starter | <https://github.com/AskKim/offline-pwa-starter> | The starter template built on the engine: `index.html`, `public/`, the share-inbox path, the storage ladder, `DialogShell`, `AsyncErrorToastHost` and the parameterised Vite plugins. Main is at `5d569e1`. |
 
 The cutover plan `AskKim/staging/plans/completed/handoff-v4-boot-lock-shims-and-cutover.yaml` records both URLs in its C2 and C5 rows, and all six of its rows read DONE. Its C2 row records the engine URL and `84b4146`; its C5 row records the starter URL and `5d569e1`.
@@ -40,7 +40,7 @@ The engine repository is `https://github.com/AskKim/offline-pwa-engine` (submodu
 - **Rename or transfer:** the owner does it in GitHub **Settings → General**; an agent then updates `.gitmodules`, `.git/config`, plan references and docs in one landing. Do not rewrite history to change a repository name.
 - **Visibility:** public stays the default. A private engine makes the submodule unreadable for other clones; a private starter blocks free-plan Pages later.
 - **Repo settings:** default branch `main`; branch protection on `main` with a required pull request, zero required approvals and no force pushes; Actions workflow permissions read-only; Pages off until X7 adds its workflow and the owner enables GitHub Actions as the source. No secrets are needed yet.
-- **Package name:** repository names are part of creating the engine and starter repositories; the package name inside the engine repository is separate, and an npm `@askkim/...` release stays deferred and is the owner's choice. `src/engine/package.framework.json` carries `@askkim/offline-pwa-engine`, and `scripts/verify-framework-manifest.ts` fails on any other name.
+- **Package name:** repository names are part of creating the engine and starter repositories; the package name inside the engine repository is separate, and an npm `@askkim/...` release stays deferred and is the owner's choice. `packages/engine/package.json` carries `@askkim/offline-pwa-engine`, and `scripts/verify-framework-manifest.ts` fails on any other name.
 
 ### The command that proves the switch
 

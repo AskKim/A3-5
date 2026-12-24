@@ -31,11 +31,7 @@ const UNIT_CHOICE_LABEL: Record<WeightUnit, string> = {
   grams: 'g',
 };
 
-/** Small inline chevron: the native select arrow is removed at 200% phone width so the unit word fits. */
-const SELECT_CHEVRON =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a8a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")";
-
-export interface WeightFieldProps {
+interface WeightFieldProps {
   id: string;
   value: string;
   unit: WeightUnit;
@@ -88,13 +84,7 @@ export function WeightField({
           onValueChange(convertWeightInputUnit(value, unit, nextUnit));
           onUnitChange(nextUnit);
         }}
-        className="basis-full min-h-[48px] min-w-[44px] shrink-0 appearance-none pl-1 pr-3.5 sm:pl-2 sm:pr-5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[11px] sm:text-sm font-medium"
-        style={{
-          backgroundImage: SELECT_CHEVRON,
-          backgroundRepeat: 'no-repeat',
-          backgroundPosition: 'right 3px center',
-          backgroundSize: '9px 5px',
-        }}
+        className="weight-chevron basis-full min-h-[48px] min-w-[44px] shrink-0 appearance-none pl-1 pr-3.5 sm:pl-2 sm:pr-5 py-2 rounded-xl border border-[var(--workspace-border)] text-[11px] sm:text-sm font-medium"
       >
         {WEIGHT_UNIT_OPTIONS.map((option) => (
           <option key={option.value} value={option.value} aria-label={option.label}>

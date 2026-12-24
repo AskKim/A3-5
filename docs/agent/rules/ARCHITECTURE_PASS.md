@@ -32,7 +32,7 @@ Read the findings worst first. Each carries the file and line, the cost, and how
 
 Part 2 is kept verbatim below after its heading levels are demoted two levels. Part 1 is kept verbatim
 after the same heading demotion, with its link destinations rewritten to resolve from this page's
-folder. No sentence, number, `file:line` reference, command, check or date was summarised away. Date of each source: the routine is undated standing text; pass 1 is dated
+folder. No sentence, number, `file:line` reference, command, check or date was summarized away. Date of each source: the routine is undated standing text; pass 1 is dated
 2026-12-12 in its fixed findings and its ruled-out check.
 
 The archived source pages live in `AskKim/buffy` under `archive/agent/`:
@@ -88,7 +88,7 @@ the next.
 2. **Composition root** — `src/app/`: `moduleHiderIds.ts`, ports and store wiring, with the route table in `src/hooks/workspaceStore/workspaceRoutes.ts` and `src/components/routes/index.tsx`. Is every route reachable, registered once, and tied to a module id?
 3. **Domain** — `src/domain/`: pure logic, zero DOM. Is each calculator reachable from a screen, and are its inputs written by something?
 4. **Storage and bridge** — `src/storage/`, `src/native/`, `@engine/bridge/*`: one adapter contract, migrations, quota, and the fallback path.
-5. **Engine and features** — `src/engine/`, `src/features/`: no domain term in engine, no sibling import in features. Check the seam, not the internals.
+5. **Engine and features** — `packages/engine/src/engine/`, `packages/engine/src/features/`: no domain term in engine, no sibling import in features. Check the seam, not the internals.
 6. **Screens** — `src/components/`: each screen's reads and writes against [`../contracts/store-contract.md`](../../contracts/store-contract.md), plus its empty, loading and error states.
 7. **Build output** — `npm run build`, then `verify:chunks` and `verify:hidden-omission`: hidden modules, chunk weights, precache, prerendered pages.
 
@@ -107,7 +107,7 @@ line; and no decision row or ruled-out entry already settles it.
 
 **Does not count:**
 
-- A style or naming preference with no behaviour behind it.
+- A style or naming preference with no behavior behind it.
 - A feature the roadmap or a decision row defers on purpose ([`../../../ROADMAP.md`](../../../ROADMAP.md)).
 - A console error already named as tunnel or CSP noise in [`../platforms/freebuff.md`](../platforms/freebuff.md) §3.1.
 - Anything listed in [`SWEEP_RULED_OUT_AND_PHASES.md`](SWEEP_RULED_OUT_AND_PHASES.md) or closed in [`COVERAGE.md`](COVERAGE.md): link the entry, do not re-litigate it.
@@ -136,7 +136,7 @@ A fix is proved when all four hold, and the report says them in one sentence:
 - **The check** — the narrowest command that fails without the fix: a test file by name, a gate, a typecheck. Never "the full suite is green".
 - **The screen** — the route the fix changed, opened in a browser.
 - **The width** — phone and desktop (390 and 1280 unless the order names others), console open, no new error.
-- **The sentence** — one line that says what was seen. Rule: `AGENTS.md` §5.4. Shape: "Opened `/growth/` at 390 and 1280: the axis ends at 98 days under the newest point, and a single-weigh row shows a grey dash."
+- **The sentence** — one line that says what was seen. Rule: `AGENTS.md` §5.4. Shape: "Opened `/growth/` at 390 and 1280: the axis ends at 98 days under the newest point, and a single-weigh row shows a gray dash."
 
 A green gate alone is not the proof, and a screenshot with no console check is half a look.
 
@@ -227,7 +227,7 @@ cage card but a separate document — the cage card itself prints no chore count
 due-task alert and the support bundle all ask the same function. Checked on screen with the sample
 herd: the dashboard tile read `Open Chores 5`, the hub tab read `Open (5)`, and the exported Rabbit
 report DTO carried `openTasksCount: 5`. Two
-behaviours became stricter on purpose: the ICS feed and the due-task alert now ignore `2026-13-01`
+behaviors became stricter on purpose: the ICS feed and the due-task alert now ignore `2026-13-01`
 (a string that is not a day), which is what the ruled-out entry IMP-591 asked for.
 `src/domain/__tests__/openTaskRule.test.ts` holds the fixture and reads the source tree, so a twelfth
 hand-written filter fails the suite.
@@ -241,7 +241,7 @@ The canonical pair lives in `src/domain/models/helpers.ts` (`parseWeightInputToG
 - `src/domain/models/helpers.ts:756` — the parser now uses the engine module; the old in-file conversion at `:688` is gone.
 - `src/domain/growthAnalytics.ts:1024`–`:1028` (3 dp and 2 dp) and `:1046`–`:1047` (1 dp).
 - `src/domain/reportGenerators/reportHelpers.ts:86` (3 dp).
-- `src/engine/codecs/archiveAndCsvUtils.ts:28` — imports the engine weight units; the old constants at `:681` and `:710` are gone.
+- `packages/engine/src/engine/codecs/archiveAndCsvUtils.ts:28` — imports the engine weight units; the old constants at `:681` and `:710` are gone.
 
 **Cost:** large. One animal is `10.00`, `10.0` and `10.000` pounds depending on the screen; a change to
 the constant, or to when "unweighed" replaces a zero, is a six-file edit nobody will remember.
@@ -250,7 +250,7 @@ the constant, or to when "unweighed" replaces a zero, is a six-file edit nobody 
 report and a CSV round trip. The engine copy needs a decision row (either the engine owns the constant
 and the domain imports it, or the engine takes a converter), not a silent third copy.
 
-**Fixed 2026-12-12, and here is what was picked.** One module, `src/engine/primitives/weightUnits.ts`,
+**Fixed 2026-12-12, and here is what was picked.** One module, `packages/engine/src/engine/primitives/weightUnits.ts`,
 holds `GRAMS_PER_POUND = 453.59237` and `GRAMS_PER_OUNCE = 28.349523125` plus the conversions. It sits
 in the engine because the engine's own codec needs it and the engine may not import the app's domain;
 the domain imports it, so the app and the engine share one constant.
@@ -266,7 +266,7 @@ the domain imports it, so the app and the engine share one constant.
 Routed through it: `src/domain/models/helpers.ts` (all five formatters and the parser),
 `src/domain/importers/pedigreeOcrParser.ts:330` and `:341`, `src/domain/growthAnalytics.ts:1024`–`:1028`
 and `:1046`–`:1047`, `src/domain/reportGenerators/reportHelpers.ts:86`, and
-`src/engine/codecs/archiveAndCsvUtils.ts:28`. **No stored value changes meaning:**
+`packages/engine/src/engine/codecs/archiveAndCsvUtils.ts:28`. **No stored value changes meaning:**
 every copy already used 453.59237, so this is the same arithmetic from one place. A 10 lb animal still
 reads `10.0 lbs` on the herd row, `10.00` in the ARBA dot form, `10.0lb` on the growth axis and
 `4,536 g` in storage. Checked on screen: a rabbit entered as 10 lb read `10 lb 0 oz` on the herd row,
@@ -397,8 +397,8 @@ already right) plus `countSpeciesTestingRecords` (`:1191`), used by `src/domain/
 | --- | --- | --- |
 | Storage | `src/storage/` (49 files) with `src/native/` and `@engine/bridge/*` | **Yes**, widely: 39 files under `src/hooks/` import it, and 2 components import it type-only (`src/components/routes/types.ts:22`, `src/components/developmentScreenStoreProps.ts:28`). `src/domain` touches it only in tests. |
 | Domain rules | `src/domain/` (177 files) | **No** — nothing in `src/domain` imports a component or a hook except seven tests (`breedSpelling`, `cullCounts`, `gateScriptsFailClosed`, `importMessyFiles`, `keeperSettingsSectionNames`, `legacyV4FixtureRestore`, `syncConflictExpiry`, all in `src/domain/__tests__/`), and DOM use is confined to generated HTML strings (see the note at the end of the extraction list). |
-| Importers and exporters | `src/domain/importers/registry.ts:22` (`PLATFORM_IMPORTERS`), `src/domain/exporters/registry.ts`, `src/features/{csv-importer,csv-exporter,ics-calendar,ocr-parser,backup-vault,document-export,reminders,viewport}` | Screens mount them through `src/components/ImportExportHubScreen.tsx` and the feature panels; the registries are hand-kept arrays. |
-| PDF output | `src/domain/pdfExporter.ts` (56 lines) with `src/domain/pdf/*` (8 files), no outside library; app-side wiring in `src/app/pedigreePdfActions.ts`; print HTML in `src/features/document-export/htmlPrintPackage.ts` | Components call it through the store slice; two component tests import `domain/pdf/pedigreePdf` directly (`crossbreedHidden.render.test.tsx:33`, `woolHiddenModule.render.test.tsx:42`). |
+| Importers and exporters | `src/domain/importers/registry.ts:22` (`PLATFORM_IMPORTERS`), `src/domain/exporters/registry.ts`, `packages/engine/src/features/{csv-importer,csv-exporter,ics-calendar,ocr-parser,backup-vault,document-export,reminders,viewport}` | Screens mount them through `src/components/ImportExportHubScreen.tsx` and the feature panels; the registries are hand-kept arrays. |
+| PDF output | `src/domain/pdfExporter.ts` (56 lines) with `src/domain/pdf/*` (8 files), no outside library; app-side wiring in `src/app/pedigreePdfActions.ts`; print HTML in `packages/engine/src/features/document-export/htmlPrintPackage.ts` | Components call it through the store slice; two component tests import `domain/pdf/pedigreePdf` directly (`crossbreedHidden.render.test.tsx:33`, `woolHiddenModule.render.test.tsx:42`). |
 | Scheduling and chores | `src/domain/scheduler.ts`, `src/domain/taskMaster.ts`, `src/domain/calendarExport.ts`, `src/domain/facilityBoard.ts` | **No** — every site calls the shared open-task rule in `src/domain/models/helpers.ts:1571`–`:1597`, proved by `openTaskRule.test.ts`. |
 | React components | `src/components/` (308 files) with the store in `src/hooks/` (71 files, 66 under `workspaceStore/`) | No hook imports a component (`rg` answers 0). |
 
@@ -423,7 +423,7 @@ Type-only, can be cut with no runtime change:
 
 - `src/components/routes/types.ts:22` — `import type { useDeviceCapability } from '../../storage/deviceCapabilityDetector'`.
 - `src/components/developmentScreenStoreProps.ts:28` — `import type { DeviceCapabilityController } from '../storage/deviceCapabilityDetector'`.
-- `src/features/*/*.ts` — every feature imports only `type { IFeatureModule } from '../featureModule.interface'`, so the feature packages are already type-only against the host.
+- `packages/engine/src/features/*/*.ts` — every feature imports only `type { IFeatureModule } from '../featureModule.interface'`, so the feature packages are already type-only against the host.
 - `src/domain/backupVault.ts:19`–`:21` imports `@engine/*` — the allowed direction, not a blocker.
 
 Not a blocker, recorded so it is not re-reported: `src/domain/breederShowcase.ts:700`–`:708` uses

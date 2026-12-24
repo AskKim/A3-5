@@ -148,6 +148,24 @@ function renderScreen(overrides: Partial<ScreenProps> = {}) {
   return { ...view, props };
 }
 
+function pickParent(label: string, candidate: Animal) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value: candidate.name } });
+  fireEvent.click(screen.getByRole('option', { name: new RegExp(candidate.name) }));
+}
+
+function parentOptionTexts(label: string): string[] {
+  const input = screen.getByLabelText(label);
+  fireEvent.focus(input);
+  const texts = screen.getAllByRole('option').map((option) => option.textContent ?? '');
+  fireEvent.keyDown(input, { key: 'Escape' });
+  return texts;
+}
+
+function parentChipText(label: string): string {
+  const input = screen.getByLabelText(label);
+  return input.parentElement?.parentElement?.textContent ?? '';
+}
+
 function openOutcomeFor(index = 0) {
   const buttons = screen.getAllByRole('button', {
     name: /Record births \/ counts/
@@ -186,12 +204,8 @@ describe('BreedingScreen pairing logger', () => {
     // The fee controls are a surface gate on the economics route module, off by default.
     setSandboxModuleOverride('economics', 'active');
     renderScreen({ onLogBreeding });
-    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
-      target: { value: rivalBuck.id },
-    });
-    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
-      target: { value: rivalDoe.id },
-    });
+    pickParent(`Sire (${profile.maleLabel})`, rivalBuck);
+    pickParent(`Dam (${profile.femaleLabel})`, rivalDoe);
     fireEvent.change(screen.getByLabelText('Breeding Date'), {
       target: { value: '2026-05-01' },
     });
@@ -259,12 +273,8 @@ describe('BreedingScreen pairing logger', () => {
     const logAnswer = deferAnswer<boolean>();
     const onLogBreeding = vi.fn((_params: LogParams) => logAnswer.promise);
     renderScreen({ onLogBreeding });
-    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
-      target: { value: sire.id },
-    });
-    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
-      target: { value: dam.id },
-    });
+    pickParent(`Sire (${profile.maleLabel})`, sire);
+    pickParent(`Dam (${profile.femaleLabel})`, dam);
     fireEvent.change(screen.getByLabelText('Breeding Date'), {
       target: { value: '2026-05-01' },
     });
@@ -291,12 +301,8 @@ describe('BreedingScreen pairing logger', () => {
     const onLogBreeding = vi.fn((_params: LogParams) => logAnswer.promise);
     renderScreen({ onLogBreeding });
     // A blank pair is the first-run state (d45c1f48): nothing is logged until both parents are chosen.
-    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
-      target: { value: sire.id },
-    });
-    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
-      target: { value: dam.id },
-    });
+    pickParent(`Sire (${profile.maleLabel})`, sire);
+    pickParent(`Dam (${profile.femaleLabel})`, dam);
     fireEvent.change(screen.getByLabelText('Breeding notes'), {
       target: { value: 'Retry me' },
     });
@@ -343,11 +349,10 @@ describe('BreedingScreen pairing logger', () => {
       activeData: makeActiveData({ animals: [sire, dam, softBuck, hardBuck, retiredBuck] }),
     });
 
-    const sireSelect = screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLSelectElement;
-    const ids = Array.from(sireSelect.options).map((o) => o.value);
-    expect(ids).toContain(softBuck.id);
-    expect(ids).toContain(hardBuck.id);
-    expect(ids).not.toContain(retiredBuck.id);
+    const sireOptions = parentOptionTexts(`Sire (${profile.maleLabel})`);
+    expect(sireOptions.some((text) => text.includes(softBuck.name))).toBe(true);
+    expect(sireOptions.some((text) => text.includes(hardBuck.name))).toBe(true);
+    expect(sireOptions.some((text) => text.includes(retiredBuck.name))).toBe(false);
   });
 
   it('keeps a kit and a too-young animal out of both parent pickers', () => {
@@ -380,16 +385,14 @@ describe('BreedingScreen pairing logger', () => {
       activeData: makeActiveData({ animals: [sire, dam, kitBuck, kitDoe, youngBuck] }),
     });
 
-    const sireSelect = screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLSelectElement;
-    const damSelect = screen.getByLabelText(`Dam (${profile.femaleLabel})`) as HTMLSelectElement;
-    const sireIds = Array.from(sireSelect.options).map((o) => o.value);
-    const damIds = Array.from(damSelect.options).map((o) => o.value);
+    const sireOptions = parentOptionTexts(`Sire (${profile.maleLabel})`);
+    const damOptions = parentOptionTexts(`Dam (${profile.femaleLabel})`);
     // The adults stay: the filter must not empty a working herd.
-    expect(sireIds).toContain(sire.id);
-    expect(damIds).toContain(dam.id);
-    expect(sireIds).not.toContain(kitBuck.id);
-    expect(sireIds).not.toContain(youngBuck.id);
-    expect(damIds).not.toContain(kitDoe.id);
+    expect(sireOptions.some((text) => text.includes(sire.name))).toBe(true);
+    expect(damOptions.some((text) => text.includes(dam.name))).toBe(true);
+    expect(sireOptions.some((text) => text.includes(kitBuck.name))).toBe(false);
+    expect(sireOptions.some((text) => text.includes(youngBuck.name))).toBe(false);
+    expect(damOptions.some((text) => text.includes(kitDoe.name))).toBe(false);
   });
 
   it('quick-types an unlisted sire and disables logging until the name is present', async () => {
@@ -398,15 +401,15 @@ describe('BreedingScreen pairing logger', () => {
     renderScreen({ onLogBreeding });
     const submit = screen.getByRole('button', { name: `Log ${profile.name} Breeding` });
     // Neither parent is pre-picked: the select sits on its blank placeholder and the submit is shut.
-    const initialSireSelect = screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLSelectElement;
-    expect(initialSireSelect.value).toBe('');
-    expect(initialSireSelect.options[0].textContent?.trim()).toBe(`Select a ${profile.maleLabel}…`);
+    const initialSirePicker = screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLInputElement;
+    expect(initialSirePicker.value).toBe('');
+    expect(parentOptionTexts(`Sire (${profile.maleLabel})`)[0]?.trim()).toBe(
+      `Select a ${profile.maleLabel}…`
+    );
     expect((submit as HTMLButtonElement).disabled).toBe(true);
 
     // The dam comes from the herd picker; the sire is the quick-typed one this case is about.
-    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
-      target: { value: dam.id },
-    });
+    pickParent(`Dam (${profile.femaleLabel})`, dam);
     fireEvent.click(screen.getAllByRole('button', { name: /Or type a new name/ })[0]);
     expect((submit as HTMLButtonElement).disabled).toBe(true);
     expect(
@@ -440,9 +443,7 @@ describe('BreedingScreen pairing logger', () => {
     // A successful quick-add hands the logger back to the herd picker as a blank choice, never a
     // silent pick: only a choice the user made may fill a select.
     await waitFor(() =>
-      expect(
-        (screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLSelectElement).value
-      ).toBe('')
+      expect(parentChipText(`Sire (${profile.maleLabel})`)).toContain('None selected (')
     );
   });
 
@@ -461,11 +462,11 @@ describe('BreedingScreen pairing logger', () => {
 
   it('surfaces archived parents through the searchable picker when opted in', () => {
     renderScreen({ activeData: makeActiveData({ animals: [sire, dam, archivedDoe] }) });
-    expect(screen.queryByRole('combobox', { name: /Search Dam/ })).toBeNull();
-
-    fireEvent.click(screen.getByRole('checkbox', { name: /Include Archived \(1\)/ }));
     const picker = screen.getByRole('combobox', { name: `Search Dam (${profile.femaleLabel})` });
     fireEvent.change(picker, { target: { value: 'Hazel' } });
+    expect(screen.getByText(/No matching dam \(doe\) found for/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /Include Archived \(1\)/ }));
     fireEvent.click(screen.getAllByRole('option', { name: /Hazel/ })[0]);
     expect((picker as HTMLInputElement).value).toBe('');
   });
@@ -499,9 +500,7 @@ describe('BreedingScreen pairing logger', () => {
     expect(screen.queryByText(/0 Master Task List chores/)).toBeNull();
     // Both selects start blank, so the first sentence names both parents, not just the missing one.
     expect(screen.getByText('To preview the tasks, pick a Buck and a Doe.')).toBeTruthy();
-    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
-      target: { value: dam.id },
-    });
+    pickParent(`Dam (${profile.femaleLabel})`, dam);
     expect(screen.getByText('To preview the tasks, pick a Buck.')).toBeTruthy();
     const cascade = screen.getByRole('checkbox', { name: /Schedule/ }) as HTMLInputElement;
     expect(cascade.disabled).toBe(false);
@@ -529,12 +528,8 @@ describe('BreedingScreen pairing logger', () => {
       noTaskProfile.name
     );
     renderScreen({ activeData });
-    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
-      target: { value: sire.id },
-    });
-    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
-      target: { value: dam.id },
-    });
+    pickParent(`Sire (${profile.maleLabel})`, sire);
+    pickParent(`Dam (${profile.femaleLabel})`, dam);
     fireEvent.change(screen.getByLabelText('Breeding Date'), {
       target: { value: '2026-05-01' },
     });
@@ -566,7 +561,7 @@ describe('BreedingScreen pairing logger', () => {
 
     // Toggling back to the herd picker leaves no terracotta class behind.
     fireEvent.click(screen.getByRole('button', { name: 'Pick from herd' }));
-    const picker = screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLSelectElement;
+    const picker = screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLInputElement;
     expect(picker.className).not.toContain('terracotta');
   });
 
@@ -619,7 +614,9 @@ describe('BreedingScreen ledger', () => {
       target: { value: 'Missed' },
     });
     expect(
-      screen.getByText(`No ${profile.name.toLowerCase()} breeding records matched your filter.`)
+      screen.getByText(
+        `No ${profile.name.toLowerCase()} breeding records matched your filter. Reset the filter or change the search to see your records.`
+      )
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reset Ledger Filter' }));
     expect(screen.getByRole('heading', { level: 2, name: /Breeding & Kindling Ledger \(3\)/ })).toBeTruthy();
@@ -1249,7 +1246,7 @@ describe('BreedingScreen litter outcome modal', () => {
     openOutcomeFor(0);
     fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '2' } });
     expect(screen.getByText(/quick placeholder/i)).toBeTruthy();
-    expect(screen.getByText(/Finish names, breeds, colours and details on the Herd page/i)).toBeTruthy();
+    expect(screen.getByText(/Finish names, breeds, colors and details on the Herd page/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Go to the Herd page' }));
     expect(onGoToHerd).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -1262,7 +1259,7 @@ describe('BreedingScreen litter outcome modal', () => {
     openOutcomeFor(0);
     fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '1' } });
     expect(screen.getByText(/breed from the dam \(New Zealand Red\)/i)).toBeTruthy();
-    expect(screen.getByText(/colour \/ variety from the dam \(Purple\)/i)).toBeTruthy();
+    expect(screen.getByText(/color \/ variety from the dam \(Purple\)/i)).toBeTruthy();
   });
 
   it('shows existing kits kept and offers only the missing kits when counts change later', async () => {

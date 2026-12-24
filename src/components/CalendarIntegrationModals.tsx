@@ -19,7 +19,7 @@ import {
   formatExternalCalendarTaskSummary,
   type PendingGoogleCalendarSync,
 } from '../domain/calendarExport';
-import { CalendarSyncSettings, formatReadableDate } from '../domain/models';
+import { CalendarSyncSettings, YMD_DATE, formatReadableDate } from '../domain/models';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { GoogleSignInNotice } from './ActionNotice';
@@ -105,7 +105,7 @@ export function CalendarSyncConfirmModal({
 }: CalendarSyncConfirmModalProps) {
   const datedTasks =
     pending && pending.tasks.length > 0
-      ? pending.tasks.filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.dueDateIso || ''))
+      ? pending.tasks.filter((t) => YMD_DATE.test(t.dueDateIso || ''))
       : [];
   const isModalOpen = datedTasks.length > 0;
   const dialogRef = useAccessibleDialog({
@@ -127,7 +127,7 @@ export function CalendarSyncConfirmModal({
     <DialogShell
       dialogRef={dialogRef}
       ariaLabel="Confirm Online Calendar Sync"
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center kb-overlay"
+      className="fixed inset-0 z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center kb-overlay"
     >
       <div className="relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-88 flex flex-col overflow-hidden">
         <ModuleBadge moduleId="ics-calendar" />

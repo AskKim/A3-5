@@ -73,7 +73,7 @@ func sendReply(requestId: String, ok: Bool, data: Any? = nil, error: String? = n
 
 The JavaScript half of this contract is executable, not prose:
 
-- `src/engine/bridge/__tests__/bridgeConformance.test.ts` pins the correlated `NATIVE_STORAGE_OP`
+- `packages/engine/src/engine/bridge/__tests__/bridgeConformance.test.ts` pins the correlated `NATIVE_STORAGE_OP`
   round-trip against a fake `webkit.messageHandlers` object — two concurrent requests resolved
   out of order by id, a reply that arrives after the timeout being dropped instead of settling
   twice, binary payloads sent as base64 with `dataEncoding`, a reply nested under `payload`, and

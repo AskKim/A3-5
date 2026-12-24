@@ -10,7 +10,8 @@
  */
 
 import type { HTMLAttributes, ReactNode } from 'react';
-import { GripVertical, Loader2, Pencil, RefreshCw } from 'lucide-react';
+import { Loader2, Pencil, RefreshCw } from 'lucide-react';
+import { HubCardHeader } from '../HubCardHeader';
 import {
   formatBreedingStatusForSpecies,
   formatReadableDate,
@@ -22,7 +23,7 @@ import { listBreedingLitterKits } from '../../domain/animalConflicts';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 
-export interface SpeciesBreedingsBlockProps {
+interface SpeciesBreedingsBlockProps {
   blockKey: string;
   dragProps: HTMLAttributes<HTMLElement>;
   cardClass: string;
@@ -57,42 +58,33 @@ export function SpeciesBreedingsBlock({
 }: SpeciesBreedingsBlockProps) {
   return (
     <section key={blockKey} {...dragProps} className={cardClass}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex items-start gap-1.5 min-w-0">
-          <span
-            title="Drag block to reorder"
-            className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
-            aria-hidden="true"
-          >
-            <GripVertical className="w-4 h-4" />
+      <HubCardHeader
+        actions={
+          <>
+            {reorderControls}
+            <button
+              type="button"
+              onClick={onOpenBreedingLab}
+              className="min-h-[44px] max-w-full px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
+            >
+              Open Breeding Record
+            </button>
+          </>
+        }
+      >
+        <div className="flex items-center gap-1.5">
+          <h2 className="font-display text-lg font-semibold break-words whitespace-normal">
+            Upcoming {speciesProfile.birthEventLabel}s &amp; Breeding Record
+          </h2>
+          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
+            #{index + 1}
           </span>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <h2 className="font-display text-lg font-semibold break-words whitespace-normal">
-                Upcoming {speciesProfile.birthEventLabel}s &amp; Breeding Record
-              </h2>
-              <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
-                #{index + 1}
-              </span>
-            </div>
-            <p className="text-xs text-[var(--workspace-muted)]">
-              Calculated from {speciesProfile.gestationDays}-day {speciesProfile.name}{' '}
-              gestation
-            </p>
-          </div>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2 max-w-full">
-          {reorderControls}
-          <button
-            type="button"
-            onClick={onOpenBreedingLab}
-            className="min-h-[44px] max-w-full px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
-          >
-            Open Breeding Record
-          </button>
-        </div>
-      </div>
+        <p className="text-xs text-[var(--workspace-muted)]">
+          Calculated from {speciesProfile.gestationDays}-day {speciesProfile.name}{' '}
+          gestation
+        </p>
+      </HubCardHeader>
 
       {activeGestations.length === 0 ? (
         <p className="text-sm text-[var(--workspace-muted)] py-2">

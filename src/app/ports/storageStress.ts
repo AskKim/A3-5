@@ -16,7 +16,7 @@
  * imports it.
  *
  * The write half is `getStorageStressAdapter`: the one open adapter, published by `useWorkspaceStore`
- * in `src/storage/activeWorkspaceAdapter` and read here, which is the second and last importer of
+ * in `src/storage/activeWorkspaceAdapter.ts` and read here, which is the second and last importer of
  * that module (`npm run verify:active-adapter`). It is a handle rather than a store key so the boot
  * store stays the size it was; the page still reaches it through this port, never the storage layer.
  */

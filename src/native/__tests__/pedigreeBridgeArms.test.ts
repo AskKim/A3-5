@@ -778,7 +778,7 @@ describe('PedigreeBridge reachable dark arms', () => {
 
     const snapshot = envelopes(post).find((envelope) => envelope.type === 'SYNC_BACKUP_SNAPSHOT');
     const payload = snapshot?.payload as Record<string, unknown>;
-    expect(payload.snapshotId).toMatch(/^snapshot_\d+$/);
+    expect(payload.snapshotId).toMatch(/^snapshot_[0-9a-f]+$/);
     expect(payload.createdAt).toBe('2026-02-03T04:05:06.000Z');
     expect(payload.format).toBe('json');
     expect(payload.byteLength).toBe(0);

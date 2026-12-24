@@ -21,7 +21,9 @@ import {
   planWorkspaceTidy,
 } from '../../domain/workspaceTidy';
 
-export interface TidyPanelProps {
+const TIDY_NOT_CONNECTED_MESSAGE = 'Tidy is not connected to the task list.';
+
+interface TidyPanelProps {
   snapshot: WorkspaceSnapshot;
   activeSpeciesName: string;
   todayIso: string;
@@ -72,7 +74,7 @@ export function TidyPanel({
     setFeedback(null);
     try {
       if (plan.removeTaskIds.length > 0) {
-        if (!onDeleteTasks) throw new Error('Tidy is not connected to the task list.');
+        if (!onDeleteTasks) throw new Error(TIDY_NOT_CONNECTED_MESSAGE);
         const deleted = await onDeleteTasks(plan.removeTaskIds);
         if (deleted === false) {
           throw new Error('Could not remove old finished chores. Free some space, then try again.');
@@ -89,7 +91,7 @@ export function TidyPanel({
         nextTidyTaskDraftIfMissing(snapshot.tasks ?? [], activeSpeciesName, todayIso) ??
         buildTidyTaskDraft(activeSpeciesName, todayIso);
       if (nextReminder) {
-        if (!onSaveTask) throw new Error('Tidy is not connected to the task list.');
+        if (!onSaveTask) throw new Error(TIDY_NOT_CONNECTED_MESSAGE);
         const saved = await onSaveTask(reminder);
         if (saved === false) {
           throw new Error(

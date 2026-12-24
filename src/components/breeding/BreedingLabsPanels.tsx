@@ -24,7 +24,7 @@ const FounderAndHeritabilityPanel = lazyNamedRoute<
   'Heritability & Founder Analytics'
 );
 
-export type BreedingLabsPanelsProps = Pick<
+type BreedingLabsPanelsProps = Pick<
   BreedingBindings,
   | 'activeData'
   | 'animals'

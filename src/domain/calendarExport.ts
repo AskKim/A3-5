@@ -16,6 +16,7 @@
 
 import { utf8StringToBytes } from '@engine/binaryEncoding';
 import { escapeIcsText, foldIcsContentLines, formatIcsAlarmTrigger } from '@engine/codecs/textFormats';
+import { formatUtcStamp } from '../../packages/engine/src/engine/codecs/icsStamp';
 import { sha256HexPure } from '@engine/primitives/crypto';
 import {
   escapeRegExp,
@@ -38,6 +39,7 @@ import {
   stripAnimalNamePrefix,
   todayDateIso,
   linkedAnimalStatusLabel,
+  YMD_DATE,
 } from './models';
 
 export const CALENDAR_ALARM_LEAD_OPTIONS: Array<{ minutes: number; label: string }> = [
@@ -101,18 +103,6 @@ function formatLocalFloatingDateTime(
   return `${compact}T${hh}${mm}00`;
 }
 
-function formatUtcStamp(isoUtc: string): string {
-  const d = new Date(isoUtc);
-  if (Number.isNaN(d.getTime())) {
-    return '20260101T000000Z';
-  }
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return (
-    `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}` +
-    `T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`
-  );
-}
-
 /**
  * Builds a deep link URL pointing directly to the task entry inside the app's Species Dashboard.
  */
@@ -134,7 +124,7 @@ export function buildTaskAppDeepLink(
  */
 function isRealIsoCalendarDate(iso: string | undefined): iso is string {
   const value = iso || '';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (!YMD_DATE.test(value)) return false;
   const [year, month, day] = value.split('-').map(Number);
   if (month < 1 || month > 12 || day < 1) return false;
   const utc = new Date(Date.UTC(year, month - 1, day));
@@ -826,7 +816,7 @@ export function buildMultiSpeciesAgenda(params: {
 
   for (const task of params.tasks) {
     if (task.completed) continue;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(task.dueDateIso || '')) continue;
+    if (!YMD_DATE.test(task.dueDateIso || '')) continue;
     const spKey = (task.species || '').trim().toLowerCase();
     if (!addedSpeciesKeys.has(spKey)) continue;
     if (task.dueDateIso > cutoffIso) continue;
@@ -843,7 +833,7 @@ export function buildMultiSpeciesAgenda(params: {
       : undefined;
     const animalStatus = linkedAnimalStatusLabel(linkedAnimal);
     const animalMark = animalStatus
-      ? ` · ${task.linkedAnimalName || linkedAnimal?.name || 'Linked animal'} · ${animalStatus}`
+      ? ` · ${task.linkedAnimalName || linkedAnimal?.name || 'Linked Animal'} · ${animalStatus}`
       : '';
     items.push({
       id: `agenda-task-${task.id}`,
@@ -861,7 +851,7 @@ export function buildMultiSpeciesAgenda(params: {
   for (const b of params.breedings) {
     if (!['Planned', 'Bred', 'Palpated Positive'].includes(b.status)) continue;
     if (linkedBirthBreedingIds.has(b.id)) continue;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(b.expectedDueDateIso || '')) continue;
+    if (!YMD_DATE.test(b.expectedDueDateIso || '')) continue;
     const spKey = (b.species || '').trim().toLowerCase();
     if (!addedSpeciesKeys.has(spKey)) continue;
     if (b.damId && archivedIds.has(b.damId)) continue;
@@ -913,7 +903,7 @@ export function buildMultiSpeciesAgenda(params: {
 }
 
 /** One event with full start/end values, as a fetched calendar supplies it. */
-export interface GenericIcsEventInput {
+interface GenericIcsEventInput {
   readonly uid?: string;
   readonly title: string;
   readonly description?: string;
@@ -926,7 +916,7 @@ export interface GenericIcsEventInput {
   readonly endDateTime?: string;
 }
 
-export interface GenericIcsEventExportOptions {
+interface GenericIcsEventExportOptions {
   readonly calendarName?: string;
   readonly prodId?: string;
   readonly uidDomain?: string;
@@ -1043,7 +1033,7 @@ export function buildGenericIcsCalendarFromEvents(
       startKey = `T${start.value}`;
     }
 
-    const summary = sanitizeSingleLineText(event.title || 'Calendar Event', 180) || 'Calendar Event';
+    const summary = sanitizeSingleLineText(event.title || 'Calendar Event', 200) || 'Calendar Event';
     const suppliedUid = sanitizeSingleLineText(event.uid || '', 500);
     const uid =
       suppliedUid || `${sha256HexPure(`${event.title}:${startKey}`).slice(0, 16)}@${uidDomain}`;

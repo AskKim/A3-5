@@ -4,6 +4,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMemoryLocalStorage as createMemoryStorage } from './support/memoryLocalStorage';
 import {
   CloudDeltaChunkBundle,
   CloudRemoteFileEntry,
@@ -39,30 +40,6 @@ vi.mock('../crashLogger', async (importOriginal) => {
 const logDiagnosticEventMock = vi.mocked(logDiagnosticEvent);
 
 type FetchArgs = [string, RequestInit | undefined];
-
-function createMemoryStorage(): Storage {
-  const map = new Map<string, string>();
-  return {
-    get length() {
-      return map.size;
-    },
-    clear() {
-      map.clear();
-    },
-    getItem(key: string) {
-      return map.has(key) ? map.get(key)! : null;
-    },
-    key(index: number) {
-      return Array.from(map.keys())[index] ?? null;
-    },
-    removeItem(key: string) {
-      map.delete(key);
-    },
-    setItem(key: string, value: string) {
-      map.set(key, String(value));
-    },
-  };
-}
 
 describe('storage/cloudAppFolderSync — memory-only tokens, chunk checkpoints & 403/507 breaker', () => {
   let memoryLocalStorage: Storage;
@@ -902,7 +879,7 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     );
     stubWindow({ href: 'https://app.example/pedigree/?state=other&code=c' });
     expect(await consumeCloudOAuthPkceCallback()).toEqual({ handled: false });
-    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeTruthy();
+    expect(JSON.parse(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1') || '{}').state).toBe('cpcloud_a');
   });
 
   it('ignores a native result for the Google Calendar flow and keeps a pending cloud sign-in', async () => {
@@ -926,7 +903,7 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
         state: 'cpcal_1',
       })
     ).toEqual({ handled: false });
-    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeTruthy();
+    expect(JSON.parse(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1') || '{}').state).toBe('cpcloud_a');
   });
 
   it('ignores a browser callback for the Google Calendar flow and keeps a pending cloud sign-in', async () => {
@@ -939,7 +916,7 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     );
     stubWindow({ href: 'https://app.example/pedigree/?state=cpcal_1&code=auth-code' });
     expect(await consumeCloudOAuthPkceCallback()).toEqual({ handled: false });
-    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeTruthy();
+    expect(JSON.parse(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1') || '{}').state).toBe('cpcloud_a');
   });
 
   it('reports a corrupted pending request and a state mismatch as handled errors', async () => {
@@ -972,7 +949,7 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     expect(await consumeCloudOAuthPkceCallback()).toEqual({
       handled: true,
       provider: 'google_drive',
-      error: 'Sign-in was cancelled. Press Connect to try again.',
+      error: 'Sign-in was canceled. Press Connect to try again.',
     });
     expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeNull();
 

@@ -43,7 +43,7 @@ import {
   toggleMemoChecklistLine,
 } from '../domain/speciesMemo';
 
-export type MemoScope = 'species' | 'all';
+type MemoScope = 'species' | 'all';
 
 const ALL_SPECIES_MEMO_ID = '__all-species-memo__';
 const ALL_SPECIES_MEMO_OPTION = '__all-species__';
@@ -72,22 +72,27 @@ interface SpeciesMemoScreenProps {
 }
 
 export function renderInlineTokens(tokens: MemoInlineToken[]) {
-  return tokens.map((tok, i) => {
+  const seen = new Map<string, number>();
+  return tokens.map((tok) => {
+    const baseKey = `${tok.type}:${tok.text}`;
+    const occurrence = seen.get(baseKey) ?? 0;
+    seen.set(baseKey, occurrence + 1);
+    const key = `${baseKey}:${occurrence}`;
     if (tok.type === 'bold') {
       return (
-        <strong key={i} className="font-semibold text-[var(--workspace-ink)]">
+        <strong key={key} className="font-semibold text-[var(--workspace-ink)]">
           {tok.text}
         </strong>
       );
     }
     if (tok.type === 'italic') {
       return (
-        <em key={i} className="italic">
+        <em key={key} className="italic">
           {tok.text}
         </em>
       );
     }
-    return <React.Fragment key={i}>{tok.text}</React.Fragment>;
+    return <React.Fragment key={key}>{tok.text}</React.Fragment>;
   });
 }
 
@@ -105,7 +110,7 @@ export function SpeciesMemoScreen({
 }: SpeciesMemoScreenProps) {
   const isAllSpecies = memoScope === 'all';
   const targetId = isAllSpecies ? ALL_SPECIES_MEMO_ID : speciesProfile.id;
-  const targetName = isAllSpecies ? 'All species' : speciesProfile.name;
+  const targetName = isAllSpecies ? 'All Species' : speciesProfile.name;
   const persistedMemo = sanitizeSpeciesMemo(
     isAllSpecies ? allSpeciesMemoText ?? '' : speciesProfile.memoText ?? ''
   );
@@ -310,7 +315,7 @@ export function SpeciesMemoScreen({
                     {sp.name}
                   </option>
                 ))}
-                <option value={ALL_SPECIES_MEMO_OPTION}>All species</option>
+                <option value={ALL_SPECIES_MEMO_OPTION}>All Species</option>
               </select>
             </div>
             <div
@@ -560,6 +565,11 @@ export function SpeciesMemoScreen({
               placeholder={`Write permanent ${isAllSpecies ? 'notes for all species' : `${speciesProfile.name.toLowerCase()} scratch notes`} here...\n\nTips:\n## Section Heading\n**Bold** or *italic* text\n- Bullet item\n- [ ] Checklist item\nType any emoji from your keyboard or tap the bar above.`}
               className="w-full min-h-[320px] p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] text-sm leading-relaxed resize-y"
             />
+            {draft.length === 0 && (
+              <p className="text-xs text-[var(--workspace-muted)]">
+                Nothing written in {targetName} Memo Pad yet. Start typing to add an entry.
+              </p>
+            )}
           </div>
         ) : (
           <div className="p-4 sm:p-6 min-h-[340px]">

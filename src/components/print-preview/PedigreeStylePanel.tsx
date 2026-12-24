@@ -20,8 +20,9 @@ import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { ModuleOwned } from '../ModuleOwned';
 import type { PrintPreviewBindings } from './printPreviewTypes';
+import { DESKTOP_MEDIA_QUERY } from '../../domain/styleTokens';
 
-const DESKTOP_QUERY = '(min-width: 640px)';
+const DESKTOP_QUERY = DESKTOP_MEDIA_QUERY;
 
 export type PedigreeStylePanelProps = Pick<
   PrintPreviewBindings,

@@ -24,7 +24,7 @@ export const THEME_COLOR_BY_MODE = {
   dark: '#141814',
 } as const;
 
-export type ThemeColorMode = keyof typeof THEME_COLOR_BY_MODE;
+type ThemeColorMode = keyof typeof THEME_COLOR_BY_MODE;
 
 /**
  * Pins the document's `theme-color` to one mode.

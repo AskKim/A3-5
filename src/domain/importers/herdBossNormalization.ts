@@ -11,7 +11,7 @@
  * building/classification/picking, and missing-profile creation). Nothing here reads or writes the
  * run state; `herdBossImporter.ts` re-exports the functions so no call site moved.
  */
-import { isSafeRecordKey, slugifySegment } from '../inputSanitization';
+import { isSafeRecordKey, MAX_CSV_ROWS, slugifySegment } from '../inputSanitization';
 import {
   AnimalStatus,
   BiologicalSex,
@@ -447,6 +447,9 @@ export function buildNormalizedTablesFromEntry(
       const out: NormalizedTable[] = [];
 
       const convertObjArray = (nameSuffix: string, arr: unknown[]) => {
+        if (arr.length > MAX_CSV_ROWS) {
+          throw new Error(`JSON table has more than ${MAX_CSV_ROWS} rows.`);
+        }
         const validObjs = arr.filter((x) => x && typeof x === 'object' && !Array.isArray(x)) as Array<
           Record<string, unknown>
         >;

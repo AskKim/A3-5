@@ -205,6 +205,17 @@ describe('Evans XML reader', () => {
     expect(rows[1]?.registrationNumber).toBeUndefined();
   });
 
+  it('refuses XML nested deeper than the reader cap as malformed', () => {
+    const depth = 130;
+    const xml = `<ExportedData>${'<A>'.repeat(depth)}${'</A>'.repeat(depth)}</ExportedData>`;
+    const result = parseEvansXml(xml);
+
+    expect(result.ok).toBe(false);
+    expect(result.animals).toEqual([]);
+    expect(result.problems[0]?.code).toBe('malformed-xml');
+    expect(result.problems[0]?.message).toMatch(/deeper than 128/);
+  });
+
   it('reports a malformed file and returns no animals', () => {
     const result = parseEvansXml(MALFORMED_FIXTURE);
 

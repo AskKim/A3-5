@@ -10,7 +10,7 @@
  *
  * `verify:hidden-omission` used to read `vite.config.ts` as text to work out the page exclusions.
  * That broke the moment the config wrote the same list as `new Set(DEEP_LINKABLE_ROUTE_NAMES.flatMap(…))`:
- * the reader recognised only `...DEEP_LINKABLE_ROUTE_NAMES.map(…)`, so it saw no exclusions and
+ * the reader recognized only `...DEEP_LINKABLE_ROUTE_NAMES.map(…)`, so it saw no exclusions and
  * reported ten real exclusions as missing. The four checks below need no config text at all:
  *
  * 1. Every page the route list expects is in the build (a prerender step that did not run).

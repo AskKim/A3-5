@@ -33,7 +33,7 @@ export interface UiItemSwitchSpec {
 }
 
 /** One registered UI item row with its id. */
-export interface UiItemSwitchRow extends UiItemSwitchSpec {
+interface UiItemSwitchRow extends UiItemSwitchSpec {
   readonly id: string;
 }
 
@@ -81,7 +81,7 @@ export function summarizeUiItemSwitches(
 }
 
 /** Formats a key as a valid JS object property name. */
-function uiItemKey(id: string): string {
+export function uiItemKey(id: string): string {
   return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(id) ? id : `'${id}'`;
 }
 

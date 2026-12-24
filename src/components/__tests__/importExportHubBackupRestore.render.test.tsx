@@ -401,7 +401,7 @@ describe('backup downloads', () => {
     }
   });
 
-  it('writes the records-only JSON without photos', async () => {
+  it('downloads the records-only JSON without photos from the hub backup section', async () => {
     renderHub();
 
     fireEvent.click(screen.getByRole('button', { name: /Database Only \(\.JSON, Skip Photos\)/i }));
@@ -817,7 +817,7 @@ describe('restore preview and commit', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe(
-      '"old-backup.json" was written by an older version of the app (schema v1), and this build cannot open it as a backup. If it holds an animal list or an ancestor list, Import from a file in 2B can read it. Nothing in your records were changed.'
+      '"old-backup.json" was written by an older version of the app (schema v1), and this build cannot open it as a backup. If it holds an animal list or an ancestor list, Import from a file in 2B can read it. Nothing in your records was changed.'
     );
     expect(alert.textContent).not.toMatch(/no upgrade path/);
     expect(alert.textContent).not.toMatch(/could not be read as a backup/);

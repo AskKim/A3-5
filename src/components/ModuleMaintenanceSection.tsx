@@ -50,6 +50,7 @@ import {
 } from './ModuleBadgeInspector';
 import { ModuleOwnershipInventory } from './ModuleOwnershipInventory';
 import { ADMIN_MODULE_REFERENCE, type ModuleHideEffect } from '../app/adminModuleReference';
+import { uiItemKey } from '../app/uiItemSwitches';
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
@@ -60,7 +61,7 @@ const BADGE_CLASS =
  * The reference's four brackets, in the table's own vocabulary: the chart's Framework and Content
  * groups, the Admin-tied group and the group whose switch changes nothing.
  */
-export type ModuleBracket = 'framework' | 'admin' | 'content' | 'not-hideable';
+type ModuleBracket = 'framework' | 'admin' | 'content' | 'not-hideable';
 
 export const MODULE_BRACKET_LABELS: Readonly<Record<ModuleBracket, string>> = Object.freeze({
   framework: 'Framework',
@@ -85,7 +86,7 @@ export function moduleBracketFor(
 }
 
 /** One registry row as the section renders it. */
-export interface ModuleMaintenanceRow {
+interface ModuleMaintenanceRow {
   readonly id: AppModuleId;
   readonly category: 'framework' | 'content';
   /** The live switch word from `MODULE_STATUS`. */
@@ -96,7 +97,7 @@ export interface ModuleMaintenanceRow {
   readonly bracket: ModuleBracket;
 }
 
-export type ModuleStatusFilter = 'all' | AppModuleStatus;
+type ModuleStatusFilter = 'all' | AppModuleStatus;
 
 /** Every registered module, framework first, in registry order. */
 export function buildModuleStatusRows(): readonly ModuleMaintenanceRow[] {
@@ -120,11 +121,6 @@ export function buildModuleStatusRows(): readonly ModuleMaintenanceRow[] {
   return [...framework, ...content];
 }
 
-/** A key as `MODULE_STATUS` writes it: bare when it is an identifier, quoted when it is not. */
-function moduleStatusKey(id: string): string {
-  return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(id) ? id : `'${id}'`;
-}
-
 /**
  * The copyable `MODULE_STATUS` block, spelled exactly as `@app/moduleHiderIds` spells it.
  *
@@ -136,7 +132,7 @@ export function buildModuleStatusSnippet(
   return [
     '// src/app/moduleHiderIds.ts — paste over MODULE_STATUS, then flip one word to hide a module.',
     'export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Object.freeze({',
-    ...rows.map((row) => `  ${moduleStatusKey(row.id)}: '${row.status}',`),
+    ...rows.map((row) => `  ${uiItemKey(row.id)}: '${row.status}',`),
     '});',
   ].join('\n');
 }
@@ -153,7 +149,7 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
   }
 }
 
-function StatusBadge({ status }: { status: AppModuleStatus }) {
+export function StatusBadge({ status }: { status: 'active' | 'hidden' }) {
   return status === 'hidden' ? (
     <span
       className={`${BADGE_CLASS} border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-danger)]`}
@@ -381,7 +377,7 @@ export function ModuleMaintenanceSection() {
         <pre
           role="region"
           tabIndex={0}
-          aria-label="MODULE_STATUS snippet, scrolls sideways"
+          aria-label="Module status snippet, scrolls sideways"
           className="overflow-x-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 font-mono text-[10px] leading-relaxed text-[var(--workspace-ink)]"
         >
           {snippet}

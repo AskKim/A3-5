@@ -49,12 +49,12 @@ export function moveItemInOrder<T>(
 }
 
 /** The one adapter call these actions need; the store's full `StorageAdapter` satisfies it. */
-export interface SpeciesOrderingAdapterPort {
+interface SpeciesOrderingAdapterPort {
   saveSpeciesProfilesBatch(profiles: SpeciesProfile[]): Promise<void>;
 }
 
 export interface SpeciesOrderingDeps {
-  /** Serialises writes through the store's single write queue. */
+  /** Serializes writes through the store's single write queue. */
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
   snapshotRef: MutableRefObject<WorkspaceSnapshot | null>;
   adapterRef: MutableRefObject<SpeciesOrderingAdapterPort | null>;

@@ -17,6 +17,7 @@
  * how the gate and the fix stay one implementation.
  */
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { checkWireIndex, writeIndex, WireRefusal } from './lib/teamWire';
 
 function main(): void {
@@ -44,6 +45,6 @@ function main(): void {
   }
 }
 
-if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
   main();
 }

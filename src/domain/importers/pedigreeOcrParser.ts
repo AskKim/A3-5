@@ -24,7 +24,7 @@
  */
 
 import { sanitizePlainText, sanitizeSingleLineText } from '../inputSanitization';
-import { Animal, BiologicalSex, formatWeight, WeightUnit } from '../models';
+import { BiologicalSex, formatWeight, WeightUnit } from '../models';
 import { normalizeSexLoose } from './pedigreeImportEngine';
 import { gramsFromPoundsOunces } from '@engine/primitives/weightUnits';
 import { normalizeFlexibleDateIso, parseFlexibleWeightToGrams } from '@engine/codecs/archiveAndCsvUtils';
@@ -523,8 +523,9 @@ export function parsePedigreeSlotLines(
       // Legs
       const legsLabelMatch = tok.match(/^legs?(?:\s*[:#=\-]+\s*|\s+)(\d{1,2})\b/i);
       const legsTrailingMatch = tok.match(/^(\d{1,2})\s*(?:arba\s*)?legs?\b/i);
-      if (legsLabelMatch || legsTrailingMatch) {
-        const count = Number((legsLabelMatch || legsTrailingMatch)![1]);
+      const legsMatch = legsLabelMatch || legsTrailingMatch;
+      if (legsMatch) {
+        const count = Number(legsMatch[1]);
         if (Number.isFinite(count) && count >= 0 && count <= 50) {
           legsCount = Math.max(legsCount, count);
         }
@@ -647,7 +648,8 @@ export function parsePedigreeSlotLines(
     name = name.replace(inlineRegOnName[0], '').trim();
   }
 
-  const finalName = sanitizeSingleLineText(name || tattoo || '', 140);
+  const nameOrTattoo = name || tattoo || '';
+  const finalName = sanitizeSingleLineText(nameOrTattoo, 180);
   const hasAnyUsefulData = Boolean(
     finalName || tattoo || registrationNumber || grandChampionNumber || weightGrams > 0 || variety
   );

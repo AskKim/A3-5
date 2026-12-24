@@ -25,7 +25,7 @@ import type { PedigreeScreenModel } from './pedigreeTypes';
  * PART 2 — FOR AI / DEVELOPERS: the empty state before a subject exists — the prompt to add an animal
  * in the Herd tab, plus the blank-template print entry, the one thing an empty pedigree can do.
  */
-export type PedigreeEmptyStateProps = Pick<
+type PedigreeEmptyStateProps = Pick<
   PedigreeScreenModel,
   'speciesProfile' | 'handleOpenBlankTemplateModal'
 >;

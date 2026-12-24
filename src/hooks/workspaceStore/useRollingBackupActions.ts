@@ -84,7 +84,7 @@ async function restoreRollingBackupUnqueued(
   );
 }
 
-/** Restore a rolling snapshot, serialised with every other store mutation. */
+/** Restore a rolling snapshot, serialized with every other store mutation. */
 export function restoreRollingBackupAction(deps: RollingBackupDeps, key: string): Promise<void> {
   return runMutation(deps, () => restoreRollingBackupUnqueued(deps, key));
 }
@@ -94,8 +94,12 @@ export async function deleteRollingBackupAction(
   deps: RollingBackupDeps,
   key: string
 ): Promise<void> {
-  await resolveStorage(deps).deleteRollingSnapshotBackup(key);
+  const removed = await resolveStorage(deps).deleteRollingSnapshotBackup(key);
   await deps.refreshVaultAndColdStore();
+  if (!removed) {
+    deps.reportPersistenceFailure('delete rolling backup', 'Delete failed.');
+    return;
+  }
   deps.notify('Removed local Backup Copy.');
 }
 

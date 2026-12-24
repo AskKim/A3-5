@@ -22,6 +22,7 @@
 
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { installInMemoryIdb } from './support/inMemoryIdb';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 
@@ -178,135 +179,6 @@ import { SQLITE_SCHEMA_VERSION } from '../webSqliteSchema';
 import { NEWER_DATABASE_RELOAD_SENTENCE } from '../databaseChange';
 import { WebSqliteAdapter } from '../webSqliteAdapter';
 
-interface MockRequest<T = unknown> {
-  result: T | null;
-  error: Error | null;
-  onupgradeneeded: (() => void) | null;
-  onsuccess: (() => void) | null;
-  onerror: (() => void) | null;
-}
-
-interface MockTransaction {
-  oncomplete: (() => void) | null;
-  onerror: (() => void) | null;
-  onabort: (() => void) | null;
-  error: Error | null;
-  objectStore: (storeName: string) => {
-    get: (key: string) => MockRequest;
-    getAll: () => MockRequest<unknown[]>;
-    put: (val: unknown, key?: string) => Record<string, never>;
-    delete: (key: string) => Record<string, never>;
-    clear: () => Record<string, never>;
-  };
-}
-
-/** A stand-in browser store: one key/value map per object store, answering on a microtask. */
-function installInMemoryIdb(): Map<string, unknown> {
-  const kvStores = new Map<string, Map<string, unknown>>([
-    ['sqlite_files', new Map()],
-    ['pedigree_rolling_backups', new Map()],
-  ]);
-  const lsMap = new Map<string, string>();
-
-  const indexedDbMock = {
-    open() {
-      const req: MockRequest = {
-        result: null,
-        error: null,
-        onupgradeneeded: null,
-        onsuccess: null,
-        onerror: null,
-      };
-      queueMicrotask(() => {
-        const fakeDb = {
-          objectStoreNames: { contains: (name: string) => kvStores.has(name) },
-          close() {},
-          transaction() {
-            const tx: MockTransaction = {
-              oncomplete: null,
-              onerror: null,
-              onabort: null,
-              error: null,
-              objectStore(storeName: string) {
-                let map = kvStores.get(storeName);
-                if (!map) {
-                  map = new Map();
-                  kvStores.set(storeName, map);
-                }
-                const finish = () => queueMicrotask(() => tx.oncomplete?.());
-                return {
-                  get(key: string) {
-                    const r: MockRequest = {
-                      result: null,
-                      error: null,
-                      onupgradeneeded: null,
-                      onsuccess: null,
-                      onerror: null,
-                    };
-                    queueMicrotask(() => {
-                      r.result = map!.get(key) ?? null;
-                      r.onsuccess?.();
-                    });
-                    return r;
-                  },
-                  getAll() {
-                    const r: MockRequest<unknown[]> = {
-                      result: [],
-                      error: null,
-                      onupgradeneeded: null,
-                      onsuccess: null,
-                      onerror: null,
-                    };
-                    queueMicrotask(() => {
-                      r.result = Array.from(map!.values());
-                      r.onsuccess?.();
-                    });
-                    return r;
-                  },
-                  put(val: unknown, key?: string) {
-                    const cloned =
-                      val instanceof Uint8Array ? new Uint8Array(val) : structuredClone(val);
-                    map!.set(String(key ?? ''), cloned);
-                    finish();
-                    return {};
-                  },
-                  delete(key: string) {
-                    map!.delete(key);
-                    finish();
-                    return {};
-                  },
-                  clear() {
-                    map!.clear();
-                    finish();
-                    return {};
-                  },
-                };
-              },
-            };
-            return tx;
-          },
-        };
-        req.result = fakeDb;
-        req.onsuccess?.();
-      });
-      return req;
-    },
-  };
-
-  vi.stubGlobal('indexedDB', indexedDbMock);
-  vi.stubGlobal('localStorage', {
-    getItem: (k: string) => lsMap.get(k) ?? null,
-    setItem: (k: string, v: string) => lsMap.set(k, String(v)),
-    removeItem: (k: string) => lsMap.delete(k),
-    clear: () => lsMap.clear(),
-  });
-  vi.stubGlobal('window', {
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  });
-
-  return kvStores.get('sqlite_files')!;
-}
 
 /** A native vault stand-in: the map, the flush hook and a name for the engine label. */
 class FakeVault implements IStorageAdapter {
@@ -403,6 +275,26 @@ describe('WebSqliteAdapter internals under a failing edge', () => {
 
     await expect(adapter.replaceSnapshot(snapshotWithAnimals('follower-1'))).resolves.toBeUndefined();
     expect(vault.map.size).toBe(0);
+  });
+
+  it('rolls the in-memory database back when replaceSnapshot cannot persist', async () => {
+    installInMemoryIdb();
+    const adapter = new WebSqliteAdapter('s1b-replace-rollback');
+    await adapter.initialize({ allowSeedFresh: true });
+    await adapter.replaceSnapshot(snapshotWithAnimals('kept-1'));
+
+    edges.writeError = new Error('disk full');
+    await expect(adapter.replaceSnapshot(snapshotWithAnimals('failed-2'))).rejects.toThrow(
+      'disk full'
+    );
+    expect((await adapter.loadSnapshot()).animals.map((a) => a.id)).toEqual(['kept-1']);
+
+    edges.writeError = null;
+    await adapter.saveAnimal(makeAnimal('after-3'));
+    expect((await adapter.loadSnapshot()).animals.map((a) => a.id).sort()).toEqual([
+      'after-3',
+      'kept-1',
+    ]);
   });
 
   it('saves the database even when the temp-cache purge fails during a quota retry', async () => {

@@ -482,6 +482,7 @@ function renderPanel(
         cachesCleared: 2,
         serviceWorkersUnregistered: 1,
         backupFilename: 'pedigree-backup-2026.zip',
+        backupFailed: false,
       }))}
       onRefreshStorageStatus={vi.fn(async () => undefined)}
       onHydrateSnapshotForExport={onHydrateSnapshotForExport}
@@ -869,7 +870,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
       cancelledAnswer.resolve('cancelled');
       await cancelledAnswer.promise;
     });
-    expect(screen.getByRole('status').textContent).toMatch(/Share sheet cancelled/i);
+    expect(screen.getByRole('status').textContent).toMatch(/Share sheet canceled/i);
   });
 
   it('confirms a heavy bundle on a tier-1 device and can drop the photos instead', async () => {

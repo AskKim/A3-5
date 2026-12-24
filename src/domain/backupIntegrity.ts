@@ -11,8 +11,8 @@
  */
 import { sha256HexPure } from '@engine/primitives/crypto';
 
-export const BACKUP_BYTE_LENGTH_FIELD = '_backupByteLength';
-export const BACKUP_SHA256_FIELD = '_backupSha256';
+const BACKUP_BYTE_LENGTH_FIELD = '_backupByteLength';
+const BACKUP_SHA256_FIELD = '_backupSha256';
 
 /** Exact keeper sentence for a backup whose saved check does not match its contents. */
 export const BACKUP_MISMATCH_REFUSAL =
@@ -22,7 +22,7 @@ export const BACKUP_MISMATCH_REFUSAL =
 export const BACKUP_UNSEALED_WARNING =
   'This backup was made before the app could check that a backup is complete, so it cannot tell whether this file was cut short. Check what it brings back before you rely on it.';
 
-export type BackupIntegrityState = 'sealed' | 'unsealed' | 'mismatch';
+type BackupIntegrityState = 'sealed' | 'unsealed' | 'mismatch';
 
 function bodyWithoutIntegrity<T extends Record<string, unknown>>(payload: T): Record<string, unknown> {
   const copy: Record<string, unknown> = { ...payload };
@@ -50,14 +50,15 @@ export function sealBackupPayload<T extends Record<string, unknown>>(
 }
 
 /**
- * Checks the two integrity fields against the parsed object's own body. A file with either field
+ * Checks the two integrity fields against the parsed object's own body. A file with both fields
  * absent is older than the check and returns `unsealed`; both present and equal returns `sealed`;
- * anything else returns `mismatch`.
+ * one field stripped or any mismatch returns `mismatch`.
  */
 export function checkedBackupPayload(parsed: Record<string, unknown>): BackupIntegrityState {
   const hasLength = Object.prototype.hasOwnProperty.call(parsed, BACKUP_BYTE_LENGTH_FIELD);
   const hasSha = Object.prototype.hasOwnProperty.call(parsed, BACKUP_SHA256_FIELD);
-  if (!hasLength || !hasSha) return 'unsealed';
+  if (!hasLength && !hasSha) return 'unsealed';
+  if (!hasLength || !hasSha) return 'mismatch';
   const body = JSON.stringify(bodyWithoutIntegrity(parsed));
   const byteLength = new TextEncoder().encode(body).length;
   const sha256 = sha256HexPure(body);

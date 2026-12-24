@@ -322,8 +322,8 @@ export async function deliverDueReminders(
             body: entry.detail,
           },
         });
-      } else {
-        await registration!.showNotification(entry.title, {
+      } else if (registration) {
+        await registration.showNotification(entry.title, {
           ...notificationArtwork(),
           body: entry.detail,
           tag: entry.key,

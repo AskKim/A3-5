@@ -13,12 +13,13 @@ import { X } from 'lucide-react';
 import { FormEvent } from 'react';
 import { JUDGE_BID_STATUSES, JUDGE_CONTRACT_STATUSES, JudgeBidStatus, JudgeClubContact, JudgeContractStatus } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
+import { ModalFooterActions } from '../ModalFooterActions';
 import type { AssignmentFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { MileageLog } from '../../domain/models';
 
-export interface JudgeAssignmentModalProps {
+interface JudgeAssignmentModalProps {
   assignmentDialogRef: RefObject<HTMLDivElement | null>;
   assignmentError: string | null;
   assignmentForm: AssignmentFormState;
@@ -57,7 +58,7 @@ export function JudgeAssignmentModal({
     dialogRef={assignmentDialogRef}
     ariaLabelledBy={`${baseId}-assign-title`}
     onBackdropDismiss={closeAssignmentModal}
-    className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+    className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
   >
     <form
       onSubmit={(e) => void handleSubmitAssignment(e)}
@@ -514,7 +515,7 @@ export function JudgeAssignmentModal({
           {assignmentForm.feePaid && (
             <input
               type="date"
-              aria-label="Fee paid date"
+              aria-label="Fee Paid Date"
               value={assignmentForm.feePaidDateIso}
               onChange={(e) =>
                 setAssignmentForm((prev) => ({ ...prev, feePaidDateIso: e.target.value }))
@@ -559,22 +560,12 @@ export function JudgeAssignmentModal({
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--workspace-border)]">
-        <button
-          type="button"
-          onClick={closeAssignmentModal}
-          className="min-h-[42px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={submitLock.isSubmitting}
-          className="min-h-[42px] px-5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
-        >
-          {submitLock.isSubmitting ? 'Saving...' : 'Save Assignment'}
-        </button>
-      </div>
+      <ModalFooterActions
+        variant="judge"
+        onCancel={closeAssignmentModal}
+        isSubmitting={submitLock.isSubmitting}
+        submitLabel="Save Assignment"
+      />
     </form>
   </DialogShell>
 )}

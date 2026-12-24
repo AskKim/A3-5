@@ -54,6 +54,10 @@ export interface SyncOperation {
 
 import type { CustomThemeColors } from './themePalette';
 import {
+  safeUnzipArchive as engineSafeUnzipArchive,
+  type SafeUnzipOptions,
+} from '@engine/primitives/sanitization';
+import {
   isValidGenericSyncOperation,
   type GenericSyncSchema,
 } from '@engine/primitives/genericSync';
@@ -81,8 +85,6 @@ export {
   formatReadableByteLimit,
   validateUploadFileSize,
   validateSqliteFileHeader,
-  type SafeUnzipOptions,
-  safeUnzipArchive,
   sanitizePlainText,
   sanitizeSingleLineText,
   sanitizeSafeRasterImageDataUrl,
@@ -97,6 +99,9 @@ export {
   slugifySegment,
 } from '@engine/primitives/sanitization';
 
+/** One run of characters outside `a-z` and `0-9`, the separator a slug replaces with `-`. */
+export const SLUG_NON_ALNUM_PATTERN = /[^a-z0-9]+/g;
+
 const ALLOWED_CUSTOM_COLOR_KEYS: ReadonlyArray<keyof CustomThemeColors> = [
   'lightPrimary',
   'lightAccent',
@@ -109,6 +114,23 @@ const ALLOWED_CUSTOM_COLOR_KEYS: ReadonlyArray<keyof CustomThemeColors> = [
   'darkCanvas',
   'darkSurface',
 ];
+
+/**
+ * App-side ZIP reader: keeps the engine's size, entry and decompression limits, then enforces the
+ * §6 archive path rule so no extracted entry can escape the archive root.
+ */
+export function safeUnzipArchive(
+  bytes: Uint8Array,
+  options: SafeUnzipOptions = {}
+): Record<string, Uint8Array> {
+  const entries = engineSafeUnzipArchive(bytes, options);
+  for (const entryPath in entries) {
+    if (/^[\\/]|^[A-Za-z]:|\.\.|\0/.test(entryPath)) {
+      throw new Error('ZIP archive has an entry that escapes the archive root.');
+    }
+  }
+  return entries;
+}
 
 /** True when bytes start with the ZIP magic header. */
 export function isZipMagicBytes(bytes: Uint8Array): boolean {

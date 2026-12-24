@@ -382,7 +382,8 @@ function tryParse2dBoundingBoxTree(
     if (!frags || frags.length === 0) continue;
     frags.sort((a, b) => a.yCenter - b.yCenter || a.x0 - b.x0);
     const lines = frags.map((f) => f.text);
-    const desc = PEDIGREE_OCR_SLOT_DESCRIPTORS.find((d) => d.key === slot.slotKey)!;
+    const desc = PEDIGREE_OCR_SLOT_DESCRIPTORS.find((d) => d.key === slot.slotKey);
+    if (!desc) continue;
     const parsed = parsePedigreeSlotLines(lines, desc.defaultSex, preferredUnit);
     if (parsed.isUnknown) continue;
 
@@ -497,7 +498,8 @@ function parseLinesHeuristic(
   for (const slot of slots) {
     const lines = byKey.get(slot.slotKey);
     if (!lines || lines.length === 0) continue;
-    const desc = PEDIGREE_OCR_SLOT_DESCRIPTORS.find((d) => d.key === slot.slotKey)!;
+    const desc = PEDIGREE_OCR_SLOT_DESCRIPTORS.find((d) => d.key === slot.slotKey);
+    if (!desc) continue;
     const parsed = parsePedigreeSlotLines(lines, desc.defaultSex, preferredUnit);
     if (parsed.isUnknown) continue;
 
@@ -662,13 +664,13 @@ export function buildPlatformImportPreviewFromOcrDrafts(params: {
   const matchedExistingByAnimalId = new Map<string, PreexistingAnimalMatch>();
 
   for (const draft of activeDrafts) {
-    const cleanName = sanitizeSingleLineText(draft.name, 140);
-    const cleanTag = sanitizeSingleLineText(draft.tattoo, 60);
-    const cleanReg = sanitizeSingleLineText(draft.registrationNumber, 60);
-    const cleanGc = sanitizeSingleLineText(draft.grandChampionNumber, 60);
-    const cleanVariety = sanitizeSingleLineText(draft.variety, 100);
-    const cleanBreed = sanitizeSingleLineText(draft.breed, 100);
-    const cleanGeno = sanitizeSingleLineText(draft.genotypeRaw, 120);
+    const cleanName = sanitizeSingleLineText(draft.name, 180);
+    const cleanTag = sanitizeSingleLineText(draft.tattoo, 80);
+    const cleanReg = sanitizeSingleLineText(draft.registrationNumber, 100);
+    const cleanGc = sanitizeSingleLineText(draft.grandChampionNumber, 100);
+    const cleanVariety = sanitizeSingleLineText(draft.variety, 120);
+    const cleanBreed = sanitizeSingleLineText(draft.breed, 120);
+    const cleanGeno = sanitizeSingleLineText(draft.genotypeRaw, 200);
     const cleanDob = normalizeFlexibleDateIso(draft.birthDateIso);
     const parsedWt =
       draft.weightGrams > 0

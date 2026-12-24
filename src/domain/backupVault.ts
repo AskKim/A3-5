@@ -58,10 +58,14 @@ export { isZipMagicBytes };
  * @returns The parsed JSON value.
  */
 export function decodeBase64GzipJson<T>(base64Gzip: string): T {
-  const binary = atob(base64Gzip);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
-  return JSON.parse(strFromU8(gunzipSync(bytes))) as T;
+  try {
+    const binary = atob(base64Gzip);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    return JSON.parse(strFromU8(gunzipSync(bytes))) as T;
+  } catch {
+    throw new Error('Encoded gzip JSON data could not be read.');
+  }
 }
 
 /** Kinds of vault backup the app can write. */
@@ -135,8 +139,6 @@ interface VaultEnvelopeOptions {
 /** Marker written into an export to prove a real round trip. */
 import {
   sha256HexPure,
-  type ColdStoreIndexEntry,
-  type UnpackedColdStoreBundle,
 } from './backupVaultMerge';
 
 export {
@@ -206,7 +208,7 @@ function buildVaultEnvelopeParts(
 }
 
 /** A vault envelope plus its JSON text as a re-runnable chunk stream. */
-export interface StreamedVaultBackupJson {
+interface StreamedVaultBackupJson {
   envelope: VaultBackupEnvelope;
   byteSize: number;
   /** Re-callable because an OPFS quota retry restarts the write from the first chunk. */
@@ -264,7 +266,7 @@ export function buildVaultBackupEnvelope(
   return buildVaultEnvelopeParts(snapshot, options).envelope;
 }
 
-/** Serialises a vault envelope to JSON text. */
+/** Serializes a vault envelope to JSON text. */
 export function serializeVaultBackupEnvelope(
   snapshot: WorkspaceSnapshot,
   options: {
@@ -435,7 +437,8 @@ export function verifyDownloadedVaultBackupZip(
   fallbackSettings: WorkspaceSettings = buildEmptyFallbackSettings()
 ): { meta: VaultBackupMetadata; migrated: MigratedBackupResult } {
   const cleanName = fileName.trim();
-  function refuse(): never {
+  function refuse(reason?: string): never {
+    if (reason) throw new Error(`${reason} Nothing in your records was changed.`);
     const label = cleanName || 'That file';
     throw new Error(
       `"${label}" is not a whole Backup Copy from this app, so it was not opened and nothing in your records were changed.`
@@ -449,7 +452,7 @@ export function verifyDownloadedVaultBackupZip(
     MAX_ZIP_ARCHIVE_BYTES,
     'a compressed vault backup'
   );
-  if (!sizeCheck.ok) refuse();
+  if (!sizeCheck.ok) refuse(sizeCheck.error);
   let unzipped: Record<string, Uint8Array> | null = null;
   try {
     unzipped = safeUnzipArchive(bytes, {
@@ -470,7 +473,7 @@ export function verifyDownloadedVaultBackupZip(
     MAX_JSON_BACKUP_BYTES,
     'a JSON backup file'
   );
-  if (!textCheck.ok) refuse();
+  if (!textCheck.ok) refuse(textCheck.error);
   let parsed: unknown;
   try {
     parsed = JSON.parse(jsonText);
@@ -541,7 +544,12 @@ export function migrateAndValidateBackupEnvelope(
     if (!sizeCheck.ok) {
       throw new Error(sizeCheck.error);
     }
-    rawObj = JSON.parse(rawInput);
+    try {
+      rawObj = JSON.parse(rawInput);
+    } catch {
+      // Keep SyntaxError so callers still classify this as a cut-short file, with clear words.
+      throw new SyntaxError('Backup file is not valid JSON.');
+    }
   } else {
     rawObj = rawInput;
   }
@@ -603,10 +611,12 @@ export function migrateAndValidateBackupEnvelope(
     const declaredChecksum =
       typeof record.checksumSha256 === 'string' ? record.checksumSha256.trim().toLowerCase() : '';
     // Every envelope this build writes carries a checksum. One that claims the current schema
-    // without it was edited or rebuilt by something else, so it is refused rather than accepted as
-    // "nothing to verify" — that silent path is how an unverifiable file used to restore clean.
+    // (or carries no schema stamp at all — every envelope has one, so no stamp is not an old v3
+    // file) without it was edited or rebuilt by something else, so it is refused rather than
+    // accepted as "nothing to verify" — that silent path is how an unverifiable file used to
+    // restore clean. An older stamped v3-v5 envelope may still arrive with no checksum.
     const declaresCurrentSchema =
-      declaredSchemaVersion !== null && declaredSchemaVersion >= CURRENT_BACKUP_SCHEMA_VERSION;
+      declaredSchemaVersion === null || declaredSchemaVersion >= CURRENT_BACKUP_SCHEMA_VERSION;
     if (!declaredChecksum && declaresCurrentSchema) {
       throw new Error(
         'Vault backup is missing its SHA-256 checksum, so it cannot be verified. It was not restored — re-export it from the app instead.'

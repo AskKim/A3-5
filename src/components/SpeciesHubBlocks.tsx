@@ -27,13 +27,11 @@ import { SpeciesTaskListPrintButton as SpeciesTaskListPrintButton } from './spec
 import { SpeciesFeedBlock as SpeciesFeedBlock } from './speciesDashboard/SpeciesFeedBlock';
 import { BirthCheckoffTray as BirthCheckoffTray, TaskQuickCheckoff as TaskQuickCheckoff, WeaningTray as WeaningTray } from './speciesDashboard/TaskCheckoffTray';
 import { TaskRowActions as TaskRowActions, TaskRowHeader as TaskRowHeader } from './speciesDashboard/TaskRowChrome';
-import { bindSpeciesDashboardActions as bindSpeciesDashboardActions } from './speciesDashboardStoreProps';
+import { bindSpeciesDashboardActions as bindSpeciesDashboardActions, type SpeciesDashboardStoreProps as SpeciesDashboardStoreProps } from './speciesDashboardStoreProps';
 import { isAppRouteEnabled as isAppRouteEnabled } from '@app/ModuleHider';
-import { ArrowDown as ArrowDown, ArrowUp as ArrowUp, ArrowUpToLine as ArrowUpToLine, GanttChart as GanttChart, GripVertical as GripVertical, List as List, Plus as Plus } from 'lucide-react';
+import { ArrowDown as ArrowDown, ArrowUp as ArrowUp, ArrowUpToLine as ArrowUpToLine, GanttChart as GanttChart, List as List, Plus as Plus } from 'lucide-react';
+import { HubCardHeader as HubCardHeader } from './HubCardHeader';
 import React, { Suspense as Suspense, useEffect as useEffect, useMemo as useMemo, useRef as useRef, useState as useState } from 'react';
-// Type-only on purpose: importing the two empty-conflict stubs as values made this module and
-// `SpeciesDashboardScreen` import each other at runtime.
-import type { SpeciesDashboardScreenProps } from './SpeciesDashboardScreen';
 import type { SyncConflictEntry } from '../domain/syncOutbox';
 
 /** The screen bindings the hub block map reads: its state, derived values and handlers. */
@@ -44,15 +42,15 @@ export interface SpeciesHubBlockDeps {
   setActiveBirthCheckoffTaskId: React.Dispatch<React.SetStateAction<string | null>>;
   activeWeanCheckoffTaskId: string | null;
   setActiveWeanCheckoffTaskId: React.Dispatch<React.SetStateAction<string | null>>;
-  activeData: SpeciesDashboardScreenProps['activeData'];
+  activeData: SpeciesDashboardStoreProps['activeData'];
   activeGestations: SpeciesHubBlockDeps['breedings'];
-  animals: SpeciesDashboardScreenProps['activeData']['animals'];
+  animals: SpeciesDashboardStoreProps['activeData']['animals'];
   assignableAnimals: SpeciesHubBlockDeps['animals'];
-  backupSyncStatus: SpeciesDashboardScreenProps['store']['backupSyncStatus'];
+  backupSyncStatus: SpeciesDashboardStoreProps['store']['backupSyncStatus'];
   baseId: string;
   breedingById: Map<string, BreedingRecord>;
   breedingRecalcLock: ReturnType<typeof useAsyncKeyedLock>;
-  breedings: SpeciesDashboardScreenProps['activeData']['breedings'];
+  breedings: SpeciesDashboardStoreProps['activeData']['breedings'];
   cageAssignLock: ReturnType<typeof useAsyncKeyedLock>;
   cageCapacity: string;
   setCageCapacity: React.Dispatch<React.SetStateAction<string>>;
@@ -72,7 +70,7 @@ export interface SpeciesHubBlockDeps {
   setCageMaintIntervalDays: React.Dispatch<React.SetStateAction<string>>;
   cageMaintLabel: string;
   setCageMaintLabel: React.Dispatch<React.SetStateAction<string>>;
-  cages: SpeciesDashboardScreenProps['activeData']['cages'];
+  cages: SpeciesDashboardStoreProps['activeData']['cages'];
   cageSection: string;
   setCageSection: React.Dispatch<React.SetStateAction<string>>;
   cagesOccupancySummary: ReturnType<typeof evaluateSpeciesCagesOccupancy>;
@@ -81,7 +79,7 @@ export interface SpeciesHubBlockDeps {
   setCageUnitType: React.Dispatch<React.SetStateAction<HousingUnitType | ''>>;
   cageViewMode: 'board' | 'list';
   setCageViewMode: React.Dispatch<React.SetStateAction<'board' | 'list'>>;
-  deviceId: SpeciesDashboardScreenProps['store']['deviceId'];
+  deviceId: SpeciesDashboardStoreProps['store']['deviceId'];
   draggedBlockId: SpeciesHubBlockId | null;
   setDraggedBlockId: React.Dispatch<React.SetStateAction<SpeciesHubBlockId | null>>;
   dragOverBlockId: SpeciesHubBlockId | null;
@@ -95,7 +93,7 @@ export interface SpeciesHubBlockDeps {
   editingCageSection: string;
   setEditingCageSection: React.Dispatch<React.SetStateAction<string>>;
   facilityBoardModel: ReturnType<typeof buildFacilityBoardModel>;
-  feedBatches: SpeciesDashboardScreenProps['activeData']['feedBatches'];
+  feedBatches: SpeciesDashboardStoreProps['activeData']['feedBatches'];
   feedSummary: ReturnType<typeof evaluateFeedInventorySummary>;
   handleConfirmOverCapacityAssign: () => Promise<void>;
   handleDropOnBlock: (targetId: SpeciesHubBlockId) => void;
@@ -107,15 +105,15 @@ export interface SpeciesHubBlockDeps {
   handleQuickAssignSelect: (cage: CageLocation, animalId: string) => Promise<void>;
   handleSaveEditedCage: (cage: CageLocation) => Promise<void>;
   handleUnassignFromCage: (cageId: string, animalId: string) => Promise<void>;
-  herdById: SpeciesDashboardScreenProps['activeData']['herdById'];
-  highlightedCageId: SpeciesDashboardScreenProps['store']['highlightedCageId'];
-  highlightedTaskId: SpeciesDashboardScreenProps['store']['highlightedTaskId'];
+  herdById: SpeciesDashboardStoreProps['activeData']['herdById'];
+  highlightedCageId: SpeciesDashboardStoreProps['store']['highlightedCageId'];
+  highlightedTaskId: SpeciesDashboardStoreProps['store']['highlightedTaskId'];
   onDismissSyncConflict: () => Promise<void>;
   onEditBreeding: (breedingId: string) => void;
   onExportTaskToCalendar: ReturnType<typeof bindSpeciesDashboardActions>['onExportTaskToCalendar'];
   onMoveHubBlock: ReturnType<typeof bindSpeciesDashboardActions>['onMoveHubBlock'];
-  onNavigate: SpeciesDashboardScreenProps['onNavigate'];
-  onOpenAnimal: SpeciesDashboardScreenProps['onOpenAnimal'];
+  onNavigate: SpeciesDashboardStoreProps['onNavigate'];
+  onOpenAnimal: SpeciesDashboardStoreProps['onOpenAnimal'];
   /** `undefined` when the `shows` module is hidden: the block then keeps its counts, not its door. */
   onOpenShows?: () => void;
   onResolveSyncConflict: () => Promise<void>;
@@ -148,21 +146,21 @@ export interface SpeciesHubBlockDeps {
   quickWeanedCount: string;
   setQuickWeanedCount: React.Dispatch<React.SetStateAction<string>>;
   SchedulerGantt: React.LazyExoticComponent<React.ComponentType<React.ComponentProps<(typeof import('./SchedulerGantt'))['SchedulerGantt']>>>;
-  settings: SpeciesDashboardScreenProps['snapshot']['settings'];
+  settings: SpeciesDashboardStoreProps['snapshot']['settings'];
   showCageAdvancedFields: boolean;
   setShowCageAdvancedFields: React.Dispatch<React.SetStateAction<boolean>>;
   showNewCageForm: boolean;
   setShowNewCageForm: React.Dispatch<React.SetStateAction<boolean>>;
   showNewTaskForm: boolean;
   setShowNewTaskForm: React.Dispatch<React.SetStateAction<boolean>>;
-  shows: SpeciesDashboardScreenProps['activeData']['shows'];
-  speciesProfile: SpeciesDashboardScreenProps['activeData']['speciesProfile'];
+  shows: SpeciesDashboardStoreProps['activeData']['shows'];
+  speciesProfile: SpeciesDashboardStoreProps['activeData']['speciesProfile'];
   stalePostBirthByBreedingId: Map<string, number>;
-  store: SpeciesDashboardScreenProps['store'];
+  store: SpeciesDashboardStoreProps['store'];
   submitCage: (e: React.FormEvent) => Promise<void>;
   submitTask: (e: React.FormEvent) => Promise<void>;
   syncConflicts: SyncConflictEntry[];
-  syncOperations: SpeciesDashboardScreenProps['store']['syncOperations'];
+  syncOperations: SpeciesDashboardStoreProps['store']['syncOperations'];
   taskAnimalId: string;
   setTaskAnimalId: React.Dispatch<React.SetStateAction<string>>;
   taskCategory: TaskCategory;
@@ -173,7 +171,7 @@ export interface SpeciesHubBlockDeps {
   setTaskFilter: React.Dispatch<React.SetStateAction<'open' | 'completed'>>;
   taskPriority: TaskPriority;
   setTaskPriority: React.Dispatch<React.SetStateAction<TaskPriority>>;
-  tasks: SpeciesDashboardScreenProps['activeData']['tasks'];
+  tasks: SpeciesDashboardStoreProps['activeData']['tasks'];
   taskSubmitLock: ReturnType<typeof useAsyncSubmitLock>;
   taskTitle: string;
   setTaskTitle: React.Dispatch<React.SetStateAction<string>>;
@@ -181,7 +179,7 @@ export interface SpeciesHubBlockDeps {
   taskViewMode: 'list' | 'gantt';
   setTaskViewMode: React.Dispatch<React.SetStateAction<'list' | 'gantt'>>;
   today: ReturnType<typeof todayDateIso>;
-  visibleTasks: SpeciesDashboardScreenProps['activeData']['tasks'];
+  visibleTasks: SpeciesDashboardStoreProps['activeData']['tasks'];
 }
 
 /** Renders one `<section>` per hub block id, in the given order. */
@@ -480,121 +478,112 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
             if (blockId === 'tasks') {
               return (
                 <section key={blockId} {...dragProps} className={`${cardClass} hub-tasks-card`}>
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex items-start gap-1.5 min-w-0">
-                      <span
-                        title="Drag block to reorder"
-                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
-                        aria-hidden="true"
-                      >
-                        <GripVertical className="w-4 h-4" />
+                  <HubCardHeader
+                    actions={
+                      <>
+                        {renderReorderControls()}
+                        <div
+                          role="group"
+                          aria-label="Task view mode"
+                          className="inline-flex gap-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setTaskViewMode('list')}
+                            aria-pressed={taskViewMode === 'list'}
+                            title="Compact Task Checklist"
+                            className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
+                              taskViewMode === 'list'
+                                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                                : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                            }`}
+                          >
+                            <List className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>List</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setTaskViewMode('gantt')}
+                            aria-pressed={taskViewMode === 'gantt'}
+                            title="Interactive Scheduler Gantt & LAN P2P Sync"
+                            className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
+                              taskViewMode === 'gantt'
+                                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                                : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                            }`}
+                          >
+                            <GanttChart className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Gantt</span>
+                          </button>
+                        </div>
+                        <SpeciesTaskListPrintButton
+                          tasks={tasks}
+                          speciesProfile={speciesProfile}
+                          settings={settings}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setClearOutdatedConfirmOpen(true)}
+                          disabled={outdatedTasks.length === 0 || clearOutdatedBusy}
+                          className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-ink)] whitespace-nowrap disabled:opacity-50"
+                        >
+                          Clear outdated and overdue tasks
+                        </button>
+                        {taskViewMode === 'list' && (
+                          <div className="flex items-center gap-2 p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                            <button
+                              type="button"
+                              aria-pressed={taskFilter === 'open'}
+                              onClick={() => setTaskFilter('open')}
+                              className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                                taskFilter === 'open'
+                                  ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                                  : 'text-[var(--workspace-muted)]'
+                              }`}
+                            >
+                              Open ({openTasksCount})
+                            </button>
+                            <button
+                              type="button"
+                              aria-pressed={taskFilter === 'completed'}
+                              onClick={() => setTaskFilter('completed')}
+                              className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                                taskFilter === 'completed'
+                                  ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                                  : 'text-[var(--workspace-muted)]'
+                              }`}
+                            >
+                              Done ({tasks.length - openTasksCount})
+                            </button>
+                          </div>
+                        )}
+
+                        <button
+                          type="button"
+                          aria-expanded={showNewTaskForm}
+                          onClick={() => setShowNewTaskForm((v) => !v)}
+                          className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                        >
+                          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                          Add Task
+                        </button>
+                      </>
+                    }
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <h2 className="font-display text-lg font-semibold truncate">
+                        Tasks — {speciesProfile.name}
+                      </h2>
+                      <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
+                        #{index + 1}
                       </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <h2 className="font-display text-lg font-semibold truncate">
-                            Tasks — {speciesProfile.name}
-                          </h2>
-                          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
-                            #{index + 1}
-                          </span>
-                        </div>
-                        <p className="text-xs text-[var(--workspace-muted)]">
-                          {isAppRouteEnabled('cages')
-                            ? 'Tap any checkbox cage-side to mark completed'
-                            : 'Tap any checkbox to mark completed'}
-                        </p>
-                      </div>
                     </div>
-
-                    <div className="flex flex-wrap items-center gap-2 max-w-full">
-                      {renderReorderControls()}
-                      <div
-                        role="group"
-                        aria-label="Task view mode"
-                        className="inline-flex gap-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setTaskViewMode('list')}
-                          aria-pressed={taskViewMode === 'list'}
-                          title="Compact Task Checklist"
-                          className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
-                            taskViewMode === 'list'
-                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                          }`}
-                        >
-                          <List className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>List</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setTaskViewMode('gantt')}
-                          aria-pressed={taskViewMode === 'gantt'}
-                          title="Interactive Scheduler Gantt & LAN P2P Sync"
-                          className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
-                            taskViewMode === 'gantt'
-                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                          }`}
-                        >
-                          <GanttChart className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Gantt</span>
-                        </button>
-                      </div>
-                      <SpeciesTaskListPrintButton
-                        tasks={tasks}
-                        speciesProfile={speciesProfile}
-                        settings={settings}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setClearOutdatedConfirmOpen(true)}
-                        disabled={outdatedTasks.length === 0 || clearOutdatedBusy}
-                        className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-ink)] whitespace-nowrap disabled:opacity-50"
-                      >
-                        Clear outdated and overdue tasks
-                      </button>
-                      {taskViewMode === 'list' && (
-                        <div className="flex items-center gap-2 p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-                          <button
-                            type="button"
-                            aria-pressed={taskFilter === 'open'}
-                            onClick={() => setTaskFilter('open')}
-                            className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                              taskFilter === 'open'
-                                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                                : 'text-[var(--workspace-muted)]'
-                            }`}
-                          >
-                            Open ({openTasksCount})
-                          </button>
-                          <button
-                            type="button"
-                            aria-pressed={taskFilter === 'completed'}
-                            onClick={() => setTaskFilter('completed')}
-                            className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                              taskFilter === 'completed'
-                                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                                : 'text-[var(--workspace-muted)]'
-                            }`}
-                          >
-                            Done ({tasks.length - openTasksCount})
-                          </button>
-                        </div>
-                      )}
-
-                      <button
-                        type="button"
-                        aria-expanded={showNewTaskForm}
-                        onClick={() => setShowNewTaskForm((v) => !v)}
-                        className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
-                      >
-                        <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                        Add Task
-                      </button>
-                    </div>
-                  </div>
+                    <p className="text-xs text-[var(--workspace-muted)]">
+                      {isAppRouteEnabled('cages')
+                        ? 'Tap any checkbox cage-side to mark completed'
+                        : 'Tap any checkbox to mark completed'}
+                    </p>
+                  </HubCardHeader>
 
                   {clearOutdatedConfirmOpen && (
                     <div
@@ -896,6 +885,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                               <TaskRowActions
                                 task={baseTask}
                                 displayTitle={displayTitle}
+                                deleteDisabled={isRowBusy}
                                 onExport={
                                   baseTask.dueDateIso && isAppRouteEnabled('ics-calendar')
                                     ? () => onExportTaskToCalendar(baseTask)
@@ -912,7 +902,9 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                   if (palpationChoiceTaskId === t.id) {
                                     setPalpationChoiceTaskId(null);
                                   }
-                                  store.deleteTask(t.id);
+                                  void taskToggleLock.runKeyLocked(t.id, () =>
+                                    store.deleteTask(t.id)
+                                  );
                                 }}
                               />
                             </div>

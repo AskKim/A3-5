@@ -35,8 +35,9 @@
  * a "show everything" control; nothing here decides what is created.
  */
 import type { Animal, BreedingStatus, SpeciesProfile } from './models';
-import { parseIsoDateParts, shiftIsoDateByMonths } from './models';
+import { calendarDateWindowPreset, parseIsoDateParts } from './models';
 import { todayDateIso } from './models';
+import { SLUG_NON_ALNUM_PATTERN } from './inputSanitization';
 import {
   calendarImportFallbackSpecies,
   normalizeCalendarImportSettings,
@@ -44,14 +45,14 @@ import {
   type CalendarImportSettings,
 } from './calendarImportSettings';
 
-export type CalendarImportRowStatus =
+type CalendarImportRowStatus =
   | 'matched'
   | 'species-unknown'
   | 'animal-unmatched'
   | 'unparsed';
 
 /** The plain kind of skip, so a file with no pairings can say why each kind stayed behind. */
-export type CalendarImportSkipKind =
+type CalendarImportSkipKind =
   | 'not-a-pairing'
   | 'missing-title'
   | 'unreadable-date'
@@ -100,7 +101,7 @@ export interface CalendarImportDateWindow {
   toIso: string;
 }
 
-export type CalendarImportDateWindowPreset = 'recent' | 'wider';
+type CalendarImportDateWindowPreset = 'recent' | 'wider';
 
 /**
  * The keeper's calendar day for an entry date.
@@ -146,11 +147,7 @@ export function calendarImportDateWindowPreset(
   preset: CalendarImportDateWindowPreset,
   referenceIso: string = todayDateIso()
 ): CalendarImportDateWindow {
-  const monthsBack = preset === 'wider' ? 12 : 4;
-  return {
-    fromIso: shiftIsoDateByMonths(referenceIso, -monthsBack),
-    toIso: shiftIsoDateByMonths(referenceIso, 3),
-  };
+  return calendarDateWindowPreset(preset, referenceIso);
 }
 
 /** Counts entries that carry a non-empty date that is not a real calendar day. */
@@ -180,7 +177,7 @@ export function countCalendarImportEventsLeftOut(
   ).length;
 }
 
-export interface CalendarEventTitleParts {
+interface CalendarEventTitleParts {
   code: string;
   sireQuery: string;
   damQuery: string;
@@ -267,7 +264,7 @@ export function calendarTitleBreedingStatus(summary: string): BreedingStatus {
 export function normalizeAnimalQueryKey(raw: string): string {
   return raw
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(SLUG_NON_ALNUM_PATTERN, ' ')
     .trim();
 }
 
@@ -606,7 +603,7 @@ export function matchCalendarEvents(params: {
     }
 
     // The first word may be the verb rather than a code — `Bred - Daisy x Buck` is how a keeper's own
-    // calendar reads. A recognised code, when the title has one, still decides the species.
+    // calendar reads. A recognized code, when the title has one, still decides the species.
     const parts = parseCalendarEventTitle(event.summary);
     if (!parts) {
       rows.push({

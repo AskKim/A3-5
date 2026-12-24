@@ -101,7 +101,7 @@ describe('restoreRollingBackupAction', () => {
     expect(deps.replaceSnapshot).not.toHaveBeenCalled();
   });
 
-  it('reports and rethrows a restore failure', async () => {
+  it('restoreRollingBackupAction reports and rethrows a restore failure', async () => {
     const err = new Error('idb read');
     const port = makePort({ loadRollingSnapshotBackup: vi.fn(async () => Promise.reject(err)) });
     const { deps } = makeDeps({ storage: port });
@@ -120,5 +120,18 @@ describe('deleteRollingBackupAction', () => {
     expect(port.deleteRollingSnapshotBackup).toHaveBeenCalledWith('rolling-1');
     expect(deps.refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
     expect(deps.notify).toHaveBeenCalledWith('Removed local Backup Copy.');
+  });
+
+  it('reports a refused delete instead of toasting success', async () => {
+    const { deps, port } = makeDeps();
+    (port.deleteRollingSnapshotBackup as ReturnType<typeof vi.fn>).mockResolvedValue(false);
+
+    await deleteRollingBackupAction(deps, 'rolling-1');
+
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'delete rolling backup',
+      'Delete failed.'
+    );
+    expect(deps.notify).not.toHaveBeenCalled();
   });
 });

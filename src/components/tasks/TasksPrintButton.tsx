@@ -13,12 +13,12 @@
  */
 
 import { Printer } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Animal, WorkspaceSettings, WorkspaceTask } from '../../domain/models';
 import { buildTasksScreenPrintHtml } from '../../domain/tasksScreenPrint';
 import { PrintPreviewModal } from '../PrintPreviewModal';
 
-export interface TasksPrintButtonProps {
+interface TasksPrintButtonProps {
   /** The tasks the screen is showing, already filtered and sorted. */
   tasks: readonly WorkspaceTask[];
   speciesName: string;

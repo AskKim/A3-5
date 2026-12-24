@@ -28,6 +28,7 @@ import {
 } from '../../app/ports/oauthRedirect';
 import type { WorkspaceRoute } from './workspaceRoutes';
 import { loadPedigreeCalendarClient } from './slicePorts';
+import { STATUS_MESSAGE_DURATION_MS } from '@utils/timingConstants';
 
 export interface WorkspaceShellEffectsDeps {
   route: WorkspaceRoute;
@@ -179,7 +180,7 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
     if (!statusMessage) return;
     // The interrupted-action line stays until the keeper presses Dismiss.
     if (statusMessage.includes('did not finish.')) return;
-    const timer = setTimeout(() => setStatusMessage(null), 5000);
+    const timer = setTimeout(() => setStatusMessage(null), STATUS_MESSAGE_DURATION_MS);
     return () => clearTimeout(timer);
   }, [statusMessage, statusMessageId, setStatusMessage]);
 }

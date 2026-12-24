@@ -11,10 +11,11 @@
  * keeps its identity rules and its dependency array untouched. Add a new action to the family it
  * belongs to here, not to the composer.
  */
+
+import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
 import type { CollectionActionsDeps } from './collectionActionDeps';
 
 import {
-  Animal,
   AnimalReservation,
   ClientContact,
   WaitlistEntry,
@@ -85,7 +86,7 @@ export function useCollectionClientRegisterActions(deps: CollectionActionsDeps) 
               : [],
             notes: (contact.notes || '').trim(),
           }),
-          persist: (contact) => adapterRef.current!.saveClientContact(contact),
+          persist: (contact) => requireAdapter(adapterRef).saveClientContact(contact),
           describe: (contact) => `Saved client contact: ${contact.fullName}.`,
           failureLabel: (contact) => `save client contact ${contact.fullName}`,
         },
@@ -103,7 +104,7 @@ export function useCollectionClientRegisterActions(deps: CollectionActionsDeps) 
         {
           entityType: 'clientContact',
           readRows: (snap) => snap?.clientContacts,
-          remove: (contactId) => adapterRef.current!.deleteClientContact(contactId),
+          remove: (contactId) => requireAdapter(adapterRef).deleteClientContact(contactId),
           message: 'Client contact deleted.',
           failureLabel: 'delete client contact',
         },
@@ -151,7 +152,7 @@ export function useCollectionClientRegisterActions(deps: CollectionActionsDeps) 
               notes: (entry.notes || '').trim(),
             };
           },
-          persist: (entry) => adapterRef.current!.saveWaitlistEntry(entry),
+          persist: (entry) => requireAdapter(adapterRef).saveWaitlistEntry(entry),
           describe: (entry) =>
             `Saved waitlist entry #${entry.priorityRank} for ${entry.clientName}.`,
           failureLabel: (entry) => `save waitlist entry for ${entry.clientName}`,
@@ -170,7 +171,7 @@ export function useCollectionClientRegisterActions(deps: CollectionActionsDeps) 
         {
           entityType: 'waitlistEntry',
           readRows: (snap) => snap?.waitlistEntries,
-          remove: (entryId) => adapterRef.current!.deleteWaitlistEntry(entryId),
+          remove: (entryId) => requireAdapter(adapterRef).deleteWaitlistEntry(entryId),
           message: 'Waitlist entry deleted.',
           failureLabel: 'delete waitlist entry',
         },
@@ -253,7 +254,7 @@ export function useCollectionClientRegisterActions(deps: CollectionActionsDeps) 
               notes: (reservation.notes || '').trim(),
             };
           },
-          persist: (reservation) => adapterRef.current!.saveAnimalReservation(reservation),
+          persist: (reservation) => requireAdapter(adapterRef).saveAnimalReservation(reservation),
           describe: (reservation) =>
             `Saved reservation ${reservation.agreementNumber} (${reservation.clientName}).`,
           failureLabel: (reservation) => `save reservation ${reservation.agreementNumber}`,
@@ -280,7 +281,7 @@ export function useCollectionClientRegisterActions(deps: CollectionActionsDeps) 
               _rev: waitRev,
               updatedAt: timestamp,
             };
-            await adapterRef.current!.saveWaitlistEntry(updatedWait);
+            await requireAdapter(adapterRef).saveWaitlistEntry(updatedWait);
             ops.push(
               ...diffEntityFieldsToOperations({
                 entityType: 'waitlistEntry',
@@ -308,7 +309,7 @@ export function useCollectionClientRegisterActions(deps: CollectionActionsDeps) 
         const target = (currentSnapshot?.animalReservations ?? []).find((x) => x.id === id);
         const ts = getAdjustedNowIsoUtc();
         try {
-          await adapterRef.current!.deleteAnimalReservation(id);
+          await requireAdapter(adapterRef).deleteAnimalReservation(id);
           await recordOutboxOps([
             createOutboxOperation({
               entityType: 'animalReservation',
@@ -347,4 +348,10 @@ export function useCollectionClientRegisterActions(deps: CollectionActionsDeps) 
     saveAnimalReservation,
     deleteAnimalReservation,
   };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
+  return adapter;
 }

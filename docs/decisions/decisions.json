@@ -1924,6 +1924,15 @@
       "level": "soft",
       "status": "active",
       "where": "checks/boot-entry-lock/bootEntryLock.test.ts"
+    },
+    {
+      "id": "2026-12-23-merge-train-red-main-self-fix-cap-three",
+      "decidedOn": "2026-12-23",
+      "decision": "While main CI is red, the Merge Train tests queue branches in FIFO order, at most 3 per pass, putting branches it already tested without clearing the red after untested ones so a branch beyond the cap gets its turn on the next pass. A branch that makes `verify:test-baseline` pass on the merged tree lands after its own gates pass; an unrelated branch stays queued with a plain held status. The main CI reader reads the completed CI run for the current main tip, never a stale or cancelled run from an older tip.",
+      "why": "A red main used to block every landing, including the fix for that red; a re-run in progress could hide the red run and lift the hold, and a cancelled run on an older tip held unrelated landings for 4 minutes (run 51545595422 on 2026-12-24). Kim asked for the cap at 3 on 2026-12-23 because each branch costs a full unit suite run of 2 to 4 minutes inside the 22 minute budget; previously tested branches rotate behind untested ones so the cap does not starve a fourth branch.",
+      "level": "rule",
+      "status": "active",
+      "where": "scripts/merge-train.ts"
     }
   ]
 }

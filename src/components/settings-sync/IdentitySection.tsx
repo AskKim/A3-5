@@ -53,10 +53,10 @@ export type IdentitySectionProps = Pick<
   | 'subunitOpen'
   | 'toggleSubunit'
   | 'workspaceName'
->;
+> & { logoClearing?: boolean };
 
 export function IdentitySection(props: IdentitySectionProps) {
-  const { baseId, breederAddress, breederCountry, breederEmail, breederLocation, breederLogoDataUrl, breederName, breederPhone, breederWebsite, breederZip, handleClearBreederLogo, handleUploadBreederLogo, logoError, logoInputRef, logoUploading, safeBreederLogoDataUrl, saveIdentityPreferences, setBreederAddress, setBreederCountry, setBreederEmail, setBreederLocation, setBreederName, setBreederPhone, setBreederWebsite, setBreederZip, setShowcaseTagline, setWorkspaceName, showcaseTagline, subunitOpen, toggleSubunit, workspaceName } = props;
+  const { baseId, breederAddress, breederCountry, breederEmail, breederLocation, breederLogoDataUrl, breederName, breederPhone, breederWebsite, breederZip, handleClearBreederLogo, handleUploadBreederLogo, logoClearing = false, logoError, logoInputRef, logoUploading, safeBreederLogoDataUrl, saveIdentityPreferences, setBreederAddress, setBreederCountry, setBreederEmail, setBreederLocation, setBreederName, setBreederPhone, setBreederWebsite, setBreederZip, setShowcaseTagline, setWorkspaceName, showcaseTagline, subunitOpen, toggleSubunit, workspaceName } = props;
 
   return (
     <>
@@ -192,9 +192,11 @@ export function IdentitySection(props: IdentitySectionProps) {
                         {breederLogoDataUrl && (
                           <button
                             type="button"
+                            disabled={logoClearing}
+                            aria-busy={logoClearing}
                             onClick={handleClearBreederLogo}
                             aria-label="Remove farm logo"
-                            className="min-h-[44px] px-2.5 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-danger)]/10 text-xs font-medium text-[var(--workspace-danger)] inline-flex items-center gap-1 transition-colors"
+                            className="min-h-[44px] px-2.5 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-danger)]/10 text-xs font-medium text-[var(--workspace-danger)] inline-flex items-center gap-1 transition-colors disabled:opacity-55"
                           >
                             <X className="w-3.5 h-3.5" aria-hidden="true" />
                             Remove
@@ -232,8 +234,8 @@ export function IdentitySection(props: IdentitySectionProps) {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="sm:col-span-2">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div className="md:col-span-2">
                         <label
                           htmlFor={`${baseId}-breederAddress`}
                           className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
@@ -261,7 +263,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                         <input
                           id={`${baseId}-breederLocation`}
                           type="text"
-                          placeholder="e.g. Willamette Valley, OR"
+                          placeholder="e.g. Anytown, ST"
                           value={breederLocation}
                           onChange={(e) => setBreederLocation(e.target.value)}
                           onBlur={saveIdentityPreferences}
@@ -280,7 +282,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           <input
                             id={`${baseId}-breederZip`}
                             type="text"
-                            placeholder="e.g. 97301"
+                            placeholder="e.g. 00000"
                             value={breederZip}
                             onChange={(e) => setBreederZip(e.target.value)}
                           onBlur={saveIdentityPreferences}
@@ -342,7 +344,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                         />
                       </div>
 
-                      <div className="sm:col-span-2">
+                      <div className="md:col-span-2">
                         <label
                           htmlFor={`${baseId}-breederWebsite`}
                           className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
@@ -361,7 +363,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                       </div>
 
                       {isAppRouteEnabled('pedigree-cards') && (
-                      <div className="sm:col-span-2">
+                      <div className="md:col-span-2">
                         <label
                           htmlFor={`${baseId}-showcaseTagline`}
                           className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"

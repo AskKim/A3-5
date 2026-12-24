@@ -1715,6 +1715,8 @@ describe('external importer conflict and integrity arms', () => {
       resolveParse(realPreview({ animals: [makeAnimal('an-late-1', { species: 'Rabbit' })] }));
       await Promise.resolve();
     });
+    expect(result.current.preview).toBeNull();
+    expect(result.current.hasImportableRecords).toBe(false);
     vi.mocked(parseExternalImportOffThread).mockReset();
   });
 
@@ -2111,7 +2113,7 @@ describe('describeUnreadableBackup', () => {
     const text = describeUnreadableBackup('backup.json', '{"animals":[]}', cause);
 
     expect(text).toBe(
-      '"backup.json" was written by an older version of the app (schema v1), and this build cannot open it as a backup. If it holds an animal list or an ancestor list, Import from a file in 2B can read it. Nothing in your records were changed.'
+      '"backup.json" was written by an older version of the app (schema v1), and this build cannot open it as a backup. If it holds an animal list or an ancestor list, Import from a file in 2B can read it. Nothing in your records was changed.'
     );
     expect(text).not.toContain('no upgrade path');
     expect(text).not.toContain('could not be read as a backup');

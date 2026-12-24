@@ -37,7 +37,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `pedigreeAnalytics.ts` | Founder contribution and trait heritability. |
 | `carrierGenetics.ts` | Which carrier traits an animal has and how they pass down. |
 | `formatTags.ts` | Persisted format tags: writers and readers share the canonical `pedigree-*` spelling through one matcher. |
-| `geneticsEngine.ts` | Coat-colour gene maths facade re-exporting `genetics/` (`speciesSpecs.ts`, `genotypeParsing.ts`, `alleleInference.ts`, `pairingSimulation.ts`; still marked under development). |
+| `geneticsEngine.ts` | Coat-color gene maths facade re-exporting `genetics/` (`speciesSpecs.ts`, `genotypeParsing.ts`, `alleleInference.ts`, `pairingSimulation.ts`; still marked under development). |
 | `pairingMatrix.ts` | One candidate compared against several partners. |
 | `breedingCalendar.ts` | Breeding dates, moon phases, holidays and seasonal markers. |
 | `pairingLabel.ts` | One "Dam × Sire" name for every screen that prints a pairing, with "Unknown Sire" when the father was never recorded. |
@@ -82,6 +82,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `backupVaultMerge.ts` | Pure SHA-256 helper, export canary round-trip, and archived-herd bundle packager/merger extracted from `backupVault.ts`. |
 | `backupStatus.ts` | Last-backup tracking and the next reminder. |
 | `interruptedActionNotice.ts` | The exact three lines shown after a cut-off save, import or ZIP backup reopens in the old state. |
+| `freshShellReloadKeys.ts` | The app's stored session key and precache message names for the stale-shell recovery reload; the shared helper in `src/utils/freshShellReload.ts` carries no app name. |
 | `archiveInspector.ts` | Dry-run inspection of a backup before a restore. |
 | `encryptedExport.ts` | Password-protected export envelopes. |
 | `workspaceBackupParsing.ts` | Readers that normalize a JSON backup one entity family at a time; `syncAndExports.ts` keeps the entry point. |
@@ -109,8 +110,8 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `printPageBox.ts` | The printable page box in CSS pixels and the one zoom that fits a blank sheet inside it, so the sheet prints on one page. |
 | `pdfExporter.ts` | A direct PDF writer — searchable pedigrees with no library. |
 | `pdfPrintability.ts` | Which fields of a pedigree or certificate the built-in font cannot print, named in plain words before the file is made. |
-| `grandChampionLabel.ts` | One Grand Champion string — the stored number normalised once, for both the HTML sheet and the PDF. |
-| `pedigreePrintStyles.ts` | Print colours, borders and layout presets. |
+| `grandChampionLabel.ts` | One Grand Champion string — the stored number normalized once, for both the HTML sheet and the PDF. |
+| `pedigreePrintStyles.ts` | Print colors, borders and layout presets. |
 | `pedigreeAncestorCell.ts` | One ancestor table cell for the formal pedigree, binder and batch print: the animal facts, genotype and carrier disclosure, with each exporter's own classes. |
 | `batchPrint.ts` | Many documents (pedigrees, cage cards) in one pass. |
 | `taskListPrint.ts` | The paper copy of a species task list: open chores only, soonest due first, each with a wide tick box and a blank writing line; overdue chores say "3 days late" in words. Letter portrait at today's row size: a short list is one sheet, a longer one breaks onto more sheets with the header and `Page 2 of 3` repeated, and past three pages the preview tells the keeper to split the job. |
@@ -129,7 +130,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `showDocuments.ts` | Show entry forms and remark cards. |
 | `showResults.ts` | Show results, awards and grand-championship progress. |
 
-## Money, people and fibre
+## Money, people and fiber
 
 | File | Owns |
 | --- | --- |
@@ -138,7 +139,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `mileageTaxLog.ts` | Business mileage and the tax-ready report. |
 | `clientCrm.ts` | Buyers, waitlists, reservations and sales agreements. |
 | `judgeNotebook.ts` | Judge assignments, contacts, travel, expenses, bids and printable forms. |
-| `woolFiber.ts` | Wool/fibre harvest figures and the German Angora judging scale. |
+| `woolFiber.ts` | Wool/fiber harvest figures and the German Angora judging scale. |
 
 ## App metadata, governance and registries
 
@@ -151,6 +152,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `supportBundle.ts` | Packing logs (and optionally data) into one support file. |
 | `supportBundleText.ts` | Pure text, JSON, e-mail and build-stamp strings for the support report; keeps the backup archive import off the Developer route. |
 | `themePalette.ts` | The colour palette and custom-colour maths. |
+| `styleTokens.ts` | Shared pixel breakpoints and media-query strings for the app and generated pages (audit 93). |
 | `upgradeGate.ts` | Evaluating the published version/status manifests before an update installs. |
 | `sampleData.ts` | Example animals for trying the app safely. |
 | `sampleDataPurge.ts` | Pure species-scoped purge helpers (`seed-*`, non-testing, or all records) extracted from `sampleData.ts`; a sample purge also clears a kept animal's sample sire/dam links and reports the count. |

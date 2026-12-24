@@ -144,12 +144,11 @@ export function DesktopSandboxSection() {
     }
   };
 
-  const handleToggleAskOnLaunch = async (checked: boolean) => {
+  const runSettingToggle = async (apply: () => Promise<DesktopSandboxState>) => {
     if (busy) return;
     setBusy(true);
     try {
-      const res = await client.setAskOnLaunch(checked);
-      applyResponse(res);
+      applyResponse(await apply());
     } catch (err: unknown) {
       // Surfaced in the sandbox notice banner for the user.
       showError(err);
@@ -158,19 +157,11 @@ export function DesktopSandboxSection() {
     }
   };
 
-  const handleToggleStartMinimized = async (checked: boolean) => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const res = await client.setStartMinimized(checked);
-      applyResponse(res);
-    } catch (err: unknown) {
-      // Surfaced in the sandbox notice banner for the user.
-      showError(err);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const handleToggleAskOnLaunch = (checked: boolean) =>
+    runSettingToggle(() => client.setAskOnLaunch(checked));
+
+  const handleToggleStartMinimized = (checked: boolean) =>
+    runSettingToggle(() => client.setStartMinimized(checked));
 
   const handleBackupSetting = async (setting: 'onExit' | 'schedule', checked: boolean) => {
     if (busy) return;
@@ -282,6 +273,11 @@ export function DesktopSandboxSection() {
       )}
 
       <div className="space-y-2">
+        {state && sandboxes.length === 0 && (
+          <p className="text-[11px] text-[var(--workspace-muted)]">
+            No desktop sandboxes yet. Create one below to start.
+          </p>
+        )}
         {sandboxes.map((entry) => {
           const isActive = entry.id === state?.activeId;
           const isEditing = editingId === entry.id;

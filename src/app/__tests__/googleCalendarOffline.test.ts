@@ -10,6 +10,7 @@
  * With Manual Offline Mode off and the browser online, they still work.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { jsonResponse } from '../../utils/__tests__/jsonResponse';
 import {
   configureGoogleCalendarClient,
   consumeGoogleCalendarOAuthCallback,
@@ -33,14 +34,6 @@ const width = (window as unknown as { innerWidth?: number }).innerWidth;
 const height = (window as unknown as { innerHeight?: number }).innerHeight;
 const realLocation = window.location;
 
-function jsonResponse(body: unknown, status = 200) {
-  return {
-    ok: status >= 200 && status < 300,
-    status,
-    headers: { get: () => null },
-    json: async () => body,
-  } as unknown as Response;
-}
 
 function stubLocation(href: string) {
   const url = new URL(href);
@@ -106,7 +99,7 @@ afterEach(() => {
 });
 
 describe('Google Calendar reads while Manual Offline Mode is on and the browser is online', () => {
-  it('still calls fetch for all four read paths', async () => {
+  it('still calls fetch for all four read paths while Manual Offline Mode is on', async () => {
     setManualOfflineMode(true);
     setBrowserOnline(true);
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ items: [] })));
@@ -124,7 +117,7 @@ describe('Google Calendar reads while Manual Offline Mode is on and the browser 
     expect(fetch).toHaveBeenCalledTimes(4);
   });
 
-  it('still exchanges the pending sign-in code for a token', async () => {
+  it('still exchanges the pending sign-in code for a token while Manual Offline Mode is on', async () => {
     setManualOfflineMode(true);
     setBrowserOnline(true);
     queuePendingSignIn();
@@ -213,7 +206,7 @@ describe('Google Calendar while the browser is offline', () => {
 });
 
 describe('Google Calendar reads and token exchange while Manual Offline Mode is off', () => {
-  it('still calls fetch for all four read paths', async () => {
+  it('still calls fetch for all four read paths while Manual Offline Mode is off', async () => {
     setBrowserOnline(true);
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ items: [] })));
 
@@ -230,7 +223,7 @@ describe('Google Calendar reads and token exchange while Manual Offline Mode is 
     expect(fetch).toHaveBeenCalledTimes(4);
   });
 
-  it('still exchanges the pending sign-in code for a token', async () => {
+  it('still exchanges the pending sign-in code for a token while Manual Offline Mode is off', async () => {
     queuePendingSignIn();
     const fetchMock = vi.fn(async (..._args: unknown[]) =>
       jsonResponse({ access_token: 'tok-online', id_token: 'eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSJ9.' })

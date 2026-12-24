@@ -24,7 +24,7 @@ import {
 
 const TASK_FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
 
-export interface NewTaskFormProps {
+interface NewTaskFormProps {
   speciesProfile: SpeciesProfile;
   activeAnimals: Animal[];
   taskTitle: string;

@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { webcrypto } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { jsonResponse } from '../../utils/__tests__/jsonResponse';
 import {
   consumeGoogleCalendarOAuthCallback,
   getGoogleCalendarAccessToken,
@@ -38,14 +39,6 @@ function readRepoFile(relPath: string): string {
   return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
 }
 
-function jsonResponse(body: unknown, status = 200) {
-  return {
-    ok: status >= 200 && status < 300,
-    status,
-    headers: { get: () => null },
-    json: async () => body,
-  } as unknown as Response;
-}
 
 function stubLocation(): void {
   assignMock = vi.fn<(url: string) => void>();
@@ -290,7 +283,7 @@ describe('WIN-SIGNIN-LOOPBACK-1 desktop callback result finishes sign-in', () =>
     expect(result).toEqual({
       handled: true,
       provider: 'onedrive',
-      error: 'Sign-in was cancelled. Press Connect to try again.',
+      error: 'Sign-in was canceled. Press Connect to try again.',
     });
     expect(getCloudSyncMemoryToken('onedrive')).toBeNull();
   });

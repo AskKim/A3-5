@@ -107,6 +107,24 @@ function renderScreen(overrides: Partial<ScreenProps> = {}) {
   return { ...render(<BreedingScreen {...props} />), props };
 }
 
+function pickParent(label: string, candidate: Animal) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value: candidate.name } });
+  fireEvent.click(screen.getByRole('option', { name: new RegExp(candidate.name) }));
+}
+
+function parentOptionTexts(label: string): string[] {
+  const input = screen.getByLabelText(label);
+  fireEvent.focus(input);
+  const texts = screen.getAllByRole('option').map((option) => option.textContent ?? '');
+  fireEvent.keyDown(input, { key: 'Escape' });
+  return texts;
+}
+
+function parentChipText(label: string): string {
+  const input = screen.getByLabelText(label);
+  return input.parentElement?.parentElement?.textContent ?? '';
+}
+
 function openOutcome() {
   fireEvent.click(
     screen.getAllByRole('button', { name: /Record births \/ counts/ })[0]
@@ -169,9 +187,7 @@ describe('BreedingScreen residual pairing paths', () => {
     renderScreen({ onLogBreeding });
 
     // Blank parent default: the sire must be chosen explicitly before a pairing can be logged.
-    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
-      target: { value: sire.id },
-    });
+    pickParent(`Sire (${profile.maleLabel})`, sire);
     fireEvent.click(screen.getAllByRole('button', { name: /Or type a new name/ })[1]);
     const damInput = screen.getByLabelText(`Dam (${profile.femaleLabel})`) as HTMLInputElement;
     expect(damInput.placeholder).toBe(`Type unlisted ${profile.femaleLabel} name...`);
@@ -191,11 +207,12 @@ describe('BreedingScreen residual pairing paths', () => {
     expect(payload.sire?.id).toBe(sire.id);
     // New contract: the picker comes back blank, not re-pointed at the first doe in the herd.
     await waitFor(() => {
-      const damSelect = screen.getByLabelText(
+      const damInput = screen.getByLabelText(
         `Dam (${profile.femaleLabel})`
-      ) as HTMLSelectElement;
-      expect(damSelect.value).toBe('');
-      expect(damSelect.options[damSelect.selectedIndex]?.textContent?.trim()).toBe(
+      ) as HTMLInputElement;
+      expect(damInput.value).toBe('');
+      expect(parentChipText(`Dam (${profile.femaleLabel})`)).toContain('None selected (');
+      expect(parentOptionTexts(`Dam (${profile.femaleLabel})`)).toContain(
         `Select a ${profile.femaleLabel}…`
       );
     });

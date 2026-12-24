@@ -36,7 +36,7 @@ import type { RollingBackupMeta } from '../app/ports/storageProtection';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
-import { describeUnreadableBackup } from './hub/backupSentences';
+import { describeFailedRestore, describeUnreadableBackup } from './hub/backupSentences';
 
 const readKeeperAction = () =>
   (document.getElementById('keeper-action') as HTMLTextAreaElement).value;
@@ -303,13 +303,7 @@ export function WipedStorageRecoveryModal({
     } catch (err) {
       // Surfaced to user via setErrorMsg. The same plain sentence the other restore doors use.
       setPendingUpload(null);
-      setErrorMsg(
-        describeUnreadableBackup(
-          upload.fileName,
-          upload.kind === 'json' ? upload.jsonText : null,
-          err
-        )
-      );
+      setErrorMsg(describeFailedRestore(upload.fileName, err));
     } finally {
       setBusyAction(null);
       setWipedNote(null);
@@ -347,7 +341,7 @@ export function WipedStorageRecoveryModal({
     <DialogShell
       dialogRef={dialogRef}
       ariaLabelledBy="wiped-recovery-title"
-      className={`fixed inset-0 kb-overlay z-50 bg-black/70 backdrop-blur-xs flex ${CN7} ${CN5}`}
+      className={`fixed inset-0 kb-overlay z-(--z-modal) bg-black/70 backdrop-blur-xs flex ${CN7} ${CN5}`}
     >
       <div className={`${CN2} border ${CL0} rounded-2xl w-full max-w-lg kb-sheet-90vh overflow-y-auto p-6 space-y-5 focus:outline-none scrollbar-themed`}>
         <div className="flex items-start gap-3">

@@ -15,6 +15,7 @@ import {
   escapeSafeHtml as escapeHtml,
   sanitizeSafeRasterImageDataUrl,
   slugifySegment,
+  SLUG_NON_ALNUM_PATTERN,
 } from './inputSanitization';
 import {
   Animal,
@@ -24,7 +25,6 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   normalizePedigreeGenerationDepth,
-  nowIsoUtc,
   PedigreeGenerationDepth,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
@@ -56,7 +56,7 @@ import {
   PedigreeLayoutPresetId,
   resolvePedigreePrintTheme,
 } from './pedigreePrintStyles';
-import { buildShowHonorParts, formatGrandChampionNumber } from './grandChampionLabel';
+import { buildShowHonorParts } from './grandChampionLabel';
 import { computeAnimalShowSummary, formatLegCount } from './showResults';
 import {
   AnimalWoolSummary,
@@ -436,7 +436,7 @@ export function generateFormalPedigreeHtml(
           <div class="sub-title">${certSubtitleWithDepth}${settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''}</div>
         </div>
       </div>
-      <div class="sub-title">Generated ${escapeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))} &middot; Wright COI: ${coi.coiPercent.toFixed(2)}% (${escapeHtml(coi.risk.label)})</div>
+      <div class="sub-title">Generated ${escapeHtml(formatReadableDate(todayDateIso()))} &middot; Wright COI: ${coi.coiPercent.toFixed(2)}% (${escapeHtml(coi.risk.label)})</div>
     </div>`;
   const subjectWrapHtml = `<div class="subject-wrap">
       ${safePhoto ? `<img class="subject-photo" src="${safePhoto}" alt="${escapeHtml(subject.name)}" />` : ''}
@@ -637,7 +637,7 @@ export function buildBlankPedigreeTemplateFileName(
   const spSlug = (speciesName || '')
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(SLUG_NON_ALNUM_PATTERN, '-')
     .replace(/^-+|-+$/g, '');
   return spSlug
     ? `blank-pedigree-template-${spSlug}-${depth}gen.htm`

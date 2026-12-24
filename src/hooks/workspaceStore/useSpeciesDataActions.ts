@@ -19,6 +19,8 @@
  * The pure builders stay behind dynamic imports so seeding and migration code does not become part of
  * the store's eager graph.
  */
+
+import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
 import { useCallback, useMemo, type MutableRefObject } from 'react';
 import {
   isSameSpecies,
@@ -29,20 +31,19 @@ import {
   type WorkspaceSnapshot,
 } from '../../domain/models';
 import { resolveOpeningPreviewGenerations } from '../../domain/pedigreeDepthRules';
-import { nextPaint } from './paintBeforeWrite';
 import type { SpeciesBackupReason } from '../../domain/syncAndExports';
 import type { SpeciesMigrationOptions, SpeciesMigrationResult } from '../../domain/speciesMigration';
-import { diffSnapshotsToSyncOperations } from '../../domain/syncOutbox';
-import { localSaveNotice } from '../../app/localSaveNotice';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
-import { downloadTempOpfsExport } from '@utils/webFileActions';
+import { UI_YIELD_MS } from '@utils/timingConstants';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { BackupExportFormat } from './useBackupReminderActions';
 import {
-  loadOffThreadWorkerClient,
+  exportTimestampedSpeciesBackupActionForSpeciesData as exportTimestampedSpeciesBackupAction,
+  migrateAnimalsSpeciesActionForSpeciesData as migrateAnimalsSpeciesAction,
+} from './useSpeciesBackupAndMigration';
+import {
   loadOnboarding,
   loadSampleData,
-  loadSpeciesMigration,
   loadSyncAndExports,
   runMutation,
   type SliceCorePorts,
@@ -101,106 +102,11 @@ function clearSelectionForRemovedAnimals(
   }
 }
 
-/** Writes a species-scoped backup ZIP through the existing export helpers. */
-export async function exportTimestampedSpeciesBackupAction(
-  deps: SpeciesDataActionsDeps,
-  speciesName: string,
-  reason: SpeciesBackupReason = 'manual'
-): Promise<void> {
-  if (!deps.snapshot) return;
-  const { buildSpeciesZipBackupFileName } = await loadSyncAndExports();
-  const filename = buildSpeciesZipBackupFileName(
-    deps.snapshot.settings.workspaceName,
-    speciesName,
-    reason
-  );
-  const hydrated = await deps.hydrateSnapshotForExport(deps.snapshot, speciesName);
-  const { buildCompleteBackupZipToOpfsTmpOffThread } = await loadOffThreadWorkerClient();
-  const archive = await buildCompleteBackupZipToOpfsTmpOffThread(hydrated, speciesName, {
-    backupScope: 'species',
-    backupReason: reason,
-    targetSpecies: speciesName,
-    // A binder is a copy of the keeper's own records, not keeper data. With the binder module off this
-    // archive writes none, so every backup path answers the module switch the same way (BIND-2).
-    includeBinders: isAppRouteEnabled('binder-export'),
-  });
-  await downloadTempOpfsExport(filename, archive, 'application/zip');
-  void deps.recordBackupExport('zip', filename);
-  deps.notify(
-    `Saved ${speciesName} backup archive: ${filename} (${archive.animalCount} animals, ${archive.photoCount} photos${
-      isAppRouteEnabled('binder-export') ? ', Printable Binder included' : ''
-    })`
-  );
-}
-
 /**
- * Migrates one or more selected animals (or an entire species) through the pure
- * `migrateAnimalsToSpecies` engine, preserving linked family lines, photos, care logs, breedings,
- * tasks, cages and shows.
+ * The backup and migration action bodies live once in `useSpeciesBackupAndMigration.ts`. This
+ * slice re-exports its behavior-preserving variants under the names the store and tests use.
  */
-export async function migrateAnimalsSpeciesAction(
-  deps: SpeciesDataActionsDeps,
-  animalIds: string[],
-  targetSpeciesName: string,
-  options?: SpeciesMigrationOptions
-): Promise<SpeciesMigrationResult | null> {
-  if (!options?.migrateEntireSpecies && animalIds.length === 0) return null;
-  return runMutation(deps, async () => {
-    const currentSnapshot = deps.snapshotRef.current;
-    if (!currentSnapshot) return null;
-
-    try {
-      await deps.saveSafetyRollingBackup(currentSnapshot);
-      const movingCount = options?.migrateEntireSpecies
-        ? animalIds.length || currentSnapshot.animals.length
-        : animalIds.length;
-      deps.notify(
-        `Moving ${movingCount} animal${movingCount === 1 ? '' : 's'} to ${targetSpeciesName}…`
-      );
-      // Paint the note before the migration takes the main thread.
-      await nextPaint();
-      const { migrateAnimalsToSpecies } = await loadSpeciesMigration();
-      const result = migrateAnimalsToSpecies(
-        currentSnapshot,
-        animalIds,
-        targetSpeciesName,
-        options
-      );
-      await deps.adapterRef.current!.replaceSnapshot(result.snapshot);
-      await deps.recordOutboxOps(
-        diffSnapshotsToSyncOperations({
-          previous: currentSnapshot,
-          next: result.snapshot,
-          deviceId: deps.deviceId,
-          nextCounter: deps.allocateNextLogicalCounter,
-          timestamp: deps.nowIsoUtc(),
-        })
-      );
-
-      const prevSpeciesById = new Map(currentSnapshot.animals.map((a) => [a.id, a.species]));
-      const movedSet = new Set(
-        result.snapshot.animals
-          .filter((a) => {
-            const prevSpecies = prevSpeciesById.get(a.id);
-            return prevSpecies !== undefined && !isSameSpecies(prevSpecies, a.species);
-          })
-          .map((a) => a.id)
-      );
-      clearSelectionForRemovedAnimals(deps, movedSet);
-
-      await deps.reloadFromAdapter();
-      deps.notify(
-        localSaveNotice(
-          `Moved ${result.animalsMigrated} animal${result.animalsMigrated === 1 ? '' : 's'} to ${result.targetSpecies}.`
-        )
-      );
-      return result;
-    } catch (err) {
-      deps.reportPersistenceFailure(`migrate stock to ${targetSpeciesName}`, err);
-      return null;
-    }
-  });
-}
+export { exportTimestampedSpeciesBackupAction, migrateAnimalsSpeciesAction };
 
 /** Loads the six-generation testing dataset for one species. */
 async function seedSpeciesSampleDataAction(
@@ -265,7 +171,7 @@ async function seedSpeciesSampleDataAction(
           judgeExpenses: [],
         }
       );
-      await deps.adapterRef.current!.replaceSnapshot(report.snapshot);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(report.snapshot);
       await deps.reloadFromAdapter();
       deps.notify(`Loaded 6-generation testing dataset for ${speciesName}.`);
     } catch (err) {
@@ -307,7 +213,7 @@ export async function seedAllPredefinedSpeciesAction(deps: SpeciesDataActionsDep
           ? { ...sp, memoText: prevMemo.memoText, memoUpdatedAt: prevMemo.memoUpdatedAt }
           : sp;
       });
-      await deps.adapterRef.current!.replaceSnapshot(full);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(full);
       await deps.reloadFromAdapter();
       deps.notify(
         `Loaded 6-generation testing herds across all ${PREDEFINED_SPECIES_PRESETS.length} predefined species.`
@@ -345,7 +251,7 @@ export async function deleteSpeciesTestingDataAction(
     }
     try {
       await deps.saveSafetyRollingBackup(currentSnapshot);
-      await deps.adapterRef.current!.replaceSnapshot(nextSnapshot);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(nextSnapshot);
       forgetRemovedPhotos(deps, currentSnapshot, nextSnapshot);
       clearSelectionForRemovedAnimals(deps, removedAnimalIds);
       await deps.reloadFromAdapter();
@@ -379,7 +285,7 @@ export async function deleteSpeciesNonTestingDataAction(
     }
     try {
       await deps.saveSafetyRollingBackup(currentSnapshot);
-      await deps.adapterRef.current!.replaceSnapshot(nextSnapshot);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(nextSnapshot);
       forgetRemovedPhotos(deps, currentSnapshot, nextSnapshot);
       clearSelectionForRemovedAnimals(deps, removedAnimalIds);
       await deps.reloadFromAdapter();
@@ -409,7 +315,7 @@ export async function deleteAllSpeciesRecordsAction(
     }
     try {
       await deps.saveSafetyRollingBackup(currentSnapshot);
-      await deps.adapterRef.current!.replaceSnapshot(nextSnapshot);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(nextSnapshot);
       forgetRemovedPhotos(deps, currentSnapshot, nextSnapshot);
       clearSelectionForRemovedAnimals(deps, removedAnimalIds);
       await deps.reloadFromAdapter();
@@ -461,7 +367,7 @@ async function clearAllRecordsKeepSpeciesAction(
         judgeAssignments: [],
         judgeExpenses: [],
       };
-      await deps.adapterRef.current!.replaceSnapshot(empty);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(empty);
       clearPhotoCache(deps.photoCacheRef);
       await deps.clearLocalSyncAndBackupReminderState();
       deps.setSelectedAnimalId(null);
@@ -484,7 +390,7 @@ async function restoreFactoryDefaultsAction(deps: SpeciesDataActionsDeps): Promi
       }
       const { buildFullPredefinedSampleSnapshot } = await loadSampleData();
       const factorySnapshot = buildFullPredefinedSampleSnapshot();
-      await deps.adapterRef.current!.replaceSnapshot(factorySnapshot);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(factorySnapshot);
       clearPhotoCache(deps.photoCacheRef);
       await deps.clearLocalSyncAndBackupReminderState();
       deps.setSelectedAnimalId(null);
@@ -527,7 +433,7 @@ export async function addSampleDataForSpeciesAction(
       const profile = currentSnapshot.speciesProfiles.find((sp) => isSameSpecies(sp.name, name));
       const bundle = buildSampleDataForSpecies(name, profile);
       if (bundle) bundles.push(bundle);
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => setTimeout(resolve, UI_YIELD_MS));
     }
     if (bundles.length === 0) {
       deps.notify(
@@ -581,7 +487,7 @@ export async function addSampleDataForSpeciesAction(
           judgeExpenses: [],
         }
       );
-      await deps.adapterRef.current!.replaceSnapshot(report.snapshot);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(report.snapshot);
       await deps.reloadFromAdapter();
       const animalCount = bundles.reduce((sum, bundle) => sum + bundle.animals.length, 0);
       deps.notify(
@@ -619,7 +525,7 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
       const result = purgeSpeciesTestingDataPure(nextSnapshot, name);
       // One species per turn of the event loop, so a throttled phone paints the "Removing…" state
       // instead of freezing for the whole purge.
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => setTimeout(resolve, UI_YIELD_MS));
       if (result.removedTotalRecords === 0) continue;
       nextSnapshot = result.nextSnapshot;
       removedSpecies.push(name);
@@ -636,7 +542,7 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
     }
     try {
       await deps.saveSafetyRollingBackup(currentSnapshot);
-      await deps.adapterRef.current!.replaceSnapshot(nextSnapshot);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(nextSnapshot);
       forgetRemovedPhotos(deps, currentSnapshot, nextSnapshot);
       clearSelectionForRemovedAnimals(deps, removedAnimalIds);
       await deps.reloadFromAdapter();
@@ -705,7 +611,7 @@ export async function completeGettingStartedAction(
         for (const profile of speciesProfiles) {
           const bundle = buildSampleDataForSpecies(profile.name, profile);
           if (bundle) bundles.push(bundle);
-          await new Promise((resolve) => setTimeout(resolve, 0));
+          await new Promise((resolve) => setTimeout(resolve, UI_YIELD_MS));
         }
         if (bundles.length > 0) {
           const { mergeWorkspaceSnapshots } = await loadSyncAndExports();
@@ -745,7 +651,7 @@ export async function completeGettingStartedAction(
         }
       }
 
-      await deps.adapterRef.current!.replaceSnapshot(nextSnapshot);
+      await requireAdapter(deps.adapterRef).replaceSnapshot(nextSnapshot);
       await deps.reloadFromAdapter();
       if (choice.mode !== 'import' && speciesProfiles[0]) {
         deps.setActiveSpeciesName(speciesProfiles[0].name);
@@ -869,4 +775,10 @@ export function useSpeciesDataActions(deps: SpeciesDataActionsDeps): SpeciesData
     clearAllRecordsKeepSpecies,
     restoreFactoryDefaults,
   };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
+  return adapter;
 }

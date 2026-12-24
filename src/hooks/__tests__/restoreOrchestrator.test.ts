@@ -116,7 +116,7 @@ describe('runDestructiveRestore', () => {
     expect(calls).toEqual(['notify:nothing to restore']);
   });
 
-  it('skips the safety snapshot after a wiped-storage recovery', async () => {
+  it('runDestructiveRestore skips the safety snapshot after a wiped-storage recovery', async () => {
     const { deps } = makeDeps({ wipedRecoveryDetected: true });
     await runDestructiveRestore(deps, plan, async () => ({ snapshot: snapshotOf(3) }));
     expect(deps.saveSafetyRollingBackup).not.toHaveBeenCalled();
@@ -251,6 +251,47 @@ describe('runDestructiveRestore', () => {
     const { deps } = makeDeps();
     await runDestructiveRestore(deps, plan, async () => ({ snapshot: snapshotOf(3) }));
     expect(deps.readCommittedSnapshot).not.toHaveBeenCalled();
+  });
+
+  it('rolls back to an empty previous workspace when verification fails and no safety snapshot was taken', async () => {
+    const previous = snapshotOf(0, 0);
+    const { deps } = makeDeps({
+      snapshotRef: { current: previous },
+      readCommittedSnapshot: vi.fn(async () => snapshotOf(1)),
+    });
+
+    await expect(
+      runDestructiveRestore(deps, { ...plan, verifyRowCounts: true }, async () => ({
+        snapshot: snapshotOf(3),
+      }))
+    ).rejects.toThrow(/Restore verification failed.*your previous workspace was put back/);
+
+    const replacedValues = (deps.replaceSnapshot as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
+      (c) => (c[0] as WorkspaceSnapshot).animals.length
+    );
+    expect(replacedValues).toEqual([3, 0]);
+    expect(deps.saveSafetyRollingBackup).not.toHaveBeenCalled();
+  });
+
+  it('rolls back the previous workspace when a step after the replace throws', async () => {
+    const previous = snapshotOf(2);
+    const { deps } = makeDeps({
+      snapshotRef: { current: previous },
+      clearLocalSyncAndBackupReminderState: vi.fn(async () => {
+        throw new Error('sync reset failed');
+      }),
+    });
+
+    await expect(
+      runDestructiveRestore(deps, plan, async () => ({ snapshot: snapshotOf(3) }))
+    ).rejects.toThrow(/sync reset failed;put back/);
+
+    const replacedValues = (deps.replaceSnapshot as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
+      (c) => (c[0] as WorkspaceSnapshot).animals.length
+    );
+    expect(replacedValues).toEqual([3, 2]);
+    expect(deps.reloadFromAdapter).toHaveBeenCalled();
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith('restore test backup', expect.any(Error));
   });
 
   it('reports a thrown write and rethrows it', async () => {

@@ -552,7 +552,7 @@ describe('chore save and calendar export residuals', () => {
     expect(
       await downloadOfflineIcsForTasksAction(h.deps, [taskRow()], undefined, { useExternalShare: true })
     ).toBe(1);
-    await vi.waitFor(() => expect(h.notify).toHaveBeenCalledWith('Calendar share cancelled.'));
+    await vi.waitFor(() => expect(h.notify).toHaveBeenCalledWith('Calendar share canceled.'));
 
     shareTextFileOrDownload.mockRejectedValueOnce(new Error('no share target'));
     expect(

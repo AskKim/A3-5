@@ -20,6 +20,7 @@ import type {
   ShowEvent,
   WorkspaceTask,
 } from './herdRecords';
+import { YMD_DATE } from './primitives';
 
 export type LedgerEntryType = 'expense' | 'income';
 
@@ -194,17 +195,17 @@ export interface ProcessingLog {
   updatedAt: string;
 }
 
-/** Youth organisation a project book belongs to. */
+/** Youth organization a project book belongs to. */
 export type YouthOrgType = '4-H' | 'FFA' | 'Other Youth';
 
-/** Youth organisations with UI labels. */
+/** Youth organizations with UI labels. */
 export const YOUTH_ORG_OPTIONS: ReadonlyArray<{ value: YouthOrgType; label: string }> = [
   { value: '4-H', label: '4-H Youth Project' },
   { value: 'FFA', label: 'FFA SAE / Project' },
   { value: 'Other Youth', label: 'Other Youth Livestock Club' },
 ];
 
-/** Coerces stored youth organisation text. */
+/** Coerces stored youth organization text. */
 export function normalizeYouthOrgType(
   raw: unknown,
   fallback: YouthOrgType = '4-H'
@@ -240,7 +241,7 @@ export function normalizeYouthProjectFeedLogs(raw: unknown): YouthProjectFeedLog
     const obj = entry as Record<string, unknown>;
     const feedType = typeof obj.feedType === 'string' ? obj.feedType.trim().slice(0, 120) : '';
     const dateIso =
-      typeof obj.dateIso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(obj.dateIso.trim())
+      typeof obj.dateIso === 'string' && YMD_DATE.test(obj.dateIso.trim())
         ? obj.dateIso.trim()
         : '';
     const qtyNum = Number(obj.quantity);
@@ -485,7 +486,7 @@ export interface MileageLog {
   updatedAt: string;
 }
 
-/** Colour category of a journal entry. */
+/** Color category of a journal entry. */
 export type JournalColorCategory =
   | 'sage'
   | 'terracotta'
@@ -495,13 +496,13 @@ export type JournalColorCategory =
   | 'slate';
 
 /** Display metadata for a journal category. */
-export interface JournalCategoryMeta {
+interface JournalCategoryMeta {
   id: JournalColorCategory;
   label: string;
   hexAccent: string;
 }
 
-/** Journal categories with labels and accent colours. */
+/** Journal categories with labels and accent colors. */
 export const JOURNAL_COLOR_CATEGORIES: ReadonlyArray<JournalCategoryMeta> = [
   { id: 'sage', label: 'Daily Operations', hexAccent: '#4F6D54' },
   { id: 'terracotta', label: 'Breeding & Litters', hexAccent: '#B85D43' },

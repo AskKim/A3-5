@@ -9,7 +9,7 @@
  * (`src/storage/opfsNamespaceAndCanary.ts`). Split unchanged out of `opfsStorage.ts`, which re-exports
  * every public symbol here.
  *
- * Lives below `opfsStorage.ts` in the module graph: it owns the serialised `/backups` namespace lock,
+ * Lives below `opfsStorage.ts` in the module graph: it owns the serialized `/backups` namespace lock,
  * the vault index and its retention pruning, the idle export canary, the IndexedDB `VersionError`
  * rescue dump, and the read-only namespace inspection. Nothing here imports back into
  * `opfsStorage.ts`, so `verify:layers` sees one direction only. Directory names and
@@ -545,26 +545,30 @@ export async function saveOpfsVaultBackup(
       createdByAppVersion: options.appVersion || APP_SCHEMA_BUILD_TAG,
       note: options.note,
     };
-    let envelope!: ReturnType<typeof backupVault.serializeCompressedVaultBackupZip>['envelope'];
-    let byteSize!: number;
+    let builtResult: {
+      envelope: ReturnType<typeof backupVault.serializeCompressedVaultBackupZip>['envelope'];
+      byteSize: number;
+    } | null = null;
     try {
       if (compressed) {
         const built = backupVault.serializeCompressedVaultBackupZip(snapshot, envelopeInput);
         await writeFileToOpfsDir(backupsDir, fileName, built.zipBytes);
-        envelope = built.envelope;
-        byteSize = built.zipBytes.byteLength;
+        builtResult = { envelope: built.envelope, byteSize: built.zipBytes.byteLength };
       } else {
         // Stream the envelope straight to disk: the snapshot is hashed and written chunk by
         // chunk, so no full serialized copy of a photo-bearing workspace is held in memory.
         const stream = backupVault.createVaultBackupJsonStream(snapshot, envelopeInput);
         await writeChunksToOpfsDir(backupsDir, fileName, stream.chunks);
-        envelope = stream.envelope;
-        byteSize = stream.byteSize;
+        builtResult = { envelope: stream.envelope, byteSize: stream.byteSize };
       }
     } catch (error) {
       await removeOpfsEntrySafe(backupsDir, fileName);
       throw error;
     }
+    if (!builtResult) {
+      throw new Error('Vault backup was not written.');
+    }
+    const { envelope, byteSize } = builtResult;
 
     const meta: VaultBackupMetadata = {
       key: fileName,
@@ -592,7 +596,7 @@ export async function saveOpfsVaultBackup(
     );
     await writeVaultIndex(backupsDir, nextList);
     if (preUpgradeMarker) {
-      await writeFileToOpfsDir(backupsDir, markerFile, preUpgradeMarker).catch(() => {});
+      await writeFileToOpfsDir(backupsDir, markerFile, preUpgradeMarker).catch(() => { /* Best-effort pre-upgrade marker write: the backup itself is saved. */ });
     }
     return meta;
   });

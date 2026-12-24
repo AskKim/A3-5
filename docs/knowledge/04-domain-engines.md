@@ -19,10 +19,10 @@ real Wright's coefficient — shared ancestors are traced through both sides, no
 "how close" the relationship looks — and the app refuses a pairing that would create a loop in the
 family tree.
 
-**Coat colour predictions.** For species with a defined locus set (rabbits have the full ARBA-style
+**Coat color predictions.** For species with a defined locus set (rabbits have the full ARBA-style
 `A, B, C, D, E, W, En, V, Du` set; other species have their own), you enter genotypes, the app infers
 hidden recessives from parents and offspring, warns about impossible genotypes, and predicts the
-possible colours of a litter with probabilities. This is labelled a prediction, not a guarantee,
+possible colors of a litter with probabilities. This is labeled a prediction, not a guarantee,
 because it is not signed off by a breed expert.
 
 **What leaves the app.** Standard CSV, readable JSON backups, a raw SQLite database, formal, print-ready
@@ -83,7 +83,7 @@ chores, arriving babies, medication withdrawals), `dataHealthCheck.ts` (orphan l
 identifiers, missing parents, inconsistent dates) and `animalConflicts.ts` (duplicate tattoo,
 parent-sex mismatch). `bench.ts` is the fast sequential entry engine.
 
-**Shows — `showResults.ts`, `showDocuments.ts`, `alternativeCertificates.ts`.** Normalises per-animal
+**Shows — `showResults.ts`, `showDocuments.ts`, `alternativeCertificates.ts`.** Normalizes per-animal
 `ShowAnimalResult`s, computes Grand Championship progress across legs and multiple judges,
 reconciles `Animal.legsCount` as a delta rather than an overwrite, sanitises E-Leg certificate photos
 (no script survives), and feeds the honour summaries used by pedigrees, reports and the binder.
@@ -120,7 +120,7 @@ messages) and `planClaims.ts` (claim files and holds), `humanAttentionRegister.t
 `promptsCatalog.ts` (which prompt pages exist and the manifest the app reads),
 `releaseCopyAudit.ts` (the rule that rendered copy never tells a reader to push a tag), `routePaths.ts`
 (route ↔ path mapping and the `?route=` alias), `developmentGuardrails.ts` (what the developer console
-may do outside a development build) and `themePalette.ts` (per-species colour tokens).
+may do outside a development build) and `themePalette.ts` (per-species color tokens).
 
 **Import and export registries.** `src/domain/importers/registry.ts` registers `PLATFORM_IMPORTERS`
 (HerdBoss two-file export and a spreadsheet/JSON importer) through
@@ -149,7 +149,7 @@ record the long-form reasoning for the decisions that needed it.
 - No species leakage: every record carries `species`; selectors filter with `isSameSpecies`.
 - Dates are `YYYY-MM-DD` strings for pure calendar values; offsets use `Date.UTC`.
 - A domain calculation that a screen needs must live here with a test; the component renders it.
-- A prediction (especially genetics) is labelled as one, including in exports.
+- A prediction (especially genetics) is labeled as one, including in exports.
 - A user-visible rule change gets a registry entry with the invariant that protects it.
 - Fostering & outcross (`BARN_UX_SPEC.md`): separate `geneticDamId` (pedigree lineage) from foster/nursing assignment so 1-to-1 fosters extend to multi-doe splits without schema breakage; leave mixed-breed/outcross labels open so they do not conflict with 3-generation breeding-up rules.
 - Real-Breeder Data Rule (`SPECIES_AND_SHARING_SPEC.md`): never invent schemas or workflows for unchampioned species (next after rabbits: Goats, Cavies) or specialized modules (Wool, Commercial Production) without real breeder sample records.

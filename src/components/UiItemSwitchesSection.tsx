@@ -21,28 +21,11 @@ import {
   type UiItemSwitchSpec,
   type UiItemSwitchStatus,
 } from '../app/uiItemSwitches';
-import { copyTextToClipboard } from './ModuleMaintenanceSection';
+import { copyTextToClipboard, StatusBadge } from './ModuleMaintenanceSection';
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
-const BADGE_CLASS =
-  'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap';
-
-export type UiItemStatusFilter = 'all' | UiItemSwitchStatus;
-
-function StatusBadge({ status }: { status: UiItemSwitchStatus }) {
-  return status === 'hidden' ? (
-    <span
-      className={`${BADGE_CLASS} border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-danger)]`}
-    >
-      Hidden
-    </span>
-  ) : (
-    <span className={`${BADGE_CLASS} border-[var(--workspace-border)] text-[var(--workspace-muted)]`}>
-      Active
-    </span>
-  );
-}
+type UiItemStatusFilter = 'all' | UiItemSwitchStatus;
 
 export function UiItemSwitchesSection({
   switches = UI_ITEM_SWITCHES,
@@ -188,7 +171,7 @@ export function UiItemSwitchesSection({
         <pre
           role="region"
           tabIndex={0}
-          aria-label="UI_ITEM_SWITCHES snippet, scrolls sideways"
+          aria-label="UI item switches snippet, scrolls sideways"
           className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 font-mono text-[11px] leading-relaxed text-[var(--workspace-ink)] overflow-x-auto"
         >
           <code>{snippet}</code>

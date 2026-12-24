@@ -62,7 +62,7 @@ npm wrapper; neither affects the build, which succeeded.
    src/components/GettingStartedScreen.tsx, src/components/HerdScreen.tsx,
    src/components/SampleDataNotice.tsx`, so the dynamic import cannot move the module into its own
    chunk. It is not a bug — the module is small and boot-resident by design — but the `import()` in
-   `useSpeciesDataActions.ts` is a split that never happens. Left as-is: changing it is a behaviour-neutral
+   `useSpeciesDataActions.ts` is a split that never happens. Left as-is: changing it is a behavior-neutral
    refactor outside this request's scope, and the build already reports it.
 2. **Runtime requirement vs default image (as of this pass).** The default Node 24 produced
    `EBADENGINE` warnings on install then, because `engines.node` still required Node 26 and the
@@ -79,7 +79,7 @@ npm wrapper; neither affects the build, which succeeded.
    must never be hand-edited. The owner queue is hand-authored and gated instead. This knowledge base
    follows the same pattern.
 5. **One merged test tripped its own layer gate (real, fixed).** A test that arrived with
-   `origin/main` in `src/features/ics-calendar/__tests__/icsLineFolding.test.ts` imported its subject
+   `origin/main` in `packages/engine/src/features/ics-calendar/__tests__/icsLineFolding.test.ts` imported its subject
    through `'../icsBuilder'`. The cross-feature rule in `alpha3ModularWiring.test.ts` forbids every
    `../` import from a feature (except the shared `featureModule.interface`), so the check reported a
    sibling-feature import that was really the feature's own builder. The import now uses the feature's

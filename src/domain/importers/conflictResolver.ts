@@ -245,6 +245,7 @@ export function buildAnimalContradictions(
 ): AnimalFieldContradiction[] {
   const contradictions: AnimalFieldContradiction[] = [];
   const sp = resolveSpeciesProfile(existing.species, options.speciesProfiles);
+  const allKnownAnimalsById = options.allKnownAnimalsById ?? new Map<string, Animal>();
 
   const checkText = (
     field: AnimalConflictFieldKey,
@@ -387,13 +388,13 @@ export function buildAnimalContradictions(
     if (
       existing.sireId &&
       incoming.sireId &&
-      !isSameParentAnimal(existing.sireId, incoming.sireId, options.allKnownAnimalsById!)
+      !isSameParentAnimal(existing.sireId, incoming.sireId, allKnownAnimalsById)
     ) {
       contradictions.push({
         field: 'sireId',
         label: `${sp.maleLabel} / Sire`,
-        existingDisplay: formatParentLabel(existing.sireId, options.allKnownAnimalsById!),
-        incomingDisplay: formatParentLabel(incoming.sireId, options.allKnownAnimalsById!),
+        existingDisplay: formatParentLabel(existing.sireId, allKnownAnimalsById),
+        incomingDisplay: formatParentLabel(incoming.sireId, allKnownAnimalsById),
         supportsCombine: false,
         defaultChoice: 'existing',
       });
@@ -402,13 +403,13 @@ export function buildAnimalContradictions(
     if (
       existing.damId &&
       incoming.damId &&
-      !isSameParentAnimal(existing.damId, incoming.damId, options.allKnownAnimalsById!)
+      !isSameParentAnimal(existing.damId, incoming.damId, allKnownAnimalsById)
     ) {
       contradictions.push({
         field: 'damId',
         label: `${sp.femaleLabel} / Dam`,
-        existingDisplay: formatParentLabel(existing.damId, options.allKnownAnimalsById!),
-        incomingDisplay: formatParentLabel(incoming.damId, options.allKnownAnimalsById!),
+        existingDisplay: formatParentLabel(existing.damId, allKnownAnimalsById),
+        incomingDisplay: formatParentLabel(incoming.damId, allKnownAnimalsById),
         supportsCombine: false,
         defaultChoice: 'existing',
       });

@@ -17,7 +17,7 @@
  * 100% pure TypeScript with ZERO browser DOM (`window`, `document`) dependencies.
  */
 
-import { escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
 import {
   Animal,
   WorkspaceSettings,
@@ -31,7 +31,7 @@ import {
   cleanWorkspacePersonName,
   isDeletedAnimalStub,
   normalizeCurrencyCode,
-  nowIsoUtc,
+  todayDateIso,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
   SpeciesProfile,
@@ -68,7 +68,7 @@ export function formatCertificateRecordId(rawId?: string | null): string {
   return id.startsWith('seed-') ? 'Sample record' : id;
 }
 
-export type CertificateNumberKind = 'registration' | 'grandChampion';
+type CertificateNumberKind = 'registration' | 'grandChampion';
 
 /**
  * Prints a stored registration or Grand Champion number under the card's existing `Reg # / GC #`
@@ -101,7 +101,7 @@ export function buildPetBirthCertificateFileName(animal: Animal): string {
   const slug = (animal.name || animal.tattoo || animal.id || 'pet')
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(SLUG_NON_ALNUM_PATTERN, '-')
     .replace(/^-+|-+$/g, '');
   return `birth-certificate-${slug || 'pet'}.htm`;
 }
@@ -216,7 +216,7 @@ export function generatePetBirthCertificateHtml(
         </div>
         <div>
           <div class="field-label">Recorded Weight</div>
-          <div class="field-value">${animal.weightGrams > 0 ? escapeSafeHtml(formatWeight(animal.weightGrams, effectiveWeightUnit)) : 'Not Recorded'}</div>
+          <div class="field-value">${animal.weightGrams > 0 ? escapeSafeHtml(formatWeight(animal.weightGrams, effectiveWeightUnit)) : 'Not recorded'}</div>
         </div>
       </div>
 
@@ -238,7 +238,7 @@ export function generatePetBirthCertificateHtml(
       }
 
       <div class="keepsake">${escapeSafeHtml(keepsakeMessage)}</div>
-      <div class="issued-note">Companion Birth Record Issued ${escapeSafeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))}</div>
+      <div class="issued-note">Companion Birth Record Issued ${escapeSafeHtml(formatReadableDate(todayDateIso()))}</div>
     </div>
   </div>
 `,
@@ -260,7 +260,7 @@ export function buildBreedingCertificateFileName(breeding: BreedingRecord): stri
   const slug = `${breeding.sireName || 'sire'}-x-${breeding.damName || 'dam'}-${breeding.bredDateIso || 'service'}`
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(SLUG_NON_ALNUM_PATTERN, '-')
     .replace(/^-+|-+$/g, '');
   return `breeding-certificate-${slug || breeding.id}.htm`;
 }
@@ -451,7 +451,7 @@ export function generateBreedingCertificateHtml(
       </div>
       <div>
         <div class="fact-label">Actual ${escapeSafeHtml(speciesProfile.birthEventLabel)} Date</div>
-        <div class="fact-val">${breeding.actualBirthDateIso ? escapeSafeHtml(formatReadableDate(breeding.actualBirthDateIso)) : 'Pending / Not Recorded'}</div>
+        <div class="fact-val">${breeding.actualBirthDateIso ? escapeSafeHtml(formatReadableDate(breeding.actualBirthDateIso)) : 'Pending / Not recorded'}</div>
       </div>
       <div>
         <div class="fact-label">Breeding Status</div>
@@ -508,7 +508,7 @@ export function generateBreedingCertificateHtml(
 
     <div class="footer-meta">
       <div>${contactLine ? escapeSafeHtml(contactLine) : escapeSafeHtml(workspaceDisplayName)}</div>
-      <div>Issued ${escapeSafeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))}</div>
+      <div>Issued ${escapeSafeHtml(formatReadableDate(todayDateIso()))}</div>
     </div>
   </div>
 `,

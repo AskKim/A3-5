@@ -147,6 +147,8 @@ export function HealthReferencePanel({
 
   const folderLock = useAsyncSubmitLock();
   const pdfOpenLock = useAsyncSubmitLock();
+  const lastNoteSaveRef = useRef<{ key: string; at: number } | null>(null);
+  const [blockedNoteKey, setBlockedNoteKey] = useState<string | null>(null);
 
   const revokePreview = useCallback(() => {
     if (activePreviewUrlRef.current) {
@@ -353,7 +355,7 @@ export function HealthReferencePanel({
           `Connected local vet PDF folder "${nextStatus.meta.folderName || 'Veterinary PDFs'}" (${scan.entries.length} PDF${scan.entries.length === 1 ? '' : 's'}).`
         );
       } catch (err: unknown) {
-        // User-cancelled picker returns; other errors surface via setPanelError.
+        // User-canceled picker returns; other errors surface via setPanelError.
         if (err instanceof Error && err.name === 'AbortError') {
           return;
         }
@@ -375,7 +377,7 @@ export function HealthReferencePanel({
           setScanTruncated(scan.truncated);
         }
       } catch (err: unknown) {
-        // User-cancelled picker returns; other errors surface via setPanelError.
+        // User-canceled picker returns; other errors surface via setPanelError.
         if (err instanceof Error && err.name === 'AbortError') return;
         setPanelError(err instanceof Error ? err.message : 'Folder permission request failed.');
       }
@@ -412,6 +414,13 @@ export function HealthReferencePanel({
 
   const handleSaveLocationNote = (e: React.FormEvent) => {
     e.preventDefault();
+    const key = locationNoteDraft;
+    const now = Date.now();
+    const last = lastNoteSaveRef.current;
+    if (last && last.key === key && now - last.at < 400) return;
+    lastNoteSaveRef.current = { key, at: now };
+    setBlockedNoteKey(key);
+    window.setTimeout(() => setBlockedNoteKey((cur) => (cur === key ? null : cur)), 400);
     setPanelError(null);
     const updated = saveVetDocsLocationNote(locationNoteDraft);
     setLocationNoteDraft(updated.folderLocationNote);
@@ -543,9 +552,7 @@ export function HealthReferencePanel({
     }
   };
 
-  const handleMarkBackedUpToday = () => {
-    setPanelError(null);
-    const updated = markVetDocsBackedUpNow();
+  const applyReminderMeta = (updated: ReturnType<typeof markVetDocsBackedUpNow>) => {
     setStatus((prev) =>
       prev
         ? {
@@ -555,35 +562,22 @@ export function HealthReferencePanel({
           }
         : prev
     );
+  };
+
+  const handleMarkBackedUpToday = () => {
+    setPanelError(null);
+    applyReminderMeta(markVetDocsBackedUpNow());
     onStatusNotice?.('Recorded external veterinary PDF folder backup date.');
   };
 
   const handleSnooze7Days = () => {
     setPanelError(null);
-    const updated = snoozeVetDocsBackupReminder(7);
-    setStatus((prev) =>
-      prev
-        ? {
-            ...prev,
-            meta: updated,
-            reminder: evaluateVetDocsBackupReminder(updated, Date.now(), prev.hasDirectoryHandle),
-          }
-        : prev
-    );
+    applyReminderMeta(snoozeVetDocsBackupReminder(7));
   };
 
   const handleIntervalChange = (days: VetDocsReminderIntervalDays) => {
     setPanelError(null);
-    const updated = setVetDocsReminderIntervalDays(days);
-    setStatus((prev) =>
-      prev
-        ? {
-            ...prev,
-            meta: updated,
-            reminder: evaluateVetDocsBackupReminder(updated, Date.now(), prev.hasDirectoryHandle),
-          }
-        : prev
-    );
+    applyReminderMeta(setVetDocsReminderIntervalDays(days));
   };
 
   const totalWikiCount =
@@ -812,7 +806,9 @@ export function HealthReferencePanel({
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="submit"
-                className="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold whitespace-nowrap"
+                disabled={blockedNoteKey === locationNoteDraft}
+                aria-busy={blockedNoteKey === locationNoteDraft}
+                className="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold whitespace-nowrap disabled:opacity-60"
               >
                 Save Path Note
               </button>
@@ -1066,7 +1062,7 @@ export function HealthReferenceModal({
           onClose();
         }
       }}
-      className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-[1px] flex items-center justify-center overflow-y-auto scrollbar-themed"
+      className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/55 backdrop-blur-[1px] flex items-center justify-center overflow-y-auto scrollbar-themed"
     >
       <DialogShell
         dialogRef={dialogRef}

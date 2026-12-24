@@ -82,7 +82,7 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
           void dumpIndexedDbDatabaseToOpfs(
             dbName,
             'Primary IndexedDB schema upgrade failed'
-          ).catch(() => {});
+          ).catch(() => { /* Best-effort recovery dump: the upgrade error goes to the caller. */ });
           finish(() => reject(upgradeErr));
         }
       };
@@ -108,7 +108,7 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
           void dumpIndexedDbDatabaseToOpfs(
             dbName,
             'Primary IndexedDB VersionError on open'
-          ).catch(() => {});
+          ).catch(() => { /* Best-effort recovery dump: the open error is rejected to the caller. */ });
         }
         finish(() => reject(err));
       };
@@ -183,10 +183,11 @@ async function idbWriteEntriesOnce(
   let db: IDBDatabase | null = null;
   let untrackDb: (() => void) | null = null;
   try {
-    db = await openSqliteIdb();
-    untrackDb = trackActiveIdbConnection(db);
+    const openedDb = await openSqliteIdb();
+    db = openedDb;
+    untrackDb = trackActiveIdbConnection(openedDb);
     await runTrackedTx<void>(
-      db!,
+      openedDb,
       IDB_STORE_NAME,
       'readwrite',
       (tx) => {
@@ -256,8 +257,7 @@ export async function idbDelete(key: string): Promise<void> {
       (tx) => {
         tx.objectStore(IDB_STORE_NAME).delete(key);
       },
-      undefined,
-      { settleOnFailure: () => undefined }
+      'IndexedDB delete transaction aborted.'
     );
   } finally {
     closeTrackedDb(db);

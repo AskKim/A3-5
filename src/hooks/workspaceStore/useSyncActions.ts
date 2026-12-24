@@ -10,6 +10,8 @@
  * sync). The outbox helpers stay in the store because the write queue needs them before any slice
  * exists; these actions consume them through explicit ports so the retry policy has one home.
  */
+
+import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
 import {
   P2pReconciliationSummary,
 } from '../../domain/p2pSyncProtocol';
@@ -57,6 +59,7 @@ import {
   downloadBlobDirect,
   downloadTextFile,
 } from '@utils/webFileActions';
+import { BACKGROUND_CLOUD_SYNC_DELAY_MS } from '@utils/timingConstants';
 import {
   invalidateSpeciesSelectorCache,
 } from './speciesSelectors';
@@ -193,7 +196,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
             notify('Delta sync checked — no new remote operations needed applying.');
             return;
           }
-          await adapterRef.current!.replaceSnapshot(result.nextSnapshot);
+          await requireAdapter(adapterRef).replaceSnapshot(result.nextSnapshot);
           await replaceSyncOperationsWithRetention(result.mergedOperations);
           rebuildMaxRevIndex(result.mergedOperations);
           if (syncOperationsHydratedRef.current) {
@@ -247,7 +250,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
           );
           if (result.appliedOpCount > 0 || result.newConflicts.length > 0) {
             if (result.appliedOpCount > 0) {
-              await adapterRef.current!.replaceSnapshot(result.nextSnapshot);
+              await requireAdapter(adapterRef).replaceSnapshot(result.nextSnapshot);
             }
             await replaceSyncOperationsWithRetention(result.mergedOperations);
             rebuildMaxRevIndex(result.mergedOperations);
@@ -356,7 +359,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
       void executeCloudAppFolderSync('auto_background').catch(() => {
         // Cloud failures must never surface unhandled rejections or affect local IndexedDB writes
       });
-    }, 1800);
+    }, BACKGROUND_CLOUD_SYNC_DELAY_MS);
   }, [executeCloudAppFolderSync]);
   // Retrigger the background scheduler when effective connectivity returns: the browser online
   // event or Manual Offline Mode turning off. The existing offline check gates it, so a save made
@@ -532,7 +535,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
             return;
           }
           const merged = mergeRestoredBundleIntoSnapshot(freshBase, loaded.unpacked, options);
-          await adapterRef.current!.replaceSnapshot(merged.nextSnapshot);
+          await requireAdapter(adapterRef).replaceSnapshot(merged.nextSnapshot);
           // A conflicting record was left as it is, so this was not a clean merge: keep the
           // archive instead of deleting the only copy of what the user might still want.
           const keepColdBundleForConflicts =
@@ -587,7 +590,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
                 updatedAt: ts,
               }));
             if (staleStubs.length > 0) {
-              await adapterRef.current!.saveAnimalsBatch(staleStubs);
+              await requireAdapter(adapterRef).saveAnimalsBatch(staleStubs);
             }
           }
           await reloadFromAdapter();
@@ -620,7 +623,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
         try {
           clearPriorUseSentinel();
           clearPhotoCache(photoCacheRef);
-          const adapter = adapterRef.current!;
+          const adapter = requireAdapter(adapterRef);
           const options = { lightweightPhotos: true, initialSeed } as const;
           const fresh = adapter.rebuildCleanDatabase
             ? await adapter.rebuildCleanDatabase(options)
@@ -686,4 +689,10 @@ export function useSyncActions(deps: SyncActionsDeps) {
     startFreshAfterWipedRecovery,
     startOverEmptyAfterWipedRecovery,
   };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
+  return adapter;
 }

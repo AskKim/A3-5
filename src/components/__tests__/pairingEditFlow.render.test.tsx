@@ -153,6 +153,11 @@ function Flow({ adapter }: { adapter: ReturnType<typeof createMemoryStorageAdapt
   );
 }
 
+function parentChipText(label: string): string {
+  const input = screen.getByLabelText(label);
+  return input.parentElement?.parentElement?.textContent ?? '';
+}
+
 function hubSection(): HTMLElement {
   const heading = screen.getByRole('heading', { name: /Upcoming Kindlings & Breeding Record/ });
   const section = heading.closest('section');
@@ -171,8 +176,8 @@ describe('PAIRING-EDIT-1 — edit a pairing from the hub', () => {
     fireEvent.click(rowTap);
 
     await screen.findByRole('heading', { name: /Rabbit Breeding Record/ });
-    expect((screen.getByLabelText('Sire (Buck)') as HTMLSelectElement).value).toBe(sire.id);
-    expect((screen.getByLabelText('Dam (Doe)') as HTMLSelectElement).value).toBe(dam.id);
+    expect(parentChipText('Sire (Buck)')).toContain(sire.name);
+    expect(parentChipText('Dam (Doe)')).toContain(dam.name);
     expect((screen.getByLabelText('Breeding Date') as HTMLInputElement).value).toBe('2026-12-01');
     const initialStatus = screen.getByLabelText('Initial Status') as HTMLSelectElement;
     expect(initialStatus.value).toBe('Bred');

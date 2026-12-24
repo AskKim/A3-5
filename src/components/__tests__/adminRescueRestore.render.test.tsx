@@ -15,6 +15,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { AdminScreen } from '../AdminScreen';
+import { MAX_JSON_BACKUP_BYTES, MAX_ZIP_ARCHIVE_BYTES } from '../../domain/inputSanitization';
 
 function makeBaseProps(storeOverrides: Record<string, unknown> = {}) {
   return {
@@ -90,4 +91,31 @@ describe('AdminScreen rescue restore (D2)', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toMatch(/Corrupt backup JSON/i);
   });
+
+  const oversizedCases: Array<[string, string, number, RegExp]> = [
+    ['huge.json', 'application/json', MAX_JSON_BACKUP_BYTES + 5 * 1024 * 1024, /over the 150 MB limit for a JSON\./],
+    ['huge.zip', 'application/zip', MAX_ZIP_ARCHIVE_BYTES + 5 * 1024 * 1024, /over the 250 MB limit for a ZIP\./],
+  ];
+
+  it.each(oversizedCases)(
+    'refuses an oversized rescue pick before calling the store (%s)',
+    async (name, type, size, message) => {
+      const props = makeBaseProps();
+      render(<AdminScreen {...props} />);
+
+      const input = screen.getByLabelText(/restore backup file/i) as HTMLInputElement;
+      const file = new File([new Uint8Array([0x7b, 0x7d])], name, { type });
+      Object.defineProperty(file, 'size', { value: size });
+
+      fireEvent.change(input, { target: { files: [file] } });
+
+      const alert = await screen.findByRole('alert');
+      expect(alert.textContent).toMatch(message);
+      expect(alert.textContent).toContain('Nothing in your records was changed.');
+      expect((props.store as { importJsonBackup: ReturnType<typeof vi.fn> }).importJsonBackup).not.toHaveBeenCalled();
+      expect(
+        (props.store as { importBackupArchiveBytes: ReturnType<typeof vi.fn> }).importBackupArchiveBytes
+      ).not.toHaveBeenCalled();
+    }
+  );
 });

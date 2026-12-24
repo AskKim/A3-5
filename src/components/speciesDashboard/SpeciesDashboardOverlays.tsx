@@ -16,60 +16,34 @@ import { PrintPreviewModal } from '../PrintPreviewModal';
 import { SpeciesEditorModal } from '../SpeciesEditorModal';
 import { SpeciesMigrationModal } from '../SpeciesMigrationModal';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import type { Animal, ShowEvent } from '../../domain/models';
+import type { Animal } from '../../domain/models';
 import { countSpeciesRecordBreakdown } from '../../domain/models';
 import { formatSpeciesRecordBreakdown } from '../../domain/speciesRecordBreakdown';
 
 import { computeBatchPrintPageCount, type BatchPrintOptions } from '../../domain/batchPrint';
 import type { BinderOptions } from '../../domain/syncAndExports';
-import type { RemarkCardLayoutMode, ShowEntryDivision } from '../../domain/showDocuments';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SpeciesMigrationOptions } from '../../domain/speciesMigration';
 import type { ImportExportHubSection } from '../ImportExportHubScreen';
 import type { CalendarImportSettings } from '../../domain/calendarImportSettings';
-import type { SpeciesDashboardScreenProps } from '../SpeciesDashboardScreen';
+import type { SpeciesDashboardStoreProps } from '../speciesDashboardStoreProps';
 import type { buildFacilityBoardModel } from '../../domain/facilityBoard';
 import type { todayDateIso } from '../../domain/models';
 
-/** What the show-entry/remark-cards preview dialog holds while it is open. */
-export type ShowDocumentPreviewState = {
-  show: ShowEvent;
-  kind: 'entry_form' | 'remark_cards';
-  division: ShowEntryDivision;
-  exhibitorName: string;
-  exhibitorAddress: string;
-  exhibitorPhone: string;
-  exhibitorEmail: string;
-  exhibitorArbaNumber: string;
-  secretaryEmail: string;
-  entryFeePerAnimal: string;
-  remarkLayout: RemarkCardLayoutMode;
-  includeFurWool: boolean;
-};
-
 /** The cage-card preview held while its print dialog is open. */
-export type CageCardPrintState = {
+type CageCardPrintState = {
   animals: Animal[];
   titleContext: string;
   withQr: boolean;
 };
 
 /** The generated cage card document (single card or batch). */
-export type CageCardPreviewDocument = {
+type CageCardPreviewDocument = {
   mode: 'single' | 'batch';
   withQr: boolean;
   title: string;
   filename: string;
   html: string;
-};
-
-/** The generated show document (entry form or remark cards). */
-export type RenderedShowDocument = {
-  title: string;
-  filename: string;
-  html: string;
-  mailtoUrl?: string;
-  plainTextSummary: string;
 };
 
 type DialogRef = RefObject<HTMLDivElement | null>;
@@ -81,26 +55,26 @@ type SubmitLock = ReturnType<
 type ELegLightboxState = { imageUrl: string; title: string; subtitle?: string } | null;
 
 export interface SpeciesDashboardOverlayDeps {
-  activeData: SpeciesDashboardScreenProps['activeData'];
-  animals: SpeciesDashboardScreenProps['activeData']['animals'];
+  activeData: SpeciesDashboardStoreProps['activeData'];
+  animals: SpeciesDashboardStoreProps['activeData']['animals'];
   assignableAnimals: Animal[];
   baseId: string;
-  cages: SpeciesDashboardScreenProps['activeData']['cages'];
+  cages: SpeciesDashboardStoreProps['activeData']['cages'];
   facilityBoardModel: ReturnType<typeof buildFacilityBoardModel>;
-  feedBatches: SpeciesDashboardScreenProps['activeData']['feedBatches'];
+  feedBatches: SpeciesDashboardStoreProps['activeData']['feedBatches'];
   handlePrintCageCardsForAnimals: (
     targetAnimals: Animal[],
     titleContext: string,
     options?: { qr?: boolean },
   ) => void;
-  herdById: SpeciesDashboardScreenProps['activeData']['herdById'];
-  highlightedCageId: SpeciesDashboardScreenProps['store']['highlightedCageId'];
-  onNavigate: SpeciesDashboardScreenProps['onNavigate'];
-  onOpenAnimal: SpeciesDashboardScreenProps['onOpenAnimal'];
+  herdById: SpeciesDashboardStoreProps['activeData']['herdById'];
+  highlightedCageId: SpeciesDashboardStoreProps['store']['highlightedCageId'];
+  onNavigate: SpeciesDashboardStoreProps['onNavigate'];
+  onOpenAnimal: SpeciesDashboardStoreProps['onOpenAnimal'];
   setShowFullFacilityBoard: Dispatch<SetStateAction<boolean>>;
-  settings: SpeciesDashboardScreenProps['snapshot']['settings'];
-  speciesProfile: SpeciesDashboardScreenProps['activeData']['speciesProfile'];
-  store: SpeciesDashboardScreenProps['store'];
+  settings: SpeciesDashboardStoreProps['snapshot']['settings'];
+  speciesProfile: SpeciesDashboardStoreProps['activeData']['speciesProfile'];
+  store: SpeciesDashboardStoreProps['store'];
   today: ReturnType<typeof todayDateIso>;
   binderFileName: string;
   binderOptions: BinderOptions;

@@ -14,7 +14,7 @@
 
 import { useEffect, useState } from 'react';
 import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
-import { CURRENT_BACKUP_SCHEMA_VERSION } from '../domain/models';
+import { CURRENT_BACKUP_SCHEMA_VERSION, nowEpochMs } from '../domain/models';
 import {
   CURRENT_APP_VERSION,
   evaluateUpgradeGate,
@@ -24,7 +24,13 @@ import {
   UpgradeGateDecision,
   VersionManifest,
 } from '../domain/upgradeGate';
-import { FRESH_PRECACHE_REQUEST, freshReloadNowMs, withFreshReloadMarker } from '@utils/freshShellReload';
+import { freshReloadNowMs, withFreshReloadMarker } from '@utils/freshShellReload';
+import { NETWORK_RECOVERY_RECHECK_MS } from '@utils/timingConstants';
+import {
+  FRESH_PRECACHE_DONE,
+  FRESH_PRECACHE_REQUEST,
+  MANUAL_OFFLINE_CACHE_NAME,
+} from '../domain/freshShellReloadKeys';
 import { markCleanSessionExit } from './crashLogger';
 import {
   getObservedDatabaseSchema,
@@ -58,7 +64,7 @@ const PWA_UPDATE_POLICY_KEY = 'pedigree_pwa_update_policy_v1';
 export const UPDATE_NOTICE_REARM_MS = 6 * 60 * 60 * 1000;
 
 export const APPLY_UPDATE_TIMEOUT_MS = 10_000;
-export const UPDATE_CHECK_TIMEOUT_MS = 8_000;
+const UPDATE_CHECK_TIMEOUT_MS = 8_000;
 const APPLY_UPDATE_FAILED_MESSAGE = 'Update did not finish. Try again.';
 const APPLY_UPDATE_OFFLINE_MESSAGE = 'Go online, then try again.';
 
@@ -135,7 +141,7 @@ let deferredReloadFn: (() => void) | null = null;
 let offlineHelperMarkerTimer: ReturnType<typeof setTimeout> | null = null;
 let networkRecoveryTimer: ReturnType<typeof setTimeout> | null = null;
 const AUTO_APPLY_RETRY_MS = 250;
-const OFFLINE_HELPER_MARKER_CACHE = 'pedigree-manual-offline';
+const OFFLINE_HELPER_MARKER_CACHE = MANUAL_OFFLINE_CACHE_NAME;
 const OFFLINE_HELPER_MARKER_FILE = '__offline-helper-downloaded';
 const OFFLINE_HELPER_MARKER_RECHECK_MS = 2_000;
 
@@ -436,9 +442,10 @@ export async function refreshPrecacheThroughServiceWorker(timeoutMs = 1_500): Pr
         return;
       }
       channel.port1.onmessage = (event: MessageEvent) => {
-        clearTimeout(timer);
         const data = event.data as { type?: string; cleared?: number } | undefined;
-        finish(typeof data?.cleared === 'number' ? data.cleared : 0);
+        if (data?.type !== FRESH_PRECACHE_DONE) return;
+        clearTimeout(timer);
+        finish(typeof data.cleared === 'number' ? data.cleared : 0);
       };
       controller.postMessage({ type: FRESH_PRECACHE_REQUEST }, [channel.port2]);
     } catch {
@@ -491,7 +498,7 @@ function scheduleNetworkRecoveryRecheck(fetchFn: typeof fetch): void {
     if (getConnectivitySnapshot().reason !== 'captive_or_unreachable') return;
     // fetchJsonNoStore catches every network failure, so this timer promise does not reject.
     void fetchUpgradeGateDecision({ fetchImpl: fetchFn });
-  }, 5_000);
+  }, NETWORK_RECOVERY_RECHECK_MS);
 }
 
 async function fetchJsonNoStore(
@@ -499,7 +506,7 @@ async function fetchJsonNoStore(
   fetchFn: typeof fetch
 ): Promise<unknown | null> {
   const sep = url.includes('?') ? '&' : '?';
-  const requestUrl = `${url}${sep}_ts=${Date.now()}`;
+  const requestUrl = `${url}${sep}_ts=${nowEpochMs()}`;
   for (let attempt = 0; ; attempt += 1) {
     try {
       const res = await fetchFn(requestUrl, {
@@ -614,7 +621,7 @@ export async function checkForPwaUpdateNow(options?: {
           waitingRegistration.update(),
           new Promise<never>((_, reject) => {
             updateTimer = setTimeout(
-              () => reject(new Error('timeout')),
+              () => reject(new Error('Update check timed out.')),
               UPDATE_CHECK_TIMEOUT_MS
             );
           }),
@@ -635,6 +642,18 @@ export async function checkForPwaUpdateNow(options?: {
   } finally {
     setState({ checking: false, lastCheckedAtIso: getAdjustedNowIsoUtc() });
   }
+}
+
+/**
+ * Unregister every service worker for this origin and delete every cache it owns, so the next
+ * reload asks the network for the new build. Best-effort: the caller decides how to report a
+ * blocked browser.
+ */
+export async function unregisterServiceWorkersAndClearCaches(): Promise<void> {
+  const registrations = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
+  await Promise.all(registrations.map((registration) => registration.unregister()));
+  const cacheNames = (await globalThis.caches?.keys?.()) ?? [];
+  await Promise.all(cacheNames.map((name) => globalThis.caches.delete(name)));
 }
 
 /**

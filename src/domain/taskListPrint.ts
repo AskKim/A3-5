@@ -49,7 +49,7 @@ const PRIORITY_RANK: Record<TaskPriority, number> = { High: 0, Normal: 1, Low: 2
 const HIGH_PRIORITY_LABEL = 'High priority';
 
 /** One printed row: the title, the animal named once, the due date and its plain-words note. */
-export interface TaskListPrintRow {
+interface TaskListPrintRow {
   readonly id: string;
   readonly title: string;
   /** Empty when the task has no animal, or when the title already carries the name. */
@@ -60,7 +60,7 @@ export interface TaskListPrintRow {
   readonly highPriority: boolean;
 }
 
-export interface TaskListPrintInput {
+interface TaskListPrintInput {
   readonly speciesName: string;
   readonly workspaceName?: string;
   readonly tasks: readonly WorkspaceTask[];
@@ -70,7 +70,7 @@ export interface TaskListPrintInput {
 }
 
 /** The printable document plus the numbers a test needs to judge the one-page fit. */
-export interface TaskListPrintDocument {
+interface TaskListPrintDocument {
   readonly title: string;
   readonly filename: string;
   readonly html: string;

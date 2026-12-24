@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Parses, normalises, and formats coat-colour genotype strings.
+ * PART 1 — FOR HUMANS: Parses, normalizes, and formats coat-color genotype strings.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Genetics engine step 2: genotype string parsing, normalisation, and formatting.

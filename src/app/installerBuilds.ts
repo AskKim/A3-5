@@ -29,7 +29,7 @@
  * from this browser and never guesses that the internet connection is down.
  */
 
-import { getEffectiveOnlineStatus } from './ports/storageProtection';
+import { isOfflineNow } from './ports/storageProtection';
 
 const INSTALLER_REPO_OWNER = 'AskKim';
 const INSTALLER_DEV_REPO = 'AskKim/A3-5';
@@ -54,9 +54,9 @@ export function resolveInstallerRepo(baseUrl: string = import.meta.env.BASE_URL 
 export const INSTALLER_REPO = resolveInstallerRepo();
 export const INSTALLER_API_BASE = 'https://api.github.com';
 
-export type InstallerWorkflowId = 'android' | 'windows';
+type InstallerWorkflowId = 'android' | 'windows';
 
-export interface InstallerWorkflowSpec {
+interface InstallerWorkflowSpec {
   readonly id: InstallerWorkflowId;
   readonly label: string;
   readonly workflowFile: string;
@@ -101,7 +101,7 @@ export interface InstallerRun {
   readonly htmlUrl: string | null;
 }
 
-export type InstallerArtifactState = 'available' | 'expired' | 'missing';
+type InstallerArtifactState = 'available' | 'expired' | 'missing';
 
 export interface InstallerArtifactView {
   readonly name: string;
@@ -122,7 +122,7 @@ export interface InstallerBuildReport {
   readonly artifactsUrl: string | null;
 }
 
-export type InstallerBuildsFailureKind =
+type InstallerBuildsFailureKind =
   | 'offline'
   | 'rate-limited'
   | 'network'
@@ -147,7 +147,7 @@ export interface InstallerBuildsSuccess {
   readonly builds: readonly InstallerBuildReport[];
 }
 
-export type InstallerBuildsSnapshot = InstallerBuildsSuccess | InstallerBuildsFailure;
+type InstallerBuildsSnapshot = InstallerBuildsSuccess | InstallerBuildsFailure;
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -301,7 +301,7 @@ function runPageUrl(repo: string, runId: number): string {
   return `https://github.com/${repo}/actions/runs/${runId}`;
 }
 
-export interface EvaluateInstallerBuildInput {
+interface EvaluateInstallerBuildInput {
   readonly workflow: InstallerWorkflowSpec;
   readonly runs: readonly InstallerRun[];
   readonly artifacts: readonly InstallerArtifact[];
@@ -412,7 +412,7 @@ function offlineFailure(): InstallerBuildsFailure {
 }
 
 /** NETWORK-GAIN-LOSS-1-S: bound a stalled GitHub check so the page never spins forever. */
-export const INSTALLER_FETCH_TIMEOUT_MS = 10_000;
+const INSTALLER_FETCH_TIMEOUT_MS = 10_000;
 
 function timeoutFailure(timeoutMs: number): InstallerBuildsFailure {
   return {
@@ -537,7 +537,7 @@ async function getPublicJson(
   return { ok: true, body };
 }
 
-export interface FetchInstallerBuildsOptions {
+interface FetchInstallerBuildsOptions {
   readonly fetchImpl?: typeof fetch;
   readonly signal?: AbortSignal;
   readonly nowMs?: number;
@@ -545,11 +545,6 @@ export interface FetchInstallerBuildsOptions {
   readonly apiBase?: string;
   readonly isOffline?: () => boolean;
   readonly timeoutMs?: number;
-}
-
-function defaultIsOffline(): boolean {
-  // NETWORK-GAIN-LOSS-1-T: honour effective connectivity, including Manual Offline Mode.
-  return !getEffectiveOnlineStatus();
 }
 
 const badResponseFailure = (): InstallerBuildsFailure => ({
@@ -571,7 +566,7 @@ export async function fetchInstallerBuilds(
   const repo = options.repo ?? INSTALLER_REPO;
   const apiBase = (options.apiBase ?? INSTALLER_API_BASE).replace(/\/$/, '');
   const fetchImpl = options.fetchImpl ?? (typeof fetch === 'function' ? fetch : undefined);
-  const isOffline = options.isOffline ?? defaultIsOffline;
+  const isOffline = options.isOffline ?? isOfflineNow;
   const parentSignal = options.signal;
 
   if (isOffline()) return offlineFailure();
