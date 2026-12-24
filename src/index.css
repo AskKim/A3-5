@@ -1059,8 +1059,11 @@ body:has([data-g]) [aria-label='Settings'] {
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  /* 200% and 400% zoom: one-column form grids keep each value readable. */
-  [class*='col'] {
+  /* 200% and 400% zoom: one-column form grids keep each value readable. Match only the
+     grid column utilities the form screens use, never `flex-col` or the calendar's `grid-cols-7`
+     tracks. */
+  [class*='grid-cols-']:not(.grid-cols-7),
+  [class*='col-span-'] {
     grid-template-columns: 1fr;
     grid-column: 1;
   }
