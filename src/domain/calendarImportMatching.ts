@@ -35,7 +35,8 @@
  * a "show everything" control; nothing here decides what is created.
  */
 import type { Animal, BreedingStatus, SpeciesProfile } from './models';
-import { parseIsoDateParts } from './models';
+import { parseIsoDateParts, shiftIsoDateByMonths } from './models';
+import { todayDateIso } from './models';
 import { SLUG_NON_ALNUM_PATTERN } from './inputSanitization';
 import {
   calendarImportFallbackSpecies,
@@ -100,6 +101,7 @@ export interface CalendarImportDateWindow {
   toIso: string;
 }
 
+type CalendarImportDateWindowPreset = 'recent' | 'wider';
 
 /**
  * The keeper's calendar day for an entry date.
@@ -140,7 +142,17 @@ export function isCalendarImportDateUnreadable(dateIso: string): boolean {
   return parseIsoDateParts(calendarImportDayIso(raw)) === null;
 }
 
-export { calendarImportDateWindowPreset } from './models';
+/** The recent default (4 back, 3 ahead) and the wider preset (12 back, 3 ahead). */
+export function calendarImportDateWindowPreset(
+  preset: CalendarImportDateWindowPreset,
+  referenceIso: string = todayDateIso()
+): CalendarImportDateWindow {
+  const monthsBack = preset === 'wider' ? 12 : 4;
+  return {
+    fromIso: shiftIsoDateByMonths(referenceIso, -monthsBack),
+    toIso: shiftIsoDateByMonths(referenceIso, 3),
+  };
+}
 
 /** Counts entries that carry a non-empty date that is not a real calendar day. */
 /** True only for a valid dated entry inside both inclusive window edges. */

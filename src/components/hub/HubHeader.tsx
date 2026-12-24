@@ -15,7 +15,7 @@ import { PrintableReportsButton } from './PrintableReportsButton';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import { VaultBackupMetadata } from '../../domain/backupVault';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
-import { AnimalPhoto, countLabel, WorkspaceSnapshot } from '../../domain/models';
+import { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import { RollingBackupMeta } from '../../app/ports/storageProtection';
 import type { Dispatch, KeyboardEvent, SetStateAction } from 'react';
 
@@ -59,7 +59,9 @@ interface HubHeaderProps {
  * screen reader and a copy-paste both keep it, and a noun that is its own plural ("species") passes
  * the same form twice.
  */
-export { countLabel };
+export function countLabel(count: number, singular: string, plural = `${singular}s`): string {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
 
 export function HubHeader({
   engineName,

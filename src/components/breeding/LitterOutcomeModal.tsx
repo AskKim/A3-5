@@ -10,7 +10,7 @@
  * state is the ultrasound disclosure's open flag, derived from the record it opens on.
  */
 
-import { useEffect, useRef, useState,   } from 'react';
+import { useEffect, useRef, useState, type FocusEvent } from 'react';
 import { AlertTriangle, ChevronDown, FileText, Loader2, Plus, Trash2, X } from 'lucide-react';
 import {
   dueBeforeBredError,
@@ -19,7 +19,6 @@ import {
   weaningBeforeKindlingError,
 } from '../../domain/models/breedingDateRules';
 import { litterKitCountMessage } from '../../domain/litterKitCount';
-import { selectAllOnFocus } from '../../utils/selectAllOnFocus';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BiologicalSex,
@@ -29,7 +28,6 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
-  keeperBreedingStatus,
   normalizeUltrasoundResult,
   pluralizeSpeciesLabel,
   todayDateIso,
@@ -45,6 +43,15 @@ import { ModuleOwned } from '../ModuleOwned';
 
 import type { BreedingBindings } from './useBreedingBindings';
 import { juniorAgeMonthsForSpecies, nowEpochMs } from '../../domain/models/helpers';
+
+function keeperKindlingStatus(
+  status: BreedingStatus,
+  speciesProfile: Parameters<typeof formatBreedingStatusForSpecies>[1]
+): string {
+  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
+  if (status === 'Missed') return 'Missed or slipped';
+  return formatBreedingStatusForSpecies(status, speciesProfile);
+}
 
 const mutedLabel = 'block text-[var(--workspace-muted)] mb-1';
 const numInputCanvas =
@@ -122,6 +129,11 @@ type LitterOutcomeModalProps = Pick<
   | 'syncOffspringDraftCount'
   | 'weightInputMeta'
 >;
+
+// A numeric box should let the keeper type straight over the old number on a tap.
+const selectAllOnFocus = (event: FocusEvent<HTMLInputElement>) => {
+  event.currentTarget.select();
+};
 
 interface LitterMilestonesPanelProps {
   outMilestones: LitterOutcomeModalProps['outMilestones'];
@@ -493,7 +505,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
               >
                 {BREEDING_STATUSES.map((st) => (
                   <option key={st} value={st}>
-                    {keeperBreedingStatus(st, speciesProfile)}
+                    {keeperKindlingStatus(st, speciesProfile)}
                   </option>
                 ))}
               </select>

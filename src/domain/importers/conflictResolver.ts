@@ -35,12 +35,8 @@ import {
   SpeciesProfile,
   WeightUnit,
   isSampleTestingId,
-  makeConflictSelectionKey,
-  normalizeBreedKey as normStr,
 } from '../models';
 import { buildSpeciesHerdMap, wouldCreateCycle } from '../pedigreeCalculator';
-
-export { makeConflictSelectionKey };
 
 export type AnimalConflictFieldKey =
   | 'name'
@@ -92,6 +88,13 @@ export interface AnimalImportConflict {
  */
 export type ConflictSelectionMap = Record<string, FieldResolutionChoice>;
 
+export function makeConflictSelectionKey(
+  animalId: string,
+  field: AnimalConflictFieldKey
+): string {
+  return `${animalId}::${field}`;
+}
+
 export interface PreexistingAnimalMatch {
   animal: Animal;
   matchedBy: AnimalImportConflict['matchedBy'];
@@ -105,6 +108,10 @@ export interface AnimalImportLikelyMatch {
 }
 
 export type LikelyMatchChoice = 'skip' | 'import';
+
+function normStr(val: string | undefined | null): string {
+  return (val || '').trim().toLowerCase();
+}
 
 /**
  * Finds a preexisting animal in `existingAnimals` within `speciesName` that represents

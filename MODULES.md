@@ -7,12 +7,12 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 804
-- **Reusable Framework (non-content-specific):** 110 (13.7%)
+- **Total Non-Test Source Modules:** 802
+- **Reusable Framework (non-content-specific):** 108 (13.5%)
   - Engine Foundation (`src/engine/`): 60
   - Non-Content Features (`src/features/`): 30
-  - Reusable Utilities (`src/utils/`): 20
-- **Content-Specific Modules:** 694 (86.3%)
+  - Reusable Utilities (`src/utils/`): 18
+- **Content-Specific Modules:** 694 (86.5%)
   - Domain Engines (`src/domain/`): 187
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
@@ -34,7 +34,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (110)
+## 1. Reusable Framework / Non-Content-Specific Modules (108)
 
 ### Engine Foundation (`packages/engine/src/engine/`, `@engine/*`) (60)
 
@@ -136,7 +136,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/viewport/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/viewport/zoomFocalPoint.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 
-### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (20)
+### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (18)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -148,9 +148,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/utils/keeperActionField.tsx` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/lazyRoute.tsx` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/loopbackOAuthRedirect.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
-| `src/utils/notifyListeners.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/perfTiming.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
-| `src/utils/selectAllOnFocus.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/staleShell.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/timingConstants.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useAccessibleDialog.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |

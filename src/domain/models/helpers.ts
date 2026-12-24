@@ -1689,25 +1689,10 @@ export function chartXAt(count: number, idx: number, padLeft: number, plotWidth:
   return count === 1 ? padLeft + plotWidth / 2 : padLeft + (idx / (count - 1)) * plotWidth;
 }
 
-/** Keeper-facing breeding status: Palpated Positive and Missed read clearer than the stored labels. */
-export function keeperBreedingStatus(
-  status: BreedingStatus,
-  speciesProfile?: SpeciesProfile
-): string {
-  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
-  if (status === 'Missed') return 'Missed or slipped';
-  return formatBreedingStatusForSpecies(status, speciesProfile);
-}
-
 /** Formats an ancestor name with its tattoo when it has one, or the role with `(Unknown)`. */
 export function formatAncestorLabel(animal: Animal | null | undefined, roleFallback: string): string {
   if (!animal) return `${roleFallback} (Unknown)`;
   return animal.tattoo ? `${animal.name} (${animal.tattoo})` : animal.name;
-}
-
-/** A count with its noun, written the way the tile reads aloud: "1 breeding", "2 breedings". */
-export function countLabel(count: number, singular: string, plural = `${singular}s`): string {
-  return `${count} ${count === 1 ? singular : plural}`;
 }
 
 /** Compare key for breed, variety and tattoo text: trimmed, lowercase. */
@@ -1715,24 +1700,3 @@ export function normalizeBreedKey(value: string | undefined | null): string {
   return (value || '').trim().toLowerCase();
 }
 
-/** The recent default (4 back, 3 ahead) and the wider preset (12 back, 3 ahead). */
-export function calendarImportDateWindowPreset(
-  preset: 'recent' | 'wider',
-  referenceIso: string = todayDateIso()
-): { fromIso: string; toIso: string } {
-  const monthsBack = preset === 'wider' ? 12 : 4;
-  return {
-    fromIso: shiftIsoDateByMonths(referenceIso, -monthsBack),
-    toIso: shiftIsoDateByMonths(referenceIso, 3),
-  };
-}
-
-/** Keyed conflict selection key `${animalId}::${field}`. */
-export function makeConflictSelectionKey(animalId: string, field: string): string {
-  return `${animalId}::${field}`;
-}
-
-/** Coerces a raw count to a non-negative whole number; blank or invalid reads as zero. */
-export function countValue(raw: string | number | undefined): number {
-  return Math.max(0, Math.round(Number(raw) || 0));
-}

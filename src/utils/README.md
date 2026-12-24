@@ -15,8 +15,6 @@ into storage or the domain to get its work done.
 | `freshShellReload.ts` | The one stale-shell recovery reload: the `?fresh=` address marker, its session key and the page↔worker precache message names, shared by the route loader, the worker and the update manager (IMP-618). |
 | `keeperActionField.tsx` | The optional "What were you doing?" box and reader used by the crash and route error boundaries (`CRASH-REPORT-6`); `WipedStorageRecoveryModal` keeps its own inline copy. |
 | `loopbackOAuthRedirect.ts` | Loopback IPv4 OAuth callback check shared by the calendar and cloud OAuth clients. |
-| `notifyListeners.ts` | Calls each listener in a subscriber set when a small app store changes. |
-| `selectAllOnFocus.ts` | Focus callback that selects the whole input so typing replaces the old value. |
 | `lazyRoute.tsx` | Route-level code splitting: `lazyNamedRoute`, `RouteLoadingFallback`, chunk-reload recovery and `RouteErrorBoundary`. |
 | `perfTiming.ts` | Labeled duration ring (last 50 samples) for restores, offloads and exports; never throws into the operation it measures. The app-wide recorder runs only in development builds (inert in production), and the destructive restore is its one caller today. |
 | `staleShell.ts` | Load-time stale-copy check: compares this shell's compiled build stamp and entry chunk with the deployed `/build.json`, so a route can say "this copy is older" instead of failing on a chunk the deploy removed (IMP-618). |

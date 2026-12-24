@@ -27,7 +27,6 @@ import {
   suggestHerdBreedForTypedVariety,
 } from '../domain/breedSpelling';
 import type { ShowEvent, WorkspaceSnapshot } from '../domain/models';
-import { selectAllOnFocus } from '../utils/selectAllOnFocus';
 import { ModuleOwned } from './ModuleOwned';
 import { AdminQuickAddPanel } from './AdminQuickAddPanel';
 import {
@@ -405,6 +404,10 @@ export function AnimalEditorModal({
     lastEmittedBirthDateIsoRef.current = birthDateIso;
     setBirthDateParts(splitIsoDateParts(birthDateIso));
   }, [birthDateIso]);
+  // Tap/focus prehighlights the existing text in the part, so typing a new date replaces it.
+  const selectBirthDatePart = (event: React.FocusEvent<HTMLInputElement>) => {
+    event.currentTarget.select();
+  };
   const handleBirthDatePartChange = (part: 'month' | 'day' | 'year', value: string) => {
     const next = { ...birthDateParts, [part]: value.replace(/[^\d]/g, '') };
     setBirthDateParts(next);
@@ -1488,7 +1491,7 @@ export function AnimalEditorModal({
                     placeholder="mm"
                     aria-label="Birth month"
                     value={birthDateParts.month}
-                    onFocus={selectAllOnFocus}
+                    onFocus={selectBirthDatePart}
                     onChange={(e) => handleBirthDatePartChange('month', e.target.value)}
                     className="w-[2.5ch] min-h-6 min-w-6 bg-transparent text-center outline-none"
                   />
@@ -1503,7 +1506,7 @@ export function AnimalEditorModal({
                     placeholder="dd"
                     aria-label="Birth day"
                     value={birthDateParts.day}
-                    onFocus={selectAllOnFocus}
+                    onFocus={selectBirthDatePart}
                     onChange={(e) => handleBirthDatePartChange('day', e.target.value)}
                     className="w-[2.5ch] min-h-6 min-w-6 bg-transparent text-center outline-none"
                   />
@@ -1518,7 +1521,7 @@ export function AnimalEditorModal({
                     placeholder="yyyy"
                     aria-label="Birth year"
                     value={birthDateParts.year}
-                    onFocus={selectAllOnFocus}
+                    onFocus={selectBirthDatePart}
                     onChange={(e) => handleBirthDatePartChange('year', e.target.value)}
                     className="w-[4.5ch] min-h-6 bg-transparent outline-none"
                   />

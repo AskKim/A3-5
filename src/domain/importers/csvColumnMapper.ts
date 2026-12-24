@@ -13,7 +13,6 @@
 
 import { isSafeRecordKey, sanitizeSingleLineText } from '../inputSanitization';
 import { normalizeColumnKey } from '@engine/codecs/archiveAndCsvUtils';
-import { makeConflictSelectionKey as makeCsvColumnOverrideKey } from '../models';
 import type {
   CsvColumnMappingSelection,
   CsvColumnPreviewItem,
@@ -411,7 +410,9 @@ export function detectWeightUnitHint(header: string): CsvWeightUnitHint | undefi
   return undefined;
 }
 
-export { makeCsvColumnOverrideKey };
+export function makeCsvColumnOverrideKey(entryPath: string, header: string): string {
+  return `${entryPath}::${header}`;
+}
 
 function autoMatchCsvHeader(header: string): CsvTargetFieldKey | '' {
   const nk = normalizeColumnKey(header);
