@@ -78,7 +78,7 @@ export function FeedLedgerHeader({
           <button
             type="button"
             onClick={onBackToHub}
-            className="min-h-[36px] text-xs font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1.5"
+            className="min-h-[44px] text-xs font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1.5"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             Back to {speciesProfile.name} Hub
@@ -144,7 +144,7 @@ export function FeedLedgerHeader({
               setLotTraceQuery(firstFlaggedLot);
               setActiveTab('biosecurity');
             }}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-danger)] text-white text-xs font-semibold shrink-0"
+            className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-danger)] text-white text-xs font-semibold shrink-0"
           >
             Trace Exposed Pens &amp; Litters
           </button>
@@ -163,7 +163,7 @@ export function FeedLedgerHeader({
           <div className="font-mono text-lg sm:text-xl font-semibold tabular-nums text-[var(--workspace-ink)] truncate">
             {stockSummaryText}
           </div>
-          <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
+          <div className="text-base text-[var(--workspace-muted)] font-mono tabular-nums">
             {summary.activeBatches} active · {summary.depletedBatches} finished
           </div>
         </div>
@@ -175,7 +175,7 @@ export function FeedLedgerHeader({
           <div className="font-mono text-lg sm:text-xl font-semibold tabular-nums text-[var(--workspace-ink)]">
             {formatCurrencyCents(summary.totalSpendCents, settings.currencyCode || 'USD')}
           </div>
-          <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
+          <div className="text-base text-[var(--workspace-muted)] font-mono tabular-nums">
             {summary.totalBatches} batch{summary.totalBatches === 1 ? '' : 'es'} recorded
           </div>
         </div>
@@ -247,7 +247,7 @@ export function FeedLedgerHeader({
               role="tab"
               aria-selected={selected}
               onClick={() => setActiveTab(tab.id)}
-              className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+              className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
                 selected
                   ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                   : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
