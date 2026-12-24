@@ -124,7 +124,7 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 708 TypeScript/TSX/CSS files, 253,341 lines.
+- **Source files:** 708 TypeScript/TSX/CSS files, 253,498 lines.
 - **Tests:** 843 test files, 255,749 lines, run by Vitest.
 - **Module split:** 708 non-test modules — 11 reusable framework modules (engine, features, reusable utils) and 697 content-specific modules.
 - **npm scripts:** 129 declared in `package.json`.
@@ -132,7 +132,7 @@ claim to be current.
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 319 | 113,528 |
-| `src/domain/` | 188 | 79,809 |
+| `src/domain/` | 188 | 79,966 |
 | `src/storage/` | 48 | 23,484 |
 | `src/hooks/` | 75 | 19,762 |
 | `src/app/` | 61 | 8,704 |
@@ -1376,7 +1376,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
-| `@askkim/offline-pwa-engine` | `0.1.0-alpha.3` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
+| `@askkim/offline-pwa-engine` | `0.1.0-alpha.4` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@sqlite.org/sqlite-wasm` | `^3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `^0.8.4` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `^1.89.0` | 196 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |

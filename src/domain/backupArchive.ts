@@ -14,11 +14,9 @@
  */
 
 import {
+  Deflate,
   strFromU8,
   strToU8,
-  Zip,
-  ZipDeflate,
-  ZipPassThrough,
   zipSync,
   Zippable,
 } from 'fflate';
@@ -619,61 +617,232 @@ export function buildCompleteBackupZipArchive(
 
 const ZIP_TEXT_SLICE_CHARS = 64 * 1024;
 
+const CRC32_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n += 1) {
+    let c = n;
+    for (let k = 0; k < 8; k += 1) {
+      c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    }
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32Update(crc: number, bytes: Uint8Array): number {
+  let c = crc ^ 0xffffffff;
+  for (let i = 0; i < bytes.byteLength; i += 1) {
+    c = (CRC32_TABLE[(c ^ bytes[i]) & 0xff] as number) ^ (c >>> 8);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+interface ZipEntryRecord {
+  nameBytes: Uint8Array;
+  flags: number;
+  compression: 0 | 8;
+  crc: number;
+  compressedSize: number;
+  uncompressedSize: number;
+  localOffset: number;
+}
+
+function writeZipU16(view: DataView, offset: number, value: number): void {
+  view.setUint16(offset, value & 0xffff, true);
+}
+
+function writeZipU32(view: DataView, offset: number, value: number): void {
+  view.setUint32(offset, value >>> 0, true);
+}
+
+/**
+ * Streaming ZIP writer whose local headers carry the real sizes and CRC.
+ *
+ * The engine's `safeUnzipArchive` checks each entry's declared size while it streams, so
+ * archives written with ZIP data descriptors (fflate's `Zip` writer) are refused as damaged.
+ * Each entry is compressed before its local header is emitted; the archive still streams one
+ * entry at a time and never holds the whole workspace in memory.
+ */
+class StreamingZipWriter {
+  private readonly entries: ZipEntryRecord[] = [];
+  private readonly dosTime: number;
+  private readonly dosDate: number;
+  private offset = 0;
+
+  constructor(private readonly emit: (chunk: Uint8Array) => Promise<void> | void) {
+    const now = new Date();
+    this.dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    this.dosDate =
+      ((Math.max(1980, now.getFullYear()) - 1980) << 9) |
+      ((now.getMonth() + 1) << 5) |
+      now.getDate();
+  }
+
+  private async write(chunk: Uint8Array): Promise<void> {
+    if (chunk.byteLength === 0) return;
+    this.offset += chunk.byteLength;
+    await this.emit(chunk);
+  }
+
+  private async finishEntry(
+    entryPath: string,
+    compression: 0 | 8,
+    crc: number,
+    uncompressedSize: number,
+    dataChunks: Uint8Array[],
+    compressedSize: number
+  ): Promise<void> {
+    const nameBytes = strToU8(entryPath);
+    if (nameBytes.byteLength > 0xffff) {
+      throw new Error('ZIP entry name is too long for the archive format.');
+    }
+    const flags = nameBytes.byteLength !== entryPath.length ? 0x0800 : 0;
+    const localOffset = this.offset;
+    const local = new Uint8Array(30 + nameBytes.byteLength);
+    const view = new DataView(local.buffer);
+    writeZipU32(view, 0, 0x04034b50);
+    writeZipU16(view, 4, 20);
+    writeZipU16(view, 6, flags);
+    writeZipU16(view, 8, compression);
+    writeZipU16(view, 10, this.dosTime);
+    writeZipU16(view, 12, this.dosDate);
+    writeZipU32(view, 14, crc);
+    writeZipU32(view, 18, compressedSize);
+    writeZipU32(view, 22, uncompressedSize);
+    writeZipU16(view, 26, nameBytes.byteLength);
+    writeZipU16(view, 28, 0);
+    local.set(nameBytes, 30);
+    await this.write(local);
+    for (const chunk of dataChunks) await this.write(chunk);
+    this.entries.push({
+      nameBytes,
+      flags,
+      compression,
+      crc,
+      compressedSize,
+      uncompressedSize,
+      localOffset,
+    });
+  }
+
+  async addStored(entryPath: string, bytes: Uint8Array): Promise<void> {
+    const crc = crc32Update(0, bytes);
+    await this.finishEntry(entryPath, 0, crc, bytes.byteLength, [bytes], bytes.byteLength);
+  }
+
+  async addDeflated(
+    entryPath: string,
+    feed: (push: (chunk: Uint8Array, final?: boolean) => void) => Promise<void> | void
+  ): Promise<void> {
+    const compressedChunks: Uint8Array[] = [];
+    let compressedSize = 0;
+    const def = new Deflate({ level: 6 }, (data: Uint8Array) => {
+      if (data.byteLength > 0) {
+        compressedChunks.push(data);
+        compressedSize += data.byteLength;
+      }
+    });
+    let crc = 0;
+    let uncompressedSize = 0;
+    const push = (chunk: Uint8Array, final = false): void => {
+      if (chunk.byteLength > 0) {
+        crc = crc32Update(crc, chunk);
+        uncompressedSize += chunk.byteLength;
+      }
+      def.push(chunk, final);
+    };
+    await feed(push);
+    await this.finishEntry(entryPath, 8, crc, uncompressedSize, compressedChunks, compressedSize);
+  }
+
+  async finish(): Promise<void> {
+    const centralOffset = this.offset;
+    let centralSize = 0;
+    for (const entry of this.entries) {
+      const header = new Uint8Array(46 + entry.nameBytes.byteLength);
+      const view = new DataView(header.buffer);
+      writeZipU32(view, 0, 0x02014b50);
+      writeZipU16(view, 4, 20);
+      writeZipU16(view, 6, 20);
+      writeZipU16(view, 8, entry.flags);
+      writeZipU16(view, 10, entry.compression);
+      writeZipU16(view, 12, this.dosTime);
+      writeZipU16(view, 14, this.dosDate);
+      writeZipU32(view, 16, entry.crc);
+      writeZipU32(view, 20, entry.compressedSize);
+      writeZipU32(view, 24, entry.uncompressedSize);
+      writeZipU16(view, 28, entry.nameBytes.byteLength);
+      writeZipU16(view, 30, 0);
+      writeZipU16(view, 32, 0);
+      writeZipU16(view, 34, 0);
+      writeZipU16(view, 36, 0);
+      writeZipU32(view, 38, 0);
+      writeZipU32(view, 42, entry.localOffset);
+      header.set(entry.nameBytes, 46);
+      centralSize += header.byteLength;
+      await this.write(header);
+    }
+    const eocd = new Uint8Array(22);
+    const view = new DataView(eocd.buffer);
+    writeZipU32(view, 0, 0x06054b50);
+    writeZipU16(view, 4, 0);
+    writeZipU16(view, 6, 0);
+    writeZipU16(view, 8, this.entries.length);
+    writeZipU16(view, 10, this.entries.length);
+    writeZipU32(view, 12, centralSize);
+    writeZipU32(view, 16, centralOffset);
+    writeZipU16(view, 20, 0);
+    await this.write(eocd);
+  }
+
+  terminate(): void {
+    // Nothing listens for output after a caller aborts; the stream is simply dropped.
+  }
+}
+
 async function pushTextToZipDeflate(
-  zip: Zip,
+  zip: StreamingZipWriter,
   entryPath: string,
-  text: string,
-  flushChunks: () => Promise<void>
+  text: string
 ): Promise<void> {
-  const def = new ZipDeflate(entryPath, { level: 6 });
-  zip.add(def);
-  if (text.length <= ZIP_TEXT_SLICE_CHARS) {
-    def.push(strToU8(text), true);
-    await flushChunks();
-    return;
-  }
-  let offset = 0;
-  while (offset < text.length) {
-    const { slice, nextOffset } = sliceUtf16Safe(text, offset, ZIP_TEXT_SLICE_CHARS);
-    const isFinal = nextOffset >= text.length;
-    def.push(strToU8(slice), isFinal);
-    await flushChunks();
-    offset = nextOffset;
-  }
+  await zip.addDeflated(entryPath, (push) => {
+    if (text.length <= ZIP_TEXT_SLICE_CHARS) {
+      push(strToU8(text), true);
+      return;
+    }
+    let offset = 0;
+    while (offset < text.length) {
+      const { slice, nextOffset } = sliceUtf16Safe(text, offset, ZIP_TEXT_SLICE_CHARS);
+      push(strToU8(slice), nextOffset >= text.length);
+      offset = nextOffset;
+    }
+  });
 }
 
 async function pushJsonGeneratorToZipDeflate(
-  zip: Zip,
+  zip: StreamingZipWriter,
   entryPath: string,
-  chunks: Generator<string, void, unknown>,
-  flushChunks: () => Promise<void>
+  chunks: Generator<string, void, unknown>
 ): Promise<void> {
-  const def = new ZipDeflate(entryPath, { level: 6 });
-  zip.add(def);
-  let curr = chunks.next();
-  if (curr.done) {
-    def.push(new Uint8Array(0), true);
-    await flushChunks();
-    return;
-  }
-  while (!curr.done) {
-    const next = chunks.next();
-    const isFinal = Boolean(next.done);
-    def.push(strToU8(curr.value), isFinal);
-    await flushChunks();
-    curr = next;
-  }
+  await zip.addDeflated(entryPath, (push) => {
+    let curr = chunks.next();
+    if (curr.done) {
+      push(new Uint8Array(0), true);
+      return;
+    }
+    while (!curr.done) {
+      const next = chunks.next();
+      push(strToU8(curr.value), Boolean(next.done));
+      curr = next;
+    }
+  });
 }
 
 async function pushPhotoManifestToZipDeflate(
-  zip: Zip,
+  zip: StreamingZipWriter,
   manifest: BackupPhotoManifestEntry[],
-  filterSpecies: string | undefined,
-  flushChunks: () => Promise<void>
+  filterSpecies: string | undefined
 ): Promise<void> {
-  const def = new ZipDeflate('photos/manifest.json', { level: 6 });
-  zip.add(def);
-
   const headerObj = {
     format: 'pedigree-photos-archive-v1',
     package: 'Pedigree',
@@ -682,36 +851,32 @@ async function pushPhotoManifestToZipDeflate(
     photoCount: manifest.length,
   };
   const headerJson = JSON.stringify(headerObj, null, 2);
-  let buffer = headerJson.slice(0, -1).trimEnd() + ',\n';
+  const prefix = headerJson.slice(0, -1).trimEnd() + ',\n';
 
-  if (manifest.length === 0) {
-    buffer += '  "photos": []\n}';
-    def.push(strToU8(buffer), true);
-    await flushChunks();
-    return;
-  }
-
-  buffer += '  "photos": [\n';
-  for (let i = 0; i < manifest.length; i++) {
-    const itemJson = JSON.stringify(manifest[i], null, 2);
-    buffer += `    ${itemJson.replace(/\n/g, '\n    ')}`;
-    buffer += i < manifest.length - 1 ? ',\n' : '\n';
-    if (buffer.length >= ZIP_TEXT_SLICE_CHARS) {
-      def.push(strToU8(buffer), false);
-      await flushChunks();
-      buffer = '';
+  await zip.addDeflated('photos/manifest.json', (push) => {
+    if (manifest.length === 0) {
+      push(strToU8(prefix + '  "photos": []\n}'), true);
+      return;
     }
-  }
-  buffer += '  ]\n}';
-  def.push(strToU8(buffer), true);
-  await flushChunks();
+    let buffer = prefix + '  "photos": [\n';
+    for (let i = 0; i < manifest.length; i++) {
+      const itemJson = JSON.stringify(manifest[i], null, 2);
+      buffer += `    ${itemJson.replace(/\n/g, '\n    ')}`;
+      buffer += i < manifest.length - 1 ? ',\n' : '\n';
+      if (buffer.length >= ZIP_TEXT_SLICE_CHARS) {
+        push(strToU8(buffer), false);
+        buffer = '';
+      }
+    }
+    buffer += '  ]\n}';
+    push(strToU8(buffer), true);
+  });
 }
 
 async function streamArchivePhotoEntries(
-  zip: Zip,
+  zip: StreamingZipWriter,
   snapshot: WorkspaceSnapshot,
-  filterSpecies: string | undefined,
-  flushChunks: () => Promise<void>
+  filterSpecies: string | undefined
 ): Promise<{
   manifest: BackupPhotoManifestEntry[];
   animalCount: number;
@@ -745,10 +910,7 @@ async function streamArchivePhotoEntries(
     );
 
     const storedBytesLen = decoded.bytes.byteLength;
-    const pass = new ZipPassThrough(archivePath);
-    zip.add(pass);
-    pass.push(decoded.bytes, true);
-    await flushChunks();
+    await zip.addStored(archivePath, decoded.bytes);
 
     totalImageBinaryBytes += storedBytesLen;
     uniqueAnimalsWithPhotos.add(photo.animalId);
@@ -765,34 +927,33 @@ async function streamArchivePhotoEntries(
 }
 
 function createStreamingZipDriver(onChunk: (chunk: Uint8Array) => Promise<void> | void) {
-  const pendingChunks: Uint8Array[] = [];
-  let streamError: Error | null = null;
   let totalZipBytes = 0;
+  const pendingChunks: Uint8Array[] = [];
+  let flushing = false;
 
-  const zip = new Zip((err, chunk) => {
-    if (err) {
-      streamError = err instanceof Error ? err : new Error(String(err));
-      return;
+  const drain = async (): Promise<void> => {
+    if (flushing) return;
+    flushing = true;
+    try {
+      while (pendingChunks.length > 0) {
+        const batch = pendingChunks.splice(0, pendingChunks.length);
+        for (const chunk of batch) {
+          totalZipBytes += chunk.byteLength;
+          await onChunk(chunk);
+        }
+      }
+    } finally {
+      flushing = false;
     }
-    if (chunk && chunk.byteLength > 0) {
-      pendingChunks.push(chunk);
-    }
+  };
+
+  const zip = new StreamingZipWriter((chunk) => {
+    pendingChunks.push(chunk);
+    return drain();
   });
 
   const flushChunks = async (): Promise<void> => {
-    if (streamError) {
-      throw streamError;
-    }
-    while (pendingChunks.length > 0) {
-      const batch = pendingChunks.splice(0, pendingChunks.length);
-      for (const chunk of batch) {
-        totalZipBytes += chunk.byteLength;
-        await onChunk(chunk);
-      }
-    }
-    if (streamError) {
-      throw streamError;
-    }
+    await drain();
   };
 
   return {
@@ -811,13 +972,13 @@ export async function streamPhotosOnlyZipArchive(
   onChunk: (chunk: Uint8Array) => Promise<void> | void,
   filterSpecies?: string
 ): Promise<StreamingZipArchiveSummary> {
-  const { zip, flushChunks, getTotalZipBytes } = createStreamingZipDriver(onChunk);
+  const { zip, getTotalZipBytes } = createStreamingZipDriver(onChunk);
 
   try {
     const { manifest, animalCount, totalImageBinaryBytes, skippedPhotoCount } =
-      await streamArchivePhotoEntries(zip, snapshot, filterSpecies, flushChunks);
+      await streamArchivePhotoEntries(zip, snapshot, filterSpecies);
 
-    await pushPhotoManifestToZipDeflate(zip, manifest, filterSpecies, flushChunks);
+    await pushPhotoManifestToZipDeflate(zip, manifest, filterSpecies);
 
     const readme = [
       'The Free Pedigree Project — Portable Animal Photos Archive',
@@ -831,10 +992,9 @@ export async function streamPhotosOnlyZipArchive(
       'Use "Merge (.JSON / .ZIP)" in Settings -> Backup, Install & Shortcuts -> Open Import/Export',
       'to merge these photos back onto matching animals on any device.',
     ].join('\n');
-    await pushTextToZipDeflate(zip, 'README.txt', readme, flushChunks);
+    await pushTextToZipDeflate(zip, 'README.txt', readme);
 
-    zip.end();
-    await flushChunks();
+    await zip.finish();
 
     return {
       totalZipBytes: getTotalZipBytes(),
@@ -871,11 +1031,11 @@ export async function streamCompleteBackupZipArchive(
     includeBinders?: boolean;
   }
 ): Promise<StreamingZipArchiveSummary> {
-  const { zip, flushChunks, getTotalZipBytes } = createStreamingZipDriver(onChunk);
+  const { zip, getTotalZipBytes } = createStreamingZipDriver(onChunk);
 
   try {
     const { manifest, totalImageBinaryBytes, skippedPhotoCount } =
-      await streamArchivePhotoEntries(zip, snapshot, filterSpecies, flushChunks);
+      await streamArchivePhotoEntries(zip, snapshot, filterSpecies);
 
     const scopedSnapshot = scopeSnapshotToSpecies(snapshot, filterSpecies);
 
@@ -894,8 +1054,7 @@ export async function streamCompleteBackupZipArchive(
     await pushJsonGeneratorToZipDeflate(
       zip,
       'pedigree-backup.json',
-      generateWorkspaceBackupJsonChunks(scopedSnapshot, resolvedMeta),
-      flushChunks
+      generateWorkspaceBackupJsonChunks(scopedSnapshot, resolvedMeta)
     );
 
     // The same records in a spreadsheet anyone can open without this app or a restore step.
@@ -908,8 +1067,7 @@ export async function streamCompleteBackupZipArchive(
         scopedSnapshot.settings,
         filterSpecies,
         snapshot.animalPhotos ?? []
-      ),
-      flushChunks
+      )
     );
 
     const targetSpeciesNames: string[] = [];
@@ -952,11 +1110,11 @@ export async function streamCompleteBackupZipArchive(
         includeHealthAndLitters: true,
         includeShowsAndKinship: true,
       });
-      await pushTextToZipDeflate(zip, binderPath, binderHtml, flushChunks);
+      await pushTextToZipDeflate(zip, binderPath, binderHtml);
       binderCount++;
     }
 
-    await pushPhotoManifestToZipDeflate(zip, manifest, filterSpecies, flushChunks);
+    await pushPhotoManifestToZipDeflate(zip, manifest, filterSpecies);
 
     const readme = [
       'The Free Pedigree Project — Complete Portable Backup Archive (.ZIP)',
@@ -983,10 +1141,9 @@ export async function streamCompleteBackupZipArchive(
       'To restore or merge everything back into The Free Pedigree Project on any phone or PC (a cold-store animal lands in the herd when its cold-store bundle is not on that phone):',
       'Open Settings -> Backup, Install & Shortcuts -> Open Import/Export -> Restore / Replace (.JSON / .ZIP).',
     ].join('\n');
-    await pushTextToZipDeflate(zip, 'README.txt', readme, flushChunks);
+    await pushTextToZipDeflate(zip, 'README.txt', readme);
 
-    zip.end();
-    await flushChunks();
+    await zip.finish();
 
     return {
       totalZipBytes: getTotalZipBytes(),
