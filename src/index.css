@@ -1627,6 +1627,159 @@ html.pedigree-low-power [class*='backdrop-blur'] {
   }
 }
 
+/* Shared install-offer banner at 195 px (390 px phone at 200% zoom): give Dismiss install
+   offer its own 44 x 44 px target inside the banner and let the label row wrap inside it. */
+@media (max-width: 24rem) {
+  #main-content div:has(> button[aria-label='Dismiss install offer']) {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  #main-content div:has(> button[aria-label='Dismiss install offer']) > button[aria-label='Dismiss install offer'] {
+    min-width: 44px;
+    min-height: 44px;
+    width: auto;
+    padding-inline: 0.25rem;
+    justify-content: center;
+  }
+}
+
+/* 98 px fit at 390 px and 400% zoom: one global narrow-width fallback. Its own media block;
+   keeps the shell padding at a quarter rem, stacks every grid and flex row one column, gives
+   controls full-column width and 44 px height, and lets every keeper word wrap inside the
+   column. The install-offer banner stacks its label and Dismiss button inside the viewport.
+   The pedigree pan canvas keeps its own zoom geometry. */
+@media (max-width: 8rem) {
+  .safe-area-inline,
+  .safe-area-header,
+  .safe-area-edges {
+    padding-left: 0.125rem;
+    padding-right: 0.125rem;
+  }
+
+  #root :where(:not(.pedigree-pinch-viewport, .pedigree-pinch-viewport *, .skip-link, .sr-only)) {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  #root :where(:not(.pedigree-pinch-viewport, .pedigree-pinch-viewport *, .skip-link, .sr-only, textarea, option)) {
+    white-space: normal;
+  }
+
+  #root [class~='grid']:not(.pedigree-pinch-viewport *),
+  #root [class~='inline-grid']:not(.pedigree-pinch-viewport *) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #root [class~='flex']:not(.pedigree-pinch-viewport *),
+  #root [class~='inline-flex']:not(.pedigree-pinch-viewport *) {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  #root [class*='line-clamp-']:not(.pedigree-pinch-viewport *) {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+  }
+
+  /* Cards, sections and rows at 98 px: trim every common padding utility to a quarter of a rem. */
+  #root :is(
+      [class~='p-1'], [class~='p-1.5'], [class~='p-2'], [class~='p-2.5'], [class~='p-3'],
+      [class~='p-3.5'], [class~='p-4'], [class~='p-5'], [class~='p-6'], [class~='p-8']
+    ):not(.pedigree-pinch-viewport *):not(.sr-only) {
+    padding: 0.125rem;
+  }
+
+  #root :is(
+      [class~='px-1'], [class~='px-1.5'], [class~='px-2'], [class~='px-2.5'], [class~='px-3'],
+      [class~='px-3.5'], [class~='px-4'], [class~='px-5'], [class~='px-6'], [class~='px-8']
+    ):not(.pedigree-pinch-viewport *):not(.sr-only) {
+    padding-left: 0.125rem;
+    padding-right: 0.125rem;
+  }
+
+  #root :is(
+      [class~='py-1'], [class~='py-1.5'], [class~='py-2'], [class~='py-2.5'], [class~='py-3'],
+      [class~='py-3.5'], [class~='py-4'], [class~='py-5'], [class~='py-6'], [class~='py-8']
+    ):not(.pedigree-pinch-viewport *):not(.sr-only) {
+    padding-top: 0.125rem;
+    padding-bottom: 0.125rem;
+  }
+
+  #root :is(
+      button,
+      a[href],
+      [role='button'],
+      [role='tab'],
+      [role='option'],
+      [role='menuitem'],
+      summary,
+      select,
+      textarea,
+      input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color'])
+    ):not(.pedigree-pinch-viewport *):not(.skip-link):not(.sr-only) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    flex-wrap: wrap;
+  }
+
+  #root :is(input[type='checkbox'], input[type='radio'], input[type='range'], input[type='color']):not(.pedigree-pinch-viewport *):not(.sr-only) {
+    width: auto;
+    min-width: 44px;
+    min-height: 44px;
+    max-width: 100%;
+  }
+
+  #root :is(table, thead, tbody, tr, th, td):not(.pedigree-pinch-viewport *) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  #main-content div:has(> button[aria-label='Dismiss install offer']) {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  #main-content div:has(> button[aria-label='Dismiss install offer']) > :is(button, span) {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  #main-content button[aria-label='Dismiss install offer'] {
+    width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   [class*='backdrop-blur'] {
     -webkit-backdrop-filter: none !important;
