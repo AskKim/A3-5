@@ -58,7 +58,9 @@ export function createDefaultSettingsSectionOpenMap(): Record<SettingsSubunitId,
     top_overview: true,
     identity: false,
     species_standards: false,
-    appearance: false,
+    // Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: Appearance open by default
+    // so the five color pickers are visible on Settings without an extra tap.
+    appearance: true,
     calendar: false,
     storage_memory: false,
     backup_install_shortcuts: false,

@@ -69,15 +69,14 @@
 }
 
 :root {
+  /* Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: v0.1.0-alpha.1 warm tones. */
   --workspace-canvas: #f2e9da;
   --workspace-surface: #faf5eb;
   --workspace-subtle: #e6dac6;
-  --workspace-border: #81796f;
-  /* SC 1.4.11: card, chip and interactive boundaries need 3:1. */
-  --workspace-control-border: #81796f;
+  --workspace-border: #cfc0a8;
+  --workspace-control-border: #cfc0a8;
   --workspace-ink: #241e18;
-  /* 4.56:1 on canvas, 4.07:1 on the sage/peach tints (SC 1.4.3 AA). */
-  --workspace-muted: #645f57;
+  --workspace-muted: #63584a;
   --workspace-sage: #2d5e3f;
   --workspace-on-sage: #fff8f0;
   --workspace-sage-tint: #dcebd9;
@@ -85,8 +84,7 @@
   --workspace-accent-on-fill: #fff8f0;
   --workspace-terracotta-button: #8c3f20;
   --workspace-placeholder: #6f6962;
-  /* 4.65:1 on terracotta-tint badge text, 4.88:1 on canvas — measured by verify:contrast. */
-  --workspace-terracotta: #a64826;
+  --workspace-terracotta: #a84b28;
   --workspace-terracotta-tint: #f5e1d5;
   --workspace-slate: #366685;
   --workspace-slate-tint: #dde8ef;
@@ -120,19 +118,20 @@
 }
 
 .dark {
+  /* Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: v0.1.0-alpha.1 warm tones. */
   --workspace-canvas: #0f1611;
   --workspace-surface: #172219;
   --workspace-subtle: #212f24;
-  --workspace-border: #8c8f87;
-  --workspace-control-border: #8c8f87;
+  --workspace-border: #2e4032;
+  --workspace-control-border: #2e4032;
   --workspace-ink: #efece4;
-  --workspace-muted: #aeafa7;
+  --workspace-muted: #a7b4a6;
   --workspace-sage: #8dd6a3;
   --workspace-on-sage: #0d2616;
   --workspace-sage-tint: #1f3927;
   --workspace-accent-fill: #783519;
   --workspace-accent-on-fill: #fff8f0;
-  --workspace-terracotta-button: #aa6548;
+  --workspace-terracotta-button: #783519;
   --workspace-placeholder: #84887f;
   --workspace-terracotta: #e89572;
   --workspace-terracotta-tint: #38251c;

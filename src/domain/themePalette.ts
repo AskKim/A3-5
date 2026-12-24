@@ -199,16 +199,41 @@ export function resolveThemeCssVariables(
       tokenNames: WORKSPACE_CSS_TOKEN_NAMES,
     }
   );
+  // Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: restore the v0.1.0-alpha.1
+  // derived tones (soft warm borders, muted text and terracotta text) in both themes.
+  const canvas = vars['--workspace-canvas'];
+  const surface = vars['--workspace-surface'];
+  const primary = vars['--workspace-sage'];
+  const accentFill = vars['--workspace-accent-fill'];
+  const secondary = vars['--workspace-slate'];
   if (themeMode === 'dark') {
-    // DARK-BORDER-1: 0.54 lifts the dark control boundary to 3.12:1 on the sage tint (2.43:1 at 0.45).
-    vars['--workspace-control-border'] = mixHexColor(
-      vars['--workspace-surface'],
-      vars['--workspace-ink'],
-      0.54
-    );
+    const ink = relativeLuminance(canvas) > 0.45 ? '#231E18' : '#EFECE4';
+    const terracottaText =
+      relativeLuminance(accentFill) < 0.22 ? mixHexColor(accentFill, '#FFB899', 0.58) : accentFill;
+    vars['--workspace-ink'] = ink;
+    vars['--workspace-muted'] = mixHexColor(ink, surface, 0.38);
+    vars['--workspace-subtle'] = mixHexColor(surface, ink, 0.08);
+    vars['--workspace-border'] = mixHexColor(surface, ink, 0.16);
+    vars['--workspace-terracotta'] = terracottaText;
+    vars['--workspace-sage-tint'] = mixHexColor(surface, primary, 0.2);
+    vars['--workspace-terracotta-tint'] = mixHexColor(surface, accentFill, 0.35);
+    vars['--workspace-slate-tint'] = mixHexColor(surface, secondary, 0.22);
+  } else {
+    const ink = relativeLuminance(canvas) < 0.25 ? '#EFECE4' : '#241E18';
+    const terracottaText =
+      relativeLuminance(accentFill) > 0.45 ? mixHexColor(accentFill, '#5C220E', 0.45) : accentFill;
+    vars['--workspace-ink'] = ink;
+    vars['--workspace-muted'] = mixHexColor(ink, surface, 0.42);
+    vars['--workspace-subtle'] = mixHexColor(canvas, ink, 0.07);
+    vars['--workspace-border'] = mixHexColor(canvas, ink, 0.18);
+    vars['--workspace-terracotta'] = terracottaText;
+    vars['--workspace-sage-tint'] = mixHexColor(surface, primary, 0.16);
+    vars['--workspace-terracotta-tint'] = mixHexColor(surface, accentFill, 0.16);
+    vars['--workspace-slate-tint'] = mixHexColor(surface, secondary, 0.15);
   }
-  // TASKS-CONTRAST-1: card and chip boundaries reuse the 3:1 control-border value: 5.00:1 on the
-  // dark card surface, 4.05:1 on the dark raised row, 3.95:1 and 3.12:1 in light.
-  vars['--workspace-border'] = vars['--workspace-control-border'];
+  // Alpha-1 had no separate control border; interactive controls use the soft border colour.
+  vars['--workspace-control-border'] = vars['--workspace-border'];
+  // Filled accent buttons use the accent fill itself.
+  vars['--workspace-terracotta-button'] = accentFill;
   return vars;
 }

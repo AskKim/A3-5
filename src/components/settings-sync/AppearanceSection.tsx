@@ -240,7 +240,8 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                               value={val}
                               onChange={(e) => handleColorPick(key, e.target.value)}
                               aria-label={label}
-                              className="w-11 h-11 rounded-xl border border-[var(--workspace-border)] bg-transparent cursor-pointer shrink-0 p-0.5"
+                              style={{ colorScheme: isDark ? 'dark' : 'light' }}
+                              className={`w-11 h-11 rounded-xl border border-[var(--workspace-border)] bg-transparent cursor-pointer shrink-0 p-0.5 ${isDark ? 'ring-2 ring-[var(--workspace-muted)] ring-offset-2 ring-offset-[var(--workspace-canvas)]' : ''}`}
                             />
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center justify-between gap-1">
