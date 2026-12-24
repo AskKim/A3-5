@@ -113,15 +113,30 @@ function git(args: string[]): string {
   }
 }
 
+function gitStatusPorcelain(): string {
+  try {
+    return execFileSync('git', ['status', '--porcelain'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
+  } catch (error) {
+    // git status failed; fail closed instead of treating the unreadable tree as clean.
+    const detail = error as { stderr?: string; stdout?: string };
+    fail(2, `could not read git status; refusing to treat an unreadable tree as clean:\n${(detail.stderr || detail.stdout || '').trim()}`);
+  }
+}
+
 function conflictMarkers(): string {
   try {
     return execFileSync('git', ['grep', '-l', '-e', '^<<<<<<< ', '--', '.'], {
       encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
+      stdio: ['ignore', 'pipe', 'pipe'],
     }).trim();
-  } catch {
+  } catch (error) {
+    const detail = error as { status?: number; stderr?: string; stdout?: string };
     // `git grep` exits 1 when nothing matches, which is the healthy answer here.
-    return '';
+    if (detail.status === 1) return '';
+    fail(2, `could not search for conflict markers; refusing to treat an unreadable tree as clean:\n${(detail.stderr || detail.stdout || '').trim()}`);
   }
 }
 
@@ -499,7 +514,7 @@ async function main(): Promise<void> {
   const sha = batchMode ? '' : flag('--sha') ?? git(['rev-parse', 'HEAD']);
   if (!batchMode && !sha) fail(2, 'cannot read HEAD; commit something first.');
 
-  const dirty = git(['status', '--porcelain']);
+  const dirty = gitStatusPorcelain();
   if (dirty) fail(1, `working tree is not clean — commit or discard first:\n${dirty}`);
 
   // A resolved-looking tree can still carry `<<<<<<<` lines: `git add -A` clears the unmerged
