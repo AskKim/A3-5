@@ -67,9 +67,9 @@ largest chunk, precache size and the data-chunk ceilings derived from source siz
 `scripts/chunk-budget.json`; the cycle ratchet is `scripts/chunk-cycle-allowlist.json` (currently empty).
 Three groups — `storage-sqlite` (`storageAdapter.interface.ts`), `storage-sync` (`crossTabSync.ts`) and
 `domain-foundations` (`htmlDocument.ts`, `appConfig.ts`) — match both their physical
-paths under `src/engine/` and `@engine/*` paths outside `src/engine/` (widened in V4 B7), and
+paths under `packages/engine/src/engine/` and `@engine/*` paths outside `packages/engine/src/engine/` (widened in V4 B7), and
 `.github/workflows/ci.yml`'s `reusable-schema-guard.yml` names
-`src/engine/storage/sqliteWasmStorageAdapter.ts` and `src/engine/storage/sqliteOpfsVfsAdapter.ts`,
+`packages/engine/src/engine/storage/sqliteWasmStorageAdapter.ts` and `packages/engine/src/engine/storage/sqliteOpfsVfsAdapter.ts`,
 so extracting `@engine/*` into a submodule or package keeps the storage chunk cycle and boot chunks
 under control.
 

@@ -111,6 +111,8 @@ export function AnimalPhotoGallery({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingPhotoId, setDeletingPhotoId] = useState<string | null>(null);
+  const deletingPhotoRef = useRef(false);
   const deletePhotoButtonRef = useRef<HTMLButtonElement | null>(null);
   const cancelDeletePhotoButtonRef = useRef<HTMLButtonElement | null>(null);
   const addPhotosButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -460,6 +462,9 @@ export function AnimalPhotoGallery({
   };
 
   const handleDeletePhoto = async (photoId: string) => {
+    if (deletingPhotoRef.current) return;
+    deletingPhotoRef.current = true;
+    setDeletingPhotoId(photoId);
     try {
       setUploadError(null);
       await onDeletePhoto(photoId);
@@ -475,6 +480,8 @@ export function AnimalPhotoGallery({
       // Surfaced to user via setUploadError.
       setUploadError('Could not delete this photo. Try again.');
     } finally {
+      deletingPhotoRef.current = false;
+      setDeletingPhotoId(null);
       restoreDeletePhotoFocusRef.current = true;
       setConfirmDeleteId(null);
     }
@@ -734,19 +741,21 @@ export function AnimalPhotoGallery({
                       </span>
                       <button
                         type="button"
+                        disabled={deletingPhotoId !== null}
                         onClick={() => void handleDeletePhoto(activePhoto.id)}
-                        className="min-h-[28px] px-2 py-0.5 rounded-md bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
+                        className="min-h-[28px] px-2 py-0.5 rounded-md bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold disabled:opacity-55"
                       >
                         Yes, delete
                       </button>
                       <button
                         ref={cancelDeletePhotoButtonRef}
                         type="button"
+                        disabled={deletingPhotoId !== null}
                         onClick={() => {
                           restoreDeletePhotoFocusRef.current = true;
                           setConfirmDeleteId(null);
                         }}
-                        className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] text-[11px]"
+                        className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] text-[11px] disabled:opacity-55"
                       >
                         Cancel
                       </button>

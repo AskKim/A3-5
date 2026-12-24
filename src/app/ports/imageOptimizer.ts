@@ -7,7 +7,7 @@
  * Image-optimization capability port.
  *
  * Six editors and panels compress uploads by calling `optimizeImageFile` /
- * `optimizeStagedImporterPhotos` straight out of `src/storage/webImageOptimizer`. That made every photo
+ * `optimizeStagedImporterPhotos` straight out of `src/storage/webImageOptimizer.ts`. That made every photo
  * surface depend on a storage module (and on a canvas/worker chain) it cannot be rendered without.
  * The port is a module-level injectable, like the diagnostics port, so a test can hand a surface a
  * fake optimiser without a canvas.

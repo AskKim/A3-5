@@ -111,7 +111,7 @@ function renderHerd(options: HarnessOptions = {}) {
     preferredUnit: 'grams',
     includePhotoOnPedigree: true,
     breederAddress: '14 Meadow Lane',
-    breederLocation: 'Austin, TX',
+    breederLocation: 'Anytown, ST',
     breederPhone: '555-0142',
   });
   const speciesProfile = makeSpeciesProfile('Rabbit');

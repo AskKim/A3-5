@@ -314,6 +314,7 @@ function ConfirmPress({
   cancelLabel,
   onConfirm,
   onCancel,
+  disabled = false,
 }: {
   readonly question: string;
   readonly detail: string;
@@ -321,6 +322,7 @@ function ConfirmPress({
   readonly cancelLabel: string;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
+  readonly disabled?: boolean;
 }): React.ReactElement {
   return (
     <div
@@ -333,7 +335,7 @@ function ConfirmPress({
       </p>
       <p className={CLS_3}>{detail}</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={onConfirm} className={`${BUTTON_CLASS} font-bold`}>
+        <button type="button" onClick={onConfirm} disabled={disabled} className={`${BUTTON_CLASS} font-bold disabled:opacity-50`}>
           <span>{confirmLabel}</span>
         </button>
         <button type="button" onClick={onCancel} className={BUTTON_CLASS}>
@@ -343,6 +345,10 @@ function ConfirmPress({
     </div>
   );
 }
+
+/** Refusal when this browser has no local backup store for the pre-run backup. */
+const NO_LOCAL_BACKUP_STORE_MESSAGE =
+  'This browser has no local backup store, so a pre-run backup cannot be taken.';
 
 /** Lets the browser paint between chunks, so a long run never looks like a hang. */
 function yieldToUi(): Promise<void> {
@@ -774,7 +780,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       try {
         if (!STORAGE_STRESS_STORAGE_PORT.hasLocalBackupStore()) {
           throw new Error(
-            'This browser has no local backup store, so a pre-run backup cannot be taken.'
+            NO_LOCAL_BACKUP_STORE_MESSAGE
           );
         }
         if (snapshot) {
@@ -923,7 +929,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     try {
       if (!STORAGE_STRESS_STORAGE_PORT.hasLocalBackupStore()) {
         throw new Error(
-          'This browser has no local backup store, so a pre-run backup cannot be taken.'
+          NO_LOCAL_BACKUP_STORE_MESSAGE
         );
       }
       if (snapshot) {
@@ -1341,6 +1347,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               void handleRun('detonate');
             }}
             onCancel={() => setPendingPress(null)}
+            disabled={busy}
           />
         ) : null}
         <p className={CLS_2}>
@@ -1378,6 +1385,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               void handleFindEdge();
             }}
             onCancel={() => setPendingPress(null)}
+            disabled={busy}
           />
         ) : null}
         <div className={CLS_8}>
@@ -1439,6 +1447,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               void handleClear();
             }}
             onCancel={() => setPendingPress(null)}
+            disabled={busy}
           />
         ) : null}
       </section>

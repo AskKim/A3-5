@@ -581,7 +581,7 @@ describe('BreedingCalendarPanel weather drawer', () => {
 
   it('lists a searched city and applies it to the forecast settings', async () => {
     weatherMocks.searchLocations.mockResolvedValue({
-      results: [{ label: 'Madison, WI', latitude: 43.07, longitude: -89.4 }],
+      results: [{ label: 'Anytown, ST', latitude: 43.07, longitude: -89.4 }],
       offline: false,
     });
     weatherMocks.fetchForecast.mockResolvedValue({
@@ -593,12 +593,12 @@ describe('BreedingCalendarPanel weather drawer', () => {
     renderStatefulPanel(weatherSettings(), onUpdateSettings);
     fireEvent.click(screen.getByRole('button', { name: 'Weather Opt-In' }));
 
-    fireEvent.change(screen.getByPlaceholderText(/Madison, WI or Columbus, OH/), {
-      target: { value: 'Madison' },
+    fireEvent.change(screen.getByPlaceholderText(/Anytown, ST or Sampleton, ST/), {
+      target: { value: 'Anytown' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
-    const result = await screen.findByText('Madison, WI');
+    const result = await screen.findByText('Anytown, ST');
     expect(screen.getByText('43.07, -89.40')).toBeTruthy();
     fireEvent.click(result);
 
@@ -607,7 +607,7 @@ describe('BreedingCalendarPanel weather drawer', () => {
         expect.objectContaining({
           weatherForecast: expect.objectContaining({
             enabled: true,
-            locationLabel: 'Madison, WI',
+            locationLabel: 'Anytown, ST',
             latitude: 43.07,
             longitude: -89.4,
           }),
@@ -627,7 +627,7 @@ describe('BreedingCalendarPanel weather drawer', () => {
     renderPanel();
     fireEvent.click(screen.getByRole('button', { name: 'Weather Opt-In' }));
 
-    fireEvent.change(screen.getByPlaceholderText(/Madison, WI or Columbus, OH/), {
+    fireEvent.change(screen.getByPlaceholderText(/Anytown, ST or Sampleton, ST/), {
       target: { value: 'M' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
@@ -685,7 +685,7 @@ describe('BreedingCalendarPanel weather drawer', () => {
 
   it('selects a searched location with exactly one forecast request (NETWORK-GAIN-LOSS-1-U)', async () => {
     weatherMocks.searchLocations.mockResolvedValue({
-      results: [{ label: 'Madison, WI', latitude: 43.07, longitude: -89.4 }],
+      results: [{ label: 'Anytown, ST', latitude: 43.07, longitude: -89.4 }],
       offline: false,
     });
     weatherMocks.fetchForecast.mockResolvedValue({
@@ -696,11 +696,11 @@ describe('BreedingCalendarPanel weather drawer', () => {
     renderStatefulPanel();
     fireEvent.click(screen.getByRole('button', { name: 'Weather Opt-In' }));
 
-    fireEvent.change(screen.getByPlaceholderText(/Madison, WI or Columbus, OH/), {
-      target: { value: 'Madison' },
+    fireEvent.change(screen.getByPlaceholderText(/Anytown, ST or Sampleton, ST/), {
+      target: { value: 'Anytown' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
-    fireEvent.click(await screen.findByText('Madison, WI'));
+    fireEvent.click(await screen.findByText('Anytown, ST'));
 
     expect(await screen.findByText('Live 7-day forecast updated.')).toBeTruthy();
     await new Promise((resolve) => setTimeout(resolve, 25));

@@ -31,7 +31,7 @@ const club = (overrides: Partial<JudgeClubContact> & Pick<JudgeClubContact, 'id'
   roleTitle: 'Show Secretary',
   email: 'dana@example.com',
   phone: '555-0100',
-  cityState: 'Springfield, IL',
+  cityState: 'Anytown, ST',
   venueName: 'Fairgrounds Hall',
   notes: '',
   createdAt: TS,
@@ -48,7 +48,7 @@ const assignment = (
   sanctioningBody: 'ARBA',
   showDateIso: '2026-12-15',
   endDateIso: '',
-  location: 'Springfield, IL',
+  location: 'Anytown, ST',
   venueAddress: '100 Fair Way',
   assignmentRole: 'All-Breed Open & Youth',
   breedsAssigned: 'Holland Lop',
@@ -476,7 +476,7 @@ describe('JudgeNotebookScreen clubs tab', () => {
     });
     fireEvent.change(screen.getByLabelText('Contact Person'), { target: { value: ' Alex ' } });
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'alex@example.com' } });
-    fireEvent.change(screen.getByLabelText('City / State'), { target: { value: 'Peoria, IL' } });
+    fireEvent.change(screen.getByLabelText('City / State'), { target: { value: 'Sampleton, ST' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save Club Contact' }));
 
     await waitFor(() => expect(harness.onSaveJudgeClub).toHaveBeenCalledTimes(1));
@@ -485,7 +485,7 @@ describe('JudgeNotebookScreen clubs tab', () => {
         clubName: 'New Club',
         contactPerson: 'Alex',
         email: 'alex@example.com',
-        cityState: 'Peoria, IL',
+        cityState: 'Sampleton, ST',
         sanctioningBody: 'ARBA',
       })
     );

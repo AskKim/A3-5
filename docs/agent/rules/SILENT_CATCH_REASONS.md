@@ -58,18 +58,18 @@ absent-value returns (`return null` / `false` / `[]`) whose absence *is* the ans
 | `src/storage/crashLogger.ts` | 1 | Heartbeat read only: malformed heartbeat is ignored with a written comment. |
 | `src/storage/capturedIdeasStore.ts` | 17 | The OPFS read reports ([§2](#2-what-this-handoff-made-observable)). Others are per-store quota fallbacks: the save continues to the next store, and only an all-stores failure rejects (tested). |
 | `src/storage/storageProtection.ts` | 17 | Rolling-backup read and delete report. The rest are IDB `db.close()` and connection-untrack arms — clean-up on a path that has already settled its promise. |
-| `src/engine/storage/opfsStream.ts` | 19 | Read helpers accept `onReadError` and callers pass a reporter when the file should exist ([§2](#2-what-this-handoff-made-observable)). The remaining catches are `dir.values()` iteration probes, where a handle without a usable name is skipped by design. |
-| `src/engine/storage/browserProbes.ts` | 20 | Capability probes by construction: `null`/`false` is the documented answer for "this API is unavailable". An `@engine` probe must not import a logger. |
+| `packages/engine/src/engine/storage/opfsStream.ts` | 19 | Read helpers accept `onReadError` and callers pass a reporter when the file should exist ([§2](#2-what-this-handoff-made-observable)). The remaining catches are `dir.values()` iteration probes, where a handle without a usable name is skipped by design. |
+| `packages/engine/src/engine/storage/browserProbes.ts` | 20 | Capability probes by construction: `null`/`false` is the documented answer for "this API is unavailable". An `@engine` probe must not import a logger. |
 | `src/storage/webSqliteAdapter.ts` | 15 | Comment-only arms on optional SQLite persistence: a failed optional close/cleanup leaves the primary IndexedDB path authoritative (see the adapter's own fallback tests). |
 | `src/storage/vetDocsFolder.ts` | 14 | Optional folder/file enumeration for a legacy docs folder; a missing handle means "no docs folder yet". |
 | `src/storage/deviceCapabilityDetector.ts` | 14 | Capability detection; absence is the measurement. |
 | `src/utils/es2018Shims.ts` | 13 | Polyfill shims: a missing native API is the branch's purpose. |
 | `src/storage/cloudAppFolderSync.ts` | 13 | The persisted-state read and write report ([§2 territory](#2-what-this-handoff-made-observable), already logged). The rest are OAuth PKCE/session-storage and `history.replaceState` clean-up; the caller returns a structured `{ handled: false }` or an `error` string. |
-| `src/engine/storage/lifecycleCoordinator.ts` | 12 | Lifecycle event dispatch: a listener that throws must not stop the others, and the coordinator has no logger port (engine layer). |
-| `src/engine/storage/crossTabSync.ts` | 11 | BroadcastChannel/postMessage delivery: a closed peer is not a data loss, and the channel has no logger. |
-| `src/engine/storage/browserStorageAdapters.ts` | 11 | Quota estimate (`{ bytesUsed: 0 }` is explicitly advisory) and `indexedDB` factory probes. The batch path rethrows after rollback. |
+| `packages/engine/src/engine/storage/lifecycleCoordinator.ts` | 12 | Lifecycle event dispatch: a listener that throws must not stop the others, and the coordinator has no logger port (engine layer). |
+| `packages/engine/src/engine/storage/crossTabSync.ts` | 11 | BroadcastChannel/postMessage delivery: a closed peer is not a data loss, and the channel has no logger. |
+| `packages/engine/src/engine/storage/browserStorageAdapters.ts` | 11 | Quota estimate (`{ bytesUsed: 0 }` is explicitly advisory) and `indexedDB` factory probes. The batch path rethrows after rollback. |
 | `src/storage/sqliteIdbPersistence.ts` | 6 | Optional mirror of the SQLite bytes into IndexedDB; the primary file write already reported. |
-| `src/engine/bridge/platformBridge.ts` | 10 | The behaviour-changing arms report ([§2](#2-what-this-handoff-made-observable), row 8). The rest are capability checks. |
+| `packages/engine/src/engine/bridge/platformBridge.ts` | 10 | The behaviour-changing arms report ([§2](#2-what-this-handoff-made-observable), row 8). The rest are capability checks. |
 | `src/components/HealthReferencePanel.tsx` | 9 | UI-only chart/lookup helpers that render a fallback view. |
 | `src/storage/pwaUpdateManager.ts` | 13 | Update-check/registration probes; a failed check is retried on the next tick. |
 | `src/utils/webFileActions.ts` | 6 | Feature-detected download paths that fall through to a plain anchor. |
@@ -79,8 +79,8 @@ absent-value returns (`return null` / `false` / `[]`) whose absence *is* the ans
 | `src/hooks/useWorkspaceStore.ts` | 6 | Comment-only arms around best-effort side effects (route memory, timers); the persistence reporter is now fully tested. |
 | `src/components/DevelopmentScreen.tsx` | 5 | Debug-screen copy/export helpers with a visible failure state. |
 | `src/storage/weatherForecast.ts` | 5 | Cache-only reads and writes; the forecast is fetched again, and the fetch arm returns a structured error. |
-| `src/utils/canvasUtils.ts` | 5 | Canvas dimension probing with a documented fallback constant. |
-| `src/engine/codecs/archiveAndCsvUtils.ts` | 4 | Malformed-input parsing returns "no rows" and the importers above it report per-entry failures (row 6). |
+| `packages/engine/src/utils/canvasUtils.ts` | 5 | Canvas dimension probing with a documented fallback constant. |
+| `packages/engine/src/engine/codecs/archiveAndCsvUtils.ts` | 4 | Malformed-input parsing returns "no rows" and the importers above it report per-entry failures (row 6). |
 | `src/hooks/useLastRouteMemory.ts` | 5 | Route memory only: a lost value reopens the default screen. |
 | `src/components/WipedStorageRecoveryModal.tsx` | 5 | Recovery-dialog actions surface failures through `setErrorMsg`; each catch carries a written comment. |
 | `src/components/diagnostics/DiagnosticsCacheRecoveryCard.tsx` | 2 | Diagnostics cache-recovery controls show failures in the card's feedback line; each catch carries a written comment. |

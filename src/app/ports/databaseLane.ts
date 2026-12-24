@@ -6,7 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  * Database lane capability port.
  *
- * The database store stays in `src/storage/databaseStore`; the app layer owns that edge, so UI
+ * The database store stays in `src/storage/databaseStore.ts`; the app layer owns that edge, so UI
  * components depend on this contract instead of importing a storage singleton directly.
  */
 import { getDatabaseLane } from '../../storage/databaseStore';

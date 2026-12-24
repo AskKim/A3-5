@@ -24,7 +24,8 @@ import {
   UpgradeGateDecision,
   VersionManifest,
 } from '../domain/upgradeGate';
-import { FRESH_PRECACHE_REQUEST, freshReloadNowMs, withFreshReloadMarker } from '@utils/freshShellReload';
+import { freshReloadNowMs, withFreshReloadMarker } from '@utils/freshShellReload';
+import { FRESH_PRECACHE_REQUEST } from '../domain/freshShellReloadKeys';
 import { markCleanSessionExit } from './crashLogger';
 import {
   getObservedDatabaseSchema,
@@ -614,7 +615,7 @@ export async function checkForPwaUpdateNow(options?: {
           waitingRegistration.update(),
           new Promise<never>((_, reject) => {
             updateTimer = setTimeout(
-              () => reject(new Error('timeout')),
+              () => reject(new Error('Update check timed out.')),
               UPDATE_CHECK_TIMEOUT_MS
             );
           }),

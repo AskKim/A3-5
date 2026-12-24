@@ -45,10 +45,10 @@ These goals were delivered for Alpha 3 and tagged as `v0.1.0-alpha.3` on 2026-12
 
 ### 2.4 Scaffold Preparation & Multi-Platform Native Storage Bridges
 - Establish non-destructive starter directories and clean TypeScript interfaces:
-  - Storage adapter abstraction (`src/engine/storage/`) for swappable backends (`SQLite WASM`, `OPFS`, `IndexedDB`, and native bridge storage) plus portable JSON/binary export and restore.
-  - Platform bridge and capability detection (`src/engine/bridge/`) unifying browser, Android WebView, and future Apple/desktop shells with safe fallbacks.
+  - Storage adapter abstraction (`packages/engine/src/engine/storage/`) for swappable backends (`SQLite WASM`, `OPFS`, `IndexedDB`, and native bridge storage) plus portable JSON/binary export and restore.
+  - Platform bridge and capability detection (`packages/engine/src/engine/bridge/`) unifying browser, Android WebView, and future Apple/desktop shells with safe fallbacks.
   - **iOS Native SQLite Routing:** On iOS (`WKWebView` / Safari shells), WebKit purges browser-managed `IndexedDB` and `localStorage` after 7 days of inactivity or memory pressure. Persistence MUST route through `@engine/bridge/*` to native iOS `SQLite` / sandbox storage (`Documents/`).
-  - Feature modularity (`src/features/`) and app composition (`src/app/`).
+  - Feature modularity (`packages/engine/src/features/`) and app composition (`src/app/`).
 - Ensure all scaffolds are completely additive, with zero regressions against existing live modules.
 - **Modularization Status (Alpha 3 Checkpoints 1–12 Verified):** Pure `@engine/primitives/*`, `@engine/storage/*`, `@engine/bridge/*` (Browser, Android WebView, iOS `WKWebView` SQLite reply contract, Electron/Tauri desktop delegates), six decoupled `@features/*` modules (`csv-importer`, `csv-exporter`, `backup-vault`, `document-export`, `ics-calendar`, `ocr-parser`), parameterized `android-wrapper/`, and `@app/*` composition wiring are verified cleanly while keeping standalone `engine` (`/engine`) package extraction deferred until full transfer readiness.
 - **Baseline lock and shared-module decoupling complete:** Absorbed the remaining hygiene tasks into the modularity plan; locked boot/entry checksums (`src/main.tsx`, `src/App.tsx`, `index.html`) in `improvementRegistry.ts`; documented 100% non-test module inventory in `EXTRACTION_INVENTORY.md`; extracted pure primitives (`qrCodec`, `themeColor`, `genericSync`, `genericRegistries`, `deviceCapabilityProfile`, `pdfDocumentExtractor`, expanded `crypto` and `sanitization`) with zero-regression Alpha 2 compatibility facades; cleaned reusable `src/utils/*` helpers; and enforced automated zero-domain-term and import-direction boundary tests.
@@ -104,7 +104,7 @@ Shelf work goes on when someone picks it up. Nothing here is a commitment.
 ### 3.1 Dedicated Development Branch
 - **Dedicated Branch in `ask-kim/pedigree`:** development resides on its dedicated branch inside the `ask-kim/pedigree` repository for the foreseeable future.
 - All active Alpha 3 feature development, stabilization, and test maintenance take place within this dedicated branch.
-- **Preserve Boot-Entry Lock:** Boot and entry initialization files (`src/main.tsx`, `src/App.tsx`, `index.html`) are protected by `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/improvementRegistry.ts`; do not alter active boot/entry initialization unless explicitly requested and safe.
+- **Preserve Boot-Entry Lock:** Boot and entry initialization files (`src/main.tsx`, `src/App.tsx`, `index.html`) are protected by `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/bootEntryLocks.ts`; do not alter active boot/entry initialization unless explicitly requested and safe.
 
 ### 3.2 Independent Repositories for Future Applications
 - Future applications built on the underlying framework or intended for different domains will live in their own dedicated, separate repositories.
@@ -134,6 +134,6 @@ To ensure project stability and maintain user trust, development during Alpha 3 
 3. **Protected Staging Isolation (`/import/`):**
    - The `/import/` directory is read-only staging. Files within `/import/` must never be executed, bundled, or imported into the main application without explicit user consent.
 4. **Automated Drift Verification:**
-   - All code invariants registered in `src/domain/improvementRegistry.ts` must pass via `npm run verify:improvements` on every update.
+   - Settled choices and code invariants live in `docs/decisions/decisions.json` and must pass via `npm run verify:decisions` on every update.
 5. **Zero Token Waste & Terse Engineering:**
    - Follow all token limits, circuit breakers, and strict TypeScript rules defined in `prompts/master_system_prompt.md`.

@@ -222,6 +222,7 @@ export function DestructiveResetLab({
                     value={tmpPurgePhrase}
                     onChange={(e) => setTmpPurgePhrase(e.target.value)}
                     placeholder={DESTRUCTIVE_CONFIRM_PHRASES.purge_opfs_tmp}
+                    aria-label="Type purge OPFS /tmp scratchpad confirmation phrase"
                     className="flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs uppercase"
                   />
                   <button
@@ -267,6 +268,7 @@ export function DestructiveResetLab({
                     value={syncResetPhrase}
                     onChange={(e) => setSyncResetPhrase(e.target.value)}
                     placeholder={DESTRUCTIVE_CONFIRM_PHRASES.clear_sync_outbox}
+                    aria-label="Type reset delta sync outbox confirmation phrase"
                     className="flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs uppercase"
                   />
                   <button
@@ -312,6 +314,7 @@ export function DestructiveResetLab({
                     value={wipePhrase}
                     onChange={(e) => setWipePhrase(e.target.value)}
                     placeholder={DESTRUCTIVE_CONFIRM_PHRASES.wipe_all_animals}
+                    aria-label="Type wipe all records confirmation phrase"
                     className="flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-danger)] font-mono text-xs uppercase"
                   />
                   <button
@@ -357,6 +360,7 @@ export function DestructiveResetLab({
                     value={factoryResetPhrase}
                     onChange={(e) => setFactoryResetPhrase(e.target.value)}
                     placeholder={DESTRUCTIVE_CONFIRM_PHRASES.factory_restore}
+                    aria-label="Type factory reset confirmation phrase"
                     className="flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-danger)] font-mono text-xs uppercase"
                   />
                   <button

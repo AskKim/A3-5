@@ -36,6 +36,7 @@ function git(args) {
   try {
     return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
+    // Git lookup is best-effort: a missing remote or repo returns empty.
     return '';
   }
 }

@@ -173,7 +173,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
           setLocalStorageStatus(status);
         }
       })
-      .catch(() => {});
+      .catch(() => { /* Storage status probe failed: keep the previous status. */ });
     return () => {
       cancelled = true;
     };
