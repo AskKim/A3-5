@@ -411,6 +411,7 @@ export function ELegsScreen({
           </>
         }
         onBack={onBackToHub}
+        backLabel="Back to Home"
       />
 
       {rows.length === 0 ? (
