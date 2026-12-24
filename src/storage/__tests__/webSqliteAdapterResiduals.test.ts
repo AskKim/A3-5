@@ -283,7 +283,7 @@ describe('WebSqliteAdapter pedigree and photo reads over SQL', () => {
     expect(await adapter.queryPedigreeBranchAncestorsExist([])).toEqual({});
   });
 
-  it('keeps a stored photo data URL when a dehydrated replacement arrives', async () => {
+  it('keeps a stored photo data URL over SQL when a dehydrated replacement arrives', async () => {
     vi.stubGlobal('indexedDB', undefined);
     const store = new FakeBackingStore();
     const adapter = await bootVault(store, 'photo-sql');
@@ -383,7 +383,7 @@ describe('WebSqliteAdapter JSON-only session residuals', () => {
     ).toEqual({ kid: true, orphan: false, archived: true });
   });
 
-  it('keeps a stored photo data URL when a dehydrated replacement arrives', async () => {
+  it('keeps a stored photo data URL in a JSON-only session when a dehydrated replacement arrives', async () => {
     const adapter = await bootJsonOnly('json-photo');
     await adapter.replaceSnapshot({
       ...makeEmptySnapshot(),

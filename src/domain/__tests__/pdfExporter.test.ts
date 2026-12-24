@@ -786,7 +786,7 @@ describe('blank write-in footer spacing', () => {
     return { pageHeight, rows };
   }
 
-  it('keeps every footer line 10 pt apart and inside the bottom margin at 3, 4, 5 and 6', () => {
+  it('keeps every blank write-in footer line 10 pt apart and inside the bottom margin at 3, 4, 5 and 6', () => {
     for (const orientation of ['portrait', 'landscape'] as const) {
       for (const generations of [3, 4, 5, 6] as const) {
         const label = `${orientation} ${generations}gen`;
@@ -859,7 +859,7 @@ describe('populated pedigree footer spacing', () => {
     genotypeRaw: 'A_ B_ C_ D_ E_',
   });
 
-  it('keeps every footer line 10 pt apart and inside the bottom margin at 3, 4, 5 and 6', () => {
+  it('keeps every populated pedigree footer line 10 pt apart and inside the bottom margin at 3, 4, 5 and 6', () => {
     for (const orientation of ['portrait', 'landscape'] as const) {
       for (const generations of [3, 4, 5, 6] as const) {
         const label = `${orientation} ${generations}gen`;

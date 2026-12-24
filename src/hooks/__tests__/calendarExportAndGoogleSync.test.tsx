@@ -228,7 +228,7 @@ describe('Calendar export delivery modes', () => {
     expect(pending?.filenameHint).toBe('Barn Chores');
   });
 
-  it('queues a Google sync while Manual Offline Mode is on and the browser is online', async () => {
+  it('calendar export queue queues a Google sync while Manual Offline Mode is on and the browser is online', async () => {
     setManualOfflineMode(true);
     const view = await bootStore({ deliveryMode: 'google_calendar' });
 

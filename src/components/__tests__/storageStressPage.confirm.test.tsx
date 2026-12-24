@@ -106,7 +106,7 @@ afterEach(() => {
 });
 
 describe('Detonate asks before it writes', () => {
-  it('writes nothing until the keeper confirms, and does nothing when they cancel', async () => {
+  it('Detonate writes nothing until the keeper confirms, and does nothing when they cancel', async () => {
     renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: /Detonate/ }));

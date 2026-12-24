@@ -144,7 +144,7 @@ describe('importSqliteBytesAction refusal', () => {
 });
 
 describe('useBackupFileTransfers applyPlatformImportPreview residual arms', () => {
-  it('does nothing when the store has no snapshot yet', async () => {
+  it('useBackupFileTransfers does nothing when the store has no snapshot yet', async () => {
     const { deps } = transferDeps({ snapshot: null });
     deps.snapshotRef.current = null;
     const { result } = renderHook(() => useBackupFileTransfers(deps));

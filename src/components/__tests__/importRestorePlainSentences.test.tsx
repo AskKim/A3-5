@@ -286,7 +286,7 @@ describe('every refused backup file names its own reason', () => {
     );
   });
 
-  it('sends a photos-only ZIP at restore to the Merge door instead of trying it again', () => {
+  it('names the Merge door for a photos-only ZIP at restore', () => {
     const text = describeFailedRestore(
       'photos-only.zip',
       new Error(
