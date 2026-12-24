@@ -7,7 +7,7 @@ BASELINE: prompts/preflight/uni/reports/a11y-baseline.md (2026-12-03; present, n
 
 ## Verdict
 
-FLAG (regressed=0, known-open=1, score 100). No metric regressed against baseline at the current tip `6344e6f86` (alpha.4). The 2026-12-21 high-zoom checkbox squeeze stays fixed and the Host Telemetry Summary disclosure stays at 24 px or more. All 11 measured shipped routes pass titles, headings, names, contrast (both themes), reflow, target size and the skip-link contract. Score 100. No score ceiling, test or gate was skipped.
+FLAG (regressed=0, known-open=1, score 100). No metric regressed against baseline at the current tip `6344e6f86` (alpha.4). The 2026-12-21 high-zoom checkbox squeeze stays fixed and the Host Telemetry Summary disclosure stays at 24 px or more. All 11 measured shipped routes pass titles, headings, names, contrast (both themes), reflow, target size and the skip-link contract. Score 100. No score ceiling, test or gate was skipped. 200% text zoom at 390 px and print (pedigree sheet, breeding certificate) were walked in the 20:37Z pass: no clipped text, no control off-screen, no horizontal scroll, and no print overflow.
 
 ## Inventory
 
@@ -25,7 +25,9 @@ Measured 2026-12-24T20:37Z on `origin/main` `6344e6f86` (`npm run build` exit 0,
 | Target sizes (2.5.8) | 0 real failures at 320/640/1280; sub-24 controls are inputs inside 24x24+ labels (bench 16x16 in 247x24; breeding 1x1 file input in 229x44, 13x13 in 246x51; importExport 13x13 in 224x96 / 254x196) | PASS |
 | Reflow / motion / invalid form | 60/60 `scrollWidth == clientWidth` at 320/640/1280; reduced motion 0.00001s transitions/animations and `scroll-behavior: auto`; Add Task blank title: `aria-invalid=true`, `aria-describedby=err`, `role=alert` "Task title is required." | PASS |
 | Tables / `aria-sort` / pedigree | 0 tables, 0 `th`, 0 `aria-sort`, 0 `<canvas>` on shipped routes; pedigree is a DOM region with generation h2s | known-open unchanged |
-| Hidden modules / 200% text / print | 16 hidden routes (7 deep-linkable hidden: growth, shows, e-legs, calendar, economics, reports, journal; plus feed, crm, judge, admin, prompts, suggestions, workflows, hider-helper, genetics) not in keeper build; 200% text resize and print not re-exercised | UNVERIFIED |
+| Hidden modules | 16 hidden routes (7 deep-linkable hidden: growth, shows, e-legs, calendar, economics, reports, journal; plus feed, crm, judge, admin, prompts, suggestions, workflows, hider-helper, genetics) not in keeper build | UNVERIFIED |
+| 200% text resize (390 px) | all 10 link-openable routes walked at real 200% browser zoom (195 CSS px), 0 horizontal scroll, 0 controls off-screen (pedigree chart cards sit inside their own scroll region) | PASS |
+| Print (pedigree + breeding certificate) | print preview opened for the pedigree sheet and the breeding certificate; no horizontal overflow in the preview iframe at 390 and 1280 px | PASS |
 
 Prior fixes remain in the tree: LOW — `src/components/hub/HubBackupPanel.tsx` checkboxes keep `shrink-0` so they are 13x13 inside labels of 224x96 or more; LOW — `src/components/development/HostTelemetryStrip.tsx` disclosure is at least 24 px high. Both landed before this run (`4baaff700`).
 
@@ -34,11 +36,10 @@ Prior fixes remain in the tree: LOW — `src/components/hub/HubBackupPanel.tsx` 
 | Finding | Detail | Smallest fix / owner |
 | --- | --- | --- |
 | KNOWN-OPEN — no `aria-sort` on sortable tables | absent in `src`; 0 tables on shipped routes; tables exist only in hidden modules not served | add with first hidden-module table fix |
-| UNVERIFIED — 200% text resize and print | not exercised in this browser pass | browser pass at 200% text zoom and print media |
 | UNVERIFIED — 16 hidden module routes | not in keeper build | audit build (`build:audit`) / `REFLOW_AUDIT=1` |
 
 ## Files Changed
 
 `prompts/preflight/uni/reports/a11y-check.md`; `prompts/preflight/uni/reports/_triage.md` (one appended line). No source, test, gate, manifest, master prompt, deploy file or live-repo change.
 
-SEVERITY: crit=0 high=0 med=0 low=1 info=1
+SEVERITY: crit=0 high=0 med=0 low=0 info=1
