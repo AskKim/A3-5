@@ -497,6 +497,7 @@ one deletes a rule's explanation.
 
 #### `reports/` — dated, one-off evidence
 
+- [`ALL-MODULES-390-2026-12-24.md`](./agent/walks/ALL-MODULES-390-2026-12-24.md) — All-modules 390 × 844 light walk of 9 modules with 2 faults: Breeding Record and Pedigree home-search placeholder clipping, 18 PNG screenshots, no app or budget change.
 - [`FRONT_END_CRAWL.md`](./agent/reports/FRONT_END_CRAWL.md) — The 2026-12-13 crawl of the built site with Chromium: every page's headings, canonical, title, JSON-LD and no-JS copy, the sitemap, robots and 404 the build really emitted, the offline cold open, and the four breaks it found — three dead allowlisted deep links, a two-heading no-JS document, and a bare redirect stub.
 - [`WALK_FINDINGS.md`](./agent/reports/WALK_FINDINGS.md) — the merged walk record: six walk pages (first run, first ten minutes, first-time keeper, the keeper walk, heavy use, edge cases) in one page, every finding with its screen, its steps, its severity and its date, the open ones first, and the fixed ones with the check that proved each.
 
