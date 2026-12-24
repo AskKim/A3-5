@@ -25,7 +25,7 @@ Record every anchor with the command that produced it; an anchor you did not rea
 
 - **Live site commit:** the last successful run of the Pages workflow before this branch — `gh run list --workflow=deploy-pages.yml --limit 5 --json conclusion,headSha,createdAt` with `GH_TOKEN`, or `HUMAN-ONLY (no token / private repository)` with the exact Actions page to open. Read the conclusion, not just the newest run.
 - **Previous version:** `git show <live-sha>:public/version.json` — record `appVersion`, `schemaVersion` and `minDirectUpgradeSchema` as three separate values.
-- **Previous APK:** `git show <live-sha>:android-wrapper/gradle.properties` for `pedigree.wrapper.versionCode`/`versionName`, and the release asset name if a release exists (`gh release view <tag> --json assets`).
+- **Previous APK:** `git show <live-sha>:android-wrapper/wrapper.properties` for `pedigree.wrapper.versionCode`/`versionName`, and the release asset name if a release exists (`gh release view <tag> --json assets`).
 - **Last tag:** `git tag --sort=-v:refname | head -3` and `git describe --tags --abbrev=0`; the tag is immutable (`HUM-8`), so a published tag is an anchor, never something to move.
 - **This commit:** `git rev-parse HEAD` and the version this release intends to publish (`package.json` `version`).
 
@@ -40,7 +40,7 @@ For each route, write the exact sequence and who can run it. A route with no seq
 ## 4. Hotfix And Backport Plan
 
 - Choose the base: the last good tag when `main` has moved past it and the fix is small, otherwise `dev_branch`. Name the base commit SHA, never a branch name alone.
-- State the branch (`hotfix/<version>` or the release branch), the files the fix would change, the patch bump (`package.json`, `public/version.json`, `CURRENT_APP_VERSION`, `gradle.properties`, `build.gradle.kts`, the new changelog file) and that `release-check-p1`/`p2` must run on the hotfix commit before its tag is dispatched.
+- State the branch (`hotfix/<version>` or the release branch), the files the fix would change, the patch bump (`package.json`, `public/version.json`, `CURRENT_APP_VERSION`, `android-wrapper/wrapper.properties`, `build.gradle.kts`, the new changelog file) and that `release-check-p1`/`p2` must run on the hotfix commit before its tag is dispatched.
 - A backport that rewrites a published tag is not a plan; a revert plus a new patch is. Say so explicitly when the only "fix" you can see is a rewrite.
 
 ## 5. Owner Actions (Listed, Never Performed)
