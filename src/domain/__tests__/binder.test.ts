@@ -235,7 +235,7 @@ describe('binder — printable human-readable species binders & automatic ZIP in
           id: 'sh1',
           species: 'Rabbit',
           name: 'Midwest Specialty Show',
-          location: 'Madison, WI',
+          location: 'Anytown, ST',
           sanctioningBody: 'ARBA',
           eventDateIso: '2026-10-10',
           entryDeadlineIso: '2026-10-01',

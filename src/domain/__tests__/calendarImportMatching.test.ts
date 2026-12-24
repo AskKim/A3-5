@@ -283,8 +283,8 @@ describe('CAL-UNPREFIXED-1 — Kim\u2019s own Bred and Due titles with no specie
   it('keeps Kim\u2019s non-pairing calendar titles skipped, not imported as tasks', () => {
     for (const title of [
       'T057 - Kindled (Jake)',
-      'Rabbit Show - Neosho, MO',
-      'Show - Danville, IN (Double)',
+      'Rabbit Show - Anytown, ST',
+      'Show - Sampleton, ST (Double)',
     ]) {
       const row = runDefault(title);
       expect(row.status).toBe('unparsed');

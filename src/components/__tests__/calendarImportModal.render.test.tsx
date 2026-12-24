@@ -534,8 +534,8 @@ describe('CalendarImportModal', () => {
           { id: 'k-skip', summary: 'Bred - Copper Creek Buck x Dasey', dateIso: '2026-12-05' },
           { id: 'k-1', summary: 'T057 - Kindled (Jake)', dateIso: '2026-12-06' },
           { id: 'k-2', summary: 'T057 - Due (Jake)', dateIso: '2026-12-07' },
-          { id: 'k-3', summary: 'Rabbit Show - Neosho, MO', dateIso: '2026-12-08' },
-          { id: 'k-4', summary: 'Show - Danville, IN (Double)', dateIso: '2026-12-09' },
+          { id: 'k-3', summary: 'Rabbit Show - Anytown, ST', dateIso: '2026-12-08' },
+          { id: 'k-4', summary: 'Show - Sampleton, ST (Double)', dateIso: '2026-12-09' },
         ]}
       />
     );

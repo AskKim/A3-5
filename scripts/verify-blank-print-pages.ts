@@ -35,8 +35,8 @@ const settings = makeSettings({
   workspaceName: 'Meadowbrook Rabbitry',
   breederName: 'Kim Breeder',
   breederAddress: '100 Workspace Ln',
-  breederLocation: 'Boise, ID',
-  breederZip: '83702',
+  breederLocation: 'Anytown, ST',
+  breederZip: '00000',
   breederPhone: '555-0100',
 });
 const profile = makeSpeciesProfile('Rabbit');
