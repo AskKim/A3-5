@@ -172,8 +172,7 @@ interface RunReport {
 
 interface FailureReport {
   readonly kind: StorageStressFailureKind;
-  /** Keeper sentence when the run stopped without a browser error (for example a stall). */
-  readonly note?: string;
+  readonly message: string;
   readonly rows: number;
   /** The run that failed: a named size, the growing run, or Clear itself. */
   readonly presetId: RunLabel | 'clear';
@@ -194,6 +193,7 @@ interface EdgeReport {
   readonly batchesDone: number;
   readonly refusedBatch: StorageStressGrowthBatch | null;
   readonly refusalKind: StorageStressFailureKind | null;
+  readonly refusalMessage: string | null;
   /** Which cap stopped the run, or `null` when no cap was reached. */
   readonly capReason: StorageStressGrowthCapReason;
 }
@@ -679,7 +679,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         setElapsedMs(stalledMs);
         setFailure({
           kind: 'write',
-          note: `The device stopped responding for ${Math.round(RUN_STALL_MS / 60_000)} minutes, so this run was stopped. The rows it wrote are kept; Clear removes them.`,
+          message: `The device stopped responding for ${Math.round(RUN_STALL_MS / 60_000)} minutes, so this run was stopped. The rows it wrote are kept; Clear removes them.`,
           rows: rowsWrittenRef.current,
           presetId: recordBaseRef.current?.presetId ?? 'small',
           elapsedMs: stalledMs,
@@ -836,6 +836,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         setRowsWritten(lastProgress);
         setFailure({
           kind: named.kind,
+          message: named.message,
           rows: lastProgress,
           presetId,
           elapsedMs: elapsed,
@@ -1007,6 +1008,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         batchesDone,
         refusedBatch,
         refusalKind: refused ? refused.kind : null,
+        refusalMessage: refused ? refused.message : null,
         capReason,
       });
       setPhase(refused ? 'failed' : 'done');
@@ -1019,6 +1021,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       stopTimer(elapsed);
       setFailure({
         kind: named.kind,
+        message: named.message,
         rows: written,
         presetId: 'edge',
         elapsedMs: elapsed,
@@ -1109,6 +1112,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       stopTimer(elapsed);
       setFailure({
         kind: named.kind,
+        message: named.message,
         rows: removedSoFar,
         presetId: 'clear',
         elapsedMs: elapsed,
@@ -1150,13 +1154,6 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     if (kind === 'quota') return 'Quota exceeded';
     if (kind === 'contiguous') return 'Storage engine refused one contiguous block';
     return 'The write was refused';
-  };
-
-  // Plain reason for the keeper; the raw browser error stays in the run record only.
-  const failureSentence = (kind: StorageStressFailureKind): string => {
-    if (kind === 'quota') return 'This device ran out of storage space.';
-    if (kind === 'contiguous') return 'The browser could not allocate enough memory for this write.';
-    return 'The browser refused the write.';
   };
 
   // One source of truth for the card, the Clear question and Clear itself: the distinct generated
@@ -1559,9 +1556,9 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             database image, so it is much larger than the space the rows finally take. The space
             figure is the browser&apos;s estimate for this whole site.
           </p>
-          {edgeReport.refusalKind ? (
+          {edgeReport.refusalMessage ? (
             <p className={CLS_2}>
-              The refusal: {failureSentence(edgeReport.refusalKind)}
+              The refusal: {edgeReport.refusalMessage}
             </p>
           ) : null}
           <p className={CLS_4}>
@@ -1696,8 +1693,8 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           </h2>
           <p className={CLS_3}>
             {failure.presetId === 'clear'
-              ? `Clear stopped after ${formatDuration(failure.elapsedMs)} with ${failure.rows.toLocaleString('en-US')} rows removed. ${failure.note ?? failureSentence(failure.kind)}`
-              : `${failure.rows.toLocaleString('en-US')} rows written before the failure, ${RUN_LABELS[failure.presetId]} run, after ${formatDuration(failure.elapsedMs)}. ${failure.note ?? failureSentence(failure.kind)}`}
+              ? `Clear stopped after ${formatDuration(failure.elapsedMs)} with ${failure.rows.toLocaleString('en-US')} rows removed. Message: ${failure.message}`
+              : `${failure.rows.toLocaleString('en-US')} rows written before the failure, ${RUN_LABELS[failure.presetId]} run, after ${formatDuration(failure.elapsedMs)}. Message: ${failure.message}`}
           </p>
           <p className={CLS_4}>
             {failure.presetId === 'clear'
