@@ -1,19 +1,15 @@
 {
   "schema_version": 2,
-  "active_branch": "freebuff/c6d4b256055330dd8245c665",
-  "target_version": "0.1.0-alpha.3",
+  "active_branch": "freebuff/e7e1770682ef472fb1e8c1f7",
+  "target_version": "0.1.0-alpha.4",
   "resume_cursor": null,
-  "phase_a_scope_hash": "779407ea1ecdd8feeffee877fe3ed4b135d0e6026aaed6639ca30c58988f050d",
-  "ai_studio_status": "completed",
-  "ai_studio_completed_at": "2026-12-03T13:15:19Z",
-  "ai_studio_commit_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
-  "improvement_log_anchor": {
-    "file": "CHANGELOG.md",
-    "top_heading": "# Changelog",
-    "line_count": 40
-  },
-  "antigravity_status": "completed",
-  "antigravity_completed_at": "2026-12-03T13:15:19Z",
+  "phase_a_scope_hash": null,
+  "ai_studio_status": "pending",
+  "ai_studio_completed_at": null,
+  "ai_studio_commit_sha": null,
+  "improvement_log_anchor": null,
+  "antigravity_status": "pending",
+  "antigravity_completed_at": null,
   "history": [
     {
       "step_id": "a11y-check",
@@ -2037,6 +2033,26 @@
       "touched_files": [
         "prompts/preflight/uni/reports/a11y-check.md",
         "prompts/preflight/uni/reports/_triage.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 2,
+        "info": 1
+      }
+    },
+    {
+      "step_id": "a11y-setup",
+      "branch": "freebuff/e7e1770682ef472fb1e8c1f7",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "af05b7e404409055afcc1d7c0d75c3ac67b0b7b9",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-24T13:59:43Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/a11y-baseline.md",
+        "prompts/preflight/uni/pf-launcher-uni.md"
       ],
       "severity": {
         "crit": 0,
