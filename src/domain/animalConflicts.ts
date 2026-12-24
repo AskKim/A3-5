@@ -835,7 +835,7 @@ export function getConflictSortPriority(summary: AnimalConflictSummary | undefin
  * The animal copy an editor opened on, plus the workspace restore stamp captured at open.
  * The stamp is internal save-guard bookkeeping and is never stored on the animal row.
  */
-export type OpenedAnimalBase = Animal & {
+type OpenedAnimalBase = Animal & {
   readonly _openedAtRestoreIso?: string;
 };
 

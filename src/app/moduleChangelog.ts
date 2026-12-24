@@ -28,7 +28,7 @@
 import type { AppModuleId } from './moduleHiderIds';
 
 /** The words a release note uses for one module, plus the feature name a fixer writes back. */
-export interface ModuleChangelogCopy {
+interface ModuleChangelogCopy {
   /** The feature as a breeder would read it, e.g. `OCR document scanning`. */
   readonly label: string;
   /** Case-insensitive phrases that mean this feature; a whole-word match counts as a mention. */
