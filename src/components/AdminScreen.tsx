@@ -614,7 +614,7 @@ export function AdminScreen({
           ariaLabelledBy="admin-doc-title"
           onBackdropDismiss={() => setOpenDoc(null)}
           tabIndex={undefined}
-          className="fixed inset-0 kb-overlay-lg z-50 flex items-start justify-center overflow-hidden bg-black/40"
+          className="fixed inset-0 kb-overlay-lg z-(--z-modal) flex items-start justify-center overflow-hidden bg-black/40"
         >
           <div
             className={`${CARD_CLASS} w-full max-w-3xl kb-sheet-85vh overflow-y-auto scrollbar-themed`}

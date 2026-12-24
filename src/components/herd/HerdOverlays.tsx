@@ -227,7 +227,7 @@ export function HerdOverlays({
   return (
     <>
 {showSampleBeforeAdd && (
-  <div className="fixed inset-0 kb-overlay z-50 flex items-center justify-center bg-black/50">
+  <div className="fixed inset-0 kb-overlay z-(--z-modal) flex items-center justify-center bg-black/50">
     <DialogShell
       dialogRef={sampleBeforeAddDialogRef}
       ariaLabelledBy="sample-before-add-title"

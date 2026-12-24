@@ -772,7 +772,7 @@ export function ReportsScreen({
                     aria-rowcount={displayedRows.length + 1}
                     className="w-full border-collapse text-base"
                   >
-                    <thead className="sticky top-0 z-10 bg-[var(--workspace-surface)] shadow-[0_1px_0_var(--workspace-border)]">
+                    <thead className="sticky top-0 z-(--z-raised) bg-[var(--workspace-surface)] shadow-[0_1px_0_var(--workspace-border)]">
                       <tr className="border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/90">
                         {activeReport.columns.map((col) => (
                           <th
