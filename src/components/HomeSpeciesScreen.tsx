@@ -144,6 +144,9 @@ export function HomeSpeciesScreen({
   const [onboardingWorkspaceName, setOnboardingWorkspaceName] = useState<string>('');
   const [backupSaving, setBackupSaving] = useState(false);
   const [savingFarmName, setSavingFarmName] = useState(false);
+  const [summaryPicker, setSummaryPicker] = useState<'gestations' | 'tasks' | null>(null);
+  const speciesHeadingRef = useRef<HTMLHeadingElement>(null);
+  const summaryPickerId = useId();
   const [blockedFarmNameKey, setBlockedFarmNameKey] = useState<string | null>(null);
   const lastFarmNameSaveRef = useRef<{ key: string; at: number } | null>(null);
   const farmNameKey = onboardingWorkspaceName.trim() || 'My Workspace';
@@ -206,17 +209,64 @@ export function HomeSpeciesScreen({
   // A chore stays on Home after its animal is sold, archived or deleted; the row marks the animal.
   const activeTasks = snapshot.tasks;
 
-  const activeGestations = useMemo(
+  const activeGestationRecords = useMemo(
     () =>
       snapshot.breedings.filter((b) =>
         ['Planned', 'Bred', 'Palpated Positive'].includes(b.status)
-      ).length,
+      ),
     [snapshot.breedings]
   );
+  const activeGestations = activeGestationRecords.length;
   const openTasks = useMemo(
     () => countOpenTasks(activeTasks),
     [activeTasks]
   );
+  // The summary strip counts the whole workspace, so each metric also records which species hold
+  // the records it counts. One species opens its screen directly; several offer a species choice.
+  const gestationSpeciesRows = useMemo(
+    () =>
+      snapshot.speciesProfiles
+        .map((sp) => ({
+          name: sp.name,
+          count: activeGestationRecords.filter((b) => b.species === sp.name).length,
+        }))
+        .filter((row) => row.count > 0),
+    [snapshot.speciesProfiles, activeGestationRecords]
+  );
+  const taskSpeciesRows = useMemo(
+    () =>
+      snapshot.speciesProfiles
+        .map((sp) => ({
+          name: sp.name,
+          count: countOpenTasks(activeTasks.filter((t) => t.species === sp.name)),
+        }))
+        .filter((row) => row.count > 0),
+    [snapshot.speciesProfiles, activeTasks]
+  );
+  const fallbackSpeciesName = snapshot.speciesProfiles[0]?.name;
+  const gestationTargetName = gestationSpeciesRows[0]?.name ?? fallbackSpeciesName;
+  const taskTargetName = taskSpeciesRows[0]?.name ?? fallbackSpeciesName;
+  const focusSpeciesSection = () => {
+    speciesHeadingRef.current?.focus();
+  };
+  const openGestations = () => {
+    if (gestationSpeciesRows.length > 1) {
+      setSummaryPicker((cur) => (cur === 'gestations' ? null : 'gestations'));
+      return;
+    }
+    setSummaryPicker(null);
+    if (gestationTargetName) onOpenSpecies(gestationTargetName, 'breeding');
+    else focusSpeciesSection();
+  };
+  const openTasksMetric = () => {
+    if (taskSpeciesRows.length > 1) {
+      setSummaryPicker((cur) => (cur === 'tasks' ? null : 'tasks'));
+      return;
+    }
+    setSummaryPicker(null);
+    if (taskTargetName) onOpenSpecies(taskTargetName, 'tasks');
+    else focusSpeciesSection();
+  };
   // Chores are the `tasks` module's records, and every home control below opens that screen. With
   // the module hidden the list cannot be reached, so its count and its due/overdue alert leave the
   // home screen too instead of advertising a screen that is switched off.
@@ -434,48 +484,127 @@ export function HomeSpeciesScreen({
           )}
         </div>
 
-        {/* Ultra-Compact Optional 4-Metric Summary Bar */}
+        {/* Ultra-Compact Optional 4-Metric Summary Bar. Each item is a control that opens the
+            screen or section where those records are seen. Flex-wrap, not a grid: the narrow-screen
+            reflow rule turns every grid-cols track into one column, which stacked the four items as
+            four rows on a 360 px phone. */}
         {showSummaryGrid && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div
-              className={`flex-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 ${
-                breedingEnabled && tasksEnabled
-                  ? 'md:grid-cols-4'
-                  : breedingEnabled || tasksEnabled
-                    ? 'md:grid-cols-3'
-                    : 'md:grid-cols-2'
-              } gap-1`}
-            >
-              <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[var(--workspace-muted)] truncate">Species</span>
-                <span className="font-mono text-xs font-semibold tabular-nums">
-                  {snapshot.speciesProfiles.length}
-                </span>
-              </div>
-              {breedingEnabled && (
-                <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-[var(--workspace-muted)] truncate">Gestations</span>
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+            <div className="flex-1 min-w-0 space-y-1.5">
+              <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-0.5 py-1 flex flex-wrap items-stretch gap-0.5 sm:gap-1">
+                <button
+                  type="button"
+                  onClick={focusSpeciesSection}
+                  aria-label={`Species: ${snapshot.speciesProfiles.length}, open species list`}
+                  className="grow shrink-0 min-h-[28px] px-1 sm:px-2.5 py-1 rounded-lg flex items-center justify-between gap-0.5 sm:gap-1.5 text-left hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] transition-colors"
+                >
+                  <span className="text-[11px] text-[var(--workspace-muted)] whitespace-nowrap">Species</span>
                   <span className="font-mono text-xs font-semibold tabular-nums">
-                    {activeGestations}
+                    {snapshot.speciesProfiles.length}
                   </span>
+                </button>
+                {breedingEnabled && (
+                  <button
+                    type="button"
+                    onClick={openGestations}
+                    aria-expanded={gestationSpeciesRows.length > 1 ? summaryPicker === 'gestations' : undefined}
+                    aria-controls={gestationSpeciesRows.length > 1 && summaryPicker === 'gestations' ? `${summaryPickerId}-gestations` : undefined}
+                    aria-label={
+                      gestationSpeciesRows.length > 1
+                        ? `Gestations: ${activeGestations}, choose species to open Breeding Record`
+                        : gestationTargetName
+                          ? `Gestations: ${activeGestations}, open ${gestationTargetName} Breeding Record`
+                          : `Gestations: ${activeGestations}, open species list`
+                    }
+                    className="grow shrink-0 min-h-[28px] px-1 sm:px-2.5 py-1 rounded-lg flex items-center justify-between gap-0.5 sm:gap-1.5 text-left hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] transition-colors"
+                  >
+                    <span className="text-[11px] text-[var(--workspace-muted)] whitespace-nowrap">Gestations</span>
+                    <span className="font-mono text-xs font-semibold tabular-nums">
+                      {activeGestations}
+                    </span>
+                  </button>
+                )}
+                {tasksEnabled && (
+                  <button
+                    type="button"
+                    onClick={openTasksMetric}
+                    aria-expanded={taskSpeciesRows.length > 1 ? summaryPicker === 'tasks' : undefined}
+                    aria-controls={taskSpeciesRows.length > 1 && summaryPicker === 'tasks' ? `${summaryPickerId}-tasks` : undefined}
+                    aria-label={
+                      taskSpeciesRows.length > 1
+                        ? `Open Tasks: ${openTasks}, choose species to open Tasks`
+                        : taskTargetName
+                          ? `Open Tasks: ${openTasks}, open ${taskTargetName} Tasks`
+                          : `Open Tasks: ${openTasks}, open species list`
+                    }
+                    className="grow shrink-0 min-h-[28px] px-1 sm:px-2.5 py-1 rounded-lg flex items-center justify-between gap-0.5 sm:gap-1.5 text-left hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] transition-colors"
+                  >
+                    <span className="text-[11px] text-[var(--workspace-muted)] whitespace-nowrap">
+                      Open Tasks
+                    </span>
+                    <span className="font-mono text-xs font-semibold tabular-nums">
+                      {openTasks}
+                    </span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onOpenSettings?.()}
+                  aria-label={`Startup: ${pinnedName ? pinnedName : 'Home'}, open startup setting in Settings`}
+                  className="grow shrink min-w-0 min-h-[28px] px-1 sm:px-2.5 py-1 rounded-lg flex items-center justify-between gap-0.5 sm:gap-1.5 text-left hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] transition-colors"
+                >
+                  <span className="text-[11px] text-[var(--workspace-muted)] whitespace-nowrap">Startup</span>
+                  <span className="text-[11px] font-semibold truncate">
+                    {pinnedName ? `${pinnedName}` : 'Home'}
+                  </span>
+                </button>
+              </div>
+              {breedingEnabled && summaryPicker === 'gestations' && gestationSpeciesRows.length > 1 && (
+                <div
+                  id={`${summaryPickerId}-gestations`}
+                  role="group"
+                  aria-label="Open Breeding Record by species"
+                  className="flex flex-wrap items-center gap-1.5 px-0.5 text-[11px]"
+                >
+                  <span className="text-[var(--workspace-muted)]">Breeding Record for:</span>
+                  {gestationSpeciesRows.map((row) => (
+                    <button
+                      key={row.name}
+                      type="button"
+                      onClick={() => {
+                        setSummaryPicker(null);
+                        onOpenSpecies(row.name, 'breeding');
+                      }}
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] font-medium"
+                    >
+                      {row.name} ({row.count})
+                    </button>
+                  ))}
                 </div>
               )}
-              {tasksEnabled && (
-                <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-[var(--workspace-muted)] truncate">
-                    Open Tasks
-                  </span>
-                  <span className="font-mono text-xs font-semibold tabular-nums">
-                    {openTasks}
-                  </span>
+              {tasksEnabled && summaryPicker === 'tasks' && taskSpeciesRows.length > 1 && (
+                <div
+                  id={`${summaryPickerId}-tasks`}
+                  role="group"
+                  aria-label="Open Tasks by species"
+                  className="flex flex-wrap items-center gap-1.5 px-0.5 text-[11px]"
+                >
+                  <span className="text-[var(--workspace-muted)]">Tasks for:</span>
+                  {taskSpeciesRows.map((row) => (
+                    <button
+                      key={row.name}
+                      type="button"
+                      onClick={() => {
+                        setSummaryPicker(null);
+                        onOpenSpecies(row.name, 'tasks');
+                      }}
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] font-medium"
+                    >
+                      {row.name} ({row.count})
+                    </button>
+                  ))}
                 </div>
               )}
-              <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[var(--workspace-muted)] truncate">Startup</span>
-                <span className="text-[11px] font-semibold truncate">
-                  {pinnedName ? `${pinnedName}` : 'Home'}
-                </span>
-              </div>
             </div>
             <button
               type="button"
@@ -659,7 +788,11 @@ export function HomeSpeciesScreen({
           focus does not jump around the page. */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-xl font-semibold">
+          <h2
+            ref={speciesHeadingRef}
+            tabIndex={-1}
+            className="font-display text-xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] rounded"
+          >
             Species ({snapshot.speciesProfiles.length})
           </h2>
           <span className="text-xs text-[var(--workspace-muted)]">

@@ -310,6 +310,74 @@ describe('HomeSpeciesScreen — first run and summary strip', () => {
     expect(screen.getByText('Species')).toBeTruthy();
     expect(screen.queryByText('Gestations')).toBeNull();
   });
+
+  it('moves focus to the species section heading from the Species item', () => {
+    renderHome();
+    fireEvent.click(screen.getByRole('button', { name: 'Species: 3, open species list' }));
+    const heading = screen.getByRole('heading', { name: 'Species (3)' });
+    expect(document.activeElement).toBe(heading);
+  });
+
+  it('opens the species Breeding Record from Gestations when one species holds them', () => {
+    const { handlers } = renderHome();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Gestations: 1, open Rabbit Breeding Record' })
+    );
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'breeding');
+  });
+
+  it('offers a species choice for Open Tasks when several species hold open tasks', () => {
+    const { handlers } = renderHome();
+    const tasksItem = screen.getByRole('button', {
+      name: 'Open Tasks: 2, choose species to open Tasks',
+    });
+    fireEvent.click(tasksItem);
+    expect(tasksItem.getAttribute('aria-expanded')).toBe('true');
+    const group = screen.getByRole('group', { name: 'Open Tasks by species' });
+    fireEvent.click(within(group).getByRole('button', { name: 'Sheep (1)' }));
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Sheep', 'tasks');
+  });
+
+  it('opens the species Tasks screen directly when only one species holds open tasks', () => {
+    const { handlers } = renderHome({
+      snapshot: baseSnapshot({
+        settings: makeSettings({ workspaceNameOnboarded: true }),
+        tasks: [makeTask({ id: 't-rabbit', species: 'Rabbit', title: 'Feed the herd' })],
+      }),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Open Tasks: 1, open Rabbit Tasks' }));
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'tasks');
+  });
+
+  it('opens the startup setting in Settings from Startup', () => {
+    const onOpenSettings = vi.fn();
+    renderHome({
+      snapshot: baseSnapshot({
+        settings: makeSettings({ workspaceNameOnboarded: true, pinnedLandingSpecies: 'Rabbit' }),
+      }),
+      onOpenSettings,
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Startup: Rabbit, open startup setting in Settings' })
+    );
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps zero counts linked to their screens', () => {
+    const { handlers } = renderHome({
+      snapshot: baseSnapshot({
+        settings: makeSettings({ workspaceNameOnboarded: true }),
+        breedings: [],
+        tasks: [],
+      }),
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Gestations: 0, open Rabbit Breeding Record' })
+    );
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'breeding');
+    fireEvent.click(screen.getByRole('button', { name: 'Open Tasks: 0, open Rabbit Tasks' }));
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'tasks');
+  });
 });
 
 describe('HomeSpeciesScreen — card ordering', () => {
