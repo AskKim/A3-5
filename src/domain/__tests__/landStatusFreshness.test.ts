@@ -11,7 +11,7 @@
  * before the train had done anything. These cases pin the freshness rule that fixes it.
  */
 import { describe, expect, it } from 'vitest';
-import { statusBelongsToPush } from '../../../scripts/land';
+import { isHeldTrainStatus, statusBelongsToPush } from '../../../scripts/land';
 
 const PUSHED_AT = Date.parse('2026-12-13T08:30:21Z');
 const BRANCH = 'queue-1797150618827-bfb76b0';
@@ -47,5 +47,18 @@ describe('statusBelongsToPush', () => {
 
   it('does not guess when GitHub gives no creation time and no branch name', () => {
     expect(statusBelongsToPush({ state: 'error', description: 'something failed', createdAt: '' }, BRANCH, PUSHED_AT)).toBe(false);
+  });
+});
+
+describe('isHeldTrainStatus', () => {
+  it('recognises a plain held status as waiting, not a quarantine', () => {
+    expect(
+      isHeldTrainStatus({
+        state: 'error',
+        description: 'held: main CI is red, run 42; does not fix the red: still failing',
+      })
+    ).toBe(true);
+    expect(isHeldTrainStatus({ state: 'failure', description: 'failed-1-abc: lint' })).toBe(false);
+    expect(isHeldTrainStatus({ state: 'error', description: 'not proved on main: fetch failed' })).toBe(false);
   });
 });

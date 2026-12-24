@@ -18,6 +18,8 @@
  *      ["*"]` does not match a branch with a slash, so a slash would never start the train);
  *   3. polls `origin/main` for the sha's ancestry, and the `failed-<id>` branch plus the `merge-train`
  *      commit status for a quarantine — a quarantined branch is reported by name and never touched.
+ *      An `error` status whose description starts with `held:` is not a quarantine: the branch stays
+ *      queued and the Merge Train retries it on its next pass, so polling waits and says HELD.
  *
  * Usage:
  *   npm run land -- --dry-run        # print what would be enqueued; change nothing
@@ -342,7 +344,12 @@ async function landBatch(params: {
       }
       const statuses = await mergeTrainStatuses(repo, item.sha);
       const status = statuses.find((candidate) => statusBelongsToPush(candidate, item.branch, pushedAt));
-      if (remoteBranchExists(item.failedBranch) || status?.state === 'failure' || status?.state === 'error') {
+      const held = status !== undefined && isHeldTrainStatus(status);
+      const quarantined =
+        remoteBranchExists(item.failedBranch) ||
+        status?.state === 'failure' ||
+        (status?.state === 'error' && !held);
+      if (quarantined) {
         item.failed = true;
         item.detail = status?.description ?? '';
         pending.delete(item.sha);
@@ -350,6 +357,11 @@ async function landBatch(params: {
           `[land] QUARANTINED ${item.branch} (${item.sha.slice(0, 7)}) as ${item.failedBranch}${
             item.detail ? ` — ${item.detail.trim()}` : ''
           }`
+        );
+      } else if (status !== undefined && held && item.detail !== status.description) {
+        item.detail = status.description;
+        console.log(
+          `[land] HELD ${item.branch} (${item.sha.slice(0, 7)}) — ${status.description}; it stays queued and the Merge Train will retry it on the next pass.`
         );
       }
     }
@@ -416,6 +428,16 @@ export function statusBelongsToPush(
   const created = Date.parse(status.createdAt);
   if (Number.isNaN(created)) return false;
   return created >= pushedAtMs - skewMs;
+}
+
+/**
+ * True for the plain held status the Merge Train writes while main CI is red. `holdBranch` writes
+ * `state: 'error'` so the branch is visibly waiting, but it is not quarantined: the queue branch is
+ * untouched and the next pass retries it. Treating it as a failure made `npm run land` exit 1 and
+ * print a `failed-*` branch that does not exist (run 51545595422, 2026-12-24).
+ */
+export function isHeldTrainStatus(status: Pick<TrainStatus, 'state' | 'description'>): boolean {
+  return status.state === 'error' && /^held:/.test(status.description.trim());
 }
 
 async function mergeTrainStatuses(repo: string, sha: string): Promise<TrainStatus[]> {
@@ -567,6 +589,7 @@ async function main(): Promise<void> {
   }
 
   const deadline = Date.now() + timeoutMs;
+  let lastHeld = '';
   while (Date.now() < deadline) {
     git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
     if (fastForwardable(sha, 'origin/main')) {
@@ -577,10 +600,20 @@ async function main(): Promise<void> {
     }
     const statuses = await mergeTrainStatuses(repo, sha);
     const status = statuses.find((candidate) => statusBelongsToPush(candidate, branch, pushedAt));
-    const quarantined = remoteBranchExists(failedBranch);
-    if (quarantined || status?.state === 'failure' || status?.state === 'error') {
+    const held = status !== undefined && isHeldTrainStatus(status);
+    const quarantined =
+      remoteBranchExists(failedBranch) ||
+      status?.state === 'failure' ||
+      (status?.state === 'error' && !held);
+    if (quarantined) {
       const detail = status?.description ? `${status.description} ` : '';
       fail(1, `${detail}(preserved branch: ${failedBranch})`);
+    }
+    if (status !== undefined && held && status.description !== lastHeld) {
+      lastHeld = status.description;
+      console.log(
+        `[land] HELD ${branch} — ${status.description}; it stays queued and the Merge Train will retry it on the next pass.`
+      );
     }
     const elapsedSec = Math.round((Date.now() - pushedAt) / 1000);
     const pos = queuePosition(branch);
