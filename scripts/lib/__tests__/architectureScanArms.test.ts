@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: These tests prove the architecture file walker answers correctly when a
- * directory has no modules, when a module has no index file, and when the directory is missing.
+ * directory has no modules, when a module has no index file, and when the directory is missing
+ * (a loud failure, never an empty list).
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Row M7 X5 of `workorder-coverage-repo-sweep-3`. Drives `scripts/lib/architecture-scan.ts`
@@ -61,8 +62,10 @@ describe('architecture-scan walk', () => {
     ]);
   });
 
-  it('returns an empty list for a path that does not exist', () => {
+  it('throws loudly for a path that does not exist', () => {
     const dir = fixtureDir();
-    expect(walkNonTestTsFiles(`${rel(dir)}/missing`)).toEqual([]);
+    expect(() => walkNonTestTsFiles(`${rel(dir)}/missing`)).toThrow(
+      /architecture-scan\] scan root does not exist/
+    );
   });
 });
