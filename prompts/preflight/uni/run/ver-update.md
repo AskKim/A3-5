@@ -4,7 +4,7 @@
 
 - **Step ID:** ver-update
 - **Track & Lifecycle:** release track (ai-studio) \[REUSABLE\] (never retired; the state duplicate guard limits it to once per release)
-- **Allowed Diff Scope:** `package.json`, `public/version.json`, `src/domain/upgradeGate.ts`, `android-wrapper/app/build.gradle.kts`, `android-wrapper/gradle.properties`, `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, `CHANGELOG.md`, `ROADMAP.md`
+- **Allowed Diff Scope:** `package.json`, `public/version.json`, `src/domain/upgradeGate.ts`, `android-wrapper/app/build.gradle.kts`, `android-wrapper/wrapper.properties`, `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, `CHANGELOG.md`, `ROADMAP.md`
 - **Companion Readme:** `prompts/preflight/uni/run/read/ver-update-readme.md`
 - **Log Entry:** `{ "step_id": "ver-update", "branch": "<branch-name>", "version": "<version-tag>", "head_sha": "<HEAD|sandbox-uncommitted>", "platform": "ai-studio", "status": "completed", "completed_at": "<YYYY-MM-DDTHH:MM:SSZ>", "touched_files": [] }`
 - **Purpose:** Make every version-bearing file and the human-facing changelog agree on one version before the tag exists.
@@ -15,7 +15,7 @@
 
 # 1\. Version Alignment
 
-- Write the same SemVer string into all five places: `package.json` `version`, `public/version.json` `appVersion`, `CURRENT_APP_VERSION` in `src/domain/upgradeGate.ts`, `versionName` in `android-wrapper/app/build.gradle.kts`, and `pedigree.wrapper.versionName` in `android-wrapper/gradle.properties`.
+- Write the same SemVer string into all five places: `package.json` `version`, `public/version.json` `appVersion`, `CURRENT_APP_VERSION` in `src/domain/upgradeGate.ts`, `versionName` in `android-wrapper/app/build.gradle.kts`, and `pedigree.wrapper.versionName` in `android-wrapper/wrapper.properties`.
 - `public/version.json` `schemaVersion` / `minDirectUpgradeSchema` change only when the storage schema actually changed. Never bump them to force an upgrade prompt.
 
 # 2\. Schema And Gate Coupling
