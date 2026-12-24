@@ -1,6 +1,6 @@
 # Accessibility Check | 2026-12-24T13:45Z | freebuff | freebuff/2cd3e7faa97e48a1c9ce1052 @ 4baaff700
 
-SCORE: 97/100
+SCORE: 100/100
 REGRESSED: 0
 KNOWN-OPEN: 1
 BASELINE: prompts/preflight/uni/reports/a11y-baseline.md (2026-12-03; present, not re-baselined)
