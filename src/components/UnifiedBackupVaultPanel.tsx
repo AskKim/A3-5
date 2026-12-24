@@ -149,7 +149,7 @@ export function UnifiedBackupVaultPanel({
       file.name,
       file.size,
       MAX_ZIP_ARCHIVE_BYTES,
-      'a vault'
+      'a Backup Copy'
     );
     if (!sizeCheck.ok) {
       setVaultError(`${sizeCheck.error} Nothing in your records was changed.`);
