@@ -56,7 +56,7 @@ export interface SpeciesProfileWriteDeps {
   notify: (message: string) => void;
   reportPersistenceFailure: (action: string, error: unknown) => void;
   /** Pre-destructive snapshot, taken before a species is deleted. */
-  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<void>;
+  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<unknown>;
   /** Settings patch for callers already holding the write queue. */
   updateSettingsInternal: (
     patch: Partial<WorkspaceSettings>,

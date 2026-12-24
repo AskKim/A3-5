@@ -186,6 +186,7 @@
   "setOpenAddSpeciesInSettings",
   "setPedigreeAnimalId",
   "setPedigreeGenerations",
+  "setPendingCalendarSync",
   "setPreselectedGrowthAnimalIds",
   "setPrimaryAnimalPhoto",
   "setRoute",

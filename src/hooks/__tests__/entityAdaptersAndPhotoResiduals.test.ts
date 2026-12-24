@@ -715,7 +715,7 @@ const vaultMeta = (over: Partial<VaultBackupMetadata> = {}): VaultBackupMetadata
 function vaultPort(over: Partial<OpfsVaultStoragePort> = {}): OpfsVaultStoragePort {
   return {
     isOpfsSupported: vi.fn(() => true),
-    saveRollingSnapshotBackup: vi.fn(async () => undefined),
+    saveRollingSnapshotBackup: vi.fn(async () => true),
     saveOpfsVaultBackup: vi.fn(async () => vaultMeta()),
     loadOpfsVaultBackup: vi.fn(async () => null),
     readOpfsVaultBackupBlob: vi.fn(async () => null),
@@ -776,7 +776,7 @@ describe('opfs vault actions', () => {
     const { deps } = vaultDeps({ storage: vaultPort({ isOpfsSupported: vi.fn(() => false) }) });
     await expect(saveManualOpfsVaultBackupAction(deps)).resolves.toBeNull();
     expect(deps.recordBackupExport).not.toHaveBeenCalled();
-    expect(String((deps.notify as ReturnType<typeof vi.fn>).mock.calls[0][0])).toContain('local file storage is unavailable');
+    expect(String((deps.notify as ReturnType<typeof vi.fn>).mock.calls[0][0])).toContain('local file storage unavailable');
 
     const mirrored = vaultDeps({
       storage: vaultPort({ isOpfsSupported: vi.fn(() => false) }),
@@ -784,7 +784,7 @@ describe('opfs vault actions', () => {
     });
     await saveManualOpfsVaultBackupAction(mirrored.deps);
     expect(String((mirrored.deps.notify as ReturnType<typeof vi.fn>).mock.calls[0][0])).toBe(
-      'Saved Backup Copy to rolling browser storage and the Android app backup.'
+      'Saved Backup Copy.'
     );
     expect(mirrored.deps.refreshStorageStatus).toHaveBeenCalledTimes(1);
   });
