@@ -111,7 +111,7 @@ function SandboxGenotypeEditor({
     }
   };
 
-  const handleApplyStagedPreset = () => {
+  const applyCoatExplorerPreset = () => {
     if (!stagedPreset) return;
     const confirmedLoci = Object.entries(stagedChecks)
       .filter(([, checked]) => checked)
@@ -251,7 +251,7 @@ function SandboxGenotypeEditor({
             </button>
             <button
               type="button"
-              onClick={handleApplyStagedPreset}
+              onClick={applyCoatExplorerPreset}
               className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
             >
               Apply Preset

@@ -95,7 +95,7 @@ export interface SpeciesHubBlockDeps {
   facilityBoardModel: ReturnType<typeof buildFacilityBoardModel>;
   feedBatches: SpeciesDashboardStoreProps['activeData']['feedBatches'];
   feedSummary: ReturnType<typeof evaluateFeedInventorySummary>;
-  handleConfirmOverCapacityAssign: () => Promise<void>;
+  confirmDashboardCageAssign: () => Promise<void>;
   handleDropOnBlock: (targetId: SpeciesHubBlockId) => void;
   handlePrintCageCardsForAnimals: (
     targetAnimals: Animal[],
@@ -103,7 +103,7 @@ export interface SpeciesHubBlockDeps {
     options?: { qr?: boolean }
   ) => void;
   handleQuickAssignSelect: (cage: CageLocation, animalId: string) => Promise<void>;
-  handleSaveEditedCage: (cage: CageLocation) => Promise<void>;
+  saveDashboardEditedCage: (cage: CageLocation) => Promise<void>;
   handleUnassignFromCage: (cageId: string, animalId: string) => Promise<void>;
   herdById: SpeciesDashboardStoreProps['activeData']['herdById'];
   highlightedCageId: SpeciesDashboardStoreProps['store']['highlightedCageId'];
@@ -300,11 +300,11 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
       facilityBoardModel,
       feedBatches,
       feedSummary,
-      handleConfirmOverCapacityAssign,
+      confirmDashboardCageAssign,
       handleDropOnBlock,
       handlePrintCageCardsForAnimals,
       handleQuickAssignSelect,
-      handleSaveEditedCage,
+      saveDashboardEditedCage,
       handleUnassignFromCage,
       herdById,
       highlightedCageId,
@@ -1165,9 +1165,9 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       pendingCageAssignConfirm={pendingCageAssignConfirm}
                       setPendingCageAssignConfirm={setPendingCageAssignConfirm}
                       cageAssignLock={cageAssignLock}
-                      handleSaveEditedCage={handleSaveEditedCage}
+                      saveDashboardEditedCage={saveDashboardEditedCage}
                       handleQuickAssignSelect={handleQuickAssignSelect}
-                      handleConfirmOverCapacityAssign={handleConfirmOverCapacityAssign}
+                      confirmDashboardCageAssign={confirmDashboardCageAssign}
                       handleUnassignFromCage={handleUnassignFromCage}
                       onOpenAnimal={onOpenAnimal}
                       store={store}

@@ -54,7 +54,7 @@ export interface AnimalEditorGeneticsSectionProps {
   stagedPresetChecks: Record<string, boolean>;
   setStagedPresetChecks: Dispatch<SetStateAction<Record<string, boolean>>>;
   handleSelectVarietyPreset: (varietyName: string) => void;
-  handleApplyStagedPreset: () => void;
+  applyAnimalEditorPreset: () => void;
   carrierTraitSuggestions: string[];
   suspectedCarrierOf: string[];
   setSuspectedCarrierOf: Dispatch<SetStateAction<string[]>>;
@@ -88,7 +88,7 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
   stagedPresetChecks,
   setStagedPresetChecks,
   handleSelectVarietyPreset,
-  handleApplyStagedPreset,
+  applyAnimalEditorPreset,
   carrierTraitSuggestions,
   suspectedCarrierOf,
   setSuspectedCarrierOf,
@@ -193,7 +193,7 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
         </button>
         <button
           type="button"
-          onClick={handleApplyStagedPreset}
+          onClick={applyAnimalEditorPreset}
           className="min-h-[34px] px-3.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
         >
           Apply Preset

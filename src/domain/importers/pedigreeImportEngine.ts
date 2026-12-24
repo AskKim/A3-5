@@ -429,7 +429,7 @@ export function createPedigreeImportState(
     const newSpeciesProfiles: SpeciesProfile[] = [];
     const speciesDetectedSet = new Set<string>();
 
-    const ensureSpecies = (rawSpecies: string | undefined, hintText: string, fileName: string): SpeciesProfile => {
+    const ensurePedigreeImportSpecies = (rawSpecies: string | undefined, hintText: string, fileName: string): SpeciesProfile => {
       const candidate =
         (rawSpecies || '').trim() ||
         detectSpeciesFromText(hintText, fileName, options.fallbackSpeciesName || 'Rabbit');
@@ -826,7 +826,7 @@ export function createPedigreeImportState(
     workingSpeciesProfiles,
     newSpeciesProfiles,
     speciesDetectedSet,
-    ensureSpecies,
+    ensurePedigreeImportSpecies,
     animalsById,
     existingWorkspaceById,
     matchedExistingByAnimalId,

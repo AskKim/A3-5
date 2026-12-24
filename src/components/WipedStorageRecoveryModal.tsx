@@ -178,7 +178,7 @@ export function WipedStorageRecoveryModal({
    */
   const priorAnimalCount = latest?.animalCount ?? nonEmptyRollingBackups[0]?.animalCount ?? 0;
 
-  const handleRestoreOpfs = async () => {
+  const restoreRecoveryOpfs = async () => {
     setPendingUpload(null);
     setErrorMsg(null);
     setWipedNote(RESTORE_NOTE);
@@ -195,7 +195,7 @@ export function WipedStorageRecoveryModal({
     }
   };
 
-  const handleRestoreRolling = async (key: string) => {
+  const restoreRecoveryRolling = async (key: string) => {
     if (!onRestoreRollingBackup) return;
     setPendingUpload(null);
     setErrorMsg(null);
@@ -310,7 +310,7 @@ export function WipedStorageRecoveryModal({
     }
   };
 
-  const handleReset = async (mode: 'sample' | 'empty') => {
+  const resetRecoveryDialog = async (mode: 'sample' | 'empty') => {
     setPendingUpload(null);
     setErrorMsg(null);
     setWipedNote(
@@ -458,7 +458,7 @@ export function WipedStorageRecoveryModal({
             <button
               type="button"
               disabled={busyAction !== null}
-              onClick={() => void handleRestoreOpfs()}
+              onClick={() => void restoreRecoveryOpfs()}
               className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--workspace-sage)] ${CN1} text-xs ${CN6} hover:opacity-95 ${CN4} inline-flex ${CN7} ${CN5} gap-2`}
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
@@ -482,7 +482,7 @@ export function WipedStorageRecoveryModal({
                 key={rb.key}
                 type="button"
                 disabled={busyAction !== null}
-                onClick={() => void handleRestoreRolling(rb.key)}
+                onClick={() => void restoreRecoveryRolling(rb.key)}
                 className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl text-xs ${CN6} ${CN4} inline-flex ${CN7} ${CN5} gap-2 ${
                   !latest && idx === 0
                     ? 'bg-[var(--workspace-sage)] ${CN1} hover:opacity-95'
@@ -557,7 +557,7 @@ export function WipedStorageRecoveryModal({
                 <button
                   type="button"
                   disabled={busyAction !== null}
-                  onClick={() => void handleReset(confirmReset)}
+                  onClick={() => void resetRecoveryDialog(confirmReset)}
                   className={`min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs ${CN6} ${CN4}`}
                 >
                   {busyAction === 'fresh'

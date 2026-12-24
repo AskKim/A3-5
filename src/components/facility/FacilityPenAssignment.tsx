@@ -34,7 +34,7 @@ interface FacilityPenAssignmentProps {
   actionLock: ReturnType<typeof useAsyncKeyedLock>;
   handleQuickAssign: (cage: CageLocation, animalId: string) => Promise<void>;
   pendingConfirm: PendingCageAssignConfirm | null;
-  handleConfirmOverCapacityAssign: () => Promise<void>;
+  confirmPenCageAssign: () => Promise<void>;
   setPendingCageAssignConfirm: Dispatch<SetStateAction<PendingCageAssignConfirm | null>>;
 }
 
@@ -48,7 +48,7 @@ export function FacilityPenAssignment({
   actionLock,
   handleQuickAssign,
   pendingConfirm,
-  handleConfirmOverCapacityAssign,
+  confirmPenCageAssign,
   setPendingCageAssignConfirm,
 }: FacilityPenAssignmentProps) {
   return (
@@ -117,7 +117,7 @@ export function FacilityPenAssignment({
               <button
                 type="button"
                 disabled={actionLock.isKeyLocked(`assign:${cage.id}`)}
-                onClick={() => void handleConfirmOverCapacityAssign()}
+                onClick={() => void confirmPenCageAssign()}
                 className="min-h-[28px] px-2.5 py-1 rounded-md bg-[var(--workspace-danger)] text-white font-semibold disabled:opacity-55"
               >
                 Assign Anyway

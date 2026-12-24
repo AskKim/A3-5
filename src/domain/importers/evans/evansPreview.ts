@@ -102,7 +102,7 @@ export function buildEvansImportPreview(
     }
     const speciesRaw =
       result.header?.species?.trim() || options.fallbackSpeciesName || 'Rabbit';
-    const speciesProfile = state.ensureSpecies(speciesRaw, '', input.fileName);
+    const speciesProfile = state.ensurePedigreeImportSpecies(speciesRaw, '', input.fileName);
     const keyToAnimal = new Map<string, Animal>();
     const mapped: Array<{ animal: EvansAnimal; created: Animal }> = [];
     for (const animal of limited) {

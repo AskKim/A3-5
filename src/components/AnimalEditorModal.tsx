@@ -920,7 +920,7 @@ export function AnimalEditorModal({
     }
   };
 
-  const handleApplyStagedPreset = () => {
+  const applyAnimalEditorPreset = () => {
     if (!stagedPreset) return;
     const checkedLoci = Object.entries(stagedPresetChecks)
       .filter(([, checked]) => checked)
@@ -1205,7 +1205,7 @@ export function AnimalEditorModal({
     await checkCapacityThenSave();
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submitAnimalEditor = async (e: React.FormEvent) => {
     e.preventDefault();
     await submitAnimalForm();
   };
@@ -1283,7 +1283,7 @@ export function AnimalEditorModal({
         ) : (
         <form
           noValidate
-          onSubmit={(e) => void handleSubmit(e)}
+          onSubmit={(e) => void submitAnimalEditor(e)}
           onFocusCapture={(e) => {
             const target = e.target;
             if (
@@ -1672,7 +1672,7 @@ export function AnimalEditorModal({
               stagedPresetChecks={stagedPresetChecks}
               setStagedPresetChecks={setStagedPresetChecks}
               handleSelectVarietyPreset={handleSelectVarietyPreset}
-              handleApplyStagedPreset={handleApplyStagedPreset}
+              applyAnimalEditorPreset={applyAnimalEditorPreset}
               carrierTraitSuggestions={carrierTraitSuggestions}
               suspectedCarrierOf={suspectedCarrierOf}
               setSuspectedCarrierOf={setSuspectedCarrierOf}

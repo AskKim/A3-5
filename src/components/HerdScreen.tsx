@@ -327,22 +327,22 @@ export function HerdScreen({
 
   useEffect(() => {
     if (!breedMenuOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
+    const handleHerdKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
       setBreedMenuOpen(false);
       breedMenuButtonRef.current?.focus();
     };
-    const handlePointerDown = (event: PointerEvent) => {
+    const handleHerdPointerDown = (event: PointerEvent) => {
       if (!breedMenuRef.current?.contains(event.target as Node | null)) {
         setBreedMenuOpen(false);
       }
     };
-    document.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleHerdKeyDown);
+    document.addEventListener('pointerdown', handleHerdPointerDown);
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleHerdKeyDown);
+      document.removeEventListener('pointerdown', handleHerdPointerDown);
     };
   }, [breedMenuOpen]);
 

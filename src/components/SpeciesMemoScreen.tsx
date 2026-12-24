@@ -232,7 +232,7 @@ export function SpeciesMemoScreen({
     setDraft(res.nextText);
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+  const handleMemoKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) {
       const key = e.key.toLowerCase();
       if (key === 'b') {
@@ -558,7 +558,7 @@ export function SpeciesMemoScreen({
               ref={textareaRef}
               value={draft}
               onChange={handleDraftChange}
-              onKeyDown={handleKeyDown}
+              onKeyDown={handleMemoKeyDown}
               onBlur={() => flushSaveNow(true)}
               rows={14}
               maxLength={MAX_SPECIES_MEMO_CHARS}

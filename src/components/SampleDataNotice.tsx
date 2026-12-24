@@ -135,7 +135,7 @@ export function SampleDataNotice({
     );
     if (start >= 0) items[start].focus();
     /** A tap outside the button and the panel closes the menu; a tap inside either one is kept. */
-    const onPointerDown = (event: Event) => {
+    const handleMenuOutsidePointerDown = (event: Event) => {
       const target = event.target as Node | null;
       if (!target) return;
       if (menuRef.current?.contains(target) || menuButtonRef.current?.contains(target)) return;
@@ -147,18 +147,18 @@ export function SampleDataNotice({
       setMenuOpen(false);
       menuButtonRef.current?.focus();
     };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('touchstart', onPointerDown);
+    document.addEventListener('mousedown', handleMenuOutsidePointerDown);
+    document.addEventListener('touchstart', handleMenuOutsidePointerDown);
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('touchstart', onPointerDown);
+      document.removeEventListener('mousedown', handleMenuOutsidePointerDown);
+      document.removeEventListener('touchstart', handleMenuOutsidePointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [menuOpen]);
   useEffect(() => {
     if (!loadChooserOpen) return;
-    const onPointerDown = (event: Event) => {
+    const handleLoadChooserOutsidePointerDown = (event: Event) => {
       const target = event.target as Node | null;
       if (!target) return;
       if (loadChooserRef.current?.contains(target) || loadChooserButtonRef.current?.contains(target)) return;
@@ -169,12 +169,12 @@ export function SampleDataNotice({
       setLoadChooserOpen(false);
       loadChooserButtonRef.current?.focus();
     };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('touchstart', onPointerDown);
+    document.addEventListener('mousedown', handleLoadChooserOutsidePointerDown);
+    document.addEventListener('touchstart', handleLoadChooserOutsidePointerDown);
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('touchstart', onPointerDown);
+      document.removeEventListener('mousedown', handleLoadChooserOutsidePointerDown);
+      document.removeEventListener('touchstart', handleLoadChooserOutsidePointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [loadChooserOpen]);

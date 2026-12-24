@@ -428,7 +428,7 @@ export function TasksScreen({
     setShowForm(true);
   };
 
-  const submitTask = (event: React.FormEvent) => {
+  const submitTaskForm = (event: React.FormEvent) => {
     event.preventDefault();
     const title = taskTitle.trim();
     if (!title) {
@@ -628,7 +628,7 @@ export function TasksScreen({
           setTaskDueIso={setTaskDueIso}
           taskAnimalId={taskAnimalId}
           setTaskAnimalId={setTaskAnimalId}
-          submitTask={submitTask}
+          submitTask={submitTaskForm}
           isSubmitting={isSubmitting}
           onCancel={closeTaskForm}
         />

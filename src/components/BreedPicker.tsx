@@ -188,13 +188,13 @@ export function BreedPicker({
   // area does not always blur the field.
   useEffect(() => {
     if (!listOpen) return;
-    const handlePointerDown = (event: PointerEvent) => {
+    const handlePickerPointerDown = (event: PointerEvent) => {
       if (!pickerRef.current?.contains(event.target as Node | null)) {
         closeList();
       }
     };
-    document.addEventListener('pointerdown', handlePointerDown);
-    return () => document.removeEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('pointerdown', handlePickerPointerDown);
+    return () => document.removeEventListener('pointerdown', handlePickerPointerDown);
   }, [listOpen, closeList]);
 
   const updatePlacement = useCallback((allowScroll: boolean) => {

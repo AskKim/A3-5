@@ -45,7 +45,7 @@ export function FeedLedgerScreen(props: FeedLedgerScreenProps) {
         activeTab={bindings.activeTab}
         feedAllocations={bindings.feedAllocations}
         feedBatches={bindings.feedBatches}
-        handleExportCsv={bindings.handleExportCsv}
+        downloadFeedLedgerCsv={bindings.downloadFeedLedgerCsv}
         onBackToHub={bindings.onBackToHub}
         openNewBatchModal={bindings.openNewBatchModal}
         setActiveTab={bindings.setActiveTab}
