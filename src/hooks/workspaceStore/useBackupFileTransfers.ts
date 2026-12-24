@@ -80,7 +80,7 @@ export interface BackupFileTransfersDeps {
   photoCacheRef: Parameters<typeof clearPhotoCache>[0];
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
   reloadFromAdapter: () => Promise<void>;
-  saveSafetyRollingBackup: (targetSnapshot: WorkspaceSnapshot, note?: string) => Promise<void>;
+  saveSafetyRollingBackup: (targetSnapshot: WorkspaceSnapshot, note?: string) => Promise<unknown>;
   clearLocalSyncAndBackupReminderState: () => Promise<void>;
   refreshStorageStatus: () => void;
   refreshVaultAndColdStore: () => void;

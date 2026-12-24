@@ -137,9 +137,11 @@ const firstRunJourney = async (origin: string): Promise<void> => {
     if (!(await finishGettingStarted(page))) {
       throw new Error('a fresh browser profile did not show Getting Started, so the first-run journey never started');
     }
-    await settleOnRouteTitle(page, 'Dashboard', 15_000);
-    if (!(await page.title()).startsWith('Dashboard')) {
-      throw new Error(`after setup the app showed "${await page.title()}" instead of the Dashboard`);
+    // The dashboard route's current tab name is `Species Hub` (ROUTE_TITLES.dashboard in
+    // src/hooks/workspaceStore/workspaceRoutes.ts); `Dashboard` is its menu label.
+    await settleOnRouteTitle(page, 'Species Hub', 15_000);
+    if (!(await page.title()).startsWith('Species Hub')) {
+      throw new Error(`after setup the app showed "${await page.title()}" instead of the Dashboard (Species Hub)`);
     }
     const text = (await page.locator('#main-content').innerText()).replace(/\s+/g, ' ').trim();
     if (text.length < 8) {

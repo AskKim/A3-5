@@ -12,7 +12,7 @@
  * cancel / offline-.ICS / confirm controls.
  */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CalendarSyncConfirmModal } from '../CalendarIntegrationModals';
 import {
@@ -118,6 +118,29 @@ describe('CalendarSyncConfirmModal', () => {
     expect(screen.getByRole('link', { name: /Google Calendar Web/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: /Outlook Web/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Add 1 to Google Calendar/ })).toBeNull();
+  });
+
+  it('shows a Google Calendar Web link for each task when there are several', () => {
+    renderModal({
+      pending: {
+        tasks: [
+          makeTask('task-1', { title: 'Clean nestbox' }),
+          makeTask('task-2', { title: 'Feed herd', dueDateIso: '2026-12-02' }),
+        ],
+      },
+      isOnline: true,
+      isSignedIn: false,
+    });
+
+    const rowFor = (task: string) => screen.getByText(new RegExp(task)).closest('div')!;
+    const first = within(rowFor('Clean nestbox')).getByRole('link', { name: 'Google Calendar Web' });
+    const second = within(rowFor('Feed herd')).getByRole('link', { name: 'Google Calendar Web' });
+    for (const link of [first, second]) {
+      expect(link.getAttribute('target')).toBe('_blank');
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+      expect(link.getAttribute('href')).toContain('calendar.google.com');
+    }
+    expect(first.getAttribute('href')).not.toBe(second.getAttribute('href'));
   });
 
   it('shows the connected account and confirms the Google sync', () => {

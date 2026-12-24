@@ -46,7 +46,7 @@ const backupMeta = (over: Partial<VaultBackupMetadata> = {}): VaultBackupMetadat
 function makePort(over: Partial<OpfsVaultStoragePort> = {}) {
   const port: OpfsVaultStoragePort = {
     isOpfsSupported: vi.fn(() => true),
-    saveRollingSnapshotBackup: vi.fn(async () => undefined),
+    saveRollingSnapshotBackup: vi.fn(async () => true),
     saveOpfsVaultBackup: vi.fn(async () => backupMeta()),
     loadOpfsVaultBackup: vi.fn(async () => ({
       migrated: { snapshot: snapshotOf(3) },
@@ -178,7 +178,7 @@ describe('saveManualOpfsVaultBackupAction', () => {
     expect(meta).toBeNull();
     expect(port.saveOpfsVaultBackup).not.toHaveBeenCalled();
     expect(deps.recordBackupExport).not.toHaveBeenCalled();
-    expect(notify.mock.calls[0][0]).toContain('local file storage is unavailable');
+    expect(notify.mock.calls[0][0]).toContain('local file storage unavailable');
   });
 
   it('mentions the native vault too when the mirror succeeded', async () => {
@@ -191,7 +191,7 @@ describe('saveManualOpfsVaultBackupAction', () => {
     await saveManualOpfsVaultBackupAction(deps);
 
     expect(notify.mock.calls[0][0]).toBe(
-      'Saved Backup Copy to rolling browser storage and the Android app backup.'
+      'Saved Backup Copy.'
     );
     expect(deps.refreshStorageStatus).toHaveBeenCalledTimes(1);
   });
@@ -264,18 +264,28 @@ describe('saveManualOpfsVaultBackupAction', () => {
     expect(notify).not.toHaveBeenCalled();
   });
 
-  it('reports a failed rolling write as failure when OPFS is unavailable', async () => {
-    const rollingError = new Error('quota exceeded');
+  it('reports a rolling write that did not land as failure when OPFS is unavailable', async () => {
+    // The real rolling write never rejects: it resolves false when no copy landed. Mocking a
+    // rejection here gave false confidence while the keeper got a "Saved Backup Copy" toast.
     const port = makePort({
       isOpfsSupported: vi.fn(() => false),
-      saveRollingSnapshotBackup: vi.fn(async () => Promise.reject(rollingError)),
+      saveRollingSnapshotBackup: vi.fn(async () => false),
     });
     const { deps, notify } = makeDeps({ storage: port });
 
     await expect(saveManualOpfsVaultBackupAction(deps)).resolves.toBeNull();
-    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith('save backup snapshot', rollingError);
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'save backup snapshot',
+      expect.any(Error)
+    );
     expect(deps.recordBackupExport).not.toHaveBeenCalled();
-    expect(notify).not.toHaveBeenCalled();
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'save backup snapshot',
+      expect.objectContaining({
+        message: 'No Backup Copy saved; download a backup.',
+      })
+    );
+    expect(notify.mock.calls.flat().join(' ')).not.toContain('Saved Backup Copy');
   });
 
   it('reports and rethrows a hydration failure', async () => {

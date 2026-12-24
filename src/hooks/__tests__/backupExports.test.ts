@@ -14,7 +14,7 @@ vi.mock('../../storage/storageProtection', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../storage/storageProtection')>();
   return {
     ...actual,
-    saveRollingSnapshotBackup: vi.fn(async () => {}),
+    saveRollingSnapshotBackup: vi.fn(async () => true),
     getAdjustedNowMs: () => 1_000,
     getAdjustedNowIsoUtc: () => '2026-02-01T00:00:00.000Z',
   };

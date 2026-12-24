@@ -15,7 +15,7 @@
 import type { CrmBindings } from './crmTypes';
 import { formatCurrencyCents, formatReadableDate } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
-import { ModalFooterActions } from '../ModalFooterActions';
+import { DialogFooter } from '../DialogFooter';
 import { AlertTriangle, X } from 'lucide-react';
 
 export function CompleteSaleDialog({ bindings }: { bindings: Pick<
@@ -122,11 +122,11 @@ export function CompleteSaleDialog({ bindings }: { bindings: Pick<
                 </label>
               </div>
 
-              <ModalFooterActions
+              <DialogFooter
                 onCancel={() => setCompleteSaleRes(null)}
                 isSubmitting={completeSaleSubmitLock.isSubmitting}
-                submitLabel="Complete Sale"
                 busyLabel="Completing..."
+                submitLabel="Complete Sale"
               />
             </form>
           </DialogShell>

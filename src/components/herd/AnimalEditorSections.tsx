@@ -37,6 +37,7 @@ import type { calculatePairingCoi } from '../../domain/pedigreeCalculator';
 import { getPedigreeCompletenessSummary } from '../../domain/pedigreeCalculator';
 import { ParentPicker } from '../SearchableParentPicker';
 import { ModuleOwned } from '../ModuleOwned';
+import { RecordField } from '../RecordField';
 
 type IdLabels = ReturnType<typeof getSpeciesIdentifierLabels>;
 type OwnershipType = ReturnType<typeof normalizeOwnershipType>;
@@ -122,13 +123,12 @@ export function AnimalEditorIdentityFields({
 }) {
   return (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="sm:col-span-2">
-              <label
-                htmlFor={`${baseId}-name`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Animal Name *
-              </label>
+            <RecordField
+              className="sm:col-span-2"
+              htmlFor={`${baseId}-name`}
+              labelClassName={FIELD_LABEL_CLASS}
+              label={<>Animal Name *</>}
+            >
               <input
                 id={`${baseId}-name`}
                 ref={nameInputRef}
@@ -150,15 +150,13 @@ export function AnimalEditorIdentityFields({
                   {nameError}
                 </p>
               )}
-            </div>
+            </RecordField>
 
-            <div>
-              <label
-                htmlFor={`${baseId}-tattoo`}
-                className={FIELD_LABEL_CLASS}
-              >
-                {idLabels.fieldLabel}
-              </label>
+            <RecordField
+              htmlFor={`${baseId}-tattoo`}
+              labelClassName={FIELD_LABEL_CLASS}
+              label={<>{idLabels.fieldLabel}</>}
+            >
               <input
                 id={`${baseId}-tattoo`}
                 type="text"
@@ -171,7 +169,7 @@ export function AnimalEditorIdentityFields({
                 }}
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
-            </div>
+            </RecordField>
           </div>
   );
 }
@@ -307,13 +305,11 @@ export function AnimalEditorSexAndStatusFields({
               )}
             </div>
 
-            <div>
-              <label
-                htmlFor={`${baseId}-status`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Herd Status
-              </label>
+            <RecordField
+              htmlFor={`${baseId}-status`}
+              labelClassName={FIELD_LABEL_CLASS}
+              label={<>Herd Status</>}
+            >
               <select
                 id={`${baseId}-status`}
                 value={status}
@@ -344,7 +340,7 @@ export function AnimalEditorSexAndStatusFields({
               <p className="mt-1 text-[11px] text-[var(--workspace-muted)]">
                 Age is computed from Birth Date when set; Kit/Junior here apply only without one.
               </p>
-            </div>
+            </RecordField>
           </div>
   );
 }
@@ -404,13 +400,11 @@ export function AnimalEditorOwnershipFields({
                 must not keep collecting: the input disappears, and the value the animal already
                 holds is carried through untouched because the form starts from that value. */}
             <ModuleOwned moduleId="economics" label="Acquisition Cost">
-              <div>
-                <label
-                  htmlFor={`${baseId}-purchase-cost`}
-                  className={FIELD_LABEL_CLASS}
-                >
-                  Acquisition Cost ({resolvedCurrency}, opt.)
-                </label>
+              <RecordField
+                htmlFor={`${baseId}-purchase-cost`}
+                labelClassName={FIELD_LABEL_CLASS}
+                label={<>Acquisition Cost ({resolvedCurrency}, opt.)</>}
+              >
                 <input
                   id={`${baseId}-purchase-cost`}
                   type="number"
@@ -421,7 +415,7 @@ export function AnimalEditorOwnershipFields({
                   onChange={(e) => setPurchaseCostInput(e.target.value)}
                   className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
                 />
-              </div>
+              </RecordField>
             </ModuleOwned>
           </div>
   );
@@ -450,13 +444,11 @@ export function AnimalEditorSaleDetails({
             <div className={EDITOR_SECTION_CARD_CLASS}>
               <div className={EDITOR_CARD_TITLE_CLASS}>Sold Stock Details</div>
               <div className={EDITOR_FORM_GRID_3COL_CLASS}>
-                <div>
-                  <label
-                    htmlFor={`${baseId}-sold-date`}
-                    className={FIELD_LABEL_CLASS}
-                  >
-                    Sold Date
-                  </label>
+                <RecordField
+                  htmlFor={`${baseId}-sold-date`}
+                  labelClassName={FIELD_LABEL_CLASS}
+                  label={<>Sold Date</>}
+                >
                   <input
                     id={`${baseId}-sold-date`}
                     type="date"
@@ -464,14 +456,12 @@ export function AnimalEditorSaleDetails({
                     onChange={(e) => setSoldDateIso(e.target.value)}
                     className={EDITOR_INPUT40_MONO_CLASS}
                   />
-                </div>
-                <div>
-                  <label
-                    htmlFor={`${baseId}-sale-price`}
-                    className={FIELD_LABEL_CLASS}
-                  >
-                    Sale Price ({resolvedCurrency})
-                  </label>
+                </RecordField>
+                <RecordField
+                  htmlFor={`${baseId}-sale-price`}
+                  labelClassName={FIELD_LABEL_CLASS}
+                  label={<>Sale Price ({resolvedCurrency})</>}
+                >
                   <input
                     id={`${baseId}-sale-price`}
                     type="number"
@@ -482,14 +472,12 @@ export function AnimalEditorSaleDetails({
                     onChange={(e) => setSalePriceInput(e.target.value)}
                     className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
                   />
-                </div>
-                <div>
-                  <label
-                    htmlFor={`${baseId}-buyer-name`}
-                    className={FIELD_LABEL_CLASS}
-                  >
-                    Buyer Name
-                  </label>
+                </RecordField>
+                <RecordField
+                  htmlFor={`${baseId}-buyer-name`}
+                  labelClassName={FIELD_LABEL_CLASS}
+                  label={<>Buyer Name</>}
+                >
                   <input
                     id={`${baseId}-buyer-name`}
                     type="text"
@@ -498,7 +486,7 @@ export function AnimalEditorSaleDetails({
                     onChange={(e) => setBuyerName(e.target.value)}
                     className={EDITOR_INPUT40_CLASS}
                   />
-                </div>
+                </RecordField>
               </div>
             </div>
   );
@@ -523,13 +511,11 @@ export function AnimalEditorLossDetails({
                 Mortality / Loss Details
               </div>
               <div className={EDITOR_FORM_GRID_3_CLASS}>
-                <div>
-                  <label
-                    htmlFor={`${baseId}-deceased-date`}
-                    className={FIELD_LABEL_CLASS}
-                  >
-                    Date Deceased
-                  </label>
+                <RecordField
+                  htmlFor={`${baseId}-deceased-date`}
+                  labelClassName={FIELD_LABEL_CLASS}
+                  label={<>Date Deceased</>}
+                >
                   <input
                     id={`${baseId}-deceased-date`}
                     type="date"
@@ -537,14 +523,12 @@ export function AnimalEditorLossDetails({
                     onChange={(e) => setDeceasedDateIso(e.target.value)}
                     className={EDITOR_INPUT40_MONO_CLASS}
                   />
-                </div>
-                <div>
-                  <label
-                    htmlFor={`${baseId}-death-cause`}
-                    className={FIELD_LABEL_CLASS}
-                  >
-                    Cause / Category
-                  </label>
+                </RecordField>
+                <RecordField
+                  htmlFor={`${baseId}-death-cause`}
+                  labelClassName={FIELD_LABEL_CLASS}
+                  label={<>Cause / Category</>}
+                >
                   <input
                     id={`${baseId}-death-cause`}
                     type="text"
@@ -563,7 +547,7 @@ export function AnimalEditorLossDetails({
                     <option value="Old Age" />
                     <option value="Unknown" />
                   </datalist>
-                </div>
+                </RecordField>
               </div>
             </div>
   );
@@ -706,13 +690,11 @@ export function AnimalEditorShowcasePanel({
                       </div>
                     )}
                     <div className={EDITOR_FORM_GRID_3COL_CLASS}>
-                      <div>
-                        <label
-                          htmlFor={`${baseId}-asking-price`}
-                          className={FIELD_LABEL_CLASS}
-                        >
-                          Asking Price ({resolvedCurrency}, opt.)
-                        </label>
+                      <RecordField
+                        htmlFor={`${baseId}-asking-price`}
+                        labelClassName={FIELD_LABEL_CLASS}
+                        label={<>Asking Price ({resolvedCurrency}, opt.)</>}
+                      >
                         <input
                           id={`${baseId}-asking-price`}
                           type="number"
@@ -723,14 +705,13 @@ export function AnimalEditorShowcasePanel({
                           onChange={(e) => setAskingPriceInput(e.target.value)}
                           className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
                         />
-                      </div>
-                      <div className="sm:col-span-2">
-                        <label
-                          htmlFor={`${baseId}-sale-notes`}
-                          className={FIELD_LABEL_CLASS}
-                        >
-                          Buyer / Showcase Description (opt.)
-                        </label>
+                      </RecordField>
+                      <RecordField
+                        className="sm:col-span-2"
+                        htmlFor={`${baseId}-sale-notes`}
+                        labelClassName={FIELD_LABEL_CLASS}
+                        label={<>Buyer / Showcase Description (opt.)</>}
+                      >
                         <input
                           id={`${baseId}-sale-notes`}
                           type="text"
@@ -739,7 +720,7 @@ export function AnimalEditorShowcasePanel({
                           onChange={(e) => setSaleNotes(e.target.value)}
                           className={EDITOR_INPUT38_CLASS}
                         />
-                      </div>
+                      </RecordField>
                     </div>
                   </div>
                 )}
@@ -835,13 +816,11 @@ export function AnimalEditorCullPanel({
 
             {culled && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div>
-                  <label
-                    htmlFor={`${baseId}-cull-date`}
-                    className={FIELD_LABEL_CLASS}
-                  >
-                    Cull / Decision Date
-                  </label>
+                <RecordField
+                  htmlFor={`${baseId}-cull-date`}
+                  labelClassName={FIELD_LABEL_CLASS}
+                  label={<>Cull / Decision Date</>}
+                >
                   <input
                     id={`${baseId}-cull-date`}
                     type="date"
@@ -849,14 +828,12 @@ export function AnimalEditorCullPanel({
                     onChange={(e) => setCullDateIso(e.target.value)}
                     className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono"
                   />
-                </div>
-                <div>
-                  <label
-                    htmlFor={`${baseId}-cull-reason`}
-                    className={FIELD_LABEL_CLASS}
-                  >
-                    Cull Reason
-                  </label>
+                </RecordField>
+                <RecordField
+                  htmlFor={`${baseId}-cull-reason`}
+                  labelClassName={FIELD_LABEL_CLASS}
+                  label={<>Cull Reason</>}
+                >
                   <input
                     id={`${baseId}-cull-reason`}
                     type="text"
@@ -874,7 +851,7 @@ export function AnimalEditorCullPanel({
                     <option value="Chronic Health" />
                     <option value="Herd Size Reduction" />
                   </datalist>
-                </div>
+                </RecordField>
               </div>
             )}
           </div>
@@ -957,13 +934,11 @@ export function AnimalEditorLineageParents({
             </div>
 
             <div className={EDITOR_FORM_GRID_4_CLASS}>
-              <div>
-                <label
-                  htmlFor={`${baseId}-sire`}
-                  className={FIELD_LABEL_CLASS}
-                >
-                  {parentLabels.sire}
-                </label>
+              <RecordField
+                htmlFor={`${baseId}-sire`}
+                labelClassName={FIELD_LABEL_CLASS}
+                label={<>{parentLabels.sire}</>}
+              >
                 <ParentPicker
                   id={`${baseId}-sire`}
                   label={parentLabels.sire}
@@ -983,15 +958,13 @@ export function AnimalEditorLineageParents({
                     {currentSireObj.sex}. Select a {speciesProfile.maleLabel} or Unknown to resolve.
                   </p>
                 )}
-              </div>
+              </RecordField>
 
-              <div>
-                <label
-                  htmlFor={`${baseId}-dam`}
-                  className={FIELD_LABEL_CLASS}
-                >
-                  {parentLabels.dam}
-                </label>
+              <RecordField
+                htmlFor={`${baseId}-dam`}
+                labelClassName={FIELD_LABEL_CLASS}
+                label={<>{parentLabels.dam}</>}
+              >
                 <ParentPicker
                   id={`${baseId}-dam`}
                   label={parentLabels.dam}
@@ -1011,7 +984,7 @@ export function AnimalEditorLineageParents({
                     {currentDamObj.sex}. Select a {speciesProfile.femaleLabel} or Unknown to resolve.
                   </p>
                 )}
-              </div>
+              </RecordField>
             </div>
 
             {showSampleParentWarning && (

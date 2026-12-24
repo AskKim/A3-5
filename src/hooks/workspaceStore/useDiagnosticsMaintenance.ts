@@ -58,7 +58,7 @@ export interface DiagnosticsMaintenanceDeps extends SliceCorePorts {
   adapterRef: MutableRefObject<DiagnosticsMaintenanceStoragePort | null>;
   photoCacheRef: Parameters<typeof clearPhotoCache>[0];
   hydrateSnapshotForExport: (snapshot: WorkspaceSnapshot) => Promise<WorkspaceSnapshot>;
-  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<void>;
+  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<unknown>;
   refreshStorageStatus: () => void;
   setSnapshot: (snapshot: WorkspaceSnapshot) => void;
   resetSelections: () => void;

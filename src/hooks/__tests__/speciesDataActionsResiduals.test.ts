@@ -383,9 +383,28 @@ describe('the hook-only whole-workspace resets', () => {
     });
 
     expect(recorded.replaced).toHaveLength(1);
+    expect(recorded.routes).toEqual(['dashboard']);
     expect(recorded.notifications).toEqual([
       'Workspace ready. Register your first animal when you are.',
     ]);
+  });
+
+  it('opens the deep-linked Herd screen once setup closes', async () => {
+    const recorded = emptyRecorded();
+    const deps = makeDeps(makeEmptySnapshot(), recorded);
+    window.history.replaceState({ pendingSetupRoute: 'herd' }, '', '/');
+    try {
+      await completeGettingStartedAction(deps, {
+        workspaceName: 'Night Farm',
+        speciesNames: ['Rabbit'],
+        mode: 'empty',
+      });
+      expect(window.history.state?.pendingSetupRoute).toBeNull();
+    } finally {
+      window.history.replaceState({}, '', '/');
+    }
+
+    expect(recorded.routes).toEqual(['herd']);
   });
 });
 

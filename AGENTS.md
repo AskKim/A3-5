@@ -192,3 +192,9 @@ Trigger: an architecture pass or a multi-round audit — "what is broken, what i
 ## Receipts
 
 Trigger: `receipts`, "use receipts", or "receipts on" in a prompt. Report the non-blocking 5-line block (`RECEIPTS:` / `Compaction:` / `Read:` / `Gaps:` / `Impact:`) right after `STATUS:`, once per reply, with `Need from you:` still last. Full spec: [`docs/RECEIPTS_SKILL.md`](docs/RECEIPTS_SKILL.md).
+
+---
+
+## Reports, not screenshots
+
+Reports, not screenshots. A walk or audit writes a report that lists only findings that can be fixed. Remove a finding from the report when it is fixed. A walk that finds fixable items also writes one work order under `AskKim/staging` `plans/reports/` and adds one row for it to `AskKim/staging` `plans/suggestions-backlog.md`. Do not take or commit screenshots, and do not run a script that saves them, unless the work order or the user asks for them.
