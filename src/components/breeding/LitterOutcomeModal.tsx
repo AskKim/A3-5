@@ -416,6 +416,8 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
     Math.max(0, Math.round(Number(outStillborn) || 0)) === 0;
   const [zeroKitsAsk, setZeroKitsAsk] = useState(false);
   const zeroKitsConfirmedRef = useRef(false);
+  const editingRecordRef = useRef(editingRecord);
+  editingRecordRef.current = editingRecord;
   const outcomeFormRef = useRef<HTMLFormElement | null>(null);
   useEffect(() => {
     setOutcomeTriedToSave(false);
@@ -426,17 +428,17 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
     setZeroKitsAsk(false);
   }, [editingRecordId, outLive, outStillborn, outStatus]);
   useEffect(() => {
-    if (!editingRecord) return;
+    const record = editingRecordRef.current;
+    if (!editingRecordId || !record) return;
     const recordHasUltrasound = Boolean(
-      editingRecord.ultrasoundDateIso ||
-        normalizeUltrasoundResult(editingRecord.ultrasoundResult) ||
-        (editingRecord.ultrasoundFetalCount ?? 0) > 0 ||
-        editingRecord.ultrasoundProjectedDueIso
+      record.ultrasoundDateIso ||
+        normalizeUltrasoundResult(record.ultrasoundResult) ||
+        (record.ultrasoundFetalCount ?? 0) > 0 ||
+        record.ultrasoundProjectedDueIso
     );
     const isRabbitWorkspace = speciesProfile.name.trim().toLowerCase() === 'rabbit';
     setUltrasoundOpen(recordHasUltrasound || !isRabbitWorkspace);
-    // `editingRecord` is read fresh; only the record identity may re-seed the fold state.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // `editingRecord` is read fresh through the ref; only the record identity may re-seed the fold state.
   }, [editingRecordId, speciesProfile.name]);
   return (
     <>
