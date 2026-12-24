@@ -94,9 +94,16 @@ function diagnosticsMembers(includeData: boolean): {
   const files = unzipSync(result.bytes);
   const report = files['diagnostics/support-report.txt'];
   const logs = files['diagnostics/error-logs.json'];
-  expect(report, 'support-report.txt must be in the archive').toBeDefined();
-  expect(logs, 'error-logs.json must be in the archive').toBeDefined();
-  return { report: strFromU8(report), logs: strFromU8(logs) };
+  const reportText = strFromU8(report);
+  const logsText = strFromU8(logs);
+  expect(reportText, 'support-report.txt must carry the report heading').toContain(
+    'Pedigree — Crash & Diagnostic Support Report'
+  );
+  expect(JSON.parse(logsText)).toMatchObject({
+    format: 'pedigree-diagnostics-v1',
+    entries: [expect.objectContaining({ id: 'log-redact-1' })],
+  });
+  return { report: reportText, logs: logsText };
 }
 
 const LEAKS = [

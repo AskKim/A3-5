@@ -344,7 +344,9 @@ describe('the developer console panels', () => {
     renderConsole();
     openEverything();
     expect(screen.getByText(/Device Tier & Memory Hierarchy Guidelines/)).toBeTruthy();
-    expect(document.querySelector('[data-permanent-tier-hierarchy="true"]')).toBeTruthy();
+    expect(
+      document.querySelector('[data-permanent-tier-hierarchy="true"]')?.textContent
+    ).toMatch(/Device Tier & Memory Hierarchy Guidelines/);
   });
 
   it('renders the four workspace tabs and switches between them', () => {
