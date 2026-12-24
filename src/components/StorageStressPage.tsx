@@ -31,6 +31,7 @@
 
 import { Activity, AlertTriangle, ArrowLeft, Download, ShieldCheck, Trash2 } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { UI_YIELD_MS } from '@utils/timingConstants';
 import {
   STORAGE_STRESS_GROWTH,
   STORAGE_STRESS_PRESETS,
@@ -353,7 +354,7 @@ const NO_LOCAL_BACKUP_STORE_MESSAGE =
 /** Lets the browser paint between chunks, so a long run never looks like a hang. */
 function yieldToUi(): Promise<void> {
   return new Promise((resolve) => {
-    setTimeout(resolve, 0);
+    setTimeout(resolve, UI_YIELD_MS);
   });
 }
 

@@ -150,13 +150,19 @@ describe('LostAndFoundPage', () => {
     fetchMock.mockRejectedValueOnce(new Error('offline'));
     fireEvent.click(within(rowFor('Page structured data')).getByRole('button', { name: 'Hide' }));
     fireEvent.click(within(rowFor('Page structured data')).getByRole('button', { name: 'Show me' }));
-    await waitFor(() => expect(screen.getByText(/could not be read: offline/)).toBeTruthy());
+    await waitFor(() =>
+      expect(
+        screen.getByText('The served page could not be read: Check your connection and try again.')
+      ).toBeTruthy()
+    );
 
     fetchMock.mockRejectedValueOnce('not an error');
     fireEvent.click(within(rowFor('Page structured data')).getByRole('button', { name: 'Hide' }));
     fireEvent.click(within(rowFor('Page structured data')).getByRole('button', { name: 'Show me' }));
     await waitFor(() =>
-      expect(screen.getByText('The served page could not be read: The page could not be read.')).toBeTruthy()
+      expect(
+        screen.getByText('The served page could not be read: Check your connection and try again.')
+      ).toBeTruthy()
     );
   });
 

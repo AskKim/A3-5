@@ -490,6 +490,7 @@ function describeDeletedAnimals(
   ids: ReadonlySet<string>
 ): string {
   const names = doomed.filter((a) => ids.has(a.id)).map((a) => a.name?.trim() || 'unnamed');
+  if (names.length === 0) return 'No animals were moved to Deleted.';
   const one = names.length < 2;
   const list =
     names.length > 3

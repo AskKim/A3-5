@@ -38,6 +38,7 @@ import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
 import { DEFAULT_WORKSPACE_NAME, evaluateSampleSizeBudget } from '../domain/onboarding';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { isAppRouteEnabled } from '../app/ModuleHider';
+import { UI_YIELD_MS } from '@utils/timingConstants';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { WelcomeBackPanel } from './WelcomeBackPanel';
 
@@ -186,7 +187,7 @@ export function GettingStartedScreen({
             : { speciesName: name, animals: 0, records: 0 };
           // Publish the partial map, then hand the thread back so the rows can paint.
           setEstimates({ ...next });
-          await new Promise((resolve) => setTimeout(resolve, 0));
+          await new Promise((resolve) => setTimeout(resolve, UI_YIELD_MS));
         }
         if (!unmountedRef.current) setEstimatesComplete(true);
       } catch {

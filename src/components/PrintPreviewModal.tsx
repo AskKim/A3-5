@@ -14,6 +14,7 @@
  */
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { ZOOM_WHEEL_SYNC_MS } from '@utils/timingConstants';
 import { PdfPrintWarningDialog } from './PdfPrintWarningDialog';
 import {
   getPendingPdfPrintWarning,
@@ -373,7 +374,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         wheelSyncTimerRef.current = window.setTimeout(() => {
           wheelSyncTimerRef.current = null;
           commitZoomToReact();
-        }, 120);
+        }, ZOOM_WHEEL_SYNC_MS);
       } else {
         commitZoomToReact();
       }

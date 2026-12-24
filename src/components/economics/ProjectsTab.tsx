@@ -372,7 +372,12 @@ export function ProjectsTab({
                   </button>
                 </form>
 
-                {(project.feedLogs ?? []).length > 0 && (
+                {(project.feedLogs ?? []).length === 0 ? (
+                  <p className="text-xs text-[var(--workspace-muted)]">
+                    No feed logs recorded for this project yet. Use the form above to add the first
+                    one.
+                  </p>
+                ) : (
                   <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-lg bg-[var(--workspace-surface)]">
                     {project.feedLogs.map((fl) => (
                       <div

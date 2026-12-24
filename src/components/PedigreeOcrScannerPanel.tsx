@@ -259,7 +259,7 @@ export function PedigreeOcrScannerPanel({
     setScanError(null);
     setStagedSuccessMessage(null);
     const blankSlots = createEmptyPedigreeOcrSlots('');
-    blankSlots[0].included = true;
+    if (blankSlots[0]) blankSlots[0].included = true;
     const manualSession: PedigreeScanSessionResult = {
       status: 'no_text_found',
       sourceFileName: 'manual-paper-pedigree.txt',
