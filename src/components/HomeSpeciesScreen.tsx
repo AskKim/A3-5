@@ -367,7 +367,7 @@ export function HomeSpeciesScreen({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="readable-screen flex flex-col gap-6">
       {/* Workspace title header. The page title comes first, then the pre-alpha notice. (ALLSPECIES-HEADER-ORDER-1) */}
       <section className="space-y-3.5">
         <div className="space-y-1.5 max-w-2xl">
@@ -1241,10 +1241,10 @@ export function HomeSpeciesScreen({
             <div
               className={`flex-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 ${
                 breedingEnabled && tasksEnabled
-                  ? 'sm:grid-cols-4'
+                  ? 'md:grid-cols-4'
                   : breedingEnabled || tasksEnabled
-                    ? 'sm:grid-cols-3'
-                    : 'sm:grid-cols-2'
+                    ? 'md:grid-cols-3'
+                    : 'md:grid-cols-2'
               } gap-1`}
             >
               <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">

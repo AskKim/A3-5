@@ -39,17 +39,17 @@ const CHECKS: ReadonlyArray<{ file: string; control: string; pattern: RegExp }> 
   {
     file: 'src/components/speciesDashboard/TaskRowChrome.tsx',
     control: 'Dashboard task-row animal name',
-    pattern: /onClick=\{\(\) => onOpenAnimal\(task\.linkedAnimalId\)\}[\s\S]{0,120}className="[^"]*min-h-6[^"]*"/,
+    pattern: /onClick=\{\(\) => onOpenAnimal\(task\.linkedAnimalId\)\}[\s\S]{0,120}className="[^"]*min-h-\[44px\][^"]*"/,
   },
   {
     file: 'src/components/breeding/KindlingCsvImportCard.tsx',
     control: 'Kindling CSV summary',
-    pattern: /<summary className="[^"]*min-h-6[^"]*leading-6[^"]*"/,
+    pattern: /<summary className="[^"]*min-h-\[44px\][^"]*leading-6[^"]*"/,
   },
   {
     file: 'src/components/SearchableParentPicker.tsx',
     control: 'Clear chip',
-    pattern: /onClick=\{\(\) => handleSelect\(''\)\}[\s\S]{0,120}className="[^"]*min-h-6[^"]*"/,
+    pattern: /onClick=\{\(\) => handleSelect\(''\)\}[\s\S]{0,120}className="[^"]*min-h-\[44px\][^"]*"/,
   },
   {
     file: 'src/components/AnimalEditorModal.tsx',
@@ -107,7 +107,7 @@ describe('desktop 24 px target sizes (A11Y-P2-DESKTOP-TARGETS-1)', () => {
     const hub = read('src/components/SpeciesHubBlocks.tsx');
     for (const label of ['Open ({openTasksCount})', 'Done ({tasks.length - openTasksCount})']) {
       const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      expect(hub, label).toMatch(new RegExp(`min-h-\\[24px\\][\\s\\S]{0,420}${escaped}`));
+      expect(hub, label).toMatch(new RegExp(`min-h-\\[44px\\][\\s\\S]{0,420}${escaped}`));
     }
   });
 });

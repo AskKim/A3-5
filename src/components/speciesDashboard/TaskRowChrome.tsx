@@ -51,7 +51,7 @@ export function TaskRowHeader({
                                             : `Complete ${displayTitle}`
                                         }
                                         aria-pressed={task.completed}
-                                        className="min-h-[40px] min-w-[40px] -ml-2 rounded-lg flex items-center justify-center text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] shrink-0 disabled:opacity-60"
+                                        className="min-h-[44px] min-w-[44px] -ml-2 rounded-lg flex items-center justify-center text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] shrink-0 disabled:opacity-60"
                                       >
                                         {task.completed ? (
                                           <CheckSquare className="w-5 h-5" />
@@ -97,7 +97,7 @@ export function TaskRowHeader({
                                               <button
                                                 type="button"
                                                 onClick={() => onOpenAnimal(task.linkedAnimalId)}
-                                                className="inline-flex items-center min-h-6 underline hover:text-[var(--workspace-ink)]"
+                                                className="inline-flex items-center min-h-[44px] underline hover:text-[var(--workspace-ink)]"
                                               >
                                                 {task.linkedAnimalName || 'View animal'}
                                               </button>
@@ -177,7 +177,7 @@ export function TaskRowActions({
                                           onClick={onExport}
                                           title="Add task to system calendar (.ICS)"
                                           aria-label={`Add ${displayTitle} to system calendar`}
-                                          className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                                          className="min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                                         >
                                           <CalendarPlus className="w-4 h-4" />
                                         </button>
@@ -187,7 +187,7 @@ export function TaskRowActions({
                                         onClick={onCopyAppLink}
                                         title="Copy direct app link for calendar event"
                                         aria-label={`Copy app link for ${displayTitle}`}
-                                        className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                                        className="min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                                       >
                                         <Link2 className="w-4 h-4" />
                                       </button>
@@ -195,7 +195,7 @@ export function TaskRowActions({
                                         type="button"
       onClick={onDelete}
                                         aria-label={`Delete task ${displayTitle}`}
-                                        className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                                        className="min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                                       >
                                         <Trash2 className="w-4 h-4" />
                                       </button>

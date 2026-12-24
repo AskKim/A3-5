@@ -46,8 +46,8 @@ export function monthGridDayLabel(cell: BreedingCalendarDayCell): string {
 }
 
 /**
- * One word per event kind, at most eight characters: the widest label a 42 px phone cell holds at
- * 9 px. `Entry` rather than `Deadline` because the pill must not clip its own word.
+ * One word per event kind, at most eight characters: the short label helper's vocabulary. The grid
+ * now shows the full title at every width, so this stays as the helper's documented fallback.
  */
 const EVENT_SHORT_LABELS: Record<BreedingCalendarEvent['kind'], string> = {
   breeding_bred: 'Bred',
@@ -132,18 +132,18 @@ export function MonthGrid({
   temperatureUnit,
 }: MonthGridProps) {
   return (
-    <div className="min-w-0 sm:min-w-[560px] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)]">
-      <div className="grid grid-cols-7 gap-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[10px] sm:text-[11px] font-semibold uppercase tracking-normal sm:tracking-wide text-[var(--workspace-muted)]">
+    <div className="min-w-[760px] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)]">
+      <div className="grid grid-cols-7 gap-1 sm:gap-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-semibold uppercase tracking-normal sm:tracking-wide text-[var(--workspace-muted)]">
         {WEEKDAY_HEADERS.map((d) => (
-          <div key={d} className="px-0.5 py-1.5 sm:px-2 sm:py-2 text-center">
+          <div key={d} className="px-1 py-2 text-center">
             {d}
           </div>
         ))}
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1 sm:gap-2">
         {weeks.map((week, wIdx) => (
-          <div key={wIdx} className="grid grid-cols-7 gap-2">
+          <div key={wIdx} className="grid grid-cols-7 gap-1 sm:gap-2">
             {week.map((cell) => {
               const isSelected = cell.dateIso === selectedDateIso;
               return (
@@ -156,7 +156,7 @@ export function MonthGrid({
                   aria-pressed={isSelected}
                   aria-label={monthGridDayLabel(cell)}
                   aria-description={cell.dateIso}
-                  className={`min-h-[68px] min-w-[44px] p-0.5 sm:min-h-[92px] sm:p-1.5 text-left flex flex-col justify-between gap-0.5 sm:gap-1 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[var(--workspace-sage)] ${
+                  className={`min-h-[96px] min-w-[44px] p-1 sm:p-1.5 text-left flex flex-col justify-between gap-1 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[var(--workspace-sage)] ${
                     isSelected
                       ? 'bg-[var(--workspace-sage-tint)]/75 ring-1 ring-inset ring-[var(--workspace-sage)]'
                       : cell.inCurrentMonth
@@ -166,7 +166,7 @@ export function MonthGrid({
                 >
                   <div className="flex items-start justify-between gap-0.5 sm:gap-1">
                     <span
-                      className={`inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full text-[11px] sm:text-xs font-mono tabular-nums ${
+                      className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-base font-mono tabular-nums ${
                         cell.isToday
                           ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-bold'
                           : 'font-semibold text-[var(--workspace-ink)]'
@@ -174,14 +174,14 @@ export function MonthGrid({
                     >
                       {cell.dayOfMonth}
                     </span>
-                    <div className="flex items-center gap-0.5 sm:gap-1 text-[11px]">
+                    <div className="flex items-center gap-0.5 sm:gap-1 text-base">
                       {cell.weather && (
                         <span
                           title={`${cell.weather.label}: ${formatTemperatureForUnit(
                             cell.weather.tempMaxC,
                             temperatureUnit
                           )}`}
-                          className="font-mono text-[10px] text-[var(--workspace-muted)]"
+                          className="font-mono text-base text-[var(--workspace-muted)]"
                         >
                           {cell.weather.iconEmoji}
                         </span>
@@ -201,20 +201,14 @@ export function MonthGrid({
                     </div>
                   </div>
 
-                  <div className="space-y-0.5 min-w-0">
+                  <div className="space-y-1 min-w-0">
                     {cell.holidays.slice(0, 1).map((h) => {
-                      // A one-word holiday label stays on one line: it fits whole when the chip is
-                      // wide enough, and clips with an ellipsis instead of breaking mid-word when
-                      // it is not (the full name stays in `title` and the cell's accessible name).
-                      // Multi-word labels keep wrapping at their spaces.
-                      const oneWord = !/\s/.test(h.shortLabel);
+                      // Every label wraps inside its chip, so no word is cut off on a narrow day cell.
                       return (
                         <div
                           key={h.id}
                           title={h.name}
-                          className={`px-0 sm:px-1 py-0.5 rounded text-[8px] sm:text-[9px] font-medium leading-tight break-words sm:line-clamp-2 bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)] ${
-                            oneWord ? 'whitespace-nowrap overflow-hidden text-ellipsis sm:whitespace-normal' : ''
-                          }`}
+                          className="px-1 py-0.5 rounded text-base font-medium leading-snug break-words bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]"
                         >
                           {h.shortLabel}
                         </div>
@@ -224,27 +218,16 @@ export function MonthGrid({
                       <div
                         key={ev.id}
                         title={`${ev.title} — ${ev.subtitle}`}
-                        className={`px-0 sm:px-1.5 py-0.5 rounded border text-[8px] sm:text-[9px] font-medium leading-tight truncate sm:line-clamp-2 sm:whitespace-normal sm:break-words ${getEventToneClasses(
+                        className={`px-1 py-0.5 rounded border text-base font-medium leading-snug break-words ${getEventToneClasses(
                           ev.tone,
                           ev.completed
                         )}`}
                       >
-                        {/* Below `sm` the cell is ~52 px: one word, not a word cut in half. At `sm`
-                            and up the full title returns and its `title` keeps the rest. A title that
-                            is already one word renders once, so the same text is never on the page
-                            twice. */}
-                        {shortEventLabel(ev) === ev.title ? (
-                          <span>{ev.title}</span>
-                        ) : (
-                          <>
-                            <span className="sm:hidden">{shortEventLabel(ev)}</span>
-                            <span className="hidden sm:inline">{ev.title}</span>
-                          </>
-                        )}
+                        {ev.title}
                       </div>
                     ))}
                     {cell.events.length > 2 && (
-                      <div className="text-[9px] font-mono text-[var(--workspace-muted)] pl-0.5">
+                      <div className="text-base font-mono text-[var(--workspace-muted)] pl-0.5">
                         +{cell.events.length - 2} more
                       </div>
                     )}

@@ -416,7 +416,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                     onClick={() => onMoveHubBlock(blockId, 'top')}
                     title={`Move ${blockLabelMap[blockId]} to top (#1)`}
                     aria-label={`Move ${blockLabelMap[blockId]} to top`}
-                    className="min-h-[30px] min-w-[26px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
+                    className="min-h-[44px] min-w-[44px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
                   >
                     <ArrowUpToLine className="w-3.5 h-3.5" />
                   </button>
@@ -427,7 +427,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                   onClick={() => onMoveHubBlock(blockId, 'up')}
                   title={`Move ${blockLabelMap[blockId]} up`}
                   aria-label={`Move ${blockLabelMap[blockId]} up`}
-                  className="min-h-[30px] min-w-[26px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                  className="min-h-[44px] min-w-[44px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
                 >
                   <ArrowUp className="w-3.5 h-3.5" />
                 </button>
@@ -437,7 +437,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                   onClick={() => onMoveHubBlock(blockId, 'down')}
                   title={`Move ${blockLabelMap[blockId]} down`}
                   aria-label={`Move ${blockLabelMap[blockId]} down`}
-                  className="min-h-[30px] min-w-[26px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                  className="min-h-[44px] min-w-[44px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
                 >
                   <ArrowDown className="w-3.5 h-3.5" />
                 </button>
@@ -518,7 +518,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                           onClick={() => setTaskViewMode('list')}
                           aria-pressed={taskViewMode === 'list'}
                           title="Compact Task Checklist"
-                          className={`min-h-[30px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
+                          className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
                             taskViewMode === 'list'
                               ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
                               : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -532,7 +532,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                           onClick={() => setTaskViewMode('gantt')}
                           aria-pressed={taskViewMode === 'gantt'}
                           title="Interactive Scheduler Gantt & LAN P2P Sync"
-                          className={`min-h-[30px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
+                          className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
                             taskViewMode === 'gantt'
                               ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
                               : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -551,7 +551,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                         type="button"
                         onClick={() => setClearOutdatedConfirmOpen(true)}
                         disabled={outdatedTasks.length === 0 || clearOutdatedBusy}
-                        className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-ink)] whitespace-nowrap disabled:opacity-50"
+                        className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-ink)] whitespace-nowrap disabled:opacity-50"
                       >
                         Clear outdated and overdue tasks
                       </button>
@@ -561,7 +561,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                             type="button"
                             aria-pressed={taskFilter === 'open'}
                             onClick={() => setTaskFilter('open')}
-                            className={`min-h-[24px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                            className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                               taskFilter === 'open'
                                 ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                                 : 'text-[var(--workspace-muted)]'
@@ -573,7 +573,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                             type="button"
                             aria-pressed={taskFilter === 'completed'}
                             onClick={() => setTaskFilter('completed')}
-                            className={`min-h-[24px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                            className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                               taskFilter === 'completed'
                                 ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                                 : 'text-[var(--workspace-muted)]'
@@ -588,7 +588,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                         type="button"
                         aria-expanded={showNewTaskForm}
                         onClick={() => setShowNewTaskForm((v) => !v)}
-                        className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                        className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                       >
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         Add Task

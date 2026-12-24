@@ -252,7 +252,7 @@ export function SpeciesDashboardSettingsSection({
           <button
             type="button"
             onClick={onOpenSettings}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Settings className="w-3.5 h-3.5" aria-hidden="true" />
             Settings
@@ -261,7 +261,7 @@ export function SpeciesDashboardSettingsSection({
             <button
               type="button"
               onClick={() => onOpenImportExportHub('all')}
-              className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <ArrowLeftRight className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
               Import/Export
@@ -275,7 +275,7 @@ export function SpeciesDashboardSettingsSection({
           type="button"
           aria-pressed={isPinned}
           onClick={() => void store.togglePinSpeciesLanding(speciesProfile.name)}
-          className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+          className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
             isPinned
               ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
               : 'border-[var(--workspace-border)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
@@ -290,7 +290,7 @@ export function SpeciesDashboardSettingsSection({
         <button
           type="button"
           onClick={() => setShowSpeciesConfigModal(true)}
-          className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap text-left"
+          className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap text-left"
         >
           <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
           Edit {speciesProfile.name} Schedule, Weight Unit &amp; Milestones
@@ -305,7 +305,7 @@ export function SpeciesDashboardSettingsSection({
               ? 'Removes only sample records. Your own records stay.'
               : `Unavailable: ${speciesProfile.name} has no sample records to remove.`
           }
-          className={`min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap ${
+          className={`min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap ${
             hasTestingData
               ? 'text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)]'
               : 'text-[var(--workspace-muted)] disabled:opacity-55 disabled:pointer-events-none'
@@ -323,7 +323,7 @@ export function SpeciesDashboardSettingsSection({
           <button
             type="button"
             onClick={() => store.seedSpeciesSampleData(speciesProfile.name)}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             Add sample data
@@ -334,7 +334,7 @@ export function SpeciesDashboardSettingsSection({
           <button
             type="button"
             onClick={openBinder}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
             Printable {speciesProfile.name} Binder
@@ -350,7 +350,7 @@ export function SpeciesDashboardSettingsSection({
                 ? 'Downloads timestamped .ZIP with species JSON, records CSV, organized photos, and a Printable Binder (.HTM)'
                 : 'Downloads timestamped .ZIP with species JSON, records CSV, and organized photos'
             }
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             Backup {speciesProfile.name} (
@@ -362,7 +362,7 @@ export function SpeciesDashboardSettingsSection({
           <button
             type="button"
             onClick={() => setShowBulkMigrateModal(true)}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <ArrowRightLeft className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             Migrate All {speciesProfile.name} Stock
@@ -378,7 +378,7 @@ export function SpeciesDashboardSettingsSection({
               ? 'Removes your own and imported records. Sample records stay.'
               : `Unavailable: ${speciesProfile.name} has no records of your own to clear yet.`
           }
-          className={`min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap ${
+          className={`min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap ${
             hasNonTestingData
               ? 'text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)]'
               : 'text-[var(--workspace-muted)] disabled:opacity-55 disabled:pointer-events-none'
@@ -394,7 +394,7 @@ export function SpeciesDashboardSettingsSection({
           <button
             type="button"
             onClick={() => setHubDeleteConfirm('all')}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             Delete All {speciesProfile.name} Records ({totalRecordCount})
@@ -404,7 +404,7 @@ export function SpeciesDashboardSettingsSection({
             type="button"
             disabled={!canRemoveEmptySpecies}
             onClick={() => setHubDeleteConfirm('remove-species')}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] disabled:opacity-45 disabled:pointer-events-none inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] disabled:opacity-45 disabled:pointer-events-none inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             Remove Empty {speciesProfile.name} Species
@@ -452,7 +452,7 @@ export function SpeciesDashboardSettingsSection({
                       : 'pre-remove-species'
                   )
                 }
-                className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 Backup {speciesProfile.name} (.ZIP)
@@ -472,7 +472,7 @@ export function SpeciesDashboardSettingsSection({
                 }
                 setHubDeleteConfirm(null);
               }}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold whitespace-nowrap"
+              className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold whitespace-nowrap"
             >
               {hubDeleteConfirm === 'testing'
                 ? `Confirm Delete ${speciesProfile.name} Sample Data`
@@ -485,7 +485,7 @@ export function SpeciesDashboardSettingsSection({
             <button
               type="button"
               onClick={() => setHubDeleteConfirm(null)}
-              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs"
+              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs"
             >
               Cancel
             </button>

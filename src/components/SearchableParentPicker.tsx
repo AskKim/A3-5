@@ -111,7 +111,7 @@ export function ParentPicker({
       id={id}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+      className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
     >
       <option value="">{emptyOptionLabel}</option>
       {archivedSelection && (
@@ -336,7 +336,7 @@ export function SearchableParentPicker({
           }}
           // The field draws its own clear button, so the browser's search-cancel button is hidden:
           // leaving both on showed two clear icons on top of each other.
-          className="w-full min-h-[42px] pl-9 pr-8 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
+          className="w-full min-h-[44px] pl-9 pr-12 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
         />
         {query && (
           <button
@@ -349,7 +349,7 @@ export function SearchableParentPicker({
               setIsOpen(true);
             }}
             aria-label="Clear search query"
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+            className="absolute right-1 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -381,7 +381,7 @@ export function SearchableParentPicker({
               <button
                 type="button"
                 onClick={() => handleSelect('')}
-                className="inline-flex items-center min-h-6 text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline shrink-0"
+                className="inline-flex min-h-[44px] items-center text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline shrink-0"
               >
                 Clear
               </button>
@@ -444,7 +444,7 @@ export function SearchableParentPicker({
                   onMouseDown={(e) => e.preventDefault()}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => handleSelect('')}
-                  className={`w-full text-left px-3 py-2 text-xs border-b border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-between gap-2 ${
+                  className={`w-full text-left min-h-[44px] px-3 py-2 text-xs border-b border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-between gap-2 ${
                     value === '' ? 'bg-[var(--workspace-sage-tint)] font-semibold' : ''
                   } ${
                     isHighlighted ? 'ring-2 ring-inset ring-[var(--workspace-sage)] bg-[var(--workspace-subtle)]' : ''
@@ -473,7 +473,7 @@ export function SearchableParentPicker({
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseEnter={() => setActiveIndex(idx)}
                 onClick={() => handleSelect(cand.id)}
-                className={`w-full text-left px-3 py-2 text-xs border-b border-[var(--workspace-border)] last:border-b-0 hover:bg-[var(--workspace-subtle)] flex items-center justify-between gap-2 ${
+                className={`w-full text-left min-h-[44px] px-3 py-2 text-xs border-b border-[var(--workspace-border)] last:border-b-0 hover:bg-[var(--workspace-subtle)] flex items-center justify-between gap-2 ${
                   isSelected ? 'bg-[var(--workspace-sage-tint)] font-semibold' : ''
                 } ${
                   isHighlighted ? 'ring-2 ring-inset ring-[var(--workspace-sage)] bg-[var(--workspace-subtle)]' : ''

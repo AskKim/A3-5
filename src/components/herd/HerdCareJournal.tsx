@@ -209,7 +209,7 @@ export function HerdCareJournal({
             <button
               type="button"
               onClick={() => onOpenHealthReference('all')}
-              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
             >
               <HeartPulse className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
               Health Wikis &amp; Vet PDFs
@@ -219,7 +219,7 @@ export function HerdCareJournal({
             <button
               type="button"
               onClick={() => onCompareGrowthForAnimals([activeAnimal.id])}
-              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
             >
               <TrendingUp className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
               Growth Chart
@@ -271,13 +271,13 @@ export function HerdCareJournal({
           }}
           className="p-1 sm:p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             <label className={CARE_FIELD_LABEL_CLASS}>
               Care or weight log entry type
               <select
                 value={logType}
                 onChange={(e) => setLogType(e.target.value as CareLogType)}
-                className="block w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+                className="block w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
               >
                 {careLogTypes.map((t) => (
                   <option key={t} value={t}>
@@ -305,7 +305,7 @@ export function HerdCareJournal({
                   setDateRefusal(null);
                   setLogDateIso(e.target.value);
                 }}
-                className="block w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
+                className="block w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
               />
               {dateRefusal && (
                 <p
@@ -368,7 +368,7 @@ export function HerdCareJournal({
               </p>
             );
           })()}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <label className={CARE_FIELD_LABEL_CLASS}>
               Short note (optional)
               <input
@@ -376,7 +376,7 @@ export function HerdCareJournal({
                 placeholder="Short note (e.g. 12-week weight check)"
                 value={logTitle}
                 onChange={(e) => setLogTitle(e.target.value)}
-                className="block w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+                className="block w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
               />
             </label>
             {showsEnabled && !editingCareLogId && (
@@ -422,7 +422,7 @@ export function HerdCareJournal({
               placeholder="Anything else to remember"
               value={logNotes}
               onChange={(e) => setLogNotes(e.target.value)}
-              className="block w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+              className="block w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
             />
           </label>
 
@@ -438,7 +438,7 @@ export function HerdCareJournal({
                   placeholder="Medication / vaccine name"
                   value={logMedicationName}
                   onChange={(e) => setLogMedicationName(e.target.value)}
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                  className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
                 <input
                   type="text"
@@ -446,7 +446,7 @@ export function HerdCareJournal({
                   placeholder="Dosage (e.g. 0.5 mL)"
                   value={logDosage}
                   onChange={(e) => setLogDosage(e.target.value)}
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                  className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
                 <div>
                   <input
@@ -456,7 +456,7 @@ export function HerdCareJournal({
                     placeholder="Route (e.g. Oral, SubQ)"
                     value={logAdministrationRoute}
                     onChange={(e) => setLogAdministrationRoute(e.target.value)}
-                    className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                   <datalist id="care-admin-route-suggestions">
                     <option value="Oral" />
@@ -474,7 +474,7 @@ export function HerdCareJournal({
                   placeholder="Withdrawal days"
                   value={logWithdrawalDays}
                   onChange={(e) => setLogWithdrawalDays(e.target.value)}
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                  className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                 />
               </div>
               {(Number(logWithdrawalDays) || 0) > 0 && (logDateIso || todayDateIso()) && (
@@ -507,7 +507,7 @@ export function HerdCareJournal({
                   placeholder="BCS (1–9 scale)"
                   value={logBodyConditionScore}
                   onChange={(e) => setLogBodyConditionScore(e.target.value)}
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                  className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                 />
                 <input
                   type="number"
@@ -518,7 +518,7 @@ export function HerdCareJournal({
                   placeholder="FAMACHA eye score (1–5)"
                   value={logFamachaScore}
                   onChange={(e) => setLogFamachaScore(e.target.value)}
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                  className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                 />
                 <input
                   type="number"
@@ -528,7 +528,7 @@ export function HerdCareJournal({
                   placeholder="Fecal Egg Count (EPG)"
                   value={logFecalEggCount}
                   onChange={(e) => setLogFecalEggCount(e.target.value)}
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                  className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                 />
               </div>
               <p id="care-log-bcs-scale" className="text-[11px] text-[var(--workspace-muted)]">
@@ -549,7 +549,7 @@ export function HerdCareJournal({
                   onChange={(e) =>
                     setLogUltrasoundResult(e.target.value as UltrasoundResult)
                   }
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                  className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   {ULTRASOUND_RESULTS.map((opt) => (
                     <option key={opt.value || 'none'} value={opt.value}>
@@ -565,7 +565,7 @@ export function HerdCareJournal({
                   placeholder="Estimated offspring count (optional)"
                   value={logUltrasoundFetalCount}
                   onChange={(e) => setLogUltrasoundFetalCount(e.target.value)}
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                  className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                 />
               </div>
             </div>
@@ -676,14 +676,14 @@ export function HerdCareJournal({
                         setPendingDeleteLogId(null);
                         onDeleteCareLog(log.id);
                       }}
-                      className="min-h-[30px] px-2.5 py-1 rounded-md bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
+                      className="min-h-[44px] px-2.5 py-1 rounded-md bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
                     >
                       Yes, delete
                     </button>
                     <button
                       type="button"
                       onClick={() => setPendingDeleteLogId(null)}
-                      className="min-h-[30px] px-2.5 py-1 rounded-md border border-[var(--workspace-border)] text-[11px]"
+                      className="min-h-[44px] px-2.5 py-1 rounded-md border border-[var(--workspace-border)] text-[11px]"
                     >
                       Keep
                     </button>
@@ -698,7 +698,7 @@ export function HerdCareJournal({
                           onEditCareLog(log);
                         }}
                         aria-label={`Edit ${log.type} entry from ${formatReadableDate(log.dateIso)}`}
-                        className="min-h-[34px] min-w-[34px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
+                        className="min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
@@ -707,7 +707,7 @@ export function HerdCareJournal({
                       type="button"
                       onClick={() => setPendingDeleteLogId(log.id)}
                       aria-label={`Delete ${log.type} entry from ${formatReadableDate(log.dateIso)}`}
-                      className="min-h-[34px] min-w-[34px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
+                      className="min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -725,14 +725,14 @@ export function HerdCareJournal({
                 <button
                   type="button"
                   onClick={() => setVisibleCareLogCount((n) => n + 30)}
-                  className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] font-medium"
+                  className="min-h-[44px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] font-medium"
                 >
                   Show Next 30
                 </button>
                 <button
                   type="button"
                   onClick={() => setVisibleCareLogCount(activeAnimalLogs.length)}
-                  className="min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]"
+                  className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]"
                 >
                   Show All
                 </button>

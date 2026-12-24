@@ -124,20 +124,20 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 702 TypeScript/TSX/CSS files, 252,146 lines.
-- **Tests:** 841 test files, 254,181 lines, run by Vitest.
+- **Source files:** 702 TypeScript/TSX/CSS files, 252,090 lines.
+- **Tests:** 841 test files, 254,298 lines, run by Vitest.
 - **Module split:** 702 non-test modules — 9 reusable framework modules (engine, features, reusable utils) and 693 content-specific modules.
 - **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 317 | 113,225 |
+| `src/components/` | 317 | 113,109 |
 | `src/domain/` | 186 | 79,489 |
 | `src/storage/` | 48 | 23,309 |
-| `src/hooks/` | 74 | 19,558 |
-| `src/app/` | 62 | 8,770 |
+| `src/hooks/` | 74 | 19,557 |
+| `src/app/` | 62 | 8,775 |
 | `src/utils/` | 9 | 2,349 |
-| `src/index.css/` | 1 | 1,726 |
+| `src/index.css/` | 1 | 1,782 |
 | `src/App.tsx/` | 1 | 1,632 |
 | `src/native/` | 1 | 1,399 |
 | `src/sw.ts/` | 1 | 563 |
@@ -242,7 +242,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `economics` | Economics & 4-H Ledger | yes | hidden | `src/components/routes/economics.tsx` | 43 |
 | `crm` | Client CRM & Waitlist | no | hidden | `src/components/routes/crm.tsx` | 43 |
 | `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 35 |
-| `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 51 |
+| `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 50 |
 | `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
 | `importExport` | Import/Export | yes | active | `src/components/routes/importExport.tsx` | 89 |
@@ -1581,10 +1581,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 137 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 138 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-23 | While main CI is red, the Merge Train tests queue branches in FIFO order, at most 3 per pass. A branch that makes `verify:test-baseline` pass on the merged tree lands after its own gates pass; an unrelated branch stays queued with a plain held status. The main CI reader ignores in-progress runs and reads the latest completed run. |
 | 2026-12-23 | An edit to src/App.tsx, src/main.tsx or index.html must re-pin BOOT_ENTRY_LOCK_CHECKSUMS in src/domain/bootEntryLocks.ts in the same landing; a local check mirrors the boot-lock test and is not gated yet. |
 | 2026-12-23 | A change to a schema-guarded storage file must change the schema version in src/storage/webSqliteSchema.ts; a local check mirrors the CI schema-guard rule on a git range and is not gated yet. |
 | 2026-12-23 | A defect found by a walk gets one deterministic check that fails on today's code before its fix. While it is red, the check stays out of scripts/gates.json and out of docs/agent/known-red-tests.json (that list may only shrink), is marked pending fix with the defect id, and runs only by its own npm script; it passes only when the fix makes either guard fire. |
@@ -1596,7 +1597,6 @@ usually a scar.
 | 2026-12-22 | A work chat's file read list names each file once. A repeat stands only where a platform explicitly requires it, or where it is explicitly proven unavoidable. |
 | 2026-12-22 | No file call in `AGENTS.md`, or in any reading-list page a work chat follows from it, loops. Following the calls never leads back to a page already read on that path. The stated possible exception is `GEMINI.md`, for its platform-specific issue. |
 | 2026-12-22 | `AGENTS.md` carries no Freebuff file call except `FREEBUFF.md`. Any other Freebuff page is reached through `FREEBUFF.md`, never named directly in `AGENTS.md`. |
-| 2026-12-22 | The standalone `offline-pwa-engine` and `offline-pwa-starter` repositories mirror Pedigree's licence: `AGPL-3.0-or-later` outbound with contributor-side dual licensing preserving the `Apache-2.0` option (`CONTRIBUTING.md`, `LICENSE-APACHE`, `DCO`, `NOTICE`). |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

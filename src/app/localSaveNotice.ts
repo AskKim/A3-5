@@ -25,10 +25,15 @@ export interface LocalSaveNoticeStates {
  * show both without reading live connectivity.
  */
 export function localSaveNoticeStates(message: string, offlineMessage?: string): LocalSaveNoticeStates {
-  const offline = offlineMessage ?? `${message
-    .replace(/[.\s]+$/, '')
-    .replace(/ logged$/i, ' saved')
-    .replace(/^logged\b/i, 'Saved')} on this device only. Not sent.`;
+  // More than one sentence: a `.`, `!` or `?` run followed by whitespace or the end of the text.
+  // Dots inside decimals, version numbers and `.ICS` are not sentence endings.
+  const multiSentence = message.split(/[.!?]+(?=\s|$)/).length > 2;
+  const offline =
+    offlineMessage ??
+    `${message
+      .replace(/[.\s]+$/, '')
+      .replace(/ logged$/i, ' saved')
+      .replace(/^logged\b/i, 'Saved')}${multiSentence ? '. Saved' : ''} on this device only. Not sent.`;
   return { online: message, offline };
 }
 

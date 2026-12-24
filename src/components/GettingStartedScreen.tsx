@@ -265,6 +265,9 @@ export function GettingStartedScreen({
           : 'Finish with sample herd';
   const acceptDefaultDisabled =
     busy || (step === 3 && (estimatesPending || selected.length === 0));
+  // SHAPE7-ACCEPT-DEFAULT-1: once the keeper picks "Add your first animal", the sample-herd
+  // shortcut is gone and its handler does nothing, so it cannot load sample data by pointer or key.
+  const sampleShortcutOff = step === 3 && mode === 'empty' && defaultMode === 'sample';
 
   const toggleSpecies = (name: string) => {
     setSelected((prev) => {
@@ -328,6 +331,7 @@ export function GettingStartedScreen({
       return;
     }
     if (estimatesPending || selected.length === 0) return;
+    if (mode === 'empty' && defaultMode === 'sample') return;
     // Accept the default start mode and finish; the farm name and species are untouched.
     setMode(defaultMode);
     void finish(defaultMode);
@@ -444,15 +448,17 @@ export function GettingStartedScreen({
               {STEP_ONE_EXPLANATION}
             </p>
           )}
-          <button
-            type="button"
-            data-accept-default=""
-            onClick={acceptCardDefault}
-            disabled={acceptDefaultDisabled}
-            className="shrink-0 max-w-[55%] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[var(--workspace-border)] px-2.5 py-1.5 text-[11px] font-semibold leading-tight text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
-          >
-            {acceptDefaultLabel}
-          </button>
+          {!sampleShortcutOff && (
+            <button
+              type="button"
+              data-accept-default=""
+              onClick={acceptCardDefault}
+              disabled={acceptDefaultDisabled}
+              className="shrink-0 max-w-[55%] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[var(--workspace-border)] px-2.5 py-1.5 text-[11px] font-semibold leading-tight text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+            >
+              {acceptDefaultLabel}
+            </button>
+          )}
         </div>
 
         {step === 1 && (
