@@ -99,6 +99,13 @@ const READABLE_TREE_VIEWPORT_MAX_WIDTH = 1024;
  */
 const READABLE_TREE_ZOOM = 1;
 
+/**
+ * The narrow card-column query, the same geometry as the scroll-snap rule in `src/index.css`:
+ * 320 px phone widths and the 320 x 512 zoom geometry. The 195/98 px zoom tree, the 390 px
+ * 100% tree and desktop widths keep their 235 px column pitch.
+ */
+const NARROW_CARD_COLUMN_MEDIA = '(min-width: 16rem) and (max-width: 24rem)';
+
 export function clampTreeZoom(value: number): number {
   return Math.min(MAX_TREE_ZOOM, Math.max(MIN_TREE_ZOOM, value));
 }
@@ -1046,6 +1053,31 @@ export function usePedigreeScreenBindings({
     setZoom(Math.round(fit * 1000) / 1000);
   };
 
+  // Narrow 320 px card columns: 295 px pitch leaves one full 198 px card in the scrollport
+  // with the + Gen 4+ toggle beside it, so a scroll snap never splits a card mid-word.
+  const [isNarrowCardColumn, setIsNarrowCardColumn] = useState(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    try {
+      return window.matchMedia(NARROW_CARD_COLUMN_MEDIA).matches;
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    let mq: MediaQueryList | null = null;
+    try {
+      mq = window.matchMedia(NARROW_CARD_COLUMN_MEDIA);
+    } catch {
+      return;
+    }
+    if (!mq) return;
+    const sync = () => setIsNarrowCardColumn(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
+
   // Dynamic card dimensions across 3 through 8 generations (memoized before early return)
   const layoutConfig = useMemo(
     () =>
@@ -1057,7 +1089,7 @@ export function usePedigreeScreenBindings({
         ? { colWidth: 198, cardWidth: 170, cardHeight: 56, rowPitch: 64, compact: true }
         : drawnGenerations === 4
         ? {
-            colWidth: 235,
+            colWidth: isNarrowCardColumn ? 295 : 235,
             cardWidth: 198,
             cardHeight: isArbaFlagOverlayActive ? 88 : 78,
             rowPitch: isArbaFlagOverlayActive ? 98 : 88,
@@ -1070,7 +1102,7 @@ export function usePedigreeScreenBindings({
             rowPitch: isArbaFlagOverlayActive ? 118 : 108,
             compact: false,
           },
-    [drawnGenerations, isArbaFlagOverlayActive]
+    [drawnGenerations, isArbaFlagOverlayActive, isNarrowCardColumn]
   );
 
   const { colWidth, cardWidth, cardHeight, rowPitch, compact } = layoutConfig;

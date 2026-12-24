@@ -278,7 +278,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--workspace-muted)] truncate">
+                  <div className="ped-bottom flex items-center justify-between gap-2 text-[10px] text-[var(--workspace-muted)] truncate">
                     <span
                       className={
                         a.sex === 'Male'
