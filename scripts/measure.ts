@@ -42,7 +42,7 @@ export interface MeasureRow {
   note?: string;
 }
 
-export const MEASURE_ROWS: readonly MeasureRow[] = [
+const MEASURE_ROWS: readonly MeasureRow[] = [
   {
     name: 'keeper-entry-chunk',
     title: 'Keeper entry chunk (largest code chunk)',

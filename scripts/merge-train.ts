@@ -145,7 +145,7 @@ function runCmd(cmd: string, args: string[], cwd: string, extraEnv?: Record<stri
 const TRANSIENT_NETWORK_PATTERN =
   /fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|unable to access|HTTP 502|HTTP 503|HTTP 504|\b502\b|\b503\b|\b504\b/i;
 
-export function isTransientNetworkError(err: unknown): boolean {
+function isTransientNetworkError(err: unknown): boolean {
   const message = err instanceof Error ? err.message : String(err);
   return TRANSIENT_NETWORK_PATTERN.test(message);
 }

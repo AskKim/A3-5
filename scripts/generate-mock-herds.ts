@@ -45,7 +45,7 @@ import { exportWorkspaceBackupJson } from '../src/domain/syncAndExports';
 import { sealBackupPayload } from '../src/domain/backupIntegrity';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const MOCK_HERD_DIR = path.join(ROOT, 'docs/fixtures/mock-herds');
+const MOCK_HERD_DIR = path.join(ROOT, 'docs/fixtures/mock-herds');
 
 const TODAY = '2026-12-17';
 const FIXED_TS = '2026-12-17T15:00:00.000Z';

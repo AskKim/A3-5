@@ -119,7 +119,7 @@ function nonEmptyString(value: unknown, label: string): string {
 }
 
 /** Read and validate the allowlist file next to this check. */
-export function readDonePlanPathsAllowlist(file: string): DonePlanPathAllowlistEntry[] {
+function readDonePlanPathsAllowlist(file: string): DonePlanPathAllowlistEntry[] {
   let parsed: unknown;
   try {
     parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -162,7 +162,7 @@ export function readDonePlanPathsAllowlist(file: string): DonePlanPathAllowlistE
 }
 
 /** Paths one row line names, de-duplicated in reading order. */
-export function pathsNamedByRow(line: string): string[] {
+function pathsNamedByRow(line: string): string[] {
   const seen = new Set<string>();
   const paths: string[] = [];
   for (const pattern of [SLASH_PATH, ROOT_PATH]) {
@@ -177,7 +177,7 @@ export function pathsNamedByRow(line: string): string[] {
 }
 
 /** Pure check over one repo tree, one plans folder, and an optional allowlist. */
-export function checkDonePlanPaths(
+function checkDonePlanPaths(
   root: string,
   plansDir: string,
   allowlist: readonly DonePlanPathAllowlistEntry[] = []

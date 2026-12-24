@@ -38,7 +38,7 @@ export const WORK_CHAT_HOLD_HOURS = 8;
 /** How long a Buffy claim holds after its heartbeat. */
 export const BUFFY_HOLD_HOURS = 1;
 /** The only row value a hold may use; it covers the whole plan. */
-export const WHOLE_PLAN_ROW = '*';
+const WHOLE_PLAN_ROW = '*';
 
 export type ClaimHolder = 'work-chat' | 'buffy';
 
@@ -46,7 +46,7 @@ const HOLD_MS: Readonly<Record<ClaimHolder, number>> = {
   'work-chat': WORK_CHAT_HOLD_HOURS * 60 * 60 * 1000,
   buffy: BUFFY_HOLD_HOURS * 60 * 60 * 1000,
 };
-export const HOLD_HOURS: Readonly<Record<ClaimHolder, number>> = {
+const HOLD_HOURS: Readonly<Record<ClaimHolder, number>> = {
   'work-chat': WORK_CHAT_HOLD_HOURS,
   buffy: BUFFY_HOLD_HOURS,
 };
@@ -109,7 +109,7 @@ interface ParsedFile {
 }
 
 /** Parse one claim file's text. Pure; exposed for tests and for the CLI. */
-export function parseClaimFile(fileName: string, text: string, nowMs: number): ParsedFile {
+function parseClaimFile(fileName: string, text: string, nowMs: number): ParsedFile {
   const problems: string[] = [];
   const legacy = isLegacyPlanFile(fileName);
   const label = `claims/${fileName}`;
