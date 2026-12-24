@@ -1532,11 +1532,17 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
               {/* Active Screen Viewport */}
               {route === ROUTES.home ? (
-                <Suspense
-                  fallback={<RouteLoadingFallback label={ROUTE_LABELS.home} />}
+                <RouteErrorBoundary
+                  routeKey={`${route}:${activeSpeciesName}`}
+                  routeLabel={ROUTE_LABELS.home}
+                  onNavigateHome={() => setRoute(ROUTES.home)}
                 >
-                  {ROUTE_VIEWS.home.render(routeContext)}
-                </Suspense>
+                  <Suspense
+                    fallback={<RouteLoadingFallback label={ROUTE_LABELS.home} />}
+                  >
+                    {ROUTE_VIEWS.home.render(routeContext)}
+                  </Suspense>
+                </RouteErrorBoundary>
               ) : (
                 <RouteErrorBoundary
                   routeKey={`${route}:${activeSpeciesName}`}

@@ -53,6 +53,7 @@ import {
   getEffectiveOnlineStatus,
   recordAcceptedResponseDateSkew,
 } from '../app/ports/storageProtection';
+import { unregisterServiceWorkersAndClearCaches } from '../app/ports/pwaUpdateManager';
 import { withFreshReloadMarker } from '@utils/freshShellReload';
 import {
   baseName,
@@ -172,10 +173,7 @@ export async function reloadFromNetwork(): Promise<boolean> {
   if (isOfflineNow()) return false;
   const cleanup = (async () => {
     try {
-      const registrations = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
-      await Promise.all(registrations.map((registration) => registration.unregister()));
-      const cacheNames = (await globalThis.caches?.keys?.()) ?? [];
-      await Promise.all(cacheNames.map((name) => globalThis.caches.delete(name)));
+      await unregisterServiceWorkersAndClearCaches();
     } catch {
       // Storage may be unavailable (private mode, denied permission): reload anyway.
     }

@@ -19,6 +19,7 @@
  */
 import { useCallback, useMemo, type MutableRefObject } from 'react';
 import type { WorkspaceSnapshot } from '../../domain/models';
+import { nowEpochMs } from '../../domain/models/helpers';
 import {
   evaluateBackupStatus,
   type BackupStatusEvaluation,
@@ -141,7 +142,7 @@ export async function mirrorSnapshotToNativeVaultIfWrappedAction(
     if (encoded.byteLength > 15.5 * 1024 * 1024) {
       return false;
     }
-    const snapshotId = `${kind}_${Date.now()}`;
+    const snapshotId = `${kind}_${nowEpochMs()}`;
     const result = await bridge.invokeStorageBridge({
       action: 'vaultSnapshot',
       key: snapshotId,

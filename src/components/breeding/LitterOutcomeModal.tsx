@@ -42,7 +42,7 @@ import { WeightField } from '../WeightUnitSelect';
 import { ModuleOwned } from '../ModuleOwned';
 
 import type { BreedingBindings } from './useBreedingBindings';
-import { juniorAgeMonthsForSpecies } from '../../domain/models/helpers';
+import { juniorAgeMonthsForSpecies, nowEpochMs } from '../../domain/models/helpers';
 
 function keeperKindlingStatus(
   status: BreedingStatus,
@@ -174,7 +174,7 @@ function LitterMilestonesPanel({
                 setOutMilestones((prev) => [
                   ...prev,
                   {
-                    id: `lwm-${preset.age}-${Date.now()}`,
+                    id: `lwm-${preset.age}-${nowEpochMs()}`,
                     ageDaysInput: String(preset.age),
                     label: preset.label,
                     liveCountInput: outLive || '1',
@@ -195,7 +195,7 @@ function LitterMilestonesPanel({
               setOutMilestones((prev) => [
                 ...prev,
                 {
-                  id: `lwm-custom-${Date.now()}`,
+                  id: `lwm-custom-${nowEpochMs()}`,
                   ageDaysInput: '',
                   label: 'Custom Check',
                   liveCountInput: outLive || '1',

@@ -67,6 +67,7 @@ import {
 } from '../../domain/models/weightInput';
 
 import { calculatePairingCoi } from '../../domain/pedigreeCalculator';
+import { getSafeSessionStorage } from '../../app/ports/storageProbes';
 
 import {
   evaluateStalePostBirthTasksForBreeding,
@@ -379,8 +380,9 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     consumedPreselectedBreedingRef.current = true;
     let targetId: string | null = null;
     try {
-      targetId = window.sessionStorage.getItem(EDIT_PAIRING_SESSION_KEY);
-      if (targetId) window.sessionStorage.removeItem(EDIT_PAIRING_SESSION_KEY);
+      const ss = getSafeSessionStorage();
+      targetId = ss?.getItem(EDIT_PAIRING_SESSION_KEY) ?? null;
+      if (targetId) ss?.removeItem(EDIT_PAIRING_SESSION_KEY);
     } catch {
       // Blocked storage: no pairing target; the breeding page opens at the top as before.
       targetId = null;

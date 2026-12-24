@@ -26,7 +26,7 @@ import {
   logBreedingExternalRuntime,
   runMutation,
 } from './slicePorts';
-import type { BreedingDeps, LogBreedingParams } from './useBreeding';
+import type { BreedingDeps, LogBreedingParams } from './breedingTypes';
 
 export async function logBreedingAction(
   deps: BreedingDeps,
