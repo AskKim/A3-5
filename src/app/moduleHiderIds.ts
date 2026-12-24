@@ -541,7 +541,7 @@ export function isAdminOwnedRoute(routeId: string): boolean {
 
 /** One panel a hidden module owns alone: the module and the named export its importer uses. */
 export interface HiddenBuildStubSpec {
-  /** Path from the project root, e.g. `src/components/PedigreeOcrScannerPanel`; extension optional. */
+  /** Path from the project root, e.g. `src/components/PedigreeOcrScannerPanel.tsx`; extension optional. */
   readonly modulePath: string;
   /** Named export the importing screen uses, e.g. `PedigreeOcrScannerPanel`. */
   readonly exportName: string;
