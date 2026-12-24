@@ -28,7 +28,7 @@ import {
 } from '../../domain/healthReference';
 import { APP_LOCALE } from '../../domain/models';
 
-export interface HealthWikiCardsSectionProps {
+interface HealthWikiCardsSectionProps {
   readonly speciesName: string;
   readonly allowedLanguages: readonly string[];
   readonly wikiScope: 'species' | 'all';

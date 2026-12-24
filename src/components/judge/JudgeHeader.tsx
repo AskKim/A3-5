@@ -17,7 +17,7 @@ import type { JudgeDateConflict, JudgeNotebookSummary } from '../../domain/judge
 import type { Dispatch, SetStateAction } from 'react';
 import type { SpeciesProfile } from '../../domain/models';
 
-export interface JudgeHeaderProps {
+interface JudgeHeaderProps {
   actionLock: ReturnType<typeof useAsyncKeyedLock>;
   activeTab: JudgeTabId;
   availableYears: string[];

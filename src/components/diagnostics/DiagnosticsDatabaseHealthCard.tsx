@@ -16,7 +16,7 @@ import {
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 
-export type DiagnosticsDatabaseHealthCardProps = Pick<
+type DiagnosticsDatabaseHealthCardProps = Pick<
   DiagnosticsBindings,
   | 'actionLock'
   | 'busyAction'

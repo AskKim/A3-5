@@ -353,7 +353,7 @@ export function HealthReferencePanel({
           `Connected local vet PDF folder "${nextStatus.meta.folderName || 'Veterinary PDFs'}" (${scan.entries.length} PDF${scan.entries.length === 1 ? '' : 's'}).`
         );
       } catch (err: unknown) {
-        // User-cancelled picker returns; other errors surface via setPanelError.
+        // User-canceled picker returns; other errors surface via setPanelError.
         if (err instanceof Error && err.name === 'AbortError') {
           return;
         }
@@ -375,7 +375,7 @@ export function HealthReferencePanel({
           setScanTruncated(scan.truncated);
         }
       } catch (err: unknown) {
-        // User-cancelled picker returns; other errors surface via setPanelError.
+        // User-canceled picker returns; other errors surface via setPanelError.
         if (err instanceof Error && err.name === 'AbortError') return;
         setPanelError(err instanceof Error ? err.message : 'Folder permission request failed.');
       }

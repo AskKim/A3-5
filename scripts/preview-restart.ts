@@ -18,7 +18,7 @@
  * process itself is still gone by the next turn, which is what this script recovers from. This
  * script is the recovery path, not a change to that design.
  *
- * Behaviour, in order:
+ * Behavior, in order:
  * 1. Find the listener on the port (`ss -ltnp`, falling back to `lsof -ti`) and terminate it,
  *    treating "nothing is running" as normal. SIGTERM first, SIGKILL only if the port stays held.
  * 2. Relaunch `npx vite` detached (`detached: true` + `unref()`), so it outlives this shell and the

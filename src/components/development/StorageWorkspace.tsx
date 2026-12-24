@@ -41,7 +41,7 @@ const CLS_14 = "flex flex-wrap items-center gap-2";
 const CLS_15 = "flex flex-wrap gap-2";
 const CLS_16 = "py-2 px-3 text-right";
 
-export interface StorageWorkspaceProps extends Pick<DevelopmentScreenProps, 'snapshot' | 'storageStatus' | 'opfsSupported' | 'opfsVaultBackups' | 'rollingBackups' | 'onRefreshStorageStatus' | 'onRequestPersistentStorage' | 'onSaveManualOpfsVaultBackup' | 'onCreateVerifiedPreUpgradeBackup'> {
+interface StorageWorkspaceProps extends Pick<DevelopmentScreenProps, 'snapshot' | 'storageStatus' | 'opfsSupported' | 'opfsVaultBackups' | 'rollingBackups' | 'onRefreshStorageStatus' | 'onRequestPersistentStorage' | 'onSaveManualOpfsVaultBackup' | 'onCreateVerifiedPreUpgradeBackup'> {
   rollingBackups: RollingBackupMeta[];
   baseId: string;
   pwaUpdate: ReturnType<typeof usePwaUpdateStatus>;

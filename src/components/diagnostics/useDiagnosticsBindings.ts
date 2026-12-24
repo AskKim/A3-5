@@ -393,7 +393,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
 
         setFeedback(
           mode === 'cancelled'
-            ? 'Share sheet cancelled — no file was saved.'
+            ? 'Share sheet canceled — no file was saved.'
             : mode === 'shared'
               ? `Opened Share Sheet with ${built.filename} (${formatByteSizePure(
                   built.bytes.byteLength

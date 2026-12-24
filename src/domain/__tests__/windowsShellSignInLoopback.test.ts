@@ -290,7 +290,7 @@ describe('WIN-SIGNIN-LOOPBACK-1 desktop callback result finishes sign-in', () =>
     expect(result).toEqual({
       handled: true,
       provider: 'onedrive',
-      error: 'Sign-in was cancelled. Press Connect to try again.',
+      error: 'Sign-in was canceled. Press Connect to try again.',
     });
     expect(getCloudSyncMemoryToken('onedrive')).toBeNull();
   });

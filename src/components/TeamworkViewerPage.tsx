@@ -17,7 +17,7 @@
  */
 
 import { ArrowLeft, BookOpen, FileText } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MarkdownLite } from './MarkdownLite';
 
 interface TeamworkViewerPageProps {
@@ -31,7 +31,7 @@ interface TeamworkDoc {
 }
 
 /** The four team files, in display order; ids match `TEAMWORK_DOC_FILES` in the build plugin. */
-export const TEAMWORK_DOCS: readonly TeamworkDoc[] = [
+const TEAMWORK_DOCS: readonly TeamworkDoc[] = [
   { id: 'README', label: 'Team README', source: 'docs/agent/team/README.md' },
   {
     id: 'STATE_OF_PLAY',
@@ -57,6 +57,12 @@ export function TeamworkViewerPage({ onBackToAdmin }: TeamworkViewerPageProps) {
     let cancelled = false;
     setContent(null);
     setError(null);
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setError('You are offline. Connect to the internet to load this team file.');
+      return () => {
+        cancelled = true;
+      };
+    }
     fetch(`${TEAMWORK_DOC_URL}${selected.id}.md`)
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);

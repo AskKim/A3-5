@@ -43,7 +43,7 @@ interface TaskEscalationEvaluation {
   urgencyScore: number; // higher = more urgent
 }
 
-export interface SchedulerSummary {
+interface SchedulerSummary {
   totalOpenCount: number;
   overdueCount: number;
   escalatedCount: number;
@@ -74,7 +74,7 @@ export interface GanttBarItem {
   isInWindow: boolean;
 }
 
-export interface GanttLane {
+interface GanttLane {
   laneId: string;
   label: string;
   subtitle: string;
@@ -409,7 +409,7 @@ export function buildGanttTimeline(params: {
       const b = breedingById.get(task.linkedBreedingId)!;
       lane = ensureLane(`breed:${b.id}`, {
         label: `${b.damName} × ${b.sireName}`,
-        subtitle: `Bred ${b.bredDateIso} · Due ${b.actualBirthDateIso || b.expectedDueDateIso || 'TBD'}`,
+        subtitle: `Bred ${b.bredDateIso} · Due ${b.actualBirthDateIso || b.expectedDueDateIso || 'date unknown'}`,
         linkedBreedingId: b.id,
         linkedAnimalId: b.damId || task.linkedAnimalId || undefined,
       });

@@ -27,9 +27,9 @@ export * from './models/speciesPresets';
 export * from './models/speciesAgeBounds';
 export * from './models/helpers';
 
-export type ParentLabelSpecies = string | { name?: string; maleLabel?: string; femaleLabel?: string } | null | undefined;
+type ParentLabelSpecies = string | { name?: string; maleLabel?: string; femaleLabel?: string } | null | undefined;
 
-export interface SpeciesParentLabels {
+interface SpeciesParentLabels {
   readonly sire: string;
   readonly dam: string;
   readonly father: string;

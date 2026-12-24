@@ -20,7 +20,7 @@
  * `ComponentProps<typeof SettingsAndSyncScreen>`, so the screen's own prop type stays authoritative.
  *
  * The wiring is a verbatim move out of `App.tsx` — the `void` wrappers, the `calendarModuleEnabled`
- * gate and the optional module-launcher callbacks included. This is a seam, not a behaviour change.
+ * gate and the optional module-launcher callbacks included. This is a seam, not a behavior change.
  */
 import type { ComponentProps } from 'react';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';

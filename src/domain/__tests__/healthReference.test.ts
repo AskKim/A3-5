@@ -939,11 +939,7 @@ describe('healthReference — curated wikis, PDF metadata normalization & extern
     expect(byNote.detail).toContain('your vet folder (~/Documents/Vet PDFs)');
   });
 
-  // UNVERIFIED: species matching uses reverse substring matching (`part.includes(cleanSpecies)`
-  // for names of 3+ letters), so Cat receives the Cattle manual (observed speciesMatches for
-  // 'Cat': ['wiki-cattle-merck', 'wiki-cat-vin']), Cattle receives the Cat manual, and Pig receives
-  // the Guinea Pig manual (observed 'wiki-cavy-merck' in speciesMatches for 'Pig').
-  it.skip('does not recommend Cattle manuals for Cat or Cat manuals for Cattle', () => {
+  it('does not recommend Cattle manuals for Cat or Cat manuals for Cattle', () => {
     const cat = getHealthWikiLinksForSpecies('Cat');
     expect(cat.speciesMatches.map((r) => r.id)).toEqual(['wiki-cat-vin']);
 

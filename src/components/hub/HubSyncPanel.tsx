@@ -27,7 +27,7 @@ import { SaveFailureNotice } from '../SaveFailureNotice';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { SyncConflictSide } from '../../hooks/workspaceStore/useSyncConflictResolution';
 
-export interface HubSyncPanelProps {
+interface HubSyncPanelProps {
   BULK_RESOLVE_LOCK_KEY: string;
   baseId: string;
   cloudSyncBusy: boolean;
@@ -331,7 +331,7 @@ export function HubSyncPanel({
             });
             setSyncFeedback(
               mode === 'cancelled'
-                ? 'Share sheet cancelled — no delta file was saved.'
+                ? 'Share sheet canceled — no delta file was saved.'
                 : mode === 'shared'
                   ? `Shared ${encryptOutgoingSync ? 'encrypted ' : ''}${finalFilename} via native share sheet.`
                   : `Downloaded ${encryptOutgoingSync ? 'encrypted ' : ''}${finalFilename} for SyncThing or family sharing.`

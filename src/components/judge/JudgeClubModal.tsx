@@ -17,7 +17,7 @@ import type { ClubFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 
-export interface JudgeClubModalProps {
+interface JudgeClubModalProps {
   baseId: string;
   closeClubModal: () => void;
   clubDialogRef: RefObject<HTMLDivElement | null>;

@@ -23,7 +23,7 @@ import {
 import { PrintPreviewModal } from '../PrintPreviewModal';
 import { HerdModalSuspenseBoundary } from './HerdModalSuspenseBoundary';
 
-export interface HerdBatchPrintPreviewProps {
+interface HerdBatchPrintPreviewProps {
   batchPrintSubjects: Animal[] | null;
   batchPrintOptions: BatchPrintOptions;
   setBatchPrintOptions: (options: BatchPrintOptions) => void;

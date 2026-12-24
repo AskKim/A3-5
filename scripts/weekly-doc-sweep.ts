@@ -7,7 +7,7 @@
  * `main`. It runs the full doc checks — `npm run check:doc-claims`, `npm run
  * verify:agent-doc-links` and `npm run audit:docs -- --check` — over the whole tree instead of
  * Nightly Upkeep's one slice in 28 per night, and writes the findings with their file paths to one
- * rolling GitHub issue labelled `weekly-doc-sweep`. When all three checks pass, it updates the
+ * rolling GitHub issue labeled `weekly-doc-sweep`. When all three checks pass, it updates the
  * same issue with a short clean result. It never edits a repository file, never pushes to `main`
  * and never opens a pull request.
  *

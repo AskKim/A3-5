@@ -43,7 +43,7 @@ export interface AdminQuickAddPhoto {
   readonly dataUrl: string;
 }
 
-export interface BuildAdminQuickAddOptions {
+interface BuildAdminQuickAddOptions {
   readonly species: string;
   readonly count: number;
   readonly photos?: readonly AdminQuickAddPhoto[];

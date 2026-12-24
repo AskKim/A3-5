@@ -150,7 +150,7 @@ export async function runPrintPreviewFileAction(params: {
     await params.task();
     return true;
   } catch (err: unknown) {
-    // User-cancelled print/share returns false; other errors surface in UI.
+    // User-canceled print/share returns false; other errors surface in UI.
     if (isPrintPreviewAbortError(err)) {
       return false;
     }

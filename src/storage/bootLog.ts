@@ -27,9 +27,9 @@ import { scopeStorageKey } from './storageNamespace';
 import { getSafeLocalStorage } from './storageProbes';
 
 /** What one opening of the app did. `started` is only ever seen on the newest, unfinished entry. */
-export type BootOutcome = 'started' | 'landed' | 'recovery_shown' | 'crashed';
+type BootOutcome = 'started' | 'landed' | 'recovery_shown' | 'crashed';
 
-export type BootLogKind = 'boot' | 'notice' | 'crash';
+type BootLogKind = 'boot' | 'notice' | 'crash';
 
 export interface BootLogEntry {
   readonly id: string;
@@ -62,7 +62,7 @@ export const BOOT_LOG_RING_SIZE = 20;
 export const BOOT_LOG_MAX_MESSAGE_CHARS = 2000;
 
 /** The stored JSON never passes this, whatever the entries hold. */
-export const BOOT_LOG_MAX_STORED_CHARS = 24_000;
+const BOOT_LOG_MAX_STORED_CHARS = 24_000;
 
 /** True once the shell has painted the workspace; before that, nothing may auto-dismiss. */
 let bootStable = false;
@@ -105,7 +105,7 @@ function isEntry(value: unknown): value is BootLogEntry {
 }
 
 /** The stored entries, oldest first. Always read from storage: this is the point of the record. */
-export function readBootLogOldestFirst(): BootLogEntry[] {
+function readBootLogOldestFirst(): BootLogEntry[] {
   const ls = getSafeLocalStorage();
   if (!ls) return [];
   try {

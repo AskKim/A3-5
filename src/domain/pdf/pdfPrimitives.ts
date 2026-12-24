@@ -32,12 +32,12 @@ export function formatAncestorLabel(animal: Animal | null | undefined, roleFallb
   return animal.tattoo ? `${animal.name} (${animal.tattoo})` : animal.name;
 }
 
-export interface PdfBaseObject {
+interface PdfBaseObject {
   id: number;
   bytes: Uint8Array;
 }
 
-export interface PdfBaseObjectsOptions {
+interface PdfBaseObjectsOptions {
   pageWidth: number;
   pageHeight: number;
   /** All page object ids in /Kids order. */

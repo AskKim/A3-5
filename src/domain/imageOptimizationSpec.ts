@@ -189,7 +189,7 @@ export function formatByteSizePure(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-/** Result of optimising one image. */
+/** Result of optimizing one image. */
 export interface OptimizedImagePayload {
   originalFileName: string;
   mimeType: string;

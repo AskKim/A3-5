@@ -19,7 +19,7 @@ import { WARM_THEME_PRESETS } from '../../domain/themePalette';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 
-export type AppearanceSectionProps = Pick<
+type AppearanceSectionProps = Pick<
   SettingsSyncBindings,
   | 'activeColorValue'
   | 'baseId'

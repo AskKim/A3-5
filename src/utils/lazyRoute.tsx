@@ -60,7 +60,7 @@ interface LazyRouteDiagnosticEntry {
   error?: unknown;
 }
 
-export interface ChunkReloadOptions {
+interface ChunkReloadOptions {
   reloadSessionKey?: string;
   pendingBootSessionKey?: string;
   /** Session key for the one recovery reload marker; the app supplies its branded key. */

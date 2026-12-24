@@ -30,8 +30,8 @@ The plan row W6 is now `[DONE]`. Nothing user-visible changed.
 
 | Check | Before | After |
 | --- | --- | --- |
-| 10-line normalised window scan of `CoatExplorerSandbox.tsx` | 5 repeated windows (lines 406-410 = 435-439) | 0 |
-| 10-line normalised window scan of `ClientCrmScreen.tsx` | 4 repeated windows (lines 184-187 = 698-701: props list and `bindings: CrmBindings`) | 4, same group — wiring, not a code copy |
+| 10-line normalized window scan of `CoatExplorerSandbox.tsx` | 5 repeated windows (lines 406-410 = 435-439) | 0 |
+| 10-line normalized window scan of `ClientCrmScreen.tsx` | 4 repeated windows (lines 184-187 = 698-701: props list and `bindings: CrmBindings`) | 4, same group — wiring, not a code copy |
 | `coatExplorerSandboxFlows.render.test.tsx` + `geneticsScreen.render.test.tsx` | 19 tests pass | 20 pass (one new guard) |
 | Shorthand genotype at 390 after picking allele 2 `A` in the Agouti select | — | `Aa B_ C_ D_ ee` → `AA B_ C_ D_ ee` |
 

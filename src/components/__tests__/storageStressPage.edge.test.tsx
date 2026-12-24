@@ -117,7 +117,7 @@ afterEach(() => {
 });
 
 describe('Find the edge asks before it writes', () => {
-  it('writes nothing until the keeper confirms, and does nothing when they cancel', async () => {
+  it('Find the edge writes nothing until the keeper confirms, and does nothing when they cancel', async () => {
     renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: /Find the edge/ }));

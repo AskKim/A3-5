@@ -30,7 +30,7 @@ import { formatReadableDate } from '../../domain/models';
 
 import type { FeedLedgerBindings } from './useFeedLedgerBindings';
 
-export type FeedLedgerTagPhotoLightboxProps = Pick<
+type FeedLedgerTagPhotoLightboxProps = Pick<
   FeedLedgerBindings,
   | 'hydratedLightboxTagPhoto'
   | 'lightboxBatch'

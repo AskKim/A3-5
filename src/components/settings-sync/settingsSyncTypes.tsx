@@ -65,7 +65,7 @@ export function createDefaultSubunitOpenMap(): Record<SettingsSubunitId, boolean
   };
 }
 
-export interface BackupInstallShortcutsLabelFlags {
+interface BackupInstallShortcutsLabelFlags {
   hasBackupHub: boolean;
   hasSync: boolean;
   hasInstall: boolean;

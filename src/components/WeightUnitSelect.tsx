@@ -35,7 +35,7 @@ const UNIT_CHOICE_LABEL: Record<WeightUnit, string> = {
 const SELECT_CHEVRON =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a8a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")";
 
-export interface WeightFieldProps {
+interface WeightFieldProps {
   id: string;
   value: string;
   unit: WeightUnit;

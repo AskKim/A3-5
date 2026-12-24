@@ -215,7 +215,7 @@ export async function restoreOpfsVaultBackupUnqueued(
   );
 }
 
-/** Restore a vault backup, serialised with every other store mutation. */
+/** Restore a vault backup, serialized with every other store mutation. */
 export function restoreOpfsVaultBackupAction(
   deps: OpfsVaultDeps,
   key: string

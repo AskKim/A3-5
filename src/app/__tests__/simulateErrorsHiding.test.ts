@@ -44,7 +44,7 @@ function importersOf(specifier: string): string[] {
 }
 
 describe('simulate errors leaves a hidden build', () => {
-  it('ships inside the Admin route, which the omission plan stubs', () => {
+  it('simulate errors ships inside the Admin route, which the omission plan stubs', () => {
     const parsed = parseRouteScreens(loadRouteSources(ROOT));
     const hiddenRoutes = hiddenRouteIdsFor(parsed.routeIds, HIDDEN_MODULE_IDS);
     expect(hiddenRoutes).toContain('admin');
@@ -55,7 +55,7 @@ describe('simulate errors leaves a hidden build', () => {
     expect(admin?.exportName).toBe('AdminScreen');
   });
 
-  it('is imported only by the Admin screen it lives in', () => {
+  it('the simulate errors page is imported only by the Admin screen it lives in', () => {
     expect(importersOf('./SimulateErrorsPage')).toEqual([
       path.normalize('src/components/AdminScreen.tsx'),
     ]);
@@ -64,7 +64,7 @@ describe('simulate errors leaves a hidden build', () => {
     ]);
   });
 
-  it('is not a route or a module of its own', () => {
+  it('simulate errors is not a route or a module of its own', () => {
     const routeIds = loadRouteSources(ROOT).map((file) => file.routeId);
     expect(routeIds).not.toContain('simulate-errors');
     expect(HIDDEN_MODULE_IDS).not.toContain('simulate-errors');

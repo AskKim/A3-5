@@ -23,7 +23,7 @@ interface KeyedLock {
   isKeyLocked: (key: string) => boolean;
 }
 
-export interface SpeciesCagesListProps {
+interface SpeciesCagesListProps {
   cages: CageLocation[];
   cagesOccupancySummary: SpeciesCagesOccupancySummary;
   assignableAnimals: Animal[];

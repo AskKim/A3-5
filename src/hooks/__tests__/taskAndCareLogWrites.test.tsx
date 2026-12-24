@@ -112,7 +112,7 @@ describe('Chore completion and rescheduling', () => {
     expect(view.result.current.snapshot?.tasks[0].completed).toBe(false);
   });
 
-  it('returns false and reports when the completion write fails', async () => {
+  it('chore completion returns false and reports when the completion write fails', async () => {
     const { view, adapter } = await bootStore({ tasks: [makeTask()] });
     const original = adapter.saveTask;
     adapter.saveTask = async () => {
@@ -161,7 +161,7 @@ describe('Chore completion and rescheduling', () => {
     expect(stored?.dueDateIso).toBe('2026-12-01');
   });
 
-  it('returns false and reports when the reschedule write fails', async () => {
+  it('chore rescheduling returns false and reports when the reschedule write fails', async () => {
     const { view, adapter } = await bootStore({ tasks: [makeTask()] });
     const original = adapter.saveTask;
     adapter.saveTask = async () => {
@@ -179,7 +179,7 @@ describe('Chore completion and rescheduling', () => {
     expect(view.result.current.snapshot?.tasks[0].dueDateIso).toBe('2026-12-01');
   });
 
-  it('returns 0 and reports when the escalation batch write fails', async () => {
+  it('chore escalation returns 0 and reports when the escalation batch write fails', async () => {
     const overdue = makeTask({ category: 'Nestbox', dueDateIso: '2026-01-01', priority: 'Normal' });
     const { view, adapter } = await bootStore({ tasks: [overdue] });
     const original = adapter.saveTasksBatch;

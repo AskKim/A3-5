@@ -22,7 +22,7 @@
 import type { WorkspaceSnapshot } from './models';
 
 /** The identity fields an imported record must carry at least one of. */
-export interface ImportedAnimalIdentity {
+interface ImportedAnimalIdentity {
   name?: string | null;
   tattoo?: string | null;
 }

@@ -25,7 +25,11 @@ import {
   VersionManifest,
 } from '../domain/upgradeGate';
 import { freshReloadNowMs, withFreshReloadMarker } from '@utils/freshShellReload';
-import { FRESH_PRECACHE_DONE, FRESH_PRECACHE_REQUEST } from '../domain/freshShellReloadKeys';
+import {
+  FRESH_PRECACHE_DONE,
+  FRESH_PRECACHE_REQUEST,
+  MANUAL_OFFLINE_CACHE_NAME,
+} from '../domain/freshShellReloadKeys';
 import { markCleanSessionExit } from './crashLogger';
 import {
   getObservedDatabaseSchema,
@@ -59,7 +63,7 @@ const PWA_UPDATE_POLICY_KEY = 'pedigree_pwa_update_policy_v1';
 export const UPDATE_NOTICE_REARM_MS = 6 * 60 * 60 * 1000;
 
 export const APPLY_UPDATE_TIMEOUT_MS = 10_000;
-export const UPDATE_CHECK_TIMEOUT_MS = 8_000;
+const UPDATE_CHECK_TIMEOUT_MS = 8_000;
 const APPLY_UPDATE_FAILED_MESSAGE = 'Update did not finish. Try again.';
 const APPLY_UPDATE_OFFLINE_MESSAGE = 'Go online, then try again.';
 
@@ -136,7 +140,7 @@ let deferredReloadFn: (() => void) | null = null;
 let offlineHelperMarkerTimer: ReturnType<typeof setTimeout> | null = null;
 let networkRecoveryTimer: ReturnType<typeof setTimeout> | null = null;
 const AUTO_APPLY_RETRY_MS = 250;
-const OFFLINE_HELPER_MARKER_CACHE = 'pedigree-manual-offline';
+const OFFLINE_HELPER_MARKER_CACHE = MANUAL_OFFLINE_CACHE_NAME;
 const OFFLINE_HELPER_MARKER_FILE = '__offline-helper-downloaded';
 const OFFLINE_HELPER_MARKER_RECHECK_MS = 2_000;
 

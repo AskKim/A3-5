@@ -45,7 +45,7 @@ type YouthProjectSummary = ReturnType<typeof evaluateYouthProjectSummary>;
 import type { SpeciesProfile } from '../../domain/models';
 import { formatYouthBooksLabel } from './EconomicsHeaderBar';
 
-export interface ProjectsTabProps {
+interface ProjectsTabProps {
   activeTab: EconomicsTab;
   confirmDeleteProjectId: string | null;
   currencyCode: string;
@@ -106,7 +106,7 @@ export function ProjectsTab({
   setReportPreview,
   speciesProfile,
 }: ProjectsTabProps) {
-  // Each book organisation has its own switch; hiding one drops its cards from the list.
+  // Each book organization has its own switch; hiding one drops its cards from the list.
   const youth4hEnabled = isAppRouteEnabled('youth-4h-books');
   const youthFfaEnabled = isAppRouteEnabled('youth-ffa-books');
   const visibleProjectSummaries = projectSummaries.filter((summary) =>

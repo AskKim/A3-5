@@ -15,7 +15,7 @@ import type {
   ExternalImporterBindings,
 } from './useExternalImporterBindings';
 
-export type ImportCommitSectionProps = Pick<
+type ImportCommitSectionProps = Pick<
   ExternalImporterBindings,
   | 'showDiagnostics'
   | 'setShowDiagnostics'

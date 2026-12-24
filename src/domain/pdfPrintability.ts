@@ -57,10 +57,10 @@ export function collectPedigreePrintIssues(params: {
 
   collect(issues, 'Subject name', subject.name);
   collect(issues, 'Subject tattoo / ID', subject.tattoo);
-  collect(issues, 'Breed & variety', [subject.breed, subject.variety].filter(Boolean).join(' '));
+  collect(issues, 'Breed & Variety', [subject.breed, subject.variety].filter(Boolean).join(' '));
   collect(issues, 'Registration #', subject.registrationNumber);
   collect(issues, 'Workspace name', params.workspaceName);
-  collect(issues, 'Breeder name', params.breederName);
+  collect(issues, 'Breeder Name', params.breederName);
 
   let frontier: Animal[] = [subject];
   const depth = Math.max(1, Math.min(8, Math.floor(params.generations) || 1));
@@ -103,7 +103,7 @@ export function collectCertificatePrintIssues(params: {
   card('Sire', sire, breeding.sireName);
   card('Dam', dam, breeding.damName);
   collect(issues, 'Workspace name', params.workspaceName);
-  collect(issues, 'Breeder name', params.breederName);
+  collect(issues, 'Breeder Name', params.breederName);
   collect(issues, 'Service notes', params.serviceNotes);
   return issues;
 }

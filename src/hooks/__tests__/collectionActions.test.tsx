@@ -1308,7 +1308,7 @@ describe('collection backup imports', () => {
     expect(h.notify).not.toHaveBeenCalled();
   });
 
-  it('does nothing when the store has no snapshot yet', async () => {
+  it('collection backup imports do nothing when the store has no snapshot yet', async () => {
     const h = createHarness();
     h.snapshotRef.current = null;
     vi.mocked(parseWorkspaceBackupJsonWithStamp).mockClear();

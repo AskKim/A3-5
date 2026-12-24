@@ -24,7 +24,7 @@ import { CageLocation } from '../../domain/models';
 import { AnimalEditorCageField } from './AnimalEditorCageField';
 import { BreedPicker } from '../BreedPicker';
 
-export interface AnimalEditorSpeciesFieldsProps {
+interface AnimalEditorSpeciesFieldsProps {
   speciesProfile: SpeciesProfile;
   speciesCages: CageLocation[];
   cagesOccupancySummary: ReturnType<typeof import('../../domain/alerts').evaluateSpeciesCagesOccupancy>;

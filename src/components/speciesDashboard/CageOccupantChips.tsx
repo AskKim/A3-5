@@ -13,7 +13,7 @@
 import { X } from 'lucide-react';
 import type { Animal } from '../../domain/models';
 
-export interface CageOccupantChipsProps {
+interface CageOccupantChipsProps {
   occupants: Animal[];
   cageId: string;
   cageLabel: string;

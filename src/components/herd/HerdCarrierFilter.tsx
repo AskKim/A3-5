@@ -14,7 +14,7 @@ import type React from 'react';
 import type { Animal } from '../../domain/models';
 import type { HerdCarrierFilterMode } from '../../domain/carrierGenetics';
 
-export interface HerdCarrierFilterProps {
+interface HerdCarrierFilterProps {
   carrierFilterMode: HerdCarrierFilterMode;
   setCarrierFilterMode: React.Dispatch<React.SetStateAction<HerdCarrierFilterMode>>;
   carrierTraitQuery: string;

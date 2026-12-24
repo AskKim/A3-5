@@ -10,7 +10,7 @@
  */
 import type { BreedingRecord, ClientContact } from '../../domain/models';
 
-export type CrmOptionListProps =
+type CrmOptionListProps =
   | {
       kind: 'client';
       emptyLabel: string;

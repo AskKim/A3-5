@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Read a calendar file in, see which chores became pairings the app recognised, and
+ * PART 1 — FOR HUMANS: Read a calendar file in, see which chores became pairings the app recognized, and
  * fix the ones it could not place — without leaving the page or losing an entry.
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -96,7 +96,7 @@ export interface CalendarImportApplyRow {
 
 const ICS_READ_TIMEOUT_MS = 30_000;
 export const MAX_ICS_FILE_BYTES = 2 * 1024 * 1024;
-export const MAX_ICS_LINES = 10_000;
+const MAX_ICS_LINES = 10_000;
 export const MAX_ICS_EVENTS = 1_000;
 
 function icsFileSizeRefusal(fileName: string): string {

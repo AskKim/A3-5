@@ -11,7 +11,7 @@
 import type { ReactNode, RefObject } from 'react';
 import { GripVertical, Plus } from 'lucide-react';
 
-export interface SpeciesShowsHeaderProps {
+interface SpeciesShowsHeaderProps {
   speciesName: string;
   index: number;
   showEditorOpen: boolean;

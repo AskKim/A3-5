@@ -7,7 +7,7 @@
  */
 import type { PrintPreviewBindings } from './printPreviewTypes';
 
-export type PreviewStageProps = Pick<
+type PreviewStageProps = Pick<
   PrintPreviewBindings,
   | 'docSize'
   | 'handleIframeLoad'

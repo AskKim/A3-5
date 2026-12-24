@@ -140,14 +140,14 @@ describe('resolveSyncConflictAction', () => {
     expect(deps.syncOperationsRef.current).toEqual([op('ref1')]);
   });
 
-  it('does nothing without a loaded snapshot', async () => {
+  it('resolveSyncConflictAction does nothing without a loaded snapshot', async () => {
     const { deps } = makeDeps({ snapshotRef: { current: null } });
     await resolveSyncConflictAction(deps, 'c1', 'winning');
     expect(deps.replaceSnapshot).not.toHaveBeenCalled();
     expect(deps.saveConflict).not.toHaveBeenCalled();
   });
 
-  it('does nothing for an unknown conflict id', async () => {
+  it('resolveSyncConflictAction does nothing for an unknown conflict id', async () => {
     const { deps } = makeDeps();
     await resolveSyncConflictAction(deps, 'missing', 'winning');
     expect(deps.replaceSnapshot).not.toHaveBeenCalled();
