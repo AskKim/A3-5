@@ -480,7 +480,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
           <input
             type="text"
             aria-label="Breeding notes"
-            placeholder="Breeding notes (e.g. 2 matings at 7:15 AM)"
+            placeholder="Breeding notes (e.g. 7:15 AM)"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
