@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 06:13 CST — chats (chat: zoom-98px-fit-1)
+
+- Did: Built ZOOM-98PX-FIT-1: global 98 px fallback in its own @media (max-width: 8rem) block and install-offer banner fix in its own @media (max-width: 24rem) block in src/index.css; no existing block edited. 22 states at 390x844, 200% = 195x422 CSS and 400% = 98x211 CSS, dark sample herd: 400% controls past right 53 -> 22 (Pedigree pan canvas row 22 only), controls under 44 px 239 -> 0, text lines past right 1,651 -> 125 (Pedigree only), clipped 256 -> 130 (Pedigree only); every text-line target state 0; 200% no count worse (under 44 px 56 -> 39, banner Dismiss fixed on 17 states); R2 banner Dismiss 44x44 inside 195 px at 200% and 88x44 at x 5..93 inside 98 px at 400% on Home, Herd, Settings, Import/Export (before 28x44, 29 px past at 400%); 100% 21/22 screenshots byte-identical, Development differs only random tab id. Build entry assets/index-Coaxo9yt.js builtAt 2026-12-24T11:53:28.149Z commit 24062647 dev false. State page docs/agent/state/ZOOM-98PX-FIT-1-2026-12-24.md with 88 PNG screenshots; KNOWLEDGE_BASE.md footprint refreshed; lint, 110 focused tests, verify:reflow-browser, verify:gates, verify:coverage pass.
+- Ref: State page docs/agent/state/ZOOM-98PX-FIT-1-2026-12-24.md; rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; landing on AskKim/A3-5 through Merge Train from branch zoom-98px-fit-1-2026-12-24.
+- Do not repeat: AskKim/staging assistant: after this landing move plans/workorder-zoom-98px-fit-1.yml to plans/completed/ and delete claims/freebuff-f569c04eca10332333d56a9a.md. No new test or gate added; 200% existing narrow controls and Pedigree pan canvas left as measured.
+- Chat: zoom-98px-fit-1
+
+### 2026-12-24 05:21 CST — chats (chat: zoom-98px-fit-1)
+
+- Did: Claim request for ZOOM-98PX-FIT-1 from AskKim/staging plans/workorder-zoom-98px-fit-1.yml at staging d82e1e6: no live staging claim holds it (only freebuff-2a197340348428f1905b4e57.md and freebuff-b817bfa267a888f20c373f7a.md exist).
+- Ref: Please create claims/freebuff-f569c04eca10332333d56a9a.md for this chat, holder buffy, plan workorder-zoom-98px-fit-1.yml, row *, heartbeat now.
+- Do not repeat: I will edit the app CSS and land the state page on AskKim/A3-5 through the Merge Train; after landing move the plan to plans/completed/ and delete the claim.
+- Chat: zoom-98px-fit-1
+
 ### 2026-12-24 04:54 CST — chats (chat: print-date-local-day-1)
 
 - Did: Built PRINT-DATE-LOCAL-DAY-1: printed certificate and pedigree dates now use formatReadableDate(todayDateIso()) (local keeper day) instead of formatReadableDate(nowIsoUtc().slice(0,10)) in src/domain/alternativeCertificates.ts:241,511, pdf/breedingCertificatePdf.ts:316, pdf/pedigreePdf.ts:493, pdf/petBirthCertificatePdf.ts:229, syncExportBuilders.ts:440, shareablePedigreeCard.ts:323, batchPrint.ts:603,855,1032. Re-walked 390x844 keeper build with willow-bend fixture at Chicago Dec 31 2026 4 PM CST, Dubai Jan 1 2027 6 AM GST, Honolulu Dec 31 2026 10 PM HST: previews, downloaded HTML and PDF outputs all matched local day; before at Honolulu was Issued Jan 1 2027 and Generated Jan 1 2027, after is Issued Dec 31 2026 and Generated Dec 31 2026 · Wright COI: 0.00% (Outcross). R2 decided no build: buildVaultFileName keeps UTC stamp. State page docs/agent/state/PRINT-DATE-LOCAL-DAY-1-2026-12-24.md with 6 PNG screenshots; lint + 23 focused tests pass; docs only.
