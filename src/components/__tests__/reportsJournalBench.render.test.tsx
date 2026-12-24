@@ -465,7 +465,7 @@ describe('JournalScreen', () => {
     expect(screen.getByText(new RegExp(`No ${speciesName.toLowerCase()} personal journal entries yet`))).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'New Journal Entry' }));
-    expect(screen.queryByText(new RegExp(`No ${speciesName.toLowerCase()} personal journal entries yet`))).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Create Journal Entry' })).toBeTruthy();
   });
 
   it('filters the empty journal by rating and category', () => {

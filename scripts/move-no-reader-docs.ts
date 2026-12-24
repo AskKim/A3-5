@@ -64,7 +64,7 @@ const NON_READER_FILES = new Set([
   'src/domain/__tests__/moveNoReaderDocs.test.ts',
 ]);
 
-export interface MoveOptions {
+interface MoveOptions {
   a3Root: string;
   buffyRoot: string;
   source: string;
@@ -75,18 +75,18 @@ export interface MoveOptions {
   note?: string;
 }
 
-export interface MovedPage {
+interface MovedPage {
   from: string;
   to: string;
 }
 
-export interface SkippedPage {
+interface SkippedPage {
   path: string;
   reason: string;
   known: boolean;
 }
 
-export interface MoveResult {
+interface MoveResult {
   moved: MovedPage[];
   skipped: SkippedPage[];
   unknownSkips: number;

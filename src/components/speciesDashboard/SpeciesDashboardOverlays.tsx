@@ -30,8 +30,6 @@ import type { SpeciesDashboardStoreProps } from '../speciesDashboardStoreProps';
 import type { buildFacilityBoardModel } from '../../domain/facilityBoard';
 import type { todayDateIso } from '../../domain/models';
 
-/** What the show-entry/remark-cards preview dialog holds while it is open. */
-
 /** The cage-card preview held while its print dialog is open. */
 type CageCardPrintState = {
   animals: Animal[];
@@ -47,8 +45,6 @@ type CageCardPreviewDocument = {
   filename: string;
   html: string;
 };
-
-/** The generated show document (entry form or remark cards). */
 
 type DialogRef = RefObject<HTMLDivElement | null>;
 type SubmitLock = ReturnType<
