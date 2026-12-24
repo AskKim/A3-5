@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 05:23 CST — chats (chat: chat id freebuff/4edddb07aeeae51af6b9f1af)
+
+- Did: Shape 12 counts-after-a-stress-run look job on fresh origin/main caee8fac3 keeper build base `/`, entry `assets/index-Dsk81lX1.js`, 378,418 B = 369.55 KiB (keeper direction) sha256 018bb214… (builtAt 2026-12-24T10:48:20.326Z, commit caee8fac, dev false, sw.js 39,985 B) at 1280x900 and 390x844 touch: stress dataset loaded through 2A Restore / Replace JSON (keeper hides Admin/Economics) with 60 animals (44 active / 16 archived), 16 photos (11.0 KB), 14 breedings, 15 tasks (12 open / 3 done), 8 care logs, 12 ledgerEntries; every numeric reader agrees except COUNT-S12-01 Home '3 Does Due Soon' names only 2 does Stress Kit 04 and Stress Dam with no +1 more, missing Stress GDam due Dec 26, anchor HomeSpeciesScreen.tsx:814-820; Clear Tasks 'Clear outdated and overdue tasks' removed only its 5 open overdue tasks: Tasks 12->7 open, Hub 15->10 tasks and Delete All 125->120 records, Home 8->3 due, Week Ahead 8->3 overdue, ICS 9->4, Calendar Tasks 12->7 and Month Events 22->17; animals/breedings/photos/care/ledger unchanged, certificate and print preview re-read unchanged; worries: Week Ahead overdue mixes 3 overdue due breedings and overdue tasks, Local Backups 2->3 by timed rolling mirror not Clear (webSqliteAdapter.ts:898-906), Retired/Junior have no Herd status chip, b1 seed raw 5/1/5 triggers litter arithmetic guard; 61 PNG screenshots; shape 12 done-when MET, defect open; docs only.
+- Ref: State page docs/agent/state/COUNTS-STRESS-2026-12-24.md with 61 screenshots in counts-stress-2026-12-24/; rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; chats wire entry and INDEX.md rebuilt; pushed for Merge Train landing.
+- Do not repeat: Nothing.
+- Chat: chat id freebuff/4edddb07aeeae51af6b9f1af
+
 ### 2026-12-24 00:17 CST — chats (chat: chat id freebuff/b817bfa267a888f20c373f7a)
 
 - Did: SHAPE22-SIRE-SEARCH-1: Breeding Record active Sire and Dam pickers now always use SearchableParentPicker; dropped native select fallback and kept archived/mismatch/missing labels, blank Select a Buck/Doe option and Clear. 1,500-animal fixture 1,035 active/465 archived walked at 390x844 and 1280x900: Sire active SB-0225 3 taps + 7 keys (was native select 793 options, target 340); 3-letter Rus finds target in 7 options, picked one tap 3 taps + 3 keys; keyboard Rus + ArrowDown x2 + Enter picks target; Dam Ald 3 taps + 3 keys, Include Archived (465) count 396->524 available and archived SB-0099 chip; no-result sentence unchanged; 0 console/page errors. Focused tests 199/199 pass; tsc, verify:gates, build, verify:chunks green; 0 keeper sentence changes.
