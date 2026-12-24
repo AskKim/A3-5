@@ -44,12 +44,12 @@ const CHECKS: ReadonlyArray<{ file: string; control: string; pattern: RegExp }> 
   {
     file: 'src/components/breeding/KindlingCsvImportCard.tsx',
     control: 'Kindling CSV summary',
-    pattern: /<summary className="[^"]*min-h-6[^"]*leading-6[^"]*"/,
+    pattern: /<summary className="[^"]*min-h-\[44px\][^"]*leading-6[^"]*"/,
   },
   {
     file: 'src/components/SearchableParentPicker.tsx',
     control: 'Clear chip',
-    pattern: /onClick=\{\(\) => handleSelect\(''\)\}[\s\S]{0,120}className="[^"]*min-h-6[^"]*"/,
+    pattern: /onClick=\{\(\) => handleSelect\(''\)\}[\s\S]{0,120}className="[^"]*min-h-\[44px\][^"]*"/,
   },
   {
     file: 'src/components/AnimalEditorModal.tsx',
