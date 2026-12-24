@@ -71,7 +71,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
   }))
 );
 
-export const HUMAN_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze(
+const HUMAN_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze(
   HUMAN_REGISTER_SECTIONS.flatMap((section) => section.items)
 );
 

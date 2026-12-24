@@ -66,8 +66,8 @@ const DOC_CHECKS: readonly DocCheckSpec[] = [
 ];
 
 export const ISSUE_MARKER = '<!-- weekly-doc-sweep -->';
-export const ISSUE_LABEL = 'weekly-doc-sweep';
-export const ISSUE_TITLE = 'Weekly doc sweep';
+const ISSUE_LABEL = 'weekly-doc-sweep';
+const ISSUE_TITLE = 'Weekly doc sweep';
 
 /** Most findings shown per check in the issue body before a pointer to run the command. */
 const MAX_LISTED = 100;

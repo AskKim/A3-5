@@ -26,7 +26,7 @@ import type { Plugin } from 'vite';
 import { hiddenModuleIdsForBuild, isRouteVisibleWithHidden } from '../src/app/moduleHiderIds.ts';
 
 /** The files the Teamwork viewer lists, in display order. */
-export const TEAMWORK_DOC_FILES: readonly { readonly id: string; readonly source: string }[] = [
+const TEAMWORK_DOC_FILES: readonly { readonly id: string; readonly source: string }[] = [
   { id: 'README', source: 'docs/agent/team/README.md' },
   { id: 'STATE_OF_PLAY', source: 'src/app/adminDocs/team/STATE_OF_PLAY.md' },
   { id: 'OWNERSHIP', source: 'src/app/adminDocs/team/OWNERSHIP.md' },

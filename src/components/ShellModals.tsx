@@ -17,7 +17,7 @@ import { type ComponentProps } from 'react';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { StorageWarningBanner } from './StorageWarningBanner';
 
-export const CalendarSyncConfirmModal = lazyNamedRoute<
+const CalendarSyncConfirmModal = lazyNamedRoute<
   ComponentProps<typeof import('./CalendarIntegrationModals')['CalendarSyncConfirmModal']>
 >(
   () => import('./CalendarIntegrationModals'),
@@ -25,17 +25,17 @@ export const CalendarSyncConfirmModal = lazyNamedRoute<
   'Calendar Sync'
 );
 
-export const WipedStorageRecoveryModal = lazyNamedRoute<
+const WipedStorageRecoveryModal = lazyNamedRoute<
   ComponentProps<typeof import('./WipedStorageRecoveryModal')['WipedStorageRecoveryModal']>
 >(() => import('./WipedStorageRecoveryModal'), 'WipedStorageRecoveryModal', 'Storage Recovery');
 
-export const HealthReferenceModal = lazyNamedRoute<
+const HealthReferenceModal = lazyNamedRoute<
   ComponentProps<typeof import('./HealthReferencePanel')['HealthReferenceModal']>
 >(() => import('./HealthReferencePanel'), 'HealthReferenceModal', 'Health Reference Library');
 
 // Two loaders, one file each: the guides are a hideable module (`documentation`) and a build stub
 // replaces a whole module file, so the shortcuts dialog keeps its own chunk and stays in the release.
-export const HelpDocumentationModal = lazyNamedRoute<
+const HelpDocumentationModal = lazyNamedRoute<
   ComponentProps<typeof import('./HelpDocumentationModal')['HelpDocumentationModal']>
 >(() => import('./HelpDocumentationModal'), 'HelpDocumentationModal', 'Documentation & Species Guides');
 
