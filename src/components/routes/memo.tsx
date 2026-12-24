@@ -20,7 +20,7 @@ const SpeciesMemoScreen = lazyNamedRoute<
 export const memoRoute = {
   id: 'memo',
   label: 'Memo Pad',
-  render: ({ store, snapshot, activeSpeciesData, navigate, openHubDoor }: RouteRenderContext) => (
+  render: ({ store, snapshot, activeSpeciesData, navigate }: RouteRenderContext) => (
     <SpeciesMemoScreen
       speciesProfile={activeSpeciesData.speciesProfile}
       speciesProfiles={snapshot.speciesProfiles}
@@ -44,7 +44,6 @@ export const memoRoute = {
           ? () => navigate('journal')
           : undefined
       }
-      onOpenBackupHub={openHubDoor ? () => openHubDoor('backup') : undefined}
     />
   ),
 } as const satisfies RouteView;
