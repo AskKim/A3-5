@@ -50,7 +50,7 @@ import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
 import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 import {
   CLOCK_DRIFT_WARNING_THRESHOLD_MS,
-  getEffectiveOnlineStatus,
+  isOfflineNow,
   recordAcceptedResponseDateSkew,
 } from '../app/ports/storageProtection';
 import { unregisterServiceWorkersAndClearCaches } from '../app/ports/pwaUpdateManager';
@@ -218,11 +218,6 @@ const OFFLINE_SENTENCE =
   'Could not check while offline. The app is using the copy already installed. Connect to the internet and check again.';
 // NETWORK-GAIN-LOSS-1: a slow or flaky signal must not leave the stamp on `checking…` forever.
 const BUILD_CHECK_TIMEOUT_MS = 8_000;
-
-function isOfflineNow(): boolean {
-  // NETWORK-GAIN-LOSS-1-T: honour effective connectivity, including Manual Offline Mode.
-  return !getEffectiveOnlineStatus();
-}
 
 export function AdminBuildStamp() {
   const [state, setState] = useState<BuildState>('checking');

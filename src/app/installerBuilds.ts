@@ -29,7 +29,7 @@
  * from this browser and never guesses that the internet connection is down.
  */
 
-import { getEffectiveOnlineStatus } from './ports/storageProtection';
+import { isOfflineNow } from './ports/storageProtection';
 
 const INSTALLER_REPO_OWNER = 'AskKim';
 const INSTALLER_DEV_REPO = 'AskKim/A3-5';
@@ -547,11 +547,6 @@ interface FetchInstallerBuildsOptions {
   readonly timeoutMs?: number;
 }
 
-function defaultIsOffline(): boolean {
-  // NETWORK-GAIN-LOSS-1-T: honour effective connectivity, including Manual Offline Mode.
-  return !getEffectiveOnlineStatus();
-}
-
 const badResponseFailure = (): InstallerBuildsFailure => ({
   ok: false,
   kind: 'bad-response',
@@ -571,7 +566,7 @@ export async function fetchInstallerBuilds(
   const repo = options.repo ?? INSTALLER_REPO;
   const apiBase = (options.apiBase ?? INSTALLER_API_BASE).replace(/\/$/, '');
   const fetchImpl = options.fetchImpl ?? (typeof fetch === 'function' ? fetch : undefined);
-  const isOffline = options.isOffline ?? defaultIsOffline;
+  const isOffline = options.isOffline ?? isOfflineNow;
   const parentSignal = options.signal;
 
   if (isOffline()) return offlineFailure();

@@ -775,6 +775,11 @@ export function getEffectiveOnlineStatus(): boolean {
   return getConnectivitySnapshot().isEffectivelyOnline;
 }
 
+/** NETWORK-GAIN-LOSS-1-T: honour effective connectivity, including Manual Offline Mode. */
+export function isOfflineNow(): boolean {
+  return !getEffectiveOnlineStatus();
+}
+
 /** True while the browser has a connection, even with Manual Offline Mode on (keeper click paths). */
 export function getBrowserOnlineStatus(): boolean {
   return getConnectivitySnapshot().navigatorOnline;
