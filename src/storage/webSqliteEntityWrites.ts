@@ -74,6 +74,12 @@ import {
 import { logDiagnosticEvent } from './crashLogger';
 import { createSqlJsStatic } from './webSqliteRuntime';
 
+/** Older browsers the boot guard still accepts have no structuredClone; JSON is enough for the fallback. */
+function cloneFallbackSnapshot(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
+  if (typeof structuredClone === 'function') return structuredClone(snapshot);
+  return JSON.parse(JSON.stringify(snapshot)) as WorkspaceSnapshot;
+}
+
 
 export abstract class WebSqliteEntityWrites {
   protected abstract db: Database | null;
@@ -102,7 +108,7 @@ export abstract class WebSqliteEntityWrites {
         () => {
           beforeImage = this.db ? this.db.export() : null;
           beforeFallback =
-            !this.db && this.fallbackSnapshot ? structuredClone(this.fallbackSnapshot) : null;
+            !this.db && this.fallbackSnapshot ? cloneFallbackSnapshot(this.fallbackSnapshot) : null;
           mutate();
         },
         mirrorSnapshot
