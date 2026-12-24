@@ -61,7 +61,7 @@ Explain it like I'm 5: the buttons promise to stay as wide as a fingertip, then 
 
 ### Verdict
 
-`FLAG` — **CRIT 0 · HIGH 1 · MED 1 · LOW 2 · INFO 1**; `SCORE: 72/100`, `REGRESSED: 1`, `KNOWN-OPEN: 2`. Report only, no source fix applied. Findings are sorted CRIT → HIGH → MED → LOW → INFO at `path:line`.
+`FLAG` — **CRIT 0 · HIGH 1 · MED 1 · LOW 2 · INFO 1**; `SCORE: 72/100`, `REGRESSED: 1`, `KNOWN-OPEN: 2`. Report only, no source fix applied. F5 INFO is closed: the Memo Pad aside block and its `Open Import/Export` button were removed by Kim's call in merge `72e199cf5`. Findings are sorted CRIT → HIGH → MED → LOW → INFO at `path:line`.
 
 ### Findings
 
@@ -105,9 +105,9 @@ None.
 
 #### INFO
 
-- **F5 — INFO — Memo inline `Open Import/Export` button is 19.5 px tall; 2.5.8 inline-text exception recorded.**
-  - `src/components/SpeciesMemoScreen.tsx:653-665`: `font-semibold … underline` button inside the sentence `…Keep your own backup copy — Open Import/Export.` Measured 107×17.9 at 320, 118×19.5 at 390 and 1280. Because it is inline text inside a sentence, the WCAG 2.5.8 inline exception applies; no failure is recorded.
-  - Optional hardening: add `inline-flex items-center min-h-[24px] px-1 -mx-1`.
+- **F5 — INFO — CLOSED in merge `72e199cf5` — Memo Pad aside block and its inline `Open Import/Export` button removed by Kim's call.**
+  - `src/components/SpeciesMemoScreen.tsx:653-665`: `font-semibold … underline` button inside the sentence `…Keep your own backup copy — Open Import/Export.` Measured 107×17.9 at 320, 118×19.5 at 390 and 1280. Because it was inline text inside a sentence, the WCAG 2.5.8 inline exception applied; no failure was recorded.
+  - **Closed in merge `72e199cf5`:** the whole Memo Pad aside block and its inline `Open Import/Export` button were removed by Kim's call, so the 19.5 px control and the note no longer exist. The `Info` icon import and the `onOpenBackupHub` prop (its only use) were removed with it; see `docs/agent/state/MEMO-NOTE-OUT-2026-12-23.md`.
 
 ### Baseline known-open reconciliation
 
@@ -134,7 +134,7 @@ None.
 | F2 no contentinfo landmark | FIXED in merge `c5296ad0b` (was MED open, baseline known-open) | Footer moved after `</main>` in `App.tsx`; desktop footer now maps to `contentinfo`. |
 | F3 Add Task invalid submit has no ARIA error | FIXED in merge `c5296ad0b` (was LOW open) | `TasksScreen`/`NewTaskForm` now wire `aria-invalid`, `aria-describedby` and `<p id="err" role="alert">Task title is required.</p>` on a blank title. |
 | F4 hidden file inputs unnamed; size limit not announced | FIXED in merge `c5296ad0b` (was LOW open) | The inputs now have names (`aria-label` on all four hidden file inputs); the type and size descriptions were left out to stay inside the size budget. |
-| F5 memo inline link under 24 px | INFO, 2.5.8 inline-text exception recorded | Optional `inline-flex items-center min-h-[24px] px-1 -mx-1`. |
+| F5 memo inline link under 24 px | CLOSED in merge `72e199cf5`: the Memo Pad aside block and its `Open Import/Export` button were removed by Kim's call | None needed; the block and button are gone (see `MEMO-NOTE-OUT-2026-12-23.md`). |
 | 200% text resize, print | UNVERIFIED (not exercised in this pass) | Browser pass at 200% text zoom and print preview. |
 | 16 hidden-module routes, `th[scope]`/`aria-sort` on their tables | UNVERIFIED (hidden modules not in keeper build) | Audit build (`build:audit`) for those routes. |
 | GitHub settings and protection | SKIPPED (owner instruction) | branch/tag protection, rulesets, secret-scanning/push-protection, Dependabot, Actions policy, environments, Pages source; all human checks bypassed. |
