@@ -158,7 +158,7 @@ function resolveLink(fromFile: string, raw: string): { raw: string; resolved: st
  * does not exist are stale. Blank lines inside a table are tolerated; any table row in the section
  * counts.
  */
-export function checkAgentReadmeRows(
+function checkAgentReadmeRows(
   root: string,
   pages: { state: string[]; findings: string[] }
 ): AgentReadmeCheck {
@@ -200,7 +200,7 @@ export function checkAgentReadmeRows(
  * names an entry line (table row or bullet) that links a state or findings page which does not
  * exist, so the rolling issue can point at the README line and the dead path.
  */
-export function checkDocsReadmeStaleRows(root: string): StaleRow[] {
+function checkDocsReadmeStaleRows(root: string): StaleRow[] {
   const stale: StaleRow[] = [];
   const file = path.join(root, DOCS_README);
   if (!fs.existsSync(file)) return stale;
@@ -480,7 +480,7 @@ function runCmd(cmd: string, args: string[], cwd: string, env: NodeJS.ProcessEnv
 }
 
 /** Edit the one open rolling issue in place, or open it when none exists. */
-export function publishIssue(
+function publishIssue(
   report: DocIndexReport,
   options: { repo: string; dryRun?: boolean; cwd?: string }
 ): { ok: boolean; detail: string } {

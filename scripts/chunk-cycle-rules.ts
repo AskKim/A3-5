@@ -16,7 +16,7 @@
  */
 
 /** How chunk names are joined inside one allowlist key; the separator is part of the key format. */
-export const CYCLE_KEY_SEPARATOR = ' <-> ';
+const CYCLE_KEY_SEPARATOR = ' <-> ';
 
 export interface CycleRuleInput {
   /** Cycles this build reports that the allowlist does not name. */

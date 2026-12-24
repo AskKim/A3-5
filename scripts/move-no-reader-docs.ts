@@ -283,7 +283,7 @@ function detectLivePages(
   return reasons;
 }
 
-export function detectProtectedPages(a3Root: string, candidatePaths: string[]): Map<string, string> {
+function detectProtectedPages(a3Root: string, candidatePaths: string[]): Map<string, string> {
   const candidates = new Set(candidatePaths);
   const reasons = new Map<string, string>();
   const add = (page: string, reason: string): void => {
@@ -550,7 +550,7 @@ function relativeBuffyLink(fromNewPath: string, toNewPath: string): string {
   return relative.startsWith('.') ? relative : `./${relative}`;
 }
 
-export function rewriteBuffyContent(
+function rewriteBuffyContent(
   content: string,
   oldPath: string,
   newPath: string,
@@ -577,7 +577,7 @@ export function rewriteBuffyContent(
   });
 }
 
-export function rewriteA3Content(
+function rewriteA3Content(
   content: string,
   fromFile: string,
   batchMap: Map<string, string>

@@ -64,7 +64,7 @@ export const DIGEST_PRIMER_CAP_BYTES = 6_000;
 export const DIGEST_PRIMER_HEADROOM_BYTES = 1_024;
 
 export const DIGEST_PATH = 'docs/agent/rules/ENGINE_DIGEST.md';
-export const READING_MAP_PATH = 'docs/agent/rules/AGENT_READING_MAP.md';
+const READING_MAP_PATH = 'docs/agent/rules/AGENT_READING_MAP.md';
 
 /**
  * The reading map's skip table budgets these three renders by their byte size. `post-git-merge.sh`
@@ -227,7 +227,7 @@ export function partTwo(markdown: string): string {
  * for one folder stays clickable in a primer at another depth. Absolute URLs and anchors are left
  * alone; a link that does not end in `.md` is not a repo page and is not touched.
  */
-export function relink(markdown: string, fromDir: string, toDir: string): string {
+function relink(markdown: string, fromDir: string, toDir: string): string {
   return markdown.replace(
     /\]\(([^()\s#]+\.md)(#[^()\s]*)?\)/g,
     (whole: string, target: string, hash: string | undefined): string => {
@@ -239,7 +239,7 @@ export function relink(markdown: string, fromDir: string, toDir: string): string
   );
 }
 
-export function renderPrimer(spec: PrimerSpec, digest: string, delta: string): string {
+function renderPrimer(spec: PrimerSpec, digest: string, delta: string): string {
   const parts: string[] = [];
   if (spec.frontmatter !== undefined) parts.push(spec.frontmatter.trimEnd());
   parts.push(marker(spec.source));

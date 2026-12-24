@@ -13,7 +13,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const MIN_STATEMENTS = 50;
+const MIN_STATEMENTS = 50;
 
 export interface SummaryEntry {
   statements?: { total: number; covered: number };

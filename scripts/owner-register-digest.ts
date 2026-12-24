@@ -45,7 +45,7 @@ export interface RegisterCheckSpec {
   args: string[];
 }
 
-export const REGISTER_CHECKS: readonly RegisterCheckSpec[] = [
+const REGISTER_CHECKS: readonly RegisterCheckSpec[] = [
   {
     id: 'verify:human-register',
     command: 'npm run verify:human-register',
@@ -182,7 +182,7 @@ export function classifyRegisterProblem(message: string): RegisterProblemKind {
 }
 
 /** Read the `  - …` problem lines printed by `verify:human-register`. */
-export function parseRegisterProblems(out: string): RegisterProblem[] {
+function parseRegisterProblems(out: string): RegisterProblem[] {
   const problems: RegisterProblem[] = [];
   for (const raw of out.split('\n')) {
     const line = raw.trim();
