@@ -10,7 +10,7 @@
  */
 
 /** Phone-to-desktop breakpoint shared with Tailwind `sm` (40rem). */
-export const SM_BREAKPOINT_PX = 640;
+const SM_BREAKPOINT_PX = 640;
 
 /** Wide-page breakpoint for the generated breeder showcase page. */
 export const SHOWCASE_BREAKPOINT_PX = 600;

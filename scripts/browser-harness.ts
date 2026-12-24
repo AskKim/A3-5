@@ -113,7 +113,7 @@ export const firstReadableLine = (error: unknown): string => {
  * Flags that keep a container from killing the browser mid-sweep: no sandbox for an unprivileged
  * runner, /dev/shm-backed memory as a file (a small shm makes the renderer die), and no GPU.
  */
-export const LAUNCH_ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'];
+const LAUNCH_ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'];
 
 /**
  * A container with no `/etc/fonts/fonts.conf` aborts Chromium in Skia's FontConfig interface on any

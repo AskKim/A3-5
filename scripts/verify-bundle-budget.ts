@@ -75,7 +75,7 @@ export interface BudgetDirection {
  * The two directions, in the order they are measured: the deploy's tree first, because it is the one
  * the Pages site publishes, then the keeper tree, which is what CI and every local build produce.
  */
-export function budgetDirections(repository: string = repositoryName()): readonly BudgetDirection[] {
+function budgetDirections(repository: string = repositoryName()): readonly BudgetDirection[] {
   const deployBase = previewBase(repository);
   return [
     { id: 'dev-preview', label: `dev preview (base ${deployBase})`, base: deployBase, devPreview: true },
@@ -114,7 +114,7 @@ function biggestEmittedChunk(): string | null {
 }
 
 /** Said beside every budget refusal: the measurement is the branch on the merged tree, not alone. */
-export const BUDGET_MEASUREMENT_NOTE =
+const BUDGET_MEASUREMENT_NOTE =
   'The numbers are measured on the branch as it stands on the merged tree; a branch measured alone can read lower.';
 
 /** The count name a verify-chunks failure describes, for the direction being measured. */
@@ -234,7 +234,7 @@ function checkDirection(direction: BudgetDirection, repository: string, reuseDis
   return 1;
 }
 
-export function verifyBundleBudget(
+function verifyBundleBudget(
   repository = repositoryName(),
   directions: readonly BudgetDirection[] = budgetDirections(repository),
   reuseKeeperDist = false

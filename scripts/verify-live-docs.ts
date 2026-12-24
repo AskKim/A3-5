@@ -23,7 +23,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const LIST_FILE = 'docs/agent/LIVE_DOCS.txt';
+const LIST_FILE = 'docs/agent/LIVE_DOCS.txt';
 
 export interface LiveListEntry {
   path: string;
@@ -50,7 +50,7 @@ const POST_AUDIT_TIER2_PAGES = new Set([
  * All are still waiting on the running Tier 2 move. The allowance ends when the audit page leaves:
  * a page that comes back after that fails instead of slipping through a permanent exception.
  */
-export function pendingTier2Pages(root: string, pages: Set<string>): Set<string> {
+function pendingTier2Pages(root: string, pages: Set<string>): Set<string> {
   const pending = new Set<string>();
   const auditPath = path.join(root, ...TIER2_AUDIT.split('/'));
   if (!fs.existsSync(auditPath)) return pending;
@@ -161,7 +161,7 @@ const stripComments = (file: string, text: string): string =>
   /\.(ts|tsx|js|jsx|mjs|sh)$/.test(file) ? withoutComments(text) : text;
 
 /** Parse `docs/<path>.md — <why it stays>` lines; blank lines and `#` comments are ignored. */
-export function parseLiveList(text: string): { entries: Map<string, LiveListEntry>; problems: string[] } {
+function parseLiveList(text: string): { entries: Map<string, LiveListEntry>; problems: string[] } {
   const entries = new Map<string, LiveListEntry>();
   const problems: string[] = [];
   const lines = text.split(/\r?\n/);
@@ -215,7 +215,7 @@ const markdownReferences = (text: string, source: string, pages: Set<string>): s
 };
 
 /** Find any rule, check, test, poll or live reader that names each page. */
-export function findReaders(root: string, pages: Set<string>): Map<string, string> {
+function findReaders(root: string, pages: Set<string>): Map<string, string> {
   const evidence = new Map<string, string>();
   const add = (page: string, reason: string): void => {
     if (pages.has(page) && !evidence.has(page)) evidence.set(page, reason);
@@ -293,7 +293,7 @@ export function findReaders(root: string, pages: Set<string>): Map<string, strin
   return evidence;
 }
 
-export function checkLiveDocs(root: string): LiveDocsResult {
+function checkLiveDocs(root: string): LiveDocsResult {
   const docsPages = walkFiles(root, 'docs', ['.md']);
   const pages = new Set(docsPages);
   const listPath = path.join(root, ...LIST_FILE.split('/'));

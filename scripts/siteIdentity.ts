@@ -80,22 +80,6 @@ function readProcessEnv(): EnvBag {
   return runtime.process?.env ?? {};
 }
 
-function readProcessArgv(): string[] {
-  const runtime = globalThis as unknown as { process?: { argv?: string[] } };
-  return runtime.process?.argv ?? [];
-}
-
-/** Reads an `--base <path>` / `--base=<path>` CLI flag; Vite's own `/` default is not a flag. */
-export function readCliBase(): string | undefined {
-  const argv = readProcessArgv();
-  for (let index = 0; index < argv.length; index += 1) {
-    const arg = argv[index];
-    if (arg === '--base') return argv[index + 1];
-    if (arg.startsWith('--base=')) return arg.slice('--base='.length);
-  }
-  return undefined;
-}
-
 function normalizeBasePath(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed || trimmed === '.' || trimmed === './') return '/';
