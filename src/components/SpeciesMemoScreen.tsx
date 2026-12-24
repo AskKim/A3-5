@@ -72,22 +72,27 @@ interface SpeciesMemoScreenProps {
 }
 
 export function renderInlineTokens(tokens: MemoInlineToken[]) {
-  return tokens.map((tok, i) => {
+  const seen = new Map<string, number>();
+  return tokens.map((tok) => {
+    const baseKey = `${tok.type}:${tok.text}`;
+    const occurrence = seen.get(baseKey) ?? 0;
+    seen.set(baseKey, occurrence + 1);
+    const key = `${baseKey}:${occurrence}`;
     if (tok.type === 'bold') {
       return (
-        <strong key={i} className="font-semibold text-[var(--workspace-ink)]">
+        <strong key={key} className="font-semibold text-[var(--workspace-ink)]">
           {tok.text}
         </strong>
       );
     }
     if (tok.type === 'italic') {
       return (
-        <em key={i} className="italic">
+        <em key={key} className="italic">
           {tok.text}
         </em>
       );
     }
-    return <React.Fragment key={i}>{tok.text}</React.Fragment>;
+    return <React.Fragment key={key}>{tok.text}</React.Fragment>;
   });
 }
 

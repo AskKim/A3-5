@@ -328,8 +328,8 @@ const BacklogSectionsView = memo(function BacklogSectionsView({
 
                 {item.details.length > 0 && (
                   <ul className="space-y-1.5 text-xs text-[var(--workspace-muted)] leading-relaxed list-disc pl-4">
-                    {item.details.map((detail, idx) => (
-                      <li key={idx}>
+                    {item.details.map((detail) => (
+                      <li key={`${detail.lead ?? ''}:${detail.text}`}>
                         {detail.lead && (
                           <strong className="text-[var(--workspace-ink)]">{detail.lead}: </strong>
                         )}

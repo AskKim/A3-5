@@ -55,6 +55,7 @@ const NOT_KEEPER_COPY: Record<string, string> = {
     'internal throw, mapped to a plain restore sentence',
   'Archive import failed for "{N}" ({N} bytes, mode={N})': 'diagnostic log line only',
   'Selected file is not valid JSON, so it is not a valid Pedigree delta log.': 'hidden sync panel error',
+  'Selected file is not a valid Pedigree delta log.': 'hidden sync panel error',
   'Passphrase required to unlock encrypted Pedigree file.': 'internal throw, callers use their own sentence',
   'IndexedDB is unavailable in this browser context.': 'internal storage error, mapped',
   'IndexedDB unavailable': 'internal storage error, mapped',

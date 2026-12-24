@@ -50,12 +50,12 @@ export const homeRoute = {
       onReorderSpeciesCards={(ids) => {
         void store.reorderSpeciesCards(ids);
       }}
-      onSaveWorkspaceName={(name) => {
-        void store.updateSettings(
+      onSaveWorkspaceName={(name) =>
+        store.updateSettings(
           { workspaceName: name, workspaceNameOnboarded: true },
           { silent: false }
-        );
-      }}
+        )
+      }
       onHideSummaryGrid={() => {
         void store.updateSettings({ showHomeSummaryGrid: false }, { silent: true });
       }}

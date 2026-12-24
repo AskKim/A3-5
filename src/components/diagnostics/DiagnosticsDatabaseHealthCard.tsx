@@ -163,8 +163,8 @@ export function DiagnosticsDatabaseHealthCard(props: DiagnosticsDatabaseHealthCa
               Applied {healthRepairsList.length} safe repair(s) (Backup Copy saved first):
             </div>
             <ul className="list-disc pl-4 text-[11px] space-y-0.5">
-              {healthRepairsList.slice(0, 10).map((item, idx) => (
-                <li key={idx}>{item}</li>
+              {healthRepairsList.slice(0, 10).map((item) => (
+                <li key={item}>{item}</li>
               ))}
             </ul>
           </div>

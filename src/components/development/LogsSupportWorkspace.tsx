@@ -11,7 +11,7 @@
  * submit via `onInjectDiagnosticTrigger`.
  */
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import type { DevelopmentScreenProps } from './developmentTypes';
 import { DeveloperConsoleSubunitId, DiagnosticEventCategoryOverride, DiagnosticEventLevelOverride } from '../../domain/developmentGuardrails';
@@ -41,6 +41,19 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
   const [triggerLevel, setTriggerLevel] = useState<DiagnosticEventLevelOverride>('info');
   const [triggerMessage, setTriggerMessage] = useState('');
   const [triggerNote, setTriggerNote] = useState('');
+  const [blockedTriggerKey, setBlockedTriggerKey] = useState<string | null>(null);
+  const lastTriggerRef = useRef<{ key: string; at: number } | null>(null);
+  const triggerKey = `${triggerLevel}|${triggerMessage.trim()}|${triggerNote.trim()}`;
+  const submitTrigger = (e: FormEvent) => {
+    e.preventDefault();
+    const now = Date.now();
+    const last = lastTriggerRef.current;
+    if (last && last.key === triggerKey && now - last.at < 400) return;
+    lastTriggerRef.current = { key: triggerKey, at: now };
+    setBlockedTriggerKey(triggerKey);
+    window.setTimeout(() => setBlockedTriggerKey((cur) => (cur === triggerKey ? null : cur)), 400);
+    handleInjectDiagnosticTrigger(e);
+  };
   /** Shown beside the seed button while the herds are built, so the wait is named where it happens. */
   const [seedNote, setSeedNote] = useState<string | null>(null);
 
@@ -123,7 +136,7 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
                 {subunitOpen.manual_trigger && (
                   <div id={`${baseId}-diag-trigger-panel`} className="pt-1">
 
-                <form onSubmit={handleInjectDiagnosticTrigger} className="space-y-3 text-xs">
+                <form onSubmit={submitTrigger} className="space-y-3 text-xs">
                   <div className="grid grid-cols-2 gap-2">
                     <label className="space-y-1 block">
                       <span className="text-[11px] font-medium text-[var(--workspace-muted)]">Level</span>
@@ -189,7 +202,9 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="submit"
-                      className="min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95"
+                      disabled={blockedTriggerKey === triggerKey}
+                      aria-busy={blockedTriggerKey === triggerKey}
+                      className="min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-60"
                     >
                       Record Validated Event
                     </button>

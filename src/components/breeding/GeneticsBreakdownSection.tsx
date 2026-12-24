@@ -270,8 +270,8 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
                       Provisional &lsquo;_&rsquo; Loci Uncertainty ({geneticsPreview.uncertainLociNotes.length})
                     </div>
                     <ul className="space-y-0.5 text-[11px] text-[var(--workspace-muted)] list-disc pl-4">
-                      {geneticsPreview.uncertainLociNotes.map((note, idx) => (
-                        <li key={idx}>{note}</li>
+                      {geneticsPreview.uncertainLociNotes.map((note) => (
+                        <li key={note}>{note}</li>
                       ))}
                     </ul>
                   </div>

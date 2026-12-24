@@ -649,11 +649,11 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                 height={canvasHeight}
                 className="absolute inset-0 pointer-events-none"
               >
-                {connectorPaths.map((cp, idx) => {
+                {connectorPaths.map((cp) => {
                   const isDimmedPath = isConvergenceDimmingActive && cp.targetIsUnique;
                   return (
                     <path
-                      key={idx}
+                      key={cp.d}
                       d={cp.d}
                       fill="none"
                       stroke={
