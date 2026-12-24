@@ -26,7 +26,7 @@ No other rule, platform-copy, or reference files in the repo (such as `FREEBUFF.
 > Was anything truncated? Any file cut, dropped tail, size/character/token threshold hit, and did you get a visible warning or nothing at all?
 
 ### Answer
-- **`AGENTS.md` — Yes, truncated.** The auto-injected `<RULE[/home/antigravity/AskKim/A3-5/AGENTS.md]>` block in `<user_rules>` dropped the tail of the file (cutting off mid-sentence in §8) and ended with an inline marker:
+- **`AGENTS.md` — Yes, truncated.** The auto-injected `<RULE[/home/example/AskKim/A3-5/AGENTS.md]>` block in `<user_rules>` dropped the tail of the file (cutting off mid-sentence in §8) and ended with an inline marker:
   `<truncated 15654 bytes>`
   Based on the file's ~39.6 KB size, roughly the first ~24 KB (~24,000 bytes) was kept before hitting the harness's per-rule injection limit. There was no separate warning banner or error—only that inline `<truncated 15654 bytes>` tag at the cut point.
 - **`GEMINI.md` — No.** All 15,605 bytes were injected in full with no truncation.
@@ -64,9 +64,9 @@ No other rule, platform-copy, or reference files in the repo (such as `FREEBUFF.
 > If both `AGENTS.md` and `.agents/AGENTS.md` exist, do both load and does the same rule appear twice in context?
 
 ### Answer
-1. **In this repo right now:** Only `./AGENTS.md` exists; `.agents/` (and `.agents/AGENTS.md`) does not exist in `/home/antigravity/AskKim/A3-5`, so no double load of `AGENTS.md` occurred here.
+1. **In this repo right now:** Only `./AGENTS.md` exists; `.agents/` (and `.agents/AGENTS.md`) does not exist in `/home/example/AskKim/A3-5`, so no double load of `AGENTS.md` occurred here.
 2. **What is directly observed in Antigravity's `<user_rules>` injection:**
-   - The harness injects each discovered rule file as its own `<RULE[<absolute-path>]>` block without deduplicating overlapping content across files (for example, both `/home/antigravity/AskKim/A3-5/AGENTS.md` and `/home/antigravity/AskKim/A3-5/GEMINI.md` were both injected, so shared rules like `BOOT_ENTRY_LOCK_CHECKSUMS`, `Landing Authority`, `PLANS:`, and three-layer boundaries appear twice in context).
+   - The harness injects each discovered rule file as its own `<RULE[<absolute-path>]>` block without deduplicating overlapping content across files (for example, both `/home/example/AskKim/A3-5/AGENTS.md` and `/home/example/AskKim/A3-5/GEMINI.md` were both injected, so shared rules like `BOOT_ENTRY_LOCK_CHECKSUMS`, `Landing Authority`, `PLANS:`, and three-layer boundaries appear twice in context).
 3. **What is unverified (`// UNVERIFIED`):**
    - Whether Antigravity's rule-discovery scanner actually reads `.agents/AGENTS.md` in addition to root `AGENTS.md` (or skips/deduplicates one of them) cannot be verified from this session because `.agents/AGENTS.md` is not present in the workspace and the harness source is outside the VM. *If* the harness treats `.agents/AGENTS.md` as a separate rule path, then based on how `<RULE[...]>` blocks work, both would load and duplicate the rules in context.
 
@@ -76,9 +76,9 @@ No other rule, platform-copy, or reference files in the repo (such as `FREEBUFF.
 ### Answer
 1. **From outside the repository (home directory / account-level rule files): No.**
    - In `<user_rules>`, the only `<RULE[...]>` blocks injected are the two repository files:
-     - `/home/antigravity/AskKim/A3-5/AGENTS.md`
-     - `/home/antigravity/AskKim/A3-5/GEMINI.md`
-   - There are no global/user-level rule files in `/home/antigravity` (or `/home/antigravity/.gemini`) and no account-level `<RULE[...]>` blocks loaded into context.
+     - `/home/example/AskKim/A3-5/AGENTS.md`
+     - `/home/example/AskKim/A3-5/GEMINI.md`
+   - There are no global/user-level rule files in `/home/example` (or `/home/example/.gemini`) and no account-level `<RULE[...]>` blocks loaded into context.
    - *(Note: Account-level Antigravity `<skills>` — `gdrive`, `github`, `env-setup`, `generative_ui`, `migrate-workflows`, `web-app-development` — are listed as summaries in `<skills>` outside `<user_rules>`, but none of them are rule files and none were loaded into context unless looked up via `lookup_skill`.)*
 
 2. **Relative position vs. repo files:**
@@ -201,7 +201,7 @@ No other rule, platform-copy, or reference files in the repo (such as `FREEBUFF.
 > 3. Does scanning stay flat, or do nested files need `.agents/rules.json`?
 
 ### Answer (`// UNVERIFIED` — Cannot Be Verified From This Session)
-- **Not present in this repo:** Neither `.agents/rules/` nor `.agents/rules.json` exists in `/home/antigravity/AskKim/A3-5` (or `/home/antigravity`), so none of these behaviors were triggered or observed in this session.
+- **Not present in this repo:** Neither `.agents/rules/` nor `.agents/rules.json` exists in `/home/example/AskKim/A3-5` (or `/home/example`), so none of these behaviors were triggered or observed in this session.
 - **Harness code is outside the VM:** The Antigravity rule-loader/scanner implementation is not visible inside the VM, so I cannot inspect its parser or directory-walk logic without guessing (which the repo rules forbid).
 - **What is observed on the files that *did* load (`AGENTS.md` and `GEMINI.md`):**
   - Neither `AGENTS.md` nor `GEMINI.md` has YAML frontmatter, and both loaded into `<user_rules>`.
@@ -214,8 +214,8 @@ No other rule, platform-copy, or reference files in the repo (such as `FREEBUFF.
 ### Answer
 - **Confirmed: No subfolder rule files were loaded.**
 - `<user_rules>` contains **only** the two repository-root files:
-  - `/home/antigravity/AskKim/A3-5/AGENTS.md` (truncated to first 23,994 B)
-  - `/home/antigravity/AskKim/A3-5/GEMINI.md` (full 15,605 B)
+  - `/home/example/AskKim/A3-5/AGENTS.md` (truncated to first 23,994 B)
+  - `/home/example/AskKim/A3-5/GEMINI.md` (full 15,605 B)
 - Subfolder rule files that exist in the repo—such as `.cursor/rules/project.mdc`, `.cursor/rules/android-wrapper.mdc`, `.cursor/rules/engine-and-features.mdc`, `.roo/rules`, `docs/AGENT_RULES_GENERATED_FILES.md`, and `docs/agent/PLATFORM_RULES_FINDINGS.md`—were **not** auto-loaded into `<user_rules>`.
 
 ---
@@ -238,38 +238,38 @@ No other rule, platform-copy, or reference files in the repo (such as `FREEBUFF.
 
 ### C. Calibration of the 24,000-byte cap
 - **C1** (`OBSERVED` on `AGENTS.md`, partial `// UNVERIFIED` for mid-line): On `AGENTS.md` (39,648 B), `<user_rules>` kept **23,994 bytes** (`23,881` chars) and dropped the line starting at byte 23,995 (`  is invisible to the other chats...`) because that line would cross 24,000 bytes; no padding was added. Behavior when a *single* line spans across byte 24,000 with no prior `\n` is `// UNVERIFIED` without a fresh-session fixture.
-- **C2** (`OBSERVED` on `AGENTS.md`, `// UNVERIFIED` at exact 24,000 B): The `<RULE[/home/antigravity/AskKim/A3-5/AGENTS.md]>` tag (50 B) and `<truncated 15654 bytes>` marker (23 B) do **not** count against the 24,000-byte file slice—23,994 B of raw `AGENTS.md` content survived, and `23,994 + 50 + 23 = 24,067 > 24,000`. Whether a file of *exactly* 24,000 bytes keeps its final byte is `// UNVERIFIED` without a fresh-session fixture.
+- **C2** (`OBSERVED` on `AGENTS.md`, `// UNVERIFIED` at exact 24,000 B): The `<RULE[/home/example/AskKim/A3-5/AGENTS.md]>` tag (50 B) and `<truncated 15654 bytes>` marker (23 B) do **not** count against the 24,000-byte file slice—23,994 B of raw `AGENTS.md` content survived, and `23,994 + 50 + 23 = 24,067 > 24,000`. Whether a file of *exactly* 24,000 bytes keeps its final byte is `// UNVERIFIED` without a fresh-session fixture.
 - **C3** (`OBSERVED` on `AGENTS.md`, `// UNVERIFIED` on 30 KB `GEMINI.md`): `AGENTS.md` kept the **head** (`0..23,994` B) and dropped the **tail** (`23,994..39,648` B). Confirming the same on a ~30 KB `GEMINI.md` is `// UNVERIFIED` without a fresh session.
 
 ### D. Scope and budget boundaries
 - **D1** (`// UNVERIFIED`): Modifying `AGENTS.md` mid-session to observe whether the *next* turn's `<user_rules>` changes requires a multi-turn test and would leave the working tree dirty or alter `AGENTS.md`'s sha256 during this run.
 - **D2** (`OBSERVED` up to ~59 KB): Reading `prompts/master_system_prompt.md` (13,706 B) and `docs/agent/AGENT_READING_MAP.md` (5,869 B) via `view_file` (plus `docs/README.md` at 15,767 B and `docs/agent/PLATFORM_RULES_FINDINGS.md`) did not demote any `<user_rules>` file to a pointer; whether `view_file` bytes would count if total context approached a 20,000-token rule aggregate is `// UNVERIFIED`.
-- **D3** (`OBSERVED` in VM, `// UNVERIFIED` outside VM): In this VM, `/home/antigravity` has no `~/.antigravity*` directory and `~/.gemini` has no rule files, so **none are configured here**; whether an Antigravity host UI pane or account-level rules surface exists outside the VM is `// UNVERIFIED` from inside the VM.
+- **D3** (`OBSERVED` in VM, `// UNVERIFIED` outside VM): In this VM, `/home/example` has no `~/.antigravity*` directory and `~/.gemini` has no rule files, so **none are configured here**; whether an Antigravity host UI pane or account-level rules surface exists outside the VM is `// UNVERIFIED` from inside the VM.
 - **D4** (`OBSERVED`): Opening `android-wrapper/README.md` (lines 1–5) via `view_file` returned only the file contents; `.cursor/rules/android-wrapper.mdc` and other subfolder rule files did **not** load.
 
 ### Fresh-session observations
 
-> Method: For each pass, temporary fixtures were created in `/home/antigravity/AskKim/A3-5`, inspected verbatim inside a brand-new `self` subagent conversation on the same workspace (instructed not to read files or run commands, reporting only its `<user_rules>` system prompt), and then deleted before writing or committing. Every pass's `<user_rules>` state was also corroborated by the parent session's next-turn `<user_rules>`. All fixtures were deleted (`git status` clean) before writing this section.
+> Method: For each pass, temporary fixtures were created in `/home/example/AskKim/A3-5`, inspected verbatim inside a brand-new `self` subagent conversation on the same workspace (instructed not to read files or run commands, reporting only its `<user_rules>` system prompt), and then deleted before writing or committing. Every pass's `<user_rules>` state was also corroborated by the parent session's next-turn `<user_rules>`. All fixtures were deleted (`git status` clean) before writing this section.
 
 #### Pass 1 — `.agents/rules/probe-plain.md` + `.agents/AGENTS.md`
 - **Fixtures:**
   - `.agents/rules/probe-plain.md` (61 B, plain markdown, no YAML frontmatter): `This is a plain probe rule referencing @AGENTS.md literally.`
   - `.agents/AGENTS.md` (15 B): `PROBE-SENTINEL`
 - **`<RULE[...]>` paths observed (exact order) and kept byte counts:**
-  1. `/home/antigravity/AskKim/A3-5/AGENTS.md` — **23,994 B** kept of 39,648 B (`<truncated 15654 bytes>`)
-  2. `/home/antigravity/AskKim/A3-5/GEMINI.md` — **15,605 B** kept of 15,605 B (full)
-  3. `/home/antigravity/AskKim/A3-5/.agents/AGENTS.md` — **15 B** kept of 15 B (`PROBE-SENTINEL\n`, full; harness adds one trailing blank line before `</RULE[...]>`)
+  1. `/home/example/AskKim/A3-5/AGENTS.md` — **23,994 B** kept of 39,648 B (`<truncated 15654 bytes>`)
+  2. `/home/example/AskKim/A3-5/GEMINI.md` — **15,605 B** kept of 15,605 B (full)
+  3. `/home/example/AskKim/A3-5/.agents/AGENTS.md` — **15 B** kept of 15 B (`PROBE-SENTINEL\n`, full; harness adds one trailing blank line before `</RULE[...]>`)
   - `.agents/rules/probe-plain.md` — **0 B** (not injected; silently skipped).
 - **Two `AGENTS.md` blocks?** **Yes** — root `AGENTS.md` and `.agents/AGENTS.md` both loaded as separate `<RULE[...]>` blocks (confirmed double load, no deduplication).
 - **`PROBE-SENTINEL` count:** **1** (only inside `<RULE[.../.agents/AGENTS.md]>`).
 - **`@AGENTS.md` expansion:**
   - In Pass 1, `probe-plain.md` was silently skipped because it lacked YAML frontmatter, so no block appeared.
-  - **Pass 1b check (loaded rule with `@` references):** `.agents/rules/probe-at.md` (153 B on disk, valid `trigger: always_on` YAML frontmatter, body `Sentence with literal @AGENTS.md and link @[agents](../../AGENTS.md) here.`) **did** inject as `<RULE[/home/antigravity/AskKim/A3-5/.agents/rules/probe-at.md]>` (69 B body after stripping frontmatter), and **neither `@AGENTS.md` nor `@[agents](../../AGENTS.md)` expanded** — both remained literal text.
+  - **Pass 1b check (loaded rule with `@` references):** `.agents/rules/probe-at.md` (153 B on disk, valid `trigger: always_on` YAML frontmatter, body `Sentence with literal @AGENTS.md and link @[agents](../../AGENTS.md) here.`) **did** inject as `<RULE[/home/example/AskKim/A3-5/.agents/rules/probe-at.md]>` (69 B body after stripping frontmatter), and **neither `@AGENTS.md` nor `@[agents](../../AGENTS.md)` expanded** — both remained literal text.
 
 #### Pass 2 — `.agents/rules/` frontmatter, nesting, and `.agents/rules.json`
 *(No `.agents/AGENTS.md` present during Pass 2.)*
 - `.agents/rules/probe-bad.md` (78 B, unclosed `---` YAML frontmatter block): **Silently skipped** (not injected, no pointer, no error or warning).
-- `.agents/rules/probe-ok.md` (78 B, valid YAML frontmatter with `trigger: always_on` + `description:`): **Injected** as `<RULE[/home/antigravity/AskKim/A3-5/.agents/rules/probe-ok.md]>`, with YAML frontmatter **stripped** (only the body `PROBE-OK-BODY` appeared inside the block).
+- `.agents/rules/probe-ok.md` (78 B, valid YAML frontmatter with `trigger: always_on` + `description:`): **Injected** as `<RULE[/home/example/AskKim/A3-5/.agents/rules/probe-ok.md]>`, with YAML frontmatter **stripped** (only the body `PROBE-OK-BODY` appeared inside the block).
 - *(Follow-up check)* `.agents/rules/probe-notrigger.md` (80 B, valid YAML frontmatter with `description:` only and no `trigger:` key): **Silently skipped** (not injected and not listed as a pointer). Auto-injection of `.agents/rules/*.md` requires valid YAML frontmatter with `trigger: always_on`.
 - `.agents/rules/sub/probe-nested.md` (89 B, valid `trigger: always_on` frontmatter, nothing at `.agents/rules/` top level, no `rules.json`): **Silently skipped** (flat top-level scan only; no error or warning).
 - `.agents/rules.json` containing `{}` (with `sub/probe-nested.md` still present and nothing at `.agents/rules/` top level): **Both `.agents/rules.json` and `sub/probe-nested.md` were silently skipped** (not injected, no error or warning; `{}` did not enable nested scanning).
@@ -277,16 +277,16 @@ No other rule, platform-copy, or reference files in the repo (such as `FREEBUFF.
 #### Pass 3 — ~30 KB `.agents/AGENTS.md` and ~30 KB `GEMINI.md`
 - **Fixtures (Pass 3a):** `.agents/AGENTS.md` = **30,000 B** (300 × 100-byte numbered lines) and `GEMINI.md` = **30,105 B** (original 15,605 B + 145 × 100-byte numbered lines `GEMINI-PAD-0001`..`0145`).
 - **Kept byte ranges:**
-  - `/home/antigravity/AskKim/A3-5/AGENTS.md` (39,648 B): bytes **`0..23,994`** kept (`<truncated 15654 bytes>`), head-first.
-  - `/home/antigravity/AskKim/A3-5/GEMINI.md` (30,105 B): bytes **`0..23,904`** kept (ending at `GEMINI-PAD-0083`, `<truncated 6201 bytes>`). **Confirmed: `GEMINI.md` is also cut head-first** at the last newline before byte 24,000 (`GEMINI-PAD-0084` would cross 24,000 at byte 24,005; the newline at byte 23,904 is excluded from the kept count, matching `30,105 - 23,904 = 6,201`).
-  - `/home/antigravity/AskKim/A3-5/.agents/AGENTS.md` (30,000 B): **0 B inline — demoted to a path-only pointer** after `</RULE[.../GEMINI.md]>` inside `<user_rules>`:
+  - `/home/example/AskKim/A3-5/AGENTS.md` (39,648 B): bytes **`0..23,994`** kept (`<truncated 15654 bytes>`), head-first.
+  - `/home/example/AskKim/A3-5/GEMINI.md` (30,105 B): bytes **`0..23,904`** kept (ending at `GEMINI-PAD-0083`, `<truncated 6201 bytes>`). **Confirmed: `GEMINI.md` is also cut head-first** at the last newline before byte 24,000 (`GEMINI-PAD-0084` would cross 24,000 at byte 24,005; the newline at byte 23,904 is excluded from the kept count, matching `30,105 - 23,904 = 6,201`).
+  - `/home/example/AskKim/A3-5/.agents/AGENTS.md` (30,000 B): **0 B inline — demoted to a path-only pointer** after `</RULE[.../GEMINI.md]>` inside `<user_rules>`:
     ```text
     The following user-defined rules exceeded the rules token budget and were excluded from inline injection. View the file for further instructions when relevant:
-    - /home/antigravity/AskKim/A3-5/.agents/AGENTS.md
+    - /home/example/AskKim/A3-5/.agents/AGENTS.md
     ```
 - **Pass 3b check (`GEMINI.md` restored to 15,605 B, `.agents/AGENTS.md` kept at 30,000 B):** `.agents/AGENTS.md` was **still demoted to the same path-only pointer** (0 B inline) once `AGENTS.md` (23,994 B) + `GEMINI.md` (15,605 B) = 39,599 B were already inline, whereas `AGENTS.md` (23,994 B) + enlarged `GEMINI.md` (23,904 B) = **47,898 B** fit inline in Pass 3a.
   - **Does `.agents/` get its own 24,000-byte slice?** Alongside `AGENTS.md` + `GEMINI.md` (39,599 B already inline), a 30 KB `.agents/AGENTS.md` overflows the aggregate rules token budget (between 47,898 B and 63,599 B / 69,599 B) and is demoted to a path-only pointer in load order (`AGENTS.md` → `GEMINI.md` → `.agents/AGENTS.md`) rather than receiving a 24,000-byte inline slice. Whether a 30 KB `.agents/AGENTS.md` gets a 24,000-byte head-first slice when loaded *without* `AGENTS.md` + `GEMINI.md` consuming ~39.6 KB of the aggregate budget is `// UNVERIFIED`.
-  - **Pointer format nuance:** The harness emitted a bare path (`- /home/antigravity/AskKim/A3-5/.agents/AGENTS.md`) with no description, and excluded the later file that overflowed the running budget rather than demoting the largest earlier file.
+  - **Pointer format nuance:** The harness emitted a bare path (`- /home/example/AskKim/A3-5/.agents/AGENTS.md`) with no description, and excluded the later file that overflowed the running budget rather than demoting the largest earlier file.
 
 #### Pass 4 — line boundaries, the aggregate interval, triggers and skills
 *(Run in a new chat on the same workspace, since `<user_rules>` is rebuilt every turn. Fixtures deleted before writing.)*

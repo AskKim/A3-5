@@ -83,8 +83,8 @@ import {
 import {
   bindSpeciesDashboardActions,
   type SpeciesDashboardStore,
+  type SpeciesDashboardStoreProps,
 } from './speciesDashboardStoreProps';
-import type { ActiveSpeciesData, WorkspaceRoute } from '../hooks/workspaceStore/storeFacades';
 
 import { SyncConflictEntry } from '../domain/syncOutbox';
 
@@ -123,18 +123,7 @@ const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
 const EMPTY_SYNC_CONFLICTS: SyncConflictEntry[] = [];
 const NO_CONFLICT_REVIEW = async () => {};
 
-export interface SpeciesDashboardScreenProps {
-  /** The workspace store, narrowed to the keys this screen may reach. */
-  store: SpeciesDashboardStore;
-  snapshot: WorkspaceSnapshot;
-  activeData: ActiveSpeciesData;
-  isPinned: boolean;
-  onNavigate: (route: WorkspaceRoute) => void;
-  onOpenAnimal: (animalId: string) => void;
-  onOpenSettings: () => void;
-  onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
-  onOpenHealthReference?: (section?: 'all' | 'wikis' | 'pdfs') => void;
-}
+export type SpeciesDashboardScreenProps = SpeciesDashboardStoreProps;
 
 export function SpeciesDashboardScreen({
   store,
