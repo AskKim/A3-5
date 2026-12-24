@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # State — Reports, Settings and animals list at 390 (2026-12-24)
 
 **Last-Edited Timestamp:** 2026-12-24
-**JOB:** Read-only walk job. No app code, test, keeper wording, gate, cap, ceiling, budget, `AGENTS.md`, `scripts/gates.json`, `packages/engine` source or live repo changed.
+**Job:** Read-only walk job. No app code, test, keeper wording, gate, cap, ceiling, budget, `AGENTS.md`, `scripts/gates.json`, `packages/engine` source or live repo changed.
 **Base:** `AskKim/A3-5` fresh `origin/main` `b8e5d56f3682b3bbcab95241333e4635099f9061`. `packages/engine` initialized; no engine file edited.
 **Build walked:** keeper build (`npm run build`); base `/`; `dist/build.json` → `dev` false. Engine submodule `packages/engine` initialized.
 **Browser and server:** cloud Chromium (headless) at 390 × 844 CSS (DPR 1), `dist/` served on port 3000. 0 console errors observed.
