@@ -437,7 +437,8 @@ export function verifyDownloadedVaultBackupZip(
   fallbackSettings: WorkspaceSettings = buildEmptyFallbackSettings()
 ): { meta: VaultBackupMetadata; migrated: MigratedBackupResult } {
   const cleanName = fileName.trim();
-  function refuse(): never {
+  function refuse(reason?: string): never {
+    if (reason) throw new Error(`${reason} Nothing in your records was changed.`);
     const label = cleanName || 'That file';
     throw new Error(
       `"${label}" is not a whole Backup Copy from this app, so it was not opened and nothing in your records were changed.`
@@ -451,7 +452,7 @@ export function verifyDownloadedVaultBackupZip(
     MAX_ZIP_ARCHIVE_BYTES,
     'a compressed vault backup'
   );
-  if (!sizeCheck.ok) refuse();
+  if (!sizeCheck.ok) refuse(sizeCheck.error);
   let unzipped: Record<string, Uint8Array> | null = null;
   try {
     unzipped = safeUnzipArchive(bytes, {
@@ -472,7 +473,7 @@ export function verifyDownloadedVaultBackupZip(
     MAX_JSON_BACKUP_BYTES,
     'a JSON backup file'
   );
-  if (!textCheck.ok) refuse();
+  if (!textCheck.ok) refuse(textCheck.error);
   let parsed: unknown;
   try {
     parsed = JSON.parse(jsonText);

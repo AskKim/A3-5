@@ -18,6 +18,7 @@ import {
   parseHerdBossSex,
   pickCell,
 } from '../importers/herdBossNormalization';
+import { MAX_CSV_ROWS } from '../inputSanitization';
 
 const enc = (text: string) => new TextEncoder().encode(text);
 const entry = (text: string, entryPath = 'animals.csv') =>
@@ -77,6 +78,30 @@ describe('herdBoss normalization', () => {
 
     const weights = buildNormalizedTablesFromEntry(entry('AnimalID,Weight,Weigh_Date\n101,9.5,2025-01-01\n', 'weights.csv'), () => undefined);
     expect(classifyHerdBossTable(weights[0])).toBe('weights');
+  });
+
+  it('rejects an over-cap JSON table through the parse-error callback', () => {
+    const errors: unknown[] = [];
+    const json = JSON.stringify(
+      Array.from({ length: MAX_CSV_ROWS + 1 }, (_, index) => ({ ID: String(index) }))
+    );
+    const tables = buildNormalizedTablesFromEntry(entry(json, 'animals.json'), (error) =>
+      errors.push(error)
+    );
+    expect(tables).toEqual([]);
+    expect(errors).toHaveLength(1);
+  });
+
+  it('rejects an over-cap JSON table through the parse-error callback', () => {
+    const errors: unknown[] = [];
+    const json = JSON.stringify(
+      Array.from({ length: MAX_CSV_ROWS + 1 }, (_, index) => ({ ID: String(index) }))
+    );
+    const tables = buildNormalizedTablesFromEntry(entry(json, 'animals.json'), (error) =>
+      errors.push(error)
+    );
+    expect(tables).toEqual([]);
+    expect(errors).toHaveLength(1);
   });
 
   it('invents a missing species profile without disturbing an existing preset', () => {

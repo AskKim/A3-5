@@ -35,6 +35,8 @@ import type { Animal, CareLog, WorkspaceTask } from './herdRecords';
 import type { WorkspaceSnapshot } from './ledgerAndModules';
 import { PREDEFINED_SPECIES_PRESETS } from './speciesPresets';
 
+export const ADAPTER_NOT_READY_MESSAGE = 'Workspace storage adapter is not ready.';
+
 /** Builds a quick-added parent animal created during breeding entry. */
 export function buildQuickParentAnimal(
   rawName: string,
@@ -1729,3 +1731,9 @@ export function safeNonNegNumber(
 export function chartXAt(count: number, idx: number, padLeft: number, plotWidth: number): number {
   return count === 1 ? padLeft + plotWidth / 2 : padLeft + (idx / (count - 1)) * plotWidth;
 }
+
+/** Compare key for breed, variety and tattoo text: trimmed, lowercase. */
+export function normalizeBreedKey(value: string | undefined | null): string {
+  return (value || '').trim().toLowerCase();
+}
+

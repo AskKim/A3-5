@@ -16,6 +16,7 @@ import type { CrmBindings } from './crmTypes';
 import { CrmOptionList } from './CrmOptionList';
 import { RESERVATION_STATUSES, ReservationStatus } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
+import { ModalFooterActions } from '../ModalFooterActions';
 import { X } from 'lucide-react';
 
 export function ReservationFormDialog({ bindings }: { bindings: Pick<
@@ -350,22 +351,12 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setReservationDraft(null)}
-                  className="min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={reservationSubmitLock.isSubmitting}
-                  className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
-                >
-                  {reservationSubmitLock.isSubmitting ? 'Saving...' : 'Save Reservation'}
-                </button>
-              </div>
+              <ModalFooterActions
+                topPadding
+                onCancel={() => setReservationDraft(null)}
+                isSubmitting={reservationSubmitLock.isSubmitting}
+                submitLabel="Save Reservation"
+              />
             </form>
           </DialogShell>
         )}

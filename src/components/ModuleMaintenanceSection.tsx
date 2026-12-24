@@ -50,6 +50,7 @@ import {
 } from './ModuleBadgeInspector';
 import { ModuleOwnershipInventory } from './ModuleOwnershipInventory';
 import { ADMIN_MODULE_REFERENCE, type ModuleHideEffect } from '../app/adminModuleReference';
+import { uiItemKey } from '../app/uiItemSwitches';
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
@@ -120,11 +121,6 @@ export function buildModuleStatusRows(): readonly ModuleMaintenanceRow[] {
   return [...framework, ...content];
 }
 
-/** A key as `MODULE_STATUS` writes it: bare when it is an identifier, quoted when it is not. */
-function moduleStatusKey(id: string): string {
-  return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(id) ? id : `'${id}'`;
-}
-
 /**
  * The copyable `MODULE_STATUS` block, spelled exactly as `@app/moduleHiderIds` spells it.
  *
@@ -136,7 +132,7 @@ export function buildModuleStatusSnippet(
   return [
     '// src/app/moduleHiderIds.ts — paste over MODULE_STATUS, then flip one word to hide a module.',
     'export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Object.freeze({',
-    ...rows.map((row) => `  ${moduleStatusKey(row.id)}: '${row.status}',`),
+    ...rows.map((row) => `  ${uiItemKey(row.id)}: '${row.status}',`),
     '});',
   ].join('\n');
 }

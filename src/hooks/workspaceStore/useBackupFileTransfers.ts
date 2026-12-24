@@ -22,6 +22,8 @@
  * The transfer functions are plain actions over ports; `useBackupFileTransfers` is the memoised
  * adapter the store spreads its shared ports into.
  */
+
+import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
 import { useCallback } from 'react';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
@@ -171,20 +173,29 @@ export async function importSqliteBytesAction(
         );
       }
       const snap = await adapter.importRawSqliteBytes(bytes, { lightweightPhotos: true });
-      snap.settings = stripRestoredBackupBookkeeping(
-        snap,
-        buildRestoreMeta({ format: 'sqlite' })
-      ).settings;
-      await adapter.saveSettings(snap.settings);
-      await deps.clearLocalSyncAndBackupReminderState();
-      deps.snapshotRef.current = snap;
-      deps.setSnapshot(snap);
-      deps.setWipedRecoveryContext(null);
-      void deps.refreshStorageStatus();
-      void deps.refreshVaultAndColdStore();
-      deps.notify(
-        `Loaded SQLite database (${snap.animals.length} animal${snap.animals.length === 1 ? '' : 's'}, ${(snap.animalPhotos ?? []).length} photo${(snap.animalPhotos ?? []).length === 1 ? '' : 's'}).`
-      );
+      try {
+        snap.settings = stripRestoredBackupBookkeeping(
+          snap,
+          buildRestoreMeta({ format: 'sqlite' })
+        ).settings;
+        await adapter.saveSettings(snap.settings);
+        await deps.clearLocalSyncAndBackupReminderState();
+        deps.snapshotRef.current = snap;
+        deps.setSnapshot(snap);
+        deps.setWipedRecoveryContext(null);
+        void deps.refreshStorageStatus();
+        void deps.refreshVaultAndColdStore();
+        deps.notify(
+          `Loaded SQLite database (${snap.animals.length} animal${snap.animals.length === 1 ? '' : 's'}, ${(snap.animalPhotos ?? []).length} photo${(snap.animalPhotos ?? []).length === 1 ? '' : 's'}).`
+        );
+      } catch (err) {
+        if (currentSnapshot) {
+          await adapter.replaceSnapshot(currentSnapshot);
+          await deps.reloadFromAdapter();
+          throw new Error(`${err};put back`);
+        }
+        throw err;
+      }
     } catch (err) {
       deps.reportPersistenceFailure('load SQLite database file', err);
       throw err;
@@ -434,6 +445,6 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
 
 function requireAdapter<T>(ref: { current: T | null }): T {
   const adapter = ref.current;
-  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
   return adapter;
 }

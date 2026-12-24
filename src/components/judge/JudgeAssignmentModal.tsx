@@ -13,6 +13,7 @@ import { X } from 'lucide-react';
 import { FormEvent } from 'react';
 import { JUDGE_BID_STATUSES, JUDGE_CONTRACT_STATUSES, JudgeBidStatus, JudgeClubContact, JudgeContractStatus } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
+import { ModalFooterActions } from '../ModalFooterActions';
 import type { AssignmentFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
@@ -559,22 +560,12 @@ export function JudgeAssignmentModal({
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--workspace-border)]">
-        <button
-          type="button"
-          onClick={closeAssignmentModal}
-          className="min-h-[42px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={submitLock.isSubmitting}
-          className="min-h-[42px] px-5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
-        >
-          {submitLock.isSubmitting ? 'Saving...' : 'Save Assignment'}
-        </button>
-      </div>
+      <ModalFooterActions
+        variant="judge"
+        onCancel={closeAssignmentModal}
+        isSubmitting={submitLock.isSubmitting}
+        submitLabel="Save Assignment"
+      />
     </form>
   </DialogShell>
 )}

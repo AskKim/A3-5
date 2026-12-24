@@ -50,14 +50,15 @@ export function sealBackupPayload<T extends Record<string, unknown>>(
 }
 
 /**
- * Checks the two integrity fields against the parsed object's own body. A file with either field
+ * Checks the two integrity fields against the parsed object's own body. A file with both fields
  * absent is older than the check and returns `unsealed`; both present and equal returns `sealed`;
- * anything else returns `mismatch`.
+ * one field stripped or any mismatch returns `mismatch`.
  */
 export function checkedBackupPayload(parsed: Record<string, unknown>): BackupIntegrityState {
   const hasLength = Object.prototype.hasOwnProperty.call(parsed, BACKUP_BYTE_LENGTH_FIELD);
   const hasSha = Object.prototype.hasOwnProperty.call(parsed, BACKUP_SHA256_FIELD);
-  if (!hasLength || !hasSha) return 'unsealed';
+  if (!hasLength && !hasSha) return 'unsealed';
+  if (!hasLength || !hasSha) return 'mismatch';
   const body = JSON.stringify(bodyWithoutIntegrity(parsed));
   const byteLength = new TextEncoder().encode(body).length;
   const sha256 = sha256HexPure(body);

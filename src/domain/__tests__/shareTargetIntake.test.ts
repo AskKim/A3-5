@@ -247,6 +247,32 @@ describe('share-target intake', () => {
     });
   });
 
+  it('rolls back earlier slots when a later cache write fails', async () => {
+    const writes: string[] = [];
+    const deletes: string[] = [];
+    const { deps } = makeDeps({
+      openCache: async () => ({
+        put: async (key) => {
+          if (key.endsWith('__shared-file-1')) throw new Error('quota exceeded');
+          writes.push(key);
+        },
+        delete: async (key) => {
+          deletes.push(key);
+          return true;
+        },
+      }),
+    });
+
+    const result = await intakeSharedFiles(
+      shareRequest({ files: [fileOf('a.json', '{}'), fileOf('b.json', '{}')] }),
+      deps
+    );
+
+    expect(result).toEqual({ status: 'rejected', reason: 'storage-failure' });
+    expect(writes).toEqual([`${APP_URL}__shared-file-0`]);
+    expect(deletes).toEqual([`${APP_URL}__shared-file-0`]);
+  });
+
   it('names a text-only share and an empty one separately', async () => {
     const { deps } = makeDeps();
 
