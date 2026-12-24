@@ -82,7 +82,7 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
           void dumpIndexedDbDatabaseToOpfs(
             dbName,
             'Primary IndexedDB schema upgrade failed'
-          ).catch(() => {});
+          ).catch(() => { /* Best-effort recovery dump: the upgrade error goes to the caller. */ });
           finish(() => reject(upgradeErr));
         }
       };
@@ -108,7 +108,7 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
           void dumpIndexedDbDatabaseToOpfs(
             dbName,
             'Primary IndexedDB VersionError on open'
-          ).catch(() => {});
+          ).catch(() => { /* Best-effort recovery dump: the open error is rejected to the caller. */ });
         }
         finish(() => reject(err));
       };

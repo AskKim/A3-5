@@ -614,7 +614,7 @@ export async function checkForPwaUpdateNow(options?: {
           waitingRegistration.update(),
           new Promise<never>((_, reject) => {
             updateTimer = setTimeout(
-              () => reject(new Error('timeout')),
+              () => reject(new Error('Update check timed out.')),
               UPDATE_CHECK_TIMEOUT_MS
             );
           }),

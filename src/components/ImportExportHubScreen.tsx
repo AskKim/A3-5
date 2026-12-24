@@ -337,6 +337,13 @@ export function ImportExportHubScreen({
   } | null>(null);
   const [nativeCsvSeed, setNativeCsvSeed] = useState<{ key: string; file: File } | null>(null);
   const nativeCsvSeedSeqRef = useRef(0);
+  const nativeCsvScrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (nativeCsvScrollTimerRef.current !== null) clearTimeout(nativeCsvScrollTimerRef.current);
+    },
+    []
+  );
 
   // Exporters state (Section 3)
   const [exporterSpeciesScope, setExporterSpeciesScope] = useState<string>(
@@ -580,7 +587,9 @@ export function ImportExportHubScreen({
       file,
     });
     if (typeof document !== 'undefined') {
-      setTimeout(() => {
+      if (nativeCsvScrollTimerRef.current !== null) clearTimeout(nativeCsvScrollTimerRef.current);
+      nativeCsvScrollTimerRef.current = setTimeout(() => {
+        nativeCsvScrollTimerRef.current = null;
         document
           .getElementById('external-platform-importer')
           ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });

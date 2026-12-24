@@ -344,6 +344,10 @@ function ConfirmPress({
   );
 }
 
+/** Refusal when this browser has no local backup store for the pre-run backup. */
+const NO_LOCAL_BACKUP_STORE_MESSAGE =
+  'This browser has no local backup store, so a pre-run backup cannot be taken.';
+
 /** Lets the browser paint between chunks, so a long run never looks like a hang. */
 function yieldToUi(): Promise<void> {
   return new Promise((resolve) => {
@@ -774,7 +778,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       try {
         if (!STORAGE_STRESS_STORAGE_PORT.hasLocalBackupStore()) {
           throw new Error(
-            'This browser has no local backup store, so a pre-run backup cannot be taken.'
+            NO_LOCAL_BACKUP_STORE_MESSAGE
           );
         }
         if (snapshot) {
@@ -923,7 +927,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     try {
       if (!STORAGE_STRESS_STORAGE_PORT.hasLocalBackupStore()) {
         throw new Error(
-          'This browser has no local backup store, so a pre-run backup cannot be taken.'
+          NO_LOCAL_BACKUP_STORE_MESSAGE
         );
       }
       if (snapshot) {
