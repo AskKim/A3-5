@@ -17,7 +17,6 @@
  */
 import { useCallback } from 'react';
 import type {
-  Animal,
   WorkspaceSnapshot,
   WorkspaceTask,
   BreedingRecord,
@@ -47,7 +46,13 @@ import {
   recalculatePostBirthTasksForBreeding,
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../../domain/taskMaster';
-import type { SnapshotWritePatch } from './snapshotWritePatch';
+import type {
+  BreedingAdapter,
+  BreedingDeps,
+  LogBreedingParams,
+} from './breedingTypes';
+
+export type { BreedingAdapter, BreedingDeps, LogBreedingParams } from './breedingTypes';
 import {
   createOutboxOperation,
   diffEntityFieldsToOperations,
@@ -81,61 +86,6 @@ export type BreedingTaskCheckoffAction = (
   /** The screen shows its own placed notice, so the page-wide banner stays quiet. */
   suppressStatusMessage?: boolean;
 };
-
-export interface LogBreedingParams {
-  sire?: Animal;
-  quickSireName?: string;
-  dam?: Animal;
-  quickDamName?: string;
-  bredDateIso: string;
-  status: BreedingRecord['status'];
-  serviceFeeCents?: number;
-  serviceFeeDirection?: ServiceFeeDirection;
-  notes: string;
-  autoScheduleChores: boolean;
-  editBreeding?: BreedingRecord;
-  /**
-   * Skip a cascaded chore an existing task already covers (same animal, same day). The calendar
-   * import turns this on, so a chore the keeper already has is linked, never doubled.
-   */
-  dedupeCascadedTasks?: boolean;
-  /** The screen shows its own placed notice, so the page-wide banner stays quiet. */
-  suppressStatusMessage?: boolean;
-}
-
-export interface BreedingAdapter {
-  saveAnimalsBatch(animals: Animal[]): Promise<void>;
-  saveBreeding(breeding: BreedingRecord): Promise<void>;
-  /** Optional: one verified write for the pairing, its new quick parents and its cascaded chores. */
-  saveBreedingWithTasks?(
-    breeding: BreedingRecord,
-    animals: Animal[],
-    tasks: WorkspaceTask[],
-    mirrorSnapshot?: WorkspaceSnapshot
-  ): Promise<void>;
-  saveTasksBatch(tasks: WorkspaceTask[]): Promise<void>;
-  saveTask(task: WorkspaceTask): Promise<void>;
-  deleteTasksBatch(taskIds: string[]): Promise<void>;
-  deleteBreeding(breedingId: string): Promise<void>;
-}
-
-export interface BreedingDeps {
-  snapshot: WorkspaceSnapshot | null;
-  snapshotRef: { current: WorkspaceSnapshot | null };
-  activeSpeciesName: string;
-  enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
-  adapter: BreedingAdapter;
-  deviceId: string;
-  nextEntityRev: (entityUuid: string, currentRev?: number) => number;
-  allocateNextLogicalCounter: () => number;
-  nowIsoUtc: () => string;
-  recordOutboxOps: (operations: SyncOperation[]) => Promise<void>;
-  reloadFromAdapter: (patch?: SnapshotWritePatch) => Promise<void>;
-  notify: (message: string) => void;
-  reportPersistenceFailure: (action: string, error: unknown) => void;
-  isOnline: () => boolean;
-  setPendingCalendarSync: (payload: { tasks: WorkspaceTask[]; filenameHint: string }) => void;
-}
 
 interface BreedingOutcomePatch {
   status: BreedingRecord['status'];
