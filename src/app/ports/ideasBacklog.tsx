@@ -7,7 +7,7 @@
  * Offline captured-ideas capability port.
  *
  * The suggestions screen reads and writes the offline idea list straight out of
- * `src/storage/capturedIdeasStore`, which made a screen depend on the storage layer. This port owns
+ * `src/storage/capturedIdeasStore.ts`, which made a screen depend on the storage layer. This port owns
  * that edge: the browser implementation is the default, and a test can inject its own through the
  * provider.
  */

@@ -36,7 +36,7 @@ npx tsx scripts/list-modules.ts --check
 
 ## 1. Reusable Framework / Non-Content-Specific Modules (106)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (60)
+### Engine Foundation (`packages/engine/src/engine/`, `@engine/*`) (60)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -101,7 +101,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/sync/cloudSyncProvider.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/sync/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 
-### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (30)
+### Non-Content-Specific Feature Modules (`packages/engine/src/features/`, `@features/*`) (30)
 
 | Module Path | Purpose / Notes |
 | --- | --- |

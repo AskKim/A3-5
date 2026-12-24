@@ -7,7 +7,7 @@
  * Install-prompt capability port.
  *
  * `PWAInstallButton` and `OfflineIndicator` are presentational header pieces, but they read the
- * browser install prompt and connectivity straight out of `src/storage/storageProtection`, which made
+ * browser install prompt and connectivity straight out of `src/storage/storageProtection.ts`, which made
  * the UI layer depend on the storage layer. This port owns that edge: the app supplies the browser
  * implementation by default, and a test (or a different host shell) can inject its own through the
  * provider without the component knowing where the values come from.

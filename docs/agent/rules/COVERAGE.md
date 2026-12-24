@@ -184,15 +184,15 @@ statements in those files are backlog, not listed here.
 
 Found by row M5 E3 of `workorder-coverage-repo-sweep-3` (`deviceCapabilityProfile.test.ts`). The
 file has no per-surface present/absent probe; the dark arms were the identity and surface-resolution
-branches. What remains dark in `src/engine/primitives/browserRuntimeSurfaces.ts`:
+branches. What remains dark in `packages/engine/src/engine/primitives/browserRuntimeSurfaces.ts`:
 
 | File | Line(s) / member | Why no honest test reaches it |
 | --- | --- | --- |
-| `src/engine/primitives/browserRuntimeSurfaces.ts` | 326, the `Number.isFinite(value) ? value : null` false arm in `parseBrandVersionMajor` | The value comes from `Number(match[1])` on a `(\\d+)` capture, so it is always a finite number. |
-| `src/engine/primitives/browserRuntimeSurfaces.ts` | 855, the `PLATFORM_SURFACE_OPTIONS[platform] \|\| PLATFORM_SURFACE_OPTIONS.unknown` fallback arm in `getBrowserPlatformOptions` | `platform` is typed `BrowserPlatformId` and all eight keys exist in the record, so the fallback cannot run for any typed caller. |
-| `src/engine/primitives/browserRuntimeSurfaces.ts` | 923, the `??` fallback arms, and 924 with its anonymous callback, in `recommendedSurface` | Every platform option list contains at least one `best` surface (iOS/iPadOS `safari-ios`; Android `chrome-android` and `android-apk`; Windows, Linux, ChromeOS, macOS and unknown `chrome-desktop`), so `alternatives.find((option) => option.support === 'best')` always finds one and the `good`/`null` fallback never runs. |
+| `packages/engine/src/engine/primitives/browserRuntimeSurfaces.ts` | 326, the `Number.isFinite(value) ? value : null` false arm in `parseBrandVersionMajor` | The value comes from `Number(match[1])` on a `(\\d+)` capture, so it is always a finite number. |
+| `packages/engine/src/engine/primitives/browserRuntimeSurfaces.ts` | 855, the `PLATFORM_SURFACE_OPTIONS[platform] \|\| PLATFORM_SURFACE_OPTIONS.unknown` fallback arm in `getBrowserPlatformOptions` | `platform` is typed `BrowserPlatformId` and all eight keys exist in the record, so the fallback cannot run for any typed caller. |
+| `packages/engine/src/engine/primitives/browserRuntimeSurfaces.ts` | 923, the `??` fallback arms, and 924 with its anonymous callback, in `recommendedSurface` | Every platform option list contains at least one `best` surface (iOS/iPadOS `safari-ios`; Android `chrome-android` and `android-apk`; Windows, Linux, ChromeOS, macOS and unknown `chrome-desktop`), so `alternatives.find((option) => option.support === 'best')` always finds one and the `good`/`null` fallback never runs. |
 
-All other statements, functions and branch arms are covered by `src/engine/__tests__/deviceCapabilityProfile.test.ts` (M5 E3, 2026-12-18).
+All other statements, functions and branch arms are covered by `packages/engine/src/engine/__tests__/deviceCapabilityProfile.test.ts` (M5 E3, 2026-12-18).
 
 ##### Residual arms in row M3 H1 (2026-12-18)
 
@@ -244,16 +244,16 @@ honest caller can take.
 | `src/domain/backupArchive.ts` | 642-645, the empty-generator arm | `generateWorkspaceBackupJsonChunks` always yields at least the closing `}`. |
 | `src/domain/backupArchive.ts` | 762, 765, 771-772, 781-782, the streaming ZIP error arms | fflate's `Zip` callback always passes an `Error` (762), always emits a non-empty header or EOCD chunk (765), and the only public way to set `streamError` is a rejected `zip.add`, after which every writer pushes to the entry and fflate throws the missing-ondata error before `flushChunks` runs (771-772, 781-782). |
 | `src/domain/backupArchive.ts` | 1066-1067, 1142-1143, the 150 MB refusals | They need a fixture larger than 150 MB, which is not a reasonable test cost. |
-| `src/engine/codecs/archiveAndCsvUtils.ts` | 131, 228-229, the empty-bytes arms | `validateUploadFileSize` refuses an empty upload before the decoder or `looksMostlyText` sees it. |
-| `src/engine/codecs/archiveAndCsvUtils.ts` | 153-159, 170-177, the UTF-16BE manual swap fallback | Node's `TextDecoder` always supports `utf-16be`, so the `catch` never runs here. |
-| `src/engine/codecs/archiveAndCsvUtils.ts` | 190, the missing-`windows-1252` fallback | The runtime always has that decoder. |
-| `src/engine/codecs/archiveAndCsvUtils.ts` | 295, 323, 421, 454, the size ceilings | A 400 MB archive, 50 MB text or table, or 200,000 rows costs more memory than a unit suite should hold. |
-| `src/engine/codecs/archiveAndCsvUtils.ts` | 462, the `finalizeHeaders` `continue` | An unsafe key is already replaced with `column_N`, so it cannot fire. |
-| `src/engine/codecs/archiveAndCsvUtils.ts` | 731, the no-digit token guard | The token comes from `/-?\d[\d.,]*/`, so it always contains a digit. |
-| `src/engine/storage/crossTabSync.ts` | 69, 76, 84, 97, 118, 151-152, 169, the already-settled guards | Each needs two settlements of one lock request, which the public API never produces. |
-| `src/engine/storage/opfsStream.ts` | 141-142, the `FileReader` error and abort assignments | The suite drives the rejection path, but V8 still reports these two handler statements dark. |
-| `src/engine/storage/opfsStream.ts` | 595, the zero-length slice inside the sync-handle loop | `chunkDataToUint8Arrays` never returns an empty slice for a non-empty chunk. |
-| `src/features/document-export/printStagePresenters.ts` | 216, the eight-pass sanitiser cap | A static string converges in at most two passes; the paired-tag regex consumes a whole nested block. |
+| `packages/engine/src/engine/codecs/archiveAndCsvUtils.ts` | 131, 228-229, the empty-bytes arms | `validateUploadFileSize` refuses an empty upload before the decoder or `looksMostlyText` sees it. |
+| `packages/engine/src/engine/codecs/archiveAndCsvUtils.ts` | 153-159, 170-177, the UTF-16BE manual swap fallback | Node's `TextDecoder` always supports `utf-16be`, so the `catch` never runs here. |
+| `packages/engine/src/engine/codecs/archiveAndCsvUtils.ts` | 190, the missing-`windows-1252` fallback | The runtime always has that decoder. |
+| `packages/engine/src/engine/codecs/archiveAndCsvUtils.ts` | 295, 323, 421, 454, the size ceilings | A 400 MB archive, 50 MB text or table, or 200,000 rows costs more memory than a unit suite should hold. |
+| `packages/engine/src/engine/codecs/archiveAndCsvUtils.ts` | 462, the `finalizeHeaders` `continue` | An unsafe key is already replaced with `column_N`, so it cannot fire. |
+| `packages/engine/src/engine/codecs/archiveAndCsvUtils.ts` | 731, the no-digit token guard | The token comes from `/-?\d[\d.,]*/`, so it always contains a digit. |
+| `packages/engine/src/engine/storage/crossTabSync.ts` | 69, 76, 84, 97, 118, 151-152, 169, the already-settled guards | Each needs two settlements of one lock request, which the public API never produces. |
+| `packages/engine/src/engine/storage/opfsStream.ts` | 141-142, the `FileReader` error and abort assignments | The suite drives the rejection path, but V8 still reports these two handler statements dark. |
+| `packages/engine/src/engine/storage/opfsStream.ts` | 595, the zero-length slice inside the sync-handle loop | `chunkDataToUint8Arrays` never returns an empty slice for a non-empty chunk. |
+| `packages/engine/src/features/document-export/printStagePresenters.ts` | 216, the eight-pass sanitiser cap | A static string converges in at most two passes; the paired-tag regex consumes a whole nested block. |
 | `src/hooks/useRouteChrome.ts` | 38, `typeof document === 'undefined'` | The suite runs in jsdom, where `document` always exists. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 288, `if (!link) return` in the app-link copy | `appBaseUrl()` is empty only on a host with no `window`. |
 | `src/components/HealthReferencePanel.tsx` | 266-271, the restricted-source block message in `handleOpenWiki` | `filterHealthWikiReferences` (`src/domain/healthReference.ts:790-793`) already removes every guide a restricted source matches, so no rendered link can reach the block. It is kept as defence in depth, and `healthReferencePanel.deep.render.test.tsx` proves a restricted domain is never offered. |
@@ -270,7 +270,7 @@ statements outside the boot-locked files as ordinary backlog; these are the ones
 
 | File | Line(s) / member | Why no honest test reaches it |
 | --- | --- | --- |
-| `src/engine/bridge/platformBridge.ts` | 88, `getHostGlobal`'s `typeof globalThis === 'undefined'` return | The check runs inside a loaded module, where `globalThis` always exists. |
+| `packages/engine/src/engine/bridge/platformBridge.ts` | 88, `getHostGlobal`'s `typeof globalThis === 'undefined'` return | The check runs inside a loaded module, where `globalThis` always exists. |
 | `src/components/PairingComparisonMatrix.tsx` | 215, 218, `selectSameBreedCandidates`'s `!anchorAnimal` and blank-breed returns | The button that calls it renders only when the anchor exists and has a breed. |
 | `src/components/DevelopmentScreen.tsx` | 440, 470, 489, 499, 521, 533, 545, the destructive-action guard returns | Each one fires only while its button is disabled, and the UI keeps it disabled until the phrase is typed and the confirmation armed. |
 | `src/components/SpeciesDashboardScreen.tsx` | 518, the empty-pen print guard | Every print control renders only when the pen has occupants, so the handler cannot see an empty list. |
@@ -291,7 +291,7 @@ no honest caller can take them.
 
 | File | Line(s) / member | Why no honest test reaches it |
 | --- | --- | --- |
-| `src/engine/primitives/qrCodec.ts` | 109-134, the hand-written UTF-8 encoder inside `encodeUtf8Bytes` | It runs only on a runtime with no `TextEncoder`. Every browser this app supports, and Node in the suite, has one, so a test that removed it would be testing the removal, not the encoder. |
+| `packages/engine/src/engine/primitives/qrCodec.ts` | 109-134, the hand-written UTF-8 encoder inside `encodeUtf8Bytes` | It runs only on a runtime with no `TextEncoder`. Every browser this app supports, and Node in the suite, has one, so a test that removed it would be testing the removal, not the encoder. |
 | `src/storage/crashLogStore.ts` | 712-713, the `IndexedDB unavailable` rejection inside `openLogsIdbNamed`; 717, `if (settled) return` inside the 6 s open timer | All four callers of `openLogsIdb()` (`persistEntryToIdb:785`, `pruneExpiredDiagnosticLogs:852`, `listDiagnosticLogs:912`, `clearAllDiagnosticLogs:1000`) check `getSafeIndexedDb()` immediately before the call, so the inner guard needs the browser global to flip between two synchronous reads. Every settle path clears the open timer (`onblocked:747`, `onsuccess:760`, `onerror:769`, `catch:777`, upgrade error:739), so it never fires after the open settled. The blocked, timeout, late-success, late-blocked and late-error arms are covered by `crashLogStoreInternals.test.ts` and `crashLogStoreArms.test.ts` (S5b, 2026-12-17). |
 | `src/storage/webSqliteAdapter.ts` | 889, the `if (!this.db) return` guard at the top of `streamSalvageStoreBatches` | The generator is called from one place, the migration-failure rescue, which runs only while `this.db` is open. A test could set `db` to null by hand, but that proves the setter, not the salvage stream. |
 | `src/storage/storageProtection.ts` | 291-295, `req.onblocked` on the rolling-backup IndexedDB open; 299-303, the `onsuccess` that closes a request whose timeout already settled | Both need a second tab holding the upgrade open (`blocked`), or a timer that fires before the open answers (the late `onsuccess`). fake-indexeddb answers at once, so a test would prove the fake, not the backup open. |
@@ -308,26 +308,26 @@ already exercise (quota recovery, permission refusals, the real IndexedDB store)
 Row M4 C4 (`src/components/judge/JudgeAssignmentModal.tsx`, 2026-12-18) left no dark statement,
 branch arm or function; nothing is added here for it.
 
-Row M5 E1 (`src/engine/primitives/pdfDocumentExtractor.ts`, 2026-12-18) left no dark statement,
-function or line. Measured with `npx vitest run src/engine/__tests__ --coverage
---coverage.include=src/engine/primitives/pdfDocumentExtractor.ts --coverage.reportOnFailure=true`
+Row M5 E1 (`packages/engine/src/engine/primitives/pdfDocumentExtractor.ts`, 2026-12-18) left no dark statement,
+function or line. Measured with `npx vitest run packages/engine/src/engine/__tests__ --coverage
+--coverage.include=packages/engine/src/engine/primitives/pdfDocumentExtractor.ts --coverage.reportOnFailure=true`
 (15 files, 279 tests): statements 89.34 (369/413) to 100.00 (413/413), branches 76.63 (223/291) to
 98.96 (288/291), functions 100.00 (19/19) unchanged, lines 91.86 (339/369) to 100.00 (369/369).
-Proved by `src/engine/__tests__/pdfDocumentExtractorArms.test.ts` (10 tests). Three branch arms stay
+Proved by `packages/engine/src/engine/__tests__/pdfDocumentExtractorArms.test.ts` (10 tests). Three branch arms stay
 dark:
 
 | File | Line(s) / member | Why no honest test reaches it |
 | --- | --- | --- |
-| `src/engine/primitives/pdfDocumentExtractor.ts` | 399, the false arm of `if (streamMarkerMatch)` | `streamKwIdx` comes from `body.search(/>>\s*stream\r?\n/)` and the match is then run again with the same regex on `body.slice(streamKwIdx)` from that exact index, so the second match always succeeds; the false arm is defensive only. |
-| `src/engine/primitives/pdfDocumentExtractor.ts` | 642 and 660, the `: ''` fallback arm of `(textPage.rawText \|\| '').length >= 24` | `buildTextPageFromPlacements` returns `null` when there are no placements, and every placement comes from `pushText`, which drops empty cleaned text, so a non-null text page always carries a non-empty `rawText`; the empty-string fallback cannot fire. |
+| `packages/engine/src/engine/primitives/pdfDocumentExtractor.ts` | 399, the false arm of `if (streamMarkerMatch)` | `streamKwIdx` comes from `body.search(/>>\s*stream\r?\n/)` and the match is then run again with the same regex on `body.slice(streamKwIdx)` from that exact index, so the second match always succeeds; the false arm is defensive only. |
+| `packages/engine/src/engine/primitives/pdfDocumentExtractor.ts` | 642 and 660, the `: ''` fallback arm of `(textPage.rawText \|\| '').length >= 24` | `buildTextPageFromPlacements` returns `null` when there are no placements, and every placement comes from `pushText`, which drops empty cleaned text, so a non-null text page always carries a non-empty `rawText`; the empty-string fallback cannot fire. |
 
-Row M5 E5 (`src/engine/storage/nativeBridgeStorageAdapter.ts`, 2026-12-18) left no dark statement,
-branch arm, function or line. Measured with `npx vitest run src/engine/__tests__ --coverage
---coverage.include=src/engine/storage/nativeBridgeStorageAdapter.ts --coverage.reportOnFailure=true`
+Row M5 E5 (`packages/engine/src/engine/storage/nativeBridgeStorageAdapter.ts`, 2026-12-18) left no dark statement,
+branch arm, function or line. Measured with `npx vitest run packages/engine/src/engine/__tests__ --coverage
+--coverage.include=packages/engine/src/engine/storage/nativeBridgeStorageAdapter.ts --coverage.reportOnFailure=true`
 (16 files, 300 tests before; 17 files, 308 tests after): statements 73.41 (58/79) to 100.00 (79/79),
 branches 55.38 (36/65) to 100.00 (65/65), functions 95.00 (19/20) to 100.00 (20/20), lines 84.12
 (53/63) to 100.00 (63/63). Proved by
-`src/engine/__tests__/nativeBridgeStorageAdapterRefusals.test.ts` (8 tests): an absent
+`packages/engine/src/engine/__tests__/nativeBridgeStorageAdapterRefusals.test.ts` (8 tests): an absent
 `invokeStorageBridge` (unsupported, initialize refuses, reads return null or empty, delete is a quiet
 no-op), a mounted bridge whose capabilities report no native bridge, refused writes and deletes with
 and without a host error message, and read/list answers with bad shapes (non-JSON, JSON `null`, a
@@ -384,9 +384,9 @@ arms stay dark:
 ##### Row M6 F5 closed with no dark arms (2026-12-18)
 
 Found by row M6 F5 of `workorder-coverage-repo-sweep-3` (`htmlPrintPackageArms.test.ts`).
-`src/features/document-export/htmlPrintPackage.ts` measures 100% statements, branches, functions and
+`packages/engine/src/features/document-export/htmlPrintPackage.ts` measures 100% statements, branches, functions and
 lines: measured with `npx vitest run src/features --coverage
---coverage.include=src/features/document-export/htmlPrintPackage.ts` (8 files, 88 tests before;
+--coverage.include=packages/engine/src/features/document-export/htmlPrintPackage.ts` (8 files, 88 tests before;
 9 files, 99 after), branches 0.00 (0/17) to 100.00 (17/17), statements 0.00 (0/17) to 100.00
 (17/17), functions 0.00 (0/7) to 100.00 (7/7), lines 0.00 (0/17) to 100.00 (17/17). The row's
 quoted 58.8% branches came from the full suite; the focused command started at 0.00 because no
@@ -440,17 +440,17 @@ measured command; these two statements and their guards stay dark:
 
 | File | Line(s) / member | Why no honest test reaches it |
 | --- | --- | --- |
-| `src/engine/storage/browserStorageAdapters.ts` | 325, `throw new Error('IndexedDB failed to initialize')` in `ensureDb` and its `if (!this.db)` arm at 324 | `ensureDb` calls `initialize()` when `this.db` is null, and `initialize()` either sets `this.db` from a successful open or throws; no public call can return from `initialize()` with `this.db` still null, so the second guard's throw cannot fire. |
-| `src/engine/storage/browserStorageAdapters.ts` | 568, `throw new Error('OPFS root directory unavailable')` in `ensureDir` and its `if (!this.rootDir)` arm at 567 | `ensureDir` calls `initialize()` when `rootDir` is null, and `initialize()` either throws for a missing directory API or assigns the directory handle `getDirectoryHandle` resolves; an honest host cannot return from it with `rootDir` still null, so the second guard cannot fire. |
+| `packages/engine/src/engine/storage/browserStorageAdapters.ts` | 325, `throw new Error('IndexedDB failed to initialize')` in `ensureDb` and its `if (!this.db)` arm at 324 | `ensureDb` calls `initialize()` when `this.db` is null, and `initialize()` either sets `this.db` from a successful open or throws; no public call can return from `initialize()` with `this.db` still null, so the second guard's throw cannot fire. |
+| `packages/engine/src/engine/storage/browserStorageAdapters.ts` | 568, `throw new Error('OPFS root directory unavailable')` in `ensureDir` and its `if (!this.rootDir)` arm at 567 | `ensureDir` calls `initialize()` when `rootDir` is null, and `initialize()` either throws for a missing directory API or assigns the directory handle `getDirectoryHandle` resolves; an honest host cannot return from it with `rootDir` still null, so the second guard cannot fire. |
 
 ##### Row M5 E4 closed with no dark arms (2026-12-18)
 
 Found by row M5 E4 of `workorder-coverage-repo-sweep-3`
-(`src/engine/__tests__/lifecycleCoordinatorArms.test.ts`). The row's wording did not match the file:
-`src/engine/storage/lifecycleCoordinator.ts` has no start or stop functions, so the requested
+(`packages/engine/src/engine/__tests__/lifecycleCoordinatorArms.test.ts`). The row's wording did not match the file:
+`packages/engine/src/engine/storage/lifecycleCoordinator.ts` has no start or stop functions, so the requested
 start-before-start, stop-before-start and pending-start-stop cases do not exist there. The suite
-covers the real dark arms instead. Measured with `npx vitest run src/engine/__tests__ --coverage
---coverage.include=src/engine/storage/lifecycleCoordinator.ts --coverage.reportOnFailure=true`
+covers the real dark arms instead. Measured with `npx vitest run packages/engine/src/engine/__tests__ --coverage
+--coverage.include=packages/engine/src/engine/storage/lifecycleCoordinator.ts --coverage.reportOnFailure=true`
 (15 files, 279 tests before; 16 files, 290 tests after): statements 55.00 (55/100) to 100.00
 (100/100), branches 40.38 (21/52) to 100.00 (52/52), functions 29.62 (8/27) to 100.00 (27/27),
 lines 55.55 (55/99) to 100.00 (99/99). No statement or branch arm stays dark, so this file adds no
@@ -469,13 +469,13 @@ Found by row M7 X2 of `workorder-coverage-repo-sweep-3`
 (`scripts/lib/__tests__/frameworkPaths.test.ts`). Measured with `COVERAGE_AREA=scripts npx vitest
 run src/domain/__tests__ scripts --coverage --coverage.reportOnFailure=true` (248 files, 2,371 tests
 before; 249 files, 2,377 tests after, one unrelated failure in `alpha3ModularWiring.test.ts` on
-`src/features/csv-importer/__tests__/csvImporterArms.test.ts`; the focused file run has 6 tests) on
+`packages/engine/src/features/csv-importer/__tests__/csvImporterArms.test.ts`; the focused file run has 6 tests) on
 `scripts/lib/framework-paths.ts`: statements 71.42 (10/14) to 100.00 (14/14), branches 44.44 (4/9)
 to 100.00 (9/9), functions 50.00 (2/4) to 100.00 (4/4), lines 75.00 (9/12) to 100.00 (12/12). The
 dark statements were line 34 (`frameworkRoot` with a set root) and 58-59 (the whole `isFrameworkPath`
 body). No statement or branch arm stays dark, so this file adds no row here. The fixtures that
 reached the arms: `FRAMEWORK_ROOT` unset, blank, `packages/engine`, `./packages/engine/` and
-`  ./packages/engine  `; paths `src/engine/index.ts`, `src/domain/genetics.ts`, `src/engine`,
+`  ./packages/engine  `; paths `packages/engine/src/engine/index.ts`, `src/domain/genetics.ts`, `src/engine`,
 `src/engineer/index.ts` and `src\\engine\\index.ts`; `frameworkDir` with an explicit root and with
 the default; and the frozen layer, directory and alias lists.
 
@@ -610,18 +610,18 @@ call with no ref.
 ##### Residual arms in row M6 F2 (2026-12-18)
 
 Found by row M6 F2 of `workorder-coverage-repo-sweep-3`
-(`src/features/csv-importer/__tests__/csvImporterArms.test.ts`). The row's three shapes are proved:
+(`packages/engine/src/features/csv-importer/__tests__/csvImporterArms.test.ts`). The row's three shapes are proved:
 a duplicate header column, a row shorter than its header, and an import where every row fails
-validation. Measured with `npx vitest run src/features/csv-importer --coverage
---coverage.include=src/features/csv-importer/csvImporter.ts --coverage.reportOnFailure=true`
+validation. Measured with `npx vitest run packages/engine/src/features/csv-importer --coverage
+--coverage.include=packages/engine/src/features/csv-importer/csvImporter.ts --coverage.reportOnFailure=true`
 (2 files, 17 tests before; 3 files, 39 tests after): statements 59.15 (84/142) to 99.29 (141/142),
 branches 41.26 (52/126) to 98.41 (124/126), functions 53.33 (8/15) to 100.00 (15/15), lines 59.55
 (81/136) to 100.00 (136/136). Two dark arms stay:
 
 | File | Line(s) / member | Why no honest test reaches it |
 | --- | --- | --- |
-| `src/features/csv-importer/csvImporter.ts` | 222, `if (!field) continue` and its true branch arm | `headerToField` is built only from `resolveColumnMappings`, whose assigned field is either an auto-match from `aliasLookup` (built from `schema.fields`) or a valid override key checked against `validFieldKeys` (also built from `schema.fields`), so `fieldByKey.get(fieldKey)` always finds the field. |
-| `src/features/csv-importer/csvImporter.ts` | 227, the `?? ''` right arm in `rawRow[header] ?? ''` | `parseAndValidateCsv` reads rows only from `parseCsvTable`, whose `commitRow` writes every header key into `rowObj` (an empty string for a short row), so `rawRow[header]` is always a string. |
+| `packages/engine/src/features/csv-importer/csvImporter.ts` | 222, `if (!field) continue` and its true branch arm | `headerToField` is built only from `resolveColumnMappings`, whose assigned field is either an auto-match from `aliasLookup` (built from `schema.fields`) or a valid override key checked against `validFieldKeys` (also built from `schema.fields`), so `fieldByKey.get(fieldKey)` always finds the field. |
+| `packages/engine/src/features/csv-importer/csvImporter.ts` | 227, the `?? ''` right arm in `rawRow[header] ?? ''` | `parseAndValidateCsv` reads rows only from `parseCsvTable`, whose `commitRow` writes every header key into `rowObj` (an empty string for a short row), so `rawRow[header]` is always a string. |
 
 ##### Row M8 A3 closed with no dark arms (2026-12-18)
 
@@ -641,8 +641,8 @@ for every export column.
 ##### Row M5 E6 closed with no dark arms (2026-12-18)
 
 Found by row M5 E6 of `workorder-coverage-repo-sweep-3`
-(`src/engine/__tests__/browserProbesArms.test.ts`). Measured with `npx vitest run
-src/engine/__tests__ --coverage --coverage.include=src/engine/storage/browserProbes.ts` (17 files,
+(`packages/engine/src/engine/__tests__/browserProbesArms.test.ts`). Measured with `npx vitest run
+packages/engine/src/engine/__tests__ --coverage --coverage.include=packages/engine/src/engine/storage/browserProbes.ts` (17 files,
 316 tests before; 18 files, 334 tests after): statements 58.52 (103/176) to 100.00 (176/176),
 branches 54.16 (52/96) to 100.00 (96/96), functions 58.33 (21/36) to 100.00 (36/36), lines 62.04
 (103/166) to 100.00 (166/166). The row's quoted 18 dark at 89.8/81.3/86.1 came from the full
@@ -657,12 +657,12 @@ throwing force-close, a throwing close or no close, a lease released twice, and 
 resolves, rejects, throws synchronously or is unset.
 ##### Residual arms in row M6 F1 (2026-12-18)
 
-Found by row M6 F1 of `workorder-coverage-repo-sweep-3` (`src/features/ocr-parser/__tests__/ocrTextPipelineArms.test.ts`).
-The row's wording did not match the file: `src/features/ocr-parser/ocrTextPipeline.ts` has no page
+Found by row M6 F1 of `workorder-coverage-repo-sweep-3` (`packages/engine/src/features/ocr-parser/__tests__/ocrTextPipelineArms.test.ts`).
+The row's wording did not match the file: `packages/engine/src/features/ocr-parser/ocrTextPipeline.ts` has no page
 cap and never reads `OcrWordToken.confidence`, and an empty text layer reaches no dark line. The
 suite covers the real dark arms instead. Measured with `npx vitest run
-src/features/ocr-parser/__tests__ --coverage
---coverage.include=src/features/ocr-parser/ocrTextPipeline.ts`: before, the folder held no test
+packages/engine/src/features/ocr-parser/__tests__ --coverage
+--coverage.include=packages/engine/src/features/ocr-parser/ocrTextPipeline.ts`: before, the folder held no test
 file, so the focused command read 0.00 (0/82), 0.00 (0/51), 0.00 (0/22), 0.00 (0/72) (the existing
 `src/app/__tests__/utilsFeaturesAppResiduals.test.tsx` alone read 90.24 (74/82), 64.71 (33/51),
 100.00 (22/22), 95.83 (69/72) under the same include); after (1 file, 6 tests) statements 98.78
@@ -671,13 +671,13 @@ two branch arms stay dark:
 
 | File | Line(s) / member | Why no honest test reaches it |
 | --- | --- | --- |
-| `src/features/ocr-parser/ocrTextPipeline.ts` | 60, `if (!zone) return true` and its true arm | The only caller is `isPointInsideZone(visualLines[i].bbox, rule.zone)` behind `rule.zone && ...`, so `zone` is always defined at the call; the guard is defensive only. |
-| `src/features/ocr-parser/ocrTextPipeline.ts` | 167, the `?? ''` arm of `(hit[1] ?? hit[0] ?? '').trim()` | A successful `String.match` always returns an array whose index 0 is the matched string, so `hit[0]` is never nullish. |
+| `packages/engine/src/features/ocr-parser/ocrTextPipeline.ts` | 60, `if (!zone) return true` and its true arm | The only caller is `isPointInsideZone(visualLines[i].bbox, rule.zone)` behind `rule.zone && ...`, so `zone` is always defined at the call; the guard is defensive only. |
+| `packages/engine/src/features/ocr-parser/ocrTextPipeline.ts` | 167, the `?? ''` arm of `(hit[1] ?? hit[0] ?? '').trim()` | A successful `String.match` always returns an array whose index 0 is the matched string, so `hit[0]` is never nullish. |
 
 ##### Row M6 F4 closed with no dark arms (2026-12-18)
 
 Found by row M6 F4 of `workorder-coverage-repo-sweep-3` (extended
-`src/features/backup-vault/__tests__/portableVaultCaps.test.ts` from 6 to 13 tests; tests only, no
+`packages/engine/src/features/backup-vault/__tests__/portableVaultCaps.test.ts` from 6 to 13 tests; tests only, no
 source change, module under test never mocked). The row's two shapes are proved: a compressed ZIP
 archive without the `vault-backup.json` entry is refused with the missing-entry message (this file's
 manifest analogue), and an envelope whose format is `engine-portable-vault-v2` is refused as an
@@ -685,8 +685,8 @@ unsupported/newer format (plus an envelope with no bundle). The other dark arms 
 uncompressed export return, the pre-parsed envelope object path (parse and restore), non-object
 envelopes (`null`, array, string), the expected-format tag as a string and as a list, a mismatch and
 a missing `appFormatTag`, and the whole `createBackupVaultFeatureModule` lifecycle. Measured with
-`npx vitest run src/features/backup-vault --coverage
---coverage.include=src/features/backup-vault/portableVault.ts --coverage.reportOnFailure=true`
+`npx vitest run packages/engine/src/features/backup-vault --coverage
+--coverage.include=packages/engine/src/features/backup-vault/portableVault.ts --coverage.reportOnFailure=true`
 (1 file, 6 tests before; 1 file, 13 tests after): statements 76.92 (40/52) to 100.00 (52/52),
 branches 76.19 (32/42) to 100.00 (42/42), functions 55.55 (5/9) to 100.00 (9/9), lines 76.47
 (39/51) to 100.00 (51/51). No statement or branch arm stays dark, so this file adds no unreachable
@@ -694,27 +694,27 @@ row here.
 ##### Residual arms in row M6 F3 (2026-12-18)
 
 Found by row M6 F3 of `workorder-coverage-repo-sweep-3`
-(`src/features/reminders/__tests__/reminderSchedule.test.ts`, extended from 17 to 25 tests, tests
+(`packages/engine/src/features/reminders/__tests__/reminderSchedule.test.ts`, extended from 17 to 25 tests, tests
 only, no source change). The row's wording partly did not match the file: this pure builder has no
 target lookup, because the caller supplies the tasks and milestones. The suite covers a reminder due
 exactly now, a rebuild from an empty task and milestone list, a stale snooze key whose target is
 gone, an invalid snooze entry, a milestone whose anchor date no longer resolves, a non-finite
 horizon or grace falling back to zero, an invalid `addReminderDaysIso` input, a snooze wake time
 outside the window, and the reverse sort orders plus the distinct-key tie-break. Measured with
-`npx vitest run src/features/reminders --coverage
---coverage.include=src/features/reminders/reminderSchedule.ts` (1 file, 17 tests before; 25 tests
+`npx vitest run packages/engine/src/features/reminders --coverage
+--coverage.include=packages/engine/src/features/reminders/reminderSchedule.ts` (1 file, 17 tests before; 25 tests
 after): statements 91.96 (103/112) to 95.53 (107/112), branches 83.48 (91/109) to 94.49 (103/109),
 functions 100.00 (11/11) unchanged, lines 98.88 to 100.00. Five statements and their branch arms
 stay dark, plus one branch arm at 296:
 
 | File | Line(s) / member | Why no honest test reaches it |
 | --- | --- | --- |
-| `src/features/reminders/reminderSchedule.ts` | 136, `if (!parts) return null` in `fireInstant` and its true arm | Every caller passes either a task due date already parsed at 233 or an `addReminderDaysIso` result checked non-null at 178, so the date is always valid. |
-| `src/features/reminders/reminderSchedule.ts` | 178, `if (!reminderDateIso) return null` in `buildCandidate` and its true arm | For lead 0 the base date was parsed at 233 or came from `addReminderDaysIso`; for lead > 0 `addReminderDaysIso` shifts a valid date by a positive integer from `uniqueLeadDays`, so it always returns a date string. |
-| `src/features/reminders/reminderSchedule.ts` | 180, `if (!fireAtIso) return null` and its true arm | `fireInstant` returns null only for an invalid date, and line 136 is unreachable for these callers, so it always returns a string. |
-| `src/features/reminders/reminderSchedule.ts` | 222, `if (!candidate) return` in `push` and its true arm | `buildCandidate` always returns a candidate for a valid task or milestone date, so `push` never receives null. |
-| `src/features/reminders/reminderSchedule.ts` | 277, `if (!Number.isFinite(originalMs)) continue` and its true arm | `entry.fireAtIso` was produced by `new Date(...).toISOString()` in `fireInstant`, so `Date.parse` is always finite. |
-| `src/features/reminders/reminderSchedule.ts` | 296, the equal-key `: 0` arm of the sort comparator | Keys are deduplicated in the `seen` set at 224 before any candidate reaches the list, so two entries with the same key never reach the comparator. |
+| `packages/engine/src/features/reminders/reminderSchedule.ts` | 136, `if (!parts) return null` in `fireInstant` and its true arm | Every caller passes either a task due date already parsed at 233 or an `addReminderDaysIso` result checked non-null at 178, so the date is always valid. |
+| `packages/engine/src/features/reminders/reminderSchedule.ts` | 178, `if (!reminderDateIso) return null` in `buildCandidate` and its true arm | For lead 0 the base date was parsed at 233 or came from `addReminderDaysIso`; for lead > 0 `addReminderDaysIso` shifts a valid date by a positive integer from `uniqueLeadDays`, so it always returns a date string. |
+| `packages/engine/src/features/reminders/reminderSchedule.ts` | 180, `if (!fireAtIso) return null` and its true arm | `fireInstant` returns null only for an invalid date, and line 136 is unreachable for these callers, so it always returns a string. |
+| `packages/engine/src/features/reminders/reminderSchedule.ts` | 222, `if (!candidate) return` in `push` and its true arm | `buildCandidate` always returns a candidate for a valid task or milestone date, so `push` never receives null. |
+| `packages/engine/src/features/reminders/reminderSchedule.ts` | 277, `if (!Number.isFinite(originalMs)) continue` and its true arm | `entry.fireAtIso` was produced by `new Date(...).toISOString()` in `fireInstant`, so `Date.parse` is always finite. |
+| `packages/engine/src/features/reminders/reminderSchedule.ts` | 296, the equal-key `: 0` arm of the sort comparator | Keys are deduplicated in the `seen` set at 224 before any candidate reaches the list, so two entries with the same key never reach the comparator. |
 
 ##### Row M8 A1 closed with no dark arms (2026-12-18)
 
@@ -953,7 +953,7 @@ landed. Both runs produced the same figures to two decimals: 502 test files, 4,7
 | Post-split remainder | 88.6% | 77.0% | 82.8% | — | 44,221 |
 | Extractable now (`src/engine`, `src/features`, `src/utils`) | 87.6% | — | — | — | 6,978 |
 
-The remainder is `src/**` minus `src/engine/**`, `src/features/**` and `src/utils/**`; it still
+The remainder is `src/**` minus `packages/engine/src/engine/**`, `packages/engine/src/features/**` and `src/utils/**`; it still
 contains `src/App.tsx` (50.2% statements) and `src/main.tsx` (0%, boot-locked and not testable
 in place). `src/utils/` is measured whole here because the split removes only some of it; the
 app-local survivors (`lazyRoute.tsx`, `es2018Shims.ts`, `webFileActions.ts`,
@@ -974,8 +974,8 @@ collapsing average.
 | `src/hooks/` | 87.6% | 72.7% | 80.2% | 4,571 |
 | `src/components/` | 83.5% | 75.4% | 77.1% | 13,737 |
 | `src/sw.ts` | 98.8% | 97.4% | 100% | 83 |
-| `src/engine/` | 88.7% | 79.0% | 92.4% | 4,714 |
-| `src/features/` | 83.8% | 70.5% | 94.9% | 881 |
+| `packages/engine/src/engine/` | 88.7% | 79.0% | 92.4% | 4,714 |
+| `packages/engine/src/features/` | 83.8% | 70.5% | 94.9% | 881 |
 | `src/utils/` | 86.2% | 75.9% | 89.9% | 1,383 |
 
 ##### Where the dark statements actually sit (remainder folders)
@@ -1119,7 +1119,7 @@ row started, because a red suite blocks `verify:coverage` and CI.
 C1 landed that fix. A third assertion in the same suite had the same drift
 (`exportRawSqliteBytes()` now returns SQLite bytes for the ephemeral session instead of
 `null`). The C1 run also found one unrelated red test that had reached `main` since this
-measurement: `src/features/backup-vault/__tests__/portableVaultCaps.test.ts` expected the
+measurement: `packages/engine/src/features/backup-vault/__tests__/portableVaultCaps.test.ts` expected the
 per-file limit message for an archive declaring 2 GiB, but fflate refuses a declared size over
 1032 times the compressed data as corrupt before the filter runs. Its hostile archive now
 carries 2 MiB of stored bytes, so the per-file guard fires again and the assertion keeps its
@@ -1786,7 +1786,7 @@ workspace.
 release-freshness contract that gates the Android build sat in `src/domain/__tests__`, the pool
 `coverage:scripts` runs for the scorecard's own tooling. The two have different owners, so
 `src/domain/__tests__/preflightReleaseSweepFreshness.test.ts` moved to
-`src/native/releaseSweepFreshness.test.ts` in `37ea2cd1e`, and `native` became a coverage area like
+`src/native/__tests__/releaseSweepFreshness.test.ts` in `37ea2cd1e`, and `native` became a coverage area like
 the others:
 
 ```bash
@@ -1817,8 +1817,8 @@ failing.
 | `src/app/` | 88.2 / 75.4 / 87.9 | 89.28 / 77.12 / 87.90 |
 | `src/native/` | 93.0 / 84.2 / 97.4 | 93.20 / 84.43 / 97.44 |
 | `src/sw.ts` | 98.8 / 97.4 / 100.0 | 98.80 / 97.37 / 100.00 |
-| `src/engine/` (untouched) | 88.7 / 79.0 / 92.4 | 88.76 / 79.08 / 92.45 |
-| `src/features/` (untouched) | 83.8 / 70.5 / 94.9 | 83.77 / 70.46 / 94.87 |
+| `packages/engine/src/engine/` (untouched) | 88.7 / 79.0 / 92.4 | 88.76 / 79.08 / 92.45 |
+| `packages/engine/src/features/` (untouched) | 83.8 / 70.5 / 94.9 | 83.77 / 70.46 / 94.87 |
 | `src/utils/` | 86.2 / 75.9 / 89.9 | 86.98 / 77.64 / 92.20 |
 | scripts shard | 18.75 / 17.62 / 18.09 / 18.94 | 19.90 / 18.67 / 20.20 / 19.95 |
 
@@ -1833,7 +1833,7 @@ points of headroom. Four areas gain; four numbers hold.
 | `src/hooks/**` | 85/70/78/87 | 89/76/84/89 | all four clear two points: 90.05 / 77.15 / 85.00 / 90.05 |
 | scripts shard | 10/10/10/11 | 17/16/18/17 | 19.90/18.67/20.20/19.95 measured; the plan caps a scripts raise at measured minus 2 |
 | Whole repo | 87/75/82/89 | unchanged | C8 may not move a global threshold |
-| `src/engine/**` | 85/75/90/88 | unchanged | `AskKim/staging/plans/handoff-v4-package-shell-and-gate-split.yaml` P4 owns the post-split floor set |
+| `packages/engine/src/engine/**` | 85/75/90/88 | unchanged | `AskKim/staging/plans/handoff-v4-package-shell-and-gate-split.yaml` P4 owns the post-split floor set |
 
 ##### How to re-measure
 

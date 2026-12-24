@@ -78,7 +78,7 @@ folders. The grouping is:
 
 Each `*StoreProps.ts` seam (`herdScreenStoreProps`, `settingsScreenStoreProps`,
 `importExportHubStoreProps`, `developmentScreenStoreProps`, `speciesDashboardStoreProps`) narrows the
-store to a `Pick` for that screen. `verify:facades` fails when a component imports the workspace store
+store to a `Pick` for that screen. `npm run verify:static` (the facades check) fails when a component imports the workspace store
 directly instead of going through a facade.
 
 **The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
