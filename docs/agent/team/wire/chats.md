@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 00:17 CST — chats (chat: chat id freebuff/b817bfa267a888f20c373f7a)
+
+- Did: SHAPE22-SIRE-SEARCH-1: Breeding Record active Sire and Dam pickers now always use SearchableParentPicker; dropped native select fallback and kept archived/mismatch/missing labels, blank Select a Buck/Doe option and Clear. 1,500-animal fixture 1,035 active/465 archived walked at 390x844 and 1280x900: Sire active SB-0225 3 taps + 7 keys (was native select 793 options, target 340); 3-letter Rus finds target in 7 options, picked one tap 3 taps + 3 keys; keyboard Rus + ArrowDown x2 + Enter picks target; Dam Ald 3 taps + 3 keys, Include Archived (465) count 396->524 available and archived SB-0099 chip; no-result sentence unchanged; 0 console/page errors. Focused tests 199/199 pass; tsc, verify:gates, build, verify:chunks green; 0 keeper sentence changes.
+- Ref: No other picker, Herd order, gate, ceiling, sample herd or deploy file changed. Landing through Merge Train.
+- Do not repeat: Nothing waits.
+- Chat: chat id freebuff/b817bfa267a888f20c373f7a
+
 ### 2026-12-23 23:08 CST — chats (chat: chat id freebuff/256d78ac86e0811519639223)
 
 - Did: Recorded the ENGINE_ALIAS_SPLIT mismatch on fresh origin/main 58bb1cdf68 with submodule packages/engine at 54dd577: added a two-line comment above the deep binaryEncoding import in src/storage/cloudAppFolderSync.ts and a dated findings page docs/agent/findings/ENGINE_ALIAS_SPLIT_2026-12-23.md with the three alias mappings, the 0.1.0-alpha.3 pin, the missing toBase64Url export, and the measured failing proof (tsc TS2305, 7 failed focused tests); indexed the page in docs/README.md, docs/agent/README.md and LIVE_DOCS.txt.
