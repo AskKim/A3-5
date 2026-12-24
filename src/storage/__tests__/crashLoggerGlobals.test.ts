@@ -288,6 +288,6 @@ describe('memory sampling', () => {
     const snapshot = (await messages()).find((m) =>
       m.startsWith('Periodic memory & storage snapshot')
     );
-    expect(snapshot).toBeDefined();
+    expect(snapshot).toMatch(/^Periodic memory & storage snapshot \(.*% storage\)$/);
   });
 });

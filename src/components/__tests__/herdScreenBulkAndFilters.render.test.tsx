@@ -700,8 +700,8 @@ describe('HerdScreen animal-page show honors', () => {
     expect(screen.getByText(/Cert #LC-0912/)).toBeTruthy();
     expect(screen.getByText(/Best coat density in the class\./)).toBeTruthy();
     expect(screen.getByText('E-Leg Certificates (1)')).toBeTruthy();
-    expect(spanText(/Shows: 1/)).toBeTruthy();
-    expect(spanText(/toward 3-leg GC/)).toBeTruthy();
+    expect(spanText(/Shows: 1/).textContent).toMatch(/Shows: 1/);
+    expect(spanText(/toward 3-leg GC/).textContent).toMatch(/toward 3-leg GC/);
   });
 
   it('opens a recorded offspring from the animal page', () => {

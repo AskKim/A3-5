@@ -86,15 +86,23 @@ describe('ModuleReferenceScreen', () => {
         rowCount(contentTable) +
         rowCount(notHideableTable)
     ).toBe(APP_MODULES.length);
-    expect(rowFor(frameworkTable, 'csv-importer')).toBeTruthy();
-    expect(rowFor(notHideableTable, 'hide-module')).toBeTruthy();
+    expect(rowFor(frameworkTable, 'csv-importer').querySelector('.font-mono')?.textContent).toBe(
+      'csv-importer'
+    );
+    expect(rowFor(notHideableTable, 'hide-module').querySelector('.font-mono')?.textContent).toBe(
+      'hide-module'
+    );
     // Admin's own screens are charted under the Admin table, not inside framework.
-    expect(rowFor(adminTable, 'hider-helper')).toBeTruthy();
-    expect(rowFor(adminTable, 'prompts')).toBeTruthy();
+    expect(rowFor(adminTable, 'hider-helper').querySelector('.font-mono')?.textContent).toBe(
+      'hider-helper'
+    );
+    expect(rowFor(adminTable, 'prompts').querySelector('.font-mono')?.textContent).toBe('prompts');
     expect(queryRow(frameworkTable, 'hider-helper')).toBeUndefined();
-    expect(rowFor(contentTable, 'herd')).toBeTruthy();
+    expect(rowFor(contentTable, 'herd').querySelector('.font-mono')?.textContent).toBe('herd');
     // Genetics has a screen of its own now, so it is charted with the switchable content modules.
-    expect(rowFor(contentTable, 'genetics')).toBeTruthy();
+    expect(rowFor(contentTable, 'genetics').querySelector('.font-mono')?.textContent).toBe(
+      'genetics'
+    );
   });
 
   it('names who checked a module outside its suite, AI and person side by side', () => {
