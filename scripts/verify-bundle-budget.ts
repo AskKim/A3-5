@@ -81,7 +81,7 @@ export interface BudgetDirection {
  * The two directions, in the order they are measured: the deploy's tree first, because it is the one
  * the Pages site publishes, then the keeper tree, which is what CI and every local build produce.
  */
-function budgetDirections(repository: string = repositoryName()): readonly BudgetDirection[] {
+export function budgetDirections(repository: string = repositoryName()): readonly BudgetDirection[] {
   const deployBase = previewBase(repository);
   return [
     { id: 'dev-preview', label: `dev preview (base ${deployBase})`, base: deployBase, devPreview: true },
