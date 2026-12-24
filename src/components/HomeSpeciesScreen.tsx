@@ -367,7 +367,7 @@ export function HomeSpeciesScreen({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="readable-screen flex flex-col gap-6">
       {/* Workspace title header. The page title comes first, then the pre-alpha notice. (ALLSPECIES-HEADER-ORDER-1) */}
       <section className="space-y-3.5">
         <div className="space-y-1.5 max-w-2xl">

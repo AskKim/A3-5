@@ -289,7 +289,7 @@ export function AnimalProfileView({
     : 'Inbreeding: 0% means the parents are unrelated. A higher number means shared ancestors.';
   return (
     <>
-<div className="space-y-2 sm:space-y-4">
+<div className="readable-screen space-y-2 sm:space-y-4">
   {/* One shared top row: Back top-left, with the two record moves beside it on a phone. */}
   <div className="flex flex-wrap items-center gap-1 sm:gap-2">
     <BackControl onBack={() => store.setSelectedAnimalId(null)} />
