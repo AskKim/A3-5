@@ -783,6 +783,21 @@ body:has([data-g]) [aria-label='Settings'] {
   overflow-wrap: anywhere;
 }
 
+/* Reports table Open links: the visual link stays compact, and an invisible 44 x 44 hit area
+   around it meets the tap-target floor without swelling the row height. */
+.rpt-open {
+  position: relative;
+}
+.rpt-open::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
 /* Print preview and birth certificate dialogs: every button keeps a 44 px wide target and the
    certificate option inputs keep a 44 px tall target at normal and high zoom. */
 .print-preview-panel button,
