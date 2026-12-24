@@ -138,6 +138,16 @@ function renderEditor(options: {
   return { onSave, onDelete, onArchive: options.onArchive, onClose, view, rerenderWith };
 }
 
+function pickParent(label: string, candidate: Animal) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value: candidate.name } });
+  fireEvent.click(screen.getByRole('option', { name: new RegExp(candidate.name) }));
+}
+
+function parentChipText(label: string): string {
+  const input = screen.getByLabelText(label);
+  return input.parentElement?.parentElement?.textContent ?? '';
+}
+
 function fileOf(name: string, bytes: number): File {
   const file = new File(['photo'], name, { type: 'image/jpeg' });
   Object.defineProperty(file, 'size', { value: bytes });
@@ -224,7 +234,7 @@ describe('AnimalEditorModal refusals', () => {
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Early Kit' } });
     const picker = document.querySelector('input[type="date"]') as HTMLInputElement;
     fireEvent.change(picker, { target: { value: '2026-05-01' } });
-    fireEvent.change(screen.getByLabelText('Dam (Doe)'), { target: { value: 'a-late-doe' } });
+    pickParent('Dam (Doe)', lateDam);
     fillBreed();
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
@@ -235,7 +245,7 @@ describe('AnimalEditorModal refusals', () => {
     expect(onSave).not.toHaveBeenCalled();
     expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Early Kit');
     expect((screen.getByLabelText('Birth month') as HTMLInputElement).value).toBe('05');
-    expect((screen.getByLabelText('Dam (Doe)') as HTMLSelectElement).value).toBe('a-late-doe');
+    expect(parentChipText('Dam (Doe)')).toContain('Late Doe');
   });
 
   it('prehighlights the whole birth date on focus and replaces it cleanly when typing (BIRTH-DATE-SELECT-ALL-1)', () => {
