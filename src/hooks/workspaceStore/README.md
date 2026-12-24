@@ -76,6 +76,7 @@ store may gain a wiring call and a key, never a body.
 | --- | --- |
 | `useAnimalsCrud.ts` | Create, update, archive, delete (single and batch), species migration, conflict dismissal. |
 | `usePhotoMutations.ts` | Add optimized photos, set primary, retitle, delete, and photo-storage maintenance. |
+| `breedingTypes.ts` | The shared breeding-write types (`BreedingDeps`, `BreedingAdapter`, `LogBreedingParams`), kept apart so the lazy breeding helpers and the hook that calls them do not import each other. |
 | `useBreeding.ts` | Log breeding with chore cascade, outcomes, recalculations, deletion. |
 | `logBreedingActionLazy.ts` | Lazy pairing-save body (`logBreedingAction`, quick parents, cascaded chores and calendar hand-off), loaded on first pairing save so it stays outside the boot closure. |
 | `closeKindlingCheckChoresLazy.ts` | Lazy kindling-chore closer: when a litter is logged, marks the pairing's uncompleted `Expected Kindling Check & Kit Count` chore completed (row kept, other chores untouched), loaded only on that save so it stays outside the boot closure. |
