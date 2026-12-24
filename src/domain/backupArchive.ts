@@ -32,7 +32,23 @@ import {
 } from '@engine/binaryEncoding';
 
 export { base64ToBytesPure, binaryToDataUrl, bytesToBase64Pure, dataUrlToBinary };
-import { sliceUtf16Safe } from '../../packages/engine/src/engine/storage/opfsStream';
+
+// Kept local because the pinned npm engine package does not export it; the body matches the
+// submodule's opfsStream helper, so the lean AI Studio snapshot builds without `packages/`.
+function sliceUtf16Safe(
+  text: string,
+  start: number,
+  maxChars: number
+): { slice: string; nextOffset: number } {
+  let end = Math.min(text.length, start + maxChars);
+  if (end < text.length && end > start) {
+    const lastCode = text.charCodeAt(end - 1);
+    if (lastCode >= 0xd800 && lastCode <= 0xdbff) {
+      end = Math.min(text.length, end + 1);
+    }
+  }
+  return { slice: text.slice(start, end), nextOffset: end };
+}
 import {
   isSvgImageInput,
   isZipMagicBytes,
