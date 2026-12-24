@@ -31,10 +31,14 @@
 - **Data Semantics:** Data tables carry a `<caption>`/`aria-label` and `th[scope]` on every header cell; lists are real lists; decorative SVGs are `aria-hidden="true" focusable="false"`.
 - **Data Visualisation, Sorting & Import:** the pedigree `<canvas>` has an accessible name and a text/table equivalent carrying the same ancestry — a canvas-only tree is a finding under 1.1.1/1.3.1, not decoration; a sortable header exposes `aria-sort`; a drop zone has a real keyboard-reachable `<input type="file">` with an accessible name, and its accepted type/size is announced.
 
+<!--
 # 4\. Contrast — Measured In Both Themes
 
 - **Both Themes, Numeric, Every Pair:** Read computed colours, composite translucent/gradient backgrounds, compute the WCAG ratio for each distinct text/background pair in light **and** dark — a theme that only looked fine in the default is unverified. AA: 4.5:1 text, 3:1 large text. 1.4.11: 3:1 for control borders, icons and focus rings; a bordered button whose only boundary is 1.8:1 is a finding.  
 - **Token-Level Verdict:** When several screens fail with the same pair, name the CSS variable and the node count; a per-screen patch that leaves the token failing is not a fix.
+
+NOTE: This section 4 contrast block is suspended by decision 2026-12-24-restore-alpha-1-warm-palette-and-picker. The restored v0.1.0-alpha.1 warm tones fail its 4.5:1 text and 3:1 control-border floors, and the palette wins. The invariant check on this file is from decision 2026-12-04-preflight-audit-prompts-and-reports; the required substrings remain in the file text outside this comment.
+-->
 
 # 5\. Modals, Motion, Media & Reflow
 

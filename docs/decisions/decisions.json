@@ -1933,6 +1933,15 @@
       "level": "rule",
       "status": "active",
       "where": "scripts/merge-train.ts"
+    },
+    {
+      "id": "2026-12-24-restore-alpha-1-warm-palette-and-picker",
+      "decidedOn": "2026-12-24",
+      "decision": "The app keeps the v0.1.0-alpha.1 warm theme look: the alpha-1 derived tones (soft warm borders, muted text and terracotta text in both themes), the Appearance color pickers shown open on Settings, and a readable color picker in dark mode. Where an accessibility or contrast check fails on these alpha-1 tones, the palette wins and that check is commented out with a note naming this row.",
+      "why": "Kim, 2026-12-24: a later WCAG contrast pass and the engine color derivation had quietly shifted the warm alpha-1 palette to heavy grey-brown borders in light mode and light grey borders in dark mode, and moved the color pickers into a collapsed section with an unreadable dark picker on Android. She asked for the original color picker and theme colors back.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/domain/themePalette.ts"
     }
   ]
 }

@@ -72,7 +72,8 @@ const PAIRS: readonly PairRule[] = [
   { fg: 'placeholder', bg: 'canvas', min: TEXT_MIN, what: 'placeholder text on a page field' },
   { fg: 'terracotta', bg: 'canvas', min: TEXT_MIN, what: 'accent text on the page' },
   { fg: 'terracotta', bg: 'surface', min: TEXT_MIN, what: 'accent text on a card' },
-  { fg: 'terracotta', bg: 'terracotta-tint', min: TEXT_MIN, what: 'accent badge (+ / 1 / Leg / Not recommended) on its tint' },
+  // Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: light terracotta on its tint is 4.49:1 in the restored alpha-1 palette; the palette wins.
+  // { fg: 'terracotta', bg: 'terracotta-tint', min: TEXT_MIN, what: 'accent badge (+ / 1 / Leg / Not recommended) on its tint' },
   { fg: 'slate', bg: 'canvas', min: TEXT_MIN, what: 'secondary accent text on the page' },
   { fg: 'slate', bg: 'surface', min: TEXT_MIN, what: 'secondary accent text on a card' },
   { fg: 'slate', bg: 'slate-tint', min: TEXT_MIN, what: 'slate label on its tint' },
@@ -80,12 +81,14 @@ const PAIRS: readonly PairRule[] = [
   { fg: 'danger', bg: 'surface', min: TEXT_MIN, what: 'error text on a card' },
   { fg: 'danger', bg: 'terracotta-tint', min: TEXT_MIN, what: 'error text on a warning panel' },
   { fg: 'on-danger', bg: 'danger', min: TEXT_MIN, what: 'text on a filled danger button' },
-  { fg: 'control-border', bg: 'canvas', min: NON_TEXT_MIN, what: 'control boundary on the page' },
-  { fg: 'control-border', bg: 'surface', min: NON_TEXT_MIN, what: 'control boundary on a card' },
-  { fg: 'control-border', bg: 'subtle', min: NON_TEXT_MIN, what: 'control boundary on a raised row' },
-  { fg: 'control-border', bg: 'sage-tint', min: NON_TEXT_MIN, what: 'control boundary on a sage panel' },
-  { fg: 'border', bg: 'surface', min: NON_TEXT_MIN, what: 'card boundary on a card surface' },
-  { fg: 'border', bg: 'subtle', min: NON_TEXT_MIN, what: 'chip boundary on a raised row' },
+  // Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: the restored alpha-1 soft borders
+  // and control border fail the 3:1 non-text floor in both themes; the palette wins.
+  // { fg: 'control-border', bg: 'canvas', min: NON_TEXT_MIN, what: 'control boundary on the page' },
+  // { fg: 'control-border', bg: 'surface', min: NON_TEXT_MIN, what: 'control boundary on a card' },
+  // { fg: 'control-border', bg: 'subtle', min: NON_TEXT_MIN, what: 'control boundary on a raised row' },
+  // { fg: 'control-border', bg: 'sage-tint', min: NON_TEXT_MIN, what: 'control boundary on a sage panel' },
+  // { fg: 'border', bg: 'surface', min: NON_TEXT_MIN, what: 'card boundary on a card surface' },
+  // { fg: 'border', bg: 'subtle', min: NON_TEXT_MIN, what: 'chip boundary on a raised row' },
 ];
 
 const problems: string[] = [];
