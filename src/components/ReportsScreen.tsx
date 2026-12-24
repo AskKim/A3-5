@@ -332,7 +332,7 @@ export function ReportsScreen({
             >
               Reports
             </h1>
-            <p className="text-xs sm:text-sm text-[var(--workspace-muted)]">
+            <p className="text-base text-[var(--workspace-muted)]">
               {selectedSpeciesProfile ? (
                 <>
                   <span>{selectedSpeciesProfile.name} Only</span>
@@ -381,7 +381,7 @@ export function ReportsScreen({
             <div className="flex-1 min-w-[180px]">
               <label
                 htmlFor="report-audience-filter"
-                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Sex &amp; Age Filter
               </label>
@@ -402,7 +402,7 @@ export function ReportsScreen({
             <div className="min-w-[150px]">
               <label
                 htmlFor="report-category-filter"
-                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Category
               </label>
@@ -423,7 +423,7 @@ export function ReportsScreen({
             <div className="min-w-[140px]">
               <label
                 htmlFor="report-date-from"
-                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
               >
                 From Date
               </label>
@@ -439,7 +439,7 @@ export function ReportsScreen({
             <div className="min-w-[140px]">
               <label
                 htmlFor="report-date-to"
-                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
               >
                 To Date
               </label>
@@ -468,7 +468,7 @@ export function ReportsScreen({
         {isInvertedDateRange && (
           <div
             role="status"
-            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs flex flex-wrap items-center justify-between gap-2"
+            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base flex flex-wrap items-center justify-between gap-2"
           >
             <span>
               <strong>From Date</strong> (<span className="font-mono">{dateFromIso}</span>) is after{' '}
@@ -501,7 +501,7 @@ export function ReportsScreen({
       {csvError && (
         <div
           role="alert"
-          className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs flex flex-wrap items-center justify-between gap-2"
+          className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base flex flex-wrap items-center justify-between gap-2"
         >
           <span className="font-medium">{csvError}</span>
           <button
@@ -570,10 +570,10 @@ export function ReportsScreen({
                             <Icon className="w-4 h-4" />
                           </span>
                           <div className="rpt-w flex-1 min-w-[44px]">
-                            <div className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)]">
+                            <div className="text-base font-semibold text-[var(--workspace-ink)]">
                               {entry.title}
                             </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)]">
+                            <div className="text-base text-[var(--workspace-muted)]">
                               {entry.category} &middot; {entry.description}
                             </div>
                           </div>
@@ -590,7 +590,7 @@ export function ReportsScreen({
                 })}
               </ul>
             ) : (
-              <div className="p-6 text-center text-xs text-[var(--workspace-muted)] space-y-2">
+              <div className="p-6 text-center text-base text-[var(--workspace-muted)] space-y-2">
                 <p>No report templates matched &ldquo;{catalogSearch}&rdquo;.</p>
                 <button
                   type="button"
@@ -623,7 +623,7 @@ export function ReportsScreen({
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 All {selectedSpeciesProfile.name} Reports
               </button>
-              <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+              <span className="text-base font-mono tabular-nums text-[var(--workspace-muted)]">
                 {displayedRows.length} rows
               </span>
             </div>
@@ -631,7 +631,7 @@ export function ReportsScreen({
             {/* Active Report Header + Export Controls */}
             <div className="rpt-p p-4 border-b border-[var(--workspace-border)] flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
               <div className="min-w-0 space-y-1">
-                <div className="text-[11px] text-[var(--workspace-muted)]">
+                <div className="text-base text-[var(--workspace-muted)]">
                   <span>{activeReport.speciesName} Only</span>
                   <span aria-hidden="true"> &middot; </span>
                   <span>{activeReport.category}</span>
@@ -651,7 +651,7 @@ export function ReportsScreen({
                 <h2 className="font-display text-lg sm:text-xl font-semibold text-[var(--workspace-ink)] text-balance">
                   {activeReport.title}
                 </h2>
-                <p className="text-xs text-[var(--workspace-muted)]">{activeReport.description}</p>
+                <p className="text-base text-[var(--workspace-muted)]">{activeReport.description}</p>
               </div>
 
               <div className="rpt-x flex flex-wrap items-center gap-2 max-w-full">
@@ -679,11 +679,11 @@ export function ReportsScreen({
               <div className="px-4 py-3 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/45 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-x-6 gap-y-2">
                 {activeReport.summaryMetrics.map((metric) => (
                   <div key={metric.label} className="min-w-0">
-                    <div className="text-[11px] text-[var(--workspace-muted)] truncate">
+                    <div className="text-base text-[var(--workspace-muted)]">
                       {metric.label}
                     </div>
                     <div
-                      className={`text-sm sm:text-base font-semibold font-mono tabular-nums ${
+                      className={`text-base font-semibold font-mono tabular-nums ${
                         metric.tone === 'danger'
                           ? 'text-red-700 dark:text-red-400'
                           : metric.tone === 'warning'
@@ -707,7 +707,7 @@ export function ReportsScreen({
                   <div className="rpt-g flex items-center gap-2 min-w-[220px] flex-1 max-w-sm">
                     <label
                       htmlFor="breed-with-subject"
-                      className="text-xs text-[var(--workspace-muted)]"
+                      className="text-base text-[var(--workspace-muted)]"
                     >
                       Focus Animal:
                     </label>
@@ -727,7 +727,7 @@ export function ReportsScreen({
                     </select>
                   </div>
                 ) : (
-                  <span className="text-[11px] text-[var(--workspace-muted)]">
+                  <span className="text-base text-[var(--workspace-muted)]">
                     Showing{' '}
                     <span className="font-mono tabular-nums font-medium text-[var(--workspace-ink)]">
                       {displayedRows.length}
@@ -770,7 +770,7 @@ export function ReportsScreen({
                   <table
                     aria-label="Report results"
                     aria-rowcount={displayedRows.length + 1}
-                    className="w-full border-collapse text-xs"
+                    className="w-full border-collapse text-base"
                   >
                     <thead className="sticky top-0 z-10 bg-[var(--workspace-surface)] shadow-[0_1px_0_var(--workspace-border)]">
                       <tr className="border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/90">
@@ -874,7 +874,7 @@ export function ReportsScreen({
                     </tbody>
                   </table>
                 </div>
-                <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/45 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/45 flex flex-wrap items-center justify-between gap-2 text-base">
                   <span className="text-[var(--workspace-muted)]">
                     Viewing{' '}
                     <span className="font-mono tabular-nums font-medium">
@@ -900,7 +900,7 @@ export function ReportsScreen({
               </div>
             ) : (
               <div className="p-8 text-center space-y-3">
-                <p className="text-sm text-[var(--workspace-muted)]">
+                <p className="text-base text-[var(--workspace-muted)]">
                   {tableSearch.trim()
                     ? `No rows in ${activeReport.title} matched "${tableSearch}".`
                     : activeReport.emptyMessage}
@@ -920,7 +920,7 @@ export function ReportsScreen({
           </section>
         </div>
       ) : (
-        <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 text-center text-sm text-[var(--workspace-muted)]">
+        <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 text-center text-base text-[var(--workspace-muted)]">
           No species have been added yet. Add a species in Settings to view and export its
           per-species reports.
         </section>
