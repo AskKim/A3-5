@@ -595,6 +595,9 @@ export function buildCompleteBackupZipArchive(
 
 const ZIP_TEXT_SLICE_CHARS = 64 * 1024;
 
+// Duplicate of the module-internal `sliceUtf16Safe` at
+// `packages/engine/src/engine/storage/opfsStream.ts:472`; the engine does not export it, so this
+// copy stays local until the engine makes it public.
 function sliceUtf16Safe(
   text: string,
   start: number,
