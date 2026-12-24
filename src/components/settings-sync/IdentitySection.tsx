@@ -232,8 +232,8 @@ export function IdentitySection(props: IdentitySectionProps) {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="sm:col-span-2">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div className="md:col-span-2">
                         <label
                           htmlFor={`${baseId}-breederAddress`}
                           className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
@@ -342,7 +342,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                         />
                       </div>
 
-                      <div className="sm:col-span-2">
+                      <div className="md:col-span-2">
                         <label
                           htmlFor={`${baseId}-breederWebsite`}
                           className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
@@ -361,7 +361,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                       </div>
 
                       {isAppRouteEnabled('pedigree-cards') && (
-                      <div className="sm:col-span-2">
+                      <div className="md:col-span-2">
                         <label
                           htmlFor={`${baseId}-showcaseTagline`}
                           className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"

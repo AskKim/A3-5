@@ -137,7 +137,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                       {WARM_THEME_PRESETS.map((preset) => {
                         const pBg = isDark ? preset.colors.darkSurface : preset.colors.lightSurface;
                         const pPrimary = isDark ? preset.colors.darkPrimary : preset.colors.lightPrimary;
@@ -209,7 +209,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                       Fine-Grained Color Controls ({isDark ? 'Dark Mode' : 'Light Mode'})
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                       {colorPickersForMode.map(({ key, label, hint }) => {
                         const val = activeColorValue(key);
                         return (
