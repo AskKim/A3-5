@@ -169,6 +169,11 @@ export function HealthWikiCardsSection({
       )}
 
       <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
+        {visibleWikis.length === 0 && (
+          <p className="px-3.5 py-3 text-xs text-[var(--workspace-muted)]">
+            No health reference wiki matches this filter yet. Try All Species or add a species match.
+          </p>
+        )}
         {visibleWikis.map((ref) => {
           const preferredMatch = findMatchingPreferredWikiSource(
             ref,
@@ -253,6 +258,11 @@ export function HealthWikiCardsSection({
             </p>
 
             <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-lg bg-[var(--workspace-canvas)]">
+              {preferredSources.length === 0 && (
+                <p className="px-3 py-2 text-[11px] text-[var(--workspace-muted)]">
+                  No preferred wiki sources added yet. Add one below.
+                </p>
+              )}
               {preferredSources.map((src) => (
                 <div
                   key={src.id}
@@ -396,6 +406,11 @@ export function HealthWikiCardsSection({
             </p>
 
             <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-lg bg-[var(--workspace-canvas)]">
+              {restrictedSources.length === 0 && (
+                <p className="px-3 py-2 text-[11px] text-[var(--workspace-muted)]">
+                  No restricted wiki sources added yet. Add one below.
+                </p>
+              )}
               {restrictedSources.map((src) => (
                 <div
                   key={src.id}
