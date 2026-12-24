@@ -86,9 +86,9 @@ hard-codes `base: '/'` and `0.0.0.0:3000` so an import never prompts for configu
 
 **Shape of the source tree.** Four boundaries, enforced by `verify:layers` and the isolated typechecks:
 
-1. `src/engine/` (`@engine/*`) — content-agnostic primitives, codecs, bridges, storage contracts and
+1. `packages/engine/src/engine/` (`@engine/*`) — content-agnostic primitives, codecs, bridges, storage contracts and
    sync. It contains zero livestock vocabulary and may only import itself.
-2. `src/features/` (`@features/*`) — self-contained engines (CSV import/export, backup vault, document
+2. `packages/engine/src/features/` (`@features/*`) — self-contained engines (CSV import/export, backup vault, document
    export, ICS calendar, OCR parsing, reminders) that take their vocabulary from the caller. No
    sibling-feature imports, no React, no domain imports.
 3. `src/domain/` (`@domain/*`) — the livestock and pedigree rules: records, genetics, COI, calendars,
@@ -124,21 +124,21 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 703 TypeScript/TSX/CSS files, 252,045 lines.
+- **Source files:** 703 TypeScript/TSX/CSS files, 252,263 lines.
 - **Tests:** 841 test files, 254,366 lines, run by Vitest.
 - **Module split:** 703 non-test modules — 9 reusable framework modules (engine, features, reusable utils) and 694 content-specific modules.
 - **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 317 | 113,042 |
-| `src/domain/` | 187 | 79,503 |
-| `src/storage/` | 48 | 23,321 |
+| `src/components/` | 317 | 113,116 |
+| `src/domain/` | 187 | 79,539 |
+| `src/storage/` | 48 | 23,410 |
 | `src/hooks/` | 74 | 19,541 |
-| `src/app/` | 62 | 8,772 |
-| `src/utils/` | 9 | 2,363 |
+| `src/app/` | 62 | 8,783 |
+| `src/utils/` | 9 | 2,368 |
 | `src/index.css/` | 1 | 1,789 |
-| `src/App.tsx/` | 1 | 1,629 |
+| `src/App.tsx/` | 1 | 1,632 |
 | `src/native/` | 1 | 1,399 |
 | `src/sw.ts/` | 1 | 560 |
 | `src/main.tsx/` | 1 | 88 |
@@ -284,7 +284,7 @@ folders. The grouping is:
 
 Each `*StoreProps.ts` seam (`herdScreenStoreProps`, `settingsScreenStoreProps`,
 `importExportHubStoreProps`, `developmentScreenStoreProps`, `speciesDashboardStoreProps`) narrows the
-store to a `Pick` for that screen. `verify:facades` fails when a component imports the workspace store
+store to a `Pick` for that screen. `npm run verify:static` (the facades check) fails when a component imports the workspace store
 directly instead of going through a facade.
 
 **The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
@@ -725,10 +725,10 @@ actually does.
 
 Think of the code as a toolbox, a set of appliances, and one kitchen.
 
-- The **toolbox** (`src/engine/`) holds general tools: hashing, encryption, ZIP and CSV handling, QR
+- The **toolbox** (`packages/engine/src/engine/`) holds general tools: hashing, encryption, ZIP and CSV handling, QR
   codes, browser storage adapters, platform bridges, sync primitives. Nothing in it mentions animals.
   It could be given to another project unchanged.
-- The **appliances** (`src/features/`) are self-contained jobs — read a spreadsheet, write a
+- The **appliances** (`packages/engine/src/features/`) are self-contained jobs — read a spreadsheet, write a
   spreadsheet, build a print document, make a calendar file, read a scanned page, decide which
   reminders are due. They are told what the columns mean by the caller, so they do not know what a
   "litter" is either.
@@ -741,7 +741,7 @@ the eventual extraction of the toolbox a move rather than a rewrite.
 
 ### PART 2 — FOR AI / DEVELOPERS
 
-#### `src/engine/` — Layer 1
+#### `packages/engine/src/engine/` — Layer 1
 
 Import rule: `@engine/*` may import `@engine/*` and nothing else. No livestock term may appear in a
 filename or an identifier; `verify:layers`, `verify:naming` and
@@ -781,7 +781,7 @@ that the normal build would hide.
 
 **Post-V4 engine extensibility (`CONTRIBUTING_VISION.md`).** Generic machinery—QR encoding/decoding/budgeting, OCR/Tesseract plumbing, and Quick-Entry action slot contracts—belongs in `@engine/*` (zero livestock terms) so Full Pedigree, Mini/Express, and future bolt-on modules share one implementation; stage new plugin contracts after V4 extraction lands.
 
-#### `src/features/` — Layer 2
+#### `packages/engine/src/features/` — Layer 2
 
 Each folder is an engine with one public entry. No sibling imports, no React, no domain vocabulary.
 `featureModule.interface.ts` defines the optional `IFeatureModule` lifecycle (`metadata`, `initialize`,
@@ -874,31 +874,31 @@ names its modules) and `npm run verify:dual-audience` (every module header has b
 - **Relative cross-boundary leaks and missing barrels:** Content and test modules still carry 21
   relative filesystem imports (`../engine/...`, `../../engine/...`, `../features/ics-calendar/icsReader`)
   across `src/components/`, `src/domain/`, `src/native/` and `src/storage/`, which `verify:layers`
-  allows today because they resolve to lower layers but which break as soon as `src/engine/` and
-  `src/features/` move to a package. Seven barrel/audit gaps also remain pre-split:
-  `src/engine/storage/index.ts` omits `trackedTransaction.ts`; `src/engine/codecs/index.ts` omits
-  `csvCells.ts`; `src/engine/render/` has no `index.ts` barrel and is omitted from
+  allows today because they resolve to lower layers but which break as soon as `packages/engine/src/engine/` and
+  `packages/engine/src/features/` move to a package. Seven barrel/audit gaps also remain pre-split:
+  `packages/engine/src/engine/storage/index.ts` omits `trackedTransaction.ts`; `packages/engine/src/engine/codecs/index.ts` omits
+  `csvCells.ts`; `packages/engine/src/engine/render/` has no `index.ts` barrel and is omitted from
   `EXTRACTABLE_CORE_FILES` / `PURE_ZERO_DOM_CORE_FILES` in `modularLayerArchitecture.test.ts`;
-  `src/engine/index.ts` omits `./render` and full `./codecs`; `src/features/ics-calendar/index.ts`
-  omits `icsReader.ts`; `src/features/viewport/` has no `index.ts` barrel; and `src/features/index.ts`
+  `packages/engine/src/engine/index.ts` omits `./render` and full `./codecs`; `packages/engine/src/features/ics-calendar/index.ts`
+  omits `icsReader.ts`; `packages/engine/src/features/viewport/` has no `index.ts` barrel; and `packages/engine/src/features/index.ts`
   omits `reminders` and `viewport`.
 - **Decision invariants that move with the framework: none, audited 2026-12-12.** Of the 77 rows in
   `docs/decisions/decisions.json`, 24 carry `invariants[].filePath` entries, and not one of them names a
-  file under `src/engine/` or `src/features/`. So the repository move needs no decision edit before it
+  file under `packages/engine/src/engine/` or `packages/engine/src/features/`. So the repository move needs no decision edit before it
   happens: every gated invariant points at `scripts/`, `docs/` or a Pedigree-layer file, and those stay
   where they are. Re-run this audit before the move — a new `[gated]` decision that pins an engine file
   would have to move its `filePath`, and `verify:decisions` is the gate that would notice a path that is
   gone.
 - **Protocol versus meaning (`2026-12-07-split-by-protocol-not-by-read-write`):** Stateless format
   writers and protocol transports belong in the framework even when they write. The dependency-free PDF
-  1.4 writer (`src/engine/render/pdfWriter.ts`, re-exported by the `@domain` shims, with the generation
+  1.4 writer (`packages/engine/src/engine/render/pdfWriter.ts`, re-exported by the `@domain` shims, with the generation
   column titles `GEN_COLUMN_TITLES` and `formatAncestorLabel` staying in `src/domain/pdf/pdfPrimitives.ts`)
   pairs with `@engine/primitives/pdfDocumentExtractor.ts` inside `@engine/render/`. Likewise, the
   stateless PKCE + Google Calendar v3 REST transport lives in `@features/google-calendar`, while the
   build-time `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` variable, the `'cpcal_'` state prefix, session keys,
   redirect URI, online check and in-memory token stay in `@app/pedigreeCalendarClient.ts`. The
   extracted framework stays free of Vite build globals and app session state.
-- **Host-to-engine contract alignment:** `FeatureLifecycleContext` (`src/features/featureModule.interface.ts`)
+- **Host-to-engine contract alignment:** `FeatureLifecycleContext` (`packages/engine/src/features/featureModule.interface.ts`)
   needs optional `diagnostics?: IDiagnosticSink` and `eventBus?: IEngineEventBus` slots;
   `AppModuleRegistration` / `AppRouteDescriptor` in `@engine/primitives/appConfig.ts` must model
   optional parent ownership (`ownerId?: string`, cycle-safe, matching `MODULE_OWNERS`) and shell routes
@@ -977,9 +977,9 @@ largest chunk, precache size and the data-chunk ceilings derived from source siz
 `scripts/chunk-budget.json`; the cycle ratchet is `scripts/chunk-cycle-allowlist.json` (currently empty).
 Three groups — `storage-sqlite` (`storageAdapter.interface.ts`), `storage-sync` (`crossTabSync.ts`) and
 `domain-foundations` (`htmlDocument.ts`, `appConfig.ts`) — match both their physical
-paths under `src/engine/` and `@engine/*` paths outside `src/engine/` (widened in V4 B7), and
+paths under `packages/engine/src/engine/` and `@engine/*` paths outside `packages/engine/src/engine/` (widened in V4 B7), and
 `.github/workflows/ci.yml`'s `reusable-schema-guard.yml` names
-`src/engine/storage/sqliteWasmStorageAdapter.ts` and `src/engine/storage/sqliteOpfsVfsAdapter.ts`,
+`packages/engine/src/engine/storage/sqliteWasmStorageAdapter.ts` and `packages/engine/src/engine/storage/sqliteOpfsVfsAdapter.ts`,
 so extracting `@engine/*` into a submodule or package keeps the storage chunk cycle and boot chunks
 under control.
 
@@ -1435,7 +1435,7 @@ they are a diagnostic, never a substitute.
 **Measured baseline (2026-12-08).** A full `verify:coverage` run took **275.0 s wall clock** while its
 per-file durations summed to **259.0 s** across **491 files** and **4,653 tests** — an effective
 parallelism of about **0.94**, so the run is near-serial and the wall time is set by the slowest
-worker, not by the suite size (subsequent 2026-12-08/09 runs with `maxWorkers` floor 4 and fake-timer isolation removed measured 109–236 s on Freebuff and 365.56 s on a loaded 2-core VM across 503 files / 4,766 tests). Git hooks (`.githooks/pre-commit`, `.githooks/pre-push`) and the Merge Train (`.github/workflows/land-queue.yml`) intentionally skip `verify:coverage`, while post-merge `.github/workflows/ci.yml` and release workflows run it on 4-core runners. Remaining pre-V3 runtime hotspots uncovered by the 2026-12-08 audit are: uncached `initSqlJs(config)` WASM compilation on every adapter open in `src/storage/webSqliteRuntime.ts` (`createSqlJsStatic`) and `src/engine/storage/sqliteWasmStorageAdapter.ts` (`initialize`); unnecessary `@vitest-environment jsdom` pragmas on 6 zero-DOM worker/props suites and 6 `localStorage`-only storage suites; 16 child Node process spawns (`spawnSync`) in `sweepParity.test.ts` and `mergeTrain.test.ts`; 100k-iteration PBKDF2 fixtures in UI backup/restore and clock-skew suites; and unstubbed `window.scrollTo` stderr stack allocation in `vitest.setup.jsdom.ts`. That baseline is what a pool, worker-count or isolation-heuristic
+worker, not by the suite size (subsequent 2026-12-08/09 runs with `maxWorkers` floor 4 and fake-timer isolation removed measured 109–236 s on Freebuff and 365.56 s on a loaded 2-core VM across 503 files / 4,766 tests). Git hooks (`.githooks/pre-commit`, `.githooks/pre-push`) and the Merge Train (`.github/workflows/land-queue.yml`) intentionally skip `verify:coverage`, while post-merge `.github/workflows/ci.yml` and release workflows run it on 4-core runners. Remaining pre-V3 runtime hotspots uncovered by the 2026-12-08 audit are: uncached `initSqlJs(config)` WASM compilation on every adapter open in `src/storage/webSqliteRuntime.ts` (`createSqlJsStatic`) and `packages/engine/src/engine/storage/sqliteWasmStorageAdapter.ts` (`initialize`); unnecessary `@vitest-environment jsdom` pragmas on 6 zero-DOM worker/props suites and 6 `localStorage`-only storage suites; 16 child Node process spawns (`spawnSync`) in `sweepParity.test.ts` and `mergeTrain.test.ts`; 100k-iteration PBKDF2 fixtures in UI backup/restore and clock-skew suites; and unstubbed `window.scrollTo` stderr stack allocation in `vitest.setup.jsdom.ts`. That baseline is what a pool, worker-count or isolation-heuristic
 change is measured against, before and after; it is a measurement, not a target. A change to the SQLite split, a restore path, the store
 contract or an engine should add or update a test in the matching folder; the component suites render
 real components with only ports mocked. For the V4 framework split, note five gate couplings: (1)
@@ -1443,8 +1443,8 @@ real components with only ports mocked. For the V4 framework split, note five ga
 `"jsx": "react-jsx"` from `tsconfig.json` while `rehearse-engine-extraction.ts` symlinks root
 `node_modules` and skips `__tests__`, so standalone `@engine/*` + `@features/*` compilation must tighten
 to `"types": []`; (2) the pure framework tests that sat in content folders moved in V4 B7 to
-`src/engine/__tests__/binaryEncoding.test.ts` and
-`src/features/document-export/__tests__/printPreviewHelpers.test.ts`, so the standalone suite runs
+`packages/engine/src/engine/__tests__/binaryEncoding.test.ts` and
+`packages/engine/src/features/document-export/__tests__/printPreviewHelpers.test.ts`, so the standalone suite runs
 them directly alongside `src/engine` and `src/features`; (3) `vitest.config.ts` pairs per-layer globs with a repo-wide global average floor (`87/75/82/89`) that only passes because `engine`/`domain`/`storage` (`90–93%` functions) pull up `src/components/**` (`41.6%` of repo lines, `84.0%` statements / `77.1%` functions / `85.7%` lines), so `M4` must replace the repo-wide global average with explicit targeted per-layer thresholds (`domain`, `storage`, `hooks`, `app`, `components`, plus standalone `vitest.engine.config.ts` thresholds for `engine` and `features`) before `M5` extracts framework folders; (4) thirteen scripts plus `decisions.json`
 `invariants[].filePath` hardcode `src/{engine,features,utils}` paths (`audit-layers.ts`,
 `rehearse-engine-extraction.ts`, `list-modules.ts`, `verify-inventory.ts`, `verify-readmes.ts`,
@@ -1464,11 +1464,11 @@ and `verify:licence` run on every slice, so any commit adding a package (such as
 | Every `src/**` and `scripts/*.ts` module has a `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` header, Part 1 first | `verify:dual-audience` (ratchet allowlist may only shrink) |
 | Every internal doc page has both audience halves and is indexed in `docs/README.md`; every gate is listed in `scripts/README.md` | `audit:docs --check` |
 | Every folder README names its modules; no stale file citation | `verify:readmes` |
-| Boot files (`src/main.tsx`, `src/App.tsx`, `index.html`) are SHA-256 locked | `verify:improvements` (`BOOT_ENTRY_LOCK_CHECKSUMS`) |
+| Boot files (`src/main.tsx`, `src/App.tsx`, `index.html`) are SHA-256 locked | `npm run verify:decisions` (`BOOT_ENTRY_LOCK_CHECKSUMS`) |
 | No `as any`, `@ts-ignore`, `@ts-expect-error`; root-cause typing only | review + `verify:agent-config` (rule text) |
 | A silent `catch` must report or carry a written reason; the baseline may only shrink | `verify:silent-catches` |
 | The store's 207-key surface cannot change without a changelog line | `verify:contract` |
-| Components use facades, never the store internals | `verify:facades` |
+| Components use facades, never the store internals | `verify:static` |
 | A registered module must be hidable by route, payload, stub or shared-code reason | `verify:module-hidability` |
 | Hidden modules must be absent from the bundle, precache, prerender and sitemap | `verify:hidden-omission` + `build` |
 | Boot chunk count, largest chunk, precache size, data chunk ceilings | `verify:chunks` + `scripts/chunk-budget.json` |
@@ -1572,7 +1572,7 @@ reasoning behind the largest ones lives in `docs/decisions/000N-*.md`.
 | IMP-387 | A deep audit found the OCR engine fetching JS and 3 MB of data from `cdn.jsdelivr.net` while the UI said "on device"; the print iframe was unsandboxed; the share-target POST was uncapped; CI lacked `permissions:`; the release APK could be debug-signed but was named `-unsigned`. | Same-origin OCR assets with a CacheFirst route, sandboxed print iframe, 150 MB/300 MB share caps, read-only CI permissions, honest artefact naming, and the security checks written into the prompts. |
 | Silent-catch ratchet | A failed backup or write could be swallowed by a bare `catch {}` with no trace. | `verify:silent-catches` requires every silent catch to report or carry a written reason, with a baseline that may only shrink. |
 | Store contract (IMP-089/101) | The one store surface changed under screens during the slice decomposition. | 207 keys frozen in `storeContract.keys.json`, `verify:contract`, and a required changelog line. |
-| Plan protocol | Two agents could claim the same handoff, or leave a finished plan as a permanent notice. | `plans:claim` with a heartbeat, `verify:plans`, `verify:plan-freshness`, and delete-on-finish. |
+| Plan protocol | Two agents could claim the same handoff, or leave a finished plan as a permanent notice. | Claims live on the wire in `AskKim/staging` `claims/`, and a finished plan is deleted in the run that finishes it. |
 
 **The recurring lesson.** Every one of these is a variant of "the app looked healthy while something
 was lost". When adding a feature, ask what its failure looks like to the user, then make that failure
@@ -1683,7 +1683,7 @@ npm wrapper; neither affects the build, which succeeded.
    must never be hand-edited. The owner queue is hand-authored and gated instead. This knowledge base
    follows the same pattern.
 5. **One merged test tripped its own layer gate (real, fixed).** A test that arrived with
-   `origin/main` in `src/features/ics-calendar/__tests__/icsLineFolding.test.ts` imported its subject
+   `origin/main` in `packages/engine/src/features/ics-calendar/__tests__/icsLineFolding.test.ts` imported its subject
    through `'../icsBuilder'`. The cross-feature rule in `alpha3ModularWiring.test.ts` forbids every
    `../` import from a feature (except the shared `featureModule.interface`), so the check reported a
    sibling-feature import that was really the feature's own builder. The import now uses the feature's
