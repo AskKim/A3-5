@@ -723,6 +723,19 @@ export function HubImportsPanel({
                   <div>{`Duplicate tattoos: ${restoreInspection.duplicateTattooCount}`}</div>
                   <div>{`Parent sex mismatch: ${restoreInspection.parentSexMismatchCount}`}</div>
                   <div>{`Health issues: ${restoreInspection.healthIssueCount}`}</div>
+                  {restoreInspection.healthIssueCount > 0 &&
+                    (restoreInspection.healthIssueLines ?? []).length > 0 && (
+                      <div className="space-y-0.5 text-[var(--workspace-muted)]">
+                        {(restoreInspection.healthIssueLines ?? []).slice(0, 2).map((line) => (
+                          <div key={line}>&middot; {line}</div>
+                        ))}
+                        {(restoreInspection.healthIssueLines ?? []).length > 2 && (
+                          <div>
+                            &middot; and {(restoreInspection.healthIssueLines ?? []).length - 2} more
+                          </div>
+                        )}
+                      </div>
+                    )}
                 </div>
               </div>
             </div>
