@@ -264,7 +264,7 @@ export function normalizeWoolHarvest(raw: unknown, fallbackSpecies = 'Rabbit'): 
   const id = rawId && isSafeRecordKey(rawId) ? rawId : generateUuid();
   const species =
     typeof obj.species === 'string' && obj.species.trim()
-      ? sanitizeSingleLineText(obj.species, 60)
+      ? sanitizeSingleLineText(obj.species, 100)
       : fallbackSpecies;
   const rawDate = typeof obj.harvestDateIso === 'string' ? obj.harvestDateIso.trim() : '';
   const harvestDateIso = YMD_DATE.test(rawDate) ? rawDate : todayDateIso();

@@ -64,7 +64,8 @@
     "strictBindCallApply": true,
     "strictFunctionTypes": true,
     "useUnknownInCatchVariables": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitReturns": true
   },
   "exclude": ["dist", "import", "old", "export", "upload", "android-wrapper", "packages/engine"]
 }

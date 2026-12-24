@@ -127,7 +127,7 @@ export function normalizeJournalEntry(raw: unknown): JournalEntry | null {
     typeof obj.entryDateIso === 'string' && YMD_DATE.test(obj.entryDateIso.trim())
       ? obj.entryDateIso.trim()
       : todayDateIso();
-  const title = sanitizeSingleLineText(obj.title || '', 160) || 'Journal Entry';
+  const title = sanitizeSingleLineText(obj.title || '', 200) || 'Journal Entry';
   const body = sanitizeSpeciesMemo(obj.body || '', MAX_SPECIES_MEMO_CHARS);
   const linkedAnimalIds = Array.isArray(obj.linkedAnimalIds)
     ? Array.from(

@@ -39,6 +39,8 @@ export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   // the App.tsx pin moved; the same three files remain locked.
   // Re-pinned 2026-12-22 for `192392e5a` (fix(behavior): clear selected animal on Herd nav):
   // that commit added one line in handlePrimaryNavClick; same three files remain locked.
+  // Re-pinned 2026-12-23 for `3eafda625` (fix: add error reasons, JSON guards and timer cleanup from audits 14/15/33/35/59): that commit added comments in App.tsx; same three files remain locked.
+  // Re-pinned 2026-12-24 for the audit-79 home route error boundary; same three files remain locked.
   'src/App.tsx': '38c3ffa96f5ad70ebee5cca51522519b20dc7ef867c8c352982c6bd382bfc497',
   'index.html': 'a05edcb972da94c16bd7fcf19fb46777ed28b37df269d22486e252f771dc351c',
 };
