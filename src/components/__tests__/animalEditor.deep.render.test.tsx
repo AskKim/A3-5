@@ -415,14 +415,17 @@ describe('AnimalEditorModal guards', () => {
     });
     renderEditor({ animal: kit, animals: [buck, doe, kit, retiredBuck, retiredDoe] });
 
-    const sireIds = Array.from(
-      (screen.getByLabelText(/^Sire \(/) as HTMLSelectElement).options
-    ).map((option) => option.value);
-    const damIds = Array.from(
-      (screen.getByLabelText(/^Dam \(/) as HTMLSelectElement).options
-    ).map((option) => option.value);
-    expect(sireIds).toContain('a-ret-buck');
-    expect(damIds).toContain('a-ret-doe');
+    const optionTexts = (label: RegExp) => {
+      const input = screen.getByLabelText(label);
+      fireEvent.focus(input);
+      const texts = screen.getAllByRole('option').map((option) => option.textContent ?? '');
+      fireEvent.keyDown(input, { key: 'Escape' });
+      return texts;
+    };
+    const sireOptions = optionTexts(/^Sire \(/);
+    const damOptions = optionTexts(/^Dam \(/);
+    expect(sireOptions.some((text) => text.includes(retiredBuck.name))).toBe(true);
+    expect(damOptions.some((text) => text.includes(retiredDoe.name))).toBe(true);
   });
 
   it('blocks a sex change that would orphan recorded offspring', async () => {
