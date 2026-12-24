@@ -39,6 +39,8 @@ export interface EvansXmlElement {
 
 const NAME_START = /[A-Za-z_:]/;
 const NAME_CHAR = /[A-Za-z0-9_.:-]/;
+const MAX_EVANS_XML_DEPTH = 128;
+const MAX_EVANS_XML_ELEMENTS = 200_000;
 const NAMED_ENTITIES: Record<string, string> = {
   amp: '&',
   lt: '<',
@@ -71,6 +73,7 @@ function decodeXmlText(raw: string): string {
 class XmlReader {
   private pos = 0;
   private line = 1;
+  private elementCount = 0;
 
   constructor(private readonly source: string) {}
 
@@ -168,7 +171,17 @@ class XmlReader {
     }
   }
 
-  private readElement(): EvansXmlElement {
+  private readElement(depth = 0): EvansXmlElement {
+    if (depth > MAX_EVANS_XML_DEPTH) {
+      throw new EvansXmlError(`XML nesting is deeper than ${MAX_EVANS_XML_DEPTH} levels`, this.line);
+    }
+    this.elementCount += 1;
+    if (this.elementCount > MAX_EVANS_XML_ELEMENTS) {
+      throw new EvansXmlError(
+        `XML file contains more than ${MAX_EVANS_XML_ELEMENTS.toLocaleString('en-US')} elements`,
+        this.line,
+      );
+    }
     const line = this.line;
     if (this.source[this.pos] !== '<') {
       throw new EvansXmlError('expected an element', this.line);
@@ -246,7 +259,7 @@ class XmlReader {
       } else if (this.startsWith('<?')) {
         this.skipUntil('?>', 'processing instruction');
       } else if (this.source[this.pos] === '<') {
-        element.children.push(this.readElement());
+        element.children.push(this.readElement(depth + 1));
       } else {
         const end = this.source.indexOf('<', this.pos);
         const stop = end < 0 ? this.source.length : end;

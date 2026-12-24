@@ -92,6 +92,7 @@ Each of these consumes data the app did not author. Each must bound its input (s
 before writing anything durable:
 
 `src/domain/importers/` — `universalPedigreeImporter.ts`, `herdBossImporter.ts`, `kindlingCsvImport.ts`,
+`evans/evansReader.ts` (XML depth 128, 200,000 elements, preview capped at `MAX_CSV_ROWS`),
 `csvColumnMapper.ts`,
 `csvStarterTemplate.ts`, `pedigreeOcrParser.ts`, `pdfScanExtractor.ts`, `conflictResolver.ts`,
 `registry.ts`; plus `parseWorkspaceBackupJson` in `src/domain/syncAndExports.ts`, the ZIP readers in
