@@ -14,7 +14,7 @@
 
 import type { CrmBindings } from './crmTypes';
 import { DialogShell } from '../DialogShell';
-import { ModalFooterActions } from '../ModalFooterActions';
+import { DialogFooter } from '../DialogFooter';
 import { X } from 'lucide-react';
 
 export function PaymentDialog({ bindings }: { bindings: Pick<
@@ -104,9 +104,10 @@ export function PaymentDialog({ bindings }: { bindings: Pick<
                 </label>
               </div>
 
-              <ModalFooterActions
+              <DialogFooter
                 onCancel={() => setPaymentModalRes(null)}
                 isSubmitting={paymentSubmitLock.isSubmitting}
+                busyLabel="Saving..."
                 submitLabel="Apply Payment"
               />
             </form>

@@ -12,7 +12,7 @@
 import { X } from 'lucide-react';
 import { FormEvent } from 'react';
 import { DialogShell } from '../DialogShell';
-import { ModalFooterActions } from '../ModalFooterActions';
+import { DialogFooter } from '../DialogFooter';
 import { JudgeModalNotesField } from './JudgeModalNotesField';
 import type { ClubFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
@@ -189,10 +189,12 @@ export function JudgeClubModal({
         />
       </div>
 
-      <ModalFooterActions
-        variant="judge"
+      <DialogFooter
+        className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--workspace-border)]"
+        size="md"
         onCancel={closeClubModal}
         isSubmitting={submitLock.isSubmitting}
+        busyLabel="Saving..."
         submitLabel="Save Club Contact"
       />
     </form>
