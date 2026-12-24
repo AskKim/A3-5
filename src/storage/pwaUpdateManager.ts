@@ -14,7 +14,7 @@
 
 import { useEffect, useState } from 'react';
 import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
-import { CURRENT_BACKUP_SCHEMA_VERSION } from '../domain/models';
+import { CURRENT_BACKUP_SCHEMA_VERSION, nowEpochMs } from '../domain/models';
 import {
   CURRENT_APP_VERSION,
   evaluateUpgradeGate,
@@ -505,7 +505,7 @@ async function fetchJsonNoStore(
   fetchFn: typeof fetch
 ): Promise<unknown | null> {
   const sep = url.includes('?') ? '&' : '?';
-  const requestUrl = `${url}${sep}_ts=${Date.now()}`;
+  const requestUrl = `${url}${sep}_ts=${nowEpochMs()}`;
   for (let attempt = 0; ; attempt += 1) {
     try {
       const res = await fetchFn(requestUrl, {
@@ -641,6 +641,18 @@ export async function checkForPwaUpdateNow(options?: {
   } finally {
     setState({ checking: false, lastCheckedAtIso: getAdjustedNowIsoUtc() });
   }
+}
+
+/**
+ * Unregister every service worker for this origin and delete every cache it owns, so the next
+ * reload asks the network for the new build. Best-effort: the caller decides how to report a
+ * blocked browser.
+ */
+export async function unregisterServiceWorkersAndClearCaches(): Promise<void> {
+  const registrations = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
+  await Promise.all(registrations.map((registration) => registration.unregister()));
+  const cacheNames = (await globalThis.caches?.keys?.()) ?? [];
+  await Promise.all(cacheNames.map((name) => globalThis.caches.delete(name)));
 }
 
 /**

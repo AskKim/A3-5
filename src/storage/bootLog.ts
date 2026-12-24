@@ -23,6 +23,7 @@
  * 3. It reports what was raised, in full, with the screen — never a summary that a keeper cannot act
  *    on. The stored message is capped per entry only so one runaway string cannot crowd the ring.
  */
+import { nowEpochMs } from '../domain/models/helpers';
 import { scopeStorageKey } from './storageNamespace';
 import { getSafeLocalStorage } from './storageProbes';
 
@@ -207,7 +208,7 @@ export function recordBootEntry(input: {
   const entries = readBootLogOldestFirst();
   const currentBoot = [...entries].reverse().find((entry) => entry.kind === 'boot');
   const entry: BootLogEntry = {
-    id: `evt-${Date.now()}-${entries.length}`,
+    id: `evt-${nowEpochMs()}-${entries.length}`,
     kind: input.kind,
     atIso: input.nowIso ?? new Date().toISOString(),
     bootNumber: currentBoot?.bootNumber ?? 1,

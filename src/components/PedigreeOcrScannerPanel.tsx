@@ -39,6 +39,7 @@ import {
   BiologicalSex,
   formatWeight,
   PREDEFINED_SPECIES_PRESETS,
+  nowEpochMs,
 } from '../domain/models';
 import {
   PedigreeScanSessionResult,
@@ -329,7 +330,7 @@ export function PedigreeOcrScannerPanel({
           ? activePage.attachablePhoto
           : undefined,
     });
-    const stagedKey = `ocr-${Date.now()}-${session.sourceFileName}`;
+    const stagedKey = `ocr-${nowEpochMs()}-${session.sourceFileName}`;
     onStagePreviewToImportQueue({ key: stagedKey, preview });
     setStagedSuccessMessage(
       `Staged ${preview.animals.length} pedigree animal${preview.animals.length === 1 ? '' : 's'} (${preview.parentLinksResolved} parent link${preview.parentLinksResolved === 1 ? '' : 's'}) to the Import Review Queue below.`
