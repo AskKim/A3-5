@@ -15,7 +15,7 @@
 import type { CrmBindings } from './crmTypes';
 import { CLIENT_KINDS, ClientKind, PREFERRED_CONTACT_METHODS, PreferredContactMethod } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
-import { Phone, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 export function ClientFormDialog({ bindings }: { bindings: Pick<
     CrmBindings,

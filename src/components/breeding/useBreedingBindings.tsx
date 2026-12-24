@@ -21,7 +21,7 @@ import {
   listBreedingLitterKits,
   LitterOffspringDraft,
 } from '../../domain/animalConflicts';
-import { litterKitCount, litterKitCountMessage } from '../../domain/litterKitCount';
+import { litterKitCount } from '../../domain/litterKitCount';
 
 import {
   dueBeforeBredError,

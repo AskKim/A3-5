@@ -21,16 +21,13 @@
 
 import {
   AlertTriangle,
-  ArrowRight,
   BookOpen,
   Clock,
   HelpCircle,
-  Home,
   RefreshCw,
   Settings,
   ShieldAlert,
   WifiOff,
-  X,
 } from "lucide-react";
 import {
   Suspense,
@@ -61,7 +58,7 @@ import {
   normalizeVetDocsFolderMeta,
   VetDocsFolderMeta,
 } from "./domain/healthReference";
-import { isSameSpecies, normalizeCalendarSyncSettings } from "./domain/models";
+import { isSameSpecies } from "./domain/models";
 import { useWorkspaceStore, WorkspaceRoute } from "./hooks/useWorkspaceStore";
 import { useKeyboardInset } from "./hooks/useKeyboardInset";
 import type { StorageAdapter } from "./storage/storageAdapter";

@@ -24,7 +24,6 @@
 const afterPaint = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
-import { Clock } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { evaluateWorkloadForTier, getTierStoragePolicy } from '../domain/deviceCapability';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';

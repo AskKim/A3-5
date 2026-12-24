@@ -15,14 +15,11 @@
 import {
   ArrowRight,
   BookOpen,
-  Check,
   DollarSign,
   Dna,
   Gavel,
   HeartPulse,
-  List,
   ListChecks,
-  Settings,
   StickyNote,
 } from 'lucide-react';
 import React, { ComponentProps, useEffect, useId, useMemo, useState } from 'react';
