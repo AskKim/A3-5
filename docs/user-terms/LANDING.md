@@ -43,12 +43,13 @@ really runs, and the guard that catches a landing which dropped a file.
 `npm run verify:gates`, `npm run preflight:lint` and `node prompts/preflight/uni/scripts/gen-preflight.mjs` —
 three steps, run after each merged batch. `MERGE_TRAIN_FACTS.md`, dated 2026-12-12, called the list four
 steps and named `defaultRunChecks`; that function is gone. `scripts/merge-train.ts` now has
-`defaultRunFastChecks` for those three (`verify:gates` with `-- --skip-build`) and
-`defaultRunBuildChecks` for two more, run on each accepted batch, chunk and bisected sub-batch unless the changes are strictly non-bundled
-docs-only: `npm run verify:audit-budget -- --build` and `npm run verify:bundle-budget -- --reuse-keeper-dist`.
-A branch can pass the three fast steps and still be quarantined by either build step. The three-step
-wording is kept verbatim below because the same page also states the order and the `--no-ff` / rebuild /
-fast-forward sequence around those steps, which `MERGE_TRAIN_FACTS.md` does not repeat.
+`defaultRunFastChecks` for those three (`verify:gates` with `-- --skip-build`) plus the whole-suite
+`verify:test-baseline` on every non-docs-only tree, and `defaultRunBuildChecks` for two more, run on each
+accepted batch, chunk and bisected sub-batch unless the changes are strictly non-bundled docs-only:
+`npm run verify:audit-budget -- --build` and `npm run verify:bundle-budget -- --reuse-keeper-dist`.
+A branch can pass the static fast steps and still be quarantined by the unit-suite baseline or either
+build step. The older three-step wording is kept below because the same page also states the order and
+the `--no-ff` / rebuild / fast-forward sequence, which `MERGE_TRAIN_FACTS.md` does not repeat.
 A second pair of readings differs rather than conflicts: `LANDING_WINDOW.md` describes
 `.githooks/pre-push` as the fast guard that blocks a direct push to `refs/heads/main` unless
 `MERGE_TRAIN=1`, and records the older `--require-tip` window as **retired**. The hook does only
@@ -151,7 +152,7 @@ The pieces:
 - **Pre-flight before queuing:** run `node prompts/preflight/uni/scripts/gen-preflight.mjs --check` and `npm run verify:landing-tree` before pushing to `queue-*` so branches do not bounce to `failed-*`. Without `--check` the script prints `drifted: ...` on drift and still exits 0; only `--check` exits 1. The train's `preflight:lint` step still catches drift.
 - **Skip polling when you do not need to wait:** pass `npm run land -- --no-wait` to enqueue and return immediately.
 - **Queue a few branches together:** `npm run land:batch -- <sha> <sha> [...]` takes up to six commits; the train tries them in one combined check, bisects on failure, lands the clean ones and quarantines only the failing branch.
-- **Batch checks:** the train merges clean branches first, then runs `scripts/post-git-merge.sh`, fast gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`), and (unless strictly non-bundled docs-only) `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` on each accepted batch, chunk and bisected sub-batch (falling back one-by-one on failure). `REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and `wire/*.md` auto-resolve on merge.
+- **Batch checks:** the train merges clean branches first, then runs `scripts/post-git-merge.sh`, fast gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`), the whole-suite known-red baseline (`verify:test-baseline`) on every non-docs-only landing, and (unless strictly non-bundled docs-only) `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` on each accepted batch, chunk and bisected sub-batch (falling back one-by-one on failure). `REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and `wire/*.md` auto-resolve on merge.
 
 ##### What was retired, and why
 
@@ -201,22 +202,31 @@ chats' bytes, and `gen-preflight` is not part of the local habit. Read this befo
 
 The train is `scripts/merge-train.ts`, started by `.github/workflows/land-queue.yml` on a `*/15 * * * *` cron.
 It drains `queue-*` branches onto `main` and quarantines a failure to `failed-<id>` without touching
-`main`. `defaultRunFastChecks` runs three steps on the **merged** tree after each batch, and
-`defaultRunBuildChecks` runs two more on each accepted batch, chunk and bisected sub-batch unless the diff is strictly non-bundled docs-only:
+`main`. `defaultRunFastChecks` runs four steps on the **merged** tree after each non-docs-only batch,
+and `defaultRunBuildChecks` runs two more on each accepted batch, chunk and bisected sub-batch unless
+the diff is strictly non-bundled docs-only:
 
 1. `npm run verify:gates -- --skip-build`
 2. `npm run preflight:lint`
 3. `node prompts/preflight/uni/scripts/gen-preflight.mjs`
-4. `npm run verify:audit-budget -- --build`
-5. `npm run verify:bundle-budget -- --reuse-keeper-dist`
+4. `npm run verify:test-baseline`
+5. `npm run verify:audit-budget -- --build`
+6. `npm run verify:bundle-budget -- --reuse-keeper-dist`
 
-- **GitHub check results are never consulted.** A red CI run does not stop the train and a green one does
-  not admit it. CI's coverage step is `continue-on-error: true` and reports only, so coverage blocks
-  nothing — never raise it as the reason a branch is stuck.
+- **GitHub check results never admit a branch, but main's current tip CI is read.** A green CI run
+  does not admit a branch; a red completed CI run for the **current** `origin/main` tip holds the drain
+  so nothing unrelated lands on a red main. Held branches stay on their `queue-*` branch (never
+  quarantined) and are retried on the next pass; the red-main loop tests at most 3 per pass and puts
+  branches it already tested without clearing the red after untested ones, so a branch beyond the cap
+  gets its turn. A cancelled/failed run from an older tip is ignored. CI's coverage step is
+  `continue-on-error: true` and reports only, so coverage blocks nothing — never raise it as the
+  reason a branch is stuck.
 - **`verify:bundle-budget` builds both directions itself.** It sets `DEV_PAGES_REPO` to the repository
-  for the dev-preview build and removes it for the keeper build, and takes the repository from
-  `GITHUB_REPOSITORY` or the git remote, so it reproduces the train and deploy tree whatever the outer
-  environment says. A number measured by hand with a different environment can still differ.
+  and a 72-character OAuth-client-id placeholder (when none is set) for the dev-preview build so it
+  matches the deploy's embedded bundle size, and removes both for the keeper build. It takes the
+  repository from `GITHUB_REPOSITORY` or the git remote, so it reproduces the train and deploy tree
+  whatever the outer environment says. A number measured by hand with a different environment can
+  still differ.
 - **The merged tree carries other chats' bytes.** Two branches that each fit can overflow together.
   Merge `origin/main` before you push and regenerate the rendered files. A render with a
   `merge=<driver>` line in `.gitattributes`, such as `MODULES.md` (`merge=ours`), does not open a textual
