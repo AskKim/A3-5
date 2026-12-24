@@ -418,31 +418,6 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
-/*
- * Readable body text on the keeper screens (All Species, Herd list, animal record): body copy,
- * labels and control text render at 16px. Headings, unit readouts, avatar initials and badge chips
- * keep their own size. Unlayered on purpose so it beats the layered Tailwind size utilities.
- */
-.readable-screen :is(.text-xs, .text-sm, .text-\[11px\]):not(
-    h1, h2, h3, h4, h5, h6,
-    h1 *, h2 *, h3 *, h4 *, h5 *, h6 *,
-    .font-mono.text-sm,
-    .font-mono.text-\[11px\],
-    .font-display.text-sm,
-    kbd,
-    span.rounded-md,
-    .rounded-lg.font-mono,
-    .readable-keep
-  ) {
-  font-size: 1rem;
-}
-
-/* Wrapped checkbox labels on a readable screen keep a 44 px tap target at every pointer type. */
-.readable-screen label:has(> input[type='checkbox']) {
-  min-height: 44px;
-  min-width: 44px;
-}
-
 @layer utilities {
   /*
    * A region that scrolls inside a card keeps its scrollbar, but painted in the workspace colors.
