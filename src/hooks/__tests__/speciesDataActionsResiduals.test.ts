@@ -383,7 +383,7 @@ describe('the hook-only whole-workspace resets', () => {
     });
 
     expect(recorded.replaced).toHaveLength(1);
-    expect(recorded.routes).toEqual(['dashboard']);
+    expect(recorded.routes).toEqual(['home']);
     expect(recorded.notifications).toEqual([
       'Workspace ready. Register your first animal when you are.',
     ]);

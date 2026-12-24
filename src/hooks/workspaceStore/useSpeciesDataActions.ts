@@ -658,12 +658,12 @@ export async function completeGettingStartedAction(
         deps.setActiveSpeciesName(speciesProfiles[0].name);
       }
       // First run holds every launch on Home while the wizard is open. Once setup closes, open the
-      // deep-linked screen the held launch asked for; otherwise open the species Dashboard.
+      // deep-linked screen the held launch asked for; otherwise stay on Home.
       const pending =
         typeof window !== 'undefined' && window.history.state
           ? (window.history.state as { pendingSetupRoute?: WorkspaceRoute }).pendingSetupRoute
           : null;
-      deps.setRoute(pending ?? 'dashboard');
+      deps.setRoute(pending ?? 'home');
       if (pending) window.history.state.pendingSetupRoute = null;
       deps.notify(
         choice.mode === 'sample'
