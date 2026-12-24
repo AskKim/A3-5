@@ -158,19 +158,20 @@ function collectUsedSpeciesNames(snapshot: WorkspaceSnapshot): string[] {
   return Array.from(seen.values());
 }
 
-/**
- * Scans the entire local database snapshot for hidden structural jams that could hide records
- * or break pedigree/COI rendering.
- */
-export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthReport {
-  const issues: HealthIssue[] = [];
-  const rawSpeciesProfiles = (Array.isArray(snapshot.speciesProfiles) ? snapshot.speciesProfiles : []).filter(
-    (sp): sp is SpeciesProfile => isPlainObject(sp)
-  );
-  const rawAnimals = (Array.isArray(snapshot.animals) ? snapshot.animals : []).filter(
-    (a): a is Animal => isPlainObject(a) && typeof a.id === 'string' && a.id.trim().length > 0
-  );
+function bornOn(value: unknown): string {
+  const text = safeStr(value).trim();
+  return /^\d{4}-\d{2}-\d{2}/.test(text) && text >= '1800-01-01' ? text.slice(0, 10) : '';
+}
 
+function animalLabel(animal: Animal | undefined, fallback: string): string {
+  return safeStr(animal && animal.name).trim() || safeStr(animal && animal.tattoo).trim() || fallback;
+}
+
+function collectSpeciesIssues(
+  snapshot: WorkspaceSnapshot,
+  rawSpeciesProfiles: SpeciesProfile[],
+  issues: HealthIssue[]
+): { configuredKeys: Set<string>; missingSpecies: string[] } {
   // 1. Duplicate species profiles (case-insensitive)
   const seenSpeciesKeys = new Map<string, SpeciesProfile[]>();
   for (const sp of rawSpeciesProfiles) {
@@ -213,7 +214,10 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       detail: 'Creating missing species hubs makes those hidden animals, breedings, and tasks visible again.',
     });
   }
+  return { configuredKeys, missingSpecies };
+}
 
+function detectParentLinkIssues(rawAnimals: Animal[], issues: HealthIssue[]): Map<string, Animal> {
   // 3. Animal parent links (dangling, cross-species, or cyclic) + negative/non-finite numeric values
   const allById = new Map(rawAnimals.map((a) => [a.id, a]));
   const herdMapsBySpecies = new Map<string, Map<string, Animal>>();
@@ -303,7 +307,10 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       detail: 'Resets negative numbers to 0 so weight & leg summaries compute properly.',
     });
   }
+  return allById;
+}
 
+function detectAnimalConflictIssues(rawAnimals: Animal[], issues: HealthIssue[]): void {
   // 3b. Warning-only checks: Duplicate within-species IDs/tattoos & parent sex mismatches
   const conflictSummaries = analyzeWorkspaceAnimalConflicts(rawAnimals);
   const dupGroups = new Map<string, { species: string; tattoo: string; count: number; sameSexCollision: boolean }>();
@@ -378,15 +385,15 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
         'Left untouched so imported pedigrees stay intact. Open Herd -> Conflicts to correct parent sex or unlink mismatched parents.',
     });
   }
+}
 
+function detectDateOrderIssues(
+  snapshot: WorkspaceSnapshot,
+  allById: Map<string, Animal>,
+  issues: HealthIssue[]
+): void {
   // 3c. A pairing with no parent, an open pairing whose parent was archived, a kindling before its
   // dam was born, and a care log dated before its animal was born. Reported only: rows stay as written.
-  const bornOn = (value: unknown): string => {
-    const text = safeStr(value).trim();
-    return /^\d{4}-\d{2}-\d{2}/.test(text) && text >= '1800-01-01' ? text.slice(0, 10) : '';
-  };
-  const animalLabel = (animal: Animal | undefined, fallback: string): string =>
-    safeStr(animal && animal.name).trim() || safeStr(animal && animal.tattoo).trim() || fallback;
   let noParent = 0;
   let archivedParent = 0;
   let kindlingBeforeDam = 0;
@@ -466,7 +473,13 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       detail: 'Kept as written; one date is wrong.',
       examples: kindlingBeforeDamExamples,
     });
+}
 
+function detectPhotoIssues(
+  snapshot: WorkspaceSnapshot,
+  allById: Map<string, Animal>,
+  issues: HealthIssue[]
+): void {
   // 4. Photos primary flag & orphaned photos
   const photosByAnimal = new Map<string, AnimalPhoto[]>();
   let orphanedPhotoCount = 0;
@@ -508,7 +521,14 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       detail: 'Kept untouched to guarantee zero data loss; download a Complete Backup (.ZIP) if you want raw files.',
     });
   }
+}
 
+function detectOrphanedRowsAndParentAgeIssues(
+  snapshot: WorkspaceSnapshot,
+  rawAnimals: Animal[],
+  allById: Map<string, Animal>,
+  issues: HealthIssue[]
+): void {
   // 4b. Rows the keeper wrote on a sample animal: the sample row is gone, the keeper's record is not.
   let orphanedCareLogs = 0;
   for (const l of Array.isArray(snapshot.careLogs) ? snapshot.careLogs : []) {
@@ -575,7 +595,14 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       detail: 'Kept untouched to guarantee zero data loss. The sample animal\u2019s name is in the note.',
     });
   }
+}
 
+function detectSettingsSpeciesIssue(
+  snapshot: WorkspaceSnapshot,
+  configuredKeys: Set<string>,
+  missingSpecies: string[],
+  issues: HealthIssue[]
+): void {
   // 5. Settings species validity
   const effectiveConfigured = new Set([
     ...configuredKeys,
@@ -599,6 +626,32 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       detail: 'Resets default/pinned species to a valid configured livestock species.',
     });
   }
+}
+
+/**
+ * Scans the entire local database snapshot for hidden structural jams that could hide records
+ * or break pedigree/COI rendering.
+ */
+export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthReport {
+  const issues: HealthIssue[] = [];
+  const rawSpeciesProfiles = (Array.isArray(snapshot.speciesProfiles) ? snapshot.speciesProfiles : []).filter(
+    (sp): sp is SpeciesProfile => isPlainObject(sp)
+  );
+  const rawAnimals = (Array.isArray(snapshot.animals) ? snapshot.animals : []).filter(
+    (a): a is Animal => isPlainObject(a) && typeof a.id === 'string' && a.id.trim().length > 0
+  );
+
+  const { configuredKeys, missingSpecies } = collectSpeciesIssues(
+    snapshot,
+    rawSpeciesProfiles,
+    issues
+  );
+  const allById = detectParentLinkIssues(rawAnimals, issues);
+  detectAnimalConflictIssues(rawAnimals, issues);
+  detectDateOrderIssues(snapshot, allById, issues);
+  detectPhotoIssues(snapshot, allById, issues);
+  detectOrphanedRowsAndParentAgeIssues(snapshot, rawAnimals, allById, issues);
+  detectSettingsSpeciesIssue(snapshot, configuredKeys, missingSpecies, issues);
 
   const autoRepairableCount = issues
     .filter((i) => i.autoRepairable)
