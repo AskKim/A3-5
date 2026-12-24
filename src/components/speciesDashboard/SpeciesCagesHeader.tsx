@@ -15,7 +15,7 @@ import { GripVertical, LayoutGrid, List, Maximize2, Plus, QrCode } from 'lucide-
 import type { SpeciesProfile } from '../../domain/models';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 
-export interface SpeciesCagesHeaderProps {
+interface SpeciesCagesHeaderProps {
   speciesProfile: SpeciesProfile;
   cageCount: number;
   index: number;

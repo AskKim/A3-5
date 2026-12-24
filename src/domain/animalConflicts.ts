@@ -92,7 +92,7 @@ function normalizeTattooKey(raw: string | undefined | null): string {
 }
 
 /** One ear-number collision question, answered at the level the species chose. */
-export interface EarNumberCollisionQuery {
+interface EarNumberCollisionQuery {
   tattoo: string;
   sex: BiologicalSex;
   species: string;
@@ -135,7 +135,7 @@ export function findEarNumberCollisions(query: EarNumberCollisionQuery): Animal[
 }
 
 /** One shared ear number, grouped at the species' chosen level. */
-export interface EarNumberClashGroup {
+interface EarNumberClashGroup {
   tattoo: string;
   animalIds: string[];
 }
@@ -311,7 +311,7 @@ export function listBreedingStillbornRecords(
   return breeding.offspringCreated ? candidates : [];
 }
 
-export interface LitterStillbornPlan {
+interface LitterStillbornPlan {
   kits: Animal[];
   createdCount: number;
 }
@@ -406,7 +406,7 @@ export function planLitterStillbornRecords(params: {
   return { kits, createdCount };
 }
 
-export interface LitterKitPlan {
+interface LitterKitPlan {
   kits: Animal[];
   createdCount: number;
   updatedCount: number;

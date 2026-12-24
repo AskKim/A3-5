@@ -15,7 +15,7 @@
 
 import { Award } from 'lucide-react';
 
-export interface LegEntryButtonProps {
+interface LegEntryButtonProps {
   readonly onOpen: () => void;
 }
 

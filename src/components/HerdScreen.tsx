@@ -163,7 +163,7 @@ const WoolHarvestPanel = lazyNamedRoute<
   ComponentProps<typeof import('./WoolHarvestPanel')['WoolHarvestPanel']>
 >(() => import('./WoolHarvestPanel'), 'WoolHarvestPanel', 'Wool & Fiber Panel');
 
-export const HERD_PAGE_SIZE = 50;
+const HERD_PAGE_SIZE = 50;
 
 interface HerdScreenProps {
   store: HerdScreenStore;
@@ -227,7 +227,7 @@ export function HerdScreen({
   } = activeData;
 
   // The species' herd view setting: every breed in one list, or a breed picker that opens already
-  // sorted by breed. The Bench and the other screens keep their own behaviour until this is proven.
+  // sorted by breed. The Bench and the other screens keep their own behavior until this is proven.
   const herdViewMode = resolveSpeciesHerdView(settings, speciesProfile.name);
   const [breedFilter, setBreedFilter] = useState('');
   const [sexFilter, setSexFilter] = useState<'all' | 'Male' | 'Female'>('all');
@@ -1464,11 +1464,11 @@ export function HerdScreen({
 
             <div className="max-sm:order-2 max-sm:gap-2 max-sm:p-0 w-full lg:w-auto flex flex-wrap items-center gap-2 p-0.5 sm:p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
                 <label htmlFor="herd-status-select" className="sr-only">
-                  Herd status
+                  Herd Status
                 </label>
                 <select
                   id="herd-status-select"
-                  aria-label="Herd status"
+                  aria-label="Herd Status"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as HerdStatusFilter)}
                   className="min-h-[32px] max-sm:min-h-[44px] px-2 py-0.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-medium shrink-0 tabular-nums"

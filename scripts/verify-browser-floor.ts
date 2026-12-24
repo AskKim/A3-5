@@ -25,7 +25,7 @@
  * their recorded floors, asserts the syntax floor never sits above the warning floor (a bundle whose
  * syntax the app itself calls too old would fail hard rather than degrade), and requires any
  * remaining gap between the warning floor and the CSS baseline to carry a written, dated
- * acknowledgement. When the gap is closed, a leftover acknowledgement fails as stale instead of
+ * acknowledgment. When the gap is closed, a leftover acknowledgment fails as stale instead of
  * hiding a different gap later.
  *
  * Fixed by raising the warning floors to the baseline, never by lowering the CSS baseline here: the
@@ -72,7 +72,7 @@ const WARN_ENGINE_FOR_SYNTAX: Readonly<Record<string, string>> = {
 
 /**
  * The measured gap between floors 2 and 3, written down so it cannot be silent. Remove this when the
- * warning floors reach the baseline: a leftover acknowledgement fails as stale.
+ * warning floors reach the baseline: a leftover acknowledgment fails as stale.
  */
 const ACKNOWLEDGED_GAP = {
   checkedOn: '2026-12-02',
@@ -200,7 +200,7 @@ for (const [engine, baseline] of Object.entries(CSS_BASELINE.engines)) {
 if (gaps.length > 0) {
   if (ACKNOWLEDGED_GAP.reason.trim() === '' || ACKNOWLEDGED_GAP.checkedOn.trim() === '') {
     fail(
-      `the warning floor is below the CSS baseline (${gaps.join('; ')}) with no written acknowledgement — say what a browser in that band gets, and date it.`
+      `the warning floor is below the CSS baseline (${gaps.join('; ')}) with no written acknowledgment — say what a browser in that band gets, and date it.`
     );
   }
   const checked = Date.parse(ACKNOWLEDGED_GAP.checkedOn);
@@ -210,7 +210,7 @@ if (gaps.length > 0) {
     const days = Math.round((Date.now() - checked) / 86_400_000);
     if (days > 365) {
       fail(
-        `the CSS baseline acknowledgement was checked ${days} days ago — re-check ${CSS_BASELINE.source} and update the date.`
+        `the CSS baseline acknowledgment was checked ${days} days ago — re-check ${CSS_BASELINE.source} and update the date.`
       );
     }
   }

@@ -15,7 +15,7 @@ import type { TargetWeightPoint, WorkspaceSettings } from '../domain/models';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { GrowthAndSurvivalLab } from './GrowthAndSurvivalLab';
 
-export interface GrowthAndSurvivalScreenProps {
+interface GrowthAndSurvivalScreenProps {
   activeData: ActiveSpeciesData;
   settings?: WorkspaceSettings;
   preselectedAnimalIds?: string[] | null;

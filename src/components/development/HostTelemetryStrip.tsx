@@ -19,7 +19,7 @@ import { evaluateWorkloadForTier } from '../../domain/deviceCapability';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { Activity, ChevronDown, ChevronUp, Cpu, Database, HardDrive, Wifi, WifiOff } from 'lucide-react';
 
-export interface HostTelemetryStripProps extends Pick<DevelopmentScreenProps, 'snapshot' | 'storageStatus' | 'opfsSupported'> {
+interface HostTelemetryStripProps extends Pick<DevelopmentScreenProps, 'snapshot' | 'storageStatus' | 'opfsSupported'> {
   assessment: DeviceCapabilityController['assessment'];
   baseId: string;
   connectivity: ReturnType<typeof useConnectivityStatus>;
@@ -56,7 +56,7 @@ export function HostTelemetryStrip({ assessment, snapshot, storageStatus, opfsSu
                 ? `${storageStatus.percentUsed}% quota`
                 : opfsSupported
                 ? 'OPFS active'
-                : 'IDB active'}{' '}
+                : 'IDB Active'}{' '}
               · {collectionFootprint.totalRecords.toLocaleString('en-US')} records ·{' '}
               {connectivity.manualOffline
                 ? 'Manual Offline'

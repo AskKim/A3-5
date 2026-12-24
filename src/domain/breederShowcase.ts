@@ -48,6 +48,7 @@ import {
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
   todayDateIso,
+  YMD_DATE,
 } from './models';
 import {
   buildPedigreeSlots,
@@ -120,7 +121,7 @@ export function buildBreederShowcaseFileName(
   const spSlug = speciesName?.trim()
     ? `-${sanitizeShowcaseFileSlug(speciesName ?? '', 'stock')}`
     : '';
-  const dateSlug = /^\d{4}-\d{2}-\d{2}$/.test(dateIso) ? dateIso : todayDateIso();
+  const dateSlug = YMD_DATE.test(dateIso) ? dateIso : todayDateIso();
   return `${workspaceSlug}${spSlug}-for-sale-showcase-${dateSlug}.html`;
 }
 
@@ -211,7 +212,7 @@ export function buildBreederShowcaseResult(
   const { settings } = snapshot;
   const scopedSpecies = options.speciesName?.trim() || '';
   const todayIso =
-    options.todayIso && /^\d{4}-\d{2}-\d{2}$/.test(options.todayIso)
+    options.todayIso && YMD_DATE.test(options.todayIso)
       ? options.todayIso
       : todayDateIso();
   const includePhotos = options.includePhotos ?? true;

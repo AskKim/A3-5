@@ -18,7 +18,7 @@ import type {
   ExternalImporterBindings,
 } from './useExternalImporterBindings';
 
-export interface StarterCsvTemplateButtonProps {
+interface StarterCsvTemplateButtonProps {
   onDownload: () => void;
   className?: string;
 }
@@ -28,7 +28,7 @@ export interface StarterCsvTemplateButtonProps {
  * (the external importer staging controls).
  * PART 2 — FOR AI / DEVELOPERS: presentational only; the caller owns the download handler and notice.
  */
-export function StarterCsvTemplateButton({ onDownload, className }: StarterCsvTemplateButtonProps) {
+function StarterCsvTemplateButton({ onDownload, className }: StarterCsvTemplateButtonProps) {
   return (
     <button
       type="button"
@@ -44,7 +44,7 @@ export function StarterCsvTemplateButton({ onDownload, className }: StarterCsvTe
   );
 }
 
-export type ArchiveStagingSectionProps = Pick<
+type ArchiveStagingSectionProps = Pick<
   ExternalImporterBindings,
   | 'externalOcrPreview'
   | 'onClearExternalOcrPreview'

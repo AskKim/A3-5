@@ -745,7 +745,7 @@ export async function startCloudOAuthPkceRedirect(
 
 /**
  * Finishes the OAuth PKCE redirect from the browser URL or the Android wrapper's `OAUTH_RESULT`.
- * A cancelled or mismatched state clears the pending record and explains what to do next.
+ * A canceled or mismatched state clears the pending record and explains what to do next.
  */
 export async function consumeCloudOAuthPkceCallback(
   nativeResult?: NativeOAuthRedirectResult
@@ -852,7 +852,7 @@ export async function consumeCloudOAuthPkceCallback(
   }
 
   if ((nativeResult && nativeResult.outcome === 'cancelled') || oauthError === 'access_denied') {
-    return { handled: true, provider: parsed.provider, error: 'Sign-in was cancelled. Press Connect to try again.' };
+    return { handled: true, provider: parsed.provider, error: 'Sign-in was canceled. Press Connect to try again.' };
   }
   if (oauthError) {
     return { handled: true, provider: parsed.provider, error: `Sign-in was refused (${oauthError}). Press Connect to try again.` };

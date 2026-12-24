@@ -1214,22 +1214,40 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       return;
     }
 
-    const existingPhotoDataUrls = new Map<string, string>();
-    const hasDehydratedPhoto = (snapshot.animalPhotos ?? []).some((p) => !p.dataUrl);
-    if (hasDehydratedPhoto) {
-      for (const row of this.queryObjects('SELECT id, data_url FROM animal_photos')) {
-        const id = String(row.id || '');
-        const dataUrl = String(row.data_url || '');
-        if (id && dataUrl) existingPhotoDataUrls.set(id, dataUrl);
-      }
-    }
+    const photos = snapshot.animalPhotos ?? [];
+    const hasDehydratedPhoto = photos.some((p) => !p.dataUrl);
+    const incomingPhotoIds = new Set(photos.map((p) => p.id));
 
     const db = this.db;
     runSqliteTransaction(db, (txDb) => {
       txDb.run('DELETE FROM workspace_settings;');
       txDb.run('DELETE FROM species_profiles;');
       txDb.run('DELETE FROM animals;');
-      txDb.run('DELETE FROM animal_photos;');
+      // Keep rows the incoming snapshot still names: upsertAnimalPhotoRow reads each matched
+      // row's stored data_url inside this transaction, so a dehydrated photo keeps its full-res
+      // payload without first loading the whole photo table into a map.
+      const stalePhotoIds: string[] = [];
+      const photoIdStmt = txDb.prepare('SELECT id FROM animal_photos');
+      try {
+        while (photoIdStmt.step()) {
+          const id = String((photoIdStmt.getAsObject() as { id?: unknown }).id || '');
+          if (id && !incomingPhotoIds.has(id)) stalePhotoIds.push(id);
+        }
+      } finally {
+        photoIdStmt.free();
+      }
+      if (stalePhotoIds.length > 0) {
+        const deletePhotoStmt = txDb.prepare('DELETE FROM animal_photos WHERE id = ?');
+        try {
+          for (const id of stalePhotoIds) {
+            deletePhotoStmt.bind([id]);
+            deletePhotoStmt.step();
+            deletePhotoStmt.reset();
+          }
+        } finally {
+          deletePhotoStmt.free();
+        }
+      }
       txDb.run('DELETE FROM cages;');
       txDb.run('DELETE FROM breedings;');
       txDb.run('DELETE FROM workspace_tasks;');
@@ -1253,12 +1271,13 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       upsertSettingsRow(txDb, snapshot.settings);
       for (const sp of snapshot.speciesProfiles) upsertSpeciesRow(txDb, sp);
       for (const a of snapshot.animals) upsertAnimalRow(txDb, a);
-      for (const p of snapshot.animalPhotos ?? []) {
-        const preservedDataUrl = p.dataUrl || existingPhotoDataUrls.get(p.id) || '';
-        upsertAnimalPhotoRow(
-          txDb,
-          preservedDataUrl === p.dataUrl ? p : { ...p, dataUrl: preservedDataUrl }
-        );
+      for (const p of photos) {
+        upsertAnimalPhotoRow(txDb, p);
+        // The old replace deleted every photo row first, so a blank incoming preview always won;
+        // upsertAnimalPhotoRow would otherwise keep the stored preview for a blank incoming one.
+        if (!p.thumbnailDataUrl) {
+          txDb.run('UPDATE animal_photos SET thumbnail_data_url = ? WHERE id = ?', ['', p.id]);
+        }
       }
       for (const c of snapshot.cages) upsertCageRow(txDb, c);
       for (const b of snapshot.breedings) upsertBreedingRow(txDb, b);

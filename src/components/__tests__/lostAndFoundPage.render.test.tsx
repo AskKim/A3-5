@@ -162,7 +162,7 @@ describe('LostAndFoundPage', () => {
 
   it('draws the storage-stress and offline demos and follows network changes', () => {
     renderPage();
-    fireEvent.click(within(rowFor('Storage stress')).getByRole('button', { name: 'Show me' }));
+    fireEvent.click(within(rowFor('Storage Stress')).getByRole('button', { name: 'Show me' }));
     expect(screen.getByText(/Admin → Storage Stress/)).toBeTruthy();
 
     const original = Object.getOwnPropertyDescriptor(navigator, 'onLine');

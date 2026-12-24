@@ -348,7 +348,7 @@ describe('restoreOpfsVaultBackupAction', () => {
     );
   });
 
-  it('skips the safety snapshot after a wiped-storage recovery', async () => {
+  it('restoreOpfsVaultBackupAction skips the safety snapshot after a wiped-storage recovery', async () => {
     const { deps } = makeDeps({ wipedRecoveryDetected: true });
     await restoreOpfsVaultBackupAction(deps, 'k');
     expect(deps.saveSafetyRollingBackup).not.toHaveBeenCalled();
@@ -372,7 +372,7 @@ describe('restoreOpfsVaultBackupAction', () => {
     expect(deps.reloadFromAdapter).not.toHaveBeenCalled();
   });
 
-  it('reports and rethrows a restore failure', async () => {
+  it('restoreOpfsVaultBackupAction reports and rethrows a restore failure', async () => {
     const err = new Error('opfs io');
     const port = makePort({ loadOpfsVaultBackup: vi.fn(async () => Promise.reject(err)) });
     const { deps } = makeDeps({ storage: port });

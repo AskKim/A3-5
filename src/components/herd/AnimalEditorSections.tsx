@@ -2,12 +2,12 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The labelled blocks of the animal editor form — who the animal is, how it is classified, its sale, loss and cull details, and its parents — split out so the modal reads as one page.
+ * PART 1 — FOR HUMANS: The labeled blocks of the animal editor form — who the animal is, how it is classified, its sale, loss and cull details, and its parents — split out so the modal reads as one page.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Presentational sections of `src/components/AnimalEditorModal.tsx`, moved unchanged: each takes the
  * values and setters the modal already holds, under the same names, so the JSX here is identical to
- * the block it replaced. No state, no storage access and no behaviour lives in this file; the modal
+ * the block it replaced. No state, no storage access and no behavior lives in this file; the modal
  * keeps every `data-testid`, ARIA label and focus ref, and passes them through unchanged.
  */
 
@@ -403,7 +403,7 @@ export function AnimalEditorOwnershipFields({
             {/* The acquisition cost belongs to Economics, which is hidden today. A hidden module
                 must not keep collecting: the input disappears, and the value the animal already
                 holds is carried through untouched because the form starts from that value. */}
-            <ModuleOwned moduleId="economics" label="Acquisition cost">
+            <ModuleOwned moduleId="economics" label="Acquisition Cost">
               <div>
                 <label
                   htmlFor={`${baseId}-purchase-cost`}

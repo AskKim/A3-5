@@ -81,7 +81,7 @@ export function bumpRecordRevision(previous?: { _rev?: number } | null): number 
  * counter and the timestamp. Call sites that already hold those facts pass them here instead of
  * spelling the same seven fields out beside every `diffEntityFieldsToOperations` call.
  */
-export type DiffEnvelopeParams<T extends { id: string; _rev?: number }> = {
+type DiffEnvelopeParams<T extends { id: string; _rev?: number }> = {
   entityType: SyncEntityType;
   previous: T | undefined;
   next: T;

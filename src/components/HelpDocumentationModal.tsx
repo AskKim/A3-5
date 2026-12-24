@@ -41,7 +41,7 @@ export const DOCS_SECTION_NOTICE =
   'The documentation and species guides are still being written, so this screen shows no guide content yet.';
 
 /** One keeper-facing help doc, written into the documentation module's own data for later display. */
-export interface KeeperHelpDoc {
+interface KeeperHelpDoc {
   readonly id: string;
   /** The page title, also the first heading in `markdown`. */
   readonly title: string;

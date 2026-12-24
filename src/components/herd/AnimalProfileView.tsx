@@ -327,8 +327,8 @@ export function AnimalProfileView({
           {cullKind === 'Hard'
             ? 'This animal is archived after a hard cull. It is finished and cannot return to breeding.'
             : cullKind === 'Soft'
-            ? 'This animal is archived after a soft cull. It was marked for sale, so Restore to Active moves it back to the Active herd.'
-            : 'This animal is archived. Restore to Active moves it back to the Active herd. A deleted animal comes back without its cleared details.'}
+            ? 'This animal is archived after a soft cull. It was marked for sale, so Restore to Active moves it back to the Active Herd.'
+            : 'This animal is archived. Restore to Active moves it back to the Active Herd. A deleted animal comes back without its cleared details.'}
         </p>
       )}
 

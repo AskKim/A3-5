@@ -40,7 +40,7 @@ import {
 
 import type { FeedLedgerBindings } from './useFeedLedgerBindings';
 
-export type FeedLedgerBiosecurityTabProps = Pick<
+type FeedLedgerBiosecurityTabProps = Pick<
   FeedLedgerBindings,
   | 'activeData'
   | 'activeTab'

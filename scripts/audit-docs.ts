@@ -123,7 +123,7 @@ function hasDualHeader(rel: string): boolean {
 }
 
 /**
- * A README may summarise a numbered family as `part-01.ts … part-05.ts`; that names every member.
+ * A README may summarize a numbered family as `part-01.ts … part-05.ts`; that names every member.
  * `verify:readmes` expands the same elisions, so the two reports agree on what is documented.
  */
 function namedBy(text: string, stem: string): boolean {

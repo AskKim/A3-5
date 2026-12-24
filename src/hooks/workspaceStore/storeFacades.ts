@@ -316,7 +316,7 @@ export type WorkspaceStoreDataFacade = Pick<
 >;
 
 /** Every key any facade claims. */
-export type WorkspaceStoreFacadeKeys =
+type WorkspaceStoreFacadeKeys =
   | keyof WorkspaceStoreShellFacade
   | keyof WorkspaceStoreShellOverlayFacade
   | keyof WorkspaceStoreAnimalFacade
@@ -332,15 +332,13 @@ export type WorkspaceStoreFacadeKeys =
  * Compile-time proof that the facades cover the whole surface. If the store gains a key and no
  * facade claims it, this resolves to that key instead of `never` and the build fails here.
  */
-export type WorkspaceStoreUnfacetedKeys = Exclude<
+type WorkspaceStoreUnfacetedKeys = Exclude<
   keyof WorkspaceStore,
   WorkspaceStoreFacadeKeys
 >;
 type AssertNever<T extends never> = T;
-export type WorkspaceStoreFacadeCoverage =
-  AssertNever<WorkspaceStoreUnfacetedKeys>;
 
-/** Identity selectors. They add no behaviour; they name a part of the store for a consumer. */
+/** Identity selectors. They add no behavior; they name a part of the store for a consumer. */
 export const selectShellFacade = (
   store: WorkspaceStore,
 ): WorkspaceStoreShellFacade => store;

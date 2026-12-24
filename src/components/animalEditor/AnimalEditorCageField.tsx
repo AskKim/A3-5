@@ -19,7 +19,7 @@ import type {
 } from '../../domain/alerts';
 import type { CageLocation } from '../../domain/models';
 
-export interface AnimalEditorCageFieldProps {
+interface AnimalEditorCageFieldProps {
   baseId: string;
   speciesCages: CageLocation[];
   cagesOccupancySummary: ReturnType<typeof import('../../domain/alerts').evaluateSpeciesCagesOccupancy>;

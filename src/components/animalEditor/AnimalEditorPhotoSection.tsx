@@ -20,7 +20,7 @@ import {
 } from '../../domain/imageOptimizationSpec';
 import { PHOTO_OFF_DEVICE_SENTENCE } from '../../app/ports/imageOptimizer';
 
-export interface AnimalEditorPhotoSectionProps {
+interface AnimalEditorPhotoSectionProps {
   inputRef: RefObject<HTMLInputElement | null>;
   stagedPhotos: OptimizedImagePayload[];
   isOptimizingPhotos: boolean;

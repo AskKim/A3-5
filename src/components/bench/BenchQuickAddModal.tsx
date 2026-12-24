@@ -19,6 +19,7 @@ import {
   getSpeciesIdentifierLabels,
   getSpeciesParentLabels,
   isSameSpecies,
+  YMD_DATE,
   collectSampleManagedAnimalIds,
   type Animal,
   type BiologicalSex,
@@ -51,7 +52,7 @@ function parentBirthError(
   sireId: string,
   damId: string
 ): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDateIso)) return null;
+  if (!YMD_DATE.test(birthDateIso)) return null;
   const late = (
     [
       ['Sire', sireId],
@@ -60,7 +61,7 @@ function parentBirthError(
   ).flatMap(([role, id]) => {
     const parent = id ? animals.find((a) => a.id === id) : undefined;
     return parent?.birthDateIso &&
-      /^\d{4}-\d{2}-\d{2}$/.test(parent.birthDateIso) &&
+      YMD_DATE.test(parent.birthDateIso) &&
       parent.birthDateIso > birthDateIso
       ? [`${role}${parent.name.trim() ? ` ${parent.name.trim()}` : ''} (born ${parent.birthDateIso})`]
       : [];

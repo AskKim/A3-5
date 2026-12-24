@@ -69,7 +69,7 @@ export interface StorageStressCounts {
 }
 
 /** One named size. `seed` is fixed per size, so a run is reproducible. */
-export interface StorageStressPreset {
+interface StorageStressPreset {
   readonly id: StorageStressPresetId;
   readonly seed: number;
   readonly counts: StorageStressCounts;
@@ -561,7 +561,7 @@ export function buildStorageStressGrowthDataset(
 }
 
 /** The ids Clear must delete, read from a snapshot and filtered by the marker. */
-export interface StorageStressIds {
+interface StorageStressIds {
   readonly animalIds: readonly string[];
   readonly breedingIds: readonly string[];
   readonly photoIds: readonly string[];

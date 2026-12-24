@@ -230,7 +230,7 @@ describe('ownerRegisterDigest', () => {
     expect(summariseOwnerRegisterDigest(summary)[0]).toContain('Clean');
   });
 
-  it('never publishes in a dry run and marks the report as a dry run', async () => {
+  it('ownerRegisterDigest never publishes in a dry run and marks the report as a dry run', async () => {
     const { summary, body, published } = await digestText({
       verify: { status: 0, out: VERIFY_PASS },
       queue: { status: 0, out: QUEUE_OUT },
@@ -241,7 +241,7 @@ describe('ownerRegisterDigest', () => {
     expect(body).toContain('Dry run: the rolling issue was not changed.');
   });
 
-  it('reports a tool error as a finding and keeps the run non-clean', async () => {
+  it('ownerRegisterDigest reports a tool error as a finding and keeps the run non-clean', async () => {
     const { summary, body } = await digestText({
       verify: { status: 0, out: VERIFY_PASS },
       queue: { status: 0, out: 'garbage output' },

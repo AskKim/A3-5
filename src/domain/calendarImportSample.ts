@@ -26,13 +26,13 @@ import {
   speciesCodeFor,
 } from './calendarImportSettings';
 
-export interface CalendarImportSampleInput {
+interface CalendarImportSampleInput {
   speciesProfiles: SpeciesProfile[];
   animals: Animal[];
   settings?: unknown;
 }
 
-export interface CalendarImportSample {
+interface CalendarImportSample {
   /** Empty when the sample cannot be built; `blocked` then says what is missing. */
   ics: string;
   /** Four entries by construction: matched, near miss, unknown code, not a pairing. Zero when blocked. */
@@ -46,7 +46,7 @@ export interface CalendarImportSample {
 }
 
 /** The two states in which no sample can match anything, so none is built. */
-export type CalendarImportSampleBlockedReason = 'no-species-code' | 'no-animals';
+type CalendarImportSampleBlockedReason = 'no-species-code' | 'no-animals';
 
 /**
  * The keeper-facing sentence for a blocked sample: what is missing and where to set it. One source so

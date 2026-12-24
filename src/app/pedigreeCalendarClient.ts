@@ -129,7 +129,7 @@ function webOAuthRedirectPath(): string {
  * injects one, otherwise the Android wrapper's custom scheme when app wiring says so, otherwise
  * this build's origin and deployment base. A browser build is unchanged.
  */
-export function resolveGoogleCalendarRedirectUri(
+function resolveGoogleCalendarRedirectUri(
   host: DesktopHostLike | undefined = typeof window !== 'undefined'
     ? (window as unknown as DesktopHostLike)
     : undefined

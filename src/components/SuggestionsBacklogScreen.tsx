@@ -517,7 +517,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 min-w-0 flex-1">
             <nav
-              aria-label="Suggestion backlog breadcrumb"
+              aria-label="Suggestion Backlog breadcrumb"
               className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-[var(--workspace-muted)]"
             >
               <Lightbulb className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />

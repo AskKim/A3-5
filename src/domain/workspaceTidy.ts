@@ -14,8 +14,8 @@
 import { isTaskOpen, type WorkspaceSnapshot, type WorkspaceTask } from './models';
 
 export const TIDY_TASK_TITLE = 'Tidy app data';
-export const TIDY_RETENTION_MONTHS = 12;
-export const TIDY_REPEAT_MONTHS = 4;
+const TIDY_RETENTION_MONTHS = 12;
+const TIDY_REPEAT_MONTHS = 4;
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})/;
 
@@ -48,7 +48,7 @@ function completedTaskDay(task: WorkspaceTask): string {
   return changed ? `${changed[1]}-${changed[2]}-${changed[3]}` : '';
 }
 
-export interface TidyPlan {
+interface TidyPlan {
   removeTaskIds: string[];
   removedTasks: WorkspaceTask[];
   removedCount: number;

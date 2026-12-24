@@ -15,7 +15,7 @@ import { Loader2 } from 'lucide-react';
 import { HOUSING_UNIT_TYPES, type HousingUnitType } from '../../domain/models';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 
-export interface CagesNewCageFormProps {
+interface CagesNewCageFormProps {
   cageLabel: string;
   cageCapacity: string;
   cageSection: string;

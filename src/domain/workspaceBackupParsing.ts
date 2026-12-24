@@ -28,7 +28,7 @@ import { sanitizeSpeciesMemo } from './speciesMemo';
 import { isSafeRecordKey, MAX_JSON_BACKUP_BYTES, sanitizeCustomColors, sanitizePlainDictionary, sanitizePlainText, sanitizeSafeRasterImageDataUrl, sanitizeSingleLineText, validateUploadFileSize } from './inputSanitization';
 
 /** The parsed document root plus the schema number the file itself declared. */
-export interface ParsedWorkspaceBackupHeader {
+interface ParsedWorkspaceBackupHeader {
   raw: Record<string, unknown>;
   declaredSchemaVersion: number | null;
 }

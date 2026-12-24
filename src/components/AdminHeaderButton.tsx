@@ -17,7 +17,7 @@
 import { ShieldCheck } from 'lucide-react';
 import { isAppRouteEnabled } from '../app/ModuleHider';
 
-export interface AdminHeaderButtonProps {
+interface AdminHeaderButtonProps {
   /** Opens the Admin route through the shell's route setter. */
   readonly onOpen: (route: 'admin') => void;
 }

@@ -69,7 +69,7 @@ absent-value returns (`return null` / `false` / `[]`) whose absence *is* the ans
 | `packages/engine/src/engine/storage/crossTabSync.ts` | 11 | BroadcastChannel/postMessage delivery: a closed peer is not a data loss, and the channel has no logger. |
 | `packages/engine/src/engine/storage/browserStorageAdapters.ts` | 11 | Quota estimate (`{ bytesUsed: 0 }` is explicitly advisory) and `indexedDB` factory probes. The batch path rethrows after rollback. |
 | `src/storage/sqliteIdbPersistence.ts` | 6 | Optional mirror of the SQLite bytes into IndexedDB; the primary file write already reported. |
-| `packages/engine/src/engine/bridge/platformBridge.ts` | 10 | The behaviour-changing arms report ([§2](#2-what-this-handoff-made-observable), row 8). The rest are capability checks. |
+| `packages/engine/src/engine/bridge/platformBridge.ts` | 10 | The behavior-changing arms report ([§2](#2-what-this-handoff-made-observable), row 8). The rest are capability checks. |
 | `src/components/HealthReferencePanel.tsx` | 9 | UI-only chart/lookup helpers that render a fallback view. |
 | `src/storage/pwaUpdateManager.ts` | 13 | Update-check/registration probes; a failed check is retried on the next tick. |
 | `src/utils/webFileActions.ts` | 6 | Feature-detected download paths that fall through to a plain anchor. |

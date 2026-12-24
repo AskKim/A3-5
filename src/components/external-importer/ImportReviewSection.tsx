@@ -36,7 +36,7 @@ import type {
   ExternalImporterBindings,
 } from './useExternalImporterBindings';
 
-export type ImportReviewSectionProps = Pick<
+type ImportReviewSectionProps = Pick<
   ExternalImporterBindings,
   | 'baseId'
   | 'conflictSelections'

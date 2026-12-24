@@ -84,7 +84,7 @@ describe('HubBackupPanel', () => {
     expect(screen.queryByRole('note')).toBeNull();
   });
 
-  it('stays out of the way when another section is active', () => {
+  it('HubBackupPanel stays out of the way when another section is active', () => {
     const { container } = renderHub({ section: 'exporters' });
     expect(container.querySelector('#hub-section-backup')).toBeNull();
     expect(screen.queryByRole('button', { name: /Timestamped Full Backup/ })).toBeNull();

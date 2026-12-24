@@ -738,7 +738,7 @@ export function PedigreeOcrScannerPanel({
                                       included: Boolean(e.target.value.trim()) || slot.included,
                                     })
                                   }
-                                  placeholder="Animal name..."
+                                  placeholder="Animal Name"
                                   className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
                                 />
                               </div>

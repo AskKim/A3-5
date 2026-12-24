@@ -35,7 +35,7 @@ import {
   type ComboboxListPlacement,
 } from '@utils/comboboxListPlacement';
 
-export interface BreedPickerProps {
+interface BreedPickerProps {
   baseId: string;
   label: string;
   value: string;

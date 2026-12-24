@@ -65,6 +65,7 @@ import {
   countOpenTasks,
   isTaskOpen,
 } from '../domain/models';
+import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
 
 import { countSpeciesNonTestingRecords } from '../domain/models';
 import {
@@ -78,18 +79,13 @@ import {
   evaluateStalePostBirthTasksForBreeding,
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../domain/taskMaster';
-import {
-  bindSpeciesDashboardActions,
-  type SpeciesDashboardStore,
-  type SpeciesDashboardStoreProps,
-} from './speciesDashboardStoreProps';
+import { bindSpeciesDashboardActions, type SpeciesDashboardStoreProps } from './speciesDashboardStoreProps';
 
 import { SyncConflictEntry } from '../domain/syncOutbox';
 
 import {
   normalizeCalendarImportSettings,
 } from '../domain/calendarImportSettings';
-import type { ImportExportHubSection } from './ImportExportHubScreen';
 import { SpeciesAttentionAlerts } from './speciesDashboard/SpeciesAttentionAlerts';
 import { SpeciesPulseStrip } from './speciesDashboard/SpeciesPulseStrip';
 
@@ -116,7 +112,7 @@ const EMPTY_WITHDRAWAL_MAP = new Map<string, AnimalWithdrawalEvaluation>();
 const EMPTY_SYNC_CONFLICTS: SyncConflictEntry[] = [];
 const NO_CONFLICT_REVIEW = async () => {};
 
-export type SpeciesDashboardScreenProps = SpeciesDashboardStoreProps;
+type SpeciesDashboardScreenProps = SpeciesDashboardStoreProps;
 
 export function SpeciesDashboardScreen({
   store,
@@ -470,7 +466,7 @@ export function SpeciesDashboardScreen({
       const single = cageCardPrintState.animals[0];
       const safeName = (single.tattoo || single.name || 'animal')
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-');
+        .replace(SLUG_NON_ALNUM_PATTERN, '-');
       return {
         mode: 'single' as const,
         withQr: cageCardPrintState.withQr,

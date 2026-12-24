@@ -30,7 +30,7 @@ import { DesktopSandboxSection } from './DesktopSandboxSection';
 import { buildBackupInstallShortcutsLabels } from './settingsSyncTypes';
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 
-export type BackupInstallShortcutsSectionProps = Pick<
+type BackupInstallShortcutsSectionProps = Pick<
   SettingsSyncBindings,
   | 'baseId'
   | 'canPromptInstall'

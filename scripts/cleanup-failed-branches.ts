@@ -38,7 +38,7 @@
  *   - Dry-run mode never deletes and never edits the rolling issue.
  *
  * Reporting: the summary is appended to `GITHUB_STEP_SUMMARY` when set, printed to stdout, and (on
- * a real run) written to one open issue labelled `failed-branch-cleanup` whose body carries the
+ * a real run) written to one open issue labeled `failed-branch-cleanup` whose body carries the
  * marker `<!-- failed-branch-cleanup -->`. An existing open issue is edited in place; a new one is
  * opened only when none exists.
  */

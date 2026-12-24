@@ -784,7 +784,7 @@ describe('the remaining edge answers', () => {
     ).resolves.toEqual({
       handled: true,
       provider: 'onedrive',
-      error: 'Sign-in was cancelled. Press Connect to try again.',
+      error: 'Sign-in was canceled. Press Connect to try again.',
     });
 
     seedPending();
@@ -793,7 +793,7 @@ describe('the remaining edge answers', () => {
     ).resolves.toEqual({
       handled: true,
       provider: 'onedrive',
-      error: 'Sign-in was cancelled. Press Connect to try again.',
+      error: 'Sign-in was canceled. Press Connect to try again.',
     });
   });
 

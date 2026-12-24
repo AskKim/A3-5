@@ -15,7 +15,7 @@ import {
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 
-export type DiagnosticsMetricsCardProps = Pick<
+type DiagnosticsMetricsCardProps = Pick<
   DiagnosticsBindings,
   | 'config'
   | 'currentHeapLimit'

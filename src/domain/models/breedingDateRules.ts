@@ -12,6 +12,8 @@
  * and the guard can never drift apart.
  */
 
+import { YMD_DATE } from './primitives';
+
 /** Shown under the actual birth date when it falls before the pairing's bred date. */
 export const KINDLING_BEFORE_BREEDING_MESSAGE = 'Kindling cannot come before the breeding date. Pick a later date.';
 
@@ -29,7 +31,7 @@ export function isIsoDateBefore(earlier: string, later: string): boolean {
   if (!earlier || !later) return false;
   const a = earlier.slice(0, 10);
   const b = later.slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(a) || !/^\d{4}-\d{2}-\d{2}$/.test(b)) return false;
+  if (!YMD_DATE.test(a) || !YMD_DATE.test(b)) return false;
   return a < b;
 }
 

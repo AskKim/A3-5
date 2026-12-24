@@ -45,7 +45,7 @@ afterEach(() => {
 });
 
 describe('diagnostics port', () => {
-  it('swaps and restores the active port', () => {
+  it('swaps and restores the active diagnostics port', () => {
     const browser = getDiagnosticsPort();
     const fake = buildPort();
     setDiagnosticsPort(fake);

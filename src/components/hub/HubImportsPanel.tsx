@@ -924,7 +924,7 @@ export function HubImportsPanel({
         </h3>
         <p className={HUB_CLASS_10}>
           Read an <span className="font-mono">.ICS</span> file, see which entries became pairings the
-          app recognised, and fix the ones it could not place. The review writes nothing on its own.
+          app recognized, and fix the ones it could not place. The review writes nothing on its own.
         </p>
       </div>
       <button

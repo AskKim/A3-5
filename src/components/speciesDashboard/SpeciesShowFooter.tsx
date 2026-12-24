@@ -9,7 +9,7 @@
 import { FileText, Loader2, Printer } from 'lucide-react';
 import type { ShowAnimalResult, ShowEvent, SpeciesProfile } from '../../domain/models';
 
-export interface SpeciesShowFooterProps {
+interface SpeciesShowFooterProps {
   showAnimalIds: string[];
   showSubmitLock: { isSubmitting: boolean };
   showPhotoBusyAnimalId: string | null;

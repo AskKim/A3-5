@@ -15,7 +15,7 @@
  */
 
 import { CSV_UTF8_BOM as UTF8_BOM, escapeCsvCell } from '@engine/codecs/textFormats';
-import { escapeSafeHtml, sanitizePlainText, sanitizeSingleLineText } from './inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, escapeSafeHtml, sanitizePlainText, sanitizeSingleLineText } from './inputSanitization';
 import {
   WorkspaceSettings,
   DEFAULT_IRS_MILEAGE_RATE_CENTS,
@@ -618,7 +618,7 @@ export function filterJudgeAssignments(
 export function buildJudgeContractFileName(assignment: Pick<JudgeAssignment, 'showName' | 'showDateIso'>): string {
   const slug = (assignment.showName || 'show-judging-contract')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(SLUG_NON_ALNUM_PATTERN, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 48);
   const datePart = assignment.showDateIso || todayDateIso();
@@ -628,7 +628,7 @@ export function buildJudgeContractFileName(assignment: Pick<JudgeAssignment, 'sh
 export function buildJudgeCsvFileName(kind: 'assignments' | 'expenses', speciesName: string): string {
   const slug = (speciesName || 'workspace')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(SLUG_NON_ALNUM_PATTERN, '-')
     .replace(/^-+|-+$/g, '');
   return `judge-${kind}-${slug || 'workspace'}-${todayDateIso()}.csv`;
 }

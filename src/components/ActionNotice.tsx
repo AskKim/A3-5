@@ -11,7 +11,7 @@
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import type { ActionNoticeState } from '@utils/useActionNotice';
 
-export interface ActionNoticeProps {
+interface ActionNoticeProps {
   notice: ActionNoticeState | null;
   onDismiss: () => void;
   className?: string;

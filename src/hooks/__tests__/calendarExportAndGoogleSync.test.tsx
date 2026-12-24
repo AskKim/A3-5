@@ -228,7 +228,7 @@ describe('Calendar export delivery modes', () => {
     expect(pending?.filenameHint).toBe('Barn Chores');
   });
 
-  it('queues a Google sync while Manual Offline Mode is on and the browser is online', async () => {
+  it('calendar export queue queues a Google sync while Manual Offline Mode is on and the browser is online', async () => {
     setManualOfflineMode(true);
     const view = await bootStore({ deliveryMode: 'google_calendar' });
 
@@ -290,7 +290,7 @@ describe('Calendar export delivery modes', () => {
       await view.result.current.exportTasksToCalendar([makeTask('a')]);
     });
 
-    await waitFor(() => expect(view.result.current.statusMessage).toBe('Calendar share cancelled.'));
+    await waitFor(() => expect(view.result.current.statusMessage).toBe('Calendar share canceled.'));
   });
 
   it('reports a saved file when the share fell back to a download', async () => {

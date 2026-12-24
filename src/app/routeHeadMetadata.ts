@@ -34,7 +34,7 @@ import { DEEP_LINKABLE_ROUTE_NAMES } from '../domain/deepLinkRoutes';
  * rule refuses any app → hooks edge, type-only imports included. `useRouteChrome` passes its own
  * route through here, so the union is checked at the one call site that has it.
  */
-export type RouteHeadRoute = string;
+type RouteHeadRoute = string;
 
 /** The landing page's sentence, reused by every screen the build does not emit. */
 const LANDING_DESCRIPTION =
@@ -45,7 +45,7 @@ const ROUTE_DESCRIPTIONS: Readonly<Record<(typeof DEEP_LINKABLE_ROUTE_NAMES)[num
   Object.freeze({
     dashboard:
       'Open one species workspace: its dashboard, herd, cages, tasks and breeding dates, all read from the local database on this device.',
-    herd: 'Animal records with the identifier you gave each animal, sex, colour, weights, photos and parentage, searchable offline.',
+    herd: 'Animal records with the identifier you gave each animal, sex, color, weights, photos and parentage, searchable offline.',
     bench: 'Weigh, treat and record animals one after another without leaving the working screen.',
     breeding:
       'Record matings and work out due dates, pregnancy checks and weaning from species gestation lengths and local records.',

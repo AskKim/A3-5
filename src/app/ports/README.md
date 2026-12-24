@@ -21,7 +21,6 @@ fails when UI code reaches past a port into storage.
 | `ideasBacklog.tsx` | Lets the ideas screen keep notes on the device, with the saving handled outside the screen. |
 | `imageOptimizer.ts` | Lets any photo screen shrink an image before saving, without loading the whole image pipeline itself, and gives photo surfaces the Tier 1 photo-off sentence and current-device tier. |
 | `incomingFile.tsx` | The single place the UI listens for files another app handed to Pedigree. |
-| `installPrompt.tsx` | Lets the header buttons offer to install the app and say when you are offline, without talking to storage directly. |
 | `localSyncChannels.ts` | The connection the app uses to tell other open tabs that something has changed. |
 | `offThreadWorkerClient.ts` | Lets the app hand heavy work to a background worker, so the screen does not freeze. |
 | `oauthRedirect.ts` | The single place the app listens for the sign-in answer the Android wrapper sends back from Chrome Custom Tabs. |

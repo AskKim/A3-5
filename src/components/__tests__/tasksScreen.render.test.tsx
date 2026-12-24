@@ -524,7 +524,7 @@ describe('Tasks screen', () => {
     ).toBe(true);
   });
 
-  it('starts the next chore with no linked animal and today as its due date', async () => {
+  it('starts the next chore from the tasks screen with no linked animal and today as its due date', async () => {
     const { onSaveTask, activeData } = renderScreen({ tasks: [] });
     const animal = activeData.activeAnimals[0]!;
 
