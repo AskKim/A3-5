@@ -383,7 +383,7 @@ function SandboxGenotypeEditor({
 
             // Both allele selects list the same options from the same locus, so one renderer keeps
             // the two lists from drifting apart. It reads `locusDef` only.
-            const renderAlleleOptions = () => (
+            const renderSandboxAlleleOptions = () => (
               <>
                 <option value="_">_</option>
                 {locusDef.alleles.map((al) => (
@@ -423,7 +423,7 @@ function SandboxGenotypeEditor({
                     }
                     className="flex-1 min-w-0 min-h-[32px] px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
                   >
-                    {renderAlleleOptions()}
+                    {renderSandboxAlleleOptions()}
                   </select>
                   {isXLinkedMale ? (
                     <span className="min-h-[32px] px-2 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono text-[var(--workspace-muted)] inline-flex items-center">
@@ -447,7 +447,7 @@ function SandboxGenotypeEditor({
                       }
                       className="flex-1 min-w-0 min-h-[32px] px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
                     >
-                      {renderAlleleOptions()}
+                      {renderSandboxAlleleOptions()}
                     </select>
                   )}
                 </div>

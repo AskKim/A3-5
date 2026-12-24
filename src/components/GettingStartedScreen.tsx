@@ -330,7 +330,7 @@ export function GettingStartedScreen({
     void finish(defaultMode);
   };
 
-  const openSaveFailureWarning = () => {
+  const focusSaveFailureBanner = () => {
     const banner = document.querySelector<HTMLElement>('[data-save-failure-banner]');
     if (!banner) return;
     banner.scrollIntoView?.({ block: 'center' });
@@ -692,7 +692,7 @@ export function GettingStartedScreen({
             Not saved.{' '}
             <button
               type="button"
-              onClick={openSaveFailureWarning}
+              onClick={focusSaveFailureBanner}
               className="underline font-semibold break-words"
             >
               Open the warning

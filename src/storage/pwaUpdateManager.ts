@@ -1002,11 +1002,11 @@ export function usePwaUpdateStatus(): {
   const [state, setLocalState] = useState<PwaUpdateState>(currentState);
 
   useEffect(() => {
-    const sync = () => setLocalState(currentState);
-    listeners.add(sync);
-    sync();
+    const syncUpdateSubscriber = () => setLocalState(currentState);
+    listeners.add(syncUpdateSubscriber);
+    syncUpdateSubscriber();
     return () => {
-      listeners.delete(sync);
+      listeners.delete(syncUpdateSubscriber);
     };
   }, []);
 

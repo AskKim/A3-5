@@ -164,7 +164,7 @@ export function buildBreedingCertificatePdfBytes(
   const cardW = (width - cardGap) / 2;
   const cardH = 150;
   const cardTop = 108;
-  const renderCard = (
+  const renderCertificateCard = (
     x: number,
     roleTitle: string,
     animal: Animal | undefined,
@@ -221,8 +221,8 @@ export function buildBreedingCertificatePdfBytes(
       drawText(x + 12, metaTop + idx * 13, wrapped, 'F1', 8, inkRgb);
     });
   };
-  renderCard(left, parentLabels.sire, sire, breeding.sireName, studOwner, sireRgb);
-  renderCard(left + cardW + cardGap, parentLabels.dam, dam, breeding.damName, damOwner, damRgb);
+  renderCertificateCard(left, parentLabels.sire, sire, breeding.sireName, studOwner, sireRgb);
+  renderCertificateCard(left + cardW + cardGap, parentLabels.dam, dam, breeding.damName, damOwner, damRgb);
 
   // --- Nine facts, three across, in the preview's order ---
   const factsTop = cardTop + cardH + 14;

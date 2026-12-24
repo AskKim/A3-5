@@ -145,7 +145,7 @@ export const DEFAULT_WORKSPACE_NAME = 'My Workspace';
 export function collectSampleSpeciesNames(snapshot: WorkspaceSnapshot): string[] {
   const names: string[] = [];
   const seen = new Set<string>();
-  const push = (name: string) => {
+  const pushUniqueSpeciesName = (name: string) => {
     const key = name.trim().toLowerCase();
     if (!key || seen.has(key)) return;
     seen.add(key);
@@ -153,14 +153,14 @@ export function collectSampleSpeciesNames(snapshot: WorkspaceSnapshot): string[]
   };
 
   for (const sp of snapshot.speciesProfiles) {
-    if (countSpeciesTestingRecords(snapshot, sp.name) > 0) push(sp.name);
+    if (countSpeciesTestingRecords(snapshot, sp.name) > 0) pushUniqueSpeciesName(sp.name);
   }
   const managedIds = collectSampleManagedAnimalIds(snapshot.animals);
   for (const a of snapshot.animals) {
-    if (isSampleTestingId(a.id) || managedIds.has(a.id)) push(a.species);
+    if (isSampleTestingId(a.id) || managedIds.has(a.id)) pushUniqueSpeciesName(a.species);
   }
   for (const b of snapshot.breedings) {
-    if (isSampleTestingId(b.id)) push(b.species);
+    if (isSampleTestingId(b.id)) pushUniqueSpeciesName(b.species);
   }
   return names;
 }

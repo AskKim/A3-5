@@ -29,7 +29,7 @@ import { saveFailureScopeFor, type SaveFailureScope } from './saveFailureScope';
 const BANNER_SELECTOR = '[data-save-failure-banner]';
 
 /** Scrolls the full message into view and focuses it, so the buttons are one tap away. */
-function openSaveFailureWarning(): void {
+function focusSaveFailureNotice(): void {
   const banner = document.querySelector<HTMLElement>(BANNER_SELECTOR);
   if (!banner) return;
   banner.scrollIntoView?.({ block: 'center' });
@@ -48,7 +48,7 @@ export function SaveFailureNotice({ scope }: { scope: SaveFailureScope }) {
       Not saved.{' '}
       <button
         type="button"
-        onClick={openSaveFailureWarning}
+        onClick={focusSaveFailureNotice}
         className="underline font-semibold break-words"
       >
         Open the warning

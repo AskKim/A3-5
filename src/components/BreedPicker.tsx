@@ -201,7 +201,7 @@ export function BreedPicker({
     const field = fieldRef.current;
     if (!field) return;
     const picker = pickerRef.current ?? field;
-    const measure = () => {
+    const measurePickerPlacement = () => {
       const fieldRect = field.getBoundingClientRect();
       const band = visibleBandFor(field, picker);
       return {
@@ -216,7 +216,7 @@ export function BreedPicker({
       };
     };
 
-    let measured = measure();
+    let measured = measurePickerPlacement();
     if (allowScroll && measured.chosen.maxHeight < COMBOBOX_LIST_MAX_HEIGHT_PX) {
       const scroller = findScrollParent(field);
       if (scroller) {
@@ -229,7 +229,7 @@ export function BreedPicker({
           const target = Math.min(maxScroll, Math.max(0, scroller.scrollTop + (fieldRect.top - band.top)));
           if (Math.abs(target - scroller.scrollTop) > 0.5) {
             scroller.scrollTop = target;
-            measured = measure();
+            measured = measurePickerPlacement();
           }
           if (measured.chosen.maxHeight < COMBOBOX_LIST_MAX_HEIGHT_PX) {
             const after = measured.fieldRect;
@@ -240,7 +240,7 @@ export function BreedPicker({
               );
               if (Math.abs(back - scroller.scrollTop) > 0.5) {
                 scroller.scrollTop = back;
-                measured = measure();
+                measured = measurePickerPlacement();
               }
             }
           }
@@ -316,7 +316,7 @@ export function BreedPicker({
 
   // Keep the list in view once when it opens rather than the input, and never move the input into
   // view from the arrow tap (BREED-PICKER-IOS-1). Do not scroll the dialog again when a placement
-  // re-measure only changes its height: that scroll shifted the field and list on keyboard close.
+  // re-measurePickerPlacement only changes its height: that scroll shifted the field and list on keyboard close.
   useEffect(() => {
     if (!listOpen) return;
     const list = listRef.current;

@@ -787,7 +787,7 @@ function notifyConnectivityListeners(): void {
 /** Online only when the browser is online and manual offline mode is off. */
 /** One shared keeper sentence for every refused outside link while offline. */
 export const MANUAL_OFFLINE_LINK_MESSAGE = 'Turn off Manual Offline Mode to open links.';
-export const GOOGLE_CALENDAR_OFFLINE_MESSAGE = 'Turn off Manual Offline Mode to sync Calendar.';
+export const GOOGLE_CALENDAR_OFFLINE_MESSAGE = 'Turn off Manual Offline Mode to syncConnectivitySnapshot Calendar.';
 export const MANUAL_OFFLINE_OCR_MESSAGE = 'Turn off Manual Offline Mode to download the scan engine.';
 
 export function getEffectiveOnlineStatus(): boolean {
@@ -942,8 +942,8 @@ export function useConnectivityStatus(): ConnectivityStatusSnapshot & {
   const [snap, setSnap] = useState<ConnectivityStatusSnapshot>(getConnectivitySnapshot);
 
   useEffect(() => {
-    const sync = () => setSnap(getConnectivitySnapshot());
-    connectivityListeners.add(sync);
+    const syncConnectivitySnapshot = () => setSnap(getConnectivitySnapshot());
+    connectivityListeners.add(syncConnectivitySnapshot);
 
     if (!browserConnectivityHooksAttached && typeof window !== 'undefined') {
       browserConnectivityHooksAttached = true;
@@ -968,14 +968,14 @@ export function useConnectivityStatus(): ConnectivityStatusSnapshot & {
       };
     }
 
-    window.addEventListener('online', sync);
-    window.addEventListener('offline', sync);
-    sync();
+    window.addEventListener('online', syncConnectivitySnapshot);
+    window.addEventListener('offline', syncConnectivitySnapshot);
+    syncConnectivitySnapshot();
 
     return () => {
-      connectivityListeners.delete(sync);
-      window.removeEventListener('online', sync);
-      window.removeEventListener('offline', sync);
+      connectivityListeners.delete(syncConnectivitySnapshot);
+      window.removeEventListener('online', syncConnectivitySnapshot);
+      window.removeEventListener('offline', syncConnectivitySnapshot);
     };
   }, []);
 
