@@ -50,6 +50,7 @@ import {
   SpeciesProfile,
   todayDateIso,
 } from './models';
+import { SLUG_NON_ALNUM_PATTERN } from './inputSanitization';
 import { calculatePairingCoi } from './pedigreeCalculator';
 import { generateCascadedTasksForBreeding } from './taskMaster';
 
@@ -528,7 +529,8 @@ function attachSampleAncestors(deps: SampleAncestorDeps, params: SampleAncestorP
     const ancNotes = `Archived pedigree ancestor (Gen +${level} from ${root.name}).`;
 
     for (let i = 0; i < currentLevelIds.length; i++) {
-      const child = animalById.get(currentLevelIds[i])!;
+      const child = animalById.get(currentLevelIds[i]);
+      if (!child) continue;
       const sireIdx = i * 2;
       const damIdx = i * 2 + 1;
 
@@ -603,7 +605,7 @@ export function buildSampleDataForSpecies(
   const today = referenceTodayIso || todayDateIso();
   const matchedSpec = SPECIES_SEED_SPECS.find((s) => isSameSpecies(s.species, speciesName));
   const matchedPreset = PREDEFINED_SPECIES_PRESETS.find((p) => isSameSpecies(p.name, speciesName));
-  const speciesSlug = speciesName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const speciesSlug = speciesName.trim().toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
   const secondBreed =
     SECOND_BREED_BY_SPECIES[speciesSlug] ??
     matchedPreset?.exampleBreeds.find((breed) => !isSameSpecies(breed, matchedSpec?.breed ?? '')) ??
@@ -651,7 +653,7 @@ export function buildSampleDataForSpecies(
   };
 
   const secondBreedVariety = spec.secondBreedVariety ?? spec.varietyB;
-  const slug = spec.species.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const slug = spec.species.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
 
   // Age ladder. Every mating in the set must be one a breeder would accept: a dam bred before her
   // first heat, or a cria calving at 70 days old, is a false record even when the dates add up.
@@ -1146,8 +1148,11 @@ export function buildSampleDataForSpecies(
   });
 
   const herdMap = new Map(animals.map((a) => [a.id, a]));
-  const sire = herdMap.get(sireId)!;
-  const dam = herdMap.get(damId)!;
+  const sire = herdMap.get(sireId);
+  const dam = herdMap.get(damId);
+  if (!sire || !dam) {
+    throw new Error('Sample data is missing the active breeding parents.');
+  }
   const projectedCoi = calculatePairingCoi(sire.id, dam.id, herdMap).coiPercent;
 
   // Set bred date so expected due date lands within the arriving-babies alert window
@@ -1220,8 +1225,11 @@ export function buildSampleDataForSpecies(
   };
 
   const bornLitterBirthIso = addDaysIso(today, -12);
-  const bornSire = herdMap.get(altSireId)!;
-  const bornDam = herdMap.get(crossFemaleId)!;
+  const bornSire = herdMap.get(altSireId);
+  const bornDam = herdMap.get(crossFemaleId);
+  if (!bornSire || !bornDam) {
+    throw new Error('Sample data is missing the born-litter parents.');
+  }
   const bornLitter: BreedingRecord = {
     id: seedId(slug, 'litter-born'),
     species: spec.species,
@@ -1527,7 +1535,7 @@ export function buildSampleDataForSpecies(
     },
   ];
 
-  // A clipped fleece on the herd dam for the one fibre species, dated inside the 90-day cycle so
+  // A clipped fleece on the herd dam for the one fiber species, dated inside the 90-day cycle so
   // the interval and prime/grade yield read as a real second clip of the season.
   const woolHarvests: WoolHarvest[] =
     slug === 'alpaca'

@@ -9,7 +9,6 @@
  * a `Pick<DiagnosticsBindings, …>` slice of the panel's bindings and renders only.
  */
 import {
-  Download,
   RefreshCw,
   RotateCcw,
 } from 'lucide-react';
@@ -25,7 +24,7 @@ import {
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 
-export type DiagnosticsCacheRecoveryCardProps = Pick<
+type DiagnosticsCacheRecoveryCardProps = Pick<
   DiagnosticsBindings,
   | 'actionLock'
   | 'busyAction'

@@ -21,13 +21,11 @@
 import { BookOpen, X } from 'lucide-react';
 
 import { localSaveNoticeStates } from '../app/localSaveNotice';
-import { getSpeciesParentLabels, type SpeciesProfile } from '../domain/models';
+import { getSpeciesParentLabels } from '../domain/models';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 
 interface HelpDocumentationModalProps {
-  speciesProfiles: SpeciesProfile[];
-  activeSpeciesName?: string;
   onClose: () => void;
 }
 
@@ -41,7 +39,7 @@ export const DOCS_SECTION_NOTICE =
   'The documentation and species guides are still being written, so this screen shows no guide content yet.';
 
 /** One keeper-facing help doc, written into the documentation module's own data for later display. */
-export interface KeeperHelpDoc {
+interface KeeperHelpDoc {
   readonly id: string;
   /** The page title, also the first heading in `markdown`. */
   readonly title: string;
@@ -578,7 +576,7 @@ export function HelpDocumentationModal({ onClose }: HelpDocumentationModalProps)
       dialogRef={modalRef}
       onBackdropDismiss={onClose}
       ariaLabelledBy="help-docs-modal-title"
-      className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+      className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl flex flex-col overflow-hidden focus:outline-none">
         {/* Header */}

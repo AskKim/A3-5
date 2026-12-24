@@ -35,7 +35,7 @@ import {
   type ComboboxListPlacement,
 } from '@utils/comboboxListPlacement';
 
-export interface BreedPickerProps {
+interface BreedPickerProps {
   baseId: string;
   label: string;
   value: string;
@@ -434,7 +434,7 @@ export function BreedPicker({
                 closeList();
               }
             }}
-            className={`absolute left-0 right-0 z-30 ${
+            className={`absolute left-0 right-0 z-(--z-chrome) ${
               placement.placement === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
             } max-h-[222px] overflow-y-auto overscroll-contain touch-pan-y rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg divide-y divide-[var(--workspace-border)] scrollbar-themed`}
           >

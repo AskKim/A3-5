@@ -239,6 +239,23 @@ describe('SuggestionsBacklogScreen idea composer', () => {
     ).toBeTruthy();
   });
 
+  it('shows the plain full-storage sentence when a quota error refuses the save', async () => {
+    const quota = new Error('QuotaExceededError: storage quota exceeded');
+    quota.name = 'QuotaExceededError';
+    const port = buildPort({ save: vi.fn(async () => { throw quota; }) });
+    renderScreen(port);
+    await screen.findByText(IDEA.text);
+
+    openComposer();
+    typeIdea('Add a bedding cost column to the economics ledger');
+    fireEvent.click(screen.getByRole('button', { name: /Submit Idea/ }));
+
+    await waitForWrite(port.save, 0, 'rejected');
+    expect(
+      screen.getByText("This app's storage in this browser is full. Free some space, or export a backup first.")
+    ).toBeTruthy();
+  });
+
   it('keeps the composer open and shows the storage error when the save fails', async () => {
     const port = buildPort({
       save: vi.fn(async () => {
@@ -340,6 +357,8 @@ describe('SuggestionsBacklogScreen pending-idea actions', () => {
     await screen.findByText(IDEA.text);
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear All' }));
+    expect(port.clear).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Clear All' }));
 
     const cleared = await waitForWrite<CapturedIdeaEntry[]>(port.clear);
     expect(port.clear).toHaveBeenCalledTimes(1);

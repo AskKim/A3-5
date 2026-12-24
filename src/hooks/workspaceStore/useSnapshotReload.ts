@@ -54,7 +54,7 @@ import { subscribeDatabaseChange } from '../../storage/databaseChange';
 import { applySnapshotWritePatch, type SnapshotWritePatch } from './snapshotWritePatch';
 
 /** The four pieces of selection a reload has to re-validate against the fresh snapshot. */
-export interface ReloadSelections {
+interface ReloadSelections {
   selectedAnimalId: string | null;
   pedigreeAnimalId: string | null;
   highlightedTaskId: string | null;
@@ -88,7 +88,7 @@ export interface SnapshotReloadDeps {
   notify: (message: string) => void;
 }
 
-export interface SnapshotReload {
+interface SnapshotReload {
   reloadFromAdapter: (patch?: SnapshotWritePatch) => Promise<void>;
   reloadFromAdapterSilently: () => Promise<void>;
 }
@@ -172,7 +172,7 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
     const fresh =
       patch && current
         ? applySnapshotWritePatch(current, patch)
-        : await adapterRef.current!.loadSnapshot({ lightweightPhotos: true });
+        : await requireAdapter(adapterRef).loadSnapshot({ lightweightPhotos: true });
     pedigreeAncestorCacheRef.current.clear();
     loadedPedigreeArchiveKeysRef.current.clear();
     snapshotRef.current = fresh;
@@ -306,4 +306,10 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
   ]);
 
   return { reloadFromAdapter, reloadFromAdapterSilently };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  return adapter;
 }

@@ -13,7 +13,11 @@
 import { AlertTriangle, Home, RefreshCw, RotateCcw } from 'lucide-react';
 import React from 'react';
 import { KeeperActionField } from './keeperActionField';
-import { freshReloadNowMs, withFreshReloadMarker } from './freshShellReload';
+import {
+  DEFAULT_FRESH_RELOAD_STORAGE_KEY,
+  freshReloadNowMs,
+  withFreshReloadMarker,
+} from './freshShellReload';
 import {
   type ShellBuildStatus,
   clearFreshReloadPending,
@@ -44,6 +48,11 @@ const DEFAULT_CHUNK_RELOAD_SESSION_KEY = 'app_chunk_reload_ts';
 const DEFAULT_PENDING_BOOT_SESSION_KEY = 'app_pending_boot_ts';
 const DEFAULT_CHUNK_RELOAD_COOLDOWN_MS = 15_000;
 
+/** Refusal when a route module loads but lacks the export the route asks for. */
+function missingRouteExportMessage(routeLabel: string, exportName: string): string {
+  return `Route module "${routeLabel}" did not export "${exportName}".`;
+}
+
 interface LazyRouteDiagnosticEntry {
   level: 'info' | 'warn' | 'error';
   category: 'runtime';
@@ -51,9 +60,11 @@ interface LazyRouteDiagnosticEntry {
   error?: unknown;
 }
 
-export interface ChunkReloadOptions {
+interface ChunkReloadOptions {
   reloadSessionKey?: string;
   pendingBootSessionKey?: string;
+  /** Session key for the one recovery reload marker; the app supplies its branded key. */
+  freshReloadStorageKey?: string;
   cooldownMs?: number;
   onDiagnosticEvent?: (entry: LazyRouteDiagnosticEntry) => void;
   onCleanSessionExit?: () => void;
@@ -108,9 +119,11 @@ const FRESH_RECOVERY_CAP_MS = 1_500;
  */
 function recoverFreshShellOnce(routeLabel: string, options?: ChunkReloadOptions): boolean {
   if (typeof window === 'undefined' || !window.location) return false;
-  if (freshReloadPending()) return false;
+  if (freshReloadPending(freshReloadNowMs(), activeChunkReloadDefaults.freshReloadStorageKey)) {
+    return false;
+  }
   markShellStale();
-  markFreshReloadPending();
+  markFreshReloadPending(freshReloadNowMs(), activeChunkReloadDefaults.freshReloadStorageKey);
 
   const refresh = options?.onRefreshPrecache ?? activeChunkReloadDefaults.onRefreshPrecache;
   activeChunkReloadDefaults.onDiagnosticEvent({
@@ -138,7 +151,7 @@ function recoverFreshShellOnce(routeLabel: string, options?: ChunkReloadOptions)
 
 /** Clears the spent reload and its address marker once a route finally loads. */
 function finishFreshRecovery(): void {
-  clearFreshReloadPending();
+  clearFreshReloadPending(activeChunkReloadDefaults.freshReloadStorageKey);
   if (typeof window === 'undefined' || typeof window.location?.href !== 'string') return;
   const stripped = stripFreshReloadMarker(window.location.href);
   if (!stripped || typeof window.history?.replaceState !== 'function') return;
@@ -155,6 +168,7 @@ type ActiveChunkReloadDefaults = Required<Omit<ChunkReloadOptions, 'isOnline'>> 
 const INITIAL_CHUNK_RELOAD_DEFAULTS: ActiveChunkReloadDefaults = {
   reloadSessionKey: DEFAULT_CHUNK_RELOAD_SESSION_KEY,
   pendingBootSessionKey: DEFAULT_PENDING_BOOT_SESSION_KEY,
+  freshReloadStorageKey: DEFAULT_FRESH_RELOAD_STORAGE_KEY,
   cooldownMs: DEFAULT_CHUNK_RELOAD_COOLDOWN_MS,
   onDiagnosticEvent: noopDiagnostic,
   onCleanSessionExit: noopCleanExit,
@@ -173,6 +187,8 @@ export function configureLazyRouteDefaults(overrides: ChunkReloadOptions): void 
     reloadSessionKey: overrides.reloadSessionKey || activeChunkReloadDefaults.reloadSessionKey,
     pendingBootSessionKey:
       overrides.pendingBootSessionKey || activeChunkReloadDefaults.pendingBootSessionKey,
+    freshReloadStorageKey:
+      overrides.freshReloadStorageKey || activeChunkReloadDefaults.freshReloadStorageKey,
     cooldownMs: Number.isFinite(overrides.cooldownMs)
       ? Math.max(0, overrides.cooldownMs as number)
       : activeChunkReloadDefaults.cooldownMs,
@@ -342,7 +358,7 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
     const mod = await loader();
     const resolved = mod[exportName];
     if (!resolved) {
-      throw new Error(`Route module "${routeLabel}" did not export "${exportName}".`);
+      throw new Error(missingRouteExportMessage(routeLabel, exportName));
     }
     // The route loaded on this copy: the recovery reload (if this page was on one) is finished.
     finishFreshRecovery();
@@ -386,7 +402,7 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
       const mod = await loader();
       const resolved = mod[exportName];
       if (!resolved) {
-        throw new Error(`Route module "${routeLabel}" did not export "${exportName}".`);
+        throw new Error(missingRouteExportMessage(routeLabel, exportName));
       }
       activeChunkReloadDefaults.onDiagnosticEvent({
         level: 'info',
@@ -499,6 +515,7 @@ interface RouteErrorBoundaryState {
   retryNonce: number;
   /** The route this boundary last rendered; a change clears a caught error on the next render. */
   routeKey: string;
+  updateReloading: boolean;
 }
 
 declare global {
@@ -518,6 +535,7 @@ export class RouteErrorBoundary extends React.Component<
       error: null,
       retryNonce: 0,
       routeKey: props.routeKey,
+      updateReloading: false,
     };
   }
 
@@ -566,6 +584,12 @@ export class RouteErrorBoundary extends React.Component<
     activeChunkReloadDefaults.onReactCrash(error, info.componentStack || '');
   }
 
+  private handleApplyUpdateClick = () => {
+    if (this.state.updateReloading) return;
+    this.setState({ updateReloading: true });
+    applyUpdateThenReload();
+  };
+
   render(): React.ReactNode {
     if (!this.state.hasError) {
       return <React.Fragment key={this.state.retryNonce}>{this.props.children}</React.Fragment>;
@@ -594,7 +618,9 @@ export class RouteErrorBoundary extends React.Component<
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={applyUpdateThenReload}
+              disabled={this.state.updateReloading}
+              aria-busy={this.state.updateReloading}
+              onClick={this.handleApplyUpdateClick}
               className={CB1}
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />

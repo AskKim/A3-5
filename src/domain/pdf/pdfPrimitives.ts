@@ -11,10 +11,11 @@
  * `2026-12-07-split-by-protocol-not-by-read-write`; they are re-exported here so existing callers
  * stay unchanged.
  */
-import type { Animal } from '../models';
 import { concatUint8Arrays, encodeAsciiBytes } from '@engine/render/pdfWriter';
+import { formatAncestorLabel } from '../models/helpers';
 
 export * from '@engine/render/pdfWriter';
+export { formatAncestorLabel };
 
 export const GEN_COLUMN_TITLES: readonly string[] = [
   'Parents (Gen 1)',
@@ -27,17 +28,12 @@ export const GEN_COLUMN_TITLES: readonly string[] = [
   '8th Gen (Gen 8)',
 ];
 
-export function formatAncestorLabel(animal: Animal | null | undefined, roleFallback: string): string {
-  if (!animal) return `${roleFallback} (Unknown)`;
-  return animal.tattoo ? `${animal.name} (${animal.tattoo})` : animal.name;
-}
-
-export interface PdfBaseObject {
+interface PdfBaseObject {
   id: number;
   bytes: Uint8Array;
 }
 
-export interface PdfBaseObjectsOptions {
+interface PdfBaseObjectsOptions {
   pageWidth: number;
   pageHeight: number;
   /** All page object ids in /Kids order. */

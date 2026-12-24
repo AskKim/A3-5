@@ -7,7 +7,7 @@
  * on fresh `main`. It lists tracked Markdown pages under `docs/` that no other tracked page links
  * to and that no index names, and wake cards in `docs/agent/team/wake/` whose chat label is retired
  * — not used by any chat in the wire `chats.md` file. It writes the findings
- * with each path and the reason it is listed to one rolling GitHub issue labelled
+ * with each path and the reason it is listed to one rolling GitHub issue labeled
  * `orphan-docs-retired-cards`. When nothing is found, it updates the same issue with a short clean
  * result. It never edits a repository file, never pushes to `main` and never opens a pull request.
  *
@@ -62,12 +62,12 @@ export const WIRE_CHATS = 'docs/agent/team/wire/chats.md';
 /** Most findings shown in a section of the issue body before a pointer. */
 const MAX_LISTED = 100;
 
-export interface OrphanFinding {
+interface OrphanFinding {
   path: string;
   reason: string;
 }
 
-export interface RetiredCardFinding {
+interface RetiredCardFinding {
   path: string;
   label: string;
   reason: string;
@@ -80,7 +80,7 @@ export interface OrphanDocsScan {
   contents: Record<string, string>;
 }
 
-export interface OrphanScanResult {
+interface OrphanScanResult {
   trackedPages: number;
   trackedMarkdown: number;
   liveLabels: Set<string>;
@@ -102,7 +102,7 @@ export interface OrphanDocsRetiredCardsSummary {
   clean: boolean;
 }
 
-export interface OrphanDocsRetiredCardsOptions {
+interface OrphanDocsRetiredCardsOptions {
   cwd: string;
   baseSha?: string;
   /** Override the clock (milliseconds since epoch) for deterministic tests. */

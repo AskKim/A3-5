@@ -15,7 +15,8 @@
 import type { CrmBindings } from './crmTypes';
 import { CLIENT_KINDS, ClientKind, PREFERRED_CONTACT_METHODS, PreferredContactMethod } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
-import { Phone, X } from 'lucide-react';
+import { ModalFooterActions } from '../ModalFooterActions';
+import { X } from 'lucide-react';
 
 export function ClientFormDialog({ bindings }: { bindings: Pick<
     CrmBindings,
@@ -36,7 +37,7 @@ export function ClientFormDialog({ bindings }: { bindings: Pick<
             onBackdropDismiss={() => {
               if (!clientSubmitLock.isSubmitting) setClientDraft(null);
             }}
-            className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+            className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
           >
             <form
               onSubmit={(e) => void handleSaveClientForm(e)}
@@ -200,22 +201,12 @@ export function ClientFormDialog({ bindings }: { bindings: Pick<
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setClientDraft(null)}
-                  className="min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={clientSubmitLock.isSubmitting}
-                  className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
-                >
-                  {clientSubmitLock.isSubmitting ? 'Saving...' : 'Save Client'}
-                </button>
-              </div>
+              <ModalFooterActions
+                topPadding
+                onCancel={() => setClientDraft(null)}
+                isSubmitting={clientSubmitLock.isSubmitting}
+                submitLabel="Save Client"
+              />
             </form>
           </DialogShell>
         )}

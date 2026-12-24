@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The shared parent picker names a parent whose id is missing or of the wrong
- * sex, and keeps the archived parent option it had before.
- * PART 2 — FOR AI / DEVELOPERS: Exercises the select branch of `ParentPicker` exported from
+ * sex, and keeps the archived parent selection it had before.
+ * PART 2 — FOR AI / DEVELOPERS: Exercises the labels of `ParentPicker` exported from
  * `SearchableParentPicker.tsx`, the picker the animal editor and the breeding logger both use.
  */
 
@@ -40,10 +40,12 @@ describe('ParentPicker select cases', () => {
         onChange={vi.fn()}
       />
     );
+    expect(screen.getByRole('combobox', { name: 'Search Sire' })).toBeTruthy();
     expect(
-      (screen.getByRole('option', { name: /Unlisted \/ Missing Sire ID: missing-/ }) as HTMLOptionElement)
-        .value
-    ).toBe('missing-id-1234');
+      screen.getByText(
+        '[Unlisted / Missing Sire ID: missing- — select Unknown to unlink]'
+      )
+    ).toBeTruthy();
 
     rerender(
       <ParentPicker
@@ -62,13 +64,26 @@ describe('ParentPicker select cases', () => {
       />
     );
     expect(
-      screen.getByRole('option', {
-        name: '[Sex Mismatch: Atlas (Male) — unlink or change parent sex]',
-      })
+      screen.getByText('[Sex Mismatch: Atlas (Male) — unlink or change parent sex]')
     ).toBeTruthy();
-    expect(
-      (screen.getByRole('option', { name: 'Hazel (HZ1) [Archived]' }) as HTMLOptionElement).value
-    ).toBe(archivedDam.id);
+
+    rerender(
+      <ParentPicker
+        id="dam"
+        label="Dam"
+        value={archivedDam.id}
+        candidates={[]}
+        includeArchivedParents={false}
+        placeholder="Search Does (incl. archived)..."
+        emptyOptionLabel="Select a Doe…"
+        archivedSelection={archivedDam}
+        missingIdLabel="Dam"
+        showBlankTattooParens
+        onChange={vi.fn()}
+      />
+    );
+    expect(screen.getByText('Hazel (HZ1)')).toBeTruthy();
+    expect(screen.getByText('Archived')).toBeTruthy();
   });
 });
 

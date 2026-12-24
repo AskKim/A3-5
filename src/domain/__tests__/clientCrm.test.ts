@@ -24,7 +24,7 @@ function makeClient(overrides: Partial<ClientContact> = {}): ClientContact {
     phone: '555-0101',
     preferredContact: 'sms',
     clientKind: 'show_breeder',
-    cityState: 'Ames, IA',
+    cityState: 'Anytown, ST',
     shippingAddress: '',
     tags: ['repeat-buyer', 'holland-lop'],
     notes: '',

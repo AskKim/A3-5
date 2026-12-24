@@ -55,6 +55,7 @@ function read(file) {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch {
+    // Unreadable or malformed budget JSON: the caller reports it and keeps the tracked copy.
     return null;
   }
 }

@@ -13,7 +13,7 @@
  * 1. First paint never waits on anything but `adapter.initialize`. Wiped-storage detection, the
  *    prior-use sentinel, vault refresh, the persistent-storage request, conflict retention, the
  *    outbox revision index and health auto-repair all run after the first paint, on a `setTimeout 0`.
- * 2. A failed initialise is recovered, never fatal: the newest rolling snapshot first, the shipped
+ * 2. A failed initialize is recovered, never fatal: the newest rolling snapshot first, the shipped
  *    sample snapshot second, and the reason is logged and shown.
  * 3. The landing screen is a pure decision (`resolveStartupLanding`): scanned deep link first (animal,
  *    cage, chore, species, then route hint), then the pinned landing species, then the default.
@@ -437,32 +437,34 @@ async function runDeferredStartupProbes(
 }
 
 export function useStartupHydration(deps: StartupHydrationDeps): void {
-  const {
-    adapterRef,
-    snapshotRef,
-    setSnapshot,
-    setIsLoading,
-    setWipedRecoveryContext,
-    setErrorMessage,
-    setStatusMessage,
-    setPedigreeGenerations,
-    setActiveSpeciesName,
-    setSelectedAnimalId,
-    setHighlightedCageId,
-    setHighlightedTaskId,
-    setRoute,
-    setStorageStatus,
-    setSyncConflicts,
-    syncConflictsRef,
-    refreshVaultAndColdStore,
-    ensureMaxRevIndexInitialized,
-    enqueueStoreMutation,
-  } = deps;
+  const depsRef = useRef(deps);
+  depsRef.current = deps;
 
   /** Set by the first effect run and never cleared: a mount boots once, whatever its deps do. */
   const bootStartedRef = useRef(false);
 
   useEffect(() => {
+    const {
+      adapterRef,
+      snapshotRef,
+      setSnapshot,
+      setIsLoading,
+      setWipedRecoveryContext,
+      setErrorMessage,
+      setStatusMessage,
+      setPedigreeGenerations,
+      setActiveSpeciesName,
+      setSelectedAnimalId,
+      setHighlightedCageId,
+      setHighlightedTaskId,
+      setRoute,
+      setStorageStatus,
+      setSyncConflicts,
+      syncConflictsRef,
+      refreshVaultAndColdStore,
+      ensureMaxRevIndexInitialized,
+      enqueueStoreMutation,
+    } = depsRef.current;
     // One boot pass per mount. Every dependency below is a setter or a callback the store builds
     // once, but a changed identity must still never start a second `adapter.initialize` while the
     // first is in flight: the adapter re-reads from the top and clears its wiped-storage decision,
@@ -539,7 +541,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       // Two channels, not one sentence: the newer-database warning has its own dismissal, and a real
       // recovery error must not overwrite it out of existence.
       if (result.schemaNotice) {
-        deps.setStartupSchemaNotice(result.schemaNotice);
+        depsRef.current.setStartupSchemaNotice(result.schemaNotice);
         recordBootEntry({
           kind: 'notice',
           raised: 'newer-database-notice',
@@ -716,6 +718,5 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     // Empty on purpose: the boot reads the deps above once, at mount. Every one of them is a stable
     // setter or a callback the store builds once, so a new identity can only ever start a second
     // `adapter.initialize` — the one thing this effect must never do.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 }

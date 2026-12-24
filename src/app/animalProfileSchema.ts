@@ -15,6 +15,7 @@ import {
   generateUuid,
   normalizeAnimalStatus,
   nowIsoUtc,
+  YMD_DATE,
 } from '../domain/models';
 
 export const ANIMAL_PROFILE_SCHEMA_VERSION = 1 as const;
@@ -121,7 +122,7 @@ export function validateAnimalProfile(
   if (!record.species) {
     errors.push('Animal profile requires a species.');
   }
-  if (record.birthDateIso && !/^\d{4}-\d{2}-\d{2}$/.test(record.birthDateIso)) {
+  if (record.birthDateIso && !YMD_DATE.test(record.birthDateIso)) {
     errors.push('Birth date must use YYYY-MM-DD format.');
   }
   if (!Number.isFinite(record.weightGrams) || record.weightGrams < 0) {
@@ -146,7 +147,13 @@ export function serializeAnimalProfiles(profiles: Animal[]): string {
 }
 
 export function deserializeAnimalProfiles(rawJson: string): Animal[] {
-  const parsed = JSON.parse(rawJson) as unknown;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson) as unknown;
+  } catch {
+    // Keep the SyntaxError type the callers classify on, with the archive refusal sentence.
+    throw new SyntaxError('Unrecognized animal profile archive format');
+  }
   if (Array.isArray(parsed)) {
     return parsed
       .filter((item): item is Partial<Animal> => Boolean(item && typeof item === 'object'))

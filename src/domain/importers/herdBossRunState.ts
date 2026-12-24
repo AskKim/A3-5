@@ -10,7 +10,7 @@
  * tables had to import back from the file that imports them, which is a module cycle (the
  * `modularLayerArchitecture` test fails on it). This module imports downward only — models,
  * normalization, the archive codecs and the importer types — and nothing from the importer or the
- * tables, so the graph stays a DAG. Behaviour is unchanged: the same accumulators, in the same
+ * tables, so the graph stays a DAG. Behavior is unchanged: the same accumulators, in the same
  * order, returned as the same object.
  */
 

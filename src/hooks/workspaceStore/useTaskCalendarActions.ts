@@ -22,6 +22,7 @@ import { useCallback, useMemo, type MutableRefObject } from 'react';
 import {
   normalizeCalendarSyncSettings,
   todayDateIso,
+  YMD_DATE,
   type WorkspaceSnapshot,
   type WorkspaceTask,
 } from '../../domain/models';
@@ -78,7 +79,7 @@ async function exportTasksToCalendarAction(
 ): Promise<number> {
   const { snapshot, notify, setPendingCalendarSync } = deps;
   if (!snapshot) return 0;
-  const dated = tasksToExport.filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.dueDateIso || ''));
+  const dated = tasksToExport.filter((t) => YMD_DATE.test(t.dueDateIso || ''));
   if (dated.length === 0) {
     notify('Selected task(s) have no due date. Add a due date first.');
     return 0;
@@ -328,7 +329,7 @@ async function toggleTaskCompletedAction(
       updatedAt: ts,
     };
     try {
-      await deps.adapterRef.current!.saveTask(updated);
+      await requireAdapter(deps.adapterRef).saveTask(updated);
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations(
           buildDiffEnvelope(deps, 'task', task, updated, ts, rev)
@@ -360,7 +361,7 @@ async function rescheduleTaskAction(
       updatedAt: ts,
     };
     try {
-      await deps.adapterRef.current!.saveTask(updated);
+      await requireAdapter(deps.adapterRef).saveTask(updated);
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations(
           buildDiffEnvelope(deps, 'task', task, updated, ts, rev)
@@ -404,7 +405,7 @@ async function applySmartTaskEscalationsAction(
     }
 
     try {
-      await deps.adapterRef.current!.saveTasksBatch(revAligned);
+      await requireAdapter(deps.adapterRef).saveTasksBatch(revAligned);
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
       deps.notify(
@@ -427,7 +428,7 @@ async function deleteTaskAction(
     {
       entityType: 'task',
       readRows: (snap) => snap?.tasks,
-      remove: (taskId) => deps.adapterRef.current!.deleteTask(taskId),
+      remove: (taskId) => requireAdapter(deps.adapterRef).deleteTask(taskId),
       failureLabel: 'delete task',
     },
     id
@@ -449,7 +450,7 @@ async function deleteTasksAction(
     const ts = ports.nowIsoUtc();
     const rows = ports.snapshotRef.current?.tasks ?? [];
     try {
-      await deps.adapterRef.current!.deleteTasksBatch(uniqueIds);
+      await requireAdapter(deps.adapterRef).deleteTasksBatch(uniqueIds);
       const ops = uniqueIds.map((id) => {
         const target = rows.find((row) => row.id === id);
         return createOutboxOperation({
@@ -577,4 +578,10 @@ export function useTaskCalendarActions(deps: TaskCalendarActionsDeps): TaskCalen
     deleteTask,
     deleteTasks,
   };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  return adapter;
 }

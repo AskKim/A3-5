@@ -123,7 +123,7 @@ export interface SessionHeartbeat {
   lastHeapBytes: number | null;
 }
 
-export const SESSION_STARTED_AT_MS = Date.now();
+const SESSION_STARTED_AT_MS = Date.now();
 export const SESSION_ID = `sess-${SESSION_STARTED_AT_MS.toString(36)}-${randomHexToken(4)}`;
 
 let currentRoute = 'boot';
@@ -173,14 +173,27 @@ export function reportLoggerSelfFailure(message: string, error?: unknown): void 
   }
 }
 let retentionPruneInFlight = false;
-export type MemoryPressureBand = 'none' | 'heap-high' | 'heap-critical' | 'heap-spike' | 'storage-high';
+type MemoryPressureBand = 'none' | 'heap-high' | 'heap-critical' | 'heap-spike' | 'storage-high';
 let lastPressureBand: MemoryPressureBand = 'none';
 export function getLastPressureBand(): MemoryPressureBand {
   return lastPressureBand;
 }
 let lastPressureLoggedMs = 0;
 let retentionSweepInFlight = false;
-export const inMemoryDebugEntries: DiagnosticLogEntry[] = [];
+const inMemoryDebugEntries: DiagnosticLogEntry[] = [];
+
+/** Adds one debug entry to the in-memory ring, capped at the newest MAX_IN_MEMORY_DEBUG_ENTRIES. */
+export function appendInMemoryDebugEntry(entry: DiagnosticLogEntry): void {
+  inMemoryDebugEntries.push(entry);
+  while (inMemoryDebugEntries.length > MAX_IN_MEMORY_DEBUG_ENTRIES) {
+    inMemoryDebugEntries.shift();
+  }
+}
+
+/** A copy of the in-memory debug entries, so callers cannot mutate the shared ring. */
+export function getInMemoryDebugEntries(): DiagnosticLogEntry[] {
+  return [...inMemoryDebugEntries];
+}
 
 const subscribers = new Set<() => void>();
 const asyncToastSubscribers = new Set<(notices: AsyncErrorNotice[]) => void>();
@@ -812,10 +825,11 @@ export async function persistEntryToIdb(entry: DiagnosticLogEntry): Promise<void
   let db: IDBDatabase | null = null;
   let untrackDb: (() => void) | null = null;
   try {
-    db = await openLogsIdb();
-    untrackDb = trackActiveIdbConnection(db);
+    const openedDb = await openLogsIdb();
+    db = openedDb;
+    untrackDb = trackActiveIdbConnection(openedDb);
     await runTrackedTx<void>(
-      db!,
+      openedDb,
       LOG_STORE_NAME,
       'readwrite',
       (tx) => {
@@ -882,10 +896,11 @@ export async function pruneExpiredDiagnosticLogs(): Promise<void> {
   let db: IDBDatabase | null = null;
   let untrackDb: (() => void) | null = null;
   try {
-    db = await openLogsIdb();
-    untrackDb = trackActiveIdbConnection(db);
+    const openedDb = await openLogsIdb();
+    db = openedDb;
+    untrackDb = trackActiveIdbConnection(openedDb);
     await runTrackedTx<void>(
-      db!,
+      openedDb,
       LOG_STORE_NAME,
       'readwrite',
       (tx) => {
@@ -942,10 +957,11 @@ export async function listDiagnosticLogs(): Promise<DiagnosticLogEntry[]> {
     let db: IDBDatabase | null = null;
     let untrackDb: (() => void) | null = null;
     try {
-      db = await openLogsIdb();
-      untrackDb = trackActiveIdbConnection(db);
+      const openedDb = await openLogsIdb();
+      db = openedDb;
+      untrackDb = trackActiveIdbConnection(openedDb);
       const idbItems = await runTrackedTx<DiagnosticLogEntry[]>(
-        db!,
+        openedDb,
         LOG_STORE_NAME,
         'readonly',
         (tx, resolve) => {
@@ -1030,10 +1046,11 @@ export async function clearAllDiagnosticLogs(): Promise<void> {
     let db: IDBDatabase | null = null;
     let untrackDb: (() => void) | null = null;
     try {
-      db = await openLogsIdb();
-      untrackDb = trackActiveIdbConnection(db);
+      const openedDb = await openLogsIdb();
+      db = openedDb;
+      untrackDb = trackActiveIdbConnection(openedDb);
       await runTrackedTx<void>(
-        db!,
+        openedDb,
         LOG_STORE_NAME,
         'readwrite',
         (tx) => {

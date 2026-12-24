@@ -28,7 +28,7 @@
 import type { AppModuleId } from './moduleHiderIds';
 
 /** The words a release note uses for one module, plus the feature name a fixer writes back. */
-export interface ModuleChangelogCopy {
+interface ModuleChangelogCopy {
   /** The feature as a breeder would read it, e.g. `OCR document scanning`. */
   readonly label: string;
   /** Case-insensitive phrases that mean this feature; a whole-word match counts as a mention. */
@@ -110,7 +110,7 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     terms: ['economics', 'ledger', 'profitability'],
   },
   crm: {
-    label: 'Client CRM & waitlist',
+    label: 'Client CRM & Waitlist',
     terms: ['CRM', 'waitlist'],
   },
   journal: {
@@ -177,7 +177,7 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     terms: ['Admin workflows', 'workflow list'],
   },
   documentation: {
-    label: 'Documentation & species guides',
+    label: 'Documentation & Species Guides',
     terms: ['Documentation & Species Guides', 'species guides', 'Help Guides'],
   },
 });
@@ -190,16 +190,16 @@ export interface HiddenModuleChangelogEntry {
 }
 
 /** One changelog line that advertises a hidden module. */
-export interface ChangelogAdvert {
+interface ChangelogAdvert {
   readonly moduleId: string;
-  /** 1-based line number in the analysed text. */
+  /** 1-based line number in the analyzed text. */
   readonly lineNumber: number;
   /** The line, trimmed and shortened for a gate message. */
   readonly line: string;
 }
 
 /** What the rule found in one changelog text. */
-export interface ChangelogAnalysis {
+interface ChangelogAnalysis {
   /** Shipping-section lines that mention a hidden module. */
   readonly advertised: readonly ChangelogAdvert[];
   /** Hidden module ids the newest release never says are missing. */
@@ -349,7 +349,7 @@ export function analyzeChangelog(
   return { advertised, undeclared, hasHiddenNoteSection: note !== undefined };
 }
 
-export interface ChangelogFixResult {
+interface ChangelogFixResult {
   /** The repaired changelog text. */
   readonly text: string;
   /** Bullets removed because they advertised a hidden module. */

@@ -15,6 +15,7 @@ import {
   escapeSafeHtml as escapeHtml,
   sanitizeSafeRasterImageDataUrl,
   slugifySegment,
+  SLUG_NON_ALNUM_PATTERN,
 } from './inputSanitization';
 import {
   Animal,
@@ -56,7 +57,7 @@ import {
   PedigreeLayoutPresetId,
   resolvePedigreePrintTheme,
 } from './pedigreePrintStyles';
-import { buildShowHonorParts, formatGrandChampionNumber } from './grandChampionLabel';
+import { buildShowHonorParts } from './grandChampionLabel';
 import { computeAnimalShowSummary, formatLegCount } from './showResults';
 import {
   AnimalWoolSummary,
@@ -637,7 +638,7 @@ export function buildBlankPedigreeTemplateFileName(
   const spSlug = (speciesName || '')
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(SLUG_NON_ALNUM_PATTERN, '-')
     .replace(/^-+|-+$/g, '');
   return spSlug
     ? `blank-pedigree-template-${spSlug}-${depth}gen.htm`

@@ -17,9 +17,10 @@ import {
 
 import { WARM_THEME_PRESETS } from '../../domain/themePalette';
 
+import { useRef, useState } from 'react';
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 
-export type AppearanceSectionProps = Pick<
+type AppearanceSectionProps = Pick<
   SettingsSyncBindings,
   | 'activeColorValue'
   | 'baseId'
@@ -39,6 +40,17 @@ export type AppearanceSectionProps = Pick<
 
 export function AppearanceSection(props: AppearanceSectionProps) {
   const { activeColorValue, baseId, colorPickersForMode, handleApplyPreset, handleColorPick, handleResetColors, isDark, onUpdateSettings, setShowHomeSummaryGrid, setShowShowBreederTerms, showHomeSummaryGrid, showShowBreederTerms, subunitOpen, toggleSubunit } = props;
+  const [blockedThemeKey, setBlockedThemeKey] = useState<string | null>(null);
+  const lastThemeActionRef = useRef<{ key: string; at: number } | null>(null);
+  const runThemeAction = (key: string, fn: () => void) => {
+    const now = Date.now();
+    const last = lastThemeActionRef.current;
+    if (last && last.key === key && now - last.at < 400) return;
+    lastThemeActionRef.current = { key, at: now };
+    setBlockedThemeKey(key);
+    window.setTimeout(() => setBlockedThemeKey((cur) => (cur === key ? null : cur)), 400);
+    fn();
+  };
 
   return (
     <>
@@ -129,15 +141,17 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                       </span>
                       <button
                         type="button"
-                        onClick={handleResetColors}
-                        className="min-h-[44px] text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center gap-1 transition-colors"
+                        disabled={blockedThemeKey === 'reset'}
+                        aria-busy={blockedThemeKey === 'reset'}
+                        onClick={() => runThemeAction('reset', handleResetColors)}
+                        className="min-h-[44px] text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center gap-1 transition-colors disabled:opacity-55"
                       >
                         <RotateCcw className="w-3 h-3" aria-hidden="true" />
                         <span>Reset Default</span>
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                       {WARM_THEME_PRESETS.map((preset) => {
                         const pBg = isDark ? preset.colors.darkSurface : preset.colors.lightSurface;
                         const pPrimary = isDark ? preset.colors.darkPrimary : preset.colors.lightPrimary;
@@ -148,8 +162,12 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                           <button
                             key={preset.id}
                             type="button"
-                            onClick={() => handleApplyPreset(preset.colors)}
-                            className="settings-theme-preset text-left p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] transition-colors space-y-1.5"
+                            disabled={blockedThemeKey === `preset:${preset.id}`}
+                            aria-busy={blockedThemeKey === `preset:${preset.id}`}
+                            onClick={() =>
+                              runThemeAction(`preset:${preset.id}`, () => handleApplyPreset(preset.colors))
+                            }
+                            className="settings-theme-preset text-left p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] transition-colors space-y-1.5 disabled:opacity-55"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <span className="text-xs font-semibold min-w-0 break-words">{preset.name}</span>
@@ -209,7 +227,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                       Fine-Grained Color Controls ({isDark ? 'Dark Mode' : 'Light Mode'})
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                       {colorPickersForMode.map(({ key, label, hint }) => {
                         const val = activeColorValue(key);
                         return (

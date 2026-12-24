@@ -627,7 +627,7 @@ const LAST_KNOWN_GOOD_STORAGE_KEY = scopeStorageKey('pedigree_last_known_good_ms
 let lastKnownGoodMsState: number | null = Date.now();
 {
   const raw = readStored(LAST_KNOWN_GOOD_STORAGE_KEY);
-  const ms = +raw!;
+  const ms = Number(raw);
   if (raw && ms > 0 && isFinite(ms)) lastKnownGoodMsState = ms;
   else writeStored(LAST_KNOWN_GOOD_STORAGE_KEY, `${lastKnownGoodMsState}`);
 }
@@ -871,7 +871,7 @@ export async function probeNetworkConnectivity(options?: {
     const defaultProbeUrl = `${appBase.endsWith('/') ? appBase : `${appBase}/`}version.json`;
     const baseProbeUrl = options?.probeUrl || defaultProbeUrl;
     const sep = baseProbeUrl.includes('?') ? '&' : '?';
-    const res = await fetchFn(`${baseProbeUrl}${sep}_probe=${Date.now()}`, {
+    const res = await fetchFn(`${baseProbeUrl}${sep}_probe=${nowEpochMs()}`, {
       method: 'GET',
       cache: 'no-store',
       signal: controller?.signal,

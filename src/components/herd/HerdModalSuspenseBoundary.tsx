@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Wraps a lazily loaded herd modal so a slow network shows a labelled loader
+ * PART 1 — FOR HUMANS: Wraps a lazily loaded herd modal so a slow network shows a labeled loader
  * instead of an empty screen, and a crash in the modal does not take the page down.
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -27,7 +27,7 @@ export function HerdModalSuspenseBoundary({
     <RouteErrorBoundary routeKey={routeKey} routeLabel={label} onNavigateHome={onClose}>
       <Suspense
         fallback={
-          <div className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center">
+          <div className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/55 backdrop-blur-xs flex items-center justify-center">
             <div className="w-full max-w-md">
               <RouteLoadingFallback label={label} />
             </div>

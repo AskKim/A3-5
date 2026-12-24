@@ -62,7 +62,7 @@ export function AsyncErrorToastHost({
 
   return (
     <div
-      className="fixed bottom-20 md:bottom-5 right-3 left-3 sm:left-auto sm:w-100 z-40 space-y-2 pointer-events-none"
+      className="fixed bottom-20 md:bottom-5 right-3 left-3 sm:left-auto sm:w-100 z-(--z-toast) space-y-2 pointer-events-none"
       aria-label="System notifications"
     >
       {pausedJobs.slice(0, 1).map((job) => (

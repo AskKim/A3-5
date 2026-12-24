@@ -29,6 +29,7 @@ import {
   TargetWeightPoint,
   todayDateIso,
   WeightUnit,
+  YMD_DATE,
 } from './models';
 
 interface SeasonBucket {
@@ -217,7 +218,7 @@ export function diffCalendarDaysNonNeg(
  * Classifies a `YYYY-MM-DD` date into a chronological meteorological season bucket.
  */
 export function resolveMeteorologicalSeason(dateIso: string | undefined): SeasonBucket | null {
-  if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso.trim())) return null;
+  if (!dateIso || !YMD_DATE.test(dateIso.trim())) return null;
   const parts = dateIso.trim().split('-').map(Number);
   const year = parts[0];
   const month = parts[1];

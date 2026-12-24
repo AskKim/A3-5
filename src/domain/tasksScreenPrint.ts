@@ -37,7 +37,7 @@ const TASKS_SCREEN_PRINT_MARGIN_MM = 10;
 const TASKS_SCREEN_PRINT_SHEET_WIDTH_PX = 740;
 
 /** One printed line: the task's values as the screen shows them. */
-export interface TasksScreenPrintRow {
+interface TasksScreenPrintRow {
   readonly id: string;
   readonly title: string;
   readonly dueLabel: string;
@@ -47,7 +47,7 @@ export interface TasksScreenPrintRow {
   readonly completed: boolean;
 }
 
-export interface TasksScreenPrintInput {
+interface TasksScreenPrintInput {
   /** The tasks the screen is showing, already filtered and sorted. Order is kept. */
   readonly tasks: readonly WorkspaceTask[];
   readonly speciesName: string;
@@ -61,7 +61,7 @@ export interface TasksScreenPrintInput {
   readonly appName?: string;
 }
 
-export interface TasksScreenPrintDocument {
+interface TasksScreenPrintDocument {
   readonly title: string;
   readonly filename: string;
   readonly html: string;

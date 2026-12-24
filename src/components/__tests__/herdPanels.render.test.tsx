@@ -98,7 +98,7 @@ describe('herd list card', () => {
     });
     renderHerd(null, [willow, cedar, archived]);
     for (const status of ['Active', 'Archived']) {
-      fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: status } });
+      fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: status } });
       const region = screen.getByRole('region', { name: 'Rabbit herd list' });
       expect(region.className).not.toMatch(/\bmax-h-/);
       expect(region.className).not.toMatch(/\boverflow-(?:x-|y-)?(?:auto|scroll)\b/);
@@ -137,7 +137,7 @@ describe('herd list card', () => {
       archived: true,
     });
     renderHerd(null, [deletedMarker, archivedAnimal]);
-    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+    fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Archived' } });
 
     const freyaRow = screen.getByRole('button', { name: 'Open Freya' });
     expect(freyaRow.textContent).toContain('· Deleted');

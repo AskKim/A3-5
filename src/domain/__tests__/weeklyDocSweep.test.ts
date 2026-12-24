@@ -173,7 +173,7 @@ describe('weeklyDocSweep', () => {
     expect(summariseWeeklyDocSweep(summary)[0]).toContain('Clean');
   });
 
-  it('never publishes in a dry run and marks the report as a dry run', async () => {
+  it('weeklyDocSweep never publishes in a dry run and marks the report as a dry run', async () => {
     const summary = await weeklyDocSweep({
       cwd: process.cwd(),
       baseSha: BASE,
@@ -189,7 +189,7 @@ describe('weeklyDocSweep', () => {
     expect(formatWeeklyDocSweepReport(summary)).toContain('Dry run: the rolling issue was not changed.');
   });
 
-  it('reports a tool error as a finding and keeps the run non-clean', async () => {
+  it('weeklyDocSweep reports a tool error as a finding and keeps the run non-clean', async () => {
     const summary = await weeklyDocSweep({
       cwd: process.cwd(),
       baseSha: BASE,

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The animal, photo and cage writes, plus the two conflict-alert acknowledgements.
+ * PART 1 — FOR HUMANS: The animal, photo and cage writes, plus the two conflict-alert acknowledgments.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Entity adapters and the shared CRUD actions, extracted from `useWorkspaceStore` as a sub-hook.
@@ -233,7 +233,7 @@ export async function assignAnimalToCageAction(
   });
 }
 
-export interface EntityAdapters extends AnimalsCrud, PhotoMutations, AnimalConflictActions {
+interface EntityAdapters extends AnimalsCrud, PhotoMutations, AnimalConflictActions {
   animalsCrudAdapter: AnimalsCrudAdapter;
   photoMutationAdapter: PhotoMutationAdapter;
   entityCrudPorts: EntityCrudPorts;
@@ -245,7 +245,7 @@ export interface EntityAdapters extends AnimalsCrud, PhotoMutations, AnimalConfl
   assignAnimalToCage: (animalId: string, nextCageLabel: string) => Promise<boolean>;
 }
 
-/** The two conflict-alert acknowledgements the animal screens call. */
+/** The two conflict-alert acknowledgments the animal screens call. */
 interface AnimalConflictActions {
   ignoreAnimalConflicts: (animalId: string, kinds: AnimalConflictKind[]) => Promise<void>;
   restoreAnimalConflictAlert: (animalId: string, kinds?: AnimalConflictKind[]) => Promise<void>;
@@ -313,11 +313,11 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
   // Stable adapter façades so the CRUD callbacks keep their identity across renders.
   const animalsCrudAdapter = useMemo<AnimalsCrudAdapter>(
     () => ({
-      saveAnimal: (animal) => adapterRef.current!.saveAnimal(animal),
-      saveAnimalPhotosBatch: (photos) => adapterRef.current!.saveAnimalPhotosBatch(photos),
-      saveAnimalsBatch: (animals) => adapterRef.current!.saveAnimalsBatch(animals),
-      saveBreeding: (breeding) => adapterRef.current!.saveBreeding(breeding),
-      deleteAnimalsBatch: (ids) => adapterRef.current!.deleteAnimalsBatch(ids),
+      saveAnimal: (animal) => requireAdapter(adapterRef).saveAnimal(animal),
+      saveAnimalPhotosBatch: (photos) => requireAdapter(adapterRef).saveAnimalPhotosBatch(photos),
+      saveAnimalsBatch: (animals) => requireAdapter(adapterRef).saveAnimalsBatch(animals),
+      saveBreeding: (breeding) => requireAdapter(adapterRef).saveBreeding(breeding),
+      deleteAnimalsBatch: (ids) => requireAdapter(adapterRef).deleteAnimalsBatch(ids),
       syncFromPersistedStorageIfStale: () =>
         adapterRef.current?.syncFromPersistedStorageIfStale?.() ?? Promise.resolve(false),
     }),
@@ -326,9 +326,9 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
 
   const photoMutationAdapter = useMemo<PhotoMutationAdapter>(
     () => ({
-      saveAnimalPhotosBatch: (photos) => adapterRef.current!.saveAnimalPhotosBatch(photos),
-      saveAnimalPhoto: (photo) => adapterRef.current!.saveAnimalPhoto(photo),
-      deleteAnimalPhoto: (photoId) => adapterRef.current!.deleteAnimalPhoto(photoId),
+      saveAnimalPhotosBatch: (photos) => requireAdapter(adapterRef).saveAnimalPhotosBatch(photos),
+      saveAnimalPhoto: (photo) => requireAdapter(adapterRef).saveAnimalPhoto(photo),
+      deleteAnimalPhoto: (photoId) => requireAdapter(adapterRef).deleteAnimalPhoto(photoId),
     }),
     [adapterRef]
   );
@@ -380,7 +380,7 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
           entityType: 'cage',
           readRows: (snap) => snap?.cages,
           build: (draft, base) => ({ ...draft, ...base, label: draft.label.trim() }),
-          persist: (cage) => adapterRef.current!.saveCage(cage),
+          persist: (cage) => requireAdapter(adapterRef).saveCage(cage),
           describe: (cage) => `Location ${cage.label} saved.`,
           failureLabel: (cage) => `save location ${cage.label}`,
         },
@@ -398,7 +398,7 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
         {
           entityType: 'cage',
           readRows: (snap) => snap?.cages,
-          remove: (cageId) => adapterRef.current!.deleteCage(cageId),
+          remove: (cageId) => requireAdapter(adapterRef).deleteCage(cageId),
           message: 'Cage/location removed.',
           failureLabel: 'delete cage location',
         },
@@ -443,4 +443,10 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
     ignoreAnimalConflicts,
     restoreAnimalConflictAlert,
   };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  return adapter;
 }

@@ -153,7 +153,7 @@ set — `verify:gates`, `build`, `verify:chunks`, `verify:hidden-omission` — w
 | IMP-590 | A cloud 403 whose body merely contained the word "space" ("Workspace not found", "namespace not found") was classified as a storage-quota failure, which pauses automated sync and schedules pruning of older cloud backups; the hint is now `storage space` / `out of space`. A peer wire payload declaring a protocol kind this app does not speak is refused instead of applied as if it were v1, and a mistyped pairing code reports the pairing-code message instead of `Unexpected token …`. | `src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts`, `src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts` |
 | IMP-612 | Saving a species calendar code another species owns keeps the code it had: the writer refuses a taken code instead of deleting the old entry and dropping the new one. The registry row was restored in this landing after a stale-base landing deleted it. | `src/domain/__tests__/calendarImportSettings.test.ts` |
 
-Each witness asserts the fixed behaviour through the real exported function, so reverting its fix
+Each witness asserts the fixed behavior through the real exported function, so reverting its fix
 turns it red; the landing cycle ran it red first and green after. IMP-600's witness drives the real
 merge hook in a throwaway repository instead, because its failure mode lived in a shell script. `src/storage/localSyncChannels.ts`
 (583), `src/engine/primitives/genericSync.ts` (584 and the wire-kind/parse guard of 590),
@@ -211,7 +211,7 @@ here only so the registry count reads correctly — it is not this campaign's fi
 | Exporter empty-state and archived scope (`exportAnimalsCsv`, `runExternalExporter`) | An empty herd, an archived-only herd, all three animals, and each of the nine registered exporters plus an unknown id | Empty herd is BOM plus the 41-cell header only; an archived-only herd still exports its row with the `Archived` column set; unknown id throws `Unknown exporter "nope-not-real".`; `binder-htm`, `formal-pedigree-htm`, `shareable-pedigree-card`, `pdf-report-dto-json` and `breeder-showcase-html` all return real payloads with record counts that match the scope |
 | CSV formula injection (`escapeCsvCell` through `exportAnimalsCsv`) | Names `=1+1`, `+1+1`, `-5`, `-5+1`, `@cmd`, `=HYPERLINK("x")`, `  -5`, `1e5` | Every formula-looking cell is prefixed with an apostrophe inside the quoted cell (`"'=HYPERLINK(""x"")"`), while the plain numbers `-5` and `1e5` and the space-padded `  -5` stay untouched — the documented "preserve numeric signs" rule |
 | Rolling backup pruning (`selectRollingCloudBackupsToPrune`, `buildRollingCloudBackupFileName`) | Six real `cp-rolling-…` names at one-day spacing plus a non-rolling `herd-snapshot.json`, with `keepNewestCount` 0/1/3/5/6, then a prefix-matching name with no parsable timestamp | Prunes the oldest first and exactly `count − keep` of them; keeps all six when `keep` is the count; never touches `herd-snapshot.json`; a timestamp-less name is not counted as rolling unless it matches the prefix pattern the builder writes |
-| Incremental chunk planning (`planIncrementalCloudDeltaChunks`) | 400 operations with unique counters, then 1 / 151 / 301 operations, then the same 400 at `storagePercentUsed: 96` and at device tier 2 | 400 in 3 chunks of ≤150 normal-style and 16 chunks of ≤25 tight-style; every op appears exactly once, in counter order; generated chunk names are recognised by `isCloudDeltaChunkFileName` while a rolling-backup name is not; no chunk exceeds its byte budget |
+| Incremental chunk planning (`planIncrementalCloudDeltaChunks`) | 400 operations with unique counters, then 1 / 151 / 301 operations, then the same 400 at `storagePercentUsed: 96` and at device tier 2 | 400 in 3 chunks of ≤150 normal-style and 16 chunks of ≤25 tight-style; every op appears exactly once, in counter order; generated chunk names are recognized by `isCloudDeltaChunkFileName` while a rolling-backup name is not; no chunk exceeds its byte budget |
 | Cloud persisted state and settings clamps (`normalizeCloudSyncPersistedState`, `normalizeCloudSyncSettings`) | Drove the guards with real payloads: 2,510 op ids plus a blank and two padded duplicates, a non-object state, and `storageTightThresholdPercent: 150` with `provider: 'not-a-provider'` | The list comes back as 2,500 ids (`op-10` … `op-2509`), de-duplicated and without the blank; a non-object state returns the version-1 default; the threshold clamps to 98 and the unknown provider falls back to `google_drive` |
 | The verifiers themselves (`verify:merge-integrity`, `verify:improvements`, `verify:entries`) | Pointed each at a deliberately broken input, then restored the file and ran it again | All three failed with a named cause and exit 1: a `mustExist` path that is not in the tree (`restored path is missing from the tree: src/domain/__tests__/thisFileDoesNotExist.ts`), one edited ledger line (`1 freshness drift(s) between IMPROVEMENTS.md and src/domain/improvementRegistry.ts`), a deleted claim (`imp-586.ts has no claim`) and a mismatched claim token (`imp-588.ts does not carry the token of claims/IMP-588.json`); each returned PASS on the restored tree |
 
@@ -646,7 +646,7 @@ the exported function rather than reading it.
   above: `31282980`, a single-parent landing written on a stale tree, deleted `entries/imp-612.ts`,
   `prose/imp-612.ts` and a plan claim while the fix, its test and the claim file stayed. Leg 2 of
   `verify:merge-integrity` audits merges, so it cannot see a single-parent commit's deletion; the
-  restored paths are now pinned in `mustExist` (leg 1, history-free) as the defence. What is still
+  restored paths are now pinned in `mustExist` (leg 1, history-free) as the defense. What is still
   missing is a rule pairing every `claims/IMP-*.json` with an entry — none does, which is why the
   registry simply stopped listing the fix. Not one line: `IMP-572` is another chat's claim with no
   entry at this tip, so the first decision is what an orphan claim is allowed to be.
@@ -657,7 +657,7 @@ the exported function rather than reading it.
   different value from another device **and** (the two timestamps are within 7 days **or** the
   `record_rev`s differ); equal revs 400 days apart raise nothing, revs 1 vs 5 at 400 days raise one.
   The comment above the branch says a conflict needs "neither operation strictly supersedes the other",
-  which reads as the opposite of `!==` — so the code contradicts its own comment, but the behaviour it
+  which reads as the opposite of `!==` — so the code contradicts its own comment, but the behavior it
   actually implements is defensible (a differing rev is evidence of a divergent edit, not of a
   superseded one). Changing it would silently drop conflict rows real users may already rely on, so it
   stays an owner call: either re-word the comment to match the code, or make supersede mean

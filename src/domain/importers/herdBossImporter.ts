@@ -14,9 +14,7 @@
  */
 
 import {
-  Animal,
   WorkspaceSnapshot,
-  SpeciesProfile,
 } from '../models';
 
 import {

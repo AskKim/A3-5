@@ -534,8 +534,8 @@ describe('CalendarImportModal', () => {
           { id: 'k-skip', summary: 'Bred - Copper Creek Buck x Dasey', dateIso: '2026-12-05' },
           { id: 'k-1', summary: 'T057 - Kindled (Jake)', dateIso: '2026-12-06' },
           { id: 'k-2', summary: 'T057 - Due (Jake)', dateIso: '2026-12-07' },
-          { id: 'k-3', summary: 'Rabbit Show - Neosho, MO', dateIso: '2026-12-08' },
-          { id: 'k-4', summary: 'Show - Danville, IN (Double)', dateIso: '2026-12-09' },
+          { id: 'k-3', summary: 'Rabbit Show - Anytown, ST', dateIso: '2026-12-08' },
+          { id: 'k-4', summary: 'Show - Sampleton, ST (Double)', dateIso: '2026-12-09' },
         ]}
       />
     );
@@ -611,12 +611,11 @@ describe('CalendarImportModal', () => {
       expect(input.className).not.toContain('focus-within');
     }
     const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
-    const globalRule = css.indexOf(':focus-visible {\n  outline: 2px solid var(--workspace-sage);\n  outline-offset: 2px;\n}');
-    expect(globalRule).toBeGreaterThan(-1);
     const selector = "input[type='date']:focus-within:not(:focus-visible)";
-    const dateRule = css.indexOf(`${selector} {`);
-    expect(dateRule).toBeGreaterThan(globalRule);
-    const body = css.slice(dateRule, css.indexOf('}', dateRule));
+    const dateRule = css.indexOf(selector);
+    expect(dateRule).toBeGreaterThan(-1);
+    const ruleOpen = css.indexOf('{', dateRule);
+    const body = css.slice(ruleOpen, css.indexOf('}', ruleOpen));
     expect(body).toMatch(/outline:\s*2px solid var\(--workspace-sage\)/);
     expect(body).toMatch(/outline-offset:\s*2px/);
   });

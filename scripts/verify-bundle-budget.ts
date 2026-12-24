@@ -129,7 +129,7 @@ function countNameFor(direction: 'dev' | 'keeper', detail: string): string {
 }
 
 /**
- * Every ceiling the check crossed in one direction, one line per over-ceiling number, labelled by
+ * Every ceiling the check crossed in one direction, one line per over-ceiling number, labeled by
  * direction and by what it counts (`dev precache`, `dev chunks`, `keeper boot`, ...). Each line keeps
  * the check's measured value, its ceiling and the biggest file; a cell with no file of its own
  * (chunk count, static edges) gets the biggest emitted chunk appended, so a reader always has

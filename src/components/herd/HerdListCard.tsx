@@ -11,7 +11,7 @@
  * keeps the same guards and formatting.
  */
 import type React from 'react';
-import { AlertTriangle, Search, ShieldAlert, Tag } from 'lucide-react';
+import { AlertTriangle, ShieldAlert, Tag } from 'lucide-react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -33,7 +33,7 @@ import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import type { HerdStatusFilter } from './useHerdFilterState';
 
-export interface HerdListCardProps {
+interface HerdListCardProps {
   allShownChecked: boolean;
   animals: Animal[];
   carrierAnalysisById: Map<string, AnimalCarrierLineageAnalysis>;
@@ -108,7 +108,7 @@ export function HerdListCard({
             ? `No ${speciesName} in your herd yet. Add the first one to start.`
             : query.trim()
             ? `No ${speciesName} animals match this filter.`
-            : `No ${speciesName} animals match this filter. Change the Herd status, sex, age or breed filter above, or press Reset Herd Filters to see all ${speciesName}s.`}
+            : `No ${speciesName} animals match this filter. Change the Herd Status, sex, age or breed filter above, or press Reset Herd Filters to see all ${speciesName}s.`}
         </p>
         {animals.length > 0 && query.trim() && (
           <button

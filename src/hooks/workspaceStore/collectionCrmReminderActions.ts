@@ -74,7 +74,7 @@ export function useCollectionCrmReminderActions(deps: CollectionActionsDeps) {
           updatedAt: ts,
         };
         try {
-          await adapterRef.current!.saveTask(task);
+          await requireAdapter(adapterRef).saveTask(task);
           await recordOutboxOps(
             diffEntityFieldsToOperations({
               entityType: 'task',
@@ -109,4 +109,10 @@ export function useCollectionCrmReminderActions(deps: CollectionActionsDeps) {
   return {
     createCrmReminderTask,
   };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  return adapter;
 }

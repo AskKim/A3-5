@@ -53,6 +53,7 @@ import {
   getEffectiveOnlineStatus,
   recordAcceptedResponseDateSkew,
 } from '../app/ports/storageProtection';
+import { unregisterServiceWorkersAndClearCaches } from '../app/ports/pwaUpdateManager';
 import { withFreshReloadMarker } from '@utils/freshShellReload';
 import {
   baseName,
@@ -63,7 +64,7 @@ import {
 
 type BuildState = 'checking' | 'current' | 'outdated' | 'could-not-check' | 'offline' | 'dev' | 'shell';
 
-export type BuildCheckResult = 'current' | 'outdated' | 'could-not-check' | 'dev';
+type BuildCheckResult = 'current' | 'outdated' | 'could-not-check' | 'dev';
 
 export interface BuildManifest {
   readonly entry?: unknown;
@@ -172,10 +173,7 @@ export async function reloadFromNetwork(): Promise<boolean> {
   if (isOfflineNow()) return false;
   const cleanup = (async () => {
     try {
-      const registrations = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
-      await Promise.all(registrations.map((registration) => registration.unregister()));
-      const cacheNames = (await globalThis.caches?.keys?.()) ?? [];
-      await Promise.all(cacheNames.map((name) => globalThis.caches.delete(name)));
+      await unregisterServiceWorkersAndClearCaches();
     } catch {
       // Storage may be unavailable (private mode, denied permission): reload anyway.
     }
@@ -399,7 +397,7 @@ export function AdminBuildStamp() {
 
   const appVersion = PEDIGREE_APP_CONFIG.metadata.appVersion;
   // A dev server is not a deployment: it has a commit and a start time, not an entry hash. It is
-  // labelled in the same bar as every other state, so the panel never swaps design under the
+  // labeled in the same bar as every other state, so the panel never swaps design under the
   // keeper — the earlier separate dev card used to flash over this one on the way in.
   const isDevServer = state === 'dev';
   const runningEntryFile = runningBuildEntry();

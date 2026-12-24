@@ -206,7 +206,7 @@ describe('ReportsScreen', () => {
         const css = fs.readFileSync('src/index.css', 'utf8');
         expect(css).toMatch(/\.rpt-g\s*\{[^}]*flex-wrap:\s*wrap/);
         expect(css).toMatch(/\.rpt-g\s*\{[^}]*min-width:\s*0/);
-        expect(css).toMatch(/\.rpt-g select\s*\{[^}]*flex:\s*1 1 100%/);
+        expect(css).toMatch(/\.rpt-g select[^{]*\{[^}]*flex:\s*1 1 100%/);
       } finally {
         Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
       }
@@ -465,7 +465,7 @@ describe('JournalScreen', () => {
     expect(screen.getByText(new RegExp(`No ${speciesName.toLowerCase()} personal journal entries yet`))).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'New Journal Entry' }));
-    expect(screen.queryByText(new RegExp(`No ${speciesName.toLowerCase()} personal journal entries yet`))).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Create Journal Entry' })).toBeTruthy();
   });
 
   it('filters the empty journal by rating and category', () => {

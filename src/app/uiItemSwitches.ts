@@ -33,7 +33,7 @@ export interface UiItemSwitchSpec {
 }
 
 /** One registered UI item row with its id. */
-export interface UiItemSwitchRow extends UiItemSwitchSpec {
+interface UiItemSwitchRow extends UiItemSwitchSpec {
   readonly id: string;
 }
 

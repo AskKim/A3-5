@@ -106,7 +106,7 @@ describe('updateSettingsInternalAction', () => {
     expect(h.renderUpdates).toHaveLength(0);
   });
 
-  it('does nothing without a loaded snapshot', async () => {
+  it('updateSettingsInternalAction does nothing without a loaded snapshot', async () => {
     const h = createDeps(null);
 
     await updateSettingsInternalAction(h.deps, { defaultSpecies: 'Sheep' });
@@ -156,7 +156,7 @@ describe('togglePinSpeciesLandingAction', () => {
     );
   });
 
-  it('does nothing without a loaded snapshot', async () => {
+  it('togglePinSpeciesLandingAction does nothing without a loaded snapshot', async () => {
     const h = createDeps(null);
 
     await togglePinSpeciesLandingAction(h.deps, 'Sheep');

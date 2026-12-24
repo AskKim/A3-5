@@ -7,10 +7,10 @@
  * Image-optimization capability port.
  *
  * Six editors and panels compress uploads by calling `optimizeImageFile` /
- * `optimizeStagedImporterPhotos` straight out of `src/storage/webImageOptimizer`. That made every photo
+ * `optimizeStagedImporterPhotos` straight out of `src/storage/webImageOptimizer.ts`. That made every photo
  * surface depend on a storage module (and on a canvas/worker chain) it cannot be rendered without.
  * The port is a module-level injectable, like the diagnostics port, so a test can hand a surface a
- * fake optimiser without a canvas.
+ * fake optimizer without a canvas.
  */
 import {
   detectCurrentDeviceTier as detectDeviceTier,
@@ -26,13 +26,13 @@ export function detectCurrentDeviceTier(): ReturnType<typeof detectDeviceTier> {
 
 export type { BatchImportPhotoProgress };
 
-/** Everything the photo surfaces need from the optimiser. */
+/** Everything the photo surfaces need from the optimizer. */
 export interface ImageOptimizerPort {
   optimizeImageFile: typeof optimizeImageFile;
   optimizeStagedImporterPhotos: typeof optimizeStagedImporterPhotos;
 }
 
-/** The browser implementation over the real canvas/worker optimiser. */
+/** The browser implementation over the real canvas/worker optimizer. */
 export const browserImageOptimizerPort: ImageOptimizerPort = {
   optimizeImageFile,
   optimizeStagedImporterPhotos,

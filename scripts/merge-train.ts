@@ -50,6 +50,7 @@ import {
   assertPushAllowedInTestOrProbe,
   failedBranchNameFor,
   isValidQueueBranchName,
+  isTestOrProbeRuntime,
 } from './lib/pushGuard.ts';
 
 export interface CommitStatusUpdate {
@@ -59,7 +60,7 @@ export interface CommitStatusUpdate {
   description: string;
 }
 
-export interface DrainOptions {
+interface DrainOptions {
   cwd: string;
   /** Override GitHub commit status reporting (used by tests; defaults to GitHub REST API when token is set). */
   setCommitStatus?: (update: CommitStatusUpdate) => Promise<void>;
@@ -79,6 +80,8 @@ export interface DrainOptions {
   getPreflightState?: (sha: string) => Promise<'success' | 'failure' | 'unknown'>;
   /** Optional override to read the conclusion of main's most recent completed CI run. Returns an object with `conclusion` and `id` (or a string conclusion / null for no run). */
   getMainCiRun?: (mainTipSha?: string) => Promise<unknown>;
+  /** Override the unit-suite baseline check that lets a branch land while main CI is red (used by tests). */
+  runRedMainCheck?: (cwd: string) => { ok: boolean; detail: string };
 }
 
 export interface PagesPublishUpdate {
@@ -93,10 +96,11 @@ export interface PagesPublishUpdate {
  * `quarantined` — a real conflict or a red gate parked it as `failed-*`, commits intact.
  * `unverified` — the train could not prove the commit is on `main`. It is never reported as landed,
  * and it makes the run non-green.
+ * `held` — main CI is red and this branch did not clear the red; the branch stays queued, not quarantined.
  */
-export type DrainOutcome = 'landed' | 'already-landed' | 'quarantined' | 'unverified';
+type DrainOutcome = 'landed' | 'already-landed' | 'quarantined' | 'unverified' | 'held';
 
-export interface DrainItemResult {
+interface DrainItemResult {
   branch: string;
   incomingSha: string;
   outcome: DrainOutcome;
@@ -105,7 +109,7 @@ export interface DrainItemResult {
   reason?: string;
 }
 
-export interface DrainSummary {
+interface DrainSummary {
   processed: DrainItemResult[];
   landed: number;
   quarantined: number;
@@ -605,6 +609,33 @@ function defaultRunFastChecks(
   ]);
 }
 
+/**
+ * The same check that failed on a red main: the whole unit suite compared with the known-red list.
+ * A branch may land on a red main only when the merged tree passes this check and its own gates.
+ */
+function defaultRunRedMainCheck(cwd: string): { ok: boolean; detail: string } {
+  const res = runCmd('npm', ['run', 'verify:test-baseline'], cwd);
+  if (res.status === 0) return { ok: true, detail: 'unit suite baseline passed' };
+  const combined = `${res.stdout}\n${res.stderr}`;
+  const failing = combined
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith('x '))
+    .map((line) => line.slice(2).trim())
+    .filter(Boolean);
+  if (failing.length > 0) {
+    const shown = failing.slice(0, 2).join('; ');
+    const more = failing.length > 2 ? ` (+${failing.length - 2} more)` : '';
+    return { ok: false, detail: `still failing: ${shown}${more}`.slice(0, 140) };
+  }
+  const firstLine =
+    combined
+      .split('\n')
+      .map((line) => line.trim())
+      .find((line) => /FAIL|BLOCKED|error|Error:/.test(line)) ?? `verify:test-baseline exited ${res.status}`;
+  return { ok: false, detail: firstLine.slice(0, 140) };
+}
+
 function defaultRunBuildChecks(cwd: string): { ok: boolean; detail: string } {
   return runCheckSteps(cwd, [
     // Both build-heavy gates run once per drain on the combined candidate tree (with one-by-one
@@ -632,6 +663,8 @@ function defaultRunBuildChecks(cwd: string): { ok: boolean; detail: string } {
  * train is running in (`GITHUB_REPOSITORY`), never another one.
  */
 async function defaultPublishPages(update: PagesPublishUpdate): Promise<void> {
+  // Same test-runtime guard as the CI reader: tests inject publishPages when they exercise it.
+  if (isTestOrProbeRuntime()) return;
   const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
   const repo = process.env.GITHUB_REPOSITORY ?? '';
   const workflow = path.join(process.cwd(), '.github', 'workflows', 'deploy-pages.yml');
@@ -735,12 +768,17 @@ async function defaultGetPreflightState(sha: string): Promise<'success' | 'failu
 }
 
 async function defaultGetMainCiRun(): Promise<{ conclusion: string | null; id: number | null }> {
+  // Unit tests run inside the Merge Train job, which carries GH_TOKEN and GITHUB_REPOSITORY.
+  // Never let a tested drain read the real repository's CI state unless a test injects the reader.
+  if (isTestOrProbeRuntime()) return { conclusion: null, id: null };
   const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
   const repo = process.env.GITHUB_REPOSITORY ?? '';
   if (!token || !repo) return { conclusion: null, id: null };
   let response: Response;
   try {
-    response = await fetch(`https://api.github.com/repos/${repo}/actions/runs?branch=main&status=completed&per_page=10`, {
+    // Read every recent run, not only `status=completed`: an in-progress re-run must not hide the
+    // completed red run behind it and lift the hold by accident.
+    response = await fetch(`https://api.github.com/repos/${repo}/actions/runs?branch=main&per_page=10`, {
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: 'application/vnd.github+json',
@@ -753,8 +791,10 @@ async function defaultGetMainCiRun(): Promise<{ conclusion: string | null; id: n
   if (!response.ok) {
     throw new Error(`cannot list CI runs on main: HTTP ${response.status}`);
   }
-  const data = (await response.json()) as { workflow_runs?: Array<{ name?: string; conclusion?: string | null; id?: number }> };
-  const run = (data.workflow_runs ?? []).find((r) => r.name === 'CI');
+  const data = (await response.json()) as {
+    workflow_runs?: Array<{ name?: string; status?: string; conclusion?: string | null; id?: number }>;
+  };
+  const run = (data.workflow_runs ?? []).find((r) => r.name === 'CI' && r.status === 'completed');
   if (!run) return { conclusion: null, id: null };
   return { conclusion: run.conclusion ?? null, id: run.id ?? null };
 }
@@ -861,13 +901,42 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     gitOrThrow(cwd, ['clean', '-fd']);
   };
 
+  let redMainRunId: number | null = null;
+
+  /** Leave a branch queued (never quarantined) while main CI is red, with a plain status line. */
+  const holdBranch = async (branch: string, incomingSha: string, reason: string): Promise<DrainItemResult> => {
+    const description = `held: main CI is red, run ${redMainRunId}; ${reason}`.slice(0, 140);
+    try {
+      await setStatus({
+        sha: incomingSha,
+        state: 'error',
+        context: 'merge-train',
+        description,
+      });
+    } catch (err) {
+      console.warn(`[merge-train] WARN: could not set hold status: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    console.error(`[merge-train] HELD ${branch}: ${description}`);
+    return { branch, incomingSha, outcome: 'held', reason: description };
+  };
+
   /**
    * Merge one `queue-*` branch onto the current local `main` candidate (`lastGoodSha`),
    * rebuild renders via `post-git-merge.sh`, and run fast per-branch checks.
    * On any conflict or fast-check failure, resets local `main` to `lastGoodSha` and quarantines
    * only this branch to `failed-*`.
    */
-  const tryMergeBranch = async (branch: string, lastGoodSha: string): Promise<MergeAttempt> => {
+  const tryMergeBranch = async (
+    branch: string,
+    lastGoodSha: string,
+    holdOnRedMain = false
+  ): Promise<MergeAttempt> => {
+    const failBranch = async (incomingSha: string, reason: string): Promise<MergeAttempt> => {
+      if (holdOnRedMain) {
+        return { kind: 'done', result: await holdBranch(branch, incomingSha, reason) };
+      }
+      return { kind: 'done', result: await quarantineBranch(cwd, branch, incomingSha, reason, setStatus) };
+    };
     console.log(`[merge-train] Processing ${branch}...`);
     let branchGone = false;
     await retryTransient(
@@ -907,10 +976,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     }
 
     if (hasConflictMarkersInRef(cwd, incomingRef)) {
-      return {
-        kind: 'done',
-        result: await quarantineBranch(cwd, branch, incomingSha, 'incoming branch contains conflict markers', setStatus),
-      };
+      return failBranch(incomingSha, 'incoming branch contains conflict markers');
     }
 
     const mergeRes = git(cwd, ['merge', '--no-ff', '--no-commit', incomingRef]);
@@ -928,7 +994,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       git(cwd, ['merge', '--abort']);
       resetTo(lastGoodSha);
       const reason = `merge failed: ${(mergeRes.stderr || mergeRes.stdout).trim()}`;
-      return { kind: 'done', result: await quarantineBranch(cwd, branch, incomingSha, reason, setStatus) };
+      return failBranch(incomingSha, reason);
     }
 
     let remainingUnmerged = unmerged;
@@ -937,7 +1003,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         git(cwd, ['merge', '--abort']);
         resetTo(lastGoodSha);
         const reason = `conflict in ${realConflicts.join(', ')}`;
-        return { kind: 'done', result: await quarantineBranch(cwd, branch, incomingSha, reason, setStatus) };
+        return failBranch(incomingSha, reason);
       }
       let rowFailure: string | null = null;
       for (const relPath of realConflicts) {
@@ -951,7 +1017,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       if (rowFailure !== null) {
         git(cwd, ['merge', '--abort']);
         resetTo(lastGoodSha);
-        return { kind: 'done', result: await quarantineBranch(cwd, branch, incomingSha, rowFailure, setStatus) };
+        return failBranch(incomingSha, rowFailure);
       }
       remainingUnmerged = readUnmerged();
     }
@@ -961,16 +1027,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       if (leftoverReal.length > 0) {
         git(cwd, ['merge', '--abort']);
         resetTo(lastGoodSha);
-        return {
-          kind: 'done',
-          result: await quarantineBranch(
-            cwd,
-            branch,
-            incomingSha,
-            `conflict in ${leftoverReal.join(', ')}`,
-            setStatus
-          ),
-        };
+        return failBranch(incomingSha, `conflict in ${leftoverReal.join(', ')}`);
       }
       for (const relPath of remainingUnmerged) {
         if (git(cwd, ['cat-file', '-e', `HEAD:${relPath}`]).status === 0) {
@@ -988,16 +1045,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     if (markerFiles.length > 0) {
       git(cwd, ['merge', '--abort']);
       resetTo(lastGoodSha);
-      return {
-        kind: 'done',
-        result: await quarantineBranch(
-          cwd,
-          branch,
-          incomingSha,
-          `conflict markers remain in ${markerFiles.join(', ')}`,
-          setStatus
-        ),
-      };
+      return failBranch(incomingSha, `conflict markers remain in ${markerFiles.join(', ')}`);
     }
 
     const currentLockHash = fileHash(path.join(cwd, 'package-lock.json'));
@@ -1006,10 +1054,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       if (ciRes.status !== 0) {
         git(cwd, ['merge', '--abort']);
         resetTo(lastGoodSha);
-        return {
-          kind: 'done',
-          result: await quarantineBranch(cwd, branch, incomingSha, 'npm ci failed after lockfile update', setStatus),
-        };
+        return failBranch(incomingSha, 'npm ci failed after lockfile update');
       }
       const prep = runCmd('npm', ['run', 'prepare'], cwd);
       if (prep.status !== 0) {
@@ -1048,16 +1093,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     if (commitRes.status !== 0) {
       git(cwd, ['merge', '--abort']);
       resetTo(lastGoodSha);
-      return {
-        kind: 'done',
-        result: await quarantineBranch(
-          cwd,
-          branch,
-          incomingSha,
-          `git commit failed: ${(commitRes.stderr || commitRes.stdout).trim()}`,
-          setStatus
-        ),
-      };
+      return failBranch(incomingSha, `git commit failed: ${(commitRes.stderr || commitRes.stdout).trim()}`);
     }
 
     return {
@@ -1316,24 +1352,77 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     }
     const redConclusions = new Set(['failure', 'cancelled', 'timed_out', 'canceled']);
     if (mainCi.id !== null && mainCi.conclusion !== null && redConclusions.has(mainCi.conclusion)) {
+      redMainRunId = mainCi.id;
       const entries = listQueueEntries(cwd);
+      const runRedMainCheck = options.runRedMainCheck ?? defaultRunRedMainCheck;
+      const redResults: DrainItemResult[] = [];
+      let landedFix: string | null = null;
+      const RED_MAIN_MAX_BRANCHES = 3;
+      let redBranchesTested = 0;
       for (const entry of entries) {
-        try {
-          await setStatus({
-            sha: entry.sha,
-            state: 'error',
-            context: 'merge-train',
-            description: `held: main CI is red, run ${mainCi.id}`,
-          });
-        } catch (err) {
-          console.warn(`[merge-train] WARN: could not set hold status: ${err instanceof Error ? err.message : String(err)}`);
+        if (landedFix !== null) {
+          redResults.push(
+            await holdBranch(entry.branch, entry.sha, `already fixed by ${landedFix}; wait for main CI to go green`)
+          );
+          continue;
+        }
+        if (redBranchesTested >= RED_MAIN_MAX_BRANCHES) {
+          redResults.push(
+            await holdBranch(
+              entry.branch,
+              entry.sha,
+              `red-main check cap of ${RED_MAIN_MAX_BRANCHES} branches reached this pass; try again on the next pass`
+            )
+          );
+          continue;
+        }
+        if (budgetExceeded()) {
+          redResults.push(
+            await holdBranch(entry.branch, entry.sha, 'time budget reached while checking whether it fixes the red')
+          );
+          continue;
+        }
+        redBranchesTested += 1;
+        gitOrThrow(cwd, ['fetch', 'origin', 'main']);
+        gitOrThrow(cwd, ['checkout', '-B', 'main', 'origin/main']);
+        resetTo('origin/main');
+        const baseSha = gitOrThrow(cwd, ['rev-parse', 'HEAD']);
+        const attempt = await tryMergeBranch(entry.branch, baseSha, true);
+        if (attempt.kind === 'gone') continue;
+        if (attempt.kind === 'done') {
+          redResults.push(attempt.result);
+          continue;
+        }
+        // Only the tree the landing would produce can prove it clears main's red tests.
+        const baseline = runRedMainCheck(cwd);
+        if (!baseline.ok) {
+          resetTo('origin/main');
+          redResults.push(
+            await holdBranch(entry.branch, entry.sha, `does not fix the red: ${baseline.detail}`)
+          );
+          continue;
+        }
+        const redPassResults = new Map<string, DrainItemResult>();
+        await finalizeAcceptedBatch([attempt.item], (result) => {
+          redPassResults.set(result.branch, result);
+        });
+        const result = redPassResults.get(entry.branch);
+        if (result) redResults.push(result);
+        if (result?.outcome === 'landed' || result?.outcome === 'already-landed') {
+          landedFix = entry.branch;
         }
       }
-      console.log(`[merge-train] HELD: main CI is red, run ${mainCi.id}`);
+      const landedCount = redResults.filter(
+        (item) => item.outcome === 'landed' || item.outcome === 'already-landed'
+      ).length;
+      const quarantinedCount = redResults.filter((item) => item.outcome === 'quarantined').length;
+      console.log(
+        `[merge-train] HELD: main CI is red, run ${mainCi.id}${landedFix !== null ? `; landed fix ${landedFix}` : ''}`
+      );
       return {
-        processed: [],
-        landed: 0,
-        quarantined: 0,
+        processed: redResults,
+        landed: landedCount,
+        quarantined: quarantinedCount,
         lost: [],
         held: true,
         mainCiRunId: mainCi.id,
@@ -1570,7 +1659,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
   };
 }
 
-export interface RunVerdict {
+interface RunVerdict {
   /** 0 only when every branch the run touched landed or was already on `main`. */
   exitCode: 0 | 1;
   /** One line per fact the run page must carry, in order. */

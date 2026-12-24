@@ -46,7 +46,21 @@ import {
 } from './models';
 import { parseWorkspaceBackupJson } from './syncAndExports';
 
-export interface ExportCanaryProbe {
+const COLD_STORE_MISSING_METADATA_MESSAGE = 'Archive ZIP is missing cold-store-bundle.json metadata.';
+const COLD_STORE_METADATA_TOO_LARGE_MESSAGE = 'Cold-store bundle metadata exceeds the maximum safe JSON limit.';
+const COLD_STORE_INVALID_ROOT_MESSAGE = 'Cold-store bundle metadata has an invalid root structure.';
+const COLD_STORE_INVALID_JSON_MESSAGE = 'Cold-store bundle metadata is not valid JSON.';
+
+/** Parses the cold-store bundle metadata and refuses malformed JSON with a clear message. */
+function parseColdStoreBundleMetadata(bundleEntry: Uint8Array): Record<string, unknown> {
+  try {
+    return JSON.parse(strFromU8(bundleEntry)) as Record<string, unknown>;
+  } catch {
+    throw new Error(COLD_STORE_INVALID_JSON_MESSAGE);
+  }
+}
+
+interface ExportCanaryProbe {
   format: 'pedigree-canary-v1';
   _schemaVersion: number;
   createdAtIso: string;
@@ -59,13 +73,13 @@ export interface ExportCanaryProbe {
 }
 
 /** Whether the export canary survived the round trip. */
-export interface ExportCanaryVerificationResult {
+interface ExportCanaryVerificationResult {
   ok: boolean;
   reason?: string;
 }
 
 /** Summary row describing one archived animal. */
-export interface ColdStoreAnimalSummary {
+interface ColdStoreAnimalSummary {
   id: string;
   name: string;
   tattoo: string;
@@ -114,7 +128,7 @@ export interface UnpackedColdStoreBundle {
 }
 
 /** Cold-store bundle plus the metadata written with it. */
-export interface BuiltColdBundleResult {
+interface BuiltColdBundleResult {
   coldKey: string;
   fileName: string;
   zipBytes: Uint8Array;
@@ -237,7 +251,7 @@ export function computePedigreeReferencedIds(
 
   const visited = new Set<string>();
   while (queue.length > 0) {
-    const id = queue.shift()!;
+    const id = queue.shift();
     if (!id || visited.has(id)) continue;
     visited.add(id);
     if (offloadingIds.has(id)) {
@@ -540,13 +554,13 @@ export function extractColdIndexMetadataOnly(
   });
   const bundleEntry = unzipped['cold-store-bundle.json'];
   if (!bundleEntry) {
-    throw new Error('Archive ZIP is missing cold-store-bundle.json metadata.');
+    throw new Error(COLD_STORE_MISSING_METADATA_MESSAGE);
   }
   if (bundleEntry.byteLength > MAX_JSON_BACKUP_BYTES) {
-    throw new Error('Cold-store bundle metadata exceeds the maximum safe JSON limit.');
+    throw new Error(COLD_STORE_METADATA_TOO_LARGE_MESSAGE);
   }
 
-  const parsed = JSON.parse(strFromU8(bundleEntry)) as Record<string, unknown>;
+  const parsed = parseColdStoreBundleMetadata(bundleEntry);
   if (
     !parsed ||
     typeof parsed !== 'object' ||
@@ -554,7 +568,7 @@ export function extractColdIndexMetadataOnly(
     !formatTagMatches(parsed.format, 'pedigree-cold-store-cohort-v1') ||
     !Array.isArray(parsed.animals)
   ) {
-    throw new Error('Cold-store bundle metadata has an invalid root structure.');
+    throw new Error(COLD_STORE_INVALID_ROOT_MESSAGE);
   }
 
   const { declaredSchemaVersion } = validateArchiveBundleRoot(parsed);
@@ -598,7 +612,7 @@ export function extractColdIndexMetadataOnly(
 
   return {
     coldKey: sanitizeSingleLineText(String(parsed.coldKey || ''), 160) || 'archive',
-    fileName: sanitizeSingleLineText(fileName, 180) || 'herd.cold.zip',
+    fileName: sanitizeSingleLineText(fileName, 260) || 'herd.cold.zip',
     createdAtIso: sanitizeSingleLineText(String(parsed.createdAtIso || ts), 64) || ts,
     schemaVersion: declaredSchemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
     byteSize: zipBytes.byteLength,
@@ -660,13 +674,13 @@ export function unpackColdStoreBundle(
   const unzipped = safeUnzipArchive(zipBytes, { archiveName: 'herd.cold.zip' });
   const bundleEntry = unzipped['cold-store-bundle.json'];
   if (!bundleEntry) {
-    throw new Error('Archive ZIP is missing cold-store-bundle.json metadata.');
+    throw new Error(COLD_STORE_MISSING_METADATA_MESSAGE);
   }
   if (bundleEntry.byteLength > MAX_JSON_BACKUP_BYTES) {
-    throw new Error('Cold-store bundle metadata exceeds the maximum safe JSON limit.');
+    throw new Error(COLD_STORE_METADATA_TOO_LARGE_MESSAGE);
   }
 
-  const parsed = JSON.parse(strFromU8(bundleEntry)) as Record<string, unknown>;
+  const parsed = parseColdStoreBundleMetadata(bundleEntry);
   if (
     !parsed ||
     typeof parsed !== 'object' ||
@@ -674,7 +688,7 @@ export function unpackColdStoreBundle(
     !formatTagMatches(parsed.format, 'pedigree-cold-store-cohort-v1') ||
     !Array.isArray(parsed.animals)
   ) {
-    throw new Error('Cold-store bundle metadata has an invalid root structure.');
+    throw new Error(COLD_STORE_INVALID_ROOT_MESSAGE);
   }
 
   const { declaredSchemaVersion } = validateArchiveBundleRoot(parsed);
@@ -725,7 +739,7 @@ export function unpackColdStoreBundle(
     refusedPhotos.push({ archivePath, fileName: archiveFileName, reason });
   for (let i = 0; i < rawManifest.length; i++) {
     const entry = rawManifest[i] as Record<string, unknown> | null | undefined;
-    const archivePath = sanitizeSingleLineText(String(entry?.archivePath || ''), 300);
+    const archivePath = sanitizeSingleLineText(String(entry?.archivePath || ''), 400);
     if (!archivePath || !entry?.animalId) continue;
     const imgBytes = unzipped[archivePath];
     // A row that names no file is not a photo; say so rather than dropping it in silence.
@@ -945,7 +959,7 @@ export function rebuildColdStoreBundlesFromRestoredSnapshot(
   return { snapshot: current, bundles, animalCount };
 }
 
-export interface ColdStoreExportMergeResult {
+interface ColdStoreExportMergeResult {
   snapshot: WorkspaceSnapshot;
   /** Cold-store animals written into the export (new records, or full records replacing a stub). */
   coldAnimalCount: number;

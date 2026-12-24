@@ -143,7 +143,7 @@ describe('ignoreAnimalConflictsAction', () => {
     expect(failures[0]?.[1]).toBeInstanceOf(Error);
   });
 
-  it('reports a persistence failure when the adapter is not ready', async () => {
+  it('ignoreAnimalConflictsAction reports a persistence failure when the adapter is not ready', async () => {
     const { deps, reloads, notices, failures } = createDeps(
       snapshotWithAnimals([makeAnimal('a1', { name: 'a1', tattoo: 'DUP' })])
     );
@@ -194,7 +194,7 @@ describe('restoreAnimalConflictAlertAction', () => {
     expect(savedAnimals[0]?.ignoredConflicts).toEqual([]);
   });
 
-  it('reports a persistence failure when the adapter is not ready', async () => {
+  it('restoreAnimalConflictAlertAction reports a persistence failure when the adapter is not ready', async () => {
     const { deps, failures, notices } = createDeps(
       snapshotWithAnimals([makeAnimal('a1', { name: 'a1', tattoo: 'DUP' })])
     );

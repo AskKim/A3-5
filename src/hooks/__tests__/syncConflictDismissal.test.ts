@@ -83,7 +83,7 @@ describe('dismissSyncConflictAction', () => {
     expect(saved.field_name).toBe('weight');
   });
 
-  it('does nothing for an unknown conflict id', async () => {
+  it('dismissSyncConflictAction does nothing for an unknown conflict id', async () => {
     const { deps } = makeDeps();
 
     await expect(dismissSyncConflictAction(deps, 'missing')).resolves.toBeUndefined();

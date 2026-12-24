@@ -14,7 +14,7 @@
  * of them had — after the replace, re-read what actually landed and roll back if it does not match
  * the file we loaded.
  *
- * Callers stay responsible for: serialising the restore through `enqueueStoreMutation`, decoding
+ * Callers stay responsible for: serializing the restore through `enqueueStoreMutation`, decoding
  * their own file format, and anything specific to their source (the OPFS path switches species).
  */
 import {
@@ -152,7 +152,7 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
       const actual = committed ? rowCounts(committed) : null;
       const countsOk =
         !plan.verifyRowCounts ||
-        (Boolean(actual) && actual!.animals === expected.animals && actual!.photos === expected.photos);
+        (actual != null && actual.animals === expected.animals && actual.photos === expected.photos);
       // Compare on the values the loaded backup states: the SQLite reader fills writer defaults
       // (`ownershipType: 'Owned'`, `0`, `''`, `[]`) that the file never carried, and hashing those
       // as differences rejected every OPFS vault restore.

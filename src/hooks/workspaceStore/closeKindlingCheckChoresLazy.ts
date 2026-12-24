@@ -13,7 +13,7 @@
 import type { BreedingRecord, WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import { diffEntityFieldsToOperations } from '../../domain/syncOutbox';
-import type { BreedingDeps } from './useBreeding';
+import type { BreedingDeps } from './breedingTypes';
 
 const KINDLING_CHECK_TASK_PREFIX = 'Expected Kindling Check & Kit Count';
 

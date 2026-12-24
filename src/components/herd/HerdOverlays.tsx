@@ -30,7 +30,6 @@ import type { BreederShowcaseLayoutMode } from '../../domain/breederShowcase';
 import { generateBreederShowcaseHtml } from '../../domain/breederShowcase';
 
 type BreederShowcaseOptions = NonNullable<Parameters<typeof generateBreederShowcaseHtml>[1]>;
-import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { cleanWorkspacePersonName } from '../../domain/models';
@@ -46,7 +45,6 @@ type PetBirthCertificateOptions = NonNullable<Parameters<typeof generatePetBirth
 type Setter<T> = (value: T | ((prev: T) => T)) => void;
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { HerdBatchPrintPreview } from './HerdBatchPrintPreview';
-import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { HerdLegLightbox } from './HerdLegLightbox';
 import { HerdModalSuspenseBoundary } from './HerdModalSuspenseBoundary';
@@ -229,7 +227,7 @@ export function HerdOverlays({
   return (
     <>
 {showSampleBeforeAdd && (
-  <div className="fixed inset-0 kb-overlay z-50 flex items-center justify-center bg-black/50">
+  <div className="fixed inset-0 kb-overlay z-(--z-modal) flex items-center justify-center bg-black/50">
     <DialogShell
       dialogRef={sampleBeforeAddDialogRef}
       ariaLabelledBy="sample-before-add-title"
@@ -311,7 +309,10 @@ export function HerdOverlays({
       onRememberWeightUnit={
         store.saveSpeciesProfile
           ? async (unit) => {
-              await store.saveSpeciesProfile!({ ...speciesProfile, preferredUnit: unit });
+              const saveSpeciesProfile = store.saveSpeciesProfile;
+              if (saveSpeciesProfile) {
+                await saveSpeciesProfile({ ...speciesProfile, preferredUnit: unit });
+              }
             }
           : undefined
       }

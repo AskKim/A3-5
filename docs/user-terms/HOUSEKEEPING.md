@@ -70,7 +70,7 @@ they cover.
   branch names older than 72 hours, and the failed gate from the `merge-train` commit status when
   known. It notes the three needs-a-call branches (`failed-1797117143000-baf844964`,
   `failed-1797117374000-a75228519`, `failed-1797117766000-a75228519`) without marking them for
-  deletion, and comments only on the existing rolling issue labelled `failed-branch-cleanup`; it
+  deletion, and comments only on the existing rolling issue labeled `failed-branch-cleanup`; it
   never deletes a branch, never pushes to `main`, never edits repo files and never opens an issue
   or PR.
 - **When this pass runs:** at the end of every turn or work order, and a full final pass when Kim

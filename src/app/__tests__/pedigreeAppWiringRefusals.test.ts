@@ -274,7 +274,8 @@ describe('pedigree app runtime wiring', () => {
   it('builds the domain storage adapter from an injected backing store or the active bridge', () => {
     const injected = makeStorage().storage;
     const fromBacking = createPedigreeDomainStorageAdapter({ backingStore: injected });
-    expect(fromBacking).toBeDefined();
+    expect(fromBacking.engineName).toBe('Local Store (fake-storage)');
+    expect(typeof fromBacking.loadSnapshot).toBe('function');
 
     const iosBridge = makeBridge({
       getCapabilities: vi.fn(() =>
@@ -282,10 +283,14 @@ describe('pedigree app runtime wiring', () => {
       ),
       invokeStorageBridge: vi.fn(async () => ({ ok: true })),
     });
-    expect(createPedigreeDomainStorageAdapter({ bridge: iosBridge, namespace: 'pedigree:test' })).toBeDefined();
+    expect(
+      createPedigreeDomainStorageAdapter({ bridge: iosBridge, namespace: 'pedigree:test' }).engineName
+    ).toBe('Local Store (native-bridge(web-browser))');
 
     const webBridge = makeBridge();
-    expect(createPedigreeDomainStorageAdapter({ bridge: webBridge })).toBeDefined();
+    expect(createPedigreeDomainStorageAdapter({ bridge: webBridge }).engineName).toBe(
+      'Local IndexedDB Store'
+    );
   });
 
   it('maps the heavy ZIP gate to the herd records copy and only asks on a tired device or browser', () => {
@@ -417,7 +422,9 @@ describe('pedigree wiring refusals', () => {
     initializePedigreeRuntimeDefaults(bridge);
 
     expect(capturedIdeasBackingStore()).toBeNull();
-    expect(createPedigreeDomainStorageAdapter({ bridge })).toBeDefined();
+    expect(createPedigreeDomainStorageAdapter({ bridge }).engineName).toBe(
+      'Local IndexedDB Store'
+    );
     await expect(
       createPedigreeStorageRuntime({
         bridge,
@@ -491,7 +498,9 @@ describe('pedigree wiring refusals', () => {
       invokeStorageBridge: vi.fn(async () => ({ ok: true })),
     });
 
-    expect(createPedigreeDomainStorageAdapter({ bridge })).toBeDefined();
+    expect(createPedigreeDomainStorageAdapter({ bridge }).engineName).toBe(
+      'Local Store (native-bridge(web-browser))'
+    );
   });
 
   it('finishes the reload and update callbacks when the update port answers nothing', async () => {

@@ -1038,7 +1038,9 @@ export function SchedulerGantt({
                       {lane.linkedAnimalId && (
                         <button
                           type="button"
-                          onClick={() => onOpenAnimal(lane.linkedAnimalId!)}
+                          onClick={() => {
+                            if (lane.linkedAnimalId) onOpenAnimal(lane.linkedAnimalId);
+                          }}
                           className="text-[10px] text-[var(--workspace-sage)] underline text-left mt-0.5 truncate"
                         >
                           Open animal
@@ -1067,7 +1069,7 @@ export function SchedulerGantt({
                       </div>
 
                       {barsToShow.length === 0 ? (
-                        <div className="relative z-10 px-2 py-1 text-[11px] text-[var(--workspace-muted)] font-mono">
+                        <div className="relative z-(--z-raised) px-2 py-1 text-[11px] text-[var(--workspace-muted)] font-mono">
                           {lane.bars.length} task{lane.bars.length === 1 ? '' : 's'} outside current{' '}
                           {windowDays}d window ({lane.bars[0]?.effectiveDueIso})
                         </div>
@@ -1153,7 +1155,7 @@ export function SchedulerGantt({
                                   width: `${widthPct}%`,
                                   touchAction: 'none',
                                 }}
-                                className={`absolute z-10 h-7 rounded-lg border px-1.5 flex items-center gap-1 select-none cursor-grab active:cursor-grabbing text-[11px] font-medium shadow-xs transition-shadow ${getBarToneClasses(
+                                className={`absolute z-(--z-raised) h-7 rounded-lg border px-1.5 flex items-center gap-1 select-none cursor-grab active:cursor-grabbing text-[11px] font-medium shadow-xs transition-shadow ${getBarToneClasses(
                                   bar
                                 )} ${
                                   isSelected ? 'ring-2 ring-[var(--workspace-ink)] ring-offset-1' : ''

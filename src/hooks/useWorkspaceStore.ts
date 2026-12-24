@@ -186,7 +186,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const adapterRef = useRef<StorageAdapter | null>(options?.storageAdapter ?? null);
   if (!adapterRef.current) {
     adapterRef.current = createPedigreeDomainStorageAdapter({ bridge: activeBridge });
-    // Publish the handle the Admin Storage Stress port reads (`src/storage/activeWorkspaceAdapter`),
+    // Publish the handle the Admin Storage Stress port reads (`src/storage/activeWorkspaceAdapter.ts`),
     // so that page reaches the open adapter without a new key in the store every cold start pays
     // for. Nothing else may import that module (`npm run verify:active-adapter`).
     setActiveWorkspaceAdapter(adapterRef.current);
@@ -237,6 +237,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       }, 5000);
       return () => clearInterval(interval);
     }
+    return undefined;
   }, []);
   const [route, setRoute] = useState<WorkspaceRoute>('home');
   const [memoScope, setMemoScope] = useState<'species' | 'all'>('species');
@@ -333,7 +334,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const enqueueStoreMutation = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
     const run = async () =>
       runWithLogicalCounterLock(async () => {
-        await syncStaleAndReload(adapterRef.current!, reloadFromAdapterSilentlyRef.current);
+        await syncStaleAndReload(requireAdapter(adapterRef), reloadFromAdapterSilentlyRef.current);
         return task();
       });
     const next = writeQueueRef.current.then(run, run);
@@ -779,7 +780,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       createSliceRestorePorts({
         wipedRecoveryDetected: Boolean(wipedRecoveryContext?.detected),
         saveSafetyRollingBackup,
-        replaceSnapshot: (snap) => adapterRef.current!.replaceSnapshot(snap),
+        replaceSnapshot: (snap) => requireAdapter(adapterRef).replaceSnapshot(snap),
         clearPhotoCache: () => clearPhotoCache(photoCacheRef),
         clearLocalSyncAndBackupReminderState,
         clearWipedRecoveryContext: () => setWipedRecoveryContext(null),
@@ -911,7 +912,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 
   const { saveSpeciesProfile } = useSpeciesProfileActions({
     ...sliceCorePorts,
-    getAdapter: () => adapterRef.current!,
+    getAdapter: () => requireAdapter(adapterRef),
     activeSpeciesName,
     setActiveSpeciesName,
   });
@@ -1167,7 +1168,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setSyncOperations,
     nextEntityRev: (entityUuid) => nextEntityRev(entityUuid),
     loadSyncOperations: loadSyncOperationsFromIdbAndIndex,
-    replaceSnapshot: (snap) => adapterRef.current!.replaceSnapshot(snap),
+    replaceSnapshot: (snap) => requireAdapter(adapterRef).replaceSnapshot(snap),
     replaceSyncOperations: replaceSyncOperationsWithRetention,
     rebuildMaxRevIndex,
     saveConflict: saveSyncConflictInIdb,
@@ -1205,7 +1206,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     ...sliceCorePorts,
     ...restorePorts,
     readCommittedSnapshot: () =>
-      adapterRef.current!.loadSnapshot({ lightweightPhotos: true }),
+      requireAdapter(adapterRef).loadSnapshot({ lightweightPhotos: true }),
   });
 
   const {
@@ -1225,7 +1226,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     refreshStorageStatus,
     recordBackupExport,
     readCommittedSnapshot: () =>
-      adapterRef.current!.loadSnapshot({ lightweightPhotos: true }),
+      requireAdapter(adapterRef).loadSnapshot({ lightweightPhotos: true }),
   });
 
   // =============================================================================================
@@ -1243,7 +1244,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
         ? adapterRef.current.loadSnapshot({ lightweightPhotos: true })
         : Promise.resolve(snapshotRef.current),
     hydrateSnapshotForExport,
-    replaceSnapshot: (snap) => adapterRef.current!.replaceSnapshot(snap),
+    replaceSnapshot: (snap) => requireAdapter(adapterRef).replaceSnapshot(snap),
     clearPhotoCache: () => clearPhotoCache(photoCacheRef),
     selectedAnimalId,
     pedigreeAnimalId,
@@ -1630,3 +1631,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 
 /** Public shape of the store context value; keeps the decomposition honest at the type level. */
 export type WorkspaceStore = ReturnType<typeof useWorkspaceStore>;
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  return adapter;
+}

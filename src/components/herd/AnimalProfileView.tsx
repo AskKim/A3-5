@@ -327,8 +327,8 @@ export function AnimalProfileView({
           {cullKind === 'Hard'
             ? 'This animal is archived after a hard cull. It is finished and cannot return to breeding.'
             : cullKind === 'Soft'
-            ? 'This animal is archived after a soft cull. It was marked for sale, so Restore to Active moves it back to the Active herd.'
-            : 'This animal is archived. Restore to Active moves it back to the Active herd. A deleted animal comes back without its cleared details.'}
+            ? 'This animal is archived after a soft cull. It was marked for sale, so Restore to Active moves it back to the Active Herd.'
+            : 'This animal is archived. Restore to Active moves it back to the Active Herd. A deleted animal comes back without its cleared details.'}
         </p>
       )}
 
@@ -477,7 +477,10 @@ export function AnimalProfileView({
                   Linked Sire{' '}
                   <button
                     type="button"
-                    onClick={() => store.setSelectedAnimalId(conflictSummary.sireSexMismatch!.parent.id)}
+                    onClick={() => {
+                      const mismatch = conflictSummary.sireSexMismatch;
+                      if (mismatch) store.setSelectedAnimalId(mismatch.parent.id);
+                    }}
                     className="underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
                   >
                     {conflictSummary.sireSexMismatch.parent.name}
@@ -494,7 +497,10 @@ export function AnimalProfileView({
                   Linked Dam{' '}
                   <button
                     type="button"
-                    onClick={() => store.setSelectedAnimalId(conflictSummary.damSexMismatch!.parent.id)}
+                    onClick={() => {
+                      const mismatch = conflictSummary.damSexMismatch;
+                      if (mismatch) store.setSelectedAnimalId(mismatch.parent.id);
+                    }}
                     className="underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
                   >
                     {conflictSummary.damSexMismatch.parent.name}
@@ -571,12 +577,16 @@ export function AnimalProfileView({
         {store.restoreColdStoreBundle && (
           <button
             type="button"
-            onClick={() =>
-              void store.restoreColdStoreBundle(activeAnimal.offloadedColdKey!, {
-                restoreToActiveStatus: false,
-                deleteColdBundleAfterRestore: true,
-              })
-            }
+            onClick={() => {
+              const restoreBundle = store.restoreColdStoreBundle;
+              const coldKey = activeAnimal.offloadedColdKey;
+              if (restoreBundle && coldKey) {
+                void restoreBundle(coldKey, {
+                  restoreToActiveStatus: false,
+                  deleteColdBundleAfterRestore: true,
+                });
+              }
+            }}
             className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <ArchiveRestore className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1138,12 +1148,12 @@ export function AnimalProfileView({
                       ))}
                       {(entry.result?.legsEarned ?? 0) > 0 && (
                         <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-[10px]">
-                          +{formatLegCount(entry.result!.legsEarned)}
+                          +{formatLegCount(entry.result?.legsEarned ?? 0)}
                         </span>
                       )}
                       {(entry.result?.pointsEarned ?? 0) > 0 && (
                         <span className="font-mono text-[10.5px] text-[var(--workspace-muted)]">
-                          {entry.result!.pointsEarned} pts
+                          {entry.result?.pointsEarned ?? 0} pts
                         </span>
                       )}
                     </div>
@@ -1356,10 +1366,10 @@ export function AnimalProfileView({
 
         {alleleInference && alleleInference.notes.length > 0 && (
           <div className="space-y-1 text-xs text-[var(--workspace-sage)]">
-            {alleleInference.notes.map((n, i) => {
+            {alleleInference.notes.map((n) => {
               const locusDef = speciesGeneticsSpec?.loci.find((l) => l.locus === n.locus);
               return (
-                <div key={i}>
+                <div key={`${n.locus}-${n.before}-${n.after}-${n.reason}`}>
                   Inferred {locusDef ? `${locusDef.name} (${n.locus})` : n.locus}:{' '}
                   <span className="font-mono">{n.before}</span> →{' '}
                   <span className="font-mono font-semibold">{n.after}</span> — {n.reason}
@@ -1371,8 +1381,8 @@ export function AnimalProfileView({
 
         {alleleInference && alleleInference.conflicts.length > 0 && (
           <div className="space-y-1 text-xs text-[var(--workspace-danger)] font-medium">
-            {alleleInference.conflicts.map((c, i) => (
-              <div key={i}>Genetic Conflict: {c}</div>
+            {alleleInference.conflicts.map((c) => (
+              <div key={c}>Genetic Conflict: {c}</div>
             ))}
           </div>
         )}
@@ -1386,7 +1396,6 @@ export function AnimalProfileView({
       activeAnimalLogs={activeAnimalLogs}
       weightPoints={weightPoints}
       effectiveWeightUnit={effectiveWeightUnit}
-      weightMeta={weightMeta}
       showLogForm={showLogForm}
       setShowLogForm={setShowLogForm}
       logType={logType}

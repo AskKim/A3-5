@@ -33,7 +33,7 @@ const CONTENT_IDS: ReadonlySet<string> = new Set(CONTENT_MODULE_IDS);
 export const ROUTE_DIRECTORY = 'src/components/routes';
 
 /** One route module as read from disk: its id, its path and its source. */
-export interface RouteSourceFile {
+interface RouteSourceFile {
   /** Route id, e.g. `herd` — the module's file name without its `.tsx` extension. */
   readonly routeId: string;
   /** Path relative to the project root, e.g. `src/components/routes/herd.tsx`. */
@@ -43,7 +43,7 @@ export interface RouteSourceFile {
 }
 
 /** One screen as declared in its route module: the lazy const, its module and the export. */
-export interface RouteScreen {
+interface RouteScreen {
   /** The `lazyNamedRoute` const the module renders, e.g. `JudgeNotebookScreen`. */
   readonly component: string;
   /** The import specifier as written, e.g. `../JudgeNotebookScreen`. */
@@ -55,7 +55,7 @@ export interface RouteScreen {
 }
 
 /** What `parseRouteScreens` reads out of the route modules. */
-export interface ParsedRouteScreens {
+interface ParsedRouteScreens {
   /** Every route id, in the order the modules were read. */
   readonly routeIds: readonly string[];
   /** Route id → screen, for every route module that declared one. */
@@ -337,7 +337,7 @@ export function resolveScreenPath(root: string, importer: string, modulePath: st
 }
 
 /** A declared module stub resolved against the tree. */
-export interface ResolvedStubModule {
+interface ResolvedStubModule {
   /** Absolute path without its extension — the key an import specifier resolves to. */
   readonly key: string;
   /** Absolute path of the file on disk. */

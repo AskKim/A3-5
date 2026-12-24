@@ -37,6 +37,7 @@ import {
   releaseOpenIdbResources,
 } from './storageProbes';
 import { getOpfsRoot, releaseActiveOpfsHandles } from './opfsTempStream';
+import { RACE_RETRY_DELAY_MS } from '@utils/timingConstants';
 import { scopeStorageKey } from './storageNamespace';
 
 /** Every database name this app has ever opened, after the deploy-path prefix is applied. */
@@ -302,7 +303,7 @@ export async function wipeAppOriginStorage(): Promise<FactoryWipeReport> {
     // One retry: a connection another tab closed a moment ago refuses the first delete.
     const refusedFirst = names.filter((name) => !databasesDeleted.includes(name));
     if (refusedFirst.length > 0) {
-      await new Promise<void>((resolve) => setTimeout(resolve, 250));
+      await new Promise<void>((resolve) => setTimeout(resolve, RACE_RETRY_DELAY_MS));
       for (const name of refusedFirst) {
         if (await deleteOneDatabase(idb, name)) databasesDeleted.push(name);
       }
@@ -322,10 +323,12 @@ export async function wipeAppOriginStorage(): Promise<FactoryWipeReport> {
   // 4. Web Storage: key by key, then the whole area.
   const localStorageKeysRemoved = clearStorageArea(getSafeLocalStorage());
   const sessionStorageKeysRemoved = clearStorageArea(getSafeSessionStorage());
-  if (getSafeLocalStorage() && getSafeLocalStorage()!.length > 0) {
+  const localStorageAfterWipe = getSafeLocalStorage();
+  if (localStorageAfterWipe && localStorageAfterWipe.length > 0) {
     failures.push('This browser still holds localStorage keys after the wipe.');
   }
-  if (getSafeSessionStorage() && getSafeSessionStorage()!.length > 0) {
+  const sessionStorageAfterWipe = getSafeSessionStorage();
+  if (sessionStorageAfterWipe && sessionStorageAfterWipe.length > 0) {
     failures.push('This browser still holds sessionStorage keys after the wipe.');
   }
 

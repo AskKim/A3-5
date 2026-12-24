@@ -17,7 +17,7 @@ import { assertSchemaNotFromBefore } from './models';
 import { reconcileCarrierTraitLists } from './carrierGenetics';
 import { formatTagMatches } from './formatTags';
 import { formatGenotypeArray, parseGenotypeString } from './geneticsEngine';
-import { Animal, AnimalPhoto, AnimalReservation, JournalEntry, WorkspaceSnapshot, WorkspaceSettings, WorkspaceTask, BreedingRecord, BreedingStatus, CageLocation, CareLog, CareLogType, ClientContact, assertSchemaNotFromFuture, FeedAllocation, FeedAllocationTargetType, FeedBatch, generateUuid, isAnimalArchived, JudgeAssignment, JudgeClubContact, JudgeExpense, LedgerEntry, MileageLog, readDeclaredSchemaVersion, millisToDateIso, normalizeAnimalStatus, normalizeBiologicalSex, normalizeBreedScheduleOverrides, normalizeCalendarSyncSettings, normalizeCrossbreedSettings, normalizeSpeciesHerdView, normalizeClientKind, normalizeCullKind, normalizeCurrencyCode, normalizeEarNumberUniqueness, normalizeFeedPurgeWindowDays, normalizeHousingUnitType, normalizeIgnoredConflicts, normalizeLedgerCategory, normalizeLedgerEntryType, normalizeLitterWeightMilestones, normalizeOwnershipType, normalizePalpationResult, normalizePeltGrade, normalizePreferredContactMethod, normalizeProcessingStatus, normalizeRecordStillbornOffspring, normalizeReservationStatus, normalizeRufusLevel, normalizeServiceFeeDirection, normalizeTargetWeightCurve, normalizeUltrasoundResult, normalizeWaitlistIntent, normalizeWaitlistStatus, normalizeWeatherForecastSettings, normalizeWeightUnit, normalizeYouthOrgType, normalizeYouthProjectFeedLogs, nowIsoUtc, PREDEFINED_SPECIES_PRESETS, ProcessingLog, YouthProjectBook, ShowEvent, SpeciesProfile, TaskCategory, TaskPriority, todayDateIso, YMD_DATE, WaitlistEntry, WoolHarvest } from './models';
+import { Animal, AnimalPhoto, AnimalReservation, JournalEntry, WorkspaceSettings, WorkspaceTask, BreedingRecord, BreedingStatus, CageLocation, CareLog, CareLogType, ClientContact, assertSchemaNotFromFuture, FeedAllocation, FeedAllocationTargetType, FeedBatch, generateUuid, isAnimalArchived, JudgeAssignment, JudgeClubContact, JudgeExpense, LedgerEntry, MileageLog, readDeclaredSchemaVersion, millisToDateIso, normalizeAnimalStatus, normalizeBiologicalSex, normalizeBreedScheduleOverrides, normalizeCalendarSyncSettings, normalizeCrossbreedSettings, normalizeSpeciesHerdView, normalizeClientKind, normalizeCullKind, normalizeCurrencyCode, normalizeEarNumberUniqueness, normalizeFeedPurgeWindowDays, normalizeHousingUnitType, normalizeIgnoredConflicts, normalizeLedgerCategory, normalizeLedgerEntryType, normalizeLitterWeightMilestones, normalizeOwnershipType, normalizePalpationResult, normalizePeltGrade, normalizePreferredContactMethod, normalizeProcessingStatus, normalizeRecordStillbornOffspring, normalizeReservationStatus, normalizeRufusLevel, normalizeServiceFeeDirection, normalizeTargetWeightCurve, normalizeUltrasoundResult, normalizeWaitlistIntent, normalizeWaitlistStatus, normalizeWeatherForecastSettings, normalizeWeightUnit, normalizeYouthOrgType, normalizeYouthProjectFeedLogs, nowIsoUtc, PREDEFINED_SPECIES_PRESETS, ProcessingLog, YouthProjectBook, ShowEvent, SpeciesProfile, TaskCategory, TaskPriority, todayDateIso, YMD_DATE, WaitlistEntry, WoolHarvest } from './models';
 
 import { normalizeCalendarImportSettings } from './calendarImportSettings';import { normalizeJournalEntry } from './journal';
 import { normalizeJudgeAssignment, normalizeJudgeClubContact, normalizeJudgeExpense } from './judgeNotebook';
@@ -28,7 +28,7 @@ import { sanitizeSpeciesMemo } from './speciesMemo';
 import { isSafeRecordKey, MAX_JSON_BACKUP_BYTES, sanitizeCustomColors, sanitizePlainDictionary, sanitizePlainText, sanitizeSafeRasterImageDataUrl, sanitizeSingleLineText, validateUploadFileSize } from './inputSanitization';
 
 /** The parsed document root plus the schema number the file itself declared. */
-export interface ParsedWorkspaceBackupHeader {
+interface ParsedWorkspaceBackupHeader {
   raw: Record<string, unknown>;
   declaredSchemaVersion: number | null;
 }
@@ -138,7 +138,13 @@ export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBac
   if (!sizeCheck.ok) {
     throw new Error(sizeCheck.error);
   }
-  const raw = JSON.parse(text);
+  let raw: Record<string, unknown>;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    // Keep SyntaxError so the UI still calls this a cut-short file, with clear words.
+    throw new SyntaxError('Backup file is not valid JSON.');
+  }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw new Error('Backup file is not a valid JSON object.');
   }
@@ -194,7 +200,7 @@ export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBac
     );
   }
 
-  if (Object.values(raw).some((v) => (v as { length?: number } | null)?.length! > 25_000)) {
+  if (Object.values(raw).some((v) => ((v as { length?: number } | null)?.length ?? 0) > 25_000)) {
     throw new Error(
       'File "backup.json" is too large: over 25,000 entries. Check it.'
     );
@@ -277,8 +283,8 @@ export function parseWorkspaceBackupSettings(
         : fallbackSettings.initialWorkspaceMode,
     ignoredTaskIds: Array.isArray(rawSettings.ignoredTaskIds)
       ? rawSettings.ignoredTaskIds
-          .filter((x: unknown): x is string => typeof x === 'string')
-          .map((x: string) => sanitizeSingleLineText(x, 120))
+          .filter((taskId: unknown): taskId is string => typeof taskId === 'string')
+          .map((taskId: string) => sanitizeSingleLineText(taskId, 120))
           .filter(Boolean)
       : fallbackSettings.ignoredTaskIds ?? [],
     dismissedTaskGroupKeys:
@@ -288,8 +294,8 @@ export function parseWorkspaceBackupSettings(
             if (typeof val === 'string') return sanitizeSingleLineText(val, 200);
             if (Array.isArray(val)) {
               return val
-                .filter((x): x is string => typeof x === 'string')
-                .map((x) => sanitizeSingleLineText(x, 200))
+                .filter((groupKey): groupKey is string => typeof groupKey === 'string')
+                .map((groupKey) => sanitizeSingleLineText(groupKey, 200))
                 .filter(Boolean);
             }
             return undefined;
@@ -422,7 +428,7 @@ export function parseWorkspaceBackupSpeciesProfiles(
             const juniorAgeMonths = finiteNonNeg(item.juniorAgeMonths, 0);
             return {
               id: safeId(item.id),
-              name: sanitizeSingleLineText(item.name, 100) || 'Rabbit',
+              name: sanitizeSingleLineText(item.name, 180) || 'Rabbit',
               sortOrder: finiteNum(item.sortOrder, idx),
               defaultAnimalPrefix: sanitizeSingleLineText(item.defaultAnimalPrefix || '', 40),
               preferredUnit: (
@@ -597,7 +603,7 @@ export function parseWorkspaceBackupAnimals(
         grandChampionNumber: sanitizeSingleLineText(a.grandChampionNumber || '', 100),
         legsCount: Math.round(finiteNonNeg(a.legsCount, 0)),
         cageLocation: sanitizeSingleLineText(a.cageLocation || '', 120),
-        breederName: sanitizeSingleLineText(a.breederName || '', 140),
+        breederName: sanitizeSingleLineText(a.breederName || '', 160),
         ownerName: sanitizeSingleLineText(a.ownerName || '', 140),
         ownershipType: normalizeOwnershipType(a.ownershipType, 'Owned'),
         culled: Boolean(a.culled),
@@ -826,7 +832,7 @@ export function parseWorkspaceBackupHerdRecords(
           (typeof l.dateIso === 'string' && l.dateIso) ||
           millisToDateIso(finiteNonNeg(l.dateMillis, 0)),
         type: (l.type as CareLogType) || 'Weight Check',
-        title: sanitizeSingleLineText(l.title || '', 160),
+        title: sanitizeSingleLineText(l.title || '', 200),
         weightGrams: Math.round(finiteNonNeg(l.weightGrams, 0)),
         showLegEarned: Boolean(l.showLegEarned),
         medicationName: sanitizeSingleLineText(l.medicationName || '', 140),
@@ -851,8 +857,8 @@ export function parseWorkspaceBackupHerdRecords(
     .map((s: Record<string, unknown>) => {
       const enteredIds = Array.isArray(s.enteredAnimalIds)
         ? s.enteredAnimalIds
-            .filter((x: unknown): x is string => typeof x === 'string' && isSafeRecordKey(x))
-            .map((x: string) => sanitizeSingleLineText(x, 140))
+            .filter((enteredId: unknown): enteredId is string => typeof enteredId === 'string' && isSafeRecordKey(enteredId))
+            .map((enteredId: string) => sanitizeSingleLineText(enteredId, 140))
             .filter(Boolean)
         : [];
       const firstEntered = enteredIds[0];
@@ -863,8 +869,8 @@ export function parseWorkspaceBackupHerdRecords(
           sanitizeSingleLineText(s.species, 100) ||
           (firstEntered ? animalById.get(firstEntered)?.species : '') ||
           'Rabbit',
-        name: sanitizeSingleLineText(s.name, 160) || 'Show Event',
-        location: sanitizeSingleLineText(s.location || '', 160),
+        name: sanitizeSingleLineText(s.name, 180) || 'Show Event',
+        location: sanitizeSingleLineText(s.location || '', 200),
         sanctioningBody: sanitizeSingleLineText(s.sanctioningBody || 'ARBA', 80) || 'ARBA',
         eventDateIso:
           (typeof s.eventDateIso === 'string' && s.eventDateIso) ||
@@ -1041,7 +1047,7 @@ export function parseWorkspaceBackupOperations(
         entryType: normalizeLedgerEntryType(le.entryType, 'expense'),
         category: normalizeLedgerCategory(le.category, 'other'),
         amountCents: Math.round(finiteNonNeg(le.amountCents, 0)),
-        title: sanitizeSingleLineText(le.title || 'Transaction', 180) || 'Transaction',
+        title: sanitizeSingleLineText(le.title || 'Transaction', 200) || 'Transaction',
         vendorOrParty: sanitizeSingleLineText(le.vendorOrParty || '', 160),
         ...(typeof le.linkedAnimalId === 'string' && isSafeRecordKey(le.linkedAnimalId)
           ? { linkedAnimalId: le.linkedAnimalId }
@@ -1088,7 +1094,7 @@ export function parseWorkspaceBackupOperations(
       return {
         id: safeId(pl.id),
         species: sanitizeSingleLineText(pl.species, 100) || 'Rabbit',
-        title: sanitizeSingleLineText(pl.title || 'Processing Batch', 180) || 'Processing Batch',
+        title: sanitizeSingleLineText(pl.title || 'Processing Batch', 200) || 'Processing Batch',
         ...(typeof pl.linkedAnimalId === 'string' && isSafeRecordKey(pl.linkedAnimalId)
           ? { linkedAnimalId: pl.linkedAnimalId }
           : {}),
@@ -1231,12 +1237,12 @@ export function parseWorkspaceBackupClientRegisters(
       phone: sanitizeSingleLineText(cc.phone || '', 60),
       preferredContact: normalizePreferredContactMethod(cc.preferredContact, 'sms'),
       clientKind: normalizeClientKind(cc.clientKind, 'pet_buyer'),
-      cityState: sanitizeSingleLineText(cc.cityState || '', 120),
+      cityState: sanitizeSingleLineText(cc.cityState || '', 140),
       shippingAddress: sanitizePlainText(cc.shippingAddress || '', 400),
       tags: Array.isArray(cc.tags)
         ? cc.tags
             .filter((t: unknown): t is string => typeof t === 'string' && t.trim().length > 0)
-            .map((t: string) => sanitizeSingleLineText(t, 60))
+            .map((tag: string) => sanitizeSingleLineText(tag, 60))
             .filter(Boolean)
         : [],
       notes: sanitizePlainText(cc.notes || '', 5000),

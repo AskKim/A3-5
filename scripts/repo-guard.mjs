@@ -152,6 +152,7 @@ if (base === '' && process.env.GITHUB_BASE_REF) {
     execFileSync('git', ['rev-parse', '--verify', `origin/${ref}^{commit}`], { stdio: 'ignore' });
     base = `origin/${ref}`;
   } catch {
+    // No fetchable base ref: fall back to the next base choice.
     base = '';
   }
 }
@@ -160,6 +161,7 @@ if (base === '') {
     execFileSync('git', ['rev-parse', '--verify', 'HEAD~1^{commit}'], { stdio: 'ignore' });
     base = 'HEAD~1';
   } catch {
+    // No HEAD~1: leave the base empty so the diff guard is skipped.
     base = '';
   }
 }

@@ -19,8 +19,8 @@
 
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../domain/deepLinkRoutes';
 
-export type ContentPluginKind = 'route' | 'panel';
-export type ContentPluginStatus = 'active' | 'hidden';
+type ContentPluginKind = 'route' | 'panel';
+type ContentPluginStatus = 'active' | 'hidden';
 
 const DEEP_LINKABLE_ROUTE_SET: ReadonlySet<string> = new Set(DEEP_LINKABLE_ROUTE_NAMES);
 
@@ -34,7 +34,7 @@ export const ROUTELESS_CONTENT_PLUGIN_IDS = [
   'cages',
 ] as const;
 
-export type RoutelessContentPluginId = (typeof ROUTELESS_CONTENT_PLUGIN_IDS)[number];
+type RoutelessContentPluginId = (typeof ROUTELESS_CONTENT_PLUGIN_IDS)[number];
 
 export const ROUTE_CONTENT_PLUGIN_IDS = [
   'dashboard',
@@ -57,10 +57,10 @@ export const ROUTE_CONTENT_PLUGIN_IDS = [
   'calendar',
 ] as const;
 
-export type RouteContentPluginId = (typeof ROUTE_CONTENT_PLUGIN_IDS)[number];
-export type ContentPluginId = RouteContentPluginId | RoutelessContentPluginId;
+type RouteContentPluginId = (typeof ROUTE_CONTENT_PLUGIN_IDS)[number];
+type ContentPluginId = RouteContentPluginId | RoutelessContentPluginId;
 
-export interface ContentPluginDescriptor {
+interface ContentPluginDescriptor {
   readonly id: ContentPluginId;
   readonly kind: ContentPluginKind;
   readonly defaultStatus: ContentPluginStatus;

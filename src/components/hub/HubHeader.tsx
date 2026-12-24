@@ -30,7 +30,7 @@ const HUB_CLASS_4 =
   'font-mono font-semibold tabular-nums mt-0.5 break-words';
 type ImportExportHubSection = 'all' | 'sync' | 'backup' | 'imports' | 'exporters';
 
-export interface HubHeaderProps {
+interface HubHeaderProps {
   allPhotos: AnimalPhoto[];
   /** Cold-store animals and photos the archive exports carry; optional so direct renders stay 0. */
   coldStoreAnimalCount?: number;

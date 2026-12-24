@@ -16,7 +16,7 @@
  */
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   RouteChunkError,
   RouteErrorBoundary,
@@ -27,11 +27,16 @@ import {
   resetLazyRouteDefaults,
   routeChunkSentence,
 } from '../lazyRoute';
-import { FRESH_RELOAD_PARAM, FRESH_RELOAD_STORAGE_KEY } from '../freshShellReload';
+import { FRESH_RELOAD_PARAM } from '../freshShellReload';
+import { FRESH_RELOAD_STORAGE_KEY } from '../../domain/freshShellReloadKeys';
 import { markShellStale, resetStaleShellForTests } from '../staleShell';
 
 const SETTINGS_CHUNK = 'SettingsRouteView-CbFROSxp.js';
 const MISSING_CHUNK_MESSAGE = `Failed to fetch dynamically imported module: https://askkim.github.io/A3-5/assets/${SETTINGS_CHUNK}`;
+
+beforeEach(() => {
+  configureLazyRouteDefaults({ freshReloadStorageKey: FRESH_RELOAD_STORAGE_KEY });
+});
 
 afterEach(() => {
   resetLazyRouteDefaults();

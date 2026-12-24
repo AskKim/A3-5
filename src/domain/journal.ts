@@ -28,6 +28,7 @@ import {
   normalizeRecordStamps,
   nowIsoUtc,
   todayDateIso,
+  YMD_DATE,
 } from './models';
 import { MAX_SPECIES_MEMO_CHARS, sanitizeSpeciesMemo } from './speciesMemo';
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
@@ -123,10 +124,10 @@ export function normalizeJournalEntry(raw: unknown): JournalEntry | null {
   const species =
     typeof obj.species === 'string' && obj.species.trim() ? obj.species.trim().slice(0, 80) : 'Rabbit';
   const entryDateIso =
-    typeof obj.entryDateIso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(obj.entryDateIso.trim())
+    typeof obj.entryDateIso === 'string' && YMD_DATE.test(obj.entryDateIso.trim())
       ? obj.entryDateIso.trim()
       : todayDateIso();
-  const title = sanitizeSingleLineText(obj.title || '', 160) || 'Journal Entry';
+  const title = sanitizeSingleLineText(obj.title || '', 200) || 'Journal Entry';
   const body = sanitizeSpeciesMemo(obj.body || '', MAX_SPECIES_MEMO_CHARS);
   const linkedAnimalIds = Array.isArray(obj.linkedAnimalIds)
     ? Array.from(

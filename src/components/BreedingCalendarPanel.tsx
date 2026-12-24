@@ -130,6 +130,7 @@ export function BreedingCalendarPanel({
   const [manualLabel, setManualLabel] = useState<string>(() => weatherConfig.locationLabel);
 
   const locationSearchLock = useAsyncSubmitLock({ postSettleCooldownMs: 200 });
+  const manualSaveLock = useAsyncSubmitLock({ postSettleCooldownMs: 200 });
   const forecastFetchLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
 
   useEffect(() => {
@@ -319,26 +320,29 @@ export function BreedingCalendarPanel({
     // NETWORK-GAIN-LOSS-1-U: the settings-change effect is the one forecast fetch. Fetching here
     // too made two concurrent Open-Meteo requests for the same new coordinates, and this handler
     // never set `weatherFailed` when that fetch failed.
-    await persistWeatherConfig(
-      {
-        enabled: true,
-        locationLabel: label,
-        latitude: Number(lat.toFixed(4)),
-        longitude: Number(lon.toFixed(4)),
-      },
-      false
+    await manualSaveLock.runLocked(() =>
+      persistWeatherConfig(
+        {
+          enabled: true,
+          locationLabel: label,
+          latitude: Number(lat.toFixed(4)),
+          longitude: Number(lon.toFixed(4)),
+        },
+        false
+      )
     );
   };
 
   const handleRefreshForecast = async () => {
-    if (weatherConfig.latitude === null || weatherConfig.longitude === null) {
+    const { latitude, longitude } = weatherConfig;
+    if (latitude === null || longitude === null) {
       setWeatherMessage('Set a forecast location first.');
       return;
     }
     const res = await forecastFetchLock.runLocked(() =>
       fetchWeeklyWeatherForecast({
-        latitude: weatherConfig.latitude!,
-        longitude: weatherConfig.longitude!,
+        latitude,
+        longitude,
         locationLabel: weatherConfig.locationLabel,
         forceRefresh: true,
       })
@@ -623,7 +627,7 @@ export function BreedingCalendarPanel({
                     type="text"
                     value={locationQuery}
                     onChange={(e) => setLocationQuery(e.target.value)}
-                    placeholder="e.g. Madison, WI or Columbus, OH"
+                    placeholder="e.g. Anytown, ST or Sampleton, ST"
                     className="w-full min-h-[36px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                   />
                 </div>
@@ -688,7 +692,8 @@ export function BreedingCalendarPanel({
                 />
                 <button
                   type="submit"
-                  className="col-span-2 min-h-[36px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
+                  disabled={manualSaveLock.isSubmitting}
+                  className="col-span-2 min-h-[36px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50"
                 >
                   Save
                 </button>

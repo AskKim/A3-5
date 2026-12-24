@@ -51,7 +51,7 @@ export function ClientsTab({ bindings }: { bindings: Pick<
                   <button
                     type="button"
                     onClick={openNewClientModal}
-                    className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
                   >
                     <UserPlus className="w-4 h-4" aria-hidden="true" />
                     Add First Client
@@ -128,21 +128,21 @@ export function ClientsTab({ bindings }: { bindings: Pick<
                         </div>
 
                         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--workspace-border)]/70">
-                          <span className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
+                          <span className="text-base text-[var(--workspace-muted)] font-mono tabular-nums">
                             {resCount} reservation{resCount === 1 ? '' : 's'} · {waitCount} waitlist
                           </span>
                           <div className="flex flex-wrap items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => openNewWaitlistModal(client)}
-                              className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold"
+                              className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold"
                             >
                               + Waitlist
                             </button>
                             <button
                               type="button"
                               onClick={() => openNewReservationModal({ client })}
-                              className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold"
+                              className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold"
                             >
                               + Reserve
                             </button>
@@ -150,7 +150,7 @@ export function ClientsTab({ bindings }: { bindings: Pick<
                               type="button"
                               onClick={() => openEditClientModal(client)}
                               aria-label={`Edit ${client.fullName}`}
-                              className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px]"
+                              className="min-h-[44px] min-w-[44px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] inline-flex items-center justify-center"
                             >
                               <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
@@ -159,7 +159,7 @@ export function ClientsTab({ bindings }: { bindings: Pick<
                               onClick={() =>
                                 handleDeleteWithConfirm(deleteKey, () => onDeleteClient(client.id))
                               }
-                              className={`min-h-[30px] px-2 py-1 rounded-lg border text-[11px] ${
+                              className={`min-h-[44px] min-w-[44px] px-2 py-1 rounded-lg border text-[11px] inline-flex items-center justify-center ${
                                 pendingDeleteKey === deleteKey
                                   ? 'border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-semibold'
                                   : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]'

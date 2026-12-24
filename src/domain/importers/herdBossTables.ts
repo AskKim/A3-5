@@ -32,10 +32,8 @@ import { deterministicEntityId, parseHerdBossAnimalStatus, parseHerdBossSex, pic
 import { parseGenotypeString } from '../geneticsEngine';
 import { type HerdBossImportRunState } from './herdBossRunState';
 
-// PASS 1: process `cages_groups` and `animals` first so every primary animal is indexed.
-export function importPrimaryTables(state: HerdBossImportRunState): void {
-  const { animalLookup, animalsById, cagesByKey, careLogs, classifiedTables, ensureCageLocation, ensureSpecies, existingSnapshot, inlinePhotoRefs, matchedExistingByAnimalId, pendingLineage, registerLookupToken, ts } = state;
-  const readCounts = createImportReadCounts();
+function importCageGroupRows(state: HerdBossImportRunState): void {
+  const { cagesByKey, classifiedTables, ensureCageLocation, ensureSpecies } = state;
 // PASS 1: Process `cages_groups` and `animals` tables first so all primary animals are indexed
     for (const item of classifiedTables) {
       if (item.classification !== 'cages_groups') continue;
@@ -72,6 +70,163 @@ export function importPrimaryTables(state: HerdBossImportRunState): void {
         }
       }
     }
+}
+
+type ClassifiedHerdBossTable = HerdBossImportRunState['classifiedTables'][number];
+type HerdBossTableRow = ClassifiedHerdBossTable['table']['rows'][number];
+
+function collectInlinePhotoRefs(
+  table: ClassifiedHerdBossTable['table'],
+  usedCols: Set<string>,
+  row: HerdBossTableRow,
+  animalId: string,
+  animalHintTokens: string[],
+  inlinePhotoRefs: HerdBossImportRunState['inlinePhotoRefs']
+): void {
+  for (const [normKey, actualHeader] of table.normHeaderMap.entries()) {
+    if (
+      /^(?:photo|photos|image|images|picture|pictures|pic|pics|avatar|profilephoto|primaryphoto|attachment|attachments)\d*(?:url|file|path|name)?$/.test(
+        normKey
+      )
+    ) {
+      usedCols.add(actualHeader);
+      const rawCell = (row[actualHeader] || '').trim();
+      if (rawCell && !/^(?:none|null|false|0|n\/a)$/i.test(rawCell)) {
+        const isPrimaryCol = /^(?:avatar|profilephoto|primaryphoto|photo1|image1)$/.test(normKey);
+        const refs = rawCell
+          .split(/[;|\n]+|,\s*(?=(?:https?:\/\/|[\w./-]+\.[a-z0-9]{2,5}\b))/i)
+          .map((t) => t.trim())
+          .filter(Boolean);
+        refs.forEach((refItem, refIdx) => {
+          inlinePhotoRefs.push({
+            animalId,
+            tokens: animalHintTokens,
+            rawPhotoRef: refItem,
+            preferPrimary: isPrimaryCol && refIdx === 0,
+          });
+        });
+      }
+    }
+  }
+}
+
+function pushInlineWeightCareLogs(
+  careLogs: HerdBossImportRunState['careLogs'],
+  speciesName: string,
+  animalId: string,
+  stableSeed: string,
+  birthDateIso: string,
+  weanDaysAfterBirth: number,
+  birthGrams: number,
+  weanGrams: number,
+  ts: string
+): void {
+  if (birthGrams > 0) {
+    careLogs.push({
+      id: deterministicEntityId('care', speciesName, `${stableSeed}-birth-wt`),
+      species: speciesName,
+      animalId,
+      dateIso: birthDateIso || todayDateIso(),
+      type: 'Weight Check',
+      title: 'Birth Weight (HerdBoss)',
+      weightGrams: birthGrams,
+      showLegEarned: false,
+      notes: '',
+      createdAt: ts,
+      updatedAt: ts,
+    });
+  }
+  if (weanGrams > 0) {
+    careLogs.push({
+      id: deterministicEntityId('care', speciesName, `${stableSeed}-wean-wt`),
+      species: speciesName,
+      animalId,
+      dateIso: birthDateIso ? addDaysIso(birthDateIso, weanDaysAfterBirth) : todayDateIso(),
+      type: 'Weight Check',
+      title: 'Weaning Weight (HerdBoss)',
+      weightGrams: weanGrams,
+      showLegEarned: false,
+      notes: '',
+      createdAt: ts,
+      updatedAt: ts,
+    });
+  }
+}
+
+function queuePrimaryLineageRefs(
+  table: ClassifiedHerdBossTable['table'],
+  usedCols: Set<string>,
+  row: HerdBossTableRow,
+  pendingLineage: HerdBossImportRunState['pendingLineage'],
+  ctx: { animalId: string; species: string; breed: string }
+): void {
+  const sireRef = pickCell(row, table.normHeaderMap, usedCols, [
+    'sireid',
+    'sire',
+    'siretag',
+    'sirevisualtag',
+    'sirename',
+    'sireregistrationnumber',
+    'father',
+    'fatherid',
+  ]);
+  const damRef = pickCell(row, table.normHeaderMap, usedCols, [
+    'damid',
+    'dam',
+    'damtag',
+    'damvisualtag',
+    'damname',
+    'damregistrationnumber',
+    'geneticdam',
+    'birthdam',
+    'mother',
+    'motherid',
+  ]);
+  const patGrandsire = pickCell(row, table.normHeaderMap, usedCols, [
+    'siresire',
+    'siressire',
+    'paternalgrandsire',
+    'siresireid',
+  ]);
+  const patGranddam = pickCell(row, table.normHeaderMap, usedCols, [
+    'siredam',
+    'siresdam',
+    'paternalgranddam',
+    'siredamid',
+  ]);
+  const matGrandsire = pickCell(row, table.normHeaderMap, usedCols, [
+    'damsire',
+    'damssire',
+    'maternalgrandsire',
+    'damsireid',
+  ]);
+  const matGranddam = pickCell(row, table.normHeaderMap, usedCols, [
+    'damdam',
+    'damsdam',
+    'maternalgranddam',
+    'damdamid',
+  ]);
+
+  if (sireRef || damRef) {
+    pendingLineage.push({
+      animalId: ctx.animalId,
+      species: ctx.species,
+      breed: ctx.breed,
+      sireRef,
+      damRef,
+      paternalGrandsireRef: patGrandsire,
+      paternalGranddamRef: patGranddam,
+      maternalGrandsireRef: matGrandsire,
+      maternalGranddamRef: matGranddam,
+    });
+  }
+}
+
+function importPrimaryAnimalRows(
+  state: HerdBossImportRunState,
+  readCounts: ReturnType<typeof createImportReadCounts>
+): void {
+  const { animalsById, careLogs, classifiedTables, ensureCageLocation, ensureSpecies, existingSnapshot, inlinePhotoRefs, matchedExistingByAnimalId, pendingLineage, registerLookupToken, ts } = state;
 for (const item of classifiedTables) {
       if (item.classification !== 'animals') continue;
       const { table, usedCols } = item;
@@ -397,132 +552,36 @@ for (const item of classifiedTables) {
         const animalHintTokens = [extId, primaryTag, tattooField, combinedTattoo, rawName].filter(
           Boolean
         );
-        for (const [normKey, actualHeader] of table.normHeaderMap.entries()) {
-          if (
-            /^(?:photo|photos|image|images|picture|pictures|pic|pics|avatar|profilephoto|primaryphoto|attachment|attachments)\d*(?:url|file|path|name)?$/.test(
-              normKey
-            )
-          ) {
-            usedCols.add(actualHeader);
-            const rawCell = (row[actualHeader] || '').trim();
-            if (rawCell && !/^(?:none|null|false|0|n\/a)$/i.test(rawCell)) {
-              const isPrimaryCol = /^(?:avatar|profilephoto|primaryphoto|photo1|image1)$/.test(
-                normKey
-              );
-              const refs = rawCell
-                .split(/[;|\n]+|,\s*(?=(?:https?:\/\/|[\w./-]+\.[a-z0-9]{2,5}\b))/i)
-                .map((t) => t.trim())
-                .filter(Boolean);
-              refs.forEach((refItem, refIdx) => {
-                inlinePhotoRefs.push({
-                  animalId,
-                  tokens: animalHintTokens,
-                  rawPhotoRef: refItem,
-                  preferPrimary: isPrimaryCol && refIdx === 0,
-                });
-              });
-            }
-          }
-        }
+        collectInlinePhotoRefs(table, usedCols, row, animalId, animalHintTokens, inlinePhotoRefs);
 
         // Record inline birth/weaning weights as CareLogs if present
-        if (birthGrams > 0) {
-          careLogs.push({
-            id: deterministicEntityId('care', sp.name, `${stableSeed}-birth-wt`),
-            species: sp.name,
-            animalId,
-            dateIso: birthDateIso || todayDateIso(),
-            type: 'Weight Check',
-            title: 'Birth Weight (HerdBoss)',
-            weightGrams: birthGrams,
-            showLegEarned: false,
-            notes: '',
-            createdAt: ts,
-            updatedAt: ts,
-          });
-        }
-        if (weanGrams > 0) {
-          careLogs.push({
-            id: deterministicEntityId('care', sp.name, `${stableSeed}-wean-wt`),
-            species: sp.name,
-            animalId,
-            dateIso: birthDateIso ? addDaysIso(birthDateIso, sp.weanDaysAfterBirth) : todayDateIso(),
-            type: 'Weight Check',
-            title: 'Weaning Weight (HerdBoss)',
-            weightGrams: weanGrams,
-            showLegEarned: false,
-            notes: '',
-            createdAt: ts,
-            updatedAt: ts,
-          });
-        }
+        pushInlineWeightCareLogs(
+          careLogs,
+          sp.name,
+          animalId,
+          stableSeed,
+          birthDateIso,
+          sp.weanDaysAfterBirth,
+          birthGrams,
+          weanGrams,
+          ts
+        );
 
         // Capture Sire & Dam + optional Grandsire/Granddam columns for Pass 2 resolution
-        const sireRef = pickCell(row, table.normHeaderMap, usedCols, [
-          'sireid',
-          'sire',
-          'siretag',
-          'sirevisualtag',
-          'sirename',
-          'sireregistrationnumber',
-          'father',
-          'fatherid',
-        ]);
-        const damRef = pickCell(row, table.normHeaderMap, usedCols, [
-          'damid',
-          'dam',
-          'damtag',
-          'damvisualtag',
-          'damname',
-          'damregistrationnumber',
-          'geneticdam',
-          'birthdam',
-          'mother',
-          'motherid',
-        ]);
-        const patGrandsire = pickCell(row, table.normHeaderMap, usedCols, [
-          'siresire',
-          'siressire',
-          'paternalgrandsire',
-          'siresireid',
-        ]);
-        const patGranddam = pickCell(row, table.normHeaderMap, usedCols, [
-          'siredam',
-          'siresdam',
-          'paternalgranddam',
-          'siredamid',
-        ]);
-        const matGrandsire = pickCell(row, table.normHeaderMap, usedCols, [
-          'damsire',
-          'damssire',
-          'maternalgrandsire',
-          'damsireid',
-        ]);
-        const matGranddam = pickCell(row, table.normHeaderMap, usedCols, [
-          'damdam',
-          'damsdam',
-          'maternalgranddam',
-          'damdamid',
-        ]);
-
-        if (sireRef || damRef) {
-          pendingLineage.push({
-            animalId,
-            species: sp.name,
-            breed,
-            sireRef,
-            damRef,
-            paternalGrandsireRef: patGrandsire,
-            paternalGranddamRef: patGranddam,
-            maternalGrandsireRef: matGrandsire,
-            maternalGranddamRef: matGranddam,
-          });
-        }
+        queuePrimaryLineageRefs(table, usedCols, row, pendingLineage, {
+          animalId,
+          species: sp.name,
+          breed,
+        });
       });
       if (dateCounts.blankedDates || dateCounts.guessedDates) {
         state.warnings.push(importDateWarning(table.baseName, dateCounts.blankedDates, dateCounts.guessedDates));
       }
     }
+}
+
+function importPedigreeLinkRows(state: HerdBossImportRunState): void {
+  const { animalLookup, animalsById, classifiedTables, ensureSpecies, pendingLineage } = state;
 // Also process standalone `pedigree_links` tables if HerdBoss exported one separately
     for (const item of classifiedTables) {
       if (item.classification !== 'pedigree_links') continue;
@@ -567,6 +626,14 @@ for (const item of classifiedTables) {
         }
       }
     }
+}
+
+// PASS 1: process `cages_groups` and `animals` first so every primary animal is indexed.
+export function importPrimaryTables(state: HerdBossImportRunState): void {
+  const readCounts = createImportReadCounts();
+  importCageGroupRows(state);
+  importPrimaryAnimalRows(state, readCounts);
+  importPedigreeLinkRows(state);
   appendImportReadWarnings(state.warnings, readCounts);
 }
 

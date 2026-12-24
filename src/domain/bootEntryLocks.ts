@@ -11,7 +11,7 @@
  * Enforced by `src/domain/__tests__/modularLayerArchitecture.test.ts`; a sanctioned boot edit pins the
  * new hash with `npm run relock:boot -- --write`, which rewrites this file only.
  *
- * It moved here from `src/domain/improvementRegistry.ts` so the lock outlives that registry.
+ * It moved here from the retired improvement registry so the lock outlives that registry.
  * Wiring: docs/WIRING_GUIDE.md § 1 — boot hands the shell its entry files; this lock guards them.
  */
 export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
@@ -37,8 +37,10 @@ export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   // Re-pinned 2026-12-21 for `0f02ded32` (sanctioned HALF-WRITE boot trim): that commit moved the
   // half-write notice off the boot path into an existing lazy chunk and trimmed boot tokens. Only
   // the App.tsx pin moved; the same three files remain locked.
-  // Re-pinned 2026-12-22 for `192392e5a` (fix(behaviour): clear selected animal on Herd nav):
+  // Re-pinned 2026-12-22 for `192392e5a` (fix(behavior): clear selected animal on Herd nav):
   // that commit added one line in handlePrimaryNavClick; same three files remain locked.
-  'src/App.tsx': '98e52ce5a2445139bc055cb9181ee7f0fbb5a7d01d7cd17a01df39ad71abfb72',
+  // Re-pinned 2026-12-23 for `3eafda625` (fix: add error reasons, JSON guards and timer cleanup from audits 14/15/33/35/59): that commit added comments in App.tsx; same three files remain locked.
+  // Re-pinned 2026-12-24 for the audit-79 home route error boundary; same three files remain locked.
+  'src/App.tsx': '38d8e7277fd1be7bc7387731285b9c870634cd064bf7e856fd710c7deda02cd0',
   'index.html': 'a05edcb972da94c16bd7fcf19fb46777ed28b37df269d22486e252f771dc351c',
 };

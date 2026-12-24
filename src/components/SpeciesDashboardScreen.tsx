@@ -15,20 +15,19 @@
 import {
   ArrowRight,
   BookOpen,
-  Check,
   DollarSign,
   Dna,
   Gavel,
   HeartPulse,
-  List,
   ListChecks,
-  Settings,
   StickyNote,
 } from 'lucide-react';
 import React, { ComponentProps, useEffect, useId, useMemo, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 
 import { lazyNamedRoute } from '@utils/lazyRoute';
+import { EDIT_PAIRING_SESSION_KEY, FIRST_ANIMAL_DOOR_KEY } from '../domain/models';
+import { getSafeSessionStorage } from '../app/ports/storageProbes';
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
 
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
@@ -67,6 +66,7 @@ import {
   countOpenTasks,
   isTaskOpen,
 } from '../domain/models';
+import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
 
 import { countSpeciesNonTestingRecords } from '../domain/models';
 import {
@@ -80,18 +80,13 @@ import {
   evaluateStalePostBirthTasksForBreeding,
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../domain/taskMaster';
-import {
-  bindSpeciesDashboardActions,
-  type SpeciesDashboardStore,
-} from './speciesDashboardStoreProps';
-import type { ActiveSpeciesData, WorkspaceRoute } from '../hooks/workspaceStore/storeFacades';
+import { bindSpeciesDashboardActions, type SpeciesDashboardStoreProps } from './speciesDashboardStoreProps';
 
 import { SyncConflictEntry } from '../domain/syncOutbox';
 
 import {
   normalizeCalendarImportSettings,
 } from '../domain/calendarImportSettings';
-import type { ImportExportHubSection } from './ImportExportHubScreen';
 import { SpeciesAttentionAlerts } from './speciesDashboard/SpeciesAttentionAlerts';
 import { SpeciesPulseStrip } from './speciesDashboard/SpeciesPulseStrip';
 
@@ -115,26 +110,10 @@ const HUB_BLOCK_MODULE_IDS: Partial<Record<SpeciesHubBlockId, string>> = {
 };
 
 const EMPTY_WITHDRAWAL_MAP = new Map<string, AnimalWithdrawalEvaluation>();
-/**
- * The one-shot ask the herd screen reads when it opens, shared with the Home first-animal door.
- * It is removed as it is read, so the register form opens once and a later visit keeps its own door.
- */
-const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
 const EMPTY_SYNC_CONFLICTS: SyncConflictEntry[] = [];
 const NO_CONFLICT_REVIEW = async () => {};
 
-export interface SpeciesDashboardScreenProps {
-  /** The workspace store, narrowed to the keys this screen may reach. */
-  store: SpeciesDashboardStore;
-  snapshot: WorkspaceSnapshot;
-  activeData: ActiveSpeciesData;
-  isPinned: boolean;
-  onNavigate: (route: WorkspaceRoute) => void;
-  onOpenAnimal: (animalId: string) => void;
-  onOpenSettings: () => void;
-  onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
-  onOpenHealthReference?: (section?: 'all' | 'wikis' | 'pdfs') => void;
-}
+type SpeciesDashboardScreenProps = SpeciesDashboardStoreProps;
 
 export function SpeciesDashboardScreen({
   store,
@@ -488,7 +467,7 @@ export function SpeciesDashboardScreen({
       const single = cageCardPrintState.animals[0];
       const safeName = (single.tattoo || single.name || 'animal')
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-');
+        .replace(SLUG_NON_ALNUM_PATTERN, '-');
       return {
         mode: 'single' as const,
         withQr: cageCardPrintState.withQr,
@@ -771,7 +750,7 @@ export function SpeciesDashboardScreen({
               type="button"
               onClick={() => {
                 try {
-                  window.sessionStorage.setItem(FIRST_ANIMAL_DOOR_KEY, speciesProfile.name);
+                  getSafeSessionStorage()?.setItem(FIRST_ANIMAL_DOOR_KEY, speciesProfile.name);
                 } catch {
                   // Blocked storage: the herd opens as before and keeps its own Register button.
                 }
@@ -923,7 +902,7 @@ export function SpeciesDashboardScreen({
     onDismissSyncConflict,
     onEditBreeding: (breedingId: string) => {
       try {
-        window.sessionStorage.setItem('pedigree:edit-pairing', breedingId);
+        getSafeSessionStorage()?.setItem(EDIT_PAIRING_SESSION_KEY, breedingId);
       } catch {
         // Blocked storage: open the breeding page without a preselected row.
       }

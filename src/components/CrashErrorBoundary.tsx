@@ -38,7 +38,7 @@ import { runningShellBuildInfo } from '@utils/staleShell';
 import { downloadTextFile, shareBinaryFileOrDownload } from '@utils/webFileActions';
 import { KeeperActionField, readKeeperAction } from '@utils/keeperActionField';
 
-const SHARE_CANCELLED_MESSAGE = 'Share sheet cancelled — no file was saved.';
+const SHARE_CANCELLED_MESSAGE = 'Share sheet canceled — no file was saved.';
 const CN0 = 'bg-(--workspace-canvas,#f2e9da)';
 const CN1 = 'disabled:opacity-50';
 const CN2 = 'font-semibold';
@@ -125,10 +125,18 @@ export async function loadBestAvailableSnapshotForSupport(
   try {
     const adapter = createPedigreeDomainStorageAdapter();
     const initPromise = adapter.initialize({ lightweightPhotos: !includePhotos });
-    const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('Support snapshot adapter init timeout')), 8000)
-    );
-    return { snapshot: await Promise.race([initPromise, timeoutPromise]), omissionReason: null };
+    let initTimeoutId: ReturnType<typeof setTimeout> | undefined;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      initTimeoutId = setTimeout(
+        () => reject(new Error('Support snapshot adapter init timeout')),
+        8000
+      );
+    });
+    try {
+      return { snapshot: await Promise.race([initPromise, timeoutPromise]), omissionReason: null };
+    } finally {
+      if (initTimeoutId !== undefined) clearTimeout(initTimeoutId);
+    }
   } catch (adapterError) {
     // Captured in failure for rolling-backup fallback and support bundle.
     failure = adapterError;

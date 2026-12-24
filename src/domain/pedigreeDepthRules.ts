@@ -51,10 +51,10 @@ export const PEDIGREE_DOCUMENT_TARGET_GENERATIONS = 8;
 export const PEDIGREE_BLANK_WRITE_IN_GENERATIONS = 3;
 
 /** The depth a document draws, and the sentence to print when a cap or the keeper's choice applied. */
-export interface ResolvedDocumentDepth {
+interface ResolvedDocumentDepth {
   /** The depth the document draws. */
   depth: PedigreeGenerationDepth;
-  /** The depth the caller asked for, after normalising out anything that is not a depth. */
+  /** The depth the caller asked for, after normalizing out anything that is not a depth. */
   requested: PedigreeGenerationDepth;
   /** Visible sentence saying where the drawing stopped; empty when nothing was cut. */
   stopNote: string;

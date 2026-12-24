@@ -22,10 +22,15 @@ import path from 'node:path';
 
 export const ROOT_DIR = process.cwd();
 
-/** Every non-test `.ts`/`.tsx` file under `relDir`, sorted. Test folders and build output are skipped. */
+/**
+ * Every non-test `.ts`/`.tsx` file under `relDir`, sorted. Test folders and build output are skipped.
+ * A missing scan root throws so a moved or deleted tree cannot pass silently with an empty list.
+ */
 export function walkNonTestTsFiles(relDir: string): string[] {
   const absDir = path.join(ROOT_DIR, relDir);
-  if (!fs.existsSync(absDir)) return [];
+  if (!fs.existsSync(absDir)) {
+    throw new Error(`[architecture-scan] scan root does not exist: ${relDir}`);
+  }
   const results: string[] = [];
   for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
     const childRel = path.posix.join(relDir, entry.name);

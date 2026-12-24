@@ -126,9 +126,10 @@ function importJsonPedigreeEntry(
         const t = (v: unknown) => (v == null ? '' : String(v));
         const rawName = sanitizeSingleLineText(
           t(f.name ?? f.animalname ?? f.registeredname ?? f.callname),
-          140
+          180
         );
-        const rawTag = sanitizeSingleLineText(t(f.tattoo ?? f.eartag ?? f.tag ?? f.id), 60);
+        const tagSource = f.tattoo ?? f.eartag ?? f.tag ?? f.id;
+        const rawTag = sanitizeSingleLineText(t(tagSource), 80);
         if (!rawName && !rawTag) return null;
         const nodeSpecies = ensureSpecies(
           typeof f.species === 'string' ? f.species : undefined,
@@ -143,8 +144,8 @@ function importJsonPedigreeEntry(
           {
             name: readImportAnimalName(rawName, rawTag, readCounts),
             tattoo: rawTag,
-            variety: sanitizeSingleLineText(t(f.variety ?? f.color), 100),
-            breed: sanitizeSingleLineText(t(f.breed), 100),
+            variety: sanitizeSingleLineText(t(f.variety ?? f.color), 120),
+            breed: sanitizeSingleLineText(t(f.breed), 120),
             weightGrams: readImportWeight(
               f.weightgrams ?? f.weight,
               typeof f.weightunit === 'string' ? f.weightunit : undefined,
@@ -153,11 +154,11 @@ function importJsonPedigreeEntry(
             birthDateIso,
             registrationNumber: sanitizeSingleLineText(
               t(f.registrationnumber ?? f.regnumber ?? f.reg),
-              60
+              100
             ),
-            grandChampionNumber: sanitizeSingleLineText(t(f.grandchampionnumber ?? f.gc), 60),
+            grandChampionNumber: sanitizeSingleLineText(t(f.grandchampionnumber ?? f.gc), 100),
             legsCount: Math.max(0, Number(f.legscount ?? f.legs) || 0),
-            genotypeRaw: sanitizeSingleLineText(t(f.genotyperaw ?? f.genotype), 120),
+            genotypeRaw: sanitizeSingleLineText(t(f.genotyperaw ?? f.genotype), 200),
             sex: normalizeSexLoose(t(f.sex ?? f.gender), fallbackSex),
             notes: sanitizePlainText(t(f.notes), 10_000),
             showName: '',
@@ -242,8 +243,8 @@ function parseUpdatedAtStamp(raw: string): string | undefined {
 function splitCarrierTraitList(raw: string): string[] {
   return raw
     .split(/[;|]/)
-    .map((t) => sanitizeSingleLineText(t, 120))
-    .filter((t, i, all) => Boolean(t) && all.indexOf(t) === i);
+    .map((trait) => sanitizeSingleLineText(trait, 120))
+    .filter((trait, i, all) => Boolean(trait) && all.indexOf(trait) === i);
 }
 
 /**
@@ -420,7 +421,7 @@ function importCsvPedigreeEntryPass1(
       const deceasedDateIso = normalizeFlexibleDateIso(pickField(row, 'deceasedDateIso'));
       const deathCause = sanitizeSingleLineText(pickField(row, 'deathCause'), 200);
       const cageLocation = sanitizeSingleLineText(pickField(row, 'cageLocation'), 100);
-      const breederName = sanitizeSingleLineText(pickField(row, 'breederName'), 140);
+      const breederName = sanitizeSingleLineText(pickField(row, 'breederName'), 160);
       const ownerName = sanitizeSingleLineText(pickField(row, 'ownerName'), 140);
       const notes = pickField(row, 'notes');
       const updatedAt = parseUpdatedAtStamp(pickField(row, 'updatedAt'));

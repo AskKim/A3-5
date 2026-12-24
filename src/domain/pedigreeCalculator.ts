@@ -20,7 +20,14 @@
  *    pedigrees or parent candidate lists of another species.
  */
 
-import { Animal, BiologicalSex, getSpeciesParentLabels, isSameSpecies, SpeciesProfile } from './models';
+import {
+  Animal,
+  BiologicalSex,
+  formatAncestorLabel,
+  getSpeciesParentLabels,
+  isSameSpecies,
+  SpeciesProfile,
+} from './models';
 
 /** Breeding-risk band derived from a COI percentage. */
 type CoiRiskCode = 'OUTCROSS' | 'LOW' | 'MODERATE' | 'LINEBRED' | 'HIGH' | 'CYCLE';
@@ -179,7 +186,8 @@ export function wouldCreateCycle(
   const stack = [candidateAncestorId];
 
   while (stack.length > 0) {
-    const curr = stack.pop()!;
+    const curr = stack.pop();
+    if (curr === undefined) break;
     if (curr === childId) return true;
     if (visited.has(curr)) continue;
     visited.add(curr);
@@ -803,15 +811,6 @@ export interface PedigreeSheetPlan {
   totalPages: number;
 }
 
-/** Formats an ancestor for a printed sheet label. */
-function formatPedigreeSheetAncestor(
-  animal: Animal | null | undefined,
-  roleFallback: string
-): string {
-  if (!animal) return `${roleFallback} (Unknown)`;
-  return animal.tattoo ? `${animal.name} (${animal.tattoo})` : animal.name;
-}
-
 /**
  * PRINT-SHEET-HEADER-1: the single source for how a pedigree splits across printed sheets.
  * 3-5 generations fit one sheet; 6-7 split into the sire and dam ancestry lines; 8 splits into
@@ -833,14 +832,14 @@ export function buildPedigreeSheetPlan(
       {
         rootGen: 1,
         rootSlotIdx: 0,
-        branchBanner: `Sheet 1 of 2 | ${sp.maleLabel}'s Ancestry Line (Gen 2-${depth}): ${formatPedigreeSheetAncestor(sire, sp.maleLabel)}`,
+        branchBanner: `Sheet 1 of 2 | ${sp.maleLabel}'s Ancestry Line (Gen 2-${depth}): ${formatAncestorLabel(sire, sp.maleLabel)}`,
         pageNumber: 1,
         totalPages: 2,
       },
       {
         rootGen: 1,
         rootSlotIdx: 1,
-        branchBanner: `Sheet 2 of 2 | ${sp.femaleLabel}'s Ancestry Line (Gen 2-${depth}): ${formatPedigreeSheetAncestor(dam, sp.femaleLabel)}`,
+        branchBanner: `Sheet 2 of 2 | ${sp.femaleLabel}'s Ancestry Line (Gen 2-${depth}): ${formatAncestorLabel(dam, sp.femaleLabel)}`,
         pageNumber: 2,
         totalPages: 2,
       },
@@ -859,7 +858,7 @@ export function buildPedigreeSheetPlan(
     return {
       rootGen: 2,
       rootSlotIdx: quad.idx,
-      branchBanner: `Sheet ${qIdx + 1} of 4 | ${quad.label}: ${formatPedigreeSheetAncestor(parentSlot, parentTag)} -> ${formatPedigreeSheetAncestor(gpSlot, 'Gen 2')} (Gen 3-8)`,
+      branchBanner: `Sheet ${qIdx + 1} of 4 | ${quad.label}: ${formatAncestorLabel(parentSlot, parentTag)} -> ${formatAncestorLabel(gpSlot, 'Gen 2')} (Gen 3-8)`,
       pageNumber: qIdx + 1,
       totalPages: 4,
     };

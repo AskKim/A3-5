@@ -25,7 +25,7 @@ import {
 import { loadOpfsColdBundlesForExport } from '../storage/opfsStorage';
 import { downloadTextChunks } from '@utils/webFileActions';
 
-export interface BackupNowDeps {
+interface BackupNowDeps {
   liveSnapshot: WorkspaceSnapshot;
   hydrateSnapshotForExport?: (() => Promise<WorkspaceSnapshot>) | undefined;
   loadColdStoreBundles?:
@@ -42,7 +42,7 @@ export interface BackupNowDeps {
     | undefined;
 }
 
-export interface BackupNowResult {
+interface BackupNowResult {
   filename: string;
   animals: number;
   photos: number;

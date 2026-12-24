@@ -16,7 +16,7 @@
  *
  * For each pair in `BUFFY_TEAM_SOURCE.files`, compare the local copy under
  * `src/app/adminDocs/team/` with the raw source from `https://raw.githubusercontent.com/<repo>/<ref>/<source>`
- * after normalising line endings only (CRLF to LF). Compare the whole byte content; no trimming,
+ * after normalizing line endings only (CRLF to LF). Compare the whole byte content; no trimming,
  * encoding conversion or whitespace folding. On a match print one line per file and exit 0. On a
  * mismatch print the local file name, the source path, the first differing line number and both
  * lines, then exit 1. A missing local file, a failed fetch or an unreadable response also exits 1.
@@ -84,7 +84,7 @@ async function fetchSource(pair: FilePair): Promise<SourceResult> {
   }
 }
 
-/** The first differing 1-based line and both lines, or null when the normalised bytes match. */
+/** The first differing 1-based line and both lines, or null when the normalized bytes match. */
 export function firstDifferingLine(
   localBytes: Uint8Array,
   sourceBytes: Uint8Array

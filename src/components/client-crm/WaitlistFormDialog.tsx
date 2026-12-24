@@ -16,6 +16,7 @@ import type { CrmBindings } from './crmTypes';
 import { CrmOptionList } from './CrmOptionList';
 import { WAITLIST_INTENTS, WAITLIST_STATUSES, WaitlistIntent, WaitlistStatus } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
+import { ModalFooterActions } from '../ModalFooterActions';
 import { X } from 'lucide-react';
 
 export function WaitlistFormDialog({ bindings }: { bindings: Pick<
@@ -42,7 +43,7 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
             onBackdropDismiss={() => {
               if (!waitlistSubmitLock.isSubmitting) {setWaitlistDraft(null);};
             }}
-            className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+            className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
           >
             <form
               onSubmit={(e) => void handleSaveWaitlistForm(e)}
@@ -149,9 +150,9 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
                     }
                     className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   >
-                    {WAITLIST_INTENTS.map((i) => (
-                      <option key={i} value={i}>
-                        {i}
+                    {WAITLIST_INTENTS.map((intent) => (
+                      <option key={intent} value={intent}>
+                        {intent}
                       </option>
                     ))}
                   </select>
@@ -294,22 +295,12 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setWaitlistDraft(null)}
-                  className="min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={waitlistSubmitLock.isSubmitting}
-                  className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
-                >
-                  {waitlistSubmitLock.isSubmitting ? 'Saving...' : 'Save Waitlist'}
-                </button>
-              </div>
+              <ModalFooterActions
+                topPadding
+                onCancel={() => setWaitlistDraft(null)}
+                isSubmitting={waitlistSubmitLock.isSubmitting}
+                submitLabel="Save Waitlist"
+              />
             </form>
           </DialogShell>
         )}

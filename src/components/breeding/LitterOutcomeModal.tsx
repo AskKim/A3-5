@@ -42,16 +42,8 @@ import { WeightField } from '../WeightUnitSelect';
 import { ModuleOwned } from '../ModuleOwned';
 
 import type { BreedingBindings } from './useBreedingBindings';
-import { juniorAgeMonthsForSpecies } from '../../domain/models/helpers';
-
-function keeperKindlingStatus(
-  status: BreedingStatus,
-  speciesProfile: Parameters<typeof formatBreedingStatusForSpecies>[1]
-): string {
-  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
-  if (status === 'Missed') return 'Missed or slipped';
-  return formatBreedingStatusForSpecies(status, speciesProfile);
-}
+import { juniorAgeMonthsForSpecies, nowEpochMs } from '../../domain/models/helpers';
+import { keeperBreedingStatus as keeperKindlingStatus } from './BreedingLedgerSection';
 
 const mutedLabel = 'block text-[var(--workspace-muted)] mb-1';
 const numInputCanvas =
@@ -67,7 +59,7 @@ const panelCanvas =
   'p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs';
 const mutedSmall = 'text-[11px] text-[var(--workspace-muted)]';
 
-export type LitterOutcomeModalProps = Pick<
+type LitterOutcomeModalProps = Pick<
   BreedingBindings,
   | 'baseId'
   | 'closeOutcomeModal'
@@ -174,7 +166,7 @@ function LitterMilestonesPanel({
                 setOutMilestones((prev) => [
                   ...prev,
                   {
-                    id: `lwm-${preset.age}-${Date.now()}`,
+                    id: `lwm-${preset.age}-${nowEpochMs()}`,
                     ageDaysInput: String(preset.age),
                     label: preset.label,
                     liveCountInput: outLive || '1',
@@ -195,7 +187,7 @@ function LitterMilestonesPanel({
               setOutMilestones((prev) => [
                 ...prev,
                 {
-                  id: `lwm-custom-${Date.now()}`,
+                  id: `lwm-custom-${nowEpochMs()}`,
                   ageDaysInput: '',
                   label: 'Custom Check',
                   liveCountInput: outLive || '1',
@@ -416,6 +408,8 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
     Math.max(0, Math.round(Number(outStillborn) || 0)) === 0;
   const [zeroKitsAsk, setZeroKitsAsk] = useState(false);
   const zeroKitsConfirmedRef = useRef(false);
+  const editingRecordRef = useRef(editingRecord);
+  editingRecordRef.current = editingRecord;
   const outcomeFormRef = useRef<HTMLFormElement | null>(null);
   useEffect(() => {
     setOutcomeTriedToSave(false);
@@ -426,17 +420,17 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
     setZeroKitsAsk(false);
   }, [editingRecordId, outLive, outStillborn, outStatus]);
   useEffect(() => {
-    if (!editingRecord) return;
+    const record = editingRecordRef.current;
+    if (!editingRecordId || !record) return;
     const recordHasUltrasound = Boolean(
-      editingRecord.ultrasoundDateIso ||
-        normalizeUltrasoundResult(editingRecord.ultrasoundResult) ||
-        (editingRecord.ultrasoundFetalCount ?? 0) > 0 ||
-        editingRecord.ultrasoundProjectedDueIso
+      record.ultrasoundDateIso ||
+        normalizeUltrasoundResult(record.ultrasoundResult) ||
+        (record.ultrasoundFetalCount ?? 0) > 0 ||
+        record.ultrasoundProjectedDueIso
     );
     const isRabbitWorkspace = speciesProfile.name.trim().toLowerCase() === 'rabbit';
     setUltrasoundOpen(recordHasUltrasound || !isRabbitWorkspace);
-    // `editingRecord` is read fresh; only the record identity may re-seed the fold state.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // `editingRecord` is read fresh through the ref; only the record identity may re-seed the fold state.
   }, [editingRecordId, speciesProfile.name]);
   return (
     <>
@@ -446,7 +440,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
         dialogRef={outcomeDialogRef}
         ariaLabel={`Update ${speciesProfile.birthEventLabel}`}
         onBackdropDismiss={closeOutcomeModal}
-        className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
+        className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/55 backdrop-blur-xs flex items-center justify-center"
       >
         <form
           ref={outcomeFormRef}
@@ -854,7 +848,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 </div>
                 <p className={hintRelaxed}>
                   These are quick placeholder {pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase()}.
-                  Finish names, breeds, colours and details on the Herd page.
+                  Finish names, breeds, colors and details on the Herd page.
                 </p>
                 {outKitInheritance && (
                   <p className={hintRelaxed}>
@@ -878,7 +872,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                     const rowConflict = litterTattooConflicts.find((c) => c.rowIndex === idx);
                     return (
                       <div
-                        key={idx}
+                        key={row.index}
                         className={`grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center p-2 rounded-lg border ${
                           rowConflict
                             ? 'bg-[var(--workspace-terracotta-tint)]/70 border-[var(--workspace-terracotta)]'

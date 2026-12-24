@@ -7,25 +7,30 @@
  *
  * Layer boundary audit (`npm run verify:layers`).
  *
- * Enforces import direction between `src/engine`, `src/features`, `src/domain`, `src/utils`,
- * `src/app` and the rest, plus zero DOM globals in pure engine/feature code.
- * Known legacy violations live in `scripts/layer-allowlist.json` (a ratchet): new violations
- * fail, and allowlist entries that no longer occur must be removed.
+ * Enforces import direction across the app `src/` tree and the extracted framework source at
+ * `packages/engine/src` (`@engine/*`, `@features/*`, `@utils/*`), plus zero DOM globals in pure
+ * engine/feature code. Known legacy violations live in `scripts/layer-allowlist.json` (a ratchet):
+ * new violations fail, and allowlist entries that no longer occur must be removed.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { findModuleCycles } from './lib/module-cycles';
+import { FRAMEWORK_ALIAS_DIRS, frameworkRoot } from './lib/framework-paths';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const SRC = path.join(ROOT, 'src');
+const FRAMEWORK_ROOT_PREFIX = frameworkRoot();
+/** Both source trees the repository ships: the Pedigree app and the extracted engine package. */
+const SOURCE_ROOTS = [
+  { label: 'src', dir: path.join(ROOT, 'src') },
+  { label: `${FRAMEWORK_ROOT_PREFIX}src`, dir: path.join(ROOT, FRAMEWORK_ROOT_PREFIX, 'src') },
+] as const;
 const ALLOWLIST_PATH = path.join(ROOT, 'scripts', 'layer-allowlist.json');
 /**
  * Burn-down ledger for the UI decoupling milestone: components that still load a storage module at
  * runtime. Unlike the layer allowlist this is not a permanent exemption list — the set may only
  * shrink. A new edge fails the audit; a cleared edge must be pruned in the same change.
  */
-import { FRAMEWORK_ALIAS_DIRS } from './lib/framework-paths';
 
 const UI_COUPLING_BUDGET_PATH = path.join(ROOT, 'scripts', 'ui-storage-coupling-budget.json');
 
@@ -60,14 +65,23 @@ const ALLOWED: Record<string, readonly Layer[]> = {
   components: ['engine', 'features', 'domain', 'utils', 'app', 'storage', 'hooks'],
 };
 
-/** Files exempt from DOM-global checks (host-facing adapters). */
-const DOM_EXEMPT = /^(?:packages\/engine\/)?src\/engine\/(bridge|storage)\//;
+/**
+ * Files exempt from DOM-global checks: host-facing engine adapters, plus the opt-in QR browser
+ * adapter that the engine package exports under `./features/qr-scanner/browser`.
+ */
+const DOM_EXEMPT = /^src\/engine\/(bridge|storage)\/|^src\/features\/qr-scanner\/qrScannerBrowser\.ts$/;
 const DOM_PATTERN = /\b(window|document|localStorage|sessionStorage|navigator|indexedDB)\.[A-Za-z]/;
 const DOMAIN_DOM_EXEMPT = /^src\/domain\/(breederShowcase)\.ts$/;
 const DOMAIN_DOM_PATTERN = /\b(window|document|localStorage|sessionStorage)\.[A-Za-z]/;
 
+function normalizeFrameworkPath(relPath: string): string {
+  return FRAMEWORK_ROOT_PREFIX && relPath.startsWith(FRAMEWORK_ROOT_PREFIX)
+    ? relPath.slice(FRAMEWORK_ROOT_PREFIX.length)
+    : relPath;
+}
+
 function layerOf(relPath: string): Layer {
-  const m = relPath.match(/^(?:packages\/engine\/)?src\/([^/]+)/);
+  const m = normalizeFrameworkPath(relPath).match(/^src\/([^/]+)/);
   const top = m ? m[1] : '';
   switch (top) {
     case 'engine':
@@ -174,15 +188,32 @@ function resolveSpecifier(fromRel: string, spec: string): string | null {
 
 function featureOf(rel: string): string | null {
   // Root-level contract files (featureModule.interface, index barrel) are shared, not features.
-  const m = rel.match(/^src\/features\/([^/]+)\//);
+  const m = normalizeFrameworkPath(rel).match(/^src\/features\/([^/]+)\//);
   return m ? m[1] : null;
 }
+
+const sourceRoots = SOURCE_ROOTS.map((root) => {
+  const label = path.relative(ROOT, root.dir).split(path.sep).join('/') || '.';
+  if (!fs.existsSync(root.dir)) {
+    console.error(`[verify:layers] FAIL — required source root is missing: ${label}`);
+    process.exit(1);
+  }
+  const files = walk(root.dir);
+  if (files.length === 0) {
+    console.error(`[verify:layers] FAIL — source root has no non-test TS/TSX files to scan: ${label}`);
+    process.exit(1);
+  }
+  return { label, files };
+});
+const scannedFiles = sourceRoots.flatMap((root) => root.files);
+const scannedSummary = sourceRoots.map((root) => `${root.label}:${root.files.length}`).join(', ');
 
 const violations = new Set<string>();
 const uiStorageEdges = new Set<string>();
 
-for (const file of walk(SRC)) {
+for (const file of scannedFiles) {
   const rel = path.relative(ROOT, file).split(path.sep).join('/');
+  const normalizedRel = normalizeFrameworkPath(rel);
   const layer = layerOf(rel);
   const text = fs.readFileSync(file, 'utf8');
 
@@ -235,7 +266,7 @@ for (const file of walk(SRC)) {
     }
   }
 
-  if ((layer === 'engine' || layer === 'features') && !DOM_EXEMPT.test(rel)) {
+  if ((layer === 'engine' || layer === 'features') && !DOM_EXEMPT.test(normalizedRel)) {
     const code = text
       .split('\n')
       .filter((line) => !/^\s*(\*|\/\/|\/\*)/.test(line))
@@ -318,5 +349,5 @@ if (moduleCycles.length > 0) {
 }
 
 console.log(
-  `[verify:layers] PASS — ${violations.size} allowlisted legacy violation(s), 0 new; component→storage coupling ${uiStorageEdges.size}/${couplingBudget.size} (burn-down only); 0 circular module import(s).`
+  `[verify:layers] PASS — ${violations.size} allowlisted legacy violation(s), 0 new; ${scannedFiles.length} non-test file(s) scanned across ${sourceRoots.length} source root(s) (${scannedSummary}); component→storage coupling ${uiStorageEdges.size}/${couplingBudget.size} (burn-down only); 0 circular module import(s).`
 );

@@ -20,6 +20,9 @@
  * - Object.hasOwn (ES2022 — Chrome 93+ / Safari 15.4+)
  */
 
+/** Yield to the next task; kept local so this module stays dependency-free. */
+const NEXT_TASK_DELAY_MS = 0;
+
 type MarkedShimFn = ((...args: unknown[]) => unknown) & { __coreEs2018Shim?: boolean };
 
 export function isFileReaderSupported(): boolean {
@@ -343,10 +346,10 @@ export function ensureEs2018Globals(host?: Record<string, unknown>): void {
         promiseObj.resolve(undefined).then(fn, (err: unknown) => {
           setTimeout(() => {
             throw err;
-          }, 0);
+          }, NEXT_TASK_DELAY_MS);
         });
       } else {
-        setTimeout(fn, 0);
+        setTimeout(fn, NEXT_TASK_DELAY_MS);
       }
     };
     queueMicrotaskShim.__coreEs2018Shim = true;

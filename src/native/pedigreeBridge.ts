@@ -193,7 +193,7 @@ function toSlicedArrayBuffer(bytes: Uint8Array): ArrayBuffer {
 }
 
 function createRequestId(prefix: string): string {
-  return prefix + '_' + Date.now().toString(36) + '_' + randomHexToken(6);
+  return prefix + '_' + randomHexToken(6);
 }
 
 function parseEnvelope(raw: unknown): NativeEnvelope | null {
@@ -1334,7 +1334,7 @@ export function createPedigreeBridgePlatformAdapter(
           snapshotId:
             typeof opts.snapshotId === 'string'
               ? opts.snapshotId
-              : operation.key || `snapshot_${Date.now()}`,
+              : operation.key || `snapshot_${randomHexToken(8)}`,
           createdAt:
             typeof opts.createdAt === 'string' ? opts.createdAt : new Date().toISOString(),
           format,

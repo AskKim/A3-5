@@ -116,7 +116,7 @@ export async function pruneOrphanAnimalPhotosAction(
       return { removedCount: 0, reclaimedBytes: 0 };
     }
     await deps.saveSafetyRollingBackup(hydrated, 'Backup Copy before orphan photo prune');
-    await deps.adapterRef.current!.replaceSnapshot(res.nextSnapshot);
+    await requireAdapter(deps.adapterRef).replaceSnapshot(res.nextSnapshot);
     for (const id of res.removedPhotoIds) {
       forgetPhoto(deps.photoCacheRef, id);
     }
@@ -182,7 +182,7 @@ export async function reoptimizeOversizedAnimalPhotosAction(
     }
 
     await deps.saveSafetyRollingBackup(hydrated, 'Backup Copy before photo reoptimization');
-    await deps.adapterRef.current!.saveAnimalPhotosBatch(updatedPhotos);
+    await requireAdapter(deps.adapterRef).saveAnimalPhotosBatch(updatedPhotos);
     for (const p of updatedPhotos) {
       rememberPhoto(deps.photoCacheRef, p.id, p.dataUrl);
     }
@@ -220,7 +220,7 @@ async function pruneFullResPhotoPayloadsKeepingThumbnailsAction(
       return { prunedCount: 0, reclaimedBytes: 0 };
     }
     await deps.saveSafetyRollingBackup(hydrated, 'Backup Copy before full-res photo prune');
-    await deps.adapterRef.current!.saveAnimalPhotosBatch(res.updatedPhotos);
+    await requireAdapter(deps.adapterRef).saveAnimalPhotosBatch(res.updatedPhotos);
     for (const p of res.updatedPhotos) {
       forgetPhoto(deps.photoCacheRef, p.id);
     }
@@ -257,7 +257,7 @@ export async function runHealthCheckAndRepairAction(
       const { repairWorkspaceDataHealth } = await loadDataHealthCheck();
       const result = repairWorkspaceDataHealth(currentSnapshot);
       if (result.repairsApplied.length > 0) {
-        await deps.adapterRef.current!.replaceSnapshot(result.nextSnapshot);
+        await requireAdapter(deps.adapterRef).replaceSnapshot(result.nextSnapshot);
         await deps.reloadFromAdapter();
         logDiagnosticEvent({
           level: 'info',
@@ -285,7 +285,7 @@ export async function resetDatabaseConnectionAction(
 ): Promise<void> {
   return runMutation(deps, async () => {
     try {
-      const adapter = deps.adapterRef.current!;
+      const adapter = requireAdapter(deps.adapterRef);
       clearPhotoCache(deps.photoCacheRef);
       const fresh = adapter.resetConnection
         ? await adapter.resetConnection({ lightweightPhotos: true })
@@ -317,7 +317,7 @@ export async function purgeCorruptedCachesAndRecoverAction(
 ): Promise<{ cachesCleared: number; serviceWorkersUnregistered: number; backupFilename: string | null }> {
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
-    const adapter = deps.adapterRef.current!;
+    const adapter = requireAdapter(deps.adapterRef);
     let backupFilename: string | null = null;
 
     if (options.downloadBackupFirst && currentSnapshot) {
@@ -480,4 +480,10 @@ export function useDiagnosticsMaintenance(
     resetDatabaseConnection,
     purgeCorruptedCachesAndRecover,
   };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  return adapter;
 }

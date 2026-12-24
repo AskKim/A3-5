@@ -129,7 +129,7 @@ export async function offloadAnimalsToColdStoreUnqueued(
   }
 }
 
-/** Offload animals, serialised with every other store mutation. */
+/** Offload animals, serialized with every other store mutation. */
 export function offloadAnimalsToColdStoreAction(
   deps: OpfsColdOffloadDeps,
   animalIds: string[]

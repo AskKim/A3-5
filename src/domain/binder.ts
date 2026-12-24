@@ -191,7 +191,7 @@ function isAnimalNoteworthy(animal: Animal, showLegCountFromLogs: number): boole
  * pure functions of those two lists, so a caller that asks for every animal's kinship — the binder
  * builds one page per animal — can build them once instead of once per animal.
  */
-export interface AnimalKinshipLookups {
+interface AnimalKinshipLookups {
   /** The species herd by animal id, exactly `speciesAnimals` as a map. */
   herdById: Map<string, Animal>;
   /** How many show legs each animal earned in the care logs. */
@@ -288,8 +288,8 @@ export function computeAnimalKinshipSummary(
     ancQueue.push({ id: subject.damId, depth: 1, side: 'Maternal' });
   }
   while (ancQueue.length > 0) {
-    const curr = ancQueue.shift()!;
-    if (visitedAnc.has(curr.id)) continue;
+    const curr = ancQueue.shift();
+    if (!curr || visitedAnc.has(curr.id)) continue;
     visitedAnc.add(curr.id);
     const ancAnimal = herdById.get(curr.id);
     if (!ancAnimal) continue;

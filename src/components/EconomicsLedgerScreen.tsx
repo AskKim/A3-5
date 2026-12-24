@@ -31,7 +31,7 @@ import {
   getLedgerCategoryLabel,
 } from '../domain/economicsLedger';
 
-import { sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
 import {
   WorkspaceSettings,
   generateUuid,
@@ -336,7 +336,7 @@ export function EconomicsLedgerScreen({
   const handleExportLedgerCsv = async () => {
     try {
       const csv = formatEconomicsLedgerCsv(filteredLedgerEntries, currencyCode);
-      const slug = speciesProfile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const slug = speciesProfile.name.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
       await downloadTextFile(`${slug}-economic-ledger-${todayDateIso()}.csv`, csv, 'text/csv');
       setActionNotice(`Exported ${filteredLedgerEntries.length} ledger entries to CSV.`);
     } catch (err) {
@@ -348,7 +348,7 @@ export function EconomicsLedgerScreen({
   const handleExportProcessingCsv = async () => {
     try {
       const csv = formatProcessingLogsCsv(filteredProcessingLogs, weightUnit, currencyCode);
-      const slug = speciesProfile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const slug = speciesProfile.name.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
       await downloadTextFile(`${slug}-processing-yields-${todayDateIso()}.csv`, csv, 'text/csv');
       setActionNotice(`Exported ${filteredProcessingLogs.length} processing logs to CSV.`);
     } catch (err) {
@@ -747,7 +747,6 @@ export function EconomicsLedgerScreen({
           setProjectModalOpen,
           setReportPreview,
           speciesProfile,
-          weightMeta,
           weightUnit,
           youthProjectBooks,
         }}

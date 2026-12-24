@@ -12,9 +12,9 @@
 import type {
   Animal,
   BreedingRecord,
-  ServiceFeeDirection,
   WorkspaceTask,
 } from '../../domain/models';
+import { buildQuickParentAnimal, YMD_DATE } from '../../domain/models';
 import type { SnapshotWritePatch } from './snapshotWritePatch';
 import { applySnapshotWritePatch } from './snapshotWritePatch';
 import type { SyncOperation } from '../../domain/syncOutbox';
@@ -26,7 +26,7 @@ import {
   logBreedingExternalRuntime,
   runMutation,
 } from './slicePorts';
-import type { BreedingDeps, LogBreedingParams } from './useBreeding';
+import type { BreedingDeps, LogBreedingParams } from './breedingTypes';
 
 export async function logBreedingAction(
   deps: BreedingDeps,
@@ -36,7 +36,6 @@ export async function logBreedingAction(
     addDaysIso,
     buildSpeciesHerdMap,
     calculatePairingCoi,
-    createEmptyAnimal,
     downloadTextFile,
     findCoveringTask,
     generateCascadedTasksForBreeding,
@@ -62,29 +61,15 @@ export async function logBreedingAction(
     const sp = resolveSpeciesProfile(targetSpeciesName, currentSnapshot.speciesProfiles);
     const ts = deps.nowIsoUtc();
 
-    const buildQuickParent = (rawName: string, sex: 'Male' | 'Female'): Animal => ({
-      ...createEmptyAnimal({
-        id: generateUuid(),
-        name: rawName.trim(),
-        species: sp.name,
-        sex,
-        needsAttention: true,
-        notes: 'Quick-added during breeding entry — review and complete record details.',
-        _rev: 1,
-        createdAt: ts,
-        updatedAt: ts,
-      }),
-    });
-
     const newlyCreatedParents: Animal[] = [];
     let resolvedSire = params.sire;
     if (!resolvedSire && params.quickSireName?.trim()) {
-      resolvedSire = buildQuickParent(params.quickSireName, 'Male');
+      resolvedSire = buildQuickParentAnimal(params.quickSireName, 'Male', sp.name, ts);
       newlyCreatedParents.push(resolvedSire);
     }
     let resolvedDam = params.dam;
     if (!resolvedDam && params.quickDamName?.trim()) {
-      resolvedDam = buildQuickParent(params.quickDamName, 'Female');
+      resolvedDam = buildQuickParentAnimal(params.quickDamName, 'Female', sp.name, ts);
       newlyCreatedParents.push(resolvedDam);
     }
 
@@ -206,7 +191,7 @@ export async function logBreedingAction(
       let calendarResultMsg = '';
       const calConfig = normalizeCalendarSyncSettings(currentSnapshot.settings.calendarSync);
       if (calConfig.autoAddNewTasks && calConfig.includeBreedingTasks && cascaded.length > 0) {
-        const dated = cascaded.filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.dueDateIso || ''));
+        const dated = cascaded.filter((t) => YMD_DATE.test(t.dueDateIso || ''));
         if (dated.length > 0) {
           const isOnline = deps.isOnline();
           // The queue opens a calendar modal that does not exist when the module is hidden, so the
