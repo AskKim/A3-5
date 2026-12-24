@@ -58,7 +58,7 @@ export { centralStamp, isCentralClock, isWireAuthor, oneLine, resolveAuthor, Wir
 type AskAuthor = (typeof ASK_AUTHORS)[number];
 
 /** Where an entry is inserted: after this line, newest first, with the older entries below it. */
-export const ASK_MARKER = '<!-- ask:entries -->';
+const ASK_MARKER = '<!-- ask:entries -->';
 
 const ENTRY_HEADING = /^###\s+(.+)$/;
 const FENCE = /^\s*```/;
@@ -91,7 +91,7 @@ interface AskFile {
 }
 
 /** `docs/agent/team/ask/bea.md` for `bea`. */
-export function askFilePath(author: AskAuthor): string {
+function askFilePath(author: AskAuthor): string {
   return `${ASK_DIR}/${author}.md`;
 }
 
@@ -259,7 +259,7 @@ export function plainTextProblems(bytes: Buffer, text: string, file: string): st
 const ANSWERS_LINE = /^(?:docs\/agent\/team\/ask\/)?([a-z]+)\.md[\s,]+(\d{4}-\d{2}-\d{2} \d{2}:\d{2} (?:CST|CDT))$/;
 
 /** Split a `- Answers:` line into the question file and its clock; either half may be absent. */
-export function splitAnswers(
+function splitAnswers(
   value: string,
   askDir: string = ASK_DIR
 ): { file: string; clock: string } | null {
@@ -269,7 +269,7 @@ export function splitAnswers(
 }
 
 /** The question an answer entry belongs to, or `null` when no file holds that entry. */
-export function findQuestion(
+function findQuestion(
   files: AskFile[],
   answers: string,
   askDir: string = ASK_DIR
@@ -340,14 +340,14 @@ export function isAnswered(files: AskFile[], entry: AskEntry, askDir: string = A
 }
 
 /** How many questions an author has asked that nobody has answered. */
-export function openQuestions(files: AskFile[], author: AskAuthor, askDir: string = ASK_DIR): number {
+function openQuestions(files: AskFile[], author: AskAuthor, askDir: string = ASK_DIR): number {
   const file = files.find((candidate) => candidate.author === author);
   if (file === undefined) return 0;
   return file.entries.filter((entry) => entry.question !== '' && !isAnswered(files, entry, askDir)).length;
 }
 
 /** The generated index page: every ask file, its newest entry's date, its open questions and a gist. */
-export function renderAskIndex(files: AskFile[], askDir: string = ASK_DIR): string {
+function renderAskIndex(files: AskFile[], askDir: string = ASK_DIR): string {
   const rows = ASK_AUTHORS.map((author) => {
     const file = files.find((candidate) => candidate.author === author);
     const entries = (file?.entries ?? []).filter((entry) => isCentralClock(entry.clock));

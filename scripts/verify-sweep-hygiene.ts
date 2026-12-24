@@ -57,7 +57,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 /** Scans `scripts/` for fixed `/tmp/<name>` scratch paths; returns the problems and the file count. */
-export function checkFixedTmpPaths(root: string): { problems: string[]; scanned: number } {
+function checkFixedTmpPaths(root: string): { problems: string[]; scanned: number } {
   const problems: string[] = [];
   const scriptsDir = path.join(root, 'scripts');
   const scriptFiles = walk(scriptsDir).sort();
