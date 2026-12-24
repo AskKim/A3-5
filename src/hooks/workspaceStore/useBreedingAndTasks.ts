@@ -20,6 +20,8 @@
  * this slice receives them as ports. The two functions with logic of their own are plain functions,
  * so they run without a React renderer.
  */
+
+import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
 import { useCallback, useMemo, type MutableRefObject } from 'react';
 import {
   type WorkspaceSnapshot,
@@ -343,6 +345,6 @@ export function useBreedingAndTasks(deps: BreedingAndTasksDeps): BreedingAndTask
 
 function requireAdapter<T>(ref: { current: T | null }): T {
   const adapter = ref.current;
-  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
   return adapter;
 }

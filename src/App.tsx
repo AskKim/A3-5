@@ -115,6 +115,8 @@ const APP_MUTED_NOTE =
 const APP_ALERT_TEXT_BLOCK =
   "min-w-0 space-y-0.5";
 const APP_SMALL_MUTED = "text-[11px] text-(--workspace-muted)";
+const APP_BANNER_COPY_GROUP = "w-full md:w-auto md:min-w-0 md:flex-1 space-y-1";
+const APP_BANNER_DETAIL = "text-[11px] leading-relaxed text-(--workspace-muted)";
 const APP_CENTER_SHELL = "min-h-dvh bg-(--workspace-canvas) text-(--workspace-ink) flex items-center justify-center p-6";
 const APP_FLEX_ACTION_ROW = "flex flex-wrap items-center gap-2 w-full md:w-auto md:shrink-0";
 
@@ -1263,11 +1265,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     role="status"
                     className={APP_TERRACOTTA_STACK_BANNER}
                   >
-                    <div className="w-full md:w-auto md:min-w-0 md:flex-1 space-y-1">
+                    <div className={APP_BANNER_COPY_GROUP}>
                       <div className="font-semibold leading-snug">
                         {store.backupStatus.headline}
                       </div>
-                      <div className="text-[11px] leading-relaxed text-(--workspace-muted)">
+                      <div className={APP_BANNER_DETAIL}>
                         {store.backupStatus.detail}
                       </div>
                     </div>
@@ -1320,11 +1322,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     role="status"
                     className={APP_TERRACOTTA_STACK_BANNER}
                   >
-                    <div className="w-full md:w-auto md:min-w-0 md:flex-1 space-y-1">
+                    <div className={APP_BANNER_COPY_GROUP}>
                       <div className="font-semibold leading-snug">
                         {vetDocsReminder.headline}
                       </div>
-                      <div className="text-[11px] leading-relaxed text-(--workspace-muted)">
+                      <div className={APP_BANNER_DETAIL}>
                         {vetDocsReminder.detail}
                       </div>
                     </div>

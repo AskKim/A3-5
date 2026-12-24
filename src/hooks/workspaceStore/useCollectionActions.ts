@@ -16,6 +16,8 @@
  * position of the `useReservationSale` call — the store wires this object straight into its frozen
  * 200-key return, and `collectionActions.test.tsx` pins the shape.
  */
+
+import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
 import type { CollectionActionsDeps } from './collectionActionDeps';
 import { useCollectionBackupImportActions } from './collectionBackupImportActions';
 import { useCollectionClientRegisterActions } from './collectionClientRegisterActions';
@@ -78,6 +80,6 @@ export function useCollectionActions(deps: CollectionActionsDeps) {
 
 function requireAdapter<T>(ref: { current: T | null }): T {
   const adapter = ref.current;
-  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
   return adapter;
 }

@@ -19,6 +19,8 @@
  * slice receives them as ports. Reset paths re-render through `setSnapshot`, and a clean rebuild also
  * clears the selected animal via `resetSelections`.
  */
+
+import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
 import { useCallback, useMemo, type MutableRefObject } from 'react';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import type { PhotoStorageFootprintReport } from '../../domain/photoMaintenance';
@@ -484,6 +486,6 @@ export function useDiagnosticsMaintenance(
 
 function requireAdapter<T>(ref: { current: T | null }): T {
   const adapter = ref.current;
-  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
   return adapter;
 }
