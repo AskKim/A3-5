@@ -565,7 +565,7 @@ describe('SpeciesDashboardScreen chore list', () => {
     await waitFor(() => expect(screen.queryByLabelText('Task title')).toBeNull());
   });
 
-  it('starts the next chore with no linked animal and today as its due date', async () => {
+  it('starts the next chore from the species dashboard with no linked animal and today as its due date', async () => {
     const handlers = renderHub({ activeData: { ...baseActiveData, tasks: [] } });
     const animal = baseActiveData.activeAnimals[0]!;
 
@@ -929,7 +929,7 @@ describe('SpeciesDashboardScreen empty species', () => {
     expect(handlers.navigate).toHaveBeenCalledWith('herd');
   });
 
-  it('asks the herd for the add form before it opens the herd', () => {
+  it('asks the species dashboard for the add form before it opens the herd', () => {
     window.sessionStorage.clear();
     const handlers = renderHub({
       activeData: {

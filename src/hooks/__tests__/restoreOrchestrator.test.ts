@@ -116,7 +116,7 @@ describe('runDestructiveRestore', () => {
     expect(calls).toEqual(['notify:nothing to restore']);
   });
 
-  it('skips the safety snapshot after a wiped-storage recovery', async () => {
+  it('runDestructiveRestore skips the safety snapshot after a wiped-storage recovery', async () => {
     const { deps } = makeDeps({ wipedRecoveryDetected: true });
     await runDestructiveRestore(deps, plan, async () => ({ snapshot: snapshotOf(3) }));
     expect(deps.saveSafetyRollingBackup).not.toHaveBeenCalled();

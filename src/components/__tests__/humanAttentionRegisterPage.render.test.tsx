@@ -163,7 +163,7 @@ describe('HumanAttentionRegisterPage', () => {
     ).toBe(false);
   });
 
-  it('returns to Admin from the back button', () => {
+  it('HumanAttentionRegisterPage returns to Admin from the back button', () => {
     const props = renderPage();
     fireEvent.click(screen.getByRole('button', { name: /Back to Admin/i }));
     expect(props.onBackToAdmin).toHaveBeenCalledTimes(1);

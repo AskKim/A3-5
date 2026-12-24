@@ -1715,6 +1715,8 @@ describe('external importer conflict and integrity arms', () => {
       resolveParse(realPreview({ animals: [makeAnimal('an-late-1', { species: 'Rabbit' })] }));
       await Promise.resolve();
     });
+    expect(result.current.preview).toBeNull();
+    expect(result.current.hasImportableRecords).toBe(false);
     vi.mocked(parseExternalImportOffThread).mockReset();
   });
 

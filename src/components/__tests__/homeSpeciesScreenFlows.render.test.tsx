@@ -241,7 +241,7 @@ describe('HomeSpeciesScreen — first-animal door', () => {
     expect(handlers.onOpenSpecies).not.toHaveBeenCalled();
   });
 
-  it('asks the herd for the add form before it opens the herd', () => {
+  it('asks the home species screen for the add form before it opens the herd', () => {
     window.sessionStorage.clear();
     const { handlers } = renderHome({
       snapshot: baseSnapshot({ animals: [], speciesProfiles: [memoRabbit] }),
