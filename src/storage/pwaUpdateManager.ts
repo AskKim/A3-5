@@ -25,7 +25,7 @@ import {
   VersionManifest,
 } from '../domain/upgradeGate';
 import { freshReloadNowMs, withFreshReloadMarker } from '@utils/freshShellReload';
-import { FRESH_PRECACHE_REQUEST } from '../domain/freshShellReloadKeys';
+import { FRESH_PRECACHE_DONE, FRESH_PRECACHE_REQUEST } from '../domain/freshShellReloadKeys';
 import { markCleanSessionExit } from './crashLogger';
 import {
   getObservedDatabaseSchema,
@@ -437,9 +437,10 @@ export async function refreshPrecacheThroughServiceWorker(timeoutMs = 1_500): Pr
         return;
       }
       channel.port1.onmessage = (event: MessageEvent) => {
-        clearTimeout(timer);
         const data = event.data as { type?: string; cleared?: number } | undefined;
-        finish(typeof data?.cleared === 'number' ? data.cleared : 0);
+        if (data?.type !== FRESH_PRECACHE_DONE) return;
+        clearTimeout(timer);
+        finish(typeof data.cleared === 'number' ? data.cleared : 0);
       };
       controller.postMessage({ type: FRESH_PRECACHE_REQUEST }, [channel.port2]);
     } catch {
