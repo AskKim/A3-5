@@ -42,16 +42,7 @@ import {
   tripCloudQuotaCircuitBreaker,
 } from '../domain/cloudAppFolderSync';
 import type { NativeOAuthRedirectResult } from '@engine/bridge/nativeOAuth';
-
-// Kept local because the pinned npm engine package does not export it; the body matches the
-// submodule's binaryEncoding helper, so the lean AI Studio snapshot builds without `packages/`.
-function toBase64Url(bytes: Uint8Array): string {
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += 1) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
+import { toBase64Url } from '@engine/binaryEncoding';
 
 /** Mirrors the Android wrapper's custom scheme; `npm run verify:android` checks all copies agree. */
 const NATIVE_OAUTH_REDIRECT_URI = 'org.askkim.wrapper.oauth:/oauth2redirect';
