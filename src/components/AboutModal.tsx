@@ -70,7 +70,7 @@ export function AboutModal({
   return (
     <div
       role="presentation"
-      className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center overflow-y-auto scrollbar-themed"
+      className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center overflow-y-auto scrollbar-themed"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

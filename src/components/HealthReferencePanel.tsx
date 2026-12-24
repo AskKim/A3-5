@@ -1066,7 +1066,7 @@ export function HealthReferenceModal({
           onClose();
         }
       }}
-      className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-[1px] flex items-center justify-center overflow-y-auto scrollbar-themed"
+      className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/55 backdrop-blur-[1px] flex items-center justify-center overflow-y-auto scrollbar-themed"
     >
       <DialogShell
         dialogRef={dialogRef}

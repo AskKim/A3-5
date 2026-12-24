@@ -448,7 +448,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
         dialogRef={outcomeDialogRef}
         ariaLabel={`Update ${speciesProfile.birthEventLabel}`}
         onBackdropDismiss={closeOutcomeModal}
-        className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
+        className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/55 backdrop-blur-xs flex items-center justify-center"
       >
         <form
           ref={outcomeFormRef}

@@ -102,6 +102,15 @@
   --ui-accent: var(--workspace-terracotta);
   --ui-accent-tint: var(--workspace-terracotta-tint);
   --ui-danger: var(--workspace-danger);
+  /* One shared z-index scale: lower layers sit under higher ones in this order. */
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-chrome: 30;
+  --z-toast: 40;
+  --z-modal: 50;
+  --z-lightbox: 60;
+  --z-critical: 70;
+  --z-fault: 9999;
 }
 
 .dark {
@@ -240,7 +249,7 @@ input[type='date']:focus-within:not(:focus-visible) {
   position: fixed;
   top: 0.5rem;
   left: 0.5rem;
-  z-index: 50;
+  z-index: var(--z-modal);
   width: auto;
   height: auto;
   padding: 0.5rem 1rem;
@@ -259,7 +268,7 @@ input[type='date']:focus-within:not(:focus-visible) {
 /* Storage warning strip: one shared layout, an alert tone and a quiet follower status tone. */
 .sw-banner {
   inset-inline: 0.5rem;
-  z-index: 60;
+  z-index: var(--z-lightbox);
   margin-inline: auto;
   display: flex;
   max-width: 48rem;
