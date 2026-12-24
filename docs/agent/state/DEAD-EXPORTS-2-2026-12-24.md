@@ -28,6 +28,8 @@ Second dead-export sweep on fresh `origin/main` `9a73e26ae`: 135 dead exports re
 - `npm run verify:gates` pass; `verify:decisions` pass.
 - `npm run verify:bundle-budget -- --build` pass on base and merged tree: base dev preview 4,976 / 4,982 KiB and keeper 4,644 / 4,655 KiB; merged tree dev preview 113 chunks / 614 edges / 130 precache entries / 4,981 KiB, largest chunk 371 KiB, boot 18 chunks / 1,201 KiB, keeper 105 chunks / 568 edges / 122 entries / 4,649 KiB, boot 18 chunks / 1,198 KiB. No budget number edited.
 
+**Landing status:** `main` was red at close (`5ec37af53`: `CI` and `CodeQL` failed). Feature branch `spaghetti/dead-exports-2-2026-12-24` was pushed; queue branch `queue-1798149966286-96c975126` passed Queue Preflight, its Merge Train run stayed pending, and no merge SHA was produced.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 ## Notes
