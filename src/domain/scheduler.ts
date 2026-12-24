@@ -372,7 +372,7 @@ export function buildGanttTimeline(params: {
   const unscheduledTasks: Array<{ task: WorkspaceTask; escalation: TaskEscalationEvaluation }> = [];
   const laneMap = new Map<string, GanttLane>();
 
-  const ensureLane = (
+  const ensureScheduleLane = (
     laneId: string,
     meta: Omit<GanttLane, 'laneId' | 'bars' | 'hasEscalatedTask' | 'hasOverdueTask'>
   ): GanttLane => {
@@ -404,27 +404,27 @@ export function buildGanttTimeline(params: {
       ? breedingById.get(task.linkedBreedingId)
       : undefined;
     if (params.grouping === 'category') {
-      lane = ensureLane(`cat:${task.category}`, {
+      lane = ensureScheduleLane(`cat:${task.category}`, {
         label: task.category,
         subtitle: `${params.speciesProfile.name} tasks`,
         category: task.category,
       });
     } else if (linkedBreeding) {
       const b = linkedBreeding;
-      lane = ensureLane(`breed:${b.id}`, {
+      lane = ensureScheduleLane(`breed:${b.id}`, {
         label: `${b.damName} × ${b.sireName}`,
         subtitle: `Bred ${b.bredDateIso} · Due ${b.actualBirthDateIso || b.expectedDueDateIso || 'date unknown'}`,
         linkedBreedingId: b.id,
         linkedAnimalId: b.damId || task.linkedAnimalId || undefined,
       });
     } else if (task.linkedAnimalId) {
-      lane = ensureLane(`animal:${task.linkedAnimalId}`, {
+      lane = ensureScheduleLane(`animal:${task.linkedAnimalId}`, {
         label: task.linkedAnimalName || 'Linked Animal',
         subtitle: `${params.speciesProfile.name} individual care`,
         linkedAnimalId: task.linkedAnimalId,
       });
     } else {
-      lane = ensureLane('general:facility', {
+      lane = ensureScheduleLane('general:facility', {
         label: 'General Tasks',
         subtitle: `${params.speciesProfile.name} facility & routine tasks`,
       });
