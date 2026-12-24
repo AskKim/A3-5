@@ -810,8 +810,16 @@ if (rulesReceipt.startsWith('absent')) {
   let dirty = false;
   try {
     dirty = execSync('git status --porcelain', { cwd: ROOT, encoding: 'utf8' }).trim().length > 0;
-  } catch {
-    // Capability probe: non-git environment treats working tree as clean.
+  } catch (error) {
+    // Capability probe: a non-git fixture treats the working tree as clean, but a real checkout
+    // whose git status fails must not report a dirty tree as clean.
+    if (fs.existsSync(path.join(ROOT, '.git'))) {
+      problems.push(
+        `could not read git status while checking for uncommitted work without a rules receipt: ${
+          error instanceof Error ? error.message : String(error)
+        }`
+      );
+    }
     dirty = false;
   }
   if (dirty) {

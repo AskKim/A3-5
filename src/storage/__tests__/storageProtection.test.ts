@@ -858,6 +858,23 @@ describe('usePWAInstall', () => {
     expect(result.current.canPromptInstall).toBe(false);
   });
 
+  it('answers unavailable when the browser rejects the install prompt', async () => {
+    const prompt = vi.fn(async () => {
+      throw new Error('prompt refused');
+    });
+    const userChoice = Promise.resolve({ outcome: 'accepted' as const, platform: 'web' });
+    const { result } = renderHook(() => usePWAInstall());
+
+    act(() => {
+      const event = Object.assign(new Event('beforeinstallprompt'), { prompt, userChoice });
+      window.dispatchEvent(event);
+    });
+    await act(async () => {
+      expect(await result.current.promptInstall()).toBe('unavailable');
+    });
+    expect(result.current.isInstalled).toBe(false);
+  });
+
   it('reports a dismissed prompt and clears the deferred event on appinstalled', async () => {
     const prompt = vi.fn(async () => undefined);
     const userChoice = Promise.resolve({ outcome: 'dismissed' as const, platform: 'web' });

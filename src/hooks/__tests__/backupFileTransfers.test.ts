@@ -129,6 +129,29 @@ describe('importSqliteBytesAction', () => {
     );
   });
 
+  it('rolls back the imported database when saving its settings fails', async () => {
+    const { deps, adapter, snapshot } = createDeps();
+    const incoming = makeEmptySnapshot();
+    adapter.importRawSqliteBytes = vi.fn(async () => incoming);
+    adapter.saveSettings = vi.fn(async () => {
+      throw new Error('settings write failed');
+    });
+    const reload = vi.fn(async () => {});
+    deps.reloadFromAdapter = reload;
+
+    await expect(importSqliteBytesAction(deps, new Uint8Array([1]))).rejects.toThrow(
+      /settings write failed;put back/
+    );
+
+    expect(adapter.replaceSnapshot).toHaveBeenCalledWith(snapshot);
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(deps.setSnapshot).not.toHaveBeenCalled();
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'load SQLite database file',
+      expect.any(Error)
+    );
+  });
+
   it('reports the failure and keeps it visible to the caller', async () => {
     const { deps, adapter } = createDeps();
     adapter.importRawSqliteBytes = async () => {

@@ -565,6 +565,11 @@ export function SpeciesMemoScreen({
               placeholder={`Write permanent ${isAllSpecies ? 'notes for all species' : `${speciesProfile.name.toLowerCase()} scratch notes`} here...\n\nTips:\n## Section Heading\n**Bold** or *italic* text\n- Bullet item\n- [ ] Checklist item\nType any emoji from your keyboard or tap the bar above.`}
               className="w-full min-h-[320px] p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] text-sm leading-relaxed resize-y"
             />
+            {draft.length === 0 && (
+              <p className="text-xs text-[var(--workspace-muted)]">
+                Nothing written in {targetName} Memo Pad yet. Start typing to add an entry.
+              </p>
+            )}
           </div>
         ) : (
           <div className="p-4 sm:p-6 min-h-[340px]">

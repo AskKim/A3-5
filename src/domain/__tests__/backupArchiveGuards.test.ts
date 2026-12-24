@@ -26,6 +26,7 @@ import {
   BACKUP_MISMATCH_REFUSAL,
   BACKUP_UNSEALED_WARNING,
 } from '../backupIntegrity';
+import { safeUnzipArchive } from '../inputSanitization';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
 
 /** A four-byte buffer that reports an impossible size, without allocating one. */
@@ -95,6 +96,24 @@ describe('OLD-FILE-7 — a backup is read by its contents, not its file extensio
   });
 });
 
+describe('archive path rule', () => {
+  it('rejects a zip entry that climbs out of the archive root', () => {
+    const zip = zipSync({ '../escape.txt': strToU8('x') });
+    expect(() => safeUnzipArchive(zip, { archiveName: 'evil.zip' })).toThrow(
+      /escapes the archive root/
+    );
+  });
+
+  it('rejects an absolute entry path and keeps ordinary entries', () => {
+    const absolute = zipSync({ '/tmp/escape.txt': strToU8('x') });
+    expect(() => safeUnzipArchive(absolute, { archiveName: 'abs.zip' })).toThrow(
+      /escapes the archive root/
+    );
+    const normal = zipSync({ 'backup.json': strToU8('{}') });
+    expect(Object.keys(safeUnzipArchive(normal))).toEqual(['backup.json']);
+  });
+});
+
 describe('CORRUPT-STRING-ACCEPTED-1 — backup integrity check', () => {
   const snapshot = makeEmptySnapshot({
     animals: [makeAnimal('a-1', { name: 'Copper Creek Ruby Rose', tattoo: 'C-1' })],
@@ -120,6 +139,18 @@ describe('CORRUPT-STRING-ACCEPTED-1 — backup integrity check', () => {
       parseBackupArchiveInput(
         new TextEncoder().encode(cutText),
         'cut-backup.json',
+        makeSettings()
+      )
+    ).toThrow(BACKUP_MISMATCH_REFUSAL);
+  });
+
+  it('refuses a sealed backup with one integrity field stripped', () => {
+    const halfStripped = JSON.parse(jsonText) as Record<string, unknown>;
+    delete halfStripped._backupSha256;
+    expect(() =>
+      parseBackupArchiveInput(
+        new TextEncoder().encode(JSON.stringify(halfStripped, null, 2)),
+        'half-stripped-backup.json',
         makeSettings()
       )
     ).toThrow(BACKUP_MISMATCH_REFUSAL);

@@ -35,6 +35,11 @@ import { Activity, AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, Clipboard
 import React, { Suspense, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
+import {
+  MAX_JSON_BACKUP_BYTES,
+  MAX_ZIP_ARCHIVE_BYTES,
+  validateUploadFileSize,
+} from '../domain/inputSanitization';
 // The operator pages under `src/app/adminDocs/` and the owner register rows ride the compressed
 // `virtual:admin-data` payload (`@app/adminData`): prose and data cost far less in the precache
 // gzipped than as plain strings in this chunk.
@@ -250,7 +255,18 @@ export function AdminScreen({
     setBackupFeedback(null);
     try {
       const lower = file.name.toLowerCase();
-      if (lower.endsWith('.zip') || lower.endsWith('.pedigree')) {
+      const isArchive = lower.endsWith('.zip') || lower.endsWith('.pedigree');
+      const sizeCheck = validateUploadFileSize(
+        file.name,
+        file.size,
+        isArchive ? MAX_ZIP_ARCHIVE_BYTES : MAX_JSON_BACKUP_BYTES,
+        isArchive ? 'a ZIP' : 'a JSON'
+      );
+      if (!sizeCheck.ok) {
+        setBackupError(`${sizeCheck.error} Nothing in your records was changed.`);
+        return;
+      }
+      if (isArchive) {
         if (!store?.importBackupArchiveBytes) {
           throw new Error('The workspace is not ready to restore a backup yet.');
         }

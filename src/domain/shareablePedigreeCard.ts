@@ -25,7 +25,7 @@ import {
   formatPedigreeWeight,
   formatReadableDate,
   formatSexForSpecies,
-  nowIsoUtc,
+  todayDateIso,
   PedigreeGenerationDepth,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
@@ -320,7 +320,7 @@ export function generateShareablePedigreeCardHtml(
           <div class="card-sub">Shareable ${depth}-Gen Pedigree Card${settings.breederName ? ` &middot; ${escapeSafeHtml(settings.breederName)}` : ''}</div>
         </div>
       </div>
-      <div class="card-sub">Generated ${escapeSafeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))}</div>
+      <div class="card-sub">Generated ${escapeSafeHtml(formatReadableDate(todayDateIso()))}</div>
     </header>
 
     <p class="depth-note">${escapeSafeHtml(describeDocumentDepth(resolvedDepth))}</p>

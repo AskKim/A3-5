@@ -34,7 +34,6 @@ import { recordDateRefusalMessage, todayDateIso } from '../../src/domain/models/
 
 const DEFECT_ID = 'CLOCK-SKEW-UNSEEN-OFFLINE-1';
 // True time: Chicago (America/Chicago), Thu Dec 24, 2026 10:30 AM CST.
-const TRUE_UTC = '2026-12-24T16:30:00.000Z';
 const TRUE_LOCAL_DAY = '2026-12-24';
 // Wrong device clock, one day ahead: Chicago (America/Chicago), Fri Dec 25, 2026 10:30 AM CST.
 const DEVICE_UTC = '2026-12-25T16:30:00.000Z';

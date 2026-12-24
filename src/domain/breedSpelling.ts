@@ -13,10 +13,7 @@
  * and `New Zealand Red`) stay two breeds.
  */
 
-/** Compare key for a breed spelling: trimmed, lowercase, matching every herd grouping. */
-function breedSpellingKey(breed: string | undefined): string {
-  return (breed || '').trim().toLowerCase();
-}
+import { normalizeBreedKey as breedSpellingKey } from './models';
 
 /**
  * Resolves the breed text to store for one animal:

@@ -1013,7 +1013,7 @@ export function AnimalProfileView({
           <p className="text-xs text-[var(--workspace-muted)]">
             {offspring.length > 0
               ? `No breeding event for ${activeAnimal.name}; ${offspring.length} linked by parent fields.`
-              : `No breeding recorded for ${activeAnimal.name} yet.`}
+              : `No breeding recorded for ${activeAnimal.name} yet. Use Start a breeding to log a pairing.`}
           </p>
         ) : (
           <div className="space-y-2">

@@ -14,6 +14,8 @@
  * batch stock (and optionally tops up a cage), and deleting either reverses it. The cascades run
  * inside the same queued mutation, so a failure rolls the whole change back.
  */
+
+import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
 import { useCallback, useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import {
   normalizeFeedPurgeWindowDays,
@@ -595,6 +597,6 @@ export function useShowAndFeedActions(deps: ShowFeedActionsDeps): ShowFeedAction
 
 function requireAdapter<T>(ref: { current: T | null }): T {
   const adapter = ref.current;
-  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
   return adapter;
 }
