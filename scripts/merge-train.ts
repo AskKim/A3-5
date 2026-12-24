@@ -641,8 +641,11 @@ function defaultRunBuildChecks(cwd: string): { ok: boolean; detail: string } {
     // Both build-heavy gates run once per drain on the combined candidate tree (with one-by-one
     // quarantine fallback if the combined build fails), and are skipped on strictly docs-only diffs.
     // `verify:audit-budget -- --build` leaves `dist/` as the keeper (base `/`) release build, so
-    // `verify:bundle-budget -- --reuse-keeper-dist` reuses it instead of building keeper twice.
+    // `verify:syntax-floor` and `verify:bundle-budget -- --reuse-keeper-dist` read that build
+    // instead of building keeper again. The fast gate half skips both build gates with
+    // `--skip-build`; every deferred gate must run here.
     { label: 'verify:audit-budget', cmd: 'npm', args: ['run', 'verify:audit-budget', '--', '--build'] },
+    { label: 'verify:syntax-floor', cmd: 'npm', args: ['run', 'verify:syntax-floor'] },
     { label: 'verify:bundle-budget', cmd: 'npm', args: ['run', 'verify:bundle-budget', '--', '--reuse-keeper-dist'] },
   ]);
 }
