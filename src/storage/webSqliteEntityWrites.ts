@@ -224,12 +224,14 @@ export abstract class WebSqliteEntityWrites {
         db.run('DELETE FROM animal_photos WHERE animal_id = ?', [id]);
         db.run('DELETE FROM care_logs WHERE animal_id = ?', [id]);
         db.run('DELETE FROM wool_harvests WHERE animal_id = ?', [id]);
+        db.run('DELETE FROM animal_reservations WHERE animal_id = ?', [id]);
       },
       (snap) => {
         snap.animals = snap.animals.filter((a) => a.id !== id);
         snap.animalPhotos = (snap.animalPhotos || []).filter((p) => p.animalId !== id);
         snap.careLogs = snap.careLogs.filter((l) => l.animalId !== id);
         snap.woolHarvests = (snap.woolHarvests || []).filter((w) => w.animalId !== id);
+        snap.animalReservations = (snap.animalReservations || []).filter((r) => r.animalId !== id);
       }
     );
   }
@@ -244,6 +246,7 @@ export abstract class WebSqliteEntityWrites {
           'DELETE FROM animal_photos WHERE animal_id = ?',
           'DELETE FROM care_logs WHERE animal_id = ?',
           'DELETE FROM wool_harvests WHERE animal_id = ?',
+          'DELETE FROM animal_reservations WHERE animal_id = ?',
         ]);
       } else if (this.fallbackSnapshot) {
         this.fallbackSnapshot.animals = this.fallbackSnapshot.animals.filter((a) => !idSet.has(a.id));
@@ -256,6 +259,9 @@ export abstract class WebSqliteEntityWrites {
         this.fallbackSnapshot.woolHarvests = (this.fallbackSnapshot.woolHarvests || []).filter(
           (w) => !idSet.has(w.animalId)
         );
+        this.fallbackSnapshot.animalReservations = (
+          this.fallbackSnapshot.animalReservations || []
+        ).filter((r) => !r.animalId || !idSet.has(r.animalId));
       }
     });
   }
@@ -382,10 +388,14 @@ export abstract class WebSqliteEntityWrites {
       (db) => {
         db.run('DELETE FROM breedings WHERE id = ?', [id]);
         db.run('DELETE FROM workspace_tasks WHERE linked_breeding_id = ?', [id]);
+        db.run('DELETE FROM animal_reservations WHERE breeding_id = ?', [id]);
       },
       (snap) => {
         snap.breedings = snap.breedings.filter((b) => b.id !== id);
         snap.tasks = snap.tasks.filter((t) => t.linkedBreedingId !== id);
+        snap.animalReservations = (snap.animalReservations || []).filter(
+          (r) => r.breedingId !== id
+        );
       }
     );
   }
@@ -399,6 +409,7 @@ export abstract class WebSqliteEntityWrites {
         deleteRowsForIds(this.db, ids, () => [
           'DELETE FROM breedings WHERE id = ?',
           'DELETE FROM workspace_tasks WHERE linked_breeding_id = ?',
+          'DELETE FROM animal_reservations WHERE breeding_id = ?',
         ]);
       } else if (this.fallbackSnapshot) {
         this.fallbackSnapshot.breedings = this.fallbackSnapshot.breedings.filter(
@@ -407,6 +418,9 @@ export abstract class WebSqliteEntityWrites {
         this.fallbackSnapshot.tasks = this.fallbackSnapshot.tasks.filter(
           (t) => !t.linkedBreedingId || !idSet.has(t.linkedBreedingId)
         );
+        this.fallbackSnapshot.animalReservations = (
+          this.fallbackSnapshot.animalReservations || []
+        ).filter((r) => !r.breedingId || !idSet.has(r.breedingId));
       }
     });
   }
