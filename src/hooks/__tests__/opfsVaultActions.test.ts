@@ -144,7 +144,7 @@ describe('formatRestoreMigrationNote', () => {
 });
 
 describe('saveManualOpfsVaultBackupAction', () => {
-  it('writes to OPFS, records the export and reports size and counts', async () => {
+  it('writes to OPFS, does not record a JSON export and reports size and counts', async () => {
     const { deps, port, notify } = makeDeps();
 
     const meta = await saveManualOpfsVaultBackupAction(deps);
@@ -155,7 +155,7 @@ describe('saveManualOpfsVaultBackupAction', () => {
       note: 'Manual Backup Copy saved',
     });
     expect(port.saveRollingSnapshotBackup).toHaveBeenCalledTimes(1);
-    expect(deps.recordBackupExport).toHaveBeenCalledWith('json', 'pedigree-vault-2026-01-01.json');
+    expect(deps.recordBackupExport).not.toHaveBeenCalled();
     expect(deps.refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
     expect(notify.mock.calls[0][0]).toContain('Saved Backup Copy (4 animals, 2 photos');
   });
@@ -177,7 +177,7 @@ describe('saveManualOpfsVaultBackupAction', () => {
 
     expect(meta).toBeNull();
     expect(port.saveOpfsVaultBackup).not.toHaveBeenCalled();
-    expect(deps.recordBackupExport).toHaveBeenCalledWith('json', 'rolling-local-snapshot');
+    expect(deps.recordBackupExport).not.toHaveBeenCalled();
     expect(notify.mock.calls[0][0]).toContain('local file storage is unavailable');
   });
 
