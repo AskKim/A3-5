@@ -69,11 +69,30 @@ export interface SpeciesBackupAndMigrationDeps {
   setPedigreeAnimalId: (id: string | null) => void;
 }
 
-/** Builds and downloads a species-scoped ZIP backup, then records the export for the reminder. */
-export async function exportTimestampedSpeciesBackupAction(
+/** Label differences between the two slices that share these action bodies. */
+interface SpeciesBackupLabelStyle {
+  /** Name the records CSV in the saved-archive notice. */
+  recordsCsvLabel: boolean;
+  /** Name the binder only when the archive actually wrote binder files. */
+  binderLabelNeedsFiles: boolean;
+}
+
+const BACKUP_AND_MIGRATION_LABELS: SpeciesBackupLabelStyle = {
+  recordsCsvLabel: true,
+  binderLabelNeedsFiles: true,
+};
+
+/** The species-data slice keeps its plain counts and module-only binder label. */
+const SPECIES_DATA_LABELS: SpeciesBackupLabelStyle = {
+  recordsCsvLabel: false,
+  binderLabelNeedsFiles: false,
+};
+
+async function runExportTimestampedSpeciesBackup(
   deps: SpeciesBackupAndMigrationDeps,
   speciesName: string,
-  reason: SpeciesBackupReason = 'manual'
+  reason: SpeciesBackupReason,
+  labels: SpeciesBackupLabelStyle
 ): Promise<void> {
   const snapshot = deps.snapshot;
   if (!snapshot) return;
@@ -85,30 +104,50 @@ export async function exportTimestampedSpeciesBackupAction(
   );
   const hydrated = await deps.hydrateSnapshotForExport(snapshot, speciesName);
   const { buildCompleteBackupZipToOpfsTmpOffThread } = await loadOffThreadWorkerClient();
+  const binderEnabled = isAppRouteEnabled('binder-export');
   const archive = await buildCompleteBackupZipToOpfsTmpOffThread(hydrated, speciesName, {
     backupScope: 'species',
     backupReason: reason,
     targetSpecies: speciesName,
-    includeBinders: isAppRouteEnabled('binder-export'),
+    includeBinders: binderEnabled,
   });
   await downloadTempOpfsExport(filename, archive, 'application/zip');
   void deps.recordBackupExport('zip', filename);
+  const recordsCsvLabel = labels.recordsCsvLabel ? ', records CSV' : '';
+  const binderLabel =
+    binderEnabled && (!labels.binderLabelNeedsFiles || archive.binderCount > 0)
+      ? ', Printable Binder included'
+      : '';
   deps.notify(
-    `Saved ${speciesName} backup archive: ${filename} (${archive.animalCount} animals, ${archive.photoCount} photos, records CSV${
-      isAppRouteEnabled('binder-export') && archive.binderCount > 0 ? ', Printable Binder included' : ''
-    })`
+    `Saved ${speciesName} backup archive: ${filename} (${archive.animalCount} animals, ${archive.photoCount} photos${recordsCsvLabel}${binderLabel})`
   );
 }
 
-/**
- * Migrates one or more selected animals (or an entire species) via the pure `migrateAnimalsToSpecies`
- * engine, preserving linked family lines, photos, care logs, breedings, tasks, cages, and shows.
- */
-export async function migrateAnimalsSpeciesAction(
+/** Builds and downloads a species-scoped ZIP backup, then records the export for the reminder. */
+export async function exportTimestampedSpeciesBackupAction(
+  deps: SpeciesBackupAndMigrationDeps,
+  speciesName: string,
+  reason: SpeciesBackupReason = 'manual'
+): Promise<void> {
+  return runExportTimestampedSpeciesBackup(deps, speciesName, reason, BACKUP_AND_MIGRATION_LABELS);
+}
+
+/** Species-data slice variant: the labels that slice has always used. */
+export async function exportTimestampedSpeciesBackupActionForSpeciesData(
+  deps: SpeciesBackupAndMigrationDeps,
+  speciesName: string,
+  reason: SpeciesBackupReason = 'manual'
+): Promise<void> {
+  return runExportTimestampedSpeciesBackup(deps, speciesName, reason, SPECIES_DATA_LABELS);
+}
+
+async function runMigrateAnimalsSpecies(
   deps: SpeciesBackupAndMigrationDeps,
   animalIds: string[],
   targetSpeciesName: string,
-  options?: SpeciesMigrationOptions
+  options: SpeciesMigrationOptions | undefined,
+  nowIsoUtc: () => string,
+  backupBeforeMovingNotice: boolean
 ): Promise<SpeciesMigrationResult | null> {
   if (!options?.migrateEntireSpecies && animalIds.length === 0) return null;
   return runMutation(deps, async () => {
@@ -119,13 +158,21 @@ export async function migrateAnimalsSpeciesAction(
       const movingCount = options?.migrateEntireSpecies
         ? animalIds.length || currentSnapshot.animals.length
         : animalIds.length;
-      deps.notify(
-        `Moving ${movingCount} animal${movingCount === 1 ? '' : 's'} to ${targetSpeciesName}…`
-      );
-      // Paint the note before the first write. The safety snapshot is itself a full write, and the
-      // species migration modal calls this action, not the settings-screen one.
-      await nextPaint();
-      await deps.saveSafetyRollingBackup(currentSnapshot);
+      if (backupBeforeMovingNotice) {
+        await deps.saveSafetyRollingBackup(currentSnapshot);
+        deps.notify(
+          `Moving ${movingCount} animal${movingCount === 1 ? '' : 's'} to ${targetSpeciesName}…`
+        );
+        await nextPaint();
+      } else {
+        deps.notify(
+          `Moving ${movingCount} animal${movingCount === 1 ? '' : 's'} to ${targetSpeciesName}…`
+        );
+        // Paint the note before the first write. The safety snapshot is itself a full write, and the
+        // species migration modal calls this action, not the settings-screen one.
+        await nextPaint();
+        await deps.saveSafetyRollingBackup(currentSnapshot);
+      }
       const { migrateAnimalsToSpecies } = await loadSpeciesMigration();
       const result = migrateAnimalsToSpecies(
         currentSnapshot,
@@ -141,7 +188,7 @@ export async function migrateAnimalsSpeciesAction(
         next: result.snapshot,
         deviceId: deps.deviceId,
         nextCounter: deps.allocateNextLogicalCounter,
-        timestamp: getAdjustedNowIsoUtc(),
+        timestamp: nowIsoUtc(),
       });
       await deps.recordOutboxOps(migrationOps);
 
@@ -173,6 +220,43 @@ export async function migrateAnimalsSpeciesAction(
       return null;
     }
   });
+}
+
+/**
+ * Migrates one or more selected animals (or an entire species) via the pure `migrateAnimalsToSpecies`
+ * engine, preserving linked family lines, photos, care logs, breedings, tasks, cages, and shows.
+ */
+export async function migrateAnimalsSpeciesAction(
+  deps: SpeciesBackupAndMigrationDeps,
+  animalIds: string[],
+  targetSpeciesName: string,
+  options?: SpeciesMigrationOptions
+): Promise<SpeciesMigrationResult | null> {
+  return runMigrateAnimalsSpecies(
+    deps,
+    animalIds,
+    targetSpeciesName,
+    options,
+    getAdjustedNowIsoUtc,
+    false
+  );
+}
+
+/** Species-data slice variant: injected store clock and the safety backup before the busy note. */
+export async function migrateAnimalsSpeciesActionForSpeciesData(
+  deps: SpeciesBackupAndMigrationDeps & { nowIsoUtc: () => string },
+  animalIds: string[],
+  targetSpeciesName: string,
+  options?: SpeciesMigrationOptions
+): Promise<SpeciesMigrationResult | null> {
+  return runMigrateAnimalsSpecies(
+    deps,
+    animalIds,
+    targetSpeciesName,
+    options,
+    deps.nowIsoUtc,
+    true
+  );
 }
 
 interface SpeciesBackupAndMigrationActions {
