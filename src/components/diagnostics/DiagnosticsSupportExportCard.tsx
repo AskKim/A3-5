@@ -10,7 +10,6 @@
  */
 import {
   Archive,
-  Bug,
   Check,
   Copy,
   Download,

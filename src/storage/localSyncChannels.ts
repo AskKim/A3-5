@@ -31,7 +31,6 @@ import {
   STORE_OUTBOX,
   SYNC_OUTBOX_LOCK_NAME,
   SyncCheckpointRecord,
-  selectExportedOperationsToTrim,
   withCrossTabLock,
   withSyncIdb,
 } from './localSyncFolderHandles';

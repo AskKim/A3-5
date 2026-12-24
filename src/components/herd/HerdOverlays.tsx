@@ -30,7 +30,6 @@ import type { BreederShowcaseLayoutMode } from '../../domain/breederShowcase';
 import { generateBreederShowcaseHtml } from '../../domain/breederShowcase';
 
 type BreederShowcaseOptions = NonNullable<Parameters<typeof generateBreederShowcaseHtml>[1]>;
-import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { cleanWorkspacePersonName } from '../../domain/models';
@@ -46,7 +45,6 @@ type PetBirthCertificateOptions = NonNullable<Parameters<typeof generatePetBirth
 type Setter<T> = (value: T | ((prev: T) => T)) => void;
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { HerdBatchPrintPreview } from './HerdBatchPrintPreview';
-import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { HerdLegLightbox } from './HerdLegLightbox';
 import { HerdModalSuspenseBoundary } from './HerdModalSuspenseBoundary';

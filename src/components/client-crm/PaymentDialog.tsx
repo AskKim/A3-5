@@ -14,7 +14,7 @@
 
 import type { CrmBindings } from './crmTypes';
 import { DialogShell } from '../DialogShell';
-import { Check, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 export function PaymentDialog({ bindings }: { bindings: Pick<
     CrmBindings,

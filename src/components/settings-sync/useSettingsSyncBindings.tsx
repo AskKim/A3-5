@@ -12,7 +12,6 @@ import {
   FolderSync,
   HardDrive,
   Palette,
-  Settings,
   Sliders,
   Sparkles,
 } from 'lucide-react';

@@ -14,7 +14,6 @@ import {
   Camera,
   Check,
   Image as ImageIcon,
-  Receipt,
   X,
 } from 'lucide-react';
 import { ChangeEvent, FormEvent } from 'react';

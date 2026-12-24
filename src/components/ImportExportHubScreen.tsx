@@ -18,10 +18,6 @@
  *    for future external platform schemas.
  */
 
-import {
-  Calendar,
-  Settings,
-} from 'lucide-react';
 import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { PreRestoreArchiveInspection } from '../domain/archiveInspector';
 import {

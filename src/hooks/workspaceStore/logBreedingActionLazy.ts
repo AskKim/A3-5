@@ -12,7 +12,6 @@
 import type {
   Animal,
   BreedingRecord,
-  ServiceFeeDirection,
   WorkspaceTask,
 } from '../../domain/models';
 import type { SnapshotWritePatch } from './snapshotWritePatch';

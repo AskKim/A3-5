@@ -9,10 +9,6 @@
  * PART 2 — FOR AI / DEVELOPERS: `useDiagnosticsBindings` holds the panel's original body (moved
  * verbatim) and returns one typed bag; each extracted card takes a `Pick<DiagnosticsBindings, …>`.
  */
-import {
-  Bug,
-  Download,
-} from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   HealthReport,

@@ -24,7 +24,6 @@ import {
 } from '../../domain/economicsLedger';
 
 import {
-  WorkspaceSettings,
   LedgerEntry,
   ProcessingLog,
   YouthProjectBook,
@@ -41,7 +40,6 @@ import {
   makeEmptyProjectDraft,
 } from './ledgerDrafts';
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 
 import type { Dispatch, SetStateAction } from 'react';
 import type { SpeciesProfile } from '../../domain/models';
