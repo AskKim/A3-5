@@ -474,7 +474,7 @@ describe('startup hydration — boot result arms', () => {
     renderHook(() => useStartupHydration(deps));
 
     await waitFor(() => expect(replaceSpy).toHaveBeenCalled());
-    expect(replaceSpy).toHaveBeenCalledWith({}, '', '/herd/');
+    expect(replaceSpy).toHaveBeenCalledWith({ pendingSetupRoute: 'herd' }, '', '/herd/');
     expect(setters.setIsLoading).toHaveBeenCalledWith(false);
   });
 });
