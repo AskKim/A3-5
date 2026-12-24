@@ -12,6 +12,7 @@
 import { X } from 'lucide-react';
 import { FormEvent } from 'react';
 import { DialogShell } from '../DialogShell';
+import { DialogFooter } from '../DialogFooter';
 import { JudgeModalNotesField } from './JudgeModalNotesField';
 import type { ClubFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
@@ -188,22 +189,14 @@ export function JudgeClubModal({
         />
       </div>
 
-      <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--workspace-border)]">
-        <button
-          type="button"
-          onClick={closeClubModal}
-          className="min-h-[42px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={submitLock.isSubmitting}
-          className="min-h-[42px] px-5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
-        >
-          {submitLock.isSubmitting ? 'Saving...' : 'Save Club Contact'}
-        </button>
-      </div>
+      <DialogFooter
+        className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--workspace-border)]"
+        size="md"
+        onCancel={closeClubModal}
+        isSubmitting={submitLock.isSubmitting}
+        busyLabel="Saving..."
+        submitLabel="Save Club Contact"
+      />
     </form>
   </DialogShell>
 )}
