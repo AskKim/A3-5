@@ -10,8 +10,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import {
   serializeCompressedVaultBackupZip,
+  verifyDownloadedVaultBackupZip,
   type VaultBackupMetadata,
 } from '../../domain/backupVault';
+import { MAX_ZIP_ARCHIVE_BYTES } from '../../domain/inputSanitization';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { importDownloadedOpfsVaultBackupAction } from '../workspaceStore/importDownloadedBackupCopy';
 
@@ -75,5 +77,20 @@ describe('BACKUP-COPY-RESTORE-1 downloaded Backup Copy check', () => {
     );
     expect(importSpy).toHaveBeenCalledTimes(1);
     expect(writes).toHaveLength(1);
+  });
+
+  it('refuses an over-limit downloaded Backup Copy with the stated cap and changes nothing', () => {
+    const fileName = 'huge.vault.zip';
+    const oversize = {
+      byteLength: MAX_ZIP_ARCHIVE_BYTES + 5 * 1024 * 1024,
+      0: 0x50,
+      1: 0x4b,
+      2: 0x03,
+      3: 0x04,
+    } as unknown as Uint8Array;
+
+    expect(() => verifyDownloadedVaultBackupZip(oversize, fileName)).toThrow(
+      `File "${fileName}" is 255 MB, which is over the 250 MB limit for a compressed vault backup. Check that you selected the intended file. Nothing in your records was changed.`
+    );
   });
 });

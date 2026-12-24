@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { VAULT_KIND_LABELS, VaultBackupMetadata } from '../domain/backupVault';
+import { MAX_ZIP_ARCHIVE_BYTES, validateUploadFileSize } from '../domain/inputSanitization';
 import {
   DeviceCapabilityTierNumber,
   getTierStoragePolicy,
@@ -144,6 +145,16 @@ export function UnifiedBackupVaultPanel({
   const handleOpenBackupCopyFile = async (file: File | undefined) => {
     if (!file) return;
     setVaultError(null);
+    const sizeCheck = validateUploadFileSize(
+      file.name,
+      file.size,
+      MAX_ZIP_ARCHIVE_BYTES,
+      'a vault'
+    );
+    if (!sizeCheck.ok) {
+      setVaultError(`${sizeCheck.error} Nothing in your records was changed.`);
+      return;
+    }
     setOpeningBackupFile(true);
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
