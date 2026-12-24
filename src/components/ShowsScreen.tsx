@@ -557,7 +557,7 @@ export function ShowsScreen({
           onBackdropDismiss={() => {
             if (!showSubmitLock.isSubmitting) closeShowEditor();
           }}
-          className="aad-ov fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center kb-overlay overflow-y-auto scrollbar-themed"
+          className="aad-ov fixed inset-0 z-(--z-modal) bg-black/55 backdrop-blur-xs flex items-center justify-center kb-overlay overflow-y-auto scrollbar-themed"
         >
           <form
             onSubmit={submitShow}

@@ -100,7 +100,7 @@ export function FeedLedgerBatchModal({
           onBackdropDismiss={() => {
             if (!batchSubmitLock.isSubmitting&&!ocrProgress.busy) {setBatchModalOpen(false);};
           }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center kb-overlay"
+          className="fixed inset-0 z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center kb-overlay"
         >
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-92 flex flex-col overflow-hidden shadow-2xl">
             <div className="px-5 py-4 border-b border-[var(--workspace-border)] flex items-start justify-between gap-3">

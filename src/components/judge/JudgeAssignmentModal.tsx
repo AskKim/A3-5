@@ -57,7 +57,7 @@ export function JudgeAssignmentModal({
     dialogRef={assignmentDialogRef}
     ariaLabelledBy={`${baseId}-assign-title`}
     onBackdropDismiss={closeAssignmentModal}
-    className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+    className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
   >
     <form
       onSubmit={(e) => void handleSubmitAssignment(e)}

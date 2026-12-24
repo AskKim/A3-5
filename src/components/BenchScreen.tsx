@@ -834,7 +834,7 @@ export function BenchScreen({
               form, and the Queue button jumps back to the list without hunting for it. */}
           <div
             data-testid="bench-working-on"
-            className="sticky top-[calc(3.5rem_+_env(safe-area-inset-top,0px))] z-20 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-2 rounded-t-2xl bg-[var(--workspace-surface)]/95 backdrop-blur-md border-b border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2"
+            className="sticky top-[calc(3.5rem_+_env(safe-area-inset-top,0px))] z-(--z-sticky) -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-2 rounded-t-2xl bg-[var(--workspace-surface)]/95 backdrop-blur-md border-b border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2"
           >
             <span className="text-xs font-semibold min-w-0 truncate">
               Working on <strong>{activeAnimal.name}</strong>

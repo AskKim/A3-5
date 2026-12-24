@@ -42,7 +42,7 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
             onBackdropDismiss={() => {
               if (!waitlistSubmitLock.isSubmitting) {setWaitlistDraft(null);};
             }}
-            className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+            className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
           >
             <form
               onSubmit={(e) => void handleSaveWaitlistForm(e)}
