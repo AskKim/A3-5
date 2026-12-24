@@ -86,7 +86,7 @@ describe('AdminWorkflowsScreen', () => {
     window.history.replaceState(null, '', window.location.pathname);
   });
 
-  it('returns to Admin from the back button', () => {
+  it('AdminWorkflowsScreen returns to Admin from the back button', () => {
     const onBackToAdmin = vi.fn();
     render(<AdminWorkflowsScreen onBackToAdmin={onBackToAdmin} />);
 

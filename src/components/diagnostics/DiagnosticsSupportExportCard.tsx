@@ -10,7 +10,6 @@
  */
 import {
   Archive,
-  Bug,
   Check,
   Copy,
   Download,
@@ -36,7 +35,7 @@ const ALERT_SECONDARY =
 const ALERT_CANCEL =
   'min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]';
 
-export type DiagnosticsSupportExportCardProps = Pick<
+type DiagnosticsSupportExportCardProps = Pick<
   DiagnosticsBindings,
   | 'busyAction'
   | 'copiedSummary'

@@ -38,7 +38,6 @@ import {
   SHARE_INBOX_CACHE,
   SHARE_INBOX_NAME_HEADER,
   SHARE_INBOX_SLOTS,
-  shareInboxKey,
 } from './shareTargetInbox';
 
 /** Caps for the share inbox; `src/sw.ts` passes its own copies so the pinned invariants hold. */

@@ -58,10 +58,14 @@ export { isZipMagicBytes };
  * @returns The parsed JSON value.
  */
 export function decodeBase64GzipJson<T>(base64Gzip: string): T {
-  const binary = atob(base64Gzip);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
-  return JSON.parse(strFromU8(gunzipSync(bytes))) as T;
+  try {
+    const binary = atob(base64Gzip);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    return JSON.parse(strFromU8(gunzipSync(bytes))) as T;
+  } catch {
+    throw new Error('Encoded gzip JSON data could not be read.');
+  }
 }
 
 /** Kinds of vault backup the app can write. */
@@ -135,8 +139,6 @@ interface VaultEnvelopeOptions {
 /** Marker written into an export to prove a real round trip. */
 import {
   sha256HexPure,
-  type ColdStoreIndexEntry,
-  type UnpackedColdStoreBundle,
 } from './backupVaultMerge';
 
 export {
@@ -206,7 +208,7 @@ function buildVaultEnvelopeParts(
 }
 
 /** A vault envelope plus its JSON text as a re-runnable chunk stream. */
-export interface StreamedVaultBackupJson {
+interface StreamedVaultBackupJson {
   envelope: VaultBackupEnvelope;
   byteSize: number;
   /** Re-callable because an OPFS quota retry restarts the write from the first chunk. */
@@ -264,7 +266,7 @@ export function buildVaultBackupEnvelope(
   return buildVaultEnvelopeParts(snapshot, options).envelope;
 }
 
-/** Serialises a vault envelope to JSON text. */
+/** Serializes a vault envelope to JSON text. */
 export function serializeVaultBackupEnvelope(
   snapshot: WorkspaceSnapshot,
   options: {
@@ -541,7 +543,12 @@ export function migrateAndValidateBackupEnvelope(
     if (!sizeCheck.ok) {
       throw new Error(sizeCheck.error);
     }
-    rawObj = JSON.parse(rawInput);
+    try {
+      rawObj = JSON.parse(rawInput);
+    } catch {
+      // Keep SyntaxError so callers still classify this as a cut-short file, with clear words.
+      throw new SyntaxError('Backup file is not valid JSON.');
+    }
   } else {
     rawObj = rawInput;
   }

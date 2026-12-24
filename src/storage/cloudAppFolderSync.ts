@@ -41,6 +41,9 @@ import {
   shouldRunAutomatedCloudSync,
   tripCloudQuotaCircuitBreaker,
 } from '../domain/cloudAppFolderSync';
+// Deep path on purpose: the `@engine` alias resolves to the pinned npm package, which has no
+// `toBase64Url`; the `packages/engine` submodule does. See docs/agent/findings/ENGINE_ALIAS_SPLIT_2026-12-23.md.
+import { toBase64Url } from '../../packages/engine/src/engine/binaryEncoding';
 import type { NativeOAuthRedirectResult } from '@engine/bridge/nativeOAuth';
 
 /** Mirrors the Android wrapper's custom scheme; `npm run verify:android` checks all copies agree. */
@@ -48,6 +51,7 @@ const NATIVE_OAUTH_REDIRECT_URI = 'org.askkim.wrapper.oauth:/oauth2redirect';
 import type { DeviceCapabilityTierNumber } from '../domain/deviceCapability';
 import { isValidSyncOperation } from '../domain/inputSanitization';
 import { WorkspaceSnapshot } from '../domain/models';
+import { nowEpochMs } from '../domain/models/helpers';
 import { SyncOperation } from '../domain/syncOutbox';
 import { isDocumentHidden } from './backgroundFreezeCoordinator';
 import { emitAsyncErrorToast, logDiagnosticEvent } from './crashLogger';
@@ -435,7 +439,7 @@ export function createGoogleDriveAppFolderTransport(
         };
       }
 
-      const boundary = `cp_drive_boundary_${Date.now().toString(36)}`;
+      const boundary = `cp_drive_boundary_${nowEpochMs().toString(36)}`;
       const metadata = JSON.stringify({
         name: fileName,
         parents: ['appDataFolder'],
@@ -623,14 +627,6 @@ function isAndroidWrapperHost(): boolean {
   return Boolean(native && typeof native.postMessage === 'function');
 }
 
-function toBase64Url(bytes: Uint8Array): string {
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += 1) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
 function isLoopbackCloudOAuthRedirectUri(value: string): boolean {
   try {
     const url = new URL(value);
@@ -750,7 +746,7 @@ export async function startCloudOAuthPkceRedirect(
 
 /**
  * Finishes the OAuth PKCE redirect from the browser URL or the Android wrapper's `OAUTH_RESULT`.
- * A cancelled or mismatched state clears the pending record and explains what to do next.
+ * A canceled or mismatched state clears the pending record and explains what to do next.
  */
 export async function consumeCloudOAuthPkceCallback(
   nativeResult?: NativeOAuthRedirectResult
@@ -857,7 +853,7 @@ export async function consumeCloudOAuthPkceCallback(
   }
 
   if ((nativeResult && nativeResult.outcome === 'cancelled') || oauthError === 'access_denied') {
-    return { handled: true, provider: parsed.provider, error: 'Sign-in was cancelled. Press Connect to try again.' };
+    return { handled: true, provider: parsed.provider, error: 'Sign-in was canceled. Press Connect to try again.' };
   }
   if (oauthError) {
     return { handled: true, provider: parsed.provider, error: `Sign-in was refused (${oauthError}). Press Connect to try again.` };

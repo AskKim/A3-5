@@ -76,7 +76,6 @@ export function renderWorkflowModule(entries: readonly AdminWorkflowEntry[]): st
 import {
   groupWorkflows,
   type AdminWorkflowEntry,
-  type WorkflowGroup,
 } from './adminWorkflowCatalog';
 
 export type { AdminWorkflowEntry, WorkflowGroup } from './adminWorkflowCatalog';

@@ -28,7 +28,7 @@ import {
 } from '../app/moduleHiderIds';
 import { usePreviewHiddenPanels } from './ModuleBadgeInspector';
 
-export interface ModuleOwnedProps {
+interface ModuleOwnedProps {
   /** Module id that owns the wrapped panel. */
   readonly moduleId: AppModuleId;
   /** Optional human-readable panel label surfaced by the badge inspector. */

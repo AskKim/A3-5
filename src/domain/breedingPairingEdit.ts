@@ -26,7 +26,7 @@ import {
   type SyncOperation,
 } from './syncOutbox';
 
-export interface UpdateBreedingPairingParams {
+interface UpdateBreedingPairingParams {
   sire?: Animal;
   quickSireName?: string;
   dam?: Animal;

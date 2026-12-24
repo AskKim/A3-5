@@ -41,7 +41,7 @@ function resolveStorage(): RouteStorage | null {
  * `standalone` is the installed app; `navigationType` is the browser's own word for the launch
  * (`reload`, `back_forward`, `navigate`).
  */
-export interface RouteRestoreContext {
+interface RouteRestoreContext {
   standalone: boolean;
   navigationType: string | null;
 }

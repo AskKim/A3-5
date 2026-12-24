@@ -22,6 +22,7 @@
  */
 
 import { dataUrlToBinary } from '@engine/binaryEncoding';
+import { UI_YIELD_MS } from '@utils/timingConstants';
 import {
   calculateSavingsPercent,
   capCanvasDevicePixelRatio,
@@ -567,14 +568,14 @@ async function optimizeImageBytes(
   return optimizeImageBlob(blob, originalFileName, presetId);
 }
 
-/** Progress reported while optimising imported photos. */
+/** Progress reported while optimizing imported photos. */
 export interface BatchImportPhotoProgress {
   completed: number;
   total: number;
   savedBytesSoFar: number;
 }
 
-/** Result of optimising one imported photo. */
+/** Result of optimizing one imported photo. */
 export interface BatchImportPhotoResult {
   photos: AnimalPhoto[];
   totalOriginalBytes: number;
@@ -659,7 +660,7 @@ export async function optimizeStagedImporterPhotos(
     }
 
     // Yield to browser paint loop so progress bar stays responsive on large 100+ photo archives
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, UI_YIELD_MS));
   }
 
   // Ensure each animal still has a primary photo if its intended #0 photo failed to decode

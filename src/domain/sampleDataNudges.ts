@@ -21,7 +21,7 @@ import {
   type WorkspaceSnapshot,
 } from './models';
 
-export interface SampleDataNudgeRow {
+interface SampleDataNudgeRow {
   speciesName: string;
   /** Seeded `seed-` animals in this species. */
   sampleAnimalCount: number;
@@ -31,7 +31,7 @@ export interface SampleDataNudgeRow {
   realRecordCount: number;
 }
 
-export interface SampleDataNudgeState {
+interface SampleDataNudgeState {
   /** Species that hold both sample animals and real records. */
   rows: SampleDataNudgeRow[];
   /** Sample animals in the whole workspace, across every species. */

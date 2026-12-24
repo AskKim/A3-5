@@ -26,9 +26,6 @@ import {
   todayDateIso,
 } from '../../domain/models';
 
-import {
-  getAdjustedNowIsoUtc,
-} from '../../storage/storageProtection';
 
 import {
   deleteEntityRecord,

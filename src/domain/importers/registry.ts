@@ -21,7 +21,7 @@ import { HerdBossImporter } from './herdBossImporter';
 import { PlatformImporter } from './importerTypes';
 import { UniversalPedigreeImporter } from './csvPedigreeImporter';
 
-export interface ImporterPluginDescriptor {
+interface ImporterPluginDescriptor {
   readonly id: string;
   readonly label: string;
   readonly extensions: readonly string[];

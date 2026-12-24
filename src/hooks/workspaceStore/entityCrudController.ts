@@ -8,7 +8,7 @@
  * One write path for the flat workspace collections.
  *
  * Every entity the store keeps as a snapshot collection (cages, ledger entries, processing logs,
- * judge contacts, ...) repeated the same six steps by hand: serialise through the write queue, find
+ * judge contacts, ...) repeated the same six steps by hand: serialize through the write queue, find
  * the previous row, allocate a fresh `_rev`, persist, record the field-level outbox diff, reload and
  * toast. Only the row builder, the adapter method and the copy actually differed, so the order lives
  * here once — and a new collection gets the same queueing, revision and sync guarantees for free.
@@ -31,7 +31,7 @@ interface SyncableRow {
 }
 
 /** Timestamps and identity the controller allocates before the builder runs. */
-export interface EntityRowBase extends SyncableRow {
+interface EntityRowBase extends SyncableRow {
   /** Always allocated; the builder never has to invent a revision. */
   _rev: number;
 }
@@ -54,7 +54,7 @@ export interface EntityCrudPorts {
 }
 
 /** Everything a cascade needs to write related rows in the same queue slot. */
-export interface EntitySaveCascadeContext<TRow extends SyncableRow> {
+interface EntitySaveCascadeContext<TRow extends SyncableRow> {
   row: TRow;
   prev: TRow | undefined;
   snapshot: WorkspaceSnapshot | null;
@@ -65,7 +65,7 @@ export interface EntitySaveCascadeContext<TRow extends SyncableRow> {
 }
 
 /** Everything a delete cascade needs; the row may already be gone from the snapshot. */
-export interface EntityDeleteCascadeContext<TRow extends SyncableRow> {
+interface EntityDeleteCascadeContext<TRow extends SyncableRow> {
   target: TRow | undefined;
   snapshot: WorkspaceSnapshot | null;
   timestamp: string;

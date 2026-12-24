@@ -34,9 +34,11 @@ import {
 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { type WorkspaceSettings, type WorkspaceSnapshot } from '../domain/models';
+import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
 import { DEFAULT_WORKSPACE_NAME, evaluateSampleSizeBudget } from '../domain/onboarding';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { isAppRouteEnabled } from '../app/ModuleHider';
+import { UI_YIELD_MS } from '@utils/timingConstants';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { WelcomeBackPanel } from './WelcomeBackPanel';
 
@@ -64,7 +66,7 @@ interface SampleEstimate {
 }
 
 // DEFECT "DUPLICATE LABEL": step 1 repeated the field's own words — the step read "Workspace name"
-// and the input under the "Name your workspace" heading was labelled "Workspace Name" as well. The
+// and the input under the "Name your workspace" heading was labeled "Workspace Name" as well. The
 // step now names the stage and the field keeps the shortest honest label, so no word is printed twice.
 const STEP_LABELS = ['Farm', 'Species', 'Start'] as const;
 
@@ -185,7 +187,7 @@ export function GettingStartedScreen({
             : { speciesName: name, animals: 0, records: 0 };
           // Publish the partial map, then hand the thread back so the rows can paint.
           setEstimates({ ...next });
-          await new Promise((resolve) => setTimeout(resolve, 0));
+          await new Promise((resolve) => setTimeout(resolve, UI_YIELD_MS));
         }
         if (!unmountedRef.current) setEstimatesComplete(true);
       } catch {
@@ -492,7 +494,7 @@ export function GettingStartedScreen({
                 const key = speciesKey(profile.name);
                 const checked = selected.some((name) => speciesKey(name) === key);
                 const estimate = estimates?.[key];
-                const inputId = `getting-started-species-${key.replace(/[^a-z0-9]+/g, '-')}`;
+                const inputId = `getting-started-species-${key.replace(SLUG_NON_ALNUM_PATTERN, '-')}`;
                 return (
                   <li key={profile.id}>
                     <label

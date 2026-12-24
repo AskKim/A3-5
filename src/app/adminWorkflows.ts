@@ -16,7 +16,6 @@
 import {
   groupWorkflows,
   type AdminWorkflowEntry,
-  type WorkflowGroup,
 } from './adminWorkflowCatalog';
 
 export type { AdminWorkflowEntry, WorkflowGroup } from './adminWorkflowCatalog';

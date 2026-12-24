@@ -39,7 +39,7 @@ const HEADER = [
 const SPECIES = 'Rabbit';
 const BREED = 'New Zealand Red';
 const BREEDERS = ['Willow Creek Rabbitry', 'Cedar Hollow Rabbits', 'Stone Field Stud'];
-const OWNER = 'Kim Hale';
+const OWNER = 'Sample Owner';
 const GENO = ['B/B C/c D/d E/E', 'B/b C/C D/d E/e', 'b/b C/c D/D E/E', 'B/B c/c D/d E/e'];
 
 const pad = (n, w) => String(n).padStart(w, '0');

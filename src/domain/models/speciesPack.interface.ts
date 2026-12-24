@@ -11,16 +11,16 @@
 
 import type { SpeciesProfile } from './settingsAndSpecies';
 
-export type SpeciesPackPreset = Omit<SpeciesProfile, 'createdAt' | 'updatedAt'>;
+type SpeciesPackPreset = Omit<SpeciesProfile, 'createdAt' | 'updatedAt'>;
 
-export interface SpeciesPackVarietyOption {
+interface SpeciesPackVarietyOption {
   readonly locus: string;
   readonly suggestedAlleles: string;
   readonly label: string;
   readonly explanation: string;
 }
 
-export interface SpeciesPackVarietyPreset {
+interface SpeciesPackVarietyPreset {
   readonly variety: string;
   readonly conservativeGenotype: string;
   readonly optionalConfirmations?: readonly SpeciesPackVarietyOption[];

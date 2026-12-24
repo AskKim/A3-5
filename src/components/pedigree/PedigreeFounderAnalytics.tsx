@@ -33,7 +33,7 @@ import type { PedigreeScreenModel } from './pedigreeTypes';
  * PART 2 — FOR AI / DEVELOPERS: the lazily loaded founder-contribution and heritability panel, behind its own route error boundary. Moved verbatim from `PedigreeScreen`; every value it
  * reads arrives through the Pick below, so the markup and its class names are unchanged.
  */
-export type PedigreeFounderAnalyticsProps = Pick<
+type PedigreeFounderAnalyticsProps = Pick<
   PedigreeScreenModel,
   | 'animals'
   | 'breedings'

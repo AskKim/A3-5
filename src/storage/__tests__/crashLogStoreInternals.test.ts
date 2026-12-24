@@ -347,7 +347,7 @@ describe('the ring the browser does not keep', () => {
     const { store } = await loadStore();
     vi.stubGlobal('localStorage', undefined);
     vi.stubGlobal('indexedDB', undefined);
-    store.inMemoryDebugEntries.push(entry({ id: 's5b-memory-only' }));
+    store.appendInMemoryDebugEntry(entry({ id: 's5b-memory-only' }));
 
     const rows = await store.listDiagnosticLogs();
 
@@ -381,7 +381,7 @@ describe('a logger that cannot reach its own store', () => {
     const sink = vi.fn();
     store.setFallbackConsoleError(sink);
     vi.stubGlobal('localStorage', undefined);
-    store.inMemoryDebugEntries.push(entry({ id: 's5b-survivor' }));
+    store.appendInMemoryDebugEntry(entry({ id: 's5b-survivor' }));
     const database = throwingDatabase(new Error('read store closed'));
     vi.stubGlobal('indexedDB', { open: openingWith((req) => req.onsuccess?.(), database) });
 

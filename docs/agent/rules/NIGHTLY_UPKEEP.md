@@ -14,7 +14,7 @@ stale facts and dead links. It lists unreferenced screenshots and drops them thr
 only after they were listed unreferenced on two runs at least one day apart. It never pushes to
 `main` and never makes a check red on `main`.
 
-It reports by a GitHub issue labelled `nightly-upkeep`, titled `Nightly upkeep YYYY-MM-DD: N
+It reports by a GitHub issue labeled `nightly-upkeep`, titled `Nightly upkeep YYYY-MM-DD: N
 findings` (`1 finding` when N is 1). The issue is what wakes Bo. A quiet night files no issue.
 
 When one arrives: read it first. If it names a pull request, open it and check what changed or

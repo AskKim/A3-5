@@ -11,7 +11,7 @@
  */
 
 import { Printer } from 'lucide-react';
-import React, { ComponentProps, Suspense, useMemo, useState } from 'react';
+import { ComponentProps, Suspense, useMemo, useState } from 'react';
 import type { SpeciesProfile, WorkspaceSettings, WorkspaceTask } from '../../domain/models';
 import { buildTaskListPrintHtml } from '../../domain/taskListPrint';
 import { lazyNamedRoute } from '@utils/lazyRoute';
@@ -20,7 +20,7 @@ const PrintPreviewModal = lazyNamedRoute<
   ComponentProps<typeof import('../PrintPreviewModal')['PrintPreviewModal']>
 >(() => import('../PrintPreviewModal'), 'PrintPreviewModal', 'Task list print preview');
 
-export interface SpeciesTaskListPrintButtonProps {
+interface SpeciesTaskListPrintButtonProps {
   /** The species tasks — the builder keeps the open ones, soonest due first. */
   tasks: WorkspaceTask[];
   speciesProfile: SpeciesProfile;

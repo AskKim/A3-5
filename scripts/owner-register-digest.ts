@@ -7,7 +7,7 @@
  * fresh `main`. It runs `npm run verify:human-register` and `npm run owner:queue`, lists every open
  * row waiting on Kim split into hard and soft with a one-line ask, and flags any row whose
  * evidence path or anchor text no longer matches the tree or whose tracked plan has closed. It
- * writes the digest to one rolling GitHub issue labelled `owner-register-digest`, and a clean run
+ * writes the digest to one rolling GitHub issue labeled `owner-register-digest`, and a clean run
  * still updates the same issue with a short clean result. It never edits the register or any
  * repository file, never pushes to `main` and never opens a pull request. Closing or rewriting a
  * row is Kim's or Bo's call.

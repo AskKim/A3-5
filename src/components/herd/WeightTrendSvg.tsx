@@ -20,6 +20,7 @@ export function WeightTrendSvg({
   points: CareLog[];
   unit: WorkspaceSettings['preferredUnit'];
 }) {
+  if (points.length === 0) return null;
   const width = 460;
   const height = 84;
   const padX = 14;

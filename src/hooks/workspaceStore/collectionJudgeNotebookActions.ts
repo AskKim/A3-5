@@ -25,9 +25,6 @@ import {
   JudgeExpense,
 } from '../../domain/models';
 
-import {
-  getAdjustedNowIsoUtc,
-} from '../../storage/storageProtection';
 
 import {
   deleteEntityRecord,

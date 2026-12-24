@@ -278,15 +278,16 @@ describe('R1 duplicate code singletons', () => {
     }
 
     // Group 17: one YMD_DATE regex constant; the group's copies all use it.
-    expect(declaringConst('YMD_DATE')).toEqual(['src/domain/models/helpers.ts']);
+    expect(declaringConst('YMD_DATE')).toEqual(['src/domain/models/primitives.ts']);
     expect(
-      sources.find((candidate) => candidate.path === 'src/domain/models/helpers.ts')?.text
+      sources.find((candidate) => candidate.path === 'src/domain/models/primitives.ts')?.text
     ).toContain('export const YMD_DATE = /^\\d{4}-\\d{2}-\\d{2}$/;');
     for (const file of [
       'src/domain/alerts.ts',
       'src/domain/showResults.ts',
       'src/domain/facilityBoard.ts',
       'src/domain/models/animalEditorGuards.ts',
+      'src/domain/models/helpers.ts',
       'src/domain/judgeNotebook.ts',
       'src/domain/taskMaster.ts',
       'src/domain/workspaceBackupParsing.ts',

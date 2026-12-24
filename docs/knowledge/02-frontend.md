@@ -78,13 +78,13 @@ folders. The grouping is:
 
 Each `*StoreProps.ts` seam (`herdScreenStoreProps`, `settingsScreenStoreProps`,
 `importExportHubStoreProps`, `developmentScreenStoreProps`, `speciesDashboardStoreProps`) narrows the
-store to a `Pick` for that screen. `verify:facades` fails when a component imports the workspace store
+store to a `Pick` for that screen. `npm run verify:static` (the facades check) fails when a component imports the workspace store
 directly instead of going through a facade.
 
 **The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
 state plus actions with **207 frozen keys**, checked by `verify:contract` against
 `src/hooks/__tests__/storeContract.keys.json` and documented in `docs/contracts/store-contract.md`.
-Its internals are 69 modules under `src/hooks/workspaceStore/`, split by concern rather
+Its internals are 70 modules under `src/hooks/workspaceStore/`, split by concern rather
 than by feature: pure policy (`backupReminder`, `photoCacheBudget`, `speciesSelectors`), controllers
 (`entityCrudController`, `backupImportController`, `restoreOrchestrator`), ports and slice plumbing
 (`slicePorts`, `storePorts`, `collectionActionDeps`), context slices (`syncStateSlice`,

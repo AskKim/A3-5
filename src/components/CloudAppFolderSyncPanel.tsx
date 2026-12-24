@@ -22,7 +22,7 @@ import {
   RotateCcw,
   ShieldAlert,
 } from 'lucide-react';
-import React, { useId, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import {
   CLOUD_SYNC_PROVIDER_DESCRIPTORS,
   CloudSyncProvider,
@@ -76,8 +76,22 @@ export function CloudAppFolderSyncPanel({
   const [showTokenInput, setShowTokenInput] = useState(false);
   const [showPkceForm, setShowPkceForm] = useState(false);
   const [pkceClientId, setPkceClientId] = useState(settings.customOAuthClientId || '');
+  const [pkceBusy, setPkceBusy] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [localFeedback, setLocalFeedback] = useState<string | null>(null);
+  const [blockedConnectKey, setBlockedConnectKey] = useState<string | null>(null);
+  const lastConnectRef = useRef<{ key: string; at: number } | null>(null);
+  const connectKey = tokenInput.trim();
+  const submitConnectToken = (e: React.FormEvent) => {
+    e.preventDefault();
+    const now = Date.now();
+    const last = lastConnectRef.current;
+    if (last && last.key === connectKey && now - last.at < 400) return;
+    lastConnectRef.current = { key: connectKey, at: now };
+    setBlockedConnectKey(connectKey);
+    window.setTimeout(() => setBlockedConnectKey((cur) => (cur === connectKey ? null : cur)), 400);
+    handleConnectToken(e);
+  };
 
   const storagePercent =
     storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
@@ -108,17 +122,20 @@ export function CloudAppFolderSyncPanel({
 
   const handleStartPkce = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!onStartPkce) return;
+    if (!onStartPkce || pkceBusy) return;
     setLocalError(null);
     if (!connectivity.isEffectivelyOnline) {
       setLocalError('No connection. Reconnect, then press Connect to try again.');
       return;
     }
+    setPkceBusy(true);
     try {
       await onStartPkce(settings.provider, pkceClientId);
     } catch (err) {
       // Surfaced to user via setLocalError.
       setLocalError(err instanceof Error ? err.message : 'Could not launch OAuth PKCE redirect.');
+    } finally {
+      setPkceBusy(false);
     }
   };
 
@@ -345,7 +362,7 @@ export function CloudAppFolderSyncPanel({
               </div>
             ) : (
               <div className="space-y-3">
-                <form onSubmit={handleConnectToken} className="space-y-2">
+                <form onSubmit={submitConnectToken} className="space-y-2">
                   <div className="flex items-center gap-2">
                     <label htmlFor={`${baseId}-cloud-token`} className="sr-only">
                       Memory-Only OAuth Access Token
@@ -379,7 +396,9 @@ export function CloudAppFolderSyncPanel({
                     </button>
                     <button
                       type="submit"
-                      className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold whitespace-nowrap shrink-0"
+                      disabled={blockedConnectKey === connectKey}
+                      aria-busy={blockedConnectKey === connectKey}
+                      className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold whitespace-nowrap shrink-0 disabled:opacity-60"
                     >
                       Connect Token
                     </button>
@@ -405,11 +424,13 @@ export function CloudAppFolderSyncPanel({
                           value={pkceClientId}
                           onChange={(e) => setPkceClientId(e.target.value)}
                           placeholder={`Your ${providerInfo.label} OAuth2 Client ID`}
+                          aria-label="OAuth2 Client ID"
                           className="flex-1 min-w-[200px] min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono"
                         />
                         <button
                           type="submit"
-                          className="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
+                          disabled={pkceBusy}
+                          className="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-60"
                         >
                           Authorize via PKCE
                         </button>

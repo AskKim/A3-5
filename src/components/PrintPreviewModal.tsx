@@ -14,6 +14,7 @@
  */
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { ZOOM_WHEEL_SYNC_MS } from '@utils/timingConstants';
 import { PdfPrintWarningDialog } from './PdfPrintWarningDialog';
 import {
   getPendingPdfPrintWarning,
@@ -150,7 +151,7 @@ export async function runPrintPreviewFileAction(params: {
     await params.task();
     return true;
   } catch (err: unknown) {
-    // User-cancelled print/share returns false; other errors surface in UI.
+    // User-canceled print/share returns false; other errors surface in UI.
     if (isPrintPreviewAbortError(err)) {
       return false;
     }
@@ -373,7 +374,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         wheelSyncTimerRef.current = window.setTimeout(() => {
           wheelSyncTimerRef.current = null;
           commitZoomToReact();
-        }, 120);
+        }, ZOOM_WHEEL_SYNC_MS);
       } else {
         commitZoomToReact();
       }

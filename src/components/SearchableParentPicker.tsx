@@ -7,10 +7,9 @@
  *
  * Searchable Parent Picker (`SearchableParentPicker`).
  *
- * Replaces a static `<select>` dropdown whenever "Include Archived" is enabled
- * during parent selection in Breedings, Pairings, or Animal Pedigree editing.
- * Virtualizes large candidate lists via `useVirtualWindow` so mobile/constrained
- * devices never mount thousands of option nodes at once.
+ * Replaces a static `<select>` dropdown for parent selection in Breedings, Pairings,
+ * and Animal Pedigree editing. Virtualizes large candidate lists via `useVirtualWindow`
+ * so mobile/constrained devices never mount thousands of option nodes at once.
  */
 
 import { Check, Search, X } from 'lucide-react';
@@ -30,6 +29,16 @@ interface SearchableParentPickerProps {
   candidates: Animal[];
   groups?: Array<{ label: string; candidates: Animal[] }>;
   unknownLabel?: string;
+  /** Blank choice shown at the top of the results list (native select's first option). */
+  blankOptionLabel?: string;
+  /** Archived animal kept selected while Include Archived is off. */
+  archivedSelection?: Animal | null;
+  /** Animal the current id points to, for the missing or sex-mismatch label. */
+  currentParent?: Animal | undefined;
+  /** Parent role noun used in the missing-id label: `Sire` or `Dam`. */
+  missingIdLabel?: string;
+  /** Show the empty parentheses on a candidate with no tattoo (breeding logger format). */
+  showBlankTattooParens?: boolean;
   placeholder?: string;
   isConstrained?: boolean;
   onChange: (animalId: string) => void;
@@ -68,16 +77,15 @@ interface ParentPickerProps {
 }
 
 /**
- * One parent picker for both the animal editor and the breeding logger: the searchable picker
- * when archived animals are included, otherwise the plain select. The select names an archived
- * selection, a sex-mismatch selection and an unlisted id, modeled on the animal editor copy.
+ * One parent picker for both the animal editor and the breeding logger: always the searchable
+ * picker, whether archived animals are included or not. The chip names an archived selection,
+ * a sex-mismatch selection and an unlisted id, modeled on the animal editor copy.
  */
 export function ParentPicker({
   id,
   label,
   value,
   candidates,
-  includeArchivedParents,
   placeholder,
   emptyOptionLabel,
   unknownLabel,
@@ -87,52 +95,21 @@ export function ParentPicker({
   showBlankTattooParens = false,
   onChange,
 }: ParentPickerProps) {
-  if (includeArchivedParents) {
-    return (
-      <SearchableParentPicker
-        id={id}
-        label={label}
-        value={value}
-        candidates={candidates}
-        unknownLabel={unknownLabel}
-        placeholder={placeholder}
-        onChange={onChange}
-      />
-    );
-  }
-
-  const showMissingSelection =
-    Boolean(value) &&
-    !candidates.some((c) => c.id === value) &&
-    archivedSelection?.id !== value;
-
   return (
-    <select
+    <SearchableParentPicker
       id={id}
+      label={label}
       value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
-    >
-      <option value="">{emptyOptionLabel}</option>
-      {archivedSelection && (
-        <option value={archivedSelection.id}>
-          {archivedSelection.name} ({archivedSelection.tattoo}) [Archived]
-        </option>
-      )}
-      {showMissingSelection && (
-        <option value={value}>
-          {currentParent
-            ? `[Sex Mismatch: ${currentParent.name} (${currentParent.sex}) — unlink or change parent sex]`
-            : `[Unlisted / Missing ${missingIdLabel} ID: ${value.slice(0, 8)} — select Unknown to unlink]`}
-        </option>
-      )}
-      {candidates.map((c) => (
-        <option key={c.id} value={c.id}>
-          {c.name} {showBlankTattooParens || c.tattoo ? `(${c.tattoo})` : ''}
-          {isAnimalArchived(c) ? ' [Archived]' : ''}
-        </option>
-      ))}
-    </select>
+      candidates={candidates}
+      unknownLabel={unknownLabel}
+      blankOptionLabel={unknownLabel ? undefined : emptyOptionLabel}
+      archivedSelection={archivedSelection}
+      currentParent={currentParent}
+      missingIdLabel={missingIdLabel}
+      showBlankTattooParens={showBlankTattooParens}
+      placeholder={placeholder}
+      onChange={onChange}
+    />
   );
 }
 
@@ -144,6 +121,11 @@ export function SearchableParentPicker({
   candidates,
   groups,
   unknownLabel,
+  blankOptionLabel,
+  archivedSelection,
+  currentParent,
+  missingIdLabel,
+  showBlankTattooParens = false,
   placeholder,
   isConstrained = false,
   onChange,
@@ -155,10 +137,17 @@ export function SearchableParentPicker({
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
 
-  const selectedAnimal = useMemo(
-    () => (value ? candidates.find((c) => c.id === value) : undefined),
-    [candidates, value]
-  );
+  const selectedAnimal = useMemo(() => {
+    if (!value) return undefined;
+    return (
+      candidates.find((c) => c.id === value) ??
+      (archivedSelection?.id === value ? archivedSelection : undefined)
+    );
+  }, [archivedSelection, candidates, value]);
+  const showSexMismatch = Boolean(value) && !selectedAnimal && currentParent?.id === value;
+  const showMissingSelection =
+    Boolean(value) && !selectedAnimal && !showSexMismatch && Boolean(missingIdLabel);
+  const clearOptionLabel = unknownLabel ?? blankOptionLabel;
 
   const filteredCandidates = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -187,8 +176,8 @@ export function SearchableParentPicker({
       | { kind: 'unknown'; id: ''; label: string }
       | { kind: 'animal'; id: string; candidate: Animal }
     > = [];
-    if (unknownLabel) {
-      items.push({ kind: 'unknown', id: '', label: unknownLabel });
+    if (unknownLabel || (blankOptionLabel && query.trim() === '')) {
+      items.push({ kind: 'unknown', id: '', label: clearOptionLabel ?? '' });
     }
     if (filteredGroups) {
       for (const group of filteredGroups) {
@@ -203,7 +192,7 @@ export function SearchableParentPicker({
       }
     }
     return items;
-  }, [unknownLabel, filteredCandidates, filteredGroups]);
+  }, [unknownLabel, blankOptionLabel, clearOptionLabel, query, filteredCandidates, filteredGroups]);
   const isGroupRow = (index: number) => selectableOptions[index]?.kind === 'group';
 
   const virtualWindow = useVirtualWindow({
@@ -336,7 +325,7 @@ export function SearchableParentPicker({
           }}
           // The field draws its own clear button, so the browser's search-cancel button is hidden:
           // leaving both on showed two clear icons on top of each other.
-          className="w-full min-h-[42px] pl-9 pr-8 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
+          className="w-full min-h-[44px] pl-9 pr-12 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
         />
         {query && (
           <button
@@ -349,7 +338,7 @@ export function SearchableParentPicker({
               setIsOpen(true);
             }}
             aria-label="Clear search query"
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+            className="absolute right-1 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -377,19 +366,23 @@ export function SearchableParentPicker({
                 </span>
               )}
             </span>
-            {unknownLabel && (
+            {clearOptionLabel && (
               <button
                 type="button"
                 onClick={() => handleSelect('')}
-                className="inline-flex items-center min-h-6 text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline shrink-0"
+                className="inline-flex min-h-[44px] items-center text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline shrink-0"
               >
                 Clear
               </button>
             )}
           </>
         ) : value ? (
-          <span className="text-[var(--workspace-muted)] truncate">
-            Unlisted ID: {value.slice(0, 8)} — search above to change
+          <span className="text-[var(--workspace-muted)] break-words whitespace-normal min-w-0">
+            {showSexMismatch && currentParent
+              ? `[Sex Mismatch: ${currentParent.name} (${currentParent.sex}) — unlink or change parent sex]`
+              : showMissingSelection
+                ? `[Unlisted / Missing ${missingIdLabel} ID: ${value.slice(0, 8)} — select Unknown to unlink]`
+                : `Unlisted ID: ${value.slice(0, 8)} — search above to change`}
           </span>
         ) : (
           <span className="text-[var(--workspace-muted)] truncate">
@@ -444,7 +437,7 @@ export function SearchableParentPicker({
                   onMouseDown={(e) => e.preventDefault()}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => handleSelect('')}
-                  className={`w-full text-left px-3 py-2 text-xs border-b border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-between gap-2 ${
+                  className={`w-full text-left min-h-[44px] px-3 py-2 text-xs border-b border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-between gap-2 ${
                     value === '' ? 'bg-[var(--workspace-sage-tint)] font-semibold' : ''
                   } ${
                     isHighlighted ? 'ring-2 ring-inset ring-[var(--workspace-sage)] bg-[var(--workspace-subtle)]' : ''
@@ -473,7 +466,7 @@ export function SearchableParentPicker({
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseEnter={() => setActiveIndex(idx)}
                 onClick={() => handleSelect(cand.id)}
-                className={`w-full text-left px-3 py-2 text-xs border-b border-[var(--workspace-border)] last:border-b-0 hover:bg-[var(--workspace-subtle)] flex items-center justify-between gap-2 ${
+                className={`w-full text-left min-h-[44px] px-3 py-2 text-xs border-b border-[var(--workspace-border)] last:border-b-0 hover:bg-[var(--workspace-subtle)] flex items-center justify-between gap-2 ${
                   isSelected ? 'bg-[var(--workspace-sage-tint)] font-semibold' : ''
                 } ${
                   isHighlighted ? 'ring-2 ring-inset ring-[var(--workspace-sage)] bg-[var(--workspace-subtle)]' : ''
@@ -481,7 +474,7 @@ export function SearchableParentPicker({
               >
                 <span className="min-w-0 truncate">
                   <span className="text-[var(--workspace-ink)]">{cand.name}</span>
-                  {cand.tattoo && (
+                  {(showBlankTattooParens || cand.tattoo) && (
                     <span className="font-mono text-[var(--workspace-muted)] ml-1.5">
                       ({cand.tattoo})
                     </span>

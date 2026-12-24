@@ -61,7 +61,7 @@ const mileageLogs: MileageLog[] = [
     dateIso: '2026-09-01',
     purpose: 'Show Travel',
     origin: 'Home',
-    destination: 'Springfield',
+    destination: 'Anytown',
     roundTrip: true,
     miles: 120.5,
     rateCentsPerMile: 67,
@@ -95,7 +95,7 @@ function renderModal(initial: AssignmentFormState) {
       id: 'club-1',
       clubName: 'Tri-County Club',
       sanctioningBody: 'ADGA',
-      cityState: 'Springfield, IL',
+      cityState: 'Anytown, ST',
       venueName: 'Fairgrounds Hall',
     }),
   ];
@@ -158,7 +158,7 @@ describe('JudgeAssignmentModal', () => {
     renderModal(baseForm());
 
     fireEvent.change(screen.getByLabelText('Sanctioning Body'), { target: { value: 'ADGA' } });
-    fireEvent.change(screen.getByLabelText('City / State'), { target: { value: 'Springfield, IL' } });
+    fireEvent.change(screen.getByLabelText('City / State'), { target: { value: 'Anytown, ST' } });
     fireEvent.change(screen.getByLabelText('Venue / Fairgrounds Address'), { target: { value: '100 Fair Way' } });
     fireEvent.change(screen.getByLabelText('Contract Status'), { target: { value: 'Signed by Both' } });
     fireEvent.change(screen.getByLabelText('Bid Submitted Date'), { target: { value: '2026-09-03' } });
@@ -167,7 +167,7 @@ describe('JudgeAssignmentModal', () => {
     fireEvent.change(screen.getByLabelText('Mileage Rate (cents / mile)'), { target: { value: '70' } });
 
     expect((screen.getByLabelText('Sanctioning Body') as HTMLInputElement).value).toBe('ADGA');
-    expect((screen.getByLabelText('City / State') as HTMLInputElement).value).toBe('Springfield, IL');
+    expect((screen.getByLabelText('City / State') as HTMLInputElement).value).toBe('Anytown, ST');
     expect((screen.getByLabelText('Venue / Fairgrounds Address') as HTMLInputElement).value).toBe('100 Fair Way');
     expect((screen.getByLabelText('Contract Status') as HTMLSelectElement).value).toBe('Signed by Both');
     expect((screen.getByLabelText('Bid Submitted Date') as HTMLInputElement).value).toBe('2026-09-03');
@@ -176,7 +176,7 @@ describe('JudgeAssignmentModal', () => {
     expect((screen.getByLabelText('Mileage Rate (cents / mile)') as HTMLInputElement).value).toBe('70');
 
     const mileage = screen.getByLabelText('Linked Mileage Tax Trip') as HTMLSelectElement;
-    expect(screen.getByText('2026-09-01 · Springfield (120.5 mi)')).toBeTruthy();
+    expect(screen.getByText('2026-09-01 · Anytown (120.5 mi)')).toBeTruthy();
     expect(screen.getByText('2026-09-02 · Veterinary (14.0 mi)')).toBeTruthy();
     fireEvent.change(mileage, { target: { value: 'm2' } });
     expect(mileage.value).toBe('m2');
@@ -189,19 +189,19 @@ describe('JudgeAssignmentModal', () => {
     fireEvent.change(picker, { target: { value: 'club-1' } });
     expect((screen.getByLabelText('Host Club Name') as HTMLInputElement).value).toBe('Tri-County Club');
     expect((screen.getByLabelText('Sanctioning Body') as HTMLInputElement).value).toBe('ADGA');
-    expect((screen.getByLabelText('City / State') as HTMLInputElement).value).toBe('Springfield, IL');
+    expect((screen.getByLabelText('City / State') as HTMLInputElement).value).toBe('Anytown, ST');
     expect((screen.getByLabelText('Venue / Fairgrounds Address') as HTMLInputElement).value).toBe('Fairgrounds Hall');
 
-    fireEvent.change(screen.getByLabelText('City / State'), { target: { value: 'Typed City, IL' } });
+    fireEvent.change(screen.getByLabelText('City / State'), { target: { value: 'Typed City, ST' } });
     fireEvent.change(screen.getByLabelText('Venue / Fairgrounds Address'), { target: { value: 'Typed Hall' } });
     fireEvent.change(picker, { target: { value: '' } });
     expect((screen.getByLabelText('Host Club Name') as HTMLInputElement).value).toBe('Tri-County Club');
     expect((screen.getByLabelText('Sanctioning Body') as HTMLInputElement).value).toBe('ADGA');
-    expect((screen.getByLabelText('City / State') as HTMLInputElement).value).toBe('Typed City, IL');
+    expect((screen.getByLabelText('City / State') as HTMLInputElement).value).toBe('Typed City, ST');
     expect((screen.getByLabelText('Venue / Fairgrounds Address') as HTMLInputElement).value).toBe('Typed Hall');
 
     fireEvent.change(picker, { target: { value: 'club-1' } });
-    expect((screen.getByLabelText('City / State') as HTMLInputElement).value).toBe('Typed City, IL');
+    expect((screen.getByLabelText('City / State') as HTMLInputElement).value).toBe('Typed City, ST');
     expect((screen.getByLabelText('Venue / Fairgrounds Address') as HTMLInputElement).value).toBe('Typed Hall');
   });
   it('fills every field from a linked club and saves the completed assignment', async () => {
@@ -222,7 +222,7 @@ describe('JudgeAssignmentModal', () => {
     );
     expect((screen.getByLabelText('Sanctioning Body') as HTMLInputElement).value).toBe('ARBA');
     expect((screen.getByLabelText('City / State') as HTMLInputElement).value).toBe(
-      'Springfield, IL'
+      'Anytown, ST'
     );
     expect((screen.getByLabelText('Venue / Fairgrounds Address') as HTMLInputElement).value).toBe(
       'Fairgrounds Hall'
@@ -274,7 +274,7 @@ describe('JudgeAssignmentModal', () => {
     });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Hotel / Lodging Provided by Host Club' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Judging Fee Paid' }));
-    fireEvent.change(screen.getByLabelText('Fee paid date'), { target: { value: '2026-12-01' } });
+    fireEvent.change(screen.getByLabelText('Fee Paid Date'), { target: { value: '2026-12-01' } });
     fireEvent.change(screen.getByLabelText('Contract Terms & Provisions'), {
       target: { value: 'Mileage capped' },
     });

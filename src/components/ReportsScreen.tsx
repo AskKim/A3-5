@@ -332,7 +332,7 @@ export function ReportsScreen({
             >
               Reports
             </h1>
-            <p className="text-xs sm:text-sm text-[var(--workspace-muted)]">
+            <p className="text-base text-[var(--workspace-muted)]">
               {selectedSpeciesProfile ? (
                 <>
                   <span>{selectedSpeciesProfile.name} Only</span>
@@ -361,7 +361,7 @@ export function ReportsScreen({
                     type="button"
                     onClick={() => handleSelectSpecies(sp.name)}
                     aria-pressed={isSelected}
-                    className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
+                    className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
                       isSelected
                         ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]'
                         : 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
@@ -381,7 +381,7 @@ export function ReportsScreen({
             <div className="flex-1 min-w-[180px]">
               <label
                 htmlFor="report-audience-filter"
-                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Sex &amp; Age Filter
               </label>
@@ -389,7 +389,7 @@ export function ReportsScreen({
                 id="report-audience-filter"
                 value={audienceFilter}
                 onChange={(e) => setAudienceFilter(e.target.value as ReportAudienceFilter)}
-                className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
+                className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
               >
                 {REPORT_AUDIENCE_FILTERS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -402,7 +402,7 @@ export function ReportsScreen({
             <div className="min-w-[150px]">
               <label
                 htmlFor="report-category-filter"
-                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Category
               </label>
@@ -410,7 +410,7 @@ export function ReportsScreen({
                 id="report-category-filter"
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
+                className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
               >
                 {categories.map((cat) => (
                   <option key={cat} value={cat}>
@@ -423,7 +423,7 @@ export function ReportsScreen({
             <div className="min-w-[140px]">
               <label
                 htmlFor="report-date-from"
-                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
               >
                 From Date
               </label>
@@ -432,14 +432,14 @@ export function ReportsScreen({
                 type="date"
                 value={dateFromIso}
                 onChange={(e) => setDateFromIso(e.target.value)}
-                className="w-full min-h-[40px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
+                className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
               />
             </div>
 
             <div className="min-w-[140px]">
               <label
                 htmlFor="report-date-to"
-                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
               >
                 To Date
               </label>
@@ -448,7 +448,7 @@ export function ReportsScreen({
                 type="date"
                 value={dateToIso}
                 onChange={(e) => setDateToIso(e.target.value)}
-                className="w-full min-h-[40px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
+                className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
               />
             </div>
 
@@ -456,7 +456,7 @@ export function ReportsScreen({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 Reset
@@ -468,7 +468,7 @@ export function ReportsScreen({
         {isInvertedDateRange && (
           <div
             role="status"
-            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs flex flex-wrap items-center justify-between gap-2"
+            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base flex flex-wrap items-center justify-between gap-2"
           >
             <span>
               <strong>From Date</strong> (<span className="font-mono">{dateFromIso}</span>) is after{' '}
@@ -479,7 +479,7 @@ export function ReportsScreen({
               <button
                 type="button"
                 onClick={handleSwapDates}
-                className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-semibold hover:bg-[var(--workspace-subtle)]"
+                className="min-h-[44px] px-3 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-semibold hover:bg-[var(--workspace-subtle)]"
               >
                 Swap Dates
               </button>
@@ -489,7 +489,7 @@ export function ReportsScreen({
                   setDateFromIso('');
                   setDateToIso('');
                 }}
-                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
+                className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
               >
                 Clear
               </button>
@@ -501,13 +501,13 @@ export function ReportsScreen({
       {csvError && (
         <div
           role="alert"
-          className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs flex flex-wrap items-center justify-between gap-2"
+          className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base flex flex-wrap items-center justify-between gap-2"
         >
           <span className="font-medium">{csvError}</span>
           <button
             type="button"
             onClick={() => setCsvError(null)}
-            className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-semibold hover:bg-[var(--workspace-subtle)]"
+            className="min-h-[44px] px-3 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-semibold hover:bg-[var(--workspace-subtle)]"
           >
             Dismiss
           </button>
@@ -536,7 +536,7 @@ export function ReportsScreen({
                   onChange={(e) => setCatalogSearch(e.target.value)}
                   placeholder={`Filter ${selectedSpeciesProfile.name} reports...`}
                   aria-label="Filter report templates"
-                  className="w-full min-h-[38px] pl-8 pr-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs placeholder:text-[var(--workspace-muted)]"
+                  className="w-full min-h-[44px] pl-8 pr-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs placeholder:text-[var(--workspace-muted)]"
                 />
               </div>
             </div>
@@ -570,10 +570,10 @@ export function ReportsScreen({
                             <Icon className="w-4 h-4" />
                           </span>
                           <div className="rpt-w flex-1 min-w-[44px]">
-                            <div className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)]">
+                            <div className="text-base font-semibold text-[var(--workspace-ink)]">
                               {entry.title}
                             </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)]">
+                            <div className="text-base text-[var(--workspace-muted)]">
                               {entry.category} &middot; {entry.description}
                             </div>
                           </div>
@@ -590,7 +590,7 @@ export function ReportsScreen({
                 })}
               </ul>
             ) : (
-              <div className="p-6 text-center text-xs text-[var(--workspace-muted)] space-y-2">
+              <div className="p-6 text-center text-base text-[var(--workspace-muted)] space-y-2">
                 <p>No report templates matched &ldquo;{catalogSearch}&rdquo;.</p>
                 <button
                   type="button"
@@ -598,7 +598,7 @@ export function ReportsScreen({
                     setCatalogSearch('');
                     setSelectedCategory('All');
                   }}
-                  className="text-xs font-medium underline text-[var(--workspace-ink)]"
+                  className="min-h-[44px] inline-flex items-center px-2 text-xs font-medium underline text-[var(--workspace-ink)]"
                 >
                   Show all {catalogEntries.length} reports
                 </button>
@@ -618,12 +618,12 @@ export function ReportsScreen({
               <button
                 type="button"
                 onClick={() => setMobileView('catalog')}
-                className="rpt-k min-h-[36px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium inline-flex items-center gap-1.5"
+                className="rpt-k min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium inline-flex items-center gap-1.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 All {selectedSpeciesProfile.name} Reports
               </button>
-              <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+              <span className="text-base font-mono tabular-nums text-[var(--workspace-muted)]">
                 {displayedRows.length} rows
               </span>
             </div>
@@ -631,7 +631,7 @@ export function ReportsScreen({
             {/* Active Report Header + Export Controls */}
             <div className="rpt-p p-4 border-b border-[var(--workspace-border)] flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
               <div className="min-w-0 space-y-1">
-                <div className="text-[11px] text-[var(--workspace-muted)]">
+                <div className="text-base text-[var(--workspace-muted)]">
                   <span>{activeReport.speciesName} Only</span>
                   <span aria-hidden="true"> &middot; </span>
                   <span>{activeReport.category}</span>
@@ -651,14 +651,14 @@ export function ReportsScreen({
                 <h2 className="font-display text-lg sm:text-xl font-semibold text-[var(--workspace-ink)] text-balance">
                   {activeReport.title}
                 </h2>
-                <p className="text-xs text-[var(--workspace-muted)]">{activeReport.description}</p>
+                <p className="text-base text-[var(--workspace-muted)]">{activeReport.description}</p>
               </div>
 
               <div className="rpt-x flex flex-wrap items-center gap-2 max-w-full">
                 <button
                   type="button"
                   onClick={handleDownloadCsv}
-                  className="min-h-[40px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                  className="min-h-[44px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
                 >
                   <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Download CSV</span>
@@ -666,7 +666,7 @@ export function ReportsScreen({
                 <button
                   type="button"
                   onClick={handleOpenPrintPreview}
-                  className="min-h-[40px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity"
+                  className="min-h-[44px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity"
                 >
                   <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Print / Save PDF</span>
@@ -679,11 +679,11 @@ export function ReportsScreen({
               <div className="px-4 py-3 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/45 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-x-6 gap-y-2">
                 {activeReport.summaryMetrics.map((metric) => (
                   <div key={metric.label} className="min-w-0">
-                    <div className="text-[11px] text-[var(--workspace-muted)] truncate">
+                    <div className="text-base text-[var(--workspace-muted)]">
                       {metric.label}
                     </div>
                     <div
-                      className={`text-sm sm:text-base font-semibold font-mono tabular-nums ${
+                      className={`text-base font-semibold font-mono tabular-nums ${
                         metric.tone === 'danger'
                           ? 'text-red-700 dark:text-red-400'
                           : metric.tone === 'warning'
@@ -707,7 +707,7 @@ export function ReportsScreen({
                   <div className="rpt-g flex items-center gap-2 min-w-[220px] flex-1 max-w-sm">
                     <label
                       htmlFor="breed-with-subject"
-                      className="text-xs text-[var(--workspace-muted)]"
+                      className="text-base text-[var(--workspace-muted)]"
                     >
                       Focus Animal:
                     </label>
@@ -715,7 +715,7 @@ export function ReportsScreen({
                       id="breed-with-subject"
                       value={subjectAnimalId}
                       onChange={(e) => setSubjectAnimalId(e.target.value)}
-                      className="flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                      className="flex-1 min-w-0 min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                     >
                       <option value="">All Active Males &times; Females</option>
                       {eligibleBreedWithSubjects.map((a) => (
@@ -727,7 +727,7 @@ export function ReportsScreen({
                     </select>
                   </div>
                 ) : (
-                  <span className="text-[11px] text-[var(--workspace-muted)]">
+                  <span className="text-base text-[var(--workspace-muted)]">
                     Showing{' '}
                     <span className="font-mono tabular-nums font-medium text-[var(--workspace-ink)]">
                       {displayedRows.length}
@@ -750,7 +750,7 @@ export function ReportsScreen({
                       onChange={(e) => setTableSearch(e.target.value)}
                       placeholder="Search rows in this report..."
                       aria-label="Search report rows"
-                      className="w-full min-h-[36px] pl-8 pr-3 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs placeholder:text-[var(--workspace-muted)]"
+                      className="w-full min-h-[44px] pl-8 pr-3 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs placeholder:text-[var(--workspace-muted)]"
                     />
                   </div>
                 )}
@@ -770,7 +770,7 @@ export function ReportsScreen({
                   <table
                     aria-label="Report results"
                     aria-rowcount={displayedRows.length + 1}
-                    className="w-full border-collapse text-xs"
+                    className="w-full border-collapse text-base"
                   >
                     <thead className="sticky top-0 z-10 bg-[var(--workspace-surface)] shadow-[0_1px_0_var(--workspace-border)]">
                       <tr className="border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/90">
@@ -846,7 +846,7 @@ export function ReportsScreen({
                                   <button
                                     type="button"
                                     onClick={() => onOpenAnimal(row.animalId!)}
-                                    className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--workspace-sage)] hover:underline"
+                                    className="rpt-open inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--workspace-sage)] hover:underline"
                                   >
                                     Open
                                     <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
@@ -874,7 +874,7 @@ export function ReportsScreen({
                     </tbody>
                   </table>
                 </div>
-                <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/45 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/45 flex flex-wrap items-center justify-between gap-2 text-base">
                   <span className="text-[var(--workspace-muted)]">
                     Viewing{' '}
                     <span className="font-mono tabular-nums font-medium">
@@ -891,7 +891,7 @@ export function ReportsScreen({
                     <button
                       type="button"
                       onClick={reportVirtual.scrollToTop}
-                      className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] font-medium"
+                      className="min-h-[44px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] font-medium"
                     >
                       Back to Top
                     </button>
@@ -900,7 +900,7 @@ export function ReportsScreen({
               </div>
             ) : (
               <div className="p-8 text-center space-y-3">
-                <p className="text-sm text-[var(--workspace-muted)]">
+                <p className="text-base text-[var(--workspace-muted)]">
                   {tableSearch.trim()
                     ? `No rows in ${activeReport.title} matched "${tableSearch}".`
                     : activeReport.emptyMessage}
@@ -909,7 +909,7 @@ export function ReportsScreen({
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                    className="min-h-[44px] px-4 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                     Reset Filters
@@ -920,7 +920,7 @@ export function ReportsScreen({
           </section>
         </div>
       ) : (
-        <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 text-center text-sm text-[var(--workspace-muted)]">
+        <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 text-center text-base text-[var(--workspace-muted)]">
           No species have been added yet. Add a species in Settings to view and export its
           per-species reports.
         </section>

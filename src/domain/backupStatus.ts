@@ -32,7 +32,7 @@ export interface LastBackupMeta {
 }
 
 /** What the keeper restored last, so the status never says "Never exported" after a restore. */
-export interface LastRestoreMeta {
+interface LastRestoreMeta {
   restoredAtIso: string;
   fileName?: string;
   format?: 'zip' | 'sqlite' | 'json';

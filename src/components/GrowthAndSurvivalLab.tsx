@@ -53,6 +53,7 @@ import {
   todayDateIso,
   WeightUnit,
   getSpeciesParentLabels,
+  nowEpochMs,
 } from '../domain/models';
 import {
   formatWeightInputValue,
@@ -486,7 +487,7 @@ export function GrowthAndSurvivalLab({
       return;
     }
     if (selectedAnimalIds.length >= 8) {
-      // Refuse rather than evict: dropping the oldest series re-colours every other line and
+      // Refuse rather than evict: dropping the oldest series re-colors every other line and
       // changes a chart the user did not ask to change.
       setSelectionCapNotice('Compare up to 8 animals — remove one to add another.');
       return;
@@ -1194,7 +1195,7 @@ export function GrowthAndSurvivalLab({
                         setDraftTargetPoints((prev) => [
                           ...prev,
                           {
-                            id: `tp-${Date.now()}-${prev.length}`,
+                            id: `tp-${nowEpochMs()}-${prev.length}`,
                             ageDaysInput: '',
                             weightInput: '',
                             weightUnit: unit,

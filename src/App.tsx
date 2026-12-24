@@ -21,16 +21,13 @@
 
 import {
   AlertTriangle,
-  ArrowRight,
   BookOpen,
   Clock,
   HelpCircle,
-  Home,
   RefreshCw,
   Settings,
   ShieldAlert,
   WifiOff,
-  X,
 } from "lucide-react";
 import {
   Suspense,
@@ -61,7 +58,7 @@ import {
   normalizeVetDocsFolderMeta,
   VetDocsFolderMeta,
 } from "./domain/healthReference";
-import { isSameSpecies, normalizeCalendarSyncSettings } from "./domain/models";
+import { isSameSpecies } from "./domain/models";
 import { useWorkspaceStore, WorkspaceRoute } from "./hooks/useWorkspaceStore";
 import { useKeyboardInset } from "./hooks/useKeyboardInset";
 import type { StorageAdapter } from "./storage/storageAdapter";
@@ -179,6 +176,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         ? normalizeVetDocsFolderMeta(JSON.parse(raw))
         : createDefaultVetDocsFolderMeta();
     } catch {
+      // Malformed stored metadata: fall back to the default folder meta.
       return createDefaultVetDocsFolderMeta();
     }
   });
@@ -206,6 +204,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             : createDefaultVetDocsFolderMeta(),
         );
       } catch {
+        // Malformed stored metadata: fall back to the default folder meta.
         setVetDocsMeta(createDefaultVetDocsFolderMeta());
       }
     };
@@ -362,6 +361,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         try {
           window.history.go(-delta);
         } catch {
+          // History call blocked: undo the pending programmatic back count.
           pendingProgrammaticBackRef.current = Math.max(
             0,
             pendingProgrammaticBackRef.current - 1,
@@ -1532,11 +1532,17 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
               {/* Active Screen Viewport */}
               {route === ROUTES.home ? (
-                <Suspense
-                  fallback={<RouteLoadingFallback label={ROUTE_LABELS.home} />}
+                <RouteErrorBoundary
+                  routeKey={`${route}:${activeSpeciesName}`}
+                  routeLabel={ROUTE_LABELS.home}
+                  onNavigateHome={() => setRoute(ROUTES.home)}
                 >
-                  {ROUTE_VIEWS.home.render(routeContext)}
-                </Suspense>
+                  <Suspense
+                    fallback={<RouteLoadingFallback label={ROUTE_LABELS.home} />}
+                  >
+                    {ROUTE_VIEWS.home.render(routeContext)}
+                  </Suspense>
+                </RouteErrorBoundary>
               ) : (
                 <RouteErrorBoundary
                   routeKey={`${route}:${activeSpeciesName}`}

@@ -53,7 +53,7 @@ import type { Animal, SpeciesProfile } from '../../domain/models';
 import { SampleDataModuleNote } from '../SampleDataModuleNote';
 type LedgerTypeFilter = 'all' | 'expense' | 'income';
 
-export interface LedgerTabProps {
+interface LedgerTabProps {
   activeTab: EconomicsTab;
   animalMargins: AnimalProfitMarginRow[];
   animals: Animal[];

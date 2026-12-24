@@ -560,10 +560,19 @@ export function parseDeltaFileJson(text: string): SyncOperation[] {
       'This delta sync file is passphrase-encrypted. Enter the sync passphrase to unlock it.'
     );
   }
-  const parsed = JSON.parse(text);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error('Selected file is not a valid Pedigree delta log.');
+  }
+  const parsedRecord =
+    parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as { operations?: unknown })
+      : null;
   const rawOps =
-    parsed && Array.isArray(parsed.operations)
-      ? parsed.operations
+    parsedRecord && Array.isArray(parsedRecord.operations)
+      ? parsedRecord.operations
       : Array.isArray(parsed)
       ? parsed
       : null;

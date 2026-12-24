@@ -290,7 +290,7 @@ export const PREDEFINED_SPECIES_PRESETS: Omit<SpeciesProfile, 'createdAt' | 'upd
     maleLabel: 'Hob',
     femaleLabel: 'Jill',
     offspringLabel: 'Kit',
-    // `Domestic Ferret` is the name the shipped sample herd uses, kept as a breed beside its colour
+    // `Domestic Ferret` is the name the shipped sample herd uses, kept as a breed beside its color
     // varieties (soft choice, 2026-12-11).
     exampleBreeds: ['Domestic Ferret', 'Sable', 'Cinnamon', 'Silver', 'Blaze', 'Albino'],
     milestones: [

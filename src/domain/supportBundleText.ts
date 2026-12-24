@@ -10,6 +10,7 @@
  * Developer screen can load it offline; the `.ZIP` builder stays in `supportBundle.ts`.
  */
 
+import { escapeRegExp } from '@engine/primitives/sanitization';
 import { formatByteSizePure } from './imageOptimizationSpec';
 import { WorkspaceSnapshot, nowIsoUtc } from './models';
 
@@ -158,7 +159,7 @@ const POSIX_PATH_PATTERN =
   /(?<![\w.:/-])\/(?:Users|home|root|var|tmp|private|opt|mnt|media|data|storage|sdcard|Volumes)\/[^\s"'`)<>,;]+/g;
 const WINDOWS_PATH_PATTERN = /\b[A-Za-z]:\\[^\s"'`)<>,;]+/g;
 /**
- * A phone is recognised by its separators, not by its digit count: a bare digit run is far more
+ * A phone is recognized by its separators, not by its digit count: a bare digit run is far more
  * often an epoch id, a byte size or a hash than a number someone can call. `+1 (555) 123-4567`,
  * `555-123-4567` and `555.123.4567` match; a 13-digit timestamp does not.
  */
@@ -181,10 +182,6 @@ export function redactSensitiveText(input: string): string {
     .replace(PHONE_PARENS_PATTERN, '[phone redacted]')
     .replace(PHONE_PATTERN, '[phone redacted]')
     .replace(SECRET_PATTERN, (_match, key: string, separator: string) => `${key}${separator}[secret redacted]`);
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /** Redacts device data and any workspace/breeder names quoted by an exported log. */

@@ -7,7 +7,7 @@
  *
  * The lazy `sql.js` runtime loader moved verbatim out of `src/storage/webSqliteAdapter.ts`: the two
  * memoized import promises (reset on failure so a transient chunk/WASM error is retryable) and
- * `createSqlJsStatic`, which pairs the runtime with its WASM URL. No behaviour, cache or error path
+ * `createSqlJsStatic`, which pairs the runtime with its WASM URL. No behavior, cache or error path
  * changed; the adapter imports `createSqlJsStatic` from here.
  */
 

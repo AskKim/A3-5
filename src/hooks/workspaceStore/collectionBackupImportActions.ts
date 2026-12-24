@@ -25,7 +25,6 @@ import {
 
 import {
   clearStorageFullKnown,
-  getAdjustedNowIsoUtc,
 } from '../../storage/storageProtection';
 import {
   BackupImportPorts,

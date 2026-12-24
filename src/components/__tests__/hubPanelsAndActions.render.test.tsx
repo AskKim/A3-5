@@ -164,7 +164,7 @@ describe('useHubBackupActions', () => {
     await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('json', fileName));
   });
 
-  it('writes the records-only JSON without photos', async () => {
+  it('useHubBackupActions writes the records-only JSON without photos', async () => {
     renderHub({ section: 'backup' });
 
     fireEvent.click(button(/Database Only/));

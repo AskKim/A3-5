@@ -26,7 +26,7 @@ import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SpeciesMigrationOptions } from '../../domain/speciesMigration';
 import type { ImportExportHubSection } from '../ImportExportHubScreen';
 import type { CalendarImportSettings } from '../../domain/calendarImportSettings';
-import type { SpeciesDashboardScreenProps } from '../SpeciesDashboardScreen';
+import type { SpeciesDashboardStoreProps } from '../speciesDashboardStoreProps';
 import type { buildFacilityBoardModel } from '../../domain/facilityBoard';
 import type { todayDateIso } from '../../domain/models';
 
@@ -55,26 +55,26 @@ type SubmitLock = ReturnType<
 type ELegLightboxState = { imageUrl: string; title: string; subtitle?: string } | null;
 
 export interface SpeciesDashboardOverlayDeps {
-  activeData: SpeciesDashboardScreenProps['activeData'];
-  animals: SpeciesDashboardScreenProps['activeData']['animals'];
+  activeData: SpeciesDashboardStoreProps['activeData'];
+  animals: SpeciesDashboardStoreProps['activeData']['animals'];
   assignableAnimals: Animal[];
   baseId: string;
-  cages: SpeciesDashboardScreenProps['activeData']['cages'];
+  cages: SpeciesDashboardStoreProps['activeData']['cages'];
   facilityBoardModel: ReturnType<typeof buildFacilityBoardModel>;
-  feedBatches: SpeciesDashboardScreenProps['activeData']['feedBatches'];
+  feedBatches: SpeciesDashboardStoreProps['activeData']['feedBatches'];
   handlePrintCageCardsForAnimals: (
     targetAnimals: Animal[],
     titleContext: string,
     options?: { qr?: boolean },
   ) => void;
-  herdById: SpeciesDashboardScreenProps['activeData']['herdById'];
-  highlightedCageId: SpeciesDashboardScreenProps['store']['highlightedCageId'];
-  onNavigate: SpeciesDashboardScreenProps['onNavigate'];
-  onOpenAnimal: SpeciesDashboardScreenProps['onOpenAnimal'];
+  herdById: SpeciesDashboardStoreProps['activeData']['herdById'];
+  highlightedCageId: SpeciesDashboardStoreProps['store']['highlightedCageId'];
+  onNavigate: SpeciesDashboardStoreProps['onNavigate'];
+  onOpenAnimal: SpeciesDashboardStoreProps['onOpenAnimal'];
   setShowFullFacilityBoard: Dispatch<SetStateAction<boolean>>;
-  settings: SpeciesDashboardScreenProps['snapshot']['settings'];
-  speciesProfile: SpeciesDashboardScreenProps['activeData']['speciesProfile'];
-  store: SpeciesDashboardScreenProps['store'];
+  settings: SpeciesDashboardStoreProps['snapshot']['settings'];
+  speciesProfile: SpeciesDashboardStoreProps['activeData']['speciesProfile'];
+  store: SpeciesDashboardStoreProps['store'];
   today: ReturnType<typeof todayDateIso>;
   binderFileName: string;
   binderOptions: BinderOptions;

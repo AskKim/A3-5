@@ -809,7 +809,7 @@ describe('useHubBackupActions — restore commit arms', () => {
     expect(params.setPendingRestoreInspection).not.toHaveBeenCalledWith(null);
   });
 
-  it('sends a photos-only ZIP at restore to the Merge door instead of trying it again', async () => {
+  it('useHubBackupActions sends a photos-only ZIP at restore to the Merge door instead of trying it again', async () => {
     const params = makeBackupParams({
       pendingRestoreInspection: { inspection, mode: 'replace', archiveBytes: new Uint8Array([1]) },
       onImportBackupArchive: vi.fn(async () => {
@@ -1435,7 +1435,7 @@ describe('useSettingsSyncBindings — preference form, notices and launchers', (
     await act(async () => {
       await result.current.downloadGoogleCalendarIcs();
     });
-    expect(result.current.googleCalendarNotice).toBe('Google Calendar download cancelled.');
+    expect(result.current.googleCalendarNotice).toBe('Google Calendar download canceled.');
 
     await act(async () => {
       await result.current.importGoogleCalendarEvents();

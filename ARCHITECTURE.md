@@ -21,11 +21,11 @@
 
 The codebase enforces strict dependency direction and domain isolation across `src/` (see [`EXTRACTION_INVENTORY.md`](./EXTRACTION_INVENTORY.md) and `AskKim/buffy` `ARCHITECTURE_GUIDE.md`):
 
-1. **Content-Agnostic Engine (`@engine/*` → `src/engine/`):**
+1. **Content-Agnostic Engine (`@engine/*` → `packages/engine/src/engine/`):**
    - Zero livestock or pedigree domain terms and zero upward imports.
    - `primitives/` (`crypto`, `sanitization`, `qrCodec`, `themeColor`, `genericSync`, `genericRegistries`, `deviceCapabilityProfile`, `pdfDocumentExtractor`), `codecs/` (`archiveAndCsvUtils`, `textFormats`), `sync/`, `bridge/` (`IPlatformBridge`, `DesktopBridgeAdapter`, `PlatformBridge`), and `storage/` (`IStorageAdapter`, `MemoryStorageAdapter`, `IndexedDbStorageAdapter`, `OpfsStorageAdapter`, `SqliteWasmStorageAdapter`, `NativeBridgeStorageAdapter`, `createResilientStorageAdapter`).
    - Verified standalone via `npm run verify:engine` (`tsconfig.engine.json`) and `npm run verify:extraction` (`scripts/rehearse-engine-extraction.ts`).
-2. **Reusable Feature Modules (`@features/*` → `src/features/`):**
+2. **Reusable Feature Modules (`@features/*` → `packages/engine/src/features/`):**
    - Decoupled feature engines (`csv-importer`, `csv-exporter`, `backup-vault`, `document-export`, `ics-calendar`, `ocr-parser`) implementing `IFeatureModule`.
    - Cross-feature sibling imports (`@features/A` importing `@features/B`) are prohibited.
 3. **Domain & Application Layers (`@domain/*` → `src/domain/`, `@app/*` → `src/app/`):**
@@ -51,7 +51,7 @@ The codebase enforces strict dependency direction and domain isolation across `s
    - `webSqliteAdapter.ts`: Executes standard relational SQLite (`PEDIGREE_SQLITE_SCHEMA`) in the browser via `sql.js` WebAssembly and persists the unencrypted `.sqlite` binary inside IndexedDB (or an injected `IStorageAdapter` `backingStore` for native shells). The adapter is split by concern: `sqliteSchema.ts` (DDL, shared with the native wrappers), `sqliteIdbPersistence.ts` (persistence and quota recovery), `sqliteRowMappers.ts` (row → domain) and `sqliteRowWriters.ts` (domain → row).
    - **Native Apple & Desktop Shell Blueprints (`apple-wrapper/`, `ios-wrapper/`, `desktop-wrapper/`):** Define `WKScriptMessageHandler` (`WKWebView` native SQLite storage preventing 7-day WebKit ITP eviction) and Electron/Tauri IPC contracts routed through `@engine/bridge/*` and `NativeBridgeStorageAdapter`.
    - **Why SQLite-First Wins Cross-Platform:** The exact same `PEDIGREE_SQLITE_SCHEMA` SQL runs in native SQLite containers on Android/iOS/desktop, and users can export/sync a literal unencrypted `.sqlite` database file across devices via Google Drive, OneDrive, Dropbox, or Syncthing.
-   - **Offline-First Calendar Export (`src/features/google-calendar/` + `src/app/`):** `src/features/google-calendar/googleCalendarTransport.ts` holds the stateless PKCE OAuth and Google Calendar v3 REST transport with no external Firebase/auth SDK dependency; `src/app/pedigreeCalendarClient.ts` owns the build client ID, OAuth state prefix, session state and redirect URI, and `src/domain/calendarExport.ts` provides offline `.ics` generation and optional Google/Outlook Calendar web template links.
+   - **Offline-First Calendar Export (`packages/engine/src/features/google-calendar/` + `src/app/`):** `packages/engine/src/features/google-calendar/googleCalendarTransport.ts` holds the stateless PKCE OAuth and Google Calendar v3 REST transport with no external Firebase/auth SDK dependency; `src/app/pedigreeCalendarClient.ts` owns the build client ID, OAuth state prefix, session state and redirect URI, and `src/domain/calendarExport.ts` provides offline `.ics` generation and optional Google/Outlook Calendar web template links.
 
 3. **Strict Species Isolation:**
    - Every animal, breeding, task, cage, care log, and show carries an explicit `species` field.
@@ -60,4 +60,4 @@ The codebase enforces strict dependency direction and domain isolation across `s
 4. **Documentation, Invariants & Backlog (`docs/plans/`):**
    - Automated anti-wipeout invariants are tracked as `soft`/`rule`/`gated` rows in `docs/decisions/decisions.json` and prompt guardrails in the same rows, gated by `npm run verify:decisions`.
    - Open unimplemented suggestions are tracked in `docs/plans/suggestions-backlog.md` alongside `ARCHITECTURE.md`, `ROADMAP.md`, and `EXTRACTION_INVENTORY.md` so roadmap context persists across GitHub syncs and AI Studio reinstalls.
-   - Documentation is indexed in [docs/README.md](./docs/README.md), with the store contract in [docs/contracts/](./docs/contracts/), decision records in [docs/decisions/](./docs/decisions/), and per-layer READMEs in `src/engine/`, `src/features/`, `src/storage/` and `src/hooks/workspaceStore/`. The full gate list lives in [scripts/README.md](./scripts/README.md).
+   - Documentation is indexed in [docs/README.md](./docs/README.md), with the store contract in [docs/contracts/](./docs/contracts/), decision records in [docs/decisions/](./docs/decisions/), and per-layer READMEs in `packages/engine/src/engine/`, `packages/engine/src/features/`, `src/storage/` and `src/hooks/workspaceStore/`. The full gate list lives in [scripts/README.md](./scripts/README.md).

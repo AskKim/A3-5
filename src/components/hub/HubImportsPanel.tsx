@@ -9,7 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
-import { Archive, CalendarDays, CheckCircle2, Database, Loader2, Lock, Upload } from 'lucide-react';
+import { CalendarDays, CheckCircle2, Database, Loader2, Lock, Upload } from 'lucide-react';
 
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
@@ -220,6 +220,13 @@ export function HubImportsPanel({
   const mergeButtonRef = useRef<HTMLButtonElement | null>(null);
   const replaceButtonRef = useRef<HTMLButtonElement | null>(null);
   const nativeCsvFileRef = useRef<HTMLInputElement | null>(null);
+  const ocrScrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (ocrScrollTimerRef.current !== null) clearTimeout(ocrScrollTimerRef.current);
+    },
+    []
+  );
   const cancelInspection = () => {
     const mode = pendingRestoreInspection?.mode;
     setPendingRestoreInspection(null);
@@ -877,7 +884,9 @@ export function HubImportsPanel({
         onStagePreviewToImportQueue={(staged) => {
           setStagedOcrPreview(staged);
           if (typeof document !== 'undefined') {
-            setTimeout(() => {
+            if (ocrScrollTimerRef.current !== null) clearTimeout(ocrScrollTimerRef.current);
+            ocrScrollTimerRef.current = setTimeout(() => {
+              ocrScrollTimerRef.current = null;
               document
                 .getElementById('external-platform-importer')
                 ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
@@ -915,7 +924,7 @@ export function HubImportsPanel({
         </h3>
         <p className={HUB_CLASS_10}>
           Read an <span className="font-mono">.ICS</span> file, see which entries became pairings the
-          app recognised, and fix the ones it could not place. The review writes nothing on its own.
+          app recognized, and fix the ones it could not place. The review writes nothing on its own.
         </p>
       </div>
       <button

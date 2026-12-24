@@ -37,7 +37,7 @@ import { localSaveNotice } from '../app/localSaveNotice';
 
 type TaskFilter = 'open' | 'done' | 'all';
 
-export interface TasksScreenProps {
+interface TasksScreenProps {
   activeData: ActiveSpeciesData;
   /** The workspace settings: the print sheet header reads the keeper's workspace name. */
   settings: WorkspaceSettings;
@@ -152,6 +152,7 @@ export function TasksScreen({
     paused: busyTaskId !== null && busyTaskId === noticeTaskId,
   });
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null);
   const deleteTriggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const editTriggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const addTaskButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -768,9 +769,14 @@ export function TasksScreen({
                   </span>
                   <button
                     type="button"
+                    disabled={deletingTaskId !== null}
                     onClick={() => {
+                      if (deletingTaskId !== null) return;
                       setPendingDeleteId(null);
-                      onDeleteTask(task.id);
+                      setDeletingTaskId(task.id);
+                      void Promise.resolve(onDeleteTask(task.id)).finally(() =>
+                        setDeletingTaskId(null)
+                      );
                       taskListRef.current?.focus();
                     }}
                     className="min-h-11 px-2.5 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"

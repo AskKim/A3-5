@@ -87,7 +87,7 @@ export type HerdAgeGroup = 'Kit' | 'Junior' | 'Adult';
 /** The age dropdown's value: `all` keeps every age bracket in the list. */
 export type HerdAgeFilter = 'all' | HerdAgeGroup;
 
-export interface HerdAgeBracket {
+interface HerdAgeBracket {
   key: HerdAgeGroup;
   /** Plural label the age dropdown shows for this bracket. */
   label: string;
@@ -117,7 +117,7 @@ export function resolveHerdAgeGroup(
 }
 
 /** One breed in a species herd, with how many animals carry it. */
-export interface HerdBreedOption {
+interface HerdBreedOption {
   /** The breed text exactly as the herd spells it, used as the filter value. */
   breed: string;
   count: number;
@@ -160,7 +160,7 @@ export function countHerdNoBreedAnimals(animals: Animal[]): number {
   return count;
 }
 
-export interface HerdFilterTabCounts {
+interface HerdFilterTabCounts {
   maleCount: number;
   femaleCount: number;
   kitCount: number;
@@ -244,7 +244,7 @@ export function countHerdFilterTabCounts(
   };
 }
 
-export interface HerdVisibleFacetCounts {
+interface HerdVisibleFacetCounts {
   activeCount: number;
   cullCount: number;
   archivedCount: number;

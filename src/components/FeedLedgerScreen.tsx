@@ -34,13 +34,13 @@ import type { FeedLedgerScreenProps } from './feed-ledger/feedLedgerTypes';
  * lightbox live in `src/components/feed-ledger/`.
  * PART 2 — FOR AI / DEVELOPERS: `useFeedLedgerBindings` holds every hook, handler, lock, probe
  * and reset gate, and each panel takes a `Pick<FeedLedgerBindings, …>` slice, so this file owns
- * no markup and no behaviour of its own.
+ * no markup and no behavior of its own.
  */
 export function FeedLedgerScreen(props: FeedLedgerScreenProps) {
   const bindings = useFeedLedgerBindings(props);
 
   return (
-    <div className="space-y-6">
+    <div className="readable-screen space-y-6">
       <FeedLedgerHeader
         activeTab={bindings.activeTab}
         feedAllocations={bindings.feedAllocations}

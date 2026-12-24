@@ -63,7 +63,7 @@ export interface StructureInput {
   exists: (relativePath: string) => boolean;
 }
 
-/** The two ways the map can be wrong, each labelled the way a reader opens the file. */
+/** The two ways the map can be wrong, each labeled the way a reader opens the file. */
 export interface StructureReport {
   /** Real files with no tree line. */
   missing: string[];

@@ -191,7 +191,7 @@ function isAnimalNoteworthy(animal: Animal, showLegCountFromLogs: number): boole
  * pure functions of those two lists, so a caller that asks for every animal's kinship — the binder
  * builds one page per animal — can build them once instead of once per animal.
  */
-export interface AnimalKinshipLookups {
+interface AnimalKinshipLookups {
   /** The species herd by animal id, exactly `speciesAnimals` as a map. */
   herdById: Map<string, Animal>;
   /** How many show legs each animal earned in the care logs. */

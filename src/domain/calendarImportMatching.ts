@@ -37,6 +37,7 @@
 import type { Animal, BreedingStatus, SpeciesProfile } from './models';
 import { parseIsoDateParts, shiftIsoDateByMonths } from './models';
 import { todayDateIso } from './models';
+import { SLUG_NON_ALNUM_PATTERN } from './inputSanitization';
 import {
   calendarImportFallbackSpecies,
   normalizeCalendarImportSettings,
@@ -267,7 +268,7 @@ export function calendarTitleBreedingStatus(summary: string): BreedingStatus {
 export function normalizeAnimalQueryKey(raw: string): string {
   return raw
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(SLUG_NON_ALNUM_PATTERN, ' ')
     .trim();
 }
 
@@ -606,7 +607,7 @@ export function matchCalendarEvents(params: {
     }
 
     // The first word may be the verb rather than a code — `Bred - Daisy x Buck` is how a keeper's own
-    // calendar reads. A recognised code, when the title has one, still decides the species.
+    // calendar reads. A recognized code, when the title has one, still decides the species.
     const parts = parseCalendarEventTitle(event.summary);
     if (!parts) {
       rows.push({

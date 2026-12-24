@@ -31,6 +31,7 @@ import {
   todayDateIso,
   WaitlistEntry,
 } from '../domain/models';
+import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { downloadTextFile } from '@utils/webFileActions';
@@ -558,7 +559,7 @@ export function ClientCrmScreen({
   }, [completeSaleRes, careLogs, todayIso]);
 
   const handleExportCsv = () => {
-    const slug = speciesName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const slug = speciesName.trim().toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
     if (activeTab === 'clients') {
       downloadTextFile(
         `${slug}-clients-${todayIso}.csv`,
@@ -685,7 +686,7 @@ export function ClientCrmScreen({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="readable-screen space-y-5">
       <ClientCrmHeader bindings={bindings} />
       <CrmWorkspace bindings={bindings} />
       <ClientFormDialog bindings={bindings} />

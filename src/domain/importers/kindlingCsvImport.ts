@@ -14,7 +14,7 @@
 import type { Animal, BreedingRecord } from '../models';
 import { kindlingBeforeParentBirthMessage } from '../models/helpers';
 
-export interface KindlingImportRow {
+interface KindlingImportRow {
   line: number;
   species: string;
   sireId: string;

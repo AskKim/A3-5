@@ -251,8 +251,8 @@ export function stripPhotoDataUrlsFromSnapshot(
   );
 }
 
-export const DEFAULT_PHOTO_HYDRATION_BATCH_SIZE = 12;
-export const CONSTRAINED_PHOTO_HYDRATION_BATCH_SIZE = 4;
+const DEFAULT_PHOTO_HYDRATION_BATCH_SIZE = 12;
+const CONSTRAINED_PHOTO_HYDRATION_BATCH_SIZE = 4;
 
 /**
  * Safely revokes a `blob:` object URL when it is no longer needed. Ignores `data:`/`https:` strings.

@@ -110,7 +110,7 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     terms: ['economics', 'ledger', 'profitability'],
   },
   crm: {
-    label: 'Client CRM & waitlist',
+    label: 'Client CRM & Waitlist',
     terms: ['CRM', 'waitlist'],
   },
   journal: {
@@ -177,7 +177,7 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     terms: ['Admin workflows', 'workflow list'],
   },
   documentation: {
-    label: 'Documentation & species guides',
+    label: 'Documentation & Species Guides',
     terms: ['Documentation & Species Guides', 'species guides', 'Help Guides'],
   },
 });
@@ -192,7 +192,7 @@ export interface HiddenModuleChangelogEntry {
 /** One changelog line that advertises a hidden module. */
 interface ChangelogAdvert {
   readonly moduleId: string;
-  /** 1-based line number in the analysed text. */
+  /** 1-based line number in the analyzed text. */
   readonly lineNumber: number;
   /** The line, trimmed and shortened for a gate message. */
   readonly line: string;

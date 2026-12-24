@@ -8,8 +8,8 @@
  *
  * `core` file-name policy (`src/domain/engineNamePolicy.ts`).
  *
- * The layer rename took `src/core/` to `src/domain/` and named the reusable layer `src/engine/`, but
- * five of our own paths still carried `core` afterwards — a workflow, the digest, three preflight
+ * The layer rename took the old core folder to `src/domain/` and named the reusable layer the
+ * engine, now at `packages/engine/src/engine/`; five of our own paths still carried `core` afterwards — a workflow, the digest, three preflight
  * pages, two test suites and an importer — and each one was cleaned up once and could come back with
  * the next file cut from an old habit. The word is not a technical name here: it names a different,
  * lean build, so a file of ours that carries it sends a reader to the wrong thing.
@@ -19,7 +19,8 @@
  *
  * - `public/ocr/tesseract-core-simd-lstm.wasm.js` is the OCR library's own file name; renaming it
  *   breaks that library's loader, so it is not ours to rename.
- * - `src/engine/` and `src/features/` are the correct layer names and stay as they are.
+ * - `packages/engine/src/engine/` and `packages/engine/src/features/` are the correct layer names and
+ *   stay as they are.
  * - `docs/archive/` holds historical snapshots and is never rewritten.
  *
  * `core` is matched as a word, not as a substring: `score`, `encore` and `hardcore` pass, and a

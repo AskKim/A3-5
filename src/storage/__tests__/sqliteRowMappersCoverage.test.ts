@@ -91,7 +91,7 @@ describe('mapSettingsRow', () => {
     const row: Record<string, unknown> = {
       id: 'settings-1',
       workspace_name: 'Oak Farm',
-      breeder_name: 'Kim',
+      breeder_name: 'Sample Owner',
       preferred_unit: 'kg',
       currency_code: 'eur',
       default_species: 'Goat',
@@ -113,11 +113,11 @@ describe('mapSettingsRow', () => {
         speciesHubBlockOrder: { herd: ['a'] },
         includePhotoOnPedigree: true,
         breederLogoDataUrl: VALID_PHOTO,
-        breederEmail: '  kim@example.com  ',
+        breederEmail: '  owner@example.com  ',
         breederPhone: '  555-0100  ',
         breederAddress: '  1 Farm Road  ',
-        breederLocation: '  Maine  ',
-        breederZip: '  04001  ',
+        breederLocation: '  Sample State  ',
+        breederZip: '  00000  ',
         breederCountry: '  USA  ',
         breederWebsite: '  https://example.com  ',
         showcaseTagline: '  Best rabbits  ',
@@ -137,7 +137,7 @@ describe('mapSettingsRow', () => {
     const mapped = mapSettingsRow(row, ctx);
     expect(mapped.id).toBe('settings-1');
     expect(mapped.workspaceName).toBe('Oak Farm');
-    expect(mapped.breederName).toBe('Kim');
+    expect(mapped.breederName).toBe('Sample Owner');
     expect(mapped.preferredUnit).toBe('kg');
     expect(mapped.currencyCode).toBe('EUR');
     expect(mapped.defaultSpecies).toBe('Goat');
@@ -157,11 +157,11 @@ describe('mapSettingsRow', () => {
     expect(mapped.speciesHubBlockOrder).toEqual({ herd: ['a'] });
     expect(mapped.includePhotoOnPedigree).toBe(true);
     expect(mapped.breederLogoDataUrl).toBe(VALID_PHOTO);
-    expect(mapped.breederEmail).toBe('kim@example.com');
+    expect(mapped.breederEmail).toBe('owner@example.com');
     expect(mapped.breederPhone).toBe('555-0100');
     expect(mapped.breederAddress).toBe('1 Farm Road');
-    expect(mapped.breederLocation).toBe('Maine');
-    expect(mapped.breederZip).toBe('04001');
+    expect(mapped.breederLocation).toBe('Sample State');
+    expect(mapped.breederZip).toBe('00000');
     expect(mapped.breederCountry).toBe('USA');
     expect(mapped.breederWebsite).toBe('https://example.com');
     expect(mapped.showcaseTagline).toBe('Best rabbits');
@@ -236,7 +236,7 @@ describe('mapSettingsRow', () => {
       {
         id: 'settings-3',
         workspace_name: 'Odd Farm',
-        breeder_name: 'Kim',
+        breeder_name: 'Sample Owner',
         preferred_unit: 'lbs',
         currency_code: 'gbp',
         default_species: 'Sheep',
@@ -1094,7 +1094,7 @@ describe('mapYouthProjectBookRow and mapClientContactRow', () => {
         phone: '555',
         preferred_contact: 'email',
         client_kind: 'show_breeder',
-        city_state: 'Portland, ME',
+        city_state: 'Anytown, ST',
         shipping_address: '1 Road',
         tags_json: '[" show ", "", "   ", 42, "pet"]',
         notes: 'n',
@@ -1110,7 +1110,7 @@ describe('mapYouthProjectBookRow and mapClientContactRow', () => {
     expect(full.phone).toBe('555');
     expect(full.preferredContact).toBe('email');
     expect(full.clientKind).toBe('show_breeder');
-    expect(full.cityState).toBe('Portland, ME');
+    expect(full.cityState).toBe('Anytown, ST');
     expect(full.shippingAddress).toBe('1 Road');
     expect(full.notes).toBe('n');
 
@@ -1270,7 +1270,7 @@ describe('mapWoolHarvestRow and mapMileageLogRow', () => {
           evaluatorName: 'Judge',
           evaluationDateIso: '2026-05-01',
         }),
-        witnessed_by: 'Kim',
+        witnessed_by: 'Sample Witness',
         notes: 'n',
         created_at: '2026-01-01',
         updated_at: '2026-01-02',
@@ -1283,7 +1283,7 @@ describe('mapWoolHarvestRow and mapMileageLogRow', () => {
     expect(full.stapleLengthMm).toBe(80);
     expect(full.harvestMethod).toBe('Pluck');
     expect(full.iagarbScore?.totalPts).toBe(76);
-    expect(full.witnessedBy).toBe('Kim');
+    expect(full.witnessedBy).toBe('Sample Witness');
 
     const emptyScore = mapWoolHarvestRow(
       { id: 'wh-2', species: 'Sheep', iagarb_score_json: '{}' },
@@ -1419,7 +1419,7 @@ describe('judge row mappers', () => {
       role_title: 'Secretary',
       email: 'pat@example.com',
       phone: '555',
-      city_state: 'Maine',
+      city_state: 'Anytown, ST',
       venue_name: 'Hall',
       notes: 'n',
       created_at: '2026-01-01',

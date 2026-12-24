@@ -685,7 +685,7 @@ describe('client contacts and the waitlist', () => {
         clientKind: 'companion' as ClientContact['clientKind'],
         tags: ['  show  ', 'SHOW', 'pet', '  '],
         email: '  ada@example.com ',
-        cityState: '  Denver, CO  ',
+        cityState: '  Anytown, ST  ',
       })
     );
 
@@ -697,7 +697,7 @@ describe('client contacts and the waitlist', () => {
       clientKind: 'pet_buyer',
       tags: ['show', 'SHOW', 'pet'],
       email: 'ada@example.com',
-      cityState: 'Denver, CO',
+      cityState: 'Anytown, ST',
     });
     expect(h.notify).toHaveBeenCalledWith('Saved client contact: Buyer.');
   });
@@ -1308,7 +1308,7 @@ describe('collection backup imports', () => {
     expect(h.notify).not.toHaveBeenCalled();
   });
 
-  it('does nothing when the store has no snapshot yet', async () => {
+  it('collection backup imports do nothing when the store has no snapshot yet', async () => {
     const h = createHarness();
     h.snapshotRef.current = null;
     vi.mocked(parseWorkspaceBackupJsonWithStamp).mockClear();

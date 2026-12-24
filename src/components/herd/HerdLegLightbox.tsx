@@ -7,14 +7,14 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * E-Leg certificate lightbox extracted verbatim from `HerdScreen.tsx` on 2026-12-02. The dialog
- * attributes, closing behaviour and markup are unchanged; the screen still owns the open/closed
+ * attributes, closing behavior and markup are unchanged; the screen still owns the open/closed
  * state and the accessible-dialog ref, and passes both in.
  */
 import type React from 'react';
 import { X } from 'lucide-react';
 import { DialogShell } from '../DialogShell';
 
-export interface HerdLegLightboxState {
+interface HerdLegLightboxState {
   imageUrl: string;
   title: string;
   subtitle?: string;

@@ -24,7 +24,7 @@
  */
 import React from 'react';
 
-export interface MarkdownLiteProps {
+interface MarkdownLiteProps {
   source: string;
   className?: string;
 }

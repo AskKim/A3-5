@@ -109,7 +109,7 @@ const press = async (page: Page, name: string): Promise<boolean> => {
     const target = page.getByRole(role, { name, exact: false }).first();
     if ((await target.count().catch(() => 0)) === 0) continue;
     if (!(await target.isVisible().catch(() => false))) continue;
-    await target.click({ timeout: 8_000 }).catch(() => {});
+    await target.click({ timeout: 8_000 }).catch(() => { /* Best-effort walk step: continue to the next target. */ });
     await page.waitForTimeout(900);
     return true;
   }
@@ -127,8 +127,8 @@ const seedHerd = async (page: Page, origin: string): Promise<void> => {
     const opened = (await press(page, 'Register First Rabbit')) || (await press(page, 'Add Rabbit'));
     if (!opened) return;
     const dialog = page.locator('[role="dialog"]').first();
-    await dialog.locator('input[id$="-name"]').first().fill(name).catch(() => {});
-    await dialog.getByRole('button', { name: sex, exact: true }).first().click().catch(() => {});
+    await dialog.locator('input[id$="-name"]').first().fill(name).catch(() => { /* Best-effort walk step: continue to the next target. */ });
+    await dialog.getByRole('button', { name: sex, exact: true }).first().click().catch(() => { /* Best-effort walk step: continue to the next target. */ });
     await press(page, 'Save Rabbit');
     await page.waitForTimeout(1_400);
   }

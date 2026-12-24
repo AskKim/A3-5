@@ -60,7 +60,7 @@ This is a hand-kept index of `decisions.json` for reading.
 - 2026-12-08-qr-cards-follow-the-qr-module : Printed QR surfaces follow the QR codes module; plain cards are separate.
 - 2026-12-08-pedigree-cards-hidden-standard-pedigree-stays : Pedigree cards are hidden; the standard pedigree stays.
 - 2026-12-08-agents-md-headroom-gate : The main rule file is held 1,000 B below its budget.
-- 2026-12-08-windowed-scrollers-keyboard-reachable : Virtual-window scroll containers are keyboard reachable labelled regions with row counts.
+- 2026-12-08-windowed-scrollers-keyboard-reachable : Virtual-window scroll containers are keyboard reachable labeled regions with row counts.
 - 2026-12-08-freebuff-md-headroom-gate : The Freebuff rule file is held below its read cap.
 - 2026-12-08-digest-primer-reserve : Each digest primer is held 1,024 B below the Windsurf read cap.
 - 2026-12-08-core-digest-reserve : The core engine digest is held 200 B below its budget.
@@ -149,3 +149,4 @@ This is a hand-kept index of `decisions.json` for reading.
 - 2026-12-23-clock-skew-unseen-offline-pending-check : Checks that fail on today's code stay out of the gates and the known-red list until their fix lands.
 - 2026-12-23-schema-change-bump-check : Schema-guarded storage changes need a schema version bump; the local check mirrors CI and is not gated yet.
 - 2026-12-23-boot-entry-lock-check : Boot file edits must re-pin the boot-entry lock in the same landing; the local check is not gated yet.
+- 2026-12-23-merge-train-red-main-self-fix-cap-three : On red main the Merge Train tests at most three branches; a real fix lands.

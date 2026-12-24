@@ -44,7 +44,7 @@ import type { Animal, SpeciesProfile, WeightUnit } from '../../domain/models';
 
 type ProcessingSummary = ReturnType<typeof evaluateProcessingSummary>;
 
-export interface ProcessingTabProps {
+interface ProcessingTabProps {
   activeTab: EconomicsTab;
   confirmDeleteProcId: string | null;
   currencyCode: string;

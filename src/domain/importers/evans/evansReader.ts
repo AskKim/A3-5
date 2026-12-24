@@ -37,7 +37,7 @@ import { EvansXmlError, parseXmlTree } from './evansXml';
 import type { EvansXmlElement } from './evansXml';
 
 /** The nine record sections an Evans XML export carries, in file order. */
-export const EVANS_SECTIONS = [
+const EVANS_SECTIONS = [
   'Animals',
   'Contacts',
   'Winnings',

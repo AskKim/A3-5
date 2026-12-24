@@ -13,7 +13,7 @@
  * bookkeeping, replace the snapshot, reset sync state and recovery context, reload. The sources
  * differ only in how they decode bytes and in their toast copy, so the install order lives here once.
  *
- * Callers stay responsible for: serialising the import through `enqueueStoreMutation`, decoding their
+ * Callers stay responsible for: serializing the import through `enqueueStoreMutation`, decoding their
  * own format (plus the photos-only archive special case), their success toasts and error reporting.
  */
 import type { ImportConflictFlagResult } from '../../domain/animalConflicts';

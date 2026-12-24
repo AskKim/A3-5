@@ -29,12 +29,12 @@ import type { AnimalSaveDraft } from '../domain/animalConflicts';
 import type { WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import type { CalendarImportApplyRow } from './CalendarImportModal';
 
-export interface CalendarImportWritePorts {
+interface CalendarImportWritePorts {
   saveAnimal?: WorkspaceStore['saveAnimal'] | undefined;
   logBreedingWithCascade?: WorkspaceStore['logBreedingWithCascade'] | undefined;
 }
 
-export type CalendarImportBreedingWriter = (rows: CalendarImportApplyRow[]) => Promise<number>;
+type CalendarImportBreedingWriter = (rows: CalendarImportApplyRow[]) => Promise<number>;
 
 /** Saves an animal the title named, or `null` when the store refused it. */
 async function saveNamedAnimal(

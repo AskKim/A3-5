@@ -82,9 +82,9 @@ What it asked for:
 - `Show String (0 entered)` with a checkbox for `Show Walk Doe (SW-001)`
 - `Save Show` / `Cancel`
 
-I saved `Heartland Fall Classic`, location `Springfield, IL`, `ARBA`, date `2026-12-20`, with
+I saved `Heartland Fall Classic`, location `Anytown, ST`, `ARBA`, date `2026-12-20`, with
 `Show Walk Doe (SW-001)` ticked. The toast said `Show "Heartland Fall Classic" saved.` and the
-show row showed `Heartland Fall Classic` / `ARBA · Dec 20, 2026 · Springfield, IL`, with buttons
+show row showed `Heartland Fall Classic` / `ARBA · Dec 20, 2026 · Anytown, ST`, with buttons
 `Entry Form`, `Remark Cards`, `Results` and the animal link `Show Walk Doe (SW-001)`.
 
 `Results` opens `Edit Show & Results — Rabbit`. For the animal it shows: `Class Placement (e.g. 1st
@@ -103,7 +103,7 @@ name is optional.
 
 - A **future** show date (`Dec 20, 2026`, six days after the device's local date at the time) with
   an award, judge and results already recorded — no warning.
-- A **show with no animals** (`County Fair Empty`, `Dec 22, 2026`, `Shelbyville, IL`): saved with
+- A **show with no animals** (`County Fair Empty`, `Dec 22, 2026`, `Sampleton, ST`): saved with
   the normal toast and listed with no “0 entered” marker or warning.
 - **No place**: `Location / Fairgrounds` has no asterisk and saves blank; the card then silently
   omits the location.
@@ -136,7 +136,7 @@ today, `2026-12-14`) and `Judge, club or certificate number (optional)`, with `S
 because the address bar stayed `/herd/`), I opened the animal row. The profile showed:
 `Show Legs / GC 1`, `1/3 legs`, `Show Honors, GC Progress & E-Leg Vault` → `1/3 legs to GC`,
 `Shows: 1 · Awards: BOB`, `33% toward 3-leg GC`, the show card with `Heartland Fall Classic · ARBA
-· Dec 20, 2026 · Springfield, IL`, `1st Sr. Doe of 6`, `BOB`, `Judge: M. Rivera`, and the journal
+· Dec 20, 2026 · Anytown, ST`, `1st Sr. Doe of 6`, `BOB`, `Judge: M. Rivera`, and the journal
 `Weights, Show Legs & Care Journal (1 entry)` → `E-48219+1 Leg`, `Dec 20, 2026 · Show / Leg ·
 E-48219`. The editor's `Show Legs Won` field read `1`. So yes: it is on the animal, not in a
 separate cup, and the animal's own screen shows it after a reload.

@@ -55,7 +55,7 @@ const COLD_INDEX_FILE = 'cold-index.json';
  */
 export const COLD_COPY_CHUNK_BYTES = 1024 * 1024;
 
-export type ColdStoreMigrationResult =
+type ColdStoreMigrationResult =
   | { status: 'none' }
   | { status: 'moved'; bundles: number }
   | { status: 'failed' };

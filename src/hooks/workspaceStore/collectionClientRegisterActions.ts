@@ -14,7 +14,6 @@
 import type { CollectionActionsDeps } from './collectionActionDeps';
 
 import {
-  Animal,
   AnimalReservation,
   ClientContact,
   WaitlistEntry,

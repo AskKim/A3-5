@@ -48,6 +48,7 @@ import {
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
   todayDateIso,
+  YMD_DATE,
 } from './models';
 import {
   buildPedigreeSlots,
@@ -120,20 +121,20 @@ export function buildBreederShowcaseFileName(
   const spSlug = speciesName?.trim()
     ? `-${sanitizeShowcaseFileSlug(speciesName ?? '', 'stock')}`
     : '';
-  const dateSlug = /^\d{4}-\d{2}-\d{2}$/.test(dateIso) ? dateIso : todayDateIso();
+  const dateSlug = YMD_DATE.test(dateIso) ? dateIso : todayDateIso();
   return `${workspaceSlug}${spSlug}-for-sale-showcase-${dateSlug}.html`;
 }
 
-function sanitizeSafeEmail(raw: string | undefined): string {
-  const clean = sanitizeSingleLineText(raw || '', 160).replace(/[\s<>"'()\\]/g, '');
+function sanitizeSafeEmail(rawEmail: string | undefined): string {
+  const clean = sanitizeSingleLineText(rawEmail || '', 160).replace(/[\s<>"'()\\]/g, '');
   if (!clean || !clean.includes('@') || clean.startsWith('@') || clean.endsWith('@')) {
     return '';
   }
   return clean;
 }
 
-function sanitizeSafeTelHref(raw: string | undefined): { display: string; href: string } {
-  const display = sanitizeSingleLineText(raw || '', 80);
+function sanitizeSafeTelHref(rawPhone: string | undefined): { display: string; href: string } {
+  const display = sanitizeSingleLineText(rawPhone || '', 80);
   if (!display) return { display: '', href: '' };
   const telChars = display.replace(/[^0-9+().\- ]/g, '').trim();
   const digits = telChars.replace(/\D/g, '');
@@ -211,7 +212,7 @@ export function buildBreederShowcaseResult(
   const { settings } = snapshot;
   const scopedSpecies = options.speciesName?.trim() || '';
   const todayIso =
-    options.todayIso && /^\d{4}-\d{2}-\d{2}$/.test(options.todayIso)
+    options.todayIso && YMD_DATE.test(options.todayIso)
       ? options.todayIso
       : todayDateIso();
   const includePhotos = options.includePhotos ?? true;
@@ -273,7 +274,7 @@ export function buildBreederShowcaseResult(
   const pageTitle = sanitizeSingleLineText(
     options.title ||
       (scopedSpecies ? `${workspaceTitle} — ${scopedSpecies} Available Stock` : `${workspaceTitle} — Available Stock Showcase`),
-    180
+    200
   );
 
   const safeAppBaseUrl = sanitizeSafeExternalHttpUrl(options.appBaseUrl || '');

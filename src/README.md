@@ -29,8 +29,8 @@ names them; `npm run verify:decisions` fails when a lock no longer matches. That
 | `domain/` | Livestock and pedigree rules (`@domain/*`): records, genetics, calendars, importers, exporters. | [`domain/README.md`](./domain/README.md) |
 | `domain/importers/` | The importer plugins and their registry. | [`domain/importers/README.md`](./domain/importers/README.md) |
 | `domain/exporters/` | The exporter plugins and their registry. | [`domain/exporters/README.md`](./domain/exporters/README.md) |
-| `engine/` | Content-agnostic engine (`@engine/*`): storage adapters, bridges, codecs, sync, rendering. | [`engine/README.md`](./engine/README.md) |
-| `features/` | Reusable feature modules (`@features/*`) with no domain terms. | [`features/README.md`](./features/README.md) |
+| `packages/engine/src/engine/` | Content-agnostic engine (`@engine/*`): storage adapters, bridges, codecs, sync, rendering. | [`engine/README.md`](../packages/engine/src/engine/README.md) |
+| `packages/engine/src/features/` | Reusable feature modules (`@features/*`) with no domain terms. | [`features/README.md`](../packages/engine/src/features/README.md) |
 | `hooks/` | The workspace store slice and its actions. | [`hooks/README.md`](./hooks/README.md) |
 | `hooks/workspaceStore/` | The individual store slices the hook is assembled from. | [`hooks/workspaceStore/README.md`](./hooks/workspaceStore/README.md) |
 | `native/` | The bridge surface the Android shell calls into (`pedigreeBridge`). | [`native/README.md`](./native/README.md) |

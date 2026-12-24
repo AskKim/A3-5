@@ -60,7 +60,7 @@ const BADGE_CLASS =
  * The reference's four brackets, in the table's own vocabulary: the chart's Framework and Content
  * groups, the Admin-tied group and the group whose switch changes nothing.
  */
-export type ModuleBracket = 'framework' | 'admin' | 'content' | 'not-hideable';
+type ModuleBracket = 'framework' | 'admin' | 'content' | 'not-hideable';
 
 export const MODULE_BRACKET_LABELS: Readonly<Record<ModuleBracket, string>> = Object.freeze({
   framework: 'Framework',
@@ -85,7 +85,7 @@ export function moduleBracketFor(
 }
 
 /** One registry row as the section renders it. */
-export interface ModuleMaintenanceRow {
+interface ModuleMaintenanceRow {
   readonly id: AppModuleId;
   readonly category: 'framework' | 'content';
   /** The live switch word from `MODULE_STATUS`. */
@@ -96,7 +96,7 @@ export interface ModuleMaintenanceRow {
   readonly bracket: ModuleBracket;
 }
 
-export type ModuleStatusFilter = 'all' | AppModuleStatus;
+type ModuleStatusFilter = 'all' | AppModuleStatus;
 
 /** Every registered module, framework first, in registry order. */
 export function buildModuleStatusRows(): readonly ModuleMaintenanceRow[] {
@@ -381,7 +381,7 @@ export function ModuleMaintenanceSection() {
         <pre
           role="region"
           tabIndex={0}
-          aria-label="MODULE_STATUS snippet, scrolls sideways"
+          aria-label="Module status snippet, scrolls sideways"
           className="overflow-x-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 font-mono text-[10px] leading-relaxed text-[var(--workspace-ink)]"
         >
           {snippet}

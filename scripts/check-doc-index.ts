@@ -35,7 +35,7 @@
  *     Markdown links and explicit `docs/...md` paths in `docs/agent/rules/*.md`, skipping fenced
  *     blocks, wildcard/placeholder paths and external URLs (`checkRuleNamedPages`).
  *
- * Reporting follows `scripts/cleanup-failed-branches.ts`: ONE rolling issue labelled
+ * Reporting follows `scripts/cleanup-failed-branches.ts`: ONE rolling issue labeled
  * `doc-index-check`, marked `<!-- doc-index-check -->`, edited in place when open and opened only
  * when none exists. Clean runs update the same issue with a clean report. `--dry-run` prints the
  * issue body and changes nothing. Exit code is 0 after a normal run (findings are report content,

@@ -2,18 +2,19 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Today the shared engine lives inside this app's `src/` folder. Later it moves to
- * its own repository. The scripts and gates that read those folders each used to write `src/engine` by
- * hand, so that move would have meant thirty-odd edits and a broken gate for every one missed. Now the
- * three folder names are written here once. The move becomes one edit, or one environment variable.
+ * PART 1 — FOR HUMANS: The shared engine now lives in `packages/engine/`, the submodule of
+ * `AskKim/offline-pwa-engine`. Before it moved out of `src/`, the scripts and gates that read those
+ * folders each wrote `src/engine` by hand, so the move would have meant thirty-odd edits and a broken
+ * gate for every one missed. Now the three folder names are written here once. Another checkout or
+ * root is one environment variable.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * `scripts/lib/framework-paths.ts` — the one place the framework's three trees are named.
  *
- * `frameworkRoot()` reads `FRAMEWORK_ROOT` (empty by default), so the same gates run against an
- * extracted checkout or submodule with no code change:
+ * `frameworkRoot()` reads `FRAMEWORK_ROOT` (default `packages/engine/`), so the same gates run
+ * against another extracted checkout with no code change:
  *
- *   FRAMEWORK_ROOT=packages/engine/ npm run verify:layers
+ *   FRAMEWORK_ROOT=../offline-pwa-engine/ npm run verify:layers
  *
  * Every path is repository-relative and posix-shaped, because that is what the gates print and what
  * `verify:inventory` matches against the ledger. `ENGINE_DIR`, `FEATURES_DIR` and `UTILS_DIR` are read
@@ -27,7 +28,7 @@ export const FRAMEWORK_LAYERS = Object.freeze(['engine', 'features', 'utils'] as
 
 export type FrameworkLayer = (typeof FRAMEWORK_LAYERS)[number];
 
-/** Repository-relative root the framework trees hang under. Defaults to `packages/engine/` after C4. */
+/** Repository-relative root the framework trees hang under. Defaults to the `packages/engine/` submodule. */
 export function frameworkRoot(): string {
   const raw = (process.env.FRAMEWORK_ROOT ?? 'packages/engine').trim().replace(/^\.\//, '');
   if (!raw || raw === '.') return '';

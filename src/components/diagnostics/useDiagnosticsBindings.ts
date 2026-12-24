@@ -9,10 +9,6 @@
  * PART 2 — FOR AI / DEVELOPERS: `useDiagnosticsBindings` holds the panel's original body (moved
  * verbatim) and returns one typed bag; each extracted card takes a `Pick<DiagnosticsBindings, …>`.
  */
-import {
-  Bug,
-  Download,
-} from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   HealthReport,
@@ -50,6 +46,7 @@ import {
   verifyStorageQuotaForDiagnosticAction,
 } from '../../app/ports/storageProtection';
 import { runningShellBuildInfo } from '@utils/staleShell';
+import { COPY_CONFIRMATION_MS } from '@utils/timingConstants';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import {
   copyTextWithFallback,
@@ -177,7 +174,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
           setLocalStorageStatus(status);
         }
       })
-      .catch(() => {});
+      .catch(() => { /* Storage status probe failed: keep the previous status. */ });
     return () => {
       cancelled = true;
     };
@@ -397,7 +394,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
 
         setFeedback(
           mode === 'cancelled'
-            ? 'Share sheet cancelled — no file was saved.'
+            ? 'Share sheet canceled — no file was saved.'
             : mode === 'shared'
               ? `Opened Share Sheet with ${built.filename} (${formatByteSizePure(
                   built.bytes.byteLength
@@ -459,7 +456,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
       copiedTimerRef.current = setTimeout(() => {
         copiedTimerRef.current = null;
         setCopiedSummary(false);
-      }, 2500);
+      }, COPY_CONFIRMATION_MS);
     } else {
       setManualCopyBox({
         target: 'support',

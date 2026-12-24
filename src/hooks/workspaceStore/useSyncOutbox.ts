@@ -18,7 +18,7 @@ import { planSyncOperationRetention } from '../../domain/syncRetention';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { loadAllSyncOperationsFromIdb, replaceSyncOperationsInIdb } from '../../storage/localSyncChannels';
 
-export interface UseSyncOutboxOptions {
+interface UseSyncOutboxOptions {
   syncOperationsRef: MutableRefObject<SyncOperation[]>;
   setSyncOperations: Dispatch<SetStateAction<SyncOperation[]>>;
 }

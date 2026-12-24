@@ -9,7 +9,7 @@
  * every handler, submit lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards, formatting and copy.
  */
-import { Phone, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { FormEvent } from 'react';
 import { DialogShell } from '../DialogShell';
 import { JudgeModalNotesField } from './JudgeModalNotesField';
@@ -17,7 +17,7 @@ import type { ClubFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 
-export interface JudgeClubModalProps {
+interface JudgeClubModalProps {
   baseId: string;
   closeClubModal: () => void;
   clubDialogRef: RefObject<HTMLDivElement | null>;

@@ -57,10 +57,14 @@ import bundledPromptsGzip from 'virtual:prompts-prose';
  * @returns Every prompt file, keyed like the retired `import.meta.glob`.
  */
 function decodePromptCorpus(base64Gzip: string): Record<string, string> {
-  const binary = atob(base64Gzip);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
-  return JSON.parse(strFromU8(gunzipSync(bytes))) as Record<string, string>;
+  try {
+    const binary = atob(base64Gzip);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    return JSON.parse(strFromU8(gunzipSync(bytes))) as Record<string, string>;
+  } catch {
+    throw new Error('Bundled prompt corpus could not be read as JSON.');
+  }
 }
 
 const BUNDLED_PROMPT_FILES = decodePromptCorpus(bundledPromptsGzip);
@@ -98,6 +102,9 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
       const bundled = buildBundledSnapshot();
 
       try {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          throw new Error('Offline: cannot scan the live prompts folder.');
+        }
         const cacheBust = Date.now();
         const response = await fetch(`${PROMPTS_MANIFEST_URL}?ts=${cacheBust}`, {
           cache: 'no-store',

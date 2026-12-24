@@ -69,7 +69,7 @@ interface ImportExportHubStorePropsSources {
   navigateToReports: () => void;
 }
 
-export type ImportExportHubStoreProps = ComponentProps<typeof ImportExportHubScreen>;
+type ImportExportHubStoreProps = ComponentProps<typeof ImportExportHubScreen>;
 
 /** Builds the hub's props from the store door plus the shell callbacks. */
 export function buildImportExportHubStoreProps(
