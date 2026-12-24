@@ -314,6 +314,7 @@ function ConfirmPress({
   cancelLabel,
   onConfirm,
   onCancel,
+  disabled = false,
 }: {
   readonly question: string;
   readonly detail: string;
@@ -321,6 +322,7 @@ function ConfirmPress({
   readonly cancelLabel: string;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
+  readonly disabled?: boolean;
 }): React.ReactElement {
   return (
     <div
@@ -333,7 +335,7 @@ function ConfirmPress({
       </p>
       <p className={CLS_3}>{detail}</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={onConfirm} className={`${BUTTON_CLASS} font-bold`}>
+        <button type="button" onClick={onConfirm} disabled={disabled} className={`${BUTTON_CLASS} font-bold disabled:opacity-50`}>
           <span>{confirmLabel}</span>
         </button>
         <button type="button" onClick={onCancel} className={BUTTON_CLASS}>
@@ -1341,6 +1343,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               void handleRun('detonate');
             }}
             onCancel={() => setPendingPress(null)}
+            disabled={busy}
           />
         ) : null}
         <p className={CLS_2}>
@@ -1378,6 +1381,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               void handleFindEdge();
             }}
             onCancel={() => setPendingPress(null)}
+            disabled={busy}
           />
         ) : null}
         <div className={CLS_8}>
@@ -1439,6 +1443,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               void handleClear();
             }}
             onCancel={() => setPendingPress(null)}
+            disabled={busy}
           />
         ) : null}
       </section>
