@@ -42,6 +42,7 @@ import {
   saveSyncCheckpointToIdb,
   subscribeCrossTabDbCommits,
   TAB_SYNC_CHANNEL_NAME,
+  writeWipeTombstone,
 } from '../localSyncChannels';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { listRollingSnapshotBackups, saveRollingSnapshotBackup } from '../storageProtection';
@@ -407,6 +408,37 @@ describe('Cross-Tab Web Locks, Stale WASM Reload & Silent Commit Sync', () => {
     expect(epochMeta.epoch).toBe(3);
     expect(epochMeta.writerTabId).toBe('tab-b');
     expect(maxConcurrency.get('pedigree_db_write_v1')).toBe(1);
+  });
+
+  it('refuses a stale tab save after a factory wipe in another tab (audit #1 finding 6)', async () => {
+    installSharedIdbAndWebLocks();
+    const reload = vi.fn();
+    vi.stubGlobal('window', { location: { replace: reload, reload: vi.fn() } });
+    try {
+      const adapterA = new WebSqliteAdapter('tab-wipe-a');
+      const adapterB = new WebSqliteAdapter('tab-wipe-b');
+      await adapterA.initialize({ lightweightPhotos: true });
+      await adapterB.initialize({ lightweightPhotos: true });
+      await adapterA.saveAnimal(makeTestAnimal('before-wipe', 'Before Wipe'));
+
+      // Tab A erases everything: the tombstone is the signal tab B must obey even though it
+      // missed the broadcast (asleep tab). Its next save must not resurrect the herd.
+      writeWipeTombstone();
+      await expect(
+        adapterB.saveAnimal(makeTestAnimal('resurrected', 'Resurrected'))
+      ).rejects.toThrow(/erased in another tab/i);
+      expect(reload).toHaveBeenCalled();
+
+      // A tab booted after the wipe records the tombstone and saves normally.
+      const adapterC = new WebSqliteAdapter('tab-after-wipe');
+      await adapterC.initialize({ lightweightPhotos: true });
+      await adapterC.saveAnimal(makeTestAnimal('fresh-start', 'Fresh Start'));
+      const snap = await adapterC.loadSnapshot({ lightweightPhotos: true });
+      expect(snap.animals.some((a) => a.id === 'fresh-start')).toBe(true);
+      expect(snap.animals.some((a) => a.id === 'resurrected')).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   // The adapter is a writer, not a conflict engine: it stores what it is given, after syncing the

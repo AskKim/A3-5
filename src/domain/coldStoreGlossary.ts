@@ -42,9 +42,9 @@ const COLD_STORE_EXEMPT_PREFIXES = [
   'public/ocr/',
   'src/domain/coldStoreGlossary.ts',
   'src/domain/__tests__/coldStoreGlossary.test.ts',
-  // The one-time migrator names the old folder in exactly one constant, so a keeper's offloaded
-  // data is moved into the cold store instead of being stranded. Nothing else may spell it.
-  'src/storage/coldStoreMigration.ts',
+  // The legacy folder name lives in exactly one constant, so a keeper's offloaded data is moved
+  // into the cold store (and the factory wipe can delete the old folder). Nothing else may spell it.
+  'src/domain/coldStoreNotice.ts',
 ] as const;
 
 const MAX_LINE_TEXT = 160;

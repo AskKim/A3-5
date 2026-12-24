@@ -43,6 +43,7 @@ import { registerFreezeLifecycleListener } from '../../storage/backgroundFreezeC
 import {
   loadAllSyncConflictsFromIdb,
   loadAllSyncOperationsFromIdb,
+  reloadAfterFactoryWipe,
   subscribeCrossTabDbCommits,
 } from '../../storage/localSyncChannels';
 import {
@@ -250,10 +251,16 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
     syncOperationsRef,
   ]);
 
-  // Silently reload Tab B whenever another tab commits a new IndexedDB epoch
+  // Silently reload Tab B whenever another tab commits a new IndexedDB epoch. A factory wipe
+  // in another tab is not a silent reload: drop this tab's copy and start over at first-run
+  // instead of saving the erased herd back (audit #1 finding 6).
   useEffect(() => {
-    if (isLoading) return;
-    return subscribeCrossTabDbCommits(() => {
+    return subscribeCrossTabDbCommits((event) => {
+      if (event.reason === 'factory-wipe') {
+        reloadAfterFactoryWipe();
+        return;
+      }
+      if (isLoading) return;
       notify('Another tab changed the data.');
       void enqueueStoreMutation(() => reloadFromAdapterSilently());
     });
