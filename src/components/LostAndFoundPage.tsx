@@ -135,6 +135,15 @@ function StructuredDataDemo() {
   useEffect(() => {
     let live = true;
     const load = async () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        if (live) {
+          setState({
+            status: 'error',
+            message: 'You are offline. Connect to the internet to read the served page.',
+          });
+        }
+        return;
+      }
       try {
         const response = await fetch('.', { cache: 'no-store', headers: { Accept: 'text/html' } });
         const html = await response.text();

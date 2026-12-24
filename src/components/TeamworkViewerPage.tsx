@@ -57,6 +57,12 @@ export function TeamworkViewerPage({ onBackToAdmin }: TeamworkViewerPageProps) {
     let cancelled = false;
     setContent(null);
     setError(null);
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setError('You are offline. Connect to the internet to load this team file.');
+      return () => {
+        cancelled = true;
+      };
+    }
     fetch(`${TEAMWORK_DOC_URL}${selected.id}.md`)
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
