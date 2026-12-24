@@ -658,6 +658,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/diagnostics/diagnosticsTypes.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/diagnostics/useDiagnosticsBindings.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/DiagnosticsAndSupportPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/DialogFooter.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/DialogShell.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/EconomicsHeaderBar.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/EconomicsModals.tsx` | Content-specific React screen, panel, or modal component. |
@@ -756,7 +757,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/MarkdownLite.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MileageTaxPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MobileBottomNav.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/ModalFooterActions.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ModuleBadgeInspector.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ModuleMaintenanceSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ModuleOwned.tsx` | Content-specific React screen, panel, or modal component. |
