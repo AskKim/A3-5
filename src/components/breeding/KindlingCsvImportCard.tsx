@@ -10,13 +10,18 @@
 
 import { useRef, useState } from 'react';
 import { generateUuid, type Animal, type BreedingRecord } from '../../domain/models';
-import { planKindlingImport } from '../../domain/importers/kindlingCsvImport';
-import type { KindlingImportSkip } from '../../domain/importers/kindlingCsvImport';
+import {
+  KINDLING_CSV_TOO_LARGE,
+  planKindlingImport,
+  type KindlingImportSkip,
+} from '../../domain/importers/kindlingCsvImport';
+import { MAX_CSV_TEXT_BYTES } from '../../domain/inputSanitization';
 
 interface KindlingImportResult {
   imported: number;
   existing: number;
   skipped: KindlingImportSkip[];
+  error?: string;
 }
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -51,13 +56,26 @@ export function KindlingCsvImportCard({
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
     setBusy(true);
+    setResult(null);
     try {
+      if (file.size > MAX_CSV_TEXT_BYTES) throw new Error(KINDLING_CSV_TOO_LARGE);
       const plan = planKindlingImport(await file.text(), animals, breedings, {
         nowIso: new Date().toISOString(),
         newId: () => generateUuid(),
       });
       await onSave(plan.records);
       setResult({ imported: plan.records.length, existing: plan.existing, skipped: plan.skipped });
+    } catch (err) {
+      // The failure is shown to the keeper below; nothing else is logged here.
+      setResult({
+        imported: 0,
+        existing: 0,
+        skipped: [],
+        error:
+          err instanceof Error && err.message
+            ? err.message
+            : 'Could not save kindling CSV.',
+      });
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = '';
@@ -86,9 +104,12 @@ export function KindlingCsvImportCard({
         </label>
       </div>
       {result && (
-        <div role="status" className="space-y-1 pt-2 text-xs">
-          <p>{describeKindlingImport(result)}</p>
-          {result.skipped.length > 0 && (
+        <div
+          role={result.error ? 'alert' : 'status'}
+          className={`space-y-1 pt-2 text-xs${result.error ? ' text-[var(--workspace-danger)]' : ''}`}
+        >
+          <p>{result.error || describeKindlingImport(result)}</p>
+          {!result.error && result.skipped.length > 0 && (
             <ul className="list-disc pl-4 text-[11px] text-[var(--workspace-muted)]">
               {result.skipped.map((skip) => (
                 <li key={`${skip.line}-${skip.reason}`}>

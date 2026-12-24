@@ -841,7 +841,12 @@ export function useBreeding(deps: BreedingDeps): Breeding {
     saveImportedBreedings: async (records: BreedingRecord[]) => {
       if (!records.length) return;
       await runMutation(deps, async () => {
-        for (const record of records) await deps.adapter.saveBreeding(record);
+        // One batch write keeps a failed import from leaving the first rows committed.
+        if (deps.adapter.saveBreedingsBatch) {
+          await deps.adapter.saveBreedingsBatch(records);
+        } else {
+          for (const record of records) await deps.adapter.saveBreeding(record);
+        }
         void deps.reloadFromAdapter();
       });
     },
