@@ -45,6 +45,7 @@ import {
 import { buildMultiSpeciesAgenda, formatSystemTaskTitle } from '../domain/calendarExport';
 import { isAppRouteEnabled } from '../app/ModuleHider';
 import { FIRST_ANIMAL_DOOR_KEY } from '../domain/models';
+import { getSafeSessionStorage } from '../app/ports/storageProbes';
 import {
   WorkspaceSnapshot,
   WorkspaceSettings,
@@ -400,7 +401,7 @@ export function HomeSpeciesScreen({
             onClick={() => {
               const speciesName = snapshot.speciesProfiles[0].name;
               try {
-                window.sessionStorage.setItem(FIRST_ANIMAL_DOOR_KEY, speciesName);
+                getSafeSessionStorage()?.setItem(FIRST_ANIMAL_DOOR_KEY, speciesName);
               } catch {
                 // Blocked storage: the herd keeps its own Register button, so nothing is lost.
               }

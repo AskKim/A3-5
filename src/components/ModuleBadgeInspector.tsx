@@ -30,6 +30,7 @@ import {
   getSandboxModuleOverrides,
   subscribeSandboxModuleOverrides,
 } from '../app/moduleHiderIds';
+import { getSafeLocalStorage } from '../app/ports/storageProbes';
 
 /** One versioned key: a stale value is ignored on read rather than migrated. */
 export const MODULE_BADGE_STORAGE_KEY = 'pedigree.moduleBadges.v1';
@@ -57,8 +58,9 @@ function createBooleanPreference(storageKey: string) {
   const read = (): boolean => {
     if (cached !== null) return cached;
     try {
-      if (typeof window === 'undefined' || !window.localStorage) return false;
-      cached = window.localStorage.getItem(storageKey) === '1';
+      const ls = getSafeLocalStorage();
+      if (!ls) return false;
+      cached = ls.getItem(storageKey) === '1';
       return cached;
     } catch {
       // Absence is the answer: blocked or corrupt storage reads as off.
@@ -68,9 +70,8 @@ function createBooleanPreference(storageKey: string) {
   const set = (enabled: boolean): void => {
     cached = enabled;
     try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        window.localStorage.setItem(storageKey, enabled ? '1' : '0');
-      }
+      const ls = getSafeLocalStorage();
+      if (ls) ls.setItem(storageKey, enabled ? '1' : '0');
     } catch {
       // Local-only preference; ignore blocked storage.
     }

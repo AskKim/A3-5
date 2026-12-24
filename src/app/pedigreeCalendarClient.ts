@@ -29,6 +29,7 @@ import {
   type GoogleCalendarUser,
 } from '@features/google-calendar';
 import { shareTextFileOrDownload } from '@utils/webFileActions';
+import { getSafeSessionStorage } from './ports/storageProbes';
 import {
   buildGenericIcsCalendarFromEvents,
   buildGoogleCalendarEventPayload,
@@ -182,9 +183,15 @@ const googleCalendarTransport = createGoogleCalendarTransport({
   pendingSessionKey: GOOGLE_CALENDAR_PKCE_PENDING_SS_KEY,
   consentedSessionKey: GOOGLE_CALENDAR_CONSENTED_SS_KEY,
   silentFailedSessionKey: GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY,
-  readSessionItem: (key) => window.sessionStorage.getItem(key),
-  writeSessionItem: (key, value) => window.sessionStorage.setItem(key, value),
-  removeSessionItem: (key) => window.sessionStorage.removeItem(key),
+  readSessionItem: (key) => getSafeSessionStorage()?.getItem(key) ?? null,
+  writeSessionItem: (key, value) => {
+    const ss = getSafeSessionStorage();
+    if (!ss) throw new Error('Session storage is blocked here');
+    ss.setItem(key, value);
+  },
+  removeSessionItem: (key) => {
+    getSafeSessionStorage()?.removeItem(key);
+  },
   readLocationHref: () => (typeof window === 'undefined' ? null : window.location.href),
   replaceLocationUrl: (nextUrl) => {
     window.history.replaceState({}, '', nextUrl);

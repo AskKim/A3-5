@@ -77,6 +77,7 @@ import {
   type StorageStressAdapterPort,
 } from '../app/ports/storageStress';
 import { downloadTextFile } from '@utils/webFileActions';
+import { getSafeLocalStorage } from '../app/ports/storageProbes';
 import { FactoryResetPanel } from './FactoryResetPanel';
 // Plain content, edited by the owner: the outside storage tools this page only links to.
 import STORAGE_STRESS_SITES_RAW from '../app/adminDocs/storageStressSites.json?raw';
@@ -219,8 +220,9 @@ interface LastRunRecord {
  */
 function writeLastRunRecord(record: LastRunRecord): boolean {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return false;
-    window.localStorage.setItem(LAST_RUN_KEY, JSON.stringify(record));
+    const ls = getSafeLocalStorage();
+    if (!ls) return false;
+    ls.setItem(LAST_RUN_KEY, JSON.stringify(record));
     return true;
   } catch {
     // The caller turns false into the "no room for the run record" refusal on screen.
@@ -231,8 +233,9 @@ function writeLastRunRecord(record: LastRunRecord): boolean {
 /** Reads the record, or `null` when there is none or it cannot be trusted. */
 function readLastRunRecord(): LastRunRecord | null {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return null;
-    const raw = window.localStorage.getItem(LAST_RUN_KEY);
+    const ls = getSafeLocalStorage();
+    if (!ls) return null;
+    const raw = ls.getItem(LAST_RUN_KEY);
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return null;
