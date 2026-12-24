@@ -86,7 +86,7 @@ export async function applyShowLegDeltasAction(
       _rev: animalRev,
       updatedAt: timestamp,
     };
-    await deps.adapterRef.current!.saveAnimal(nextAnimal);
+    await requireAdapter(deps.adapterRef).saveAnimal(nextAnimal);
     ops.push(
       ...diffEntityFieldsToOperations({
         entityType: 'animal',
@@ -123,7 +123,7 @@ export async function saveShowAction(
           results: cleanResults.length > 0 ? cleanResults : undefined,
         };
       },
-      persist: (show) => deps.adapterRef.current!.saveShow(show),
+      persist: (show) => requireAdapter(deps.adapterRef).saveShow(show),
       describe: (show) => `Show "${show.name}" saved.`,
       failureLabel: (show) => `save show "${show.name}"`,
       cascade: ({ row: show, prev, snapshot: currentSnapshot, timestamp, ops }) =>
@@ -147,7 +147,7 @@ async function deleteShowAction(deps: ShowFeedActionsDeps, id: string): Promise<
     {
       entityType: 'show',
       readRows: (snap) => snap?.shows,
-      remove: (showId) => deps.adapterRef.current!.deleteShow(showId),
+      remove: (showId) => requireAdapter(deps.adapterRef).deleteShow(showId),
       message: 'Show removed.',
       failureLabel: 'delete show',
       cascade: ({ target, snapshot: currentSnapshot, timestamp, ops }) =>
@@ -184,7 +184,7 @@ async function saveFeedBatchAction(
         supplierName: (batch.supplierName || '').trim(),
         notes: (batch.notes || '').trim(),
       }),
-      persist: (batch) => deps.adapterRef.current!.saveFeedBatch(batch),
+      persist: (batch) => requireAdapter(deps.adapterRef).saveFeedBatch(batch),
       describe: (batch) =>
         batch.lotNumber
           ? `Saved feed batch ${batch.brand || batch.productName} (Lot ${batch.lotNumber}).`
@@ -205,7 +205,7 @@ async function deleteFeedBatchAction(
     {
       entityType: 'feedBatch',
       readRows: (snap) => snap?.feedBatches,
-      remove: (batchId) => deps.adapterRef.current!.deleteFeedBatch(batchId),
+      remove: (batchId) => requireAdapter(deps.adapterRef).deleteFeedBatch(batchId),
       message: 'Feed batch and linked allocations removed.',
       failureLabel: 'delete feed batch',
       cascade: async ({ snapshot: currentSnapshot, timestamp, ops }) => {
@@ -213,7 +213,7 @@ async function deleteFeedBatchAction(
           (allocation) => allocation.feedBatchId === id
         );
         for (const allocation of linkedAllocations) {
-          await deps.adapterRef.current!.deleteFeedAllocation(allocation.id);
+          await requireAdapter(deps.adapterRef).deleteFeedAllocation(allocation.id);
           ops.push(
             createOutboxOperation({
               entityType: 'feedAllocation',
@@ -257,7 +257,7 @@ async function logFeedAllocationAction(
         };
       },
       onAborted: () => deps.notify('Selected feed batch no longer exists.'),
-      persist: (allocation) => deps.adapterRef.current!.saveFeedAllocation(allocation),
+      persist: (allocation) => requireAdapter(deps.adapterRef).saveFeedAllocation(allocation),
       describe: (allocation) =>
         `Logged ${allocation.quantity} ${allocation.unit} feed allocation to ${allocation.targetLabel}.`,
       failureLabel: () => 'log feed allocation',
@@ -273,7 +273,7 @@ async function logFeedAllocationAction(
             ...applyFeedAllocationToBatch(batch, allocation.quantity, timestamp),
             _rev: batchRev,
           };
-          await deps.adapterRef.current!.saveFeedBatch(updatedBatch);
+          await requireAdapter(deps.adapterRef).saveFeedBatch(updatedBatch);
           ops.push(
             ...diffEntityFieldsToOperations({
               entityType: 'feedBatch',
@@ -309,7 +309,7 @@ async function logFeedAllocationAction(
               _rev: cageRev,
               updatedAt: timestamp,
             };
-            await deps.adapterRef.current!.saveCage(updatedCage);
+            await requireAdapter(deps.adapterRef).saveCage(updatedCage);
             ops.push(
               ...diffEntityFieldsToOperations({
                 entityType: 'cage',
@@ -343,7 +343,7 @@ async function deleteFeedAllocationAction(
     {
       entityType: 'feedAllocation',
       readRows: (snap) => snap?.feedAllocations,
-      remove: (allocationId) => deps.adapterRef.current!.deleteFeedAllocation(allocationId),
+      remove: (allocationId) => requireAdapter(deps.adapterRef).deleteFeedAllocation(allocationId),
       message: 'Feed allocation removed and batch stock restored.',
       failureLabel: 'delete feed allocation',
       cascade: async ({ target: allocation, snapshot: currentSnapshot, timestamp, ops }) => {
@@ -358,7 +358,7 @@ async function deleteFeedAllocationAction(
           ...reverseFeedAllocationFromBatch(batch, allocation.quantity, timestamp),
           _rev: batchRev,
         };
-        await deps.adapterRef.current!.saveFeedBatch(restoredBatch);
+        await requireAdapter(deps.adapterRef).saveFeedBatch(restoredBatch);
         ops.push(
           ...diffEntityFieldsToOperations({
             entityType: 'feedBatch',
@@ -396,7 +396,7 @@ async function deleteFeedAllocationAction(
               _rev: cageRev,
               updatedAt: timestamp,
             };
-            await deps.adapterRef.current!.saveCage(updatedCage);
+            await requireAdapter(deps.adapterRef).saveCage(updatedCage);
             ops.push(
               ...diffEntityFieldsToOperations({
                 entityType: 'cage',
@@ -471,7 +471,7 @@ async function runFeedTagBiosecurityAutoPurgeAction(
         );
       }
       if (changedBatches.length > 0) {
-        await deps.adapterRef.current!.saveFeedBatchesBatch(changedBatches);
+        await requireAdapter(deps.adapterRef).saveFeedBatchesBatch(changedBatches);
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
       }
@@ -591,4 +591,10 @@ export function useShowAndFeedActions(deps: ShowFeedActionsDeps): ShowFeedAction
     deleteFeedAllocation,
     runFeedTagBiosecurityAutoPurge,
   };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  return adapter;
 }

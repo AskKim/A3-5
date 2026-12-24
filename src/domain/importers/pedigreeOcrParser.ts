@@ -523,8 +523,9 @@ export function parsePedigreeSlotLines(
       // Legs
       const legsLabelMatch = tok.match(/^legs?(?:\s*[:#=\-]+\s*|\s+)(\d{1,2})\b/i);
       const legsTrailingMatch = tok.match(/^(\d{1,2})\s*(?:arba\s*)?legs?\b/i);
-      if (legsLabelMatch || legsTrailingMatch) {
-        const count = Number((legsLabelMatch || legsTrailingMatch)![1]);
+      const legsMatch = legsLabelMatch || legsTrailingMatch;
+      if (legsMatch) {
+        const count = Number(legsMatch[1]);
         if (Number.isFinite(count) && count >= 0 && count <= 50) {
           legsCount = Math.max(legsCount, count);
         }

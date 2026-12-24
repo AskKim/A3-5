@@ -251,7 +251,7 @@ export function computePedigreeReferencedIds(
 
   const visited = new Set<string>();
   while (queue.length > 0) {
-    const id = queue.shift()!;
+    const id = queue.shift();
     if (!id || visited.has(id)) continue;
     visited.add(id);
     if (offloadingIds.has(id)) {

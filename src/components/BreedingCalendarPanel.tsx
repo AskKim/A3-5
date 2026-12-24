@@ -334,14 +334,15 @@ export function BreedingCalendarPanel({
   };
 
   const handleRefreshForecast = async () => {
-    if (weatherConfig.latitude === null || weatherConfig.longitude === null) {
+    const { latitude, longitude } = weatherConfig;
+    if (latitude === null || longitude === null) {
       setWeatherMessage('Set a forecast location first.');
       return;
     }
     const res = await forecastFetchLock.runLocked(() =>
       fetchWeeklyWeatherForecast({
-        latitude: weatherConfig.latitude!,
-        longitude: weatherConfig.longitude!,
+        latitude,
+        longitude,
         locationLabel: weatherConfig.locationLabel,
         forceRefresh: true,
       })

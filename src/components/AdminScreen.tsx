@@ -218,10 +218,11 @@ export function AdminScreen({
           'The workspace is not ready to back up yet. Wait for the app to finish opening, then try again.'
         );
       }
+      const hydrateSnapshotForExport = store?.hydrateSnapshotForExport;
       const result = await saveBackupNowAction({
         liveSnapshot: snapshot,
-        hydrateSnapshotForExport: store?.hydrateSnapshotForExport
-          ? () => store.hydrateSnapshotForExport!(snapshot)
+        hydrateSnapshotForExport: hydrateSnapshotForExport
+          ? () => hydrateSnapshotForExport(snapshot)
           : undefined,
       });
       await store?.recordBackupExport?.('json', result.filename);

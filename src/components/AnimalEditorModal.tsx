@@ -1933,7 +1933,11 @@ export function AnimalEditorModal({
                     <button
                       type="button"
                       disabled={submitLock.isSubmitting}
-                      onClick={() => applyLatestRemoteAnimalToForm(concurrentConflict.remoteAnimal!)}
+                      onClick={() => {
+                        if (concurrentConflict.remoteAnimal) {
+                          applyLatestRemoteAnimalToForm(concurrentConflict.remoteAnimal);
+                        }
+                      }}
                       className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
                     >
                       Reload This Animal
@@ -2012,8 +2016,9 @@ export function AnimalEditorModal({
                   }
                   onDeleteAnyway={() => {
                     void submitLock.runLocked(async () => {
-                      const usage = deleteSnapshot?.()
-                        ? countAnimalUsage(deleteSnapshot()!, initialAnimal.id)
+                      const liveSnapshot = deleteSnapshot?.();
+                      const usage = liveSnapshot
+                        ? countAnimalUsage(liveSnapshot, initialAnimal.id)
                         : null;
                       const finished = (await onDelete(initialAnimal)) !== false;
                       const label = initialAnimal.name || 'That animal';

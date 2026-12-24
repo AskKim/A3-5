@@ -121,7 +121,8 @@ export function expandPedigreeFamilyInSpecies(
   const downQueue = [...directIds];
   const visitedDown = new Set<string>(directIds);
   while (downQueue.length > 0) {
-    const currId = downQueue.shift()!;
+    const currId = downQueue.shift();
+    if (!currId) break;
     const children = childrenByParentId.get(currId) || [];
     for (const child of children) {
       if (!visitedDown.has(child.id)) {
@@ -139,7 +140,9 @@ export function expandPedigreeFamilyInSpecies(
   const upDirectQueue = [...directIds];
   const visitedUpDirect = new Set<string>(directIds);
   while (upDirectQueue.length > 0) {
-    const curr = byId.get(upDirectQueue.shift()!);
+    const nextId = upDirectQueue.shift();
+    if (!nextId) break;
+    const curr = byId.get(nextId);
     if (!curr) continue;
     for (const parentId of [curr.sireId, curr.damId]) {
       if (parentId && byId.has(parentId) && !visitedUpDirect.has(parentId)) {
@@ -157,7 +160,9 @@ export function expandPedigreeFamilyInSpecies(
   const upFromAllQueue = [...directIds, ...descendantSet, ...directAncestorSet];
   const visitedAllUp = new Set<string>(upFromAllQueue);
   while (upFromAllQueue.length > 0) {
-    const curr = byId.get(upFromAllQueue.shift()!);
+    const nextId = upFromAllQueue.shift();
+    if (!nextId) break;
+    const curr = byId.get(nextId);
     if (!curr) continue;
     for (const parentId of [curr.sireId, curr.damId]) {
       if (parentId && byId.has(parentId) && !visitedAllUp.has(parentId)) {

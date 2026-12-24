@@ -172,7 +172,7 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
     const fresh =
       patch && current
         ? applySnapshotWritePatch(current, patch)
-        : await adapterRef.current!.loadSnapshot({ lightweightPhotos: true });
+        : await requireAdapter(adapterRef).loadSnapshot({ lightweightPhotos: true });
     pedigreeAncestorCacheRef.current.clear();
     loadedPedigreeArchiveKeysRef.current.clear();
     snapshotRef.current = fresh;
@@ -306,4 +306,10 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
   ]);
 
   return { reloadFromAdapter, reloadFromAdapterSilently };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  return adapter;
 }

@@ -201,7 +201,8 @@ export function recordDateRefusalMessage(
     ? localDateIsoFromDate(new Date(coreLastKnownGoodMs))
     : '';
   const boundTodayIso = goodDay && todayIso > goodDay ? goodDay : todayIso;
-  const record = YMD_DATE.test(recordDateIso!) ? recordDateIso! : boundTodayIso;
+  const safeRecordDateIso = recordDateIso ?? '';
+  const record = YMD_DATE.test(safeRecordDateIso) ? safeRecordDateIso : boundTodayIso;
   if (YMD_DATE.test(birthDateIso) && record < birthDateIso) {
     return `That date is before this animal's birth date of ${birthDateIso}. Pick a later date.`;
   }

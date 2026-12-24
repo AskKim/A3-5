@@ -131,7 +131,7 @@ export function evaluateTaskPriorityEscalation(
     };
   }
 
-  const daysUntilDue = diffCalendarDaysIso(todayIso, task.dueDateIso)!;
+  const daysUntilDue = diffCalendarDaysIso(todayIso, task.dueDateIso) ?? 0;
   const isOverdue = daysUntilDue < 0;
   const overdueDays = isOverdue ? Math.abs(daysUntilDue) : 0;
 
@@ -391,7 +391,8 @@ export function buildGanttTimeline(params: {
   };
 
   for (const task of filteredTasks) {
-    const escalation = evaluations.get(task.id)!;
+    const escalation = evaluations.get(task.id);
+    if (!escalation) continue;
     const span = resolveTaskSpanDates(task);
     if (!span) {
       unscheduledTasks.push({ task, escalation });
@@ -399,14 +400,17 @@ export function buildGanttTimeline(params: {
     }
 
     let lane: GanttLane;
+    const linkedBreeding = task.linkedBreedingId
+      ? breedingById.get(task.linkedBreedingId)
+      : undefined;
     if (params.grouping === 'category') {
       lane = ensureLane(`cat:${task.category}`, {
         label: task.category,
         subtitle: `${params.speciesProfile.name} tasks`,
         category: task.category,
       });
-    } else if (task.linkedBreedingId && breedingById.has(task.linkedBreedingId)) {
-      const b = breedingById.get(task.linkedBreedingId)!;
+    } else if (linkedBreeding) {
+      const b = linkedBreeding;
       lane = ensureLane(`breed:${b.id}`, {
         label: `${b.damName} × ${b.sireName}`,
         subtitle: `Bred ${b.bredDateIso} · Due ${b.actualBirthDateIso || b.expectedDueDateIso || 'date unknown'}`,
@@ -426,9 +430,9 @@ export function buildGanttTimeline(params: {
       });
     }
 
-    const rawStartOffset = diffCalendarDaysIso(windowStartIso, span.startDateIso)!;
-    const rawDueOffset = diffCalendarDaysIso(windowStartIso, span.dueDateIso)!;
-    const todayOffset = diffCalendarDaysIso(windowStartIso, todayIso)!;
+    const rawStartOffset = diffCalendarDaysIso(windowStartIso, span.startDateIso) ?? 0;
+    const rawDueOffset = diffCalendarDaysIso(windowStartIso, span.dueDateIso) ?? 0;
+    const todayOffset = diffCalendarDaysIso(windowStartIso, todayIso) ?? 0;
 
     // Visual overdue tail extends from due date toward today if uncompleted & overdue
     const effectiveVisualEndOffset =

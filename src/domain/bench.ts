@@ -312,8 +312,11 @@ export function buildBenchCommitPlan(
       ? draft.nailTrimTitle.trim()
       : 'Nail Trim & Grooming';
 
-  const hasCageTarget = draft.targetCageLocation !== undefined;
-  const normalizedNextCage = hasCageTarget ? draft.targetCageLocation!.trim() : animal.cageLocation.trim();
+  const targetCageLocation = draft.targetCageLocation;
+  const hasCageTarget = targetCageLocation !== undefined;
+  const normalizedNextCage = hasCageTarget
+    ? (targetCageLocation ?? '').trim()
+    : animal.cageLocation.trim();
   const cageChanged = hasCageTarget && normalizedNextCage !== animal.cageLocation.trim();
 
   const careLogs: CareLog[] = [];

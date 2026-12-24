@@ -129,7 +129,10 @@ export function HomeSpeciesScreen({
   onSnoozeBackupReminder: onSnoozeBackupReminderProp,
   store,
 }: HomeSpeciesScreenProps) {
-  const snapshot = snapshotProp ?? store!.snapshot!;
+  const snapshot = snapshotProp ?? store?.snapshot;
+  if (!snapshot) {
+    throw new Error('HomeSpeciesScreen requires a snapshot or a store with a snapshot.');
+  }
   const [draggedSpeciesId, setDraggedSpeciesId] = useState<string | null>(null);
   const [dragOverSpeciesId, setDragOverSpeciesId] = useState<string | null>(null);
   const [agendaOpen, setAgendaOpen] = useState(false);
@@ -1139,7 +1142,9 @@ export function HomeSpeciesScreen({
                         {item.kind === 'task' && item.task && onToggleTaskCompleted ? (
                           <button
                             type="button"
-                            onClick={() => onToggleTaskCompleted(item.task!)}
+                            onClick={() => {
+                              if (item.task) onToggleTaskCompleted(item.task);
+                            }}
                             aria-label={`Complete task ${item.title}`}
                             title="Mark task completed"
                             className="w-6 h-6 mt-0.5 rounded border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] flex items-center justify-center shrink-0"

@@ -434,8 +434,9 @@ export async function exportAnimalCsvFromStorage(
     repo.loadProfiles(),
   ]);
   const byId = new Map<string, Animal>(all.map((a) => [a.id, a]));
-  const filtered = options.species
-    ? all.filter((a) => a.species.toLowerCase() === options.species!.toLowerCase())
+  const speciesFilter = options.species ? options.species.toLowerCase() : '';
+  const filtered = speciesFilter
+    ? all.filter((a) => a.species.toLowerCase() === speciesFilter)
     : all;
   const schema = createAnimalCsvExportSchema({
     animalById: byId,

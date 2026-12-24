@@ -291,7 +291,8 @@ export function usePedigreeScreenBindings({
 
   const subject = useMemo(() => {
     if (selectedSubjectId && herdById.has(selectedSubjectId)) {
-      return herdById.get(selectedSubjectId)!;
+      const selected = herdById.get(selectedSubjectId);
+      if (selected) return selected;
     }
     const defaultId = selectDefaultPedigreeSubjectId(animals);
     return (defaultId ? herdById.get(defaultId) : undefined) ?? animals[0] ?? null;
@@ -536,7 +537,7 @@ export function usePedigreeScreenBindings({
         const g3Slots = buildPedigreeSlots(subject, gen0To3BaseMap, 3, speciesProfile).filter(
           (sl) => sl.generation === 3 && sl.animal
         );
-        const g3Ids = g3Slots.map((sl) => sl.animal!.id);
+        const g3Ids = g3Slots.flatMap((sl) => (sl.animal ? [sl.animal.id] : []));
         if (g3Ids.length === 0) {
           if (!cancelled) setExternalKnownGen4Branches(new Set());
           return;
