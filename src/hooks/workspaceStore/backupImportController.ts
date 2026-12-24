@@ -157,12 +157,18 @@ export async function installImportedSnapshot(
       animals: flagRes.animals,
     });
     await ports.replaceSnapshot(nextSnapshot);
-    await ports.clearLocalSyncAndBackupReminderState();
-    ports.clearWipedRecoveryContext();
-    await ports.reloadFromAdapter();
-    const replaceNotes = joinNotes(flagRes.alertMessage, skippedNote, warningNote);
-    surfaceConflictAlert(flagRes, joinNotes(skippedNote, warningNote));
-    return { snapshot: nextSnapshot, alertMessage: replaceNotes };
+    try {
+      await ports.clearLocalSyncAndBackupReminderState();
+      ports.clearWipedRecoveryContext();
+      await ports.reloadFromAdapter();
+      const replaceNotes = joinNotes(flagRes.alertMessage, skippedNote, warningNote);
+      surfaceConflictAlert(flagRes, joinNotes(skippedNote, warningNote));
+      return { snapshot: nextSnapshot, alertMessage: replaceNotes };
+    } catch (err) {
+      await ports.replaceSnapshot(currentSnapshot);
+      await ports.reloadFromAdapter();
+      throw new Error(`${err};put back`);
+    }
   }
 
   const { mergeWorkspaceSnapshots } = await loadSyncAndExports();
