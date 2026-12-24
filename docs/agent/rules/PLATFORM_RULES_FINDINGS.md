@@ -196,7 +196,7 @@ Four consequences that matter more than the table:
    so a size gate in this repo is the only warning anyone gets.
 4. **Byte counts, not character counts.** These files are dense with em dashes and typographic quotes
    (3 bytes each): `AGENTS.md` is 20,724 bytes but 20,641 characters, so a character count understates
-   the platform's number by 120.
+   the platform's number by 83.
 
 ### Freebuff, for a reader who has never run it
 

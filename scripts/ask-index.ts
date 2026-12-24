@@ -18,6 +18,7 @@
  * implementation.
  */
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { checkAskIndex, writeAskIndex, WireRefusal } from './lib/teamAsk';
 
 function main(): void {
@@ -45,6 +46,6 @@ function main(): void {
   }
 }
 
-if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
   main();
 }

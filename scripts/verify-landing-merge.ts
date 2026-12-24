@@ -34,6 +34,12 @@ const ref = REFS.find(
   (candidate) =>
     spawnSync('git', ['rev-parse', '--verify', '--quiet', `${candidate}^{commit}`], { cwd: ROOT }).status === 0
 );
+if (ref === undefined) {
+  process.stdout.write(
+    '[verify:landing-merge] FAIL — no commit ref (HEAD, origin/main or FETCH_HEAD) could be resolved, so no landing merge could be audited.\n'
+  );
+  process.exit(1);
+}
 const { problems, notes } = analyzeLandingMerge({ root: ROOT, ref, config });
 
 for (const note of notes) process.stdout.write(`[verify:landing-merge] ${note}\n`);

@@ -13,6 +13,7 @@ import { X } from 'lucide-react';
 import { FormEvent } from 'react';
 import { JUDGE_EXPENSE_CATEGORIES, JudgeAssignment, JudgeExpenseCategory } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
+import { ModalFooterActions } from '../ModalFooterActions';
 import { JudgeModalNotesField } from './JudgeModalNotesField';
 import type { ExpenseFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
@@ -258,22 +259,12 @@ export function JudgeExpenseModal({
         />
       </div>
 
-      <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--workspace-border)]">
-        <button
-          type="button"
-          onClick={closeExpenseModal}
-          className="min-h-[42px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={submitLock.isSubmitting}
-          className="min-h-[42px] px-5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
-        >
-          {submitLock.isSubmitting ? 'Saving...' : 'Save Expense'}
-        </button>
-      </div>
+      <ModalFooterActions
+        variant="judge"
+        onCancel={closeExpenseModal}
+        isSubmitting={submitLock.isSubmitting}
+        submitLabel="Save Expense"
+      />
     </form>
   </DialogShell>
 )}

@@ -32,6 +32,7 @@ import {
 } from '@engine/binaryEncoding';
 
 export { base64ToBytesPure, binaryToDataUrl, bytesToBase64Pure, dataUrlToBinary };
+import { sliceUtf16Safe } from '../../packages/engine/src/engine/storage/opfsStream';
 import {
   isSvgImageInput,
   isZipMagicBytes,
@@ -601,24 +602,6 @@ export function buildCompleteBackupZipArchive(
 }
 
 const ZIP_TEXT_SLICE_CHARS = 64 * 1024;
-
-// Duplicate of the module-internal `sliceUtf16Safe` at
-// `packages/engine/src/engine/storage/opfsStream.ts:472`; the engine does not export it, so this
-// copy stays local until the engine makes it public.
-function sliceUtf16Safe(
-  text: string,
-  start: number,
-  maxChars: number
-): { slice: string; nextOffset: number } {
-  let end = Math.min(text.length, start + maxChars);
-  if (end < text.length && end > start) {
-    const lastCode = text.charCodeAt(end - 1);
-    if (lastCode >= 0xd800 && lastCode <= 0xdbff) {
-      end = Math.min(text.length, end + 1);
-    }
-  }
-  return { slice: text.slice(start, end), nextOffset: end };
-}
 
 async function pushTextToZipDeflate(
   zip: Zip,

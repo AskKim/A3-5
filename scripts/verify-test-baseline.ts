@@ -32,9 +32,12 @@
  *   - the suite runs once, with the JSON reporter, into a temporary file outside the tree. A listed
  *     failure is reported and not fatal; a failure that is not listed exits 1; a listed test that is
  *     green now is reported so the list can be shortened in the same change.
+ *   - the report is evidence, not an optional input: a missing/unreadable report, invalid JSON, or a
+ *     report with no non-empty `testResults` array exits 2 instead of passing as "0 failing tests".
  *
  * Exit codes: 0 all failures are listed (or none), 1 an unlisted failure or a list that grew or is
- * malformed, 2 the check could not be evaluated (base unreadable, suite could not start, no report).
+ * malformed, 2 the check could not be evaluated (base unreadable, suite could not start, no report,
+ * or a malformed/empty report).
  * Exit 2 is never a pass.
  *
  * The comparison is exported as pure functions, so `src/domain/__tests__/testBaseline.test.ts`
@@ -268,15 +271,34 @@ function main(): void {
     }
   }
 
-  const rawReport = argValue(args, '--results') !== undefined
-    ? fs.readFileSync(path.resolve(root, argValue(args, '--results') as string), 'utf8')
-    : runSuite(root);
+  const resultsArg = argValue(args, '--results');
+  let rawReport: string;
+  if (resultsArg !== undefined) {
+    try {
+      rawReport = fs.readFileSync(path.resolve(root, resultsArg), 'utf8');
+    } catch (error) {
+      // A missing or unreadable report is blocked evidence, not a pass; fail(2) names the path below.
+      fail(
+        2,
+        `cannot read the vitest JSON report at ${resultsArg}: ${error instanceof Error ? error.message : String(error)}`
+      );
+    }
+  } else {
+    rawReport = runSuite(root);
+  }
   let report: unknown;
   try {
     report = JSON.parse(rawReport);
   } catch (error) {
     // The suite report is this gate's only evidence, so an unreadable one must stop the run.
     fail(2, `the vitest JSON report is not valid JSON: ${String(error)}`);
+  }
+  if (report === null || typeof report !== 'object' || Array.isArray(report)) {
+    fail(2, 'the vitest JSON report is not an object with testResults');
+  }
+  const testResults = (report as { testResults?: unknown }).testResults;
+  if (!Array.isArray(testResults) || testResults.length === 0) {
+    fail(2, 'the vitest JSON report has no testResults; the suite did not run or the report was truncated');
   }
 
   const comparison = compareFailures(failingTests(report, root), current.entries, baseIds);

@@ -76,7 +76,25 @@ cat > "$FONT_DIR/fonts.conf" <<EOF
 EOF
 
 LIBDIR=$(find "$LIB_DIR" -type d -name '*-linux-gnu*' | head -1)
-MISSING=$(LD_LIBRARY_PATH="$LIBDIR" ldd "$(find "$HOME_DIR/.cache/ms-playwright" -type f -name chrome 2>/dev/null | head -1)" 2>/dev/null | grep -c "not found" || true)
-echo "[browser-libs] libraries in $LIBDIR; missing for Chromium: ${MISSING:-unknown}"
+if [ -z "$LIBDIR" ]; then
+  echo "[browser-libs] FAIL — no unpacked library directory under $LIB_DIR" >&2
+  exit 1
+fi
+CHROME=$(find "$HOME_DIR/.cache/ms-playwright" -type f -name chrome 2>/dev/null | head -1)
+if [ -z "$CHROME" ]; then
+  echo "[browser-libs] FAIL — no Playwright Chromium binary under $HOME_DIR/.cache/ms-playwright; run 'npx playwright install chromium' first" >&2
+  exit 1
+fi
+if ! LDD_OUTPUT=$(LD_LIBRARY_PATH="$LIBDIR" ldd "$CHROME" 2>&1); then
+  echo "[browser-libs] FAIL — ldd could not inspect $CHROME: $LDD_OUTPUT" >&2
+  exit 1
+fi
+MISSING=$(printf '%s\n' "$LDD_OUTPUT" | grep -c "not found" || true)
+MISSING=${MISSING:-0}
+echo "[browser-libs] libraries in $LIBDIR; missing for Chromium: $MISSING"
 echo "[browser-libs] font config written to $FONT_DIR/fonts.conf"
+if [ "$MISSING" -ne 0 ]; then
+  echo "[browser-libs] FAIL — $MISSING Chromium library match(es) still missing; fix the package download before running a browser gate" >&2
+  exit 1
+fi
 echo "[browser-libs] done — run 'npm run build && npm run verify:reflow-browser'; no variable needs setting"

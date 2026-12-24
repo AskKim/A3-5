@@ -75,6 +75,7 @@ export interface DevelopmentScreenProps {
     cachesCleared: number;
     serviceWorkersUnregistered: number;
     backupFilename: string | null;
+    backupFailed?: boolean;
   }>;
   onLocateConflicts?: () => void;
   onHydrateSnapshotForExport?: (

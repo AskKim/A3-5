@@ -19,6 +19,8 @@
  * The pure builders stay behind dynamic imports so seeding and migration code does not become part of
  * the store's eager graph.
  */
+
+import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
 import { useCallback, useMemo, type MutableRefObject } from 'react';
 import {
   isSameSpecies,
@@ -777,6 +779,6 @@ export function useSpeciesDataActions(deps: SpeciesDataActionsDeps): SpeciesData
 
 function requireAdapter<T>(ref: { current: T | null }): T {
   const adapter = ref.current;
-  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
   return adapter;
 }

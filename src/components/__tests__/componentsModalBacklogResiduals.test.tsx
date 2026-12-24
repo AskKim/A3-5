@@ -26,6 +26,7 @@ import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtur
 import { assertSchemaNotFromBefore } from '../../domain/models';
 import { deserializeVaultBackupPayload, type VaultBackupMetadata } from '../../domain/backupVault';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
+import { MAX_ZIP_ARCHIVE_BYTES } from '../../domain/inputSanitization';
 import type { ColdStoreIndexEntry } from '../../domain/backupVaultMerge';
 import type { JudgeClubContact } from '../../domain/models';
 import type { BackupSyncStatus } from '../../storage/localSyncFolderHandles';
@@ -486,6 +487,24 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     );
     return handlers;
   }
+
+  it('refuses an oversized picked Backup Copy before reading it', async () => {
+    renderVault();
+    const input = screen.getByLabelText('Downloaded Backup Copy file') as HTMLInputElement;
+    const file = new File([new Uint8Array([0x50, 0x4b, 0x03, 0x04])], 'huge.vault.zip', {
+      type: 'application/zip',
+    });
+    Object.defineProperty(file, 'size', { value: MAX_ZIP_ARCHIVE_BYTES + 5 * 1024 * 1024 });
+    const arrayBufferSpy = vi.fn(async () => new ArrayBuffer(0));
+    Object.defineProperty(file, 'arrayBuffer', { value: arrayBufferSpy });
+
+    fireEvent.change(input, { target: { files: [file] } });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('over the 250 MB limit for a backup.');
+    expect(alert.textContent).toContain('Nothing in your records was changed.');
+    expect(arrayBufferSpy).not.toHaveBeenCalled();
+  });
 
   it('W1: lets the Backup Copy metadata line wrap instead of cutting it with an ellipsis', () => {
     renderVault();
