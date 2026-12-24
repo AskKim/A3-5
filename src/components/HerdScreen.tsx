@@ -1334,7 +1334,7 @@ export function HerdScreen({
     typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
 
   return (
-    <div className="space-y-0.5 sm:space-y-5 max-sm:-mt-[15px] max-sm:flex max-sm:flex-col max-sm:gap-2 max-sm:space-y-0">
+    <div className={`${activeAnimal ? '' : 'readable-screen '}space-y-0.5 sm:space-y-5 max-sm:-mt-[15px] max-sm:flex max-sm:flex-col max-sm:gap-2 max-sm:space-y-0`}>
       {/* Dedicated Single Animal Profile View */}
       {activeAnimal ? (
         <AnimalProfileView
