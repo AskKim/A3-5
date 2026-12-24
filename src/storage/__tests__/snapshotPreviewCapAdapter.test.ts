@@ -44,7 +44,7 @@ vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
   default: path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
 }));
 
-import { makeAnimal } from '../../domain/__tests__/testFixtures';
+import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { buildEmptyShellSnapshot } from '../../domain/models';
 import { WebSqliteAdapter } from '../webSqliteAdapter';
 import {
@@ -312,6 +312,60 @@ describe('per-tier snapshot preview cap on the real SQLite paths', () => {
     // The same bytes read in full still hold every preview: the cap, not the reader, trimmed them.
     const full = await inspector.inspectRawSqliteBytes(bytes!);
     expect(measureSnapshotThumbnailChars(full)).toBe(TOTAL_PREVIEWS);
+  });
+
+  it('preserves a matched dehydrated photo without selecting the whole photo table', async () => {
+    tierState.tier = 5;
+    const adapter = new WebSqliteAdapter(nextTabId('replace-preserve'));
+    await adapter.initialize({ lightweightPhotos: true });
+    await adapter.saveAnimal(makeAnimal('a-1', { name: 'Herd Doe' }));
+    const stored = Array.from({ length: 5 }, (_, index) =>
+      makePhoto(`stored-photo-${index}`, {
+        animalId: 'a-1',
+        isPrimary: index === 0,
+        sortOrder: index,
+        dataUrl: `data:image/webp;base64,${'A'.repeat(index + 8)}${'B'.repeat(1024)}`,
+        thumbnailDataUrl: PREVIEW,
+      })
+    );
+    await adapter.saveAnimalPhotosBatch(stored);
+
+    const querySpy = vi.spyOn(
+      adapter as unknown as { queryObjects: (sql: string) => Record<string, unknown>[] },
+      'queryObjects'
+    );
+    const replacementDataUrl = `data:image/webp;base64,${'C'.repeat(1024)}`;
+    await adapter.replaceSnapshot({
+      ...makeEmptySnapshot(),
+      animals: [makeAnimal('a-1', { name: 'Herd Doe' })],
+      animalPhotos: [
+        makePhoto('stored-photo-1', {
+          animalId: 'a-1',
+          isPrimary: true,
+          sortOrder: 0,
+          dataUrl: '',
+          thumbnailDataUrl: PREVIEW,
+        }),
+        makePhoto('stored-photo-2', {
+          animalId: 'a-1',
+          isPrimary: false,
+          sortOrder: 1,
+          dataUrl: replacementDataUrl,
+          thumbnailDataUrl: PREVIEW,
+        }),
+      ],
+    });
+
+    await expect(adapter.loadAnimalPhotoDataUrl('stored-photo-1')).resolves.toBe(stored[1].dataUrl);
+    await expect(adapter.loadAnimalPhotoDataUrl('stored-photo-2')).resolves.toBe(
+      replacementDataUrl
+    );
+    const after = await adapter.loadSnapshot({ lightweightPhotos: true });
+    expect(after.animalPhotos?.map((photo) => photo.id)).toEqual(['stored-photo-1', 'stored-photo-2']);
+    const fullTablePhotoReads = querySpy.mock.calls
+      .map(([sql]) => String(sql))
+      .filter((sql) => /animal_photos/i.test(sql) && /data_url/i.test(sql));
+    expect(fullTablePhotoReads).toEqual([]);
   });
 
   it('writes the rolling recovery mirror with capped previews at the device tier', async () => {
