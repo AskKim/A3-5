@@ -26,6 +26,7 @@ import {
   BACKUP_MISMATCH_REFUSAL,
   BACKUP_UNSEALED_WARNING,
 } from '../backupIntegrity';
+import { safeUnzipArchive } from '../inputSanitization';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
 
 /** A four-byte buffer that reports an impossible size, without allocating one. */
@@ -92,6 +93,24 @@ describe('OLD-FILE-7 — a backup is read by its contents, not its file extensio
     const parsed = parseBackupArchiveInput(jsonBytes, 'renamed-backup.sqlite', makeSettings());
     expect(parsed.kind).toBe('full_snapshot');
     expect(parsed.kind === 'full_snapshot' && parsed.sourceFormat).toBe('json');
+  });
+});
+
+describe('archive path rule', () => {
+  it('rejects a zip entry that climbs out of the archive root', () => {
+    const zip = zipSync({ '../escape.txt': strToU8('x') });
+    expect(() => safeUnzipArchive(zip, { archiveName: 'evil.zip' })).toThrow(
+      /escapes the archive root/
+    );
+  });
+
+  it('rejects an absolute entry path and keeps ordinary entries', () => {
+    const absolute = zipSync({ '/tmp/escape.txt': strToU8('x') });
+    expect(() => safeUnzipArchive(absolute, { archiveName: 'abs.zip' })).toThrow(
+      /escapes the archive root/
+    );
+    const normal = zipSync({ 'backup.json': strToU8('{}') });
+    expect(Object.keys(safeUnzipArchive(normal))).toEqual(['backup.json']);
   });
 });
 

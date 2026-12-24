@@ -54,6 +54,10 @@ export interface SyncOperation {
 
 import type { CustomThemeColors } from './themePalette';
 import {
+  safeUnzipArchive as engineSafeUnzipArchive,
+  type SafeUnzipOptions,
+} from '@engine/primitives/sanitization';
+import {
   isValidGenericSyncOperation,
   type GenericSyncSchema,
 } from '@engine/primitives/genericSync';
@@ -81,8 +85,6 @@ export {
   formatReadableByteLimit,
   validateUploadFileSize,
   validateSqliteFileHeader,
-  type SafeUnzipOptions,
-  safeUnzipArchive,
   sanitizePlainText,
   sanitizeSingleLineText,
   sanitizeSafeRasterImageDataUrl,
@@ -112,6 +114,34 @@ const ALLOWED_CUSTOM_COLOR_KEYS: ReadonlyArray<keyof CustomThemeColors> = [
   'darkCanvas',
   'darkSurface',
 ];
+
+/** True when a ZIP entry path is absolute or climbs out with a `..` segment. */
+function isUnsafeZipEntryPath(entryPath: string): boolean {
+  if (!entryPath || entryPath.includes('\0')) return true;
+  const normalized = entryPath.replace(/\\/g, '/');
+  if (normalized.startsWith('/') || /^[A-Za-z]:/.test(normalized)) return true;
+  return normalized.split('/').some((segment) => segment === '..');
+}
+
+/**
+ * App-side ZIP reader: keeps the engine's size, entry and decompression limits, then enforces the
+ * §6 archive path rule so no extracted entry can escape the archive root.
+ */
+export function safeUnzipArchive(
+  bytes: Uint8Array,
+  options: SafeUnzipOptions = {}
+): Record<string, Uint8Array> {
+  const entries = engineSafeUnzipArchive(bytes, options);
+  for (const entryPath of Object.keys(entries)) {
+    if (isUnsafeZipEntryPath(entryPath)) {
+      const archiveName = options.archiveName || 'archive.zip';
+      throw new Error(
+        `ZIP archive "${archiveName}" contains an entry that escapes the archive root and was rejected.`
+      );
+    }
+  }
+  return entries;
+}
 
 /** True when bytes start with the ZIP magic header. */
 export function isZipMagicBytes(bytes: Uint8Array): boolean {
