@@ -77,7 +77,7 @@ const SUITE_ERROR_SUFFIX = ' > (test file failed without a named test)';
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** One `docs/agent/known-red-tests.json` document as data; a bad row is a problem, not a skip. */
-export function parseKnownRed(raw: unknown): KnownRedList {
+function parseKnownRed(raw: unknown): KnownRedList {
   const problems: string[] = [];
   if (typeof raw !== 'object' || raw === null) {
     return { entries: [], problems: ['the list is not a JSON object with a "tests" array'] };
@@ -112,7 +112,7 @@ export function parseKnownRed(raw: unknown): KnownRedList {
 }
 
 /** Every failing test id in a vitest JSON report, including a file that failed with no named test. */
-export function failingTests(report: unknown, root: string = process.cwd()): string[] {
+function failingTests(report: unknown, root: string = process.cwd()): string[] {
   const results = (report as { testResults?: unknown }).testResults;
   if (!Array.isArray(results)) return [];
   const ids: string[] = [];
@@ -140,7 +140,7 @@ export function failingTests(report: unknown, root: string = process.cwd()): str
 }
 
 /** The comparison as data: never prints, never exits, never reads the clock or the disk. */
-export function compareFailures(
+function compareFailures(
   failing: string[],
   entries: KnownRedEntry[],
   baseIds: string[] | null

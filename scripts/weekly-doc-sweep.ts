@@ -47,7 +47,7 @@ export interface DocCheckSpec {
   args: string[];
 }
 
-export const DOC_CHECKS: readonly DocCheckSpec[] = [
+const DOC_CHECKS: readonly DocCheckSpec[] = [
   {
     id: 'check:doc-claims',
     command: 'npm run check:doc-claims',
@@ -225,7 +225,7 @@ export function parseAuditDocs(status: number, out: string): DocCheckSummary {
 }
 
 /** Dispatch by check id; status is the tool exit code and out is combined stdout and stderr. */
-export function parseCheckOutput(
+function parseCheckOutput(
   id: DocCheckId,
   status: number,
   out: string

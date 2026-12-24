@@ -39,6 +39,7 @@ const inspection: PreRestoreArchiveInspection = {
   duplicateTattooCount: 2,
   parentSexMismatchCount: 3,
   healthIssueCount: 4,
+  healthIssueLines: ['Parent sex mismatch(es) (Mochi)', 'Dangling parent link(s) pointing to deleted/missing animals'],
   preBirthDateWarnings: [],
   replaceImpact: {
     currentAnimalCount: 12,
@@ -93,6 +94,7 @@ describe('Import / Export hub — restore inspection card words', () => {
     expect(text).toContain('Duplicate tattoos: 2');
     expect(text).toContain('Parent sex mismatch: 3');
     expect(text).toContain('Health issues: 4');
+    expect(text).toContain('Parent sex mismatch(es) (Mochi)');
 
     const dupAt = text.indexOf('Duplicate tattoos: 2');
     const sexAt = text.indexOf('Parent sex mismatch: 3');

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 07:59 CST — chats (chat: zoom-98px-fit-1)
+
+- Did: Claim request before the second-run edits for ZOOM-98PX-FIT-1 on AskKim/staging plans/workorder-zoom-98px-fit-1.yml at d82e1e6: this chat's earlier claim request was never landed on A3-5 main because the first-run branch was quarantined; no live staging claim holds this plan. This chat cannot push AskKim/staging.
+- Ref: AskKim/staging assistant: please create claims/freebuff-f569c04eca10332333d56a9a.md with who: Buffy, chat: freebuff/f569c04eca10332333d56a9a, holder: work-chat, claimed/heartbeat UTC now, holds plan workorder-zoom-98px-fit-1.yml row *; after landing move the plan to plans/completed/ and delete the claim.
+- Do not repeat: Single work order ZOOM-98PX-FIT-1; no other claim touched; first-run CSS block and banner fix are in this branch on top of main c71c2f0d1; I will rebuild and re-walk before landing.
+- Chat: zoom-98px-fit-1
+
 ### 2026-12-24 06:19 CST — chats (chat: zoom-98px-fit-1)
 
 - Did: Final merged tree for ZOOM-98PX-FIT-1: merged origin/main 94e0c5967 into branch (merge a594dc0e1); rebuilt entry assets/index-HyMmr1su.js, builtAt 2026-12-24T12:15:04.241Z, commit a594dc0e, dev false, keeper build base `/`, PWA precache 123 entries / 4,648.83 KiB; re-walked all 22 states, 400% and 200% counts identical to the pre-merge build (400% controls past right 53 -> 22 Pedigree only, under 44 px 239 -> 0, text lines 1,651 -> 125 Pedigree only, clipped 256 -> 130 Pedigree only; 200% no count worse, under 44 px 56 -> 39; R2 banner Dismiss 44x44 at 200% and 88x44 at use 98 px at 400%). Correction to the 100% comparison: both new blocks start at max-width 24rem = 384 px, below the 390 px viewport, so no rule from this order applies at 100%; against the pre-order baseline 17/22 pairs are byte-identical and 5 differ from origin/main changes merged into the branch (NARROW-DENSE scoped selector and herd font-semibold, plus dynamic tab id), not from this order. All other details in the previous entry stand.

@@ -18,7 +18,7 @@
  * session's receipt stale, so `verify:agent-config` failed on unrelated work until someone reloaded by
  * hand. The hook reloads it, and losing that call would restore the failure in silence.
  */
-export const REQUIRED_MERGE_HOOK_COMMANDS = [
+const REQUIRED_MERGE_HOOK_COMMANDS = [
   'knowledge:write',
   'regen:agent-config',
   'rules:load',

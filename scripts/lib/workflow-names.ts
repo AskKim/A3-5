@@ -16,7 +16,7 @@
  */
 
 /** A backticked, uppercase name in a row: the shape every secret and env variable shares. */
-export const ROW_NAME_PATTERN = /`([A-Z][A-Z0-9_]{3,})`/g;
+const ROW_NAME_PATTERN = /`([A-Z][A-Z0-9_]{3,})`/g;
 
 /** `${{ secrets.NAME }}` (and the bare `secrets.NAME` a shell line may use). */
 const SECRET_REFERENCE_PATTERN = /secrets\.([A-Za-z_][A-Za-z0-9_]*)/g;
@@ -25,7 +25,7 @@ const SECRET_REFERENCE_PATTERN = /secrets\.([A-Za-z_][A-Za-z0-9_]*)/g;
 const WORKFLOW_KEY_PATTERN = /^\s+(?:env\.|inputs\.)?([A-Z][A-Z0-9_]{3,})\s*[:=]/gm;
 
 /** Every name one workflow file can consume, in file order. */
-export function readNamesInWorkflow(text: string): string[] {
+function readNamesInWorkflow(text: string): string[] {
   const names: string[] = [];
   for (const match of text.matchAll(SECRET_REFERENCE_PATTERN)) names.push(match[1]);
   for (const match of text.matchAll(WORKFLOW_KEY_PATTERN)) names.push(match[1]);

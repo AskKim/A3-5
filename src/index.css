@@ -43,7 +43,6 @@
    these faces and render as tofu instead of falling through to Georgia / the platform stack. */
 @font-face {
   font-family: "Fraunces";
-  font-style: normal;
   font-weight: 600 700;
   font-display: swap;
   src: url("/fonts/fraunces-latin.woff2");
@@ -53,7 +52,6 @@
 
 @font-face {
   font-family: "Plus Jakarta Sans";
-  font-style: normal;
   font-weight: 400 700;
   font-display: swap;
   src: url("/fonts/plus-jakarta-sans-latin.woff2");
@@ -63,7 +61,6 @@
 
 @font-face {
   font-family: "JetBrains Mono";
-  font-style: normal;
   font-weight: 400 600;
   font-display: swap;
   src: url("/fonts/jetbrains-mono-latin.woff2");
@@ -155,8 +152,8 @@ body {
    * header or behind the fixed bottom bar. The root wrapper carries the bar's clearance as padding,
    * which a scroll offset cannot see, so the two offsets are stated here instead.
    */
-  scroll-padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
-  scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+  scroll-padding-top: calc(3.5rem + env(safe-area-inset-top, 0));
+  scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0));
   -webkit-font-smoothing: antialiased;
   /*
    * A pull-to-refresh drag on a form must not reload the workspace, and the rubber band should end
@@ -514,21 +511,21 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .safe-area-top {
-    padding-top: env(safe-area-inset-top, 0px);
+    padding-top: env(safe-area-inset-top, 0);
   }
 
   .safe-area-bottom {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0);
   }
 
   /* The bar's own 3.5rem plus whatever the home indicator strip takes, so labels stay reachable. */
   .safe-area-nav {
-    height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    height: calc(3.5rem + env(safe-area-inset-bottom, 0));
   }
 
   /* Keeps the last row of a screen clear of the bar, inset included. */
   .safe-area-content {
-    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0));
   }
 
   @media (min-width: 48rem) {
@@ -544,7 +541,7 @@ body:has([data-g]) [aria-label='Settings'] {
    */
   .save-failure-line {
     position: sticky;
-    bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+    bottom: calc(4rem + env(safe-area-inset-bottom, 0));
   }
 
   @media (min-width: 48rem) {
@@ -562,22 +559,22 @@ body:has([data-g]) [aria-label='Settings'] {
    */
   .safe-area-inline,
   .safe-area-header {
-    padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
-    padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
+    padding-left: calc(0.75rem + env(safe-area-inset-left, 0));
+    padding-right: calc(0.75rem + env(safe-area-inset-right, 0));
   }
 
   @media (min-width: 40rem) {
     .safe-area-inline,
     .safe-area-header {
-      padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
-      padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
+      padding-left: calc(1.5rem + env(safe-area-inset-left, 0));
+      padding-right: calc(1.5rem + env(safe-area-inset-right, 0));
     }
   }
 
   /* A full-bleed bar keeps its own background edge to edge: inset only, no gutter of its own. */
   .safe-area-edges {
-    padding-left: env(safe-area-inset-left, 0px);
-    padding-right: env(safe-area-inset-right, 0px);
+    padding-left: env(safe-area-inset-left, 0);
+    padding-right: env(safe-area-inset-right, 0);
   }
 
   /*
@@ -622,7 +619,7 @@ body:has([data-g]) [aria-label='Settings'] {
    * scrolls, so the sheet, and the field inside it, can still be scrolled clear of the keyboard.
    */
   [class*='kb-sheet-'] {
-    max-height: calc(var(--kb-sheet-cap) - min(var(--kb-inset, 0px), 45dvh));
+    max-height: calc(var(--kb-sheet-cap) - min(var(--kb-inset, 0), 45dvh));
   }
 
   .kb-sheet-85vh {
@@ -646,7 +643,7 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .kb-h-92 {
-    height: calc(92dvh - min(var(--kb-inset, 0px), 45dvh));
+    height: calc(92dvh - min(var(--kb-inset, 0), 45dvh));
   }
 
 
@@ -660,10 +657,10 @@ body:has([data-g]) [aria-label='Settings'] {
   .kb-overlay {
     --kb-overlay-pad: 0.5rem;
     /* With the keyboard down, keep the sheet clear of the home indicator (the phone's bottom bar). */
-    padding: max(var(--kb-overlay-pad), env(safe-area-inset-top, 0px))
-      max(var(--kb-overlay-pad), env(safe-area-inset-right, 0px))
-      max(var(--kb-overlay-pad), env(safe-area-inset-bottom, 0px))
-      max(var(--kb-overlay-pad), env(safe-area-inset-left, 0px));
+    padding: max(var(--kb-overlay-pad), env(safe-area-inset-top, 0))
+      max(var(--kb-overlay-pad), env(safe-area-inset-right, 0))
+      max(var(--kb-overlay-pad), env(safe-area-inset-bottom, 0))
+      max(var(--kb-overlay-pad), env(safe-area-inset-left, 0));
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -682,10 +679,10 @@ body:has([data-g]) [aria-label='Settings'] {
     align-items: flex-start;
     /* Start below any Safari visual-viewport scroll so the header is not under the browser bar. */
     padding-top: calc(
-      max(var(--kb-overlay-pad), env(safe-area-inset-top, 0px)) + var(--kb-offset-top, 0px)
+      max(var(--kb-overlay-pad), env(safe-area-inset-top, 0)) + var(--kb-offset-top, 0)
     );
     /* Sit just above the keyboard: the keyboard already covers the home-indicator strip. */
-    padding-bottom: calc(var(--kb-overlay-pad) + var(--kb-inset, 0px));
+    padding-bottom: calc(var(--kb-overlay-pad) + var(--kb-inset, 0));
   }
 
   /*
@@ -762,17 +759,17 @@ body:has([data-g]) [aria-label='Settings'] {
 
   /* Keyboard-aware sheets and overlays, same caps in viewport-height units. */
   .kb-sheet-88 {
-    max-height: calc(88vh - min(var(--kb-inset, 0px), 45vh));
+    max-height: calc(88vh - min(var(--kb-inset, 0), 45vh));
   }
   .kb-sheet-90vh {
-    max-height: calc(90vh - min(var(--kb-inset, 0px), 45vh));
+    max-height: calc(90vh - min(var(--kb-inset, 0), 45vh));
   }
   .kb-sheet-92,
   .kb-sheet-92vh {
-    max-height: calc(92vh - min(var(--kb-inset, 0px), 45vh));
+    max-height: calc(92vh - min(var(--kb-inset, 0), 45vh));
   }
   .kb-h-92 {
-    height: calc(92vh - min(var(--kb-inset, 0px), 45vh));
+    height: calc(92vh - min(var(--kb-inset, 0), 45vh));
   }
 }
 
@@ -821,6 +818,14 @@ body:has([data-g]) [aria-label='Settings'] {
   flex: 1 1 100%;
   min-height: 44px;
   padding-inline: 0.25rem;
+}
+
+/* 320 px pedigree canvas: one card column snaps so neither viewport edge rests cutting a card
+   mid-word. The 195/98 px zoom tree and the 390 px tree are outside this query. */
+@media (min-width: 16rem) and (max-width: 24rem) {
+  .pedigree-pinch-viewport {
+    scroll-snap-type: x mandatory;
+  }
 }
 
 /* Pedigree stacked tree at high zoom (browser zoom shrinks a 390 px phone to 195 px and 98 px).
@@ -1049,6 +1054,14 @@ body:has([data-g]) [aria-label='Settings'] {
   .truncate {
     white-space: normal;
     overflow: visible;
+  }
+
+  /* 320 px 4-generation cards: the wrap rule above turns the ID and bottom row into two
+     lines. Tighten card line-height so the name stays at 10 px and every line stays inside
+     the 198 x 88 px border. The 390 px tree is outside this media query. */
+  .ped-card {
+    line-height: 1;
+    scroll-snap-align: start;
   }
 
   h1,
