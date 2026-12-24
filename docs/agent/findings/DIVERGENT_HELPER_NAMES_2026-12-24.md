@@ -7,6 +7,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Finding:** open [LOW] row in `prompts/preflight/uni/reports/spaghetti-audit.md`: same-name helper functions with different bodies in two or more non-test files.
 **Base:** fresh `origin/main` `561d65faa` plus engine submodule `b0d65fc8c`, on branch `spaghetti/divergent-helper-names-2026-12-24`.
 
+## PART 1 — FOR HUMANS
+
+The audit reported 34 helper names used in two files for two different jobs. On fresh `main` there are 31 groups. Every app-side pair now either has a different name for each behaviour or stays one name over one shared implementation. Three engine-only pairs stay open because the engine submodule cannot be pushed from here.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 ## Method
 
 The audit ran its throwaway script on `f44dddfa3` and reported 34 names. The scan on fresh `origin/main`

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 14:53 CST — chats (chat: spaghetti divergent helper names 2026-12-24)
+
+- Did: Resolved the divergent helper names row on fresh origin/main 561d65faa: wrote docs/agent/findings/DIVERGENT_HELPER_NAMES_2026-12-24.md (31 groups, not 34), renamed different-behaviour helpers so each name means one thing (callers and tests updated; public entry points kept), kept same-behaviour app facades as thin wrappers over the shared implementation, and kept the dev preview inside budget by shortening the lazy breeding export to lazyBreeding.
+- Ref: Branch spaghetti/divergent-helper-names-2026-12-24; findings and state pages DIVERGENT-HELPER-NAMES-2026-12-24.md; tsc, focused tests, full vitest run 852 files / 9345 tests, verify:gates, verify:bundle-budget all pass (dev preview base /A3-5/ 130 entries / 4980 of 4982 KiB, largest 371 of 371 KiB; keeper base / 122 entries / 4648 KiB); no budget image or number edited.
+- Do not repeat: 3 engine-only pairs (escapeCsvCell, gfMultiply, shouldMaskFlip) stay open in AskKim/offline-pwa-engine because the submodule cannot be pushed from here; need an engine repo PR/publish. Do not re-run the findings scan on f44dddfa3.
+- Chat: spaghetti divergent helper names 2026-12-24
+
 ### 2026-12-24 09:04 CST — chats (chat: chat id freebuff/4edddb07aeeae51af6b9f1af)
 
 - Did: Built COUNT-S12-01 on AskKim/A3-5 origin/main 94e0c5967: Home species card due-soon names line now appends +N more when more than 2 does are due (src/components/HomeSpeciesScreen.tsx:818-820, same suffix as withdrawal alert). Keeper build base /, entry assets/index-4N8swj8K.js, 378,456 B = 369.59 KiB, sha256 deb812e6…, builtAt 2026-12-24T14:57:21.132Z, commit 94e0c596, dev false; Playwright 1255 at 1280x900 and 390x844 touch, 0 console/page errors: before 3 Does Due Soon / Stress Kit 04 (5 days past due date) · Stress Dam (3 days past due date) (2 names, no more hint); after 3 Does Due Soon / Stress Kit 04 (5 days past due date) · Stress Dam (3 days past due date) +1 more; 8 due does 8 Does Due Soon / Stress Due 01 (6 days past due date) · Stress Kit 04 (5 days past due date) +6 more; card alert inside its box/card at both widths (390 box 324 px, 1280 358 px, doc width 390/1280); 4 PNG screenshots beside shape 12 ones; manual check only, no new test; no other card word or count changed; shape 12 page not rewritten.
