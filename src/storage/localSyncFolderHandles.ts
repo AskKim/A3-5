@@ -182,7 +182,7 @@ async function openSyncIdb(): Promise<IDBDatabase> {
       reject(new Error('Sync IndexedDB open timeout'));
     }, SYNC_IDB_TIMEOUT_MS);
 
-    const finishReject = (err: unknown) => {
+    const rejectSyncFolderDb = (err: unknown) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
@@ -212,7 +212,7 @@ async function openSyncIdb(): Promise<IDBDatabase> {
             dbName,
             'Sync outbox IndexedDB schema upgrade failed'
           );
-          finishReject(upgradeErr);
+          rejectSyncFolderDb(upgradeErr);
         }
       };
       req.onblocked = () => {
@@ -240,11 +240,11 @@ async function openSyncIdb(): Promise<IDBDatabase> {
         if (err && (err.name === 'VersionError' || /version/i.test(String(err.message || '')))) {
           triggerIndexedDbOpfsDump(dbName, 'Sync outbox IndexedDB VersionError');
         }
-        finishReject(err);
+        rejectSyncFolderDb(err);
       };
     } catch (err) {
       // Propagates IDB open failure via finishReject.
-      finishReject(err);
+      rejectSyncFolderDb(err);
     }
   });
 }

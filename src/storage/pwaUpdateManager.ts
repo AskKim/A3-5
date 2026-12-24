@@ -430,12 +430,12 @@ export async function refreshPrecacheThroughServiceWorker(timeoutMs = 1_500): Pr
       return;
     }
     let settled = false;
-    const finish = (cleared: number) => {
+    const resolveUpdateCleared = (cleared: number) => {
       if (settled) return;
       settled = true;
       resolve(cleared);
     };
-    const timer = setTimeout(() => finish(-1), timeoutMs);
+    const timer = setTimeout(() => resolveUpdateCleared(-1), timeoutMs);
     try {
       const channel = typeof MessageChannel === 'function' ? new MessageChannel() : null;
       if (!channel) {
@@ -446,13 +446,13 @@ export async function refreshPrecacheThroughServiceWorker(timeoutMs = 1_500): Pr
         const data = event.data as { type?: string; cleared?: number } | undefined;
         if (data?.type !== FRESH_PRECACHE_DONE) return;
         clearTimeout(timer);
-        finish(typeof data.cleared === 'number' ? data.cleared : 0);
+        resolveUpdateCleared(typeof data.cleared === 'number' ? data.cleared : 0);
       };
       controller.postMessage({ type: FRESH_PRECACHE_REQUEST }, [channel.port2]);
     } catch {
       // A worker port that cannot take the message answers the same as no worker: keep the old cache.
       clearTimeout(timer);
-      finish(-1);
+      resolveUpdateCleared(-1);
     }
   });
 
@@ -988,11 +988,11 @@ export function usePwaUpdateStatus(): {
   const [state, setLocalState] = useState<PwaUpdateState>(currentState);
 
   useEffect(() => {
-    const sync = () => setLocalState(currentState);
-    listeners.add(sync);
-    sync();
+    const syncUpdateSubscriber = () => setLocalState(currentState);
+    listeners.add(syncUpdateSubscriber);
+    syncUpdateSubscriber();
     return () => {
-      listeners.delete(sync);
+      listeners.delete(syncUpdateSubscriber);
     };
   }, []);
 

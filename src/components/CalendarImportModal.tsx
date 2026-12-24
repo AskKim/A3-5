@@ -404,7 +404,7 @@ export function CalendarImportModal({
   const outdatedTasks = useMemo(() => selectOutdatedTasks(tasks, today), [tasks, today]);
   const outdatedLabel = `${outdatedTasks.length} outdated ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
 
-  const clearOutdatedTasks = async () => {
+  const clearCalendarOutdatedTasks = async () => {
     if ((!onDeleteTask && !onDeleteTasks) || outdatedTasks.length === 0 || clearBusy) return;
     setClearBusy(true);
     setClearMessage('');
@@ -843,7 +843,7 @@ export function CalendarImportModal({
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => void clearOutdatedTasks()}
+                    onClick={() => void clearCalendarOutdatedTasks()}
                     disabled={clearBusy}
                     className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold disabled:opacity-60"
                   >

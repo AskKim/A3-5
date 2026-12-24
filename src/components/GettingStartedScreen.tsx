@@ -294,7 +294,7 @@ export function GettingStartedScreen({
     }
   };
 
-  const finish = async (chosenMode: 'sample' | 'empty' | 'import') => {
+  const finishOnboarding = async (chosenMode: 'sample' | 'empty' | 'import') => {
     if (busy) return;
     setBusy(true);
     try {
@@ -327,10 +327,10 @@ export function GettingStartedScreen({
     if (mode === 'empty' && defaultMode === 'sample') return;
     // Accept the default start mode and finish; the farm name and species are untouched.
     setMode(defaultMode);
-    void finish(defaultMode);
+    void finishOnboarding(defaultMode);
   };
 
-  const openSaveFailureWarning = () => {
+  const focusSaveFailureBanner = () => {
     const banner = document.querySelector<HTMLElement>('[data-save-failure-banner]');
     if (!banner) return;
     banner.scrollIntoView?.({ block: 'center' });
@@ -415,7 +415,7 @@ export function GettingStartedScreen({
       {welcomeBackOpen ? (
         <WelcomeBackPanel
           onBackToSetup={closeWelcomeBack}
-          onOpenBackupLoader={() => void finish('import')}
+          onOpenBackupLoader={() => void finishOnboarding('import')}
           errorMessage={errorMessage}
           busy={busy}
         />
@@ -651,7 +651,7 @@ export function GettingStartedScreen({
           ) : (
             <button
               type="button"
-              onClick={() => void finish(mode)}
+              onClick={() => void finishOnboarding(mode)}
               // The starter herd needs its measured count before it can be saved: until then the
               // screen cannot promise this device holds it, and the over-budget fallback has not run.
               disabled={busy || selected.length === 0 || (mode === 'sample' && estimatesPending)}
@@ -692,7 +692,7 @@ export function GettingStartedScreen({
             Not saved.{' '}
             <button
               type="button"
-              onClick={openSaveFailureWarning}
+              onClick={focusSaveFailureBanner}
               className="underline font-semibold break-words"
             >
               Open the warning

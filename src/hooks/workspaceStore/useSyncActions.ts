@@ -11,7 +11,7 @@
  * exists; these actions consume them through explicit ports so the retry policy has one home.
  */
 
-import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
+import { requireAdapter } from '../../domain/models/helpers';
 import {
   P2pReconciliationSummary,
 } from '../../domain/p2pSyncProtocol';
@@ -691,8 +691,3 @@ export function useSyncActions(deps: SyncActionsDeps) {
   };
 }
 
-function requireAdapter<T>(ref: { current: T | null }): T {
-  const adapter = ref.current;
-  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
-  return adapter;
-}

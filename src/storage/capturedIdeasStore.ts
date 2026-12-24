@@ -132,7 +132,7 @@ async function openIdeasIndexedDb(): Promise<IDBDatabase | null> {
   try {
     return await new Promise<IDBDatabase | null>((resolve) => {
       let settled = false;
-      const finish = (db: IDBDatabase | null) => {
+      const resolveCapturedIdeasDb = (db: IDBDatabase | null) => {
         if (!settled) {
           settled = true;
           resolve(db);
@@ -150,12 +150,12 @@ async function openIdeasIndexedDb(): Promise<IDBDatabase | null> {
             // Handled cleanly by onerror/fallback
           }
         };
-        req.onsuccess = () => finish(req.result);
-        req.onerror = () => finish(null);
-        req.onblocked = () => finish(null);
+        req.onsuccess = () => resolveCapturedIdeasDb(req.result);
+        req.onerror = () => resolveCapturedIdeasDb(null);
+        req.onblocked = () => resolveCapturedIdeasDb(null);
       } catch {
         // Capability probe: IDB open failure resolves null so fallback store runs.
-        finish(null);
+        resolveCapturedIdeasDb(null);
       }
     });
   } catch {

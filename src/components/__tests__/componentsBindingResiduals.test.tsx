@@ -1733,7 +1733,7 @@ describe('useFeedLedgerBindings — batch, allocation and recall writes', () => 
     const { result } = mountFeed();
 
     await act(async () => {
-      await result.current.handleExportCsv();
+      await result.current.downloadFeedLedgerCsv();
     });
 
     const [fileName, , mimeType] = ports.downloadTextFile.mock.calls.at(-1) as unknown as [
@@ -1961,7 +1961,7 @@ describe('useExternalImporterBindings — staging, diagnostics and commit', () =
     });
 
     await act(async () => {
-      await result.current.handleCommit();
+      await result.current.commitImportPreview();
     });
 
     expect(onCommitImport).toHaveBeenCalledWith(importPreview, [], {});

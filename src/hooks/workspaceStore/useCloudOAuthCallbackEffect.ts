@@ -34,7 +34,7 @@ export function useCloudOAuthCallbackEffect(deps: CloudOAuthCallbackDeps): void 
   const { notify, setCloudSyncState, setErrorMessage, cloudBackgroundTimerRef } = deps;
 
   useEffect(() => {
-    const finish = (nativeResult?: NativeOAuthRedirectResult) => {
+    const finishCloudOAuthCallback = (nativeResult?: NativeOAuthRedirectResult) => {
       void consumeCloudOAuthPkceCallback(nativeResult)
         .then((res) => {
           if (!res.handled) return;
@@ -50,8 +50,8 @@ export function useCloudOAuthCallbackEffect(deps: CloudOAuthCallbackDeps): void 
           // Non-fatal
         });
     };
-    finish();
-    const stopNative = subscribeOAuthRedirect(finish);
+    finishCloudOAuthCallback();
+    const stopNative = subscribeOAuthRedirect(finishCloudOAuthCallback);
     return () => {
       stopNative();
       if (cloudBackgroundTimerRef.current !== null) {

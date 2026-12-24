@@ -264,7 +264,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
       reject(new Error('Rolling backup open timeout'));
     }, ROLLING_IDB_TIMEOUT_MS);
 
-    const finishReject = (err: unknown) => {
+    const rejectRollingBackupDb = (err: unknown) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
@@ -285,7 +285,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
             dbName,
             'Rolling backup schema upgrade failed'
           );
-          finishReject(upgradeErr);
+          rejectRollingBackupDb(upgradeErr);
         }
       };
       req.onblocked = () => {
@@ -316,11 +316,11 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
             'Rolling backup IndexedDB VersionError'
           );
         }
-        finishReject(err);
+        rejectRollingBackupDb(err);
       };
     } catch (err) {
       // Propagates IDB open failure via finishReject.
-      finishReject(err);
+      rejectRollingBackupDb(err);
     }
   });
 }
@@ -942,8 +942,8 @@ export function useConnectivityStatus(): ConnectivityStatusSnapshot & {
   const [snap, setSnap] = useState<ConnectivityStatusSnapshot>(getConnectivitySnapshot);
 
   useEffect(() => {
-    const sync = () => setSnap(getConnectivitySnapshot());
-    connectivityListeners.add(sync);
+    const syncConnectivitySnapshot = () => setSnap(getConnectivitySnapshot());
+    connectivityListeners.add(syncConnectivitySnapshot);
 
     if (!browserConnectivityHooksAttached && typeof window !== 'undefined') {
       browserConnectivityHooksAttached = true;
@@ -968,14 +968,14 @@ export function useConnectivityStatus(): ConnectivityStatusSnapshot & {
       };
     }
 
-    window.addEventListener('online', sync);
-    window.addEventListener('offline', sync);
-    sync();
+    window.addEventListener('online', syncConnectivitySnapshot);
+    window.addEventListener('offline', syncConnectivitySnapshot);
+    syncConnectivitySnapshot();
 
     return () => {
-      connectivityListeners.delete(sync);
-      window.removeEventListener('online', sync);
-      window.removeEventListener('offline', sync);
+      connectivityListeners.delete(syncConnectivitySnapshot);
+      window.removeEventListener('online', syncConnectivitySnapshot);
+      window.removeEventListener('offline', syncConnectivitySnapshot);
     };
   }, []);
 

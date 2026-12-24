@@ -101,10 +101,10 @@ function importJsonPedigreeEntry(
   entry: ReturnType<typeof extractVirtualEntries>[number],
   trimmed: string
 ): void {
-  const { warnings, ensureSpecies, resolveOrInsertAnimal, linkParentSafe, diagnostics } = state;
+  const { warnings, ensurePedigreeImportSpecies, resolveOrInsertAnimal, linkParentSafe, diagnostics } = state;
   try {
     const parsed = JSON.parse(trimmed);
-    const sp = ensureSpecies(undefined, trimmed, entry.baseName);
+    const sp = ensurePedigreeImportSpecies(undefined, trimmed, entry.baseName);
 
       // One shared reader keeps the weight and blank-name rules the same on every import door.
       const readCounts = createImportReadCounts();
@@ -131,7 +131,7 @@ function importJsonPedigreeEntry(
         const tagSource = f.tattoo ?? f.eartag ?? f.tag ?? f.id;
         const rawTag = sanitizeSingleLineText(t(tagSource), 80);
         if (!rawName && !rawTag) return null;
-        const nodeSpecies = ensureSpecies(
+        const nodeSpecies = ensurePedigreeImportSpecies(
           typeof f.species === 'string' ? f.species : undefined,
           rawName,
           entry.baseName
@@ -298,7 +298,7 @@ function importCsvPedigreeEntryPass1(
   options: ImporterRunOptions
 ): void {
   const {
-    warnings, ensureSpecies, resolveOrInsertAnimal, pendingCsvParentRows,
+    warnings, ensurePedigreeImportSpecies, resolveOrInsertAnimal, pendingCsvParentRows,
     csvTables, diagnostics,
   } = state;
   try {
@@ -357,7 +357,7 @@ function importCsvPedigreeEntryPass1(
 
     rows.forEach((row, rIdx) => {
       const spRaw = pickField(row, 'species');
-      const sp = ensureSpecies(spRaw, headers.join(' '), entry.baseName);
+      const sp = ensurePedigreeImportSpecies(spRaw, headers.join(' '), entry.baseName);
 
       const dobCell = pickField(row, 'birthDateIso');
       const birthDateIso = normalizeFlexibleDateIso(dobCell);

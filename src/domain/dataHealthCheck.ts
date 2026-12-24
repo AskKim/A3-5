@@ -143,7 +143,7 @@ const SPECIES_BEARING_COLLECTIONS = [
 
 function collectUsedSpeciesNames(snapshot: WorkspaceSnapshot): string[] {
   const seen = new Map<string, string>();
-  const add = (raw?: unknown) => {
+  const addUsedSpeciesName = (raw?: unknown) => {
     const clean = safeStr(raw).trim();
     if (!clean) return;
     const key = clean.toLowerCase();
@@ -155,7 +155,7 @@ function collectUsedSpeciesNames(snapshot: WorkspaceSnapshot): string[] {
     const rows = collections[name];
     if (!Array.isArray(rows)) continue;
     for (const row of rows) {
-      if (isPlainObject(row)) add(row.species);
+      if (isPlainObject(row)) addUsedSpeciesName(row.species);
     }
   }
 

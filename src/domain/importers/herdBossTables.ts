@@ -33,7 +33,7 @@ import { parseGenotypeString } from '../geneticsEngine';
 import { type HerdBossImportRunState } from './herdBossRunState';
 
 function importCageGroupRows(state: HerdBossImportRunState): void {
-  const { cagesByKey, classifiedTables, ensureCageLocation, ensureSpecies } = state;
+  const { cagesByKey, classifiedTables, ensureCageLocation, ensureHerdBossSpecies } = state;
 // PASS 1: Process `cages_groups` and `animals` tables first so all primary animals are indexed
     for (const item of classifiedTables) {
       if (item.classification !== 'cages_groups') continue;
@@ -44,7 +44,7 @@ function importCageGroupRows(state: HerdBossImportRunState): void {
           'animaltype',
           'livestocktype',
         ]);
-        const sp = ensureSpecies(rawSpecies, table.baseName);
+        const sp = ensureHerdBossSpecies(rawSpecies, table.baseName);
         const label = pickCell(row, table.normHeaderMap, usedCols, [
           'name',
           'groupname',
@@ -226,7 +226,7 @@ function importPrimaryAnimalRows(
   state: HerdBossImportRunState,
   readCounts: ReturnType<typeof createImportReadCounts>
 ): void {
-  const { animalsById, careLogs, classifiedTables, ensureCageLocation, ensureSpecies, existingSnapshot, inlinePhotoRefs, matchedExistingByAnimalId, pendingLineage, registerLookupToken, ts } = state;
+  const { animalsById, careLogs, classifiedTables, ensureCageLocation, ensureHerdBossSpecies, existingSnapshot, inlinePhotoRefs, matchedExistingByAnimalId, pendingLineage, registerLookupToken, ts } = state;
 for (const item of classifiedTables) {
       if (item.classification !== 'animals') continue;
       const { table, usedCols } = item;
@@ -239,7 +239,7 @@ for (const item of classifiedTables) {
           'livestocktype',
           'speciestype',
         ]);
-        const sp = ensureSpecies(rawSpecies, table.baseName);
+        const sp = ensureHerdBossSpecies(rawSpecies, table.baseName);
 
         const extId = pickCell(row, table.normHeaderMap, usedCols, [
           'id',
@@ -581,14 +581,14 @@ for (const item of classifiedTables) {
 }
 
 function importPedigreeLinkRows(state: HerdBossImportRunState): void {
-  const { animalLookup, animalsById, classifiedTables, ensureSpecies, pendingLineage } = state;
+  const { animalLookup, animalsById, classifiedTables, ensureHerdBossSpecies, pendingLineage } = state;
 // Also process standalone `pedigree_links` tables if HerdBoss exported one separately
     for (const item of classifiedTables) {
       if (item.classification !== 'pedigree_links') continue;
       const { table, usedCols } = item;
       for (const row of table.rows) {
         const rawSpecies = pickCell(row, table.normHeaderMap, usedCols, ['species', 'animaltype']);
-        const sp = ensureSpecies(rawSpecies, table.baseName);
+        const sp = ensureHerdBossSpecies(rawSpecies, table.baseName);
         const childRef = pickCell(row, table.normHeaderMap, usedCols, [
           'animalid',
           'id',

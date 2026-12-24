@@ -164,20 +164,20 @@ export function resolveCalendarImportPlan(params: {
   const seenPairings = new Set<string>();
 
   for (const row of params.rows) {
-    const skip = (reason: string) =>
+    const recordSkippedRow = (reason: string) =>
       plan.skipped.push({ eventId: row.eventId, summary: row.summary, reason });
 
     if (isCalendarImportDateUnreadable(row.dateIso)) {
-      skip(CALENDAR_IMPORT_UNREADABLE_DATE_REASON);
+      recordSkippedRow(CALENDAR_IMPORT_UNREADABLE_DATE_REASON);
       continue;
     }
     const entryDateIso = calendarImportDayIso(row.dateIso);
     if (params.dateWindow && !isCalendarImportDateInWindow(entryDateIso, params.dateWindow)) {
-      skip('Outside the date window. Widen it or skip it.');
+      recordSkippedRow('Outside the date window. Widen it or skip it.');
       continue;
     }
     if (!row.speciesName) {
-      skip(
+      recordSkippedRow(
         row.status === 'unparsed'
           ? row.skipKind === 'missing-title'
             ? 'No title, so nothing can be saved. Fix it or skip it.'
@@ -189,14 +189,14 @@ export function resolveCalendarImportPlan(params: {
       continue;
     }
     if (!entryDateIso) {
-      skip('No date to save. Add a date or skip it.');
+      recordSkippedRow('No date to save. Add a date or skip it.');
       continue;
     }
 
     const answer = params.answers?.[row.eventId];
     const choice = answer?.choice ?? defaultCalendarImportChoice(row);
     if (choice === 'skip') {
-      skip(
+      recordSkippedRow(
         row.skipKind === 'unknown-parent'
           ? 'The title names an unknown parent (?), so there is no animal to create. Choose both animals from your herd to save it.'
           : 'Skipped by you.'
@@ -204,7 +204,7 @@ export function resolveCalendarImportPlan(params: {
       continue;
     }
     if (row.skipKind === 'unknown-parent' && choice === 'create') {
-      skip('The title names an unknown parent (?), so there is no animal to create.');
+      recordSkippedRow('The title names an unknown parent (?), so there is no animal to create.');
       continue;
     }
 
@@ -213,18 +213,18 @@ export function resolveCalendarImportPlan(params: {
 
     if (choice === 'herd') {
       if (!sire || !dam) {
-        skip('Choose both animals from your herd to save this pairing.');
+        recordSkippedRow('Choose both animals from your herd to save this pairing.');
         continue;
       }
     } else {
       if (!sire) sire = namedHerdAnimal(params.animals, row.speciesName, row.sireQuery);
       if (!dam) dam = namedHerdAnimal(params.animals, row.speciesName, row.damQuery);
       if (!sire && !row.sireQuery.trim()) {
-        skip('The title names no sire, so there is no animal to create.');
+        recordSkippedRow('The title names no sire, so there is no animal to create.');
         continue;
       }
       if (!dam && !row.damQuery.trim()) {
-        skip('The title names no dam, so there is no animal to create.');
+        recordSkippedRow('The title names no dam, so there is no animal to create.');
         continue;
       }
     }
@@ -237,7 +237,7 @@ export function resolveCalendarImportPlan(params: {
       (sire && dam && sire.id === dam.id) ||
       (!sire && !dam && normalizeAnimalQueryKey(sireName) === normalizeAnimalQueryKey(damName))
     ) {
-      skip('The title names the same animal as both parents.');
+      recordSkippedRow('The title names the same animal as both parents.');
       continue;
     }
 
@@ -257,7 +257,7 @@ export function resolveCalendarImportPlan(params: {
       bredDateIso,
     ].join('|');
     if (seenPairings.has(pairingKey)) {
-      skip(CALENDAR_IMPORT_DUPLICATE_REASON);
+      recordSkippedRow(CALENDAR_IMPORT_DUPLICATE_REASON);
       continue;
     }
     seenPairings.add(pairingKey);

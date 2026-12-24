@@ -334,7 +334,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   // Close Default Species dropdown when clicking outside
   useEffect(() => {
     if (!speciesMenuOpen) return;
-    const onPointerDown = (e: PointerEvent) => {
+    const handleSpeciesComboOutsidePointerDown = (e: PointerEvent) => {
       if (
         speciesComboRef.current &&
         e.target instanceof Node &&
@@ -344,8 +344,8 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         setIsFilteringSpecies(false);
       }
     };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
+    document.addEventListener('pointerdown', handleSpeciesComboOutsidePointerDown);
+    return () => document.removeEventListener('pointerdown', handleSpeciesComboOutsidePointerDown);
   }, [speciesMenuOpen]);
 
   // Build combined list of configured species + any predefined presets not currently in snapshot
@@ -828,7 +828,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     });
   };
 
-  const handleCommit = async () => {
+  const commitImportPreview = async () => {
     if (!preview || isImporting) return;
     setIsImporting(true);
     setParseError(null);
@@ -1022,7 +1022,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     handleCopyDiagnostic,
     handleDownloadStarterCsvTemplate,
     handleCsvColumnSelectionChange,
-    handleCommit,
+    commitImportPreview,
     hasImportableRecords,
     importReceipt,
     dismissImportReceipt,

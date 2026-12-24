@@ -327,22 +327,22 @@ export function HerdScreen({
 
   useEffect(() => {
     if (!breedMenuOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
+    const handleHerdKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
       setBreedMenuOpen(false);
       breedMenuButtonRef.current?.focus();
     };
-    const handlePointerDown = (event: PointerEvent) => {
+    const handleHerdPointerDown = (event: PointerEvent) => {
       if (!breedMenuRef.current?.contains(event.target as Node | null)) {
         setBreedMenuOpen(false);
       }
     };
-    document.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleHerdKeyDown);
+    document.addEventListener('pointerdown', handleHerdPointerDown);
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleHerdKeyDown);
+      document.removeEventListener('pointerdown', handleHerdPointerDown);
     };
   }, [breedMenuOpen]);
 
@@ -661,7 +661,7 @@ export function HerdScreen({
     if (missingIds.length === 0) return;
 
     let cancelled = false;
-    const run = async () => {
+    const hydrateShowcasePhotos = async () => {
       try {
         if (store.loadAnimalPhotoDataUrlsBatch) {
           const loaded = await store.loadAnimalPhotoDataUrlsBatch(missingIds);
@@ -683,7 +683,7 @@ export function HerdScreen({
         // Keep thumbnails cleanly if hydration fails
       }
     };
-    void run();
+    void hydrateShowcasePhotos();
     return () => {
       cancelled = true;
     };
@@ -1178,7 +1178,7 @@ export function HerdScreen({
     });
   };
 
-  const recordShowLeg = async (): Promise<ShowLegRecordResult> => {
+  const recordHerdShowLeg = async (): Promise<ShowLegRecordResult> => {
     if (!activeAnimal) {
       return { ok: false, reason: 'No animal is open. The leg was not added.' };
     }
@@ -1366,7 +1366,7 @@ export function HerdScreen({
             logNotes,
             editingCareLogId,
             onEditCareLog: startEditCareLog,
-            onRecordShowLeg: recordShowLeg,
+            onRecordShowLeg: recordHerdShowLeg,
             logTitle,
             logType,
             logUltrasoundFetalCount,
