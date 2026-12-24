@@ -8,7 +8,7 @@
  * One write path for the flat workspace collections.
  *
  * Every entity the store keeps as a snapshot collection (cages, ledger entries, processing logs,
- * judge contacts, ...) repeated the same six steps by hand: serialise through the write queue, find
+ * judge contacts, ...) repeated the same six steps by hand: serialize through the write queue, find
  * the previous row, allocate a fresh `_rev`, persist, record the field-level outbox diff, reload and
  * toast. Only the row builder, the adapter method and the copy actually differed, so the order lives
  * here once — and a new collection gets the same queueing, revision and sync guarantees for free.

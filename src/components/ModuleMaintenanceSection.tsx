@@ -381,7 +381,7 @@ export function ModuleMaintenanceSection() {
         <pre
           role="region"
           tabIndex={0}
-          aria-label="MODULE_STATUS snippet, scrolls sideways"
+          aria-label="Module status snippet, scrolls sideways"
           className="overflow-x-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 font-mono text-[10px] leading-relaxed text-[var(--workspace-ink)]"
         >
           {snippet}

@@ -88,7 +88,7 @@ type PairingLoggerSectionProps = Pick<
 
 /**
  * Input class for a quick-typed parent: neutral until the user types, terracotta (the validation
- * colour) only once a name is present and the animal really will be added as Needs Attention.
+ * color) only once a name is present and the animal really will be added as Needs Attention.
  */
 function quickParentInputClass(isBlank: boolean): string {
   const border = isBlank

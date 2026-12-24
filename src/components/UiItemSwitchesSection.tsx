@@ -188,7 +188,7 @@ export function UiItemSwitchesSection({
         <pre
           role="region"
           tabIndex={0}
-          aria-label="UI_ITEM_SWITCHES snippet, scrolls sideways"
+          aria-label="UI item switches snippet, scrolls sideways"
           className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 font-mono text-[11px] leading-relaxed text-[var(--workspace-ink)] overflow-x-auto"
         >
           <code>{snippet}</code>

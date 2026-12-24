@@ -290,7 +290,7 @@ describe('Calendar export delivery modes', () => {
       await view.result.current.exportTasksToCalendar([makeTask('a')]);
     });
 
-    await waitFor(() => expect(view.result.current.statusMessage).toBe('Calendar share cancelled.'));
+    await waitFor(() => expect(view.result.current.statusMessage).toBe('Calendar share canceled.'));
   });
 
   it('reports a saved file when the share fell back to a download', async () => {

@@ -216,7 +216,7 @@ export function generatePetBirthCertificateHtml(
         </div>
         <div>
           <div class="field-label">Recorded Weight</div>
-          <div class="field-value">${animal.weightGrams > 0 ? escapeSafeHtml(formatWeight(animal.weightGrams, effectiveWeightUnit)) : 'Not Recorded'}</div>
+          <div class="field-value">${animal.weightGrams > 0 ? escapeSafeHtml(formatWeight(animal.weightGrams, effectiveWeightUnit)) : 'Not recorded'}</div>
         </div>
       </div>
 
@@ -451,7 +451,7 @@ export function generateBreedingCertificateHtml(
       </div>
       <div>
         <div class="fact-label">Actual ${escapeSafeHtml(speciesProfile.birthEventLabel)} Date</div>
-        <div class="fact-val">${breeding.actualBirthDateIso ? escapeSafeHtml(formatReadableDate(breeding.actualBirthDateIso)) : 'Pending / Not Recorded'}</div>
+        <div class="fact-val">${breeding.actualBirthDateIso ? escapeSafeHtml(formatReadableDate(breeding.actualBirthDateIso)) : 'Pending / Not recorded'}</div>
       </div>
       <div>
         <div class="fact-label">Breeding Status</div>

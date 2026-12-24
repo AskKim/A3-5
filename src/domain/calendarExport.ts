@@ -844,7 +844,7 @@ export function buildMultiSpeciesAgenda(params: {
       : undefined;
     const animalStatus = linkedAnimalStatusLabel(linkedAnimal);
     const animalMark = animalStatus
-      ? ` · ${task.linkedAnimalName || linkedAnimal?.name || 'Linked animal'} · ${animalStatus}`
+      ? ` · ${task.linkedAnimalName || linkedAnimal?.name || 'Linked Animal'} · ${animalStatus}`
       : '';
     items.push({
       id: `agenda-task-${task.id}`,

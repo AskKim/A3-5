@@ -220,7 +220,7 @@ export function FeedLedgerHeader({
       {/* Primary Section Tabs */}
       <div
         role="tablist"
-        aria-label="Feed ledger views"
+        aria-label="Feed Ledger Views"
         className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] w-full sm:w-fit"
       >
         {(

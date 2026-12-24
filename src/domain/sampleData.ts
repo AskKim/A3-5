@@ -1528,7 +1528,7 @@ export function buildSampleDataForSpecies(
     },
   ];
 
-  // A clipped fleece on the herd dam for the one fibre species, dated inside the 90-day cycle so
+  // A clipped fleece on the herd dam for the one fiber species, dated inside the 90-day cycle so
   // the interval and prime/grade yield read as a real second clip of the season.
   const woolHarvests: WoolHarvest[] =
     slug === 'alpaca'

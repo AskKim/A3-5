@@ -522,7 +522,7 @@ export function HerdCareJournal({
                 />
                 <input
                   type="number"
-                  aria-label="Fecal egg count (EPG)"
+                  aria-label="Fecal Egg Count (EPG)"
                   step="1"
                   min="0"
                   placeholder="Fecal Egg Count (EPG)"

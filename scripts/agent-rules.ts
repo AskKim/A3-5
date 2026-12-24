@@ -129,7 +129,7 @@ function load(): number {
     `[rules:load] Receipt written to ${RECEIPT_PATH}; \`npm run verify:agent-config\` compares it against the files.`
   );
   console.log(
-    '[rules:load] Loaded — these lines summarise the files above and never replace them; follow every rule in them for this session.'
+    '[rules:load] Loaded — these lines summarize the files above and never replace them; follow every rule in them for this session.'
   );
   return 0;
 }

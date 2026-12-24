@@ -14,7 +14,7 @@
  * React renderer; the sub-hook only supplies `useCallback` identity.
  *
  * The `*Key` / `*Signatures` merges are pure and exported on their own because they decide whether a
- * dismissed alert stays dismissed — the one behaviour a refactor can silently break.
+ * dismissed alert stays dismissed — the one behavior a refactor can silently break.
  */
 import { useCallback, useMemo, type MutableRefObject } from 'react';
 import type { WorkspaceSnapshot, WorkspaceSettings } from '../../domain/models';
@@ -62,7 +62,7 @@ export function buildDismissedMemoAlertSignatures(
 }
 
 export interface AlertDismissalDeps {
-  /** Serialises writes through the store's single write queue. */
+  /** Serializes writes through the store's single write queue. */
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
   /** Writes settings into the live snapshot; the caller owns revisions, outbox and notifications. */
   updateSettingsInternal: (

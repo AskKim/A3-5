@@ -9,7 +9,7 @@
  *
  * Two pieces of state survive a reload: the last successful export and the "snoozed until"
  * deadline. The hook used to inline that storage handling in four places; it now lives here so the
- * behaviour can be tested without a React renderer. Every helper degrades to a no-op rather than
+ * behavior can be tested without a React renderer. Every helper degrades to a no-op rather than
  * throwing — private browsing and sandboxed iframes reject `localStorage` at runtime.
  */
 import type { LastBackupMeta } from '../../domain/backupStatus';

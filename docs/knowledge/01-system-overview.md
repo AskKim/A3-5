@@ -10,7 +10,7 @@ cage-side with no signal and portable to another device as a file.
 
 **What it does.** You name your barn once, pick the species you keep, and the app gives each species
 its own workspace: a herd list with an animal page, a breeding lab that predicts due dates and coat
-colours, a pedigree explorer, a chore board that fills itself in when you log a breeding, a feed
+colors, a pedigree explorer, a chore board that fills itself in when you log a breeding, a feed
 ledger, a show record, a simple client list for buyers, a journal, and reports you can print.
 
 **Where your data lives.** On your device. In a browser the app runs SQLite inside the page and keeps
@@ -41,7 +41,7 @@ the web app.
 
 **What is deliberately not built.** There is no account, no telemetry, no analytics and no AI service.
 Sending a whole herd phone-to-phone by scanning a QR code is planned, not implemented. Genetics output
-is labelled a prediction because it is not signed off by a breed expert.
+is labeled a prediction because it is not signed off by a breed expert.
 
 **Who it serves & how it grows (`PRODUCT_CHARTER.md`, `SPECIES_AND_SHARING_SPEC.md`).** Built for 4-H/FFA
 youth, homesteaders, and small breeders in plain English (zero tech jargon in user-facing copy) under

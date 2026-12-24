@@ -16,7 +16,7 @@
  * rather than forty flat attributes.
  *
  * The wiring is a verbatim move out of `App.tsx`, `void` prefixes and the `undefined` second argument
- * of `saveAnimal` included: this is a seam, not a behaviour change.
+ * of `saveAnimal` included: this is a seam, not a behavior change.
  */
 import type { WorkspaceSnapshot } from '../domain/models';
 import type { SpeciesMigrationOptions } from '../domain/speciesMigration';

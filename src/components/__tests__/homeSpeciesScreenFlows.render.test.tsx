@@ -702,7 +702,7 @@ describe('HomeSpeciesScreen — card alerts', () => {
       within(card).getByRole('button', { name: 'Close Rabbit memo reminder' }).parentElement?.className
     ).toContain('hs-memo-actions');
     expect(
-      screen.getByRole('button', { name: 'Open All species Memo Pad' }).className
+      screen.getByRole('button', { name: 'Open All Species Memo Pad' }).className
     ).toContain('hs-allmemo');
     const css = fs.readFileSync('src/index.css', 'utf8');
     expect(css).toMatch(/@media \(max-width: 24rem\)\s*\{[\s\S]*?\.hs-allmemo,[\s\S]*?flex-wrap:\s*wrap/);
@@ -743,7 +743,7 @@ describe('HomeSpeciesScreen — empty workspace and calls to action', () => {
 
   it('opens the shared All species memo pad from the home page button', () => {
     const { handlers } = renderHome();
-    fireEvent.click(screen.getByRole('button', { name: 'Open All species Memo Pad' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open All Species Memo Pad' }));
     expect(handlers.onOpenAllSpeciesMemo).toHaveBeenCalledTimes(1);
   });
 
@@ -826,7 +826,7 @@ describe('HomeSpeciesScreen — All Species header order (ALLSPECIES-HEADER-ORDE
       .closest('section') as HTMLElement;
     const weekAhead = screen.getByRole('region', { name: 'Week Ahead — Next 7 Days' });
     const intro = screen
-      .getByRole('button', { name: 'Open All species Memo Pad' })
+      .getByRole('button', { name: 'Open All Species Memo Pad' })
       .closest('section') as HTMLElement;
 
     const children = Array.from(root.children);

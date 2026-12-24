@@ -399,7 +399,7 @@ export function AdminBuildStamp() {
 
   const appVersion = PEDIGREE_APP_CONFIG.metadata.appVersion;
   // A dev server is not a deployment: it has a commit and a start time, not an entry hash. It is
-  // labelled in the same bar as every other state, so the panel never swaps design under the
+  // labeled in the same bar as every other state, so the panel never swaps design under the
   // keeper — the earlier separate dev card used to flash over this one on the way in.
   const isDevServer = state === 'dev';
   const runningEntryFile = runningBuildEntry();

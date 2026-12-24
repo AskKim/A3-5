@@ -25,7 +25,7 @@ setters, the ports every slice is handed, the wiring calls, and the 205-key retu
 
 `src/hooks/__tests__/storeSliceBoundary.test.ts` enforces the rule: every `useEffect`, `useMemo` and
 `useCallback` body in the store is measured to its balanced close, and one over 80 lines fails with its
-line range (the longest remaining is 57). New behaviour goes in a slice file with its own tests; the
+line range (the longest remaining is 57). New behavior goes in a slice file with its own tests; the
 store may gain a wiring call and a key, never a body.
 
 ## Map
@@ -100,7 +100,7 @@ store may gain a wiring call and a key, never a body.
 | `useSettingsActions.ts` | `updateSettingsInternal` / `updateSettings` / `togglePinSpeciesLanding`: merge the patch, bump the rev, persist, record the outbox diff, and update both the snapshot ref and the rendered tree. |
 | `useSpeciesOrdering.ts` | Reorder species cards (one batch profile write) and the species-hub blocks; both move directions come from one pure `moveItemInOrder` helper instead of two copies. |
 | `useSpeciesBackupAndMigration.ts` | Download one species as a dated ZIP (the rendered snapshot, hydrated, built off-thread) and migrate selected animals or a whole species: safety snapshot, one snapshot replace, the whole outbox delta, selection cleanup. |
-| `useEntityAdapters.ts` | The animal, photo and cage write paths in one place: the three adapter facades (`animalsCrudAdapter`, `photoMutationAdapter`, `entityCrudPorts`), the `useAnimalsCrud`/`usePhotoMutations` calls, the two conflict-alert acknowledgements, cage save/delete and `assignAnimalToCage`. The three actions with logic of their own are plain port-driven functions, so tests need no React renderer. |
+| `useEntityAdapters.ts` | The animal, photo and cage write paths in one place: the three adapter facades (`animalsCrudAdapter`, `photoMutationAdapter`, `entityCrudPorts`), the `useAnimalsCrud`/`usePhotoMutations` calls, the two conflict-alert acknowledgments, cage save/delete and `assignAnimalToCage`. The three actions with logic of their own are plain port-driven functions, so tests need no React renderer. |
 | `useBreedingAndTasks.ts` | Log or update a breeding (with its chore cascade) and save a chore, including the calendar hand-off a new dated chore triggers: Google Calendar when online and configured, otherwise the `.ICS` download. The two functions with logic of their own are plain port-driven functions. |
 | `useCareLogActions.ts` | Log a care entry and cascade its weight/show-leg onto the animal, save a Barn Bench batch, delete an entry. Takes a four-method adapter port, so a test supplies plain functions instead of the 86-member `StorageAdapter`. |
 | `useShowAndFeedActions.ts` | Show placement with its leg deltas and feed batches/allocations: save, delete, the feed-tag biosecurity auto-purge, and its trigger (the once-per-session ref plus 2.5 s effect moved out of the store body unchanged in W1 P4). |
@@ -187,7 +187,7 @@ npm run verify                     # full set, including layers and chunks
 3. Wire it in `useWorkspaceStore.ts` and expose the same action names — the contract test will tell you if
    a key disappeared.
 4. Add a facade key to the owning `Pick` if it is a genuinely new key.
-5. Default the new behaviour on: add a test beside `src/hooks/__tests__/` covering the happy path and
+5. Default the new behavior on: add a test beside `src/hooks/__tests__/` covering the happy path and
    one rejected write (the queue must survive it).
 
 - `paintBeforeWrite.ts` — `nextPaint()`, the one-frame yield that lets a busy note paint before a synchronous write.

@@ -12,7 +12,7 @@ documentation checks over the whole tree — `npm run check:doc-claims`, `npm ru
 verify:agent-doc-links` and `npm run audit:docs -- --check` — so a stale claim or dead link does not
 wait up to 28 days for Nightly Upkeep's one-in-28 slice.
 
-It reports to one rolling GitHub issue labelled `weekly-doc-sweep`. Findings keep the file path at
+It reports to one rolling GitHub issue labeled `weekly-doc-sweep`. Findings keep the file path at
 the start where the tool prints one; an `audit:docs` missing-script line starts with `npm run`, and
 a tool-error line has no file path. When all three checks pass, it updates the same issue with a
 short clean result. It never edits a repository file, never pushes to `main` and never opens a pull

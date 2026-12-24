@@ -1435,7 +1435,7 @@ describe('useSettingsSyncBindings — preference form, notices and launchers', (
     await act(async () => {
       await result.current.downloadGoogleCalendarIcs();
     });
-    expect(result.current.googleCalendarNotice).toBe('Google Calendar download cancelled.');
+    expect(result.current.googleCalendarNotice).toBe('Google Calendar download canceled.');
 
     await act(async () => {
       await result.current.importGoogleCalendarEvents();

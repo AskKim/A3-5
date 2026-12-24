@@ -8,7 +8,7 @@
  * `verify:ask-index`, `verify:knowledge-base`, `verify:modules`, `verify:inventory`,
  * `verify:agent-config`, `verify:changelog-modules` and the drift test for
  * `adminWorkflowsCatalog.test.ts`. (The plans checks left with the plans queue: `PLANS-RUN-DROP-1`.) When a check fails, it updates
- * one rolling GitHub issue labelled `generated-files-check` and lists each stale file, the command
+ * one rolling GitHub issue labeled `generated-files-check` and lists each stale file, the command
  * that fixes it and the tree SHA. When everything is clean, the same issue gets a short clean
  * result. It never edits a repository file, never pushes to `main` and never opens a pull request.
  *

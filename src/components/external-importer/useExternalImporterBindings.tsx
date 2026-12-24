@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: every behaviour behind the importer, kept in one place so the sections stay presentational.
+ * PART 1 — FOR HUMANS: every behavior behind the importer, kept in one place so the sections stay presentational.
  * PART 2 — FOR AI / DEVELOPERS: props, state, parsers, probes, locks and handlers returned as typed bindings.
  */
 

@@ -607,7 +607,7 @@ export function matchCalendarEvents(params: {
     }
 
     // The first word may be the verb rather than a code — `Bred - Daisy x Buck` is how a keeper's own
-    // calendar reads. A recognised code, when the title has one, still decides the species.
+    // calendar reads. A recognized code, when the title has one, still decides the species.
     const parts = parseCalendarEventTitle(event.summary);
     if (!parts) {
       rows.push({

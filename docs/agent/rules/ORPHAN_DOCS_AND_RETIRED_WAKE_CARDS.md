@@ -14,7 +14,7 @@ whose chat label is retired — not used by any chat in the wire `chats.md` file
 were retired on 2026-12-20, so this folder normally holds no cards; the live route is one append-only
 ping file per seat in `AskKim/buffy` `agent/team/wake/<seat>.md`.
 
-It reports to one rolling GitHub issue labelled `orphan-docs-retired-cards`. Each finding names
+It reports to one rolling GitHub issue labeled `orphan-docs-retired-cards`. Each finding names
 its path and why it is listed. When there are no orphans and no retired cards, it updates the same
 issue with a short clean result. It never edits a repository file, never pushes to `main` and never
 opens a pull request.

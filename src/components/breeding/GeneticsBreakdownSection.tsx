@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The live Wright COI and coat-colour Punnett column for the selected pair.
+ * PART 1 — FOR HUMANS: The live Wright COI and coat-color Punnett column for the selected pair.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Moved verbatim out of `BreedingScreen`; it owns no state. Every hook, handler, lock and gate

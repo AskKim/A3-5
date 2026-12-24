@@ -266,7 +266,7 @@ export function buildVaultBackupEnvelope(
   return buildVaultEnvelopeParts(snapshot, options).envelope;
 }
 
-/** Serialises a vault envelope to JSON text. */
+/** Serializes a vault envelope to JSON text. */
 export function serializeVaultBackupEnvelope(
   snapshot: WorkspaceSnapshot,
   options: {

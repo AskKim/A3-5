@@ -60,7 +60,7 @@ This is a hand-kept index of `decisions.json` for reading.
 - 2026-12-08-qr-cards-follow-the-qr-module : Printed QR surfaces follow the QR codes module; plain cards are separate.
 - 2026-12-08-pedigree-cards-hidden-standard-pedigree-stays : Pedigree cards are hidden; the standard pedigree stays.
 - 2026-12-08-agents-md-headroom-gate : The main rule file is held 1,000 B below its budget.
-- 2026-12-08-windowed-scrollers-keyboard-reachable : Virtual-window scroll containers are keyboard reachable labelled regions with row counts.
+- 2026-12-08-windowed-scrollers-keyboard-reachable : Virtual-window scroll containers are keyboard reachable labeled regions with row counts.
 - 2026-12-08-freebuff-md-headroom-gate : The Freebuff rule file is held below its read cap.
 - 2026-12-08-digest-primer-reserve : Each digest primer is held 1,024 B below the Windsurf read cap.
 - 2026-12-08-core-digest-reserve : The core engine digest is held 200 B below its budget.

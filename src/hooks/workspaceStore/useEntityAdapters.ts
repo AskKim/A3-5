@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The animal, photo and cage writes, plus the two conflict-alert acknowledgements.
+ * PART 1 — FOR HUMANS: The animal, photo and cage writes, plus the two conflict-alert acknowledgments.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Entity adapters and the shared CRUD actions, extracted from `useWorkspaceStore` as a sub-hook.
@@ -245,7 +245,7 @@ interface EntityAdapters extends AnimalsCrud, PhotoMutations, AnimalConflictActi
   assignAnimalToCage: (animalId: string, nextCageLabel: string) => Promise<boolean>;
 }
 
-/** The two conflict-alert acknowledgements the animal screens call. */
+/** The two conflict-alert acknowledgments the animal screens call. */
 interface AnimalConflictActions {
   ignoreAnimalConflicts: (animalId: string, kinds: AnimalConflictKind[]) => Promise<void>;
   restoreAnimalConflictAlert: (animalId: string, kinds?: AnimalConflictKind[]) => Promise<void>;

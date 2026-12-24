@@ -407,7 +407,7 @@ export function ShowsScreen({
       }
     } catch (err) {
       // Surfaced to user via setShowPhotoError.
-      setShowPhotoError(err instanceof Error ? err.message : 'Unable to process certificate image.');
+      setShowPhotoError(err instanceof Error ? err.message : 'Unable to process the certificate image.');
     } finally {
       setShowPhotoBusyAnimalId(null);
     }

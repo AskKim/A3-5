@@ -1023,8 +1023,8 @@ export function generateYouthProjectReportHtml(params: {
     </table>
 
     <h2>4. Goals, Skills Gained &amp; Fair / Showmanship Notes</h2>
-    <div class="box"><strong>Project Goals &amp; Reflection:</strong>\n${escapeSafeHtml(project.goalsAndReflection || 'Not recorded.')}</div>
-    <div class="box"><strong>Fairs, Showmanship &amp; Community Service:</strong>\n${escapeSafeHtml(project.showAndCommunityNotes || 'Not recorded.')}</div>
+    <div class="box"><strong>Project Goals &amp; Reflection:</strong>\n${escapeSafeHtml(project.goalsAndReflection || 'Not recorded')}</div>
+    <div class="box"><strong>Fairs, Showmanship &amp; Community Service:</strong>\n${escapeSafeHtml(project.showAndCommunityNotes || 'Not recorded')}</div>
     ${project.notes ? `<div class="box"><strong>Additional Notes:</strong>\n${escapeSafeHtml(project.notes)}</div>` : ''}
 
     <div class="sigs">

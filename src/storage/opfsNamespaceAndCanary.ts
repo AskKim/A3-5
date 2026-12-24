@@ -9,7 +9,7 @@
  * (`src/storage/opfsNamespaceAndCanary.ts`). Split unchanged out of `opfsStorage.ts`, which re-exports
  * every public symbol here.
  *
- * Lives below `opfsStorage.ts` in the module graph: it owns the serialised `/backups` namespace lock,
+ * Lives below `opfsStorage.ts` in the module graph: it owns the serialized `/backups` namespace lock,
  * the vault index and its retention pruning, the idle export canary, the IndexedDB `VersionError`
  * rescue dump, and the read-only namespace inspection. Nothing here imports back into
  * `opfsStorage.ts`, so `verify:layers` sees one direction only. Directory names and

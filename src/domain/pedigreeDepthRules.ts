@@ -54,7 +54,7 @@ export const PEDIGREE_BLANK_WRITE_IN_GENERATIONS = 3;
 interface ResolvedDocumentDepth {
   /** The depth the document draws. */
   depth: PedigreeGenerationDepth;
-  /** The depth the caller asked for, after normalising out anything that is not a depth. */
+  /** The depth the caller asked for, after normalizing out anything that is not a depth. */
   requested: PedigreeGenerationDepth;
   /** Visible sentence saying where the drawing stopped; empty when nothing was cut. */
   stopNote: string;

@@ -257,7 +257,7 @@ describe('HerdScreen filter tabs and live counts', () => {
   it('counts every choice from the roster and narrows the rows to the chosen one', () => {
     renderHerd();
 
-    const status = screen.getByLabelText('Herd status');
+    const status = screen.getByLabelText('Herd Status');
     const sex = screen.getByLabelText('Sex');
     expect((status as HTMLSelectElement).value).toBe('Active');
     expect(screen.getByRole('option', { name: 'Active (5)' })).toBeTruthy();
@@ -348,7 +348,7 @@ describe('HerdScreen filter tabs and live counts', () => {
         speciesHerdView: { Rabbit: 'by-breed' },
       }),
     });
-    const status = screen.getByLabelText('Herd status') as HTMLSelectElement;
+    const status = screen.getByLabelText('Herd Status') as HTMLSelectElement;
     const sex = screen.getByLabelText('Sex') as HTMLSelectElement;
     const age = screen.getByLabelText('Age') as HTMLSelectElement;
 
@@ -364,7 +364,7 @@ describe('HerdScreen filter tabs and live counts', () => {
 
     expect(
       screen.getByText(
-        'No rabbit animals match this filter. Change the Herd status, sex, age or breed filter above, or press Reset Herd Filters to see all rabbits.'
+        'No rabbit animals match this filter. Change the Herd Status, sex, age or breed filter above, or press Reset Herd Filters to see all rabbits.'
       )
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reset Herd Filters' }));
@@ -381,14 +381,14 @@ describe('HerdScreen filter tabs and live counts', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Conflicts (2)' }));
     expect(rowNames()).toEqual(['Willow', 'Sage']);
 
-    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+    fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Archived' } });
     expect(screen.getByText(/No rabbit animals match this filter/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reset Herd Filters' }));
 
     expect(screen.getByRole('button', { name: 'Conflicts (2)' }).getAttribute('aria-pressed')).toBe(
       'false'
     );
-    expect(screen.getByLabelText('Herd status')).toHaveProperty('value', 'Active');
+    expect(screen.getByLabelText('Herd Status')).toHaveProperty('value', 'Active');
     expect(rowNames()).toHaveLength(5);
   });
 
@@ -415,7 +415,7 @@ describe('HerdScreen filter tabs and live counts', () => {
   it('keeps the three dropdowns in one compact block and the age choices add up to Active', () => {
     renderHerd();
 
-    const status = screen.getByLabelText('Herd status');
+    const status = screen.getByLabelText('Herd Status');
     const block = status.parentElement as HTMLElement;
     expect(block.contains(screen.getByLabelText('Sex'))).toBe(true);
     expect(block.contains(screen.getByLabelText('Age'))).toBe(true);
@@ -546,7 +546,7 @@ describe('HerdScreen multi-select bulk actions', () => {
     const harness = renderHerd();
 
     // Hazel is archived, so she is listed under the Archived status, not the Active one.
-    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+    fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Archived' } });
     fireEvent.click(screen.getByLabelText('Select Hazel'));
     expect(screen.getByRole('button', { name: 'Restore to Active' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Restore to Active' }));
@@ -744,7 +744,7 @@ describe('HerdScreen animal-page show honors', () => {
   it('keeps the toolbar Add button when the empty herd is showing Archived', () => {
     renderHerd({ animals: [] });
 
-    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+    fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Archived' } });
 
     expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
   });
@@ -909,7 +909,7 @@ describe('HerdScreen first screen at phone width (C1)', () => {
   it('compacts the spacing above the list at phone width so the first animal row clears the bottom bar', () => {
     const { container } = renderHerd();
     const root = container.firstElementChild as HTMLElement;
-    const status = screen.getByLabelText('Herd status');
+    const status = screen.getByLabelText('Herd Status');
     const facetBar = status.parentElement as HTMLElement;
     const toolbar = facetBar.parentElement as HTMLElement;
     const sortRow = screen.getByLabelText('Sort herd list').parentElement as HTMLElement;
@@ -943,7 +943,7 @@ describe('HerdScreen first screen at phone width (C1)', () => {
   it('keeps the status select, sex/age filters, chips and search working after the phone fit', () => {
     renderHerd();
 
-    const status = screen.getByLabelText('Herd status');
+    const status = screen.getByLabelText('Herd Status');
     fireEvent.change(status, { target: { value: 'Archived' } });
     expect(rowNames()).toEqual(['Hazel']);
     fireEvent.change(status, { target: { value: 'Active' } });
@@ -978,7 +978,7 @@ describe('HERD-FIRST-ROW-FAR-1 first herd row at phone width', () => {
   it('puts the herd list before the sort and view controls at phone width and collapses the list header', () => {
     const { container } = renderHerd();
     const root = container.firstElementChild as HTMLElement;
-    const status = screen.getByLabelText('Herd status');
+    const status = screen.getByLabelText('Herd Status');
     const facetBar = status.parentElement as HTMLElement;
     const toolbar = facetBar.parentElement as HTMLElement;
     const sortRow = screen.getByLabelText('Sort herd list').parentElement as HTMLElement;
@@ -1008,7 +1008,7 @@ describe('HERD-FIRST-ROW-FAR-1 first herd row at phone width', () => {
 
   it('keeps the filter bar before the sort row in desktop visual order so Tab does not jump back up', () => {
     renderHerd();
-    const status = screen.getByLabelText('Herd status');
+    const status = screen.getByLabelText('Herd Status');
     const facetBar = status.parentElement as HTMLElement;
     const sortGroup = (screen.getByLabelText('Sort herd list').parentElement as HTMLElement)
       .parentElement as HTMLElement;
@@ -1053,7 +1053,7 @@ describe('HERD-ADD-BELOW-LIST-1 Add Rabbit on a phone', () => {
 
   it('keeps the Add Rabbit button on the empty Archived view', () => {
     renderHerd({ animals: [] });
-    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+    fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Archived' } });
 
     expect(screen.getByRole('button', { name: 'Add Rabbit' })).toBeTruthy();
   });
@@ -1063,7 +1063,7 @@ describe('HerdScreen empty state under the Archived status', () => {
   it('says nothing has been archived yet and offers no register button', () => {
     renderHerd({ animals: [] });
 
-    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+    fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Archived' } });
 
     expect(
       screen.getByText(

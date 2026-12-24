@@ -158,7 +158,7 @@ const POSIX_PATH_PATTERN =
   /(?<![\w.:/-])\/(?:Users|home|root|var|tmp|private|opt|mnt|media|data|storage|sdcard|Volumes)\/[^\s"'`)<>,;]+/g;
 const WINDOWS_PATH_PATTERN = /\b[A-Za-z]:\\[^\s"'`)<>,;]+/g;
 /**
- * A phone is recognised by its separators, not by its digit count: a bare digit run is far more
+ * A phone is recognized by its separators, not by its digit count: a bare digit run is far more
  * often an epoch id, a byte size or a hash than a number someone can call. `+1 (555) 123-4567`,
  * `555-123-4567` and `555.123.4567` match; a 13-digit timestamp does not.
  */

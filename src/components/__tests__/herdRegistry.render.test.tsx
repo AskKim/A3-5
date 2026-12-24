@@ -324,7 +324,7 @@ describe('HerdScreen registry list', () => {
     expect(hint).toContain('1 archived');
     expect(hint).toContain('2 cull-pending');
 
-    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Cull' } });
+    fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Cull' } });
     expect(rowNames()).toEqual(['Cinder', 'Ash']);
     expect(screen.getByRole('button', { name: /Cinder/ }).textContent).toContain(
       'Soft cull (to sell)'
@@ -357,7 +357,7 @@ describe('HerdScreen registry list', () => {
     });
     renderHerd({ roster: [willow, archivedRetired, archivedSold, activeRetired] });
 
-    const status = screen.getByLabelText('Herd status') as HTMLSelectElement;
+    const status = screen.getByLabelText('Herd Status') as HTMLSelectElement;
     const archivedOption = Array.from(status.options).find((opt) => opt.value === 'Archived');
     expect(archivedOption?.textContent).toBe('Archived (2)');
     const hint = screen.getByTestId('herd-active-hint').textContent ?? '';
@@ -593,7 +593,7 @@ describe('HerdScreen registry list', () => {
       'Search Rabbit by name, Ear Number, registration, GC number, breed, variety, notes, or cage'
     );
 
-    expect((screen.getByLabelText('Herd status') as HTMLSelectElement).value).toBe('Active');
+    expect((screen.getByLabelText('Herd Status') as HTMLSelectElement).value).toBe('Active');
     expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip']);
 
     fireEvent.change(search, { target: { value: 'ced' } });
@@ -609,7 +609,7 @@ describe('HerdScreen registry list', () => {
 
     // Hazel is archived, so she is reached through the status, not the Active list.
     fireEvent.change(screen.getByLabelText('Age'), { target: { value: 'Adult' } });
-    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+    fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Archived' } });
     fireEvent.change(search, { target: { value: 'r-4' } });
     expect(rowNames()).toEqual(['Hazel']);
 
@@ -632,7 +632,7 @@ describe('HerdScreen registry list', () => {
 
   it('scopes the category choices to the chosen status, including For Sale and Withdrawal', () => {
     renderHerd();
-    const status = screen.getByLabelText('Herd status');
+    const status = screen.getByLabelText('Herd Status');
     const sex = screen.getByLabelText('Sex');
     const age = screen.getByLabelText('Age');
 
@@ -1064,7 +1064,7 @@ describe('HerdScreen animal page care log', () => {
     });
     fireEvent.change(screen.getByLabelText('Body condition score'), { target: { value: '7.5' } });
     fireEvent.change(screen.getByLabelText('FAMACHA eye score'), { target: { value: '5' } });
-    fireEvent.change(screen.getByLabelText('Fecal egg count (EPG)'), {
+    fireEvent.change(screen.getByLabelText('Fecal Egg Count (EPG)'), {
       target: { value: '1200' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
@@ -1307,7 +1307,7 @@ describe('HerdScreen sample data', () => {
   it('opens the archived ancestors only after the active herd in a sample-only workspace', () => {
     renderHerd({ logs: [], roster: [seedDoe, seedAncestor] });
     expect(rowNames()).toEqual(['Sample Willow']);
-    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+    fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Archived' } });
     expect(rowNames()).toEqual(['Sample Hazel']);
   });
 
@@ -1405,7 +1405,7 @@ describe('HerdScreen first-animal door', () => {
     window.sessionStorage.clear();
     const harness = renderHerd({ logs: [], roster: [] });
     const selectedStatus = () => {
-      const select = screen.getByLabelText('Herd status') as HTMLSelectElement;
+      const select = screen.getByLabelText('Herd Status') as HTMLSelectElement;
       return select.options[select.selectedIndex]?.textContent ?? '';
     };
 

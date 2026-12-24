@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Species coat-colour locus tables, phenotype classifiers, and variety presets.
+ * PART 1 — FOR HUMANS: Species coat-color locus tables, phenotype classifiers, and variety presets.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Genetics engine step 1: species-scoped locus specs and variety presets.
@@ -14,7 +14,7 @@ import { getSpeciesPack } from '../models/speciesPack.interface';
 /** How a locus is inherited. */
 type InheritanceMode = 'autosomal' | 'x_linked' | 'incomplete_dominant' | 'codominant';
 
-/** One coat-colour locus and the alleles it accepts. */
+/** One coat-color locus and the alleles it accepts. */
 export interface LocusDefinition {
   locus: string;
   name: string;
@@ -87,7 +87,7 @@ export interface SpeciesGeneticsSpec {
 
 // ─── 1. RABBIT (ARBA Coat Color Genetics) ──────────────────────────────────────
 
-/** ARBA rabbit coat-colour loci. */
+/** ARBA rabbit coat-color loci. */
 const RABBIT_COLOR_LOCI: LocusDefinition[] = [
   {
     locus: 'A',

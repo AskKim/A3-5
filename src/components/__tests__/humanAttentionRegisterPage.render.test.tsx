@@ -35,11 +35,11 @@ const REPORTS_ECONOMICS_DECISION_ROWS = [
     id: 'decision-reports-ledger-project-book-field',
     title: 'Decide whether the ledger modal still offers a hidden 4-H / FFA project-book field',
     summary:
-      'On Economics → Add Expense / Income at 390, with both youth modules off the ledger entry modal still shows “Link 4-H / FFA Project Book (optional)” with only None in the select. It also lists every saved project book without filtering by `youth-4h-books` or `youth-ffa-books`, so a book from a hidden organisation would still be offered.',
+      'On Economics → Add Expense / Income at 390, with both youth modules off the ledger entry modal still shows “Link 4-H / FFA Project Book (optional)” with only None in the select. It also lists every saved project book without filtering by `youth-4h-books` or `youth-ffa-books`, so a book from a hidden organization would still be offered.',
     action:
-      'Decide whether the modal hides the project-book field when both youth modules are off, and whether its options are filtered by the active youth organisation.',
+      'Decide whether the modal hides the project-book field when both youth modules are off, and whether its options are filtered by the active youth organization.',
     doneWhen:
-      'The ledger entry modal shows only the active youth organisations’ books, or hides the field when neither youth module is on.',
+      'The ledger entry modal shows only the active youth organizations’ books, or hides the field when neither youth module is on.',
   },
   {
     id: 'decision-reports-mileage-export-error-presentation',
@@ -47,7 +47,7 @@ const REPORTS_ECONOMICS_DECISION_ROWS = [
     summary:
       'On Economics → Mileage & Tax Log at 390, a failed Export Tax CSV raises the global “Background Task Did Not Finish / Error: … — Open Diagnostics” alert instead of an inline action notice like the ledger and processing exports. `MileageTaxPanel.tsx` does not wrap `handleExportCsv` in a local error handler.',
     action:
-      'Decide whether the failed export uses the screen’s inline action notice or the diagnostics alert is the documented behaviour, and choose the failure copy.',
+      'Decide whether the failed export uses the screen’s inline action notice or the diagnostics alert is the documented behavior, and choose the failure copy.',
     doneWhen:
       'A failed Mileage CSV export either shows an inline action notice in wording you chose or the findings page records that the diagnostics alert is accepted.',
   },
@@ -82,13 +82,13 @@ const REPORTS_ECONOMICS_DECISION_ROWS = [
   },
   {
     id: 'decision-reports-projects-tab-youth-wording',
-    title: 'Decide the ProjectsTab words when only one youth organisation is on',
+    title: 'Decide the ProjectsTab words when only one youth organization is on',
     summary:
-      'On Economics → Projects, with only one youth organisation on, ProjectsTab names both organisations in its empty heading (“No 4-H or FFA Project Record Books Yet”) and its button (“New 4-H / FFA Book”).',
+      'On Economics → Projects, with only one youth organization on, ProjectsTab names both organizations in its empty heading (“No 4-H or FFA Project Record Books Yet”) and its button (“New 4-H / FFA Book”).',
     action:
-      'Decide whether the empty heading and the button name only the active youth organisation.',
+      'Decide whether the empty heading and the button name only the active youth organization.',
     doneWhen:
-      'The ProjectsTab heading and button name only the youth organisation whose switch is on.',
+      'The ProjectsTab heading and button name only the youth organization whose switch is on.',
   },
 ] as const;
 

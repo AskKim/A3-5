@@ -81,7 +81,7 @@ export function extractBaseLanguageCode(tag: string): string {
   return normalized.split('-')[0] ?? '';
 }
 
-/** Sex as stored on a record; species-specific words normalise into it. */
+/** Sex as stored on a record; species-specific words normalize into it. */
 export type BiologicalSex = 'Male' | 'Female' | 'Unknown';
 
 /** Data conflicts a breeder can dismiss on one animal. */

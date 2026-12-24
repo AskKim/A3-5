@@ -20,7 +20,7 @@
  * and an owned screen has one entry point.
  *
  * The wiring is a verbatim move out of `App.tsx`, every `void` prefix included: this is a seam, not a
- * behaviour change.
+ * behavior change.
  */
 import type { ComponentProps } from 'react';
 import { PREDEFINED_SPECIES_PRESETS } from '../domain/models';

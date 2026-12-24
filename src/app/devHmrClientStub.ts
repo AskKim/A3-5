@@ -13,7 +13,7 @@
  * declares `import { updateStyle } from '/@vite/client'` and injects its sheet through that call.
  *
  * `updateStyle`/`removeStyle` are load-bearing. Stubbing them to no-ops served the entire dev
- * preview unstyled while `dist/` stayed correct, and no gate noticed (IMP-566). The behaviour is now
+ * preview unstyled while `dist/` stayed correct, and no gate noticed (IMP-566). The behavior is now
  * pinned by `src/app/__tests__/devHmrClientStub.test.ts`, which evaluates this string and fails if a
  * sheet stops being injected, replaced or removed.
  *

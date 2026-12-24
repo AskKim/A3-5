@@ -105,7 +105,7 @@ export function SpeciesMemoScreen({
 }: SpeciesMemoScreenProps) {
   const isAllSpecies = memoScope === 'all';
   const targetId = isAllSpecies ? ALL_SPECIES_MEMO_ID : speciesProfile.id;
-  const targetName = isAllSpecies ? 'All species' : speciesProfile.name;
+  const targetName = isAllSpecies ? 'All Species' : speciesProfile.name;
   const persistedMemo = sanitizeSpeciesMemo(
     isAllSpecies ? allSpeciesMemoText ?? '' : speciesProfile.memoText ?? ''
   );
@@ -310,7 +310,7 @@ export function SpeciesMemoScreen({
                     {sp.name}
                   </option>
                 ))}
-                <option value={ALL_SPECIES_MEMO_OPTION}>All species</option>
+                <option value={ALL_SPECIES_MEMO_OPTION}>All Species</option>
               </select>
             </div>
             <div
