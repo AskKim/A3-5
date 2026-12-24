@@ -29,7 +29,7 @@ export function SpeciesShowWithdrawalWarning({
   return (
                 <div
                   role="alert"
-                  className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs"
+                  className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-base"
                 >
                   <div className="flex items-start gap-2">
                     <ShieldAlert
@@ -59,7 +59,7 @@ export function SpeciesShowWithdrawalWarning({
                       type="button"
                       disabled={isSubmitting}
                       onClick={onAdjustSelection}
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+                      className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
                     >
                       Adjust Selection
                     </button>
@@ -67,7 +67,7 @@ export function SpeciesShowWithdrawalWarning({
                       type="button"
                       disabled={isSubmitting}
                       onClick={onSaveAnyway}
-                      className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-65"
+                      className="min-h-[44px] px-3 py-1 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-base font-semibold hover:opacity-95 disabled:opacity-65"
                     >
                       {isSubmitting ? 'Saving...' : 'Save Show Anyway'}
                     </button>

@@ -39,9 +39,9 @@ export function CertificateLightbox({
         <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
           <div className="px-4 py-3 border-b border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-sm font-semibold break-words">{eLegLightbox.title}</div>
+              <div className="text-base font-semibold break-words">{eLegLightbox.title}</div>
               {eLegLightbox.subtitle && (
-                <div className="text-xs text-[var(--workspace-muted)] break-words">
+                <div className="text-base text-[var(--workspace-muted)] break-words">
                   {eLegLightbox.subtitle}
                 </div>
               )}
