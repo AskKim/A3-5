@@ -149,9 +149,9 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
                     }
                     className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   >
-                    {WAITLIST_INTENTS.map((i) => (
-                      <option key={i} value={i}>
-                        {i}
+                    {WAITLIST_INTENTS.map((intent) => (
+                      <option key={intent} value={intent}>
+                        {intent}
                       </option>
                     ))}
                   </select>
