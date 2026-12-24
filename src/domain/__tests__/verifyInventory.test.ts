@@ -46,14 +46,32 @@ const runInventory = (args: string[]): { code: number; output: string } => {
   }
 };
 
+interface LiveNumbers {
+  framework: number;
+  content: number;
+  total: number;
+  pin: string;
+}
+
+const liveNumbers = (real: string): LiveNumbers => {
+  const status = real.split('\n').find((line) => line.startsWith('**Status:**')) ?? '';
+  return {
+    framework: Number(/(\d+) framework\/non-content modules/.exec(status)?.[1]),
+    content: Number(/(\d+) content-specific ones/.exec(status)?.[1]),
+    total: Number(/\((\d+) total\)/.exec(status)?.[1]),
+    pin: /at `([0-9a-f]{7,40})`/.exec(status)?.[1] ?? '',
+  };
+};
+
+const stalePin = (livePin: string): string => (livePin === 'd211728' ? '0123456' : 'd211728');
+
 const staleCopy = (real: string): string => {
-  const livePin = /at `([0-9a-f]{7,40})`/.exec(real)?.[1] ?? '';
-  const oldPin = livePin === 'd211728' ? '0123456' : 'd211728';
+  const live = liveNumbers(real);
   return real
-    .replace(/(\d+) framework\/non-content modules/, (_match, count: string) => `${Number(count) - 3} framework/non-content modules`)
-    .replace(/(\d+) content-specific ones/, (_match, count: string) => `${Number(count) - 4} content-specific ones`)
-    .replace(/\((\d+) total\)/, (_match, count: string) => `(${Number(count) - 7} total)`)
-    .replace(`at \`${livePin}\``, `at \`${oldPin}\``);
+    .replace(/(\d+) framework\/non-content modules/, () => `${live.framework - 3} framework/non-content modules`)
+    .replace(/(\d+) content-specific ones/, () => `${live.content - 4} content-specific ones`)
+    .replace(/\((\d+) total\)/, () => `(${live.total - 7} total)`)
+    .replace(`at \`${live.pin}\``, `at \`${stalePin(live.pin)}\``);
 };
 
 describe('verify:inventory Status sentence', () => {
@@ -66,15 +84,18 @@ describe('verify:inventory Status sentence', () => {
 
   it('fails a stale Status sentence with the old counts and pin', () => {
     const real = fs.readFileSync(REAL_DOC, 'utf8');
+    const live = liveNumbers(real);
     const stale = staleCopy(real);
     expect(stale).not.toBe(real);
     const file = scratchDoc(stale);
     const result = runInventory(['--doc', file]);
     expect(result.code).not.toBe(0);
-    expect(result.output).toContain('Status framework says 106 but the catalog says 109');
-    expect(result.output).toContain('Status content says 693 but the catalog says 697');
-    expect(result.output).toContain('Status total says 799 but the catalog says 806');
-    expect(result.output).toContain('Status engine pin is d211728 but the packages/engine submodule is at');
+    expect(result.output).toContain(`Status framework says ${live.framework - 3} but the catalog says ${live.framework}`);
+    expect(result.output).toContain(`Status content says ${live.content - 4} but the catalog says ${live.content}`);
+    expect(result.output).toContain(`Status total says ${live.total - 7} but the catalog says ${live.total}`);
+    expect(result.output).toContain(
+      `Status engine pin is ${stalePin(live.pin)} but the packages/engine submodule is at ${live.pin}`
+    );
   });
 
   it('--write restores the Status sentence in a scratch copy', () => {
@@ -87,7 +108,7 @@ describe('verify:inventory Status sentence', () => {
 
   it('fails a wrong pin alone without reporting a count problem', () => {
     const real = fs.readFileSync(REAL_DOC, 'utf8');
-    const livePin = /at `([0-9a-f]{7,40})`/.exec(real)?.[1] ?? '';
+    const livePin = liveNumbers(real).pin;
     const wrongPin = livePin === 'deadbee' ? 'abcdef0' : 'deadbee';
     const file = scratchDoc(real.replace(`at \`${livePin}\``, `at \`${wrongPin}\``));
     const result = runInventory(['--doc', file]);
