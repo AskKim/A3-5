@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-23 21:30 CST — chats (chat: chat id freebuff/c2d20ad6acec7a638c32a876)
+
+- Did: Fixed the last PART 2 bullet of docs/agent/state/REMAINING_WORK.md: the five V4 engine prep sets in AskKim/staging plans/completed/ (v4-engine-prep-set-1-of-5-boundary-hooks.md through -5-of-5-route-descriptors.md) are done, the prep came before the V4 engine extraction, and the extraction waited for the move to V4 (0.1.0-alpha.4), where the project is now. Evidence checked: the five prep plan files; staging plans/v4-engine-prep-SET-CLOSED.md (checked 2026-12-21 6:15pm); decisions row 2026-12-20-v4-engine-public-surfaces (five surfaces before repo extraction); V4-M6-EXTRACTION-CLOSEOUT-2026-12-22.md and handoff-v4-boot-lock-shims-and-cutover.yaml (M5 cutover 2026-12-22, M6 closeout 2026-12-22); handoff-v4-engine-extraction.yaml (target alpha.4 or later, do not start while alpha.3 unreleased); package.json alpha.4 bump 2026-12-21. Prep commits merged 2026-12-20; extraction cutover and closeout landed 2026-12-22. Docs only.
+- Ref: Commit 48efd738d ready 2026-12-24T03:27:02Z UTC and pushed 2026-12-24T03:29:02Z UTC as queue-1798082942047-48efd73; merge landed at 2026-12-24T03:29:56Z UTC as a529ad3af; wait 1 minute (54 seconds). One sentence changed in docs/agent/state/REMAINING_WORK.md; Last-Edited Timestamp left at 2026-12-20 because the page has no own bump rule. No work order claimed; no plan files moved.
+- Do not repeat: Nothing waits. No source, test, gate, prompt, scorecard, deploy file, AGENTS.md, master prompt, known-red list or live repo change. Note the prep plan files say do not run until the V3 tag, but the five prep commits and merges landed 2026-12-20 before the V3 tag was cut and published 2026-12-21; the extraction landed 2026-12-22 after the alpha.4 bump.
+- Chat: chat id freebuff/c2d20ad6acec7a638c32a876
+
 ### 2026-12-23 21:23 CST — chats (chat: chat id freebuff/b817bfa267a888f20c373f7a)
 
 - Did: AR shape 22 look job on fresh origin/main 92cbf637b keeper build assets/index-CkY6Ps5d.js: fresh 3,000-animal herd (2,070 active, 930 archived), target Stonebridge Rabbitry Rusty Breezy SB-0225 walked at 390x844 and 1280x900 across 19 routes; Herd full name 2 taps + 33 keys, SB-0225 2 taps + 7 keys (+1 opens record), default list 1 tap + 99/290 scrolls, partial Rusty 132 matches + 4/17 scrolls, filters+sort 11 taps; Pedigree picker 3 taps + 7 keys, link-parent 4 taps + 7 keys; Breeding default Sire native select 793 options no search (target option 340), Include Archived search 4 taps + 7 keys; ledger 2 taps + 12 keys, certificate 3 taps + 12 keys; six no-result sentences all plain; 5 ranked cost routes; verdict NOT MET; 38 screenshots; docs only.
