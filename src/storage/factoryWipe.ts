@@ -2,28 +2,39 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Throws away everything this app keeps in this browser. Not a tidy "clear my
- * preferences" — the whole box: the database, its fallback copies, photos, the cold store, logs,
- * backups, caches and the cached app build. It works even when the database will not open, because
- * it talks to the raw browser stores instead of asking the app's own storage code.
+ * PART 1 — FOR HUMANS: Throws away everything this app keeps in this browser — and only this
+ * copy of the app. The preview and the live app can share one browser address, so the wipe
+ * checks the name on every box before throwing it: the other copy's herd is never touched.
+ * Other open tabs of this copy are told to start over, so none of them saves the erased herd
+ * back. It works even when the database will not open, because it talks to the raw browser
+ * stores instead of asking the app's own storage code.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * The factory wipe (`src/storage/factoryWipe.ts`).
+ * The factory wipe (`src/storage/factoryWipe.ts`), scoped to this deployment (audit #1
+ * findings 5 and 6).
  *
  * Why raw: the unstable case is the reason this exists. A database that is slow, refuses to open or
  * answers with an error must not be able to refuse the clean-up either, so nothing here goes through
  * `WebSqliteAdapter`, `databaseStore` or `crashLogStore`. It reaches the stores directly:
  *
- * 1. Releases the app's own open IndexedDB connections and broadcast channels first; an open
+ * 1. Leaves a wipe tombstone and broadcasts it on the cross-tab commit bus, so other tabs of this
+ *    deployment reload to first-run and a tab that missed the broadcast is refused at its next
+ *    save instead of resurrecting the erased data. A second tombstone at the end covers a tab
+ *    that booted mid-wipe.
+ * 2. Takes the database write lock for the whole deletion, so a save already in flight in
+ *    another tab finishes (and is then deleted) instead of landing after the wipe. No lock
+ *    within the timeout means no deletion: the report says so rather than wiping unlocked.
+ * 3. Releases this session's open IndexedDB connections and broadcast channels; an open
  *    connection is what makes `deleteDatabase` sit in `blocked` for ever.
- * 2. Deletes every IndexedDB database on this origin, discovered through
- *    `indexedDB.databases()` when the browser reports it, plus every known app name passed in.
- *    Each delete is bounded by a timeout and reported, never assumed.
- * 3. Unregisters every service worker and deletes every Cache Storage entry, so the cached build
- *    goes with the data.
- * 4. Empties `localStorage` and `sessionStorage`, key by key first and then `clear()`.
- * 5. Removes every entry in the Origin Private File System root, which is where `/db`, `/backups`,
- *    `/cold` and `/tmp` live.
+ * 4. Deletes this deployment's IndexedDB databases: the known app names plus any listed name
+ *    carrying this deployment's storage prefix. A sibling deployment's databases on the same
+ *    origin (live Pedigree beside the A3-5 preview on askkim.github.io) are never named.
+ * 5. Unregisters only the service worker whose scope is this deployment's base path, deletes
+ *    caches named for that scope (the Workbox precache), and prunes this deployment's entries
+ *    from shared-name runtime caches instead of deleting the whole cache.
+ * 6. Removes this deployment's `localStorage`/`sessionStorage` keys, keeping the tombstone.
+ * 7. Removes this deployment's OPFS root entries (its prefixed namespaces, or the known
+ *    unprefixed ones on the live deployment).
  *
  * One report, one call. A store that refuses is named in `failures`, so a caller can say the app was
  * not reset instead of reloading into a half-wiped origin.
@@ -33,12 +44,19 @@ import {
   getSafeIndexedDb,
   getSafeLocalStorage,
   getSafeSessionStorage,
+  getSafeWebLocks,
   releaseOpenBroadcastChannels,
   releaseOpenIdbResources,
 } from './storageProbes';
 import { getOpfsRoot, releaseActiveOpfsHandles } from './opfsTempStream';
 import { RACE_RETRY_DELAY_MS } from '@utils/timingConstants';
-import { scopeStorageKey } from './storageNamespace';
+import {
+  clearDeploymentWorkerAndCaches,
+  getStorageNamespacePrefix,
+  scopeStorageKey,
+} from './storageNamespace';
+import { WIPE_TOMBSTONE_STORAGE_KEY, writeWipeTombstone } from './localSyncChannels';
+import { LEGACY_COLD_DIR } from '../domain/coldStoreNotice';
 
 /** Every database name this app has ever opened, after the deploy-path prefix is applied. */
 export const FACTORY_WIPE_DATABASE_NAMES = [
@@ -48,6 +66,28 @@ export const FACTORY_WIPE_DATABASE_NAMES = [
   'pedigree_sync_v1',
   'pedigree_rolling_backups',
 ] as const;
+
+/** OPFS root folders this app owns, before the deploy-path prefix is applied. */
+const FACTORY_WIPE_OPFS_DIRS = ['db', 'backups', 'cold', 'tmp', LEGACY_COLD_DIR, 'ideas'] as const;
+
+/**
+ * True when a database or Web Storage key belongs to the deployment with this storage prefix.
+ *
+ * A prefixed deployment (the preview at `/A3-5/`, prefix `a3-5__`) owns only names carrying its
+ * prefix — unprefixed `pedigree…` names are the live app's and must survive. The unprefixed
+ * deployment (live at `/Pedigree/` or `/`) owns its `pedigree…`/`app.…` names; a sibling's
+ * prefixed names do not match, so they survive too.
+ */
+export function isOwnDeploymentStorageName(name: string, prefix: string): boolean {
+  if (prefix) return name.startsWith(prefix);
+  return name === 'sf' || /^(pedigree|app[._])/.test(name);
+}
+
+/** True when an OPFS root entry belongs to this deployment. */
+function isOwnOpfsEntry(name: string, prefix: string): boolean {
+  if (prefix) return name.startsWith(prefix);
+  return (FACTORY_WIPE_OPFS_DIRS as readonly string[]).includes(name);
+}
 
 /** What one wipe did, and what it could not do. */
 export interface FactoryWipeReport {
@@ -64,8 +104,19 @@ export interface FactoryWipeReport {
   readonly failures: readonly string[];
 }
 
-/** How long one database delete may take before it is called a refusal. */
-const DATABASE_DELETE_TIMEOUT_MS = 10_000;
+/** A wipe that deleted nothing, with the reason in `failures`. */
+const EMPTY_REPORT: FactoryWipeReport = {
+  databasesDeleted: [],
+  databasesStillPresent: [],
+  localStorageKeysRemoved: 0,
+  sessionStorageKeysRemoved: 0,
+  cachesDeleted: 0,
+  serviceWorkersUnregistered: 0,
+  opfsEntriesRemoved: 0,
+  opfsEntriesStillPresent: [],
+  idbConnectionsClosed: 0,
+  failures: [],
+};
 
 /** The minimal shape of an OPFS directory handle this module needs. */
 interface WipeDirectoryHandle {
@@ -73,10 +124,6 @@ interface WipeDirectoryHandle {
   getDirectoryHandle: (name: string, options?: { create?: boolean }) => Promise<unknown>;
   getFileHandle: (name: string, options?: { create?: boolean }) => Promise<unknown>;
   removeEntry: (name: string, options?: { recursive?: boolean }) => Promise<void>;
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 /**
@@ -95,7 +142,7 @@ function deleteOneDatabase(idb: IDBFactory, name: string): Promise<boolean> {
       clearTimeout(timer);
       resolve(ok);
     };
-    const timer = setTimeout(() => resolveFactoryWipe(false), DATABASE_DELETE_TIMEOUT_MS);
+    const timer = setTimeout(() => resolveFactoryWipe(false), 10_000);
     let request: IDBOpenDBRequest;
     try {
       request = idb.deleteDatabase(name);
@@ -106,106 +153,56 @@ function deleteOneDatabase(idb: IDBFactory, name: string): Promise<boolean> {
     }
     request.onsuccess = () => resolveFactoryWipe(true);
     request.onerror = () => resolveFactoryWipe(false);
-    request.onblocked = () => {
-      // Another tab holds it open: wait for the timeout rather than reporting a false success.
-    };
+    // `blocked` (another tab holds it open) waits for the timeout, not a false success.
   });
 }
 
-/** Every database name the browser is willing to report, plus the names this app is known to use. */
-async function listDatabaseNames(idb: IDBFactory): Promise<string[]> {
-  const names = new Set<string>(FACTORY_WIPE_DATABASE_NAMES.map((name) => scopeStorageKey(name)));
-  const withDatabases = idb as IDBFactory & {
-    databases?: () => Promise<Array<{ name?: string }>>;
-  };
-  if (typeof withDatabases.databases === 'function') {
-    try {
-      const listed = await withDatabases.databases();
-      for (const entry of listed) {
-        if (typeof entry?.name === 'string' && entry.name) names.add(entry.name);
-      }
-    } catch {
-      // A browser that offers `databases()` and then refuses it still gets the known names below.
+/** This deployment's database names: the known app names, plus listed names it owns. */
+async function listDatabaseNames(idb: IDBFactory, prefix: string): Promise<string[]> {
+  const names = new Set(FACTORY_WIPE_DATABASE_NAMES.map((name) => scopeStorageKey(name)));
+  try {
+    const listed = await (idb as IDBFactory & { databases?: () => Promise<Array<{ name?: string }>> }).databases?.();
+    for (const { name } of listed ?? []) {
+      if (name && isOwnDeploymentStorageName(name, prefix)) names.add(name);
     }
+  } catch {
+    // A browser that refuses `databases()` still gets the known names above.
   }
-  return Array.from(names);
+  return [...names];
 }
 
-/** Empties one Web Storage area and returns how many keys it removed. */
-function clearStorageArea(storage: Storage | null): number {
-  if (!storage) return 0;
+/** Removes this deployment's keys from one Web Storage area; the tombstone stays. */
+function clearStorageArea(
+  storage: Storage | null,
+  prefix: string
+): [number, boolean] {
   let removed = 0;
+  let remain = false;
+  if (!storage) return [removed, remain];
   try {
-    const keys: string[] = [];
-    for (let index = 0; index < storage.length; index += 1) {
+    // Backwards, so removing a key cannot shift an unvisited key past the cursor.
+    for (let index = storage.length - 1; index >= 0; index -= 1) {
       const key = storage.key(index);
-      if (key !== null) keys.push(key);
-    }
-    for (const key of keys) {
+      if (
+        key === null ||
+        key === WIPE_TOMBSTONE_STORAGE_KEY ||
+        !isOwnDeploymentStorageName(key, prefix)
+      ) {
+        continue;
+      }
       try {
         storage.removeItem(key);
         removed += 1;
       } catch {
-        // One stubborn key is counted by the final `clear()` below, or reported by the caller's check.
+        // A stubborn key stays, and the report says keys remain.
+        remain = true;
       }
     }
-    storage.clear();
   } catch {
-    // A blocked storage area is left to the caller's post-wipe check, which names it.
+    // An unreadable storage area cannot prove the keys are gone, so report them as remaining.
+    remain = true;
   }
-  return removed;
-}
-
-/**
- * Unregisters every service worker, then deletes every cache.
- *
- * The order matters: a live worker can write its precache back after it is deleted, so it is
- * unregistered first.
- */
-async function clearWorkerAndCaches(): Promise<{
-  cachesDeleted: number;
-  serviceWorkersUnregistered: number;
-  failures: string[];
-}> {
-  const failures: string[] = [];
-  let serviceWorkersUnregistered = 0;
-  let cachesDeleted = 0;
-
-  const container = typeof navigator === 'undefined' ? null : navigator;
-  if (container && 'serviceWorker' in container && container.serviceWorker) {
-    try {
-      const registrations = await container.serviceWorker.getRegistrations();
-      for (const registration of registrations) {
-        try {
-          if (await registration.unregister()) serviceWorkersUnregistered += 1;
-        } catch (error) {
-          // Named in the report's failure list: the caller must not say the app was reset.
-          failures.push(`A service worker would not unregister (${messageOf(error)}).`);
-        }
-      }
-    } catch (error) {
-      // Named in the report's failure list: an unread worker list is not a clean origin.
-      failures.push(`The service worker list could not be read (${messageOf(error)}).`);
-    }
-  }
-
-  if (typeof caches !== 'undefined' && caches) {
-    try {
-      for (const name of await caches.keys()) {
-        try {
-          if (await caches.delete(name)) cachesDeleted += 1;
-        } catch (error) {
-          // Named in the report's failure list: a cache that survives is a store that survives.
-          failures.push(`The cache "${name}" would not delete (${messageOf(error)}).`);
-        }
-      }
-    } catch (error) {
-      // Named in the report's failure list: an unread cache list is not a clean origin.
-      failures.push(`The browser caches could not be listed (${messageOf(error)}).`);
-    }
-  }
-
-  return { cachesDeleted, serviceWorkersUnregistered, failures };
+  return [removed, remain];
 }
 
 /** Reads the names sitting in one OPFS directory. */
@@ -246,41 +243,31 @@ async function removeEntryDeep(dir: WipeDirectoryHandle, name: string): Promise<
   await dir.removeEntry(name);
 }
 
-/** Removes every entry in the OPFS root: `/db`, `/backups`, `/cold`, `/tmp` and anything else. */
-async function clearOpfsRoot(): Promise<{
-  opfsEntriesRemoved: number;
-  opfsEntriesStillPresent: string[];
-  failures: string[];
-}> {
+/** Removes this deployment's OPFS root entries; a sibling's folders are left standing. */
+async function clearOpfsRoot(prefix: string): Promise<[number, string[], string[]]> {
   const failures: string[] = [];
   let opfsEntriesRemoved = 0;
   const root = (await getOpfsRoot().catch(() => null)) as WipeDirectoryHandle | null;
-  if (!root) {
-    return { opfsEntriesRemoved, opfsEntriesStillPresent: [], failures };
-  }
+  if (!root) return [opfsEntriesRemoved, [], failures];
   for (const name of await listDirectoryNames(root)) {
+    if (!isOwnOpfsEntry(name, prefix)) continue;
     try {
       await removeEntryDeep(root, name);
       opfsEntriesRemoved += 1;
     } catch (error) {
       // Named in the report's failure list: the post-wipe check below names it again.
-      failures.push(`The browser file "${name}" would not delete (${messageOf(error)}).`);
+      failures.push(`File "${name}" would not delete (${error instanceof Error ? error.message : String(error)}).`);
     }
   }
-  const survivors = await listDirectoryNames(root);
+  const survivors = (await listDirectoryNames(root)).filter((name) => isOwnOpfsEntry(name, prefix));
   for (const name of survivors) {
-    failures.push(`The browser file "${name}" is still there after the wipe.`);
+    failures.push(`File "${name}" remains after the wipe.`);
   }
-  return { opfsEntriesRemoved, opfsEntriesStillPresent: survivors, failures };
+  return [opfsEntriesRemoved, survivors, failures];
 }
 
-/**
- * Wipes every store this app keeps in this browser origin, and says what it did.
- *
- * Nothing here is best-effort in silence: a store that refuses lands in `failures`, and the caller
- * must not claim the app was reset.
- */
-export async function wipeAppOriginStorage(): Promise<FactoryWipeReport> {
+/** The deletion itself, run under the database write lock by `wipeAppOriginStorage`. */
+async function wipeOwnStores(prefix: string): Promise<FactoryWipeReport> {
   const failures: string[] = [];
 
   // 1. Let go of what this session holds open, so the deletes below are not blocked by ourselves.
@@ -288,64 +275,105 @@ export async function wipeAppOriginStorage(): Promise<FactoryWipeReport> {
   releaseOpenBroadcastChannels();
   await releaseActiveOpfsHandles().catch(() => undefined);
 
-  // 2. IndexedDB: every database on the origin, one bounded delete each.
+  // 2. IndexedDB: this deployment's databases, one bounded delete each.
   const idb = getSafeIndexedDb();
   const databasesDeleted: string[] = [];
   const databasesStillPresent: string[] = [];
   if (!idb) {
-    failures.push('This browser did not offer IndexedDB, so its databases could not be listed.');
+    failures.push('IndexedDB not offered.');
   } else {
-    const names = await listDatabaseNames(idb);
-    for (const name of names) {
-      const deleted = await deleteOneDatabase(idb, name);
-      if (deleted) databasesDeleted.push(name);
-    }
-    // One retry: a connection another tab closed a moment ago refuses the first delete.
-    const refusedFirst = names.filter((name) => !databasesDeleted.includes(name));
-    if (refusedFirst.length > 0) {
-      await new Promise<void>((resolve) => setTimeout(resolve, RACE_RETRY_DELAY_MS));
-      for (const name of refusedFirst) {
+    const names = await listDatabaseNames(idb, prefix);
+    // Two passes: a connection another tab closed a moment ago refuses the first delete.
+    for (let pass = 0; pass < 2; pass += 1) {
+      const pending = names.filter((name) => !databasesDeleted.includes(name));
+      if (pending.length === 0) break;
+      if (pass > 0) {
+        await new Promise<void>((resolve) => setTimeout(resolve, RACE_RETRY_DELAY_MS));
+      }
+      for (const name of pending) {
         if (await deleteOneDatabase(idb, name)) databasesDeleted.push(name);
       }
     }
     for (const name of names) {
       if (!databasesDeleted.includes(name)) {
         databasesStillPresent.push(name);
-        failures.push(`The IndexedDB database "${name}" is still there after the wipe.`);
+        failures.push(`Database "${name}" remains after the wipe.`);
       }
     }
   }
 
   // 3. The cached build: worker first, then the caches it would refill.
-  const worker = await clearWorkerAndCaches();
-  failures.push(...worker.failures);
+  const [cachesDeleted, serviceWorkersUnregistered, workerFailures] =
+    await clearDeploymentWorkerAndCaches();
+  failures.push(...workerFailures);
 
-  // 4. Web Storage: key by key, then the whole area.
-  const localStorageKeysRemoved = clearStorageArea(getSafeLocalStorage());
-  const sessionStorageKeysRemoved = clearStorageArea(getSafeSessionStorage());
-  const localStorageAfterWipe = getSafeLocalStorage();
-  if (localStorageAfterWipe && localStorageAfterWipe.length > 0) {
-    failures.push('This browser still holds localStorage keys after the wipe.');
-  }
-  const sessionStorageAfterWipe = getSafeSessionStorage();
-  if (sessionStorageAfterWipe && sessionStorageAfterWipe.length > 0) {
-    failures.push('This browser still holds sessionStorage keys after the wipe.');
-  }
+  // 4. Web Storage: this deployment's keys only; the tombstone stays for other tabs.
+  const [localRemoved, localRemain] = clearStorageArea(getSafeLocalStorage(), prefix);
+  const [sessionRemoved, sessionRemain] = clearStorageArea(getSafeSessionStorage(), prefix);
+  if (localRemain) failures.push('localStorage keys remain.');
+  if (sessionRemain) failures.push('sessionStorage keys remain.');
 
-  // 5. The Origin Private File System: every folder, whole.
-  const opfs = await clearOpfsRoot();
-  failures.push(...opfs.failures);
+  // 5. The Origin Private File System: this deployment's folders, whole.
+  const [opfsEntriesRemoved, opfsEntriesStillPresent, opfsFailures] = await clearOpfsRoot(prefix);
+  failures.push(...opfsFailures);
 
   return {
     databasesDeleted,
     databasesStillPresent,
-    localStorageKeysRemoved,
-    sessionStorageKeysRemoved,
-    cachesDeleted: worker.cachesDeleted,
-    serviceWorkersUnregistered: worker.serviceWorkersUnregistered,
-    opfsEntriesRemoved: opfs.opfsEntriesRemoved,
-    opfsEntriesStillPresent: opfs.opfsEntriesStillPresent,
+    localStorageKeysRemoved: localRemoved,
+    sessionStorageKeysRemoved: sessionRemoved,
+    cachesDeleted,
+    serviceWorkersUnregistered,
+    opfsEntriesRemoved,
+    opfsEntriesStillPresent,
     idbConnectionsClosed: released.connectionsClosed,
     failures,
   };
+}
+
+/**
+ * Wipes every store this deployment keeps in this browser, and says what it did.
+ *
+ * The tombstone goes first so other tabs stop before anything is deleted, and the deletion runs
+ * under the database write lock so an in-flight save in another tab cannot land afterwards. If
+ * the lock cannot be had, nothing is deleted and the report says why. Nothing here is
+ * best-effort in silence: a store that refuses lands in `failures`, and the caller must not
+ * claim the app was reset.
+ */
+export async function wipeAppOriginStorage(): Promise<FactoryWipeReport> {
+  const prefix = getStorageNamespacePrefix();
+  writeWipeTombstone();
+  const empty = (failures: string[]): FactoryWipeReport => ({ ...EMPTY_REPORT, failures });
+  const wipe = async (): Promise<FactoryWipeReport> => {
+    try {
+      return await wipeOwnStores(prefix);
+    } catch (error) {
+      // Recorded in the report failures, never claimed as a reset.
+      return empty([`Wipe stopped (${error instanceof Error ? error.message : String(error)}).`]);
+    }
+  };
+
+  let report: FactoryWipeReport;
+  const locks = getSafeWebLocks();
+  if (!locks) {
+    report = await wipe();
+  } else {
+    try {
+      report = await locks.request(
+        scopeStorageKey('pedigree_db_write_v1'),
+        { mode: 'exclusive', signal: AbortSignal.timeout?.(30_000) },
+        wipe
+      );
+    } catch {
+      // Lock refused or timed out: recorded in the report, nothing deleted.
+      report = empty([
+        'Another tab is saving; nothing erased.',
+      ]);
+    }
+  }
+
+  // A tab that booted mid-wipe recorded the first tombstone; a fresh one stops it too. The
+  // wiping tab reloads next and records this id, so its fresh install is never blocked.
+  writeWipeTombstone();
+  return report;
 }

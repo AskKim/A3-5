@@ -109,7 +109,7 @@ const VOLATILE_KEYS = new Set([
   'checksumSha256',
 ]);
 
-export function canonicalize(value: unknown): unknown {
+function canonicalize(value: unknown): unknown {
   if (Array.isArray(value)) {
     const items = value.map(canonicalize);
     const allRowsHaveIds =

@@ -47,7 +47,7 @@ interface Request {
 }
 
 /** `--author`, `--file` and `--chat` are flags; everything else is one of the three parts. */
-export function parseArgs(argv: string[]): Request {
+function parseArgs(argv: string[]): Request {
   const request: Request = { author: '', parts: [] };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];

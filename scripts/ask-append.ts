@@ -50,7 +50,7 @@ interface Request {
 }
 
 /** Every flag takes one value; a bare argument is a mistake worth naming. */
-export function parseArgs(argv: string[]): Request {
+function parseArgs(argv: string[]): Request {
   const request: Request = { author: '', extra: [] };
   const flags = new Set(['--author', '--file', '--question', '--answer', '--answered', '--answers']);
   for (let index = 0; index < argv.length; index += 1) {

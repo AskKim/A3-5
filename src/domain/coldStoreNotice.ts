@@ -17,5 +17,8 @@
  * It is in `src/domain/` so the boot chunk can carry it without importing the storage migrator: a
  * static import of `coldStoreMigration` would pull the migrator's copy loop into boot.
  */
+/** The one place the old storage folder is named. Every other file says the cold store. */
+export const LEGACY_COLD_DIR = 'archives';
+
 export const COLD_STORE_MIGRATION_FAILED_NOTICE =
   'Old photos and logs could not be offloaded. Nothing was deleted; the app will try again.';

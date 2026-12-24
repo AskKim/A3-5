@@ -18,7 +18,7 @@ import {
   trackActiveIdbConnection,
 } from './storageProbes';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
-import { scopeStorageKey } from './storageNamespace';
+import { clearDeploymentWorkerAndCaches, scopeStorageKey } from './storageNamespace';
 
 export const IDB_DB_NAME = scopeStorageKey('pedigree_local_db');
 export const IDB_STORE_NAME = 'sqlite_files';
@@ -265,45 +265,21 @@ export async function idbDelete(key: string): Promise<void> {
 }
 
 /**
- * Purges stale PWA CacheStorage assets, Service Worker registrations, and fallback snapshot caches
- * without deleting the user's primary IndexedDB herd database or diagnostic logs.
+ * Purges this deployment's stale PWA CacheStorage assets and service worker, plus the fallback
+ * snapshot cache, without deleting the user's primary IndexedDB herd database or diagnostic
+ * logs. Scoped to this deployment's base path (audit #1 finding 5): a sibling deployment on
+ * the same origin keeps its worker, its precache, and its entries in shared-name caches.
  */
 export async function purgeStaleBrowserCaches(): Promise<{
   cachesCleared: number;
   serviceWorkersUnregistered: number;
 }> {
-  let cachesCleared = 0;
-  let serviceWorkersUnregistered = 0;
-
   try {
     await idbDelete(IDB_FALLBACK_SNAPSHOT_KEY);
   } catch {
     // Ignore IDB fallback delete failure
   }
 
-  if (typeof caches !== 'undefined') {
-    try {
-      const cacheNames = await caches.keys();
-      for (const name of cacheNames) {
-        const deleted = await caches.delete(name);
-        if (deleted) cachesCleared++;
-      }
-    } catch {
-      // Ignore CacheStorage error
-    }
-  }
-
-  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-    try {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      for (const reg of regs) {
-        const unregistered = await reg.unregister();
-        if (unregistered) serviceWorkersUnregistered++;
-      }
-    } catch {
-      // Ignore ServiceWorker unregister failure
-    }
-  }
-
+  const [cachesCleared, serviceWorkersUnregistered] = await clearDeploymentWorkerAndCaches();
   return { cachesCleared, serviceWorkersUnregistered };
 }

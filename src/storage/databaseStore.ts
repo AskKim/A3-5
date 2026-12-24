@@ -192,7 +192,7 @@ async function readIndexedDbCopy(): Promise<Uint8Array | null> {
  * that was unreachable for a while still stamps above the copy it could not see. Images written
  * before stamps existed read as 0, the legacy state.
  */
-export const DATABASE_LANE_EPOCH_FILE_NAME = 'lane-epoch.json';
+const DATABASE_LANE_EPOCH_FILE_NAME = 'lane-epoch.json';
 
 const IDB_LANE_EPOCH_KEY = 'pedigree_lane_epoch';
 
