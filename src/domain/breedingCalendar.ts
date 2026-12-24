@@ -120,7 +120,7 @@ export interface BreedingCalendarDayCell {
 }
 
 /** The pill numbers a month carries, each one a count of drawn events. */
-export interface BreedingCalendarMonthCounts {
+interface BreedingCalendarMonthCounts {
   eventCount: number;
   dueCount: number;
   birthCount: number;

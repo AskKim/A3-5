@@ -11,7 +11,7 @@ import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { ModuleOwned } from '../ModuleOwned';
 import type { PrintPreviewBindings } from './printPreviewTypes';
 
-export type PreviewNoticesProps = Pick<
+type PreviewNoticesProps = Pick<
   PrintPreviewBindings,
   | 'batchPrintOptions'
   | 'binderPrintOptions'

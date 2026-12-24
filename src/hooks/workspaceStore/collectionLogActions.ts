@@ -30,9 +30,6 @@ import {
   normalizeWoolHarvest,
 } from '../../domain/woolFiber';
 
-import {
-  getAdjustedNowIsoUtc,
-} from '../../storage/storageProtection';
 
 import {
   deleteEntityRecord,

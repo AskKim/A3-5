@@ -93,7 +93,7 @@ That is better than I described it, and it changes what hiding means for V3: hid
 
 There is no meat module. `wool` is now a hidden module in the registry (WOOL-HIDE-1). Meat and pelt words live in the ledger, reports and labels, not only in the cull flags; the `Cull / Damaged` pelt grade is a separate meaning from a leaving animal.
 
-The cull model that does exist is closer to Kim's words than my page implied. An animal carries `culled` and a `cullKind` of soft or hard. A cull is pending while the animal is still in the working herd, and a cull flag alone never removes an animal: a soft cull is still stock until it is sold, a hard cull is still there until it is finished. That is exactly the standing-in-the-herd behaviour she described.
+The cull model that does exist is closer to Kim's words than my page implied. An animal carries `culled` and a `cullKind` of soft or hard. A cull is pending while the animal is still in the working herd, and a cull flag alone never removes an animal: a soft cull is still stock until it is sold, a hard cull is still there until it is finished. That is exactly the standing-in-the-herd behavior she described.
 
 There is also a third meaning of the word already in the app: a pelt grade called "Cull / Damaged". That is a damaged skin, not a leaving animal. It is the kind of collision worth naming before it confuses a screen.
 

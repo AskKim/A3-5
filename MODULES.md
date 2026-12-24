@@ -7,17 +7,17 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 800
-- **Reusable Framework (non-content-specific):** 106 (13.3%)
+- **Total Non-Test Source Modules:** 801
+- **Reusable Framework (non-content-specific):** 107 (13.4%)
   - Engine Foundation (`src/engine/`): 60
   - Non-Content Features (`src/features/`): 30
-  - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 694 (86.8%)
+  - Reusable Utilities (`src/utils/`): 17
+- **Content-Specific Modules:** 694 (86.6%)
   - Domain Engines (`src/domain/`): 187
-  - App Composition & Configs (`src/app/`): 62
+  - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 74
+  - State Store Hook (`src/hooks/`): 75
   - UI Screens & Modals (`src/components/`): 317
   - Root Entry & Styles (`src/`): 5
 
@@ -34,7 +34,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (106)
+## 1. Reusable Framework / Non-Content-Specific Modules (107)
 
 ### Engine Foundation (`packages/engine/src/engine/`, `@engine/*`) (60)
 
@@ -136,7 +136,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/viewport/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/viewport/zoomFocalPoint.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 
-### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (16)
+### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (17)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -149,6 +149,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/utils/lazyRoute.tsx` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/perfTiming.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/staleShell.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
+| `src/utils/timingConstants.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useAccessibleDialog.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useActionNotice.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useAsyncSubmitLock.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
@@ -353,7 +354,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceTidy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (62)
+### Application Composition & Configs (`src/app/`, `@app/*`) (61)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -396,7 +397,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ports/ideasBacklog.tsx` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/imageOptimizer.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/incomingFile.tsx` | Application-level species/domain configuration or dependency-injection wiring. |
-| `src/app/ports/installPrompt.tsx` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/localSyncChannels.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/oauthRedirect.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/offThreadWorkerClient.ts` | Application-level species/domain configuration or dependency-injection wiring. |
@@ -479,7 +479,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (74)
+### Content-Specific State Controller Hook (`src/hooks/`) (75)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -490,6 +490,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/useWorkspaceStore.ts` | Content-specific Zustand/React workspace state store orchestrating species isolation, breeding chore cascades, and persistence. |
 | `src/hooks/workspaceStore/backupImportController.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/backupReminder.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/breedingTypes.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/closeKindlingCheckChoresLazy.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/collectionActionDeps.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/collectionBackupImportActions.ts` | Content-specific application state hook. |

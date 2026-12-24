@@ -445,7 +445,7 @@ export interface AskAppendRequest {
   file?: string;
 }
 
-/** Normalise a repo-relative path from the command line, for a refusal that names the real target. */
+/** Normalize a repo-relative path from the command line, for a refusal that names the real target. */
 function normaliseRelative(root: string, named: string): string {
   return path.relative(root, path.resolve(root, named)).split(path.sep).join('/');
 }

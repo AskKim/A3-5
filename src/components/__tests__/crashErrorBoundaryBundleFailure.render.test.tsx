@@ -359,9 +359,9 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
     });
 
     await waitFor(() =>
-      expect(boundary.current?.state.feedback).toBe('Share sheet cancelled — no file was saved.')
+      expect(boundary.current?.state.feedback).toBe('Share sheet canceled — no file was saved.')
     );
-    expect(screen.getByText('Share sheet cancelled — no file was saved.')).toBeTruthy();
+    expect(screen.getByText('Share sheet canceled — no file was saved.')).toBeTruthy();
   });
 
   it('says why the text log could not be written', async () => {

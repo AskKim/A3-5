@@ -690,7 +690,7 @@ export function normalizeCageLabelKey(label?: string | null): string {
   return typeof label === 'string' ? label.trim().toLowerCase() : '';
 }
 
-export interface CageAssignmentCandidates {
+interface CageAssignmentCandidates {
   candidateAnimals: Animal[];
   unassignedCandidates: Animal[];
   otherCageCandidates: Animal[];

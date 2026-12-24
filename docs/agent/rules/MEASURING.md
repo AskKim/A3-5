@@ -243,9 +243,9 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:sweep-hygiene` | Scans `scripts/` for fixed `/tmp` paths; reads `.nvmrc`, `.npmrc` and `engines.node` | not a shipped fact | Tooling environment. |
 | `verify:pages-publication` | Reads deploy workflow YAML, guard script and `scripts/merge-train.ts` source text | text-with-a-reason | The deploy workflow and train script are the publish artefacts; an equivalent train refactor can break its source-text leg. |
 | `verify:decisions` | `JSON.parse` of `decisions.json` and `package.json`; active gated rows check `requiredSubstrings`/`forbiddenSubstrings` on the named file | text-with-a-reason | The ledger is the contract; an invariant that points at source or config is a literal text check by design. |
-| `verify:import-field-label` | Runs `pedigreeCellMeta.test.ts` against the real ancestor-cell parser | build-derived | Executes the importer's behaviour. |
-| `verify:import-plain-sentences` | Runs `importRestorePlainSentences.test.tsx` against the real modal and hub | build-derived | Executes the components' behaviour. |
-| `verify:import-empty-review` | Runs `csvNoNameColumnSentence.test.ts` against the real importer | build-derived | Executes the importer's behaviour. |
+| `verify:import-field-label` | Runs `pedigreeCellMeta.test.ts` against the real ancestor-cell parser | build-derived | Executes the importer's behavior. |
+| `verify:import-plain-sentences` | Runs `importRestorePlainSentences.test.tsx` against the real modal and hub | build-derived | Executes the components' behavior. |
+| `verify:import-empty-review` | Runs `csvNoNameColumnSentence.test.ts` against the real importer | build-derived | Executes the importer's behavior. |
 | `verify:audit-budget -- --build` | Builds audit and release trees, measures `dist/` sizes, `JSON.parse` of `chunk-budget.json` | build-derived | Decides from built output and a loaded budget. |
 
 No gate in the list now decides a shipped fact from parsed config text without one of these labels.

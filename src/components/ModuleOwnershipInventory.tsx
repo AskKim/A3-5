@@ -21,14 +21,14 @@ import type { AppModuleId, AppModuleStatus } from '../app/moduleHiderIds';
 import { getEffectiveModuleStatus } from '../app/moduleHiderIds';
 import { isAppModuleId } from './ModuleBadgeInspector';
 
-export interface OwnershipInventoryRow {
+interface OwnershipInventoryRow {
   readonly ownerId: string;
   readonly status: AppModuleStatus | 'untagged';
   readonly count: number;
   readonly percent: number;
 }
 
-export interface OwnershipInventorySummary {
+interface OwnershipInventorySummary {
   readonly totalElements: number;
   readonly rows: readonly OwnershipInventoryRow[];
 }
@@ -88,7 +88,7 @@ export function summarizeDomOwnership(root: ParentNode | null): OwnershipInvento
 export const HEAVY_SECTION_NODE_THRESHOLD = 150;
 const HEAVY_SECTION_HEIGHT_THRESHOLD = 600;
 
-export interface HeavySectionRow {
+interface HeavySectionRow {
   readonly label: string;
   readonly ownerId: string;
   readonly nodeCount: number;

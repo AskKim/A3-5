@@ -53,7 +53,7 @@ interface SyncStateSliceValue {
 }
 
 /** The sync callbacks the slice fans out, bundled so the provider lists them once. */
-export type BackupSyncHandlers = Pick<
+type BackupSyncHandlers = Pick<
   SyncStateSliceValue,
   | 'onConnectBackupSync'
   | 'onReauthorizeBackupSync'

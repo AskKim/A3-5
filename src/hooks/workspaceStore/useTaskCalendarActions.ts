@@ -22,6 +22,7 @@ import { useCallback, useMemo, type MutableRefObject } from 'react';
 import {
   normalizeCalendarSyncSettings,
   todayDateIso,
+  YMD_DATE,
   type WorkspaceSnapshot,
   type WorkspaceTask,
 } from '../../domain/models';
@@ -78,7 +79,7 @@ async function exportTasksToCalendarAction(
 ): Promise<number> {
   const { snapshot, notify, setPendingCalendarSync } = deps;
   if (!snapshot) return 0;
-  const dated = tasksToExport.filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.dueDateIso || ''));
+  const dated = tasksToExport.filter((t) => YMD_DATE.test(t.dueDateIso || ''));
   if (dated.length === 0) {
     notify('Selected task(s) have no due date. Add a due date first.');
     return 0;

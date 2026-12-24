@@ -4,12 +4,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Browser evidence: the rootless setup, the screen recipe and the observed click-through run
 
 **Merged page.** Three pages became this one: `BROWSER_GATES_ROOTLESS.md`,
-`BROWSER_SCREEN_CHECKS.md` and `CLICK_THROUGH_EVIDENCE.md`. Nothing was summarised away: each part was
+`BROWSER_SCREEN_CHECKS.md` and `CLICK_THROUGH_EVIDENCE.md`. Nothing was summarized away: each part was
 its source page word for word when merged, with its headings moved two levels down and its dates and
 commands as written. The sources moved to `AskKim/buffy` under `archive/agent/` and are archived,
 not deleted. **Fresh-eyes fixes (2026-12-17):** ten breaks from the 2026-12-16 fresh-eyes read are
 corrected in place below; the archive keeps the original wording, and script gaps are marked where
-wording alone cannot fix the behaviour.
+wording alone cannot fix the behavior.
 
 ## PART 1 — FOR HUMANS
 

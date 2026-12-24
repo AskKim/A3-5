@@ -42,7 +42,11 @@ import {
 import { HIDDEN_MODULE_IDS, isRouteVisibleWithHidden } from './app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from './domain/deepLinkRoutes';
 import { planOfflineNavigation } from './domain/swNavigationPlan';
-import { FRESH_PRECACHE_DONE, FRESH_PRECACHE_REQUEST } from './domain/freshShellReloadKeys';
+import {
+  FRESH_PRECACHE_DONE,
+  FRESH_PRECACHE_REQUEST,
+  MANUAL_OFFLINE_CACHE_NAME,
+} from './domain/freshShellReloadKeys';
 import { isFreshReloadSearch } from './utils/freshShellReload';
 
 interface ServiceWorkerFetchEventLike extends Event {
@@ -251,7 +255,8 @@ function isAppNavigation({ request, url }: { request: Request; url: URL }): bool
  * is mirrored in its own small cache so a restarted worker still knows the switch; the cache name
  * is outside the workbox/precache purge pattern.
  */
-const MANUAL_OFFLINE_CACHE = 'pedigree-manual-offline';
+const MANUAL_OFFLINE_CACHE = MANUAL_OFFLINE_CACHE_NAME;
+const RUNTIME_CACHE_NAMES = ['diagnostics-chunks', 'on-demand-chunks', 'ocr-engine'] as const;
 const OFFLINE_HELPER_MARKER = '__offline-helper-downloaded';
 let manualOffline = false;
 let manualOfflineKnown = false;
@@ -553,7 +558,16 @@ self.addEventListener('message', (event) => {
 });
 
 // `clientsClaim()` from `workbox-core` is this one listener; written out so the worker does not
-// import a package for it.
-self.addEventListener('activate', () => {
+// import a package for it. A new build also drops the runtime caches so old hashed chunks and
+// outdated OCR files do not stay behind; a full wipe remains the only other cleanup for them.
+self.addEventListener('activate', (event) => {
+  const activateEvent = event as Partial<ServiceWorkerInstallEventLike>;
+  const cleanup =
+    typeof caches !== 'undefined' && typeof caches.delete === 'function'
+      ? Promise.all(RUNTIME_CACHE_NAMES.map((name) => caches.delete(name).catch(() => false))).then(
+          () => undefined
+        )
+      : Promise.resolve();
+  if (typeof activateEvent.waitUntil === 'function') activateEvent.waitUntil(cleanup);
   void workerSelf().clients.claim();
 });

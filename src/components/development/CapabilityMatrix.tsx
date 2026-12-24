@@ -17,7 +17,7 @@ import { DEVICE_CAPABILITY_TIER_LIST, getTierStoragePolicy } from '../../domain/
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { ChevronDown, ChevronUp, Cpu, RefreshCw } from 'lucide-react';
 
-export interface CapabilityMatrixProps extends Pick<DevelopmentScreenProps, 'snapshot' | 'deviceCapability'> {
+interface CapabilityMatrixProps extends Pick<DevelopmentScreenProps, 'snapshot' | 'deviceCapability'> {
   assessment: DeviceCapabilityController['assessment'];
   baseId: string;
   subunitOpen: Record<DeveloperConsoleSubunitId, boolean>;

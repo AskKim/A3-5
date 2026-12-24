@@ -24,7 +24,7 @@ import {
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 
-export type DiagnosticsCacheRecoveryCardProps = Pick<
+type DiagnosticsCacheRecoveryCardProps = Pick<
   DiagnosticsBindings,
   | 'actionLock'
   | 'busyAction'

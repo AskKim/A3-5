@@ -213,7 +213,7 @@ beforeEach(() => {
 });
 
 describe('exportTasksToCalendar — delivery routing', () => {
-  it('does nothing when the workspace is not loaded', async () => {
+  it('exportTasksToCalendar does nothing when the workspace is not loaded', async () => {
     const harness = makeHarness({ snapshot: null });
     const result = hookFor(harness.deps);
 
@@ -245,7 +245,7 @@ describe('exportTasksToCalendar — delivery routing', () => {
     expect(downloadOfflineIcsForTasksAction).not.toHaveBeenCalled();
   });
 
-  it('queues a Google sync while Manual Offline Mode is on and the browser is online', async () => {
+  it('exportTasksToCalendar queues a Google sync while Manual Offline Mode is on and the browser is online', async () => {
     setManualOfflineMode(true);
     try {
       const harness = makeHarness({ snapshot: snapshotWith({ deliveryMode: 'google_calendar' }) });
@@ -728,7 +728,7 @@ describe('task writes through the hook', () => {
     expect(harness.deps.reloadFromAdapter).toHaveBeenCalledTimes(1);
   });
 
-  it('returns false and reports when the completion write fails', async () => {
+  it('completeTask through the hook returns false and reports when the write fails', async () => {
     const harness = makeHarness();
     harness.adapter.saveTask.mockRejectedValueOnce(new Error('disk full'));
     const result = hookFor(harness.deps);
@@ -762,7 +762,7 @@ describe('task writes through the hook', () => {
     });
   });
 
-  it('returns false and reports when the reschedule write fails', async () => {
+  it('rescheduleTask through the hook returns false and reports when the write fails', async () => {
     const harness = makeHarness();
     harness.adapter.saveTask.mockRejectedValueOnce(new Error('read only'));
     const result = hookFor(harness.deps);
@@ -808,7 +808,7 @@ describe('task writes through the hook', () => {
     expect(harness.deps.notify).not.toHaveBeenCalled();
   });
 
-  it('returns 0 and reports when the escalation batch write fails', async () => {
+  it('escalation through the hook returns 0 and reports when the batch write fails', async () => {
     const harness = makeHarness();
     harness.adapter.saveTasksBatch.mockRejectedValueOnce(new Error('batch refused'));
     const result = hookFor(harness.deps);

@@ -191,7 +191,7 @@ export async function downloadOfflineIcsForTasksAction(
     })
       .then((outcome) => {
         if (outcome === 'cancelled') {
-          notify('Calendar share cancelled.');
+          notify('Calendar share canceled.');
           return;
         }
         notify(
@@ -226,7 +226,7 @@ export async function downloadOfflineIcsForTasksAction(
   return ics.eventCount;
 }
 
-export interface BreedingAndTasks extends Breeding {
+interface BreedingAndTasks extends Breeding {
   saveTask: (
     taskDraft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
   ) => Promise<boolean>;

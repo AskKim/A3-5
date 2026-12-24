@@ -44,7 +44,7 @@ interface SpeciesProfileWriteAdapterPort {
 }
 
 export interface SpeciesProfileWriteDeps {
-  /** Serialises writes through the store's single write queue. */
+  /** Serializes writes through the store's single write queue. */
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
   snapshotRef: MutableRefObject<WorkspaceSnapshot | null>;
   adapterRef: MutableRefObject<SpeciesProfileWriteAdapterPort | null>;

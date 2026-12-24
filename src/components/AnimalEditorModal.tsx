@@ -236,9 +236,9 @@ function EditorWarning({
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
-        {actions.map((action, index) => (
+        {actions.map((action) => (
           <button
-            key={index}
+            key={`${action.label}-${action.primary ? 'primary' : 'secondary'}`}
             ref={action.buttonRef}
             type="button"
             disabled={disabled}
@@ -1367,7 +1367,7 @@ export function AnimalEditorModal({
               setDeceasedDateIso={setDeceasedDateIso}
             />
 
-          {/* The basics come first; paperwork a keeper may never need is folded away and labelled
+          {/* The basics come first; paperwork a keeper may never need is folded away and labeled
               optional, so nothing is required that was not required before. */}
           <details className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/40">
             <summary className="cursor-pointer select-none px-4 py-3 text-xs font-semibold text-[var(--workspace-ink)]">

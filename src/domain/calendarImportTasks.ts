@@ -21,7 +21,7 @@ import type { BreedingRecord, SpeciesProfile, WorkspaceTask } from './models';
 import { findCoveringTask, generateCascadedTasksForBreeding } from './taskMaster';
 
 /** A chore the keeper already has, which the row links to instead of adding a second. */
-export interface CalendarImportLinkedTask {
+interface CalendarImportLinkedTask {
   title: string;
   dueDateIso: string;
   existingId: string;

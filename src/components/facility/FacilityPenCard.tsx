@@ -288,7 +288,7 @@ export function FacilityPenCard({
                 <span className="truncate">{feed.feedLotName || 'Linked Feed'}</span>
                 {feed.isLowStock && (
                   <span className="font-semibold text-[var(--workspace-danger)] shrink-0">
-                    {feed.isDepleted ? 'Out of stock' : 'Low stock'}
+                    {feed.isDepleted ? 'Out of stock' : 'Low Stock'}
                   </span>
                 )}
               </div>

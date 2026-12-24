@@ -52,18 +52,6 @@ export interface SliceCorePorts {
 }
 
 /** The keys `createSliceCorePorts` owns; a slice must not be asked to supply one itself. */
-export const SLICE_CORE_PORT_KEYS: ReadonlyArray<keyof SliceCorePorts> = [
-  'enqueueStoreMutation',
-  'snapshotRef',
-  'deviceId',
-  'nextEntityRev',
-  'allocateNextLogicalCounter',
-  'nowIsoUtc',
-  'recordOutboxOps',
-  'reloadFromAdapter',
-  'notify',
-  'reportPersistenceFailure',
-];
 
 /** One lazy backup module loader, so its chunk path is compiled into the entry once. */
 export function loadSyncAndExports() {
@@ -175,15 +163,6 @@ export interface SliceRestorePorts {
 }
 
 /** The keys `createSliceRestorePorts` owns; a restore slice must not be asked to supply one. */
-export const SLICE_RESTORE_PORT_KEYS: ReadonlyArray<keyof SliceRestorePorts> = [
-  'wipedRecoveryDetected',
-  'saveSafetyRollingBackup',
-  'replaceSnapshot',
-  'clearPhotoCache',
-  'clearLocalSyncAndBackupReminderState',
-  'clearWipedRecoveryContext',
-  'refreshVaultAndColdStore',
-];
 
 /** Builds the restore bundle. Identity-returning, like the core bundle. */
 export function createSliceRestorePorts(config: SliceRestorePorts): SliceRestorePorts {

@@ -14,13 +14,15 @@
  * is done — the user sees a frozen app with no progress. Awaiting one frame between the two splits
  * the work: the note paints, then the write runs.
  */
+import { UI_YIELD_MS } from '@utils/timingConstants';
+
 export function nextPaint(): Promise<void> {
   return new Promise((resolve) => {
-    const afterFrame = () => setTimeout(resolve, 0);
+    const afterFrame = () => setTimeout(resolve, UI_YIELD_MS);
     if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(afterFrame);
       return;
     }
-    setTimeout(resolve, 0);
+    setTimeout(resolve, UI_YIELD_MS);
   });
 }

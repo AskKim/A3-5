@@ -15,7 +15,7 @@ import type { detectCurrentBrowserCompatibility } from '../../app/ports/deviceCa
 import type { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { BrowserMatrixEntry, LiveResourceSnapshot } from './developmentTypes';
 
-export interface BrowserMatrixInput {
+interface BrowserMatrixInput {
   activeBrowserCompat: ReturnType<typeof detectCurrentBrowserCompatibility>;
   persistStorageSupported: boolean;
   storageStatus: StorageProtectionStatus | null;

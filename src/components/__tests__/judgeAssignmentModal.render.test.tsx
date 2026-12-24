@@ -274,7 +274,7 @@ describe('JudgeAssignmentModal', () => {
     });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Hotel / Lodging Provided by Host Club' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Judging Fee Paid' }));
-    fireEvent.change(screen.getByLabelText('Fee paid date'), { target: { value: '2026-12-01' } });
+    fireEvent.change(screen.getByLabelText('Fee Paid Date'), { target: { value: '2026-12-01' } });
     fireEvent.change(screen.getByLabelText('Contract Terms & Provisions'), {
       target: { value: 'Mileage capped' },
     });

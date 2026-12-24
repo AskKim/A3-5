@@ -54,7 +54,7 @@ import { subscribeDatabaseChange } from '../../storage/databaseChange';
 import { applySnapshotWritePatch, type SnapshotWritePatch } from './snapshotWritePatch';
 
 /** The four pieces of selection a reload has to re-validate against the fresh snapshot. */
-export interface ReloadSelections {
+interface ReloadSelections {
   selectedAnimalId: string | null;
   pedigreeAnimalId: string | null;
   highlightedTaskId: string | null;
@@ -88,7 +88,7 @@ export interface SnapshotReloadDeps {
   notify: (message: string) => void;
 }
 
-export interface SnapshotReload {
+interface SnapshotReload {
   reloadFromAdapter: (patch?: SnapshotWritePatch) => Promise<void>;
   reloadFromAdapterSilently: () => Promise<void>;
 }

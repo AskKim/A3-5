@@ -97,9 +97,9 @@ you add a web API call anywhere in `src/`.
 
 `npm run verify:browser-floor` (`scripts/verify-browser-floor.ts`) asserts floors 1 and 2 still match
 their owners, asserts the syntax floor never sits above the warning floor, and requires a written,
-dated acknowledgement for any gap between floors 2 and 3. The current acknowledgement carries the
+dated acknowledgment for any gap between floors 2 and 3. The current acknowledgment carries the
 owner's 2026-12-03 decision to keep the degraded band rather than raise the warning floors. When the
-gap closes, a leftover acknowledgement fails as stale.
+gap closes, a leftover acknowledgment fails as stale.
 
 Each machine-readable floor has one exported name the build or app and the gate both import:
 `BUILD_SYNTAX_TARGETS` and `BUILD_CSS_TARGETS` in `scripts/buildTargets.ts` (used by `vite.config.ts`)
@@ -109,7 +109,7 @@ rewrite of either file keeps the same answer.
 
 ### 2. Gap 1 — the middle band (Medium)
 
-The acknowledgement states the risk in its own words: between the warning floor and the CSS baseline
+The acknowledgment states the risk in its own words: between the warning floor and the CSS baseline
 "the generated utilities may not register custom properties or interpolate colours". The app's own
 tokens, the `vh` fallbacks for `dvh` and the forced-colors block still apply, so the failure is ugly,
 not blank.

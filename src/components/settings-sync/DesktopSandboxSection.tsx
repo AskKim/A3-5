@@ -282,6 +282,11 @@ export function DesktopSandboxSection() {
       )}
 
       <div className="space-y-2">
+        {state && sandboxes.length === 0 && (
+          <p className="text-[11px] text-[var(--workspace-muted)]">
+            No desktop sandboxes yet. Create one below to start.
+          </p>
+        )}
         {sandboxes.map((entry) => {
           const isActive = entry.id === state?.activeId;
           const isEditing = editingId === entry.id;

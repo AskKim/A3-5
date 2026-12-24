@@ -662,13 +662,13 @@ export function buildPlatformImportPreviewFromOcrDrafts(params: {
   const matchedExistingByAnimalId = new Map<string, PreexistingAnimalMatch>();
 
   for (const draft of activeDrafts) {
-    const cleanName = sanitizeSingleLineText(draft.name, 140);
-    const cleanTag = sanitizeSingleLineText(draft.tattoo, 60);
-    const cleanReg = sanitizeSingleLineText(draft.registrationNumber, 60);
-    const cleanGc = sanitizeSingleLineText(draft.grandChampionNumber, 60);
-    const cleanVariety = sanitizeSingleLineText(draft.variety, 100);
-    const cleanBreed = sanitizeSingleLineText(draft.breed, 100);
-    const cleanGeno = sanitizeSingleLineText(draft.genotypeRaw, 120);
+    const cleanName = sanitizeSingleLineText(draft.name, 180);
+    const cleanTag = sanitizeSingleLineText(draft.tattoo, 80);
+    const cleanReg = sanitizeSingleLineText(draft.registrationNumber, 100);
+    const cleanGc = sanitizeSingleLineText(draft.grandChampionNumber, 100);
+    const cleanVariety = sanitizeSingleLineText(draft.variety, 120);
+    const cleanBreed = sanitizeSingleLineText(draft.breed, 120);
+    const cleanGeno = sanitizeSingleLineText(draft.genotypeRaw, 200);
     const cleanDob = normalizeFlexibleDateIso(draft.birthDateIso);
     const parsedWt =
       draft.weightGrams > 0

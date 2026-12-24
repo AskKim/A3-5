@@ -123,7 +123,7 @@ export interface SessionHeartbeat {
   lastHeapBytes: number | null;
 }
 
-export const SESSION_STARTED_AT_MS = Date.now();
+const SESSION_STARTED_AT_MS = Date.now();
 export const SESSION_ID = `sess-${SESSION_STARTED_AT_MS.toString(36)}-${randomHexToken(4)}`;
 
 let currentRoute = 'boot';
@@ -173,7 +173,7 @@ export function reportLoggerSelfFailure(message: string, error?: unknown): void 
   }
 }
 let retentionPruneInFlight = false;
-export type MemoryPressureBand = 'none' | 'heap-high' | 'heap-critical' | 'heap-spike' | 'storage-high';
+type MemoryPressureBand = 'none' | 'heap-high' | 'heap-critical' | 'heap-spike' | 'storage-high';
 let lastPressureBand: MemoryPressureBand = 'none';
 export function getLastPressureBand(): MemoryPressureBand {
   return lastPressureBand;

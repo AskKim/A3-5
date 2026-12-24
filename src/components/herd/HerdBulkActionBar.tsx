@@ -17,7 +17,7 @@ import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 
-export interface HerdBulkActionBarProps {
+interface HerdBulkActionBarProps {
   checkedIds: string[];
   setCheckedIds: React.Dispatch<React.SetStateAction<string[]>>;
   confirmBatchDelete: boolean;

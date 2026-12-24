@@ -79,13 +79,13 @@ describe('canary round trip — the read-back that does not match', () => {
 });
 
 describe('cold index reader — the archive it cannot read', () => {
-  it('refuses an archive with no metadata entry', () => {
+  it('the cold index reader refuses an archive with no metadata entry', () => {
     expect(() => extractColdIndexMetadataOnly(zipOf({ 'notes.txt': strToU8('x') }), 'x.zip')).toThrow(
       /missing cold-store-bundle\.json/
     );
   });
 
-  it('refuses metadata whose root is not a bundle', () => {
+  it('the cold index reader refuses metadata whose root is not a bundle', () => {
     expect(() =>
       extractColdIndexMetadataOnly(zipOf({ [BUNDLE_KEY]: strToU8('[1,2,3]') }), 'x.zip')
     ).toThrow(/invalid root structure/);
@@ -93,13 +93,13 @@ describe('cold index reader — the archive it cannot read', () => {
 });
 
 describe('cold unpacker — the archive it cannot read', () => {
-  it('refuses an archive with no metadata entry', () => {
+  it('the cold unpacker refuses an archive with no metadata entry', () => {
     expect(() => unpackColdStoreBundle(zipOf({ 'notes.txt': strToU8('x') }))).toThrow(
       /missing cold-store-bundle\.json/
     );
   });
 
-  it('refuses metadata whose root is not a bundle', () => {
+  it('the cold unpacker refuses metadata whose root is not a bundle', () => {
     expect(() => unpackColdStoreBundle(zipOf({ [BUNDLE_KEY]: strToU8('{"nope":true}') }))).toThrow(
       /invalid root structure/
     );

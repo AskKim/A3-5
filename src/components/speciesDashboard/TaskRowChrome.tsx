@@ -13,7 +13,7 @@ import type { ReactNode } from 'react';
 import { CalendarPlus, CheckSquare, Link2, Square, Trash2 } from 'lucide-react';
 import { formatReadableDate, type WorkspaceTask } from '../../domain/models';
 
-export interface TaskRowHeaderProps {
+interface TaskRowHeaderProps {
   task: WorkspaceTask;
   displayTitle: string;
   isOverdue: boolean;
@@ -154,12 +154,13 @@ export function TaskRowHeader({
   );
 }
 
-export interface TaskRowActionsProps {
+interface TaskRowActionsProps {
   task: WorkspaceTask;
   displayTitle: string;
   onExport?: () => void;
   onCopyAppLink: () => void;
   onDelete: () => void;
+  deleteDisabled?: boolean;
 }
 
 export function TaskRowActions({
@@ -168,6 +169,7 @@ export function TaskRowActions({
   onExport,
   onCopyAppLink,
   onDelete,
+  deleteDisabled = false,
 }: TaskRowActionsProps) {
   return (
                                     <div className="hub-task-actions flex items-center gap-2 shrink-0">
@@ -193,9 +195,11 @@ export function TaskRowActions({
                                       </button>
                                       <button
                                         type="button"
-      onClick={onDelete}
+                                        disabled={deleteDisabled}
+                                        aria-busy={deleteDisabled}
+                                        onClick={onDelete}
                                         aria-label={`Delete task ${displayTitle}`}
-                                        className="min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                                        className="min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center disabled:opacity-55"
                                       >
                                         <Trash2 className="w-4 h-4" />
                                       </button>

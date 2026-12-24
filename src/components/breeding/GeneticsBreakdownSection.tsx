@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The live Wright COI and coat-colour Punnett column for the selected pair.
+ * PART 1 — FOR HUMANS: The live Wright COI and coat-color Punnett column for the selected pair.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Moved verbatim out of `BreedingScreen`; it owns no state. Every hook, handler, lock and gate
@@ -270,8 +270,8 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
                       Provisional &lsquo;_&rsquo; Loci Uncertainty ({geneticsPreview.uncertainLociNotes.length})
                     </div>
                     <ul className="space-y-0.5 text-[11px] text-[var(--workspace-muted)] list-disc pl-4">
-                      {geneticsPreview.uncertainLociNotes.map((note, idx) => (
-                        <li key={idx}>{note}</li>
+                      {geneticsPreview.uncertainLociNotes.map((note) => (
+                        <li key={note}>{note}</li>
                       ))}
                     </ul>
                   </div>

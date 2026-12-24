@@ -21,7 +21,7 @@ import {
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 
-export type DiagnosticsLogViewerProps = Pick<
+type DiagnosticsLogViewerProps = Pick<
   DiagnosticsBindings,
   | 'basePanelId'
   | 'confirmClearLogs'

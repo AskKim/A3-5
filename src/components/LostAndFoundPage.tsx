@@ -51,6 +51,7 @@ import {
 } from '../domain/lostAndFound';
 import type { WorkspaceSnapshot } from './routes/types';
 import type { WipedStorageRecoveryContext } from '../app/ports/opfsStorage';
+import { getSafeLocalStorage } from '../app/ports/storageProbes';
 
 interface LostAndFoundPageProps {
   onBackToAdmin: () => void;
@@ -73,14 +74,14 @@ const BADGE_CLASS =
 /**
  * Reads the browser log, dropping ids this version no longer has and surviving dead storage.
  *
- * A guarded `window.localStorage` call rather than the engine's storage probe, for the reason
- * `HumanAttentionRegisterPage` records: importing the probe pulls `browserProbes` into the boot
- * closure, and four lines of try/catch are the cheaper trade.
+ * Uses the guarded storage probe so a blocked or private-mode browser answers `null` instead of
+ * throwing.
  */
 function readLocalLog(): readonly LostAndFoundSeenEntry[] {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return [];
-    const raw = window.localStorage.getItem(LOCAL_LOG_KEY);
+    const ls = getSafeLocalStorage();
+    if (!ls) return [];
+    const raw = ls.getItem(LOCAL_LOG_KEY);
     if (!raw) return [];
     return parseSeenLog(raw);
   } catch {
@@ -91,8 +92,9 @@ function readLocalLog(): readonly LostAndFoundSeenEntry[] {
 
 function writeLocalLog(entries: readonly LostAndFoundSeenEntry[]): void {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return;
-    window.localStorage.setItem(LOCAL_LOG_KEY, JSON.stringify({ schema: 1, entries }));
+    const ls = getSafeLocalStorage();
+    if (!ls) return;
+    ls.setItem(LOCAL_LOG_KEY, JSON.stringify({ schema: 1, entries }));
   } catch {
     // A blocked or full storage only costs the memory of which rows were marked.
   }
@@ -135,6 +137,15 @@ function StructuredDataDemo() {
   useEffect(() => {
     let live = true;
     const load = async () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        if (live) {
+          setState({
+            status: 'error',
+            message: 'You are offline. Connect to the internet to read the served page.',
+          });
+        }
+        return;
+      }
       try {
         const response = await fetch('.', { cache: 'no-store', headers: { Accept: 'text/html' } });
         const html = await response.text();
@@ -143,12 +154,12 @@ function StructuredDataDemo() {
           (node) => (node.textContent ?? '').trim()
         );
         if (live) setState({ status: 'ready', blocks });
-      } catch (error) {
-        // The panel shows the reason to the reader, so nothing is logged twice here.
+      } catch {
+        // Keep raw browser error text out of the panel; show a plain reason instead.
         if (live) {
           setState({
             status: 'error',
-            message: error instanceof Error ? error.message : 'The page could not be read.',
+            message: 'Check your connection and try again.',
           });
         }
       }
@@ -179,7 +190,7 @@ function StructuredDataDemo() {
       </p>
       {state.blocks.map((block, index) => (
         <pre
-          key={index}
+          key={block}
           tabIndex={0}
           aria-label={`Structured data block ${index + 1}`}
           className="max-h-40 overflow-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2 text-[10px] leading-relaxed text-[var(--workspace-ink)]"

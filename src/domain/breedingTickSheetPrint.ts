@@ -26,6 +26,7 @@ import {
   addDaysIso,
   formatReadableDate,
   todayDateIso,
+  YMD_DATE,
   type Animal,
   type BreedingRecord,
 } from './models';
@@ -62,7 +63,7 @@ const BREEDING_TICK_SHEET_CHROME_PX = 132;
 export type BreedingTickWindowDays = (typeof BREEDING_TICK_WINDOW_DAYS_OPTIONS)[number];
 
 /** One printed line: the pair as the keeper sees them, the bred date and the due date. */
-export interface BreedingTickSheetRow {
+interface BreedingTickSheetRow {
   readonly id: string;
   readonly sire: string;
   readonly dam: string;
@@ -72,7 +73,7 @@ export interface BreedingTickSheetRow {
   readonly dueDateLabel: string;
 }
 
-export interface BreedingTickSheetPrintInput {
+interface BreedingTickSheetPrintInput {
   readonly breedings: readonly BreedingRecord[];
   readonly speciesName: string;
   readonly workspaceName?: string;
@@ -85,7 +86,7 @@ export interface BreedingTickSheetPrintInput {
   readonly appName?: string;
 }
 
-export interface BreedingTickSheetPrintDocument {
+interface BreedingTickSheetPrintDocument {
   readonly title: string;
   readonly filename: string;
   readonly html: string;
@@ -113,7 +114,7 @@ export function isBreedingInTickWindow(
   windowDays: number
 ): boolean {
   const bred = (bredDateIso || '').trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(bred)) return false;
+  if (!YMD_DATE.test(bred)) return false;
   const cutoff = addDaysIso(printedOnIso, -windowDays);
   if (!cutoff) return false;
   return bred >= cutoff && bred <= printedOnIso;

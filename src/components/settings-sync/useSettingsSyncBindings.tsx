@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The settings screen's behaviour — its state, probes, locks, save notices and
+ * PART 1 — FOR HUMANS: The settings screen's behavior — its state, probes, locks, save notices and
  * handlers — lives here, so the screen below it is only a composition of the panels it renders.
  * PART 2 — FOR AI / DEVELOPERS: IMP-597, the bindings hook behind `SettingsAndSyncScreen`.
  */
@@ -229,7 +229,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     CalendarImportSourceEvent[] | undefined
   >(undefined);
   // Code drafts are kept as typed so a single character is visible while it is being entered; the
-  // settings update normalises (upper-case, 2–3 alphanumerics) when the field is left.
+  // settings update normalizes (upper-case, 2–3 alphanumerics) when the field is left.
   const [googleEvents, setGoogleEvents] = useState<GoogleCalendarEventSummary[]>([]);
   const [googleEventsBusy, setGoogleEventsBusy] = useState(false);
   const [googleEventsError, setGoogleEventsError] = useState<string | null>(null);
@@ -315,7 +315,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
         content: ics.icsText,
       });
       if (outcome === 'cancelled') {
-        setGoogleCalendarNotice('Google Calendar download cancelled.');
+        setGoogleCalendarNotice('Google Calendar download canceled.');
         return;
       }
       setGoogleCalendarNotice(
@@ -439,6 +439,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     sanitizeSafeRasterImageDataUrl(settings.breederLogoDataUrl)
   );
   const [logoUploading, setLogoUploading] = useState(false);
+  const [logoClearing, setLogoClearing] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
   const [autoOffloadRetiredToOpfs, setAutoOffloadRetiredToOpfs] = useState<boolean>(
@@ -720,9 +721,12 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   };
 
   const handleClearBreederLogo = () => {
+    if (logoClearing) return;
     setLogoError(null);
+    setLogoClearing(true);
     setBreederLogoDataUrl('');
     const report = (saved?: boolean) => {
+      setLogoClearing(false);
       if (saved === false) {
         setLogoError('Could not remove the logo. Free some space, then try again.');
         return;
@@ -999,6 +1003,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setBreederLogoDataUrl,
     logoUploading,
     setLogoUploading,
+    logoClearing,
     logoError,
     setLogoError,
     autoOffloadRetiredToOpfs,

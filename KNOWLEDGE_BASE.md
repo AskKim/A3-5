@@ -35,7 +35,7 @@ cage-side with no signal and portable to another device as a file.
 
 **What it does.** You name your barn once, pick the species you keep, and the app gives each species
 its own workspace: a herd list with an animal page, a breeding lab that predicts due dates and coat
-colours, a pedigree explorer, a chore board that fills itself in when you log a breeding, a feed
+colors, a pedigree explorer, a chore board that fills itself in when you log a breeding, a feed
 ledger, a show record, a simple client list for buyers, a journal, and reports you can print.
 
 **Where your data lives.** On your device. In a browser the app runs SQLite inside the page and keeps
@@ -66,7 +66,7 @@ the web app.
 
 **What is deliberately not built.** There is no account, no telemetry, no analytics and no AI service.
 Sending a whole herd phone-to-phone by scanning a QR code is planned, not implemented. Genetics output
-is labelled a prediction because it is not signed off by a breed expert.
+is labeled a prediction because it is not signed off by a breed expert.
 
 **Who it serves & how it grows (`PRODUCT_CHARTER.md`, `SPECIES_AND_SHARING_SPEC.md`).** Built for 4-H/FFA
 youth, homesteaders, and small breeders in plain English (zero tech jargon in user-facing copy) under
@@ -124,23 +124,23 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 703 TypeScript/TSX/CSS files, 252,244 lines.
-- **Tests:** 841 test files, 254,312 lines, run by Vitest.
-- **Module split:** 703 non-test modules — 9 reusable framework modules (engine, features, reusable utils) and 694 content-specific modules.
+- **Source files:** 704 TypeScript/TSX/CSS files, 252,573 lines.
+- **Tests:** 841 test files, 254,372 lines, run by Vitest.
+- **Module split:** 704 non-test modules — 10 reusable framework modules (engine, features, reusable utils) and 694 content-specific modules.
 - **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 317 | 113,116 |
-| `src/domain/` | 187 | 79,539 |
-| `src/storage/` | 48 | 23,391 |
-| `src/hooks/` | 74 | 19,541 |
-| `src/app/` | 62 | 8,783 |
-| `src/utils/` | 9 | 2,368 |
+| `src/components/` | 317 | 113,377 |
+| `src/domain/` | 187 | 79,551 |
+| `src/storage/` | 48 | 23,437 |
+| `src/hooks/` | 75 | 19,543 |
+| `src/app/` | 61 | 8,721 |
+| `src/utils/` | 10 | 2,418 |
 | `src/index.css/` | 1 | 1,789 |
-| `src/App.tsx/` | 1 | 1,632 |
+| `src/App.tsx/` | 1 | 1,638 |
 | `src/native/` | 1 | 1,399 |
-| `src/sw.ts/` | 1 | 560 |
+| `src/sw.ts/` | 1 | 574 |
 | `src/main.tsx/` | 1 | 88 |
 | `src/virtualModules.d.ts/` | 1 | 38 |
 
@@ -152,15 +152,15 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | --- | --- | --- |
 | Engine foundation (`packages/engine/src/engine/`) | 0 | 0.0% |
 | Non-content features (`packages/engine/src/features/`) | 0 | 0.0% |
-| Reusable utilities (`packages/engine/src/utils/`) | 9 | 1.3% |
+| Reusable utilities (`packages/engine/src/utils/`) | 10 | 1.4% |
 | Domain engines (`src/domain/`) | 187 | 26.6% |
-| App composition (`src/app/`) | 62 | 8.8% |
+| App composition (`src/app/`) | 61 | 8.7% |
 | Storage adapters (`src/storage/`) | 48 | 6.8% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 74 | 10.5% |
-| UI screens (`src/components/`) | 317 | 45.1% |
+| State hooks (`src/hooks/`) | 75 | 10.7% |
+| UI screens (`src/components/`) | 317 | 45.0% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 703 | 100% |
+| **Total** | 704 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -290,7 +290,7 @@ directly instead of going through a facade.
 **The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
 state plus actions with **207 frozen keys**, checked by `verify:contract` against
 `src/hooks/__tests__/storeContract.keys.json` and documented in `docs/contracts/store-contract.md`.
-Its internals are 69 modules under `src/hooks/workspaceStore/`, split by concern rather
+Its internals are 70 modules under `src/hooks/workspaceStore/`, split by concern rather
 than by feature: pure policy (`backupReminder`, `photoCacheBudget`, `speciesSelectors`), controllers
 (`entityCrudController`, `backupImportController`, `restoreOrchestrator`), ports and slice plumbing
 (`slicePorts`, `storePorts`, `collectionActionDeps`), context slices (`syncStateSlice`,
@@ -459,7 +459,7 @@ pre-upgrade backup path.
 | `client_contacts` | Client CRM contacts: buyer details, preferences, species scope and notes. |
 | `waitlist_entries` | Buyer waitlist rows, matched against upcoming litters and reservations. |
 | `animal_reservations` | Reservations and deposits tying a contact to a specific animal. |
-| `wool_harvests` | Fibre harvests with weight, staple length, method and the IAGARB scorecard. |
+| `wool_harvests` | Fiber harvests with weight, staple length, method and the IAGARB scorecard. |
 | `mileage_logs` | Mileage trips for the tax report: date, purpose, distance and rate. |
 | `journal_entries` | The private, date-organised per-species journal with tags and ratings. |
 | `judge_clubs` | The judge's notebook: clubs, contacts and sanctioning bodies. |
@@ -575,10 +575,10 @@ real Wright's coefficient — shared ancestors are traced through both sides, no
 "how close" the relationship looks — and the app refuses a pairing that would create a loop in the
 family tree.
 
-**Coat colour predictions.** For species with a defined locus set (rabbits have the full ARBA-style
+**Coat color predictions.** For species with a defined locus set (rabbits have the full ARBA-style
 `A, B, C, D, E, W, En, V, Du` set; other species have their own), you enter genotypes, the app infers
 hidden recessives from parents and offspring, warns about impossible genotypes, and predicts the
-possible colours of a litter with probabilities. This is labelled a prediction, not a guarantee,
+possible colors of a litter with probabilities. This is labeled a prediction, not a guarantee,
 because it is not signed off by a breed expert.
 
 **What leaves the app.** Standard CSV, readable JSON backups, a raw SQLite database, formal, print-ready
@@ -639,7 +639,7 @@ chores, arriving babies, medication withdrawals), `dataHealthCheck.ts` (orphan l
 identifiers, missing parents, inconsistent dates) and `animalConflicts.ts` (duplicate tattoo,
 parent-sex mismatch). `bench.ts` is the fast sequential entry engine.
 
-**Shows — `showResults.ts`, `showDocuments.ts`, `alternativeCertificates.ts`.** Normalises per-animal
+**Shows — `showResults.ts`, `showDocuments.ts`, `alternativeCertificates.ts`.** Normalizes per-animal
 `ShowAnimalResult`s, computes Grand Championship progress across legs and multiple judges,
 reconciles `Animal.legsCount` as a delta rather than an overwrite, sanitises E-Leg certificate photos
 (no script survives), and feeds the honour summaries used by pedigrees, reports and the binder.
@@ -676,7 +676,7 @@ messages) and `planClaims.ts` (claim files and holds), `humanAttentionRegister.t
 `promptsCatalog.ts` (which prompt pages exist and the manifest the app reads),
 `releaseCopyAudit.ts` (the rule that rendered copy never tells a reader to push a tag), `routePaths.ts`
 (route ↔ path mapping and the `?route=` alias), `developmentGuardrails.ts` (what the developer console
-may do outside a development build) and `themePalette.ts` (per-species colour tokens).
+may do outside a development build) and `themePalette.ts` (per-species color tokens).
 
 **Import and export registries.** `src/domain/importers/registry.ts` registers `PLATFORM_IMPORTERS`
 (HerdBoss two-file export and a spreadsheet/JSON importer) through
@@ -705,7 +705,7 @@ record the long-form reasoning for the decisions that needed it.
 - No species leakage: every record carries `species`; selectors filter with `isSameSpecies`.
 - Dates are `YYYY-MM-DD` strings for pure calendar values; offsets use `Date.UTC`.
 - A domain calculation that a screen needs must live here with a test; the component renders it.
-- A prediction (especially genetics) is labelled as one, including in exports.
+- A prediction (especially genetics) is labeled as one, including in exports.
 - A user-visible rule change gets a registry entry with the invariant that protects it.
 - Fostering & outcross (`BARN_UX_SPEC.md`): separate `geneticDamId` (pedigree lineage) from foster/nursing assignment so 1-to-1 fosters extend to multi-doe splits without schema breakage; leave mixed-breed/outcross labels open so they do not conflict with 3-generation breeding-up rules.
 - Real-Breeder Data Rule (`SPECIES_AND_SHARING_SPEC.md`): never invent schemas or workflows for unchampioned species (next after rabbits: Goats, Cavies) or specialized modules (Wool, Commercial Production) without real breeder sample records.
@@ -828,7 +828,7 @@ screen reach the bridge without importing it).
 
 `ports/` is the capability boundary screens use: `backgroundFreezeCoordinator`,
 `cloudAppFolderSync`, `deviceCapabilityDetector`, `diagnostics`, `feedTagOcr`, `ideasBacklog`,
-`imageOptimizer`, `incomingFile`, `installPrompt`, `localSyncChannels`, `offThreadWorkerClient`,
+`imageOptimizer`, `incomingFile`, `localSyncChannels`, `offThreadWorkerClient`,
 `opfsStorage`, `p2pLanChannel`, `passphraseCrypto`, `pedigreeOcrScanner`, `photoHydration`,
 `pwaUpdateManager`, `reminders`, `storageProbes`, `storageProtection`, `vetDocsFolder`,
 `weatherForecast`, `webSqliteMaintenance`. A port declares a contract and is injected; the browser
@@ -1380,7 +1380,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@sqlite.org/sqlite-wasm` | `^3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `^0.8.4` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `^1.89.0` | 195 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 272 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react` | `^19.3.1` | 270 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1445,7 +1445,7 @@ real components with only ports mocked. For the V4 framework split, note five ga
 to `"types": []`; (2) the pure framework tests that sat in content folders moved in V4 B7 to
 `packages/engine/src/engine/__tests__/binaryEncoding.test.ts` and
 `packages/engine/src/features/document-export/__tests__/printPreviewHelpers.test.ts`, so the standalone suite runs
-them directly alongside `src/engine` and `src/features`; (3) `vitest.config.ts` pairs per-layer globs with a repo-wide global average floor (`87/75/82/89`) that only passes because `engine`/`domain`/`storage` (`90–93%` functions) pull up `src/components/**` (`41.6%` of repo lines, `84.0%` statements / `77.1%` functions / `85.7%` lines), so `M4` must replace the repo-wide global average with explicit targeted per-layer thresholds (`domain`, `storage`, `hooks`, `app`, `components`, plus standalone `vitest.engine.config.ts` thresholds for `engine` and `features`) before `M5` extracts framework folders; (4) thirteen scripts plus `decisions.json`
+them directly alongside `packages/engine/src/engine` and `packages/engine/src/features`; (3) `vitest.config.ts` pairs per-layer globs with a repo-wide global average floor (`87/75/82/89`) that only passes because `engine`/`domain`/`storage` (`90–93%` functions) pull up `src/components/**` (`41.6%` of repo lines, `84.0%` statements / `77.1%` functions / `85.7%` lines), so `M4` must replace the repo-wide global average with explicit targeted per-layer thresholds (`domain`, `storage`, `hooks`, `app`, `components`, plus standalone `vitest.engine.config.ts` thresholds for `engine` and `features`) before `M5` extracts framework folders; (4) thirteen scripts plus `decisions.json`
 `invariants[].filePath` hardcode `src/{engine,features,utils}` paths (`audit-layers.ts`,
 `rehearse-engine-extraction.ts`, `list-modules.ts`, `verify-inventory.ts`, `verify-readmes.ts`,
 `verify-contrast.ts`, `verify-memory-budget.ts`, `verify-browser-floor.ts` — which regex-reads warning
@@ -1666,7 +1666,7 @@ npm wrapper; neither affects the build, which succeeded.
    src/components/GettingStartedScreen.tsx, src/components/HerdScreen.tsx,
    src/components/SampleDataNotice.tsx`, so the dynamic import cannot move the module into its own
    chunk. It is not a bug — the module is small and boot-resident by design — but the `import()` in
-   `useSpeciesDataActions.ts` is a split that never happens. Left as-is: changing it is a behaviour-neutral
+   `useSpeciesDataActions.ts` is a split that never happens. Left as-is: changing it is a behavior-neutral
    refactor outside this request's scope, and the build already reports it.
 2. **Runtime requirement vs default image (as of this pass).** The default Node 24 produced
    `EBADENGINE` warnings on install then, because `engines.node` still required Node 26 and the

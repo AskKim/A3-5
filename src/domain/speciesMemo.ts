@@ -100,8 +100,17 @@ export function sanitizeSpeciesMemo(
   if (typeof raw !== 'string') return '';
 
   const normalizedNewlines = raw.replace(/\r\n?/g, '\n');
-  // eslint-disable-next-line no-control-regex
-  const withoutControls = normalizedNewlines.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/g, '');
+  const withoutControls = Array.from(normalizedNewlines)
+    .filter((ch) => {
+      const code = ch.codePointAt(0) ?? 0;
+      if (code === 0x0a || code === 0x09) return true;
+      if (code <= 0x1f) return false;
+      if (code >= 0x7f && code <= 0x9f) return false;
+      if (code >= 0x202a && code <= 0x202e) return false;
+      if (code >= 0x2066 && code <= 0x2069) return false;
+      return true;
+    })
+    .join('');
   const validUnicode = stripLoneSurrogates(withoutControls);
   return truncateSafelyAtSurrogateBoundary(validUnicode, maxChars);
 }

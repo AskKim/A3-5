@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Wraps a lazily loaded herd modal so a slow network shows a labelled loader
+ * PART 1 — FOR HUMANS: Wraps a lazily loaded herd modal so a slow network shows a labeled loader
  * instead of an empty screen, and a crash in the modal does not take the page down.
  * PART 2 — FOR AI / DEVELOPERS:
  *

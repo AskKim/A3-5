@@ -8,7 +8,7 @@
  * Body condition score scale labels (BCS-OLD-SCORES-1).
  * New scores are saved on the 1–9 scale and tagged with `bodyConditionScale: 9`.
  * Scores saved before the two-scale change carry no tag; they are read as the old
- * 1–5 scale. Saved numbers are never converted or rewritten here — only labelled.
+ * 1–5 scale. Saved numbers are never converted or rewritten here — only labeled.
  */
 
 export type BodyConditionScale = 5 | 9;

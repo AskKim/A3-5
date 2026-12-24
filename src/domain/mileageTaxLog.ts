@@ -28,6 +28,7 @@ import {
   nowIsoUtc,
   ShowEvent,
   todayDateIso,
+  YMD_DATE,
 } from './models';
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
@@ -89,7 +90,7 @@ export function normalizeMileageLog(raw: unknown): MileageLog | null {
   if (!id) return null;
 
   const dateIso =
-    typeof obj.dateIso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(obj.dateIso.trim())
+    typeof obj.dateIso === 'string' && YMD_DATE.test(obj.dateIso.trim())
       ? obj.dateIso.trim()
       : todayDateIso();
 

@@ -84,7 +84,7 @@ async function restoreRollingBackupUnqueued(
   );
 }
 
-/** Restore a rolling snapshot, serialised with every other store mutation. */
+/** Restore a rolling snapshot, serialized with every other store mutation. */
 export function restoreRollingBackupAction(deps: RollingBackupDeps, key: string): Promise<void> {
   return runMutation(deps, () => restoreRollingBackupUnqueued(deps, key));
 }

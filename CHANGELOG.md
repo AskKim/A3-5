@@ -11,7 +11,7 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 
 ### Improved
 
-- Offline handling is tighter: with Manual Offline Mode on, app update checks, outside links, sign-in token exchange and Google read calls stay off the network. One browser-owned service-worker refresh still cannot be cancelled by the app.
+- Offline handling is tighter: with Manual Offline Mode on, app update checks, outside links, sign-in token exchange and Google read calls stay off the network. One browser-owned service-worker refresh still cannot be canceled by the app.
 - Two tabs editing the same animal no longer keep the later save in silence: the second save stops on a field typed in both, and Reload This Animal brings in the newer record with the typed entries still on screen.
 - Full-storage recovery is easier: the animal editor's save warning has Open Recovery & Backups and scrolls into view, the backup error alert does the same, the ZIP fallback names Timestamped Full Backup (.JSON), and the crash log names an entry lost when the browser store is full.
 - Back Up Now on the Admin rescue screen writes a full local backup with no network and is reachable offline from Herd and Settings.

@@ -15,7 +15,7 @@
  * Pure and dependency-free on purpose — the test is a string test, no DOM and no build.
  */
 
-export interface CompleteArchiveSavedLineInput {
+interface CompleteArchiveSavedLineInput {
   /** The file the keeper receives, e.g. `pedigree-archive-2026-12-14-0617.zip`. */
   readonly filename: string;
   readonly animalCount: number;

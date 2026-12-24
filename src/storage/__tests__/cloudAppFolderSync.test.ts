@@ -972,7 +972,7 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     expect(await consumeCloudOAuthPkceCallback()).toEqual({
       handled: true,
       provider: 'google_drive',
-      error: 'Sign-in was cancelled. Press Connect to try again.',
+      error: 'Sign-in was canceled. Press Connect to try again.',
     });
     expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeNull();
 

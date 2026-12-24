@@ -32,7 +32,7 @@ import {
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 
-export type CalendarSectionProps = Pick<
+type CalendarSectionProps = Pick<
   SettingsSyncBindings,
   | 'activeSpeciesName'
   | 'applyGoogleTokenDraft'
