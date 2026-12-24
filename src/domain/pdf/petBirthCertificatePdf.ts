@@ -32,7 +32,7 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   getSpeciesParentLabels,
-  nowIsoUtc,
+  todayDateIso,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
   SpeciesProfile,
@@ -226,7 +226,7 @@ export function buildPetBirthCertificatePdfBytes(
   drawLine(left + 120, issueRuleY, left + width - 120, issueRuleY, cellBorderRgb, 0.6);
   drawCentered(
     issueRuleY + 16,
-    `Companion Birth Record Issued ${formatReadableDate(nowIsoUtc().slice(0, 10))}`,
+    `Companion Birth Record Issued ${formatReadableDate(todayDateIso())}`,
     'F1',
     7.5,
     mutedInkRgb
