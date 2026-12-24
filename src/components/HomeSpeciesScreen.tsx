@@ -1241,10 +1241,10 @@ export function HomeSpeciesScreen({
             <div
               className={`flex-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 ${
                 breedingEnabled && tasksEnabled
-                  ? 'sm:grid-cols-4'
+                  ? 'md:grid-cols-4'
                   : breedingEnabled || tasksEnabled
-                    ? 'sm:grid-cols-3'
-                    : 'sm:grid-cols-2'
+                    ? 'md:grid-cols-3'
+                    : 'md:grid-cols-2'
               } gap-1`}
             >
               <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">

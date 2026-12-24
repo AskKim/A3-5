@@ -110,7 +110,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label
                           htmlFor={`${baseId}-defaultSpecies`}
@@ -194,7 +194,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {/* Currency */}
                       <div>
                         <label

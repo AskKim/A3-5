@@ -271,7 +271,7 @@ export function HerdCareJournal({
           }}
           className="p-1 sm:p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             <label className={CARE_FIELD_LABEL_CLASS}>
               Care or weight log entry type
               <select
@@ -368,7 +368,7 @@ export function HerdCareJournal({
               </p>
             );
           })()}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <label className={CARE_FIELD_LABEL_CLASS}>
               Short note (optional)
               <input
