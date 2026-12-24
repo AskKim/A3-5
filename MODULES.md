@@ -7,12 +7,12 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 802
-- **Reusable Framework (non-content-specific):** 107 (13.3%)
-  - Engine Foundation (`src/engine/`): 60
+- **Total Non-Test Source Modules:** 803
+- **Reusable Framework (non-content-specific):** 108 (13.4%)
+  - Engine Foundation (`src/engine/`): 61
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 695 (86.7%)
+- **Content-Specific Modules:** 695 (86.6%)
   - Domain Engines (`src/domain/`): 188
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
@@ -34,9 +34,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (107)
+## 1. Reusable Framework / Non-Content-Specific Modules (108)
 
-### Engine Foundation (`packages/engine/src/engine/`, `@engine/*`) (60)
+### Engine Foundation (`packages/engine/src/engine/`, `@engine/*`) (61)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -50,6 +50,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/codecs/archiveAndCsvUtils.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/codecs/contentCodec.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/codecs/csvCells.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/codecs/icsStamp.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/codecs/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/codecs/textFormats.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/importMetaEnv.d.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
