@@ -27,7 +27,7 @@ import path from 'node:path';
 /** The one place the source repo, source paths and pinned ref live. */
 const BUFFY_TEAM_SOURCE = {
   repo: 'AskKim/buffy',
-  ref: '67837c0a6d9410c70edfdc363489bb7c354b38c8',
+  ref: '7ee2f02946128451db387f27bfad51cb5643c898',
   files: [
     {
       local: 'src/app/adminDocs/team/STATE_OF_PLAY.md',
