@@ -275,17 +275,13 @@ describe('HomeSpeciesScreen — first run and summary strip', () => {
     expect(handlers.onSaveWorkspaceName).toHaveBeenLastCalledWith('Maple Hill');
   });
 
-  it('shows the pinned landing species and hides the strip on request', () => {
+  it('hides the strip on request and no longer offers a Startup entry', () => {
     const { handlers } = renderHome({
       snapshot: baseSnapshot({
-        settings: makeSettings({
-          workspaceNameOnboarded: true,
-          pinnedLandingSpecies: 'Rabbit',
-        }),
+        settings: makeSettings({ workspaceNameOnboarded: true }),
       }),
     });
-    const startup = screen.getByText('Startup').parentElement as HTMLElement;
-    expect(within(startup).getByText('Rabbit')).toBeTruthy();
+    expect(screen.queryByText('Startup')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Hide strip' }));
     expect(handlers.onHideSummaryGrid).toHaveBeenCalledTimes(1);
   });
@@ -347,20 +343,6 @@ describe('HomeSpeciesScreen — first run and summary strip', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Open Tasks: 1, open Rabbit Tasks' }));
     expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'tasks');
-  });
-
-  it('opens the startup setting in Settings from Startup', () => {
-    const onOpenSettings = vi.fn();
-    renderHome({
-      snapshot: baseSnapshot({
-        settings: makeSettings({ workspaceNameOnboarded: true, pinnedLandingSpecies: 'Rabbit' }),
-      }),
-      onOpenSettings,
-    });
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Startup: Rabbit, open startup setting in Settings' })
-    );
-    expect(onOpenSettings).toHaveBeenCalledTimes(1);
   });
 
   it('keeps zero counts linked to their screens', () => {

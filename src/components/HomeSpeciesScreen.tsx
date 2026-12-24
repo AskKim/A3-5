@@ -194,7 +194,6 @@ export function HomeSpeciesScreen({
 
   const onboardingInputId = useId();
   const today = todayDateIso();
-  const pinnedName = snapshot.settings.pinnedLandingSpecies;
   const showOnboarding = !snapshot.settings.workspaceNameOnboarded;
   const sampleCountBySpecies = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -441,7 +440,6 @@ export function HomeSpeciesScreen({
     name: string;
     onClick: () => void;
     expanded?: boolean | undefined;
-    shrink?: boolean;
   }> = [
     {
       key: 'species',
@@ -484,14 +482,6 @@ export function HomeSpeciesScreen({
           },
         ]
       : []),
-    {
-      key: 'startup',
-      label: 'Startup',
-      value: pinnedName || 'Home',
-      name: `Startup: ${pinnedName || 'Home'}, open startup setting in Settings`,
-      onClick: () => onOpenSettings?.(),
-      shrink: true,
-    },
   ];
 
   return (
@@ -547,7 +537,7 @@ export function HomeSpeciesScreen({
           )}
         </div>
 
-        {/* Ultra-Compact Optional 4-Metric Summary Bar. Each item is a control that opens the
+        {/* Ultra-Compact Optional Summary Bar. Each item is a control that opens the
             screen or section where those records are seen. Flex-wrap, not a grid: the narrow-screen
             reflow rule turns every grid-cols track into one column, which stacked the four items as
             four rows on a 360 px phone. */}
@@ -562,18 +552,12 @@ export function HomeSpeciesScreen({
                     onClick={item.onClick}
                     aria-label={item.name}
                     aria-expanded={item.expanded}
-                    className={`${HOME_SUMMARY_CELL_CLASS} ${item.shrink ? 'shrink min-w-0' : 'shrink-0'}`}
+                    className={`${HOME_SUMMARY_CELL_CLASS} shrink-0`}
                   >
                     <span className="text-[11px] text-[var(--workspace-muted)] whitespace-nowrap">
                       {item.label}
                     </span>
-                    <span
-                      className={
-                        item.shrink
-                          ? 'text-[11px] font-semibold truncate'
-                          : 'font-mono text-xs font-semibold tabular-nums'
-                      }
-                    >
+                    <span className="font-mono text-xs font-semibold tabular-nums">
                       {item.value}
                     </span>
                   </button>
