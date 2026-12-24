@@ -1171,6 +1171,49 @@ describe('merge-train FIFO queue drainer', () => {
     expect(fixStatus).toBeDefined();
   });
 
+  it('stops testing queue branches after 3 on a red main and holds the rest', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const shas: string[] = [];
+
+    for (const name of ['alpha', 'beta', 'gamma', 'delta']) {
+      git(fx.dev, ['checkout', '-q', '-b', name, baseSha]);
+      writeFile(fx.dev, `src/${name}.ts`, `export const ${name} = 1;\n`);
+      git(fx.dev, ['add', '-A']);
+      git(fx.dev, ['commit', '-q', '-m', name]);
+      const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+      shas.push(sha);
+      const stamp = 1000 + shas.length * 1000;
+      git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/queue-${stamp}-${sha.slice(0, 7)}`]);
+    }
+
+    let redChecks = 0;
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+      getMainCiRun: async () => ({ conclusion: 'failure', id: 45 }),
+      runRedMainCheck: () => {
+        redChecks += 1;
+        return { ok: false, detail: 'still failing: src/alpha.test.ts > alpha case' };
+      },
+    });
+
+    expect(redChecks).toBe(3);
+    expect(summary.held).toBe(true);
+    expect(summary.mainCiRunId).toBe(45);
+    expect(summary.landed).toBe(0);
+    expect(summary.processed.filter((item) => item.outcome === 'held')).toHaveLength(4);
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*']).split('\n')).toHaveLength(4);
+    const deltaStatus = fx.statuses.find((s) => s.sha === shas[3] && s.context === 'merge-train');
+    expect(deltaStatus?.description).toContain('held: main CI is red, run 45');
+    expect(deltaStatus?.description).toContain('cap of 3 branches reached this pass');
+  });
+
   it('quarantines a red-main fix branch whose own gates fail', async () => {
     const fx = setupBareFixture();
     const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
