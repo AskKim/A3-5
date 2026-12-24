@@ -247,6 +247,12 @@ def main() -> None:
     if not raw_output_dir or ".." in Path(raw_output_dir).parts or os.path.isabs(raw_output_dir):
         print(f"Invalid output_dir: {raw_output_dir!r}", file=sys.stderr)
         sys.exit(1)
+    if Path(raw_output_dir).parts[0] != DEFAULT_OUTPUT_DIR:
+        print(
+            f"Invalid output_dir: {raw_output_dir!r} — exports only write inside '{DEFAULT_OUTPUT_DIR}/' so cleanup never deletes files another folder owns",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
     try:
         max_part_kb = int(os.environ.get("MAX_PART_KB", str(DEFAULT_MAX_PART_KB)))

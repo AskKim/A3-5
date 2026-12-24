@@ -10,6 +10,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  DEPLOY_OAUTH_PLACEHOLDER,
+  budgetBuildEnv,
+  budgetDirections,
   budgetFailureLine,
   isReusableKeeperManifest,
   previewBase,
@@ -90,5 +93,22 @@ describe('bundle budget gate', () => {
     } finally {
       if (saved !== undefined) process.env.BASE_PATH = saved;
     }
+  });
+
+  it('builds the dev preview with the deploy OAuth id size and keeps it out of the keeper build', () => {
+    const [dev, keeper] = budgetDirections('AskKim/A3-5');
+    const baseEnv = { PATH: '/bin', VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID: '', DEV_PAGES_REPO: 'stale' };
+    const devEnv = budgetBuildEnv(dev, 'AskKim/A3-5', baseEnv);
+    const keeperEnv = budgetBuildEnv(keeper, 'AskKim/A3-5', baseEnv);
+
+    expect(DEPLOY_OAUTH_PLACEHOLDER).toHaveLength(72);
+    expect(devEnv.DEV_PAGES_REPO).toBe('AskKim/A3-5');
+    expect(devEnv.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID).toBe(DEPLOY_OAUTH_PLACEHOLDER);
+    expect(keeperEnv.DEV_PAGES_REPO).toBeUndefined();
+    expect(keeperEnv.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID).toBeUndefined();
+    expect(
+      budgetBuildEnv(dev, 'AskKim/A3-5', { ...baseEnv, VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID: 'real-id' })
+        .VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID
+    ).toBe('real-id');
   });
 });

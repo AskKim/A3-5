@@ -124,20 +124,20 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 708 TypeScript/TSX/CSS files, 252,769 lines.
-- **Tests:** 841 test files, 254,900 lines, run by Vitest.
+- **Source files:** 708 TypeScript/TSX/CSS files, 253,022 lines.
+- **Tests:** 841 test files, 255,333 lines, run by Vitest.
 - **Module split:** 708 non-test modules — 11 reusable framework modules (engine, features, reusable utils) and 697 content-specific modules.
 - **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 319 | 113,396 |
-| `src/domain/` | 188 | 79,710 |
-| `src/storage/` | 48 | 23,414 |
-| `src/hooks/` | 75 | 19,642 |
+| `src/components/` | 319 | 113,470 |
+| `src/domain/` | 188 | 79,776 |
+| `src/storage/` | 48 | 23,458 |
+| `src/hooks/` | 75 | 19,708 |
 | `src/app/` | 61 | 8,702 |
 | `src/utils/` | 11 | 2,442 |
-| `src/index.css/` | 1 | 1,726 |
+| `src/index.css/` | 1 | 1,729 |
 | `src/App.tsx/` | 1 | 1,638 |
 | `src/native/` | 1 | 1,399 |
 | `src/sw.ts/` | 1 | 574 |
@@ -1344,7 +1344,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run workflows:write` | `tsx scripts/workflow-catalog.ts --write` |
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
-| `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts` |
+| `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts checks` |
 | `npm run scan:duplicate-helpers` | `tsx scripts/scan-duplicate-helpers.ts` |
 | `npm run verify` | `npm run verify:gates && npm run verify:coverage && npm run verify:test-baseline -- --results coverage/vitest-report.json` |
 | `npm run measure` | `tsx scripts/measure.ts` |
@@ -1585,7 +1585,7 @@ usually a scar.
 
 | Date | Decision |
 | --- | --- |
-| 2026-12-23 | While main CI is red, the Merge Train tests queue branches in FIFO order, at most 3 per pass. A branch that makes `verify:test-baseline` pass on the merged tree lands after its own gates pass; an unrelated branch stays queued with a plain held status. The main CI reader ignores in-progress runs and reads the latest completed run. |
+| 2026-12-23 | While main CI is red, the Merge Train tests queue branches in FIFO order, at most 3 per pass, putting branches it already tested without clearing the red after untested ones so a branch beyond the cap gets its turn on the next pass. A branch that makes `verify:test-baseline` pass on the merged tree lands after its own gates pass; an unrelated branch stays queued with a plain held status. The main CI reader reads the completed CI run for the current main tip, never a stale or cancelled run from an older tip. |
 | 2026-12-23 | An edit to src/App.tsx, src/main.tsx or index.html must re-pin BOOT_ENTRY_LOCK_CHECKSUMS in src/domain/bootEntryLocks.ts in the same landing; a local check mirrors the boot-lock test and is not gated yet. |
 | 2026-12-23 | A change to a schema-guarded storage file must change the schema version in src/storage/webSqliteSchema.ts; a local check mirrors the CI schema-guard rule on a git range and is not gated yet. |
 | 2026-12-23 | A defect found by a walk gets one deterministic check that fails on today's code before its fix. While it is red, the check stays out of scripts/gates.json and out of docs/agent/known-red-tests.json (that list may only shrink), is marked pending fix with the defect id, and runs only by its own npm script; it passes only when the fix makes either guard fire. |

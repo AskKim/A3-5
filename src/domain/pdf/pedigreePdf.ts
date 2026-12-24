@@ -40,7 +40,7 @@ import {
   formatPedigreeWeight,
   formatReadableDate,
   formatSexForSpecies,
-  nowIsoUtc,
+  todayDateIso,
   PedigreeGenerationDepth,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
@@ -490,7 +490,7 @@ function renderPedigreePageHeader(
   }${settings.breederName ? ` | Breeder: ${settings.breederName}` : ''}${
     depthStopMark ? ` | ${depthStopMark}` : ''
   }`;
-  const rightMeta = `Generated ${formatReadableDate(nowIsoUtc().slice(0, 10))} | Wright COI: ${coi.coiPercent.toFixed(2)}% (${coi.risk.label})${pageSuffix}`;
+  const rightMeta = `Generated ${formatReadableDate(todayDateIso())} | Wright COI: ${coi.coiPercent.toFixed(2)}% (${coi.risk.label})${pageSuffix}`;
 
   if (isShowCert && !hasLogo) {
     const titleSize = isPortrait ? 15 : 16.5;

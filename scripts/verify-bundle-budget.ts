@@ -17,15 +17,18 @@
  * PART 2 — FOR AI / DEVELOPERS: `npm run verify:bundle-budget`, one step in
  * `scripts/merge-train.ts#defaultRunChecks`.
  *
- * Build parity is the point. The deploy builds with `--base=/<repo>/` and the dev-preview identity
+ * Build parity is the point. The deploy builds with `--base=/<repo>/`, the dev-preview identity
  * policy (`DEV_PAGES_REPO` names the repo), which decides how big `sitemap.xml` is and therefore how
- * many bytes land in the precache. This script reproduces that from the environment the train already
- * has: the repo from `GITHUB_REPOSITORY` (or the git remote), the base from it, and `DEV_PAGES_REPO`
- * set to the same repo so a run outside `.github/workflows/land-queue.yml` measures the deploy's tree
- * and not a keeper tree against the preview's numbers. The keeper direction is the other way round:
- * base `/` and `DEV_PAGES_REPO` removed from the child environment, so `isDevPreviewRepo()` is false
- * and `verify:chunks` reads the top-level block — the build the live site, CI and a local
- * `npm run build` produce.
+ * many bytes land in the precache, and the Google Calendar OAuth client id from repository variables,
+ * which embeds a 72-character string in the bundle. CI and the train do not receive that variable;
+ * without a same-length placeholder CI measured 4976 KiB (pass) while the deploy measured 4977 KiB
+ * (fail) on 2026-12-24. This script reproduces the deploy from the environment the train already has:
+ * the repo from `GITHUB_REPOSITORY` (or the git remote), the base from it, `DEV_PAGES_REPO` set to
+ * the same repo, and a 72-character placeholder OAuth id when none is set, so a run outside
+ * `.github/workflows/land-queue.yml` measures the deploy's tree and not a keeper tree against the
+ * preview's numbers. The keeper direction is the other way round: base `/`, `DEV_PAGES_REPO` and the
+ * OAuth id removed from the child environment, so `isDevPreviewRepo()` is false and `verify:chunks`
+ * reads the top-level block — the build the live site, CI and a local `npm run build` produce.
  *
  * `verify:chunks` prints its own `  - label: measured exceeds the ceiling — biggest file: …` lines,
  * and each direction's failure is re-printed here with the direction in front of the first of them,
@@ -58,6 +61,9 @@ export function repositoryName(): string {
 export function previewBase(repository: string): string {
   return process.env.BASE_PATH ?? `/${repository.split('/')[1] ?? 'A3-5'}/`;
 }
+
+/** Same 72-byte length as the deploy's Google OAuth client id, so the dev-preview bundle is measured at deploy size. */
+export const DEPLOY_OAUTH_PLACEHOLDER = '123456789012-abcdefghijklmnopqrstuvwxyz123456.apps.googleusercontent.com';
 
 /** One build direction: what a measurement describes, and the environment that produces it. */
 export interface BudgetDirection {
@@ -180,11 +186,26 @@ function hasReusableKeeperDist(): boolean {
   }
 }
 
+/** The child environment for one direction; exported so the deploy-parity rules have a unit test. */
+export function budgetBuildEnv(
+  direction: BudgetDirection,
+  repository: string,
+  baseEnv: NodeJS.ProcessEnv = process.env
+): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...baseEnv, GITHUB_REPOSITORY: repository };
+  if (direction.devPreview) {
+    env.DEV_PAGES_REPO = repository;
+    if (!env.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID) env.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID = DEPLOY_OAUTH_PLACEHOLDER;
+  } else {
+    delete env.DEV_PAGES_REPO;
+    delete env.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID;
+  }
+  return env;
+}
+
 /** Build one direction, then measure it with `verify:chunks`. Returns the exit code, printing as it goes. */
 function checkDirection(direction: BudgetDirection, repository: string, reuseDist = false): number {
-  const env: NodeJS.ProcessEnv = { ...process.env, GITHUB_REPOSITORY: repository };
-  if (direction.devPreview) env.DEV_PAGES_REPO = repository;
-  else delete env.DEV_PAGES_REPO;
+  const env = budgetBuildEnv(direction, repository);
 
   if (reuseDist) {
     console.log(`[verify:bundle-budget] reusing existing ${direction.label} dist/.`);

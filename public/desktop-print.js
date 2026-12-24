@@ -84,7 +84,7 @@
         }
       }
     }
-    root.innerHTML = '';
+    root.textContent = '';
     root.appendChild(fragment);
   }
 

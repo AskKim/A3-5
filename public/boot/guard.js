@@ -134,11 +134,19 @@
     window.__PEDIGREE_MARK_BOOT_STABLE__ = markBootStable;
   }
 
-  function escapeHtmlText(text) {
-    return String(text)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+  function makeEl(tag, cls, text) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = String(text);
+    return el;
+  }
+  function bold(text) {
+    return makeEl('strong', '', text);
+  }
+  function resetLink() {
+    var link = makeEl('a', '', '?emergency_reset=true');
+    link.href = '?emergency_reset=true';
+    return link;
   }
 
   function renderNoticeCard(opts) {
@@ -151,30 +159,32 @@
     if (!guardEl) return;
     guardEl.style.display = 'block';
 
-    var itemsHtml = opts.bullets
-      .map(function (bullet) {
-        return '<li>' + escapeHtmlText(bullet) + '</li>';
-      })
-      .join('');
-
-    guardEl.innerHTML =
-      '<div class="pedigree-preflight-wrap" role="alert">' +
-        '<div class="pedigree-preflight-card">' +
-          '<div class="pedigree-preflight-badge">' + escapeHtmlText(opts.badge) + '</div>' +
-          '<h1 class="pedigree-preflight-title">' + escapeHtmlText(opts.title) + '</h1>' +
-          '<p class="pedigree-preflight-text">' + escapeHtmlText(opts.intro) + '</p>' +
-          (itemsHtml ? '<ul class="pedigree-preflight-list">' + itemsHtml + '</ul>' : '') +
-          '<p class="pedigree-preflight-text">' + opts.footerHtml + '</p>' +
-          '<button type="button" class="pedigree-preflight-btn" id="pedigree-preflight-action-btn">' +
-            escapeHtmlText(opts.buttonLabel) +
-          '</button>' +
-        '</div>' +
-      '</div>';
-
-    var actionBtn = document.getElementById('pedigree-preflight-action-btn');
-    if (actionBtn) {
-      actionBtn.onclick = opts.onAction;
+    guardEl.textContent = '';
+    var wrap = makeEl('div', 'pedigree-preflight-wrap');
+    wrap.setAttribute('role', 'alert');
+    var card = makeEl('div', 'pedigree-preflight-card');
+    card.appendChild(makeEl('div', 'pedigree-preflight-badge', opts.badge));
+    card.appendChild(makeEl('h1', 'pedigree-preflight-title', opts.title));
+    card.appendChild(makeEl('p', 'pedigree-preflight-text', opts.intro));
+    if (opts.bullets && opts.bullets.length) {
+      var list = makeEl('ul', 'pedigree-preflight-list');
+      opts.bullets.forEach(function (bullet) {
+        list.appendChild(makeEl('li', '', bullet));
+      });
+      card.appendChild(list);
     }
+    var footer = makeEl('p', 'pedigree-preflight-text');
+    (opts.footer || []).forEach(function (part) {
+      footer.appendChild(typeof part === 'string' ? document.createTextNode(part) : part);
+    });
+    card.appendChild(footer);
+    var actionBtn = makeEl('button', 'pedigree-preflight-btn', opts.buttonLabel);
+    actionBtn.type = 'button';
+    actionBtn.id = 'pedigree-preflight-action-btn';
+    actionBtn.onclick = opts.onAction;
+    card.appendChild(actionBtn);
+    wrap.appendChild(card);
+    guardEl.appendChild(wrap);
   }
 
   var searchStr = window.location && window.location.search ? String(window.location.search) : '';
@@ -208,8 +218,10 @@
         'Your IndexedDB / SQLite herd records and animal photos were NOT deleted.',
         'If an incomplete cached update was looping, launching fresh below will restore clean startup.'
       ],
-      footerHtml:
-        '<strong>Ready when you are:</strong> Click below to launch The Free Pedigree Project with clean browser caches.',
+      footer: [
+        bold('Ready when you are:'),
+        ' Click below to launch The Free Pedigree Project with clean browser caches.'
+      ],
       buttonLabel: 'Launch Fresh App',
       onAction: function () {
         window.location.href = window.location.pathname + (window.location.hash || '');
@@ -247,9 +259,14 @@
         'Your offline IndexedDB herd records and photos remain safely intact.',
         'Cached offline bundles were purged so the app can fetch clean files.'
       ],
-      footerHtml: isOffline
-        ? 'You are offline. Clean files need the network. Reconnect, then press Reload Clean App.'
-        : '<strong>Next step:</strong> Reload now, or open <strong>?emergency_reset=true</strong> anytime you need a clean cache reset.',
+      footer: isOffline
+        ? ['You are offline. Clean files need the network. Reconnect, then press Reload Clean App.']
+        : [
+            bold('Next step:'),
+            ' Reload now, or open ',
+            bold('?emergency_reset=true'),
+            ' anytime you need a clean cache reset.'
+          ],
       buttonLabel: 'Reload Clean App',
       onAction: function () {
         window.location.reload();
@@ -335,9 +352,20 @@
       title: heading,
       intro: intro,
       bullets: reasons,
-      footerHtml:
-        '<strong>How to fix this:</strong> Use <strong>Chrome 68+</strong>, <strong>Safari 12+</strong>, <strong>Firefox 63+</strong>, or <strong>Edge 79+</strong> (2018+ browsers). ' +
-        'If you are already on a supported browser, trigger <a href="?emergency_reset=true">?emergency_reset=true</a> to clear stale caches.',
+      footer: [
+        bold('How to fix this:'),
+        ' Use ',
+        bold('Chrome 68+'),
+        ', ',
+        bold('Safari 12+'),
+        ', ',
+        bold('Firefox 63+'),
+        ', or ',
+        bold('Edge 79+'),
+        ' (2018+ browsers). If you are already on a supported browser, trigger ',
+        resetLink(),
+        ' to clear stale caches.'
+      ],
       buttonLabel: 'Try Reloading Page',
       onAction: function () {
         window.location.reload();
@@ -397,8 +425,12 @@
         detailMsg || 'One of the startup JavaScript modules failed to load cleanly.',
         'Your saved offline herd database and photos remain safely intact.'
       ],
-      footerHtml:
-        '<strong>Next step:</strong> Reload now, or open <a href="?emergency_reset=true">?emergency_reset=true</a> to clear stale browser caches.',
+      footer: [
+        bold('Next step:'),
+        ' Reload now, or open ',
+        resetLink(),
+        ' to clear stale browser caches.'
+      ],
       buttonLabel: 'Reload App',
       onAction: function () {
         writeSessionValue(PENDING_BOOT_KEY, null);

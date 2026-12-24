@@ -7,7 +7,7 @@
 > preflight step and re-verified on every sweep by `hardening-check`. Never delete it to "clear" a
 > finding: fix the tree, or record an accepted exception here with a reason and an expiry.
 
-**Last reviewed:** 2026-12-01 · **Owner:** `hardening-setup` (writes) / `hardening-check` (verifies)
+**Last reviewed:** 2026-12-24 · **Owner:** `hardening-setup` (writes) / `hardening-check` (verifies)
 **Single-copy rule:** this file holds the inventories. The preflight prompts and the audit reports
 point here; they never restate these lists.
 
@@ -61,7 +61,7 @@ Every origin the shipped app may contact. Anything not on this list is a finding
 
 | Origin | Why | Initiated by |
 | --- | --- | --- |
-| `www.googleapis.com`, `oauth2.googleapis.com` | Google Calendar sync and the Drive app-data folder, after OAuth | the owner, explicitly connected |
+| `www.googleapis.com`, `oauth2.googleapis.com`, `accounts.google.com` | Google Calendar sync and the Drive app-data folder, and the Google OAuth authorize page the owner is sent to, after starting a connection | the owner, explicitly connected |
 | `graph.microsoft.com`, `outlook.live.com`, `login.microsoftonline.com` | Outlook / Microsoft Graph calendar, mail links and Microsoft sign-in | the owner, explicitly connected |
 | `calendar.google.com` | "add to calendar" web links | the owner, clicking a link |
 | `geocoding-api.open-meteo.com`, `api.open-meteo.com` | local weather for the chore planner, after the owner enters a location | the owner, in the weather panel |
@@ -81,7 +81,10 @@ renderer). Those strings are written to a Blob, an `open()` document or a print 
 the live DOM — which is what keeps the surface small.
 
 - **Measured budget: 6 `innerHTML` / `dangerouslySetInnerHTML` occurrences across 4 non-test files**
-  (`PrintPreviewModal.tsx` ×2, `MarkdownLite.tsx`, `suggestionsBacklog.ts`).
+  (`PrintPreviewModal.tsx` ×3 — two reads at `:691` and one write at `:740`, `desktop-print.js` at
+  `:65` (sanitised template parse), and one prose comment each in `MarkdownLite.tsx` and
+  `suggestionsBacklog.ts`). The live writes are `PrintPreviewModal.tsx:740`
+  (`sanitizePrintStageHtml`) and `desktop-print.js:65` (same sanitizer rules plus a DOM scrub).
 - **The budget may not grow without an entry here that names the file and the escaping used.**
 - Every sink that receives an owner-entered or imported string must escape it. A sink that
   interpolates raw text into generated HTML is a HIGH finding.
@@ -91,11 +94,16 @@ the live DOM — which is what keeps the surface small.
 Each of these consumes data the app did not author. Each must bound its input (size, depth, count)
 before writing anything durable:
 
-`src/domain/importers/` — `universalPedigreeImporter.ts`, `herdBossImporter.ts`, `csvColumnMapper.ts`,
+`src/domain/importers/` — `csvPedigreeImporter.ts` (re-exported as `universalPedigreeImporter.ts`),
+`herdBossImporter.ts` with `herdBossNormalization.ts` (JSON tables capped at `MAX_CSV_ROWS`),
+`kindlingCsvImport.ts` (bytes/rows capped at the shared CSV limits), `evans/evansReader.ts` (XML depth 128,
+200,000 elements, preview capped at `MAX_CSV_ROWS`), `csvColumnMapper.ts`,
 `csvStarterTemplate.ts`, `pedigreeOcrParser.ts`, `pdfScanExtractor.ts`, `conflictResolver.ts`,
 `registry.ts`; plus `parseWorkspaceBackupJson` in `src/domain/syncAndExports.ts`, the ZIP readers in
-`src/domain/backupArchive.ts` / `backupVault.ts` / `supportBundle.ts`, and the share-target POST body
-in `src/sw.ts`.
+`src/domain/backupArchive.ts`, `src/domain/backupVault.ts`, `src/domain/backupVaultMerge.ts` and
+`src/components/WipedStorageRecoveryModal.tsx` (`supportBundle.ts` writes only), and the share-target
+POST body in `src/sw.ts`. Every ZIP reader goes through the app-side `safeUnzipArchive` wrapper
+(`src/domain/inputSanitization.ts`), which rejects absolute, drive-letter and `..` entry paths.
 
 **Archive rule:** every extracted entry path must resolve inside the destination directory; an entry
 that escapes it (zip-slip) is a blocker. **JSON rule:** a parsed backup is untrusted input, so

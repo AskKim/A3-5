@@ -264,6 +264,20 @@ describe('saveManualOpfsVaultBackupAction', () => {
     expect(notify).not.toHaveBeenCalled();
   });
 
+  it('reports a failed rolling write as failure when OPFS is unavailable', async () => {
+    const rollingError = new Error('quota exceeded');
+    const port = makePort({
+      isOpfsSupported: vi.fn(() => false),
+      saveRollingSnapshotBackup: vi.fn(async () => Promise.reject(rollingError)),
+    });
+    const { deps, notify } = makeDeps({ storage: port });
+
+    await expect(saveManualOpfsVaultBackupAction(deps)).resolves.toBeNull();
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith('save backup snapshot', rollingError);
+    expect(deps.recordBackupExport).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
   it('reports and rethrows a hydration failure', async () => {
     const err = new Error('hydrate failed');
     const { deps } = makeDeps({ hydrateSnapshotForExport: vi.fn(async () => Promise.reject(err)) });
@@ -420,5 +434,18 @@ describe('deleteOpfsVaultBackupAction', () => {
     expect(port.deleteOpfsVaultBackup).toHaveBeenCalledWith('vault-key-1');
     expect(deps.refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
     expect(notify.mock.calls[0][0]).toBe('Removed backup from this browser.');
+  });
+
+  it('reports a refused delete instead of toasting success', async () => {
+    const port = makePort({ deleteOpfsVaultBackup: vi.fn(async () => false) });
+    const { deps, notify } = makeDeps({ storage: port });
+
+    await deleteOpfsVaultBackupAction(deps, 'vault-key-1');
+
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'delete backup snapshot',
+      'Delete failed.'
+    );
+    expect(notify).not.toHaveBeenCalled();
   });
 });

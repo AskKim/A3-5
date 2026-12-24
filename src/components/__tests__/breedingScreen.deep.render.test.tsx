@@ -614,7 +614,9 @@ describe('BreedingScreen ledger', () => {
       target: { value: 'Missed' },
     });
     expect(
-      screen.getByText(`No ${profile.name.toLowerCase()} breeding records matched your filter.`)
+      screen.getByText(
+        `No ${profile.name.toLowerCase()} breeding records matched your filter. Reset the filter or change the search to see your records.`
+      )
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reset Ledger Filter' }));
     expect(screen.getByRole('heading', { level: 2, name: /Breeding & Kindling Ledger \(3\)/ })).toBeTruthy();

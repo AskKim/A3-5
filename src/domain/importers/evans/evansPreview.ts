@@ -28,6 +28,7 @@ import {
 } from '../pedigreeImportEngine';
 import type { EvansAnimal } from './evansReader';
 import { parseEvansXml } from './evansReader';
+import { MAX_CSV_ROWS } from '../../inputSanitization';
 
 export const EVANS_XML_PLATFORM_ID = 'evans-xml';
 export const EVANS_XML_PLATFORM_NAME = 'Evans XML export';
@@ -95,12 +96,16 @@ export function buildEvansImportPreview(
         .map((problem) => problem.recordKey as string)
     );
     const kept = result.animals.filter((animal) => !identityMissing.has(animal.key));
+    const limited = kept.length > MAX_CSV_ROWS ? kept.slice(0, MAX_CSV_ROWS) : kept;
+    if (kept.length > MAX_CSV_ROWS) {
+      state.warnings.push(`Only the first ${MAX_CSV_ROWS} animals were read from ${kept.length}.`);
+    }
     const speciesRaw =
       result.header?.species?.trim() || options.fallbackSpeciesName || 'Rabbit';
     const speciesProfile = state.ensureSpecies(speciesRaw, '', input.fileName);
     const keyToAnimal = new Map<string, Animal>();
     const mapped: Array<{ animal: EvansAnimal; created: Animal }> = [];
-    for (const animal of kept) {
+    for (const animal of limited) {
       const created = state.resolveOrInsertAnimal(
         speciesProfile.name,
         toCellMeta(animal),
@@ -129,7 +134,7 @@ export function buildEvansImportPreview(
       entryPath: input.fileName,
       classification: 'animals',
       rowCount: result.counts.animals,
-      animalsRead: kept.length,
+      animalsRead: limited.length,
       refusedRowCount: refused,
       headers: ['Animals'],
       matchedColumns: ['Animals'],

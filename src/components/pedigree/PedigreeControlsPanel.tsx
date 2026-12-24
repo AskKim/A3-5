@@ -144,6 +144,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                   value={subject.id}
                   candidates={animals}
                   groups={subjectGroups}
+                  emptySearchHint="Check the spelling or clear the search to see your chart again."
                   placeholder={`Search ${animalNoun} by name or Ear Number / ID...`}
                   onChange={handleSelectRootFromDropdown}
                 />

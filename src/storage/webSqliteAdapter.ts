@@ -1201,6 +1201,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     reason = 'replaceSnapshot'
   ): Promise<void> {
     if (!this.db) {
+      const previousFallback = this.fallbackSnapshot;
       const existingById = new Map<string, string>();
       for (const prev of this.fallbackSnapshot?.animalPhotos ?? []) {
         if (prev.dataUrl) existingById.set(prev.id, prev.dataUrl);
@@ -1210,7 +1211,12 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       );
       const nextSnap: WorkspaceSnapshot = { ...snapshot, animalPhotos: nextPhotos };
       this.fallbackSnapshot = nextSnap;
-      await this.persistToDiskLocked(nextSnap, reason);
+      try {
+        await this.persistToDiskLocked(nextSnap, reason);
+      } catch (err) {
+        this.fallbackSnapshot = previousFallback;
+        throw err;
+      }
       return;
     }
 
@@ -1219,6 +1225,35 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     const incomingPhotoIds = new Set(photos.map((p) => p.id));
 
     const db = this.db;
+    let nextDb: Database | null = null;
+    try {
+      nextDb = new this.SQL!.Database(db.export());
+      this.replaceSnapshotRows(nextDb, snapshot, photos, incomingPhotoIds);
+      this.db = nextDb;
+      await this.persistToDiskLocked(hasDehydratedPhoto ? undefined : snapshot, reason);
+      try {
+        db.close();
+      } catch {
+        // The old in-memory image is no longer used.
+      }
+    } catch (err) {
+      // Keep the pre-replacement database if the disk write is refused.
+      this.db = db;
+      try {
+        nextDb?.close();
+      } catch {
+        // Ignore close error on the rejected snapshot database.
+      }
+      throw err;
+    }
+  }
+
+  private replaceSnapshotRows(
+    db: Database,
+    snapshot: WorkspaceSnapshot,
+    photos: WorkspaceSnapshot['animalPhotos'],
+    incomingPhotoIds: Set<string>
+  ): void {
     runSqliteTransaction(db, (txDb) => {
       txDb.run('DELETE FROM workspace_settings;');
       txDb.run('DELETE FROM species_profiles;');
@@ -1299,8 +1334,6 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       for (const ja of snapshot.judgeAssignments ?? []) upsertJudgeAssignmentRow(txDb, ja);
       for (const jx of snapshot.judgeExpenses ?? []) upsertJudgeExpenseRow(txDb, jx);
     });
-
-    await this.persistToDiskLocked(hasDehydratedPhoto ? undefined : snapshot, reason);
   }
 
   private snapshotReaderDeps(): SnapshotReaderDeps {
