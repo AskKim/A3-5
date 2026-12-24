@@ -686,7 +686,7 @@ export function ClientCrmScreen({
   };
 
   return (
-    <div className="readable-screen space-y-5">
+    <div className="space-y-5">
       <ClientCrmHeader bindings={bindings} />
       <CrmWorkspace bindings={bindings} />
       <ClientFormDialog bindings={bindings} />

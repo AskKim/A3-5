@@ -40,7 +40,7 @@ export function FeedLedgerScreen(props: FeedLedgerScreenProps) {
   const bindings = useFeedLedgerBindings(props);
 
   return (
-    <div className="readable-screen space-y-6">
+    <div className="space-y-6">
       <FeedLedgerHeader
         activeTab={bindings.activeTab}
         feedAllocations={bindings.feedAllocations}
