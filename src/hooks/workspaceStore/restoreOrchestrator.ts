@@ -108,6 +108,11 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
   load: () => Promise<P | null>
 ): Promise<P | null> {
   const currentSnapshot = deps.snapshotRef.current;
+  const putBack = async (previous: WorkspaceSnapshot) => {
+    await deps.replaceSnapshot(previous);
+    invalidateSpeciesSelectorCache();
+    await deps.reloadFromAdapter();
+  };
   try {
     if (plan.busyLoadingMessage) {
       deps.notify(plan.busyLoadingMessage);
@@ -141,49 +146,49 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
       await nextPaint();
     }
     await deps.replaceSnapshot(replacedSnapshot);
-    // The restored rows may carry the same ids and revisions as the dataset they replace.
-    invalidateSpeciesSelectorCache();
-    await deps.clearLocalSyncAndBackupReminderState();
-    deps.clearWipedRecoveryContext();
-    plan.afterReplace?.(payload);
+    try {
+      // The restored rows may carry the same ids and revisions as the dataset they replace.
+      invalidateSpeciesSelectorCache();
+      await deps.clearLocalSyncAndBackupReminderState();
+      deps.clearWipedRecoveryContext();
+      plan.afterReplace?.(payload);
 
-    if ((plan.verifyRowCounts || expectedChecksum) && deps.readCommittedSnapshot) {
-      const committed = await deps.readCommittedSnapshot();
-      const actual = committed ? rowCounts(committed) : null;
-      const countsOk =
-        !plan.verifyRowCounts ||
-        (actual != null && actual.animals === expected.animals && actual.photos === expected.photos);
-      // Compare on the values the loaded backup states: the SQLite reader fills writer defaults
-      // (`ownershipType: 'Owned'`, `0`, `''`, `[]`) that the file never carried, and hashing those
-      // as differences rejected every OPFS vault restore.
-      const checksumOk = !expectedChecksum || snapshotStatedValuesSurvived(replacedSnapshot, committed);
-      if (!countsOk || !checksumOk) {
-        if (safetySnapshot) {
-          await deps.replaceSnapshot(safetySnapshot);
-          invalidateSpeciesSelectorCache();
-          await deps.reloadFromAdapter();
+      if ((plan.verifyRowCounts || expectedChecksum) && deps.readCommittedSnapshot) {
+        const committed = await deps.readCommittedSnapshot();
+        const actual = committed ? rowCounts(committed) : null;
+        const countsOk =
+          !plan.verifyRowCounts ||
+          (actual != null && actual.animals === expected.animals && actual.photos === expected.photos);
+        // Compare on the values the loaded backup states: the SQLite reader fills writer defaults
+        // (`ownershipType: 'Owned'`, `0`, `''`, `[]`) that the file never carried, and hashing those
+        // as differences rejected every OPFS vault restore.
+        const checksumOk = !expectedChecksum || snapshotStatedValuesSurvived(replacedSnapshot, committed);
+        if (!countsOk || !checksumOk) {
+          if (currentSnapshot) await putBack(currentSnapshot);
+          const detail = checksumOk
+            ? `${actual ? `${actual.animals} / ${actual.photos}` : 'nothing'} rows`
+            : 'the committed records do not match the file checksum';
+          const verification = `Restore verification failed (expected ${expected.animals} animals / ${expected.photos} photos, found ${detail}).`;
+          deps.notify(
+            currentSnapshot
+              ? `${verification} Your previous workspace was put back. Try again.`
+              : `${verification} Try again.`
+          );
+          const failure = checksumOk
+            ? 'Restore verification failed'
+            : 'Restore checksum verification failed';
+          throw new Error(currentSnapshot ? `${failure}; your previous workspace was put back` : failure);
         }
-        const detail = checksumOk
-          ? `${actual ? `${actual.animals} / ${actual.photos}` : 'nothing'} rows`
-          : 'the committed records do not match the file checksum';
-        const verification = `Restore verification failed (expected ${expected.animals} animals / ${expected.photos} photos, found ${detail}).`;
-        deps.notify(
-          safetySnapshot
-            ? `${verification} Your previous workspace was put back. Try again.`
-            : `${verification} Try again.`
-        );
-        // The banner quotes this message, and the safety rollback above already ran: say that the
-        // keeper's own workspace is still here, not just that the restore failed.
-        const failure = checksumOk
-          ? 'Restore verification failed'
-          : 'Restore checksum verification failed';
-        throw new Error(
-          safetySnapshot ? `${failure}; your previous workspace was put back` : failure
-        );
       }
-    }
 
-    await deps.reloadFromAdapter();
+      await deps.reloadFromAdapter();
+    } catch (err) {
+      if (currentSnapshot && !/put back/i.test(`${err}`)) {
+        await putBack(currentSnapshot);
+        throw new Error(`${err};put back`);
+      }
+      throw err;
+    }
     clearStorageFullKnown();
     deps.notify(plan.successMessage(payload));
     return payload;

@@ -171,20 +171,29 @@ export async function importSqliteBytesAction(
         );
       }
       const snap = await adapter.importRawSqliteBytes(bytes, { lightweightPhotos: true });
-      snap.settings = stripRestoredBackupBookkeeping(
-        snap,
-        buildRestoreMeta({ format: 'sqlite' })
-      ).settings;
-      await adapter.saveSettings(snap.settings);
-      await deps.clearLocalSyncAndBackupReminderState();
-      deps.snapshotRef.current = snap;
-      deps.setSnapshot(snap);
-      deps.setWipedRecoveryContext(null);
-      void deps.refreshStorageStatus();
-      void deps.refreshVaultAndColdStore();
-      deps.notify(
-        `Loaded SQLite database (${snap.animals.length} animal${snap.animals.length === 1 ? '' : 's'}, ${(snap.animalPhotos ?? []).length} photo${(snap.animalPhotos ?? []).length === 1 ? '' : 's'}).`
-      );
+      try {
+        snap.settings = stripRestoredBackupBookkeeping(
+          snap,
+          buildRestoreMeta({ format: 'sqlite' })
+        ).settings;
+        await adapter.saveSettings(snap.settings);
+        await deps.clearLocalSyncAndBackupReminderState();
+        deps.snapshotRef.current = snap;
+        deps.setSnapshot(snap);
+        deps.setWipedRecoveryContext(null);
+        void deps.refreshStorageStatus();
+        void deps.refreshVaultAndColdStore();
+        deps.notify(
+          `Loaded SQLite database (${snap.animals.length} animal${snap.animals.length === 1 ? '' : 's'}, ${(snap.animalPhotos ?? []).length} photo${(snap.animalPhotos ?? []).length === 1 ? '' : 's'}).`
+        );
+      } catch (err) {
+        if (currentSnapshot) {
+          await adapter.replaceSnapshot(currentSnapshot);
+          await deps.reloadFromAdapter();
+          throw new Error(`${err};put back`);
+        }
+        throw err;
+      }
     } catch (err) {
       deps.reportPersistenceFailure('load SQLite database file', err);
       throw err;
