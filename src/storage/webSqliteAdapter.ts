@@ -1201,6 +1201,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     reason = 'replaceSnapshot'
   ): Promise<void> {
     if (!this.db) {
+      const previousFallback = this.fallbackSnapshot;
       const existingById = new Map<string, string>();
       for (const prev of this.fallbackSnapshot?.animalPhotos ?? []) {
         if (prev.dataUrl) existingById.set(prev.id, prev.dataUrl);
@@ -1210,7 +1211,12 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       );
       const nextSnap: WorkspaceSnapshot = { ...snapshot, animalPhotos: nextPhotos };
       this.fallbackSnapshot = nextSnap;
-      await this.persistToDiskLocked(nextSnap, reason);
+      try {
+        await this.persistToDiskLocked(nextSnap, reason);
+      } catch (err) {
+        this.fallbackSnapshot = previousFallback;
+        throw err;
+      }
       return;
     }
 
@@ -1219,6 +1225,41 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     const incomingPhotoIds = new Set(photos.map((p) => p.id));
 
     const db = this.db;
+    const beforeImage = db.export();
+    try {
+      this.replaceSnapshotRows(db, snapshot, photos, incomingPhotoIds);
+      await this.persistToDiskLocked(hasDehydratedPhoto ? undefined : snapshot, reason);
+    } catch (err) {
+      // A refused disk write must not leave the rejected snapshot in memory to ride along with the
+      // next successful save. Put the pre-replacement image back before rethrowing.
+      try {
+        const SQL = this.SQL;
+        if (!SQL) throw new Error('SQLite runtime missing after a refused snapshot write');
+        const restored = new SQL.Database(beforeImage);
+        try {
+          db.close();
+        } catch {
+          // Ignore close error on the rejected snapshot database
+        }
+        this.db = restored;
+      } catch (restoreErr) {
+        logDiagnosticEvent({
+          level: 'error',
+          category: 'storage',
+          message: 'Failed to put the in-memory database back after a refused snapshot replace',
+          error: restoreErr,
+        });
+      }
+      throw err;
+    }
+  }
+
+  private replaceSnapshotRows(
+    db: Database,
+    snapshot: WorkspaceSnapshot,
+    photos: WorkspaceSnapshot['animalPhotos'],
+    incomingPhotoIds: Set<string>
+  ): void {
     runSqliteTransaction(db, (txDb) => {
       txDb.run('DELETE FROM workspace_settings;');
       txDb.run('DELETE FROM species_profiles;');
@@ -1299,8 +1340,6 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       for (const ja of snapshot.judgeAssignments ?? []) upsertJudgeAssignmentRow(txDb, ja);
       for (const jx of snapshot.judgeExpenses ?? []) upsertJudgeExpenseRow(txDb, jx);
     });
-
-    await this.persistToDiskLocked(hasDehydratedPhoto ? undefined : snapshot, reason);
   }
 
   private snapshotReaderDeps(): SnapshotReaderDeps {

@@ -405,6 +405,26 @@ describe('WebSqliteAdapter internals under a failing edge', () => {
     expect(vault.map.size).toBe(0);
   });
 
+  it('rolls the in-memory database back when replaceSnapshot cannot persist', async () => {
+    installInMemoryIdb();
+    const adapter = new WebSqliteAdapter('s1b-replace-rollback');
+    await adapter.initialize({ allowSeedFresh: true });
+    await adapter.replaceSnapshot(snapshotWithAnimals('kept-1'));
+
+    edges.writeError = new Error('disk full');
+    await expect(adapter.replaceSnapshot(snapshotWithAnimals('failed-2'))).rejects.toThrow(
+      'disk full'
+    );
+    expect((await adapter.loadSnapshot()).animals.map((a) => a.id)).toEqual(['kept-1']);
+
+    edges.writeError = null;
+    await adapter.saveAnimal(makeAnimal('after-3'));
+    expect((await adapter.loadSnapshot()).animals.map((a) => a.id).sort()).toEqual([
+      'after-3',
+      'kept-1',
+    ]);
+  });
+
   it('saves the database even when the temp-cache purge fails during a quota retry', async () => {
     const kv = installInMemoryIdb();
     const adapter = new WebSqliteAdapter('s1b-purge');
