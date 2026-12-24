@@ -53,10 +53,10 @@ export type IdentitySectionProps = Pick<
   | 'subunitOpen'
   | 'toggleSubunit'
   | 'workspaceName'
->;
+> & { logoClearing?: boolean };
 
 export function IdentitySection(props: IdentitySectionProps) {
-  const { baseId, breederAddress, breederCountry, breederEmail, breederLocation, breederLogoDataUrl, breederName, breederPhone, breederWebsite, breederZip, handleClearBreederLogo, handleUploadBreederLogo, logoError, logoInputRef, logoUploading, safeBreederLogoDataUrl, saveIdentityPreferences, setBreederAddress, setBreederCountry, setBreederEmail, setBreederLocation, setBreederName, setBreederPhone, setBreederWebsite, setBreederZip, setShowcaseTagline, setWorkspaceName, showcaseTagline, subunitOpen, toggleSubunit, workspaceName } = props;
+  const { baseId, breederAddress, breederCountry, breederEmail, breederLocation, breederLogoDataUrl, breederName, breederPhone, breederWebsite, breederZip, handleClearBreederLogo, handleUploadBreederLogo, logoClearing = false, logoError, logoInputRef, logoUploading, safeBreederLogoDataUrl, saveIdentityPreferences, setBreederAddress, setBreederCountry, setBreederEmail, setBreederLocation, setBreederName, setBreederPhone, setBreederWebsite, setBreederZip, setShowcaseTagline, setWorkspaceName, showcaseTagline, subunitOpen, toggleSubunit, workspaceName } = props;
 
   return (
     <>
@@ -192,9 +192,11 @@ export function IdentitySection(props: IdentitySectionProps) {
                         {breederLogoDataUrl && (
                           <button
                             type="button"
+                            disabled={logoClearing}
+                            aria-busy={logoClearing}
                             onClick={handleClearBreederLogo}
                             aria-label="Remove farm logo"
-                            className="min-h-[44px] px-2.5 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-danger)]/10 text-xs font-medium text-[var(--workspace-danger)] inline-flex items-center gap-1 transition-colors"
+                            className="min-h-[44px] px-2.5 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-danger)]/10 text-xs font-medium text-[var(--workspace-danger)] inline-flex items-center gap-1 transition-colors disabled:opacity-55"
                           >
                             <X className="w-3.5 h-3.5" aria-hidden="true" />
                             Remove

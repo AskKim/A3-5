@@ -809,8 +809,8 @@ export function CoatExplorerSandbox({
                     Provisional &lsquo;_&rsquo; Loci Uncertainty ({crossSimulation.uncertainLociNotes.length})
                   </div>
                   <ul className="space-y-0.5 text-[11px] text-[var(--workspace-muted)] list-disc pl-4">
-                    {crossSimulation.uncertainLociNotes.map((note, idx) => (
-                      <li key={idx}>{note}</li>
+                    {crossSimulation.uncertainLociNotes.map((note) => (
+                      <li key={note}>{note}</li>
                     ))}
                   </ul>
                 </div>

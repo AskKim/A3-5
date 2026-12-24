@@ -14,6 +14,7 @@ import { formatLegCount, MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT } from '../../doma
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { Animal, ShowAnimalResult, ShowAwardCode } from '../../domain/models';
 import { SHOW_AWARD_OPTIONS } from '../../domain/models';
+import { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';
 
 interface SpeciesShowResultsEditorProps {
   baseId: string;
@@ -49,6 +50,7 @@ export function SpeciesShowResultsEditor({
   handleUploadELegFiles,
   onOpenELegLightbox,
 }: SpeciesShowResultsEditorProps) {
+  const removeAttachmentLock = useAsyncKeyedLock();
   return (
     <>
               {showAnimalIds.length > 0 && (
@@ -331,15 +333,19 @@ export function SpeciesShowResultsEditor({
                                   <button
                                     type="button"
                                     aria-label={`Remove ${att.fileName}`}
+                                    disabled={removeAttachmentLock.isKeyLocked(att.id)}
+                                    aria-busy={removeAttachmentLock.isKeyLocked(att.id)}
                                     onClick={() =>
-                                      updateAnimalShowResult(animalId, (p) => ({
-                                        ...p,
-                                        eLegAttachments: p.eLegAttachments.filter(
-                                          (item) => item.id !== att.id
-                                        ),
-                                      }))
+                                      void removeAttachmentLock.runKeyLocked(att.id, () =>
+                                        updateAnimalShowResult(animalId, (p) => ({
+                                          ...p,
+                                          eLegAttachments: p.eLegAttachments.filter(
+                                            (item) => item.id !== att.id
+                                          ),
+                                        }))
+                                      )
                                     }
-                                    className="min-h-[44px] min-w-[44px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
+                                    className="min-h-[44px] min-w-[44px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0 disabled:opacity-55"
                                   >
                                     <X className="w-3.5 h-3.5" />
                                   </button>

@@ -190,7 +190,7 @@ function StructuredDataDemo() {
       </p>
       {state.blocks.map((block, index) => (
         <pre
-          key={index}
+          key={block}
           tabIndex={0}
           aria-label={`Structured data block ${index + 1}`}
           className="max-h-40 overflow-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2 text-[10px] leading-relaxed text-[var(--workspace-ink)]"

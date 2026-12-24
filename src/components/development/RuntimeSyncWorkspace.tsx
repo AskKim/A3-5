@@ -509,8 +509,8 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
 
             {activeBrowserCompat.outdatedReasons.length > 0 && (
               <div className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs space-y-1">
-                {activeBrowserCompat.outdatedReasons.map((reason, idx) => (
-                  <div key={idx} className="font-medium text-[var(--workspace-ink)]">
+                {activeBrowserCompat.outdatedReasons.map((reason) => (
+                  <div key={reason} className="font-medium text-[var(--workspace-ink)]">
                     · {reason}
                   </div>
                 ))}

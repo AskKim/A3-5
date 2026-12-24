@@ -508,9 +508,9 @@ export function PedigreeOcrScannerPanel({
           )}
 
           {/* Scan Warnings */}
-          {session.warnings.map((w, i) => (
+          {session.warnings.map((w) => (
             <div
-              key={i}
+              key={w}
               className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)]"
             >
               {w}
