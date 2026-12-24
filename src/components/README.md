@@ -70,6 +70,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `SpeciesHubBlocks.tsx` | The hub's block map, moved out of the screen unchanged: one section per block id in the order the screen hands over; ordering and handlers stay with the screen. |
 | `SpeciesHubBlocks.tsx` | The hub's block map: each panel (tasks, breedings, cages, feed, shows) mounted from one typed deps object, so the screen keeps state and the block markup moves out of it. |
 | `HubCardHeader.tsx` | The top row of a species hub card: the drag handle, the title area and the action buttons, shared by the five hub blocks with their original wrapper classes and action spacing. |
+| `HubPageHeader.tsx` | The heading row shared by the Genetics, Calendar and E-Legs module hubs: icon and `#page-title` heading on the left, description underneath and the Back to Home control on the right. |
 | `speciesDashboardStoreProps.ts` | The dashboard's store seam: narrows the facades to the screen's own key door and holds the adapter calls its panels take. |
 | `herdScreenStoreProps.ts` | The herd registry's store seam: narrows the facades to the screen's own `Pick` door, derives nothing twice, and holds the adapter calls the screen takes in `bindHerdScreenActions`. |
 | `developmentScreenStoreProps.ts` | The same seam for the developer console: shell, backup, sync, photo, species and data facades in, `DevelopmentScreen` props out. |
@@ -85,6 +86,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `SaveFailureNotice.tsx` | The short "Not saved. Open the warning." line, mounted once per save area with that area's `SaveFailureScope`. It sticks to the bottom of its own area, so a keeper scrolled down a long screen still sees it, and its button brings the full message in the banner into view. |
 | `DialogShell.tsx` | The one overlay element every dialog renders: `role="dialog"`, `aria-modal`, the accessible name and backdrop dismissal, with focus trapping left to `useAccessibleDialog`. Scroll bodies put the More above / More below cues in flow so they never cover a field. |
 | `ModalFooterActions.tsx` | The Cancel and submit buttons at the bottom of the CRM dialogs and judge modals: one shared footer that keeps each site's button order, classes, disabled state and labels. |
+| `DialogFooter.tsx` | The Cancel and submit buttons at the bottom of the CRM dialogs and judge modals: one shared footer with the small (38px) and medium (42px) button sizes, keeping each site's class names and labels. |
 | `PrimaryNav.tsx` | The desktop primary navigation: real anchors, filtered once, and the parent route lit for a nested screen. |
 | `MobileBottomNav.tsx` | The phone bottom bar: one grid track per rendered button, safe-area and 44px targets from the shell CSS, parent lit for a nested screen. |
 | `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full line at `sm` and up, the in-flow tap note that replaces the bar while it shows, and the one persisted dismissal flag. |
@@ -110,6 +112,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `AnimalEditorModal.tsx` | Add/edit one animal, with species-matched sire and dam pickers. |
 | `herd/LegEntryButton.tsx` | The E-Legs button on the herd screen; owned by the hidden `e-legs` module, so the build stubs it out while the module is off. |
 | `hub/PrintableReportsButton.tsx` | The `Printable Reports` door on the Import / Export Hub; the `reports` module's button on a screen that stays, so `MODULE_MOUNTED_PANELS.reports` stubs it out while the module is hidden. |
+| `RecordField.tsx` | One labelled form field row (label above its input or value), shared by the animal editor, litter outcome and pairing logger forms with the caller's own class names. |
 | `herd/AnimalEditorSections.tsx` | The animal editor's form sections — identity and the duplicate-tattoo guard, sex/status and ownership, the sold, loss and cull details, the for-sale showcase block and the lineage parents; presentational, with every value, setter, ref and guard condition owned by the modal. |
 | `animalEditor/AnimalEditorPhotoSection.tsx` | The animal editor's photo strip — the file input, the staged-count and compression-savings line, the error banner and the removable staged thumbnails; presentational, with the staged photos, optimizer busy flag and input ref owned by the modal. |
 | `animalEditor/AnimalEditorOffloadPrompt.tsx` | The OPFS `/cold` offload prompt shown after a Sold/Deceased save — keep in the Archived tab, or compress photos and care logs into a cold-store bundle; presentational, driven by the modal's prompt and offload call. |

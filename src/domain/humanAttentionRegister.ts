@@ -2138,7 +2138,8 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row L3; raised at LEGS-WALK-2026-12-23.md:37; touches src/components/ELegsScreen.tsx:407; src/components/routes/e-legs.tsx:41',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| L3 |' },
-          { path: 'src/components/ELegsScreen.tsx', contains: 'Back to Home' },
+          { path: 'src/components/HubPageHeader.tsx', contains: 'Back to Home' },
+          { path: 'src/components/ELegsScreen.tsx', contains: 'HubPageHeader' },
         ],
       },
       {
