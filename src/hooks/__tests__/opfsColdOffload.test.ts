@@ -23,7 +23,7 @@ const bundle = (over: Record<string, unknown> = {}) =>
 function makePort(over: Partial<OpfsColdStorePort> = {}) {
   const port: OpfsColdStorePort = {
     isOpfsSupported: vi.fn(() => true),
-    saveOpfsColdBundle: vi.fn(async () => undefined),
+    saveOpfsColdBundle: vi.fn(async () => ({ coldKey: 'arc-1' })),
     ...over,
   } as OpfsColdStorePort;
   return port;
@@ -160,6 +160,24 @@ describe('offloadAnimalsToColdStoreUnqueued', () => {
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
       'offload animals',
       quotaErr
+    );
+  });
+
+  it('keeps the animals when the bundle save returns null (audit #1 finding #4)', async () => {
+    const port = makePort({ saveOpfsColdBundle: vi.fn(async () => null) });
+    const { deps } = makeDeps({ storage: port });
+
+    await expect(offloadAnimalsToColdStoreUnqueued(deps, ['a1'])).resolves.toBeNull();
+
+    // The snapshot is untouched: no removal, no selection drop, no success toast.
+    expect(deps.replaceSnapshot).not.toHaveBeenCalled();
+    expect(deps.clearSelectedAnimal).not.toHaveBeenCalled();
+    expect(deps.reloadFromAdapter).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledTimes(1);
+    expect(deps.notify).toHaveBeenCalledWith('Offloading 1 animal…');
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'offload animals',
+      expect.any(Error)
     );
   });
 

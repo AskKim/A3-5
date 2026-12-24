@@ -67,17 +67,23 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
    */
   const restoreOffloadedColdBundles = useCallback(
     async (snapshot: import('../../domain/models').WorkspaceSnapshot) => {
-      if (!snapshot.animals.some((a) => a.offloadedColdKey)) return snapshot;
-      if (!isOpfsSupported()) return snapshot;
-      const { rebuildColdStoreBundlesFromRestoredSnapshot } = await loadBackupVault();
-      const rebuilt = rebuildColdStoreBundlesFromRestoredSnapshot(snapshot);
-      for (const bundle of rebuilt.bundles) {
-        await saveOpfsColdBundle(bundle.indexEntry, bundle.zipBytes);
+      if (!snapshot.animals.some((a) => a.offloadedColdKey) || !isOpfsSupported()) return snapshot;
+      const { bundles, snapshot: restored } = (
+        await loadBackupVault()
+      ).rebuildColdStoreBundlesFromRestoredSnapshot(snapshot);
+      for (const bundle of bundles) {
+        // The rebuilt snapshot already stubs these animals out; if a bundle never lands, the
+        // import must stop rather than install stubs whose archive does not exist.
+        if (!(await saveOpfsColdBundle(bundle.indexEntry, bundle.zipBytes))) {
+          throw new Error(
+            'An offloaded-animals archive from this backup could not be saved, so the import was stopped and your current herd is unchanged.'
+          );
+        }
       }
-      if (rebuilt.bundles.length > 0) {
+      if (bundles.length) {
         await refreshVaultAndColdStore?.();
       }
-      return rebuilt.snapshot;
+      return restored;
     },
     [refreshVaultAndColdStore]
   );
@@ -104,11 +110,10 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
         if (!currentSnapshot) return;
         try {
           invalidateSpeciesSelectorCache();
-          const { parseWorkspaceBackupJsonWithStamp } = await loadSyncAndExports();
           // A replace owns the whole workspace, so an empty field in the backup must stay empty.
           // Passing the current settings as the fallback lent the old barn's breeder name to the
           // restored one, and the next pedigree or certificate printed a name the backup never held.
-          const parsed = parseWorkspaceBackupJsonWithStamp(
+          const parsed = (await loadSyncAndExports()).parseWorkspaceBackupJsonWithStamp(
             jsonText,
             mode === 'replace' ? buildEmptyFallbackSettings() : currentSnapshot.settings
           );
@@ -122,18 +127,15 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
           });
           if (!installed) return;
           clearStorageFullKnown();
-          const alertSuffix = installed.alertMessage ? ` ${installed.alertMessage}` : '';
-          if (mode === 'replace') {
-            notify(
-              `Restored ${formatAnimalCountsByHerd(installed.snapshot.animals)} & ${installed.snapshot.animalPhotos.length} photo${installed.snapshot.animalPhotos.length === 1 ? '' : 's'} from JSON backup.${alertSuffix}`
-            );
-          } else {
-            notify(
-              `UUID/Timestamp sync complete: +${installed.merged?.animalsAdded ?? 0} added, ${
-                installed.merged?.animalsUpdated ?? 0
-              } updated${installed.mergeSuffix ?? ''}, ${installed.merged?.photosMerged ?? 0} photos merged.${alertSuffix}`
-            );
-          }
+          notifyImportInstalled(
+            notify,
+            installed,
+            mode,
+            installed.snapshot.animals,
+            installed.snapshot.animalPhotos.length,
+            'JSON',
+            'UUID/Timestamp sync complete'
+          );
           // The card keeps the counts; the toast above is only the passing note.
           return installed.summaryLines;
         } catch (err) {
@@ -156,8 +158,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
         if (!currentSnapshot) return;
         try {
           invalidateSpeciesSelectorCache();
-          const { parseBackupArchiveOffThread } = await loadOffThreadWorkerClient();
-          const parsed = await parseBackupArchiveOffThread(
+          const parsed = await (await loadOffThreadWorkerClient()).parseBackupArchiveOffThread(
             bytes,
             fileName,
             mode === 'replace' ? buildEmptyFallbackSettings() : currentSnapshot.settings
@@ -169,26 +170,18 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
                 'This ZIP contains only animal photos (photos/manifest.json without herd tables). Use "Merge (.JSON / .ZIP)" to restore photos without wiping your records.'
               );
             }
-            const { mergePhotosOnlyIntoSnapshot } = await import('../../domain/backupArchive');
-            const photoMerge = mergePhotosOnlyIntoSnapshot(
-              currentSnapshot,
-              parsed.photos,
-              parsed.manifestEntries
-            );
-            await requireAdapter(adapterRef).replaceSnapshot(photoMerge.nextSnapshot);
+            const { nextSnapshot, unmatchedSkipped, photosAdded, photosUpdated } = (
+              await import('../../domain/backupArchive')
+            ).mergePhotosOnlyIntoSnapshot(currentSnapshot, parsed.photos, parsed.manifestEntries);
+            await requireAdapter(adapterRef).replaceSnapshot(nextSnapshot);
             await reloadFromAdapter();
             clearStorageFullKnown();
-            const skippedMsg =
-              photoMerge.unmatchedSkipped > 0
-                ? ` (${photoMerge.unmatchedSkipped} unmatched skipped)`
-                : '';
-            logDiagnosticEvent({
-              level: 'info',
-              category: 'storage',
-              message: `Merged photos-only archive "${fileName}" (+${photoMerge.photosAdded} added, ${photoMerge.photosUpdated} updated)`,
-            });
+            logImport(
+              'info',
+              `photos-only archive merged "${fileName}" (+${photosAdded} added, ${photosUpdated} updated)`
+            );
             notify(
-              `Photos archive merged: +${photoMerge.photosAdded} added, ${photoMerge.photosUpdated} updated${skippedMsg}.`
+              `Photos archive merged: +${photosAdded} added, ${photosUpdated} updated${unmatchedSkipped > 0 ? ` (${unmatchedSkipped} unmatched skipped)` : ''}.`
             );
             return;
           }
@@ -202,43 +195,33 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
           });
           if (!installed) return;
           clearStorageFullKnown();
-          const alertSuffix = installed.alertMessage ? ` ${installed.alertMessage}` : '';
-
-          if (mode === 'replace') {
-            logDiagnosticEvent({
-              level: 'info',
-              category: 'storage',
-              message: `Restored full archive "${fileName}" (${parsed.snapshot.animals.length} animals, ${parsed.photosReconstructed} photos)`,
-            });
-            // A one-photo or one-animal backup is common, so the sentence must not say
-            // "1 animals".
-            notify(
-              `Restored ${formatAnimalCountsByHerd(parsed.snapshot.animals)} & ${parsed.photosReconstructed} photo${parsed.photosReconstructed === 1 ? '' : 's'} from ${parsed.sourceFormat.toUpperCase()} backup.${alertSuffix}`
-            );
-          } else {
-            logDiagnosticEvent({
-              level: 'info',
-              category: 'storage',
-              message: `Merged archive "${fileName}" (+${
-                installed.merged?.animalsAdded ?? 0
-              } added, ${installed.merged?.photosMerged ?? 0} photos merged)`,
-            });
-            notify(
-              `Merge complete: +${installed.merged?.animalsAdded ?? 0} added, ${
-                installed.merged?.animalsUpdated ?? 0
-              } updated${installed.mergeSuffix ?? ''}, ${installed.merged?.photosMerged ?? 0} photos merged.${alertSuffix}`
-            );
-          }
+          const { animals } = parsed.snapshot;
+          logImport(
+            'info',
+            mode === 'replace'
+              ? `full archive restored "${fileName}" (${animals.length} animals, ${parsed.photosReconstructed} photos)`
+              : `archive merged "${fileName}" (+${installed.merged?.animalsAdded ?? 0} added, ${installed.merged?.photosMerged ?? 0} photos merged)`
+          );
+          // A one-photo or one-animal backup is common, so the sentence must not say
+          // "1 animals".
+          notifyImportInstalled(
+            notify,
+            installed,
+            mode,
+            animals,
+            parsed.photosReconstructed,
+            parsed.sourceFormat.toUpperCase(),
+            'Merge complete'
+          );
           // The card keeps the counts; the toast above is only the passing note.
           return installed.summaryLines;
 
         } catch (err) {
-          logDiagnosticEvent({
-            level: 'error',
-            category: isMemoryLikeError(err) ? 'memory' : 'storage',
-            message: `Archive import failed for "${fileName}" (${bytes.byteLength} bytes, mode=${mode})`,
-            error: err,
-          });
+          logImport(
+            'error',
+            `Archive import failed for "${fileName}" (${bytes.byteLength} bytes, mode=${mode})`,
+            err
+          );
           throw err;
         }
       });
@@ -252,8 +235,36 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
   };
 }
 
+/** The success toast both import doors share; only the counts, source word and merge prefix differ. */
+function notifyImportInstalled(
+  notify: (message: string) => void,
+  installed: NonNullable<Awaited<ReturnType<typeof installImportedSnapshot>>>,
+  mode: 'merge' | 'replace',
+  animals: Parameters<typeof formatAnimalCountsByHerd>[0],
+  photos: number,
+  source: string,
+  mergePrefix: string
+): void {
+  const alertSuffix = installed.alertMessage ? ` ${installed.alertMessage}` : '';
+  const merged = installed.merged;
+  notify(
+    mode === 'replace'
+      ? `Restored ${formatAnimalCountsByHerd(animals)} & ${photos} photo${photos === 1 ? '' : 's'} from ${source} backup.${alertSuffix}`
+      : `${mergePrefix}: +${merged?.animalsAdded ?? 0} added, ${merged?.animalsUpdated ?? 0} updated${installed.mergeSuffix ?? ''}, ${merged?.photosMerged ?? 0} photos merged.${alertSuffix}`
+  );
+}
+
+/** This family's diagnostic line; a memory failure is filed under memory, the rest under storage. */
+function logImport(level: 'info' | 'error', message: string, error?: unknown): void {
+  logDiagnosticEvent({
+    level,
+    category: error && isMemoryLikeError(error) ? 'memory' : 'storage',
+    message,
+    error,
+  });
+}
+
 function requireAdapter<T>(ref: { current: T | null }): T {
-  const adapter = ref.current;
-  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
-  return adapter;
+  if (!ref.current) throw new Error(ADAPTER_NOT_READY_MESSAGE);
+  return ref.current;
 }

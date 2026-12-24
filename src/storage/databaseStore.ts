@@ -17,14 +17,21 @@
  *    compares it byte for byte. A short or corrupt write is put back the way it was and reported as
  *    `DatabaseSaveError`; it is never swallowed and never reported as saved.
  * 3. `/db` only. The OPFS root, `/tmp`, `/backups` and `/cold` belong to other features and are
- *    never removed or rewritten here. `clearDatabaseBytes` removes the one database file, and only
- *    an explicit reset calls it.
+ *    never removed or rewritten here. `clearDatabaseBytes` removes the database image from both
+ *    lanes, and only an explicit reset calls it.
  * 4. One change event: `subscribeDatabaseChange` fires once per committed write and once per clear.
  * 5. Two lanes, one interface. `opfs` writes `db/pedigree_master.sqlite`; `indexeddb` writes the
  *    same image under the key the app always used, for a browser without OPFS.
  * 6. One migration, verified, idempotent: an existing IndexedDB copy is copied to `/db` and read
  *    back byte for byte. The marker is written only after that passes, so a second run does nothing.
- *    The old copy stays in place and is not read again by this module.
+ *    The old copy stays in place.
+ * 7. Freshness is stamped, never guessed. Every committed save stamps its lane with a signed
+ *    write epoch higher than any stamp either lane (or the adapter's persisted epoch) has seen,
+ *    and mirrors it negative to the other lane when it is reachable. At open the stamps are compared:
+ *    a newer IndexedDB image is copied into `/db` and verified before it is read, and a reset
+ *    tombstone newer than the other lane's image removes that image instead of resurrecting it.
+ *    A session that could not reach OPFS therefore cannot be rolled back by the stale OPFS copy
+ *    when OPFS returns, and a reset clears both lanes even when one was unreachable at reset time.
  */
 
 import { logDiagnosticEvent } from './crashLogger';
@@ -36,22 +43,34 @@ import {
   removeOpfsEntrySafe,
   writeFileToOpfsDir,
 } from './opfsTempStream';
-import { IDB_PRIMARY_KEY, idbDelete, idbGet, idbSet } from './sqliteIdbPersistence';
-import { validateSqliteFileHeader } from '../domain/inputSanitization';
 import {
-  beginDatabaseWrite,
-  publishDatabaseChange,
-  type DatabaseChangeEvent,
-  type DatabaseLane,
-} from './databaseChange';
+  IDB_PRIMARY_KEY,
+  IDB_WRITE_EPOCH_KEY,
+  idbDelete,
+  idbGet,
+  idbSet,
+} from './sqliteIdbPersistence';
+import { validateSqliteFileHeader } from '../domain/inputSanitization';
+import { beginDatabaseWrite, publishDatabaseChange, type DatabaseLane } from './databaseChange';
 
 // A reader imports the event from `./databaseChange` directly, so this module stays out of the
 // boot chunk; these re-exports keep one name for every caller and test.
 export { subscribeDatabaseChange, resetDatabaseChangeForTests } from './databaseChange';
 export type { DatabaseChangeEvent, DatabaseLane } from './databaseChange';
 
-/** The OPFS folder this module owns; it never touches a sibling folder. */
-const DATABASE_OPFS_NAMESPACE = 'db';
+/** This module's diagnostic line; every event here is storage, so only level and words vary. */
+const log = (level: 'warn' | 'error', message: string, error?: unknown) =>
+  logDiagnosticEvent({ level, category: 'storage', message, error });
+
+/** Runs one open, save or clear marked as a database write in flight. */
+async function underWrite<T>(task: () => Promise<T>): Promise<T> {
+  const finishWrite = beginDatabaseWrite();
+  try {
+    return await task();
+  } finally {
+    finishWrite();
+  }
+}
 
 /** The one database file inside `/db`. */
 export const DATABASE_FILE_NAME = 'pedigree_master.sqlite';
@@ -91,6 +110,19 @@ export class DatabaseSaveError extends Error {
   }
 }
 
+/**
+ * A write-stage failure, the stage every refusal below shares; the verify/restore failure is
+ * built where its stage is known.
+ */
+function writeError(
+  onLane: DatabaseLane,
+  bytesWritten: number,
+  message: string,
+  cause?: unknown
+): DatabaseSaveError {
+  return new DatabaseSaveError('write', onLane, bytesWritten, message, { cause });
+}
+
 /** What one committed save reports. */
 interface DatabaseWriteReceipt {
   readonly lane: DatabaseLane;
@@ -119,24 +151,18 @@ export function getDatabaseLane(): DatabaseLane | null {
 
 /** The device card's line, so an old device is never a surprise. */
 export function describeDatabaseLane(forLane: DatabaseLane | null = lane): string {
-  if (forLane === 'opfs') return `Database lane: OPFS /${DATABASE_OPFS_NAMESPACE}`;
-  if (forLane === 'indexeddb') return 'Database lane: IndexedDB (this browser has no usable OPFS)';
-  return 'Database lane: not opened yet';
+  return forLane === 'opfs'
+    ? 'Database lane: OPFS /db'
+    : forLane === 'indexeddb'
+      ? 'Database lane: IndexedDB (this browser has no usable OPFS)'
+      : 'Database lane: not opened yet';
 }
 
 /** Sends the one change event after a committed write or a clear. */
 function emit(kind: 'write' | 'clear', bytes: number, reason: string): void {
   if (!lane) return;
   epoch += 1;
-  const event: DatabaseChangeEvent = {
-    kind,
-    lane,
-    bytes,
-    epoch,
-    reason,
-    atIso: new Date().toISOString(),
-  };
-  publishDatabaseChange(event);
+  publishDatabaseChange({ kind, lane, bytes, epoch, reason, atIso: new Date().toISOString() });
 }
 
 /** Byte-for-byte comparison; the whole test of a save and of the migration. */
@@ -144,11 +170,12 @@ export function areDatabaseBytesEqual(
   left: Uint8Array | null | undefined,
   right: Uint8Array | null | undefined
 ): boolean {
-  if (!left || !right || left.byteLength !== right.byteLength) return false;
-  for (let index = 0; index < left.byteLength; index += 1) {
-    if (left[index] !== right[index]) return false;
-  }
-  return true;
+  return (
+    !!left &&
+    !!right &&
+    left.byteLength === right.byteLength &&
+    left.every((byte, i) => byte === right[i])
+  );
 }
 
 /** The IndexedDB lane's read, and the migration's source copy. */
@@ -157,100 +184,204 @@ async function readIndexedDbCopy(): Promise<Uint8Array | null> {
   return stored instanceof Uint8Array ? stored : null;
 }
 
-/** Picks the lane once per session; the folder is opened again when a call needs it. */
-async function ensureLane(): Promise<DatabaseLane> {
-  if (lane) return lane;
-  lane = 'indexeddb';
-  if (isOpfsSupported()) {
-    const dir = await getOpfsSubdir(DATABASE_OPFS_NAMESPACE, true).catch(() => null);
-    if (dir) lane = 'opfs';
-  }
-  return lane;
+/**
+ * One lane's freshness stamp: a single signed number. Positive is the write epoch of the image
+ * in that lane; negative means that lane holds no current image at that epoch — a reset
+ * tombstone, or the mirror of the other lane's newer save, which superseded this lane's copy.
+ * The absolute value is the high-water mark: the highest epoch that lane has seen, so a lane
+ * that was unreachable for a while still stamps above the copy it could not see. Images written
+ * before stamps existed read as 0, the legacy state.
+ */
+export const DATABASE_LANE_EPOCH_FILE_NAME = 'lane-epoch.json';
+
+const IDB_LANE_EPOCH_KEY = 'pedigree_lane_epoch';
+
+type OpfsDir = NonNullable<Awaited<ReturnType<typeof getOpfsSubdir>>>;
+
+/** A stored stamp as a number; anything unreadable proves nothing and reads as legacy 0. */
+function stampOf(raw: unknown): number {
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : 0;
+}
+
+/** Opens `/db`, the one OPFS folder this module owns; it never touches a sibling folder. */
+async function openDatabaseDir(): Promise<OpfsDir | null> {
+  return isOpfsSupported() ? getOpfsSubdir('db', true).catch(() => null) : null;
+}
+
+async function readOpfsStamp(dir: OpfsDir): Promise<number> {
+  return stampOf(await readOpfsFileText(dir, DATABASE_LANE_EPOCH_FILE_NAME).catch(() => null));
+}
+
+async function readIdbStamp(): Promise<number> {
+  return stampOf(await idbGet(IDB_LANE_EPOCH_KEY).catch(() => undefined));
+}
+
+function writeOpfsStamp(dir: OpfsDir, stamp: number): Promise<void> {
+  return writeFileToOpfsDir(dir, DATABASE_LANE_EPOCH_FILE_NAME, String(stamp));
 }
 
 /**
- * Copies the old IndexedDB image into `/db` once, and proves it.
- *
- * The marker is written only after the copy reads back identical, so a crash mid-migration leaves
- * no marker and the next open retries; a finished migration is skipped whole. The old IndexedDB key
- * stays where it is (rule 6).
+ * The next stamp: above both lanes' high-water marks and the adapter's persisted cross-tab
+ * epoch, which bumps on every save whichever lane held the image, so a first stamped save
+ * after unstamped saves still lands above every epoch the old code issued.
  */
-async function migrateOnce(): Promise<DatabaseMigrationOutcome> {
-  const finishWrite = beginDatabaseWrite();
-  try {
-    return await migrateOnceNow();
-  } finally {
-    finishWrite();
-  }
+async function nextStamp(dir: OpfsDir | null): Promise<number> {
+  const [opfsStamp, idbStamp, adapter] = await Promise.all([
+    dir ? readOpfsStamp(dir) : 0,
+    readIdbStamp(),
+    idbGet<{ epoch?: unknown }>(IDB_WRITE_EPOCH_KEY).catch(() => undefined),
+  ]);
+  return Math.max(Math.abs(opfsStamp), Math.abs(idbStamp), stampOf(adapter?.epoch)) + 1;
 }
 
-async function migrateOnceNow(): Promise<DatabaseMigrationOutcome> {
-  const dir = await getOpfsSubdir(DATABASE_OPFS_NAMESPACE, true).catch(() => null);
-  if (!dir) return 'failed';
-  if (await readOpfsFileText(dir, DATABASE_MIGRATION_MARKER).catch(() => null)) {
-    return 'already-migrated';
-  }
-  if (await readOpfsFileBytes(dir, DATABASE_FILE_NAME).catch(() => null)) {
-    return 'already-migrated';
-  }
-  const oldBytes = await readIndexedDbCopy();
-  if (!oldBytes || oldBytes.byteLength === 0) return 'none';
+/**
+ * Stamps a committed save: its own lane positive, the other lane mirrored negative at the same
+ * epoch so its stale copy can never look current and its next stamp lands above this save. The
+ * image is already written and verified, so a stamp failure is logged, never reported as a
+ * failed save: the rows are saved, only the freshness proof is missing.
+ */
+async function stampLaneWrite(onLane: DatabaseLane, dir: OpfsDir | null): Promise<void> {
   try {
-    await writeFileToOpfsDir(dir, DATABASE_FILE_NAME, oldBytes);
-    if (!areDatabaseBytesEqual(await readOpfsFileBytes(dir, DATABASE_FILE_NAME), oldBytes)) {
-      // A half copy is worse than none: remove it and let the next open try again.
-      await removeOpfsEntrySafe(dir, DATABASE_FILE_NAME);
-      return 'failed';
-    }
-    await writeFileToOpfsDir(
-      dir,
-      DATABASE_MIGRATION_MARKER,
-      JSON.stringify({ from: 'indexeddb', bytes: oldBytes.byteLength, atIso: new Date().toISOString() })
-    );
-    logDiagnosticEvent({
-      level: 'info',
-      category: 'storage',
-      message: `Moved local DB to OPFS /${DATABASE_OPFS_NAMESPACE} (${oldBytes.byteLength} bytes); IndexedDB copy kept`,
-    });
-    return 'copied';
+    const stamp = await nextStamp(dir);
+    const onOpfs = onLane === 'opfs' && dir;
+    await (onOpfs ? writeOpfsStamp(dir, stamp) : idbSet(IDB_LANE_EPOCH_KEY, stamp));
+    if (onOpfs) await idbSet(IDB_LANE_EPOCH_KEY, -stamp);
+    else if (dir) await writeOpfsStamp(dir, -stamp);
   } catch (error) {
-    await removeOpfsEntrySafe(dir, DATABASE_FILE_NAME);
-    logDiagnosticEvent({
-      level: 'error',
-      category: 'storage',
-      message: 'Move to OPFS /db failed; IndexedDB copy untouched',
-      error,
-    });
-    return 'failed';
+    // Recorded, not swallowed: the save held, only its freshness stamp is missing.
+    log('warn', 'lane stamp failed', error);
   }
 }
 
-/** Opens the one store: picks the lane and runs the one-time migration. Once per session. */
+/** Removes the database image and its companions from `/db`, and nothing else there. */
+async function removeOpfsDatabaseFiles(dir: OpfsDir): Promise<void> {
+  for (const name of [
+    DATABASE_FILE_NAME,
+    DATABASE_PREVIOUS_FILE_NAME,
+    DATABASE_SWAP_FILE_NAME,
+    DATABASE_MIGRATION_MARKER,
+  ]) {
+    await removeOpfsEntrySafe(dir, name);
+  }
+}
+
+/**
+ * Copies an IndexedDB image into `/db`, verified byte for byte, and stamps the OPFS lane with
+ * the epoch that image already carries. Shared by the one-time migration and by healing a lane
+ * that fell behind while OPFS was unavailable. Returns false when the copy did not hold; the
+ * half copy is removed so a stale image is never read as current.
+ */
+async function copyIndexedDbImageToOpfs(
+  dir: OpfsDir,
+  image: Uint8Array,
+  imageEpoch: number
+): Promise<boolean> {
+  try {
+    await writeFileToOpfsDir(dir, DATABASE_FILE_NAME, image);
+    if (areDatabaseBytesEqual(await readOpfsFileBytes(dir, DATABASE_FILE_NAME), image)) {
+      await writeOpfsStamp(dir, imageEpoch);
+      await writeFileToOpfsDir(
+        dir,
+        DATABASE_MIGRATION_MARKER,
+        JSON.stringify({ bytes: image.byteLength })
+      );
+      return true;
+    }
+  } catch (error) {
+    // Recorded, not swallowed: the false return below keeps the session on the newer lane.
+    log('error', 'lane copy failed', error);
+  }
+  await removeOpfsEntrySafe(dir, DATABASE_FILE_NAME);
+  return false;
+}
+
+/**
+ * Opens the store once per session: picks the lane and reconciles the two copies by stamp.
+ *
+ * OPFS is the preferred lane when reachable. A newer IndexedDB image is copied into `/db`
+ * first; if that copy cannot be made, the session stays on IndexedDB rather than reading the
+ * stale copy. A reset tombstone newer than the OPFS copy removes that copy instead of
+ * resurrecting it. Two legacy stamps (0) keep the old behaviour: an existing `/db` image wins,
+ * otherwise the IndexedDB image migrates once.
+ */
+async function reconcileLanes(): Promise<DatabaseOpenResult> {
+  const dir = await openDatabaseDir();
+  if (!dir) {
+    lane = 'indexeddb';
+    migration = 'none';
+    return { lane, migration };
+  }
+  lane = 'opfs';
+  migration = 'none';
+  const [opfsStamp, idbStamp] = await Promise.all([readOpfsStamp(dir), readIdbStamp()]);
+  const opfsSeen = Math.abs(opfsStamp);
+
+  if (idbStamp > 0 && idbStamp >= opfsSeen && idbStamp !== opfsStamp) {
+    const newerImage = await readIndexedDbCopy();
+    if (newerImage && newerImage.byteLength > 0) {
+      migration = (await copyIndexedDbImageToOpfs(dir, newerImage, idbStamp)) ? 'copied' : 'failed';
+      // Reading the stale OPFS copy would roll the herd back; stay on the newer lane.
+      if (migration === 'failed') lane = 'indexeddb';
+    } else {
+      log('warn', 'IndexedDB newer, no image; keeping /db');
+    }
+  } else if (idbStamp < 0 && -idbStamp > opfsSeen) {
+    // A reset made while OPFS was unreachable: its tombstone outranks the stale image here.
+    await removeOpfsDatabaseFiles(dir);
+    await writeOpfsStamp(dir, idbStamp).catch(() => undefined);
+  } else if (opfsStamp !== 0 || idbStamp !== 0) {
+    // The stamps already decide; the OPFS copy is current, cleared or superseded.
+  } else if (
+    // Both legacy: the one-time migration's ground.
+    (await readOpfsFileText(dir, DATABASE_MIGRATION_MARKER).catch(() => null)) ||
+    (await readOpfsFileBytes(dir, DATABASE_FILE_NAME).catch(() => null))
+  ) {
+    migration = 'already-migrated';
+  } else {
+    const oldBytes = await readIndexedDbCopy();
+    migration =
+      oldBytes && oldBytes.byteLength > 0
+        ? (await copyIndexedDbImageToOpfs(dir, oldBytes, 0))
+          ? 'copied'
+          : 'failed'
+        : 'none';
+    if (migration === 'failed') lane = 'indexeddb';
+  }
+  return { lane, migration };
+}
+
+/** Opens the one store: reconciles the lanes by freshness stamp. Once per session. */
 export function openDatabaseStore(): Promise<DatabaseOpenResult> {
-  if (opening) return opening;
-  opening = (async (): Promise<DatabaseOpenResult> => {
-    const resolved = await ensureLane();
-    migration = resolved === 'opfs' ? await migrateOnce() : 'none';
-    return { lane: resolved, migration };
-  })();
+  opening ??= underWrite(async () => {
+    try {
+      return await reconcileLanes();
+    } catch (error) {
+      // Reconcile must never block boot: fall back to the lane availability alone decides.
+      log('error', 'lane reconcile failed', error);
+      lane = lane ?? 'indexeddb';
+      migration = 'failed';
+      return { lane, migration };
+    }
+  });
   return opening;
+}
+
+/** The session lane, reconciling first when no caller has opened the store yet. */
+async function ensureLane(): Promise<DatabaseLane> {
+  return lane ?? (await openDatabaseStore()).lane;
 }
 
 /** Every read of the one database image goes here. */
 export async function readDatabaseBytes(): Promise<Uint8Array | null> {
   if ((await ensureLane()) === 'indexeddb') return readIndexedDbCopy();
-  const dir = await getOpfsSubdir(DATABASE_OPFS_NAMESPACE, true).catch(() => null);
+  const dir = await openDatabaseDir();
   if (!dir) return null;
   const primary = await readOpfsFileBytes(dir, DATABASE_FILE_NAME).catch(() => null);
   if (primary && validateSqliteFileHeader(primary).ok) return primary;
   const previous = await readOpfsFileBytes(dir, DATABASE_PREVIOUS_FILE_NAME).catch(() => null);
   if (previous && validateSqliteFileHeader(previous).ok) {
-    logDiagnosticEvent({
-      level: 'warn',
-      category: 'storage',
-      message:
-        'The saved database is cut short; reading the previous complete image so the last good save is kept',
-    });
+    log('warn', 'database cut short; reading previous image');
     return previous;
   }
   return primary;
@@ -262,7 +393,7 @@ export async function readDatabaseBytes(): Promise<Uint8Array | null> {
  * leaves the swap file alone.
  */
 export async function clearStaleDatabaseSwapFile(): Promise<void> {
-  const dir = await getOpfsSubdir(DATABASE_OPFS_NAMESPACE, true);
+  const dir = await openDatabaseDir();
   if (!dir) return;
   const primary = await readOpfsFileBytes(dir, DATABASE_FILE_NAME);
   if (primary && validateSqliteFileHeader(primary).ok) {
@@ -295,12 +426,7 @@ export async function writeDatabaseBytes(
     ).__PEDIGREE_SIMULATED_FAULTS__;
     bridge?.saveFault?.(lane ?? 'indexeddb', bytes?.byteLength ?? 0);
   }
-  const finishWrite = beginDatabaseWrite();
-  try {
-    return await writeDatabaseBytesNow(bytes, reason);
-  } finally {
-    finishWrite();
-  }
+  return underWrite(() => writeDatabaseBytesNow(bytes, reason));
 }
 
 async function writeDatabaseBytesNow(
@@ -309,7 +435,7 @@ async function writeDatabaseBytesNow(
 ): Promise<DatabaseWriteReceipt> {
   const onLane = await ensureLane();
   if (!(bytes instanceof Uint8Array) || bytes.byteLength === 0) {
-    throw new DatabaseSaveError('write', onLane, 0, 'Nothing to save: the database image was empty.');
+    throw writeError(onLane, 0, 'Nothing to save: the database image was empty.');
   }
   const unverified = `The save did not hold: ${bytes.byteLength} bytes written. Your last saved records are kept.`;
   // When the put-back fails, "your last saved records are kept" is not true. The keeper gets the
@@ -317,72 +443,51 @@ async function writeDatabaseBytesNow(
   const unrestored =
     'The save did not hold, and the app could not put the previous copy back. What is saved now may be the new records, or only part of them. Reopen the app and check your herd. If any animal is missing or changed, restore a backup you hold, or import your herd file again.';
 
-  if (onLane === 'indexeddb') {
-    // Kept for the same reason the OPFS lane keeps it: a save that reports failure must leave the
-    // store as it was, and a read-back that answers nothing is a save that did not hold.
-    const previousCopy = await readIndexedDbCopy();
-    try {
-      await idbSet(IDB_PRIMARY_KEY, bytes);
-    } catch (error) {
-      throw new DatabaseSaveError(
-        'write',
-        onLane,
-        bytes.byteLength,
-        `The database could not be written to IndexedDB (${error instanceof Error ? error.message : String(error)}). Your last saved records are unchanged.`,
-        { cause: error }
-      );
-    }
-    if (!areDatabaseBytesEqual(await readIndexedDbCopy(), bytes)) {
-      // Put the old image back before reporting: the keeper was told nothing was saved.
-      let stage: DatabaseSaveStage = 'verify';
-      try {
-        if (previousCopy) await idbSet(IDB_PRIMARY_KEY, previousCopy);
-        else await idbDelete(IDB_PRIMARY_KEY);
-      } catch {
-        // Deliberately silent: the throw below names this step through `stage`.
-        stage = 'restore';
-      }
-      throw new DatabaseSaveError(
-        stage,
-        onLane,
-        bytes.byteLength,
-        stage === 'restore' ? unrestored : unverified
-      );
-    }
-    emit('write', bytes.byteLength, reason);
-    return { lane: onLane, bytes: bytes.byteLength, reason, epoch };
-  }
-
-  const dir = await getOpfsSubdir(DATABASE_OPFS_NAMESPACE, true).catch(() => null);
-  if (!dir) {
-    throw new DatabaseSaveError(
-      'write',
+  const dir = onLane === 'opfs' ? await openDatabaseDir() : null;
+  if (onLane === 'opfs' && !dir) {
+    throw writeError(
       onLane,
       bytes.byteLength,
       'The /db folder could not be opened, so nothing was saved. Your last saved records are unchanged.'
     );
   }
-  const previous = await readOpfsFileBytes(dir, DATABASE_FILE_NAME).catch(() => null);
+  // The two lanes differ only in these three operations; the save, its read-back check and the
+  // put-back on failure are one path, so neither lane can drift into reporting a save that did
+  // not hold. The previous image is kept for the same reason on both: a save that reports
+  // failure must leave the store as it was.
+  const put = (data: Uint8Array, keepPrevious = false): Promise<void> =>
+    dir
+      ? writeFileToOpfsDir(dir, DATABASE_FILE_NAME, data, { keepPrevious })
+      : idbSet(IDB_PRIMARY_KEY, data);
+  const previous = dir
+    ? await readOpfsFileBytes(dir, DATABASE_FILE_NAME).catch(() => null)
+    : await readIndexedDbCopy();
   try {
-    await writeFileToOpfsDir(dir, DATABASE_FILE_NAME, bytes, { keepPrevious: true });
+    await put(bytes, true);
   } catch (error) {
-    throw new DatabaseSaveError(
-      'write',
+    throw writeError(
       onLane,
       bytes.byteLength,
-      `The database could not be written to /db (${error instanceof Error ? error.message : String(error)}). Your last saved records are unchanged.`,
-      { cause: error }
+      `The database could not be written to ${dir ? '/db' : 'IndexedDB'} (${error instanceof Error ? error.message : String(error)}). Your last saved records are unchanged.`,
+      error
     );
   }
-      if (!areDatabaseBytesEqual(await readOpfsFileBytes(dir, DATABASE_FILE_NAME), bytes)) {
-      // Put the old image back before reporting: a reader must not see the half write.
+  if (
+    !areDatabaseBytesEqual(
+      dir ? await readOpfsFileBytes(dir, DATABASE_FILE_NAME) : await readIndexedDbCopy(),
+      bytes
+    )
+  ) {
+    // Put the old image back before reporting: the keeper was told nothing was saved, and a
+    // reader must not see the half write.
     let stage: DatabaseSaveStage = 'verify';
     try {
-      if (previous) await writeFileToOpfsDir(dir, DATABASE_FILE_NAME, previous);
-      else await removeOpfsEntrySafe(dir, DATABASE_FILE_NAME);
+      if (previous) await put(previous);
+      else if (dir) await removeOpfsEntrySafe(dir, DATABASE_FILE_NAME);
+      else await idbDelete(IDB_PRIMARY_KEY);
     } catch {
-      // Deliberately silent: the throw below names this step through `stage`, so the keeper reads
-      // one honest message instead of a second, nested one.
+      // Deliberately silent: the throw below names this step through `stage`, so the keeper
+      // reads one honest message instead of a second, nested one.
       stage = 'restore';
     }
     throw new DatabaseSaveError(
@@ -392,45 +497,71 @@ async function writeDatabaseBytesNow(
       stage === 'restore' ? unrestored : unverified
     );
   }
+  await stampLaneWrite(onLane, dir ?? (await openDatabaseDir()));
   emit('write', bytes.byteLength, reason);
   return { lane: onLane, bytes: bytes.byteLength, reason, epoch };
 }
 
 /**
- * Removes the one database file. Only an explicit reset calls it.
+ * Removes the database image from both lanes. Only an explicit reset calls it.
  *
- * On the OPFS lane this removes `db/pedigree_master.sqlite` and the migration marker, and nothing
- * else: the `/db` folder, the OPFS root, `/tmp`, `/backups` and `/cold` are left alone.
+ * Clearing only the active lane left the other lane's copy to resurrect the herd the next time
+ * lane availability flipped, so both images go, whichever lane this session is on. In `/db` that
+ * is the database file, its previous/swap companions and the migration marker, and nothing else:
+ * the `/db` folder, the OPFS root, `/tmp`, `/backups` and `/cold` are left alone. Each reachable
+ * lane then gets a reset tombstone stamped above every epoch either lane has seen, so a lane that
+ * was unreachable during the reset loses to the tombstone at the next open instead of reviving
+ * the pre-reset herd.
  */
 export async function clearDatabaseBytes(reason = 'reset'): Promise<void> {
-  const finishWrite = beginDatabaseWrite();
-  try {
-    await clearDatabaseBytesNow(reason);
-  } finally {
-    finishWrite();
-  }
+  await underWrite(() => clearDatabaseBytesNow(reason));
 }
 
 async function clearDatabaseBytesNow(reason: string): Promise<void> {
   const onLane = await ensureLane();
-  if (onLane === 'indexeddb') {
-    // A refused delete is reported, never counted as a reset that did not happen.
+  const dir = await openDatabaseDir();
+  if (onLane === 'opfs' && !dir) {
+    throw writeError(
+      onLane,
+      0,
+      'The reset could not open the /db folder, so nothing was removed. Your records are still there.'
+    );
+  }
+  // A refused delete is reported, never counted as a reset that did not happen.
+  try {
     await idbDelete(IDB_PRIMARY_KEY);
-  } else {
-    const dir = await getOpfsSubdir(DATABASE_OPFS_NAMESPACE, true).catch(() => null);
-    if (dir) {
-      await removeOpfsEntrySafe(dir, DATABASE_FILE_NAME);
-      await removeOpfsEntrySafe(dir, DATABASE_PREVIOUS_FILE_NAME);
-      await removeOpfsEntrySafe(dir, DATABASE_MIGRATION_MARKER);
-      if (await readOpfsFileBytes(dir, DATABASE_FILE_NAME).catch(() => null)) {
-        throw new DatabaseSaveError(
-          'write',
-          onLane,
-          0,
-          'The reset could not remove the database file from /db. Your records are still there.'
-        );
-      }
+  } catch (error) {
+    throw writeError(
+      onLane,
+      0,
+      `The reset could not remove the database copy from IndexedDB (${error instanceof Error ? error.message : String(error)}). Your records are still there.`,
+      error
+    );
+  }
+  if (dir) {
+    await removeOpfsDatabaseFiles(dir);
+    if (await readOpfsFileBytes(dir, DATABASE_FILE_NAME).catch(() => null)) {
+      throw writeError(
+        onLane,
+        0,
+        'The reset could not remove the database file from /db. Your records are still there.'
+      );
     }
+  }
+  // One landed tombstone is enough: at the next open it outranks the other lane's stale stamp
+  // and removes that copy. Both failing means the reset cannot be proven later, so say so.
+  const tombstone = -(await nextStamp(dir));
+  const landed = await Promise.allSettled([
+    idbSet(IDB_LANE_EPOCH_KEY, tombstone),
+    ...(dir ? [writeOpfsStamp(dir, tombstone)] : []),
+  ]);
+  if (!landed.some((result) => result.status === 'fulfilled')) {
+    throw writeError(
+        onLane,
+        0,
+        'The reset removed the database copies it could reach, but could not record the reset itself. Reopen the app and check whether your records are gone before adding new ones.',
+        (landed[0] as PromiseRejectedResult).reason
+      );
   }
   emit('clear', 0, reason);
 }
