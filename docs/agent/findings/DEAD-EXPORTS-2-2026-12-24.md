@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ### Count
 
 - Recomputed runtime exports with **no file importing them** on base `9a73e26ae`: **175**.
-- **Removed: 136** symbols (135 from that base, plus one new strict dead export that merged `origin/main` `c5bf82b04` brought into `src/storage/databaseStore.ts`).
+- **Removed: 137** symbols (135 from that base, plus one new strict dead export from merged `origin/main` `c5bf82b04` in `src/storage/databaseStore.ts`, plus one from the second merge `5ec37af53` in `src/storage/storageNamespace.ts`).
   - 124 un-exported (removed the `export` keyword only; the code stays and still runs).
   - 5 deleted because nothing used them inside their own file either.
   - 6 removed from dead re-export statements.
@@ -28,6 +28,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | 2 | `826d8a9bc` | 23 | 14 app/domain/hook/config symbols un-exported; deleted unused `PHOTO_MEASURED_LADDER_NOTE`, `PHOTO_LADDER_WAITING_TEXT` (`src/app/ports/imageOptimizer.ts`) and `HUMAN_REGISTER_ITEM_IDS` (`src/domain/humanAttentionRegister.ts`); removed 6 dead re-exports (`buildQuickParentAnimal`, `normalizeClearedCarrierList`, `EVANS_XML_PLATFORM_ID`, `EVANS_XML_PLATFORM_NAME`, `DB_WRITE_LOCK_NAME`, `PEDIGREE_SQLITE_SCHEMA`). |
 
 | 3 | `ae78a420b` | 1 | Un-exported `DATABASE_LANE_EPOCH_FILE_NAME` after merging `origin/main` `c5bf82b04`; it is read only inside `src/storage/databaseStore.ts`. |
+| 4 | after the second main merge | 1 | Un-exported `getDeploymentScopeUrl`, added by merged `origin/main` `5ec37af53` and read only inside `src/storage/storageNamespace.ts`. |
 
 `KNOWLEDGE_BASE.md` was regenerated with `npm run knowledge:write` and committed alone in `31b0a9bd8` (the base sweep; the later un-export does not change line counts).
 

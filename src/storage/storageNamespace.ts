@@ -31,7 +31,7 @@ export function scopeStorageKey(baseKey: string, baseUrl?: string): string {
 }
 
 /** This deployment's service-worker scope: the origin plus the build's base path. */
-export function getDeploymentScopeUrl(): string {
+function getDeploymentScopeUrl(): string {
   return typeof location === 'undefined'
     ? ''
     : `${location.origin}${import.meta.env.BASE_URL || '/'}`;
