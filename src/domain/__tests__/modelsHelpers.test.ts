@@ -28,8 +28,10 @@ describe('cleanWorkspacePersonName', () => {
 
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  ADAPTER_NOT_READY_MESSAGE,
   addDaysIso,
   chartXAt,
+  requireAdapter,
   isValidYmdIso,
   parseDollarsToCents,
   isSampleRecordAnimal,
@@ -471,5 +473,16 @@ describe('shared W7 helpers — money, dates and chart x positions', () => {
     expect(chartXAt(3, 0, 42, 556)).toBe(42);
     expect(chartXAt(3, 1, 42, 556)).toBe(42 + 278);
     expect(chartXAt(3, 2, 42, 556)).toBe(42 + 556);
+  });
+});
+
+describe('requireAdapter', () => {
+  it('returns the current value when the ref holds an adapter', () => {
+    const adapter = { id: 'ready' };
+    expect(requireAdapter({ current: adapter })).toBe(adapter);
+  });
+
+  it('throws the shared not-ready message when the ref is empty', () => {
+    expect(() => requireAdapter<{ id: string }>({ current: null })).toThrow(ADAPTER_NOT_READY_MESSAGE);
   });
 });

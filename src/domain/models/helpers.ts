@@ -1733,6 +1733,13 @@ export function chartXAt(count: number, idx: number, padLeft: number, plotWidth:
 }
 
 /** Compare key for breed, variety and tattoo text: trimmed, lowercase. */
+/** Return the value in `ref`, or throw the friendly "adapter not ready" error. */
+export function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
+  return adapter;
+}
+
 export function normalizeBreedKey(value: string | undefined | null): string {
   return (value || '').trim().toLowerCase();
 }
