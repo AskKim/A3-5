@@ -85,7 +85,7 @@ export function useBreedingPairingSubmit({
       };
       if (editingPairing) {
         const updated = await onLogBreeding({ ...params, editBreeding: editingPairing });
-        result = updated === false ? false : true;
+        result = updated !== false;
         return;
       }
       const ok = await onLogBreeding(params);

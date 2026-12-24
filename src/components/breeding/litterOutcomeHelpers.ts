@@ -19,7 +19,7 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 
 /**
  * Explains the inheritance the litter creator already applies: breed from the dam then the sire,
- * colour / variety from the dam then the sire.
+ * color / variety from the dam then the sire.
  */
 export function describeKitInheritance(dam?: Animal, sire?: Animal, offspringLabel = 'Kit'): string {
   const young = (offspringLabel || 'kit').trim().toLowerCase() || 'kit';
@@ -33,20 +33,20 @@ export function describeKitInheritance(dam?: Animal, sire?: Animal, offspringLab
       ? `breed from the sire (${sireBreed})`
       : '';
   const varietyPart = damVariety
-    ? `colour / variety from the dam (${damVariety})`
+    ? `color / variety from the dam (${damVariety})`
     : sireVariety
-      ? `colour / variety from the sire (${sireVariety})`
+      ? `color / variety from the sire (${sireVariety})`
       : '';
   if (breedPart && varietyPart) {
     return `Each ${young} inherits ${breedPart} and ${varietyPart}.`;
   }
   if (breedPart) {
-    return `Each ${young} inherits ${breedPart}. No colour / variety is recorded on the parents yet.`;
+    return `Each ${young} inherits ${breedPart}. No color / variety is recorded on the parents yet.`;
   }
   if (varietyPart) {
     return `Each ${young} inherits ${varietyPart}. No breed is recorded on the parents yet.`;
   }
-  return `No breed or colour / variety is recorded on the parents yet — finish these on the Herd page.`;
+  return `No breed or color / variety is recorded on the parents yet — finish these on the Herd page.`;
 }
 
 export function buildLitterDraftRows(

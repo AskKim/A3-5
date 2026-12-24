@@ -29,6 +29,8 @@ export const MODULE_CYCLE_DIRS = [
   'src/hooks',
   UTILS_DIR,
   'src/storage',
+  'src/components',
+  'src/native',
 ] as const;
 
 const SKIPPED_DIRS = new Set(['__tests__', 'node_modules', 'dist']);

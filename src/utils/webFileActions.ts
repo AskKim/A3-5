@@ -16,7 +16,7 @@
 import { readBlobAsArrayBuffer } from './es2018Shims';
 
 /** Native container hooks used instead of a browser download. */
-export interface NativeExportBridge {
+interface NativeExportBridge {
   isNativeWrapper(): boolean;
   exportOrShareBinary(req: {
     filename: string;
@@ -48,7 +48,7 @@ interface WebFileOpfsTempHooks {
 }
 
 /** Overridable runtime hooks for OPFS staging and iOS detection. */
-export interface WebFileRuntimeHooks {
+interface WebFileRuntimeHooks {
   onDiagnosticEvent?: (entry: {
     level: 'info' | 'warn' | 'error';
     category: 'runtime' | 'storage' | 'memory';
@@ -79,7 +79,7 @@ export function configureWebFileRuntime(hooks: WebFileRuntimeHooks): void {
   activeWebFileRuntime = { ...activeWebFileRuntime, ...hooks };
 }
 
-/** Restores default browser-only behaviour. */
+/** Restores default browser-only behavior. */
 export function resetWebFileConfiguration(): void {
   activeWebFileBridge = NOOP_WEB_EXPORT_BRIDGE;
   activeWebFileRuntime = {};
@@ -130,7 +130,7 @@ function reportNativeExportFailure(filename: string, providerError?: string): ne
 export type FileShareOutcome = 'shared' | 'downloaded' | 'cancelled';
 
 /** Why a share request fell back to a normal download. */
-export type ShareDownloadFallbackReason = 'too_large' | 'unavailable' | 'failed';
+type ShareDownloadFallbackReason = 'too_large' | 'unavailable' | 'failed';
 
 /**
  * Chromium's Web Share limit: one request shares at most 50 MiB of files in total. Safari can
@@ -150,7 +150,7 @@ export function isInstalledIosPwa(): boolean {
   return false;
 }
 
-/** True when the user cancelled the share sheet. */
+/** True when the user canceled the share sheet. */
 export function isFileShareAbortError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
   return (err as { name?: unknown }).name === 'AbortError';
@@ -292,7 +292,7 @@ async function tryShareFileViaWebShare(
       await navigator.share({ files: [file] });
       return { status: 'shared' };
     } catch (err) {
-      // Cancelled share returns status; other errors fall through to download.
+      // Canceled share returns status; other errors fall through to download.
       if (isFileShareAbortError(err)) {
         return { status: 'cancelled' };
       }

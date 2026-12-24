@@ -7,17 +7,17 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 810
-- **Reusable Framework (non-content-specific):** 106 (13.1%)
+- **Total Non-Test Source Modules:** 813
+- **Reusable Framework (non-content-specific):** 107 (13.2%)
   - Engine Foundation (`src/engine/`): 60
   - Non-Content Features (`src/features/`): 30
-  - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 704 (86.9%)
-  - Domain Engines (`src/domain/`): 186
-  - App Composition & Configs (`src/app/`): 62
+  - Reusable Utilities (`src/utils/`): 17
+- **Content-Specific Modules:** 706 (86.8%)
+  - Domain Engines (`src/domain/`): 188
+  - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 74
+  - State Store Hook (`src/hooks/`): 75
   - UI Screens & Modals (`src/components/`): 328
   - Root Entry & Styles (`src/`): 5
 
@@ -34,9 +34,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (106)
+## 1. Reusable Framework / Non-Content-Specific Modules (107)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (60)
+### Engine Foundation (`packages/engine/src/engine/`, `@engine/*`) (60)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -101,7 +101,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/sync/cloudSyncProvider.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/sync/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 
-### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (30)
+### Non-Content-Specific Feature Modules (`packages/engine/src/features/`, `@features/*`) (30)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -136,7 +136,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/viewport/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/viewport/zoomFocalPoint.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 
-### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (16)
+### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (17)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -149,6 +149,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/utils/lazyRoute.tsx` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/perfTiming.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/staleShell.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
+| `src/utils/timingConstants.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useAccessibleDialog.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useActionNotice.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useAsyncSubmitLock.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
@@ -159,9 +160,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (704)
+## 2. Content-Specific Modules (706)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (186)
+### Domain Engines & Compatibility Facades (`src/domain/`) (188)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -215,6 +216,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/feedInventory.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/feedManufacturerDirectory.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/formatTags.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/freshShellReloadKeys.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/genetics/alleleInference.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/genetics/genotypeParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/genetics/pairingSimulation.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -330,6 +332,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/speciesRecordBreakdown.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/stockSheetPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/storageStress.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/styleTokens.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/suggestionsBacklog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/supportBundle.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/supportBundleText.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -352,7 +355,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceTidy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (62)
+### Application Composition & Configs (`src/app/`, `@app/*`) (61)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -395,7 +398,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ports/ideasBacklog.tsx` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/imageOptimizer.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/incomingFile.tsx` | Application-level species/domain configuration or dependency-injection wiring. |
-| `src/app/ports/installPrompt.tsx` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/localSyncChannels.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/oauthRedirect.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/offThreadWorkerClient.ts` | Application-level species/domain configuration or dependency-injection wiring. |
@@ -478,7 +480,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (74)
+### Content-Specific State Controller Hook (`src/hooks/`) (75)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -489,6 +491,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/useWorkspaceStore.ts` | Content-specific Zustand/React workspace state store orchestrating species isolation, breeding chore cascades, and persistence. |
 | `src/hooks/workspaceStore/backupImportController.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/backupReminder.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/breedingTypes.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/closeKindlingCheckChoresLazy.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/collectionActionDeps.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/collectionBackupImportActions.ts` | Content-specific application state hook. |

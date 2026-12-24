@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Works out wool and fibre harvest figures, and applies the German Angora judging scale.
+ * PART 1 — FOR HUMANS: Works out wool and fiber harvest figures, and applies the German Angora judging scale.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Pure TypeScript Wool / Fiber Harvest Analytics & IAGARB German Angora Judging Standard
@@ -23,6 +23,7 @@ import {
   nowIsoUtc,
   todayDateIso,
   WoolHarvest,
+  YMD_DATE,
 } from './models';
 
 export const IAGARB_MAX_POINTS = 100;
@@ -142,7 +143,7 @@ export function normalizeIagarbScorecard(raw: unknown): IagarbScorecard | undefi
   });
   const evaluatorName = sanitizeSingleLineText(obj.evaluatorName || '', 120);
   const rawDate = typeof obj.evaluationDateIso === 'string' ? obj.evaluationDateIso.trim() : '';
-  const evaluationDateIso = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : '';
+  const evaluationDateIso = YMD_DATE.test(rawDate) ? rawDate : '';
   if (totalPts <= 0 && !evaluatorName && !evaluationDateIso) {
     return undefined;
   }
@@ -225,7 +226,7 @@ export function computeDaysBetweenDateIso(earlierIso: string, laterIso: string):
  * exact six-month anniversary into "five and a bit".
  */
 export function calendarMonthsBetweenIso(earlierIso: string, laterIso: string): number | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(earlierIso) || !/^\d{4}-\d{2}-\d{2}$/.test(laterIso)) {
+  if (!YMD_DATE.test(earlierIso) || !YMD_DATE.test(laterIso)) {
     return null;
   }
   const [y1, m1, d1] = earlierIso.split('-').map(Number);
@@ -263,10 +264,10 @@ export function normalizeWoolHarvest(raw: unknown, fallbackSpecies = 'Rabbit'): 
   const id = rawId && isSafeRecordKey(rawId) ? rawId : generateUuid();
   const species =
     typeof obj.species === 'string' && obj.species.trim()
-      ? sanitizeSingleLineText(obj.species, 60)
+      ? sanitizeSingleLineText(obj.species, 100)
       : fallbackSpecies;
   const rawDate = typeof obj.harvestDateIso === 'string' ? obj.harvestDateIso.trim() : '';
-  const harvestDateIso = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : todayDateIso();
+  const harvestDateIso = YMD_DATE.test(rawDate) ? rawDate : todayDateIso();
   const intervalRaw = Math.round(finiteNonNeg(obj.shearingIntervalDays, 1000));
   const stapleRaw = finiteNonNeg(obj.stapleLengthMm, 500);
   const iagarbScore = normalizeIagarbScorecard(obj.iagarbScore);

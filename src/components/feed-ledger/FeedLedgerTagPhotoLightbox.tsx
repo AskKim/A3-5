@@ -30,7 +30,7 @@ import { formatReadableDate } from '../../domain/models';
 
 import type { FeedLedgerBindings } from './useFeedLedgerBindings';
 
-export type FeedLedgerTagPhotoLightboxProps = Pick<
+type FeedLedgerTagPhotoLightboxProps = Pick<
   FeedLedgerBindings,
   | 'hydratedLightboxTagPhoto'
   | 'lightboxBatch'
@@ -58,7 +58,7 @@ export function FeedLedgerTagPhotoLightbox({
           dialogRef={lightboxDialogRef}
           ariaLabelledBy="feed-tag-lightbox-title"
           onBackdropDismiss={() => setLightboxBatch(null)}
-          className="fixed inset-0 kb-overlay z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center"
+          className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/75 backdrop-blur-xs flex items-center justify-center"
         >
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl">
             <div className="px-5 py-3.5 border-b border-[var(--workspace-border)] flex items-start justify-between gap-3">

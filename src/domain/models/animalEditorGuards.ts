@@ -16,7 +16,7 @@
  * sentence to show next to the field, or `null` when the field is fine.
  */
 
-import { YMD_DATE } from './helpers';
+import { YMD_DATE } from './primitives';
 
 /** A rabbit cannot be born after today. Returns the sentence for the birth-date field. */
 export function futureBirthDateMessage(birthDateIso: string, todayIso: string): string | null {

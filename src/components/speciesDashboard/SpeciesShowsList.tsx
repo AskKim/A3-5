@@ -8,7 +8,7 @@
  * array and the two editor/document handlers stay in the screen and arrive as props.
  */
 
-export interface SpeciesShowsListProps {
+interface SpeciesShowsListProps {
   shows: ShowEvent[];
   onEditShow: (show: ShowEvent) => void;
   onOpenShowDocumentPreview: (show: ShowEvent, kind: 'entry_form' | 'remark_cards') => void;

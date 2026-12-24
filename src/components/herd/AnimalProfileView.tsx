@@ -327,8 +327,8 @@ export function AnimalProfileView({
           {cullKind === 'Hard'
             ? 'This animal is archived after a hard cull. It is finished and cannot return to breeding.'
             : cullKind === 'Soft'
-            ? 'This animal is archived after a soft cull. It was marked for sale, so Restore to Active moves it back to the Active herd.'
-            : 'This animal is archived. Restore to Active moves it back to the Active herd. A deleted animal comes back without its cleared details.'}
+            ? 'This animal is archived after a soft cull. It was marked for sale, so Restore to Active moves it back to the Active Herd.'
+            : 'This animal is archived. Restore to Active moves it back to the Active Herd. A deleted animal comes back without its cleared details.'}
         </p>
       )}
 
@@ -1356,10 +1356,10 @@ export function AnimalProfileView({
 
         {alleleInference && alleleInference.notes.length > 0 && (
           <div className="space-y-1 text-xs text-[var(--workspace-sage)]">
-            {alleleInference.notes.map((n, i) => {
+            {alleleInference.notes.map((n) => {
               const locusDef = speciesGeneticsSpec?.loci.find((l) => l.locus === n.locus);
               return (
-                <div key={i}>
+                <div key={`${n.locus}-${n.before}-${n.after}-${n.reason}`}>
                   Inferred {locusDef ? `${locusDef.name} (${n.locus})` : n.locus}:{' '}
                   <span className="font-mono">{n.before}</span> →{' '}
                   <span className="font-mono font-semibold">{n.after}</span> — {n.reason}
@@ -1371,8 +1371,8 @@ export function AnimalProfileView({
 
         {alleleInference && alleleInference.conflicts.length > 0 && (
           <div className="space-y-1 text-xs text-[var(--workspace-danger)] font-medium">
-            {alleleInference.conflicts.map((c, i) => (
-              <div key={i}>Genetic Conflict: {c}</div>
+            {alleleInference.conflicts.map((c) => (
+              <div key={c}>Genetic Conflict: {c}</div>
             ))}
           </div>
         )}

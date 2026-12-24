@@ -7,7 +7,7 @@
  * fresh `main`. It runs `npm run verify:human-register` and `npm run owner:queue`, lists every open
  * row waiting on Kim split into hard and soft with a one-line ask, and flags any row whose
  * evidence path or anchor text no longer matches the tree or whose tracked plan has closed. It
- * writes the digest to one rolling GitHub issue labelled `owner-register-digest`, and a clean run
+ * writes the digest to one rolling GitHub issue labeled `owner-register-digest`, and a clean run
  * still updates the same issue with a short clean result. It never edits the register or any
  * repository file, never pushes to `main` and never opens a pull request. Closing or rewriting a
  * row is Kim's or Bo's call.
@@ -35,7 +35,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HUMAN_REGISTER_ITEMS } from '../src/domain/humanAttentionRegister';
 
-export type RegisterCheckId = 'verify:human-register' | 'owner:queue';
+type RegisterCheckId = 'verify:human-register' | 'owner:queue';
 
 export interface RegisterCheckSpec {
   id: RegisterCheckId;
@@ -65,15 +65,15 @@ export const ISSUE_TITLE = 'Owner register liveness digest';
 /** Longest one-line ask kept in the issue before it is cut with an ellipsis. */
 const MAX_ASK_LENGTH = 180;
 
-export type RegisterProblemKind = 'drifted-anchor' | 'closed-plan' | 'other';
+type RegisterProblemKind = 'drifted-anchor' | 'closed-plan' | 'other';
 
-export interface RegisterProblem {
+interface RegisterProblem {
   kind: RegisterProblemKind;
   rowId: string;
   message: string;
 }
 
-export interface RegisterCheckResult {
+interface RegisterCheckResult {
   id: RegisterCheckId;
   command: string;
   status: number;
@@ -82,11 +82,11 @@ export interface RegisterCheckResult {
   toolError: string;
 }
 
-export interface RegisterVerifyResult extends RegisterCheckResult {
+interface RegisterVerifyResult extends RegisterCheckResult {
   problems: RegisterProblem[];
 }
 
-export interface OwnerQueueRow {
+interface OwnerQueueRow {
   id: string;
   tier: 'hard' | 'soft';
   section: string;
@@ -94,7 +94,7 @@ export interface OwnerQueueRow {
   ask: string;
 }
 
-export interface OwnerQueueResult extends RegisterCheckResult {
+interface OwnerQueueResult extends RegisterCheckResult {
   rows: OwnerQueueRow[];
   declaredHard: number;
   declaredSoft: number;
@@ -117,7 +117,7 @@ export interface OwnerRegisterDigestSummary {
   clean: boolean;
 }
 
-export interface OwnerRegisterDigestOptions {
+interface OwnerRegisterDigestOptions {
   cwd: string;
   baseSha?: string;
   /** Override the clock (milliseconds since epoch) for deterministic tests. */

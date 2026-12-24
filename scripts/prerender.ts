@@ -68,9 +68,9 @@ export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, Prere
     herd: {
       title: 'Herd Records',
       description:
-        'Animal records with the identifier you gave each animal, sex, colour, weights, photos and parentage, searchable offline.',
+        'Animal records with the identifier you gave each animal, sex, color, weights, photos and parentage, searchable offline.',
       paragraphs: [
-        'The Herd screen lists and edits animal records. Each row carries the identifier you gave the animal, its species, sex, colour and current status; opening a record adds weights, breeding history, photos and a link to its pedigree.',
+        'The Herd screen lists and edits animal records. Each row carries the identifier you gave the animal, its species, sex, color and current status; opening a record adds weights, breeding history, photos and a link to its pedigree.',
         'Search and filters run against the local database, so the herd list stays instant with hundreds of animals and behaves the same with the network switched off.',
       ],
     },
@@ -197,7 +197,7 @@ export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, Prere
         'Set up the workspace for your barn: species, units, identifier formats, storage, diagnostics and privacy.',
       paragraphs: [
         'Settings covers the practical setup: which species you keep, preferred units, the default pedigree depth, storage and backup controls, and the diagnostics screens used to recover a device.',
-        'Everything here changes behaviour on this device only; there is no remote account and no setting that sends herd data anywhere.',
+        'Everything here changes behavior on this device only; there is no remote account and no setting that sends herd data anywhere.',
       ],
     },
   });

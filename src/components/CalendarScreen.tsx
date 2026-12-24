@@ -40,7 +40,7 @@ import {
 } from '../domain/models';
 import { MonthGrid, getEventToneClasses } from './calendar/MonthGrid';
 
-export interface CalendarScreenProps {
+interface CalendarScreenProps {
   speciesProfile: SpeciesProfile;
   shows: ShowEvent[];
   tasks: WorkspaceTask[];

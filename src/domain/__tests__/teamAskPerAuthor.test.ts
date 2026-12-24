@@ -108,7 +108,7 @@ describe('the ask line keeps one file per author', () => {
     expect(checkAskIndex(root).problems).toEqual([]);
   });
 
-  it('refuses to write into another author’s file', () => {
+  it('the ask line refuses to write into another author’s file', () => {
     const root = makeAsk();
     const before = read(root, `${ASK_DIR}/bo.md`);
 

@@ -22,7 +22,7 @@ import { listBreedingLitterKits } from '../../domain/animalConflicts';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 
-export interface SpeciesBreedingsBlockProps {
+interface SpeciesBreedingsBlockProps {
   blockKey: string;
   dragProps: HTMLAttributes<HTMLElement>;
   cardClass: string;

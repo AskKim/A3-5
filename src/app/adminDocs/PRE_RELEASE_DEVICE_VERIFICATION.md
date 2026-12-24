@@ -5,7 +5,7 @@
 - **Purpose:** human visual and functional verification on a development-repo GitHub Pages preview before merging to `release` and dispatching the release that creates the version tag.
 
 This is the operator copy, linked from **Admin → Pre-release verification**, and it ships with the Admin
-chunk only. It is a process document, not app behaviour: hiding the admin module removes the link, and
+chunk only. It is a process document, not app behavior: hiding the admin module removes the link, and
 excluding the admin chunk from the build removes the page.
 
 ## Tool directory

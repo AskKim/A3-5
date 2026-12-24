@@ -54,7 +54,7 @@ export function CrmWorkspace({ bindings }: { bindings: CrmBindings }) {
                       setActiveTab(tab.id);
                       setPendingDeleteKey(null);
                     }}
-                    className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                    className={`min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                       selected
                         ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                         : 'border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -69,7 +69,7 @@ export function CrmWorkspace({ bindings }: { bindings: CrmBindings }) {
             <button
               type="button"
               onClick={handleExportCsv}
-              className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+              className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
             >
               <Download className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
               Export {activeTab === 'clients' ? 'Clients' : activeTab === 'waitlist' ? 'Waitlist' : 'Reservations'} (.CSV)
@@ -89,7 +89,7 @@ export function CrmWorkspace({ bindings }: { bindings: CrmBindings }) {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={`Search ${activeTab} by buyer, animal, breed, or notes...`}
                 aria-label="Search CRM records"
-                className="w-full min-h-[38px] pl-9 pr-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                className="w-full min-h-[44px] pl-9 pr-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               />
             </div>
 
@@ -98,7 +98,7 @@ export function CrmWorkspace({ bindings }: { bindings: CrmBindings }) {
                 aria-label="Filter reservations by status"
                 value={reservationFilter}
                 onChange={(e) => setReservationFilter(e.target.value as ReservationFilter)}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
+                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
               >
                 <option value="all">All Reservations</option>
                 <option value="active">Active Holds &amp; Deposits</option>
@@ -114,7 +114,7 @@ export function CrmWorkspace({ bindings }: { bindings: CrmBindings }) {
                 aria-label="Filter waitlist by status"
                 value={waitlistFilter}
                 onChange={(e) => setWaitlistFilter(e.target.value as WaitlistFilter)}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
+                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
               >
                 <option value="all">All Waitlist Entries</option>
                 <option value="active_matched">Active &amp; Matched</option>
@@ -129,7 +129,7 @@ export function CrmWorkspace({ bindings }: { bindings: CrmBindings }) {
                 aria-label="Filter clients by type"
                 value={clientKindFilter}
                 onChange={(e) => setClientKindFilter(e.target.value as 'all' | ClientKind)}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
+                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
               >
                 <option value="all">All Client Types</option>
                 {CLIENT_KINDS.map((k) => (

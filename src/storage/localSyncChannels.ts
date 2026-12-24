@@ -31,7 +31,6 @@ import {
   STORE_OUTBOX,
   SYNC_OUTBOX_LOCK_NAME,
   SyncCheckpointRecord,
-  selectExportedOperationsToTrim,
   withCrossTabLock,
   withSyncIdb,
 } from './localSyncFolderHandles';
@@ -135,7 +134,7 @@ export function subscribeCrossTabDbCommits(
 let lastIssuedLogicalCounter = 0;
 
 /**
- * Serialises a store mutation across tabs so every `allocateNextLogicalCounter()` call inside it
+ * Serializes a store mutation across tabs so every `allocateNextLogicalCounter()` call inside it
  * reads and writes the shared counter under the logical-counter lock, never racing another tab.
  */
 export function runWithLogicalCounterLock<T>(task: () => Promise<T>): Promise<T> {

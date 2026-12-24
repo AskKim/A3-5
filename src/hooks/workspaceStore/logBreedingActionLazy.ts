@@ -12,9 +12,9 @@
 import type {
   Animal,
   BreedingRecord,
-  ServiceFeeDirection,
   WorkspaceTask,
 } from '../../domain/models';
+import { YMD_DATE } from '../../domain/models';
 import type { SnapshotWritePatch } from './snapshotWritePatch';
 import { applySnapshotWritePatch } from './snapshotWritePatch';
 import type { SyncOperation } from '../../domain/syncOutbox';
@@ -26,7 +26,7 @@ import {
   logBreedingExternalRuntime,
   runMutation,
 } from './slicePorts';
-import type { BreedingDeps, LogBreedingParams } from './useBreeding';
+import type { BreedingDeps, LogBreedingParams } from './breedingTypes';
 
 export async function logBreedingAction(
   deps: BreedingDeps,
@@ -206,7 +206,7 @@ export async function logBreedingAction(
       let calendarResultMsg = '';
       const calConfig = normalizeCalendarSyncSettings(currentSnapshot.settings.calendarSync);
       if (calConfig.autoAddNewTasks && calConfig.includeBreedingTasks && cascaded.length > 0) {
-        const dated = cascaded.filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.dueDateIso || ''));
+        const dated = cascaded.filter((t) => YMD_DATE.test(t.dueDateIso || ''));
         if (dated.length > 0) {
           const isOnline = deps.isOnline();
           // The queue opens a calendar modal that does not exist when the module is hidden, so the

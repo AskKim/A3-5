@@ -47,7 +47,7 @@ export type AnimalCsvFieldKey =
 const INVALID_BIRTH_DATE = '__invalid_date__';
 const UNSETTLED_BIRTH_DATE = '__unsettled_date__';
 
-export const ANIMAL_CSV_FIELDS: readonly CsvFieldDefinition<AnimalCsvFieldKey>[] = [
+const ANIMAL_CSV_FIELDS: readonly CsvFieldDefinition<AnimalCsvFieldKey>[] = [
   {
     key: 'name',
     label: 'Animal Name',

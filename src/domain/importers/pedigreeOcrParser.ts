@@ -24,7 +24,7 @@
  */
 
 import { sanitizePlainText, sanitizeSingleLineText } from '../inputSanitization';
-import { Animal, BiologicalSex, formatWeight, WeightUnit } from '../models';
+import { BiologicalSex, formatWeight, WeightUnit } from '../models';
 import { normalizeSexLoose } from './pedigreeImportEngine';
 import { gramsFromPoundsOunces } from '@engine/primitives/weightUnits';
 import { normalizeFlexibleDateIso, parseFlexibleWeightToGrams } from '@engine/codecs/archiveAndCsvUtils';
@@ -647,7 +647,8 @@ export function parsePedigreeSlotLines(
     name = name.replace(inlineRegOnName[0], '').trim();
   }
 
-  const finalName = sanitizeSingleLineText(name || tattoo || '', 140);
+  const nameOrTattoo = name || tattoo || '';
+  const finalName = sanitizeSingleLineText(nameOrTattoo, 180);
   const hasAnyUsefulData = Boolean(
     finalName || tattoo || registrationNumber || grandChampionNumber || weightGrams > 0 || variety
   );

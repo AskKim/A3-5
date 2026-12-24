@@ -366,8 +366,8 @@ describe('src/domain/ isolation & supportBundle', () => {
         level: 'error',
         category: 'storage',
         route: 'settings',
-        message: 'Failed for breeder@example.com at /Users/kim/Pedigree/herd.db, call (555) 123-4567',
-        stack: 'at run (/home/kim/src/app.ts:12:3)',
+        message: 'Failed for breeder@example.com at /Users/example/Pedigree/herd.db, call (555) 123-4567',
+        stack: 'at run (/home/example/src/app.ts:12:3)',
       },
     ];
 
@@ -381,8 +381,8 @@ describe('src/domain/ isolation & supportBundle', () => {
       vi.useRealTimers();
     }
     expect(text).not.toContain('breeder@example.com');
-    expect(text).not.toContain('/Users/kim');
-    expect(text).not.toContain('/home/kim');
+    expect(text).not.toContain('/Users/example');
+    expect(text).not.toContain('/home/example');
     expect(text).not.toContain('555');
     expect(text).toContain('[email redacted]');
     expect(text).toContain('[path redacted]');

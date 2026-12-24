@@ -40,7 +40,7 @@ const sageButton =
 const sageBanner =
   'flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)]';
 
-export type BreedingLedgerSectionProps = Pick<
+type BreedingLedgerSectionProps = Pick<
   BreedingBindings,
   | 'addWeanedKitsToHerd'
   | 'animals'
@@ -97,14 +97,14 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                 onChange={(e) => setLedgerQuery(e.target.value)}
                 placeholder="Search parent, date, notes..."
                 aria-label="Filter breeding ledger"
-                className="w-full min-h-[38px] pl-8 pr-8 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                className="w-full min-h-[44px] pl-8 pr-12 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               />
               {ledgerQuery && (
                 <button
                   type="button"
                   onClick={() => setLedgerQuery('')}
                   aria-label="Clear breeding search"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[28px] min-w-[28px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] flex items-center justify-center"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] flex items-center justify-center"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -114,7 +114,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
               aria-label="Filter breeding status"
               value={ledgerStatusFilter}
               onChange={(e) => setLedgerStatusFilter(e.target.value as 'all' | BreedingStatus)}
-              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
+              className="min-h-[44px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
             >
               <option value="all">All Statuses</option>
               {BREEDING_STATUSES.map((st) => (
@@ -143,7 +143,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
               setLedgerQuery('');
               setLedgerStatusFilter('all');
             }}
-            className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
+            className="min-h-[44px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
           >
             Reset Ledger Filter
           </button>
@@ -319,7 +319,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                                 onRecalculatePostBirthTasks(b.id)
                               )
                             }
-                            className="min-h-[44px] sm:min-h-[38px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1.5 disabled:opacity-55"
+                            className="min-h-[44px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1.5 disabled:opacity-55"
                           >
                             {recalcTasksLock.isKeyLocked(b.id) ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -333,7 +333,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                       <button
                         type="button"
                         onClick={() => openOutcomeModal(b)}
-                        className="min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+                        className="min-h-[44px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                       >
                         Record births / counts
                       </button>
@@ -343,7 +343,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                           setBreedingCertPreview({ breeding: b, customNotes: '' })
                         }
                         title="Generate printable breeding certificate"
-                        className="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                        className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                       >
                         <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                         Breeding Certificate
@@ -374,7 +374,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                           onClick={() => setPendingDeleteBreedingId(b.id)}
                           aria-label="Delete breeding record"
                           title="Delete breeding record"
-                          className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] px-2 rounded-lg flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)]"
+                          className="min-h-[44px] min-w-[44px] px-2 rounded-lg flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)]"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -401,7 +401,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                 <button
                   type="button"
                   onClick={breedingVirtual.scrollToTop}
-                  className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
+                  className="min-h-[44px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
                 >
                   Back to Top
                 </button>

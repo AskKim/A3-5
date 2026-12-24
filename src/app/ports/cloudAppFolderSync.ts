@@ -7,7 +7,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  * Cloud app-folder sync capability port.
  *
- * The browser implementation stays in `src/storage/cloudAppFolderSync`; the app layer owns that
+ * The browser implementation stays in `src/storage/cloudAppFolderSync.ts`; the app layer owns that
  * edge, so UI components depend on this contract instead of importing the storage module directly.
  * A host shell or a test can substitute its own implementation at the composition layer without
  * touching the components.

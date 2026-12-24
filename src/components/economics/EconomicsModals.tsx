@@ -14,7 +14,6 @@ import {
   Camera,
   Check,
   Image as ImageIcon,
-  Receipt,
   X,
 } from 'lucide-react';
 import { ChangeEvent, FormEvent } from 'react';
@@ -50,7 +49,7 @@ import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { Animal, BreedingRecord, FeedBatch, SpeciesProfile } from '../../domain/models';
 
-export interface EconomicsModalsProps {
+interface EconomicsModalsProps {
   animals: Animal[];
   breedings: BreedingRecord[];
   currencyCode: string;
@@ -152,7 +151,7 @@ export function EconomicsModals({
     dialogRef={ledgerDialogRef}
     ariaLabelledBy="ledger-modal-title"
     onBackdropDismiss={() => setLedgerModalOpen(false)}
-    className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+    className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
   >
     <form
       onSubmit={(e) => void handleSubmitLedger(e)}
@@ -460,7 +459,7 @@ export function EconomicsModals({
     dialogRef={lightboxDialogRef}
     ariaLabel={`Receipt photo for ${lightboxEntry.title}`}
     onBackdropDismiss={() => setLightboxEntry(null)}
-    className="fixed inset-0 kb-overlay z-50 bg-black/75 flex items-center justify-center"
+    className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/75 flex items-center justify-center"
   >
     <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl max-w-3xl w-full p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
@@ -516,7 +515,7 @@ export function EconomicsModals({
     dialogRef={procDialogRef}
     ariaLabelledBy="proc-modal-title"
     onBackdropDismiss={() => setProcModalOpen(false)}
-    className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+    className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
   >
     <form
       onSubmit={(e) => void handleSubmitProcessing(e)}
@@ -830,7 +829,7 @@ export function EconomicsModals({
     dialogRef={projectDialogRef}
     ariaLabelledBy="project-modal-title"
     onBackdropDismiss={() => setProjectModalOpen(false)}
-    className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+    className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
   >
     <form
       onSubmit={(e) => void handleSubmitProject(e)}
@@ -1024,6 +1023,12 @@ export function EconomicsModals({
       </div>
 
       {/* Enrolled Animals Checkboxes */}
+      {animals.length === 0 && (
+        <p className="text-xs text-[var(--workspace-muted)]">
+          No {speciesProfile.name} animals are in the herd yet. Add one in the Herd tab to enroll it
+          in this project book.
+        </p>
+      )}
       {animals.length > 0 && (
         <div className="space-y-1.5 text-xs">
           <span className="font-semibold">

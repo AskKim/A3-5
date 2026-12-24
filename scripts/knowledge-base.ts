@@ -115,7 +115,7 @@ const TABLE_PURPOSE: Readonly<Record<string, string>> = {
   client_contacts: 'Client CRM contacts: buyer details, preferences, species scope and notes.',
   waitlist_entries: 'Buyer waitlist rows, matched against upcoming litters and reservations.',
   animal_reservations: 'Reservations and deposits tying a contact to a specific animal.',
-  wool_harvests: 'Fibre harvests with weight, staple length, method and the IAGARB scorecard.',
+  wool_harvests: 'Fiber harvests with weight, staple length, method and the IAGARB scorecard.',
   mileage_logs: 'Mileage trips for the tax report: date, purpose, distance and rate.',
   journal_entries: 'The private, date-organised per-species journal with tags and ratings.',
   judge_clubs: "The judge's notebook: clubs, contacts and sanctioning bodies.",

@@ -14,7 +14,6 @@
  * The words are exactly the lines the restore returned, in the same order, in the same `role="status"`
  * block a keeper already reads; the card adds no heading and no sentence of its own.
  */
-import React from 'react';
 
 interface RestoreResultCardProps {
   /** The restore's summary lines, already written for a keeper. `null` renders nothing. */

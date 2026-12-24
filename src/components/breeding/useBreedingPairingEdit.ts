@@ -13,9 +13,11 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import {
   BreedingRecord,
+  EDIT_PAIRING_SESSION_KEY,
   normalizeServiceFeeDirection,
   todayDateIso,
 } from '../../domain/models';
+import { getSafeSessionStorage } from '../../app/ports/storageProbes';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { useBreedingPairingForm } from './useBreedingPairingForm';
 
@@ -91,8 +93,9 @@ export function useBreedingPairingEdit({
     consumedPreselectedBreedingRef.current = true;
     let targetId: string | null = null;
     try {
-      targetId = window.sessionStorage.getItem('pedigree:edit-pairing');
-      if (targetId) window.sessionStorage.removeItem('pedigree:edit-pairing');
+      const ss = getSafeSessionStorage();
+      targetId = ss?.getItem(EDIT_PAIRING_SESSION_KEY) ?? null;
+      if (targetId) ss?.removeItem(EDIT_PAIRING_SESSION_KEY);
     } catch {
       // Blocked storage: no pairing target; the breeding page opens at the top as before.
       targetId = null;

@@ -93,7 +93,7 @@ const routeNames = new Set<string>([
 ]);
 
 /**
- * Every line of `src/`, normalised, is the evidence that a named screen is drawn somewhere — minus
+ * Every line of `src/`, normalized, is the evidence that a named screen is drawn somewhere — minus
  * the lines that say a thing is absent. "The Storage Stress page is not in this tree" must not
  * become the evidence that a Storage Stress page exists.
  */

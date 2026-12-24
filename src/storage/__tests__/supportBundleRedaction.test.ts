@@ -61,7 +61,7 @@ function hostileEntry(): DiagnosticLogEntry {
     route: '/settings/backup',
     message: 'Restore refused for breeder@example.com — call +1 (555) 123-4567',
     details:
-      'Opened /Users/keeper/Documents/herd.db and C:\\Users\\Keeper\\AppData\\herd.db before failing',
+      'Opened /Users/example/Documents/herd.db and C:\\Users\\Example\\AppData\\herd.db before failing',
     stack:
       'Error: cannot read /data/user/0/org.askkim.pedigree/files/herd.sqlite\n    at file:///android_asset/www/assets/app.js:1:1',
     componentStack: 'passphrase=hunter2 password: "s3cret-value" apiKey=abc123token',
@@ -94,17 +94,24 @@ function diagnosticsMembers(includeData: boolean): {
   const files = unzipSync(result.bytes);
   const report = files['diagnostics/support-report.txt'];
   const logs = files['diagnostics/error-logs.json'];
-  expect(report, 'support-report.txt must be in the archive').toBeDefined();
-  expect(logs, 'error-logs.json must be in the archive').toBeDefined();
-  return { report: strFromU8(report), logs: strFromU8(logs) };
+  const reportText = strFromU8(report);
+  const logsText = strFromU8(logs);
+  expect(reportText, 'support-report.txt must carry the report heading').toContain(
+    'Pedigree — Crash & Diagnostic Support Report'
+  );
+  expect(JSON.parse(logsText)).toMatchObject({
+    format: 'pedigree-diagnostics-v1',
+    entries: [expect.objectContaining({ id: 'log-redact-1' })],
+  });
+  return { report: reportText, logs: logsText };
 }
 
 const LEAKS = [
   'breeder@example.com',
   'keeper@example.com',
   '555) 123-4567',
-  '/Users/keeper',
-  'C:\\Users\\Keeper',
+  '/Users/example',
+  'C:\\Users\\Example',
   '/data/user/0/org.askkim.pedigree',
   'file:///android_asset',
   'hunter2',

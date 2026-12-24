@@ -888,7 +888,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       settings: makeSettings({
         weatherForecast: {
           enabled: true,
-          locationLabel: 'Columbus, Ohio, US',
+          locationLabel: 'Anytown, ST, US',
           latitude: 39.9612,
           longitude: -82.9988,
           temperatureUnit: 'F',
@@ -905,7 +905,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(parsed.journalEntries?.[0].starRating).toBe(5);
     expect(parsed.journalEntries?.[0].tags).toEqual(['show', 'coat']);
     expect(parsed.settings.weatherForecast?.enabled).toBe(true);
-    expect(parsed.settings.weatherForecast?.locationLabel).toBe('Columbus, Ohio, US');
+    expect(parsed.settings.weatherForecast?.locationLabel).toBe('Anytown, ST, US');
 
     // Merge & delta sync outbox verification
     const base = makeEmptySnapshot();
@@ -940,8 +940,8 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       workspaceName: 'Cedar Ridge Rabbitry',
       breederName: 'Alex Vance',
       breederAddress: '742 Evergreen Way',
-      breederLocation: 'Austin, TX',
-      breederZip: '78701',
+      breederLocation: 'Anytown, ST',
+      breederZip: '00000',
       breederCountry: 'USA',
       breederPhone: '(512) 555-0199',
       breederEmail: 'alex@cedarridge.example',
@@ -950,13 +950,13 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     const restored = parseWorkspaceBackupJson(exportWorkspaceBackupJson(snap), makeSettings());
 
     expect(restored.settings.breederAddress).toBe('742 Evergreen Way');
-    expect(restored.settings.breederZip).toBe('78701');
+    expect(restored.settings.breederZip).toBe('00000');
     expect(restored.settings.breederCountry).toBe('USA');
     expect(restored.settings.breederPhone).toBe('(512) 555-0199');
 
     const contactLine = buildDefaultBreederContactLine(restored.settings);
     expect(contactLine).toContain('742 Evergreen Way');
-    expect(contactLine).toContain('Austin, TX 78701');
+    expect(contactLine).toContain('Anytown, ST 00000');
     expect(contactLine).toContain('USA');
     expect(contactLine).toContain('(512) 555-0199');
 

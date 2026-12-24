@@ -52,7 +52,7 @@ import type { PedigreeScreenModel } from './pedigreeTypes';
  * PART 2 — FOR AI / DEVELOPERS: the accessible assign-parent dialog — candidate list, archived toggle, search, inline create form and the dialog footer. Moved verbatim from `PedigreeScreen`; every value it
  * reads arrives through the Pick below, so the markup and its class names are unchanged.
  */
-export type PedigreeLinkParentDialogProps = Pick<
+type PedigreeLinkParentDialogProps = Pick<
   PedigreeScreenModel,
   | 'allAnimals'
   | 'animals'
@@ -105,7 +105,7 @@ export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
         <DialogShell
           dialogRef={linkingDialogRef}
           ariaLabel="Assign Parent"
-          className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
+          className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/55 backdrop-blur-xs flex items-center justify-center"
         >
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-md p-6 space-y-4">
             <h3 className="font-display text-lg font-semibold">

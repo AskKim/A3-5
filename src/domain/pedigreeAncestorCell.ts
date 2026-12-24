@@ -29,9 +29,9 @@ import type { PedigreeSlot } from './pedigreeCalculator';
 import { computeAnimalShowSummary, formatLegCount } from './showResults';
 import { AnimalWoolSummary, formatWoolWeightSummary } from './woolFiber';
 
-export type PedigreeAncestorCellStyle = 'formal' | 'binder' | 'batch';
+type PedigreeAncestorCellStyle = 'formal' | 'binder' | 'batch';
 
-export interface PedigreeAncestorCellOptions {
+interface PedigreeAncestorCellOptions {
   style: PedigreeAncestorCellStyle;
   gen: number;
   idx: number;
@@ -52,7 +52,7 @@ export interface PedigreeAncestorCellOptions {
   woolSummaryByAnimalId?: ReadonlyMap<string, AnimalWoolSummary>;
 }
 
-export interface PedigreeAncestorCellResult {
+interface PedigreeAncestorCellResult {
   html: string;
   showsGenotype: boolean;
 }

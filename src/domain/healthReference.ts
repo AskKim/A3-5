@@ -12,7 +12,8 @@
  * species resolution, and reminder math remain unit-testable and portable.
  */
 
-import { sanitizeSafeExternalHttpUrl, sanitizeSingleLineText } from './inputSanitization';
+import { escapeRegExp } from '@engine/primitives/sanitization';
+import { SLUG_NON_ALNUM_PATTERN, sanitizeSafeExternalHttpUrl, sanitizeSingleLineText } from './inputSanitization';
 import {
   APP_LOCALE,
   extractBaseLanguageCode,
@@ -437,9 +438,9 @@ const RAW_HEALTH_WIKI_REFERENCES: ReadonlyArray<HealthWikiReference> = [
   },
 ];
 
-export function normalizeRestrictedDomain(raw: unknown): string {
-  if (typeof raw !== 'string') return '';
-  let clean = sanitizeSingleLineText(raw, 200).toLowerCase();
+export function normalizeRestrictedDomain(rawDomain: unknown): string {
+  if (typeof rawDomain !== 'string') return '';
+  let clean = sanitizeSingleLineText(rawDomain, 200).toLowerCase();
   if (!clean) return '';
   clean = clean.replace(/^https?:\/\//i, '');
   clean = clean.split(/[/?#]/)[0] ?? '';
@@ -453,7 +454,7 @@ export function normalizeRestrictedDomain(raw: unknown): string {
 }
 
 function extractHostnameFromUrl(url: string): string {
-  const clean = sanitizeSingleLineText(url, 400);
+  const clean = sanitizeSingleLineText(url, 500);
   if (!clean) return '';
   try {
     const parsed = new URL(clean);
@@ -488,21 +489,21 @@ export function normalizeRestrictedWikiSources(raw: unknown): RestrictedWikiSour
   for (const item of raw) {
     if (!item || typeof item !== 'object') continue;
     const obj = item as Partial<RestrictedWikiSource>;
-    const name = sanitizeSingleLineText(obj.name ?? '', 120);
+    const name = sanitizeSingleLineText(obj.name ?? '', 180);
     if (!name) continue;
     const domains = Array.isArray(obj.domains)
       ? Array.from(new Set(obj.domains.map((d) => normalizeRestrictedDomain(d)).filter(Boolean)))
       : [];
     const reason =
-      sanitizeSingleLineText(obj.reason ?? '', 220) ||
+      sanitizeSingleLineText(obj.reason ?? '', 400) ||
       'Excluded by workspace restricted wiki sources list.';
-    const rawId = sanitizeSingleLineText(obj.id ?? '', 80);
+    const rawId = sanitizeSingleLineText(obj.id ?? '', 120);
     const id =
       rawId && !merged.has(rawId)
         ? rawId
         : `restricted-custom-${name
             .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
+            .replace(SLUG_NON_ALNUM_PATTERN, '-')
             .replace(/^-+|-+$/g, '') || 'source'}`;
 
     // Never overwrite or downgrade built-in restricted entries
@@ -543,7 +544,7 @@ export function findMatchingRestrictedWikiSource(
       return restricted;
     }
 
-    const cleanName = sanitizeSingleLineText(restricted.name, 120).toLowerCase();
+    const cleanName = sanitizeSingleLineText(restricted.name, 180).toLowerCase();
     if (cleanName && (cleanSource.includes(cleanName) || cleanTitle.includes(cleanName))) {
       return restricted;
     }
@@ -603,9 +604,9 @@ export function doesWikiLanguageMatchAllowed(
   });
 }
 
-export function normalizePreferredDomainSuffix(raw: unknown): string {
-  if (typeof raw !== 'string') return '';
-  let clean = sanitizeSingleLineText(raw, 60).toLowerCase().replace(/^\*+/, '');
+export function normalizePreferredDomainSuffix(rawSuffix: unknown): string {
+  if (typeof rawSuffix !== 'string') return '';
+  let clean = sanitizeSingleLineText(rawSuffix, 60).toLowerCase().replace(/^\*+/, '');
   if (!clean) return '';
   if (!clean.startsWith('.')) {
     clean = `.${clean}`;
@@ -643,7 +644,7 @@ export function normalizePreferredWikiSources(raw: unknown): PreferredWikiSource
   for (const item of raw) {
     if (!item || typeof item !== 'object') continue;
     const obj = item as Partial<PreferredWikiSource>;
-    const name = sanitizeSingleLineText(obj.name ?? '', 140);
+    const name = sanitizeSingleLineText(obj.name ?? '', 180);
     if (!name) continue;
     const domains = Array.isArray(obj.domains)
       ? Array.from(new Set(obj.domains.map((d) => normalizeRestrictedDomain(d)).filter(Boolean)))
@@ -665,14 +666,14 @@ export function normalizePreferredWikiSources(raw: unknown): PreferredWikiSource
     const description =
       sanitizeSingleLineText(obj.description ?? '', 220) ||
       'Added to workspace preferred health wiki sources list.';
-    const rawId = sanitizeSingleLineText(obj.id ?? '', 80);
+    const rawId = sanitizeSingleLineText(obj.id ?? '', 120);
     const id =
       rawId && !merged.has(rawId)
         ? rawId
         : `preferred-custom-${
             name
               .toLowerCase()
-              .replace(/[^a-z0-9]+/g, '-')
+              .replace(SLUG_NON_ALNUM_PATTERN, '-')
               .replace(/^-+|-+$/g, '') || 'source'
           }`;
 
@@ -809,10 +810,6 @@ export const HEALTH_WIKI_REFERENCES: ReadonlyArray<HealthWikiReference> =
 
 function normalizeSpeciesPhrase(raw: string): string {
   return raw.trim().toLowerCase().replace(/\s+/g, ' ');
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /** Whole-word / whole-phrase containment: "rabbit" in "Meat Rabbit (New Zealand)", never "cat" in "cattle". */

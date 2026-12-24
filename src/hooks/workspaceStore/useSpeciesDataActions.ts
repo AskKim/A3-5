@@ -29,20 +29,19 @@ import {
   type WorkspaceSnapshot,
 } from '../../domain/models';
 import { resolveOpeningPreviewGenerations } from '../../domain/pedigreeDepthRules';
-import { nextPaint } from './paintBeforeWrite';
 import type { SpeciesBackupReason } from '../../domain/syncAndExports';
 import type { SpeciesMigrationOptions, SpeciesMigrationResult } from '../../domain/speciesMigration';
-import { diffSnapshotsToSyncOperations } from '../../domain/syncOutbox';
-import { localSaveNotice } from '../../app/localSaveNotice';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
-import { downloadTempOpfsExport } from '@utils/webFileActions';
+import { UI_YIELD_MS } from '@utils/timingConstants';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { BackupExportFormat } from './useBackupReminderActions';
 import {
-  loadOffThreadWorkerClient,
+  exportTimestampedSpeciesBackupActionForSpeciesData as exportTimestampedSpeciesBackupAction,
+  migrateAnimalsSpeciesActionForSpeciesData as migrateAnimalsSpeciesAction,
+} from './useSpeciesBackupAndMigration';
+import {
   loadOnboarding,
   loadSampleData,
-  loadSpeciesMigration,
   loadSyncAndExports,
   runMutation,
   type SliceCorePorts,
@@ -101,106 +100,11 @@ function clearSelectionForRemovedAnimals(
   }
 }
 
-/** Writes a species-scoped backup ZIP through the existing export helpers. */
-export async function exportTimestampedSpeciesBackupAction(
-  deps: SpeciesDataActionsDeps,
-  speciesName: string,
-  reason: SpeciesBackupReason = 'manual'
-): Promise<void> {
-  if (!deps.snapshot) return;
-  const { buildSpeciesZipBackupFileName } = await loadSyncAndExports();
-  const filename = buildSpeciesZipBackupFileName(
-    deps.snapshot.settings.workspaceName,
-    speciesName,
-    reason
-  );
-  const hydrated = await deps.hydrateSnapshotForExport(deps.snapshot, speciesName);
-  const { buildCompleteBackupZipToOpfsTmpOffThread } = await loadOffThreadWorkerClient();
-  const archive = await buildCompleteBackupZipToOpfsTmpOffThread(hydrated, speciesName, {
-    backupScope: 'species',
-    backupReason: reason,
-    targetSpecies: speciesName,
-    // A binder is a copy of the keeper's own records, not keeper data. With the binder module off this
-    // archive writes none, so every backup path answers the module switch the same way (BIND-2).
-    includeBinders: isAppRouteEnabled('binder-export'),
-  });
-  await downloadTempOpfsExport(filename, archive, 'application/zip');
-  void deps.recordBackupExport('zip', filename);
-  deps.notify(
-    `Saved ${speciesName} backup archive: ${filename} (${archive.animalCount} animals, ${archive.photoCount} photos${
-      isAppRouteEnabled('binder-export') ? ', Printable Binder included' : ''
-    })`
-  );
-}
-
 /**
- * Migrates one or more selected animals (or an entire species) through the pure
- * `migrateAnimalsToSpecies` engine, preserving linked family lines, photos, care logs, breedings,
- * tasks, cages and shows.
+ * The backup and migration action bodies live once in `useSpeciesBackupAndMigration.ts`. This
+ * slice re-exports its behavior-preserving variants under the names the store and tests use.
  */
-export async function migrateAnimalsSpeciesAction(
-  deps: SpeciesDataActionsDeps,
-  animalIds: string[],
-  targetSpeciesName: string,
-  options?: SpeciesMigrationOptions
-): Promise<SpeciesMigrationResult | null> {
-  if (!options?.migrateEntireSpecies && animalIds.length === 0) return null;
-  return runMutation(deps, async () => {
-    const currentSnapshot = deps.snapshotRef.current;
-    if (!currentSnapshot) return null;
-
-    try {
-      await deps.saveSafetyRollingBackup(currentSnapshot);
-      const movingCount = options?.migrateEntireSpecies
-        ? animalIds.length || currentSnapshot.animals.length
-        : animalIds.length;
-      deps.notify(
-        `Moving ${movingCount} animal${movingCount === 1 ? '' : 's'} to ${targetSpeciesName}…`
-      );
-      // Paint the note before the migration takes the main thread.
-      await nextPaint();
-      const { migrateAnimalsToSpecies } = await loadSpeciesMigration();
-      const result = migrateAnimalsToSpecies(
-        currentSnapshot,
-        animalIds,
-        targetSpeciesName,
-        options
-      );
-      await deps.adapterRef.current!.replaceSnapshot(result.snapshot);
-      await deps.recordOutboxOps(
-        diffSnapshotsToSyncOperations({
-          previous: currentSnapshot,
-          next: result.snapshot,
-          deviceId: deps.deviceId,
-          nextCounter: deps.allocateNextLogicalCounter,
-          timestamp: deps.nowIsoUtc(),
-        })
-      );
-
-      const prevSpeciesById = new Map(currentSnapshot.animals.map((a) => [a.id, a.species]));
-      const movedSet = new Set(
-        result.snapshot.animals
-          .filter((a) => {
-            const prevSpecies = prevSpeciesById.get(a.id);
-            return prevSpecies !== undefined && !isSameSpecies(prevSpecies, a.species);
-          })
-          .map((a) => a.id)
-      );
-      clearSelectionForRemovedAnimals(deps, movedSet);
-
-      await deps.reloadFromAdapter();
-      deps.notify(
-        localSaveNotice(
-          `Moved ${result.animalsMigrated} animal${result.animalsMigrated === 1 ? '' : 's'} to ${result.targetSpecies}.`
-        )
-      );
-      return result;
-    } catch (err) {
-      deps.reportPersistenceFailure(`migrate stock to ${targetSpeciesName}`, err);
-      return null;
-    }
-  });
-}
+export { exportTimestampedSpeciesBackupAction, migrateAnimalsSpeciesAction };
 
 /** Loads the six-generation testing dataset for one species. */
 async function seedSpeciesSampleDataAction(
@@ -527,7 +431,7 @@ export async function addSampleDataForSpeciesAction(
       const profile = currentSnapshot.speciesProfiles.find((sp) => isSameSpecies(sp.name, name));
       const bundle = buildSampleDataForSpecies(name, profile);
       if (bundle) bundles.push(bundle);
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => setTimeout(resolve, UI_YIELD_MS));
     }
     if (bundles.length === 0) {
       deps.notify(
@@ -619,7 +523,7 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
       const result = purgeSpeciesTestingDataPure(nextSnapshot, name);
       // One species per turn of the event loop, so a throttled phone paints the "Removing…" state
       // instead of freezing for the whole purge.
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => setTimeout(resolve, UI_YIELD_MS));
       if (result.removedTotalRecords === 0) continue;
       nextSnapshot = result.nextSnapshot;
       removedSpecies.push(name);
@@ -705,7 +609,7 @@ export async function completeGettingStartedAction(
         for (const profile of speciesProfiles) {
           const bundle = buildSampleDataForSpecies(profile.name, profile);
           if (bundle) bundles.push(bundle);
-          await new Promise((resolve) => setTimeout(resolve, 0));
+          await new Promise((resolve) => setTimeout(resolve, UI_YIELD_MS));
         }
         if (bundles.length > 0) {
           const { mergeWorkspaceSnapshots } = await loadSyncAndExports();

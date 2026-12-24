@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A what-if playground: try hypothetical pairings and see which coat colours could come out.
+ * PART 1 — FOR HUMANS: A what-if playground: try hypothetical pairings and see which coat colors could come out.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Interactive "What-If" Genetic Variety & Coat Explorer Sandbox (`src/components/CoatExplorerSandbox.tsx`).
@@ -21,7 +21,7 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
-import React, { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import {
   buildPresetGenotypeWithConfirmations,
@@ -809,8 +809,8 @@ export function CoatExplorerSandbox({
                     Provisional &lsquo;_&rsquo; Loci Uncertainty ({crossSimulation.uncertainLociNotes.length})
                   </div>
                   <ul className="space-y-0.5 text-[11px] text-[var(--workspace-muted)] list-disc pl-4">
-                    {crossSimulation.uncertainLociNotes.map((note, idx) => (
-                      <li key={idx}>{note}</li>
+                    {crossSimulation.uncertainLociNotes.map((note) => (
+                      <li key={note}>{note}</li>
                     ))}
                   </ul>
                 </div>

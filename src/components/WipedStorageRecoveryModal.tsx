@@ -347,7 +347,7 @@ export function WipedStorageRecoveryModal({
     <DialogShell
       dialogRef={dialogRef}
       ariaLabelledBy="wiped-recovery-title"
-      className={`fixed inset-0 kb-overlay z-50 bg-black/70 backdrop-blur-xs flex ${CN7} ${CN5}`}
+      className={`fixed inset-0 kb-overlay z-(--z-modal) bg-black/70 backdrop-blur-xs flex ${CN7} ${CN5}`}
     >
       <div className={`${CN2} border ${CL0} rounded-2xl w-full max-w-lg kb-sheet-90vh overflow-y-auto p-6 space-y-5 focus:outline-none scrollbar-themed`}>
         <div className="flex items-start gap-3">

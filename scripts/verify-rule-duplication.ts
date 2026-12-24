@@ -20,7 +20,7 @@
  * HTML comments, table rows, fenced code (a shared command is not a duplicated rule) and any block
  * under `MIN_BLOCK_CHARS`, where a short line is a fact rather than a rule.
  *
- * Fails when one normalised block appears in two or more files, unless every copy sits in
+ * Fails when one normalized block appears in two or more files, unless every copy sits in
  * `PINNED_CARRIERS` — the files `verify:agent-config` deliberately pins the same bullet into
  * (`AGREED_BULLETS`), where the word-for-word copy is the invariant rather than the bug. Anywhere
  * else the second copy is the failure, and the message names every file plus the block's bytes.
@@ -41,7 +41,7 @@ export const RULES_DIR = 'docs/agent/rules';
 export const PLATFORM_DIR = 'docs/agent/platforms';
 /** Owner-terms pages that hold rules, scanned one level deep. */
 export const USER_TERMS_DIR = 'docs/user-terms';
-/** Below this many normalised characters a block is a fact or a pointer, not a rule. */
+/** Below this many normalized characters a block is a fact or a pointer, not a rule. */
 export const MIN_BLOCK_CHARS = 120;
 /**
  * The only files allowed to hold the same rule twice, because `verify:agent-config` pins those two

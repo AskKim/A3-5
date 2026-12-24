@@ -35,7 +35,7 @@ import {
   type AdminQuickAddPackLoad,
 } from '../app/adminQuickAddPack';
 
-export interface AdminQuickAddPanelProps {
+interface AdminQuickAddPanelProps {
   readonly speciesProfile: SpeciesProfile;
   readonly snapshot: WorkspaceSnapshot;
   readonly onRefreshWorkspace?: () => Promise<void> | void;

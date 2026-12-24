@@ -14,7 +14,7 @@
 
 import type { CrmBindings } from './crmTypes';
 import { DialogShell } from '../DialogShell';
-import { Check, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 export function PaymentDialog({ bindings }: { bindings: Pick<
     CrmBindings,
@@ -42,7 +42,7 @@ export function PaymentDialog({ bindings }: { bindings: Pick<
             onBackdropDismiss={() => {
               if (!paymentSubmitLock.isSubmitting) {setPaymentModalRes(null);};
             }}
-            className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+            className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
           >
             <form
               onSubmit={(e) => void handleRecordPaymentSubmit(e)}

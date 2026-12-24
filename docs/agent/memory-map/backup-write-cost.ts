@@ -265,7 +265,7 @@ const streamedBytes = Buffer.concat(streamedChunks);
 const sha = (data: string | Buffer | Uint8Array) =>
   createHash('sha256').update(data).digest('hex').slice(0, 16);
 // The writer stamps the clock into its text, so the same records give two different files a second
-// apart. Normalising the clock is what makes the hash a proof that the records did not change.
+// apart. Normalizing the clock is what makes the hash a proof that the records did not change.
 const withoutClock = (text: string) =>
   text
     .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z/g, '<iso>')
@@ -278,7 +278,7 @@ console.log(
     `csv ${sizeOf('records/animals.csv')}, binder ${sizeOf('binder/rabbit-binder.htm')}`
 );
 console.log(
-  `   sha256 (first 16, clock normalised): json ${sha(withoutClock(exportWorkspaceBackupJson(snapshot)))}, ` +
+  `   sha256 (first 16, clock normalized): json ${sha(withoutClock(exportWorkspaceBackupJson(snapshot)))}, ` +
     `binder ${sha(withoutClock(textOf('binder/rabbit-binder.htm')))}, ` +
     `csv ${sha(Buffer.from(entryBytes('records/animals.csv') ?? new Uint8Array()))}`
 );

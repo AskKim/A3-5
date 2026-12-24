@@ -29,15 +29,7 @@ import {
   type QrSvgOptions,
 } from '@engine/primitives/qrCodec';
 
-export {
-  computeReedSolomonRemainder,
-  encodeQrMatrix,
-  normalizeAppBaseUrl,
-  renderQrSvg,
-  type QrErrorCorrectionLevel,
-  type QrMatrixResult,
-  type QrSvgOptions,
-};
+export { computeReedSolomonRemainder, encodeQrMatrix, normalizeAppBaseUrl, renderQrSvg, type QrSvgOptions };
 
 export interface AppDeepLinkTarget {
   taskId: string;

@@ -610,15 +610,15 @@ describe('ExternalImporterPanel', () => {
       },
     });
     await waitForParseSettled(callsBefore, preview);
-    expect(screen.getByRole('heading', { name: 'Herd Review' })).toBeTruthy();
-    expect(screen.getByText("This app's own CSV")).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Herd Review' })).toBeTruthy();
+    expect(await screen.findByText("This app's own CSV")).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal/i }));
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
 
     const committed = onCommitImport.mock.calls[0]?.[0] as PlatformImportPreview;
     expect(committed.platformName).toBe('Herd (.CSV)');
     expect(preview.platformName).toBe('Spreadsheet or backup file');
-    const receipt = screen.getByRole('status', { name: /Import receipt/i });
+    const receipt = await screen.findByRole('status', { name: /Import receipt/i });
     expect(receipt.textContent).toContain('Import receipt — Herd (.CSV)');
     expect(receipt.textContent).toContain(
       'A CSV file does not carry photos, breedings, the care journal or tasks — use a .JSON or .ZIP backup to bring those too.'

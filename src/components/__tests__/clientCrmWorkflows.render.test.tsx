@@ -103,7 +103,7 @@ function crmSnapshot(): WorkspaceSnapshot {
         clientKind: 'FFA family',
         phone: '555-0100',
         email: 'ada@example.test',
-        cityState: 'Ames, IA',
+        cityState: 'Anytown, ST',
         tags: ['repeat buyer'],
         notes: 'Pickup at the fair',
       },
@@ -291,7 +291,7 @@ describe('ClientCrmScreen client writer', () => {
       target: { value: 'email' },
     });
     fireEvent.change(within(dialog).getByLabelText('City / State'), {
-      target: { value: 'Boone, IA' },
+      target: { value: 'Sampleton, ST' },
     });
     fireEvent.change(within(dialog).getByLabelText('Pickup / Shipping Address'), {
       target: { value: '12 County Road' },
@@ -315,7 +315,7 @@ describe('ClientCrmScreen client writer', () => {
           phone: '555-0199',
           email: 'cora@example.test',
           preferredContact: 'email',
-          cityState: 'Boone, IA',
+          cityState: 'Sampleton, ST',
           shippingAddress: '12 County Road',
           tags: ['repeat buyer', 'transport'],
           notes: 'Prefers Saturday pickup',
@@ -339,7 +339,7 @@ describe('ClientCrmScreen client writer', () => {
       target: { value: 'in_person' },
     });
     fireEvent.change(within(dialog).getByLabelText('City / State'), {
-      target: { value: 'Nevada, IA' },
+      target: { value: 'Exampleville, ST' },
     });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save Client' }));
 
@@ -349,7 +349,7 @@ describe('ClientCrmScreen client writer', () => {
           id: 'cc1',
           ranchOrHerdName: 'Lovelace Show Barn',
           preferredContact: 'in_person',
-          cityState: 'Nevada, IA',
+          cityState: 'Exampleville, ST',
           phone: '555-0100',
           email: 'ada@example.test',
           tags: ['repeat buyer'],
@@ -912,7 +912,7 @@ describe('ClientCrmScreen filters and empty states', () => {
     expect(screen.getByText('Ada Lovelace')).toBeTruthy();
     expect(screen.queryByText('Dana Show')).toBeNull();
 
-    fireEvent.change(search, { target: { value: 'Ames' } });
+    fireEvent.change(search, { target: { value: 'Anytown' } });
     expect(screen.getByText('Ada Lovelace')).toBeTruthy();
     expect(screen.queryByText('Ben Carter')).toBeNull();
   });

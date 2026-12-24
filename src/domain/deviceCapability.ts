@@ -59,7 +59,7 @@ import {
 } from '@engine/primitives/deviceCapabilityProfile';
 
 /** Browser identity, install path and per-platform option guidance from the engine layer. */
-export { buildBrowserRuntimeReport, detectBrowserIdentity, getBrowserPlatformOptions };
+export { buildBrowserRuntimeReport };
 
 /** The one resolver for a tier's total snapshot photo-preview budget, re-exported for app callers. */
 export { getSnapshotThumbnailBudgetCharsForTier };
@@ -118,7 +118,7 @@ export type DeviceCapabilityAssessment =
   GenericDeviceCapabilityAssessment<DeviceTierDefinition>;
 
 /** Workload fit evaluation, re-exported for app callers. */
-export type WorkloadEvaluation = GenericWorkloadEvaluation;
+type WorkloadEvaluation = GenericWorkloadEvaluation;
 
 /** Storage policy per hardware tier. */
 export const TIER_STORAGE_POLICIES: Record<DeviceCapabilityTierNumber, TierStoragePolicy> =

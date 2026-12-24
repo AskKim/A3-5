@@ -2,7 +2,7 @@
 
 ## PART 1 — FOR HUMANS
 
-The coat-colour genetics engine split into four sequential steps: species tables, genotype parsing,
+The coat-color genetics engine split into four sequential steps: species tables, genotype parsing,
 allele inference, and pairing simulation.
 
 ## PART 2 — FOR AI / DEVELOPERS

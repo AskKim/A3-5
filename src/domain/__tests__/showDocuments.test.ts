@@ -119,10 +119,10 @@ describe('showDocuments — ARBA Show Entry Form & Remark Cards', () => {
     expect(text).toContain('Est. Fees: $15.00');
 
     const mailto = buildShowEntryMailtoUrl(show, animals, rabbitProfile, settings, {
-      secretaryEmail: 'secretary@club.org',
+      secretaryEmail: 'secretary@example.org',
       division: 'Open',
     });
-    expect(mailto.startsWith('mailto:secretary%40club.org?subject=')).toBe(true);
+    expect(mailto.startsWith('mailto:secretary%40example.org?subject=')).toBe(true);
     expect(mailto).toContain('&body=');
   });
 

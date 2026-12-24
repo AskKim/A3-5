@@ -37,7 +37,7 @@ import { EvansXmlError, parseXmlTree } from './evansXml';
 import type { EvansXmlElement } from './evansXml';
 
 /** The nine record sections an Evans XML export carries, in file order. */
-export const EVANS_SECTIONS = [
+const EVANS_SECTIONS = [
   'Animals',
   'Contacts',
   'Winnings',
@@ -49,10 +49,10 @@ export const EVANS_SECTIONS = [
   'Wool',
 ] as const;
 
-export type EvansSectionName = (typeof EVANS_SECTIONS)[number];
+type EvansSectionName = (typeof EVANS_SECTIONS)[number];
 
 /** Header values from `<Header>`, plus every header child as exported. */
-export interface EvansHeader {
+interface EvansHeader {
   exportTarget?: string;
   species?: string;
   nonAscii?: string;
@@ -98,7 +98,7 @@ export interface EvansAnimal {
 }
 
 /** Counts of `<Record>` rows in each section; `animals` counts every Animals record, key or not. */
-export interface EvansSectionCounts {
+interface EvansSectionCounts {
   animals: number;
   contacts: number;
   winnings: number;
@@ -110,7 +110,7 @@ export interface EvansSectionCounts {
   wool: number;
 }
 
-export type EvansProblemCode =
+type EvansProblemCode =
   | 'malformed-xml'
   | 'unknown-section'
   | 'missing-key'
@@ -119,7 +119,7 @@ export type EvansProblemCode =
   | 'missing-identity';
 
 /** One refusal or warning; `message` is a plain sentence naming the record and what is missing. */
-export interface EvansParseProblem {
+interface EvansParseProblem {
   code: EvansProblemCode;
   message: string;
   section?: string;
@@ -133,7 +133,7 @@ export interface EvansParseProblem {
   key?: string;
 }
 
-export interface EvansParseResult {
+interface EvansParseResult {
   /** True only when `problems` is empty. Known sections still parse when another section is bad. */
   ok: boolean;
   header: EvansHeader | null;
@@ -146,7 +146,7 @@ export interface EvansParseResult {
  * The app's CSV import field names, with every field optional so an absent Evans value stays
  * absent. `key`, parent keys/names and `storageArea` travel beside the CSV fields for part 2 linking.
  */
-export interface EvansImportAnimal {
+interface EvansImportAnimal {
   key: string;
   name?: string;
   tattoo?: string;

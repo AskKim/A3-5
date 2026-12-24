@@ -14,7 +14,7 @@ import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { ModuleOwned } from '../ModuleOwned';
 import type { PrintPreviewBindings } from './printPreviewTypes';
 
-export type BatchPrintPanelProps = Pick<
+type BatchPrintPanelProps = Pick<
   PrintPreviewBindings,
   | 'batchAnimalCount'
   | 'batchPageCount'

@@ -14,7 +14,7 @@
 
 import type { Animal } from './models';
 
-export interface LitterKitCountResult {
+interface LitterKitCountResult {
   liveBornCount: number;
   weanedCount: number;
   fosteredOutCount: number;

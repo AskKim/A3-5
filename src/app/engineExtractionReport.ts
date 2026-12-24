@@ -41,7 +41,7 @@ import {
  *   those packages but not wanted by another application;
  * - `content` — a livestock screen: this app's reason to exist, never extracted.
  */
-export type ModuleExtractionTier = 'reusable' | 'app-shell' | 'content';
+type ModuleExtractionTier = 'reusable' | 'app-shell' | 'content';
 
 /**
  * The framework ids that are this app's shell rather than a package.
@@ -205,7 +205,7 @@ export const EXTRACTION_PROOF_GATES: readonly string[] = Object.freeze([
 ]);
 
 /** The counts the panel prints, every one of them derived at call time. */
-export interface EngineExtractionReadiness {
+interface EngineExtractionReadiness {
   /** Chart ids that leave with a package, in chart order. */
   readonly reusableModules: readonly AppModuleId[];
   /** Chart ids that are this app's own shell, in chart order. */

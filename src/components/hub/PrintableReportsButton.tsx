@@ -22,7 +22,7 @@
 
 import { FileSpreadsheet } from 'lucide-react';
 
-export interface PrintableReportsButtonProps {
+interface PrintableReportsButtonProps {
   /** Opens the reports screen. The hub route passes its own navigation callback. */
   readonly onOpen: () => void;
 }

@@ -32,7 +32,7 @@ Moved verbatim from `AGENTS.md`. Where this page and `AGENTS.md` disagree, `AGEN
 
 ### Token-sparing details (from §6)
 
-- **Baseline builds go in a worktree:** to measure an older tree — did this change move behaviour? —
+- **Baseline builds go in a worktree:** to measure an older tree — did this change move behavior? —
   run `git worktree add /tmp/baseline-<sha> <sha>` and build there. Never `git stash -u`: it can
   sweep the owner's untracked work out of the tree, and the harness refuses it for exactly that
   reason, so a stash-based comparison is a dead end rather than a plan.

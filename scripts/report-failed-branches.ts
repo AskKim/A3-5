@@ -11,7 +11,7 @@
  * names when known, names branches older than 3 days, and notes the three kept branches that need
  * a call. It is report-only: it never deletes a branch, never pushes to `main`, never edits repo
  * files, never opens a PR and never opens a new issue. It writes only one comment on the existing
- * rolling cleanup issue labelled `failed-branch-cleanup`.
+ * rolling cleanup issue labeled `failed-branch-cleanup`.
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *

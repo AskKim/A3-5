@@ -11,7 +11,7 @@
  * `ReportBody`, so `buildReportBody`'s one-line-per-case dispatch is untouched.
  */
 import { ReportRow } from '../reportTypes';
-import { addDaysIso, Animal, formatReadableDate, formatSexForSpecies, isAnimalNonAdult } from '../../models';
+import { addDaysIso, formatReadableDate, formatSexForSpecies, isAnimalNonAdult } from '../../models';
 import { diffDaysIso, formatAgeSummary, isIsoWithinRange, formatAnimalRef, formatStageLabel } from '../reportHelpers';
 import { formatReportBodyCondition, resolveBodyConditionScale } from '../../bodyConditionScale';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';

@@ -100,7 +100,7 @@ export function useBreedingPairingForm({
   const [notes, setNotes] = useState<string>('');
   const resolvedCurrency = normalizeCurrencyCode(settings?.currencyCode, 'USD');
 
-  // A parent picked while "Include Archived" was on stays selected (and labelled) after the
+  // A parent picked while "Include Archived" was on stays selected (and labeled) after the
   // toggle goes off. Dropping it would silently re-point the form at a different animal.
   const archivedSireSelection = useMemo(
     () =>

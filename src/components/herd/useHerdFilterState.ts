@@ -49,7 +49,7 @@ export type HerdSortOption =
   | 'newest_dob'
   | 'breed';
 
-export interface HerdFilterState {
+interface HerdFilterState {
   query: string;
   statusFilter: HerdStatusFilter;
   filterKey: HerdFilterTab;
@@ -62,7 +62,7 @@ export interface HerdFilterState {
 
 type Setter<T> = (value: T | ((prev: T) => T)) => void;
 
-export type HerdFilterSetters = {
+type HerdFilterSetters = {
   setQuery: Setter<string>;
   setStatusFilter: Setter<HerdStatusFilter>;
   setFilterKey: Setter<HerdFilterTab>;
@@ -73,7 +73,7 @@ export type HerdFilterSetters = {
   setConfirmBatchDelete: Setter<boolean>;
 };
 
-export type HerdFilterAction =
+type HerdFilterAction =
   | { type: 'query'; value: string | ((prev: string) => string) }
   | {
       type: 'statusFilter';

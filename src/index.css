@@ -31,6 +31,9 @@
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Named breakpoint tokens. Raw CSS media queries keep the same where possible and match these values. */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
 }
 
 /* Self-hosted brand faces (SIL OFL 1.1): public/fonts/*.woff2, licence text in public/fonts/OFL.txt.
@@ -102,6 +105,24 @@
   --ui-accent: var(--workspace-terracotta);
   --ui-accent-tint: var(--workspace-terracotta-tint);
   --ui-danger: var(--workspace-danger);
+  /* One shared z-index scale: lower layers sit under higher ones in this order. */
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-chrome: 30;
+  --z-toast: 40;
+  --z-modal: 50;
+  --z-lightbox: 60;
+  --z-critical: 70;
+  --z-fault: 9999;
+  /* Weight unit select chevron artwork, kept out of inline styles. */
+  --weight-unit-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a8a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.weight-unit-chevron {
+  background-image: var(--weight-unit-chevron);
+  background-repeat: no-repeat;
+  background-position: right 3px center;
+  background-size: 9px 5px;
 }
 
 .dark {
@@ -240,7 +261,7 @@ input[type='date']:focus-within:not(:focus-visible) {
   position: fixed;
   top: 0.5rem;
   left: 0.5rem;
-  z-index: 50;
+  z-index: var(--z-modal);
   width: auto;
   height: auto;
   padding: 0.5rem 1rem;
@@ -259,7 +280,7 @@ input[type='date']:focus-within:not(:focus-visible) {
 /* Storage warning strip: one shared layout, an alert tone and a quiet follower status tone. */
 .sw-banner {
   inset-inline: 0.5rem;
-  z-index: 60;
+  z-index: var(--z-lightbox);
   margin-inline: auto;
   display: flex;
   max-width: 48rem;
@@ -432,9 +453,16 @@ body:has([data-g]) [aria-label='Settings'] {
     .font-display.text-sm,
     kbd,
     span.rounded-md,
-    .rounded-lg.font-mono
+    .rounded-lg.font-mono,
+    .readable-keep
   ) {
   font-size: 1rem;
+}
+
+/* Wrapped checkbox labels on a readable screen keep a 44 px tap target at every pointer type. */
+.readable-screen label:has(> input[type='checkbox']) {
+  min-height: 44px;
+  min-width: 44px;
 }
 
 @layer utilities {
@@ -492,7 +520,7 @@ body:has([data-g]) [aria-label='Settings'] {
    * notch, the fixed bottom bar above the home indicator. `env()` resolves to 0 on every other
    * platform, so these utilities are no-ops on desktop and in a browser with visible toolbars.
    */
-  @media (max-width: 767px) {
+  @media (max-width: 47.9375rem) {
     /*
      * Two spellings on purpose. The `[class]` forms out-specify the `text-xs` most tags carry, which
      * is what a bare element selector loses to; the bare forms still catch a control with no class
@@ -526,7 +554,7 @@ body:has([data-g]) [aria-label='Settings'] {
     padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 48rem) {
     .safe-area-content {
       padding-bottom: 2rem;
     }
@@ -542,7 +570,7 @@ body:has([data-g]) [aria-label='Settings'] {
     bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 48rem) {
     .save-failure-line {
       bottom: 0.5rem;
     }
@@ -561,7 +589,7 @@ body:has([data-g]) [aria-label='Settings'] {
     padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 40rem) {
     .safe-area-inline,
     .safe-area-header {
       padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
@@ -663,7 +691,7 @@ body:has([data-g]) [aria-label='Settings'] {
     overscroll-behavior: contain;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 40rem) {
     .kb-overlay {
       --kb-overlay-pad: 1rem;
     }
@@ -799,6 +827,21 @@ body:has([data-g]) [aria-label='Settings'] {
 /* Reports list rows at high zoom: long words wrap only when they do not fit. */
 .rpt-w {
   overflow-wrap: anywhere;
+}
+
+/* Reports table Open links: the visual link stays compact, and an invisible 44 x 44 hit area
+   around it meets the tap-target floor without swelling the row height. */
+.rpt-open {
+  position: relative;
+}
+.rpt-open::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }
 
 /* Print preview and birth certificate dialogs: every button keeps a 44 px wide target and the

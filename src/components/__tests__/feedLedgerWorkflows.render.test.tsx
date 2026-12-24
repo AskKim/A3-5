@@ -282,9 +282,9 @@ describe('FeedLedgerScreen tag-photo OCR', () => {
     fireEvent.click(screen.getByRole('button', { name: '4291A' }));
     expect((screen.getByLabelText('Mill Lot Number') as HTMLInputElement).value).toBe('4291A');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Inspect raw OCR text' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect Raw OCR Text' }));
     expect(screen.getByText(CAPTURE.rawText)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Hide raw OCR text' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hide Raw OCR Text' }));
     expect(screen.queryByText(CAPTURE.rawText)).toBeNull();
 
     const saveAnswer = deferAnswer<boolean>();
@@ -509,6 +509,7 @@ describe('FeedLedgerScreen purge policy', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Purge Eligible Tag Photos Now/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Purge' }));
     await waitFor(() =>
       expect(spies.onRunBiosecurityPurge).toHaveBeenCalledWith({ windowDays: 60 })
     );

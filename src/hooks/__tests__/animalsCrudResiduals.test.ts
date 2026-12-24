@@ -351,10 +351,10 @@ describe('archiveAnimalsAction status transitions', () => {
     await archiveAnimalsAction(deps, ['a1'], false);
 
     expect(deps.adapter.saveAnimalsBatch).not.toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenCalledWith('Already in Active herd.');
+    expect(deps.notify).toHaveBeenCalledWith('Already in Active Herd.');
   });
 
-  it('does nothing when the snapshot ref is empty', async () => {
+  it('archiveAnimalsAction does nothing when the snapshot ref is empty', async () => {
     const { deps } = makeDeps({ snapshotRef: { current: null } });
 
     await archiveAnimalsAction(deps, ['a1'], true);
@@ -398,7 +398,7 @@ describe('archiveAnimalsAction status transitions', () => {
 });
 
 describe('deleteAnimalsBatchAction guards', () => {
-  it('does nothing when the snapshot ref is empty', async () => {
+  it('deleteAnimalsBatchAction does nothing when the snapshot ref is empty', async () => {
     const { deps } = makeDeps({ snapshotRef: { current: null } });
 
     await deleteAnimalsBatchAction(deps, ['a1']);

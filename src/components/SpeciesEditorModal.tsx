@@ -11,7 +11,7 @@
  */
 
 import { Download, Loader2, Plus, Sparkles, Trash2, X } from 'lucide-react';
-import React, { useId, useMemo, useState } from 'react';
+import React, { useId, useMemo, useRef, useState } from 'react';
 import {
   Animal,
   BreedMilestoneOffsetOverride,
@@ -38,6 +38,7 @@ import {
   WEIGHT_UNIT_OPTIONS,
   WeightUnit,
 } from '../domain/models';
+import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
 import { describeMilestoneOffset } from '../domain/taskMaster';
 import { listEarNumberClashGroups } from '../domain/animalConflicts';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
@@ -315,7 +316,27 @@ export function SpeciesEditorModal({
     setOverrideError('');
   };
 
+  const [blockedBreedOverrideKey, setBlockedBreedOverrideKey] = useState<string | null>(null);
+  const lastBreedOverrideRef = useRef<{ key: string; at: number } | null>(null);
+  const breedOverrideKey = JSON.stringify({
+    breed: overrideBreed,
+    gestation: overrideGestation,
+    wean: overrideWean,
+    rebreed: overrideRebreed,
+    maturity: overrideMaturity,
+    offsets: overrideMilestoneOffsets,
+  });
+
   const handleSaveBreedOverride = () => {
+    const now = Date.now();
+    const last = lastBreedOverrideRef.current;
+    if (last && last.key === breedOverrideKey && now - last.at < 400) return;
+    lastBreedOverrideRef.current = { key: breedOverrideKey, at: now };
+    setBlockedBreedOverrideKey(breedOverrideKey);
+    window.setTimeout(
+      () => setBlockedBreedOverrideKey((cur) => (cur === breedOverrideKey ? null : cur)),
+      400
+    );
     const cleanBreed = overrideBreed.trim();
     if (!cleanBreed) {
       setOverrideError('Enter a breed name before saving a breed override.');
@@ -389,7 +410,7 @@ export function SpeciesEditorModal({
         .map((b) => b.trim())
         .filter(Boolean);
 
-      const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const slug = cleanName.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-').replace(/^-|-$/g, '');
       const ts = nowIsoUtc();
 
       const saved = await onSave({
@@ -448,7 +469,7 @@ export function SpeciesEditorModal({
     <DialogShell
       dialogRef={dialogRef}
       ariaLabel={isEditing ? `Configure ${initialProfile?.name}` : 'Add Livestock Species'}
-      className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+      className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh flex flex-col overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--workspace-border)]">
@@ -1271,8 +1292,10 @@ export function SpeciesEditorModal({
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
+                  disabled={blockedBreedOverrideKey === breedOverrideKey}
+                  aria-busy={blockedBreedOverrideKey === breedOverrideKey}
                   onClick={handleSaveBreedOverride}
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
+                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 disabled:opacity-60"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Save Breed Override

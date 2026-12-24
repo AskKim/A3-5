@@ -20,7 +20,7 @@
  *   3. a snapshot thumbnail is a preview — an oversized full-resolution payload is refused;
  *   4. the snapshot's previews are capped in total, per device tier, not just per photo;
  *   5. a real sql.js database with a 400-photo herd stays inside that budget on the boot, inspection
- *      and rolling-mirror paths (run as behaviour, not matched as a substring in the adapter);
+ *      and rolling-mirror paths (run as behavior, not matched as a substring in the adapter);
  *   6. the lightweight SQLite readers still blank photo payload columns instead of selecting them;
  *   7. the committed chunk/precache budget stays inside a transcript-free ceiling.
  *
@@ -263,7 +263,7 @@ if (promotionGuards !== 3) {
 // 6. The adapter applies the total cap on every snapshot entry point — proven by loading a real
 //    sql.js database with a 400-photo herd through the boot, inspection and mirror paths at every
 //    tier. A substring in the adapter would still pass after a wrong budget, a cap applied to the
-//    wrong snapshot, or a bypassed path, so the gate runs the behaviour instead of matching text.
+//    wrong snapshot, or a bypassed path, so the gate runs the behavior instead of matching text.
 const adapterSuite = 'src/storage/__tests__/snapshotPreviewCapAdapter.test.ts';
 const vitest = buildNodeCliCommand(process.cwd(), 'vitest', 'vitest', [
   'run',

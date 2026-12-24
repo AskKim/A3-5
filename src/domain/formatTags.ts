@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Recognises the tag every file this app writes carries, so an export is only
+ * PART 1 — FOR HUMANS: Recognizes the tag every file this app writes carries, so an export is only
  * accepted when this app wrote it.
  * PART 2 — FOR AI / DEVELOPERS:
  *

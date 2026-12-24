@@ -409,14 +409,14 @@ describe('consumeGoogleCalendarOAuthCallback', () => {
         state: 'cpcloud_cloud-state',
       })
     ).toEqual({ handled: false });
-    expect(window.sessionStorage.getItem(PENDING_KEY)).toBeTruthy();
+    expect(JSON.parse(window.sessionStorage.getItem(PENDING_KEY) || '{}').state).toBe('cpcal_state');
   });
 
   it('ignores a Google Calendar web callback whose state belongs to the Cloud Sync flow', async () => {
     queuePending('cpcal_state');
     stubLocation(`${ORIGIN}${PATH}?state=cpcloud_x&code=auth-code`);
     expect(await consumeGoogleCalendarOAuthCallback()).toEqual({ handled: false });
-    expect(window.sessionStorage.getItem(PENDING_KEY)).toBeTruthy();
+    expect(JSON.parse(window.sessionStorage.getItem(PENDING_KEY) || '{}').state).toBe('cpcal_state');
   });
 
   it('still reports an expired native result that carries the Google Calendar prefix', async () => {
@@ -513,7 +513,7 @@ describe('consumeGoogleCalendarOAuthCallback', () => {
         state: 'cpcloud_1',
       })
     ).toEqual({ handled: false });
-    expect(window.sessionStorage.getItem(PENDING_KEY)).toBeTruthy();
+    expect(JSON.parse(window.sessionStorage.getItem(PENDING_KEY) || '{}').state).toBe('cpcal_state');
   });
 
   it('ignores a browser callback for the Cloud Sync flow and keeps a pending calendar sign-in', async () => {
@@ -523,7 +523,7 @@ describe('consumeGoogleCalendarOAuthCallback', () => {
     queuePending('cpcal_state', {});
     stubLocation(`${ORIGIN}${PATH}?state=cpcloud_1&code=auth-code`);
     expect(await consumeGoogleCalendarOAuthCallback()).toEqual({ handled: false });
-    expect(window.sessionStorage.getItem(PENDING_KEY)).toBeTruthy();
+    expect(JSON.parse(window.sessionStorage.getItem(PENDING_KEY) || '{}').state).toBe('cpcal_state');
   });
 
   it('does nothing when the URL is not a sign-in callback', async () => {

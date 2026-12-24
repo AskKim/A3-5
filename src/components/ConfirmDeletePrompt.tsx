@@ -18,7 +18,7 @@
 
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 
-export interface ConfirmDeletePromptProps {
+interface ConfirmDeletePromptProps {
   /** Sentence naming the record, what else goes with it, and whether it can be undone. */
   message: string;
   onConfirm: () => void;

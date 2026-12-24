@@ -16,7 +16,7 @@ import {
   type PlatformBridgeOptions,
 } from '@engine/bridge/platformBridge';
 import type { IPlatformBridge } from '@engine/bridge/platformBridge.interface';
-import { type Animal, type WorkspaceTask, type WeightUnit } from '../domain/models';
+import { type Animal, type WeightUnit } from '../domain/models';
 import { ENCRYPTED_ENVELOPE_FORMAT } from '../domain/encryptedExport';
 import {
   tryExtractGenericEncryptedEnvelopeFromZip,
@@ -51,7 +51,6 @@ import type { CsvExportOutput } from '@features/csv-exporter';
 import type { CsvImportOptions, CsvImportResult } from '@features/csv-importer';
 import type { PrintableHtmlSpec } from '@features/document-export';
 import type { AnimalCsvConfigOptions, AnimalCsvFieldKey } from './animalCsvConfig';
-import { PEDIGREE_APP_CONFIG } from './ModuleHider';
 
 import {
   createPedigreeBridgePlatformAdapter,
@@ -83,6 +82,7 @@ import { WebSqliteAdapter } from '../storage/webSqliteAdapter';
 import { scopeStorageKey } from '../storage/storageNamespace';
 import { resolveOAuthRedirectUri } from '@engine/bridge/nativeOAuth';
 import { configureLazyRouteDefaults } from '@utils/lazyRoute';
+import { FRESH_RELOAD_STORAGE_KEY } from '../domain/freshShellReloadKeys';
 import {
   applyPwaUpdateNow,
   checkForPwaUpdateNow,
@@ -156,6 +156,7 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
   configureLazyRouteDefaults({
     reloadSessionKey: 'pedigree_chunk_reload_ts',
     pendingBootSessionKey: 'pedigree_pending_boot_ts',
+    freshReloadStorageKey: FRESH_RELOAD_STORAGE_KEY,
     onDiagnosticEvent: (entry) => logDiagnosticEvent(entry),
     onCleanSessionExit: () => markCleanSessionExit(),
     onReactCrash: (error, stack) => recordReactCrash(error, stack),
@@ -169,7 +170,7 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
       await purgePrecacheCaches();
     },
     // IMP-618: the one action a stale route chunk offers is the app's own update path — the same
-    // function the "Update ready" card calls — so the fix is one behaviour, not two.
+    // function the "Update ready" card calls — so the fix is one behavior, not two.
     onApplyUpdate: async () => {
       await applyPwaUpdateNow();
     },

@@ -207,7 +207,7 @@ describe('SpeciesMemoScreen scope dropdown and All species pad', () => {
     expect([...select.options].map((option) => option.textContent)).toEqual([
       'Rabbit',
       'Goat',
-      'All species',
+      'All Species',
     ]);
 
     fireEvent.change(select, { target: { value: '__all-species__' } });
@@ -229,7 +229,7 @@ describe('SpeciesMemoScreen scope dropdown and All species pad', () => {
 
     expect(screen.getByRole('heading', { name: 'Memo Pad' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Back to All Species' })).toBeTruthy();
-    const notes = screen.getByLabelText('All species Memo Pad') as HTMLTextAreaElement;
+    const notes = screen.getByLabelText('All Species Memo Pad') as HTMLTextAreaElement;
     expect(notes.value).toBe('Shared note');
 
     fireEvent.change(notes, { target: { value: 'Shared note plus herd chores' } });

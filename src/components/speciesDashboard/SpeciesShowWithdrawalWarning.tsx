@@ -12,7 +12,7 @@ import { ShieldAlert } from 'lucide-react';
 import type { ShowWithdrawalConflictEvaluation } from '../../domain/alerts';
 import { formatReadableDate } from '../../domain/models';
 
-export interface SpeciesShowWithdrawalWarningProps {
+interface SpeciesShowWithdrawalWarningProps {
   warning: ShowWithdrawalConflictEvaluation | null;
   isSubmitting: boolean;
   onAdjustSelection: () => void;

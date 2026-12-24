@@ -15,7 +15,7 @@
  */
 
 import { CSV_UTF8_BOM as UTF8_BOM, escapeCsvCell } from '@engine/codecs/textFormats';
-import { escapeSafeHtml, sanitizePlainText, sanitizeSingleLineText } from './inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, escapeSafeHtml, sanitizePlainText, sanitizeSingleLineText } from './inputSanitization';
 import {
   WorkspaceSettings,
   DEFAULT_IRS_MILEAGE_RATE_CENTS,
@@ -52,7 +52,7 @@ export function normalizeJudgeClubContact(raw: unknown): JudgeClubContact | null
   const clubName = sanitizeSingleLineText(obj.clubName || '', 160);
   if (!id || !clubName) return null;
 
-  const species = sanitizeSingleLineText(obj.species || 'Rabbit', 80) || 'Rabbit';
+  const species = sanitizeSingleLineText(obj.species || 'Rabbit', 100) || 'Rabbit';
   const ts = nowIsoUtc();
   return {
     id,
@@ -77,7 +77,7 @@ export function normalizeJudgeAssignment(raw: unknown): JudgeAssignment | null {
   const showName = sanitizeSingleLineText(obj.showName || '', 180);
   if (!id || !showName) return null;
 
-  const species = sanitizeSingleLineText(obj.species || 'Rabbit', 80) || 'Rabbit';
+  const species = sanitizeSingleLineText(obj.species || 'Rabbit', 100) || 'Rabbit';
   const showDateIso = cleanDateIso(obj.showDateIso, todayDateIso());
   const rawEnd = cleanDateIso(obj.endDateIso, '');
   const endDateIso = rawEnd && rawEnd >= showDateIso ? rawEnd : '';
@@ -103,7 +103,7 @@ export function normalizeJudgeAssignment(raw: unknown): JudgeAssignment | null {
     sanctioningBody: sanitizeSingleLineText(obj.sanctioningBody || 'ARBA', 80) || 'ARBA',
     showDateIso,
     endDateIso,
-    location: sanitizeSingleLineText(obj.location || '', 160),
+    location: sanitizeSingleLineText(obj.location || '', 200),
     venueAddress: sanitizeSingleLineText(obj.venueAddress || '', 220),
     assignmentRole: sanitizeSingleLineText(obj.assignmentRole || '', 140),
     breedsAssigned: sanitizeSingleLineText(obj.breedsAssigned || '', 240),
@@ -137,10 +137,10 @@ export function normalizeJudgeExpense(raw: unknown): JudgeExpense | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const obj = raw as Record<string, unknown>;
   const id = typeof obj.id === 'string' && obj.id.trim() ? obj.id.trim().slice(0, 120) : '';
-  const description = sanitizeSingleLineText(obj.description || '', 180);
+  const description = sanitizeSingleLineText(obj.description || '', 220);
   if (!id || !description) return null;
 
-  const species = sanitizeSingleLineText(obj.species || 'Rabbit', 80) || 'Rabbit';
+  const species = sanitizeSingleLineText(obj.species || 'Rabbit', 100) || 'Rabbit';
   const rawAmt = Number(obj.amountCents);
   const amountCents = Number.isFinite(rawAmt) && rawAmt >= 0 ? Math.round(rawAmt) : 0;
   const ts = nowIsoUtc();
@@ -618,7 +618,7 @@ export function filterJudgeAssignments(
 export function buildJudgeContractFileName(assignment: Pick<JudgeAssignment, 'showName' | 'showDateIso'>): string {
   const slug = (assignment.showName || 'show-judging-contract')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(SLUG_NON_ALNUM_PATTERN, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 48);
   const datePart = assignment.showDateIso || todayDateIso();
@@ -628,7 +628,7 @@ export function buildJudgeContractFileName(assignment: Pick<JudgeAssignment, 'sh
 export function buildJudgeCsvFileName(kind: 'assignments' | 'expenses', speciesName: string): string {
   const slug = (speciesName || 'workspace')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(SLUG_NON_ALNUM_PATTERN, '-')
     .replace(/^-+|-+$/g, '');
   return `judge-${kind}-${slug || 'workspace'}-${todayDateIso()}.csv`;
 }

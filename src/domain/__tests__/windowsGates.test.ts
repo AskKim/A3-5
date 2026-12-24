@@ -198,8 +198,8 @@ describe('CI-WINDOWS-GATES-3 extraction rehearsal paths', () => {
   });
 
   it('canonicalizes the rehearsal temp root so Windows short names do not reach Vite', () => {
-    const shortPath = 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\rehearsal';
-    const longPath = 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\rehearsal';
+    const shortPath = 'C:\\Users\\EXAMPL~1\\AppData\\Local\\Temp\\rehearsal';
+    const longPath = 'C:\\Users\\example\\AppData\\Local\\Temp\\rehearsal';
     expect(canonicalizeRehearsalRoot(shortPath, () => longPath)).toBe(longPath);
 
     const root = createRehearsalTempRoot('windows-gates-3-');
