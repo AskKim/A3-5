@@ -144,6 +144,18 @@ describe('CORRUPT-STRING-ACCEPTED-1 — backup integrity check', () => {
     ).toThrow(BACKUP_MISMATCH_REFUSAL);
   });
 
+  it('refuses a sealed backup with one integrity field stripped', () => {
+    const halfStripped = JSON.parse(jsonText) as Record<string, unknown>;
+    delete halfStripped._backupSha256;
+    expect(() =>
+      parseBackupArchiveInput(
+        new TextEncoder().encode(JSON.stringify(halfStripped, null, 2)),
+        'half-stripped-backup.json',
+        makeSettings()
+      )
+    ).toThrow(BACKUP_MISMATCH_REFUSAL);
+  });
+
   it('imports an older backup without the two fields and carries the unsealed warning', () => {
     const older = JSON.parse(jsonText) as Record<string, unknown>;
     delete older._backupByteLength;
