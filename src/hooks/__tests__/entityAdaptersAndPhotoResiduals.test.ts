@@ -856,7 +856,7 @@ describe('opfs vault actions', () => {
 function archivePort(over: Partial<OpfsColdStorePort> = {}): OpfsColdStorePort {
   return {
     isOpfsSupported: vi.fn(() => true),
-    saveOpfsColdBundle: vi.fn(async () => undefined),
+    saveOpfsColdBundle: vi.fn(async () => ({ coldKey: 'arc-1' })),
     ...over,
   } as OpfsColdStorePort;
 }
