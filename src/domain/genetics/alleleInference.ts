@@ -12,7 +12,7 @@ import { Animal, GenotypeAllelePair } from '../models';
 import { getGeneticsSpecForSpecies } from './speciesSpecs';
 import { formatGenotypeArray, type InferredGenotypeNote, normalizePairWithSpec, parseGenotypeString } from './genotypeParsing';
 
-export interface GenotypeInferenceResult {
+interface GenotypeInferenceResult {
   updatedPairs: GenotypeAllelePair[];
   formatted: string;
   notes: InferredGenotypeNote[];

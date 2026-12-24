@@ -18,7 +18,7 @@ import {
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 
-export type DiagnosticsStorageCardProps = Pick<
+type DiagnosticsStorageCardProps = Pick<
   DiagnosticsBindings,
   | 'emergencyTraceCount'
   | 'entries'

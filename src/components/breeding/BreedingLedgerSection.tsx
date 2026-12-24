@@ -40,7 +40,7 @@ const sageButton =
 const sageBanner =
   'flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)]';
 
-export type BreedingLedgerSectionProps = Pick<
+type BreedingLedgerSectionProps = Pick<
   BreedingBindings,
   | 'addWeanedKitsToHerd'
   | 'animals'

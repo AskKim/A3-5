@@ -16,7 +16,7 @@ import type { JudgeNotebookSummary } from '../../domain/judgeNotebook';
 import type { Dispatch, SetStateAction } from 'react';
 import type { SpeciesProfile } from '../../domain/models';
 
-export interface JudgePrintPreviewsProps {
+interface JudgePrintPreviewsProps {
   annualSummaryHtml: string;
   contractHtml: string;
   previewContractAssignment: JudgeAssignment | undefined;

@@ -77,18 +77,13 @@ import {
   evaluateStalePostBirthTasksForBreeding,
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../domain/taskMaster';
-import {
-  bindSpeciesDashboardActions,
-  type SpeciesDashboardStore,
-  type SpeciesDashboardStoreProps,
-} from './speciesDashboardStoreProps';
+import { bindSpeciesDashboardActions, type SpeciesDashboardStoreProps } from './speciesDashboardStoreProps';
 
 import { SyncConflictEntry } from '../domain/syncOutbox';
 
 import {
   normalizeCalendarImportSettings,
 } from '../domain/calendarImportSettings';
-import type { ImportExportHubSection } from './ImportExportHubScreen';
 import { SpeciesAttentionAlerts } from './speciesDashboard/SpeciesAttentionAlerts';
 import { SpeciesPulseStrip } from './speciesDashboard/SpeciesPulseStrip';
 
@@ -120,7 +115,7 @@ const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
 const EMPTY_SYNC_CONFLICTS: SyncConflictEntry[] = [];
 const NO_CONFLICT_REVIEW = async () => {};
 
-export type SpeciesDashboardScreenProps = SpeciesDashboardStoreProps;
+type SpeciesDashboardScreenProps = SpeciesDashboardStoreProps;
 
 export function SpeciesDashboardScreen({
   store,

@@ -51,7 +51,7 @@ interface LazyRouteDiagnosticEntry {
   error?: unknown;
 }
 
-export interface ChunkReloadOptions {
+interface ChunkReloadOptions {
   reloadSessionKey?: string;
   pendingBootSessionKey?: string;
   cooldownMs?: number;

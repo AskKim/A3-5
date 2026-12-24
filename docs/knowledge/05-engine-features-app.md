@@ -112,7 +112,7 @@ screen reach the bridge without importing it).
 
 `ports/` is the capability boundary screens use: `backgroundFreezeCoordinator`,
 `cloudAppFolderSync`, `deviceCapabilityDetector`, `diagnostics`, `feedTagOcr`, `ideasBacklog`,
-`imageOptimizer`, `incomingFile`, `installPrompt`, `localSyncChannels`, `offThreadWorkerClient`,
+`imageOptimizer`, `incomingFile`, `localSyncChannels`, `offThreadWorkerClient`,
 `opfsStorage`, `p2pLanChannel`, `passphraseCrypto`, `pedigreeOcrScanner`, `photoHydration`,
 `pwaUpdateManager`, `reminders`, `storageProbes`, `storageProtection`, `vetDocsFolder`,
 `weatherForecast`, `webSqliteMaintenance`. A port declares a contract and is injected; the browser

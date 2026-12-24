@@ -21,7 +21,7 @@ import {
   planWorkspaceTidy,
 } from '../../domain/workspaceTidy';
 
-export interface TidyPanelProps {
+interface TidyPanelProps {
   snapshot: WorkspaceSnapshot;
   activeSpeciesName: string;
   todayIso: string;

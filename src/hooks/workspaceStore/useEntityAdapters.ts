@@ -233,7 +233,7 @@ export async function assignAnimalToCageAction(
   });
 }
 
-export interface EntityAdapters extends AnimalsCrud, PhotoMutations, AnimalConflictActions {
+interface EntityAdapters extends AnimalsCrud, PhotoMutations, AnimalConflictActions {
   animalsCrudAdapter: AnimalsCrudAdapter;
   photoMutationAdapter: PhotoMutationAdapter;
   entityCrudPorts: EntityCrudPorts;

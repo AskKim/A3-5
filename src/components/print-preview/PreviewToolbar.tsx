@@ -10,7 +10,7 @@ import { copyTextWithFallback } from '@utils/webFileActions';
 import { getDiagnosticsPort } from '../../app/ports/diagnostics';
 import type { PrintPreviewBindings } from './printPreviewTypes';
 
-export type PreviewToolbarProps = Pick<
+type PreviewToolbarProps = Pick<
   PrintPreviewBindings,
   | 'applyZoomCentered'
   | 'canShareHtml'

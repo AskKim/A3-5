@@ -17,7 +17,7 @@
  */
 
 import { ArrowLeft, BookOpen, FileText } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MarkdownLite } from './MarkdownLite';
 
 interface TeamworkViewerPageProps {
@@ -31,7 +31,7 @@ interface TeamworkDoc {
 }
 
 /** The four team files, in display order; ids match `TEAMWORK_DOC_FILES` in the build plugin. */
-export const TEAMWORK_DOCS: readonly TeamworkDoc[] = [
+const TEAMWORK_DOCS: readonly TeamworkDoc[] = [
   { id: 'README', label: 'Team README', source: 'docs/agent/team/README.md' },
   {
     id: 'STATE_OF_PLAY',

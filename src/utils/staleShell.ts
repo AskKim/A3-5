@@ -37,7 +37,7 @@ import {
 
 export type ShellBuildStatus = 'unknown' | 'current' | 'stale';
 
-export interface ShellBuildManifest {
+interface ShellBuildManifest {
   /** The commit the served copy came from. */
   readonly commit?: unknown;
   /** The entry chunk the served copy boots from, e.g. `assets/index-DYPudGxk.js`. */
@@ -46,7 +46,7 @@ export interface ShellBuildManifest {
   readonly dev?: unknown;
 }
 
-export interface RunningShell {
+interface RunningShell {
   readonly commit: string;
   readonly entry: string;
 }
@@ -173,7 +173,7 @@ export function stripFreshReloadMarker(href: string): string | null {
   return withoutFreshReloadMarker(href);
 }
 
-export interface DetectStaleShellOptions {
+interface DetectStaleShellOptions {
   fetchImpl?: typeof fetch;
   runningCommit?: string;
   runningEntry?: string;

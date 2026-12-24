@@ -33,7 +33,7 @@ import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import type { HerdStatusFilter } from './useHerdFilterState';
 
-export interface HerdListCardProps {
+interface HerdListCardProps {
   allShownChecked: boolean;
   animals: Animal[];
   carrierAnalysisById: Map<string, AnimalCarrierLineageAnalysis>;

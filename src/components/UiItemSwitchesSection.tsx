@@ -28,7 +28,7 @@ const CARD_CLASS =
 const BADGE_CLASS =
   'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap';
 
-export type UiItemStatusFilter = 'all' | UiItemSwitchStatus;
+type UiItemStatusFilter = 'all' | UiItemSwitchStatus;
 
 function StatusBadge({ status }: { status: UiItemSwitchStatus }) {
   return status === 'hidden' ? (

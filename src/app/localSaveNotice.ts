@@ -15,7 +15,7 @@ import {
 } from '../storage/storageProtection';
 
 /** The online and offline forms of one save notice, both taken from the same rule. */
-export interface LocalSaveNoticeStates {
+interface LocalSaveNoticeStates {
   online: string;
   offline: string;
 }

@@ -31,7 +31,7 @@ interface SyncableRow {
 }
 
 /** Timestamps and identity the controller allocates before the builder runs. */
-export interface EntityRowBase extends SyncableRow {
+interface EntityRowBase extends SyncableRow {
   /** Always allocated; the builder never has to invent a revision. */
   _rev: number;
 }
@@ -54,7 +54,7 @@ export interface EntityCrudPorts {
 }
 
 /** Everything a cascade needs to write related rows in the same queue slot. */
-export interface EntitySaveCascadeContext<TRow extends SyncableRow> {
+interface EntitySaveCascadeContext<TRow extends SyncableRow> {
   row: TRow;
   prev: TRow | undefined;
   snapshot: WorkspaceSnapshot | null;
@@ -65,7 +65,7 @@ export interface EntitySaveCascadeContext<TRow extends SyncableRow> {
 }
 
 /** Everything a delete cascade needs; the row may already be gone from the snapshot. */
-export interface EntityDeleteCascadeContext<TRow extends SyncableRow> {
+interface EntityDeleteCascadeContext<TRow extends SyncableRow> {
   target: TRow | undefined;
   snapshot: WorkspaceSnapshot | null;
   timestamp: string;

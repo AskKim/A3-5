@@ -14,7 +14,7 @@ import type React from 'react';
 import { X } from 'lucide-react';
 import { DialogShell } from '../DialogShell';
 
-export interface HerdLegLightboxState {
+interface HerdLegLightboxState {
   imageUrl: string;
   title: string;
   subtitle?: string;

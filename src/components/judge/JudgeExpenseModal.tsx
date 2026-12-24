@@ -18,7 +18,7 @@ import type { ExpenseFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 
-export interface JudgeExpenseModalProps {
+interface JudgeExpenseModalProps {
   baseId: string;
   closeExpenseModal: () => void;
   currencyCode: string;

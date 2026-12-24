@@ -27,7 +27,6 @@
 /** The two fields Kim ruled are identity, in the order the profile shows them. */
 export const ARBA_IDENTITY_FIELDS = ['registrationNumber', 'grandChampionNumber'] as const;
 
-export type ArbaIdentityField = (typeof ARBA_IDENTITY_FIELDS)[number];
 
 /** One sentence a reader or a failing check can quote: identity, not layout. */
 export const ARBA_IDENTITY_RULE =

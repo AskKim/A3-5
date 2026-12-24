@@ -16,7 +16,7 @@ import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
 import { DestructiveResetLab } from './DestructiveResetLab';
 
-export interface MaintenanceWorkspaceProps extends Pick<DevelopmentScreenProps, 'snapshot' | 'storageStatus' | 'deviceCapability' | 'onRefreshStorageStatus' | 'onAnalyzePhotoFootprint' | 'onPruneOrphanPhotos' | 'onReoptimizeOversizedPhotos' | 'onPruneFullResPhotoPayloads' | 'onScanDatabaseHealth' | 'onRepairDatabaseHealth' | 'onResetDatabaseConnection' | 'onPurgeCorruptedCaches' | 'onLocateConflicts' | 'onHydrateSnapshotForExport'> {
+interface MaintenanceWorkspaceProps extends Pick<DevelopmentScreenProps, 'snapshot' | 'storageStatus' | 'deviceCapability' | 'onRefreshStorageStatus' | 'onAnalyzePhotoFootprint' | 'onPruneOrphanPhotos' | 'onReoptimizeOversizedPhotos' | 'onPruneFullResPhotoPayloads' | 'onScanDatabaseHealth' | 'onRepairDatabaseHealth' | 'onResetDatabaseConnection' | 'onPurgeCorruptedCaches' | 'onLocateConflicts' | 'onHydrateSnapshotForExport'> {
   baseId: string;
   subunitOpen: Record<DeveloperConsoleSubunitId, boolean>;
   toggleSubunit: (id: DeveloperConsoleSubunitId) => void;

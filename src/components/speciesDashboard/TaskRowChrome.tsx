@@ -13,7 +13,7 @@ import type { ReactNode } from 'react';
 import { CalendarPlus, CheckSquare, Link2, Square, Trash2 } from 'lucide-react';
 import { formatReadableDate, type WorkspaceTask } from '../../domain/models';
 
-export interface TaskRowHeaderProps {
+interface TaskRowHeaderProps {
   task: WorkspaceTask;
   displayTitle: string;
   isOverdue: boolean;
@@ -154,7 +154,7 @@ export function TaskRowHeader({
   );
 }
 
-export interface TaskRowActionsProps {
+interface TaskRowActionsProps {
   task: WorkspaceTask;
   displayTitle: string;
   onExport?: () => void;

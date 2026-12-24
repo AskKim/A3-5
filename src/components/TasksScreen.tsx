@@ -37,7 +37,7 @@ import { localSaveNotice } from '../app/localSaveNotice';
 
 type TaskFilter = 'open' | 'done' | 'all';
 
-export interface TasksScreenProps {
+interface TasksScreenProps {
   activeData: ActiveSpeciesData;
   /** The workspace settings: the print sheet header reads the keeper's workspace name. */
   settings: WorkspaceSettings;

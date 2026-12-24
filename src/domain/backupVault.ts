@@ -204,7 +204,7 @@ function buildVaultEnvelopeParts(
 }
 
 /** A vault envelope plus its JSON text as a re-runnable chunk stream. */
-export interface StreamedVaultBackupJson {
+interface StreamedVaultBackupJson {
   envelope: VaultBackupEnvelope;
   byteSize: number;
   /** Re-callable because an OPFS quota retry restarts the write from the first chunk. */

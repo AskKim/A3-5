@@ -53,7 +53,7 @@ export function rememberInstallOfferDismissed(): void {
   }
 }
 
-export interface PwaInstallBannerProps {
+interface PwaInstallBannerProps {
   /** Whether the shell's platform rule says the offer is due; the dismissal is read here. */
   visible: boolean;
   /** iOS offers no programmatic install, so the phone bar names the Share route instead. */

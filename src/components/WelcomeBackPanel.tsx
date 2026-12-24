@@ -21,7 +21,7 @@ import {
 
 export type { BrowserBackupSummary } from '../app/ports/welcomeBackBackups';
 
-export interface WelcomeBackPanelProps {
+interface WelcomeBackPanelProps {
   /** Return to the first Getting Started screen with the wizard state untouched. */
   onBackToSetup: () => void;
   /** Finish setup in import mode and open the existing backup-file loader. */

@@ -39,7 +39,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import React, { FormEvent, useCallback, useId, useMemo, useRef, useState } from 'react';
+import { FormEvent, useCallback, useId, useMemo, useRef, useState } from 'react';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import {
   createJournalEntryDraft,

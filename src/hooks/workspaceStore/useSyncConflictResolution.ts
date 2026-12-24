@@ -37,7 +37,7 @@ interface SyncResolutionEngine {
   mergeOperations: typeof mergeDeltaOperations;
 }
 
-export const SYNC_RESOLUTION_ENGINE: SyncResolutionEngine = {
+const SYNC_RESOLUTION_ENGINE: SyncResolutionEngine = {
   createOperation: createOutboxOperation,
   mergeOperations: mergeDeltaOperations,
 };

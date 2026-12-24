@@ -14,7 +14,7 @@
  */
 import type { PdfPrintIssue } from '../domain/pdfPrintability';
 
-export interface PendingPdfPrintWarning {
+interface PendingPdfPrintWarning {
   issues: PdfPrintIssue[];
 }
 

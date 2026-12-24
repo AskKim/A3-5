@@ -33,7 +33,7 @@ import {
 
 import type { BreedingBindings } from './useBreedingBindings';
 
-export type PairingLoggerSectionProps = Pick<
+type PairingLoggerSectionProps = Pick<
   BreedingBindings,
   | 'archivedCount'
   | 'archivedDamSelection'

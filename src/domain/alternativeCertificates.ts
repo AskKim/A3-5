@@ -68,7 +68,7 @@ export function formatCertificateRecordId(rawId?: string | null): string {
   return id.startsWith('seed-') ? 'Sample record' : id;
 }
 
-export type CertificateNumberKind = 'registration' | 'grandChampion';
+type CertificateNumberKind = 'registration' | 'grandChampion';
 
 /**
  * Prints a stored registration or Grand Champion number under the card's existing `Reg # / GC #`

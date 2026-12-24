@@ -111,7 +111,7 @@ const likelyMatchSkippedIds = (
   choices: Record<string, LikelyMatchChoice>
 ) => new Set((matches ?? []).filter((m) => choices[m.animalId] !== 'import').map((m) => m.animalId));
 
-export type ExternalImportFailureStage = 'stage' | 'parse' | 'template' | 'commit';
+type ExternalImportFailureStage = 'stage' | 'parse' | 'template' | 'commit';
 
 /**
  * One sentence a keeper can read for a failed import step, and never a parser message.
@@ -227,7 +227,7 @@ export type ExternalImporterBindings = ReturnType<typeof useExternalImporterBind
  * Builds the starter spreadsheet, downloads it and returns the notice sentence. Sections 2A and 2B
  * call this one path, so the file and its notice stay the same in both places.
  */
-export async function downloadStarterCsvTemplateFile(
+async function downloadStarterCsvTemplateFile(
   fallbackSpecies: string,
   activeSpeciesName: string,
   snapshot: WorkspaceSnapshot

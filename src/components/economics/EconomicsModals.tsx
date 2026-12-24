@@ -49,7 +49,7 @@ import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { Animal, BreedingRecord, FeedBatch, SpeciesProfile } from '../../domain/models';
 
-export interface EconomicsModalsProps {
+interface EconomicsModalsProps {
   animals: Animal[];
   breedings: BreedingRecord[];
   currencyCode: string;

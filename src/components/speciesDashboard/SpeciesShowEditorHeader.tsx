@@ -10,7 +10,7 @@
 
 import { Award, X } from 'lucide-react';
 
-export interface SpeciesShowEditorHeaderProps {
+interface SpeciesShowEditorHeaderProps {
   editingShowId: string | null;
   speciesName: string;
   isSubmitting: boolean;

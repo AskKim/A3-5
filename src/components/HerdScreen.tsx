@@ -165,7 +165,7 @@ const WoolHarvestPanel = lazyNamedRoute<
 /** The one-shot ask the Home first-animal card leaves for this screen (see its twin there). */
 const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
 
-export const HERD_PAGE_SIZE = 50;
+const HERD_PAGE_SIZE = 50;
 
 interface HerdScreenProps {
   store: HerdScreenStore;

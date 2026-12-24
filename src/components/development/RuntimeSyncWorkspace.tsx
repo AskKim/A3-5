@@ -55,7 +55,7 @@ const CLS_27 = "w-full text-left border-collapse";
 const CLS_28 = "text-[var(--workspace-muted)]";
 const CLS_29 = "py-2 px-3 text-right";
 
-export interface RuntimeSyncWorkspaceProps extends Pick<DevelopmentScreenProps, 'deviceId' | 'backupSyncStatus' | 'cloudSyncState' | 'onOpenImportExportHub'> {
+interface RuntimeSyncWorkspaceProps extends Pick<DevelopmentScreenProps, 'deviceId' | 'backupSyncStatus' | 'cloudSyncState' | 'onOpenImportExportHub'> {
   baseId: string;
   connectivity: ReturnType<typeof useConnectivityStatus>;
   pwaUpdate: ReturnType<typeof usePwaUpdateStatus>;

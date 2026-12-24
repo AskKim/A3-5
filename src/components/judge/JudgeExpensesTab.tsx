@@ -18,7 +18,7 @@ import type { JudgeNotebookSummary } from '../../domain/judgeNotebook';
 import type { Dispatch, SetStateAction } from 'react';
 import type { MileageLog } from '../../domain/models';
 
-export interface JudgeExpensesTabProps {
+interface JudgeExpensesTabProps {
   actionLock: ReturnType<typeof useAsyncKeyedLock>;
   activeTab: JudgeTabId;
   assignmentById: Map<string, JudgeAssignment>;

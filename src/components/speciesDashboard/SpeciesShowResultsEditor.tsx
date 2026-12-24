@@ -15,7 +15,7 @@ import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { Animal, ShowAnimalResult, ShowAwardCode } from '../../domain/models';
 import { SHOW_AWARD_OPTIONS } from '../../domain/models';
 
-export interface SpeciesShowResultsEditorProps {
+interface SpeciesShowResultsEditorProps {
   baseId: string;
   showName: string;
   showPhotoBusyAnimalId: string | null;

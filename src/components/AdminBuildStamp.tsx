@@ -63,7 +63,7 @@ import {
 
 type BuildState = 'checking' | 'current' | 'outdated' | 'could-not-check' | 'offline' | 'dev' | 'shell';
 
-export type BuildCheckResult = 'current' | 'outdated' | 'could-not-check' | 'dev';
+type BuildCheckResult = 'current' | 'outdated' | 'could-not-check' | 'dev';
 
 export interface BuildManifest {
   readonly entry?: unknown;

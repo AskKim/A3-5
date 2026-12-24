@@ -13,7 +13,7 @@ import { verifyDownloadedVaultBackupZip, type VaultBackupMetadata } from '../../
 import type { WorkspaceSettings } from '../../domain/models';
 import { importOpfsVaultBackup } from '../../storage/opfsStorage';
 
-export interface DownloadedBackupCopyImportOptions {
+interface DownloadedBackupCopyImportOptions {
   settings?: WorkspaceSettings;
   importBackup?: typeof importOpfsVaultBackup;
 }

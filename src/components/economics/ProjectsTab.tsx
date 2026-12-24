@@ -45,7 +45,7 @@ type YouthProjectSummary = ReturnType<typeof evaluateYouthProjectSummary>;
 import type { SpeciesProfile } from '../../domain/models';
 import { formatYouthBooksLabel } from './EconomicsHeaderBar';
 
-export interface ProjectsTabProps {
+interface ProjectsTabProps {
   activeTab: EconomicsTab;
   confirmDeleteProjectId: string | null;
   currencyCode: string;

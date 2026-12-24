@@ -540,7 +540,7 @@ export function isAdminOwnedRoute(routeId: string): boolean {
 }
 
 /** One panel a hidden module owns alone: the module and the named export its importer uses. */
-export interface HiddenBuildStubSpec {
+interface HiddenBuildStubSpec {
   /** Path from the project root, e.g. `src/components/PedigreeOcrScannerPanel`; extension optional. */
   readonly modulePath: string;
   /** Named export the importing screen uses, e.g. `PedigreeOcrScannerPanel`. */
@@ -558,13 +558,13 @@ export interface HiddenBuildStubSpec {
 }
 
 /** A `MODULE_BUILD_STUBS` row together with the module that owns it. */
-export interface HiddenBuildStub extends HiddenBuildStubSpec {
+interface HiddenBuildStub extends HiddenBuildStubSpec {
   /** Module id whose switch removed the panel, e.g. `ocr-parser`. */
   readonly moduleId: AppModuleId;
 }
 
 /** One `public/` payload the build must leave out, with the module that owns it. */
-export interface HiddenBuildPayload {
+interface HiddenBuildPayload {
   /** Module id whose switch removed the payload, e.g. `ocr-parser`. */
   readonly moduleId: AppModuleId;
   /** `dist/`-relative folder or file, e.g. `ocr`. */

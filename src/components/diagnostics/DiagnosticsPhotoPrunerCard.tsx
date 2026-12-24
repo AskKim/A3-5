@@ -25,7 +25,7 @@ import {
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 
-export type DiagnosticsPhotoPrunerCardProps = Pick<
+type DiagnosticsPhotoPrunerCardProps = Pick<
   DiagnosticsBindings,
   | 'actionLock'
   | 'busyAction'

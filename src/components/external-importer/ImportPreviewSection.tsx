@@ -22,7 +22,7 @@ import type {
   ExternalImporterBindings,
 } from './useExternalImporterBindings';
 
-export type ImportPreviewSectionProps = Pick<
+type ImportPreviewSectionProps = Pick<
   ExternalImporterBindings,
   | 'snapshot'
   | 'deviceCapabilityAssessment'

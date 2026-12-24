@@ -20,7 +20,7 @@ import type {
   ExternalImporterBindings,
 } from './useExternalImporterBindings';
 
-export type PlatformSpeciesSelectorProps = Pick<
+type PlatformSpeciesSelectorProps = Pick<
   ExternalImporterBindings,
   | 'baseId'
   | 'platformImporters'

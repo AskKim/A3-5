@@ -26,7 +26,7 @@ import type { Animal, AnimalPhoto, BreedingRecord, SpeciesProfile } from '../dom
 import type { StorageStressRowSet } from '../domain/storageStress';
 
 /** The adapter methods a write needs. The batch forms are used when the host adapter has them. */
-export interface StressRunWriteAdapter {
+interface StressRunWriteAdapter {
   saveSpeciesProfile(profile: SpeciesProfile): Promise<void>;
   saveAnimalsBatch(rows: Animal[]): Promise<void>;
   saveBreeding(row: BreedingRecord): Promise<void>;
@@ -35,7 +35,7 @@ export interface StressRunWriteAdapter {
 }
 
 /** The adapter methods a Clear needs. Every batch form is optional, with a per-row fallback. */
-export interface StressRunRemoveAdapter {
+interface StressRunRemoveAdapter {
   deleteAnimalPhoto(id: string): Promise<void>;
   deleteAnimalPhotosBatch?(ids: string[]): Promise<void>;
   deleteAnimalsBatch(ids: string[]): Promise<void>;
@@ -45,10 +45,10 @@ export interface StressRunRemoveAdapter {
 }
 
 /** Rows done so far, called after each table write. */
-export type StressRunProgress = (rowsDone: number) => void;
+type StressRunProgress = (rowsDone: number) => void;
 
 /** The rows Clear removes, by table. */
-export interface StressRunRowIds {
+interface StressRunRowIds {
   readonly animalIds: readonly string[];
   readonly breedingIds: readonly string[];
   readonly photoIds: readonly string[];

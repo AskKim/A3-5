@@ -16,7 +16,7 @@ import React from 'react';
 import { EMPTY_ANIMAL_USAGE, countAnimalUsage, type AnimalUsage } from '../../domain/animalUsage';
 import type { WorkspaceSnapshot } from '../../domain/models';
 
-export interface DeleteAnimalDialogProps {
+interface DeleteAnimalDialogProps {
   animalName: string;
   animalId?: string | undefined;
   /** The live workspace; the dialog counts the uses itself so no count can be stale. */

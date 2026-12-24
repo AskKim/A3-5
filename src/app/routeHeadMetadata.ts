@@ -34,7 +34,7 @@ import { DEEP_LINKABLE_ROUTE_NAMES } from '../domain/deepLinkRoutes';
  * rule refuses any app → hooks edge, type-only imports included. `useRouteChrome` passes its own
  * route through here, so the union is checked at the one call site that has it.
  */
-export type RouteHeadRoute = string;
+type RouteHeadRoute = string;
 
 /** The landing page's sentence, reused by every screen the build does not emit. */
 const LANDING_DESCRIPTION =

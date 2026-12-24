@@ -357,7 +357,7 @@ export function mergeWorkspaceSnapshots(
 }
 
 /** What one merge added to the herd, in the numbers the import toast is allowed to print. */
-export interface PlatformImportGained {
+interface PlatformImportGained {
   readonly animals: number;
   readonly parentLinks: number;
   readonly weights: number;

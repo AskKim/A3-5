@@ -31,7 +31,7 @@
 export type LostAndFoundDemo = 'structured-data' | 'offline' | 'storage-stress';
 
 /** How a row is opened: a route, a real document, or a panel on the page. */
-export type LostAndFoundDoor =
+type LostAndFoundDoor =
   | { readonly kind: 'route'; readonly route: string }
   | { readonly kind: 'document'; readonly href: string }
   | { readonly kind: 'demo'; readonly demo: LostAndFoundDemo };
@@ -182,7 +182,7 @@ export const LOST_AND_FOUND_ITEM_IDS: readonly string[] = LOST_AND_FOUND_ITEMS.m
 export const LOST_AND_FOUND_WINDOW_DAYS = 30;
 
 /** A verdict an agent may record in the committed log. The owner's own marks are always `ok`. */
-export type LostAndFoundVerdict = 'ok' | 'stale' | 'broken';
+type LostAndFoundVerdict = 'ok' | 'stale' | 'broken';
 
 /** One "seen on" record: who looked, when, and what they found. */
 export interface LostAndFoundSeenEntry {
@@ -197,12 +197,6 @@ export interface LostAndFoundSeenEntry {
 }
 
 /** The committed log file's shape. `schema` exists so a future change can be told apart. */
-export interface LostAndFoundSeenLog {
-  readonly schema: number;
-  /** The day a person last merged a browser log into the file, or `null` when none. */
-  readonly updatedOn?: string | null;
-  readonly entries: readonly LostAndFoundSeenEntry[];
-}
 
 /** The calendar day of an instant, as `YYYY-MM-DD`, in the reader's own time zone. */
 export function todayIso(now: Date = new Date()): string {
