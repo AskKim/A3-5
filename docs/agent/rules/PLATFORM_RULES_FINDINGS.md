@@ -78,13 +78,13 @@ marker and are rebuilt from the digest and their platform page:
 | `.windsurfrules` | 2,391 | Devin Desktop (ex-Windsurf), Cline auto-detect |
 
 Four more files are path-scoped: each carries one directory's rules rather than the whole set, so they
-are not copies and are counted apart. **5,842 bytes**, which makes **54,854 bytes across fourteen
+are not copies and are counted apart. **6,034 bytes**, which makes **55,046 bytes across fourteen
 instruction files** in the tree:
 
 | Path-scoped rule file | Bytes | Read by |
 | --- | --- | --- |
-| `.cursor/rules/engine-and-features.mdc` | 1,650 | Cursor, scoped to the engine / features / utils paths |
-| `.github/instructions/engine-and-features.instructions.md` | 1,512 | Copilot, `applyTo` the same directories |
+| `.cursor/rules/engine-and-features.mdc` | 1,746 | Cursor, scoped to `packages/engine/src/engine/`, `packages/engine/src/features/`, and `src/utils/` |
+| `.github/instructions/engine-and-features.instructions.md` | 1,608 | Copilot, `applyTo` the same directories |
 | `.cursor/rules/android-wrapper.mdc` | 1,434 | Cursor, scoped to `android-wrapper/` |
 | `.github/instructions/android-wrapper.instructions.md` | 1,246 | Copilot, `applyTo` `android-wrapper/` |
 
