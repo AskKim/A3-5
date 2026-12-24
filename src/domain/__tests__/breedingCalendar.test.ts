@@ -127,7 +127,7 @@ describe('breedingCalendar — offline moon phases, holidays, month grid & weath
         name: 'Winter Classic',
         eventDateIso: '2026-12-19',
         entryDeadlineIso: '2026-12-10',
-        location: 'Columbus, OH',
+        location: 'Anytown, ST',
         sanctioningBody: 'ARBA',
         enteredAnimalIds: [doe.id],
         notes: '',
@@ -263,7 +263,7 @@ describe('breedingCalendar — offline moon phases, holidays, month grid & weath
       name: 'Winter Classic',
       eventDateIso: '2026-12-15',
       entryDeadlineIso: '2026-12-05',
-      location: 'Columbus, OH',
+      location: 'Anytown, ST',
       sanctioningBody: 'ARBA',
       enteredAnimalIds: [doe.id],
       notes: '',
@@ -344,7 +344,7 @@ describe('breedingCalendar — offline moon phases, holidays, month grid & weath
     expect(normalizeWeatherForecastBundle(null)).toBeNull();
     const valid = normalizeWeatherForecastBundle({
       fetchedAtIso: '2026-11-23T12:00:00Z',
-      locationLabel: 'Columbus, OH',
+      locationLabel: 'Anytown, ST',
       latitude: 39.9612,
       longitude: -82.9988,
       days: [

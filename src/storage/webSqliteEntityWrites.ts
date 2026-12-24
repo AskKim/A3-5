@@ -71,6 +71,8 @@ import {
   runSqliteTransaction,
   writeRowsInTransaction,
 } from './sqliteMutationHelpers';
+import { logDiagnosticEvent } from './crashLogger';
+import { createSqlJsStatic } from './webSqliteRuntime';
 
 
 export abstract class WebSqliteEntityWrites {
@@ -82,6 +84,56 @@ export abstract class WebSqliteEntityWrites {
     mutate: () => void,
     mirrorSnapshot?: WorkspaceSnapshot
   ): Promise<void>;
+
+  /**
+   * Runs one entity write and puts the in-memory copy back when the disk write is refused. A row
+   * left in memory after a refused save would otherwise ride along with the next successful save.
+   */
+  private async withLockedWriteAndRollback(
+    reason: string,
+    mutate: () => void,
+    mirrorSnapshot?: WorkspaceSnapshot
+  ): Promise<void> {
+    let beforeImage: Uint8Array | null = null;
+    let beforeFallback: WorkspaceSnapshot | null = null;
+    try {
+      await this.withLockedWrite(
+        reason,
+        () => {
+          beforeImage = this.db ? this.db.export() : null;
+          beforeFallback =
+            !this.db && this.fallbackSnapshot ? structuredClone(this.fallbackSnapshot) : null;
+          mutate();
+        },
+        mirrorSnapshot
+      );
+    } catch (err) {
+      if (beforeImage) {
+        try {
+          const SQL = await createSqlJsStatic();
+          const restored = new SQL.Database(beforeImage);
+          if (this.db) {
+            try {
+              this.db.close();
+            } catch {
+              // Ignore close error on the refused write's in-memory database
+            }
+          }
+          this.db = restored;
+        } catch (restoreErr) {
+          logDiagnosticEvent({
+            level: 'error',
+            category: 'storage',
+            message: 'Failed to put the in-memory database back after a refused save',
+            error: restoreErr,
+          });
+        }
+      } else if (beforeFallback) {
+        this.fallbackSnapshot = beforeFallback;
+      }
+      throw err;
+    }
+  }
 
   private upsertFallbackList<T extends { id: string }>(
     list: T[] | undefined,
@@ -107,7 +159,7 @@ export abstract class WebSqliteEntityWrites {
     sqliteWrite: (db: Database, value: T) => void,
     fallbackWrite: (snap: WorkspaceSnapshot, value: T) => void
   ): Promise<void> {
-    await this.withLockedWrite(reason, () => {
+    await this.withLockedWriteAndRollback(reason, () => {
       if (this.db) {
         sqliteWrite(this.db, item);
       } else if (this.fallbackSnapshot) {
@@ -123,7 +175,7 @@ export abstract class WebSqliteEntityWrites {
     fallbackWrite: (snap: WorkspaceSnapshot, values: T[]) => void
   ): Promise<void> {
     if (items.length === 0) return;
-    await this.withLockedWrite(reason, () => {
+    await this.withLockedWriteAndRollback(reason, () => {
       if (this.db) {
         writeRowsInTransaction(this.db, items, sqliteWrite);
       } else if (this.fallbackSnapshot) {
@@ -137,7 +189,7 @@ export abstract class WebSqliteEntityWrites {
     sqliteDelete: (db: Database) => void,
     fallbackDelete: (snap: WorkspaceSnapshot) => void
   ): Promise<void> {
-    await this.withLockedWrite(reason, () => {
+    await this.withLockedWriteAndRollback(reason, () => {
       if (this.db) {
         sqliteDelete(this.db);
       } else if (this.fallbackSnapshot) {
@@ -147,7 +199,7 @@ export abstract class WebSqliteEntityWrites {
   }
 
   async saveSettings(settings: WorkspaceSettings): Promise<void> {
-    await this.withLockedWrite('saveSettings', () => {
+    await this.withLockedWriteAndRollback('saveSettings', () => {
       if (this.db) {
         upsertSettingsRow(this.db, settings);
       } else if (this.fallbackSnapshot) {
@@ -239,7 +291,7 @@ export abstract class WebSqliteEntityWrites {
   async deleteAnimalsBatch(ids: string[]): Promise<void> {
     if (ids.length === 0) return;
     const idSet = new Set(ids);
-    await this.withLockedWrite('deleteAnimalsBatch', () => {
+    await this.withLockedWriteAndRollback('deleteAnimalsBatch', () => {
       if (this.db) {
         deleteRowsForIds(this.db, ids, () => [
           'DELETE FROM animals WHERE id = ?',
@@ -305,7 +357,7 @@ export abstract class WebSqliteEntityWrites {
   async deleteAnimalPhotosBatch(ids: string[]): Promise<void> {
     if (ids.length === 0) return;
     const idSet = new Set(ids);
-    await this.withLockedWrite('deleteAnimalPhotosBatch', () => {
+    await this.withLockedWriteAndRollback('deleteAnimalPhotosBatch', () => {
       if (this.db) {
         deleteRowsForIds(this.db, ids, () => ['DELETE FROM animal_photos WHERE id = ?']);
       } else if (this.fallbackSnapshot) {
@@ -352,7 +404,7 @@ export abstract class WebSqliteEntityWrites {
     tasks: WorkspaceTask[],
     mirrorSnapshot?: WorkspaceSnapshot
   ): Promise<void> {
-    await this.withLockedWrite(
+    await this.withLockedWriteAndRollback(
       'saveBreedingWithTasks',
       () => {
         if (this.db) {
@@ -404,7 +456,7 @@ export abstract class WebSqliteEntityWrites {
   async deleteBreedingsBatch(ids: string[]): Promise<void> {
     if (ids.length === 0) return;
     const idSet = new Set(ids);
-    await this.withLockedWrite('deleteBreedingsBatch', () => {
+    await this.withLockedWriteAndRollback('deleteBreedingsBatch', () => {
       if (this.db) {
         deleteRowsForIds(this.db, ids, () => [
           'DELETE FROM breedings WHERE id = ?',
@@ -450,7 +502,7 @@ export abstract class WebSqliteEntityWrites {
   async deleteTasksBatch(ids: string[]): Promise<void> {
     if (ids.length === 0) return;
     const idSet = new Set(ids);
-    await this.withLockedWrite('deleteTasksBatch', () => {
+    await this.withLockedWriteAndRollback('deleteTasksBatch', () => {
       if (this.db) {
         deleteRowsForIds(this.db, ids, () => ['DELETE FROM workspace_tasks WHERE id = ?']);
       } else if (this.fallbackSnapshot) {
@@ -474,7 +526,7 @@ export abstract class WebSqliteEntityWrites {
     animal?: Animal,
     mirrorSnapshot?: WorkspaceSnapshot
   ): Promise<void> {
-    await this.withLockedWrite(
+    await this.withLockedWriteAndRollback(
       'saveCareLogWithAnimal',
       () => {
         if (this.db) {

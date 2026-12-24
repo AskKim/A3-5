@@ -623,7 +623,7 @@ export function BreedingCalendarPanel({
                     type="text"
                     value={locationQuery}
                     onChange={(e) => setLocationQuery(e.target.value)}
-                    placeholder="e.g. Madison, WI or Columbus, OH"
+                    placeholder="e.g. Anytown, ST or Sampleton, ST"
                     className="w-full min-h-[36px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                   />
                 </div>

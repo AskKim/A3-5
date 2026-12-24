@@ -97,7 +97,7 @@ describe('breederShowcase — Zero-Server Breeder Showcase & For-Sale Catalog Ex
         breederName: 'Meadowbrook Breeder',
         breederEmail: 'sales@briarpatch.example',
         breederPhone: '(555) 234-5678',
-        breederLocation: 'Willamette Valley, OR',
+        breederLocation: 'Anytown, ST',
         breederWebsite: 'briarpatch.example/stock',
         showcaseTagline: 'Healthy pasture-raised show & fiber stock',
       }),

@@ -47,7 +47,7 @@ function crmSnapshot(): WorkspaceSnapshot {
         clientKind: 'FFA family',
         phone: '555-0100',
         email: 'ada@example.test',
-        cityState: 'Ames, IA',
+        cityState: 'Anytown, ST',
         tags: ['repeat buyer'],
         notes: 'Pickup at the fair',
       },

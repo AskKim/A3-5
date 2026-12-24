@@ -156,9 +156,9 @@ describe('developmentGuardrails — quota preflight, strict sanitization & destr
     expect(validatePwaUpdatePolicyOverride('force').ok).toBe(false);
 
     expect(validateSupportRecipientEmail('')).toEqual({ ok: true, email: '' });
-    expect(validateSupportRecipientEmail('  help@workspaceproject.org  ')).toEqual({
+    expect(validateSupportRecipientEmail('  help@example.org  ')).toEqual({
       ok: true,
-      email: 'help@workspaceproject.org',
+      email: 'help@example.org',
     });
     expect(validateSupportRecipientEmail('bad\nheader@evil.com').ok).toBe(false);
     expect(validateSupportRecipientEmail('not-an-email').ok).toBe(false);
