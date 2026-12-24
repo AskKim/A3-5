@@ -176,6 +176,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         ? normalizeVetDocsFolderMeta(JSON.parse(raw))
         : createDefaultVetDocsFolderMeta();
     } catch {
+      // Malformed stored metadata: fall back to the default folder meta.
       return createDefaultVetDocsFolderMeta();
     }
   });
@@ -203,6 +204,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             : createDefaultVetDocsFolderMeta(),
         );
       } catch {
+        // Malformed stored metadata: fall back to the default folder meta.
         setVetDocsMeta(createDefaultVetDocsFolderMeta());
       }
     };
@@ -359,6 +361,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         try {
           window.history.go(-delta);
         } catch {
+          // History call blocked: undo the pending programmatic back count.
           pendingProgrammaticBackRef.current = Math.max(
             0,
             pendingProgrammaticBackRef.current - 1,

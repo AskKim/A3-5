@@ -48,6 +48,11 @@ const DEFAULT_CHUNK_RELOAD_SESSION_KEY = 'app_chunk_reload_ts';
 const DEFAULT_PENDING_BOOT_SESSION_KEY = 'app_pending_boot_ts';
 const DEFAULT_CHUNK_RELOAD_COOLDOWN_MS = 15_000;
 
+/** Refusal when a route module loads but lacks the export the route asks for. */
+function missingRouteExportMessage(routeLabel: string, exportName: string): string {
+  return `Route module "${routeLabel}" did not export "${exportName}".`;
+}
+
 interface LazyRouteDiagnosticEntry {
   level: 'info' | 'warn' | 'error';
   category: 'runtime';
@@ -353,7 +358,7 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
     const mod = await loader();
     const resolved = mod[exportName];
     if (!resolved) {
-      throw new Error(`Route module "${routeLabel}" did not export "${exportName}".`);
+      throw new Error(missingRouteExportMessage(routeLabel, exportName));
     }
     // The route loaded on this copy: the recovery reload (if this page was on one) is finished.
     finishFreshRecovery();
@@ -397,7 +402,7 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
       const mod = await loader();
       const resolved = mod[exportName];
       if (!resolved) {
-        throw new Error(`Route module "${routeLabel}" did not export "${exportName}".`);
+        throw new Error(missingRouteExportMessage(routeLabel, exportName));
       }
       activeChunkReloadDefaults.onDiagnosticEvent({
         level: 'info',

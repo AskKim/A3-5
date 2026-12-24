@@ -592,7 +592,7 @@ export async function saveOpfsVaultBackup(
     );
     await writeVaultIndex(backupsDir, nextList);
     if (preUpgradeMarker) {
-      await writeFileToOpfsDir(backupsDir, markerFile, preUpgradeMarker).catch(() => {});
+      await writeFileToOpfsDir(backupsDir, markerFile, preUpgradeMarker).catch(() => { /* Best-effort pre-upgrade marker write: the backup itself is saved. */ });
     }
     return meta;
   });
