@@ -381,14 +381,14 @@ describe('GettingStartedScreen', () => {
     renderScreen();
 
     const explanationOne = screen.getByText(STEP_ONE_EXPLANATION);
-    const acceptOne = screen.getByRole('button', { name: 'Keep My Workspace' });
+    const acceptOne = screen.getByRole('button', { name: 'Keep default' });
     const nameInput = screen.getByLabelText(/^Name$/i);
     expect(acceptOne.parentElement).toBe(explanationOne.parentElement);
     expect(acceptOne.compareDocumentPosition(nameInput) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     fireEvent.click(acceptOne);
     const headingTwo = await screen.findByRole('heading', { name: 'Choose your species' });
-    const acceptTwo = screen.getByRole('button', { name: 'Keep Rabbit' });
+    const acceptTwo = screen.getByRole('button', { name: 'Keep default' });
     const firstSpecies = screen.getByRole('checkbox', { name: /Rabbit/i });
     expect(acceptTwo.parentElement).toBe(headingTwo.parentElement);
     expect(acceptTwo.compareDocumentPosition(firstSpecies) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -415,7 +415,7 @@ describe('GettingStartedScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
     expect(screen.getByText(STEP_ONE_EXPLANATION)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Keep My Workspace' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep default' }));
     expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy();
     expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true);
     expect((screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement).checked).toBe(true);
@@ -446,7 +446,7 @@ describe('GettingStartedScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
     expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Keep Rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep default' }));
     expect(screen.getByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
     expect((screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked).toBe(true);
 
@@ -501,15 +501,15 @@ describe('GettingStartedScreen', () => {
     const profiles = buildEmptyShellSnapshot().speciesProfiles;
     expect(profiles.length).toBeGreaterThan(1);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Keep My Workspace' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep default' }));
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
     const nameInput = screen.getByLabelText(/^Name$/i) as HTMLInputElement;
     expect(nameInput.disabled).toBe(false);
     fireEvent.change(nameInput, { target: { value: 'Maple Hill' } });
     expect(nameInput.value).toBe('Maple Hill');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Keep My Workspace' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Keep Rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep default' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep default' }));
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
     const checkboxes = screen.getAllByRole('checkbox') as HTMLInputElement[];
     expect(checkboxes).toHaveLength(profiles.length);
@@ -586,9 +586,9 @@ describe('GettingStartedScreen', () => {
   // NEW-USER-ONBOARDING-TIDY-1: each top-right accept-default button says what happens next.
   it('labels the accept-default buttons with what pressing them does', async () => {
     const { onComplete } = renderScreen();
-    fireEvent.click(screen.getByRole('button', { name: 'Keep My Workspace' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep default' }));
     expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Keep Rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep default' }));
     expect(screen.getByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Finish with sample herd' })).toBeTruthy()

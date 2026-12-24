@@ -251,11 +251,9 @@ export function GettingStartedScreen({
   const defaultMode: 'sample' | 'empty' =
     sampleOverBudget || sampleUnmeasurable ? 'empty' : 'sample';
   const acceptDefaultLabel =
-    step === 1
-      ? `Keep ${DEFAULT_WORKSPACE_NAME}`
-      : step === 2
-        ? `Keep ${defaultSpeciesNames(profiles)[0]}`
-        : defaultMode === 'empty'
+    step === 1 || step === 2
+      ? 'Keep default'
+      : defaultMode === 'empty'
           ? 'Finish with empty workspace'
           : 'Finish with sample herd';
   const acceptDefaultDisabled =

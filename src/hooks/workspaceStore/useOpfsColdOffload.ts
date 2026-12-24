@@ -26,21 +26,11 @@ type BackupVaultModule = typeof import('../../domain/backupVault');
 type ColdBundle = ReturnType<BackupVaultModule['buildColdStoreBundle']>;
 type ColdBundleBuilder = BackupVaultModule['buildColdStoreBundle'];
 
-async function loadBundleBuilder(): Promise<ColdBundleBuilder> {
-  const mod = await loadBackupVault();
-  return mod.buildColdStoreBundle;
-}
-
 /** The cold-store primitives this slice calls. */
 export interface OpfsColdStorePort {
   isOpfsSupported: typeof isOpfsSupported;
   saveOpfsColdBundle: typeof saveOpfsColdBundle;
 }
-
-const OPFS_COLD_STORE_PORT: OpfsColdStorePort = {
-  isOpfsSupported,
-  saveOpfsColdBundle,
-};
 
 interface OpfsOffloadResult {
   archivedCount: number;
@@ -70,55 +60,62 @@ export interface OpfsColdOffloadDeps {
   storage?: OpfsColdStorePort;
 }
 
-const resolveOpfsColdStorage = (deps: OpfsColdOffloadDeps): OpfsColdStorePort =>
-  deps.storage ?? OPFS_COLD_STORE_PORT;
-
 /** Offload without touching the mutation queue; only call from code that already holds it. */
 export async function offloadAnimalsToColdStoreUnqueued(
   deps: OpfsColdOffloadDeps,
   animalIds: string[]
 ): Promise<OpfsOffloadResult | null> {
-  if (animalIds.length === 0) return null;
-  const storage = resolveOpfsColdStorage(deps);
-  if (!storage.isOpfsSupported()) {
+  const requested = animalIds.length;
+  if (!requested) return null;
+  if (!(deps.storage?.isOpfsSupported ?? isOpfsSupported)()) {
     deps.notify(
       'This browser cannot store offloaded animals, so Sold and Deceased stay in Herd → Archived. Use a newer browser.'
     );
     return null;
   }
   try {
-    deps.notify(
-      `Offloading ${animalIds.length} animal${animalIds.length === 1 ? '' : 's'}…`
-    );
+    deps.notify(`Offloading ${requested} animal${requested === 1 ? '' : 's'}…`);
     // Paint the note before hydration and the ZIP write take the main thread.
     await nextPaint();
     const freshBase = await deps.loadFreshSnapshot();
     if (!freshBase) return null;
     const [hydrated, buildColdStoreBundle] = await Promise.all([
       deps.hydrateSnapshotForExport(freshBase),
-      deps.buildColdBundle ? Promise.resolve(deps.buildColdBundle) : loadBundleBuilder(),
+      deps.buildColdBundle ?? loadBackupVault().then((mod) => mod.buildColdStoreBundle),
     ]);
     const built: ColdBundle = buildColdStoreBundle(hydrated, animalIds);
-    if (built.indexEntry.animalCount === 0) {
+    const archivedCount = built.indexEntry.animalCount;
+    if (!archivedCount) {
       deps.notify(
         'No Active or Archived animals are selected to offload. Select at least one.'
       );
       return null;
     }
-    await storage.saveOpfsColdBundle(built.indexEntry, built.zipBytes);
+    // A null result means the bundle never landed (no usable OPFS folder). Removing the animals
+    // anyway would delete the only copy, so stop here and keep the herd as it is.
+    const saveBundle = deps.storage?.saveOpfsColdBundle ?? saveOpfsColdBundle;
+    if (!(await saveBundle(built.indexEntry, built.zipBytes))) {
+      throw new Error(
+        'The offload archive could not be saved, so no animals were removed from your herd.'
+      );
+    }
     await deps.replaceSnapshot(built.nextActiveSnapshot);
     deps.clearPhotoCache();
 
     const removedSet = new Set(built.removedAnimalIds);
-    if (deps.selectedAnimalId && removedSet.has(deps.selectedAnimalId)) deps.clearSelectedAnimal();
-    if (deps.pedigreeAnimalId && removedSet.has(deps.pedigreeAnimalId)) deps.clearPedigreeAnimal();
+    for (const [animalId, clear] of [
+      [deps.selectedAnimalId, deps.clearSelectedAnimal],
+      [deps.pedigreeAnimalId, deps.clearPedigreeAnimal],
+    ] as const) {
+      if (animalId && removedSet.has(animalId)) clear();
+    }
 
     await deps.reloadFromAdapter();
     deps.notify(
-      `Offloaded ${built.indexEntry.animalCount} animal${built.indexEntry.animalCount === 1 ? '' : 's'} from your herd. To get it back, open Import/Export → Offloaded animals, then press Restore to Active.`
+      `Offloaded ${archivedCount} animal${archivedCount === 1 ? '' : 's'} from your herd. To get it back, open Import/Export → Offloaded animals, then press Restore to Active.`
     );
     return {
-      archivedCount: built.indexEntry.animalCount,
+      archivedCount,
       stubCount: built.stubAnimalIds.length,
       removedCount: built.removedAnimalIds.length,
       fileName: built.fileName,
@@ -130,12 +127,11 @@ export async function offloadAnimalsToColdStoreUnqueued(
 }
 
 /** Offload animals, serialized with every other store mutation. */
-export function offloadAnimalsToColdStoreAction(
+export const offloadAnimalsToColdStoreAction = (
   deps: OpfsColdOffloadDeps,
   animalIds: string[]
-): Promise<OpfsOffloadResult | null> {
-  return runMutation(deps, () => offloadAnimalsToColdStoreUnqueued(deps, animalIds));
-}
+): Promise<OpfsOffloadResult | null> =>
+  runMutation(deps, () => offloadAnimalsToColdStoreUnqueued(deps, animalIds));
 
 interface OpfsColdOffload {
   offloadAnimalsToColdStore: (animalIds: string[]) => Promise<OpfsOffloadResult | null>;
@@ -145,65 +141,17 @@ interface OpfsColdOffload {
 }
 
 export function useOpfsColdOffload(deps: OpfsColdOffloadDeps): OpfsColdOffload {
-  const {
-    notify,
-    reportPersistenceFailure,
-    snapshotRef,
-    loadFreshSnapshot,
-    hydrateSnapshotForExport,
-    replaceSnapshot,
-    clearPhotoCache,
-    selectedAnimalId,
-    pedigreeAnimalId,
-    clearSelectedAnimal,
-    clearPedigreeAnimal,
-    reloadFromAdapter,
-    enqueueStoreMutation,
-    buildColdBundle,
-    storage,
-  } = deps;
-
-  const actionDeps: OpfsColdOffloadDeps = {
-    notify,
-    reportPersistenceFailure,
-    snapshotRef,
-    loadFreshSnapshot,
-    hydrateSnapshotForExport,
-    replaceSnapshot,
-    clearPhotoCache,
-    selectedAnimalId,
-    pedigreeAnimalId,
-    clearSelectedAnimal,
-    clearPedigreeAnimal,
-    reloadFromAdapter,
-    enqueueStoreMutation,
-    buildColdBundle,
-    storage,
-  };
-
+  // The caller builds this deps bundle inline on every render, so naming its fields in the
+  // dependency arrays never held a callback steady; depending on the bundle itself keeps each
+  // closure reading the freshest fields, which the unqueued path reads at call time anyway.
   const offloadAnimalsToColdStoreInternal = useCallback(
-    (animalIds: string[]) => offloadAnimalsToColdStoreUnqueued(actionDeps, animalIds),
-    [
-      loadFreshSnapshot,
-      hydrateSnapshotForExport,
-      replaceSnapshot,
-      clearPhotoCache,
-      selectedAnimalId,
-      pedigreeAnimalId,
-      clearSelectedAnimal,
-      clearPedigreeAnimal,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-      buildColdBundle,
-      storage,
-    ]
+    (animalIds: string[]) => offloadAnimalsToColdStoreUnqueued(deps, animalIds),
+    [deps]
   );
-
   const offloadAnimalsToColdStore = useCallback(
-    (animalIds: string[]) => offloadAnimalsToColdStoreAction(actionDeps, animalIds),
-    [enqueueStoreMutation, offloadAnimalsToColdStoreInternal]
+    (animalIds: string[]) =>
+      runMutation(deps, () => offloadAnimalsToColdStoreUnqueued(deps, animalIds)),
+    [deps]
   );
-
   return { offloadAnimalsToColdStore, offloadAnimalsToColdStoreInternal };
 }
