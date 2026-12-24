@@ -419,6 +419,24 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/*
+ * Readable body text on the keeper screens (All Species, Herd list, animal record): body copy,
+ * labels and control text render at 16px. Headings, unit readouts, avatar initials and badge chips
+ * keep their own size. Unlayered on purpose so it beats the layered Tailwind size utilities.
+ */
+.readable-screen :is(.text-xs, .text-sm, .text-\[11px\]):not(
+    h1, h2, h3, h4, h5, h6,
+    h1 *, h2 *, h3 *, h4 *, h5 *, h6 *,
+    .font-mono.text-sm,
+    .font-mono.text-\[11px\],
+    .font-display.text-sm,
+    kbd,
+    span.rounded-md,
+    .rounded-lg.font-mono
+  ) {
+  font-size: 1rem;
+}
+
 @layer utilities {
   /*
    * A region that scrolls inside a card keeps its scrollbar, but painted in the workspace colors.
