@@ -501,7 +501,7 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     fireEvent.change(input, { target: { files: [file] } });
 
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain('over the 250 MB limit for a vault.');
+    expect(alert.textContent).toContain('over the 250 MB limit for a backup.');
     expect(alert.textContent).toContain('Nothing in your records was changed.');
     expect(arrayBufferSpy).not.toHaveBeenCalled();
   });
