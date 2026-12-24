@@ -24,11 +24,26 @@ export interface LocalSaveNoticeStates {
  * Pure form of `localSaveNotice`: returns the online and offline sentences together so docs can
  * show both without reading live connectivity.
  */
+/** Count the sentence endings in a notice: a `.`, `!` or `?` run followed by whitespace or the
+ * end of the text. Dots inside decimals, version numbers and `.ICS` are not sentence endings. */
+function countSentences(message: string): number {
+  return (message.trim().match(/[.!?]+(?=\s|$)/g) ?? []).length;
+}
+
 export function localSaveNoticeStates(message: string, offlineMessage?: string): LocalSaveNoticeStates {
-  const offline = offlineMessage ?? `${message
-    .replace(/[.\s]+$/, '')
-    .replace(/ logged$/i, ' saved')
-    .replace(/^logged\b/i, 'Saved')} on this device only. Not sent.`;
+  let offline: string;
+  if (offlineMessage) {
+    offline = offlineMessage;
+  } else {
+    const notice = message
+      .replace(/[.\s]+$/, '')
+      .replace(/ logged$/i, ' saved')
+      .replace(/^logged\b/i, 'Saved');
+    offline =
+      countSentences(message) > 1
+        ? `${notice}. Saved on this device only. Not sent.`
+        : `${notice} on this device only. Not sent.`;
+  }
   return { online: message, offline };
 }
 
