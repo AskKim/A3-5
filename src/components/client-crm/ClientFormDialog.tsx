@@ -15,7 +15,7 @@
 import type { CrmBindings } from './crmTypes';
 import { CLIENT_KINDS, ClientKind, PREFERRED_CONTACT_METHODS, PreferredContactMethod } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
-import { ModalFooterActions } from '../ModalFooterActions';
+import { DialogFooter } from '../DialogFooter';
 import { X } from 'lucide-react';
 
 export function ClientFormDialog({ bindings }: { bindings: Pick<
@@ -201,10 +201,11 @@ export function ClientFormDialog({ bindings }: { bindings: Pick<
                 </label>
               </div>
 
-              <ModalFooterActions
-                topPadding
+              <DialogFooter
+                className="flex justify-end gap-2 pt-2"
                 onCancel={() => setClientDraft(null)}
                 isSubmitting={clientSubmitLock.isSubmitting}
+                busyLabel="Saving..."
                 submitLabel="Save Client"
               />
             </form>

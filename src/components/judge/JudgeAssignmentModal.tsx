@@ -13,7 +13,7 @@ import { X } from 'lucide-react';
 import { FormEvent } from 'react';
 import { JUDGE_BID_STATUSES, JUDGE_CONTRACT_STATUSES, JudgeBidStatus, JudgeClubContact, JudgeContractStatus } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
-import { ModalFooterActions } from '../ModalFooterActions';
+import { DialogFooter } from '../DialogFooter';
 import type { AssignmentFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
@@ -560,10 +560,12 @@ export function JudgeAssignmentModal({
         </div>
       </div>
 
-      <ModalFooterActions
-        variant="judge"
+      <DialogFooter
+        className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--workspace-border)]"
+        size="md"
         onCancel={closeAssignmentModal}
         isSubmitting={submitLock.isSubmitting}
+        busyLabel="Saving..."
         submitLabel="Save Assignment"
       />
     </form>
