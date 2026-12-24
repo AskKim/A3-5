@@ -217,6 +217,27 @@ const listCounts = {
 
 const problems: string[] = [];
 
+// `findSection` returns the first match. A duplicate heading would hide stale copies and the gate
+// would stay green while the page carries a second, conflicting section; fail on every duplicate.
+for (const prefix of [
+  '## 1. ',
+  '### 1.1 ',
+  '### 1.2 ',
+  '### 1.3 ',
+  '## 2. ',
+  '## 3. ',
+  '## 4. ',
+  '## 5. ',
+  '### 5.1 ',
+]) {
+  const matches = lines.flatMap((line, index) => (line.startsWith(prefix) ? [index + 1] : []));
+  if (matches.length > 1) {
+    problems.push(
+      `EXTRACTION_INVENTORY.md has duplicate \`${prefix.trim()}\` headings at lines ${matches.join(', ')} — keep one`
+    );
+  }
+}
+
 for (const [key, section] of Object.entries(sections)) {
   if (!section) problems.push(`EXTRACTION_INVENTORY.md has no ${key} heading any more`);
 }
