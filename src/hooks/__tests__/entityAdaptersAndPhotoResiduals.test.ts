@@ -715,7 +715,7 @@ const vaultMeta = (over: Partial<VaultBackupMetadata> = {}): VaultBackupMetadata
 function vaultPort(over: Partial<OpfsVaultStoragePort> = {}): OpfsVaultStoragePort {
   return {
     isOpfsSupported: vi.fn(() => true),
-    saveRollingSnapshotBackup: vi.fn(async () => undefined),
+    saveRollingSnapshotBackup: vi.fn(async () => true),
     saveOpfsVaultBackup: vi.fn(async () => vaultMeta()),
     loadOpfsVaultBackup: vi.fn(async () => null),
     readOpfsVaultBackupBlob: vi.fn(async () => null),

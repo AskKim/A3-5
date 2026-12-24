@@ -31,6 +31,7 @@ import {
   shouldCreateMonthlyOpfsBackup,
   shouldRunExportCanary,
 } from '../../storage/opfsStorage';
+import { logDiagnosticEvent } from '../../storage/crashLogger';
 
 export interface IdleMaintenanceDeps {
   isLoading: boolean;
@@ -115,6 +116,17 @@ export function useIdleMaintenance(deps: IdleMaintenanceDeps): void {
               void mirrorSnapshotToNativeVaultIfWrapped(hydrated, 'monthly');
               if (saved && !cancelled) {
                 void refreshVaultAndColdStore();
+              } else if (!saved && !cancelled) {
+                // A monthly backup that did not land must not fail silently: the keeper is
+                // relying on it existing. Same warning surface as the export canary.
+                logDiagnosticEvent({
+                  level: 'warn',
+                  category: 'storage',
+                  message: 'Monthly automatic backup did not land',
+                });
+                setExportCanaryWarning(
+                  'The monthly automatic backup could not be saved. Free up space on this device, then save a Backup Copy in Recovery & Backups.'
+                );
               }
             }
           }
@@ -122,7 +134,18 @@ export function useIdleMaintenance(deps: IdleMaintenanceDeps): void {
           if (bgErr instanceof BackgroundPausedError) {
             return;
           }
-          // Non-fatal background monthly backup check
+          // Non-fatal for the app, but not silent for the keeper: surface it like the canary.
+          logDiagnosticEvent({
+            level: 'warn',
+            category: 'storage',
+            message: 'Monthly automatic backup failed',
+            error: bgErr,
+          });
+          if (!cancelled) {
+            setExportCanaryWarning(
+              'The monthly automatic backup could not be saved. Free up space on this device, then save a Backup Copy in Recovery & Backups.'
+            );
+          }
         }
 
         if (cancelled) return;

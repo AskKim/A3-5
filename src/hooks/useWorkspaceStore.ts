@@ -74,6 +74,7 @@ import {
   isQuotaExceededError,
   readStorageFullKnown,
   RollingBackupMeta,
+  SafetyBackupFailedError,
   STORAGE_FULL_BANNER_MESSAGE,
   StorageProtectionStatus,
   useConnectivityStatus,
@@ -395,7 +396,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     // Also put a short line where the save was made: on a long screen the banner above it is off
     // screen, and the keeper walks away thinking the save worked.
     recordSaveFailure(actionLabel);
-    if (quotaHit) {
+    if (err instanceof SafetyBackupFailedError) {
+      // The typed safety-backup refusal carries its own keeper sentence: nothing changed, and
+      // the two ways out (free space, or download a backup file first).
+      setErrorMessage(err.message);
+    } else if (quotaHit) {
       // The settled sentence for a full browser store: what happened, then the way out.
       writeStorageFullKnown();
       setErrorMessage(STORAGE_FULL_BANNER_MESSAGE);

@@ -307,7 +307,7 @@ describe('rolling snapshot backups', () => {
       Object.defineProperty(globalThis, 'indexedDB', { value: undefined, configurable: true });
       try {
         const snapshot = baseSnapshot();
-        await expect(saveRollingSnapshotBackup(snapshot, { dehydratePhotos: false })).resolves.toBeUndefined();
+        await expect(saveRollingSnapshotBackup(snapshot, { dehydratePhotos: false })).resolves.toBe(false);
         await expect(listRollingSnapshotBackups()).resolves.toEqual([]);
         await expect(loadRollingSnapshotBackup('rolling-anything')).resolves.toBeNull();
         await expect(deleteRollingSnapshotBackup('rolling-anything')).resolves.toBe(false);
@@ -320,7 +320,7 @@ describe('rolling snapshot backups', () => {
       expect(await listRollingSnapshotBackups()).toHaveLength(1);
     });
 
-    it('never lets a failed backup write escape to the caller', async () => {
+    it('reports a failed backup write as not landed instead of throwing', async () => {
       // A full disk rejects the write itself; the primary save must survive the backup attempt.
       const putSpy = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => {
         throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
@@ -328,7 +328,7 @@ describe('rolling snapshot backups', () => {
       try {
         await expect(
           saveRollingSnapshotBackup(baseSnapshot(), { dehydratePhotos: false })
-        ).resolves.toBeUndefined();
+        ).resolves.toBe(false);
       } finally {
         putSpy.mockRestore();
       }

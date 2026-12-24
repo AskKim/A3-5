@@ -132,6 +132,7 @@ export async function saveManualOpfsVaultBackupAction(
       deps.mirrorToNativeVault(hydrated),
     ]);
     const meta = opfsRes.status === 'fulfilled' ? opfsRes.value : null;
+    const rollingSaved = rollingRes.status === 'fulfilled' && rollingRes.value === true;
     const mirroredNative = nativeRes.status === 'fulfilled' && nativeRes.value;
     await deps.refreshVaultAndColdStore();
     if (mirroredNative) {
@@ -144,8 +145,20 @@ export async function saveManualOpfsVaultBackupAction(
       );
       return null;
     }
-    if (!opfsSupported && rollingRes.status === 'rejected') {
-      deps.reportPersistenceFailure(action, rollingRes.reason);
+    if (!opfsSupported && !rollingSaved && !mirroredNative) {
+      // The rolling write reports failure by resolving false, not by rejecting: without this
+      // check the keeper was told a Backup Copy was saved when nothing landed anywhere.
+      deps.reportPersistenceFailure(
+        action,
+        rollingRes.status === 'rejected'
+          ? rollingRes.reason
+          : new Error(
+              'No Backup Copy could be saved. Free up space on this device, or download a backup file instead, then try again.'
+            )
+      );
+      deps.notify(
+        'No Backup Copy could be saved. Free up space on this device, or download a backup file instead, then try again.'
+      );
       return null;
     }
     await (await loadPendingKeeperAction()).c();
@@ -153,9 +166,11 @@ export async function saveManualOpfsVaultBackupAction(
     deps.notify(
       meta
         ? `Saved Backup Copy (${meta.animalCount} animal${meta.animalCount === 1 ? '' : 's'}, ${meta.photoCount} photo${meta.photoCount === 1 ? '' : 's'} · ${formatByteSizePure(meta.byteSize)}).`
-        : mirroredNative
+        : mirroredNative && rollingSaved
           ? 'Saved Backup Copy to rolling browser storage and the Android app backup.'
-          : 'Saved Backup Copy to rolling browser storage (local file storage is unavailable in this browser).'
+          : mirroredNative
+            ? 'Saved Backup Copy to the Android app backup.'
+            : 'Saved Backup Copy to rolling browser storage (local file storage is unavailable in this browser).'
     );
     return meta || null;
   } catch (err) {

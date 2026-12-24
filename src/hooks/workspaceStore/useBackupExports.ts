@@ -18,15 +18,22 @@
  * write is in flight, and `clockSkewMs` keeps the evaluation on server time.
  */
 import { useCallback, useMemo, type MutableRefObject } from 'react';
+import type { VaultBackupMetadata } from '../../domain/backupVault';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { nowEpochMs } from '../../domain/models/helpers';
 import {
   evaluateBackupStatus,
+  hasWorkspaceDataToProtect,
   type BackupStatusEvaluation,
   type LastBackupMeta,
 } from '../../domain/backupStatus';
 import { hydrateSnapshotWithPhotoDataUrls, stripPhotoDataUrlsFromSnapshot } from '../../storage/photoHydration';
-import { getAdjustedNowIsoUtc, getAdjustedNowMs, saveRollingSnapshotBackup } from '../../storage/storageProtection';
+import {
+  getAdjustedNowIsoUtc,
+  getAdjustedNowMs,
+  SafetyBackupFailedError,
+  saveRollingSnapshotBackup,
+} from '../../storage/storageProtection';
 import { resolveEffectiveSnoozedUntilMs } from './backupReminder';
 import { isOpfsSupported, saveOpfsVaultBackup } from '../../storage/opfsStorage';
 import { beginDatabaseWrite } from '../../storage/databaseChange';
@@ -65,7 +72,7 @@ interface BackupExports {
     hydratedSnapshot: WorkspaceSnapshot,
     kind: 'manual' | 'monthly' | 'pre_reset' | 'pre_upgrade'
   ) => Promise<boolean>;
-  saveSafetyRollingBackup: (targetSnapshot: WorkspaceSnapshot, note?: string) => Promise<void>;
+  saveSafetyRollingBackup: (targetSnapshot: WorkspaceSnapshot, note?: string) => Promise<number>;
 }
 
 /**
@@ -165,25 +172,42 @@ export async function mirrorSnapshotToNativeVaultIfWrappedAction(
   }
 }
 
-/** Write the three safety copies of a hydrated snapshot and refresh the vault listing. */
+/**
+ * Write the three safety copies of a hydrated snapshot and refresh the vault listing. Resolves
+ * how many copies actually landed. When the snapshot holds records worth protecting and zero
+ * copies landed, throws `SafetyBackupFailedError` so the destructive caller stops instead of
+ * overwriting the only copy; a snapshot with nothing to protect resolves 0 without throwing.
+ */
 export async function saveSafetyRollingBackupAction(
   deps: BackupExportsDeps,
   targetSnapshot: WorkspaceSnapshot,
   note?: string
-): Promise<void> {
+): Promise<number> {
   const hydrated = await hydrateSnapshotForExportAction(deps, targetSnapshot);
   const finish = beginDatabaseWrite();
-  await Promise.allSettled([
-    saveRollingSnapshotBackup(hydrated),
-    isOpfsSupported()
-      ? saveOpfsVaultBackup(hydrated, {
-          kind: 'pre_reset',
-          note: note || 'Automatic Backup Copy before delete',
-        })
-      : Promise.resolve(null),
-    mirrorSnapshotToNativeVaultIfWrappedAction(deps, hydrated, 'pre_reset'),
-  ]).then(finish, finish);
+  let results: PromiseSettledResult<boolean | VaultBackupMetadata | null>[];
+  try {
+    results = await Promise.allSettled([
+      saveRollingSnapshotBackup(hydrated),
+      isOpfsSupported()
+        ? saveOpfsVaultBackup(hydrated, {
+            kind: 'pre_reset',
+            note: note || 'Automatic Backup Copy before delete',
+          })
+        : Promise.resolve(null),
+      mirrorSnapshotToNativeVaultIfWrappedAction(deps, hydrated, 'pre_reset'),
+    ]);
+  } finally {
+    finish();
+  }
   deps.refreshVaultAndColdStore();
+  const landed = results.filter(
+    (result) => result.status === 'fulfilled' && Boolean(result.value)
+  ).length;
+  if (landed === 0 && hasWorkspaceDataToProtect(hydrated)) {
+    throw new SafetyBackupFailedError();
+  }
+  return landed;
 }
 
 export function useBackupExports(deps: BackupExportsDeps): BackupExports {

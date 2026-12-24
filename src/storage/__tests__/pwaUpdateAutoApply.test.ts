@@ -90,7 +90,7 @@ function backupDeps(): OpfsVaultDeps {
   const snapshot = { ...makeEmptySnapshot(), animals: [makeAnimal('a1')] };
   const storage: OpfsVaultStoragePort = {
     isOpfsSupported: () => true,
-    saveRollingSnapshotBackup: async () => undefined,
+    saveRollingSnapshotBackup: async () => true,
     saveOpfsVaultBackup,
     loadOpfsVaultBackup: async () => null,
     readOpfsVaultBackupBlob: async () => null,

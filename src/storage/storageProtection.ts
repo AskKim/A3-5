@@ -42,6 +42,20 @@ import { scopeStorageKey } from './storageNamespace';
 
 export { isQuotaExceededError };
 
+/**
+ * No safety Backup Copy landed before a destructive action, so the action must stop. The message
+ * is keeper copy: what happened, that nothing changed, and the two ways out.
+ */
+export class SafetyBackupFailedError extends Error {
+  constructor() {
+    super(
+      'No safety Backup Copy could be saved, so nothing was changed. ' +
+        'Free up space on this device, or download a backup file first, then try again.'
+    );
+    this.name = 'SafetyBackupFailedError';
+  }
+}
+
 /** The banner sentence shown when the app has seen a storage refusal and no save has succeeded since. */
 export const STORAGE_FULL_BANNER_MESSAGE =
   "This app's storage in this browser is full. Free some space, or export a backup first.";
@@ -313,7 +327,12 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
   });
 }
 
-/** Writes a rolling backup, optionally dehydrating photos, and prunes old ones. */
+/**
+ * Writes a rolling backup, optionally dehydrating photos, and prunes old ones. Resolves `true`
+ * only when the copy actually landed; `false` when there was nothing to protect, no IndexedDB,
+ * or the write failed (logged, never thrown — the primary save must survive a backup failure,
+ * but a caller gating a destructive action on this copy must read the answer).
+ */
 export async function saveRollingSnapshotBackup(
   snapshot: WorkspaceSnapshot,
   options?: {
@@ -321,10 +340,10 @@ export async function saveRollingSnapshotBackup(
     dehydratePhotos?: boolean;
     allowEmpty?: boolean;
   }
-): Promise<void> {
-  if (!getSafeIndexedDb()) return;
+): Promise<boolean> {
+  if (!getSafeIndexedDb()) return false;
   if (!hasWorkspaceDataToProtect(snapshot) && !options?.allowEmpty) {
-    return;
+    return false;
   }
   try {
     const policy = getTierStoragePolicy(detectCurrentDeviceCapability().tier);
@@ -338,7 +357,7 @@ export async function saveRollingSnapshotBackup(
       : snapshot;
 
     if (!hasWorkspaceDataToProtect(targetSnapshot) && !options?.allowEmpty) {
-      return;
+      return false;
     }
 
     const recent = await listRollingSnapshotBackups();
@@ -398,6 +417,7 @@ export async function saveRollingSnapshotBackup(
     } finally {
       closeDb();
     }
+    return true;
   } catch (err) {
     logDiagnosticEvent({
       level: 'warn',
@@ -405,6 +425,7 @@ export async function saveRollingSnapshotBackup(
       message: 'Skipped rolling snapshot backup write',
       error: err,
     });
+    return false;
   }
 }
 
