@@ -444,8 +444,8 @@ export function BreedingScreen(props: BreedingScreenProps) {
             });
           }}
           extraToolbarContent={
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-medium text-[var(--workspace-muted)]">
+            <div className="flex flex-wrap items-center gap-2 max-[24rem]:-mx-3 max-[24rem]:flex-col max-[24rem]:items-stretch">
+              <span className="max-[24rem]:ml-3 text-[11px] font-medium text-[var(--workspace-muted)]">
                 Certificate Note:
               </span>
               <input
@@ -458,7 +458,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
                 }
                 placeholder="Optional stud service / pedigree note for recipient..."
                 aria-label="Optional breeding certificate note"
-                className="flex-1 min-w-[200px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                className="flex-1 min-w-[200px] max-[24rem]:w-full min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
               />
             </div>
           }
