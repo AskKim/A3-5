@@ -46,6 +46,7 @@ import {
   verifyStorageQuotaForDiagnosticAction,
 } from '../../app/ports/storageProtection';
 import { runningShellBuildInfo } from '@utils/staleShell';
+import { COPY_CONFIRMATION_MS } from '@utils/timingConstants';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import {
   copyTextWithFallback,
@@ -455,7 +456,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
       copiedTimerRef.current = setTimeout(() => {
         copiedTimerRef.current = null;
         setCopiedSummary(false);
-      }, 2500);
+      }, COPY_CONFIRMATION_MS);
     } else {
       setManualCopyBox({
         target: 'support',

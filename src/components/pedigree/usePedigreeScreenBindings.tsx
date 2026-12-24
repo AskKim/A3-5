@@ -36,6 +36,7 @@ import {
   type WorkspaceSettings,
 } from '../../domain/models';
 import { analyzePedigreeTree } from '../../domain/pedigreeAnalysis';
+import { ZOOM_WHEEL_SYNC_MS } from '@utils/timingConstants';
 import { PEDIGREE_BLANK_WRITE_IN_GENERATIONS } from '../../domain/pedigreeDepthRules';
 import {
   buildPedigreeBranchViewport,
@@ -850,7 +851,7 @@ export function usePedigreeScreenBindings({
         wheelSyncTimerRef.current = window.setTimeout(() => {
           wheelSyncTimerRef.current = null;
           commitZoomToReact();
-        }, 120);
+        }, ZOOM_WHEEL_SYNC_MS);
       } else {
         commitZoomToReact();
       }

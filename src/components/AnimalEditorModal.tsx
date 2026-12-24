@@ -236,9 +236,9 @@ function EditorWarning({
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
-        {actions.map((action, index) => (
+        {actions.map((action) => (
           <button
-            key={index}
+            key={`${action.label}-${action.primary ? 'primary' : 'secondary'}`}
             ref={action.buttonRef}
             type="button"
             disabled={disabled}

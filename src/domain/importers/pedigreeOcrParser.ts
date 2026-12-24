@@ -648,7 +648,8 @@ export function parsePedigreeSlotLines(
     name = name.replace(inlineRegOnName[0], '').trim();
   }
 
-  const finalName = sanitizeSingleLineText(name || tattoo || '', 140);
+  const nameOrTattoo = name || tattoo || '';
+  const finalName = sanitizeSingleLineText(nameOrTattoo, 180);
   const hasAnyUsefulData = Boolean(
     finalName || tattoo || registrationNumber || grandChampionNumber || weightGrams > 0 || variety
   );

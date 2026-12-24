@@ -102,6 +102,9 @@ function formatLocalFloatingDateTime(
   return `${compact}T${hh}${mm}00`;
 }
 
+// Duplicate of the module-internal `formatUtcStamp` at
+// `packages/engine/src/features/ics-calendar/icsBuilder.ts:58`; the engine does not export it, so
+// this copy stays local until the engine makes it public.
 function formatUtcStamp(isoUtc: string): string {
   const d = new Date(isoUtc);
   if (Number.isNaN(d.getTime())) {
@@ -1044,7 +1047,7 @@ export function buildGenericIcsCalendarFromEvents(
       startKey = `T${start.value}`;
     }
 
-    const summary = sanitizeSingleLineText(event.title || 'Calendar Event', 180) || 'Calendar Event';
+    const summary = sanitizeSingleLineText(event.title || 'Calendar Event', 200) || 'Calendar Event';
     const suppliedUid = sanitizeSingleLineText(event.uid || '', 500);
     const uid =
       suppliedUid || `${sha256HexPure(`${event.title}:${startKey}`).slice(0, 16)}@${uidDomain}`;

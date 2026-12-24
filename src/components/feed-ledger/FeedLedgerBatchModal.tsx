@@ -184,6 +184,14 @@ export function FeedLedgerBatchModal({
                   </div>
                 )}
 
+                {ocrResult &&
+                  ocrResult.parsed.lotCandidates.length === 0 &&
+                  !ocrResult.warningMessage && (
+                    <p className="text-[11px] text-[var(--workspace-muted)]">
+                      No lot number was detected on that photo. Type the lot number above.
+                    </p>
+                  )}
+
                 {ocrResult && ocrResult.parsed.lotCandidates.length > 0 && (
                   <div className="space-y-1.5">
                     <div className="text-[11px] font-medium text-[var(--workspace-muted)]">

@@ -426,7 +426,11 @@ export function WoolHarvestPanel({
         </form>
       )}
 
-      {animalWoolHarvests.length > 0 && (
+      {animalWoolHarvests.length === 0 ? (
+        <p className="text-xs text-[var(--workspace-muted)]">
+          No wool harvests recorded for this animal yet.
+        </p>
+      ) : (
         <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-surface)]">
           {animalWoolHarvests.map((wh) => {
             const total = wh.primeWeightGrams + wh.gradeWeightGrams;

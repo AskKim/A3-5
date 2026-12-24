@@ -32,6 +32,7 @@ import {
   HUMAN_REGISTER_SECTIONS,
   HUMAN_REGISTER_SOFT_ITEM_IDS,
 } from '../app/adminData';
+import { getSafeLocalStorage } from '../app/ports/storageProbes';
 
 interface HumanAttentionRegisterPageProps {
   onBackToAdmin: () => void;
@@ -48,14 +49,14 @@ const BADGE_CLASS =
 /**
  * Reads the stored ticks, dropping ids this version no longer has and surviving a dead storage.
  *
- * Deliberately a guarded `window.localStorage` call rather than the engine's storage probe: this is
- * one UI convenience, and importing the probe put `browserProbes` in the boot closure (boot budget
- * 31 -> 32 chunks), which is a far worse trade than four lines of try/catch here.
+ * Uses the guarded storage probe so a blocked or private-mode browser answers `null` instead of
+ * throwing.
  */
 function readStoredTicks(): readonly string[] {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return [];
-    const raw = window.localStorage.getItem(TICKS_STORAGE_KEY);
+    const ls = getSafeLocalStorage();
+    if (!ls) return [];
+    const raw = ls.getItem(TICKS_STORAGE_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -69,8 +70,9 @@ function readStoredTicks(): readonly string[] {
 
 function writeStoredTicks(ids: readonly string[]): void {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return;
-    window.localStorage.setItem(TICKS_STORAGE_KEY, JSON.stringify(ids));
+    const ls = getSafeLocalStorage();
+    if (!ls) return;
+    ls.setItem(TICKS_STORAGE_KEY, JSON.stringify(ids));
   } catch {
     // A blocked or full storage only costs the convenience of remembering ticks across reloads.
   }

@@ -51,6 +51,7 @@ const NATIVE_OAUTH_REDIRECT_URI = 'org.askkim.wrapper.oauth:/oauth2redirect';
 import type { DeviceCapabilityTierNumber } from '../domain/deviceCapability';
 import { isValidSyncOperation } from '../domain/inputSanitization';
 import { WorkspaceSnapshot } from '../domain/models';
+import { nowEpochMs } from '../domain/models/helpers';
 import { SyncOperation } from '../domain/syncOutbox';
 import { isDocumentHidden } from './backgroundFreezeCoordinator';
 import { emitAsyncErrorToast, logDiagnosticEvent } from './crashLogger';
@@ -446,7 +447,7 @@ export function createGoogleDriveAppFolderTransport(
         };
       }
 
-      const boundary = `cp_drive_boundary_${Date.now().toString(36)}`;
+      const boundary = `cp_drive_boundary_${nowEpochMs().toString(36)}`;
       const metadata = JSON.stringify({
         name: fileName,
         parents: ['appDataFolder'],

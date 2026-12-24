@@ -210,8 +210,8 @@ export function ExportersSection({
             className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-base space-y-1"
           >
             <div>{exporterFeedback.message}</div>
-            {exporterFeedback.warnings.map((w, idx) => (
-              <div key={idx} className="text-base text-[var(--workspace-muted)] flex items-center gap-1.5">
+            {exporterFeedback.warnings.map((w) => (
+              <div key={w} className="text-base text-[var(--workspace-muted)] flex items-center gap-1.5">
                 <AlertTriangle className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] shrink-0" aria-hidden="true" />
                 <span>{w}</span>
               </div>

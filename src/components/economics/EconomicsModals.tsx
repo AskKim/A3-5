@@ -1014,6 +1014,12 @@ export function EconomicsModals({
       </div>
 
       {/* Enrolled Animals Checkboxes */}
+      {animals.length === 0 && (
+        <p className="text-xs text-[var(--workspace-muted)]">
+          No {speciesProfile.name} animals are in the herd yet. Add one in the Herd tab to enroll it
+          in this project book.
+        </p>
+      )}
       {animals.length > 0 && (
         <div className="space-y-1.5 text-xs">
           <span className="font-semibold">

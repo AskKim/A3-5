@@ -53,6 +53,7 @@ import { bindHerdScreenActions } from './herdScreenStoreProps';
 import type { HerdScreenStore } from './herdScreenStoreProps';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { FIRST_ANIMAL_DOOR_KEY } from '../domain/models';
+import { getSafeSessionStorage } from '../app/ports/storageProbes';
 import { AnimalProfileView } from './herd/AnimalProfileView';
 import type { ShowLegRecordResult } from './herd/HerdCareJournal';
 import { LegEntryButton } from './herd/LegEntryButton';
@@ -384,8 +385,9 @@ export function HerdScreen({
     firstAnimalAskReadRef.current = true;
     let ask: string | null = null;
     try {
-      ask = window.sessionStorage.getItem(FIRST_ANIMAL_DOOR_KEY);
-      if (ask !== null) window.sessionStorage.removeItem(FIRST_ANIMAL_DOOR_KEY);
+      const ss = getSafeSessionStorage();
+      ask = ss?.getItem(FIRST_ANIMAL_DOOR_KEY) ?? null;
+      if (ask !== null) ss?.removeItem(FIRST_ANIMAL_DOOR_KEY);
     } catch {
       // Blocked storage is the answer, not a failure: no ask was written, so this visit is a plain
       // one and the empty herd keeps its own Register button.

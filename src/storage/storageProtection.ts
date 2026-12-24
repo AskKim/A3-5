@@ -871,7 +871,7 @@ export async function probeNetworkConnectivity(options?: {
     const defaultProbeUrl = `${appBase.endsWith('/') ? appBase : `${appBase}/`}version.json`;
     const baseProbeUrl = options?.probeUrl || defaultProbeUrl;
     const sep = baseProbeUrl.includes('?') ? '&' : '?';
-    const res = await fetchFn(`${baseProbeUrl}${sep}_probe=${Date.now()}`, {
+    const res = await fetchFn(`${baseProbeUrl}${sep}_probe=${nowEpochMs()}`, {
       method: 'GET',
       cache: 'no-store',
       signal: controller?.signal,

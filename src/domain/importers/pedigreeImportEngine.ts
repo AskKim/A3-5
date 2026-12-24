@@ -128,8 +128,8 @@ const SHOW_LABEL_RE = /^(?:show\s*(?:wins?|results?)?|legs?\s*(?:at|from)|wins?\
  * (`Legs: 3`, `Show: 3 legs`) is not a named show — it stays a plain `level` count — so a number can
  * never invent a show the breeder did not record.
  */
-export function parseShowLine(raw: string): { showName: string; showAward: string } | null {
-  const text = sanitizeSingleLineText(raw, 240).trim();
+export function parseShowLine(rawShowLine: string): { showName: string; showAward: string } | null {
+  const text = sanitizeSingleLineText(rawShowLine, 240).trim();
   if (!text || /^(?:\d+\s*legs?|no\s*show|none|n\/a|-)$/i.test(text)) return null;
   if (/^\d+$/.test(text)) return null;
   // A separator ends the show name: a dash, a bar, a comma before a capitalised award, or a comma
@@ -327,8 +327,9 @@ export function parseAncestorTextLines(
     tattoo = parenTag[2].trim();
   }
 
+  const displayName = name || tattoo || 'Imported Ancestor';
   return {
-    name: sanitizeSingleLineText(name || tattoo || 'Imported Ancestor', 140),
+    name: sanitizeSingleLineText(displayName, 180),
     tattoo,
     variety,
     breed,
