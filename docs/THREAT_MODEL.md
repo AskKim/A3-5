@@ -91,7 +91,8 @@ the live DOM — which is what keeps the surface small.
 Each of these consumes data the app did not author. Each must bound its input (size, depth, count)
 before writing anything durable:
 
-`src/domain/importers/` — `universalPedigreeImporter.ts`, `herdBossImporter.ts`, `csvColumnMapper.ts`,
+`src/domain/importers/` — `universalPedigreeImporter.ts`, `herdBossImporter.ts`, `kindlingCsvImport.ts`,
+`csvColumnMapper.ts`,
 `csvStarterTemplate.ts`, `pedigreeOcrParser.ts`, `pdfScanExtractor.ts`, `conflictResolver.ts`,
 `registry.ts`; plus `parseWorkspaceBackupJson` in `src/domain/syncAndExports.ts`, the ZIP readers in
 `src/domain/backupArchive.ts` / `backupVault.ts` / `supportBundle.ts`, and the share-target POST body

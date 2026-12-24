@@ -12,6 +12,7 @@ import { useRef, useState } from 'react';
 import { generateUuid, type Animal, type BreedingRecord } from '../../domain/models';
 import { planKindlingImport } from '../../domain/importers/kindlingCsvImport';
 import type { KindlingImportSkip } from '../../domain/importers/kindlingCsvImport';
+import { MAX_CSV_TEXT_BYTES } from '../../domain/inputSanitization';
 
 interface KindlingImportResult {
   imported: number;
@@ -46,18 +47,31 @@ export function KindlingCsvImportCard({
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [result, setResult] = useState<KindlingImportResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
     setBusy(true);
+    setError(null);
     try {
+      if (file.size > MAX_CSV_TEXT_BYTES) {
+        throw new Error('This kindling CSV is too large to import. Split it into smaller files and try again.');
+      }
       const plan = planKindlingImport(await file.text(), animals, breedings, {
         nowIso: new Date().toISOString(),
         newId: () => generateUuid(),
       });
       await onSave(plan.records);
       setResult({ imported: plan.records.length, existing: plan.existing, skipped: plan.skipped });
+    } catch (err) {
+      // The failure is shown to the keeper below; nothing else is logged here.
+      setResult(null);
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Could not save the kindling CSV. Nothing was imported; try again.'
+      );
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = '';
@@ -85,6 +99,11 @@ export function KindlingCsvImportCard({
           />
         </label>
       </div>
+      {error && (
+        <div role="alert" className="space-y-1 pt-2 text-xs text-[var(--workspace-danger)]">
+          <p>{error}</p>
+        </div>
+      )}
       {result && (
         <div role="status" className="space-y-1 pt-2 text-xs">
           <p>{describeKindlingImport(result)}</p>
