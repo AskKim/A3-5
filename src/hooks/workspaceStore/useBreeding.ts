@@ -115,8 +115,8 @@ export async function logBreedingAction(
   deps: BreedingDeps,
   params: LogBreedingParams
 ): Promise<boolean> {
-  const { runLogBreedingActionLazy } = await import('./logBreedingActionLazy');
-  return runLogBreedingActionLazy(deps, params);
+  const { lazyBreeding } = await import('./logBreedingActionLazy');
+  return lazyBreeding(deps, params);
 }
 
 /** Lazy-load the kindling-chore closer so its code stays out of the boot closure. */
