@@ -135,8 +135,6 @@ interface VaultEnvelopeOptions {
 /** Marker written into an export to prove a real round trip. */
 import {
   sha256HexPure,
-  type ColdStoreIndexEntry,
-  type UnpackedColdStoreBundle,
 } from './backupVaultMerge';
 
 export {

@@ -56,7 +56,7 @@ import {
   PedigreeLayoutPresetId,
   resolvePedigreePrintTheme,
 } from './pedigreePrintStyles';
-import { buildShowHonorParts, formatGrandChampionNumber } from './grandChampionLabel';
+import { buildShowHonorParts } from './grandChampionLabel';
 import { computeAnimalShowSummary, formatLegCount } from './showResults';
 import {
   AnimalWoolSummary,

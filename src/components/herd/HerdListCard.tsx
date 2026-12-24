@@ -11,7 +11,7 @@
  * keeps the same guards and formatting.
  */
 import type React from 'react';
-import { AlertTriangle, Search, ShieldAlert, Tag } from 'lucide-react';
+import { AlertTriangle, ShieldAlert, Tag } from 'lucide-react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';

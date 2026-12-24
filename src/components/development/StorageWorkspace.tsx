@@ -21,7 +21,7 @@ import { DiagnosticQuotaPreflightResult } from '../../app/ports/storageProtectio
 import { DeveloperConsoleSubunitId, computeSnapshotCollectionFootprint } from '../../domain/developmentGuardrails';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import { ChevronDown, ChevronUp, Database, FolderSearch, HardDrive, Lock, RefreshCw, ShieldCheck, Zap } from 'lucide-react';
+import { ChevronDown, ChevronUp, Database, FolderSearch, HardDrive, RefreshCw, ShieldCheck, Zap } from 'lucide-react';
 
 const CLS_0 = "min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50";
 const CLS_1 = "min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5";

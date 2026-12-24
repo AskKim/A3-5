@@ -24,7 +24,8 @@ import {
   UpgradeGateDecision,
   VersionManifest,
 } from '../domain/upgradeGate';
-import { FRESH_PRECACHE_REQUEST, freshReloadNowMs, withFreshReloadMarker } from '@utils/freshShellReload';
+import { freshReloadNowMs, withFreshReloadMarker } from '@utils/freshShellReload';
+import { FRESH_PRECACHE_REQUEST } from '../domain/freshShellReloadKeys';
 import { markCleanSessionExit } from './crashLogger';
 import {
   getObservedDatabaseSchema,

@@ -40,7 +40,6 @@ import {
   classifyStorageStressFailure,
   countKeeperRowsBlockingStorageStress,
   countKeeperRowsInStressWorkspace,
-  countStorageStressRows,
   describeStorageStressGrowthCap,
   describeStorageStressSpaceRefusal,
   estimateStorageStressGrowthBytes,
@@ -56,7 +55,6 @@ import {
   storageStressGrowthCapReason,
   storageStressGrowthTotalRows,
   type StorageStressCounts,
-  type StorageStressDataset,
   type StorageStressFailure,
   type StorageStressFailureKind,
   type StorageStressGrowthBatch,
@@ -69,7 +67,6 @@ import type {
   Animal,
   AnimalPhoto,
   BreedingRecord,
-  SpeciesProfile,
   WorkspaceSnapshot,
 } from '../domain/models';
 import type { WorkspaceStoreShellFacade } from '../hooks/workspaceStore/storeFacades';

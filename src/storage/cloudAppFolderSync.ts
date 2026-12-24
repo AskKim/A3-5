@@ -41,6 +41,7 @@ import {
   shouldRunAutomatedCloudSync,
   tripCloudQuotaCircuitBreaker,
 } from '../domain/cloudAppFolderSync';
+import { toBase64Url } from '../../packages/engine/src/engine/binaryEncoding';
 import type { NativeOAuthRedirectResult } from '@engine/bridge/nativeOAuth';
 
 /** Mirrors the Android wrapper's custom scheme; `npm run verify:android` checks all copies agree. */
@@ -621,14 +622,6 @@ function isAndroidWrapperHost(): boolean {
   if (typeof window === 'undefined') return false;
   const native = (window as unknown as { pedigreeNative?: { postMessage?: unknown } }).pedigreeNative;
   return Boolean(native && typeof native.postMessage === 'function');
-}
-
-function toBase64Url(bytes: Uint8Array): string {
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += 1) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 function isLoopbackCloudOAuthRedirectUri(value: string): boolean {

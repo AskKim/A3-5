@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 799
+- **Total Non-Test Source Modules:** 800
 - **Reusable Framework (non-content-specific):** 106 (13.3%)
   - Engine Foundation (`src/engine/`): 60
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 693 (86.7%)
-  - Domain Engines (`src/domain/`): 186
+- **Content-Specific Modules:** 694 (86.8%)
+  - Domain Engines (`src/domain/`): 187
   - App Composition & Configs (`src/app/`): 62
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
@@ -159,9 +159,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (693)
+## 2. Content-Specific Modules (694)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (186)
+### Domain Engines & Compatibility Facades (`src/domain/`) (187)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -215,6 +215,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/feedInventory.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/feedManufacturerDirectory.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/formatTags.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/freshShellReloadKeys.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/genetics/alleleInference.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/genetics/genotypeParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/genetics/pairingSimulation.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

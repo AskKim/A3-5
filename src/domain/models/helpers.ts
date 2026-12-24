@@ -8,7 +8,7 @@
  * Pure TypeScript domain helpers (zero DOM dependencies).
  */
 
-import { ouncesFromGrams, poundsFromGrams } from '@engine/primitives/weightUnits';
+import { ouncesFromGrams } from '@engine/primitives/weightUnits';
 import { randomHexToken } from '@engine/primitives/randomToken';
 import { localDateIsoFromDate } from '@engine/primitives/localDate';
 import {

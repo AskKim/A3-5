@@ -16,7 +16,7 @@ import type { CrmBindings } from './crmTypes';
 import { CrmOptionList } from './CrmOptionList';
 import { RESERVATION_STATUSES, ReservationStatus } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
-import { Check, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 export function ReservationFormDialog({ bindings }: { bindings: Pick<
     CrmBindings,
