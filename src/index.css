@@ -1374,16 +1374,14 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
-/* Prompts Directory at 390 px and 400% zoom (98 px page): trim the section and card padding and
-   stack each prompt's View Source / Hide Source button under the row at full card width so its
-   label wraps instead of collapsing into a clipped narrow column. */
+/* Prompts Directory and the Import/Export Backup section at 390 px and 400% zoom (98 px page):
+   trim the section and card padding; stack each prompt's View Source / Hide Source button under
+   the row at full card width so its label wraps instead of collapsing into a clipped column. */
 @media (max-width: 8rem) {
   .prompts-directory > header,
-  .prompts-directory > section {
-    padding: 0.15rem;
-  }
-
-  .prompts-directory article {
+  .prompts-directory > section,
+  .prompts-directory article,
+  #hub-section-backup {
     padding: 0.15rem;
   }
 
@@ -1519,6 +1517,25 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .gs-name-input::placeholder {
     font-size: 4.5px !important;
+  }
+}
+
+/* Import/Export Backup Copy at 390 px and 400% zoom (98 px page): trim the Backup row padding,
+   shrink the row text and make each action full width so no Backup Copy control or label clips at
+   the list edge. */
+@media (max-width: 8rem) {
+  .bvx .px-3\.5 {
+    padding: 0.2rem;
+  }
+
+  .bvx .text-base,
+  .bvx button {
+    font-size: 4px;
+  }
+
+  .bvx button {
+    flex: 100%;
+    padding: 0;
   }
 }
 

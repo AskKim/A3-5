@@ -184,7 +184,7 @@ export function UnifiedBackupVaultPanel({
   const totalEntries = shownOpfsBackups.length + rollingBackups.length;
 
   return (
-    <div className="space-y-4 border-t border-[var(--workspace-border)] pt-4">
+    <div className="bvx space-y-4 border-t border-[var(--workspace-border)] pt-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-base font-semibold text-[var(--workspace-ink)] flex items-center gap-2">
