@@ -1802,7 +1802,15 @@ export function summariseRun(summary: DrainSummary): RunVerdict {
   for (const item of summary.lost) {
     lines.push(`[merge-train] NOT GREEN: did not land ${item.branch}: ${item.reason ?? 'no reason recorded'}`);
   }
-  const red = summary.quarantined > 0 || summary.lost.length > 0;
+  const held = summary.processed.filter((item) => item.outcome === 'held');
+  if (held.length > 0) {
+    lines.push(
+      `[merge-train] NOT GREEN: held ${held.length} branch(es) while main CI is red: ${held
+        .map((item) => item.branch)
+        .join(', ')}`
+    );
+  }
+  const red = summary.quarantined > 0 || summary.lost.length > 0 || held.length > 0;
   return { exitCode: red ? 1 : 0, lines };
 }
 

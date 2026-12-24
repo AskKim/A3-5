@@ -125,7 +125,7 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 708 TypeScript/TSX/CSS files, 253,019 lines.
-- **Tests:** 841 test files, 255,168 lines, run by Vitest.
+- **Tests:** 841 test files, 255,333 lines, run by Vitest.
 - **Module split:** 708 non-test modules — 11 reusable framework modules (engine, features, reusable utils) and 697 content-specific modules.
 - **npm scripts:** 129 declared in `package.json`.
 
@@ -1585,7 +1585,7 @@ usually a scar.
 
 | Date | Decision |
 | --- | --- |
-| 2026-12-23 | While main CI is red, the Merge Train tests queue branches in FIFO order, at most 3 per pass. A branch that makes `verify:test-baseline` pass on the merged tree lands after its own gates pass; an unrelated branch stays queued with a plain held status. The main CI reader ignores in-progress runs and reads the latest completed run. |
+| 2026-12-23 | While main CI is red, the Merge Train tests queue branches in FIFO order, at most 3 per pass, putting branches it already tested without clearing the red after untested ones so a branch beyond the cap gets its turn on the next pass. A branch that makes `verify:test-baseline` pass on the merged tree lands after its own gates pass; an unrelated branch stays queued with a plain held status. The main CI reader reads the completed CI run for the current main tip, never a stale or cancelled run from an older tip. |
 | 2026-12-23 | An edit to src/App.tsx, src/main.tsx or index.html must re-pin BOOT_ENTRY_LOCK_CHECKSUMS in src/domain/bootEntryLocks.ts in the same landing; a local check mirrors the boot-lock test and is not gated yet. |
 | 2026-12-23 | A change to a schema-guarded storage file must change the schema version in src/storage/webSqliteSchema.ts; a local check mirrors the CI schema-guard rule on a git range and is not gated yet. |
 | 2026-12-23 | A defect found by a walk gets one deterministic check that fails on today's code before its fix. While it is red, the check stays out of scripts/gates.json and out of docs/agent/known-red-tests.json (that list may only shrink), is marked pending fix with the defect id, and runs only by its own npm script; it passes only when the fix makes either guard fire. |
