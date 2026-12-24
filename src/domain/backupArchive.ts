@@ -14,7 +14,7 @@
  */
 
 import {
-  Deflate,
+  deflateSync,
   strFromU8,
   strToU8,
   zipSync,
@@ -734,25 +734,23 @@ class StreamingZipWriter {
     entryPath: string,
     feed: (push: (chunk: Uint8Array, final?: boolean) => void) => Promise<void> | void
   ): Promise<void> {
-    const compressedChunks: Uint8Array[] = [];
-    let compressedSize = 0;
-    const def = new Deflate({ level: 6 }, (data: Uint8Array) => {
-      if (data.byteLength > 0) {
-        compressedChunks.push(data);
-        compressedSize += data.byteLength;
-      }
-    });
+    const chunks: Uint8Array[] = [];
     let crc = 0;
     let uncompressedSize = 0;
-    const push = (chunk: Uint8Array, final = false): void => {
-      if (chunk.byteLength > 0) {
-        crc = crc32Update(crc, chunk);
-        uncompressedSize += chunk.byteLength;
-      }
-      def.push(chunk, final);
-    };
-    await feed(push);
-    await this.finishEntry(entryPath, 8, crc, uncompressedSize, compressedChunks, compressedSize);
+    await feed((chunk) => {
+      if (chunk.byteLength === 0) return;
+      crc = crc32Update(crc, chunk);
+      uncompressedSize += chunk.byteLength;
+      chunks.push(chunk);
+    });
+    const raw = new Uint8Array(uncompressedSize);
+    let at = 0;
+    for (const chunk of chunks) {
+      raw.set(chunk, at);
+      at += chunk.byteLength;
+    }
+    const compressed = deflateSync(raw, { level: 6 });
+    await this.finishEntry(entryPath, 8, crc, uncompressedSize, [compressed], compressed.byteLength);
   }
 
   async finish(): Promise<void> {
