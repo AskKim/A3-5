@@ -1554,6 +1554,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     googleCalendars,
     googleSyncBusy,
     pendingCalendarSync,
+    setPendingCalendarSync,
     connectGoogleCalendar,
     disconnectGoogleCalendar,
     refreshGoogleCalendars,
