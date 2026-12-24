@@ -514,7 +514,7 @@ export function JudgeAssignmentModal({
           {assignmentForm.feePaid && (
             <input
               type="date"
-              aria-label="Fee paid date"
+              aria-label="Fee Paid Date"
               value={assignmentForm.feePaidDateIso}
               onChange={(e) =>
                 setAssignmentForm((prev) => ({ ...prev, feePaidDateIso: e.target.value }))

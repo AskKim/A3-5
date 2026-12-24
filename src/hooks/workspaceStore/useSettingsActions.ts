@@ -34,7 +34,7 @@ interface SettingsAdapterPort {
 }
 
 export interface SettingsActionDeps {
-  /** Serialises writes through the store's single write queue. */
+  /** Serializes writes through the store's single write queue. */
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
   snapshotRef: MutableRefObject<WorkspaceSnapshot | null>;
   /** The render-state setter; settings must reach the rendered tree, not only the ref. */

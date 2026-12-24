@@ -191,7 +191,7 @@ export async function downloadOfflineIcsForTasksAction(
     })
       .then((outcome) => {
         if (outcome === 'cancelled') {
-          notify('Calendar share cancelled.');
+          notify('Calendar share canceled.');
           return;
         }
         notify(

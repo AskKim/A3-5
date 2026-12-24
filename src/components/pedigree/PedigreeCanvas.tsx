@@ -602,14 +602,14 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               aria-hidden="true"
               className="inline-block h-2.5 w-3.5 shrink-0 rounded-sm border border-dashed border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/65 dark:border-[var(--workspace-muted)]/60 dark:bg-[var(--workspace-subtle)]/75"
             />
-            Unknown ancestor: grey dashed card, no parent recorded yet.
+            Unknown ancestor: gray dashed card, no parent recorded yet.
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
               className="inline-block h-2.5 w-3.5 shrink-0 rounded-sm border border-[var(--workspace-border)]/75 bg-[var(--workspace-subtle)]/55 opacity-55 grayscale-[70%]"
             />
-            Dimmed unique ancestor: grey faded card, to spotlight repeated linebred ancestors.
+            Dimmed unique ancestor: gray faded card, to spotlight repeated linebred ancestors.
           </span>
         </div>
 

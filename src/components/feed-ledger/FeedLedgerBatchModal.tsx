@@ -259,7 +259,7 @@ export function FeedLedgerBatchModal({
                       onClick={() => setShowRawOcrText((v) => !v)}
                       className="text-[11px] font-medium text-[var(--workspace-sage)] underline"
                     >
-                      {showRawOcrText ? 'Hide raw OCR text' : 'Inspect raw OCR text'}
+                      {showRawOcrText ? 'Hide Raw OCR Text' : 'Inspect Raw OCR Text'}
                     </button>
                     {showRawOcrText && (
                       <pre

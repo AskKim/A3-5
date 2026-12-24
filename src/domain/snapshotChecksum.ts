@@ -16,7 +16,7 @@
  * arrives with a `thumbnailDataUrl` instead of a `dataUrl`. Those bytes are payload, not identity, and
  * hashing them would report a false mismatch on every successful restore.
  *
- * Settings are normalised to the shape the adapter reads back for the same reason. A backup loaded
+ * Settings are normalized to the shape the adapter reads back for the same reason. A backup loaded
  * from a file or the rolling vault carries the settings object of the build that wrote it, and a
  * writer column default (`currencyCode: 'USD'`, `feedTagPurgeWindowDays: 60`, `weatherForecast: {…}`)
  * is absent there but present in the committed read. Hashing both as-is rejects a perfectly good

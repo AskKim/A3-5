@@ -55,7 +55,7 @@ export type {
   PausedBackgroundJob,
 };
 
-/** Everything the crash surfaces need to log, summarise, export and dismiss. */
+/** Everything the crash surfaces need to log, summarize, export and dismiss. */
 export interface DiagnosticsPort {
   recordReactCrash: typeof recordReactCrash;
   logDiagnosticEvent: typeof logDiagnosticEvent;

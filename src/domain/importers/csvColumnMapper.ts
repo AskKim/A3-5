@@ -29,7 +29,7 @@ interface CsvTargetFieldOption {
 
 /**
  * Columns the app's own roster export writes that are derived, not stored, so the importer
- * recognises the header, deliberately leaves it unmapped, and the app rebuilds its value from the
+ * recognizes the header, deliberately leaves it unmapped, and the app rebuilds its value from the
  * records it already has. Keyed by `normalizeColumnKey(header)`. Every entry states why.
  *
  * `Lineage_Potential_Carriers`: computed from the pedigree by `analyzeAnimalCarrierLineage`, and
@@ -425,7 +425,7 @@ export interface CsvTableColumnResolution {
   headersByField: Map<CsvTargetFieldKey, string[]>;
   matchedColumns: string[];
   unmappedColumns: string[];
-  /** Headers the app recognises and rebuilds instead of reading back (CSV-ROUNDTRIP-1). */
+  /** Headers the app recognizes and rebuilds instead of reading back (CSV-ROUNDTRIP-1). */
   rebuiltColumns: string[];
   /** The unit the column read as `weight` names in its header, if any. */
   weightUnitHint?: CsvWeightUnitHint;

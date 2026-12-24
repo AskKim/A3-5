@@ -13,7 +13,7 @@
  * to match animals. Three rules hold here, all of them testable without React or storage:
  *
  * 1. A code is 2–3 characters of `A–Z` or `0–9`, stored uppercase. Case is never significant —
- *    `rab`, `Rab` and `RAB` are the same code — so comparison is always on the normalised form.
+ *    `rab`, `Rab` and `RAB` are the same code — so comparison is always on the normalized form.
  * 2. One code maps to one species. `normalizeCalendarImportSettings` keeps the first claim in
  *    species-name order and drops later duplicates rather than letting two species share a prefix.
  * 3. Codes are keyed by species *name*, not id: every animal, breeding, task and care log already
@@ -32,13 +32,13 @@ export type CalendarImportIdentifierField = 'name' | 'tattoo' | 'full';
 export type CalendarImportPairOrder = 'either' | 'sire-first' | 'dam-first';
 
 export interface CalendarImportSettings {
-  /** Normalised species name -> 2–3 character code. One code per species, one species per code. */
+  /** Normalized species name -> 2–3 character code. One code per species, one species per code. */
   speciesCodes: Record<string, string>;
   identifierField: CalendarImportIdentifierField;
   pairOrder: CalendarImportPairOrder;
   /**
    * "My calendar titles have no species code" — off unless the keeper turns it on. When it is on, a
-   * title with no recognised code belongs to `defaultSpeciesName` and its first word is the verb.
+   * title with no recognized code belongs to `defaultSpeciesName` and its first word is the verb.
    */
   titlesHaveNoSpeciesCode: boolean;
   /** The species a title with no code belongs to, when `titlesHaveNoSpeciesCode` is on. */
@@ -57,7 +57,7 @@ export const DEFAULT_CALENDAR_IMPORT_SETTINGS: CalendarImportSettings = {
 const SPECIES_CALENDAR_CODE_PATTERN = /^[A-Z0-9]{2,3}$/;
 
 /**
- * Normalises a typed code. Case, spaces and punctuation are dropped so `rab`, ` Rab ` and `R.A.B`
+ * Normalizes a typed code. Case, spaces and punctuation are dropped so `rab`, ` Rab ` and `R.A.B`
  * all become `RAB`; anything that is not 2–3 alphanumerics becomes `''`, which callers read as
  * "no code" rather than as a bad code to keep.
  */
@@ -138,7 +138,7 @@ export function normalizeCalendarImportSettings(raw?: unknown): CalendarImportSe
       ? obj.pairOrder
       : DEFAULT_CALENDAR_IMPORT_SETTINGS.pairOrder;
   // Off unless the keeper turned it on: an older workspace, and every keeper who never asked for it,
-  // keeps the species-code behaviour they had.
+  // keeps the species-code behavior they had.
   const titlesHaveNoSpeciesCode = obj.titlesHaveNoSpeciesCode === true;
   const defaultSpeciesName = normalizeSpeciesCodeKey(obj.defaultSpeciesName);
 
@@ -165,7 +165,7 @@ export function calendarImportFallbackSpecies(
   return speciesNames.length === 1 ? speciesNames[0] : '';
 }
 
-/** Returns the map with one species' code set (or cleared), re-normalising the whole block. */
+/** Returns the map with one species' code set (or cleared), re-normalizing the whole block. */
 export function withSpeciesCalendarCode(
   raw: unknown,
   speciesName: string,

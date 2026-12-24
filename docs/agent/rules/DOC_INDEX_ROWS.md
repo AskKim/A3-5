@@ -19,7 +19,7 @@ What it checks:
 - no entry in either README points at a state or findings page that is gone;
 - every page named by a rule in `docs/agent/rules/` exists.
 
-It reports to ONE rolling GitHub issue labelled `doc-index-check`, titled `Doc index check`. The
+It reports to ONE rolling GitHub issue labeled `doc-index-check`, titled `Doc index check`. The
 issue lists each missing or stale row with its path and each missing rule-named page with the rule
 and line. A clean run updates the same issue with a clean report. The job never opens a pull
 request and never pushes to `main`.

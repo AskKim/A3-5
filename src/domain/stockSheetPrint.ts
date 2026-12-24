@@ -38,7 +38,7 @@ const STOCK_SHEET_SHOW_CLASS_CHARS = 12;
 
 /**
  * The fields a line shows, in order — the one place a later "choose which fields show" option edits.
- * `required` is a field the keeper said must never vanish; a future field picker greys it on, it
+ * `required` is a field the keeper said must never vanish; a future field picker grays it on, it
  * cannot turn it off.
  */
 export interface StockSheetColumn {

@@ -13,7 +13,7 @@
  * 1. First paint never waits on anything but `adapter.initialize`. Wiped-storage detection, the
  *    prior-use sentinel, vault refresh, the persistent-storage request, conflict retention, the
  *    outbox revision index and health auto-repair all run after the first paint, on a `setTimeout 0`.
- * 2. A failed initialise is recovered, never fatal: the newest rolling snapshot first, the shipped
+ * 2. A failed initialize is recovered, never fatal: the newest rolling snapshot first, the shipped
  *    sample snapshot second, and the reason is logged and shown.
  * 3. The landing screen is a pure decision (`resolveStartupLanding`): scanned deep link first (animal,
  *    cage, chore, species, then route hint), then the pinned landing species, then the default.

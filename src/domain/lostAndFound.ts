@@ -67,7 +67,7 @@ export const LOST_AND_FOUND_ITEMS: readonly LostAndFoundItem[] = Object.freeze([
   },
   {
     id: 'storage-stress',
-    title: 'Storage stress',
+    title: 'Storage Stress',
     summary:
       'Writes a named amount of generated herd data into its own species, then clears it, so a tight device shows where it breaks.',
     when: 'Before a release, on the tightest phone.',
@@ -166,7 +166,7 @@ export const LOST_AND_FOUND_ITEMS: readonly LostAndFoundItem[] = Object.freeze([
   },
   {
     id: 'prompts',
-    title: 'Prompts directory',
+    title: 'Prompts Directory',
     summary: 'The system prompts and instructions this project keeps, with status.',
     when: 'When a prompt changes.',
     door: { kind: 'route', route: 'prompts' },

@@ -409,7 +409,7 @@ export function buildGanttTimeline(params: {
       const b = breedingById.get(task.linkedBreedingId)!;
       lane = ensureLane(`breed:${b.id}`, {
         label: `${b.damName} × ${b.sireName}`,
-        subtitle: `Bred ${b.bredDateIso} · Due ${b.actualBirthDateIso || b.expectedDueDateIso || 'TBD'}`,
+        subtitle: `Bred ${b.bredDateIso} · Due ${b.actualBirthDateIso || b.expectedDueDateIso || 'date unknown'}`,
         linkedBreedingId: b.id,
         linkedAnimalId: b.damId || task.linkedAnimalId || undefined,
       });

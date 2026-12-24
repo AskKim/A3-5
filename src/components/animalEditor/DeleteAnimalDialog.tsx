@@ -67,7 +67,7 @@ export const DeleteAnimalDialog: React.FC<DeleteAnimalDialogProps> = ({
           Hub → System Backup. Delete clears {animalName}'s details: its photos, care logs and wool
           harvests are removed; its weights, notes, cage, breeder, owner, genotype and legs are
           cleared. A deleted marker stays in Archived with the name, ID, tattoo, birth date,
-          registration number, GC number, breed, colour, sex and parent links, so offspring and
+          registration number, GC number, breed, color, sex and parent links, so offspring and
           breeding rows still link to it. Restore to Active brings the marker back without the
           cleared details. Open tasks stay in Tasks, marked Archived.
         </p>

@@ -1249,7 +1249,7 @@ describe('BreedingScreen litter outcome modal', () => {
     openOutcomeFor(0);
     fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '2' } });
     expect(screen.getByText(/quick placeholder/i)).toBeTruthy();
-    expect(screen.getByText(/Finish names, breeds, colours and details on the Herd page/i)).toBeTruthy();
+    expect(screen.getByText(/Finish names, breeds, colors and details on the Herd page/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Go to the Herd page' }));
     expect(onGoToHerd).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -1262,7 +1262,7 @@ describe('BreedingScreen litter outcome modal', () => {
     openOutcomeFor(0);
     fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '1' } });
     expect(screen.getByText(/breed from the dam \(New Zealand Red\)/i)).toBeTruthy();
-    expect(screen.getByText(/colour \/ variety from the dam \(Purple\)/i)).toBeTruthy();
+    expect(screen.getByText(/color \/ variety from the dam \(Purple\)/i)).toBeTruthy();
   });
 
   it('shows existing kits kept and offers only the missing kits when counts change later', async () => {

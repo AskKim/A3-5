@@ -89,7 +89,7 @@ quickly is the failure this rule exists to prevent.
 
 ### A drifting chat is archived, not nursed (2026-12-14)
 
-A chat agent that starts to drift — memory corruption, or the near-hallucination behaviour that is not
+A chat agent that starts to drift — memory corruption, or the near-hallucination behavior that is not
 quite hallucination — is archived and a new chat is opened, by Kim. It is not nursed.
 
 Her reason: those chats decide to do random things, so a drifting chat is a source of unplanned

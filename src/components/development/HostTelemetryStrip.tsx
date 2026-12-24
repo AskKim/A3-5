@@ -56,7 +56,7 @@ export function HostTelemetryStrip({ assessment, snapshot, storageStatus, opfsSu
                 ? `${storageStatus.percentUsed}% quota`
                 : opfsSupported
                 ? 'OPFS active'
-                : 'IDB active'}{' '}
+                : 'IDB Active'}{' '}
               · {collectionFootprint.totalRecords.toLocaleString('en-US')} records ·{' '}
               {connectivity.manualOffline
                 ? 'Manual Offline'

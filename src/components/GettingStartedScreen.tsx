@@ -64,7 +64,7 @@ interface SampleEstimate {
 }
 
 // DEFECT "DUPLICATE LABEL": step 1 repeated the field's own words — the step read "Workspace name"
-// and the input under the "Name your workspace" heading was labelled "Workspace Name" as well. The
+// and the input under the "Name your workspace" heading was labeled "Workspace Name" as well. The
 // step now names the stage and the field keeps the shortest honest label, so no word is printed twice.
 const STEP_LABELS = ['Farm', 'Species', 'Start'] as const;
 

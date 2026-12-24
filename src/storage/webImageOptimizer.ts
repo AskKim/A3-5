@@ -567,14 +567,14 @@ async function optimizeImageBytes(
   return optimizeImageBlob(blob, originalFileName, presetId);
 }
 
-/** Progress reported while optimising imported photos. */
+/** Progress reported while optimizing imported photos. */
 export interface BatchImportPhotoProgress {
   completed: number;
   total: number;
   savedBytesSoFar: number;
 }
 
-/** Result of optimising one imported photo. */
+/** Result of optimizing one imported photo. */
 export interface BatchImportPhotoResult {
   photos: AnimalPhoto[];
   totalOriginalBytes: number;

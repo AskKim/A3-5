@@ -331,7 +331,7 @@ export function HubSyncPanel({
             });
             setSyncFeedback(
               mode === 'cancelled'
-                ? 'Share sheet cancelled — no delta file was saved.'
+                ? 'Share sheet canceled — no delta file was saved.'
                 : mode === 'shared'
                   ? `Shared ${encryptOutgoingSync ? 'encrypted ' : ''}${finalFilename} via native share sheet.`
                   : `Downloaded ${encryptOutgoingSync ? 'encrypted ' : ''}${finalFilename} for SyncThing or family sharing.`

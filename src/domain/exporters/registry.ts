@@ -987,7 +987,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
   },
   {
     id: 'evans-xml',
-    name: 'Evans XML Export',
+    name: 'Evans XML export',
     formatExtension: '.XML',
     category: 'external_schema',
     targetPlatform: 'Evans XML export',

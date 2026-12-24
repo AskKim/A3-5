@@ -206,7 +206,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
       },
       {
         id: 'decision-back-button',
-        title: 'Choose the Android back-button behaviour',
+        title: 'Choose the Android back-button behavior',
         summary:
           'Android 13+ changed how the back gesture is delivered, and the current target SDK defaults the new flag on — which silently turns today’s back handling into a registered-handler-only path on newer phones.',
         action:
@@ -291,7 +291,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         id: 'decision-sweep-campaign-calls',
         title: 'Settle the four sweep campaign calls',
         summary:
-          'Conflict-supersede wording, the CSV locale for a lone dot triplet, weight round-trip exactness, and what a permission-less write 403 means each change visible behaviour for real records.',
+          'Conflict-supersede wording, the CSV locale for a lone dot triplet, weight round-trip exactness, and what a permission-less write 403 means each change visible behavior for real records.',
         action:
           'Read the measured evidence and both directions in `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` and pick a side for each.',
         doneWhen: 'Each of the four calls is recorded in place of its open question.',
@@ -440,11 +440,11 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         id: 'decision-reports-ledger-project-book-field',
         title: 'Decide whether the ledger modal still offers a hidden 4-H / FFA project-book field',
         summary:
-          'On Economics → Add Expense / Income at 390, with both youth modules off the ledger entry modal still shows “Link 4-H / FFA Project Book (optional)” with only None in the select. It also lists every saved project book without filtering by `youth-4h-books` or `youth-ffa-books`, so a book from a hidden organisation would still be offered.',
+          'On Economics → Add Expense / Income at 390, with both youth modules off the ledger entry modal still shows “Link 4-H / FFA Project Book (optional)” with only None in the select. It also lists every saved project book without filtering by `youth-4h-books` or `youth-ffa-books`, so a book from a hidden organization would still be offered.',
         action:
-          'Decide whether the modal hides the project-book field when both youth modules are off, and whether its options are filtered by the active youth organisation.',
+          'Decide whether the modal hides the project-book field when both youth modules are off, and whether its options are filtered by the active youth organization.',
         doneWhen:
-          'The ledger entry modal shows only the active youth organisations’ books, or hides the field when neither youth module is on.',
+          'The ledger entry modal shows only the active youth organizations’ books, or hides the field when neither youth module is on.',
         tier: 'soft',
         note: 'Raised by the 2026-12-15 Reports and Economics keeper walk.',
         evidence: [
@@ -464,7 +464,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         summary:
           'On Economics → Mileage & Tax Log at 390, a failed Export Tax CSV raises the global “Background Task Did Not Finish / Error: … — Open Diagnostics” alert instead of an inline action notice like the ledger and processing exports. `MileageTaxPanel.tsx` does not wrap `handleExportCsv` in a local error handler.',
         action:
-          'Decide whether the failed export uses the screen’s inline action notice or the diagnostics alert is the documented behaviour, and choose the failure copy.',
+          'Decide whether the failed export uses the screen’s inline action notice or the diagnostics alert is the documented behavior, and choose the failure copy.',
         doneWhen:
           'A failed Mileage CSV export either shows an inline action notice in wording you chose or the findings page records that the diagnostics alert is accepted.',
         tier: 'soft',
@@ -544,13 +544,13 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
       },
       {
         id: 'decision-reports-projects-tab-youth-wording',
-        title: 'Decide the ProjectsTab words when only one youth organisation is on',
+        title: 'Decide the ProjectsTab words when only one youth organization is on',
         summary:
-          'On Economics → Projects, with only one youth organisation on, ProjectsTab names both organisations in its empty heading (“No 4-H or FFA Project Record Books Yet”) and its button (“New 4-H / FFA Book”).',
+          'On Economics → Projects, with only one youth organization on, ProjectsTab names both organizations in its empty heading (“No 4-H or FFA Project Record Books Yet”) and its button (“New 4-H / FFA Book”).',
         action:
-          'Decide whether the empty heading and the button name only the active youth organisation.',
+          'Decide whether the empty heading and the button name only the active youth organization.',
         doneWhen:
-          'The ProjectsTab heading and button name only the youth organisation whose switch is on.',
+          'The ProjectsTab heading and button name only the youth organization whose switch is on.',
         tier: 'soft',
         note: 'Raised by the 2026-12-15 Reports and Economics keeper walk.',
         evidence: [
@@ -2309,7 +2309,7 @@ const REGISTER_SECTION_DEFS: readonly {
     id: 'build-budget-browsers',
     title: 'Build, budget and browsers',
     intro:
-      'Choices about build behaviour, the space a new feature may take, and which browsers stay supported.',
+      'Choices about build behavior, the space a new feature may take, and which browsers stay supported.',
     itemIds: [
       'decision-back-button',
       'decision-legacy-browser-session',
@@ -2476,7 +2476,7 @@ const REGISTER_SECTION_DEFS: readonly {
     id: 'calls-import-export',
     title: 'Import/Export hub wording and backup actions',
     intro:
-      'Wording and behaviour choices for the Import/Export hub and backups.',
+      'Wording and behavior choices for the Import/Export hub and backups.',
     itemIds: [
       'call-b1-calendar-review',
       'call-b2-exporters-backup',

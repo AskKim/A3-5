@@ -19,7 +19,7 @@ If a dark line later becomes reachable, delete its row in the same change that m
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-This is one page made from two: the ratchet's closing record (`COVERAGE_DARK_LINES.md`, measured at the 2026-12-03 merged tip) and the post-split baseline (`COVERAGE_POST_SPLIT_BASELINE.md`, measured twice on 2026-12-10 at `1b8e1fee` and again at `5e853b24`). Every fact from both is kept verbatim below, each part under the page it came from and the date that page names. Nothing was summarised.
+This is one page made from two: the ratchet's closing record (`COVERAGE_DARK_LINES.md`, measured at the 2026-12-03 merged tip) and the post-split baseline (`COVERAGE_POST_SPLIT_BASELINE.md`, measured twice on 2026-12-10 at `1b8e1fee` and again at `5e853b24`). Every fact from both is kept verbatim below, each part under the page it came from and the date that page names. Nothing was summarized.
 
 | Part | Source page | Dated | What it holds |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ The archived source pages live in `AskKim/buffy` under `archive/agent/`:
 tip each section names. On current `main`, `ShellModals.tsx` has five `Suspense` blocks at 123, 165,
 202, 227 and 310; `usePedigreeScreenBindings.tsx` declares `FounderAndHeritabilityPanel` at 56,
 cleans up `pendingPinchFrame` at 926 and has `if (!sl) continue` at 1036; `HerdScreen.tsx` has
-`lazyNamedRoute` declarations at 135-151 and cancelled guards at 458, 514, 562 and 626;
+`lazyNamedRoute` declarations at 135-151 and canceled guards at 458, 514, 562 and 626;
 `pedigreeImportEngine.ts` has the guards at 614 and 891; `SpeciesDashboardScreen.tsx` has the guards
 at 367, 647 and 649. `src/components/routes/` now has 29 files (index, types, 27 route modules) and
 27 routes; `routeTable.test.tsx` explicitly mounts six routes (`hider-helper`, `suggestions`,
@@ -256,7 +256,7 @@ honest caller can take.
 | `packages/engine/src/features/document-export/printStagePresenters.ts` | 216, the eight-pass sanitiser cap | A static string converges in at most two passes; the paired-tag regex consumes a whole nested block. |
 | `src/hooks/useRouteChrome.ts` | 38, `typeof document === 'undefined'` | The suite runs in jsdom, where `document` always exists. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 288, `if (!link) return` in the app-link copy | `appBaseUrl()` is empty only on a host with no `window`. |
-| `src/components/HealthReferencePanel.tsx` | 266-271, the restricted-source block message in `handleOpenWiki` | `filterHealthWikiReferences` (`src/domain/healthReference.ts:790-793`) already removes every guide a restricted source matches, so no rendered link can reach the block. It is kept as defence in depth, and `healthReferencePanel.deep.render.test.tsx` proves a restricted domain is never offered. |
+| `src/components/HealthReferencePanel.tsx` | 266-271, the restricted-source block message in `handleOpenWiki` | `filterHealthWikiReferences` (`src/domain/healthReference.ts:790-793`) already removes every guide a restricted source matches, so no rendered link can reach the block. It is kept as defense in depth, and `healthReferencePanel.deep.render.test.tsx` proves a restricted domain is never offered. |
 | `src/components/pedigree/usePedigreeScreenBindings.tsx` | 896-913, the pinch and pan touch handlers | jsdom cannot construct a real `TouchList`, so the handlers cannot be driven honestly; already recorded for the components child. |
 | `src/components/pedigree/usePedigreeScreenBindings.tsx` | 87, the `FounderAndHeritabilityPanel` lazy import thunk | The constant is declared in the module and never referenced by a panel, so React never runs the thunk. It is a dead binding, not a reachable arm. |
 | `src/components/pedigree/usePedigreeScreenBindings.tsx` | 721-723, the no-viewport branch of `applyZoomCentered` | Every caller either runs from a wheel handler bound to a live viewport or returns early when `viewportRef.current` is null (`handleViewportKeyDown`), so no input reaches the branch. |
@@ -394,10 +394,10 @@ quoted 58.8% branches came from the full suite; the focused command started at 0
 row here. The fixtures that reached the arms: a title of `''` (falls back to `Printable Document`),
 a whitespace-only title, subtitle and footer, no subtitle, footer or `customCss`, a landscape
 orientation, a supplied `customCss`, a print bridge that accepts and one that refuses, download
-dispatch in default save and share modes with UTF-8 bytes, and the feature module initialised with
+dispatch in default save and share modes with UTF-8 bytes, and the feature module initialized with
 no config, portrait config and landscape config. Note: the row asked for a script tag that must be
 stripped; this file strips nothing from `bodyHtml` or `customCss` and only escapes the title,
-subtitle and footer, and the suite proves both halves of that behaviour.
+subtitle and footer, and the suite proves both halves of that behavior.
 
 ##### Row M4 C8 closed with no dark arms (2026-12-18)
 

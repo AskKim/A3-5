@@ -854,7 +854,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 </div>
                 <p className={hintRelaxed}>
                   These are quick placeholder {pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase()}.
-                  Finish names, breeds, colours and details on the Herd page.
+                  Finish names, breeds, colors and details on the Herd page.
                 </p>
                 {outKitInheritance && (
                   <p className={hintRelaxed}>

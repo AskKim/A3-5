@@ -7,7 +7,7 @@
  * on fresh `main`. It lists tracked Markdown pages under `docs/` that no other tracked page links
  * to and that no index names, and wake cards in `docs/agent/team/wake/` whose chat label is retired
  * — not used by any chat in the wire `chats.md` file. It writes the findings
- * with each path and the reason it is listed to one rolling GitHub issue labelled
+ * with each path and the reason it is listed to one rolling GitHub issue labeled
  * `orphan-docs-retired-cards`. When nothing is found, it updates the same issue with a short clean
  * result. It never edits a repository file, never pushes to `main` and never opens a pull request.
  *

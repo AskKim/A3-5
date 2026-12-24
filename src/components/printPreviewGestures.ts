@@ -7,7 +7,7 @@
  *
  * Lifted verbatim from `PrintPreviewModal` (IMP-553): the same touch metrics, iframe coordinate
  * mapping, requestAnimationFrame pinch flush, Ctrl/Cmd wheel zoom and listener options. The modal
- * supplies its refs and two zoom callbacks, so behaviour and cleanup are unchanged.
+ * supplies its refs and two zoom callbacks, so behavior and cleanup are unchanged.
  */
 import { clampPreviewZoom } from '@features/document-export/printStagePresenters';
 import { computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';

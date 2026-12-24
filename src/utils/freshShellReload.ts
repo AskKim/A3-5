@@ -11,7 +11,7 @@
  * screen. The page marks the shell stale, asks the worker for a fresh precache, and reloads once with
  * `?fresh=<ms>` on the address. The worker sees that marker on the navigation and answers it from the
  * network only, never from the precache that names the missing file. The marker is written to
- * sessionStorage too, so a second failure on the reloaded copy is recognised as a loop and shown as
+ * sessionStorage too, so a second failure on the reloaded copy is recognized as a loop and shown as
  * a notice instead of reloading again.
  *
  * Pure helpers only: this module is imported by the page loader, the worker and the update manager,

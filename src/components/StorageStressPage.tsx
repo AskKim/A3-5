@@ -305,7 +305,7 @@ function readOutsideTools(raw: string): { notice: string; tools: readonly Outsid
 
 /**
  * One question and two buttons, in the page rather than a browser dialog: it can be read by a
- * screen reader, cancelled, and tested. Nothing destructive runs until the keeper answers.
+ * screen reader, canceled, and tested. Nothing destructive runs until the keeper answers.
  */
 function ConfirmPress({
   question,

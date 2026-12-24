@@ -194,17 +194,17 @@ export interface ProcessingLog {
   updatedAt: string;
 }
 
-/** Youth organisation a project book belongs to. */
+/** Youth organization a project book belongs to. */
 export type YouthOrgType = '4-H' | 'FFA' | 'Other Youth';
 
-/** Youth organisations with UI labels. */
+/** Youth organizations with UI labels. */
 export const YOUTH_ORG_OPTIONS: ReadonlyArray<{ value: YouthOrgType; label: string }> = [
   { value: '4-H', label: '4-H Youth Project' },
   { value: 'FFA', label: 'FFA SAE / Project' },
   { value: 'Other Youth', label: 'Other Youth Livestock Club' },
 ];
 
-/** Coerces stored youth organisation text. */
+/** Coerces stored youth organization text. */
 export function normalizeYouthOrgType(
   raw: unknown,
   fallback: YouthOrgType = '4-H'
@@ -485,7 +485,7 @@ export interface MileageLog {
   updatedAt: string;
 }
 
-/** Colour category of a journal entry. */
+/** Color category of a journal entry. */
 export type JournalColorCategory =
   | 'sage'
   | 'terracotta'
@@ -501,7 +501,7 @@ export interface JournalCategoryMeta {
   hexAccent: string;
 }
 
-/** Journal categories with labels and accent colours. */
+/** Journal categories with labels and accent colors. */
 export const JOURNAL_COLOR_CATEGORIES: ReadonlyArray<JournalCategoryMeta> = [
   { id: 'sage', label: 'Daily Operations', hexAccent: '#4F6D54' },
   { id: 'terracotta', label: 'Breeding & Litters', hexAccent: '#B85D43' },

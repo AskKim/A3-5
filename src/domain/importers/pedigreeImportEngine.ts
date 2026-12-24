@@ -300,7 +300,7 @@ export function parseAncestorTextLines(
       }
 
       // Heuristic variety/color if no label and on line >= 1. A `Label: value` token is not a
-      // colour word, so it must not be borrowed as the variety (`Name: Copper` was doing that).
+      // color word, so it must not be borrowed as the variety (`Name: Copper` was doing that).
       if (
         !variety &&
         i > 0 &&

@@ -14,7 +14,7 @@
  * of them had — after the replace, re-read what actually landed and roll back if it does not match
  * the file we loaded.
  *
- * Callers stay responsible for: serialising the restore through `enqueueStoreMutation`, decoding
+ * Callers stay responsible for: serializing the restore through `enqueueStoreMutation`, decoding
  * their own file format, and anything specific to their source (the OPFS path switches species).
  */
 import {

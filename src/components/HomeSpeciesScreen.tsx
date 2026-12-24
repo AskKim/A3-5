@@ -1224,7 +1224,7 @@ export function HomeSpeciesScreen({
               className="hs-allmemo min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
             >
               <StickyNote className="w-4 h-4" aria-hidden="true" />
-              Open All species Memo Pad
+              Open All Species Memo Pad
             </button>
           )}
         </div>

@@ -152,7 +152,7 @@ export function nowIsoUtc(): string {
 /**
  * Coerces the `_rev` / `createdAt` / `updatedAt` stamps every persisted record carries: a finite
  * non-negative revision is floored, and a missing timestamp falls back to `fallbackIso`. Spread
- * the result into a normalised record instead of copying these three lines into each normaliser.
+ * the result into a normalized record instead of copying these three lines into each normaliser.
  */
 export function normalizeRecordStamps(
   obj: Record<string, unknown>,
@@ -846,7 +846,7 @@ export function normalizeAnimalStatus(
     if (/\b(?:junior|weanling|nursing|jr)\b/.test(s)) {
       return 'Junior';
     }
-    // `Kit` was never recognised here, so every kit read back from the database fell through to the
+    // `Kit` was never recognized here, so every kit read back from the database fell through to the
     // `Active` default and the Kits chip counted zero.
     if (/\bkit\b/.test(s)) {
       return 'Kit';

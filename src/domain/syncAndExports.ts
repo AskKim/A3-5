@@ -493,9 +493,9 @@ const TRANSFER_ANIMAL_OWN_NOTES_LINE = "This animal's notes:";
 
 /**
  * Moves an Animal Transfer File's species memo out of the species Memo Pad and onto the imported
- * animal's own notes, as a labelled note that says where it came from. The species Memo Pad is
+ * animal's own notes, as a labeled note that says where it came from. The species Memo Pad is
  * the keeper's own list, so a transfer file never writes into it and never overwrites it. When
- * the animal already holds notes of its own, both stay, each labelled. Nothing is dropped.
+ * the animal already holds notes of its own, both stay, each labeled. Nothing is dropped.
  */
 function moveTransferSpeciesMemoToAnimalNote(
   snapshot: WorkspaceSnapshot
@@ -1022,7 +1022,7 @@ export function parseWorkspaceBackupJsonWithStamp(
   };
   const transferShape = raw.transferShape === 'single-animal' ? 'single-animal' : null;
   // An Animal Transfer File carries the sender's species memo, which is their scratch pad. It
-  // never lands in the receiver's species Memo Pad: it becomes a labelled note on the imported
+  // never lands in the receiver's species Memo Pad: it becomes a labeled note on the imported
   // animal instead, beside the animal's own note when it has one.
   const arrivedSnapshot = transferShape === 'single-animal' ? moveTransferSpeciesMemoToAnimalNote(snapshot) : snapshot;
   readWarnings.push(...collectPreBirthDateWarnings(arrivedSnapshot));
