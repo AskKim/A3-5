@@ -71,6 +71,26 @@ const ACCESSIBLE_HIGH_CONTRAST_COLORS: Required<CustomThemeColors> = {
   darkSurface: '#121B15',
 };
 
+// Derived tones for Accessible High Contrast: ink, muted, subtle, border, terracotta text,
+// sage/terracotta/slate tints, placeholder and danger, in the order of the token list below.
+const ACCESSIBLE_HIGH_CONTRAST_DERIVED: Record<'light' | 'dark', readonly string[]> = {
+  light: ['#241E18', '#65605A', '#E8E2D7', '#807A74', '#8A2F12', '#DBE1D5', '#EFDED4', '#DFE3E1', '#716B65', '#B1372A'],
+  dark: ['#EFECE4', '#A4A69E', '#242C26', '#84877F', '#C28066', '#2C3D31', '#352316', '#2A3939', '#82857D', '#F28B82'],
+};
+
+const ACCESSIBLE_HIGH_CONTRAST_TOKENS = [
+  'ink',
+  'muted',
+  'subtle',
+  'border',
+  'terracotta',
+  'sage-tint',
+  'terracotta-tint',
+  'slate-tint',
+  'placeholder',
+  'danger',
+];
+
 const WORKSPACE_CSS_TOKEN_NAMES: SemanticCssVariableTokenNames = {
   canvas: '--workspace-canvas',
   surface: '--workspace-surface',
@@ -181,11 +201,6 @@ function pickContrastInk(bgHex: string): string {
   return pickReadableContrastInk(bgHex, '#0D2616', '#FFF8F0');
 }
 
-function contrastRatioBetween(a: string, b: string): number {
-  const [lighter, darker] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
-  return (lighter + 0.05) / (darker + 0.05);
-}
-
 /**
  * True only when the stored colours match the Accessible High Contrast preset exactly (all ten hex
  * values, case-insensitive). No settings field marks the preset: hand-editing any colour leaves it
@@ -193,52 +208,10 @@ function contrastRatioBetween(a: string, b: string): number {
  */
 function isAccessibleHighContrastColors(custom?: CustomThemeColors): boolean {
   if (!custom) return false;
-  const keys: (keyof CustomThemeColors)[] = [
-    'lightPrimary',
-    'lightAccent',
-    'lightMale',
-    'lightCanvas',
-    'lightSurface',
-    'darkPrimary',
-    'darkAccent',
-    'darkMale',
-    'darkCanvas',
-    'darkSurface',
-  ];
-  return keys.every((key) => {
-    const value = custom[key];
-    return (
-      typeof value === 'string' &&
-      value.toUpperCase() === ACCESSIBLE_HIGH_CONTRAST_COLORS[key].toUpperCase()
-    );
-  });
-}
-
-/**
- * Smallest mix from `start` toward `end` that keeps `minRatio` against every background. Used only
- * by the Accessible High Contrast preset so its derived tones clear the WCAG floors with headroom.
- */
-function mixMeetingContrast(
-  start: string,
-  end: string,
-  backgrounds: readonly string[],
-  minRatio: number
-): string {
-  const meets = (candidate: string): boolean =>
-    backgrounds.every((bg) => contrastRatioBetween(candidate, bg) + 1e-9 >= minRatio);
-  if (meets(start)) return start;
-  if (!meets(end)) return end;
-  let low = 0;
-  let high = 1;
-  for (let i = 0; i < 24; i += 1) {
-    const mid = (low + high) / 2;
-    if (meets(mixHexColor(start, end, mid))) {
-      high = mid;
-    } else {
-      low = mid;
-    }
-  }
-  return mixHexColor(start, end, high);
+  const preset = ACCESSIBLE_HIGH_CONTRAST_COLORS;
+  return (Object.keys(preset) as (keyof CustomThemeColors)[]).every(
+    (key) => custom[key]?.toUpperCase() === preset[key].toUpperCase()
+  );
 }
 
 /**
@@ -281,44 +254,14 @@ export function resolveThemeCssVariables(
     }
   );
   // Decision 2026-12-24-add-accessible-high-contrast-palette: the Accessible High Contrast preset
-  // derives its own tones so every text pair clears 4.6:1 and every border clears 3.1:1 in both
-  // modes. Every other palette keeps the alpha-1 branch below unchanged.
+  // overrides its derived tones so every text pair clears 4.6:1 and every border clears 3.1:1 in
+  // both modes. Every other palette keeps the alpha-1 branch below unchanged.
   if (isAccessibleHighContrastColors(custom)) {
-    const canvas = vars['--workspace-canvas'];
-    const surface = vars['--workspace-surface'];
-    const primary = vars['--workspace-sage'];
-    const accentFill = vars['--workspace-accent-fill'];
-    const secondary = vars['--workspace-slate'];
-    const isDarkMode = themeMode === 'dark';
-    const ink = isDarkMode ? '#EFECE4' : '#241E18';
-    const subtle = isDarkMode
-      ? mixHexColor(surface, ink, 0.08)
-      : mixHexColor(canvas, ink, 0.07);
-    const sageTint = mixHexColor(surface, primary, 0.16);
-    const terracottaTint = mixHexColor(surface, accentFill, isDarkMode ? 0.28 : 0.14);
-    const slateTint = mixHexColor(surface, secondary, isDarkMode ? 0.16 : 0.14);
-    const textBackgrounds = [canvas, surface, subtle, sageTint, terracottaTint, slateTint];
-    const muted = mixMeetingContrast(surface, ink, textBackgrounds, 4.65);
-    const placeholder = mixMeetingContrast(surface, ink, [canvas, surface], 4.65);
-    const border = mixMeetingContrast(surface, ink, textBackgrounds, 3.15);
-    const terracottaText = isDarkMode
-      ? mixMeetingContrast(accentFill, '#FFD9C4', [canvas, surface, terracottaTint], 4.65)
-      : mixMeetingContrast(accentFill, '#2B0D05', [canvas, surface, terracottaTint], 4.65);
-    const danger = isDarkMode
-      ? mixMeetingContrast(vars['--workspace-danger'], '#FFD4D0', [canvas, surface, terracottaTint], 4.65)
-      : mixMeetingContrast(vars['--workspace-danger'], '#5A120B', [canvas, surface, terracottaTint], 4.65);
-    vars['--workspace-ink'] = ink;
-    vars['--workspace-muted'] = muted;
-    vars['--workspace-subtle'] = subtle;
-    vars['--workspace-border'] = border;
-    vars['--workspace-control-border'] = border;
-    vars['--workspace-terracotta'] = terracottaText;
-    vars['--workspace-sage-tint'] = sageTint;
-    vars['--workspace-terracotta-tint'] = terracottaTint;
-    vars['--workspace-slate-tint'] = slateTint;
-    vars['--workspace-placeholder'] = placeholder;
-    vars['--workspace-terracotta-button'] = accentFill;
-    vars['--workspace-danger'] = danger;
+    ACCESSIBLE_HIGH_CONTRAST_TOKENS.forEach((name, index) => {
+      vars[`--workspace-${name}`] = ACCESSIBLE_HIGH_CONTRAST_DERIVED[themeMode][index];
+    });
+    vars['--workspace-control-border'] = vars['--workspace-border'];
+    vars['--workspace-terracotta-button'] = vars['--workspace-accent-fill'];
     return vars;
   }
   // Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: restore the v0.1.0-alpha.1

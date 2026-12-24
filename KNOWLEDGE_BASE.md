@@ -124,7 +124,7 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 710 TypeScript/TSX/CSS files, 253,846 lines.
+- **Source files:** 710 TypeScript/TSX/CSS files, 253,789 lines.
 - **Tests:** 845 test files, 256,363 lines, run by Vitest.
 - **Module split:** 710 non-test modules — 11 reusable framework modules (engine, features, reusable utils) and 699 content-specific modules.
 - **npm scripts:** 129 declared in `package.json`.
@@ -132,7 +132,7 @@ claim to be current.
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 321 | 113,592 |
-| `src/domain/` | 188 | 80,107 |
+| `src/domain/` | 188 | 80,050 |
 | `src/storage/` | 48 | 23,749 |
 | `src/hooks/` | 75 | 19,651 |
 | `src/app/` | 61 | 8,688 |
@@ -1585,7 +1585,7 @@ usually a scar.
 
 | Date | Decision |
 | --- | --- |
-| 2026-12-24 | WARM_THEME_PRESETS gains one Accessible High Contrast preset (id accessible-high-contrast) with light and dark colours designed for accessibility. The preset is detected in resolveThemeCssVariables by matching all ten stored customColors hex values (case-insensitive) and then derives its own ink, muted, subtle, border, control-border, terracotta text, tints, placeholder, danger and button tones toward the WCAG floors (text 4.65:1, non-text 3.15:1). Every other palette keeps the alpha-1 formulas unchanged. scripts/verify-contrast.ts resolves the preset for both modes and measures it against the full 36-pair list while the default CSS token measurement stays untouched. |
+| 2026-12-24 | WARM_THEME_PRESETS gains one Accessible High Contrast preset (id accessible-high-contrast) with light and dark colours designed for accessibility. The preset is detected in resolveThemeCssVariables by matching all ten stored customColors hex values (case-insensitive) and overrides its derived ink, muted, subtle, border, control-border, terracotta text, tints, placeholder, danger and button tones so every text pair clears 4.6:1 and every border clears 3.1:1. Every other palette keeps the alpha-1 formulas unchanged. scripts/verify-contrast.ts resolves the preset for both modes and measures it against the full 36-pair list while the default CSS token measurement stays untouched. |
 | 2026-12-24 | The app keeps the v0.1.0-alpha.1 warm theme look: the alpha-1 derived tones (soft warm borders, muted text and terracotta text in both themes), the Appearance color pickers shown open on Settings, and a readable color picker in dark mode. Where an accessibility or contrast check fails on these alpha-1 tones, the palette wins and that check is commented out with a note naming this row. |
 | 2026-12-23 | While main CI is red, the Merge Train tests queue branches in FIFO order, at most 3 per pass, putting branches it already tested without clearing the red after untested ones so a branch beyond the cap gets its turn on the next pass. A branch that makes `verify:test-baseline` pass on the merged tree lands after its own gates pass; an unrelated branch stays queued with a plain held status. The main CI reader reads the completed CI run for the current main tip, never a stale or cancelled run from an older tip. |
 | 2026-12-23 | An edit to src/App.tsx, src/main.tsx or index.html must re-pin BOOT_ENTRY_LOCK_CHECKSUMS in src/domain/bootEntryLocks.ts in the same landing; a local check mirrors the boot-lock test and is not gated yet. |
