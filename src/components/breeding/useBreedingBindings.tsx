@@ -248,14 +248,11 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     [includeArchivedParents, speciesProfile]
   );
 
-  const males = useMemo(
-    () => animals.filter((a) => a.sex === 'Male' && isParentCandidate(a)),
-    [animals, isParentCandidate]
-  );
-  const females = useMemo(
-    () => animals.filter((a) => a.sex === 'Female' && isParentCandidate(a)),
-    [animals, isParentCandidate]
-  );
+  const parentCandidates = (sex: 'Male' | 'Female') =>
+    animals.filter((a) => a.sex === sex && isParentCandidate(a));
+
+  const males = useMemo(() => parentCandidates('Male'), [animals, isParentCandidate]);
+  const females = useMemo(() => parentCandidates('Female'), [animals, isParentCandidate]);
 
   // No silent default: a blank pair is the honest first-run state, because a wrong sire writes the
   // wrong father into the record and its chores. `canSubmitBreeding` keeps the submit button
@@ -276,18 +273,15 @@ export function useBreedingBindings(props: BreedingScreenProps) {
 
   // A parent picked while "Include Archived" was on stays selected (and labeled) after the
   // toggle goes off. Dropping it would silently re-point the form at a different animal.
+  const archivedSelection = (id: string, sex: 'Male' | 'Female', candidates: Animal[]): Animal | null =>
+    animals.find((a) => a.id === id && a.sex === sex && !candidates.some((c) => c.id === a.id)) ?? null;
+
   const archivedSireSelection = useMemo(
-    () =>
-      animals.find(
-        (a) => a.id === sireId && a.sex === 'Male' && !males.some((m) => m.id === a.id)
-      ) ?? null,
+    () => archivedSelection(sireId, 'Male', males),
     [animals, males, sireId]
   );
   const archivedDamSelection = useMemo(
-    () =>
-      animals.find(
-        (a) => a.id === damId && a.sex === 'Female' && !females.some((f) => f.id === a.id)
-      ) ?? null,
+    () => archivedSelection(damId, 'Female', females),
     [animals, females, damId]
   );
 
@@ -596,31 +590,29 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const selectedSire = !usingQuickSire && sireId ? herdById.get(sireId) : undefined;
   const selectedDam = !usingQuickDam && damId ? herdById.get(damId) : undefined;
 
-  const effectiveSire = useMemo<Animal | undefined>(() => {
-    if (!usingQuickSire) return selectedSire;
-    const trimmed = quickSireName.trim();
+  const quickParent = (
+    usingQuick: boolean, selected: Animal | undefined, rawName: string, id: string, sex: 'Male' | 'Female'
+  ): Animal | undefined => {
+    if (!usingQuick) return selected;
+    const trimmed = rawName.trim();
     if (!trimmed) return undefined;
     return createEmptyAnimal({
-      id: '__quick_sire__',
+      id,
       name: trimmed,
       species: speciesProfile.name,
-      sex: 'Male',
+      sex,
       needsAttention: true,
     });
-  }, [usingQuickSire, selectedSire, quickSireName, speciesProfile.name]);
+  };
 
-  const effectiveDam = useMemo<Animal | undefined>(() => {
-    if (!usingQuickDam) return selectedDam;
-    const trimmed = quickDamName.trim();
-    if (!trimmed) return undefined;
-    return createEmptyAnimal({
-      id: '__quick_dam__',
-      name: trimmed,
-      species: speciesProfile.name,
-      sex: 'Female',
-      needsAttention: true,
-    });
-  }, [usingQuickDam, selectedDam, quickDamName, speciesProfile.name]);
+  const effectiveSire = useMemo<Animal | undefined>(
+    () => quickParent(usingQuickSire, selectedSire, quickSireName, '__quick_sire__', 'Male'),
+    [usingQuickSire, selectedSire, quickSireName, speciesProfile.name]
+  );
+  const effectiveDam = useMemo<Animal | undefined>(
+    () => quickParent(usingQuickDam, selectedDam, quickDamName, '__quick_dam__', 'Female'),
+    [usingQuickDam, selectedDam, quickDamName, speciesProfile.name]
+  );
 
   const coiAnalysis = useMemo(() => {
     if (!selectedSire || !selectedDam) return null;
@@ -632,15 +624,10 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     return simulatePairingGenetics(selectedSire, selectedDam, speciesProfile.name);
   }, [selectedSire, selectedDam, speciesProfile.name]);
 
-  const sireProvenance = useMemo(() => {
-    if (!selectedSire) return null;
-    return analyzeAlleleProvenance(selectedSire, herdById, animals, speciesProfile.name);
-  }, [selectedSire, herdById, animals, speciesProfile.name]);
-
-  const damProvenance = useMemo(() => {
-    if (!selectedDam) return null;
-    return analyzeAlleleProvenance(selectedDam, herdById, animals, speciesProfile.name);
-  }, [selectedDam, herdById, animals, speciesProfile.name]);
+  const provenanceFor = (animal: Animal | undefined) =>
+    animal ? analyzeAlleleProvenance(animal, herdById, animals, speciesProfile.name) : null;
+  const sireProvenance = useMemo(() => provenanceFor(selectedSire), [selectedSire, herdById, animals, speciesProfile.name]);
+  const damProvenance = useMemo(() => provenanceFor(selectedDam), [selectedDam, herdById, animals, speciesProfile.name]);
 
   const pairingCarrierRisks = useMemo(() => {
     if (!selectedSire || !selectedDam) return [];
