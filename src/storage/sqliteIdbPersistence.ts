@@ -183,10 +183,11 @@ async function idbWriteEntriesOnce(
   let db: IDBDatabase | null = null;
   let untrackDb: (() => void) | null = null;
   try {
-    db = await openSqliteIdb();
-    untrackDb = trackActiveIdbConnection(db);
+    const openedDb = await openSqliteIdb();
+    db = openedDb;
+    untrackDb = trackActiveIdbConnection(openedDb);
     await runTrackedTx<void>(
-      db!,
+      openedDb,
       IDB_STORE_NAME,
       'readwrite',
       (tx) => {

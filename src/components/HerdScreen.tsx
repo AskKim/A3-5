@@ -911,7 +911,7 @@ export function HerdScreen({
   // Only show dedicated Animal Page when user explicitly opened an animal (`selectedAnimalId`)
   const activeAnimal = useMemo(() => {
     if (selectedAnimalId && herdById.has(selectedAnimalId)) {
-      return herdById.get(selectedAnimalId)!;
+      return herdById.get(selectedAnimalId) ?? null;
     }
     return null;
   }, [selectedAnimalId, herdById]);
@@ -1626,7 +1626,7 @@ export function HerdScreen({
                         id="herd-breed-filter-listbox"
                         role="listbox"
                         aria-label="Breed filter"
-                        className="absolute left-0 z-30 max-sm:bottom-full max-sm:mb-1 min-w-full max-w-[min(18rem,calc(100vw-2rem))] max-h-56 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg py-1 scrollbar-themed sm:mt-1"
+                        className="absolute left-0 z-(--z-chrome) max-sm:bottom-full max-sm:mb-1 min-w-full max-w-[min(18rem,calc(100vw-2rem))] max-h-56 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg py-1 scrollbar-themed sm:mt-1"
                       >
                         <button
                           type="button"

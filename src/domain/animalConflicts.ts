@@ -308,6 +308,13 @@ export function listBreedingStillbornRecords(
   return breeding.offspringCreated ? candidates : [];
 }
 
+function freeUniqueValue(base: string, taken: Set<string>): string {
+  let value = base;
+  for (let n = 2; taken.has(value.trim().toLowerCase()); n++) value = `${base}-${n}`;
+  taken.add(value.trim().toLowerCase());
+  return value;
+}
+
 interface LitterStillbornPlan {
   kits: Animal[];
   createdCount: number;
@@ -354,12 +361,7 @@ export function planLitterStillbornRecords(params: {
   if (target <= existingStillborn.length) return { kits, createdCount };
   const takenNames = new Set(animals.map((a) => a.name.trim().toLowerCase()));
   const takenTattoos = new Set(animals.map((a) => a.tattoo.trim().toLowerCase()));
-  const freeValue = (base: string, taken: Set<string>): string => {
-    let value = base;
-    for (let n = 2; taken.has(value.trim().toLowerCase()); n++) value = `${base}-${n}`;
-    taken.add(value.trim().toLowerCase());
-    return value;
-  };
+  const freeValue = freeUniqueValue;
   const dateIso = birthDateIso || breeding.expectedDueDateIso;
   const prefix = (dam?.tattoo || speciesName.slice(0, 3).toUpperCase()).slice(0, 6);
   for (let i = existingStillborn.length + 1; i <= target; i++) {
@@ -455,12 +457,7 @@ export function planLitterKitRecords(params: {
   if (effectiveCount <= 0) return { kits, createdCount, updatedCount };
   const takenNames = new Set(animals.map((a) => a.name.trim().toLowerCase()));
   const takenTattoos = new Set(animals.map((a) => a.tattoo.trim().toLowerCase()));
-  const freeValue = (base: string, taken: Set<string>): string => {
-    let value = base;
-    for (let n = 2; taken.has(value.trim().toLowerCase()); n++) value = `${base}-${n}`;
-    taken.add(value.trim().toLowerCase());
-    return value;
-  };
+  const freeValue = freeUniqueValue;
   const keepValue = (value: string, taken: Set<string>): string => {
     taken.add(value.toLowerCase());
     return value;

@@ -1216,7 +1216,7 @@ export function AnimalEditorModal({
       ariaLabel={
         isEditing ? `Edit ${initialAnimal?.name}` : `Add ${speciesProfile.name}`
       }
-      className="fixed inset-0 kb-overlay scrollbar-themed aad-ov z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
+      className="fixed inset-0 kb-overlay scrollbar-themed aad-ov z-(--z-modal) bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="ap aad-p bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-90vh flex flex-col overflow-hidden">
         <div className="aad-h flex flex-wrap items-center gap-1.5 px-6 py-2 border-b border-[var(--workspace-border)]">
@@ -1933,7 +1933,11 @@ export function AnimalEditorModal({
                     <button
                       type="button"
                       disabled={submitLock.isSubmitting}
-                      onClick={() => applyLatestRemoteAnimalToForm(concurrentConflict.remoteAnimal!)}
+                      onClick={() => {
+                        if (concurrentConflict.remoteAnimal) {
+                          applyLatestRemoteAnimalToForm(concurrentConflict.remoteAnimal);
+                        }
+                      }}
                       className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
                     >
                       Reload This Animal
@@ -2012,8 +2016,9 @@ export function AnimalEditorModal({
                   }
                   onDeleteAnyway={() => {
                     void submitLock.runLocked(async () => {
-                      const usage = deleteSnapshot?.()
-                        ? countAnimalUsage(deleteSnapshot()!, initialAnimal.id)
+                      const liveSnapshot = deleteSnapshot?.();
+                      const usage = liveSnapshot
+                        ? countAnimalUsage(liveSnapshot, initialAnimal.id)
                         : null;
                       const finished = (await onDelete(initialAnimal)) !== false;
                       const label = initialAnimal.name || 'That animal';

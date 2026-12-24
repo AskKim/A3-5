@@ -34,7 +34,7 @@ export function HerdLegLightbox({
         dialogRef={dialogRef}
         ariaLabel={lightbox.title}
         onBackdropDismiss={onClose}
-        className="fixed inset-0 kb-overlay z-[60] bg-black/80 backdrop-blur-xs flex items-center justify-center cert-lb"
+        className="fixed inset-0 kb-overlay z-(--z-lightbox) bg-black/80 backdrop-blur-xs flex items-center justify-center cert-lb"
       >
         <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
           <div className="px-4 py-3 border-b border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2">

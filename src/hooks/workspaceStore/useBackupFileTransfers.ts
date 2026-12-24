@@ -112,7 +112,7 @@ export async function exportSqliteBytesAction(
   deps: Pick<BackupFileTransfersDeps, 'writeQueueRef' | 'snapshotRef' | 'adapterRef'>
 ): Promise<Uint8Array | null> {
   await deps.writeQueueRef.current.catch(() => undefined);
-  const adapter = deps.adapterRef.current!;
+  const adapter = requireAdapter(deps.adapterRef);
   const bytes = await adapter.exportRawSqliteBytes();
   const liveAnimalCount = deps.snapshotRef.current?.animals.length ?? 0;
   if (bytes && liveAnimalCount > 0 && adapter.inspectRawSqliteBytes) {
@@ -132,7 +132,7 @@ export async function inspectSqliteRestoreBytesAction(
   bytes: Uint8Array,
   fileName = 'backup.sqlite'
 ): Promise<PreRestoreArchiveInspection> {
-  const adapter = deps.adapterRef.current!;
+  const adapter = requireAdapter(deps.adapterRef);
   if (!adapter.inspectRawSqliteBytes) {
     throw new Error(
       'This browser cannot check this database backup before restore. Restore a JSON or ZIP backup instead.'
@@ -164,7 +164,7 @@ export async function importSqliteBytesAction(
         await deps.saveSafetyRollingBackup(currentSnapshot, 'Backup Copy before SQLite import');
       }
       clearPhotoCache(deps.photoCacheRef);
-      const adapter = deps.adapterRef.current!;
+      const adapter = requireAdapter(deps.adapterRef);
       if (!adapter.importRawSqliteBytes) {
         throw new Error(
           'This browser cannot load this database backup. Restore a JSON or ZIP backup instead.'
@@ -307,7 +307,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           // Paint the note before the write takes the main thread.
           await nextPaint();
           await (await loadPendingKeeperAction()).b('import', currentSnapshot);
-          await adapterRef.current!.replaceSnapshot(finalSnapshot);
+          await requireAdapter(adapterRef).replaceSnapshot(finalSnapshot);
           await reloadFromAdapter();
           clearStorageFullKnown();
           const conflictCard = describeImportConflictCard(flagRes);
@@ -430,4 +430,10 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
   );
 
   return { applyPlatformImportPreview, exportSqliteBytes, inspectSqliteRestoreBytes, importSqliteBytes };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
+  return adapter;
 }

@@ -249,21 +249,29 @@ export async function flushOpfsBackupsToSyncFolder(options?: {
   });
 }
 
-export async function listOpfsVaultBackups(): Promise<VaultBackupMetadata[]> {
-  const backupsDir = await getOpfsSubdir('backups', false);
-  if (!backupsDir) return [];
+async function listOpfsIndexNewestFirst<T extends { createdAtIso: string }>(
+  subdir: 'backups' | 'cold',
+  readIndex: (dir: OpfsDirectoryHandle) => Promise<T[]>,
+  warningMessage: string
+): Promise<T[]> {
+  const dir = await getOpfsSubdir(subdir, false);
+  if (!dir) return [];
   try {
-    const items = await readVaultIndex(backupsDir);
+    const items = await readIndex(dir);
     return items.sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
   } catch (err) {
     logDiagnosticEvent({
       level: 'warn',
       category: 'storage',
-      message: 'Could not list OPFS /backups vault entries safely',
+      message: warningMessage,
       error: err,
     });
     return [];
   }
+}
+
+export async function listOpfsVaultBackups(): Promise<VaultBackupMetadata[]> {
+  return listOpfsIndexNewestFirst('backups', readVaultIndex, 'Could not list OPFS /backups vault entries safely');
 }
 
 export async function loadOpfsVaultBackup(
@@ -435,20 +443,7 @@ export async function saveOpfsColdBundle(
 }
 
 export async function listOpfsColdBundles(): Promise<ColdStoreIndexEntry[]> {
-  const coldDir = await getOpfsSubdir('cold', false);
-  if (!coldDir) return [];
-  try {
-    const items = await readColdIndex(coldDir);
-    return items.sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
-  } catch (err) {
-    logDiagnosticEvent({
-      level: 'warn',
-      category: 'storage',
-      message: 'Could not list cold-store entries safely',
-      error: err,
-    });
-    return [];
-  }
+  return listOpfsIndexNewestFirst('cold', readColdIndex, 'Could not list cold-store entries safely');
 }
 
 export async function loadOpfsColdBundle(

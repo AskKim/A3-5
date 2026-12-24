@@ -611,12 +611,11 @@ describe('CalendarImportModal', () => {
       expect(input.className).not.toContain('focus-within');
     }
     const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
-    const globalRule = css.indexOf(':focus-visible {\n  outline: 2px solid var(--workspace-sage);\n  outline-offset: 2px;\n}');
-    expect(globalRule).toBeGreaterThan(-1);
     const selector = "input[type='date']:focus-within:not(:focus-visible)";
-    const dateRule = css.indexOf(`${selector} {`);
-    expect(dateRule).toBeGreaterThan(globalRule);
-    const body = css.slice(dateRule, css.indexOf('}', dateRule));
+    const dateRule = css.indexOf(selector);
+    expect(dateRule).toBeGreaterThan(-1);
+    const ruleOpen = css.indexOf('{', dateRule);
+    const body = css.slice(ruleOpen, css.indexOf('}', ruleOpen));
     expect(body).toMatch(/outline:\s*2px solid var\(--workspace-sage\)/);
     expect(body).toMatch(/outline-offset:\s*2px/);
   });

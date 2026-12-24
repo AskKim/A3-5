@@ -382,7 +382,8 @@ function tryParse2dBoundingBoxTree(
     if (!frags || frags.length === 0) continue;
     frags.sort((a, b) => a.yCenter - b.yCenter || a.x0 - b.x0);
     const lines = frags.map((f) => f.text);
-    const desc = PEDIGREE_OCR_SLOT_DESCRIPTORS.find((d) => d.key === slot.slotKey)!;
+    const desc = PEDIGREE_OCR_SLOT_DESCRIPTORS.find((d) => d.key === slot.slotKey);
+    if (!desc) continue;
     const parsed = parsePedigreeSlotLines(lines, desc.defaultSex, preferredUnit);
     if (parsed.isUnknown) continue;
 
@@ -497,7 +498,8 @@ function parseLinesHeuristic(
   for (const slot of slots) {
     const lines = byKey.get(slot.slotKey);
     if (!lines || lines.length === 0) continue;
-    const desc = PEDIGREE_OCR_SLOT_DESCRIPTORS.find((d) => d.key === slot.slotKey)!;
+    const desc = PEDIGREE_OCR_SLOT_DESCRIPTORS.find((d) => d.key === slot.slotKey);
+    if (!desc) continue;
     const parsed = parsePedigreeSlotLines(lines, desc.defaultSex, preferredUnit);
     if (parsed.isUnknown) continue;
 

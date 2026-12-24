@@ -55,7 +55,6 @@ interface HerdCareJournalProps {
   activeAnimalLogs: CareLog[];
   weightPoints: CareLog[];
   effectiveWeightUnit: ReturnType<typeof resolveSpeciesWeightUnit>;
-  weightMeta: ReturnType<typeof getWeightInputMeta>;
   showLogForm: boolean;
   setShowLogForm: React.Dispatch<React.SetStateAction<boolean>>;
   logType: CareLogType;
@@ -624,7 +623,9 @@ export function HerdCareJournal({
               (log.withdrawalDays ?? 0) > 0
                 ? `Withdrawal ${log.withdrawalDays}d${log.withdrawalClearDateIso ? ` (clears ${formatReadableDate(log.withdrawalClearDateIso)})` : ''}`
                 : '',
-              hasBcsScore ? formatBodyConditionScore(log.bodyConditionScore!, bcsScale) : '',
+              typeof log.bodyConditionScore === 'number' && log.bodyConditionScore > 0
+                ? formatBodyConditionScore(log.bodyConditionScore, bcsScale)
+                : '',
               (log.famachaScore ?? 0) > 0 ? `FAMACHA ${log.famachaScore}` : '',
               (log.fecalEggCount ?? 0) > 0 ? `FEC ${log.fecalEggCount} EPG` : '',
               log.ultrasoundResult

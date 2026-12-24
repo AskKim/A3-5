@@ -529,7 +529,8 @@ function attachSampleAncestors(deps: SampleAncestorDeps, params: SampleAncestorP
     const ancNotes = `Archived pedigree ancestor (Gen +${level} from ${root.name}).`;
 
     for (let i = 0; i < currentLevelIds.length; i++) {
-      const child = animalById.get(currentLevelIds[i])!;
+      const child = animalById.get(currentLevelIds[i]);
+      if (!child) continue;
       const sireIdx = i * 2;
       const damIdx = i * 2 + 1;
 
@@ -1147,8 +1148,11 @@ export function buildSampleDataForSpecies(
   });
 
   const herdMap = new Map(animals.map((a) => [a.id, a]));
-  const sire = herdMap.get(sireId)!;
-  const dam = herdMap.get(damId)!;
+  const sire = herdMap.get(sireId);
+  const dam = herdMap.get(damId);
+  if (!sire || !dam) {
+    throw new Error('Sample data is missing the active breeding parents.');
+  }
   const projectedCoi = calculatePairingCoi(sire.id, dam.id, herdMap).coiPercent;
 
   // Set bred date so expected due date lands within the arriving-babies alert window
@@ -1221,8 +1225,11 @@ export function buildSampleDataForSpecies(
   };
 
   const bornLitterBirthIso = addDaysIso(today, -12);
-  const bornSire = herdMap.get(altSireId)!;
-  const bornDam = herdMap.get(crossFemaleId)!;
+  const bornSire = herdMap.get(altSireId);
+  const bornDam = herdMap.get(crossFemaleId);
+  if (!bornSire || !bornDam) {
+    throw new Error('Sample data is missing the born-litter parents.');
+  }
   const bornLitter: BreedingRecord = {
     id: seedId(slug, 'litter-born'),
     species: spec.species,

@@ -31,6 +31,9 @@
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Named breakpoint tokens. Raw CSS media queries keep the same where possible and match these values. */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
 }
 
 /* Self-hosted brand faces (SIL OFL 1.1): public/fonts/*.woff2, licence text in public/fonts/OFL.txt.
@@ -43,8 +46,8 @@
   font-style: normal;
   font-weight: 600 700;
   font-display: swap;
-  src: url("/fonts/fraunces-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+  src: url("/fonts/fraunces-latin.woff2");
+  unicode-range: U+00??, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
     U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -53,8 +56,8 @@
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url("/fonts/plus-jakarta-sans-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+  src: url("/fonts/plus-jakarta-sans-latin.woff2");
+  unicode-range: U+00??, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
     U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -63,8 +66,8 @@
   font-style: normal;
   font-weight: 400 600;
   font-display: swap;
-  src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+  src: url("/fonts/jetbrains-mono-latin.woff2");
+  unicode-range: U+00??, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
     U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -102,6 +105,21 @@
   --ui-accent: var(--workspace-terracotta);
   --ui-accent-tint: var(--workspace-terracotta-tint);
   --ui-danger: var(--workspace-danger);
+  /* One shared z-index scale: lower layers sit under higher ones in this order. */
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-chrome: 30;
+  --z-toast: 40;
+  --z-modal: 50;
+  --z-lightbox: 60;
+  --z-critical: 70;
+  --z-fault: 9999;
+}
+
+/* Weight unit select chevron artwork, kept out of inline styles. */
+.weight-chevron {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a8a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    right 3px/9px 5px no-repeat var(--workspace-canvas);
 }
 
 .dark {
@@ -182,17 +200,18 @@ body {
 }
 
 
-.header-admin-button:not(:hover),
-.header-icon-button:not(:hover) {
-  border-color: var(--workspace-control-border);
-}
-
 .header-admin-button:hover,
 .header-icon-button:hover {
   background-color: var(--workspace-subtle);
 }
 
-:focus-visible {
+/*
+ * Native date fields: the fourth Tab stop is the browser's calendar-picker button inside
+ * the input's shadow DOM, so the host stops matching :focus-visible. Draw the same sage
+ * ring on the host while focus is inside it; the first three stops are unchanged.
+ */
+:focus-visible,
+input[type='date']:focus-within:not(:focus-visible) {
   outline: 2px solid var(--workspace-sage);
   outline-offset: 2px;
 }
@@ -206,16 +225,6 @@ body {
 [role='region']:focus-visible,
 .safe-area-nav button:focus-visible {
   outline-offset: -2px;
-}
-
-/*
- * Native date fields: the fourth Tab stop is the browser's calendar-picker button inside
- * the input's shadow DOM, so the host stops matching :focus-visible. Draw the same sage
- * ring on the host while focus is inside it; the first three stops are unchanged.
- */
-input[type='date']:focus-within:not(:focus-visible) {
-  outline: 2px solid var(--workspace-sage);
-  outline-offset: 2px;
 }
 
 /*
@@ -240,7 +249,7 @@ input[type='date']:focus-within:not(:focus-visible) {
   position: fixed;
   top: 0.5rem;
   left: 0.5rem;
-  z-index: 50;
+  z-index: var(--z-modal);
   width: auto;
   height: auto;
   padding: 0.5rem 1rem;
@@ -259,7 +268,7 @@ input[type='date']:focus-within:not(:focus-visible) {
 /* Storage warning strip: one shared layout, an alert tone and a quiet follower status tone. */
 .sw-banner {
   inset-inline: 0.5rem;
-  z-index: 60;
+  z-index: var(--z-lightbox);
   margin-inline: auto;
   display: flex;
   max-width: 48rem;
@@ -289,6 +298,8 @@ input[type='date']:focus-within:not(:focus-visible) {
  * Tailwind v4 emits either spelling — `border-[var(--workspace-border)]` or the shorthand
  * `border-(--workspace-border)` — so both class patterns must be matched here.
  */
+.header-admin-button:not(:hover),
+.header-icon-button:not(:hover),
 button[class*='var(--workspace-border)']:not(:hover),
 button[class*='border-(--workspace-border)']:not(:hover),
 a[class*='var(--workspace-border)']:not(:hover),
@@ -298,10 +309,7 @@ select[class*='border-(--workspace-border)']:not(:hover),
 textarea[class*='var(--workspace-border)']:not(:hover),
 textarea[class*='border-(--workspace-border)']:not(:hover),
 [role='button'][class*='var(--workspace-border)']:not(:hover),
-[role='button'][class*='border-(--workspace-border)']:not(:hover) {
-  border-color: var(--workspace-control-border);
-}
-
+[role='button'][class*='border-(--workspace-border)']:not(:hover),
 input[class*='var(--workspace-border)']:not(:focus-visible),
 input[class*='border-(--workspace-border)']:not(:focus-visible) {
   border-color: var(--workspace-control-border);
@@ -331,10 +339,12 @@ label:has(> input[type='checkbox']) {
  * The shell Settings button keeps its 38 px desktop look beside Admin, but its hit area is
  * 44 x 44 px through an invisible overlay so every desktop control meets the 44 px floor.
  */
-button[aria-label='Settings'][aria-keyshortcuts='s'] {
+button[aria-label='Settings'][aria-keyshortcuts='s'],
+.rpt-open {
   position: relative;
 }
-button[aria-label='Settings'][aria-keyshortcuts='s']::after {
+button[aria-label='Settings'][aria-keyshortcuts='s']::after,
+.rpt-open::after {
   content: '';
   position: absolute;
   left: 50%;
@@ -351,27 +361,19 @@ button[aria-label='Settings'][aria-keyshortcuts='s']::after {
  * checkbox-label rule above stays unchanged.
  */
 @media (hover: none) {
-  label:has(> input[type='checkbox']) {
-    min-height: 44px;
-    min-width: 44px;
-  }
-
+  /*
+   * Every control and checkbox label meets a 44 px floor on both sides. Form fields join the same
+   * floor: the phone sweep measured selects at 30-42 px, text inputs at 38-42 px and colour
+   * pickers at 36 x 36 px. Checkbox and radio dots are measured through their wrapping label.
+   */
+  label:has(> input[type='checkbox']),
   button[class],
   [role='button'][class],
   [role='tab'][class],
   [role='option'][class],
   [role='menuitem'][class],
   summary[class],
-  a[href][class] {
-    min-height: 44px;
-    min-width: 44px;
-  }
-
-  /*
-   * Form fields join the same floor on both sides: the phone sweep measured selects at 30-42 px,
-   * text inputs at 38-42 px and colour pickers at 36 x 36 px. Checkbox and radio dots are measured
-   * through their wrapping label above.
-   */
+  a[href][class],
   input[class]:not([type='checkbox']):not([type='radio']):not([type='range']),
   select[class],
   textarea[class],
@@ -450,15 +452,11 @@ body:has([data-g]) [aria-label='Settings'] {
    * Left to the platform, Chromium paints a light strip with arrow buttons on a dark card, which
    * reads as a stray control at the card edge rather than as the scrollbar it is.
    */
-  .scrollbar-themed {
-    scrollbar-width: thin;
-    scrollbar-color: var(--workspace-border) transparent;
-  }
-
   /*
    * The document's own scrollbar is the same light platform strip on every page, and no page
    * element can carry the utility for it, so the root gets the same treatment here.
    */
+  .scrollbar-themed,
   html {
     scrollbar-width: thin;
     scrollbar-color: var(--workspace-border) transparent;
@@ -499,7 +497,7 @@ body:has([data-g]) [aria-label='Settings'] {
    * notch, the fixed bottom bar above the home indicator. `env()` resolves to 0 on every other
    * platform, so these utilities are no-ops on desktop and in a browser with visible toolbars.
    */
-  @media (max-width: 767px) {
+  @media (max-width: 47.9375rem) {
     /*
      * Two spellings on purpose. The `[class]` forms out-specify the `text-xs` most tags carry, which
      * is what a bare element selector loses to; the bare forms still catch a control with no class
@@ -533,7 +531,7 @@ body:has([data-g]) [aria-label='Settings'] {
     padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 48rem) {
     .safe-area-content {
       padding-bottom: 2rem;
     }
@@ -549,7 +547,7 @@ body:has([data-g]) [aria-label='Settings'] {
     bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 48rem) {
     .save-failure-line {
       bottom: 0.5rem;
     }
@@ -568,7 +566,7 @@ body:has([data-g]) [aria-label='Settings'] {
     padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 40rem) {
     .safe-area-inline,
     .safe-area-header {
       padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
@@ -670,7 +668,7 @@ body:has([data-g]) [aria-label='Settings'] {
     overscroll-behavior: contain;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 40rem) {
     .kb-overlay {
       --kb-overlay-pad: 1rem;
     }
@@ -808,21 +806,6 @@ body:has([data-g]) [aria-label='Settings'] {
   overflow-wrap: anywhere;
 }
 
-/* Reports table Open links: the visual link stays compact, and an invisible 44 x 44 hit area
-   around it meets the tap-target floor without swelling the row height. */
-.rpt-open {
-  position: relative;
-}
-.rpt-open::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(100%, 44px);
-  height: max(100%, 44px);
-  transform: translate(-50%, -50%);
-}
-
 /* Print preview and birth certificate dialogs: every button keeps a 44 px wide target and the
    certificate option inputs keep a 44 px tall target at normal and high zoom. */
 .print-preview-panel button,
@@ -857,7 +840,8 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .aad-p [role='group'][aria-labelledby$='-sex-label'],
-  .aad-p [role='group'][aria-labelledby$='-ownership-label'] {
+  .aad-p [role='group'][aria-labelledby$='-ownership-label'],
+  .shw-r3 {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -865,16 +849,18 @@ body:has([data-g]) [aria-label='Settings'] {
     padding: 6px;
   }
 
-  .shw-r {
+  .shw-r,
+  .safe-area-header,
+  .ass > div,
+  .hub-task-row,
+  .hub-task-row > div:first-child,
+  .hub-task-actions,
+  .aad-p .aad-h {
     flex-wrap: wrap;
   }
 
   .shw-a {
     width: 100%;
-  }
-
-  .safe-area-header {
-    flex-wrap: wrap;
   }
 
   .safe-area-header > a {
@@ -902,10 +888,6 @@ body:has([data-g]) [aria-label='Settings'] {
     padding: 0.25rem;
   }
 
-  .ass > div {
-    flex-wrap: wrap;
-  }
-
   .ass select {
     flex: 1 1 100%;
     padding-inline: 0.25rem;
@@ -915,12 +897,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   /* Species hub task row at high zoom: the row wraps its own parts instead of leaving the
      copy-link and delete buttons off the page, and each action keeps a 44 px target. */
-  .hub-task-row,
-  .hub-task-row > div:first-child,
-  .hub-task-actions {
-    flex-wrap: wrap;
-  }
-
   .hub-task-row > div:first-child > div,
   .hub-task-actions {
     flex: 1 1 100%;
@@ -933,7 +909,10 @@ body:has([data-g]) [aria-label='Settings'] {
     min-height: 44px;
   }
 
-  .hub-tasks-card {
+  .hub-tasks-card,
+  .rpt-p,
+  .rpt-c,
+  .shw-rc {
     padding: 0.5rem;
   }
 
@@ -953,11 +932,6 @@ body:has([data-g]) [aria-label='Settings'] {
     padding-inline: 0.25rem;
   }
 
-  .rpt-p,
-  .rpt-c {
-    padding: 0.5rem;
-  }
-
   .rpt-x > button {
     flex: 1 1 100%;
     justify-content: center;
@@ -970,26 +944,14 @@ body:has([data-g]) [aria-label='Settings'] {
     min-width: 0;
   }
 
-  .rpt-g select {
+  .rpt-g select,
+  .pp-tb label > span {
     flex: 1 1 100%;
   }
 
   .rpt-s input {
     padding-left: 1.5rem;
     padding-right: 0.25rem;
-  }
-
-  .aad-p .aad-h {
-    flex-wrap: wrap;
-  }
-
-
-  .shw-rc {
-    padding: 0.5rem;
-  }
-
-  .shw-r3 {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   /* Print preview and certificate lightbox: keep tap targets at 44 px and let the panels scroll at high zoom. */
@@ -1000,7 +962,8 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .pp-tb,
-  .print-preview-panel section > button {
+  .print-preview-panel section > button,
+  .pp-style {
     padding-inline: 0.25rem;
   }
 
@@ -1017,10 +980,6 @@ body:has([data-g]) [aria-label='Settings'] {
     font-size: 10px;
   }
 
-  .pp-tb label > span {
-    flex: 1 1 100%;
-  }
-
   .cert-lb .text-sm {
     font-size: 10px;
   }
@@ -1034,10 +993,6 @@ body:has([data-g]) [aria-label='Settings'] {
   .print-preview-panel label select {
     flex: 1 1 100%;
     min-width: 44px;
-  }
-
-  .pp-style {
-    padding-inline: 0.25rem;
   }
 
   .cert-lb > div {
@@ -1274,10 +1229,7 @@ body:has([data-g]) [aria-label='Settings'] {
    selects and the More details fields use the full dialog width instead of a 54–127 px box. */
 @media (max-width: 15rem) {
   .aad-p section,
-  .aad-p details > div {
-    padding-inline: 0.25rem;
-  }
-
+  .aad-p details > div,
   .aad-p select {
     padding-inline: 0.25rem;
   }
@@ -1298,10 +1250,7 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .aad-p .aad-b,
   .aad-p .aad-h,
-  .aad-p .aad-foot {
-    padding-inline: 0.25rem;
-  }
-
+  .aad-p .aad-foot,
   .aad-p input:not([type='checkbox']):not([type='radio']),
   .aad-p select {
     padding-inline: 0.25rem;
@@ -1418,13 +1367,6 @@ body:has([data-g]) [aria-label='Settings'] {
    trim the section and card padding; stack each prompt's View Source / Hide Source button under
    the row at full card width so its label wraps instead of collapsing into a clipped column. */
 @media (max-width: 8rem) {
-  .prompts-directory > header,
-  .prompts-directory > section,
-  .prompts-directory article,
-  #hub-section-backup {
-    padding: 0.15rem;
-  }
-
   .prompts-directory .prompt-source-toggle {
     width: 100%;
     padding-inline: 0.15rem;
@@ -1443,7 +1385,8 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .settings-screen input:not([type='checkbox']):not([type='radio']):not([type='color']),
-  .settings-screen select {
+  .settings-screen select,
+  .import-export-screen input[aria-label='Optional Backup Copy note'] {
     padding-inline: 0.2rem;
   }
 
@@ -1451,7 +1394,8 @@ body:has([data-g]) [aria-label='Settings'] {
     font-size: 5px !important;
   }
 
-  .settings-screen input::placeholder {
+  .settings-screen input::placeholder,
+  .gs-name-input::placeholder {
     font-size: 4.5px !important;
   }
 }
@@ -1461,7 +1405,11 @@ body:has([data-g]) [aria-label='Settings'] {
    px at 400%); theme preset cards wrap their swatches and full description; the Storage card Close
    button keeps its label on one line. */
 @media (max-width: 8rem) {
-  .settings-screen section {
+  .settings-screen section,
+  .prompts-directory > header,
+  .prompts-directory > section,
+  .prompts-directory article,
+  #hub-section-backup {
     padding: 0.15rem;
   }
 
@@ -1538,10 +1486,6 @@ body:has([data-g]) [aria-label='Settings'] {
     font-size: 3.4px !important;
   }
 
-  .import-export-screen input[aria-label='Optional Backup Copy note'] {
-    padding-inline: 0.2rem;
-  }
-
   .import-export-screen input[aria-label='Optional Backup Copy note']::placeholder {
     font-size: 4px !important;
   }
@@ -1552,10 +1496,6 @@ body:has([data-g]) [aria-label='Settings'] {
 @media (max-width: 15rem) {
   .gs-name-input {
     padding-inline: 0.2rem;
-    font-size: 4.5px !important;
-  }
-
-  .gs-name-input::placeholder {
     font-size: 4.5px !important;
   }
 }
@@ -1716,7 +1656,8 @@ html.pedigree-low-power [class*='backdrop-blur'] {
 
   /* With the print preview open, print media carries only its sheet: hide the app shell and the
      modal chrome, and show the preview document at full page width with no frame. */
-  body.print-preview-open #root *:not(.print-preview-dialog):not(.print-preview-dialog *):not(:has(.print-preview-dialog)) {
+  body.print-preview-open #root *:not(.print-preview-dialog):not(.print-preview-dialog *):not(:has(.print-preview-dialog)),
+  body.print-preview-open .print-preview-panel > *:not(.print-preview-stage) {
     display: none !important;
   }
 
@@ -1757,10 +1698,6 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     max-width: none !important;
     max-height: none !important;
     overflow: visible !important;
-  }
-
-  body.print-preview-open .print-preview-panel > *:not(.print-preview-stage) {
-    display: none !important;
   }
 
   body.print-preview-open .print-preview-stage {

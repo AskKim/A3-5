@@ -12,8 +12,10 @@
  * stay unchanged.
  */
 import { concatUint8Arrays, encodeAsciiBytes } from '@engine/render/pdfWriter';
+import { formatAncestorLabel } from '../models/helpers';
 
 export * from '@engine/render/pdfWriter';
+export { formatAncestorLabel };
 
 export const GEN_COLUMN_TITLES: readonly string[] = [
   'Parents (Gen 1)',
@@ -25,8 +27,6 @@ export const GEN_COLUMN_TITLES: readonly string[] = [
   '7th Gen (Gen 7)',
   '8th Gen (Gen 8)',
 ];
-
-export { formatAncestorLabel } from '../models';
 
 interface PdfBaseObject {
   id: number;

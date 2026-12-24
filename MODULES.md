@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 802
-- **Reusable Framework (non-content-specific):** 108 (13.5%)
-  - Engine Foundation (`src/engine/`): 60
+- **Total Non-Test Source Modules:** 806
+- **Reusable Framework (non-content-specific):** 109 (13.5%)
+  - Engine Foundation (`src/engine/`): 61
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 18
-- **Content-Specific Modules:** 694 (86.5%)
-  - Domain Engines (`src/domain/`): 187
+- **Content-Specific Modules:** 697 (86.5%)
+  - Domain Engines (`src/domain/`): 188
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 75
-  - UI Screens & Modals (`src/components/`): 317
+  - UI Screens & Modals (`src/components/`): 319
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -34,9 +34,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (108)
+## 1. Reusable Framework / Non-Content-Specific Modules (109)
 
-### Engine Foundation (`packages/engine/src/engine/`, `@engine/*`) (60)
+### Engine Foundation (`packages/engine/src/engine/`, `@engine/*`) (61)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -50,6 +50,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/codecs/archiveAndCsvUtils.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/codecs/contentCodec.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/codecs/csvCells.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/codecs/icsStamp.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/codecs/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/codecs/textFormats.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/importMetaEnv.d.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
@@ -161,9 +162,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (694)
+## 2. Content-Specific Modules (697)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (187)
+### Domain Engines & Compatibility Facades (`src/domain/`) (188)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -333,6 +334,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/speciesRecordBreakdown.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/stockSheetPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/storageStress.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/styleTokens.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/suggestionsBacklog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/supportBundle.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/supportBundleText.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -560,7 +562,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (317)
+### Content-Specific UI Screens & Modals (`src/components/`) (319)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -729,6 +731,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/hub/transferPreviewSentence.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/useHubBackupActions.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/useHubImportActions.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/HubCardHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HumanAttentionRegisterPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ImageCompressionNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/importExport/ExportersSection.tsx` | Content-specific React screen, panel, or modal component. |
@@ -753,6 +756,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/MarkdownLite.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MileageTaxPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MobileBottomNav.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/ModalFooterActions.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ModuleBadgeInspector.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ModuleMaintenanceSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ModuleOwned.tsx` | Content-specific React screen, panel, or modal component. |

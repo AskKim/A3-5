@@ -20,7 +20,14 @@
  *    pedigrees or parent candidate lists of another species.
  */
 
-import { Animal, BiologicalSex, formatAncestorLabel, getSpeciesParentLabels, isSameSpecies, SpeciesProfile } from './models';
+import {
+  Animal,
+  BiologicalSex,
+  formatAncestorLabel,
+  getSpeciesParentLabels,
+  isSameSpecies,
+  SpeciesProfile,
+} from './models';
 
 /** Breeding-risk band derived from a COI percentage. */
 type CoiRiskCode = 'OUTCROSS' | 'LOW' | 'MODERATE' | 'LINEBRED' | 'HIGH' | 'CYCLE';
@@ -179,7 +186,8 @@ export function wouldCreateCycle(
   const stack = [candidateAncestorId];
 
   while (stack.length > 0) {
-    const curr = stack.pop()!;
+    const curr = stack.pop();
+    if (curr === undefined) break;
     if (curr === childId) return true;
     if (visited.has(curr)) continue;
     visited.add(curr);

@@ -545,26 +545,30 @@ export async function saveOpfsVaultBackup(
       createdByAppVersion: options.appVersion || APP_SCHEMA_BUILD_TAG,
       note: options.note,
     };
-    let envelope!: ReturnType<typeof backupVault.serializeCompressedVaultBackupZip>['envelope'];
-    let byteSize!: number;
+    let builtResult: {
+      envelope: ReturnType<typeof backupVault.serializeCompressedVaultBackupZip>['envelope'];
+      byteSize: number;
+    } | null = null;
     try {
       if (compressed) {
         const built = backupVault.serializeCompressedVaultBackupZip(snapshot, envelopeInput);
         await writeFileToOpfsDir(backupsDir, fileName, built.zipBytes);
-        envelope = built.envelope;
-        byteSize = built.zipBytes.byteLength;
+        builtResult = { envelope: built.envelope, byteSize: built.zipBytes.byteLength };
       } else {
         // Stream the envelope straight to disk: the snapshot is hashed and written chunk by
         // chunk, so no full serialized copy of a photo-bearing workspace is held in memory.
         const stream = backupVault.createVaultBackupJsonStream(snapshot, envelopeInput);
         await writeChunksToOpfsDir(backupsDir, fileName, stream.chunks);
-        envelope = stream.envelope;
-        byteSize = stream.byteSize;
+        builtResult = { envelope: stream.envelope, byteSize: stream.byteSize };
       }
     } catch (error) {
       await removeOpfsEntrySafe(backupsDir, fileName);
       throw error;
     }
+    if (!builtResult) {
+      throw new Error('Vault backup was not written.');
+    }
+    const { envelope, byteSize } = builtResult;
 
     const meta: VaultBackupMetadata = {
       key: fileName,

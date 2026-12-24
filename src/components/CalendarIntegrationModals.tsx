@@ -127,7 +127,7 @@ export function CalendarSyncConfirmModal({
     <DialogShell
       dialogRef={dialogRef}
       ariaLabel="Confirm Online Calendar Sync"
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center kb-overlay"
+      className="fixed inset-0 z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center kb-overlay"
     >
       <div className="relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-88 flex flex-col overflow-hidden">
         <ModuleBadge moduleId="ics-calendar" />

@@ -218,10 +218,11 @@ export function AdminScreen({
           'The workspace is not ready to back up yet. Wait for the app to finish opening, then try again.'
         );
       }
+      const hydrateSnapshotForExport = store?.hydrateSnapshotForExport;
       const result = await saveBackupNowAction({
         liveSnapshot: snapshot,
-        hydrateSnapshotForExport: store?.hydrateSnapshotForExport
-          ? () => store.hydrateSnapshotForExport!(snapshot)
+        hydrateSnapshotForExport: hydrateSnapshotForExport
+          ? () => hydrateSnapshotForExport(snapshot)
           : undefined,
       });
       await store?.recordBackupExport?.('json', result.filename);
@@ -613,7 +614,7 @@ export function AdminScreen({
           ariaLabelledBy="admin-doc-title"
           onBackdropDismiss={() => setOpenDoc(null)}
           tabIndex={undefined}
-          className="fixed inset-0 kb-overlay-lg z-50 flex items-start justify-center overflow-hidden bg-black/40"
+          className="fixed inset-0 kb-overlay-lg z-(--z-modal) flex items-start justify-center overflow-hidden bg-black/40"
         >
           <div
             className={`${CARD_CLASS} w-full max-w-3xl kb-sheet-85vh overflow-y-auto scrollbar-themed`}

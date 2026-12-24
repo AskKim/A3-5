@@ -152,6 +152,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `supportBundle.ts` | Packing logs (and optionally data) into one support file. |
 | `supportBundleText.ts` | Pure text, JSON, e-mail and build-stamp strings for the support report; keeps the backup archive import off the Developer route. |
 | `themePalette.ts` | The colour palette and custom-colour maths. |
+| `styleTokens.ts` | Shared pixel breakpoints and media-query strings for the app and generated pages (audit 93). |
 | `upgradeGate.ts` | Evaluating the published version/status manifests before an update installs. |
 | `sampleData.ts` | Example animals for trying the app safely. |
 | `sampleDataPurge.ts` | Pure species-scoped purge helpers (`seed-*`, non-testing, or all records) extracted from `sampleData.ts`; a sample purge also clears a kept animal's sample sire/dam links and reports the count. |

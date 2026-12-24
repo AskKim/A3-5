@@ -206,7 +206,7 @@ describe('ReportsScreen', () => {
         const css = fs.readFileSync('src/index.css', 'utf8');
         expect(css).toMatch(/\.rpt-g\s*\{[^}]*flex-wrap:\s*wrap/);
         expect(css).toMatch(/\.rpt-g\s*\{[^}]*min-width:\s*0/);
-        expect(css).toMatch(/\.rpt-g select\s*\{[^}]*flex:\s*1 1 100%/);
+        expect(css).toMatch(/\.rpt-g select[^{]*\{[^}]*flex:\s*1 1 100%/);
       } finally {
         Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
       }

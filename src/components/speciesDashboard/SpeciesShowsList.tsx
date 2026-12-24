@@ -238,12 +238,12 @@ export function SpeciesShowsList({
                                         ))}
                                         {(res?.legsEarned ?? 0) > 0 && (
                                           <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-base">
-                                            +{formatLegCount(res!.legsEarned)}
+                                            +{formatLegCount(res?.legsEarned ?? 0)}
                                           </span>
                                         )}
                                         {(res?.pointsEarned ?? 0) > 0 && (
                                           <span className="font-mono text-base text-[var(--workspace-muted)]">
-                                            {res!.pointsEarned} pts
+                                            {res?.pointsEarned ?? 0} pts
                                           </span>
                                         )}
                                       </div>
@@ -263,7 +263,7 @@ export function SpeciesShowsList({
                                     )}
                                     {(res?.eLegAttachments?.length ?? 0) > 0 && (
                                       <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                                        {res!.eLegAttachments.map((att) => (
+                                        {res?.eLegAttachments?.map((att) => (
                                           <button
                                             key={att.id}
                                             type="button"

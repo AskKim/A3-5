@@ -772,7 +772,7 @@ export function ReportsScreen({
                     aria-rowcount={displayedRows.length + 1}
                     className="w-full border-collapse text-base"
                   >
-                    <thead className="sticky top-0 z-10 bg-[var(--workspace-surface)] shadow-[0_1px_0_var(--workspace-border)]">
+                    <thead className="sticky top-0 z-(--z-raised) bg-[var(--workspace-surface)] shadow-[0_1px_0_var(--workspace-border)]">
                       <tr className="border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/90">
                         {activeReport.columns.map((col) => (
                           <th
@@ -845,7 +845,9 @@ export function ReportsScreen({
                                 {row.animalId ? (
                                   <button
                                     type="button"
-                                    onClick={() => onOpenAnimal(row.animalId!)}
+                                    onClick={() => {
+                                      if (row.animalId) onOpenAnimal(row.animalId);
+                                    }}
                                     className="rpt-open inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--workspace-sage)] hover:underline"
                                   >
                                     Open
