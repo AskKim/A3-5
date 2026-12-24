@@ -529,7 +529,7 @@ describe('useExternalImporterBindings backlog arms', () => {
   it('does nothing when commit is asked for without a preview', async () => {
     const { props, result } = mountImporter();
     await act(async () => {
-      await result.current.handleCommit();
+      await result.current.commitImportPreview();
     });
     expect(props.onCommitImport).not.toHaveBeenCalled();
     expect(result.current.isImporting).toBe(false);
@@ -1214,7 +1214,7 @@ describe('external importer archive and commit arms', () => {
     expect(result.current.effectiveParseError).toBeNull();
 
     await act(async () => {
-      await result.current.handleCommit();
+      await result.current.commitImportPreview();
     });
     expect(props.onCommitImport).toHaveBeenCalledWith(preview, [], {});
     expect(result.current.hasImportableRecords).toBe(false);

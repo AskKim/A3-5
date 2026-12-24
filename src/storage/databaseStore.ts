@@ -368,13 +368,13 @@ export function openDatabaseStore(): Promise<DatabaseOpenResult> {
 }
 
 /** The session lane, reconciling first when no caller has opened the store yet. */
-async function ensureLane(): Promise<DatabaseLane> {
+async function resolveDatabaseLane(): Promise<DatabaseLane> {
   return lane ?? (await openDatabaseStore()).lane;
 }
 
 /** Every read of the one database image goes here. */
 export async function readDatabaseBytes(): Promise<Uint8Array | null> {
-  if ((await ensureLane()) === 'indexeddb') return readIndexedDbCopy();
+  if ((await resolveDatabaseLane()) === 'indexeddb') return readIndexedDbCopy();
   const dir = await openDatabaseDir();
   if (!dir) return null;
   const primary = await readOpfsFileBytes(dir, DATABASE_FILE_NAME).catch(() => null);
@@ -433,7 +433,7 @@ async function writeDatabaseBytesNow(
   bytes: Uint8Array,
   reason: string
 ): Promise<DatabaseWriteReceipt> {
-  const onLane = await ensureLane();
+  const onLane = await resolveDatabaseLane();
   if (!(bytes instanceof Uint8Array) || bytes.byteLength === 0) {
     throw writeError(onLane, 0, 'Nothing to save: the database image was empty.');
   }
@@ -518,7 +518,7 @@ export async function clearDatabaseBytes(reason = 'reset'): Promise<void> {
 }
 
 async function clearDatabaseBytesNow(reason: string): Promise<void> {
-  const onLane = await ensureLane();
+  const onLane = await resolveDatabaseLane();
   const dir = await openDatabaseDir();
   if (onLane === 'opfs' && !dir) {
     throw writeError(

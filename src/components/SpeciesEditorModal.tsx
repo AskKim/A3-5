@@ -394,7 +394,7 @@ export function SpeciesEditorModal({
     .map((b) => b.trim())
     .filter(Boolean);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submitSpeciesEditor = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = name.trim();
     if (!cleanName) {
@@ -500,7 +500,7 @@ export function SpeciesEditorModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
+        <form onSubmit={submitSpeciesEditor} className="flex-1 flex flex-col min-h-0">
           <DialogScrollBody className="p-6" contentClassName="space-y-5">
           {!isEditing && (
             <div className="space-y-3">

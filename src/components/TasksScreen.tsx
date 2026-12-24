@@ -112,7 +112,7 @@ function statusWordFor(task: WorkspaceTask, todayIso: string): string {
  */
 function bringSavedTaskBannerIntoView(title: string): void {
   if (typeof window === 'undefined' || window.innerWidth >= 768) return;
-  const move = () => {
+  const scrollTaskBannerIntoView = () => {
     const banner = Array.from(document.querySelectorAll<HTMLElement>('[role="status"]')).find(
       (node) => node.textContent?.includes(`Task ${title} saved.`)
     );
@@ -123,9 +123,9 @@ function bringSavedTaskBannerIntoView(title: string): void {
     window.scrollTo({ top, left: 0, behavior: 'auto' });
   };
   if (typeof requestAnimationFrame === 'function') {
-    requestAnimationFrame(() => requestAnimationFrame(move));
+    requestAnimationFrame(() => requestAnimationFrame(scrollTaskBannerIntoView));
   } else {
-    move();
+    scrollTaskBannerIntoView();
   }
 }
 
@@ -179,7 +179,7 @@ export function TasksScreen({
   }, [pendingDeleteId]);
   const [showForm, setShowForm] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
-  // An opened edit form sits above the list, so move focus into its first field; when the form
+  // An opened edit form sits above the list, so scrollTaskBannerIntoView focus into its first field; when the form
   // closes, put focus back on the button that opened it (the row Edit or Add Task).
   useEffect(() => {
     if (showForm && editingTaskId) taskTitleInputRef.current?.focus();
@@ -428,7 +428,7 @@ export function TasksScreen({
     setShowForm(true);
   };
 
-  const submitTask = (event: React.FormEvent) => {
+  const submitTaskForm = (event: React.FormEvent) => {
     event.preventDefault();
     const title = taskTitle.trim();
     if (!title) {
@@ -628,7 +628,7 @@ export function TasksScreen({
           setTaskDueIso={setTaskDueIso}
           taskAnimalId={taskAnimalId}
           setTaskAnimalId={setTaskAnimalId}
-          submitTask={submitTask}
+          submitTask={submitTaskForm}
           isSubmitting={isSubmitting}
           onCancel={closeTaskForm}
         />

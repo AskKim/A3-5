@@ -192,7 +192,7 @@ describe('the sentence a keeper reads after an external import', () => {
     await waitFor(() => expect(result.current.preview).not.toBeNull());
 
     await act(async () => {
-      await result.current.handleCommit();
+      await result.current.commitImportPreview();
     });
 
     expect(onImportCommitted).toHaveBeenCalledWith({

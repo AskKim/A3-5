@@ -22,7 +22,7 @@
  * selection state and the photo cache; this slice receives them as ports and returns the callbacks.
  */
 
-import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
+import { requireAdapter } from '../../domain/models/helpers';
 import { useCallback, useMemo, type MutableRefObject } from 'react';
 import { analyzeWorkspaceAnimalConflicts } from '../../domain/animalConflicts';
 import {
@@ -447,8 +447,3 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
   };
 }
 
-function requireAdapter<T>(ref: { current: T | null }): T {
-  const adapter = ref.current;
-  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
-  return adapter;
-}

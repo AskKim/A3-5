@@ -260,5 +260,5 @@ export interface CrmBindings {
   openCompleteSaleModal: (reservation: AnimalReservation) => void;
   handleCompleteSaleSubmit: (event: FormEvent) => Promise<void>;
   handleDeleteWithConfirm: (key: string, onConfirm: () => Promise<void> | void) => void;
-  handleExportCsv: () => void;
+  downloadCrmCsv: () => void;
 }

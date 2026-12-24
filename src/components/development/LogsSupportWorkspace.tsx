@@ -52,12 +52,12 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
     lastTriggerRef.current = { key: triggerKey, at: now };
     setBlockedTriggerKey(triggerKey);
     window.setTimeout(() => setBlockedTriggerKey((cur) => (cur === triggerKey ? null : cur)), 400);
-    handleInjectDiagnosticTrigger(e);
+    injectLogsDiagnosticTrigger(e);
   };
   /** Shown beside the seed button while the herds are built, so the wait is named where it happens. */
   const [seedNote, setSeedNote] = useState<string | null>(null);
 
-  const handleInjectDiagnosticTrigger = (e: FormEvent) => {
+  const injectLogsDiagnosticTrigger = (e: FormEvent) => {
     e.preventDefault();
     if (onInjectDiagnosticTrigger({ level: triggerLevel, message: triggerMessage, note: triggerNote })) {
       setTriggerMessage('');

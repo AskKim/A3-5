@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 16:18 CST — chats (chat: spaghetti divergent helper names 2026-12-24)
+
+- Did: Finished the divergent helper names row on fresh origin/main 9e0d66e05: the scan reported 62 groups (not 34 or 29). Merged the same-behaviour requireAdapter into one shared helper with a test, harmonised the three two-digit pad bodies, renamed the different-behaviour helpers per behaviour with callers and tests updated and public entry points kept, kept the detectCurrentDeviceTier facade with its parity test; re-scan leaves COUNT 1.
+- Ref: Branch spaghetti/divergent-helper-names-2026-12-24; findings docs/agent/findings/DIVERGENT-HELPER-NAMES-2026-12-24.md and state docs/agent/state/DIVERGENT-HELPER-NAMES-2026-12-24.md; tsc, focused tests, full unit suite (one unrelated eLegsScreen timing flake passes 3/3 alone), verify:gates and verify:bundle-budget pass; dev preview (base `/A3-5/`) 130 entries / 4979 of 4982 KiB; keeper (base `/`) 122 entries / 4647 of 4655 KiB; no budget number edited.
+- Do not repeat: 3 engine-only pairs (escapeCsvCell, gfMultiply, shouldMaskFlip) stay open in AskKim/offline-pwa-engine because the submodule cannot be pushed from here; need an engine repo PR/publish. detectCurrentDeviceTier stays a two-file facade by design.
+- Chat: spaghetti divergent helper names 2026-12-24
+
 ### 2026-12-24 15:50 CST — chats (chat: chat id freebuff/39655d9fd25571d4a8042882)
 
 - Did: Did: DEAD-EXPORTS-2 second dead-export sweep on fresh origin/main 9a73e26ae with packages/engine at 9dc381f40: scanned 1,922 files and found 175 runtime exports with no importer; removed 135 symbols in a9693f80a (110 script un-exports, delete readCliBase and fontFailureHint) and 826d8a9bc (14 app/domain/hook/config un-exports, 3 unused deletes, 6 dead re-exports); kept 40 (28 dynamic/lazy/route/worker reachable, 8 test-entry helpers, 1 test mock target, 1 engine public constant, 1 owner-register pending constant, 1 prior test-title symbol); regenerated KNOWLEDGE_BASE.md alone in 31b0a9bd8; tsc, oxlint, focused tests, full 849-file / 9,324-test suite, verify:gates and both bundle-budget directions pass; dev preview (base /A3-5/) measured 4,976 KiB of 4,982 KiB and keeper (base /) measured 4,644 KiB of 4,655 KiB, no budget edited; no caller broke.

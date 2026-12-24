@@ -36,11 +36,11 @@ interface ParsedWorkspaceBackupHeader {
   const ts = nowIsoUtc();
   const isObj = (v: unknown): v is Record<string, unknown> =>
     Boolean(v) && typeof v === 'object' && !Array.isArray(v);
-  const finiteNum = (v: unknown, fb = 0): number => {
+  const backupFiniteNum = (v: unknown, fb = 0): number => {
     const n = Number(v);
     return Number.isFinite(n) ? n : fb;
   };
-  const finiteNonNeg = (v: unknown, fb = 0): number => {
+  const backupFiniteNonNeg = (v: unknown, fb = 0): number => {
     const n = Number(v);
     return Number.isFinite(n) && n >= 0 ? n : fb;
   };
@@ -424,12 +424,12 @@ export function parseWorkspaceBackupSpeciesProfiles(
     rawSpeciesList.length > 0
       ? rawSpeciesList
           .map((item: Record<string, unknown>, idx: number) => {
-            const maturity = finiteNonNeg(item.maturityDays, 0);
-            const juniorAgeMonths = finiteNonNeg(item.juniorAgeMonths, 0);
+            const maturity = backupFiniteNonNeg(item.maturityDays, 0);
+            const juniorAgeMonths = backupFiniteNonNeg(item.juniorAgeMonths, 0);
             return {
               id: safeId(item.id),
               name: sanitizeSingleLineText(item.name, 180) || 'Rabbit',
-              sortOrder: finiteNum(item.sortOrder, idx),
+              sortOrder: backupFiniteNum(item.sortOrder, idx),
               defaultAnimalPrefix: sanitizeSingleLineText(item.defaultAnimalPrefix || '', 40),
               preferredUnit: (
                 item.preferredUnit === 'lbs_oz' ||
@@ -441,9 +441,9 @@ export function parseWorkspaceBackupSpeciesProfiles(
               ) as SpeciesProfile['preferredUnit'],
               memoText: sanitizeSpeciesMemo(item.memoText),
               memoUpdatedAt: typeof item.memoUpdatedAt === 'string' ? item.memoUpdatedAt : '',
-              gestationDays: finiteNonNeg(item.gestationDays, 31) || 31,
-              rebreedDaysAfterBirth: finiteNonNeg(item.rebreedDaysAfterBirth, 28),
-              weanDaysAfterBirth: finiteNonNeg(item.weanDaysAfterBirth, 42),
+              gestationDays: backupFiniteNonNeg(item.gestationDays, 31) || 31,
+              rebreedDaysAfterBirth: backupFiniteNonNeg(item.rebreedDaysAfterBirth, 28),
+              weanDaysAfterBirth: backupFiniteNonNeg(item.weanDaysAfterBirth, 42),
               maturityDays: maturity > 0 ? maturity : undefined,
               juniorAgeMonths: juniorAgeMonths > 0 ? juniorAgeMonths : undefined,
               birthEventLabel: sanitizeSingleLineText(item.birthEventLabel, 80) || 'Kindling',
@@ -466,7 +466,7 @@ export function parseWorkspaceBackupSpeciesProfiles(
                         ? 'AFTER_BIRTH'
                         : 'BEFORE_BIRTH'
                     ) as 'AFTER_BRED' | 'AFTER_BIRTH' | 'BEFORE_BIRTH',
-                    daysOffset: finiteNum(m.daysOffset, 0),
+                    daysOffset: backupFiniteNum(m.daysOffset, 0),
                     category: (m.category as TaskCategory) || 'Care',
                     priority: (m.priority as TaskPriority) || 'Normal',
                   }))
@@ -565,7 +565,7 @@ export function parseWorkspaceBackupAnimals(
         typeof a.status === 'string' ? a.status : undefined,
         typeof a.archived === 'boolean' ? a.archived : undefined
       );
-      const birthMillis = finiteNonNeg(a.birthDateMillis, 0);
+      const birthMillis = backupFiniteNonNeg(a.birthDateMillis, 0);
 
       return {
         id: safeId(a.id),
@@ -601,7 +601,7 @@ export function parseWorkspaceBackupAnimals(
         clearedCarrierOf: carriers.clearedCarrierOf,
         registrationNumber: sanitizeSingleLineText(a.registrationNumber || '', 100),
         grandChampionNumber: sanitizeSingleLineText(a.grandChampionNumber || '', 100),
-        legsCount: Math.round(finiteNonNeg(a.legsCount, 0)),
+        legsCount: Math.round(backupFiniteNonNeg(a.legsCount, 0)),
         cageLocation: sanitizeSingleLineText(a.cageLocation || '', 120),
         breederName: sanitizeSingleLineText(a.breederName || '', 160),
         ownerName: sanitizeSingleLineText(a.ownerName || '', 140),
@@ -615,8 +615,8 @@ export function parseWorkspaceBackupAnimals(
         deceasedDateIso: sanitizeSingleLineText(a.deceasedDateIso || '', 32),
         deathCause: sanitizeSingleLineText(a.deathCause || '', 300),
         soldDateIso: sanitizeSingleLineText(a.soldDateIso || '', 32),
-        salePriceCents: Math.round(finiteNonNeg(a.salePriceCents, 0)),
-        purchaseCostCents: Math.round(finiteNonNeg(a.purchaseCostCents, 0)),
+        salePriceCents: Math.round(backupFiniteNonNeg(a.salePriceCents, 0)),
+        purchaseCostCents: Math.round(backupFiniteNonNeg(a.purchaseCostCents, 0)),
         buyerName: sanitizeSingleLineText(a.buyerName || '', 140),
         forSale:
           typeof a.forSale === 'boolean' &&
@@ -625,7 +625,7 @@ export function parseWorkspaceBackupAnimals(
           status !== 'Archived'
             ? a.forSale
             : false,
-        askingPriceCents: Math.round(finiteNonNeg(a.askingPriceCents, 0)),
+        askingPriceCents: Math.round(backupFiniteNonNeg(a.askingPriceCents, 0)),
         saleNotes: sanitizePlainText(a.saleNotes || '', 2_000),
         sireId: typeof a.sireId === 'string' && isSafeRecordKey(a.sireId) ? a.sireId : '',
         damId: typeof a.damId === 'string' && isSafeRecordKey(a.damId) ? a.damId : '',
@@ -686,13 +686,13 @@ export function parseWorkspaceBackupHerdRecords(
     .map((c: Record<string, unknown>) => {
       const unitType = normalizeHousingUnitType(c.unitType);
       const feedLotName = sanitizeSingleLineText(c.feedLotName || '', 120);
-      const feedStockRemaining = finiteNonNeg(c.feedStockRemaining, 0);
+      const feedStockRemaining = backupFiniteNonNeg(c.feedStockRemaining, 0);
       const feedStockUnit = sanitizeSingleLineText(c.feedStockUnit || '', 30);
       const dailyRationNote = sanitizeSingleLineText(c.dailyRationNote || '', 120);
-      const feedLowThreshold = finiteNonNeg(c.feedLowThreshold, 0);
+      const feedLowThreshold = backupFiniteNonNeg(c.feedLowThreshold, 0);
       const maintenanceIntervalDays = Math.min(
         3650,
-        Math.round(finiteNonNeg(c.maintenanceIntervalDays, 0))
+        Math.round(backupFiniteNonNeg(c.maintenanceIntervalDays, 0))
       );
       const maintenanceTaskLabel = sanitizeSingleLineText(c.maintenanceTaskLabel || '', 120);
       const rawLastMaint =
@@ -704,7 +704,7 @@ export function parseWorkspaceBackupHerdRecords(
         species: sanitizeSingleLineText(c.species, 100) || 'Rabbit',
         label: sanitizeSingleLineText(c.label || '', 120),
         section: sanitizeSingleLineText(c.section || '', 120),
-        capacity: Math.max(1, Math.round(finiteNonNeg(c.capacity, 1))),
+        capacity: Math.max(1, Math.round(backupFiniteNonNeg(c.capacity, 1))),
         notes: sanitizePlainText(c.notes || '', 10_000),
         ...(unitType ? { unitType } : {}),
         ...(feedLotName ? { feedLotName } : {}),
@@ -746,26 +746,26 @@ export function parseWorkspaceBackupHerdRecords(
         damName: sanitizeSingleLineText(b.damName, 140) || animalById.get(damId)?.name || '',
         bredDateIso:
           (typeof b.bredDateIso === 'string' && b.bredDateIso) ||
-          millisToDateIso(finiteNonNeg(b.bredDateMillis, 0)),
+          millisToDateIso(backupFiniteNonNeg(b.bredDateMillis, 0)),
         expectedDueDateIso:
           (typeof b.expectedDueDateIso === 'string' && b.expectedDueDateIso) ||
-          millisToDateIso(finiteNonNeg(b.expectedDueDateMillis, 0)),
+          millisToDateIso(backupFiniteNonNeg(b.expectedDueDateMillis, 0)),
         actualBirthDateIso:
           (typeof b.actualBirthDateIso === 'string' && b.actualBirthDateIso) ||
-          millisToDateIso(finiteNonNeg(b.actualKindleDateMillis, 0)),
-        projectedCoiPercent: finiteNonNeg(b.projectedCoiPercent, 0),
-        liveCount: Math.round(finiteNonNeg(b.liveCount, 0)),
-        stillbornCount: Math.round(finiteNonNeg(b.stillbornCount, 0)),
-        fosteredCount: Math.round(finiteNum(b.fosteredCount, 0)),
-        weanedCount: Math.round(finiteNonNeg(b.weanedCount, 0)),
+          millisToDateIso(backupFiniteNonNeg(b.actualKindleDateMillis, 0)),
+        projectedCoiPercent: backupFiniteNonNeg(b.projectedCoiPercent, 0),
+        liveCount: Math.round(backupFiniteNonNeg(b.liveCount, 0)),
+        stillbornCount: Math.round(backupFiniteNonNeg(b.stillbornCount, 0)),
+        fosteredCount: Math.round(backupFiniteNum(b.fosteredCount, 0)),
+        weanedCount: Math.round(backupFiniteNonNeg(b.weanedCount, 0)),
         weanedDateIso: sanitizeSingleLineText(b.weanedDateIso || '', 32),
         offspringCreated: Boolean(b.offspringCreated),
         status: mapLegacyBreedingStatus(String(b.status || 'Bred')),
-        serviceFeeCents: Math.round(finiteNonNeg(b.serviceFeeCents, 0)),
+        serviceFeeCents: Math.round(backupFiniteNonNeg(b.serviceFeeCents, 0)),
         serviceFeeDirection: normalizeServiceFeeDirection(b.serviceFeeDirection),
         ultrasoundDateIso: sanitizeSingleLineText(b.ultrasoundDateIso || '', 32),
         ultrasoundResult: normalizeUltrasoundResult(b.ultrasoundResult),
-        ultrasoundFetalCount: Math.round(finiteNonNeg(b.ultrasoundFetalCount, 0)),
+        ultrasoundFetalCount: Math.round(backupFiniteNonNeg(b.ultrasoundFetalCount, 0)),
         ultrasoundProjectedDueIso: sanitizeSingleLineText(b.ultrasoundProjectedDueIso || '', 32),
         palpationResult: normalizePalpationResult(b.palpationResult),
         palpationDateIso: sanitizeSingleLineText(b.palpationDateIso || '', 32),
@@ -798,7 +798,7 @@ export function parseWorkspaceBackupHerdRecords(
         ...(startDateIso ? { startDateIso } : {}),
         dueDateIso:
           (typeof t.dueDateIso === 'string' && t.dueDateIso) ||
-          millisToDateIso(finiteNonNeg(t.dueDateMillis, 0)),
+          millisToDateIso(backupFiniteNonNeg(t.dueDateMillis, 0)),
         linkedAnimalId,
         linkedAnimalName: sanitizeSingleLineText(t.linkedAnimalName || '', 140),
         linkedBreedingId:
@@ -830,22 +830,22 @@ export function parseWorkspaceBackupHerdRecords(
         animalId,
         dateIso:
           (typeof l.dateIso === 'string' && l.dateIso) ||
-          millisToDateIso(finiteNonNeg(l.dateMillis, 0)),
+          millisToDateIso(backupFiniteNonNeg(l.dateMillis, 0)),
         type: (l.type as CareLogType) || 'Weight Check',
         title: sanitizeSingleLineText(l.title || '', 200),
-        weightGrams: Math.round(finiteNonNeg(l.weightGrams, 0)),
+        weightGrams: Math.round(backupFiniteNonNeg(l.weightGrams, 0)),
         showLegEarned: Boolean(l.showLegEarned),
         medicationName: sanitizeSingleLineText(l.medicationName || '', 140),
         dosage: sanitizeSingleLineText(l.dosage || '', 100),
         administrationRoute: sanitizeSingleLineText(l.administrationRoute || '', 100),
-        withdrawalDays: Math.round(finiteNonNeg(l.withdrawalDays, 0)),
+        withdrawalDays: Math.round(backupFiniteNonNeg(l.withdrawalDays, 0)),
         withdrawalClearDateIso: sanitizeSingleLineText(l.withdrawalClearDateIso || '', 32),
-        bodyConditionScore: finiteNonNeg(l.bodyConditionScore, 0),
+        bodyConditionScore: backupFiniteNonNeg(l.bodyConditionScore, 0),
         ...(bodyConditionScale !== undefined ? { bodyConditionScale } : {}),
-        famachaScore: Math.round(finiteNonNeg(l.famachaScore, 0)),
-        fecalEggCount: Math.round(finiteNonNeg(l.fecalEggCount, 0)),
+        famachaScore: Math.round(backupFiniteNonNeg(l.famachaScore, 0)),
+        fecalEggCount: Math.round(backupFiniteNonNeg(l.fecalEggCount, 0)),
         ultrasoundResult: normalizeUltrasoundResult(l.ultrasoundResult),
-        ultrasoundFetalCount: Math.round(finiteNonNeg(l.ultrasoundFetalCount, 0)),
+        ultrasoundFetalCount: Math.round(backupFiniteNonNeg(l.ultrasoundFetalCount, 0)),
         notes: sanitizePlainText(l.notes || '', 20_000),
         createdAt: typeof l.createdAt === 'string' && l.createdAt ? l.createdAt : ts,
         updatedAt: typeof l.updatedAt === 'string' && l.updatedAt ? l.updatedAt : ts,
@@ -874,10 +874,10 @@ export function parseWorkspaceBackupHerdRecords(
         sanctioningBody: sanitizeSingleLineText(s.sanctioningBody || 'ARBA', 80) || 'ARBA',
         eventDateIso:
           (typeof s.eventDateIso === 'string' && s.eventDateIso) ||
-          millisToDateIso(finiteNonNeg(s.eventDateMillis, 0)),
+          millisToDateIso(backupFiniteNonNeg(s.eventDateMillis, 0)),
         entryDeadlineIso:
           (typeof s.entryDeadlineIso === 'string' && s.entryDeadlineIso) ||
-          millisToDateIso(finiteNonNeg(s.entryDeadlineMillis, 0)),
+          millisToDateIso(backupFiniteNonNeg(s.entryDeadlineMillis, 0)),
         enteredAnimalIds: mergeEnteredAnimalIdsWithResults(enteredIds, cleanResults),
         results: cleanResults.length > 0 ? cleanResults : undefined,
         notes: sanitizePlainText(s.notes || '', 20_000),
@@ -963,30 +963,30 @@ export function parseWorkspaceBackupOperations(
         purchaseDateIso: YMD_DATE.test(rawPurchaseDate)
           ? rawPurchaseDate
           : todayDateIso(),
-        bagCount: finiteNonNeg(f.bagCount, 0),
-        bagWeightValue: finiteNonNeg(f.bagWeightValue, 0),
+        bagCount: backupFiniteNonNeg(f.bagCount, 0),
+        bagWeightValue: backupFiniteNonNeg(f.bagWeightValue, 0),
         bagWeightUnit: sanitizeSingleLineText(f.bagWeightUnit || 'lbs', 30) || 'lbs',
-        totalQuantity: finiteNonNeg(f.totalQuantity, 0),
-        remainingQuantity: finiteNonNeg(f.remainingQuantity, 0),
-        lowStockThreshold: finiteNonNeg(f.lowStockThreshold, 0),
+        totalQuantity: backupFiniteNonNeg(f.totalQuantity, 0),
+        remainingQuantity: backupFiniteNonNeg(f.remainingQuantity, 0),
+        lowStockThreshold: backupFiniteNonNeg(f.lowStockThreshold, 0),
         totalCostCents:
-          f.totalCostCents !== undefined ? Math.round(finiteNonNeg(f.totalCostCents, 0)) : undefined,
+          f.totalCostCents !== undefined ? Math.round(backupFiniteNonNeg(f.totalCostCents, 0)) : undefined,
         supplierName: sanitizeSingleLineText(f.supplierName || '', 160),
         proteinPercent:
-          f.proteinPercent !== undefined && finiteNonNeg(f.proteinPercent, 0) > 0
-            ? finiteNonNeg(f.proteinPercent, 0)
+          f.proteinPercent !== undefined && backupFiniteNonNeg(f.proteinPercent, 0) > 0
+            ? backupFiniteNonNeg(f.proteinPercent, 0)
             : undefined,
         notes: sanitizePlainText(f.notes || '', 20_000),
         ...(safeTagPhoto ? { tagPhotoDataUrl: safeTagPhoto } : {}),
         ...(safeTagThumb ? { tagPhotoThumbnailDataUrl: safeTagThumb } : {}),
         ...(f.tagPhotoMimeType ? { tagPhotoMimeType: sanitizeSingleLineText(f.tagPhotoMimeType, 80) } : {}),
-        ...(finiteNonNeg(f.tagPhotoBytes, 0) > 0 ? { tagPhotoBytes: finiteNonNeg(f.tagPhotoBytes, 0) } : {}),
+        ...(backupFiniteNonNeg(f.tagPhotoBytes, 0) > 0 ? { tagPhotoBytes: backupFiniteNonNeg(f.tagPhotoBytes, 0) } : {}),
         ...( YMD_DATE.test(rawCapDate) ? { tagPhotoCapturedDateIso: rawCapDate } : {}),
         ...(typeof f.tagPhotoPurgedAtIso === 'string' && f.tagPhotoPurgedAtIso
           ? { tagPhotoPurgedAtIso: sanitizeSingleLineText(f.tagPhotoPurgedAtIso, 64) }
           : {}),
-        ...(finiteNonNeg(f.tagPhotoBytesReclaimed, 0) > 0
-          ? { tagPhotoBytesReclaimed: finiteNonNeg(f.tagPhotoBytesReclaimed, 0) }
+        ...(backupFiniteNonNeg(f.tagPhotoBytesReclaimed, 0) > 0
+          ? { tagPhotoBytesReclaimed: backupFiniteNonNeg(f.tagPhotoBytesReclaimed, 0) }
           : {}),
         ...(typeof f.ocrRawText === 'string' && f.ocrRawText
           ? { ocrRawText: sanitizePlainText(f.ocrRawText, 6000) }
@@ -1023,7 +1023,7 @@ export function parseWorkspaceBackupOperations(
         targetId: typeof fa.targetId === 'string' && isSafeRecordKey(fa.targetId) ? fa.targetId : '',
         targetLabel: sanitizeSingleLineText(fa.targetLabel || '', 160),
         dateIso: YMD_DATE.test(rawDate) ? rawDate : todayDateIso(),
-        quantity: finiteNonNeg(fa.quantity, 0),
+        quantity: backupFiniteNonNeg(fa.quantity, 0),
         unit: sanitizeSingleLineText(fa.unit || 'lbs', 30) || 'lbs',
         notes: sanitizePlainText(fa.notes || '', 5000),
         ...(typeof fa._rev === 'number' && Number.isFinite(fa._rev) ? { _rev: Math.floor(fa._rev) } : {}),
@@ -1046,7 +1046,7 @@ export function parseWorkspaceBackupOperations(
         dateIso: YMD_DATE.test(rawDate) ? rawDate : todayDateIso(),
         entryType: normalizeLedgerEntryType(le.entryType, 'expense'),
         category: normalizeLedgerCategory(le.category, 'other'),
-        amountCents: Math.round(finiteNonNeg(le.amountCents, 0)),
+        amountCents: Math.round(backupFiniteNonNeg(le.amountCents, 0)),
         title: sanitizeSingleLineText(le.title || 'Transaction', 200) || 'Transaction',
         vendorOrParty: sanitizeSingleLineText(le.vendorOrParty || '', 160),
         ...(typeof le.linkedAnimalId === 'string' && isSafeRecordKey(le.linkedAnimalId)
@@ -1067,7 +1067,7 @@ export function parseWorkspaceBackupOperations(
           ? { receiptPhotoMimeType: sanitizeSingleLineText(le.receiptPhotoMimeType, 60) }
           : {}),
         ...(le.receiptPhotoBytes !== undefined
-          ? { receiptPhotoBytes: Math.round(finiteNonNeg(le.receiptPhotoBytes, 0)) }
+          ? { receiptPhotoBytes: Math.round(backupFiniteNonNeg(le.receiptPhotoBytes, 0)) }
           : {}),
         notes: sanitizePlainText(le.notes || '', 5000),
         ...(typeof le._rev === 'number' && Number.isFinite(le._rev) ? { _rev: Math.floor(le._rev) } : {}),
@@ -1083,8 +1083,8 @@ export function parseWorkspaceBackupOperations(
     .map((pl: Record<string, unknown>) => {
       const schedDate = typeof pl.scheduledDateIso === 'string' ? pl.scheduledDateIso.trim() : '';
       const harvDate = typeof pl.harvestDateIso === 'string' ? pl.harvestDateIso.trim() : '';
-      const liveW = Math.round(finiteNonNeg(pl.liveWeightGrams, 0));
-      const dressedW = Math.round(finiteNonNeg(pl.dressedWeightGrams, 0));
+      const liveW = Math.round(backupFiniteNonNeg(pl.liveWeightGrams, 0));
+      const dressedW = Math.round(backupFiniteNonNeg(pl.dressedWeightGrams, 0));
       const dressPct =
         liveW > 0 && dressedW > 0
           ? Math.round((dressedW / liveW) * 1000) / 10
@@ -1104,21 +1104,21 @@ export function parseWorkspaceBackupOperations(
         scheduledDateIso: YMD_DATE.test(schedDate) ? schedDate : '',
         harvestDateIso: YMD_DATE.test(harvDate) ? harvDate : '',
         status: normalizeProcessingStatus(pl.status, 'Processed'),
-        animalCount: Math.max(1, Math.round(finiteNonNeg(pl.animalCount, 1))),
+        animalCount: Math.max(1, Math.round(backupFiniteNonNeg(pl.animalCount, 1))),
         liveWeightGrams: liveW,
         dressedWeightGrams: dressedW,
         ...(dressPct !== undefined ? { dressOutPercent: dressPct } : {}),
-        peltCount: Math.round(finiteNonNeg(pl.peltCount, 0)),
+        peltCount: Math.round(backupFiniteNonNeg(pl.peltCount, 0)),
         peltGrade: normalizePeltGrade(pl.peltGrade),
         peltColorNotes: sanitizeSingleLineText(pl.peltColorNotes || '', 240),
         ...(pl.processingCostCents !== undefined
-          ? { processingCostCents: Math.round(finiteNonNeg(pl.processingCostCents, 0)) }
+          ? { processingCostCents: Math.round(backupFiniteNonNeg(pl.processingCostCents, 0)) }
           : {}),
         ...(pl.meatValueCents !== undefined
-          ? { meatValueCents: Math.round(finiteNonNeg(pl.meatValueCents, 0)) }
+          ? { meatValueCents: Math.round(backupFiniteNonNeg(pl.meatValueCents, 0)) }
           : {}),
         ...(pl.peltValueCents !== undefined
-          ? { peltValueCents: Math.round(finiteNonNeg(pl.peltValueCents, 0)) }
+          ? { peltValueCents: Math.round(backupFiniteNonNeg(pl.peltValueCents, 0)) }
           : {}),
         notes: sanitizePlainText(pl.notes || '', 5000),
         ...(typeof pl._rev === 'number' && Number.isFinite(pl._rev) ? { _rev: Math.floor(pl._rev) } : {}),
@@ -1152,8 +1152,8 @@ export function parseWorkspaceBackupOperations(
         linkedBreedingIds: Array.isArray(yp.linkedBreedingIds)
           ? yp.linkedBreedingIds.filter((id: unknown): id is string => typeof id === 'string' && isSafeRecordKey(id))
           : [],
-        startingInventoryValueCents: Math.round(finiteNonNeg(yp.startingInventoryValueCents, 0)),
-        endingInventoryValueCents: Math.round(finiteNonNeg(yp.endingInventoryValueCents, 0)),
+        startingInventoryValueCents: Math.round(backupFiniteNonNeg(yp.startingInventoryValueCents, 0)),
+        endingInventoryValueCents: Math.round(backupFiniteNonNeg(yp.endingInventoryValueCents, 0)),
         feedLogs: normalizeYouthProjectFeedLogs(yp.feedLogs),
         goalsAndReflection: sanitizePlainText(yp.goalsAndReflection || '', 10_000),
         showAndCommunityNotes: sanitizePlainText(yp.showAndCommunityNotes || '', 10_000),
@@ -1268,7 +1268,7 @@ export function parseWorkspaceBackupClientRegisters(
         species: sanitizeSingleLineText(wl.species, 100) || 'Rabbit',
         clientId: typeof wl.clientId === 'string' && isSafeRecordKey(wl.clientId) ? wl.clientId : '',
         clientName: sanitizeSingleLineText(wl.clientName || 'Buyer', 140),
-        priorityRank: Math.max(1, Math.round(finiteNonNeg(wl.priorityRank, 1))),
+        priorityRank: Math.max(1, Math.round(backupFiniteNonNeg(wl.priorityRank, 1))),
         status: normalizeWaitlistStatus(wl.status, 'Active'),
         intent: normalizeWaitlistIntent(wl.intent, 'Show / Breeding'),
         desiredBreed: sanitizeSingleLineText(wl.desiredBreed || '', 120),
@@ -1282,7 +1282,7 @@ export function parseWorkspaceBackupClientRegisters(
         followUpDateIso: YMD_DATE.test(fuDate) ? fuDate : '',
         lastContactedDateIso: YMD_DATE.test(lcDate) ? lcDate : '',
         ...(wl.maxBudgetCents !== undefined && Number(wl.maxBudgetCents) > 0
-          ? { maxBudgetCents: Math.round(finiteNonNeg(wl.maxBudgetCents, 0)) }
+          ? { maxBudgetCents: Math.round(backupFiniteNonNeg(wl.maxBudgetCents, 0)) }
           : {}),
         notes: sanitizePlainText(wl.notes || '', 5000),
         ...(typeof wl._rev === 'number' && Number.isFinite(wl._rev) ? { _rev: Math.floor(wl._rev) } : {}),
@@ -1314,15 +1314,15 @@ export function parseWorkspaceBackupClientRegisters(
           ? { breedingId: ar.breedingId }
           : {}),
         ...(ar.pickOrder !== undefined && Number(ar.pickOrder) > 0
-          ? { pickOrder: Math.round(finiteNonNeg(ar.pickOrder, 1)) }
+          ? { pickOrder: Math.round(backupFiniteNonNeg(ar.pickOrder, 1)) }
           : {}),
         itemLabel: sanitizeSingleLineText(ar.itemLabel || '', 180),
         status: normalizeReservationStatus(ar.status, 'Pending Deposit'),
         reservedDateIso: isoOrEmpty(ar.reservedDateIso) || todayDateIso(),
         holdExpiresDateIso: isoOrEmpty(ar.holdExpiresDateIso),
-        totalPriceCents: Math.round(finiteNonNeg(ar.totalPriceCents, 0)),
-        depositRequiredCents: Math.round(finiteNonNeg(ar.depositRequiredCents, 0)),
-        depositPaidCents: Math.round(finiteNonNeg(ar.depositPaidCents, 0)),
+        totalPriceCents: Math.round(backupFiniteNonNeg(ar.totalPriceCents, 0)),
+        depositRequiredCents: Math.round(backupFiniteNonNeg(ar.depositRequiredCents, 0)),
+        depositPaidCents: Math.round(backupFiniteNonNeg(ar.depositPaidCents, 0)),
         depositDueDateIso: isoOrEmpty(ar.depositDueDateIso),
         depositPaidDateIso: isoOrEmpty(ar.depositPaidDateIso),
         pickupScheduledDateIso: isoOrEmpty(ar.pickupScheduledDateIso),

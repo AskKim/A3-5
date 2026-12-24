@@ -237,7 +237,7 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
     const controller = new AbortController();
     let active = true;
     setState({ phase: 'loading' });
-    const load = async () => {
+    const loadInstallerBuilds = async () => {
       try {
         const snapshot = await fetchInstallerBuilds({ signal: controller.signal });
         if (!active) return;
@@ -248,7 +248,7 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
         // Leaving the page aborts the request; an aborted check is not an error to show.
       }
     };
-    void load();
+    void loadInstallerBuilds();
     return () => {
       active = false;
       controller.abort();

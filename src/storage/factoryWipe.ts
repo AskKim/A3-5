@@ -136,23 +136,23 @@ interface WipeDirectoryHandle {
 function deleteOneDatabase(idb: IDBFactory, name: string): Promise<boolean> {
   return new Promise<boolean>((resolve) => {
     let settled = false;
-    const finish = (ok: boolean) => {
+    const resolveFactoryWipe = (ok: boolean) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
       resolve(ok);
     };
-    const timer = setTimeout(() => finish(false), 10_000);
+    const timer = setTimeout(() => resolveFactoryWipe(false), 10_000);
     let request: IDBOpenDBRequest;
     try {
       request = idb.deleteDatabase(name);
     } catch {
       // A factory that throws on the call itself is a refusal this report must carry.
-      finish(false);
+      resolveFactoryWipe(false);
       return;
     }
-    request.onsuccess = () => finish(true);
-    request.onerror = () => finish(false);
+    request.onsuccess = () => resolveFactoryWipe(true);
+    request.onerror = () => resolveFactoryWipe(false);
     // `blocked` (another tab holds it open) waits for the timeout, not a false success.
   });
 }

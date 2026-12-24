@@ -12,7 +12,7 @@
  * belongs to here, not to the composer.
  */
 
-import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
+import { requireAdapter } from '../../domain/models/helpers';
 import type { CollectionActionsDeps } from './collectionActionDeps';
 
 import {
@@ -264,7 +264,3 @@ function logImport(level: 'info' | 'error', message: string, error?: unknown): v
   });
 }
 
-function requireAdapter<T>(ref: { current: T | null }): T {
-  if (!ref.current) throw new Error(ADAPTER_NOT_READY_MESSAGE);
-  return ref.current;
-}

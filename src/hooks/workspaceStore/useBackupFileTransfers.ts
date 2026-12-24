@@ -23,7 +23,7 @@
  * adapter the store spreads its shared ports into.
  */
 
-import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
+import { requireAdapter } from '../../domain/models/helpers';
 import { useCallback } from 'react';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
@@ -443,8 +443,3 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
   return { applyPlatformImportPreview, exportSqliteBytes, inspectSqliteRestoreBytes, importSqliteBytes };
 }
 
-function requireAdapter<T>(ref: { current: T | null }): T {
-  const adapter = ref.current;
-  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
-  return adapter;
-}

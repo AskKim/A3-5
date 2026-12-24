@@ -233,7 +233,7 @@ export function formatUtc(iso: string | null): string | null {
   const ms = Date.parse(iso);
   if (Number.isNaN(ms)) return null;
   const date = new Date(ms);
-  const pad = (value: number) => String(value).padStart(2, '0');
+  const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(
     date.getUTCHours()
   )}:${pad(date.getUTCMinutes())} UTC`;
