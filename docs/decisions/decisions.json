@@ -1942,6 +1942,15 @@
       "level": "rule",
       "status": "active",
       "where": "src/domain/themePalette.ts"
+    },
+    {
+      "id": "2026-12-24-add-accessible-high-contrast-palette",
+      "decidedOn": "2026-12-24",
+      "decision": "WARM_THEME_PRESETS gains one Accessible High Contrast preset (id accessible-high-contrast) with light and dark colours designed for accessibility. The preset is detected in resolveThemeCssVariables by matching all ten stored customColors hex values (case-insensitive) and then derives its own ink, muted, subtle, border, control-border, terracotta text, tints, placeholder, danger and button tones toward the WCAG floors (text 4.65:1, non-text 3.15:1). Every other palette keeps the alpha-1 formulas unchanged. scripts/verify-contrast.ts resolves the preset for both modes and measures it against the full 36-pair list while the default CSS token measurement stays untouched.",
+      "why": "Kim, 2026-12-24: a reliable contrast-safe theme was needed for users who cannot read the restored alpha-1 warm tones, without changing the default palette. Achieved lowest ratios for the preset: light 4.65:1 text and 3.15:1 border, dark 4.65:1 text and 3.15:1 border.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/domain/themePalette.ts"
     }
   ]
 }
