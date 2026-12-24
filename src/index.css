@@ -873,22 +873,6 @@ body:has([data-g]) [aria-label='Settings'] {
     flex: 1 1 0;
   }
 
-  nav.safe-area-nav {
-    position: static;
-    display: flex;
-    flex-wrap: wrap;
-    height: auto;
-  }
-
-  nav.safe-area-nav > button {
-    flex: 33.333%;
-    height: auto;
-  }
-
-  .safe-area-content {
-    padding-bottom: 0;
-  }
-
   .ass {
     padding: 0.25rem;
   }
@@ -1158,6 +1142,27 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .ped-name {
     font-size: 10px;
+  }
+}
+
+/* Phone bottom bar at true high zoom (200% of a 390 px phone and narrower): let the bar wrap
+   into rows so its labels stay readable. Normal phone widths and landscape heights keep the
+   single fixed row. */
+@media (max-width: 13rem) {
+  nav.safe-area-nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  nav.safe-area-nav > button {
+    flex: 33.333%;
+    height: auto;
+  }
+
+  .safe-area-content {
+    padding-bottom: 0;
   }
 }
 
