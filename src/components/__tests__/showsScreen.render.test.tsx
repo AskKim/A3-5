@@ -674,8 +674,8 @@ describe('ShowsScreen documents and hub door', () => {
     expect(await screen.findByRole('heading', { name: /Show Entry Form —/ })).toBeTruthy();
 
     const secretary = screen.getByLabelText('Secretary Email');
-    fireEvent.change(secretary, { target: { value: 'secretary@club.org' } });
-    expect((secretary as HTMLInputElement).value).toBe('secretary@club.org');
+    fireEvent.change(secretary, { target: { value: 'secretary@example.org' } });
+    expect((secretary as HTMLInputElement).value).toBe('secretary@example.org');
 
     fireEvent.click(screen.getAllByLabelText('Close preview')[0]);
     await waitFor(() => expect(screen.queryByRole('heading', { name: /Show Entry Form/ })).toBeNull());

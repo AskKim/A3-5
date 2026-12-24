@@ -62,3 +62,4 @@ A11Y: FLAG (regressed=1, known-open=2, score 72) — 2026-12-23 -> prompts/prefl
 DATA: FLAG (crit=0, high=1) — 2026-12-24 -> prompts/preflight/uni/reports/data-lifecycle.md
 AGENT-OPT: SCORE 93/100 | FLAG (0 HIGH) — 2026-12-24 -> prompts/preflight/uni/reports/agent-optimization-audit.md
 engine-hygiene: FLAG (flagged=7 unresolved=8; crit=0 high=0 med=2 low=5 info=1) — 2026-12-23 -> prompts/preflight/uni/reports/engine-hygiene.md
+SPAGHETTI: FLAG (3 HIGH) — 2026-12-24 -> prompts/preflight/uni/reports/spaghetti-audit.md

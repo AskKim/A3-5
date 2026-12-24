@@ -738,7 +738,7 @@ export function ShowsScreen({
                           prev ? { ...prev, secretaryEmail: e.target.value } : prev
                         )
                       }
-                      placeholder="secretary@club.org"
+                      placeholder="secretary@example.org"
                       className="min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base w-44"
                     />
                   </label>
