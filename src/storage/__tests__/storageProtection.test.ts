@@ -636,7 +636,7 @@ describe('rolling snapshot backups', () => {
     const originalIdb = globalThis.indexedDB;
     Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: undefined });
     try {
-      await expect(saveRollingSnapshotBackup(snapshotWithAnimals())).resolves.toBeUndefined();
+      await expect(saveRollingSnapshotBackup(snapshotWithAnimals())).resolves.toBe(false);
       expect(await listRollingSnapshotBackups()).toEqual([]);
       expect(await loadRollingSnapshotBackup('any')).toBeNull();
       expect(await deleteRollingSnapshotBackup('any')).toBe(false);
@@ -656,7 +656,7 @@ describe('rolling snapshot backups', () => {
       },
     });
     try {
-      await expect(saveRollingSnapshotBackup(snapshotWithAnimals())).resolves.toBeUndefined();
+      await expect(saveRollingSnapshotBackup(snapshotWithAnimals())).resolves.toBe(false);
       expect(await listRollingSnapshotBackups()).toEqual([]);
       expect(await loadRollingSnapshotBackup('any')).toBeNull();
       expect(await deleteRollingSnapshotBackup('any')).toBe(false);

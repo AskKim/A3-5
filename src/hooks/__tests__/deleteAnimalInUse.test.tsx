@@ -12,6 +12,7 @@
  *   delete-animal-in-use, delete-animal-backup, archive-animal-intact, delete-counts,
  *   delete-keeps-stub, delete-stub-no-invention.
  */
+import { SafetyBackupFailedError } from '../../storage/storageProtection';
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -256,8 +257,10 @@ describe('DEF-DEL-INUSE check: delete-animal-backup', () => {
 
   it('stops the delete when the safety copy fails and says so plainly', async () => {
     const { state, deps } = harness(usedSireSnapshot());
+    // The real safety save throws this typed error when zero copies land (see
+    // safetyBackupGating.test.ts, which proves it against failing IndexedDB).
     deps.saveSafetyRollingBackup = vi.fn(async () => {
-      throw new Error('disk full');
+      throw new SafetyBackupFailedError();
     });
 
     await deleteAnimalsBatchAction(deps, ['s1']);
