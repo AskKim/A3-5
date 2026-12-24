@@ -9,7 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
-import { Archive, Database, Download, Eye, EyeOff, FileSpreadsheet, Images, Info, Loader2, Lock, Settings, ShieldCheck } from 'lucide-react';
+import { Archive, Database, Download, Eye, EyeOff, FileSpreadsheet, Images, Info, Loader2, Lock, ShieldCheck } from 'lucide-react';
 
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import {

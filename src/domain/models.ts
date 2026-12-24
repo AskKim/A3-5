@@ -18,7 +18,6 @@
 
 
 import { PREDEFINED_SPECIES_PRESETS } from './models/speciesPresets';
-import type { SpeciesProfile } from './models/settingsAndSpecies';
 
 export * from './models/primitives';
 export * from './models/settingsAndSpecies';
