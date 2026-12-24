@@ -94,7 +94,7 @@ function quickParentInputClass(isBlank: boolean): string {
   const border = isBlank
     ? 'border-[var(--workspace-border)]'
     : 'border-[var(--workspace-terracotta)]/70';
-  return `w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border ${border} text-sm`;
+  return `w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border ${border} text-sm`;
 }
 
 /** Helper line under a quick-typed parent, in the same two states as its input. */
@@ -226,7 +226,10 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
             </p>
           </div>
           {archivedCount > 0 && (
-            <label className="inline-flex items-center gap-1.5 text-xs text-[var(--workspace-ink)] cursor-pointer select-none pt-1">
+            <label
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-xs text-[var(--workspace-ink)] cursor-pointer select-none pt-1"
+              style={{ minHeight: 44 }}
+            >
               <input
                 type="checkbox"
                 checked={includeArchivedParents}
@@ -250,7 +253,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               <button
                 type="button"
                 onClick={cancelEditPairing}
-                className="min-h-[38px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+                className="min-h-[44px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
               >
                 Cancel edit
               </button>
@@ -288,7 +291,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   <button
                     type="button"
                     onClick={() => setQuickAddSire((v) => !v)}
-                    className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1 min-h-[24px] px-1 -mx-1"
+                    className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1 min-h-[44px] px-1 -mx-1"
                   >
                     <UserPlus className="w-3 h-3" aria-hidden="true" />
                     {usingQuickSire ? 'Pick from herd' : 'Or type a new name'}
@@ -342,7 +345,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   <button
                     type="button"
                     onClick={() => setQuickAddDam((v) => !v)}
-                    className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1 min-h-[24px] px-1 -mx-1"
+                    className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1 min-h-[44px] px-1 -mx-1"
                   >
                     <UserPlus className="w-3 h-3" aria-hidden="true" />
                     {usingQuickDam ? 'Pick from herd' : 'Or type a new name'}
@@ -399,7 +402,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                 required
                 value={bredDateIso}
                 onChange={(e) => setBredDateIso(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
+                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
             </div>
 
@@ -414,7 +417,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                 id={`${baseId}-status`}
                 value={status}
                 onChange={(e) => setStatus(e.target.value as BreedingStatus)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               >
                 {statusChoices.map((st) => (
                   <option key={st} value={st}>
@@ -445,7 +448,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   aria-label="Stud or service fee direction"
                   value={serviceFeeDirection}
                   onChange={(e) => setServiceFeeDirection(e.target.value as ServiceFeeDirection)}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
                 >
                   <option value="none">No Stud / Service Fee</option>
                   <option value="earned">Stud Fee Earned (My {speciesProfile.maleLabel})</option>
@@ -472,7 +475,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                     value={serviceFeeInput}
                     onChange={(e) => setServiceFeeInput(e.target.value)}
                     onFocus={(e) => e.currentTarget.select()}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
                   />
                 </div>
               )}
@@ -485,10 +488,13 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
             placeholder="Breeding notes (e.g. 2 matings at 7:15 AM)"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+            className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
           />
 
-          <label className="flex items-start gap-2.5 text-xs cursor-pointer pt-1">
+          <label
+            className="flex min-h-[44px] items-start gap-2.5 text-xs cursor-pointer pt-1"
+            style={{ minHeight: 44 }}
+          >
             <input
               type="checkbox"
               checked={autoCascade}
