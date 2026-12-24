@@ -306,6 +306,7 @@ export async function resetDatabaseConnectionAction(
       );
     } catch (err) {
       deps.reportPersistenceFailure('reset database connection', err);
+      throw err;
     }
   });
 }
@@ -314,11 +315,17 @@ export async function resetDatabaseConnectionAction(
 export async function purgeCorruptedCachesAndRecoverAction(
   deps: DiagnosticsMaintenanceDeps,
   options: { downloadBackupFirst: boolean; rebuildLocalDb: boolean }
-): Promise<{ cachesCleared: number; serviceWorkersUnregistered: number; backupFilename: string | null }> {
+): Promise<{
+    cachesCleared: number;
+    serviceWorkersUnregistered: number;
+    backupFilename: string | null;
+    backupFailed: boolean;
+  }> {
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     const adapter = requireAdapter(deps.adapterRef);
     let backupFilename: string | null = null;
+    let backupFailed = false;
 
     if (options.downloadBackupFirst && currentSnapshot) {
       try {
@@ -329,6 +336,7 @@ export async function purgeCorruptedCachesAndRecoverAction(
         backupFilename = `pedigree-recovery-backup-${formatTimestampedBackupSlug()}.zip`;
         await downloadTempOpfsExport(backupFilename, zip, 'application/zip');
       } catch (err) {
+        backupFailed = true;
         logDiagnosticEvent({
           level: 'error',
           category: isMemoryLikeError(err) ? 'memory' : 'storage',
@@ -363,13 +371,17 @@ export async function purgeCorruptedCachesAndRecoverAction(
       }")`,
     });
 
-    const backupNote = backupFilename ? ` Retained backup: ${backupFilename}.` : '';
+    const backupNote = backupFailed
+      ? ' The backup before purge could not be made; check your other backups.'
+      : backupFilename
+        ? ` Retained backup: ${backupFilename}.`
+        : '';
     deps.notify(
       options.rebuildLocalDb
         ? `Purged caches (${cachesCleared}) and rebuilt local DB cleanly.${backupNote} You can re-import your backup anytime via Restore (.ZIP).`
         : `Purged ${cachesCleared} browser cache(s) & ${serviceWorkersUnregistered} service worker(s) and reset DB connection (${fresh.animals.length} animals intact).${backupNote}`
     );
-    return { cachesCleared, serviceWorkersUnregistered, backupFilename };
+    return { cachesCleared, serviceWorkersUnregistered, backupFilename, backupFailed };
   });
 }
 
@@ -395,6 +407,7 @@ interface DiagnosticsMaintenance {
     cachesCleared: number;
     serviceWorkersUnregistered: number;
     backupFilename: string | null;
+    backupFailed: boolean;
   }>;
 }
 

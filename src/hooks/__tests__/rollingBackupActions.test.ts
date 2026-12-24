@@ -121,4 +121,17 @@ describe('deleteRollingBackupAction', () => {
     expect(deps.refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
     expect(deps.notify).toHaveBeenCalledWith('Removed local Backup Copy.');
   });
+
+  it('reports a refused delete instead of toasting success', async () => {
+    const { deps, port } = makeDeps();
+    (port.deleteRollingSnapshotBackup as ReturnType<typeof vi.fn>).mockResolvedValue(false);
+
+    await deleteRollingBackupAction(deps, 'rolling-1');
+
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'delete rolling backup',
+      expect.any(Error)
+    );
+    expect(deps.notify).not.toHaveBeenCalled();
+  });
 });

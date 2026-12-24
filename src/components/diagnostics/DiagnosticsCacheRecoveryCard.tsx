@@ -122,11 +122,13 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
                   if (onRefreshStorageStatus) void onRefreshStorageStatus();
                   setRecoveryFeedback(
                     `Cleared ${res.cachesCleared} app cache(s) & ${res.serviceWorkersUnregistered} service worker(s), kept all herd records${
-                      res.backupFilename
-                        ? `, and retained backup ${res.backupFilename}.`
-                        : shouldDownloadFirst
-                          ? '.'
-                          : ' (skipped pre-purge ZIP staging due to tight browser quota).'
+                      res.backupFailed
+                        ? ', but the backup before purge could not be made; check your other backups.'
+                        : res.backupFilename
+                          ? `, and retained backup ${res.backupFilename}.`
+                          : shouldDownloadFirst
+                            ? '.'
+                            : ' (skipped pre-purge ZIP staging due to tight browser quota).'
                     }`
                   );
                   await refreshDiagnostics();

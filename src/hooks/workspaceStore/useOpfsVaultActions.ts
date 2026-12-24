@@ -121,7 +121,7 @@ export async function saveManualOpfsVaultBackupAction(
     const hydrated = await deps.hydrateSnapshotForExport(deps.snapshot);
     const storage = resolveStorage(deps);
     const opfsSupported = storage.isOpfsSupported();
-    const [, opfsRes, nativeRes] = await Promise.allSettled([
+    const [rollingRes, opfsRes, nativeRes] = await Promise.allSettled([
       storage.saveRollingSnapshotBackup(hydrated),
       opfsSupported
         ? storage.saveOpfsVaultBackup(hydrated, {
@@ -142,6 +142,10 @@ export async function saveManualOpfsVaultBackupAction(
         action,
         opfsRes.status === 'rejected' ? opfsRes.reason : new Error()
       );
+      return null;
+    }
+    if (!opfsSupported && rollingRes.status === 'rejected') {
+      deps.reportPersistenceFailure(action, rollingRes.reason);
       return null;
     }
     await (await loadPendingKeeperAction()).c();
@@ -245,8 +249,15 @@ export async function deleteOpfsVaultBackupAction(
   deps: OpfsVaultDeps,
   key: string
 ): Promise<void> {
-  await resolveStorage(deps).deleteOpfsVaultBackup(key);
+  const removed = await resolveStorage(deps).deleteOpfsVaultBackup(key);
   await deps.refreshVaultAndColdStore();
+  if (!removed) {
+    deps.reportPersistenceFailure(
+      'delete backup snapshot',
+      new Error('The backup file could not be removed from this browser.')
+    );
+    return;
+  }
   deps.notify('Removed backup from this browser.');
 }
 

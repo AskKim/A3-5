@@ -94,8 +94,15 @@ export async function deleteRollingBackupAction(
   deps: RollingBackupDeps,
   key: string
 ): Promise<void> {
-  await resolveStorage(deps).deleteRollingSnapshotBackup(key);
+  const removed = await resolveStorage(deps).deleteRollingSnapshotBackup(key);
   await deps.refreshVaultAndColdStore();
+  if (!removed) {
+    deps.reportPersistenceFailure(
+      'delete rolling backup',
+      new Error('The local Backup Copy could not be removed.')
+    );
+    return;
+  }
   deps.notify('Removed local Backup Copy.');
 }
 
