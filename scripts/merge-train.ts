@@ -1351,10 +1351,22 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       const runRedMainCheck = options.runRedMainCheck ?? defaultRunRedMainCheck;
       const redResults: DrainItemResult[] = [];
       let landedFix: string | null = null;
+      const RED_MAIN_MAX_BRANCHES = 3;
+      let redBranchesTested = 0;
       for (const entry of entries) {
         if (landedFix !== null) {
           redResults.push(
             await holdBranch(entry.branch, entry.sha, `already fixed by ${landedFix}; wait for main CI to go green`)
+          );
+          continue;
+        }
+        if (redBranchesTested >= RED_MAIN_MAX_BRANCHES) {
+          redResults.push(
+            await holdBranch(
+              entry.branch,
+              entry.sha,
+              `red-main check cap of ${RED_MAIN_MAX_BRANCHES} branches reached this pass; try again on the next pass`
+            )
           );
           continue;
         }
@@ -1364,6 +1376,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
           );
           continue;
         }
+        redBranchesTested += 1;
         gitOrThrow(cwd, ['fetch', 'origin', 'main']);
         gitOrThrow(cwd, ['checkout', '-B', 'main', 'origin/main']);
         resetTo('origin/main');
