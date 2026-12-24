@@ -12,6 +12,7 @@
  * species resolution, and reminder math remain unit-testable and portable.
  */
 
+import { escapeRegExp } from '@engine/primitives/sanitization';
 import { SLUG_NON_ALNUM_PATTERN, sanitizeSafeExternalHttpUrl, sanitizeSingleLineText } from './inputSanitization';
 import {
   APP_LOCALE,
@@ -809,10 +810,6 @@ export const HEALTH_WIKI_REFERENCES: ReadonlyArray<HealthWikiReference> =
 
 function normalizeSpeciesPhrase(raw: string): string {
   return raw.trim().toLowerCase().replace(/\s+/g, ' ');
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /** Whole-word / whole-phrase containment: "rabbit" in "Meat Rabbit (New Zealand)", never "cat" in "cattle". */
