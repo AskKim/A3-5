@@ -102,6 +102,9 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
       const bundled = buildBundledSnapshot();
 
       try {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          throw new Error('Offline: cannot scan the live prompts folder.');
+        }
         const cacheBust = Date.now();
         const response = await fetch(`${PROMPTS_MANIFEST_URL}?ts=${cacheBust}`, {
           cache: 'no-store',
