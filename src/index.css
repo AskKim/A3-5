@@ -1784,6 +1784,42 @@ html.pedigree-low-power [class*='backdrop-blur'] {
   }
 }
 
+/* Bulk species migration sheet: let the closed target select wrap its whole selected value
+   (Chromium customizable select) with a bounded picker, and keep the heading words whole at
+   200% text. */
+.bsm-select {
+  appearance: base-select;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+
+.bsm-select::picker(select) {
+  appearance: base-select;
+  box-sizing: border-box;
+  max-width: calc(100vw - 1rem);
+  max-height: min(50vh, 24rem);
+  overflow-y: auto;
+}
+
+.bsm-select option {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 24rem) {
+  .bsm-heading {
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+  }
+}
+
 @media print {
   :root,
   .dark,
