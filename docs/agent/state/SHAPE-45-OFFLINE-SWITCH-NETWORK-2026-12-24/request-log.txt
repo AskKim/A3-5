@@ -1,0 +1,19 @@
+SHAPE 45 — Manual Offline Mode on: every request that left the browser
+Build: assets/index-jNEDl6bL.js | commit a07d2627 | builtAt 2026-12-24T10:04:34.185Z
+Browser: Playwright 1.65.2 headless Chromium 159.0.8154.6 (HeadlessChrome/159.0.8154.6) at 390 x 844 CSS px, DPR 1, persistent profile
+Proxy: local HTTP proxy 127.0.0.1:33413; Chromium launched with --proxy-server=http://127.0.0.1:33413 --proxy-bypass-list=<-loopback>; proxy logged every request before forwarding to static dist server on http://127.0.0.1:44035
+Switch on: 2026-12-24T10:11:29.009Z | walk end: 2026-12-24T10:14:05.328Z | offline for 156.319 s
+
+REQUESTS THAT LEFT THE BROWSER WHILE THE SWITCH WAS ON (1):
+1. 2026-12-24T10:11:35.161Z (+6.152s after switch on; +2.355s after reload start)
+   GET http://127.0.0.1:44035/sw.js | type: serviceworker script (sec-fetch-dest=serviceworker, service-worker=script) | HTTP 200
+   phase: reload-offline | screen: Settings — after reload (reload started from Settings → Developer at /settings/)
+   referer=http://127.0.0.1:44035/sw.js | duration=3 ms
+
+PAGE REQUESTS AFTER THE SWITCH (75 total, all fromServiceWorker=true, 0 left the browser):
+- reload-offline: 51 cache-only page request(s)
+- herd: 12 cache-only page request(s)
+- breeding: 5 cache-only page request(s)
+- backup-open: 7 cache-only page request(s)
+
+FULL STRUCTURED LOG: request-log.json

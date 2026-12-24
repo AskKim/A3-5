@@ -35,6 +35,48 @@ import type { Animal, CareLog, WorkspaceTask } from './herdRecords';
 import type { WorkspaceSnapshot } from './ledgerAndModules';
 import { PREDEFINED_SPECIES_PRESETS } from './speciesPresets';
 
+export const ADAPTER_NOT_READY_MESSAGE = 'Workspace storage adapter is not ready.';
+
+/** Builds a quick-added parent animal created during breeding entry. */
+export function buildQuickParentAnimal(
+  rawName: string,
+  sex: 'Male' | 'Female',
+  speciesName: string,
+  ts: string
+): Animal {
+  return {
+    ...createEmptyAnimal({
+      id: generateUuid(),
+      name: rawName.trim(),
+      species: speciesName,
+      sex,
+      needsAttention: true,
+      notes: 'Quick-added during breeding entry — review and complete record details.',
+      _rev: 1,
+      createdAt: ts,
+      updatedAt: ts,
+    }),
+  };
+}
+
+/** The recent default (4 back, 3 ahead) and wider preset (12 back, 3 ahead). */
+export function calendarDateWindowPreset(
+  preset: 'recent' | 'wider',
+  referenceIso: string = todayDateIso()
+): { fromIso: string; toIso: string } {
+  const monthsBack = preset === 'wider' ? 12 : 4;
+  return {
+    fromIso: shiftIsoDateByMonths(referenceIso, -monthsBack),
+    toIso: shiftIsoDateByMonths(referenceIso, 3),
+  };
+}
+
+/** Formats an ancestor for a printed pedigree sheet label. */
+export function formatAncestorLabel(animal: Animal | null | undefined, roleFallback: string): string {
+  if (!animal) return `${roleFallback} (Unknown)`;
+  return animal.tattoo ? `${animal.name} (${animal.tattoo})` : animal.name;
+}
+
 export const ANIMAL_STATUSES: AnimalStatus[] = [
   'Kit',
   'Active',
@@ -201,7 +243,8 @@ export function recordDateRefusalMessage(
     ? localDateIsoFromDate(new Date(coreLastKnownGoodMs))
     : '';
   const boundTodayIso = goodDay && todayIso > goodDay ? goodDay : todayIso;
-  const record = YMD_DATE.test(recordDateIso!) ? recordDateIso! : boundTodayIso;
+  const safeRecordDateIso = recordDateIso ?? '';
+  const record = YMD_DATE.test(safeRecordDateIso) ? safeRecordDateIso : boundTodayIso;
   if (YMD_DATE.test(birthDateIso) && record < birthDateIso) {
     return `That date is before this animal's birth date of ${birthDateIso}. Pick a later date.`;
   }
@@ -1688,3 +1731,9 @@ export function safeNonNegNumber(
 export function chartXAt(count: number, idx: number, padLeft: number, plotWidth: number): number {
   return count === 1 ? padLeft + plotWidth / 2 : padLeft + (idx / (count - 1)) * plotWidth;
 }
+
+/** Compare key for breed, variety and tattoo text: trimmed, lowercase. */
+export function normalizeBreedKey(value: string | undefined | null): string {
+  return (value || '').trim().toLowerCase();
+}
+

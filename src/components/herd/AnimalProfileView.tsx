@@ -477,7 +477,10 @@ export function AnimalProfileView({
                   Linked Sire{' '}
                   <button
                     type="button"
-                    onClick={() => store.setSelectedAnimalId(conflictSummary.sireSexMismatch!.parent.id)}
+                    onClick={() => {
+                      const mismatch = conflictSummary.sireSexMismatch;
+                      if (mismatch) store.setSelectedAnimalId(mismatch.parent.id);
+                    }}
                     className="underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
                   >
                     {conflictSummary.sireSexMismatch.parent.name}
@@ -494,7 +497,10 @@ export function AnimalProfileView({
                   Linked Dam{' '}
                   <button
                     type="button"
-                    onClick={() => store.setSelectedAnimalId(conflictSummary.damSexMismatch!.parent.id)}
+                    onClick={() => {
+                      const mismatch = conflictSummary.damSexMismatch;
+                      if (mismatch) store.setSelectedAnimalId(mismatch.parent.id);
+                    }}
                     className="underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
                   >
                     {conflictSummary.damSexMismatch.parent.name}
@@ -571,12 +577,16 @@ export function AnimalProfileView({
         {store.restoreColdStoreBundle && (
           <button
             type="button"
-            onClick={() =>
-              void store.restoreColdStoreBundle(activeAnimal.offloadedColdKey!, {
-                restoreToActiveStatus: false,
-                deleteColdBundleAfterRestore: true,
-              })
-            }
+            onClick={() => {
+              const restoreBundle = store.restoreColdStoreBundle;
+              const coldKey = activeAnimal.offloadedColdKey;
+              if (restoreBundle && coldKey) {
+                void restoreBundle(coldKey, {
+                  restoreToActiveStatus: false,
+                  deleteColdBundleAfterRestore: true,
+                });
+              }
+            }}
             className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <ArchiveRestore className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1003,7 +1013,7 @@ export function AnimalProfileView({
           <p className="text-xs text-[var(--workspace-muted)]">
             {offspring.length > 0
               ? `No breeding event for ${activeAnimal.name}; ${offspring.length} linked by parent fields.`
-              : `No breeding recorded for ${activeAnimal.name} yet.`}
+              : `No breeding recorded for ${activeAnimal.name} yet. Use Start a breeding to log a pairing.`}
           </p>
         ) : (
           <div className="space-y-2">
@@ -1138,12 +1148,12 @@ export function AnimalProfileView({
                       ))}
                       {(entry.result?.legsEarned ?? 0) > 0 && (
                         <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-[10px]">
-                          +{formatLegCount(entry.result!.legsEarned)}
+                          +{formatLegCount(entry.result?.legsEarned ?? 0)}
                         </span>
                       )}
                       {(entry.result?.pointsEarned ?? 0) > 0 && (
                         <span className="font-mono text-[10.5px] text-[var(--workspace-muted)]">
-                          {entry.result!.pointsEarned} pts
+                          {entry.result?.pointsEarned ?? 0} pts
                         </span>
                       )}
                     </div>
@@ -1386,7 +1396,6 @@ export function AnimalProfileView({
       activeAnimalLogs={activeAnimalLogs}
       weightPoints={weightPoints}
       effectiveWeightUnit={effectiveWeightUnit}
-      weightMeta={weightMeta}
       showLogForm={showLogForm}
       setShowLogForm={setShowLogForm}
       logType={logType}

@@ -237,10 +237,10 @@ describe('AnimalEditorModal', () => {
     expect(dialog.className).toContain('aad-ov');
     const css = fs.readFileSync('src/index.css', 'utf8');
     expect(css).toMatch(
-      /@media \(max-width: 15rem\)\s*\{[\s\S]*?\.aad-p section,[\s\S]*?\.aad-p details > div\s*\{[^}]*padding-inline:\s*0\.25rem/
+      /@media \(max-width: 15rem\)\s*\{[\s\S]*?\.aad-p section,[\s\S]*?\.aad-p details > div[^{]*\{[^}]*padding-inline:\s*0\.25rem/
     );
     expect(css).toMatch(
-      /@media \(max-width: 15rem\)\s*\{[\s\S]*?\.aad-p select\s*\{[^}]*padding-inline:\s*0\.25rem/
+      /@media \(max-width: 15rem\)\s*\{[\s\S]*?\.aad-p select[^{]*\{[^}]*padding-inline:\s*0\.25rem/
     );
     expect(css).toMatch(
       /@media \(max-width: 8rem\)\s*\{[\s\S]*?\.aad-ov\s*\{[^}]*padding-inline:\s*0/

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import {
@@ -209,6 +209,49 @@ describe('installImportedSnapshot', () => {
     expect(calls).toContain('diagnostic');
     expect(result?.alertMessage).toContain('needing review');
     expect(result?.snapshot.animals.every((animal) => animal.needsAttention)).toBe(true);
+  });
+
+  it('rolls back the previous workspace when clearing sync state throws after a replace import', async () => {
+    const current = snapshotWith([makeAnimal('a1')]);
+    const { ports, replaced } = makePorts(
+      {
+        clearLocalSyncAndBackupReminderState: async () => {
+          throw new Error('sync reset failed');
+        },
+      },
+      current
+    );
+
+    await expect(
+      installImportedSnapshot(ports, {
+        mode: 'replace',
+        incoming: snapshotWith([makeAnimal('b1'), makeAnimal('b2')]),
+        safetyNote: 'note',
+      })
+    ).rejects.toThrow(/sync reset failed;put back/);
+
+    expect(replaced.map((snapshot) => snapshot.animals.length)).toEqual([2, 1]);
+    expect(replaced[1]).toBe(current);
+  });
+
+  it('rolls back when reload throws after a replace import', async () => {
+    const current = snapshotWith([makeAnimal('a1')]);
+    const reload = vi
+      .fn<() => Promise<void>>()
+      .mockRejectedValueOnce(new Error('reload failed'))
+      .mockResolvedValueOnce(undefined);
+    const { ports, replaced } = makePorts({ reloadFromAdapter: reload }, current);
+
+    await expect(
+      installImportedSnapshot(ports, {
+        mode: 'replace',
+        incoming: snapshotWith([makeAnimal('b1'), makeAnimal('b2')]),
+        safetyNote: 'note',
+      })
+    ).rejects.toThrow(/reload failed;put back/);
+
+    expect(replaced.map((snapshot) => snapshot.animals.length)).toEqual([2, 1]);
+    expect(reload).toHaveBeenCalledTimes(2);
   });
 
   it('returns null and touches nothing when the store has no snapshot loaded', async () => {

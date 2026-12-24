@@ -288,8 +288,8 @@ export function computeAnimalKinshipSummary(
     ancQueue.push({ id: subject.damId, depth: 1, side: 'Maternal' });
   }
   while (ancQueue.length > 0) {
-    const curr = ancQueue.shift()!;
-    if (visitedAnc.has(curr.id)) continue;
+    const curr = ancQueue.shift();
+    if (!curr || visitedAnc.has(curr.id)) continue;
     visitedAnc.add(curr.id);
     const ancAnimal = herdById.get(curr.id);
     if (!ancAnimal) continue;

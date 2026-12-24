@@ -55,7 +55,7 @@ import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ArrowRight, X } from 'lucide-react';
 import { Suspense, useEffect } from 'react';
 
-const MODAL_OVERLAY = 'fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center';
+const MODAL_OVERLAY = 'fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center';
 
 const ShortcutsHelpDialog = lazyNamedRoute<{
   dialogRef: React.RefObject<HTMLDivElement | null>;
@@ -166,7 +166,7 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
         >
           <Suspense
             fallback={
-              <div className="fixed inset-0 kb-overlay z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center">
+              <div className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/70 backdrop-blur-xs flex items-center justify-center">
                 <div className="w-full max-w-md">
                   <RouteLoadingFallback label="Storage Recovery" />
                 </div>
@@ -235,11 +235,7 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
               </div>
             }
           >
-            <HelpDocumentationModal
-              speciesProfiles={snapshot.speciesProfiles}
-              activeSpeciesName={activeSpeciesName}
-              onClose={() => setShowHelpDocs(false)}
-            />
+            <HelpDocumentationModal onClose={() => setShowHelpDocs(false)} />
           </Suspense>
         </RouteErrorBoundary>
       )}

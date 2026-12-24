@@ -50,6 +50,7 @@ import type { NativeOAuthRedirectResult } from '@engine/bridge/nativeOAuth';
 const NATIVE_OAUTH_REDIRECT_URI = 'org.askkim.wrapper.oauth:/oauth2redirect';
 import type { DeviceCapabilityTierNumber } from '../domain/deviceCapability';
 import { isValidSyncOperation } from '../domain/inputSanitization';
+import { isLoopbackOAuthRedirectUri } from '../utils/loopbackOAuthRedirect';
 import { WorkspaceSnapshot } from '../domain/models';
 import { nowEpochMs } from '../domain/models/helpers';
 import { SyncOperation } from '../domain/syncOutbox';
@@ -137,7 +138,8 @@ export function getCloudSyncMemoryToken(provider: CloudSyncProvider): string | n
 }
 
 export function hasCloudSyncMemoryToken(provider: CloudSyncProvider): boolean {
-  return typeof memoryTokensByProvider[provider] === 'string' && memoryTokensByProvider[provider]!.length > 0;
+  const token = memoryTokensByProvider[provider];
+  return typeof token === 'string' && token.length > 0;
 }
 
 export function clearCloudSyncMemoryToken(provider?: CloudSyncProvider): void {
@@ -343,23 +345,30 @@ async function assertCloudResponseOk(
   throw new CloudSyncTransportError(provider, classification);
 }
 
+function requireCloudSyncToken(
+  provider: CloudSyncProvider,
+  getAccessToken: () => string | null,
+  reason: string
+): string {
+  const token = getAccessToken();
+  if (!token) {
+    throw new CloudSyncTransportError(provider, {
+      status: 401,
+      kind: 'auth_expired_401',
+      isQuotaBreakerTrigger: false,
+      isAuthExpired: true,
+      breakerStatusCode: null,
+      reason,
+    });
+  }
+  return token;
+}
+
 export function createGoogleDriveAppFolderTransport(
   getAccessToken: () => string | null = () => getCloudSyncMemoryToken('google_drive')
 ): CloudSyncTransport {
-  const requireToken = () => {
-    const token = getAccessToken();
-    if (!token) {
-      throw new CloudSyncTransportError('google_drive', {
-        status: 401,
-        kind: 'auth_expired_401',
-        isQuotaBreakerTrigger: false,
-        isAuthExpired: true,
-        breakerStatusCode: null,
-        reason: 'Google Drive AppFolder access token is missing.',
-      });
-    }
-    return token;
-  };
+  const requireToken = () =>
+    requireCloudSyncToken('google_drive', getAccessToken, 'Google Drive AppFolder access token is missing.');
 
   return {
     provider: 'google_drive',
@@ -502,20 +511,8 @@ export function createGoogleDriveAppFolderTransport(
 export function createOneDriveAppRootTransport(
   getAccessToken: () => string | null = () => getCloudSyncMemoryToken('onedrive')
 ): CloudSyncTransport {
-  const requireToken = () => {
-    const token = getAccessToken();
-    if (!token) {
-      throw new CloudSyncTransportError('onedrive', {
-        status: 401,
-        kind: 'auth_expired_401',
-        isQuotaBreakerTrigger: false,
-        isAuthExpired: true,
-        breakerStatusCode: null,
-        reason: 'OneDrive AppRoot access token is missing.',
-      });
-    }
-    return token;
-  };
+  const requireToken = () =>
+    requireCloudSyncToken('onedrive', getAccessToken, 'OneDrive AppRoot access token is missing.');
 
   return {
     provider: 'onedrive',
@@ -627,21 +624,6 @@ function isAndroidWrapperHost(): boolean {
   return Boolean(native && typeof native.postMessage === 'function');
 }
 
-function isLoopbackCloudOAuthRedirectUri(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return (
-      url.protocol === 'http:' &&
-      url.hostname === '127.0.0.1' &&
-      /^[1-9]\d{0,4}$/.test(url.port) &&
-      Number(url.port) <= 65535
-    );
-  } catch {
-    // Capability probe: an unparsable configured URI is ignored and the page URI is used.
-    return false;
-  }
-}
-
 /** Vite's deployment base with one leading and trailing slash: `/`, `/subpath/` or `/A3-5/`. */
 function webOAuthRedirectPath(): string {
   const raw = import.meta.env?.BASE_URL;
@@ -671,7 +653,7 @@ export function resolveCloudOAuthRedirectUri(): string {
       typeof host.__PEDIGREE_DESKTOP_CONFIG__?.oauthLoopbackRedirectUri === 'string'
         ? host.__PEDIGREE_DESKTOP_CONFIG__.oauthLoopbackRedirectUri.trim()
         : '';
-    if (configured && isLoopbackCloudOAuthRedirectUri(configured)) return configured;
+    if (configured && isLoopbackOAuthRedirectUri(configured)) return configured;
   }
   // Sign-in can start from `/subpath/settings/` or `/subpath/import-export/`; every browser
   // route returns to the registered deployment URL for this build.

@@ -11,6 +11,8 @@
  * keeps its identity rules and its dependency array untouched. Add a new action to the family it
  * belongs to here, not to the composer.
  */
+
+import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
 import type { CollectionActionsDeps } from './collectionActionDeps';
 
 import {
@@ -60,7 +62,7 @@ export function useCollectionFinanceActions(deps: CollectionActionsDeps) {
             vendorOrParty: (entry.vendorOrParty || '').trim(),
             notes: (entry.notes || '').trim(),
           }),
-          persist: (entry) => adapterRef.current!.saveLedgerEntry(entry),
+          persist: (entry) => requireAdapter(adapterRef).saveLedgerEntry(entry),
           describe: (entry) =>
             `Saved ${entry.entryType === 'income' ? 'income' : 'expense'}: ${entry.title}.`,
           failureLabel: (entry) => `save ledger entry ${entry.title}`,
@@ -85,7 +87,7 @@ export function useCollectionFinanceActions(deps: CollectionActionsDeps) {
         {
           entityType: 'ledgerEntry',
           readRows: (snap) => snap?.ledgerEntries,
-          remove: (entryId) => adapterRef.current!.deleteLedgerEntry(entryId),
+          remove: (entryId) => requireAdapter(adapterRef).deleteLedgerEntry(entryId),
           message: 'Ledger entry deleted.',
           failureLabel: 'delete ledger entry',
         },
@@ -131,7 +133,7 @@ export function useCollectionFinanceActions(deps: CollectionActionsDeps) {
               notes: (log.notes || '').trim(),
             };
           },
-          persist: (log) => adapterRef.current!.saveProcessingLog(log),
+          persist: (log) => requireAdapter(adapterRef).saveProcessingLog(log),
           describe: (log) => `Saved processing log: ${log.title} (${log.status}).`,
           failureLabel: (log) => `save processing log ${log.title}`,
         },
@@ -149,7 +151,7 @@ export function useCollectionFinanceActions(deps: CollectionActionsDeps) {
         {
           entityType: 'processingLog',
           readRows: (snap) => snap?.processingLogs,
-          remove: (logId) => adapterRef.current!.deleteProcessingLog(logId),
+          remove: (logId) => requireAdapter(adapterRef).deleteProcessingLog(logId),
           message: 'Processing log deleted.',
           failureLabel: 'delete processing log',
         },
@@ -196,7 +198,7 @@ export function useCollectionFinanceActions(deps: CollectionActionsDeps) {
             showAndCommunityNotes: (project.showAndCommunityNotes || '').trim(),
             notes: (project.notes || '').trim(),
           }),
-          persist: (project) => adapterRef.current!.saveYouthProjectBook(project),
+          persist: (project) => requireAdapter(adapterRef).saveYouthProjectBook(project),
           describe: (project) =>
             `Saved ${project.organization} project book: ${project.projectTitle}.`,
           failureLabel: (project) => `save youth project book ${project.projectTitle}`,
@@ -215,7 +217,7 @@ export function useCollectionFinanceActions(deps: CollectionActionsDeps) {
         {
           entityType: 'youthProjectBook',
           readRows: (snap) => snap?.youthProjectBooks,
-          remove: (projectId) => adapterRef.current!.deleteYouthProjectBook(projectId),
+          remove: (projectId) => requireAdapter(adapterRef).deleteYouthProjectBook(projectId),
           message: 'Youth project record book deleted.',
           failureLabel: 'delete youth project book',
         },
@@ -232,4 +234,10 @@ export function useCollectionFinanceActions(deps: CollectionActionsDeps) {
     saveYouthProjectBook,
     deleteYouthProjectBook,
   };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
+  return adapter;
 }

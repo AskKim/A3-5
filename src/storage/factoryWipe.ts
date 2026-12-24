@@ -323,10 +323,12 @@ export async function wipeAppOriginStorage(): Promise<FactoryWipeReport> {
   // 4. Web Storage: key by key, then the whole area.
   const localStorageKeysRemoved = clearStorageArea(getSafeLocalStorage());
   const sessionStorageKeysRemoved = clearStorageArea(getSafeSessionStorage());
-  if (getSafeLocalStorage() && getSafeLocalStorage()!.length > 0) {
+  const localStorageAfterWipe = getSafeLocalStorage();
+  if (localStorageAfterWipe && localStorageAfterWipe.length > 0) {
     failures.push('This browser still holds localStorage keys after the wipe.');
   }
-  if (getSafeSessionStorage() && getSafeSessionStorage()!.length > 0) {
+  const sessionStorageAfterWipe = getSafeSessionStorage();
+  if (sessionStorageAfterWipe && sessionStorageAfterWipe.length > 0) {
     failures.push('This browser still holds sessionStorage keys after the wipe.');
   }
 

@@ -627,7 +627,7 @@ const LAST_KNOWN_GOOD_STORAGE_KEY = scopeStorageKey('pedigree_last_known_good_ms
 let lastKnownGoodMsState: number | null = Date.now();
 {
   const raw = readStored(LAST_KNOWN_GOOD_STORAGE_KEY);
-  const ms = +raw!;
+  const ms = Number(raw);
   if (raw && ms > 0 && isFinite(ms)) lastKnownGoodMsState = ms;
   else writeStored(LAST_KNOWN_GOOD_STORAGE_KEY, `${lastKnownGoodMsState}`);
 }
@@ -773,6 +773,11 @@ export const MANUAL_OFFLINE_OCR_MESSAGE = 'Turn off Manual Offline Mode to downl
 
 export function getEffectiveOnlineStatus(): boolean {
   return getConnectivitySnapshot().isEffectivelyOnline;
+}
+
+/** NETWORK-GAIN-LOSS-1-T: honour effective connectivity, including Manual Offline Mode. */
+export function isOfflineNow(): boolean {
+  return !getEffectiveOnlineStatus();
 }
 
 /** True while the browser has a connection, even with Manual Offline Mode on (keeper click paths). */
@@ -1097,13 +1102,18 @@ export function usePWAInstall() {
 
   const promptInstall = useCallback(async (): Promise<'accepted' | 'dismissed' | 'unavailable'> => {
     if (!deferredPrompt) return 'unavailable';
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      setDeferredPrompt(null);
-      setIsInstalled(true);
+    try {
+      await deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        setDeferredPrompt(null);
+        setIsInstalled(true);
+      }
+      return outcome;
+    } catch {
+      // The browser can refuse or withdraw the prompt; callers must get a value, not a stray rejection.
+      return 'unavailable';
     }
-    return outcome;
   }, [deferredPrompt]);
 
   return {

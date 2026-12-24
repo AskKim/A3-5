@@ -14,7 +14,7 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `98e52ce5a2445139bc055cb9181ee7f0fbb5a7d01d7cd17a01df39ad71abfb72`
+- `src/App.tsx` — SHA-256: `38d8e7277fd1be7bc7387731285b9c870634cd064bf7e856fd710c7deda02cd0`
 - `index.html` — SHA-256: `a05edcb972da94c16bd7fcf19fb46777ed28b37df269d22486e252f771dc351c`
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -30,11 +30,11 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (247 Non-Test Files: 60 in `src/engine/`, 187 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (249 Non-Test Files: 61 in `src/engine/`, 188 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
-### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 60 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
+### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 61 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/binaryEncoding.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/bridge/desktopBridgeAdapter.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/bridge/desktopSandboxClient.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
@@ -45,6 +45,7 @@ Entry and prose modules are one group bullet per family in §1.3, so adding an i
 - `src/engine/codecs/archiveAndCsvUtils.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/codecs/contentCodec.interface.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/codecs/csvCells.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
+- `src/engine/codecs/icsStamp.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/codecs/index.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/codecs/textFormats.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/importMetaEnv.d.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
@@ -121,7 +122,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalized) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 166 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 167 files)
 - `src/domain/adminQuickAdd.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -271,6 +272,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/speciesRecordBreakdown.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/stockSheetPrint.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/storageStress.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/styleTokens.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/suggestionsBacklog.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/supportBundle.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/supportBundleText.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -443,9 +445,9 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 
 ---
 
-## 5. `src/utils/` File-by-File Inventory (17 Non-Test Files — All `extractable-ui-util`)
+## 5. `src/utils/` File-by-File Inventory (18 Non-Test Files — All `extractable-ui-util`)
 
-### 5.1 Reusable UI & Runtime Utilities (`extractable-ui-util` — 17 files)
+### 5.1 Reusable UI & Runtime Utilities (`extractable-ui-util` — 18 files)
 - `src/utils/canvasUtils.ts` — `extractable-ui-util` — Pure browser `<canvas>` / `OffscreenCanvas` GPU memory release and safe pixel-area clamping helpers.
 - `src/utils/comboboxListPlacement.ts` — `extractable-ui-util` — Pure dropdown-list placement geometry: five-row height cap, below/above choice, and clamping to the visible band above a dialog footer.
 - `src/utils/comboboxNav.ts` — `extractable-ui-util` — Pure keyboard navigation state helper for accessible comboboxes.
@@ -453,6 +455,7 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/utils/freshShellReload.ts` — `extractable-ui-util` — Pure marker and message names for the one stale-shell recovery reload (`?fresh=` address marker, session key, worker precache request/ack) shared by the route loader, the worker and the update manager (IMP-618).
 - `src/utils/keeperActionField.tsx` — `extractable-ui-util` — Shared optional "What were you doing?" crash/recovery field component and DOM reader (`CRASH-REPORT-6`).
 - `src/utils/lazyRoute.tsx` — `extractable-ui-util` — Content-agnostic code-splitting `lazyNamedRoute`, `RouteLoadingFallback`, and `RouteErrorBoundary` using `--ui-*` tokens and `configureLazyRouteDefaults`.
+- `src/utils/loopbackOAuthRedirect.ts` — `extractable-ui-util` — Loopback IPv4 OAuth callback check shared by the calendar and cloud OAuth clients.
 - `src/utils/staleShell.ts` — `extractable-ui-util` — Load-time stale-shell check: compares the compiled build stamp (`import.meta.env.VITE_BUILD_COMMIT`) and the running entry chunk with the deployed `/build.json`, so a route is told the copy is older before a chunk fails (IMP-618).
 - `src/utils/timingConstants.ts` — `extractable-ui-util` — Named millisecond waits shared by two or more modules (`UI_YIELD_MS`, `BRIEF_FEEDBACK_MS`, `ZOOM_WHEEL_SYNC_MS`, `COPY_CONFIRMATION_MS` and peers).
 - `src/utils/useAccessibleDialog.ts` — `extractable-ui-util` — Accessible modal focus trap and Escape-key hook.

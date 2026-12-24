@@ -26,7 +26,7 @@ import {
 
 import type { BreedingBindings } from './useBreedingBindings';
 
-function keeperBreedingStatus(
+export function keeperBreedingStatus(
   status: BreedingStatus,
   speciesProfile: Parameters<typeof formatBreedingStatusForSpecies>[1]
 ): string {
@@ -135,7 +135,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
       ) : filteredBreedings.length === 0 ? (
         <div className="py-6 text-center space-y-2">
           <p className="text-sm text-[var(--workspace-muted)]">
-            No {speciesProfile.name.toLowerCase()} breeding records matched your filter.
+            {`No ${speciesProfile.name.toLowerCase()} breeding records matched your filter. Reset the filter or change the search to see your records.`}
           </p>
           <button
             type="button"

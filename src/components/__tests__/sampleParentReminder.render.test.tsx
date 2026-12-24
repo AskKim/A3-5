@@ -55,6 +55,17 @@ function renderEditor(animal: Animal | null = null) {
 
 const warning = () => screen.queryByTestId('sample-parent-warning');
 
+function pickParent(label: RegExp, candidate: Animal) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value: candidate.name } });
+  fireEvent.click(screen.getByRole('option', { name: new RegExp(candidate.name) }));
+}
+
+function clearParent(label: RegExp) {
+  const input = screen.getByLabelText(label);
+  fireEvent.focus(input);
+  fireEvent.click(screen.getByRole('option', { name: /Unknown or outside herd/ }));
+}
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -63,37 +74,35 @@ afterEach(() => {
 describe('sample parent reminder in Add/Edit Rabbit', () => {
   it('warns immediately for a sample Sire and clears for a keeper Sire or Unknown', () => {
     renderEditor();
-    const sire = screen.getByLabelText(/^Sire/) as HTMLSelectElement;
+    expect(screen.getByLabelText(/^Sire/)).toBeTruthy();
     expect(warning()).toBeNull();
 
-    fireEvent.change(sire, { target: { value: 'seed-sire' } });
+    pickParent(/^Sire/, seedSire);
     const text = warning()?.textContent || '';
     expect(text).toMatch(/sample data too/i);
     expect(text).toMatch(/sample parent/i);
     expect(text).toMatch(/save it as your own/i);
 
-    fireEvent.change(sire, { target: { value: 'keeper-buck' } });
+    pickParent(/^Sire/, keeperBuck);
     expect(warning()).toBeNull();
 
-    fireEvent.change(sire, { target: { value: 'seed-sire' } });
+    pickParent(/^Sire/, seedSire);
     expect(warning()).not.toBeNull();
-    fireEvent.change(sire, { target: { value: '' } });
+    clearParent(/^Sire/);
     expect(warning()).toBeNull();
   });
 
   it('warns for a sample Dam and clears when the Dam changes to a keeper', () => {
     renderEditor();
-    const dam = screen.getByLabelText(/^Dam/) as HTMLSelectElement;
-    fireEvent.change(dam, { target: { value: 'seed-dam' } });
+    pickParent(/^Dam/, seedDam);
     expect(warning()?.textContent).toMatch(/remove the sample parent/i);
-    fireEvent.change(dam, { target: { value: 'keeper-doe' } });
+    pickParent(/^Dam/, keeperDoe);
     expect(warning()).toBeNull();
   });
 
   it('does not warn when editing the sample animal itself', () => {
     renderEditor(seedSire);
-    const dam = screen.getByLabelText(/^Dam/) as HTMLSelectElement;
-    fireEvent.change(dam, { target: { value: 'seed-dam' } });
+    pickParent(/^Dam/, seedDam);
     expect(warning()).toBeNull();
   });
 
@@ -125,8 +134,7 @@ describe('sample parent reminder in Add/Edit Rabbit', () => {
         onClose={vi.fn()}
       />
     );
-    const sire = screen.getByLabelText(/^Sire/) as HTMLSelectElement;
-    fireEvent.change(sire, { target: { value: 'seed-edited-sire' } });
+    pickParent(/^Sire/, editedSeedSire);
     expect(warning()).toBeNull();
   });
 });

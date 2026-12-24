@@ -10,7 +10,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { localSaveNotice } from '../../app/localSaveNotice';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { setManualOfflineMode } from '../../storage/storageProtection';
 import {
   DOCS_SECTION_NOTICE,
@@ -20,17 +19,9 @@ import {
 
 afterEach(cleanup);
 
-const profiles = buildFullPredefinedSampleSnapshot().speciesProfiles;
-
-function renderModal(activeSpeciesName?: string) {
+function renderModal() {
   const onClose = vi.fn();
-  const view = render(
-    <HelpDocumentationModal
-      speciesProfiles={profiles}
-      activeSpeciesName={activeSpeciesName}
-      onClose={onClose}
-    />,
-  );
+  const view = render(<HelpDocumentationModal onClose={onClose} />);
   return { ...view, onClose };
 }
 

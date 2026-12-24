@@ -702,7 +702,7 @@ export function GettingStartedScreen({
         {errorMessage && (
           <div
             role="alert"
-            className="save-failure-line z-20 p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)] shadow-sm"
+            className="save-failure-line z-(--z-sticky) p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)] shadow-sm"
           >
             Not saved.{' '}
             <button

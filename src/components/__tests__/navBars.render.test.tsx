@@ -164,7 +164,7 @@ describe('app frame at high zoom', () => {
         }
 
         const css = fs.readFileSync('src/index.css', 'utf8');
-        expect(css).toMatch(/\.safe-area-header\s*\{[^}]*flex-wrap:\s*wrap/);
+        expect(css).toMatch(/\.safe-area-header[^{]*\{[^}]*flex-wrap:\s*wrap/);
         expect(css).toMatch(/\.safe-area-header > a\s*\{[^}]*white-space:\s*normal/);
         expect(css).toMatch(/nav\.safe-area-nav\s*\{[^}]*position:\s*static/);
         expect(css).toMatch(/nav\.safe-area-nav\s*\{[^}]*display:\s*flex/);

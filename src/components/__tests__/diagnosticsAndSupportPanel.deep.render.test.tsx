@@ -482,6 +482,7 @@ function renderPanel(
         cachesCleared: 2,
         serviceWorkersUnregistered: 1,
         backupFilename: 'pedigree-backup-2026.zip',
+        backupFailed: false,
       }))}
       onRefreshStorageStatus={vi.fn(async () => undefined)}
       onHydrateSnapshotForExport={onHydrateSnapshotForExport}

@@ -11,6 +11,8 @@
  * keeps its identity rules and its dependency array untouched. Add a new action to the family it
  * belongs to here, not to the composer.
  */
+
+import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
 import type { CollectionActionsDeps } from './collectionActionDeps';
 
 import {
@@ -85,7 +87,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
       snapshotRef,
       saveSafetyRollingBackup,
       clearPhotoCache: () => clearPhotoCache(photoCacheRef),
-      replaceSnapshot: (next) => adapterRef.current!.replaceSnapshot(next),
+      replaceSnapshot: (next) => requireAdapter(adapterRef).replaceSnapshot(next),
       clearLocalSyncAndBackupReminderState,
       clearWipedRecoveryContext: () => setWipedRecoveryContext(null),
       reloadFromAdapter,
@@ -173,7 +175,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
               parsed.photos,
               parsed.manifestEntries
             );
-            await adapterRef.current!.replaceSnapshot(photoMerge.nextSnapshot);
+            await requireAdapter(adapterRef).replaceSnapshot(photoMerge.nextSnapshot);
             await reloadFromAdapter();
             clearStorageFullKnown();
             const skippedMsg =
@@ -248,4 +250,10 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
     importJsonBackup,
     importBackupArchiveBytes,
   };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
+  return adapter;
 }

@@ -274,11 +274,13 @@ export function breedWithReport(ctx: ReportContext, helpers: ReportBodyHelpers):
 
   const pairs: PairEval[] = [];
   for (const sire of candidateSires) {
-    const sireAnalysis = sireCarrierCache.get(sire.id)!;
+    const sireAnalysis =
+      sireCarrierCache.get(sire.id) ?? analyzeAnimalCarrierLineage(sire, herdMap);
     for (const dam of candidateDams) {
       if (sire.id === dam.id) continue;
       const coi = coiEvaluator.calculatePairingCoi(sire.id, dam.id);
-      const damAnalysis = damCarrierCache.get(dam.id)!;
+      const damAnalysis =
+        damCarrierCache.get(dam.id) ?? analyzeAnimalCarrierLineage(dam, herdMap);
       const risks = analyzePairingCarrierRisksFromAnalyses(sireAnalysis, damAnalysis);
       const dangerCount = risks.filter((r) => r.severity === 'danger').length;
       const warningCount = risks.filter((r) => r.severity === 'warning').length;

@@ -132,22 +132,12 @@ export function canonicalize(value: unknown): unknown {
       // writer default (`false`, `''`, `[]`, `{}`). A missing value and its blank default mean the
       // same thing, so both are dropped. A stated value is always kept, so a restore that lands a
       // different value still changes the hash.
-      if (isBlankDefault(item)) continue;
+      if (isBlank(item)) continue;
       out[key] = item;
     }
     return out;
   }
   return value;
-}
-
-/** A value that a writer default can supply: absent, empty or false. */
-function isBlankDefault(value: unknown): boolean {
-  if (value === undefined || value === null || value === '' || value === false || value === 0) {
-    return true;
-  }
-  if (Array.isArray(value)) return value.length === 0;
-  if (typeof value === 'object') return Object.keys(value as Record<string, unknown>).length === 0;
-  return false;
 }
 
 /**

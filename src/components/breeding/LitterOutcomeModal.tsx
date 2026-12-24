@@ -43,15 +43,7 @@ import { ModuleOwned } from '../ModuleOwned';
 
 import type { BreedingBindings } from './useBreedingBindings';
 import { juniorAgeMonthsForSpecies, nowEpochMs } from '../../domain/models/helpers';
-
-function keeperKindlingStatus(
-  status: BreedingStatus,
-  speciesProfile: Parameters<typeof formatBreedingStatusForSpecies>[1]
-): string {
-  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
-  if (status === 'Missed') return 'Missed or slipped';
-  return formatBreedingStatusForSpecies(status, speciesProfile);
-}
+import { keeperBreedingStatus as keeperKindlingStatus } from './BreedingLedgerSection';
 
 const mutedLabel = 'block text-[var(--workspace-muted)] mb-1';
 const numInputCanvas =
@@ -448,7 +440,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
         dialogRef={outcomeDialogRef}
         ariaLabel={`Update ${speciesProfile.birthEventLabel}`}
         onBackdropDismiss={closeOutcomeModal}
-        className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
+        className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/55 backdrop-blur-xs flex items-center justify-center"
       >
         <form
           ref={outcomeFormRef}

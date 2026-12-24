@@ -12,6 +12,7 @@
 import { X } from 'lucide-react';
 import { FormEvent } from 'react';
 import { DialogShell } from '../DialogShell';
+import { ModalFooterActions } from '../ModalFooterActions';
 import { JudgeModalNotesField } from './JudgeModalNotesField';
 import type { ClubFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
@@ -48,7 +49,7 @@ export function JudgeClubModal({
     dialogRef={clubDialogRef}
     ariaLabelledBy={`${baseId}-club-title`}
     onBackdropDismiss={closeClubModal}
-    className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+    className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
   >
     <form
       onSubmit={(e) => void handleSubmitClub(e)}
@@ -188,22 +189,12 @@ export function JudgeClubModal({
         />
       </div>
 
-      <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--workspace-border)]">
-        <button
-          type="button"
-          onClick={closeClubModal}
-          className="min-h-[42px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={submitLock.isSubmitting}
-          className="min-h-[42px] px-5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
-        >
-          {submitLock.isSubmitting ? 'Saving...' : 'Save Club Contact'}
-        </button>
-      </div>
+      <ModalFooterActions
+        variant="judge"
+        onCancel={closeClubModal}
+        isSubmitting={submitLock.isSubmitting}
+        submitLabel="Save Club Contact"
+      />
     </form>
   </DialogShell>
 )}

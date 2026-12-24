@@ -15,6 +15,7 @@
 import type { CrmBindings } from './crmTypes';
 import { formatCurrencyCents, formatReadableDate } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
+import { ModalFooterActions } from '../ModalFooterActions';
 import { AlertTriangle, X } from 'lucide-react';
 
 export function CompleteSaleDialog({ bindings }: { bindings: Pick<
@@ -44,7 +45,7 @@ export function CompleteSaleDialog({ bindings }: { bindings: Pick<
             onBackdropDismiss={() => {
               if (!completeSaleSubmitLock.isSubmitting) {setCompleteSaleRes(null);};
             }}
-            className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+            className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
           >
             <form
               onSubmit={(e) => void handleCompleteSaleSubmit(e)}
@@ -121,22 +122,12 @@ export function CompleteSaleDialog({ bindings }: { bindings: Pick<
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setCompleteSaleRes(null)}
-                  className="min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={completeSaleSubmitLock.isSubmitting}
-                  className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
-                >
-                  {completeSaleSubmitLock.isSubmitting ? 'Completing...' : 'Complete Sale'}
-                </button>
-              </div>
+              <ModalFooterActions
+                onCancel={() => setCompleteSaleRes(null)}
+                isSubmitting={completeSaleSubmitLock.isSubmitting}
+                submitLabel="Complete Sale"
+                busyLabel="Completing..."
+              />
             </form>
           </DialogShell>
         )}

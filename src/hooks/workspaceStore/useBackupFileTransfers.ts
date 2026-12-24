@@ -22,6 +22,8 @@
  * The transfer functions are plain actions over ports; `useBackupFileTransfers` is the memoised
  * adapter the store spreads its shared ports into.
  */
+
+import { ADAPTER_NOT_READY_MESSAGE } from '../../domain/models/helpers';
 import { useCallback } from 'react';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
@@ -112,7 +114,7 @@ export async function exportSqliteBytesAction(
   deps: Pick<BackupFileTransfersDeps, 'writeQueueRef' | 'snapshotRef' | 'adapterRef'>
 ): Promise<Uint8Array | null> {
   await deps.writeQueueRef.current.catch(() => undefined);
-  const adapter = deps.adapterRef.current!;
+  const adapter = requireAdapter(deps.adapterRef);
   const bytes = await adapter.exportRawSqliteBytes();
   const liveAnimalCount = deps.snapshotRef.current?.animals.length ?? 0;
   if (bytes && liveAnimalCount > 0 && adapter.inspectRawSqliteBytes) {
@@ -132,7 +134,7 @@ export async function inspectSqliteRestoreBytesAction(
   bytes: Uint8Array,
   fileName = 'backup.sqlite'
 ): Promise<PreRestoreArchiveInspection> {
-  const adapter = deps.adapterRef.current!;
+  const adapter = requireAdapter(deps.adapterRef);
   if (!adapter.inspectRawSqliteBytes) {
     throw new Error(
       'This browser cannot check this database backup before restore. Restore a JSON or ZIP backup instead.'
@@ -164,27 +166,36 @@ export async function importSqliteBytesAction(
         await deps.saveSafetyRollingBackup(currentSnapshot, 'Backup Copy before SQLite import');
       }
       clearPhotoCache(deps.photoCacheRef);
-      const adapter = deps.adapterRef.current!;
+      const adapter = requireAdapter(deps.adapterRef);
       if (!adapter.importRawSqliteBytes) {
         throw new Error(
           'This browser cannot load this database backup. Restore a JSON or ZIP backup instead.'
         );
       }
       const snap = await adapter.importRawSqliteBytes(bytes, { lightweightPhotos: true });
-      snap.settings = stripRestoredBackupBookkeeping(
-        snap,
-        buildRestoreMeta({ format: 'sqlite' })
-      ).settings;
-      await adapter.saveSettings(snap.settings);
-      await deps.clearLocalSyncAndBackupReminderState();
-      deps.snapshotRef.current = snap;
-      deps.setSnapshot(snap);
-      deps.setWipedRecoveryContext(null);
-      void deps.refreshStorageStatus();
-      void deps.refreshVaultAndColdStore();
-      deps.notify(
-        `Loaded SQLite database (${snap.animals.length} animal${snap.animals.length === 1 ? '' : 's'}, ${(snap.animalPhotos ?? []).length} photo${(snap.animalPhotos ?? []).length === 1 ? '' : 's'}).`
-      );
+      try {
+        snap.settings = stripRestoredBackupBookkeeping(
+          snap,
+          buildRestoreMeta({ format: 'sqlite' })
+        ).settings;
+        await adapter.saveSettings(snap.settings);
+        await deps.clearLocalSyncAndBackupReminderState();
+        deps.snapshotRef.current = snap;
+        deps.setSnapshot(snap);
+        deps.setWipedRecoveryContext(null);
+        void deps.refreshStorageStatus();
+        void deps.refreshVaultAndColdStore();
+        deps.notify(
+          `Loaded SQLite database (${snap.animals.length} animal${snap.animals.length === 1 ? '' : 's'}, ${(snap.animalPhotos ?? []).length} photo${(snap.animalPhotos ?? []).length === 1 ? '' : 's'}).`
+        );
+      } catch (err) {
+        if (currentSnapshot) {
+          await adapter.replaceSnapshot(currentSnapshot);
+          await deps.reloadFromAdapter();
+          throw new Error(`${err};put back`);
+        }
+        throw err;
+      }
     } catch (err) {
       deps.reportPersistenceFailure('load SQLite database file', err);
       throw err;
@@ -307,7 +318,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           // Paint the note before the write takes the main thread.
           await nextPaint();
           await (await loadPendingKeeperAction()).b('import', currentSnapshot);
-          await adapterRef.current!.replaceSnapshot(finalSnapshot);
+          await requireAdapter(adapterRef).replaceSnapshot(finalSnapshot);
           await reloadFromAdapter();
           clearStorageFullKnown();
           const conflictCard = describeImportConflictCard(flagRes);
@@ -430,4 +441,10 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
   );
 
   return { applyPlatformImportPreview, exportSqliteBytes, inspectSqliteRestoreBytes, importSqliteBytes };
+}
+
+function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
+  return adapter;
 }

@@ -328,6 +328,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   currentParent={currentSireParent}
                   missingIdLabel="Sire"
                   showBlankTattooParens
+                  emptySearchHint="Check the spelling or clear the search, or type a new name."
                   onChange={(id) => setSireId(id)}
                 />
               )}
@@ -382,6 +383,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   currentParent={currentDamParent}
                   missingIdLabel="Dam"
                   showBlankTattooParens
+                  emptySearchHint="Check the spelling or clear the search, or type a new name."
                   onChange={(id) => setDamId(id)}
                 />
               )}

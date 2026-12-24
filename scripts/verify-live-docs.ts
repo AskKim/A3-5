@@ -64,7 +64,14 @@ export function pendingTier2Pages(root: string, pages: Set<string>): Set<string>
       stdio: ['ignore', 'pipe', 'ignore'],
     });
     tracked = new Set(output.split(/\r?\n/).filter((line) => line !== ''));
-  } catch {
+  } catch (error) {
+    if (fs.existsSync(path.join(root, '.git'))) {
+      throw new Error(
+        `[verify:live-docs] could not read tracked docs with git ls-files in ${root}; refusing to treat tracked pages as pending: ${
+          error instanceof Error ? error.message : String(error)
+        }`
+      );
+    }
     tracked = null;
   }
   for (const page of pages) {

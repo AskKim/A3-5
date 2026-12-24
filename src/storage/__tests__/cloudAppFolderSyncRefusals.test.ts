@@ -25,6 +25,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMemoryLocalStorage as createMemoryStorage } from './support/memoryLocalStorage';
 import { CloudRemoteFileEntry } from '../../domain/cloudAppFolderSync';
 import { createOutboxOperation, SyncOperation } from '../../domain/syncOutbox';
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
@@ -49,30 +50,6 @@ vi.mock('../crashLogger', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../crashLogger')>();
   return { ...actual, logDiagnosticEvent: vi.fn(), emitAsyncErrorToast: vi.fn() };
 });
-
-function createMemoryStorage(): Storage {
-  const map = new Map<string, string>();
-  return {
-    get length() {
-      return map.size;
-    },
-    clear() {
-      map.clear();
-    },
-    getItem(key: string) {
-      return map.has(key) ? map.get(key)! : null;
-    },
-    key(index: number) {
-      return Array.from(map.keys())[index] ?? null;
-    },
-    removeItem(key: string) {
-      map.delete(key);
-    },
-    setItem(key: string, value: string) {
-      map.set(key, String(value));
-    },
-  };
-}
 
 function localOp(index: number): SyncOperation {
   return createOutboxOperation({

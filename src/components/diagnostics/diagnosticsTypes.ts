@@ -30,6 +30,7 @@ export interface DiagnosticsAndSupportPanelProps {
     cachesCleared: number;
     serviceWorkersUnregistered: number;
     backupFilename: string | null;
+    backupFailed?: boolean;
   }>;
   onLocateConflicts?: () => void;
   onHydrateSnapshotForExport?: (
