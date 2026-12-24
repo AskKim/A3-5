@@ -439,6 +439,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     sanitizeSafeRasterImageDataUrl(settings.breederLogoDataUrl)
   );
   const [logoUploading, setLogoUploading] = useState(false);
+  const [logoClearing, setLogoClearing] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
   const [autoOffloadRetiredToOpfs, setAutoOffloadRetiredToOpfs] = useState<boolean>(
@@ -720,9 +721,12 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   };
 
   const handleClearBreederLogo = () => {
+    if (logoClearing) return;
     setLogoError(null);
+    setLogoClearing(true);
     setBreederLogoDataUrl('');
     const report = (saved?: boolean) => {
+      setLogoClearing(false);
       if (saved === false) {
         setLogoError('Could not remove the logo. Free some space, then try again.');
         return;
@@ -999,6 +1003,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setBreederLogoDataUrl,
     logoUploading,
     setLogoUploading,
+    logoClearing,
     logoError,
     setLogoError,
     autoOffloadRetiredToOpfs,
