@@ -16,7 +16,7 @@
 import { gunzipSync, strFromU8, strToU8, zipSync } from 'fflate';
 import { formatTagMatches } from './formatTags';
 
-import { utf8StringToBytes } from '@engine/binaryEncoding';
+import { latin1StringToBytes, utf8StringToBytes } from '@engine/binaryEncoding';
 import { createSha256Stream, sha256HexTextStream } from '@engine/primitives/crypto';
 import { iterateJsonTextChunks } from '@engine/primitives/jsonStream';
 import {
@@ -59,9 +59,7 @@ export { isZipMagicBytes };
  */
 export function decodeBase64GzipJson<T>(base64Gzip: string): T {
   try {
-    const binary = atob(base64Gzip);
-    const bytes = new Uint8Array(binary.length);
-    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    const bytes = latin1StringToBytes(atob(base64Gzip));
     return JSON.parse(strFromU8(gunzipSync(bytes))) as T;
   } catch {
     throw new Error('Encoded gzip JSON data could not be read.');
