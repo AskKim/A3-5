@@ -14,7 +14,7 @@
  * white-paper PDF printing via `PrintPreviewModal`.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -100,6 +100,8 @@ export function ReportsScreen({
   const [dateToIso, setDateToIso] = useState<string>('');
   const [subjectAnimalId, setSubjectAnimalId] = useState<string>('');
   const [tableSearch, setTableSearch] = useState<string>('');
+  const deferredCatalogSearch = useDeferredValue(catalogSearch);
+  const deferredTableSearch = useDeferredValue(tableSearch);
   const [csvError, setCsvError] = useState<string | null>(null);
   const [printPreview, setPrintPreview] = useState<{
     title: string;
@@ -147,7 +149,7 @@ export function ReportsScreen({
   }, [catalogEntries]);
 
   const filteredCatalogEntries = useMemo(() => {
-    const q = catalogSearch.trim().toLowerCase();
+    const q = deferredCatalogSearch.trim().toLowerCase();
     return catalogEntries.filter((entry) => {
       if (selectedCategory !== 'All' && entry.category !== selectedCategory) {
         return false;
@@ -159,7 +161,7 @@ export function ReportsScreen({
         entry.category.toLowerCase().includes(q)
       );
     });
-  }, [catalogEntries, catalogSearch, selectedCategory]);
+  }, [catalogEntries, deferredCatalogSearch, selectedCategory]);
 
   // Ensure selectedReportId remains valid when switching species
   useEffect(() => {
@@ -203,7 +205,7 @@ export function ReportsScreen({
 
   const displayedRows = useMemo(() => {
     if (!activeReport) return [];
-    const q = tableSearch.trim().toLowerCase();
+    const q = deferredTableSearch.trim().toLowerCase();
     if (!q) return activeReport.rows;
     return activeReport.rows.filter((row) =>
       activeReport.columns.some((col) =>
@@ -212,7 +214,7 @@ export function ReportsScreen({
           .includes(q)
       )
     );
-  }, [activeReport, tableSearch]);
+  }, [activeReport, deferredTableSearch]);
 
   const reportVirtual = useVirtualWindow({
     itemCount: displayedRows.length,
@@ -258,7 +260,7 @@ export function ReportsScreen({
     if (!activeReport) return;
     setCsvError(null);
     const reportForExport =
-      tableSearch.trim() && displayedRows.length !== activeReport.rows.length
+      deferredTableSearch.trim() && displayedRows.length !== activeReport.rows.length
         ? { ...activeReport, rows: displayedRows }
         : activeReport;
     const csv = exportReportToCsv(reportForExport);
@@ -275,7 +277,7 @@ export function ReportsScreen({
   const handleOpenPrintPreview = () => {
     if (!activeReport) return;
     const reportForPrint =
-      tableSearch.trim() && displayedRows.length !== activeReport.rows.length
+      deferredTableSearch.trim() && displayedRows.length !== activeReport.rows.length
         ? { ...activeReport, rows: displayedRows }
         : activeReport;
     const html = buildPrintableReportHtml(reportForPrint, snapshot.settings);
@@ -316,7 +318,7 @@ export function ReportsScreen({
     WEIGHT_UNIT_OPTIONS.find((option) => option.value === rawWeightUnit)?.shortLabel ??
     rawWeightUnit;
   const exportScopeNote =
-    activeReport && tableSearch.trim() && displayedRows.length !== activeReport.rows.length
+    activeReport && deferredTableSearch.trim() && displayedRows.length !== activeReport.rows.length
       ? 'CSV & Print match this search'
       : 'CSV & Print include all rows';
 

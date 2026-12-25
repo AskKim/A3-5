@@ -150,6 +150,19 @@ function LitterMilestonesPanel({
   speciesProfile,
   baseId,
 }: LitterMilestonesPanelProps) {
+  const updateMilestone = (
+    id: string,
+    patch: Partial<LitterOutcomeModalProps['outMilestones'][number]>
+  ) => setOutMilestones((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch } : m)));
+  const newMilestoneRow = (id: string, ageDaysInput: string, label: string): LitterOutcomeModalProps['outMilestones'][number] => ({
+    id,
+    ageDaysInput,
+    label,
+    liveCountInput: outLive || '1',
+    weightInput: '',
+    weightUnit: effectiveWeightUnit,
+    entryMode: 'total',
+  });
   return (
     <ModuleOwned moduleId="growth" label="Litter Weight-Gain Milestones">
     <div className={panelCanvas}>
@@ -169,15 +182,7 @@ function LitterMilestonesPanel({
               onClick={() =>
                 setOutMilestones((prev) => [
                   ...prev,
-                  {
-                    id: `lwm-${preset.age}-${nowEpochMs()}`,
-                    ageDaysInput: String(preset.age),
-                    label: preset.label,
-                    liveCountInput: outLive || '1',
-                    weightInput: '',
-                    weightUnit: effectiveWeightUnit,
-                    entryMode: 'total',
-                  },
+                  newMilestoneRow(`lwm-${preset.age}-${nowEpochMs()}`, String(preset.age), preset.label),
                 ])
               }
               className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] hover:bg-[var(--workspace-subtle)]"
@@ -190,15 +195,7 @@ function LitterMilestonesPanel({
             onClick={() =>
               setOutMilestones((prev) => [
                 ...prev,
-                {
-                  id: `lwm-custom-${nowEpochMs()}`,
-                  ageDaysInput: '',
-                  label: 'Custom Check',
-                  liveCountInput: outLive || '1',
-                  weightInput: '',
-                  weightUnit: effectiveWeightUnit,
-                  entryMode: 'total',
-                },
+                newMilestoneRow(`lwm-custom-${nowEpochMs()}`, '', 'Custom Check'),
               ])
             }
             className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-sage)]/60 bg-[var(--workspace-sage-tint)] text-[11px] font-medium inline-flex items-center gap-0.5"
@@ -239,14 +236,7 @@ function LitterMilestonesPanel({
                     placeholder="Days"
                     aria-label={`Milestone ${idx + 1} age in days`}
                     value={row.ageDaysInput}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setOutMilestones((prev) =>
-                        prev.map((m) =>
-                          m.id === row.id ? { ...m, ageDaysInput: val } : m
-                        )
-                      );
-                    }}
+                    onChange={(e) => updateMilestone(row.id, { ageDaysInput: e.target.value })}
                     onFocus={selectAllOnFocus}
                     className={colNumInput}
                   />
@@ -255,12 +245,7 @@ function LitterMilestonesPanel({
                     placeholder="Label"
                     aria-label={`Milestone ${idx + 1} label`}
                     value={row.label}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setOutMilestones((prev) =>
-                        prev.map((m) => (m.id === row.id ? { ...m, label: val } : m))
-                      );
-                    }}
+                    onChange={(e) => updateMilestone(row.id, { label: e.target.value })}
                     className="col-span-7 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                   <input
@@ -270,14 +255,7 @@ function LitterMilestonesPanel({
                     placeholder="Count"
                     aria-label={`Milestone ${idx + 1} live offspring weighed`}
                     value={row.liveCountInput}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setOutMilestones((prev) =>
-                        prev.map((m) =>
-                          m.id === row.id ? { ...m, liveCountInput: val } : m
-                        )
-                      );
-                    }}
+                    onChange={(e) => updateMilestone(row.id, { liveCountInput: e.target.value })}
                     onFocus={selectAllOnFocus}
                     className={colNumInput}
                   />
@@ -298,18 +276,8 @@ function LitterMilestonesPanel({
                   unit={row.weightUnit}
                   placeholder={rowWeightMeta.placeholder}
                   ariaLabel={`Milestone ${idx + 1} weight in ${rowWeightMeta.shortUnit}`}
-                  onValueChange={(val) =>
-                    setOutMilestones((prev) =>
-                      prev.map((m) =>
-                        m.id === row.id ? { ...m, weightInput: val } : m
-                      )
-                    )
-                  }
-                  onUnitChange={(unit) =>
-                    setOutMilestones((prev) =>
-                      prev.map((m) => (m.id === row.id ? { ...m, weightUnit: unit } : m))
-                    )
-                  }
+                  onValueChange={(val) => updateMilestone(row.id, { weightInput: val })}
+                  onUnitChange={(unit) => updateMilestone(row.id, { weightUnit: unit })}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--workspace-muted)]">
                   <div className="flex items-center gap-2">
@@ -319,10 +287,7 @@ function LitterMilestonesPanel({
                         setOutMilestones((prev) =>
                           prev.map((m) =>
                             m.id === row.id
-                              ? {
-                                  ...m,
-                                  entryMode: m.entryMode === 'total' ? 'avg' : 'total',
-                                }
+                              ? { ...m, entryMode: m.entryMode === 'total' ? 'avg' : 'total' }
                               : m
                           )
                         )
@@ -350,7 +315,7 @@ function LitterMilestonesPanel({
 }
 
 export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
-  const { animals, onGoToHerd, outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outExistingLitterKitCount, outFostered, outKitCount, outKitInheritance, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outWeanedDateIso, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, setOutWeanedDateIso, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
+  const { animals, onGoToHerd, outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, outBirthIso, outConflictError, outExistingLitterKitCount, outFostered, outKitCount, outKitInheritance, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outWeanedDateIso, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, setOutWeanedDateIso, speciesProfile, submitOutcome, weightInputMeta } = props;
   const sampleManagedIds = collectSampleManagedAnimalIds(animals);
   const sampleParentLitter = Boolean(
     editingRecord &&
@@ -441,6 +406,12 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
     setUltrasoundOpen(recordHasUltrasound || !isRabbitWorkspace);
     // `editingRecord` is read fresh through the ref; only the record identity may re-seed the fold state.
   }, [editingRecordId, speciesProfile.name]);
+  const updateOutcomeDraft = (idx: number, patch: Partial<LitterOutcomeModalProps['outOffspringDrafts'][number]>) => {
+    setOutOffspringDrafts((prev) =>
+      prev.map((r, rIdx) => (rIdx === idx ? { ...r, ...patch } : r))
+    );
+  };
+
   return (
     <>
     {/* Litter / Birth Outcome Modal */}
@@ -878,12 +849,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                           aria-label={`${speciesProfile.offspringLabel} #${idx + 1} name`}
                           placeholder="Name"
                           value={row.name}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setOutOffspringDrafts((prev) =>
-                              prev.map((r, rIdx) => (rIdx === idx ? { ...r, name: val } : r))
-                            );
-                          }}
+                          onChange={(e) => updateOutcomeDraft(idx, { name: e.target.value })}
                           className="sm:col-span-5 min-h-[44px] px-2 py-2 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                         />
                         <input
@@ -892,11 +858,8 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                           placeholder={idLabels.shortLabel}
                           value={row.tattoo}
                           onChange={(e) => {
-                            const val = e.target.value;
                             setOutConflictError(null);
-                            setOutOffspringDrafts((prev) =>
-                              prev.map((r, rIdx) => (rIdx === idx ? { ...r, tattoo: val } : r))
-                            );
+                            updateOutcomeDraft(idx, { tattoo: e.target.value });
                           }}
                           className={`sm:col-span-4 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border font-mono text-xs ${
                             rowConflict
@@ -908,11 +871,8 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                           aria-label={`${speciesProfile.offspringLabel} #${idx + 1} sex`}
                           value={row.sex}
                           onChange={(e) => {
-                            const val = e.target.value as BiologicalSex;
                             setOutConflictError(null);
-                            setOutOffspringDrafts((prev) =>
-                              prev.map((r, rIdx) => (rIdx === idx ? { ...r, sex: val } : r))
-                            );
+                            updateOutcomeDraft(idx, { sex: e.target.value as BiologicalSex });
                           }}
                           className="sm:col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                         >

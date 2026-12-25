@@ -27,7 +27,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   ALLOWED_VET_DOCS_REMINDER_INTERVALS,
   evaluateVetDocsBackupReminder,
@@ -136,6 +136,7 @@ export function HealthReferencePanel({
   const [scanTruncated, setScanTruncated] = useState(false);
   const platformBridge = usePlatformBridge();
   const [pdfQuery, setPdfQuery] = useState('');
+  const deferredPdfQuery = useDeferredValue(pdfQuery);
   const [locationNoteDraft, setLocationNoteDraft] = useState('');
   const [noteDirty, setNoteDirty] = useState(false);
   const [panelError, setPanelError] = useState<string | null>(null);
@@ -260,8 +261,8 @@ export function HealthReferencePanel({
   }, [wikiGroups, wikiScope]);
 
   const combinedPdfEntries = useMemo(() => {
-    return filterAndSortVetPdfEntries([...folderEntries, ...pickedEntries], pdfQuery);
-  }, [folderEntries, pickedEntries, pdfQuery]);
+    return filterAndSortVetPdfEntries([...folderEntries, ...pickedEntries], deferredPdfQuery);
+  }, [folderEntries, pickedEntries, deferredPdfQuery]);
 
   const handleOpenWiki = (ref: HealthWikiReference) => {
     setPanelError(null);
