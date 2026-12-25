@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2024-2026 AskKim -->
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-# Regression Audit | 2026-12-25T06:55:00Z | Buffy (Freebuff) | run 7 | scorecard-release-check-3-2026-12-25 @ 10e732051 == origin/main
+# Regression Audit | 2026-12-25T08:49:00Z | Buffy (Freebuff) | run 8 | scorecard-job4-sweep-2026-12-25 @ 8565af041 == origin/main
 SCORE: 100
 ISSUES: 0 (crit=0 high=0 med=0 low=0)
 BEHAVIOUR: families=6 verified=6 derived=0 fixtures=9
@@ -8,13 +8,13 @@ UPGRADE: schema 6 -> 6 (sqlite 19) | UNVERIFIED (no previous released build in t
 
 ## Verdict
 
-`SCORE: 100` — PASS (flagged=0 unresolved=0). The focused 9-file §3 suite passes 111/111 on this tip; the prior Clear All HIGH stayed fixed in that suite history and is not reopened here. No open regression issue. Between `9bf8663c7` and `10e732051` 48 Phase-A scope files changed (domain sorting/tag and home/breeding components); none of the 9 pinned fixture or test files changed.
+`SCORE: 100` — PASS (flagged=0 unresolved=0). The focused 9-file §3 suite passes 111/111 on this tip `8565af041`; the prior Clear All HIGH stayed fixed in that suite history and is not reopened here. No open regression issue. Between `10e732051` and `8565af041` 46 Phase-A scope files changed (including settings, speciesEditor, storage and domain files); none of the 9 pinned fixture or test files changed.
 
 ## Inventory
 
-**Track A — expectation integrity.** The branch diff `origin/main...HEAD` is empty (`10e732051 == origin/main`), so no test, fixture or snapshot is in this diff. Checked against the previous report's baseline: all 9 pinned fixture files of the 6 families are unchanged (`git diff 9bf8663c7..10e732051` on them is empty; same sha256 and size). No `.skip`, `.todo`, `xit` or new `as any`/`@ts-ignore`/`@ts-expect-error` is in the §3 test tree. All §3 modules exist; `src/domain/models.ts` is still a re-export barrel and `CURRENT_BACKUP_SCHEMA_VERSION` is at `src/domain/models/helpers.ts:1276`. No HIGH/MED/LOW issue remains.
+**Track A — expectation integrity.** The branch diff `origin/main...HEAD` is empty (`8565af041 == origin/main`), so no test, fixture or snapshot is in this diff. Checked against the previous report's baseline: all 9 pinned fixture files of the 6 families are unchanged (`git diff 10e732051..8565af041` on them is empty; same sha256 and size). The previous scan found no `.skip`, `.todo`, `xit` or new `as any`/`@ts-ignore`/`@ts-expect-error` in the §3 test tree, and those pinned files did not change. All §3 modules exist; `src/domain/models.ts` is still a re-export barrel and `CURRENT_BACKUP_SCHEMA_VERSION` is at `src/domain/models/helpers.ts:1276`. No HIGH/MED/LOW issue remains.
 
-**Track B — golden values.** 6 families, 9 pinned files, all expected values are hand-written constants, none regenerated. Focused run on this tip `10e732051` (2026-12-25): `npx vitest run` on the 9 files, 9 test files / 111 tests passed, exit 0.
+**Track B — golden values.** 6 families, 9 pinned files, all expected values are hand-written constants, none regenerated. Focused run on this tip `8565af041` (2026-12-25): `npx vitest run` on the 9 files, 9 test files / 111 tests passed, exit 0.
 
 | Family | Pinned by | sha256[16] / bytes | Pinned pair |
 | --- | --- | --- | --- |
@@ -36,6 +36,5 @@ Both refusal directions stay pinned: newer backup refused at `src/domain/__tests
 ## Files Changed
 
 - `prompts/preflight/uni/reports/regression-audit.md` (this report)
-- `prompts/preflight/uni/reports/_triage.md` (one appended line)
 
 SEVERITY: crit=0 high=0 med=0 low=0 info=0
