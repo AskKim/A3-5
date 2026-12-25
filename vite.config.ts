@@ -65,6 +65,9 @@ async function collectPromptFiles(
       const fullPath = path.join(dir, entry.name);
       const relativePath = `${relativePrefix}/${entry.name}`;
       if (entry.isDirectory()) {
+        // The preflight step library (and its gitignored sweep reports) is tooling for a sweep,
+        // not published keeper prompts: it stays out of the Prompts Directory manifest.
+        if (relativePath === 'prompts/preflight/uni') return;
         await collectPromptFiles(fullPath, relativePath, filesByPath);
         return;
       }
@@ -501,9 +504,13 @@ function dropUnreferencedSqliteProxyAssetPlugin(): Plugin {
     generateBundle(_options, bundle) {
       const chunks = Object.values(bundle).filter((item) => item.type === 'chunk');
       for (const [fileName, output] of Object.entries(bundle)) {
-        if (output.type !== 'asset' || !/^assets\/sqlite3-opfs-async-proxy-.*\.js$/.test(fileName)) {
-          continue;
-        }
+        if (output.type !== 'asset') continue;
+        const unreferencedProxy = /^assets\/sqlite3-opfs-async-proxy-.*\.js$/.test(fileName);
+        // PREFLIGHT-WARTS R5: the unreferenced hashed @sqlite.org/sqlite-wasm binary is emitted as a
+        // side effect too; the same-origin copy under `sqlite-wasm/` is the only one served, so an
+        // unreferenced hashed copy is dead weight in the gzip total.
+        const unreferencedWasm = /^assets\/sqlite3-.*\.wasm$/.test(fileName);
+        if (!unreferencedProxy && !unreferencedWasm) continue;
         if (!chunks.some((chunk) => chunk.code.includes(fileName))) delete bundle[fileName];
       }
     },

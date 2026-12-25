@@ -75,6 +75,9 @@ function readPromptsCorpus(root: string): Record<string, string> {
       const fullPath = path.join(directory, entry.name);
       const url = `${urlPrefix}/${entry.name}`;
       if (entry.isDirectory()) {
+        // The preflight step library and its sweep reports are not keeper prompts; leaving them out
+        // keeps the published corpus and its gzip payload within the 2,900 KB budget.
+        if (url === '/prompts/preflight/uni') continue;
         walk(fullPath, url);
         continue;
       }
