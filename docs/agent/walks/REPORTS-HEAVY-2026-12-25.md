@@ -1,0 +1,54 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Reports, heavy browser walk (2026-12-25)
+
+**Last-Edited Timestamp:** 2026-12-25
+**Build walked:** keeper build (`npm run build`) from fresh `origin/main` `740618ff5`; `dist/build.json` entry `assets/index-8EOaUOEX.js`, commit `740618ff`, builtAt `2026-12-25T16:12:58.481Z`, appVersion `0.1.0-alpha.4`, dev `false`; PWA precache 123 entries / 4,627.37 KiB. Engine submodule `packages/engine` at `c169fd134`. `dist/hidden-omitted.json` omits `reports` (`../ReportsScreen`); `dist/reports/` does not exist; `dist/404.html` names `reports` among the screens switched off in this build.
+**Browser:** Playwright 1.65.2 headless Chromium 159.0.8154.6 (build 1255), loopback static servers on `127.0.0.1` serving `dist/`, one fresh profile, `serviceWorkers: 'block'`, touch and DPR 4. 0 page errors; the only console errors were the expected 404 responses while walking the static-host `404.html` page.
+**Window and zoom:** 390 × 844 window at 200% browser zoom emulated as 195 × 422 CSS at DPR 4 (same geometry as `ZOOM-200-2026-12-25.md`), mobile and touch. Light (`Warm Parchment Light`, body `rgb(242, 233, 218)`) and dark (`Original Woodland Dark`, `html.dark`, body `rgb(15, 22, 17)`). No screenshots were taken. No app code, test or budget number was changed; nothing was fixed.
+
+## PART 1 — FOR HUMANS
+
+### Is Reports still redirected to Home?
+
+**Yes, in the app served with SPA fallback it still redirects to Home; on a static host that serves `dist/404.html` it shows the "not switched on" page instead.** `Reports` is still `hidden` in `src/app/contentPluginManifest.ts:94`, so `isAppRouteEnabled('reports')` is false and `src/App.tsx:459,645` sends the stored route to `home`. I walked `/reports/`, `/reports`, `/reports/?tab=roster` and `/?route=reports` in both themes on the SPA-fallback server: all four end at `/` (`pathname` `/`, query cleared) showing the All Species screen, not Reports. On a static host that answers a missing path with `dist/404.html` (status 404), `/reports/` and `/reports` show `This page is not here` with `Address /reports/. Reports is not switched on in this build. It is one of the app’s screens, and this copy of The Free Pedigree Project has that part turned off.`
+
+### What a keeper can actually open
+
+The Reports screen cannot be opened in the keeper build. `ReportsScreen` exists in source with these states — species switcher, catalog and preview panes (mobile switchable), audience/category/date filters, inverted-date warning with Swap Dates/Clear, Reset, catalog search with no-results, row table with virtual window and Back to Top, in-table search, Breed With focus selector, summary metrics, CSV error alert, print preview modal, empty rows, and the no-species state — but the build omits the module, the route guard sends `/reports/` to Home, and no door remains:
+
+- **Home (`/`), `Import/Export` (all four tabs) and `Settings` (`Open All`):** 0 Reports doors. No nav item, hub button or settings switch names Reports; the only `/report/i` text match was the verb "reports" in the Storage card sentence `the space this browser reports`. The `Printable Reports` hub button is absent (`MODULE_MOUNTED_PANELS.reports`).
+- **Home (`/`) after the `/reports/` redirect:** the only reached app screen; measured in light and dark.
+- **`Page not found` (`dist/404.html`, static host, status 404) at `/reports/` and `/reports`:** the only reached Reports address page; measured in light and dark app settings.
+
+### Findings — one numbered list
+
+1. **Control:** Week Ahead summary span inside the Week Ahead header button, text `1 overdue · 0 today · 1 upcoming`. **Screen:** Home (`/`), landing from the `/reports/` redirect. **Width:** 195 px CSS (200% in a 390 px window). **Pixels cut:** **95 px** clipped by the section (`scrollWidth` 264 px in `clientWidth` 169 px, `overflow-hidden`); the text run ends at x = 277, **82 px past the right edge** of the 195 px viewport. Same in light and dark. **Anchor:** `src/components/home/HomeWeekAheadAgenda.tsx:117-122` (section clip `:99-102`). This repeats row 1 of `ZOOM-200-2026-12-25.md`.
+2. **Control:** The nine screen links on the not-found page: `Dashboard`, `Herd`, `Bench`, `Breeding`, `Growth`, `Pedigree`, `Memo`, `Import`, `Settings`. **Screen:** `Page not found` (`dist/404.html`), served at `/reports/` and `/reports` on a static host. **Width:** 195 px CSS (200%). **Pixels or words cut:** **0 px cut**; each inline link box is **15 px tall** (9 px under the 24 px tap-target bar). Same in light and dark. **Anchor:** `public/404.html` template (written to `dist/404.html` by `scripts/siteIdentity.ts`).
+3. **Control:** The whole not-found page (body, heading, reason sentence and links). **Screen:** `Page not found` (`dist/404.html`), served at `/reports/` and `/reports` on a static host. **Width:** 195 px CSS (200%). **Pixels or words cut:** **0 px cut**; the page has no dark theme and stays browser-default white with black text when the app theme is dark (`html.dark` false, body background `rgba(0, 0, 0, 0)`). **Anchor:** `public/404.html` template (`scripts/siteIdentity.ts`).
+
+**Total:** 3 findings, all on what a keeper reaches at `/reports/` in the keeper build; **0 findings on `ReportsScreen` itself, because no ReportsScreen state is reachable** (the screen is omitted from `dist/` and redirected away). Finding 1 is the Home redirect landing (cut text in both themes); findings 2–3 are on the static-host `404.html` page (tap-target height and no dark theme, 0 cut pixels). Nothing was fixed.
+
+### Checks that passed
+
+- **Reports screen states:** 0 reachable in the keeper build; `dist/hidden-omitted.json` lists `reports`, `dist/reports/` is absent, and no route, shortcut, nav item, hub tab or Settings switch opens it.
+- **Redirect:** `/reports/`, `/reports`, `/reports/?tab=roster` and `/?route=reports` all settle on `/` (All Species) in light and dark; 0 console errors and 0 page errors on those app states.
+- **Home landing at 200%, light and dark:** document width `195/195`, 0 controls offscreen, 0 controls under 24 px, 0 heading mid-word splits, 0 overlapped controls; the only cut text is finding 1.
+- **Not-found page at 200%, light and dark:** document width `195/195`, heading `This page is not here` whole (155 px in 155 px), 0 clipped text, 0 text past the viewport, 0 offscreen controls; the only failed check is finding 2 (9 links 15 px tall) and finding 3 (no dark theme).
+
+### What I could not reach
+
+- **Every `ReportsScreen` state** (species switcher, catalog/preview mobile switch, audience/category/date filters, inverted date range, catalog search and no-results, virtual row table and Back to Top, in-table search, Breed With focus, CSV export and error alert, print preview, empty rows, no-species state): the keeper build omits the screen and redirects `/reports/` away. Reaching them needs an audit build (`npm run build:audit`) or unhiding `reports`, which this walk did not use.
+- **The dev-preview build, the owner's Admin module override, widths other than 390 × 844 at 200%, 400% text, print media, real phone hardware and real exports/downloads.**
+- **The deployed host itself:** loopback servers were used, one with SPA fallback and one serving `dist/404.html` for missing paths. The Cloud browser panel was not used.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+- **Branch/base:** `walks/reports-heavy-2026-12-25` from fresh `origin/main` `740618ff5`; `git submodule update --init packages/engine` put the engine at `c169fd134`; `npm ci` exit 0; `npm run build` exit 0; `dist/` served by two loopback Node servers (SPA fallback to `index.html`, and host-style 404: missing path → `dist/404.html` with status 404).
+- **Seed:** fresh persistent profile → Getting Started step 1 `Continue`, step 2 `Continue`, step 3 `sample` → `Finish setup` (Rabbit sample workspace, 293 animals, 3 breedings, 1 species, 7 tasks, 1 photo 313 B). Theme switched through Settings (`Open All`) → `Warm Parchment Light` / `Original Woodland Dark`; checked `html.dark` and body background on each switch.
+- **States walked at 195 × 422 CSS (200% zoom in a 390 px window), light and dark:** SPA-fallback `/reports/`, `/reports`, `/reports/?tab=roster`, `/?route=reports` (8 states); keeper doors on `/`, `/import-export/` (all four tabs) and `/settings/` (`Open All`); static-host `dist/404.html` at `/reports/` and `/reports` in both app theme settings (4 states). 16 measured states in all.
+- **Measurement:** document `scrollWidth`/`clientWidth`; visible controls (`a[href], button, input:not([type=hidden]), select, textarea, summary, [role="button"], [role="link"], [role="tab"], [role="switch"]`) by `getBoundingClientRect()`, effective target including `closest('label')`; offscreen controls; clipped text by `overflow: hidden/clip` with `scrollWidth − clientWidth`; text past the viewport by `Range.getClientRects()` on text nodes; headings; contrast from computed `color` and stacked opaque background. For the Reports screen source read: `src/components/ReportsScreen.tsx` (state list above), `src/components/routes/reports.tsx`, `src/app/contentPluginManifest.ts:94`, `src/app/moduleHiderIds.ts`, `src/App.tsx:459,645`, `dist/hidden-omitted.json`, `dist/404.html`.
+- **Numbers behind the verdict:** SPA redirects: pathname `/`, search empty, 4/4 per theme, Home h1 `My Workspace — All Species`; Home landing doc `195/195`, 27 controls, 0 offscreen, 0 under 24 px, Week Ahead section `scrollWidth` 264 / `clientWidth` 169 → 95 px clipped, text right edge 277 (82 px past 195) in both themes; doors: 0 Reports controls on Home, Import/Export tabs all `reportsWordOnTab: false`, Settings only the Storage-card word `reports`; static 404: HTTP 404, title `Page not found`, h1 `This page is not here`, doc `195/195`, 10 controls, 9 links 15 px tall, 0 clipped, 0 text past viewport, `html.dark` false and body background `rgba(0, 0, 0, 0)` in the dark app setting.
+- **Anchors:** Reports hidden `src/app/contentPluginManifest.ts:94`; route guard `src/App.tsx:459,645`; reports route `src/components/routes/reports.tsx:19-31`; ReportsScreen states `src/components/ReportsScreen.tsx`; hub door stub `src/app/moduleHiderIds.ts` (`MODULE_MOUNTED_PANELS.reports` → `src/components/hub/PrintableReportsButton`); Home Week Ahead `src/components/home/HomeWeekAheadAgenda.tsx:99-102,117-122`; static 404 template `public/404.html` written by `scripts/siteIdentity.ts`.
+- **Scope:** docs only: this page and its index rows in `docs/README.md`, `docs/agent/README.md` and `docs/agent/LIVE_DOCS.txt`. No app source, test, gate, budget/ceiling, `prompts/master_system_prompt.md`, `AGENTS.md`, deploy file, `AskKim/Pedigree` or engine source changed. No images saved; scratch files under `/tmp` removed.
