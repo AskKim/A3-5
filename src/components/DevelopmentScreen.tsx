@@ -24,6 +24,7 @@
 const afterPaint = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
+import { CLASSES } from './development/developmentClasses';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { evaluateWorkloadForTier, getTierStoragePolicy } from '../domain/deviceCapability';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
@@ -753,19 +754,19 @@ export function DevelopmentScreen({
       )}
 
       {/* Extensible External Schema Registry */}
-      <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className={`${CLASSES.p} pt-4 space-y-3`}>
+        <div className={`flex flex-wrap ${CLASSES.r} gap-2`}>
           <div>
-            <h3 className="text-xs font-semibold text-[var(--workspace-ink)]">
+            <h3 className={`text-xs ${CLASSES.e}`}>
               Extensible External Schema Registry
             </h3>
-            <p className="text-[11px] text-[var(--workspace-muted)]">
+            <p className={CLASSES.c}>
               Pure TypeScript descriptors in{' '}
               <code className="font-mono">src/domain/exporters/registry.ts</code> allow future
               external platform templates to drop in with zero UI rewrites.
             </p>
           </div>
-          <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
+          <span className={`font-mono ${CLASSES.c}`}>
             All built-in schemas ready
           </span>
         </div>
