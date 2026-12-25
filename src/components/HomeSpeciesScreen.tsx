@@ -548,6 +548,9 @@ export function HomeSpeciesScreen({
           </span>
         </div>
 
+        {!speciesAlertRows.length && (
+          <p className={MUTED_XS}>No species yet; add one.</p>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {speciesAlertRows.map((row, index) =>
             HomeSpeciesCard(

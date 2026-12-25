@@ -275,12 +275,16 @@ export function BreedingCalendarPanel({
   const handleLocationSearch = async (e: FormEvent) => {
     e.preventDefault();
     setLocationError(null);
+    setWeatherMessage(null);
     const res = await locationSearchLock.runLocked(() => searchWeatherLocations(locationQuery));
     if (res.skipped || !res.value || !mountedRef.current) return;
     if (res.value.error) {
       setLocationError(res.value.error);
     }
     setLocationResults(res.value.results);
+    if (!res.value.error && !res.value.results.length) {
+      setWeatherMessage('No place matched; set coordinates.');
+    }
   };
 
   const handleSelectLocation = async (item: WeatherLocationSearchResult) => {
