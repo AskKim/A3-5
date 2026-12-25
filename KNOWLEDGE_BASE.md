@@ -671,7 +671,7 @@ vet-docs folder metadata and the external-backup reminder), `imageOptimizationSp
 presets), `importedAnimalCompleteness.ts` (what an imported record still lacks),
 `workspaceBackupParsing.ts` (backup file parse/validate before staging), `backupArchive.ts` (the one
 photo selection/folder/placement used by both ZIP builders, IMP-546), `p2pSyncProtocol.ts` (LAN wire
-messages) and `planClaims.ts` (claim files and holds), `humanAttentionRegister.ts` (the owner checklist rows behind the Admin page),
+messages) and `planClaims.ts` (claim files and holds), `humanAttentionRegister.ts` (the human queue rows behind the Admin page),
 `suggestionsBacklog.ts` (the owner's idea backlog), `sampleData.ts` (the sample herd builder),
 `promptsCatalog.ts` (which prompt pages exist and the manifest the app reads),
 `releaseCopyAudit.ts` (the rule that rendered copy never tells a reader to push a tag), `routePaths.ts`
@@ -1483,7 +1483,7 @@ and `verify:licence` run on every slice, so any commit adding a package (such as
 
 **Generated files — never hand-edit.** `MODULES.md` (`npx tsx scripts/list-modules.ts --write`),
 `dist/*` (`npm run build`) and `KNOWLEDGE_BASE.md`
-(`npm run knowledge:write`). The owner queue is the opposite: `src/domain/humanAttentionRegister.ts`
+(`npm run knowledge:write`). The human queue is the opposite: `src/domain/humanAttentionRegister.ts`
 is hand-authored, tiered and gated by `verify:human-register`. Prompt guardrails are `gated` rows in that same ledger. The decision ledger is the one
 hand-written record: `docs/decisions/decisions.json`, checked by `npm run verify:decisions`.
 
@@ -1585,7 +1585,7 @@ usually a scar.
 
 | Date | Decision |
 | --- | --- |
-| 2026-12-25 | Retired docs stay retired. AskKim/A3-5 keeps no walk pages, no findings pages, no evidence images, no dated report pages, no archive copies and no one-job state pages. A work chat or walk reports as text in its chat only. Images or screenshots go back only when Kim asks, and then to `AskKim/staging` under `workchat/<NAME>-<DATE>/`. `docs/agent/state/` keeps only the standing pages a real gate or rule reads. Do not re-add these folders or pages on a later job, and do not add a check or test that only guards report pages, screenshots or index rows. Git tags keep old copies; a pointer page earns nothing. The rule page is `docs/agent/rules/REPORTING_RULES.md`. |
+| 2026-12-25 | Retired docs stay retired. AskKim/A3-5 keeps no walk pages, no findings pages, no evidence images, no dated report pages, no archive copies and no one-job state pages. A work chat or walk reports as text in its chat only. Images or screenshots go back only when Kim asks, and then to `AskKim/staging` under `workchat/<NAME>-<DATE>/`. `docs/agent/state/` keeps only the standing pages a real gate or rule reads. Do not re-add these folders or pages on a later job, and do not add a check or test that only guards report pages, screenshots or index rows. Git tags keep old copies; a pointer page earns nothing. The rule page is `docs/agent/rules/REPORTING_RULES.md`. All items that need human attention go into the human queue only. No other page holds an owner row. In pages a person reads, call it the human queue; do not call it the human register there. The one owner queue in code is `src/domain/humanAttentionRegister.ts`. |
 | 2026-12-24 | Never cause them data loss: destructive actions need safety copies and/or confirmation before they run, and an action that silently fails while reporting success is a bug, not a completed action. This builds on `2026-11-27-single-restore-orchestrator` and `2026-12-05-product-charter-and-data-ownership`. |
 | 2026-12-24 | Hand the user their choices: when data is ambiguous — for example a legacy weight notation that could be read more than one way — the app flags it and lets the keeper decide; the software does not silently guess. This builds on `2026-12-21-csv-dot-date-reading` and `2026-12-21-messy-import-weight-name-reader`. |
 | 2026-12-24 | Easy in, easy out: the user's data is always theirs and is never locked behind anything — no account, subscription, paywall or format trap stands between a keeper and their own records. The goal is as many import formats and exit points as possible, and everything the app learns to import it eventually aims to export in a matching package, so keepers can take their work back to their preferred software. This builds on `2026-12-04-offline-first-no-accounts`, `2026-12-05-product-charter-and-data-ownership` and `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`. |
@@ -1680,7 +1680,7 @@ npm wrapper; neither affects the build, which succeeded.
    The dependency table marks this rather than calling it unused.
 4. **Generated-document freshness is the real drift risk.** `MODULES.md` and
    `EXTRACTION_INVENTORY.md` are renders. They are gated, so they cannot silently drift, but they
-   must never be hand-edited. The owner queue is hand-authored and gated instead. This knowledge base
+   must never be hand-edited. The human queue is hand-authored and gated instead. This knowledge base
    follows the same pattern.
 5. **One merged test tripped its own layer gate (real, fixed).** A test that arrived with
    `origin/main` in `packages/engine/src/features/ics-calendar/__tests__/icsLineFolding.test.ts` imported its subject

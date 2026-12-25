@@ -78,7 +78,7 @@ This page lists the four groups. The lines to read each slot are the tables in `
 - `AskKim/buffy` `agent/slush/CHAT.md`
 - `docs/agent/rules/NIGHTLY_UPKEEP.md`
 - `docs/agent/rules/WEEKLY_DOC_SWEEP.md`
-- `docs/agent/rules/OWNER_REGISTER_DIGEST.md`
+- `docs/agent/rules/OWNER_QUEUE_DIGEST.md`
 
 ### On-demand pages
 

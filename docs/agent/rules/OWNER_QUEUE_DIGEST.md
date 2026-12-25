@@ -1,9 +1,9 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Owner register digest: the daily report of rows waiting on Kim
+# Human queue digest: the daily report of rows waiting on Kim
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2026-12-25
 
 ## PART 1 — FOR HUMANS
 
@@ -20,12 +20,12 @@ It does two things:
   - any tracked plan that has closed, so its row is stale;
   - a short clean result when both checks pass.
 
-The job is report-only. It never edits the register, never pushes to `main` and never opens a pull
+The job is report-only. It never edits the human queue, never pushes to `main` and never opens a pull
 request. Closing or rewriting a row is Kim's or Bo's call.
 
 When the issue shows a moved anchor or a closed plan, read the row, update or remove it on a
-branch, and land the change through the Merge Train. The register itself is
-`src/domain/humanAttentionRegister.ts`.
+branch, and land the change through the Merge Train. The human queue itself is
+`src/domain/humanAttentionRegister.ts`, the one owner queue in code.
 
 **How to run it by hand:** GitHub → Actions → **Owner Register Digest** → **Run workflow** on
 `main`. Locally, `npx tsx scripts/owner-register-digest.ts --dry-run` prints the issue body and
@@ -58,7 +58,7 @@ State page: `AskKim/buffy` `agent/archive/state/owner-register-digest-2026-12-17
   after a normal run.
 - **Tests:** `src/domain/__tests__/ownerRegisterDigest.test.ts` covers the clean report, a simulated
   moved evidence anchor, a simulated closed tracked plan, both output parsers, the one-line ask,
-  the dry run and a tool error. Tests never touch GitHub or edit the register.
-- **Never touches:** the register itself, prompts, the scorecard, `AskKim/Pedigree`, deploy files,
+  the dry run and a tool error. Tests never touch GitHub or edit the human queue.
+- **Never touches:** the human queue itself, prompts, the scorecard, `AskKim/Pedigree`, deploy files,
   budgets, ceilings, `npm run verify:*` thresholds, other workflows, or `export/`, `import/`,
   `upload/`, `old/`.
