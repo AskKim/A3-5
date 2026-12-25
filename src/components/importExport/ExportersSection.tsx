@@ -295,10 +295,12 @@ export function ExportersSection({
                           </option>
                         ) : (
                           scopedExporterAnimals.map((a) => (
-                            <option key={a.id} value={a.id}>
+                            <option
+                              key={a.id}
+                              value={a.id}
+                              title={`${a.name}${a.tattoo ? ` (${a.tattoo})` : ''} · ${a.species}${isAnimalArchived(a) ? ` [${a.status}]` : ''}`}
+                            >
                               {a.name}
-                              {a.tattoo ? ` (${a.tattoo})` : ''} · {a.species}
-                              {isAnimalArchived(a) ? ` [${a.status}]` : ''}
                             </option>
                           ))
                         )}
