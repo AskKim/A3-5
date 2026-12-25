@@ -1,9 +1,9 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Owner register digest: the daily report of rows waiting on Kim
+# Human queue digest: the daily report of rows waiting on Kim
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2026-12-25
 
 ## PART 1 — FOR HUMANS
 
@@ -20,11 +20,11 @@ It does two things:
   - any tracked plan that has closed, so its row is stale;
   - a short clean result when both checks pass.
 
-The job is report-only. It never edits the register, never pushes to `main` and never opens a pull
+The job is report-only. It never edits the human queue, never pushes to `main` and never opens a pull
 request. Closing or rewriting a row is Kim's or Bo's call.
 
 When the issue shows a moved anchor or a closed plan, read the row, update or remove it on a
-branch, and land the change through the Merge Train. The health of the queue is checked against
+branch, and land the change through the Merge Train. The health of the human queue is checked against
 [`HUMAN_QUEUE.md`](../../../HUMAN_QUEUE.md) at the repo root, the one source of truth for the queue;
 `src/domain/humanAttentionRegister.ts` mirrors it for the Admin page and these checks.
 
@@ -59,7 +59,7 @@ State page: `AskKim/buffy` `agent/archive/state/owner-register-digest-2026-12-17
   after a normal run.
 - **Tests:** `src/domain/__tests__/ownerRegisterDigest.test.ts` covers the clean report, a simulated
   moved evidence anchor, a simulated closed tracked plan, both output parsers, the one-line ask,
-  the dry run and a tool error. Tests never touch GitHub or edit the register.
+  the dry run and a tool error. Tests never touch GitHub or edit the human queue.
 - **Never touches:** `HUMAN_QUEUE.md`, the register mirror, prompts, the scorecard, `AskKim/Pedigree`, deploy files,
   budgets, ceilings, `npm run verify:*` thresholds, other workflows, or `export/`, `import/`,
   `upload/`, `old/`.

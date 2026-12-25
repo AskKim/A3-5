@@ -106,7 +106,7 @@ item was written red-first and checked in the browser at both widths.
    `src/components/economics/EconomicsModals.tsx:325-343` also maps all `youthProjectBooks`
    without filtering by `youth-4h-books` / `youth-ffa-books`, so saved books from a hidden
    organisation would still be listed. Hiding the field or filtering its options changes data
-   entry behaviour, so it is an owner register row, not a silent change.
+   entry behaviour, so it is a human queue row, not a silent change.
 
 9. **OPEN — A failed Mileage `Export Tax CSV` shows the global background-task alert instead of an
    inline action notice.** Screen: Economics → Mileage & Tax Log → `Export Tax CSV`, at 390
@@ -126,7 +126,7 @@ item was written red-first and checked in the browser at both widths.
     the youth modules are hidden.** Screen: Rabbit hub, 390 and 1280 (observed when opening
     Economics from the hub: `Economics & 4-H Ledger · 4 ledger · 1 yield · 0 4-H`). The dashboard
     card is outside the two screen files this walk could edit; gating the 4-H word and count on
-    `youth-4h-books` / `youth-ffa-books` is an owner register row.
+    `youth-4h-books` / `youth-ffa-books` is a human queue row.
 
 12. **OPEN — Empty Reports use one generic sentence, including for hidden-module reports.**
     Screen: Reports → Roster with no animals (`12` at 1280, `13` at 390) and Youth report (`59`).
@@ -228,7 +228,7 @@ The key frames:
   `76`,
   `77`.
 
-### Owner register rows
+### Human queue rows
 
 1. Reports catalogue hidden-module policy (finding 7): filter or keep the 28-report catalogue
    when `economics`, `crm`, `youth-4h-books`, `youth-ffa-books` or `calendar` are off; reword

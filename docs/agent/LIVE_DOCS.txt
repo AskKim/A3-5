@@ -61,7 +61,7 @@ docs/agent/rules/NIGHTLY_UPKEEP.md — poll: docs/agent/rules/READING_CYCLE.md n
 docs/agent/rules/OFFLINE_DEEP_LINKS.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/OLD_DEVICE_AND_BROWSER_FLOOR.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md — poll: docs/agent/rules/READING_CYCLE.md names it
-docs/agent/rules/OWNER_REGISTER_DIGEST.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/OWNER_QUEUE_DIGEST.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/PEDIGREE_EXPRESS_PLAN.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/PEDIGREE_FROM_BACKUP.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/PLAN_LIFECYCLE.md — poll: docs/agent/rules/READING_CYCLE.md names it
