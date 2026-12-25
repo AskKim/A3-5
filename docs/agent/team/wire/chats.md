@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/SHAPE-51-STRANGER-2026-12-24.md with step key, ranked break table (step, doc file and line, exact words, what happened, one-line fix), count check, pass evidence and engine/app boundary; docs rows in docs/README.md and docs/agent/README.md; line in docs/agent/LIVE_DOCS.txt; wire INDEX rebuilt; UTC start 2026-12-24T23:48:55Z and UTC end 2026-12-24T23:57:02Z; one landing through the Merge Train on a queue-* branch.
 - Do not repeat: No engine source, engine repo or file copy, app code, AGENTS.md, master prompt, deploy file, live repo, A3-6 or AI Studio changed; no new test or gate added; existing docs checks only. Need from owner: fix the four named doc/package lines on engine main, then re-run this test.
 - Chat: chat id freebuff/b817bfa267a888f20c373f7a
+### 2026-12-24 18:03 CST — chats (chat: chat freebuff/ed87564a17c1086ee788bfc2)
+
+- Did: Studied the eight longest functions from the spaghetti audit on fresh origin/main 7d92accb5 (engine b0d65fc8) and wrote the BIG-FUNCTION-SPLITS finding with caller counts, section maps, verdicts and step-by-step move plans (lines, helper names/signatures, files, module edges, move order, byte estimates). Splits help: AnimalEditorModal, GrowthAndSurvivalLab, HomeSpeciesScreen, SpeciesEditorModal. Stays: HerdScreen, App (boot-locked), useWorkspaceStore, BenchScreen. Counter reports 117 bodies over 299 lines, not 37. No source edit; docs only.
+- Ref: Finding docs/agent/findings/BIG-FUNCTION-SPLITS-2026-12-24.md; state docs/agent/state/BIG-FUNCTION-SPLITS-2026-12-24.md; branch spaghetti/big-function-splits-2026-12-24
+- Do not repeat: Nothing; plans await a separate code work order.
+- Chat: chat freebuff/ed87564a17c1086ee788bfc2
 
 ### 2026-12-24 16:57 CST — chats (chat: chat id freebuff/ac387f30b5fa36d71aa52202)
 
