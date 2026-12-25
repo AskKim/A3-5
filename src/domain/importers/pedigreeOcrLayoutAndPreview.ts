@@ -34,6 +34,7 @@ import {
 import {
   AnimalImportConflict,
   buildAnimalContradictions,
+  sampleParentImpactFor,
   findPreexistingAnimalMatch,
   PreexistingAnimalMatch,
 } from './conflictResolver';
@@ -806,6 +807,12 @@ export function buildPlatformImportPreviewFromOcrDrafts(params: {
   }
 
   const stagedPhotosRawBytes = stagedPhotos.reduce((acc, p) => acc + p.bytes.byteLength, 0);
+  const sampleParentImpact = sampleParentImpactFor(
+    params.existingSnapshot.animals,
+    animalsById.values(),
+    animalsById.size > 0 ? [species] : []
+  );
+  if (sampleParentImpact) warnings.push(sampleParentImpact.warning);
 
   return {
     platformId: 'ocr-pedigree-scanner',
@@ -843,6 +850,7 @@ export function buildPlatformImportPreviewFromOcrDrafts(params: {
     tasks: [],
     careLogs: [],
     shows: [],
+    sampleParentImpact,
     schemaDiagnosticReport: [
       'Importer: Offline Pedigree OCR Scan',
       `Source: ${cleanSourceName}`,
