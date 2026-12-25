@@ -130,6 +130,7 @@ import {
   parseWeightInputToGrams,
 } from '../domain/models/weightInput';
 import { WeightField } from './WeightUnitSelect';
+import { clearFormDraft, readFormDraft, writeFormDraft } from '../domain/models/helpers';
 import {
   buildSpeciesHerdMap,
   calculatePairingCoi,
@@ -291,6 +292,56 @@ export function AnimalEditorModal({
     B: handleSelectVarietyPreset, C: applyAnimalEditorPreset, D: handleClearedTraitsChange, E: updateClearedProof,
   } = rules;
 
+  // Typed birth-date parts that are partial or impossible must be named, never saved as unset.
+  const birthDateTouched = Boolean(
+    birthDateParts.month || birthDateParts.day || birthDateParts.year
+  );
+  const birthDateError =
+    birthDateTouched && !birthDateIso
+      ? 'That birth date could not be read. Type a real date like 03 / 14 / 2026, or clear all three boxes for no birth date.'
+      : null;
+  // Back and Escape must not throw away typed fields. One snapshot of everything the keeper can type
+  // decides whether there is anything to lose, and the warning below names the animal.
+  const typedSnapshot = JSON.stringify([
+    tattoo, name, breed, variety, sex, status, archived, birthDateIso, weightInput, genotypeRaw,
+    registrationNumber, legsCount, cageLocation, breederName, ownerName, culled, cullKind,
+    cullDateIso, cullReason, deceasedDateIso, deathCause, soldDateIso, salePriceInput,
+    purchaseCostInput, buyerName, forSale, askingPriceInput, saleNotes, sireId, damId, notes,
+  ]);
+  const openedSnapshotRef = useRef(typedSnapshot);
+  // Draft recovery: typed fields persist on this device across a refresh or interruption, and
+  // come back with a notice. Saving or discarding clears the draft; photos are not drafted.
+  const draftKey = `animal-editor:${speciesProfile.name}:${initialAnimal?.id ?? 'new'}`;
+  const [draftRestored, setDraftRestored] = useState(false);
+  const draftCheckedRef = useRef(false);
+  useEffect(() => {
+    if (draftCheckedRef.current) return;
+    draftCheckedRef.current = true;
+    const draft = readFormDraft<{ fields: unknown[]; weightUnit?: WeightUnit }>(draftKey);
+    if (!draft || !Array.isArray(draft.fields) || draft.fields.length !== 31) return;
+    if (JSON.stringify(draft.fields) === openedSnapshotRef.current) return;
+    const f = draft.fields as never[];
+    setTattoo(f[0]); setName(f[1]); setBreed(f[2]); setVariety(f[3]); setSex(f[4]);
+    setStatus(f[5]); setArchived(f[6]); setBirthDateIso(f[7]); setWeightInput(f[8]);
+    setGenotypeRaw(f[9]); setRegistrationNumber(f[10]); setLegsCount(f[11]);
+    setCageLocation(f[12]); setBreederName(f[13]); setOwnerName(f[14]); setCulled(f[15]);
+    setCullKind(f[16]); setCullDateIso(f[17]); setCullReason(f[18]); setDeceasedDateIso(f[19]);
+    setDeathCause(f[20]); setSoldDateIso(f[21]); setSalePriceInput(f[22]);
+    setPurchaseCostInput(f[23]); setBuyerName(f[24]); setForSale(f[25]);
+    setAskingPriceInput(f[26]); setSaleNotes(f[27]); setSireId(f[28]); setDamId(f[29]);
+    setNotes(f[30]);
+    if (draft.weightUnit) setWeightUnit(draft.weightUnit);
+    setDraftRestored(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!draftCheckedRef.current) return;
+    if (typedSnapshot === openedSnapshotRef.current) {
+      clearFormDraft(draftKey);
+      return;
+    }
+    writeFormDraft(draftKey, { fields: JSON.parse(typedSnapshot), weightUnit });
+  }, [typedSnapshot, weightUnit, draftKey]);
   const executeSave = async (forceConcurrentOverwrite = false, markNeedsFixLater = false) => {
     if (!markNeedsFixLater && earNumberCollisions.length > 0) {
       // Never a refused save: the dialog offers Edit, the species settings and Add anyway.
@@ -431,9 +482,11 @@ export function AnimalEditorModal({
           } finally {
             setOffloadingNow(false);
           }
+          clearFormDraft(draftKey);
           onClose();
           return;
         }
+        clearFormDraft(draftKey);
         setPendingOffloadPrompt({
           animalId: savedId,
           animalName: name.trim(),
@@ -442,6 +495,7 @@ export function AnimalEditorModal({
         return;
       }
 
+      clearFormDraft(draftKey);
       onClose();
     });
   };
@@ -463,6 +517,12 @@ export function AnimalEditorModal({
       // `required` passes for whitespace, so name the blank field instead of a silent no-op.
       setSubmitGuardError(null);
       nameInputRef.current?.focus();
+      return;
+    }
+    if (birthDateError) {
+      setSubmitGuardError(null);
+      birthMonthInputRef.current?.focus();
+      birthMonthInputRef.current?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
       return;
     }
     if (weightError) {
@@ -636,6 +696,11 @@ export function AnimalEditorModal({
           className="aad-f flex-1 flex flex-col min-h-0"
         >
           <DialogScrollBody className="aad-b p-6" contentClassName="space-y-5">
+          {draftRestored && (
+            <p role="status" className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs font-medium text-[var(--workspace-ink)]">
+              Draft restored — your typed entries are back. Save to keep them, or Discard changes to throw them away.
+            </p>
+          )}
           {remoteUpdatedWhileOpen && initialAnimal && !concurrentConflict && (
 <AnimalEditorRemoteUpdateBanner
               initialAnimal={initialAnimal}
@@ -780,7 +845,10 @@ export function AnimalEditorModal({
             cdrr={confirmDiscardRowRef}
             rtef={returnToEditedField}
             rc={requestClose}
-            oc={onClose}
+            oc={() => {
+              clearFormDraft(draftKey);
+              onClose();
+            }}
             sl={submitLock}
             od={onDelete}
             ds={deleteSnapshot}

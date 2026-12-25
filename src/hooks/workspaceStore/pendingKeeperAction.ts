@@ -17,7 +17,7 @@ import {
   type InterruptedActionKind,
 } from '../../domain/interruptedActionNotice';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import { getSafeLocalStorage } from '../../storage/storageProbes';
+import { getSafeLocalStorage, getSafeSessionStorage } from '../../storage/storageProbes';
 import { scopeStorageKey } from '../../storage/storageNamespace';
 import {
   backupContentFingerprint,
@@ -33,6 +33,7 @@ type PendingSaveImportMark = {
   action: 'save' | 'import';
   startedAtIso: string;
   beforeFingerprint: string;
+  tabId?: string;
 };
 
 type PendingBackupMark = {
@@ -40,7 +41,47 @@ type PendingBackupMark = {
   action: 'backup';
   startedAtIso: string;
   beforeBackupSignature: string;
+  tabId?: string;
 };
+
+/**
+ * A fresh mark from another tab is that tab's in-flight action, not an interrupted one:
+ * booting or finishing here must neither consume nor clear it. Only this tab's mark (or a
+ * legacy mark with no tab, or one stale enough that its tab is surely gone) is read/cleared.
+ */
+const STALE_OTHER_TAB_MARK_MS = 15 * 60_000;
+const TAB_ID_STORAGE_KEY = scopeStorageKey('pedigree.pendingKeeperAction.tab.v1');
+let cachedTabId: string | null = null;
+
+function currentTabId(): string {
+  if (cachedTabId) return cachedTabId;
+  try {
+    const session = getSafeSessionStorage();
+    const existing = session?.getItem(TAB_ID_STORAGE_KEY);
+    if (existing) {
+      cachedTabId = existing;
+      return existing;
+    }
+    const fresh =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    session?.setItem(TAB_ID_STORAGE_KEY, fresh);
+    cachedTabId = fresh;
+    return fresh;
+  } catch {
+    // Blocked session storage: a per-load tab id still scopes this tab's mark.
+    cachedTabId = `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    return cachedTabId;
+  }
+}
+
+function isOwnOrStaleMark(mark: PendingKeeperActionMark | null): boolean {
+  if (!mark || !mark.tabId) return true;
+  if (mark.tabId === currentTabId()) return true;
+  const startedMs = Date.parse(mark.startedAtIso);
+  return !Number.isFinite(startedMs) || Date.now() - startedMs > STALE_OTHER_TAB_MARK_MS;
+}
 
 type PendingKeeperActionMark = PendingSaveImportMark | PendingBackupMark;
 
@@ -59,6 +100,18 @@ export function backupSignature(meta: LastBackupMeta | null): string {
 }
 
 /** Writes the mark for the action that is about to start. Synchronous and safe when storage fails. */
+function pendingKeyForWrite(storage: Storage): string {
+  try {
+    const existingRaw = storage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+    if (existingRaw && !isOwnOrStaleMark(parseMark(existingRaw))) {
+      return `${PENDING_KEEPER_ACTION_STORAGE_KEY}.${currentTabId()}`;
+    }
+  } catch {
+    // Unreadable slot: fall through to the shared key.
+  }
+  return PENDING_KEEPER_ACTION_STORAGE_KEY;
+}
+
 export function beginPendingKeeperAction(
   action: InterruptedActionKind,
   snapshot: WorkspaceSnapshot | null
@@ -67,14 +120,16 @@ export function beginPendingKeeperAction(
   if (!storage) return;
   try {
     const startedAtIso = new Date().toISOString();
+    const key = pendingKeyForWrite(storage);
     if (action === 'backup') {
       const mark: PendingBackupMark = {
         v: 1,
         action,
         startedAtIso,
         beforeBackupSignature: backupSignature(readStoredLastBackupMeta()),
+        tabId: currentTabId(),
       };
-      storage.setItem(PENDING_KEEPER_ACTION_STORAGE_KEY, JSON.stringify(mark));
+      storage.setItem(key, JSON.stringify(mark));
       return;
     }
     if (!snapshot) return;
@@ -83,8 +138,9 @@ export function beginPendingKeeperAction(
       action,
       startedAtIso,
       beforeFingerprint: backupContentFingerprint(snapshot),
+      tabId: currentTabId(),
     };
-    storage.setItem(PENDING_KEEPER_ACTION_STORAGE_KEY, JSON.stringify(mark));
+    storage.setItem(key, JSON.stringify(mark));
   } catch {
     // Blocked or quota-full storage: the action must still run.
   }
@@ -95,7 +151,11 @@ export function clearPendingKeeperAction(): void {
   const storage = safeStorage();
   if (!storage) return;
   try {
-    storage.removeItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+    storage.removeItem(`${PENDING_KEEPER_ACTION_STORAGE_KEY}.${currentTabId()}`);
+    const raw = storage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+    if (!raw || isOwnOrStaleMark(parseMark(raw))) {
+      storage.removeItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+    }
   } catch {
     // Blocked storage: nothing to clear.
   }
@@ -120,6 +180,7 @@ function parseMark(raw: string): PendingKeeperActionMark | null {
       action: record.action,
       startedAtIso: record.startedAtIso,
       beforeFingerprint: record.beforeFingerprint,
+      ...(typeof record.tabId === 'string' ? { tabId: record.tabId } : {}),
     };
   }
   if (record.action === 'backup') {
@@ -129,6 +190,7 @@ function parseMark(raw: string): PendingKeeperActionMark | null {
       action: 'backup',
       startedAtIso: record.startedAtIso,
       beforeBackupSignature: record.beforeBackupSignature,
+      ...(typeof record.tabId === 'string' ? { tabId: record.tabId } : {}),
     };
   }
   return null;
@@ -142,8 +204,16 @@ export function readInterruptedActionNotice(snapshot: WorkspaceSnapshot): string
   const storage = safeStorage();
   if (!storage) return null;
   let raw: string | null = null;
+  let rawKey = PENDING_KEEPER_ACTION_STORAGE_KEY;
   try {
-    raw = storage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+    const ownKey = `${PENDING_KEEPER_ACTION_STORAGE_KEY}.${currentTabId()}`;
+    raw = storage.getItem(ownKey);
+    if (raw) {
+      rawKey = ownKey;
+    } else {
+      raw = storage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+      if (raw && !isOwnOrStaleMark(parseMark(raw))) return null;
+    }
   } catch {
     // Blocked storage: no mark can be read, so boot stays quiet.
     return null;
@@ -167,7 +237,7 @@ export function readInterruptedActionNotice(snapshot: WorkspaceSnapshot): string
     notice = null;
   } finally {
     try {
-      storage.removeItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+      storage.removeItem(rawKey);
     } catch {
       // Blocked storage: nothing to remove.
     }

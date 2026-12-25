@@ -14,6 +14,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { parseMoneyToCents } from '../AnimalEditorModal';
+import { clearFormDraft, readFormDraft, writeFormDraft } from '../../domain/models/helpers';
 
 import {
   findLitterOffspringTattooConflicts,
@@ -289,6 +290,45 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const [autoCascade, setAutoCascade] = useState<boolean>(true);
   const [notes, setNotes] = useState<string>('');
   const resolvedCurrency = normalizeCurrencyCode(settings?.currencyCode, 'USD');
+  // Draft recovery for a half-typed pairing (not for editing a saved record).
+  const breedingDraftKey = `breeding-logger:${speciesProfile.name}`;
+  const [breedingDraftRestored, setBreedingDraftRestored] = useState(false);
+  const breedingDraftCheckedRef = useRef(false);
+  useEffect(() => {
+    if (breedingDraftCheckedRef.current) return;
+    breedingDraftCheckedRef.current = true;
+    const draft = readFormDraft<{
+      sireId: string; damId: string; quickSireName: string; quickDamName: string;
+      bredDateIso: string; status: BreedingStatus; notes: string;
+      serviceFeeDirection: ServiceFeeDirection; serviceFeeInput: string; autoCascade: boolean;
+    }>(breedingDraftKey);
+    if (!draft || (!draft.sireId && !draft.damId && !draft.quickSireName && !draft.quickDamName && !draft.notes)) return;
+    setSireId(draft.sireId || '');
+    setDamId(draft.damId || '');
+    setQuickAddSire(Boolean(draft.quickSireName));
+    setQuickSireName(draft.quickSireName || '');
+    setQuickAddDam(Boolean(draft.quickDamName));
+    setQuickDamName(draft.quickDamName || '');
+    if (draft.bredDateIso) setBredDateIso(draft.bredDateIso);
+    if (draft.status) setStatus(draft.status);
+    setNotes(draft.notes || '');
+    setServiceFeeDirection(draft.serviceFeeDirection ?? 'none');
+    setServiceFeeInput(draft.serviceFeeInput || '');
+    setAutoCascade(draft.autoCascade !== false);
+    setBreedingDraftRestored(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!breedingDraftCheckedRef.current || editingPairingId) return;
+    if (!sireId && !damId && !quickSireName && !quickDamName && !notes) {
+      clearFormDraft(breedingDraftKey);
+      return;
+    }
+    writeFormDraft(breedingDraftKey, {
+      sireId, damId, quickSireName, quickDamName, bredDateIso, status, notes,
+      serviceFeeDirection, serviceFeeInput, autoCascade,
+    });
+  }, [breedingDraftKey, editingPairingId, sireId, damId, quickSireName, quickDamName, bredDateIso, status, notes, serviceFeeDirection, serviceFeeInput, autoCascade]);
 
   // A parent picked while "Include Archived" was on stays selected (and labeled) after the
   // toggle goes off. Dropping it would silently re-point the form at a different animal.
@@ -587,12 +627,18 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     );
     const existingAnimals =
       ownKitIds.size > 0 ? animals.filter((a) => !ownKitIds.has(a.id)) : animals;
+    const dam = herdById.get(editingRecord?.damId ?? damId);
     return findLitterOffspringTattooConflicts(
       outOffspringDrafts,
       speciesProfile.name,
-      existingAnimals
+      existingAnimals,
+      {
+        level: speciesProfile.earNumberUniqueness,
+        breed: dam?.breed,
+        variety: dam?.variety,
+      }
     );
-  }, [outOffspringDrafts, speciesProfile.name, animals, editingRecord]);
+  }, [outOffspringDrafts, speciesProfile.name, speciesProfile.earNumberUniqueness, animals, editingRecord, herdById, damId]);
 
   const hasLitterTattooConflict = litterTattooConflicts.length > 0;
 
@@ -778,6 +824,8 @@ export function useBreedingBindings(props: BreedingScreenProps) {
         return;
       }
       result = true;
+      clearFormDraft(breedingDraftKey);
+      setBreedingDraftRestored(false);
       setNotes('');
       setServiceFeeDirection('none');
       setServiceFeeInput('');
@@ -1051,6 +1099,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     baseId,
     bredDateIso,
     breedingCertPreview,
+    breedingDraftRestored,
     breedingSubmitLock,
     breedingVirtual,
     breedings,

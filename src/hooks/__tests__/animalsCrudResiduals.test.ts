@@ -318,7 +318,7 @@ describe('saveAnimalAction inputs', () => {
     ]);
 
     expect(id).toBeNull();
-    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith('save Doe', expect.any(Error));
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith('save Doe', expect.any(Error), { partial: true });
     expect(deps.notify).not.toHaveBeenCalled();
   });
 });

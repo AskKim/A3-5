@@ -233,9 +233,9 @@ Shape 52 counted engine `b0d65fc8`; current engine `main` is `c169fd13`. The cur
 | `primitives/deviceCapabilityProfile.ts` | Your device or browser may have limited memory for building large compressed .ZIP files. | This device may not have enough memory to make a large backup file. Save a smaller backup file instead. |
 | `primitives/deviceCapabilityProfile.ts` | You can still try creating the .ZIP archive below. | You can still try making the backup file below. If it fails or reloads the page, use the smaller backup option. |
 
-#### First run — first 170 plain rewrites (2026-12-25)
+#### First run — all 372 plain rewrites (2026-12-25)
 
-First 170 rows of the First run list above, in table order. The old lines stay unchanged above. Each rewrite uses common words, active voice and one action per sentence, and keeps the same meaning as the old line.
+All 171 rows of the First run list, all 68 rows of the Save list, all 14 rows of the Backup list, all 78 rows of the Restore list and all 41 rows of the Sync list above, in table order. The old lines stay unchanged above. Each rewrite uses common words, active voice and one action per sentence, and keeps the same meaning as the old line.
 
 | Engine file | Original sentence | Plain rewrite (2026-12-25) |
 | --- | --- | --- |
@@ -409,8 +409,213 @@ First 170 rows of the First run list above, in table order. The old lines stay u
 | `primitives/deviceCapabilityProfile.ts` | Background archive Workers are unavailable in this browser, so .ZIP compression runs inside the main page tab and may struggle on large photo sets. | This browser cannot process files in the background. The app builds backup files in this tab and may not finish large photo sets. Save backups in smaller groups. |
 | `primitives/deviceCapabilityProfile.ts` | Timestamped Backup (.JSON) | Dated backup file. Save one regularly. |
 | `primitives/deviceCapabilityProfile.ts` | Your device or browser may have limited memory for building large compressed .ZIP files. | This device or browser may not have enough memory to make a large backup file. Save a smaller backup file instead. |
+| `primitives/deviceCapabilityProfile.ts` | You can still try creating the .ZIP archive below. | You can still try making the backup file below. If it fails or reloads the page, use the smaller backup option. |
+| `storage/storageWatch.ts` | The device is full, so the last save did not reach storage. | The device is full, so the app could not save your last change. Save a backup file now. |
+| `storage/storageWatch.ts` | Export a backup now. | Save a backup file now. Choose a folder or drive with free space. |
+| `storage/storageWatch.ts` | The saved database could not be read. | The app could not read your saved records. Save a backup file now. |
+| `storage/storageWatch.ts` | A copy is kept here. | The app kept a copy of the unreadable records in this browser. Save a backup file now. |
+| `storage/storageWatch.ts` | Export a backup now. | Save a backup file now. Keep it somewhere safe. |
+| `storage/storageWatch.ts` | The database driver did not load, so this store holds none of your records. | The app's saving did not start, so this store holds no records. Save or restore a backup file now. |
+| `storage/storageWatch.ts` | Export a backup now. | Save a backup file now. Restore it after you reload the app. |
+| `storage/storageWatch.ts` | Another tab is saving. | Another browser tab is saving right now. Wait for it to finish, then try again. |
+| `storage/storageWatch.ts` | This tab is read-only. | This tab cannot save until the other tab finishes. Wait a moment and try again. |
+| `storage/crossTabSync.ts` | Another tab is saving. | Another browser tab is saving right now. Wait for it to finish, then try again. |
+| `storage/crossTabSync.ts` | This tab is read-only for now. | This tab cannot save for now. Wait for the other tab to finish and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB is unavailable in this environment | This browser cannot keep app records for you. Use a browser that allows saved site data, or open the installed app. |
+| `storage/browserStorageAdapters.ts` | Failed to open IndexedDB database | The app could not open its saved records. Close other tabs and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB failed to initialize | The app could not start saving records. Reload the page and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB read failed | The app could not read your saved data. Reload the page and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB clear failed | The app could not clear saved data. Reload the page and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB clear transaction failed | The app could not finish clearing saved data. Reload the page and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB keys query failed | The app could not list saved records. Reload the page and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB count failed | The app could not count saved records. Reload the page and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB batch transaction aborted | The app stopped a group of saves before they finished. Check free space and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB batch transaction failed | The app could not finish saving a group of changes. Try again. |
+| `storage/browserStorageAdapters.ts` | OPFS is not supported in this runtime | This browser cannot open file saving for app data. Use a supported browser or the installed app. |
+| `storage/browserStorageAdapters.ts` | OPFS root directory unavailable | The app could not open its file saving folder. Reload the page and try again. |
+| `storage/resilientStorageAdapter.ts` | Failed to initialize iOS native storage bridge | The installed app could not start saving records. Reload the app and try again. |
+| `storage/resilientStorageAdapter.ts` | iOS WKWebView requires native SQLite storage bridge to avoid 7-day WebKit eviction | The in-app browser cannot keep data safely for seven days without the app's built-in saving. Open the installed app instead. |
+| `storage/resilientStorageAdapter.ts` | iOS WKWebView requires a working native SQLite storage bridge; refusing evictable browser storage fallback | The app needs its built-in saving feature to keep records safe, and that feature did not start. Open the installed app and reload it. |
+| `storage/resilientStorageAdapter.ts` | Pre-pool snapshot verification failed | The app could not check its first backup copy before starting. Reload the app and try again. |
+| `storage/resilientStorageAdapter.ts` | OPFS SAH-pool init timed out after …ms | The app's file saving took too long to start. Reload the app and try again. |
+| `storage/resilientStorageAdapter.ts` | init failed | The app's saving setup failed. Reload the app and try again. |
+| `storage/resilientStorageAdapter.ts` | Falling back from the OPFS SAH-pool VFS: … | The app could not start its fast file saving, so it is using a slower option. Check free space and reload the app. |
+| `storage/resilientStorageAdapter.ts` | The saved database could not be read; a copy is kept at … | The app could not read the saved records, so it kept a copy for safety. Save or restore a backup file now. |
+| `storage/resilientStorageAdapter.ts` | Falling back from …: … | The app could not use one saving option, so it is using another. Reload the app if saving fails. |
+| `storage/resilientStorageAdapter.ts` | No persistent storage adapter is available in the current environment | The app found no place to keep records on this device. Free some space and reload the app. |
+| `storage/sqliteWasmStorageAdapter.ts` | SQLite WASM database failed to initialize | The app's fast local saving did not start. Reload the app and try again. |
+| `storage/sqliteWasmStorageAdapter.ts` | Invalid SQLite 3 binary file header | The saved records file is damaged or is not an app file. Restore a backup file instead. |
+| `storage/sqliteOpfsVfsAdapter.ts` | OPFS SAH-pool VFS is not supported in this runtime | This browser cannot save files on this device. Use a supported browser or the installed app. |
+| `storage/sqliteOpfsVfsAdapter.ts` | OPFS SAH-pool database failed PRAGMA integrity_check | The fast local saving failed its health check. Restore a backup file before you add records. |
+| `storage/sqliteOpfsVfsAdapter.ts` | Refusing to open pool with newer format version … (supported …) | This data was saved by a newer app version this app cannot open. Update the app or use a backup file. |
+| `storage/sqliteOpfsVfsAdapter.ts` | Refusing to import snapshot with newer format version … | This backup file was made by a newer app version this app cannot read. Update the app before you restore it. |
+| `storage/sqliteOpfsVfsAdapter.ts` | OPFS SAH-pool VFS adapter is not initialized | The app's file saving is not ready. Reload the app and try again. |
+| `storage/opfsStream.ts` | FileReader did not return an ArrayBuffer. | The browser could not read the file. Reload the page and try again. |
+| `storage/opfsStream.ts` | Failed to read binary blob. | The app could not read the saved file. Reload the page and try again. |
+| `storage/opfsStream.ts` | Binary blob read aborted. | The app stopped reading the saved file. Try the action again. |
+| `storage/opfsStream.ts` | Blob binary reader is unavailable in this browser. | This browser cannot read saved files for the app. Use a supported browser or the installed app. |
+| `storage/opfsStream.ts` | Failed to read text blob. | The app could not read the saved text. Reload the page and try again. |
+| `storage/opfsStream.ts` | Text blob read aborted. | The app stopped reading the saved text. Try the action again. |
+| `storage/opfsStream.ts` | navigator.storage.getDirectory is unavailable | This browser cannot open its file saving folder. Use a supported browser or the installed app. |
+| `storage/opfsStream.ts` | OPFS root directory returned null | The browser did not return a file saving folder. Reload the page and try again. |
+| `storage/opfsStream.ts` | OPFS root resolver rejected — using fallback storage | The app could not open its saved-file folder and is using a backup method. Reload the page, then save a backup file. |
+| `storage/opfsStream.ts` | Could not open Origin Private File System root directory — using fallback storage | The app could not open its saved-file folder and is using a backup method. Reload the page, then save a backup file. |
+| `storage/opfsStream.ts` | Failed to create OPFS writable stream — falling back to sync handle | The app could not start a file write and is using another method. Reload the page if saving fails. |
+| `storage/opfsStream.ts` | OPFS file handle supports neither createWritable nor createSyncAccessHandle. | This browser cannot write the file the way the app needs. Use a supported browser or the installed app. |
+| `storage/opfsStream.ts` | OPFS chunk writer is already closed. | The app tried to write to a file that was already closed. Reload the page and try again. |
+| `storage/nativeBridgeStorageAdapter.ts` | Native storage bridge is unavailable | The installed app's saving is not available. Reload the app and try again. |
+| `storage/nativeBridgeStorageAdapter.ts` | Native storage bridge is not configured in this environment | The installed app's saving is not set up in this browser. Open the installed app instead. |
+| `storage/nativeBridgeStorageAdapter.ts` | Native storage bridge write failed | The app could not save your change in its storage. Free some space and try again. |
+| `storage/nativeBridgeStorageAdapter.ts` | Native storage bridge delete failed | The app could not delete the saved item. Reload the app and try again. |
+| `bridge/platformBridge.ts` | Rejected malformed external URL | The app blocked a bad web address. Check the link and try again. |
+| `bridge/platformBridge.ts` | Blocked external URL with disallowed protocol: … | The app blocked a link with an unsafe address type. Check the link and try again. |
+| `bridge/platformBridge.ts` | Desktop host threw while opening an external URL | The desktop app could not open the link. Copy the link and open it in your browser. |
+| `bridge/platformBridge.ts` | Android host threw while posting an external-URL envelope | The Android app could not open the link. Copy the link and open it in your browser. |
+| `bridge/platformBridge.ts` | Back handler threw an error | The app could not handle the Back button. Close this screen and try again. |
+| `bridge/platformBridge.ts` | Storage bridge handler failed | The app could not reach its saved data. Reload the app and try again. |
+| `bridge/platformBridge.ts` | Desktop storage bridge failed | The desktop app could not reach its saved data. Reload the app and try again. |
+| `bridge/platformBridge.ts` | iOS native storage operation "…" timed out after …ms | The app took too long to reach its saved data. Reload the app and try again. |
+| `bridge/platformBridge.ts` | iOS native storage bridge timed out after …ms | The app took too long to reach its saved data. Reload the app and try again. |
+| `bridge/platformBridge.ts` | iOS storage bridge postMessage failed | The app could not send your data to be saved. Reload the app and try again. |
+| `bridge/platformBridge.ts` | Native storage bridge is not configured in this environment | The installed app's saving is not set up in this browser. Open the installed app instead. |
+| `primitives/crypto.ts` | SHA-256 stream already finalized | The app could not finish the backup file. Try making the backup again. |
+| `primitives/crypto.ts` | Passphrase encryption (Web Crypto AES-GCM) is unavailable in this browser context. | This browser cannot make a password-protected backup. Use another browser or save an unprotected backup file. |
+| `bridge/platformBridge.ts` | Native binary export failed | The installed app could not save the file. Check free space and try again. |
+| `bridge/platformBridge.ts` | Desktop binary export failed | The desktop app could not save the file. Check the save location and try again. |
+| `bridge/platformBridge.ts` | Android binary export failed | The Android app could not save the file. Check free space and try again. |
+| `bridge/platformBridge.ts` | Share canceled by user | You canceled sharing. Try again when you are ready. |
+| `bridge/platformBridge.ts` | Blob download failed | The browser could not download the file. Check your connection and try again. |
+| `bridge/platformBridge.ts` | Export APIs unavailable in current runtime | This browser cannot save or share files here. Use a supported browser or the installed app. |
+| `bridge/platformBridge.ts` | Native print handler failed | The installed app could not print. Check the printer and try again. |
+| `bridge/platformBridge.ts` | Desktop print handler failed | The desktop app could not print. Check the printer and try again. |
+| `bridge/platformBridge.ts` | Android print postMessage failed | The Android app could not send the print request. Try printing again. |
+| `bridge/desktopBridgeAdapter.ts` | Electron export returned false | The desktop app did not save the file. Check the save location and try again. |
+| `bridge/desktopBridgeAdapter.ts` | Tauri export returned false | The desktop app did not save the file. Check the save location and try again. |
+| `primitives/qrCodec.ts` | QR payload of … bytes exceeds maximum supported Version 14 capacity. | This code has too much data to fit. Use a shorter code or split the data. |
+| `primitives/crypto.ts` | Encrypted payload header is damaged or incomplete. | This backup file is damaged and cannot be opened. Make a new backup file. |
+| `primitives/crypto.ts` | Encrypted file asks for only … key-derivation rounds, below the … minimum this app accepts — the header is damaged or the file was not written by this app. | This backup file has damaged security settings. Make a new backup file and do not trust this one. |
+| `primitives/crypto.ts` | Encrypted file asks for … key-derivation rounds; this app refuses anything above …. | This backup file uses security settings this app cannot read. Update the app or make a new backup file. |
+| `primitives/crypto.ts` | Passphrase required to unlock encrypted file. | This backup file needs a password. Enter the password to open it. |
+| `primitives/crypto.ts` | Incorrect passphrase or corrupted encrypted archive. Verify the passphrase and try again. | The password is wrong or the file is damaged. Check the password and try again. |
+| `codecs/archiveAndCsvUtils.ts` | Import archives contain more than … files and were rejected to protect memory. | This folder or archive has too many files to import. Unpack it and import fewer files at a time. |
+| `codecs/archiveAndCsvUtils.ts` | Total extracted import data exceeded the rational … MB limit. | The files unpack to more than … MB. Import fewer files at a time. |
+| `codecs/archiveAndCsvUtils.ts` | CSV payload exceeds maximum byte limit (…) | This spreadsheet file is larger than … bytes. Split it into smaller files and try again. |
+| `codecs/archiveAndCsvUtils.ts` | Text table is over the … MB limit and cannot be imported. | This spreadsheet file is over … MB. Save a smaller file and import it. |
+| `codecs/archiveAndCsvUtils.ts` | Spreadsheet table exceeds the …-row safety limit. | This file has more than … rows. Split it into smaller files and import them one at a time. |
+| `codecs/archiveAndCsvUtils.ts` | Spreadsheet table ends inside a quoted field opened on row …: add the closing quote or remove it. | A quoted value starting on row … is not closed. Add the missing quote in the file and try again. |
+| `codecs/archiveAndCsvUtils.ts` | row … has … cells but the header has …, so the row was not imported — check for a comma that is not inside quotes | Row … has a different number of columns than the first row. Check that row for extra or missing commas and try again. |
+| `features/csv-importer/csvImporter.ts` | Field "…" expects a valid number | The value in column … is not a number. Fix that column and try importing again. |
+| `features/csv-importer/csvImporter.ts` | Field "…" expects an integer | Column … needs a whole number. Fix that column and try again. |
+| `features/csv-importer/csvImporter.ts` | Field "…" expects a boolean value | Column … needs a yes or no value. Fix that column and try again. |
+| `features/csv-importer/csvImporter.ts` | Field "…" has an unrecognized date format | Column … has a date the app cannot read. Use a date like YYYY-MM-DD and try again. |
+| `features/csv-importer/csvImporter.ts` | Field "…" must be one of: … | Column … has a value the app does not allow. Use one of the listed values and try again. |
+| `features/csv-importer/csvImporter.ts` | Required field "…" is missing | Column … is required but empty. Fill in that column and try again. |
+| `features/csv-importer/csvParser.ts` | CSV payload exceeds maximum byte limit (…) | This spreadsheet file is larger than … bytes. Split it into smaller files and try again. |
+| `features/csv-importer/csvParser.ts` | CSV text exceeds maximum byte limit (…) | This spreadsheet file is larger than … bytes. Split it into smaller files and try again. |
+| `features/csv-importer/csvParser.ts` | CSV table exceeds maximum row limit (…) | This spreadsheet file has more than … rows. Split it into smaller files and try again. |
+| `features/csv-importer/csvParser.ts` | CSV ends inside a quoted field opened on row …: add the closing quote or remove it. | A quoted value starting on row … is not closed. Add the missing quote in the file and try again. |
+| `features/backup-vault/portableVault.ts` | Missing vault-backup.json inside compressed vault archive | This backup file is not a complete app backup. Make a new backup file and try again. |
+| `features/backup-vault/portableVault.ts` | Invalid portable vault envelope | This backup file is not valid. Check that you chose the right file and try again. |
+| `features/backup-vault/portableVault.ts` | Unsupported portable vault format | This backup file was made by a version this app cannot read. Update the app or make a new backup. |
+| `features/backup-vault/portableVault.ts` | Vault app format mismatch (expected …) | This backup file belongs to a different app. Open it in the app that made it. |
+| `features/backup-vault/portableVault.ts` | Portable vault SHA-256 verification failed | This backup file is damaged or was changed after it was made. Make a new backup file and do not use this one. |
+| `features/qr-scanner/qrScanner.ts` | Camera permission was denied. | The app cannot use the camera because permission was denied. Allow camera access in the browser and try again. |
+| `features/qr-scanner/qrScanner.ts` | Camera is not available. | The app could not find a camera. Check that a camera is connected and not in use, then try again. |
+| `features/qr-scanner/qrScanner.ts` | No QR code was found. | The app could not find the code. Hold the code steady in view and try again. |
+| `features/qr-scanner/qrScanner.ts` | Frame data is not a valid RGBA image. | The camera image could not be read. Try again or choose a different code. |
+| `features/qr-scanner/qrScanner.ts` | QR decoding failed. | The app could not read the code. Wipe the lens and try again. |
+| `features/qr-scanner/qrScanner.ts` | The scan session is not active. | The scan has stopped. Start the scan again. |
+| `features/qr-scanner/qrScanner.ts` | The frame source failed. | The camera stopped sending images. Close the scanner and open it again. |
+| `features/qr-scanner/qrScanner.ts` | No QR code was found in … consecutive frames. | The app could not find the code. Hold it still and try again. |
+| `features/qr-scanner/qrScannerBrowser.ts` | Camera permission was denied. | The app cannot use the camera because permission was denied. Allow camera access in the browser and try again. |
+| `features/qr-scanner/qrScannerBrowser.ts` | Camera is not available. | The app could not find a camera. Check that a camera is connected and not in use, then try again. |
 
-Count: 170 of 372 entries on this page are rewritten. 202 still need plain words.
+| `features/qr-scanner/qrScannerBrowser.ts` | No QR code was found. | The app could not find the code. Hold the code steady in view and try again. |
+| `features/qr-scanner/qrScannerBrowser.ts` | Image pixels are not a valid RGBA frame. | The image could not be read as a camera picture. Choose a different image. |
+| `features/qr-scanner/qrScannerBrowser.ts` | QR decoding failed. | The app could not read the code. Wipe the lens and try again. |
+| `features/qr-scanner/qrScannerBrowser.ts` | The scan session is not active. | The scan has stopped. Start the scan again. |
+| `features/qr-scanner/qrScannerBrowser.ts` | The browser QR adapter failed. | The browser could not scan the code. Try another browser or enter the code by hand. |
+| `features/qr-scanner/qrScannerBrowser.ts` | This browser does not support the requested QR scanner feature. | This browser cannot scan codes with the camera. Enter the code by hand or try another browser. |
+| `features/qr-scanner/qrScannerBrowser.ts` | The image could not be decoded. | The app could not open this image. Choose a different image. |
+| `primitives/sanitization.ts` | Could not read "…": file size is not valid. | The app could not read file …. Check the file and choose it again. |
+| `primitives/sanitization.ts` | File "…" is empty (0 bytes). | File … is empty. Choose a file that contains data. |
+| `primitives/sanitization.ts` | File "…" is …, which is over the … limit for …. | File … is larger than the … limit for …. Choose a smaller file. |
+| `primitives/sanitization.ts` | File "…" is too small (… bytes) for a SQLite backup. | File … is too small to be an app backup. Choose a full backup file. |
+| `primitives/sanitization.ts` | Pick a full .SQLITE backup. | Choose a full backup file made by this app. |
+| `primitives/sanitization.ts` | File "…" does not have a valid SQLite 3 database header. | File … is not an app backup. Choose a backup file made by this app. |
+| `primitives/sanitization.ts` | Select a .sqlite or .db file exported by this app. | Choose a backup file saved by this app. |
+| `primitives/sanitization.ts` | File "…" is cut short: its header names … bytes and the file holds …. | File … is incomplete. Choose the complete backup file. |
+| `primitives/sanitization.ts` | Entry "…" inside "…" is damaged: its size does not match its header. | A file inside backup … is damaged. Choose another backup file. |
+| `primitives/sanitization.ts` | ZIP archive "…" contains more than … entries and was rejected to prevent resource exhaustion. | Backup … contains too many files to open safely. Choose a smaller backup file. |
+| `primitives/sanitization.ts` | Entry "…" inside "…" expands to …, exceeding the … per-file limit. | A file inside backup … is too large. Choose another backup file. |
+| `primitives/sanitization.ts` | ZIP archive "…" expands beyond the … safety limit. | Backup … is too large to open safely. Choose another backup file. |
+| `primitives/sanitization.ts` | Entry "…" inside "…" exceeds the … decompressed file limit. | A file inside backup … is too large after unpacking. Choose another backup file. |
+| `primitives/sanitization.ts` | ZIP archive "…" decompressed to more than … and was rejected. | Backup … unpacked to more data than the app allows. Choose another backup file. |
+| `primitives/sanitization.ts` | Could not open ZIP archive "…". | The app could not open backup …. Make sure it is a complete backup file and try again. |
+| `primitives/sanitization.ts` | Ensure the file is a valid, uncorrupted .zip archive. | Make sure you chose a complete backup file made by this app. |
+| `primitives/pdfDocumentExtractor.ts` | Selected PDF file is empty (0 bytes). | This document is empty. Choose another file. |
+| `primitives/pdfDocumentExtractor.ts` | PDF exceeds the … MB mobile scan limit. | This document is larger than … MB, the scan limit. Choose a smaller file. |
+| `primitives/pdfDocumentExtractor.ts` | Scan or export individual pages as JPG/PNG images instead. | Save the pages as pictures and scan them instead. |
+| `primitives/pdfDocumentExtractor.ts` | File does not start with a valid %PDF header. | This is not a document file the app can read. Choose another document. |
+| `primitives/pdfDocumentExtractor.ts` | Export or screenshot the page as a JPG/PNG image and scan it here. | Take a screenshot of the page, save it as a picture, and scan that picture here. |
+| `primitives/pdfDocumentExtractor.ts` | PDF has … pages; scanned the first … pages to protect mobile memory. | This document has … pages, so the app scanned only the first …. Scan the remaining pages in smaller files. |
+| `primitives/pdfDocumentExtractor.ts` | No searchable text or embedded JPEG page scans were found in this PDF (it may use CCITT/JBIG2 fax compression or vector outlines). | The app found no text or page images it can read in this document. It may use a layout the scanner does not support. |
+| `primitives/pdfDocumentExtractor.ts` | Take a screenshot or export the page as JPG/PNG and scan it here. | Take a screenshot of the page, save it as a picture, and scan that picture here. |
+| `storage/resilientStorageAdapter.ts` | Invalid portable storage bundle format | This backup file is not valid. Check that you chose the right file and try again. |
+| `storage/resilientStorageAdapter.ts` | Portable storage bundle holds an unreadable entry | Part of this backup file cannot be read. Make a new backup file and try again. |
+| `storage/resilientStorageAdapter.ts` | Portable storage bundle entry count does not match its entries | This backup file is incomplete or damaged. Make a new backup file and try again. |
+| `storage/resilientStorageAdapter.ts` | Portable storage bundle epoch is older than the current pool; refusing downgrade | This backup file is older than the records on this device. Restore a newer backup or confirm that you want the older one. |
+| `storage/resilientStorageAdapter.ts` | Refusing to migrate a newer pool downward | This backup file was made by a newer app version. Update the app before you restore it. |
+| `storage/resilientStorageAdapter.ts` | Portable storage bundle checksum verification failed | This backup file is damaged or was changed after it was made. Make a new backup file. |
+| `storage/resilientStorageAdapter.ts` | Portable storage bundle SHA-256 verification failed | This backup file is damaged or was changed after it was made. Make a new backup file. |
+| `storage/resilientStorageAdapter.ts` | Portable storage bundle restore failed (…) and the previous entries could not be restored (…) | The restore failed and the app could not put your previous records back. Do not add records; restore a backup file now. |
+| `utils/canvasUtils.ts` | Could not decode image in this browser. | The app could not open this image in this browser. Try another browser or a different image. |
+| `utils/canvasUtils.ts` | 2D Canvas context is unavailable. | This browser cannot prepare the image for scanning. Try another browser or a different image. |
+| `primitives/genericSync.ts` | Payload is not a valid P2P or delta outbox message. | The sync message could not be read. Send it again from the other device. |
+| `primitives/genericSync.ts` | Peer payload contains … operations, exceeding the … safety limit. | The other device sent too many changes to sync. Sync a smaller set of changes. |
+| `primitives/genericSync.ts` | Paste a peer connection code first. | Paste the connection code from the other device first. Then try again. |
+| `primitives/genericSync.ts` | Invalid LAN P2P pairing code. | The pairing code is not valid. Check the code and try again. |
+| `primitives/genericSync.ts` | Copy the full … token from your peer device. | Copy the whole connection code from the other device and paste it here. |
+| `storage/lanWebRtcTransport.ts` | Peer link open (…) | The link to the other device is open. You can send changes now. |
+| `storage/lanWebRtcTransport.ts` | Peer disconnected | The other device disconnected. Reconnect the devices and try again. |
+| `storage/lanWebRtcTransport.ts` | WebRTC DataChannel transport error. | The direct connection to the other device failed. Reconnect and try again. |
+| `storage/lanWebRtcTransport.ts` | WebRTC DataChannel is not supported in this browser. | This browser cannot make a direct device connection. Use a shared folder or a sync file instead. |
+| `storage/lanWebRtcTransport.ts` | Use LAN Folder Sync or Delta JSON instead. | Use a shared folder or a sync file instead. |
+| `storage/lanWebRtcTransport.ts` | LAN peer connection failed. | The app could not connect to the other device. Check that both devices use the same Wi-Fi network. |
+| `storage/lanWebRtcTransport.ts` | Verify both devices are on the same Wi-Fi/LAN. | Check that both devices use the same Wi-Fi network. |
+| `storage/lanWebRtcTransport.ts` | Failed to generate local WebRTC offer SDP. | The app could not make the connection offer. Check the connection and try again. |
+| `storage/lanWebRtcTransport.ts` | Expected a peer Offer code (`…`) from the initiating device. | The other device needs to send an Offer code before you paste one here. Create the Offer code on the other device and copy it. |
+| `storage/lanWebRtcTransport.ts` | Failed to generate local WebRTC answer SDP. | The app could not make the connection reply. Check the connection and try again. |
+| `storage/lanWebRtcTransport.ts` | Create a LAN Offer code first before applying a peer Answer code. | Create an Offer code on this device first. Then paste the other device's Answer code. |
+| `storage/lanWebRtcTransport.ts` | Expected a peer Answer code (`…`) from the joining device. | This is not an Answer code from the other device. Paste the Answer code shown on the other device. |
+| `storage/lanWebRtcTransport.ts` | Connecting to …... | The app is connecting to the other device. Keep both devices open until the link is ready. |
+| `storage/lanWebRtcTransport.ts` | LAN DataChannel is not open yet. | The connection to the other device is not ready. Finish connecting the devices first. |
+| `storage/lanWebRtcTransport.ts` | Complete pairing first. | Connect the two devices first. |
+| `features/google-calendar/googleCalendarTransport.ts` | This build has no Google OAuth Client ID. | Google sign-in is not set up in this app. Open Settings to add the Google sign-in details, or ask your helper to do it. |
+| `features/google-calendar/googleCalendarTransport.ts` | Set one in Settings (self-hosted builds) or paste an access token. | Open Settings and enter the Google sign-in details, or paste the sign-in key. Then connect Google Calendar again. |
+| `features/google-calendar/googleCalendarTransport.ts` | WebCrypto PKCE is unavailable here; paste an access token instead. | This browser cannot complete Google sign-in safely. Paste the Google sign-in key instead. |
+| `features/google-calendar/googleCalendarTransport.ts` | Session storage is blocked here, so the redirect cannot be verified; paste an access token instead. | This browser blocks the data Google sign-in needs. Paste the Google sign-in key instead. |
+| `features/google-calendar/googleCalendarTransport.ts` | The saved Google sign-in request could not be read. | The app could not read the saved Google sign-in step. Press Connect to try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | The Google sign-in response did not match this request. | Google sent a sign-in reply for a different request. Press Connect to try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Google sign-in did not return a code. | Google did not send the sign-in result the app needs. Press Connect to try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Google sign-in was refused (…). | Google refused the sign-in. Check your Google account and try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | The Google sign-in response did not match this device. | Google sent a sign-in reply for a different device. Press Connect to try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Google refused the token exchange (…). | Google refused the sign-in. Check your Google account and try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Google returned no access token. | Google did not complete sign-in. Press Connect and try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Could not load Google calendars (…). | The app could not load your Google calendars. Press Connect and try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Google Calendar session expired. | Your Google Calendar connection expired. Sign in again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Google Calendar returned status …. | Google Calendar did not answer correctly. Wait a moment and try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Network connection failed. | The app could not reach the internet. Check your connection and try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Could not read Google Calendar events (…). | The app could not read your Google Calendar events. Press Connect and try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Google Calendar API is not enabled for this project. | Google Calendar access is not turned on for this app. Turn it on in your Google Cloud settings. |
+| `features/google-calendar/googleCalendarTransport.ts` | Enable the Google Calendar API in Google Cloud console, then sign in again. | Turn on Google Calendar access in your Google Cloud settings. Then press Connect and sign in again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Google Calendar did not grant permission for this read. | Google Calendar did not allow the app to read events. Sign out and connect again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Could not load Google calendars | The app could not load your Google calendars. Press Connect and try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Could not read events from … | The app could not read events from this calendar. Press Connect and try again. |
+
+Count: 372 of 372 entries on this page are rewritten. 0 still need plain words.
+
+Read-out-loud pass complete for `docs/agent/state/SHAPE-63-READ-OUT-LOUD-2026-12-25.md`: all 372 entries have plain rewrites dated 2026-12-25.
 
 #### Save (68 of 372)
 

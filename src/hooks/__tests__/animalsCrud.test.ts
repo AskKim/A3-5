@@ -386,9 +386,11 @@ describe('archiveAnimalsAction', () => {
     await archiveAnimalsAction(deps, ['a1'], true);
 
     expect(deps.adapter.saveAnimalsBatch).toHaveBeenCalledTimes(1);
+    // Batch landed, outbox failed: reported as a partial save, never "nothing was saved".
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
       'archive animal(s)',
-      expect.any(Error)
+      expect.any(Error),
+      { partial: true }
     );
     expect(deps.notify).not.toHaveBeenCalled();
   });

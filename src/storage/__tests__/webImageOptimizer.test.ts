@@ -275,14 +275,14 @@ describe('optimizeImageBlob encoding', () => {
     expect(result.savingsPercent).toBeGreaterThan(90);
   });
 
-  it('re-encodes an already-compact JPEG through the canvas so camera metadata is dropped', async () => {
+  it('strips an already-compact JPEG instead of inflating it, so camera metadata is dropped', async () => {
     decodedAs(800, 600);
-    const original = new Blob([new Uint8Array(50)], { type: 'image/jpeg' });
+    const original = new Blob([new Uint8Array([0xff,0xd8,0xff,0xe0,0x00,0x10,0x4a,0x46,0x49,0x46,0x00,1,1,0,0,1,0,1,0,0,0xff,0xda,0x00,0x08,1,1,0,0,0x3f,0x00,...new Array(18).fill(0x11),0xff,0xd9])], { type: 'image/jpeg' });
     const result = await optimizeImageBlob(original, 'already.jpg');
     expect(result.width).toBe(800);
     expect(result.height).toBe(600);
-    expect(result.mimeType).toBe('image/webp');
-    expect(result.dataUrl).toBe(WEBP_FULL);
+    expect(result.mimeType).toBe('image/jpeg');
+    expect(result.dataUrl.startsWith('data:image/jpeg;base64,')).toBe(true);
     expect(result.storedBytes).toBeGreaterThan(0);
   });
 

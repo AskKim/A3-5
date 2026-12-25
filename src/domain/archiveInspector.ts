@@ -21,6 +21,7 @@ import {
   WorkspaceSnapshot,
   CURRENT_BACKUP_SCHEMA_VERSION,
   isAnimalArchived,
+  isSameSpecies,
 } from './models';
 import { computeCollectionSetImpact } from '@engine/primitives/genericSync';
 
@@ -371,19 +372,43 @@ export function inspectParsedArchiveBeforeRestorePure(
     photos.map((p) => p.id),
     (current?.animalPhotos ?? []).map((p) => p.id)
   );
+  // Same matching rule as mergePhotosOnlyIntoSnapshot: exact id, else the
+  // manifest's (species + tattoo), else (species + name). Preview must not
+  // understate what the merge will land.
+  const manifestByPhotoId = new Map((parsed.manifestEntries ?? []).map((m) => [m.id, m]));
+  const matchAnimal = (photo: (typeof photos)[number]) => {
+    if (!current) return undefined;
+    const direct = current.animals.find((a) => a.id === photo.animalId);
+    if (direct) return direct;
+    const meta = manifestByPhotoId.get(photo.id);
+    if (!meta) return undefined;
+    const species = meta.species || photo.species;
+    const tattoo = (meta.animalTattoo || '').trim().toLowerCase();
+    const name = (meta.animalName || '').trim().toLowerCase();
+    if (tattoo) {
+      const byTattoo = current.animals.find(
+        (a) => isSameSpecies(a.species, species) && a.tattoo.trim().toLowerCase() === tattoo
+      );
+      if (byTattoo) return byTattoo;
+    }
+    if (name) {
+      return current.animals.find(
+        (a) => isSameSpecies(a.species, species) && a.name.trim().toLowerCase() === name
+      );
+    }
+    return undefined;
+  };
   const matchedAnimalIds = new Set<string>();
   let unmatchedPhotos = 0;
   for (const photo of photos) {
-    if (current?.animals.some((a) => a.id === photo.animalId)) {
-      matchedAnimalIds.add(photo.animalId);
-    } else unmatchedPhotos++;
+    const matched = matchAnimal(photo);
+    if (matched) matchedAnimalIds.add(matched.id);
+    else unmatchedPhotos++;
   }
   const matchedByAnimal = matchedAnimalIds.size;
   const currentPhotoIds = new Set((current?.animalPhotos ?? []).map((p) => p.id));
   const landableNewPhotos = photos.filter(
-    (photo) =>
-      !currentPhotoIds.has(photo.id) &&
-      current?.animals.some((a) => a.id === photo.animalId)
+    (photo) => !currentPhotoIds.has(photo.id) && Boolean(matchAnimal(photo))
   ).length;
 
   const currentPhotoIdSet = new Set((current?.animalPhotos ?? []).map((p) => p.id));

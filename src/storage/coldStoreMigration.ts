@@ -109,8 +109,14 @@ async function copyBundleInChunks(
       await writer.write(new Uint8Array(await chunk.arrayBuffer()));
     }
     await writer.close();
+    // Verify before the legacy copy may be deleted: a short copy is a failed move.
+    const destHandle = await destDir.getFileHandle(destName, { create: false });
+    if ((await destHandle.getFile()).size !== file.size) {
+      throw new Error('copied bundle size does not match the saved bundle');
+    }
   } catch (error) {
-    await writer.abort();
+    await writer.abort().catch(() => undefined);
+    await removeOpfsEntrySafe(destDir, destName);
     throw error;
   }
 }
@@ -152,13 +158,22 @@ export async function migrateLegacyColdStore(): Promise<ColdStoreMigrationResult
   if (!indexText) return { status: 'none' };
   const rows = readLegacyRows(indexText);
   if (!rows) return { status: 'none' };
+  // Duplicate or path-bearing keys would overwrite each other under one file
+  // name before both legacy files are deleted: refuse the whole move instead.
+  const seenKeys = new Set<string>();
+  for (const row of rows) {
+    if (seenKeys.has(row.coldKey) || /[/\\]|\.\./.test(row.coldKey)) {
+      return { status: 'failed' };
+    }
+    seenKeys.add(row.coldKey);
+  }
 
   const written: string[] = [];
   try {
     for (const row of rows) {
       const nextFileName = `${row.coldKey}.cold.zip`;
-      await copyBundleInChunks(legacyDir, row.legacyFileName, coldDir, nextFileName);
       written.push(nextFileName);
+      await copyBundleInChunks(legacyDir, row.legacyFileName, coldDir, nextFileName);
     }
     // The index goes last: its presence is what tells the next boot the move finished.
     await writeFileToOpfsDir(

@@ -29,6 +29,10 @@ class TestHost extends WebSqliteEntityWrites {
     this.reasons.push(reason);
     mutate();
   }
+
+  protected async restoreDbFromDisk(): Promise<void> {
+    // No disk in this host; refused-save rollback is covered at the adapter.
+  }
 }
 
 let SQL: SqlJsStatic;
