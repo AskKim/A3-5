@@ -19,7 +19,7 @@
  * `reportLoggerSelfFailure` keeps one line per distinct message, so each test loads a fresh module.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DiagnosticLogEntry } from '../../domain/supportBundle';
 
 /** One open request whose arms this file fires by hand. */
@@ -62,7 +62,7 @@ function entry(overrides: Partial<DiagnosticLogEntry> = {}): DiagnosticLogEntry 
   return {
     id: 's5b-entry-1',
     timestampIso: '2026-12-13T06:00:00.000Z',
-    timestampMs: Date.now() - 1_000,
+    timestampMs: Date.parse('2026-12-13T06:00:00.000Z') - 1_000,
     sessionId: 'session-s5b',
     level: 'error',
     category: 'runtime',
@@ -117,6 +117,10 @@ describe('a toast timer that is still running', () => {
 
     expect(store.getActiveAsyncErrorToasts()).toEqual([]);
   });
+});
+
+beforeEach(() => {
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-13T06:00:00.000Z'));
 });
 
 afterEach(() => {

@@ -180,6 +180,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   world.writeGate?.resolve();
   world.writeGate = null;
   resetPwaUpdateManagerForTests();
@@ -197,12 +198,14 @@ describe('automatic update waits for database writes and dialogs (UPDATE-RELOAD-
     const save = writeDatabaseBytes(new Uint8Array([1, 2, 3, 4, 5]), 'slow-save');
     await vi.waitFor(() => expect(world.writeStarted).toBe(true));
 
+    vi.useFakeTimers();
     triggerWaiting();
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await vi.advanceTimersByTimeAsync(300);
 
     // The save is still closing: the page must not be told to swap workers yet.
     expect(world.writeFinished).toBe(false);
     expect(waitForUpdate).not.toHaveBeenCalled();
+    vi.useRealTimers();
 
     releaseWrite();
     await save;
@@ -218,13 +221,17 @@ describe('automatic update waits for database writes and dialogs (UPDATE-RELOAD-
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
     document.body.appendChild(dialog);
-    dialogCase.triggerWaiting();
-    await new Promise((resolve) => setTimeout(resolve, 30));
-    expect(dialogCase.waitForUpdate).not.toHaveBeenCalled();
-    dialog.remove();
-    await vi.waitFor(() => {
+    vi.useFakeTimers();
+    try {
+      dialogCase.triggerWaiting();
+      await vi.advanceTimersByTimeAsync(300);
+      expect(dialogCase.waitForUpdate).not.toHaveBeenCalled();
+      dialog.remove();
+      await vi.advanceTimersByTimeAsync(300);
       expect(dialogCase.waitForUpdate).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
-    });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('waits for a backup write to finish, then applies the waiting update', async () => {
@@ -244,13 +251,15 @@ describe('automatic update waits for database writes and dialogs (UPDATE-RELOAD-
     const backup = saveManualOpfsVaultBackupAction(backupDeps());
     await vi.waitFor(() => expect(world.writeStarted).toBe(true));
 
+    vi.useFakeTimers();
     triggerWaiting();
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await vi.advanceTimersByTimeAsync(300);
 
     // The backup file is still closing: no worker swap, no reload and no apply yet.
     expect(world.writeFinished).toBe(false);
     expect(waitForUpdate).not.toHaveBeenCalled();
     expect(reload).not.toHaveBeenCalled();
+    vi.useRealTimers();
 
     releaseWrite();
     await backup;

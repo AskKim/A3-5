@@ -314,8 +314,7 @@ describe('es2018Shims', () => {
     queueMicrotask(() => {
       ran = true;
     });
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(ran).toBe(true);
+    await vi.waitFor(() => expect(ran).toBe(true));
   });
 
   it('falls back to setTimeout for queueMicrotask when the host Promise has no resolve', async () => {
@@ -328,8 +327,7 @@ describe('es2018Shims', () => {
       ran = true;
     });
     expect(ran).toBe(false);
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(ran).toBe(true);
+    await vi.waitFor(() => expect(ran).toBe(true));
   });
 
   it('skips installing a shim when a host constructor has no prototype', () => {

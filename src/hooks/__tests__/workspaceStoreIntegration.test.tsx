@@ -148,7 +148,7 @@ describe('workspace store render loop', () => {
       entity_type: 'animal',
       entity_uuid: target.id,
       device_id: 'peer-device',
-      timestamp: new Date(Date.now() + 60_000).toISOString(),
+      timestamp: '2999-01-01T00:00:00.000Z',
       logical_counter: 500,
       record_rev: 500,
       field_name: 'name',

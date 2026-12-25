@@ -41,7 +41,7 @@ async function messages(): Promise<string[]> {
 }
 
 async function flush(): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 10));
+  for (let tick = 0; tick < 20; tick += 1) await Promise.resolve();
 }
 
 function stubHeap(usedBytes: number, limitBytes = 1_000_000_000): void {
