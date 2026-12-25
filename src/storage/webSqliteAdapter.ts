@@ -474,6 +474,8 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         this.newerSchemaNotice = null;
     this.ephemeralMode = false;
     let hadPrimarySqliteBytes = false;
+    let primaryHeaderValid = false;
+    let primaryTorn = false;
     let primarySqliteCorruptedError: string | null = null;
     const finalizeSnapshot = (snap: WorkspaceSnapshot): WorkspaceSnapshot =>
       options?.lightweightPhotos
@@ -555,6 +557,12 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       this.SQL = sqlRuntime;
       if (savedBytes && savedBytes.byteLength > 0) {
         hadPrimarySqliteBytes = true;
+        // Magic-valid but torn/migration-failing primaries may hold the newest herd and are
+        // preserved by recovery below; only magic-invalid junk may be rebuilt over. The
+        // header check itself refuses torn files, so this is read before it throws.
+        primaryHeaderValid =
+          savedBytes.byteLength >= 16 &&
+          new TextDecoder().decode(savedBytes.slice(0, 15)) === 'SQLite format 3';
         const headerCheck = validateSqliteFileHeader(savedBytes, IDB_PRIMARY_KEY);
         if (!headerCheck.ok) {
           primarySqliteCorruptedError = headerCheck.error;
@@ -565,6 +573,14 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
           });
           throw new Error(headerCheck.error);
         }
+        // The header declares the file's page count: a shorter file is torn (kill mid-save),
+        // however cleanly its surviving pages read. It may hold the newest herd, so recovery
+        // must not rebuild over it; a whole empty file may be rebuilt over as before.
+        const pageSizeRaw = (savedBytes[16] << 8) | savedBytes[17];
+        const pageSize = pageSizeRaw === 1 ? 65_536 : pageSizeRaw;
+        const pageCount =
+          ((savedBytes[28] << 24) | (savedBytes[29] << 16) | (savedBytes[30] << 8) | savedBytes[31]) >>> 0;
+        primaryTorn = pageSize > 0 && pageCount > 0 && pageSize * pageCount > savedBytes.byteLength;
         this.db = new this.SQL.Database(savedBytes);
         this.loadedEpoch = epochMeta.epoch;
 
@@ -620,6 +636,22 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         }
         if (snap.speciesProfiles.length === 0 && snap.animals.length === 0) {
           const recovered = await this.findRecoveredBackupSnapshot();
+          if (recovered && primaryTorn) {
+            try {
+              this.db?.close();
+            } catch {
+              // The torn primary handle is being dropped either way.
+            }
+            this.db = null;
+            this.fallbackSnapshot = recovered.snapshot;
+            this.corruptionRecoveryNotice = `The main database could not be read, so the app used a saved copy and left the main database untouched. Review edits and download a backup.`;
+            logDiagnosticEvent({
+              level: 'warn',
+              category: 'storage',
+              message: `Recovered ${recovered.snapshot.animals.length} animals from ${recovered.source} (torn SQLite primary preserved)`,
+            });
+            return finalizeSnapshot(recovered.snapshot);
+          }
           if (recovered) {
             await this.replaceSnapshotLocked(recovered.snapshot, 'initializeRecoverEmptySqlite');
             logDiagnosticEvent({
@@ -713,18 +745,37 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
 
       const recovered = await this.findRecoveredBackupSnapshot();
       if (recovered) {
-        const rebuiltSqlite = await this.tryRestoreIntoFreshSqliteDbLocked(recovered.snapshot);
-        if (!rebuiltSqlite) {
+        // A valid-header primary that failed migration/read may still hold the newest herd:
+        // rebuilding over it from an older mirror would destroy that copy. Serve the mirror
+        // from memory and leave the primary file untouched for a later repair or restore.
+        // Only a header-invalid (unreadable junk) primary is rebuilt over.
+        const preservePrimary = hadPrimarySqliteBytes && primaryHeaderValid;
+        let rebuiltSqlite = false;
+        if (preservePrimary) {
+          try {
+            this.db?.close();
+          } catch {
+            // The unopened primary handle is being dropped either way.
+          }
+          this.db = null;
           this.fallbackSnapshot = recovered.snapshot;
           this.loadedEpoch = (await this.readPersistedWriteEpoch()).epoch;
+        } else {
+          rebuiltSqlite = await this.tryRestoreIntoFreshSqliteDbLocked(recovered.snapshot);
+          if (!rebuiltSqlite) {
+            this.fallbackSnapshot = recovered.snapshot;
+            this.loadedEpoch = (await this.readPersistedWriteEpoch()).epoch;
+          }
         }
         if (primarySqliteCorruptedError) {
-          this.corruptionRecoveryNotice = `The main database could not be read, so the app used a saved copy. Review edits and download a backup.`;
+          this.corruptionRecoveryNotice = preservePrimary
+            ? `The main database could not be read, so the app used a saved copy and left the main database untouched. Review edits and download a backup.`
+            : `The main database could not be read, so the app used a saved copy. Review edits and download a backup.`;
         }
         logDiagnosticEvent({
           level: 'warn',
           category: 'storage',
-          message: `Auto-recovered ${recovered.snapshot.animals.length} animals from ${recovered.source}${rebuiltSqlite ? ' (rebuilt DB)' : ''}`,
+          message: `Auto-recovered ${recovered.snapshot.animals.length} animals from ${recovered.source}${rebuiltSqlite ? ' (rebuilt DB)' : preservePrimary ? ' (primary preserved)' : ''}`,
         });
         return finalizeSnapshot(recovered.snapshot);
       }
@@ -939,9 +990,29 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
    */
   private async *streamSalvageStoreBatches(): AsyncGenerator<RawStoreBatch, void, void> {
     if (!this.db) return;
-    for (const tableName of SALVAGE_TABLE_NAMES) {
-      for (const rows of queryObjectBatchesFromDb(this.db, `SELECT * FROM "${tableName}"`)) {
-        yield { storeName: tableName, rows };
+    // Every app table, not just animals/species: a migration rescue that drops the other
+    // tables is a partial herd. Names come from sqlite_master, quoted as identifiers.
+    let tableNames: string[] = [...SALVAGE_TABLE_NAMES];
+    try {
+      const found = queryObjectsFromDb(
+        this.db,
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+        'live'
+      ).map((row) => String(row.name || '')).filter(Boolean);
+      if (found.length > 0) tableNames = found;
+    } catch {
+      // The named fallback tables below are still salvaged.
+    }
+    for (const tableName of tableNames) {
+      try {
+        for (const rows of queryObjectBatchesFromDb(
+          this.db,
+          `SELECT * FROM "${tableName.replace(/"/g, '""')}"`
+        )) {
+          yield { storeName: tableName, rows };
+        }
+      } catch {
+        // One unreadable table must not stop the rescue of the rest.
       }
     }
   }

@@ -253,6 +253,16 @@ describe('backupVault envelopes, schema migration & root validation', () => {
     ).toThrow(/missing its SHA-256 checksum/i);
   });
 
+  it('refuses a vault envelope relabelled to an older schema with its checksum stripped', () => {
+    const snap = makeRichSnapshot();
+    const { envelope } = serializeVaultBackupEnvelope(snap, { kind: 'manual' });
+    for (const v of [3, 4, 5]) {
+      expect(() =>
+        migrateAndValidateBackupEnvelope(JSON.stringify({ ...envelope, _schemaVersion: v, checksumSha256: '' }))
+      ).toThrow(/missing its SHA-256 checksum/i);
+    }
+  });
+
   it('refuses a vault envelope stamped for a newer schema', () => {
     const snap = makeRichSnapshot();
     const { envelope } = serializeVaultBackupEnvelope(snap, { kind: 'manual' });
@@ -555,5 +565,16 @@ describe('Cold store bundle offload, Pedigree Stub preservation & restore', () =
     expect(() => unpackColdStoreBundle(zipBytes, snap.settings)).toThrow(
       /missing its SHA-256 checksum/i
     );
+    // Relabelled older, or stamp stripped entirely: still refused, never silently unverified.
+    for (const stamp of [3, undefined]) {
+      const relabelled: Record<string, unknown> = { ...withoutChecksum, _schemaVersion: stamp };
+      const relabelledZip = zipSync({
+        ...entries,
+        'cold-store-bundle.json': strToU8(JSON.stringify(relabelled)),
+      });
+      expect(() => unpackColdStoreBundle(relabelledZip, snap.settings)).toThrow(
+        /missing its SHA-256 checksum/i
+      );
+    }
   });
 });
