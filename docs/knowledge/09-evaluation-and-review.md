@@ -76,7 +76,7 @@ npm wrapper; neither affects the build, which succeeded.
    The dependency table marks this rather than calling it unused.
 4. **Generated-document freshness is the real drift risk.** `MODULES.md` and
    `EXTRACTION_INVENTORY.md` are renders. They are gated, so they cannot silently drift, but they
-   must never be hand-edited. The owner queue is hand-authored and gated instead. This knowledge base
+   must never be hand-edited. The human queue is hand-authored and gated instead. This knowledge base
    follows the same pattern.
 5. **One merged test tripped its own layer gate (real, fixed).** A test that arrived with
    `origin/main` in `packages/engine/src/features/ics-calendar/__tests__/icsLineFolding.test.ts` imported its subject

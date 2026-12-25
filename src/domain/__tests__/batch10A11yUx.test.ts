@@ -96,7 +96,7 @@ describe('batch 10 a11y/UX', () => {
   it('animal editor blocks an impossible or partial birth date instead of dropping it', () => {
     const editor = read('src/components/AnimalEditorModal.tsx');
     expect(editor).toContain('birthDateError');
-    expect(editor).toMatch(/if \(birthDateError\)/);
+    expect(editor).toMatch(/if \(futureBirthError \|\| birthDateError\)/);
   });
 
   it('draft recovery is wired into animal editor, breeding logger and onboarding', () => {

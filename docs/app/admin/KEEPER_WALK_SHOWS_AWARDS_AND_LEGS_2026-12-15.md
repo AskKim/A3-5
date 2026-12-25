@@ -265,7 +265,7 @@ Findings 8–11 and 14 are not touched by this change; finding 11 and findings 9
 
 ### Decisions left for Kim (register rows)
 
-These are structural or copy-level choices, so they are findings and owner register rows, not
+These are structural or copy-level choices, so they are findings and human queue rows, not
 silent code changes:
 
 - `decision-shows-delete-confirm` — confirm show deletion, state what goes with it (awards, judge

@@ -103,7 +103,7 @@ and `verify:licence` run on every slice, so any commit adding a package (such as
 
 **Generated files — never hand-edit.** `MODULES.md` (`npx tsx scripts/list-modules.ts --write`),
 `dist/*` (`npm run build`) and `KNOWLEDGE_BASE.md`
-(`npm run knowledge:write`). The owner queue is the opposite: `src/domain/humanAttentionRegister.ts`
+(`npm run knowledge:write`). The human queue is the opposite: `src/domain/humanAttentionRegister.ts`
 is hand-authored, tiered and gated by `verify:human-register`. Prompt guardrails are `gated` rows in that same ledger. The decision ledger is the one
 hand-written record: `docs/decisions/decisions.json`, checked by `npm run verify:decisions`.
 

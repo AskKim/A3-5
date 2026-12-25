@@ -42,7 +42,7 @@ One line per page: its path, its reader, and why it stays.
 | `docs/AGENT_RULES_GENERATED_FILES.md` | `AGENTS.md` §6 | The generated-files map named by the canonical rules. |
 | `docs/DEPLOY_WHAT_PUBLISHES_WHAT.md` | `AGENTS.md` §8 | The deployment map named by the landing rules. |
 | `docs/FULL_SWEEP_SKILL.md` | `AGENTS.md` *Full sweep* | The portable full-sweep skill named by the canonical rules. |
-| `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md` | `src/domain/humanAttentionRegister.ts` (`verify:human-register`) | The owner register cites this release procedure; the register check verifies the path. |
+| `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md` | `src/domain/humanAttentionRegister.ts` (`verify:human-register`) | The human queue cites this release procedure; the queue check verifies the path. |
 | `docs/MISSION_GOALS.md` | `prompts/master_system_prompt.md` §1 | The paste-ready mission form named by the protected master prompt. |
 | `docs/RECEIPTS_SKILL.md` | `AGENTS.md` *Receipts* | The receipts block spec named by the canonical rules. |
 | `docs/agent/README.md` | `scripts/audit-docs.ts` and `scripts/check-doc-index.ts` | The agent docs index; its state and findings tables are checked by `verify:agent-index`. |
