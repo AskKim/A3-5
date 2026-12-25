@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 19:16 CST — chats (chat: freebuff/aaf2b7b0dcc49bde56d21aa3)
+
+- Did: Walked the add-animal form and the breeding log at 390 x 844, 200% text and print on the keeper build from origin/main 934a5a758 (entry assets/index-DOixWGwW.js, builtAt 2026-12-25T01:03:20.697Z, commit 934a5a75, dev false; engine b0d65fc8; Playwright headless Chromium 159, fresh Rabbit sample, Warm Parchment Light, 0 console/page errors): 6 states (Add Rabbit open, Parents, More details expanded, Breeding Record top, logger lower half, Kindling Ledger) x 3 views; all document widths 390/390, 195/195, 390/390 print; 0 controls off screen; 0 cut select values; 0 cut button labels; 0 headings split mid-word at 200%; 4 placeholder-cut findings with scrollWidth/clientWidth: Add Rabbit Sire 232/204 px 28 px cut and Dam 225/204 px 21 px cut at 390/print, Breeding Record Sire 232/230 px 2 px cut at 390/print and 100/71 px 29 px cut plus Dam 97/71 px 26 px cut at 200%, ledger filter 94/39 px 55 px cut at 200%, notes 96/95 px 1 px cut at 200%; 18 PNG screenshots.
+- Ref: Walk page docs/agent/walks/ANIMAL-BREEDING-390-2026-12-24.md; index rows in docs/README.md and docs/agent/LIVE_DOCS.txt; wire INDEX.md rebuilt; docs only, no app code changed and no fix made.
+- Do not repeat: Nothing; findings await a separate fix work order.
+- Chat: freebuff/aaf2b7b0dcc49bde56d21aa3
+
 ### 2026-12-24 17:57 CST — chats (chat: chat id freebuff/b817bfa267a888f20c373f7a)
 
 - Did: Idle shape 51 stranger test on fresh AskKim/A3-5 origin/main 7cff0c4cb (engine main 57df96cfa769, docs fetched raw, engine source codeload tar into /tmp/shape51-stranger/work with no clone or remembered paths; Node 24.22.1): followed README Quick Verification, CONTRIBUTING, CHANGELOG and skills/add-offline-sqlite-screen/SKILL.md word for word; README Quick Verification exit 0 (74 test files / 858 tests); 185 files + 4 steps still right and docs now name 12 of 12; found 4 breaks ranked worst first: README.md:46 literal npm run build fails verify:readme-claims so npm run verify and npm run verify:coverage exit 1; SKILL.md:13-14 imports fail tsc TS2307 (tsx works; package ./engine/* export lacks .ts); SKILL.md:30 route step needs a consuming app absent in fresh folder; CHANGELOG.md:8 false because SKILL.md:34 still names npm run build; no engine/app change; docs only.
