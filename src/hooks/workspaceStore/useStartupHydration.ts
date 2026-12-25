@@ -509,7 +509,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
             emergencySnapshot.animals.length +
             emergencySnapshot.breedings.length +
             (emergencySnapshot.animalPhotos ?? []).length,
-          seconds: (Date.now() - bootStartedAtMs) / 1000,
+          seconds: Math.max(0, Date.now() - bootStartedAtMs) / 1000,
           outcome: 'recovery_shown',
         });
         setErrorMessage(recoveryMessage);
@@ -664,7 +664,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       // A large workspace is slow to open on a phone, and a second or two of loading card with no
       // explanation reads as a fault. One sentence says what happened; a link or route notice
       // already on screen keeps its place, because that message is about something the keeper did.
-      const bootMs = Date.now() - bootStartedAtMs;
+      const bootMs = Math.max(0, Date.now() - bootStartedAtMs);
       // Keeper records only: shipped species profiles are not rows the keeper wrote, and counting
       // them would report a brand-new install as eleven rows and a full-size workspace as fuller.
       const workspaceRows =
