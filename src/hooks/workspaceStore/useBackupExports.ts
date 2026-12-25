@@ -36,7 +36,7 @@ import {
 import { resolveEffectiveSnoozedUntilMs } from './backupReminder';
 import { isOpfsSupported, saveOpfsVaultBackup } from '../../storage/opfsStorage';
 import { beginDatabaseWrite } from '../../storage/databaseChange';
-import type { IPlatformBridge } from '@engine/bridge';
+import type { IPlatformBridge } from '@engine/bridge/index';
 import type { clearPhotoCache } from './usePhotoCache';
 
 /** The adapter reads an export needs to hydrate a snapshot's photos. */

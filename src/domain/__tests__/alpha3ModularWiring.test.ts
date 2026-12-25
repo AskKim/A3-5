@@ -13,7 +13,7 @@ import {
   DEFAULT_IOS_STORAGE_REPLY_GLOBAL,
   type NativeStorageBridgeOperation,
   type NativeStorageBridgeResult,
-} from '@engine/bridge';
+} from '@engine/bridge/index';
 import {
   escapeSafeHtml,
   fnv1a64Hex,
@@ -21,7 +21,7 @@ import {
   sanitizeCsvFormulaCell,
   sha256HexPure,
   slugifySegment,
-} from '@engine/primitives';
+} from '@engine/primitives/index';
 import {
   createResilientStorageAdapter,
   exportPortableStorageBundle,
@@ -29,7 +29,7 @@ import {
   NativeBridgeStorageAdapter,
   restorePortableStorageBundle,
   SqliteWasmStorageAdapter,
-} from '@engine/storage';
+} from '@engine/storage/index';
 import { exportRecordsToCsv } from '@features/csv-exporter';
 import {
   type CsvSchemaConfig,

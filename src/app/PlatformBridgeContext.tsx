@@ -12,7 +12,7 @@
  */
 
 import React, { createContext, useContext, useEffect } from 'react';
-import type { IPlatformBridge } from '@engine/bridge';
+import type { IPlatformBridge } from '@engine/bridge/index';
 import {
   getDefaultPedigreeBridge,
   initializePedigreeRuntimeDefaults,

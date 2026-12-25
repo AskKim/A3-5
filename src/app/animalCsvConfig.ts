@@ -8,7 +8,7 @@
  * Animal CSV Field Definitions & Schema Mapping Config (`@app/animalCsvConfig.ts`).
  */
 
-import { parseFlexibleWeightToGrams } from '@engine/codecs';
+import { parseFlexibleWeightToGrams } from '@engine/codecs/index';
 import { isUnsettledDotDate } from '@engine/codecs/archiveAndCsvUtils';
 import { type Animal, formatWeight, normalizeAnimalStatus, type WeightUnit } from '../domain/models';
 import type { CsvExportSchema } from '@features/csv-exporter';

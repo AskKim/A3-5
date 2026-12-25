@@ -1220,10 +1220,10 @@ export function subscribeOAuthRedirect(
 
 export function createPedigreeBridgePlatformAdapter(
   nativeBridge: PedigreeBridge = pedigreeBridge,
-  baseBridge?: import('@engine/bridge').IPlatformBridge,
+  baseBridge?: import('@engine/bridge/index').IPlatformBridge,
   isOnline?: () => boolean
-): import('@engine/bridge').IPlatformBridge {
-  const resolveShellType = (): import('@engine/bridge').PlatformShellType => {
+): import('@engine/bridge/index').IPlatformBridge {
+  const resolveShellType = (): import('@engine/bridge/index').PlatformShellType => {
     const platform = nativeBridge.getPlatform();
     if (platform === 'android') return 'android-webview';
     if (platform === 'ios') return 'ios-wkwebview';
@@ -1231,8 +1231,8 @@ export function createPedigreeBridgePlatformAdapter(
   };
 
   const mergeCapabilities = (
-    base: import('@engine/bridge').PlatformCapabilities
-  ): import('@engine/bridge').PlatformCapabilities => {
+    base: import('@engine/bridge/index').PlatformCapabilities
+  ): import('@engine/bridge/index').PlatformCapabilities => {
     const nativeWrapped = nativeBridge.isNativeWrapper();
     const shell = nativeWrapped ? resolveShellType() : base.shell;
     return {
@@ -1247,7 +1247,7 @@ export function createPedigreeBridgePlatformAdapter(
     };
   };
 
-  const fallbackCapabilities = (): import('@engine/bridge').PlatformCapabilities => {
+  const fallbackCapabilities = (): import('@engine/bridge/index').PlatformCapabilities => {
     const nativeWrapped = nativeBridge.isNativeWrapper();
     const shell = resolveShellType();
     return {
@@ -1286,7 +1286,7 @@ export function createPedigreeBridgePlatformAdapter(
     async exportBinary(options) {
       if (nativeBridge.isNativeWrapper() || !baseBridge) {
         const res = await nativeBridge.exportOrShareBinary(options);
-        const handledBy: import('@engine/bridge').PlatformExportResult['handledBy'] =
+        const handledBy: import('@engine/bridge/index').PlatformExportResult['handledBy'] =
           res.handledBy === 'android'
             ? 'native-android'
             : res.handledBy === 'ios'
