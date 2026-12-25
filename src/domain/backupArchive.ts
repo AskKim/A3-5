@@ -734,6 +734,9 @@ class StreamingZipWriter {
       raw.set(chunk, at);
       at += chunk.byteLength;
     }
+    // Free the buffered chunks before compressing so the entry is no longer held
+    // twice (chunks + raw) at peak; only the contiguous `raw` remains.
+    chunks.length = 0;
     const compressed = deflateSync(raw, { level: 6 });
     await this.fe(entryPath, 8, crc, uncs, [compressed], compressed.byteLength);
   }
