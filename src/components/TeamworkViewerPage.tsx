@@ -63,7 +63,7 @@ export function TeamworkViewerPage({ onBackToAdmin }: TeamworkViewerPageProps) {
         cancelled = true;
       };
     }
-    fetch(`${TEAMWORK_DOC_URL}${selected.id}.md`)
+    fetch(`${TEAMWORK_DOC_URL}${selected.id}.md`, { signal: AbortSignal.timeout?.(8000) })
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.text();

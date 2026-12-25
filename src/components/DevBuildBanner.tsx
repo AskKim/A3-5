@@ -37,7 +37,7 @@ export function DevBuildBanner() {
         live = false;
       };
     }
-    fetch('/build.json', { cache: 'no-store' })
+    fetch('/build.json', { cache: 'no-store', signal: AbortSignal.timeout?.(5000) })
       .then((res) => (res.ok ? res.json() : null))
       .then((body: Partial<DevBuildState> | null) => {
         if (!live || !body || body.dev !== true) return;
