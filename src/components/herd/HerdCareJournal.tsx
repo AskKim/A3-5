@@ -645,9 +645,12 @@ export function HerdCareJournal({
                   <div className="font-medium">
                     {displayLogTitle}
                     {log.weightGrams > 0 && (
-                      <span className="font-mono tabular-nums text-[var(--workspace-sage)] ml-2">
-                        {formatWeight(log.weightGrams, effectiveWeightUnit)}
-                      </span>
+                      <>
+                        {' '}
+                        <span className="font-mono tabular-nums text-[var(--workspace-sage)]">
+                          {formatWeight(log.weightGrams, effectiveWeightUnit)}
+                        </span>
+                      </>
                     )}
                     {log.showLegEarned && (
                       <span className="text-[var(--workspace-terracotta)] ml-2 font-semibold">

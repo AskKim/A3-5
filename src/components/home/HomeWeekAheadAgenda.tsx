@@ -239,7 +239,7 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                           </div>
                           <div className="text-[11px] text-[var(--workspace-ink)]">
                             <span
-                              className={`font-mono font-medium mr-1.5 ${
+                              className={`font-mono font-medium ${
                                 item.isOverdue
                                   ? 'text-[var(--workspace-danger)]'
                                   : item.isDueToday
@@ -254,7 +254,7 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                                   ? ' (Today)'
                                   : ''}
                             </span>
-                            &middot; {item.subtitle}
+                            {' '}&middot; {item.subtitle}
                           </div>
                         </div>
                       </div>
