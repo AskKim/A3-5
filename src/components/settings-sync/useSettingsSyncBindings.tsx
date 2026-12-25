@@ -528,7 +528,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     saveNoticeTimerRef.current = window.setTimeout(() => {
       setSavedNotice(null);
       saveNoticeTimerRef.current = null;
-    }, 2800);
+    }, 5000);
   };
 
   /** Reports the host's save result: a promise is awaited, and false never shows the saved notice. */

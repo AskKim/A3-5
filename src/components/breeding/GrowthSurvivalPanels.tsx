@@ -20,6 +20,14 @@ import {
 import { formatReadableDate, formatWeight } from '../../domain/models';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 
+const HEAD_CELL_RIGHT = 'text-right font-semibold px-3 py-2';
+const NUM_CELL_NOWRAP = 'px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap';
+const HEAD_ROW_CLASS = 'bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[var(--workspace-muted)]';
+const NUM_CELL = 'px-3 py-2 text-right font-mono tabular-nums';
+const DIVIDE_ROWS = 'divide-y divide-[var(--workspace-border)]';
+const MUTED_TEXT = 'text-[var(--workspace-muted)]';
+const MONO_MUTED_SMALL = 'font-mono text-[11px] text-[var(--workspace-muted)]';
+
 type GrowthSeries = ReturnType<
   typeof import('../../domain/growthAnalytics').buildComparativeGrowthChartModel
 >['series'][number] & { color: string };
@@ -63,13 +71,13 @@ function growthMeasures(s: GrowthSeries, unit: WeightUnit): GrowthMeasure[] {
   const adg = s.overallAdgGramsPerDay;
   const adgTone =
     adg === null || !Number.isFinite(adg)
-      ? 'text-[var(--workspace-muted)]'
+      ? MUTED_TEXT
       : adg < 0
         ? 'font-semibold text-[var(--workspace-terracotta)]'
         : 'font-semibold text-[var(--workspace-sage)]';
   const targetTone =
     s.targetDeltaGrams === null
-      ? 'text-[var(--workspace-muted)]'
+      ? MUTED_TEXT
       : s.targetDeltaGrams >= 0
         ? 'text-[var(--workspace-sage)]'
         : 'text-[var(--workspace-terracotta)]';
@@ -213,7 +221,7 @@ export function GrowthAdgSummaryTable({
               />
               <span className="font-medium text-sm break-words min-w-0">{s.animal.name}</span>
               {s.animal.tattoo && (
-                <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
+                <span className={MONO_MUTED_SMALL}>
                   {s.animal.tattoo}
                 </span>
               )}
@@ -251,17 +259,17 @@ export function GrowthAdgSummaryTable({
         aria-label="Comparative average daily gain summary"
         className="w-full min-w-[38rem] text-xs"
       >
-        <thead className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[var(--workspace-muted)]">
+        <thead className={HEAD_ROW_CLASS}>
           <tr>
             <th scope="col" className="text-left font-semibold px-3 py-2">Animal</th>
-            <th scope="col" className="text-right font-semibold px-3 py-2">Start</th>
-            <th scope="col" className="text-right font-semibold px-3 py-2">Latest</th>
-            <th scope="col" className="text-right font-semibold px-3 py-2">Overall ADG</th>
-            <th scope="col" className="text-right font-semibold px-3 py-2">Peak Segment</th>
-            <th scope="col" className="text-right font-semibold px-3 py-2">vs. Goal</th>
+            <th scope="col" className={HEAD_CELL_RIGHT}>Start</th>
+            <th scope="col" className={HEAD_CELL_RIGHT}>Latest</th>
+            <th scope="col" className={HEAD_CELL_RIGHT}>Overall ADG</th>
+            <th scope="col" className={HEAD_CELL_RIGHT}>Peak Segment</th>
+            <th scope="col" className={HEAD_CELL_RIGHT}>vs. Goal</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[var(--workspace-border)]">
+        <tbody className={DIVIDE_ROWS}>
           {rows.map((s) => (
             <tr key={s.animal.id} className="hover:bg-[var(--workspace-subtle)]/35">
               <td className="px-3 py-2 min-w-[10rem]">
@@ -273,7 +281,7 @@ export function GrowthAdgSummaryTable({
                   />
                   <span className="font-medium break-words">{s.animal.name}</span>
                   {s.animal.tattoo && (
-                    <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
+                    <span className={MONO_MUTED_SMALL}>
                       {s.animal.tattoo}
                     </span>
                   )}
@@ -322,20 +330,20 @@ export function SurvivalParentPerformancePanel({
       className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl"
     >
       <table aria-label="Litter growth by parent" className="w-full text-xs">
-        <thead className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[var(--workspace-muted)]">
+        <thead className={HEAD_ROW_CLASS}>
           <tr>
             <th scope="col" className="text-left font-semibold px-3 py-2">{roleLabel}</th>
-            <th scope="col" className="text-right font-semibold px-3 py-2">Litters</th>
-            <th scope="col" className="text-right font-semibold px-3 py-2">Live / Weaned</th>
-            <th scope="col" className="text-right font-semibold px-3 py-2">Live Birth %</th>
-            <th scope="col" className="text-right font-semibold px-3 py-2">Wean Survival %</th>
-            <th scope="col" className="text-right font-semibold px-3 py-2">3w Avg</th>
-            <th scope="col" className="text-right font-semibold px-3 py-2">6w Avg</th>
-            <th scope="col" className="text-right font-semibold px-3 py-2">8w Avg</th>
-            <th scope="col" className="text-right font-semibold px-3 py-2">Litter ADG</th>
+            <th scope="col" className={HEAD_CELL_RIGHT}>Litters</th>
+            <th scope="col" className={HEAD_CELL_RIGHT}>Live / Weaned</th>
+            <th scope="col" className={HEAD_CELL_RIGHT}>Live Birth %</th>
+            <th scope="col" className={HEAD_CELL_RIGHT}>Wean Survival %</th>
+            <th scope="col" className={HEAD_CELL_RIGHT}>3w Avg</th>
+            <th scope="col" className={HEAD_CELL_RIGHT}>6w Avg</th>
+            <th scope="col" className={HEAD_CELL_RIGHT}>8w Avg</th>
+            <th scope="col" className={HEAD_CELL_RIGHT}>Litter ADG</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[var(--workspace-border)]">
+        <tbody className={DIVIDE_ROWS}>
           {parentSummaries.map((p) => {
             const key = `${p.role}-${p.parentId || p.parentName}`;
             const isActive =
@@ -378,14 +386,14 @@ export function SurvivalParentPerformancePanel({
                     </span>
                   )}
                 </td>
-                <td className="px-3 py-2 text-right font-mono tabular-nums">
+                <td className={NUM_CELL}>
                   {p.littersBornCount}
                   {p.missedCount > 0 ? ` (${p.missedCount} miss)` : ''}
                 </td>
-                <td className="px-3 py-2 text-right font-mono tabular-nums">
+                <td className={NUM_CELL}>
                   {p.totalLiveBorn} / {p.totalWeaned}
                 </td>
-                <td className="px-3 py-2 text-right font-mono tabular-nums">
+                <td className={NUM_CELL}>
                   {p.liveBirthRatePct !== null ? `${p.liveBirthRatePct.toFixed(1)}%` : '—'}
                 </td>
                 <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold text-[var(--workspace-sage)]">
@@ -393,16 +401,12 @@ export function SurvivalParentPerformancePanel({
                     ? `${p.weaningSurvivalRatePct.toFixed(1)}%`
                     : '—'}
                 </td>
-                <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
-                  {p.avg3WeekGrams !== null ? formatWeight(p.avg3WeekGrams, unit) : '—'}
-                </td>
-                <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
-                  {p.avg6WeekGrams !== null ? formatWeight(p.avg6WeekGrams, unit) : '—'}
-                </td>
-                <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
-                  {p.avg8WeekGrams !== null ? formatWeight(p.avg8WeekGrams, unit) : '—'}
-                </td>
-                <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
+                {[p.avg3WeekGrams, p.avg6WeekGrams, p.avg8WeekGrams].map((grams, i) => (
+                  <td key={i} className={NUM_CELL_NOWRAP}>
+                    {grams !== null ? formatWeight(grams, unit) : '—'}
+                  </td>
+                ))}
+                <td className={NUM_CELL_NOWRAP}>
                   {formatRateOfGain(p.meanLitterAdgGramsPerDay, unit)}
                 </td>
               </tr>
@@ -434,7 +438,7 @@ export function SurvivalParentPerformancePanel({
           </span>
         </div>
 
-        <div className="divide-y divide-[var(--workspace-border)]">
+        <div className={DIVIDE_ROWS}>
           {activeParentSummary.litters.map((litter) => (
             <div
               key={litter.breeding.id}
@@ -485,7 +489,7 @@ function SurvivalLitterMilestoneBadges({
   unit: WeightUnit;
 }) {
   if (litter.milestones.length === 0) {
-    return <span className="text-[var(--workspace-muted)]">No weigh milestones</span>;
+    return <span className={MUTED_TEXT}>No weigh milestones</span>;
   }
   return litter.milestones.map((m, idx) => (
     <span key={m.id} className="font-mono tabular-nums">

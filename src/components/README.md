@@ -51,7 +51,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 
 | File | Owns |
 | --- | --- |
-| `HomeSpeciesScreen.tsx` | The landing screen: name the barn on first use, then pick a species. |
+| `HomeSpeciesScreen.tsx` | The landing screen: name the barn on first use, then pick a species; keeps the state and wiring and composes the summary strip, Week Ahead agenda and species cards in `home/`. |
 | `GettingStartedScreen.tsx` | The three-step first run: workspace name, species kept, then empty workspace, sample herd or import. The root page only; a deep-linked page shows the empty-workspace notice instead. A small `Been here before?` helper opens the welcome-back step. Each card has a top-right accept-default control naming its default (`Use My Workspace`, `Use Rabbit`, `Use sample herd`, or `Use empty workspace` when the sample cannot fit); all optional choices stay visible below. |
 | `WelcomeBackPanel.tsx` | The welcome-back step inside the Getting Started route chunk: asks what happened, names the backups this browser still holds, opens the existing backup-file loader, and carries `I'm new — set me up` back to first run without changing anything. |
 | `EmptyWorkspaceNotice.tsx` | The card a deep-linked page shows before the workspace has records: it says the page is empty and gives one button back to Getting Started. |
@@ -286,6 +286,12 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `speciesDashboard/SpeciesShowEditorHeader.tsx` | The show editor dialog's heading row — Award title switching between Add and Edit, explanation line and the close button; the submit lock and close handler stay with the screen. |
 | `speciesDashboard/SpeciesShowsHeader.tsx` | The "Shows & Events" header row — drag handle, title with block number, species subtitle, reorder controls and Add Show; the editor state and reorder wiring stay with the screen. |
 | `speciesDashboard/SpeciesCagesList.tsx` | The Cages & Pens list body — each location's row with occupancy and occupants, edit/remove buttons, the inline edit form, the quick-assign select and the over-capacity prompt; every value, setter, lock and handler stays with the screen. |
+| `home/HomeSummaryStrip.tsx` | The landing screen's four-metric summary strip — species count, active gestations, open tasks and startup setting — cut out of `HomeSpeciesScreen`, with `summaryPicker` state and the heading focus kept by the screen. |
+| `home/HomeWeekAheadAgenda.tsx` | The landing screen's Week Ahead card — next 7 or 14 days, horizon switch, species filter, ICS and Google Calendar export — cut out of `HomeSpeciesScreen`, with open, horizon and filter state kept by the screen. |
+| `home/HomeSpeciesCard.tsx` | One Home species card — drag grip, linked species name, sample badge, card number, Open Hub button and reorder arrows — cut out of `HomeSpeciesScreen`, with drag state, card order and alert rows kept by the screen. |
+| `home/HomeSpeciesCardAlerts.tsx` | The species card's six alert boxes — withdrawal holds, babies due soon, records needing attention, over-capacity cages, due tasks and the memo reminder — cut out of the card unchanged. |
+| `home/homeScreenProps.ts` | `HomeSpeciesScreenProps`, the input list shared by the screen and its sibling extracts, in a leaf module so the imports do not cycle. |
+| `home/homeClasses.ts` | Shared Home class strings used by the screen and its sibling extracts to stay under the bundle ceilings; values match the original literals. |
 | `speciesDashboard/CageOccupantChips.tsx` | The animal chips inside a cage row of the Cages & Pens list — the name opens the animal, the × removes it; presentational, with the unassign lock and store call kept by the screen. |
 | `speciesDashboard/SpeciesCagesHeader.tsx` | The "Cages & Pens" header row — drag handle, title with over-capacity/maintenance/low-feed flags, Board/List switch, Expand, QR cards and Add Location; presentational, with the view mode, form flag and QR print kept by the screen. |
 | `speciesDashboard/SpeciesBreedingsBlock.tsx` | The "Upcoming Kindlings & Active Pairings" card — pairings, their dates and COI, the Breeding Lab button and each pairing's post-birth shift button; presentational, with the reorder controls, recalc lock and store call kept by the screen. |

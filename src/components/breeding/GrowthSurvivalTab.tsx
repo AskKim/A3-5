@@ -27,6 +27,12 @@ import {
 import { SurvivalParentPerformancePanel } from './GrowthSurvivalPanels';
 import { nearestChartHit, useSpreadChartHits } from './growthChartHits';
 
+const PANEL_CARD = 'p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]';
+const MUTED_11 = 'text-[11px] text-[var(--workspace-muted)]';
+const SURFACE_ROW = 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]';
+const BIG_SAGE_NUMBER = 'font-mono tabular-nums text-xl font-semibold mt-0.5 text-[var(--workspace-sage)]';
+const MUTED_HOVER_INK = 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]';
+
 export type SurvivalRole = 'dam' | 'sire';
 
 export interface InspectedSeasonPoint {
@@ -204,8 +210,8 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                 aria-pressed={survivalRole === 'dam'}
                 className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                   survivalRole === 'dam'
-                    ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]'
-                    : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                    ? SURFACE_ROW
+                    : MUTED_HOVER_INK
                 }`}
               >
                 Maternal ({speciesProfile.femaleLabel}) Performance
@@ -219,8 +225,8 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                 aria-pressed={survivalRole === 'sire'}
                 className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                   survivalRole === 'sire'
-                    ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]'
-                    : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                    ? SURFACE_ROW
+                    : MUTED_HOVER_INK
                 }`}
               >
                 {getSpeciesParentLabels(speciesProfile).sire} Performance
@@ -266,8 +272,8 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
 
           {/* 4-Card KPI Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-              <div className="text-[11px] text-[var(--workspace-muted)]">
+            <div className={PANEL_CARD}>
+              <div className={MUTED_11}>
                 Litters / Missed Pairings
               </div>
               <div className="font-mono tabular-nums text-xl font-semibold mt-0.5">
@@ -277,24 +283,24 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                 </span>
               </div>
             </div>
-            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-              <div className="text-[11px] text-[var(--workspace-muted)]">Live Birth Survival</div>
-              <div className="font-mono tabular-nums text-xl font-semibold mt-0.5 text-[var(--workspace-sage)]">
+            <div className={PANEL_CARD}>
+              <div className={MUTED_11}>Live Birth Survival</div>
+              <div className={BIG_SAGE_NUMBER}>
                 {survivalEval.overallSummary.liveBirthRatePct !== null
                   ? `${survivalEval.overallSummary.liveBirthRatePct.toFixed(1)}%`
                   : '—'}
               </div>
             </div>
-            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-              <div className="text-[11px] text-[var(--workspace-muted)]">Weaning Survival</div>
-              <div className="font-mono tabular-nums text-xl font-semibold mt-0.5 text-[var(--workspace-sage)]">
+            <div className={PANEL_CARD}>
+              <div className={MUTED_11}>Weaning Survival</div>
+              <div className={BIG_SAGE_NUMBER}>
                 {survivalEval.overallSummary.weaningSurvivalRatePct !== null
                   ? `${survivalEval.overallSummary.weaningSurvivalRatePct.toFixed(1)}%`
                   : '—'}
               </div>
             </div>
-            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-              <div className="text-[11px] text-[var(--workspace-muted)]">Mean 3w · 6w · 8w Avg</div>
+            <div className={PANEL_CARD}>
+              <div className={MUTED_11}>Mean 3w · 6w · 8w Avg</div>
               <div className="font-mono tabular-nums text-xs font-semibold mt-1.5 space-x-1.5">
                 <span>
                   {survivalEval.overallSummary.avg3WeekGrams !== null

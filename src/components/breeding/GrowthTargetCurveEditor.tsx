@@ -15,6 +15,8 @@ import { getWeightInputMeta } from '../../domain/models/weightInput';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { WeightField } from '../WeightUnitSelect';
 
+const MUTED_11 = 'text-[11px] text-[var(--workspace-muted)]';
+
 export interface GrowthTargetCurveEditorProps {
   baseId: string;
   speciesProfile: SpeciesProfile;
@@ -100,7 +102,7 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
                   />
                 </label>
                 {!cohortBenchmarkAvailable && (
-                  <p className="text-[11px] text-[var(--workspace-muted)]">
+                  <p className={MUTED_11}>
                     No cohort data points yet — the cohort average needs at least one weight check
                     for {speciesProfile.name.toLowerCase()}s. Log a weight in Herd to see it.
                   </p>
@@ -126,7 +128,7 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
                 />
               </label>
               {!targetCurveAvailable && (
-                <p className="text-[11px] text-[var(--workspace-muted)]">
+                <p className={MUTED_11}>
                   No goal points yet, so no goal curve is drawn. Add a point with Edit Goal Curve,
                   and this turns on by itself.
                 </p>
@@ -134,7 +136,7 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
 
               {editingTargetCurve && (
                 <div className="pt-2 border-t border-[var(--workspace-border)] space-y-2">
-                  <p className="text-[11px] text-[var(--workspace-muted)]">
+                  <p className={MUTED_11}>
                     Define your own goal weight checkpoints ({weightMeta.shortUnit}) by age in days
                     for {speciesProfile.name}.
                   </p>
