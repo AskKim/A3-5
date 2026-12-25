@@ -18,7 +18,6 @@
 import { escapeSafeHtml } from '@engine/primitives/index';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import {
-  buildPrintFileName,
   formatReadableDate,
   todayDateIso,
   type Animal,
@@ -26,7 +25,7 @@ import {
   type TaskPriority,
   type WorkspaceTask,
 } from './models';
-import { computePrintPageBox } from './printPageBox';
+import { buildPrintFileName, computePrintPageBox } from './printPageBox';
 
 /** The app name in the footer, so a page found later can be dated and traced. */
 const TASKS_SCREEN_PRINT_APP_NAME = 'The Free Pedigree Project';

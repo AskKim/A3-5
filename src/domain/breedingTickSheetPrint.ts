@@ -24,14 +24,13 @@ import { escapeSafeHtml } from '@engine/primitives/index';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import {
   addDaysIso,
-  buildPrintFileName,
   formatReadableDate,
   todayDateIso,
   YMD_DATE,
   type Animal,
   type BreedingRecord,
 } from './models';
-import { computePrintPageBox } from './printPageBox';
+import { buildPrintFileName, computePrintPageBox } from './printPageBox';
 
 /** The app name in the footer, so a page found later can be dated and traced. */
 const BREEDING_TICK_SHEET_APP_NAME = 'The Free Pedigree Project';

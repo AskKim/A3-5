@@ -17,9 +17,9 @@
 
 import { escapeSafeHtml } from '@engine/primitives/index';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
-import { buildPrintFileName, formatReadableDate, todayDateIso, type Animal } from './models';
+import { formatReadableDate, todayDateIso, type Animal } from './models';
 import type { CalendarImportSettings } from './calendarImportSettings';
-import { computePrintPageBox } from './printPageBox';
+import { buildPrintFileName, computePrintPageBox } from './printPageBox';
 
 /** The app name in the footer, so a page found later can be dated and traced. */
 const STOCK_SHEET_APP_NAME = 'The Free Pedigree Project';

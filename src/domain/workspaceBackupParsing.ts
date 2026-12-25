@@ -13,7 +13,7 @@
  * for a legacy v3/v4 file and a current v5 one, not only the tests.
  */
 
-import { assertSchemaNotFromBefore, isPlainObject } from './models';
+import { assertSchemaNotFromBefore } from './models';
 import { reconcileCarrierTraitLists } from './carrierGenetics';
 import { formatTagMatches } from './formatTags';
 import { formatGenotypeArray, parseGenotypeString } from './geneticsEngine';
@@ -34,6 +34,8 @@ interface ParsedWorkspaceBackupHeader {
 }
 
   const ts = nowIsoUtc();
+  const isObj = (v: unknown): v is Record<string, unknown> =>
+    Boolean(v) && typeof v === 'object' && !Array.isArray(v);
   const backupFiniteNum = (v: unknown, fb = 0): number => {
     const n = Number(v);
     return Number.isFinite(n) ? n : fb;
@@ -80,7 +82,7 @@ const readBackupFormat = (v: unknown): 'zip' | 'sqlite' | 'json' | undefined =>
 
 /** Validates `lastBackupMeta` from a backup file; an invalid shape is ignored, not invented. */
 const readLastBackupMeta = (v: unknown): WorkspaceSettings['lastBackupMeta'] => {
-  if (!isPlainObject(v)) return undefined;
+  if (!isObj(v)) return undefined;
   const exportedAtIso =
     typeof v.exportedAtIso === 'string' ? sanitizeSingleLineText(v.exportedAtIso, 64) : '';
   const format = readBackupFormat(v.format);
@@ -100,7 +102,7 @@ const readLastBackupMeta = (v: unknown): WorkspaceSettings['lastBackupMeta'] => 
 
 /** Validates `lastRestoreMeta` from a backup file; optional keys stay absent when unknown. */
 const readLastRestoreMeta = (v: unknown): WorkspaceSettings['lastRestoreMeta'] => {
-  if (!isPlainObject(v)) return undefined;
+  if (!isObj(v)) return undefined;
   const restoredAtIso =
     typeof v.restoredAtIso === 'string' ? sanitizeSingleLineText(v.restoredAtIso, 64) : '';
   if (!restoredAtIso) return undefined;
@@ -215,7 +217,7 @@ export function parseWorkspaceBackupSettings(
   ts: string
 ): WorkspaceSettings {
   const rawSettingsCand = raw.settings ?? raw.profile;
-  const rawSettings = isPlainObject(rawSettingsCand) ? rawSettingsCand : {};
+  const rawSettings = isObj(rawSettingsCand) ? rawSettingsCand : {};
   const settings: WorkspaceSettings = {
     id: 'workspace_settings',
     workspaceName:
@@ -417,7 +419,7 @@ export function parseWorkspaceBackupSpeciesProfiles(
     : Array.isArray(raw.speciesConfigs)
     ? raw.speciesConfigs
     : []
-  ).filter(isPlainObject);
+  ).filter(isObj);
 
   const speciesProfiles: SpeciesProfile[] =
     rawSpeciesList.length > 0
@@ -456,7 +458,7 @@ export function parseWorkspaceBackupSpeciesProfiles(
                     .filter(Boolean)
                 : [],
               milestones: Array.isArray(item.milestones)
-                ? item.milestones.filter(isPlainObject).map((m: Record<string, unknown>) => ({
+                ? item.milestones.filter(isObj).map((m: Record<string, unknown>) => ({
                     label: sanitizeSingleLineText(m.label, 120) || 'Care Check',
                     relativeTo: (
                       m.relativeTo === 'AFTER_BRED' || m.relativeTo === 'AFTER_BREEDING'
@@ -472,11 +474,11 @@ export function parseWorkspaceBackupSpeciesProfiles(
                 : [],
               breedOverrides: normalizeBreedScheduleOverrides(
                 Array.isArray(item.breedOverrides)
-                  ? item.breedOverrides.filter(isPlainObject).map((ov: Record<string, unknown>) => ({
+                  ? item.breedOverrides.filter(isObj).map((ov: Record<string, unknown>) => ({
                       ...ov,
                       breed: sanitizeSingleLineText(ov.breed, 120),
                       milestoneOverrides: Array.isArray(ov.milestoneOverrides)
-                        ? ov.milestoneOverrides.filter(isPlainObject).map((mo: Record<string, unknown>) => ({
+                        ? ov.milestoneOverrides.filter(isObj).map((mo: Record<string, unknown>) => ({
                             label: sanitizeSingleLineText(mo.label, 120),
                             daysOffset: mo.daysOffset,
                           }))
@@ -538,11 +540,11 @@ export function parseWorkspaceBackupAnimals(
     return 0;
   };
   const animals: Animal[] = (Array.isArray(raw.animals) ? raw.animals : [])
-    .filter(isPlainObject)
+    .filter(isObj)
     .map((a: Record<string, unknown>) => {
       const speciesName = sanitizeSingleLineText(a.species, 100) || 'Rabbit';
       const genoArray = Array.isArray(a.genotype)
-        ? a.genotype.filter(isPlainObject).flatMap((g) => {
+        ? a.genotype.filter(isObj).flatMap((g) => {
             const locus = sanitizeSingleLineText(g.locus, 24);
             const allele1 = sanitizeSingleLineText(g.allele1, 24);
             const allele2 = sanitizeSingleLineText(g.allele2, 24);
@@ -688,7 +690,7 @@ export function parseWorkspaceBackupHerdRecords(
   animalPhotos: AnimalPhoto[];
 } {
   const cages: CageLocation[] = (Array.isArray(raw.cages) ? raw.cages : [])
-    .filter(isPlainObject)
+    .filter(isObj)
     .map((c: Record<string, unknown>) => {
       const unitType = normalizeHousingUnitType(c.unitType);
       const feedLotName = sanitizeSingleLineText(c.feedLotName || '', 120);
@@ -734,7 +736,7 @@ export function parseWorkspaceBackupHerdRecords(
   };
 
   const breedings: BreedingRecord[] = (Array.isArray(raw.breedings) ? raw.breedings : [])
-    .filter(isPlainObject)
+    .filter(isObj)
     .map((b: Record<string, unknown>) => {
       const sireId = typeof b.sireId === 'string' && isSafeRecordKey(b.sireId) ? b.sireId : '';
       const damId = typeof b.damId === 'string' && isSafeRecordKey(b.damId) ? b.damId : '';
@@ -783,7 +785,7 @@ export function parseWorkspaceBackupHerdRecords(
     });
 
   const tasks: WorkspaceTask[] = (Array.isArray(raw.tasks) ? raw.tasks : [])
-    .filter(isPlainObject)
+    .filter(isObj)
     .map((t: Record<string, unknown>) => {
       const linkedAnimalId =
         typeof t.linkedAnimalId === 'string' && isSafeRecordKey(t.linkedAnimalId)
@@ -818,7 +820,7 @@ export function parseWorkspaceBackupHerdRecords(
     });
 
   const careLogs: CareLog[] = (Array.isArray(raw.careLogs) ? raw.careLogs : [])
-    .filter(isPlainObject)
+    .filter(isObj)
     .map((l: Record<string, unknown>) => {
       const animalId =
         typeof l.animalId === 'string' && isSafeRecordKey(l.animalId) ? l.animalId : '';
@@ -859,7 +861,7 @@ export function parseWorkspaceBackupHerdRecords(
     });
 
   const shows: ShowEvent[] = (Array.isArray(raw.shows) ? raw.shows : [])
-    .filter(isPlainObject)
+    .filter(isObj)
     .map((s: Record<string, unknown>) => {
       const enteredIds = Array.isArray(s.enteredAnimalIds)
         ? s.enteredAnimalIds
@@ -896,7 +898,7 @@ export function parseWorkspaceBackupHerdRecords(
     Array.isArray(raw.animalPhotos) ? raw.animalPhotos : []
   )
     .map((rawPhoto: unknown, idx: number) => {
-      if (!isPlainObject(rawPhoto) || typeof rawPhoto.animalId !== 'string' || !isSafeRecordKey(rawPhoto.animalId) || /[/\\]|\.\./.test(rawPhoto.animalId)) return null;
+      if (!isObj(rawPhoto) || typeof rawPhoto.animalId !== 'string' || !isSafeRecordKey(rawPhoto.animalId) || /[/\\]|\.\./.test(rawPhoto.animalId)) return null;
       const p = rawPhoto;
       const safeDataUrl = sanitizeSafeRasterImageDataUrl(p.dataUrl);
       if (!safeDataUrl) return null;
@@ -947,7 +949,7 @@ export function parseWorkspaceBackupOperations(
   judgeExpenses: JudgeExpense[];
 } {
   const feedBatches: FeedBatch[] = (Array.isArray(raw.feedBatches) ? raw.feedBatches : [])
-    .filter(isPlainObject)
+    .filter(isObj)
     .map((f: Record<string, unknown>) => {
       const safeTagPhoto = sanitizeSafeRasterImageDataUrl(f.tagPhotoDataUrl) || undefined;
       const safeTagThumb =
@@ -1012,7 +1014,7 @@ export function parseWorkspaceBackupOperations(
   const feedAllocations: FeedAllocation[] = (
     Array.isArray(raw.feedAllocations) ? raw.feedAllocations : []
   )
-    .filter(isPlainObject)
+    .filter(isObj)
     .map((fa: Record<string, unknown>) => {
       const targetType: FeedAllocationTargetType =
         fa.targetType === 'cage' ||
@@ -1041,7 +1043,7 @@ export function parseWorkspaceBackupOperations(
   const ledgerEntries: LedgerEntry[] = (
     Array.isArray(raw.ledgerEntries) ? raw.ledgerEntries : []
   )
-    .filter(isPlainObject)
+    .filter(isObj)
     .map((le: Record<string, unknown>) => {
       const rawDate = typeof le.dateIso === 'string' ? le.dateIso.trim() : '';
       const receiptData = sanitizeSafeRasterImageDataUrl(le.receiptPhotoDataUrl);
@@ -1085,7 +1087,7 @@ export function parseWorkspaceBackupOperations(
   const processingLogs: ProcessingLog[] = (
     Array.isArray(raw.processingLogs) ? raw.processingLogs : []
   )
-    .filter(isPlainObject)
+    .filter(isObj)
     .map((pl: Record<string, unknown>) => {
       const schedDate = typeof pl.scheduledDateIso === 'string' ? pl.scheduledDateIso.trim() : '';
       const harvDate = typeof pl.harvestDateIso === 'string' ? pl.harvestDateIso.trim() : '';
@@ -1136,7 +1138,7 @@ export function parseWorkspaceBackupOperations(
   const youthProjectBooks: YouthProjectBook[] = (
     Array.isArray(raw.youthProjectBooks) ? raw.youthProjectBooks : []
   )
-    .filter(isPlainObject)
+    .filter(isObj)
     .map((yp: Record<string, unknown>) => {
       const startDate = typeof yp.startDateIso === 'string' ? yp.startDateIso.trim() : '';
       const endDate = typeof yp.endDateIso === 'string' ? yp.endDateIso.trim() : '';
@@ -1233,7 +1235,7 @@ export function parseWorkspaceBackupClientRegisters(
   const clientContacts: ClientContact[] = (
     Array.isArray(raw.clientContacts) ? raw.clientContacts : []
   )
-    .filter(isPlainObject)
+    .filter(isObj)
     .map((cc: Record<string, unknown>) => ({
       id: safeId(cc.id),
       species: sanitizeSingleLineText(cc.species, 100) || 'Rabbit',
@@ -1260,7 +1262,7 @@ export function parseWorkspaceBackupClientRegisters(
   const waitlistEntries: WaitlistEntry[] = (
     Array.isArray(raw.waitlistEntries) ? raw.waitlistEntries : []
   )
-    .filter(isPlainObject)
+    .filter(isObj)
     .map((wl: Record<string, unknown>) => {
       const reqDate = typeof wl.requestedByDateIso === 'string' ? wl.requestedByDateIso.trim() : '';
       const inqDate = typeof wl.inquiryDateIso === 'string' ? wl.inquiryDateIso.trim() : '';
@@ -1300,7 +1302,7 @@ export function parseWorkspaceBackupClientRegisters(
   const animalReservations: AnimalReservation[] = (
     Array.isArray(raw.animalReservations) ? raw.animalReservations : []
   )
-    .filter(isPlainObject)
+    .filter(isObj)
     .map((ar: Record<string, unknown>) => {
       const isoOrEmpty = (val: unknown) =>
         typeof val === 'string' && YMD_DATE.test(val.trim()) ? val.trim() : '';
