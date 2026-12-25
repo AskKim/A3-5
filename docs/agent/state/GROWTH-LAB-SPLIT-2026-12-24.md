@@ -18,6 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `src/components/breeding/GrowthTargetCurveEditor.tsx` | 241 | the overlay controls and the inline goal-curve editor | `fd8c41759` |
 | `src/components/breeding/GrowthAnimalPicker.tsx` | 230 | the multi-select animal picker with filters and quick presets | `29eda092e` |
 | `src/components/breeding/GrowthSurvivalTab.tsx` | 548 | the litter survival tab: survival state, evaluations, seasonal curve and parent ranking | `56c484c95` |
+| Fix `2026-12-25`: survival tab state — fixed: `survivalRole`, `seasonFilter`, `expandedParentKey` and `inspectedSeason` lifted back into `GrowthAndSurvivalLab.tsx` and passed as props and setters, same defaults and species reset, so the role and season filter survive a tab switch; tsc, 3 focused growth test files / 46 tests, `verify:gates` and `verify:bundle-budget` pass (dev preview 131 / 4,981 KiB, keeper 123 / 4,649 KiB, unchanged); Chromium 390 × 844 at 200% (195 × 422 CSS, DPR 2) kept Sire and Fall 2026 after switching to Growth and back; screenshot `docs/agent/walks/img/growth-survival-tab-state-390-200.png`. | — |
 
 A follow-up docs commit `a9acd0c03` added the PART 1 / PART 2 headers and the `src/components/README.md` rows for the five new files.
 

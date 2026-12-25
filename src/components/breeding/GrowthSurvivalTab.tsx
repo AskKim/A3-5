@@ -5,11 +5,11 @@
  * PART 1 — FOR HUMANS: The litter survival and parent performance tab: parent role switch, season filter, KPI strip, seasonal curve and the per-parent ranking drilldown.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Tab component of `GrowthAndSurvivalLab`. The lab keeps the tab switch; this component owns the survival state and the JSX cut out of the lab unchanged.
+ * Tab component of `GrowthAndSurvivalLab`. The lab keeps the tab switch and the survival state; this component holds the JSX cut out of the lab unchanged.
  */
 
 import { RotateCcw, X } from 'lucide-react';
-import { useMemo, useState, type ReactElement } from 'react';
+import { useMemo, type Dispatch, type ReactElement, type SetStateAction } from 'react';
 import {
   evaluateLitterSurvivalAndMilestones,
   ParentSurvivalPerformanceSummary,
@@ -24,13 +24,12 @@ import {
   type SpeciesProfile,
   type WeightUnit,
 } from '../../domain/models';
-import { useSpeciesReset } from '../../hooks/useSpeciesReset';
 import { SurvivalParentPerformancePanel } from './GrowthSurvivalPanels';
 import { nearestChartHit, useSpreadChartHits } from './growthChartHits';
 
-type SurvivalRole = 'dam' | 'sire';
+export type SurvivalRole = 'dam' | 'sire';
 
-interface InspectedSeasonPoint {
+export interface InspectedSeasonPoint {
   seasonKey: string;
   littersBornCount: number;
   missedCount: number;
@@ -50,24 +49,34 @@ export interface GrowthSurvivalTabProps {
   careLogs: CareLog[];
   unit: WeightUnit;
   onOpenBreedingOutcome?: (record: BreedingRecord) => void;
+  survivalRole: SurvivalRole;
+  setSurvivalRole: Dispatch<SetStateAction<SurvivalRole>>;
+  seasonFilter: string;
+  setSeasonFilter: Dispatch<SetStateAction<string>>;
+  expandedParentKey: string | null;
+  setExpandedParentKey: Dispatch<SetStateAction<string | null>>;
+  inspectedSeason: InspectedSeasonPoint | null;
+  setInspectedSeason: Dispatch<SetStateAction<InspectedSeasonPoint | null>>;
 }
 
 export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
-  const { baseId, speciesProfile, animals, breedings, careLogs, unit, onOpenBreedingOutcome } =
-    props;
-
-  // Survival tab controls
-  const [survivalRole, setSurvivalRole] = useState<SurvivalRole>('dam');
-  const [seasonFilter, setSeasonFilter] = useState<string>('all');
-  const [expandedParentKey, setExpandedParentKey] = useState<string | null>(null);
-  const [inspectedSeason, setInspectedSeason] = useState<InspectedSeasonPoint | null>(null);
-
-  // Re-initialize cleanly when switching species
-  useSpeciesReset(speciesProfile.name, () => {
-    setSeasonFilter('all');
-    setExpandedParentKey(null);
-    setInspectedSeason(null);
-  });
+  const {
+    baseId,
+    speciesProfile,
+    animals,
+    breedings,
+    careLogs,
+    unit,
+    onOpenBreedingOutcome,
+    survivalRole,
+    setSurvivalRole,
+    seasonFilter,
+    setSeasonFilter,
+    expandedParentKey,
+    setExpandedParentKey,
+    inspectedSeason,
+    setInspectedSeason,
+  } = props;
 
   // Full survival evaluation (unfiltered first so seasonal dropdown has all seasons)
   const fullSurvivalEval = useMemo(

@@ -58,7 +58,11 @@ import {
 } from './breeding/GrowthChartPlot';
 import { GrowthTargetCurveEditor } from './breeding/GrowthTargetCurveEditor';
 import { GrowthAnimalPicker } from './breeding/GrowthAnimalPicker';
-import { GrowthSurvivalTab } from './breeding/GrowthSurvivalTab';
+import {
+  GrowthSurvivalTab,
+  type InspectedSeasonPoint,
+  type SurvivalRole,
+} from './breeding/GrowthSurvivalTab';
 
 interface GrowthAndSurvivalLabProps {
   activeData: ActiveSpeciesData;
@@ -105,6 +109,12 @@ export function GrowthAndSurvivalLab({
   const [adgQuery, setAdgQuery] = useState<string>('');
   const [adgSort, setAdgSort] = useState<GrowthSort>('chart');
   const [inspectedPoint, setInspectedPoint] = useState<InspectedChartPoint | null>(null);
+  // Survival tab controls live here so they survive a tab or species-view change while the lab is
+  // open; the species reset below still clears them, as the tab's own reset did.
+  const [survivalRole, setSurvivalRole] = useState<SurvivalRole>('dam');
+  const [seasonFilter, setSeasonFilter] = useState<string>('all');
+  const [expandedParentKey, setExpandedParentKey] = useState<string | null>(null);
+  const [inspectedSeason, setInspectedSeason] = useState<InspectedSeasonPoint | null>(null);
 
   // Target Curve Inline Editor
   const [editingTargetCurve, setEditingTargetCurve] = useState<boolean>(false);
@@ -234,6 +244,9 @@ export function GrowthAndSurvivalLab({
     setAnimalSexFilter('all');
     setInspectedPoint(null);
     setEditingTargetCurve(false);
+    setSeasonFilter('all');
+    setExpandedParentKey(null);
+    setInspectedSeason(null);
   });
 
   // Consume external pre-selection (e.g. from HerdScreen "Compare Rate of Gain")
@@ -731,6 +744,14 @@ export function GrowthAndSurvivalLab({
           careLogs={careLogs}
           unit={unit}
           onOpenBreedingOutcome={onOpenBreedingOutcome}
+          survivalRole={survivalRole}
+          setSurvivalRole={setSurvivalRole}
+          seasonFilter={seasonFilter}
+          setSeasonFilter={setSeasonFilter}
+          expandedParentKey={expandedParentKey}
+          setExpandedParentKey={setExpandedParentKey}
+          inspectedSeason={inspectedSeason}
+          setInspectedSeason={setInspectedSeason}
         />
       )}
     </section>
