@@ -65,7 +65,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
   } = props;
   return (
             <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-xs font-semibold text-[var(--workspace-muted)]">
                   Select {speciesProfile.name}s to Compare ({selectedAnimalIds.length}/8)
                 </h3>
@@ -73,6 +73,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                   <button
                     type="button"
                     onClick={() => applyPresetSelection('clear')}
+                    style={{ whiteSpace: 'nowrap' }}
                     className="text-[11px] font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline"
                   >
                     Clear Selection
