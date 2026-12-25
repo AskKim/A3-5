@@ -486,7 +486,7 @@ describe('purges that clear sample links', () => {
     expect(next.tasks).toHaveLength(2);
     expect(next.tasks.every((task) => task.linkedAnimalId === '')).toBe(true);
     expect(recorded.notifications[0]).toContain(
-      '2 records you had attached to sample animals were kept, with the link cleared.'
+      '2 attached records were kept, link cleared.'
     );
   });
 

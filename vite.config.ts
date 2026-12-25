@@ -1168,8 +1168,11 @@ export default defineConfig(() => {
                 // adds no chunk, no precache entry, no static edge from either importer and no boot
                 // byte. A keeper build omits AdminScreen and stubs AdminQuickAddPanel to `() => null`,
                 // so none of these modules are in its graph and its DialogShell chunk is unchanged.
+                // `SampleParentWarning` rides here too: five lazy creation doors import it, and left
+                // alone it is its own chunk and precache entry for under a KiB of warning. Every
+                // door already loads this chunk, so grouping adds no chunk, entry or boot byte.
                 name: 'DialogShell',
-                test: /[\\/]src[\\/]components[\\/]DialogShell\.tsx$|[\\/]src[\\/]app[\\/]ports[\\/]storageStress\.ts$|[\\/]src[\\/]app[\\/]adminQuickAddPack\.ts$|[\\/]src[\\/]domain[\\/]storageStress\.ts$/,
+                test: /[\\/]src[\\/]components[\\/](?:DialogShell|SampleParentWarning)\.tsx$|[\\/]src[\\/]app[\\/]ports[\\/]storageStress\.ts$|[\\/]src[\\/]app[\\/]adminQuickAddPack\.ts$|[\\/]src[\\/]domain[\\/]storageStress\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },

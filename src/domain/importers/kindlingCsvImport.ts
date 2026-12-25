@@ -12,7 +12,7 @@
  */
 
 import type { Animal, BreedingRecord } from '../models';
-import { kindlingBeforeParentBirthMessage } from '../models/helpers';
+import { collectSampleManagedAnimalIds, kindlingBeforeParentBirthMessage } from '../models/helpers';
 import { MAX_CSV_ROWS, MAX_CSV_TEXT_BYTES } from '../inputSanitization';
 
 interface KindlingImportRow {
@@ -208,7 +208,15 @@ export function planKindlingImport(
   animals: Animal[],
   breedings: Pick<BreedingRecord, 'damId' | 'sireId' | 'bredDateIso'>[],
   stamp: { nowIso: string; newId: () => string }
-): { records: BreedingRecord[]; existing: number; skipped: KindlingImportSkip[] } {
+): {
+  records: BreedingRecord[];
+  existing: number;
+  skipped: KindlingImportSkip[];
+  /** Imported records with a sample parent: their offspring will be sample data too. */
+  sampleParentRecords: number;
+  /** Ids of those records, so the keeper can skip just the sample-parent rows before saving. */
+  sampleParentRecordIds: string[];
+} {
   const { rows, skipped } = parseKindlingCsv(raw, animals);
   const known = [...breedings];
   const records: BreedingRecord[] = [];
@@ -252,5 +260,15 @@ export function planKindlingImport(
     known.push(record);
     records.push(record);
   }
-  return { records, existing, skipped };
+  const sampleManagedIds = collectSampleManagedAnimalIds(animals);
+  const sampleParentRecordIds = records
+    .filter((r) => sampleManagedIds.has(r.sireId) || sampleManagedIds.has(r.damId))
+    .map((r) => r.id);
+  return {
+    records,
+    existing,
+    skipped,
+    sampleParentRecords: sampleParentRecordIds.length,
+    sampleParentRecordIds,
+  };
 }

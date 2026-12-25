@@ -53,6 +53,8 @@ type ImportPreviewSectionProps = Pick<
   | 'notePhotoFilenames'
   | 'setNotePhotoFilenames'
   | 'preview'
+  | 'sampleParentChoice'
+  | 'setSampleParentChoice'
   | 'rawStagedPhotoBytes'
   | 'totalContradictingFieldsCount'
   | 'previewDataIntegritySummary'
@@ -66,7 +68,7 @@ type ImportPreviewSectionProps = Pick<
   | 'hasImportableRecords'
 >;
 export function ImportPreviewSection(props: ImportPreviewSectionProps) {
-  const { snapshot, deviceCapabilityAssessment, baseId, conflictSelections, likelyMatchChoices, setLikelyMatchChoice, expandedConflictIds, setExpandedConflictIds, archiveOverrides, setArchiveOverrides, showImportLifecycleList, setShowImportLifecycleList, csvColumnMapping, setCsvColumnMapping, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, showDiagnostics, setShowDiagnostics, copiedReport, manualCopyDiagnostic, isImporting, importAndOptimizePhotos, setImportAndOptimizePhotos, importPreset, setImportPreset, photoProgress, notePhotoFilenames, setNotePhotoFilenames, preview, rawStagedPhotoBytes, totalContradictingFieldsCount, previewDataIntegritySummary, updateCustomSpeciesField, setFieldChoice, setAllChoicesForAnimal, setAllChoicesBulk, handleCopyDiagnostic, handleCsvColumnSelectionChange, commitImportPreview, hasImportableRecords } = props;
+  const { snapshot, deviceCapabilityAssessment, baseId, conflictSelections, likelyMatchChoices, setLikelyMatchChoice, expandedConflictIds, setExpandedConflictIds, archiveOverrides, setArchiveOverrides, showImportLifecycleList, setShowImportLifecycleList, csvColumnMapping, setCsvColumnMapping, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, showDiagnostics, setShowDiagnostics, copiedReport, manualCopyDiagnostic, isImporting, importAndOptimizePhotos, setImportAndOptimizePhotos, importPreset, setImportPreset, photoProgress, notePhotoFilenames, setNotePhotoFilenames, preview, sampleParentChoice, setSampleParentChoice, rawStagedPhotoBytes, totalContradictingFieldsCount, previewDataIntegritySummary, updateCustomSpeciesField, setFieldChoice, setAllChoicesForAnimal, setAllChoicesBulk, handleCopyDiagnostic, handleCsvColumnSelectionChange, commitImportPreview, hasImportableRecords } = props;
 
   const sampleReplacementRows = preview
     ? preview.speciesDetected
@@ -119,56 +121,49 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
           className="border-t border-[var(--workspace-border)] pt-4 space-y-3.5 scroll-mt-20"
         >
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-base">
-            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-              <div className="text-[var(--workspace-muted)]">Animals &amp; Ancestors</div>
-              <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">
-                {preview.animals.length}
+            {(
+              [
+                [
+                  'Animals & Ancestors',
+                  preview.animals.length,
+                  `${preview.parentLinksResolved} parent links${
+                    preview.matchedExistingAnimalsCount > 0
+                      ? ` · ${preview.matchedExistingAnimalsCount} matched existing animal${preview.matchedExistingAnimalsCount === 1 ? '' : 's'}`
+                      : ''
+                  }`,
+                ],
+                [
+                  'Breedings / Litters',
+                  preview.breedings.length,
+                  `${preview.cages.length} groups/locations`,
+                ],
+                // A spreadsheet's weights arrive on the animals and add no care row, so the big
+                // number counts the weights the preview holds; care rows have their own number.
+                [
+                  'Weights and care',
+                  preview.animals.filter((animal) => animal.weightGrams > 0).length,
+                  `${preview.careLogs.length} care logs · ${preview.tasks.length} scheduled tasks`,
+                ],
+                [
+                  'Photos matched',
+                  preview.stagedPhotos.length,
+                  preview.stagedPhotos.length > 0
+                    ? `${formatByteSizePure(rawStagedPhotoBytes)} raw`
+                    : preview.deferredMediaCount > 0
+                      ? `${preview.deferredMediaCount} unmatched`
+                      : 'No photos in this file',
+                ],
+              ] as const
+            ).map(([label, value, detail]) => (
+              <div
+                key={label}
+                className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+              >
+                <div className="text-[var(--workspace-muted)]">{label}</div>
+                <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">{value}</div>
+                <div className="text-base text-[var(--workspace-muted)]">{detail}</div>
               </div>
-              <div className="text-base text-[var(--workspace-muted)]">
-                {preview.parentLinksResolved} parent links
-                {preview.matchedExistingAnimalsCount > 0
-                  ? ` · ${preview.matchedExistingAnimalsCount} matched existing animal${
-                      preview.matchedExistingAnimalsCount === 1 ? '' : 's'
-                    }`
-                  : ''}
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-              <div className="text-[var(--workspace-muted)]">Breedings / Litters</div>
-              <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">
-                {preview.breedings.length}
-              </div>
-              <div className="text-base text-[var(--workspace-muted)]">
-                {preview.cages.length} groups/locations
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-              <div className="text-[var(--workspace-muted)]">Weights and care</div>
-              {/* A spreadsheet's weights arrive on the animals and add no care row, so the big number
-                  counts the weights the preview holds; the care rows have their own number below. */}
-              <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">
-                {preview.animals.filter((animal) => animal.weightGrams > 0).length}
-              </div>
-              <div className="text-base text-[var(--workspace-muted)]">
-                {preview.careLogs.length} care logs · {preview.tasks.length} scheduled tasks
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-              <div className="text-[var(--workspace-muted)]">Photos matched</div>
-              <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">
-                {preview.stagedPhotos.length}
-              </div>
-              <div className="text-base text-[var(--workspace-muted)]">
-                {preview.stagedPhotos.length > 0
-                  ? `${formatByteSizePure(rawStagedPhotoBytes)} raw`
-                  : preview.deferredMediaCount > 0
-                    ? `${preview.deferredMediaCount} unmatched`
-                    : 'No photos in this file'}
-              </div>
-            </div>
+            ))}
           </div>
 
           {preview.speciesDetected.length > 0 && (
@@ -215,6 +210,53 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
             </div>
           )}
 
+
+          {/* Flagged before the commit, with the keeper's choice: an imported animal a sample
+              parent would make sample data is never deleted or taken over silently. */}
+          {preview.sampleParentImpact &&
+            (preview.sampleParentImpact.animals.length > 0 ||
+              preview.sampleParentImpact.breedingCount > 0) && (
+              <div
+                role="group"
+                aria-label="Sample parent choice"
+                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2"
+              >
+                <p>{preview.sampleParentImpact.warning}</p>
+                {(
+                  [
+                    [
+                      'keep-mine',
+                      'Keep them as my animals (recommended)',
+                      'Sample links cleared; matched sample rows become their own records; sample-parent breedings left out.',
+                    ],
+                    [
+                      'keep-as-sample',
+                      'Keep the sample link — they become sample data too',
+                      'Sample parents stay.',
+                    ],
+                    [
+                      'skip',
+                      'Skip the flagged animals',
+                      'Flagged animals and sample-parent breedings stay out.',
+                    ],
+                  ] as const
+                ).map(([value, label, detail]) => (
+                  <label key={value} className="flex gap-2 items-start cursor-pointer">
+                    <input
+                      type="radio"
+                      name="sample-parent-choice"
+                      value={value}
+                      checked={sampleParentChoice === value}
+                      onChange={() => setSampleParentChoice(value)}
+                      className="mt-1"
+                    />
+                    <span>
+                      <strong>{label}.</strong> {detail}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
 
           <ImportMappingSection snapshot={snapshot} deviceCapabilityAssessment={deviceCapabilityAssessment} baseId={baseId} csvColumnMapping={csvColumnMapping} setCsvColumnMapping={setCsvColumnMapping} createPlaceholdersForUnlinked={createPlaceholdersForUnlinked} setCreatePlaceholdersForUnlinked={setCreatePlaceholdersForUnlinked} importAndOptimizePhotos={importAndOptimizePhotos} importPreset={importPreset} setImportPreset={setImportPreset} preview={preview} previewDataIntegritySummary={previewDataIntegritySummary} handleCsvColumnSelectionChange={handleCsvColumnSelectionChange} />
 

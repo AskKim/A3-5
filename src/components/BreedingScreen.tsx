@@ -213,6 +213,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
       )}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <PairingLoggerSection
+        animals={animals}
         archivedCount={archivedCount}
         archivedDamSelection={archivedDamSelection}
         archivedSireSelection={archivedSireSelection}
@@ -351,6 +352,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
         windowedBreedings={windowedBreedings}
       />
       <LitterOutcomeModal
+        animals={animals}
         baseId={baseId}
         closeOutcomeModal={closeOutcomeModal}
         editingRecord={editingRecord}
