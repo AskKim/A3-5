@@ -41,6 +41,9 @@ import {
 
 export type { InitialWorkspaceMode };
 
+/** What the store reports back to Getting Started after its one setup write. */
+export type GettingStartedSaveOutcome = 'saved' | 'storage-full' | 'failed';
+
 /** What the Getting Started screen (and the Home sample strip) needs to decide what to show. */
 interface SetupState {
   /** True when the workspace holds no real records — empty or sample-only. */
