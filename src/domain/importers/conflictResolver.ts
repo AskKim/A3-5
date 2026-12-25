@@ -766,14 +766,14 @@ export function applySampleParentImportChoice(params: {
   if (choice === 'keep-as-sample') {
     // Sample parents (and their sample ancestors) must survive the purge or the choice is undone.
     const keep = base.keepSampleAnimalIds;
-    const walk = (id: string) => {
+    const keepSampleParentChain = (id: string) => {
       if (!id || keep.has(id) || !managed.has(id)) return;
       keep.add(id);
       const a = byId.get(id);
-      if (a) parentIds(a).forEach(walk);
+      if (a) parentIds(a).forEach(keepSampleParentChain);
     };
-    for (const a of animals) if (flagged.has(a.id)) [...parentIds(a), a.id].forEach(walk);
-    for (const b of breedings) if (sampleBreedingIds.has(b.id)) parentIds(b).forEach(walk);
+    for (const a of animals) if (flagged.has(a.id)) [...parentIds(a), a.id].forEach(keepSampleParentChain);
+    for (const b of breedings) if (sampleBreedingIds.has(b.id)) parentIds(b).forEach(keepSampleParentChain);
     return base;
   }
   if (choice === 'skip') {

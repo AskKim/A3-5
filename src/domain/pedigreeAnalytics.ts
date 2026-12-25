@@ -170,7 +170,7 @@ function accumulateLineageContributions(
     return;
   }
 
-  const walk = (nodeId: string, weight: number, depth: number) => {
+  const accumulateAncestorBranch = (nodeId: string, weight: number, depth: number) => {
     const node = herdById.get(nodeId);
     if (!node || visitedPath.has(nodeId)) {
       unknownAcc.fraction += weight;
@@ -223,20 +223,20 @@ function accumulateLineageContributions(
     visitedPath.add(nodeId);
     const half = weight * 0.5;
     if (sireValid && node.sireId) {
-      walk(node.sireId, half, depth + 1);
+      accumulateAncestorBranch(node.sireId, half, depth + 1);
     } else {
       unknownAcc.fraction += half;
     }
 
     if (damValid && node.damId) {
-      walk(node.damId, half, depth + 1);
+      accumulateAncestorBranch(node.damId, half, depth + 1);
     } else {
       unknownAcc.fraction += half;
     }
     visitedPath.delete(nodeId);
   };
 
-  walk(startAnimalId, initialWeight, startDepth);
+  accumulateAncestorBranch(startAnimalId, initialWeight, startDepth);
 }
 
 function finalizeFounderAnalysis(
